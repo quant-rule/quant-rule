@@ -125,13 +125,14 @@
         "docs/reports/2026-11-25/ha-014/lab.md",
         "docs/manual/13-client-access.md",
         "docs/architecture/security.md",
-        "docs/config/2026-11-23/ingress.md"
+        "docs/config/2026-11-23/ingress.md",
+        "docs/reports/2026-11-26/ha-005-local-client.md"
       ],
       "status": "Simulated HA",
       "tier": "Simulated HA",
-      "boundary": "The lab exercises the remote client path from the lab host; it is not a separate physical machine or a public CA.",
+      "boundary": "The lab exercises the remote client path from the lab host; the local shell and SPA are verified over loopback; it is not a separate physical machine or a public CA.",
       "recorded_on": "2026-11-25",
-      "notes": "Only 443 is public; the token is required; the private CA is used without a certificate bypass."
+      "notes": "Only 443 is public in the lab; the token is required; the private CA is used without a certificate bypass. The local v1.6.1 shell and SPA were verified over loopback; a second-machine client is accepted risk."
     },
     {
       "id": "RR-08",
@@ -143,27 +144,30 @@
         "docs/reports/2026-11-25/ha-014/queue.json",
         "docs/reports/2026-11-25/ha-014/HA-18.json",
         "docs/config/2026-11-23/observability.md",
-        "docs/architecture/operations.md"
+        "docs/architecture/operations.md",
+        "docs/reports/2026-11-26/ha-002-soak-harness.md"
       ],
       "status": "Simulated HA",
       "tier": "Simulated HA",
-      "boundary": "The lab proves one-broker loss and a worker kill; it does not prove a 48-hour soak or production capacity.",
+      "boundary": "The lab proves one-broker loss and a worker kill; the single-host 48-hour soak passed (96 cycles); neither proves production capacity or a multi-host soak.",
       "recorded_on": "2026-11-25",
-      "notes": "A new quorum leader was elected in 7 s; queue depth and worker counts are metrics; the 48-hour soak is the separate V20 gate."
+      "notes": "A new quorum leader was elected in 7 s; queue depth and worker counts are metrics; the 48-hour soak ran 96 cycles with 0 failures, a stable digest, and queue 0."
     }
   ],
   "accepted_risks": [
     {
       "id": "AR-RESEARCH-SIMULATED-LAB",
-      "risk": "RR-04, RR-05, RR-07 and RR-08 are proven on the three-VM single-host lab, not on separate physical hosts or a separate remote client machine.",
-      "impact": "Host power loss, AZ loss, a true network partition, and a real public-CA remote client remain unproven.",
+      "risk": "RR-04, RR-05, RR-07 and RR-08 are proven on a single host (the three-VM lab or the Compose stack), not on separate physical hosts or a separate remote client machine; the 48-hour soak is on the same single host.",
+      "impact": "Host power loss, AZ loss, a true network partition, a real public-CA remote client, and production capacity remain unproven.",
       "accepted_by": "human",
       "accepted_on": "2026-11-25",
-      "residual_risk": "The research readiness claim is Simulated HA; Real HA remains HA-22/HA-23 and a separate remote client run.",
-      "next_action": "HA-22/HA-23 real-host gate and QA-009 remote client parity; the release note states the boundary.",
+      "residual_risk": "Research readiness is Simulated HA; the 48-hour soak is not a production-capacity or Real HA claim.",
+      "next_action": "HA-22/HA-23 real-host gate, a second-machine client, and a multi-host soak if required; the release note states the boundary.",
       "links": [
         "docs/reports/2026-11-25/ha-014/lab.md",
-        "docs/execution-plans/2026-11-22/1082-v1.6.0-ra-ha.md"
+        "docs/execution-plans/2026-11-22/1082-v1.6.0-ra-ha.md",
+        "docs/reports/2026-11-26/ha-002-soak-harness.md",
+        "docs/reports/2026-11-26/ha-005-local-client.md"
       ]
     }
   ]
