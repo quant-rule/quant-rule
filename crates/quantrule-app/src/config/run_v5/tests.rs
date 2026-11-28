@@ -293,7 +293,7 @@ fn insert_model_artifact(references: &mut MemoryReferences, manifest: Value) -> 
 }
 
 fn signal_artifact(strategy: &Digest, model: &Digest, data_version: &str) -> Vec<u8> {
-    serde_json::to_vec(&json!({
+    canonical_json(&json!({
         "schema": SIGNAL_ARTIFACT_SCHEMA,
         "strategy_pack_id": strategy,
         "model_artifact_id": model,
@@ -302,7 +302,7 @@ fn signal_artifact(strategy: &Digest, model: &Digest, data_version: &str) -> Vec
         "period": {"from": "2024-01-01", "to": "2024-12-31"},
         "rows": []
     }))
-    .expect("the signal artifact is JSON")
+    .into_bytes()
 }
 
 fn error<T: std::fmt::Debug>(
@@ -327,6 +327,9 @@ fn a_fold_run_materializes_every_pack() {
     assert_eq!(config.portfolio.initial_cash, 10_000.0);
     assert_eq!(config.portfolio.currency, Currency::Usd);
     assert_eq!(config.portfolio.max_open_positions, 1);
+    assert_eq!(config.portfolio.per_trade_risk, 0.01);
+    assert_eq!(config.portfolio.max_exposure, 1.0);
+    assert_eq!(config.portfolio.min_holding_bars, 0);
     let v5 = config.v5.as_ref().expect("a v5 run has a v5 view");
     assert_eq!(v5.strategy.mode(), StrategyMode::Fold);
     assert!(v5.signal_artifact.is_none());
@@ -346,12 +349,31 @@ fn a_signal_run_carries_the_signal_artifact() {
         .signal_artifact
         .as_ref()
         .expect("a signal run carries a signal artifact");
-    assert_eq!(signal.timeframe, Timeframe::M5);
-    assert_eq!(signal.strategy_pack_id, fixture.refs.strategy.hash);
+    assert_eq!(signal.timeframe(), Timeframe::M5);
+    assert_eq!(signal.strategy_pack_id(), &fixture.refs.strategy.hash);
     assert_eq!(
-        signal.model_artifact_id,
-        fixture.refs.model.as_ref().expect("a model reference").hash
+        signal.model_artifact_id(),
+        &fixture.refs.model.as_ref().expect("a model reference").hash
     );
+    assert!(signal.rows().is_empty());
+}
+
+#[test]
+fn a_bar_interval_rebalance_is_refused() {
+    let mut packs = PackSet::fold();
+    packs.portfolio["payload"]["rebalance"] = json!({"mode": "bar_interval", "bars": 2});
+    let fixture = Fixture::new("rebalance", packs);
+    let error = error(fixture.load("run.json"));
+    assert_eq!(error.path(), "$.portfolio_policy.payload.rebalance.mode");
+}
+
+#[test]
+fn a_min_holding_constraint_reaches_the_portfolio_config() {
+    let mut packs = PackSet::fold();
+    packs.portfolio["payload"]["constraints"] = json!([{"kind": "min_holding_bars", "value": 3}]);
+    let fixture = Fixture::new("min-holding", packs);
+    let config = fixture.load("run.json").expect("the constrained run loads");
+    assert_eq!(config.portfolio.min_holding_bars, 3);
 }
 
 #[test]

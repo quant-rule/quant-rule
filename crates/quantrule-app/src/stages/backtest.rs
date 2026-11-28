@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 use quantrule_backtest::execution::{
     ExecutionEngine, ExecutionError, Fill, OrderIntent, OrderRecord, Rejection,
 };
+use quantrule_backtest::intent::StopSpec;
 use quantrule_backtest::portfolio::{PortfolioLedger, PortfolioLedgerError};
 use quantrule_backtest::strategy::{Decision, EventStrategyInput};
 use quantrule_data::Candle;
@@ -24,10 +25,12 @@ use crate::artifact::render_report::{self, BundleWriteError};
 use crate::artifact::write::{AtomicWriteError, write_atomic};
 use crate::config::{ConfigError, RunConfig, StrategyConfig};
 use crate::pipeline::{self, PipelineError};
+use crate::signal::artifact::SignalRow;
 use crate::stages::execution::{
     ExecutionArtifactMeta, ExecutionRunError, write_bundle as write_execution,
 };
 use crate::stages::portfolio::{self, PortfolioRunError};
+use crate::stages::signal_replay::{self, SignalReplayError};
 use crate::stages::strategy::{
     BarRow, DecisionCounts, ModelBundle, StrategyArtifactMeta, StrategyContextError, artifacts,
     decision_record, validate_context,
@@ -56,6 +59,8 @@ pub enum BacktestRunError {
     ExecutionBundle(ExecutionRunError),
     /// The portfolio replay failed.
     Portfolio(PortfolioRunError),
+    /// The signal artifact could not be replayed against the model bars.
+    SignalReplay(SignalReplayError),
     /// A stage bundle could not be written.
     Bundle(BundleWriteError),
     /// A manifest file could not be written.
@@ -94,6 +99,7 @@ impl fmt::Display for BacktestRunError {
             Self::Ledger(error) => error.fmt(formatter),
             Self::ExecutionBundle(error) => error.fmt(formatter),
             Self::Portfolio(error) => error.fmt(formatter),
+            Self::SignalReplay(error) => error.fmt(formatter),
             Self::Bundle(error) => error.fmt(formatter),
             Self::Export(error) => error.fmt(formatter),
             Self::Json(error) => write!(formatter, "cannot encode the backtest artifact: {error}"),
@@ -122,6 +128,7 @@ impl std::error::Error for BacktestRunError {
             Self::Ledger(error) => Some(error),
             Self::ExecutionBundle(error) => Some(error),
             Self::Portfolio(error) => Some(error),
+            Self::SignalReplay(error) => Some(error),
             Self::Bundle(error) => Some(error),
             Self::Export(error) => Some(error),
             Self::Json(error) => Some(error),
@@ -189,7 +196,14 @@ pub fn run(request: &BacktestRequest<'_>) -> Result<BacktestOutcome, BacktestRun
         timeframe,
         execution,
     };
-    run_stages(&config, &strategy_config, &strategy_config_id, &feed, &root)
+    run_stages(
+        &config,
+        &strategy_config,
+        &strategy_config_id,
+        None,
+        &feed,
+        &root,
+    )
 }
 
 /// The model values the shared stage loop reads.
@@ -320,6 +334,7 @@ pub(super) fn run_stages(
     config: &RunConfig,
     strategy_config: &StrategyConfig,
     strategy_config_id: &str,
+    signal_rows: Option<&[SignalRow]>,
     feed: &dyn BacktestFeed,
     root: &Path,
 ) -> Result<BacktestOutcome, BacktestRunError> {
@@ -380,18 +395,47 @@ pub(super) fn run_stages(
             .with_contiguous(contiguous);
 
         let position_state = engine.position_view();
-        let decision = strategy_config.decide(&input, position_state);
+        let mut decision = match signal_rows {
+            Some(rows) => signal_replay::decision(
+                rows,
+                position,
+                bar,
+                candle.timestamp(),
+                execution,
+                position_state,
+            )
+            .map_err(BacktestRunError::SignalReplay)?,
+            None => strategy_config.decide(&input, position_state),
+        };
+        decision = enforce_min_holding(
+            decision,
+            position_state.bars_held,
+            config.portfolio.min_holding_bars,
+        );
         let atr14 = feed.atr(position);
         let record = decision_record(strategy_config, &input, position_state, decision, atr14);
         counts.observe(decision);
         records.push(record);
 
-        let max_notional = sizing.max_notional(ledger.state().equity, leverage);
+        let equity = ledger.state().equity;
+        let max_notional = entry_notional_cap(
+            sizing.max_notional(equity, leverage),
+            equity,
+            config.portfolio.max_exposure,
+        );
         let step = ledger.quantity_step();
         let (intent, quantity, quantity_step) = match decision {
             Decision::Hold => (OrderIntent::Hold, None, None),
             Decision::Enter(entry) => {
-                let quantity = ledger.size_entry(candle.close()).ok();
+                let quantity = cap_entry_quantity(
+                    ledger.size_entry(candle.close()).ok(),
+                    equity,
+                    candle.close(),
+                    atr14,
+                    entry.intent.stop,
+                    config.portfolio.per_trade_risk,
+                    step,
+                );
                 (
                     OrderIntent::Enter {
                         intent: entry.intent,
@@ -406,7 +450,15 @@ pub(super) fn run_stages(
             Decision::EnterBracket(entry) => {
                 // Sizing is side-independent; execution applies the same
                 // quantity to either boundary.
-                let quantity = ledger.size_entry(candle.close()).ok();
+                let quantity = cap_entry_quantity(
+                    ledger.size_entry(candle.close()).ok(),
+                    equity,
+                    candle.close(),
+                    atr14,
+                    entry.intent.stop,
+                    config.portfolio.per_trade_risk,
+                    step,
+                );
                 (
                     OrderIntent::EnterBracket {
                         intent: entry.intent,
@@ -683,6 +735,66 @@ fn backtest_provenance_bytes(
     Ok(bytes)
 }
 
+/// Delays a strategy exit until the pack's minimum holding has elapsed.
+///
+/// A protective stop or target is execution-owned and is not in `Decision`.
+/// This only affects the strategy's event/time exit, which is a policy decision.
+fn enforce_min_holding(decision: Decision, bars_held: u64, minimum: u32) -> Decision {
+    if matches!(decision, Decision::Exit(_)) && bars_held < u64::from(minimum) {
+        Decision::Hold
+    } else {
+        decision
+    }
+}
+
+/// Caps an entry notional at the portfolio's maximum exposure.
+///
+/// The sizing rule is the primary cap. A non-finite or out-of-range exposure
+/// leaves that cap untouched; the configuration validator rejects such a value
+/// before the fold starts.
+fn entry_notional_cap(sizing_cap: f64, equity: f64, max_exposure: f64) -> f64 {
+    if !equity.is_finite() || equity < 0.0 || !max_exposure.is_finite() || max_exposure <= 0.0 {
+        return sizing_cap;
+    }
+    sizing_cap.min(equity * max_exposure)
+}
+
+/// Caps an entry quantity at the portfolio's per-trade risk budget.
+///
+/// The stop distance is the initial risk per unit. A wider stop therefore
+/// produces a smaller quantity; a missing or invalid stop distance returns
+/// `None`, so the engine rejects the entry rather than inventing a risk cap. A
+/// cap below one step also returns `None` instead of silently rounding up.
+/// Execution still owns the fill and the notional caps.
+fn cap_entry_quantity(
+    quantity: Option<f64>,
+    equity: f64,
+    close: f64,
+    atr: Option<f64>,
+    stop: StopSpec,
+    per_trade_risk: f64,
+    step: f64,
+) -> Option<f64> {
+    let quantity = quantity?;
+    if per_trade_risk >= 1.0 {
+        return Some(quantity);
+    }
+    let distance = match stop {
+        StopSpec::AtrMultiple { multiple } => atr.map(|atr| multiple * atr),
+        StopSpec::Price { price } => Some((close - price).abs()),
+    };
+    let distance = distance.filter(|distance| distance.is_finite() && *distance > 0.0)?;
+    if !equity.is_finite() || equity <= 0.0 || !step.is_finite() || step <= 0.0 {
+        return None;
+    }
+    let risk_quantity = equity * per_trade_risk / distance;
+    let capped = (risk_quantity / step).floor() * step;
+    if !capped.is_finite() || capped <= 0.0 {
+        return None;
+    }
+    Some(quantity.min(capped))
+}
+
 #[cfg(test)]
 mod tests {
     use crate::fingerprint::fnv1a;
@@ -691,5 +803,70 @@ mod tests {
     fn the_provenance_fingerprint_is_stable() {
         assert_eq!(fnv1a(b"abc"), fnv1a(b"abc"));
         assert_ne!(fnv1a(b"abc"), fnv1a(b"abd"));
+    }
+
+    #[test]
+    fn exposure_caps_the_entry_notional() {
+        assert_eq!(super::entry_notional_cap(10_000.0, 10_000.0, 0.5), 5_000.0);
+        assert_eq!(super::entry_notional_cap(5_000.0, 10_000.0, 1.0), 5_000.0);
+    }
+
+    #[test]
+    fn a_wide_stop_reduces_the_risk_quantity() {
+        let cap = super::cap_entry_quantity(
+            Some(10.0),
+            10_000.0,
+            100.0,
+            Some(10.0),
+            quantrule_backtest::intent::StopSpec::AtrMultiple { multiple: 2.0 },
+            0.01,
+            0.0001,
+        );
+        assert_eq!(cap, Some(5.0));
+    }
+
+    #[test]
+    fn minimum_holding_delays_a_strategy_exit() {
+        let exit = quantrule_backtest::strategy::Exit {
+            side: quantrule_backtest::side::Side::Long,
+            bar: quantrule_backtest::strategy::StrategyInput::new(300, 2, 1_700_000_600),
+            reason: quantrule_backtest::strategy::ExitReason::EventCondition,
+        };
+        assert_eq!(
+            super::enforce_min_holding(quantrule_backtest::strategy::Decision::Exit(exit), 1, 3),
+            quantrule_backtest::strategy::Decision::Hold
+        );
+        assert_eq!(
+            super::enforce_min_holding(quantrule_backtest::strategy::Decision::Exit(exit), 3, 3),
+            quantrule_backtest::strategy::Decision::Exit(exit)
+        );
+    }
+
+    #[test]
+    fn a_missing_stop_distance_rejects_the_entry() {
+        let cap = super::cap_entry_quantity(
+            Some(10.0),
+            10_000.0,
+            100.0,
+            None,
+            quantrule_backtest::intent::StopSpec::AtrMultiple { multiple: 2.0 },
+            0.01,
+            0.0001,
+        );
+        assert_eq!(cap, None);
+    }
+
+    #[test]
+    fn a_risk_cap_below_one_step_rejects_the_entry() {
+        let cap = super::cap_entry_quantity(
+            Some(10.0),
+            10_000.0,
+            100.0,
+            Some(1_000.0),
+            quantrule_backtest::intent::StopSpec::AtrMultiple { multiple: 2.0 },
+            0.01,
+            1.0,
+        );
+        assert_eq!(cap, None);
     }
 }

@@ -123,11 +123,11 @@ diagnostic roles, conflicting entry directions, and fold-only signal fields.
 | `sizing.notional` | Positive finite; required for `fixed_notional` |
 | `sizing.fraction` | `(0, 1]`; required for `equity_fraction` |
 | `sizing.quantity_step` | Positive finite |
-| `risk.per_trade_risk` | `(0, 1]` |
+| `risk.per_trade_risk` | `(0, 1]`; `1.0` disables the cap |
 | `risk.max_exposure` | `(0, 1]` |
 | `risk.max_open_positions` | Positive integer |
 | `drawdown.limit` | `(0, 1]`; `action` is `halt` |
-| `rebalance` | `none`, or `{"mode": "bar_interval", "bars": N}` with positive `N` |
+| `rebalance` | `none` in v1; `bar_interval` is refused until resize semantics exist |
 | `constraints` | Strictly ascending by `kind`, no duplicates |
 
 Constraint kinds in v1:
@@ -137,8 +137,7 @@ Constraint kinds in v1:
 | `max_positions_per_instrument` | Positive integer | At most `risk.max_open_positions` |
 | `min_holding_bars` | Positive integer | Minimum execution bars in a position |
 
-`rebalance` and `constraints` are optional, defaulting to `none` and an empty
-list. Initial cash and currency are account-specific run inputs, not pack fields.
+`rebalance` and `constraints` default to `none` and an empty list; initial cash and currency are account-specific run inputs, not pack fields.
 The closed schema rejects `initial_cash`, `currency`, `leverage`, correlation,
 covariance, optimisation and every other statistical or fitted field.
 
@@ -254,9 +253,11 @@ frozen pack state. The full `RunConfig::load_with` cross-field checks run at
 submission and in the model/worker loader. The model service resolves the same
 set before a full model compute, and the worker resolves it once before the
 fold. Run submission records the reference set and the `run:<id>` lineage
-atomically with the run row, and `run lineage` reads it back. The fold materializes strategy, execution, commission, funding,
-sizing, drawdown and position limits; `per_trade_risk`, `max_exposure`,
-`rebalance` and `constraints` are retained in `RunV5` but not applied yet.
+atomically with the run row, and `run lineage` reads it back. The fold applies
+strategy, execution, commission, funding, sizing, drawdown, the single-position
+limit, `per_trade_risk`/`max_exposure` entry caps, and `min_holding_bars`;
+stops/targets are execution-owned. `bar_interval` is refused in v1 because no
+resize model exists.
 
 ## 8. Lifecycle and validation
 

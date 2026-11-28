@@ -18,6 +18,12 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Fixed
+
+- A signal-mode `quantrule.run/v5` now executes the signal artifact it cites. The fold replays market-entry, bracket, and strategy-exit rows; bracket-fill, protective stop/target, and rejected/expired reports are not re-submitted as new orders. A mismatched row/bar fails closed.
+- Portfolio policy packs now apply `per_trade_risk` and `max_exposure` as entry-notional caps and `min_holding_bars` as a strategy-exit delay. Protective stops and targets are execution-owned and are never delayed. `rebalance: bar_interval` is refused in v1 instead of being silently ignored.
+- Current-release documentation names `v1.6.1` as the current tag, and the v1.6.0 verification record marks the pending image signature as an accepted risk rather than a pass.
+
 ## [1.6.1] - 2026-11-28
 
 ### Added

@@ -32,6 +32,9 @@ fn config() -> PortfolioConfig {
         },
         leverage: 1.0,
         max_open_positions: 1,
+        max_exposure: 1.0,
+        per_trade_risk: 1.0,
+        min_holding_bars: 0,
         commission: CommissionConfig::new(0.001, CommissionBase::Equity, CommissionPer::Operation)
             .expect("the commission is valid"),
         funding: FundingConfig::new(0.0001, FundingInterval::H8).expect("the funding is valid"),

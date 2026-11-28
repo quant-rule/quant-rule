@@ -14,4 +14,5 @@ pub mod execution;
 pub mod model;
 pub mod portfolio;
 pub mod qualification;
+mod signal_replay;
 pub mod strategy;

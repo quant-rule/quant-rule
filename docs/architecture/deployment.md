@@ -19,7 +19,7 @@ make up
 under `pki/`, builds the image, starts the stack, waits for health, and prints:
 
 ```text
-QuantRule v1.4.2 ready → http://localhost:8080
+QuantRule v1.6.1 ready → http://localhost:8080
 ```
 
 Stop with `make down`. Delete volumes with `make reset`; it asks for
