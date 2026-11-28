@@ -22,12 +22,14 @@ use serde_json::Value;
 
 use crate::config::read;
 use crate::config::{ConfigError, StrategyConfig};
-use crate::pack::references::{self, parse_model_artifact, parse_signal_artifact};
+use crate::pack::references::{self, parse_model_artifact};
 use crate::pack::{
     ContentReference, ExecutionPack, ExecutionPackPayload, PortfolioPack, PortfolioPackPayload,
-    ReferenceKind, RunReferenceResolver, RunReferences, SignalArtifactHeader, StrategyMode,
-    StrategyPack, StrategyPackPayload,
+    ReferenceKind, RunReferenceResolver, RunReferences, StrategyMode, StrategyPack,
+    StrategyPackPayload,
 };
+use crate::signal::SignalError;
+use crate::signal::artifact::SignalArtifact;
 
 use super::data::DataConfig;
 use super::execution::ExecutionRunConfig;
@@ -52,8 +54,11 @@ pub struct RunV5 {
     pub references: RunReferences,
     /// The validated strategy payload.
     pub strategy: StrategyPackPayload,
-    /// The signal artifact header, present only in signal mode.
-    pub signal_artifact: Option<SignalArtifactHeader>,
+    /// The resolved signal artifact, present only in signal mode.
+    ///
+    /// The fold replays its rows; the header alone is not enough to execute a
+    /// signal-mode run.
+    pub signal_artifact: Option<SignalArtifact>,
     /// The validated portfolio policy payload.
     pub portfolio: PortfolioPackPayload,
     /// The validated execution-simulation payload.
@@ -206,13 +211,13 @@ pub(super) fn resolve(
         fill_timeframe: execution_pack.payload().fill_timeframe(),
     };
     if let Some(signal) = &signal_artifact
-        && signal.timeframe != execution.fill_timeframe
+        && signal.timeframe() != execution.fill_timeframe
     {
         return Err(ConfigError::inconsistent(
             file_name,
             "$.signal_artifact",
             &format!("timeframe {}", execution.fill_timeframe.code()),
-            signal.timeframe.code(),
+            signal.timeframe().code(),
         ));
     }
     let strategy = strategy_pack.payload().strategy().clone();
@@ -339,7 +344,7 @@ fn resolve_signal_artifact(
     strategy_pack: &ContentReference,
     model_artifact: &Option<ContentReference>,
     file: &str,
-) -> Result<SignalArtifactHeader, ConfigError> {
+) -> Result<SignalArtifact, ConfigError> {
     let bytes = crate::pack::references::resolve_bytes(
         resolver,
         ReferenceKind::SignalArtifact,
@@ -347,27 +352,37 @@ fn resolve_signal_artifact(
         file,
         "$.signal_artifact",
     )?;
-    let header = parse_signal_artifact(bytes, file, "$.signal_artifact")?;
-    if header.strategy_pack_id != strategy_pack.hash {
+    let artifact = SignalArtifact::from_stored_bytes(bytes, "$.signal_artifact").map_err(
+        |error| match error {
+            SignalError::Document(error) => error,
+            other => ConfigError::inconsistent(
+                file,
+                "$.signal_artifact",
+                "a canonical signal artifact",
+                &other.to_string(),
+            ),
+        },
+    )?;
+    if artifact.strategy_pack_id() != &strategy_pack.hash {
         return Err(ConfigError::inconsistent(
             file,
             "$.signal_artifact",
             &format!("strategy pack {}", strategy_pack.hash),
-            &header.strategy_pack_id.to_string(),
+            &artifact.strategy_pack_id().to_string(),
         ));
     }
     let Some(model_artifact) = model_artifact else {
         return Err(ConfigError::missing_field(file, "$.model_artifact"));
     };
-    if header.model_artifact_id != model_artifact.hash {
+    if artifact.model_artifact_id() != &model_artifact.hash {
         return Err(ConfigError::inconsistent(
             file,
             "$.signal_artifact",
             &format!("model artifact {}", model_artifact.hash),
-            &header.model_artifact_id.to_string(),
+            &artifact.model_artifact_id().to_string(),
         ));
     }
-    Ok(header)
+    Ok(artifact)
 }
 
 fn strategy_universe(pack: &StrategyPack) -> Option<Vec<String>> {
@@ -385,12 +400,31 @@ fn materialize_portfolio(
     execution: &ExecutionPack,
     file: &str,
 ) -> Result<PortfolioConfig, ConfigError> {
+    if portfolio.payload().rebalance() != crate::pack::RebalanceRule::None {
+        return Err(ConfigError::unsupported(
+            file,
+            "$.portfolio_policy.rebalance",
+            "none",
+            "bar_interval",
+        ));
+    }
     let config = PortfolioConfig {
         initial_cash: account.initial_cash,
         currency: account.currency,
         sizing: portfolio.payload().sizing(),
         leverage: 1.0,
         max_open_positions: portfolio.payload().max_open_positions(),
+        max_exposure: portfolio.payload().max_exposure(),
+        per_trade_risk: portfolio.payload().per_trade_risk(),
+        min_holding_bars: portfolio
+            .payload()
+            .constraints()
+            .iter()
+            .find_map(|constraint| match constraint {
+                crate::pack::PortfolioConstraint::MinHoldingBars(bars) => Some(*bars),
+                crate::pack::PortfolioConstraint::MaxPositionsPerInstrument(_) => None,
+            })
+            .unwrap_or(0),
         commission: execution.payload().commission(),
         funding: execution.payload().funding(),
         max_drawdown: portfolio.payload().drawdown(),

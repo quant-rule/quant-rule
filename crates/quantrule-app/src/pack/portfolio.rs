@@ -35,6 +35,9 @@ pub enum RebalanceRule {
     /// No periodic rebalance; the position changes only on strategy intent.
     None,
     /// Re-evaluate the target position every `bars` execution bars.
+    ///
+    /// Reserved for a future resize model; the v1 parser refuses it rather than
+    /// freezing a rule the fold cannot apply.
     BarInterval {
         /// The positive number of execution bars between rebalances.
         bars: u32,
@@ -548,13 +551,15 @@ fn parse_rebalance(
                     mode,
                 ));
             }
-            let raw = read::u64(
+            // A periodic rebalance has no target-size or resize model in v1.
+            // Refusing it here keeps a frozen policy from declaring a rule the
+            // fold would silently ignore.
+            Err(ConfigError::unsupported(
                 file,
-                &read::child(path, "bars"),
-                read::field(file, path, inner, "bars")?,
-            )?;
-            let bars = positive_u32(file, &read::child(path, "bars"), raw)?;
-            Ok(RebalanceRule::BarInterval { bars })
+                &read::child(path, "mode"),
+                "none",
+                REBALANCE_BAR_INTERVAL,
+            ))
         }
         other => Err(ConfigError::wrong_type(
             file,

@@ -188,10 +188,12 @@ keeps its historical heading and states the prepared version in a tag note.
   backfilled.
 - A correction to a released section is a new release or a dated addendum in the
   next release.
-- The current release section is `1.5.2`; `1.5.0` and `1.5.1` are withdrawn,
-  `1.4.2` is the second release recovery, `1.4.0` and `1.4.1` are withdrawn,
-  `1.3.0` is the stage execution surface, `1.1.0` is the 1.1.0 alignment,
-  `1.0.0` is the desktop release, and `0.9.0` is the distributed platform.
+- The current release section is `1.6.1`; `1.6.0` is the RA + HA edge research
+  platform, `1.5.2` is the Windows fixture recovery, and `1.5.0`/`1.5.1` are
+  withdrawn. `1.4.2` is the second release recovery, `1.4.0` and `1.4.1` are
+  withdrawn, `1.3.0` is the stage execution surface, `1.1.0` is the 1.1.0
+  alignment, `1.0.0` is the desktop release, and `0.9.0` is the distributed
+  platform.
 
 ## 6. Release note template
 ```markdown

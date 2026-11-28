@@ -10,6 +10,11 @@ one signal-mode strategy pack. It records what the alpha would do, not what an
 account did. Execution and portfolio policies are not inputs: the same signal
 bytes are consumed by every execution-simulation and portfolio policy.
 
+The backtest fold replays the rows. A market entry, bracket, or strategy exit
+row becomes an order for the next bar; a bracket fill, protective stop/target,
+or rejected/expired report is not re-submitted. The replay keeps the fold's
+actual position, so a policy cap can suppress an order without inventing a fill.
+
 ## 1. Inputs and rejection
 
 | Input | Rule |
@@ -65,7 +70,7 @@ extension.
 first and last execution-bar UTC dates otherwise. `available_bar_index` is the
 first bar on which the row was knowable. The writer publishes every row on its
 own bar, so the value equals `bar_index`; the reader accepts a later value and
-never an earlier one.
+never an earlier one, while the fold refuses to replay a row before that bar.
 
 ## 3. Row fields
 

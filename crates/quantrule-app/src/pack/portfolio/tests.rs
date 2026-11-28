@@ -95,15 +95,14 @@ fn a_fixed_notional_pack_parses() {
 }
 
 #[test]
-fn a_bar_interval_rebalance_parses() {
+fn a_bar_interval_rebalance_is_refused() {
     let mut value = portfolio();
     value["payload"]["rebalance"] = json!({"mode": "bar_interval", "bars": 4});
-    let pack = PortfolioPack::parse(&value, "pack.json").expect("the pack is valid");
-    assert_eq!(
-        pack.payload().rebalance(),
-        RebalanceRule::BarInterval { bars: 4 }
+    let error = document_error(
+        PortfolioPack::parse(&value, "pack.json").expect_err("v1 has no resize model"),
     );
-    assert_eq!(pack.payload().rebalance().bars(), Some(4));
+    assert_eq!(error.kind(), ConfigErrorKind::Unsupported);
+    assert_eq!(error.path(), "$.payload.rebalance.mode");
 }
 
 #[test]
@@ -111,10 +110,10 @@ fn a_rebalance_rule_is_deterministic_and_validated() {
     let mut value = portfolio();
     value["payload"]["rebalance"] = json!({"mode": "bar_interval", "bars": 0});
     let error = document_error(
-        PortfolioPack::parse(&value, "pack.json").expect_err("zero bars is invalid"),
+        PortfolioPack::parse(&value, "pack.json").expect_err("bar_interval is refused"),
     );
-    assert_eq!(error.kind(), ConfigErrorKind::Range);
-    assert_eq!(error.path(), "$.payload.rebalance.bars");
+    assert_eq!(error.kind(), ConfigErrorKind::Unsupported);
+    assert_eq!(error.path(), "$.payload.rebalance.mode");
 
     let mut value = portfolio();
     value["payload"]["rebalance"] = json!({"mode": "calendar_month", "bars": 1});

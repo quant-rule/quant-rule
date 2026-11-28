@@ -1,6 +1,6 @@
 # Research Artifacts
 
-- Status: The strategy, portfolio and execution-simulation packs (RA-002–RA-004), run-v5 reference, identity and reachability (RA-004/RA-005), pack registry, lineage and retention (RA-006), signal artifact and reference computation (RA-007), seventh strategy service (RA-008), and the additive pack/signal client surface (RA-009) are current in v1.6.1; accepted by [ADR-RA](../adr/2026-11-22/1082-research-artifact-layer.md)
+- Status: The strategy, portfolio and execution-simulation packs (RA-002–RA-004), run-v5 reference, identity and reachability (RA-004/RA-005), pack registry, lineage and retention (RA-006), signal artifact and reference computation (RA-007), seventh strategy service (RA-008), and the additive pack/signal client surface (RA-009) are current in v1.6.1; the next patch adds signal-row replay and portfolio caps; accepted by [ADR-RA](../adr/2026-11-22/1082-research-artifact-layer.md)
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 
@@ -25,41 +25,42 @@ use the pack-freeze lifecycle.
 
 ## 2. Strategy pack
 
-The strategy pack contains the human-owned alpha definition: pack ID, version,
-schema, name and owner; execution and context timeframes; universe constraint;
-mode `signal` or `fold`; entry and exit rules over registered events and states;
-filters and arithmetic parameters; ATR stop, reward-to-risk and time stop;
-validation status and lifecycle.
+The strategy pack contains the human-owned alpha definition: identity, owner,
+timeframes, universe, mode, entry and exit rules over registered events and
+states, ATR stop, reward-to-risk, time stop, and lifecycle. It has no fitted or
+statistical field.
 
-A pack is `draft`, `validated`, `frozen` or `retired`. Freeze is a human decision
-backed by a Quant Validator record; a frozen pack is immutable, a change is a new
-pack.
+A pack is `draft`, `validated`, `frozen` or `retired`; freeze is a human decision
+backed by a Quant Validator record, and a frozen pack never changes.
 
 ## 3. Signal artifact
 
 The signal artifact is the computed output of a model artifact and a signal-mode
-strategy pack. It carries one row per execution bar with `bar_index`,
-`open_time`, the first knowable `available_bar_index`, `action`, `side`,
-`intent`, a stable `reason`, and numeric event and state `evidence`. It carries
-no fill, quantity, fee, cash, equity, P&L, return or edge metric.
+strategy pack: one row per execution bar with bar identity, action, side, intent,
+reason, and numeric evidence. It carries no fill, cash, P&L, return or edge
+metric.
 
 A later bar cannot change an earlier row, and the same model artifact, pack and
 schema produce the same bytes. Signal mode uses a deterministic reference
-position: market entries fill at the next open, a two-sided bracket chooses its
-side at the first boundary, ATR stop/target and the time stop close the reference
-position, and giveback stays fold-mode unless candles become an explicit input.
-The pure computation lives in `quantrule-app::signal`; the original 65-ID
-extraction is dropped, and the strategy service is a stateless adapter over it
-([ADR-STR-003](../adr/2026-11-26/1229-strategy-boundary.md)).
-The contract is [`docs/config/2026-11-22/signal-artifact.md`](../config/2026-11-22/signal-artifact.md).
+position: market entries fill at the next open, a bracket chooses its side at the
+first boundary, ATR stop/target and the time stop close it, and giveback stays
+fold-mode. The fold replays market-entry, bracket and strategy-exit rows as
+orders; bracket-fill, stop/target and rejected/expired reports are not
+re-submitted, so a signal-mode run executes the cited alpha stream rather than
+re-evaluating the pack. The pure computation lives in `quantrule-app::signal`;
+the strategy service is a stateless adapter
+([ADR-STR-003](../adr/2026-11-26/1229-strategy-boundary.md)); contract:
+[`docs/config/2026-11-22/signal-artifact.md`](../config/2026-11-22/signal-artifact.md).
 
 ## 4. Portfolio and execution packs
 
-The portfolio policy pack owns reusable sizing, risk, exposure, maximum positions,
-drawdown action, rebalance and constraint rules. Constraints are a strictly
-ascending, duplicate-free list of closed rule kinds. It does not own initial cash
-or currency; those are account-specific run inputs. Its closed schema contains no
-correlation, covariance, optimisation, fitted or statistical field.
+The portfolio policy pack owns sizing, risk, exposure, maximum positions,
+drawdown and constraints. The fold applies sizing, `max_exposure` and
+`per_trade_risk` as entry caps, the single-position limit, drawdown, and
+`min_holding_bars` as a strategy-exit delay; protective stops/targets are
+execution-owned. `bar_interval` rebalancing is refused in v1 because there is no
+resize model, not silently ignored. The pack owns no cash or currency, and its
+closed schema has no fitted or statistical field.
 
 The execution-simulation pack owns the fill timeframe, the market-next-open order
 and stop-first tie rule, fee and slippage, commission, funding, zero-volume
@@ -83,11 +84,10 @@ The signal artifact must exist before `run submit`; otherwise the run identity
 cannot be known at submission. A fold-mode run without a model artifact computes
 the model; a run that cites one reuses the succeeded model stage byte for byte.
 A new run may cite only a frozen pack: upload and submission refuse a draft,
-validated, or retired pack, while an existing run's lineage stays readable. The
-data service resolves every data-owned reference at upload, the model service
-resolves the set before a full model compute, and the backtest worker resolves it
-once before the fold. Each reader verifies the id and hash; no stage resolves a
-reference per bar.
+validated or retired pack, while an existing run's lineage stays readable. The
+data service resolves data-owned references at upload, the model service resolves
+the set before a full compute, and the worker once before the fold. Each reader
+verifies the id and hash; no stage resolves a reference per bar.
 
 ## 6. Services and flow
 

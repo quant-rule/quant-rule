@@ -62,9 +62,14 @@ or mismatched reference is refused with no run to cancel.
 
 `quantrule run lineage <run_id>` prints the set recorded with the run row: kind,
 id, hash and pack provenance, one reference per line. The set is immutable and
-is the run's input identity, not evidence. The loader checks a signal artifact's
+is the run's input identity and, in signal mode, its executable alpha stream;
+it is not evidence. The loader checks a signal artifact's
 `strategy_pack_id` and `model_artifact_id`, and the worker resolves the set once
-before the fold.
+before the fold. A signal-mode fold replays the signal rows: market entries,
+brackets, and event/time exits become orders for the next bar, while bracket
+fills, protective stops/targets, and rejected/expired reports are not
+re-submitted. The signal artifact is the alpha stream the run executes; the
+strategy pack is not re-evaluated in signal mode.
 
 ## Run identity and canonical digest
 

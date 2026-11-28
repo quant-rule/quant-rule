@@ -501,6 +501,9 @@ impl MarkToMarket {
 ///     },
 ///     leverage: 1.0,
 ///     max_open_positions: 1,
+///     max_exposure: 1.0,
+///     per_trade_risk: 1.0,
+///     min_holding_bars: 0,
 ///     commission: CommissionConfig::new(
 ///         0.001,
 ///         CommissionBase::Equity,
@@ -526,6 +529,24 @@ pub struct PortfolioConfig {
     pub leverage: f64,
     /// The maximum number of open positions; exactly `1` in v1.
     pub max_open_positions: u32,
+    /// The maximum gross entry notional as a fraction of equity, in `(0, 1]`.
+    ///
+    /// The configured sizing is capped by `equity * max_exposure`; the cap is
+    /// applied to the entry notional, never to the position's mark.
+    pub max_exposure: f64,
+    /// The maximum equity fraction risked at the initial stop, in `(0, 1]`.
+    ///
+    /// The fold computes the stop distance from the entry intent and ATR and
+    /// caps the entry quantity so the stop loss cannot exceed this fraction.
+    /// It is a cap, not a second sizing rule: the configured sizing remains the
+    /// primary quantity unless this cap is smaller. `1.0` disables the cap; a
+    /// missing stop distance rejects the entry when the cap is enabled.
+    pub per_trade_risk: f64,
+    /// The minimum number of execution bars a strategy exit must wait.
+    ///
+    /// Protective stop and target exits are owned by execution and are never
+    /// delayed by this field. Zero disables the constraint.
+    pub min_holding_bars: u32,
     /// The commission charged on every fill.
     pub commission: CommissionConfig,
     /// The periodic funding charge.
@@ -560,6 +581,18 @@ impl PortfolioConfig {
         }
         if self.max_open_positions != SUPPORTED_MAX_OPEN_POSITIONS {
             return Err(PortfolioConfigError::UnsupportedPositionLimit);
+        }
+        if !self.max_exposure.is_finite() {
+            return Err(PortfolioConfigError::NonFiniteExposure);
+        }
+        if self.max_exposure <= 0.0 || self.max_exposure > 1.0 {
+            return Err(PortfolioConfigError::ExposureOutOfRange);
+        }
+        if !self.per_trade_risk.is_finite() {
+            return Err(PortfolioConfigError::NonFiniteRisk);
+        }
+        if self.per_trade_risk <= 0.0 || self.per_trade_risk > 1.0 {
+            return Err(PortfolioConfigError::RiskOutOfRange);
         }
 
         Ok(())
@@ -612,6 +645,14 @@ pub enum PortfolioConfigError {
     UnsupportedLeverage,
     /// The open-position limit is not exactly `1`.
     UnsupportedPositionLimit,
+    /// The maximum exposure is not a finite number.
+    NonFiniteExposure,
+    /// The maximum exposure is outside `(0, 1]`.
+    ExposureOutOfRange,
+    /// The per-trade risk is not a finite number.
+    NonFiniteRisk,
+    /// The per-trade risk is outside `(0, 1]`.
+    RiskOutOfRange,
     /// The commission rate is not a finite number.
     NonFiniteCommissionRate,
     /// The commission rate is negative.
@@ -658,6 +699,14 @@ impl fmt::Display for PortfolioConfigError {
             Self::UnsupportedLeverage => write!(formatter, "the leverage must be exactly 1.0"),
             Self::UnsupportedPositionLimit => {
                 write!(formatter, "the maximum open positions must be exactly 1")
+            }
+            Self::NonFiniteExposure => write!(formatter, "the maximum exposure must be finite"),
+            Self::ExposureOutOfRange => {
+                write!(formatter, "the maximum exposure must be in (0, 1]")
+            }
+            Self::NonFiniteRisk => write!(formatter, "the per-trade risk must be finite"),
+            Self::RiskOutOfRange => {
+                write!(formatter, "the per-trade risk must be in (0, 1]")
             }
             Self::NonFiniteCommissionRate => {
                 write!(formatter, "the commission rate must be finite")

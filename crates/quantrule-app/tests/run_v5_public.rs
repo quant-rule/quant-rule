@@ -212,7 +212,7 @@ fn model_artifact_id(manifest: &Value) -> Digest {
 }
 
 fn signal_artifact(strategy: &Digest, model: &Digest) -> Vec<u8> {
-    serde_json::to_vec(&json!({
+    canonical_json(&json!({
         "schema": SIGNAL_ARTIFACT_SCHEMA,
         "strategy_pack_id": strategy,
         "model_artifact_id": model,
@@ -221,7 +221,7 @@ fn signal_artifact(strategy: &Digest, model: &Digest) -> Vec<u8> {
         "period": {"from": "2024-01-01", "to": "2024-12-31"},
         "rows": []
     }))
-    .expect("the signal artifact is JSON")
+    .into_bytes()
 }
 
 #[test]

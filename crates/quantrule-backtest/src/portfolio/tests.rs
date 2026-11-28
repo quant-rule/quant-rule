@@ -26,6 +26,9 @@ fn config() -> PortfolioConfig {
         },
         leverage: 1.0,
         max_open_positions: 1,
+        max_exposure: 1.0,
+        per_trade_risk: 1.0,
+        min_holding_bars: 0,
         commission: commission(),
         funding: funding(),
         max_drawdown: drawdown(),
@@ -682,4 +685,27 @@ fn exit_reasons_have_the_contract_codes() {
     assert_eq!(ExitReason::StrategyExit.code(), "strategy");
     assert_eq!(ExitReason::Stop.code(), "stop");
     assert_eq!(ExitReason::Target.code(), "target");
+}
+
+#[test]
+fn exposure_and_risk_caps_validate() {
+    let mut config = config();
+    config.max_exposure = 0.0;
+    assert_eq!(
+        config.validate(),
+        Err(PortfolioConfigError::ExposureOutOfRange)
+    );
+    config.max_exposure = 1.5;
+    assert_eq!(
+        config.validate(),
+        Err(PortfolioConfigError::ExposureOutOfRange)
+    );
+    config.max_exposure = 1.0;
+    config.per_trade_risk = 0.0;
+    assert_eq!(config.validate(), Err(PortfolioConfigError::RiskOutOfRange));
+    config.per_trade_risk = 1.5;
+    assert_eq!(config.validate(), Err(PortfolioConfigError::RiskOutOfRange));
+    config.per_trade_risk = 1.0;
+    config.min_holding_bars = 3;
+    assert_eq!(config.validate(), Ok(()));
 }

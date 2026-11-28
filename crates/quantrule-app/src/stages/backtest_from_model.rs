@@ -83,7 +83,19 @@ pub fn run_resolved(
     }
     copy_bundle(model, &root.join("model"))?;
     let feed = BundleFeed::new(&bundle, execution);
-    run_stages(config, strategy_config, strategy_config_id, &feed, &root)
+    let signal_rows = config
+        .v5
+        .as_ref()
+        .and_then(|v5| v5.signal_artifact.as_ref())
+        .map(crate::signal::artifact::SignalArtifact::rows);
+    run_stages(
+        config,
+        strategy_config,
+        strategy_config_id,
+        signal_rows,
+        &feed,
+        &root,
+    )
 }
 
 /// Copy a flat model bundle into the run bundle without changing a byte.
