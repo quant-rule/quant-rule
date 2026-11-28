@@ -1,6 +1,6 @@
 # Control Plane — Run Lifecycle
 
-- Status: Current; released as v0.9.0 on 2026-11-15 (prepared as v1.0.0); runtime drain, retries, reconnect, and the HA-013 stage lease/outbox in v1.6.0; approved 2026-11-12
+- Status: Current; released as v0.9.0 on 2026-11-15 (prepared as v1.0.0); runtime drain, retries, reconnect, and the HA-013 stage lease/outbox in v1.6.0; current in v1.6.0; approved 2026-11-12
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-11-12-02`](../adr/2026-11-12/02-two-plane-control-and-data.md)
 - Claim type: Behaviour Claim
