@@ -84,18 +84,22 @@ historical heading and records the prepared version in a tag note.
 | `v1.5.0` | release merge | new 2026-11-21 (withdrawn; Windows CLI gate failed) |
 | `v1.5.1` | release merge | new 2026-11-21 (withdrawn; Windows CLI gate failed) |
 | `v1.5.2` | release merge | new 2026-11-21 (Windows fixture recovery) |
+| `v1.6.0` | `8eaa44c1` | new 2026-11-26 (RA + HA edge research platform) |
+| `v1.6.1` | `f80d3d8b` | new 2026-11-28 (remediation and evidence closure) |
 
 The GitHub release pages follow the current tag names; published asset and image
 names keep their original build versions. The `v1.0.0` desktop release was built
 as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was
 reassigned to the 2026-11-16 release, and its digest is the stable reference.
 
-The current release tag is `v1.6.0` (2026-11-26), the RA + HA edge research
-platform; its note is [`v1.6.0`](2026-11-26/v1.6.0.md). The previous release is
-`v1.5.2` (2026-11-21), the Windows fixture recovery; its note is
-[`v1.5.2`](2026-11-21/v1.5.2.md). `v1.5.0` and `v1.5.1` are
-withdrawn because their Windows CLI gate failed, and their notes record the
-supersession. The previous published release before that is `v1.4.2`, the second
+The current release tag is `v1.6.1` (2026-11-28), the remediation and evidence
+closure; its note is [`v1.6.1`](2026-11-28/v1.6.1.md). The previous release is
+`v1.6.0` (2026-11-26), the RA + HA edge research platform; its note is
+[`v1.6.0`](2026-11-26/v1.6.0.md). The release before that is `v1.5.2`
+(2026-11-21), the Windows fixture recovery; its note is
+[`v1.5.2`](2026-11-21/v1.5.2.md). `v1.5.0` and `v1.5.1` are withdrawn because
+their Windows CLI gate failed, and their notes record the supersession. The
+previous published release before that is `v1.4.2`, the second
 release recovery, whose note is [`v1.4.2`](2026-11-20/v1.4.2.md); `v1.4.1` and
 `v1.4.0` are withdrawn and their notes record the supersession. `v1.3.0` is the
 stage execution surface, `v1.2.0` is the version-alignment release, `v1.1.0` is
@@ -128,7 +132,8 @@ above; the checker fails when the two drift.
   "v1.5.0": "2026-11-21/v1.5.0.md",
   "v1.5.1": "2026-11-21/v1.5.1.md",
   "v1.5.2": "2026-11-21/v1.5.2.md",
-  "v1.6.0": "2026-11-26/v1.6.0.md"
+  "v1.6.0": "2026-11-26/v1.6.0.md",
+  "v1.6.1": "2026-11-28/v1.6.1.md"
 }
 ```
 <!-- current-tags:end -->
