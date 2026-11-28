@@ -1,5 +1,5 @@
 # 15. HA Deployment
-- Status: Current; v1.6.0
+- Status: Current; v1.6.1
 - Audience: operator rendering, bootstrapping, upgrading, and checking the v3 HA profile
 - Boundary: HA-012 owns the descriptor, render, check, jobs, and static tests.
   PLAT-001 owns bootstrap, labels, drift refusal, rolling-update order, the
@@ -171,7 +171,7 @@ labels, encryption, replicas, task images, ports, and task state; `--runtime`
 proves all seven service digests. After the stack is up, `tools/verify.sh`
 submits a v4 and a v5 config; each replica pair must produce one canonical
 digest, and the v5 pair proves pack resolution through the deployed services.
-Read the recorded set with `run lineage <run_id>`. The fast tier is static/golden/fake-probe; the lab proves simulated failure only; the chaos cases are `Simulated HA` at most, and `Real HA` is the operator-only gate. The 1.6.1 candidate single-host 48-hour soak passed with 96 cycles and no failures; HA-22/HA-23, the v3 rolling update, and the second-machine client remain accepted risks.
+Read the recorded set with `run lineage <run_id>`. The fast tier is static/golden/fake-probe; the lab proves simulated failure only; the chaos cases are `Simulated HA` at most, and `Real HA` is the operator-only gate. The v1.6.1 single-host 48-hour soak passed with 96 cycles and no failures; HA-22/HA-23, the v3 rolling update, and the second-machine client remain accepted risks.
 
 ## Failure
 

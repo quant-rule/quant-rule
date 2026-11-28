@@ -1,6 +1,6 @@
 # HTTP API — `quantrule.api/v1`
 
-- Status: Current; released as v1.3.0 on 2026-11-17; current in v1.6.0; the stage routes are part of this contract
+- Status: Current; released as v1.3.0 on 2026-11-17; current in v1.6.1; the stage routes are part of this contract
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 
