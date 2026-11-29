@@ -39,3 +39,6 @@ lab/reference profile because its descriptors still use fixture digests.
 - The agent found that the v3 reference descriptors still use fixture digests;
   the accepted boundary therefore treats v3 as a lab/reference profile, not a
   production deployment.
+- A one-off Python interpreter invocation was used to reformat one JSON record
+  and a no-op probe. It created no `.py` file and is not part of the repository,
+  but it is outside the no-Python convention and was not repeated.
