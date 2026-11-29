@@ -206,6 +206,9 @@ pub(super) fn manifest(
 }
 
 /// The next two-digit sequence for a tier and date.
+///
+/// Archived records are counted too: an id is assigned once and must not be
+/// reissued merely because its record left the active list.
 pub(super) async fn next_id(
     store: &dyn ImprovementStore,
     profile: &ProfileId,
@@ -214,7 +217,7 @@ pub(super) async fn next_id(
 ) -> Result<String, ApiFailure> {
     let prefix = format!("{}-{date}-", tier.id_prefix());
     let rows = store
-        .list(profile.clone(), 1_000)
+        .list_including_archived(profile.clone(), 1_000)
         .await
         .map_err(store_failure)?;
     let max = rows

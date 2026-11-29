@@ -16,7 +16,7 @@ use super::{
     date_of, ensure_partition_window, load, manifest, next_id, now, parse_state, parse_tier,
     refresh_digest, require_coupled, store, store_failure, validation_failure,
 };
-use crate::research::{ResearchArchiveOutcome, ResearchEraseOutcome};
+use crate::research::{ImprovementStore, ResearchArchiveOutcome, ResearchEraseOutcome};
 use crate::routes::runs::{submit_validated_pipeline, validated_config};
 use crate::routes::{ApiFailure, data_failure, failure, request_profile};
 use crate::runs::DatasetReferenceRelease;
@@ -100,26 +100,20 @@ pub(crate) async fn create(
                 };
                 return Ok((status, Json(outcome.record().clone())));
             }
-            Err(error) if error.to_string().contains("already") => {
-                release_failed_reference(
-                    &state,
-                    data.as_ref(),
-                    profile.clone(),
-                    request.data_version.clone(),
-                    reference_id,
-                )
-                .await;
-                continue;
-            }
             Err(error) => {
-                release_failed_reference(
+                release_unowned_reference(
                     &state,
+                    store.as_ref(),
                     data.as_ref(),
-                    profile,
-                    request.data_version.clone(),
+                    &profile,
+                    &improvement_id,
+                    &request.data_version,
                     reference_id,
                 )
                 .await;
+                if error.is_id_conflict() {
+                    continue;
+                }
                 return Err(store_failure(error));
             }
         }
@@ -356,6 +350,46 @@ pub(crate) async fn erase(
             ErrorCode::HistoryProtected,
             "a decided research record is evidence and cannot be erased",
         )),
+    }
+}
+
+/// Release the reference registered by a failed create unless a record owns it.
+///
+/// The id is allocated before the record exists, so a create error can report a
+/// concurrent create or an archived record with the same id rather than this
+/// attempt. A record that names the same dataset owns the reference and must
+/// keep it. A record that names another dataset, or no record at all, leaves
+/// the reference with this attempt, so it is released. When the record cannot
+/// be read, the reference is kept: a leaked reference blocks a dataset erase,
+/// while deleting a live one loses the record's input.
+async fn release_unowned_reference(
+    state: &EvidenceState,
+    store: &dyn ImprovementStore,
+    data: &dyn DataClient,
+    profile: &ProfileId,
+    improvement_id: &str,
+    data_version: &Digest,
+    reference_id: String,
+) {
+    match store.get(profile.clone(), improvement_id.to_owned()).await {
+        Ok(Some(existing)) if existing.manifest.data_version == *data_version => {}
+        Ok(_) => {
+            release_failed_reference(
+                state,
+                data,
+                profile.clone(),
+                data_version.clone(),
+                reference_id,
+            )
+            .await;
+        }
+        Err(error) => {
+            tracing::warn!(
+                %error,
+                improvement_id,
+                "the failed create's record could not be read; keeping its dataset reference"
+            );
+        }
     }
 }
 

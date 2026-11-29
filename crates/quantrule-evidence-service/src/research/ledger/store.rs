@@ -10,6 +10,24 @@ use quantrule_runtime::adapters::BoxFuture;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImprovementStoreError(pub String);
 
+impl ImprovementStoreError {
+    /// The message for an improvement id that already names another manifest.
+    const ID_CONFLICT: &'static str = "the improvement id already names another manifest";
+
+    /// The error for an improvement id that already names another manifest.
+    #[must_use]
+    pub fn id_conflict() -> Self {
+        Self(Self::ID_CONFLICT.to_owned())
+    }
+
+    /// Whether this error reports an improvement id that already names another
+    /// manifest.
+    #[must_use]
+    pub fn is_id_conflict(&self) -> bool {
+        self.0 == Self::ID_CONFLICT
+    }
+}
+
 impl std::fmt::Display for ImprovementStoreError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter.write_str(&self.0)

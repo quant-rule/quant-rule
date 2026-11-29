@@ -56,9 +56,7 @@ impl ImprovementStore for MemoryImprovementStore {
                 if existing.manifest == manifest {
                     return Ok(CreateOutcome::Existing(existing.clone()));
                 }
-                return Err(ImprovementStoreError(
-                    "the improvement id already names another manifest".to_owned(),
-                ));
+                return Err(ImprovementStoreError::id_conflict());
             }
             let detail = detail(&manifest, created_at);
             state.runs.insert(key, detail.clone());

@@ -91,9 +91,7 @@ impl ImprovementStore for PgImprovementStore {
             } else if existing.manifest == manifest {
                 Ok(CreateOutcome::Existing(existing))
             } else {
-                Err(ImprovementStoreError(
-                    "the improvement id already names another manifest".to_owned(),
-                ))
+                Err(ImprovementStoreError::id_conflict())
             }
         })
     }
