@@ -3,14 +3,10 @@
 mod common;
 mod research_routes_support;
 
-use std::sync::Arc;
-
 use axum::http::{Method, StatusCode};
 use common::body_bytes;
 use quantrule_api::{ImprovementPartition, ImprovementRunDetail, ImprovementTier};
-use quantrule_evidence_service::research::MemoryImprovementStore;
-use research_routes_support::racing_store::RacingStore;
-use research_routes_support::{create, create_body, harness, harness_with_store, profile, send};
+use research_routes_support::{create, create_body, harness, profile, send};
 
 #[tokio::test]
 async fn an_archived_id_is_not_reused_and_keeps_its_dataset_reference() {
@@ -65,9 +61,7 @@ async fn an_archived_id_is_not_reused_and_keeps_its_dataset_reference() {
 
 #[tokio::test]
 async fn concurrent_creates_keep_both_dataset_references() {
-    let inner = Arc::new(MemoryImprovementStore::default());
-    let racing = Arc::new(RacingStore::new(inner.clone()));
-    let harness = harness_with_store(inner, racing);
+    let harness = harness();
 
     let mut second_body = create_body(ImprovementTier::Model, ImprovementPartition::ModelDev);
     second_body["hypothesis"] = serde_json::json!("the concurrent hypothesis holds");

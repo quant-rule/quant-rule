@@ -90,6 +90,11 @@ pub fn available() -> Vec<Migration> {
             name: "stage-lease-outbox",
             sql: include_str!("../migrations/0022_stage_lease_outbox.sql"),
         },
+        Migration {
+            version: 23,
+            name: "research-id-sequences",
+            sql: include_str!("../migrations/0023_research_id_sequences.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -132,7 +137,7 @@ mod tests {
         let pending = plan(&applied, &available).expect("plan");
         assert_eq!(
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
-            vec![4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+            vec![4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
         );
     }
 
@@ -155,7 +160,7 @@ mod tests {
             .collect();
         assert_eq!(
             versions,
-            vec![2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]
+            vec![2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
         );
     }
 
@@ -192,6 +197,30 @@ mod tests {
         assert!(
             migration.sql.contains("CREATE SCHEMA IF NOT EXISTS stage"),
             "migration 14 must create the stage schema"
+        );
+    }
+
+    #[test]
+
+    fn the_research_id_sequences_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 23)
+            .expect("migration 23");
+        assert_eq!(migration.name, "research-id-sequences");
+        for table in [
+            "research.improvement_id_sequences",
+            "research.improvement_id_tombstones",
+        ] {
+            assert!(
+                migration.sql.contains(table),
+                "migration 23 must create {table}"
+            );
+        }
+        assert!(
+            migration.sql.contains("research.retention_events"),
+            "migration 23 must seed from erased ids"
         );
     }
 

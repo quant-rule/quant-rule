@@ -1,6 +1,6 @@
 //! The in-memory research ledger, for tests and a local process.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
 use quantrule_api::{
@@ -28,6 +28,8 @@ struct MemoryState {
     baselines: BTreeMap<(String, String), BaselineRecord>,
     invalidations: BTreeMap<(String, String), InvalidationRecord>,
     archived: BTreeMap<(String, String), String>,
+    sequences: BTreeMap<(String, String, String), u32>,
+    tombstones: BTreeSet<(String, String)>,
 }
 
 fn lock(
@@ -61,6 +63,46 @@ impl ImprovementStore for MemoryImprovementStore {
             let detail = detail(&manifest, created_at);
             state.runs.insert(key, detail.clone());
             Ok(CreateOutcome::Created(detail))
+        })
+    }
+
+    fn allocate_improvement_sequence(
+        &self,
+        profile: ProfileId,
+        tier: ImprovementTier,
+        date: String,
+    ) -> BoxFuture<Result<u32, ImprovementStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            let mut state = lock(&inner)?;
+            let key = (profile.as_str().to_owned(), tier.as_str().to_owned(), date);
+            if !state.sequences.contains_key(&key) {
+                let prefix = format!("{}-{}-", tier.id_prefix(), key.2);
+                let existing = state
+                    .runs
+                    .keys()
+                    .filter(|(owner, _)| owner == profile.as_str())
+                    .filter_map(|(_, id)| id.strip_prefix(&prefix))
+                    .filter_map(|sequence| sequence.parse::<u32>().ok())
+                    .max()
+                    .unwrap_or(0);
+                let tombstoned = state
+                    .tombstones
+                    .iter()
+                    .filter(|(owner, _)| owner == profile.as_str())
+                    .filter_map(|(_, id)| id.strip_prefix(&prefix))
+                    .filter_map(|sequence| sequence.parse::<u32>().ok())
+                    .max()
+                    .unwrap_or(0);
+                state
+                    .sequences
+                    .insert(key.clone(), existing.max(tombstoned));
+            }
+            let next = state.sequences.get_mut(&key).ok_or_else(|| {
+                ImprovementStoreError("the research sequence was not seeded".to_owned())
+            })?;
+            *next = next.saturating_add(1);
+            Ok(*next)
         })
     }
 
@@ -368,6 +410,7 @@ impl ImprovementStore for MemoryImprovementStore {
             if record.state == ImprovementRunState::Decided {
                 return Ok(ResearchEraseOutcome::Protected);
             }
+            state.tombstones.insert(key.clone());
             state.runs.remove(&key);
             state.archived.remove(&key);
             Ok(ResearchEraseOutcome::Erased(ResearchEraseReceipt {

@@ -9,7 +9,8 @@
 
 use quantrule_api::{
     BaselineRecord, Digest, ImprovementDecision, ImprovementManifest, ImprovementRunDetail,
-    ImprovementRunState, ImprovementRunSummary, InvalidationRecord, ProfileId, RunId,
+    ImprovementRunState, ImprovementRunSummary, ImprovementTier, InvalidationRecord, ProfileId,
+    RunId,
 };
 use quantrule_runtime::adapters::BoxFuture;
 use sqlx::PgPool;
@@ -93,6 +94,49 @@ impl ImprovementStore for PgImprovementStore {
             } else {
                 Err(ImprovementStoreError::id_conflict())
             }
+        })
+    }
+
+    fn allocate_improvement_sequence(
+        &self,
+        profile: ProfileId,
+        tier: ImprovementTier,
+        date: String,
+    ) -> BoxFuture<Result<u32, ImprovementStoreError>> {
+        let pool = self.pool.clone();
+        Box::pin(async move {
+            let (next,): (i32,) = sqlx::query_as(
+                r"INSERT INTO research.improvement_id_sequences
+                      (profile_id, tier, id_date, next_value)
+                  SELECT $1, $2, $3::date,
+                         COALESCE((
+                             SELECT max((substring(improvement_id from '(\d{2})$'))::integer) + 1
+                               FROM (
+                                   SELECT improvement_id
+                                     FROM research.improvement_runs
+                                    WHERE profile_id = $1
+                                      AND improvement_id LIKE $4 || '-' || $3 || '-%'
+                                   UNION ALL
+                                   SELECT improvement_id
+                                     FROM research.improvement_id_tombstones
+                                    WHERE profile_id = $1
+                                      AND improvement_id LIKE $4 || '-' || $3 || '-%'
+                               ) ids
+                         ), 1)
+                  ON CONFLICT (profile_id, tier, id_date)
+                  DO UPDATE SET next_value = research.improvement_id_sequences.next_value + 1
+                  RETURNING next_value",
+            )
+            .bind(profile.as_str())
+            .bind(tier.as_str())
+            .bind(&date)
+            .bind(tier.id_prefix())
+            .fetch_one(&pool)
+            .await
+            .map_err(|error| ImprovementStoreError(error.to_string()))?;
+            u32::try_from(next).map_err(|_| {
+                ImprovementStoreError("the research sequence is not a valid value".to_owned())
+            })
         })
     }
 
@@ -587,12 +631,38 @@ impl ImprovementStore for PgImprovementStore {
                     .map_err(|error| ImprovementStoreError(error.to_string()))?;
                 return Ok(ResearchEraseOutcome::Protected);
             }
+            let manifest: ImprovementManifest =
+                serde_json::from_str(&manifest).map_err(|error| {
+                    ImprovementStoreError(format!(
+                        "a stored research manifest is malformed: {error}"
+                    ))
+                })?;
+            let id_date = manifest
+                .created_utc
+                .get(..10)
+                .map(ToOwned::to_owned)
+                .ok_or_else(|| {
+                    ImprovementStoreError("a research manifest has no creation date".to_owned())
+                })?;
             sqlx::query(
                 "DELETE FROM research.improvement_runs
                   WHERE profile_id = $1 AND improvement_id = $2",
             )
             .bind(profile.as_str())
             .bind(&improvement_id)
+            .execute(&mut *transaction)
+            .await
+            .map_err(|error| ImprovementStoreError(error.to_string()))?;
+            sqlx::query(
+                "INSERT INTO research.improvement_id_tombstones
+                     (profile_id, improvement_id, tier, id_date)
+                 VALUES ($1, $2, $3, $4::date)
+                 ON CONFLICT (profile_id, improvement_id) DO NOTHING",
+            )
+            .bind(profile.as_str())
+            .bind(&improvement_id)
+            .bind(manifest.tier.as_str())
+            .bind(&id_date)
             .execute(&mut *transaction)
             .await
             .map_err(|error| ImprovementStoreError(error.to_string()))?;
@@ -610,12 +680,6 @@ impl ImprovementStore for PgImprovementStore {
                 .commit()
                 .await
                 .map_err(|error| ImprovementStoreError(error.to_string()))?;
-            let manifest: ImprovementManifest =
-                serde_json::from_str(&manifest).map_err(|error| {
-                    ImprovementStoreError(format!(
-                        "a stored research manifest is malformed: {error}"
-                    ))
-                })?;
             Ok(ResearchEraseOutcome::Erased(ResearchEraseReceipt {
                 improvement_id,
                 data_version: manifest.data_version,

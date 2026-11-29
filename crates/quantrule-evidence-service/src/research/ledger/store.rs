@@ -2,7 +2,7 @@
 
 use quantrule_api::{
     BaselineRecord, Digest, ImprovementDecision, ImprovementManifest, ImprovementRunDetail,
-    ImprovementRunSummary, InvalidationRecord, ProfileId, RunId,
+    ImprovementRunSummary, ImprovementTier, InvalidationRecord, ProfileId, RunId,
 };
 use quantrule_runtime::adapters::BoxFuture;
 
@@ -129,6 +129,18 @@ pub trait ImprovementStore: Send + Sync {
         manifest: ImprovementManifest,
         created_at: String,
     ) -> BoxFuture<Result<CreateOutcome, ImprovementStoreError>>;
+
+    /// Allocate the next two-digit sequence for a tier and date.
+    ///
+    /// The allocation is atomic and monotonic per profile, tier, and date. A
+    /// sequence that was allocated is never returned again, even after its
+    /// record is archived or erased.
+    fn allocate_improvement_sequence(
+        &self,
+        profile: ProfileId,
+        tier: ImprovementTier,
+        date: String,
+    ) -> BoxFuture<Result<u32, ImprovementStoreError>>;
 
     /// Link one pipeline run once and move the record to `submitted`.
     ///

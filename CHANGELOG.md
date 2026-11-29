@@ -26,6 +26,9 @@ history is in Git and the pull requests.
 - A failed or concurrent `research create` no longer releases the dataset
   reference held by an existing or competing research record, and an archived
   research id is no longer reused when the next id is allocated.
+- Research ids are now allocated from a monotonic per-profile/tier/date
+  sequence, and erased ids are kept as append-only tombstones, so an archived or
+  erased id is never reissued.
 
 ## [1.6.3] - 2026-11-29
 

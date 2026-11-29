@@ -267,6 +267,16 @@ pub async fn ledger_conformance(store: &dyn ImprovementStore, owner: &ProfileId)
             .iter()
             .all(|row| row.state == ImprovementRunState::Decided)
     );
+
+    let next = store
+        .allocate_improvement_sequence(
+            owner.clone(),
+            ImprovementTier::Model,
+            "2026-11-17".to_owned(),
+        )
+        .await
+        .expect("the next sequence");
+    assert_eq!(next, 3, "the allocator starts above the existing ids");
 }
 
 /// Two baselines on one date: the later `created_at` must be first.
