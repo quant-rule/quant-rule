@@ -18,7 +18,7 @@ writer.
 |---|---|
 | `crates/quantrule-data-service/src/catalog.rs` | `DatasetCatalog`, `DatasetInsert`, `ObjectGuard`, the memory catalog |
 | `crates/quantrule-data-service/src/postgres.rs` | Postgres dataset and config stores, object guard, row locks |
-| `crates/quantrule-data-service/src/routes.rs` | upload, inspect, archive, erase, and dataset reference routes |
+| `crates/quantrule-data-service/src/routes/` | one module per resource: datasets, configs, inspect, and references |
 | `crates/quantrule-data-service/src/upload.rs` | bounded upload spool |
 | `crates/quantrule-data-service/src/ingest.rs` | CSV to canonical candle bytes and `data_version` |
 | `crates/quantrule-data-service/src/packs/` | pack parse, routes, memory registry, Postgres registry |

@@ -58,7 +58,7 @@ cannot read a strategy, write a run, publish to the queue, or compute a model.
 | Crate | Read first |
 |---|---|
 | `quantrule-gateway` | `src/server/routes.rs` for the route table, `src/server/proxy/` for one module per upstream, `src/server/probe.rs` for health; `src/signal_proxy.rs` for the rewritten create; `src/profile/` for `gateway.profiles`; `src/static_files.rs` for the SPA |
-| `quantrule-data-service` | `src/routes.rs`, `src/ingest.rs`, `src/catalog.rs`, `src/packs/`, `src/artifacts/`, `src/postgres.rs` |
+| `quantrule-data-service` | `src/routes/` for one module per resource, `src/ingest.rs`, `src/catalog.rs`, `src/packs/`, `src/artifacts/`, `src/postgres.rs` |
 | `quantrule-model-service` | `src/routes.rs`, `src/bundle.rs`, `src/state.rs` |
 | `quantrule-backtest-service` | `src/backtest/worker.rs`, `src/backtest/workspace.rs`, `src/backtest/retry.rs`, `src/stage/` |
 | `quantrule-evidence-service` | `src/state.rs`, `src/postgres.rs`, `src/migrations.rs`, `src/leader.rs`, `src/postgres_leader.rs`, `src/postgres_finalize.rs`, `src/lineage.rs`, `src/outbox.rs`, `src/releases.rs`, `src/reconcile.rs`, `src/stage/` |
@@ -75,7 +75,7 @@ cannot read a strategy, write a run, publish to the queue, or compute a model.
 | Endpoint | `gateway/src/server/routes.rs`, or `gateway/src/signal_proxy.rs` for a rewritten internal route | owner service, `quantrule-api`, `http-api.md`, client store, test |
 | Service responsibility | the owning `*-service` crate | `services.md`, `service_boundary.rs` |
 | Migration | the owning service's `src/migrations.rs` and `migrations/*.sql` | `deploy/postgres/migration-ledger.json`, [`migrations.md`](migrations.md) |
-| Dataset upload or erase | `data-service/src/routes.rs`, `catalog.rs`, `postgres.rs`; migration `0009_object_indexes.sql` | [`data-active-active.md`](data-active-active.md), object guard and concurrency test |
+| Dataset upload or erase | `data-service/src/routes/datasets.rs`, `catalog.rs`, `postgres.rs`; migration `0009_object_indexes.sql` | [`data-active-active.md`](data-active-active.md), object guard and concurrency test |
 | Worker behaviour | `backtest-service/src/backtest/worker.rs` | `control-plane.md`, retry test |
 | Stage endpoint | `evidence-service/src/stage/` | `gateway/src/server/routes.rs`, `quantrule-api`, `stage-surface.md`, test |
 | Stage execution | `backtest-service/src/stage/` | `quantrule-service-api`, retention, no-partial-publish test |
