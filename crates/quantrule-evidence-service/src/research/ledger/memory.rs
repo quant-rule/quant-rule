@@ -172,7 +172,7 @@ impl ImprovementStore for MemoryImprovementStore {
                 decision,
                 note,
                 decided_at,
-                baseline,
+                mut baseline,
                 invalidation,
             } = write;
             if note.trim().is_empty() {
@@ -219,6 +219,9 @@ impl ImprovementStore for MemoryImprovementStore {
                         "the invalidation id already exists".to_owned(),
                     ));
                 }
+            }
+            if let Some(record) = baseline.as_mut() {
+                record.supersedes = current_baseline_id(&state, &profile, record.tier);
             }
             let record = {
                 let record = state.runs.get_mut(&key).ok_or_else(|| {
@@ -530,6 +533,23 @@ impl ImprovementStore for MemoryImprovementStore {
     }
 }
 
+fn current_baseline_id(
+    state: &MemoryState,
+    profile: &ProfileId,
+    tier: ImprovementTier,
+) -> Option<String> {
+    state
+        .baselines
+        .iter()
+        .filter(|((owner, _), row)| owner == profile.as_str() && row.tier == tier)
+        .find(|(_, row)| {
+            !state.baselines.values().any(|other| {
+                other.tier == tier && other.supersedes.as_deref() == Some(row.baseline_id.as_str())
+            })
+        })
+        .map(|(_, row)| row.baseline_id.clone())
+}
+
 fn detail(manifest: &ImprovementManifest, created_at: String) -> ImprovementRunDetail {
     ImprovementRunDetail {
         improvement_id: manifest.improvement_id.clone(),
@@ -553,18 +573,21 @@ pub fn seeded_baselines() -> Vec<BaselineRecord> {
         (
             "MODEL-2026-11-04-04..05",
             "1m, 4 ATR over 20 bars, BTCUSD/ETHUSD/XAUUSD; dev and validation pass",
+            None,
         ),
         (
             "MODEL-2026-11-04-06..07",
             "1m, 5-bar compression range, next-bar boundary touch; dev and validation pass; second use of model_validation disclosed",
+            Some("MODEL-2026-11-04-04..05"),
         ),
         (
             "MODEL-2026-11-04-10..11",
             "5m fresh-onset range; dev and validation pass; third use of model_validation disclosed",
+            Some("MODEL-2026-11-04-06..07"),
         ),
     ]
     .into_iter()
-    .map(|(id, scope)| BaselineRecord {
+    .map(|(id, scope, supersedes)| BaselineRecord {
         baseline_id: id.to_owned(),
         tier: ImprovementTier::Model,
         run_id: Some(id.to_owned()),
@@ -572,7 +595,7 @@ pub fn seeded_baselines() -> Vec<BaselineRecord> {
         accepted_by: "Human".to_owned(),
         accepted_on: "2026-11-04".to_owned(),
         scope: scope.to_owned(),
-        supersedes: None,
+        supersedes: supersedes.map(str::to_owned),
         created_at: "2026-11-04T00:00:00Z".to_owned(),
     })
     .collect()

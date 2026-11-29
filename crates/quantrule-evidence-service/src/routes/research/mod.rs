@@ -15,8 +15,8 @@ use std::sync::Arc;
 use axum::Router;
 use axum::routing::{get, post};
 use quantrule_api::{
-    Digest, ErrorCode, ImprovementManifest, ImprovementPartition, ImprovementRunDetail,
-    ImprovementRunState, ImprovementTier, ProfileId, RunId, RunState,
+    BaselineRecord, Digest, ErrorCode, ImprovementManifest, ImprovementPartition,
+    ImprovementRunDetail, ImprovementRunState, ImprovementTier, ProfileId, RunId, RunState,
 };
 use quantrule_runtime::clock;
 use quantrule_service_api::{ConfigBundle, DatasetObject, RunRecord};
@@ -203,6 +203,18 @@ pub(super) fn manifest(
         command: Some("run submit".to_owned()),
         analytics: request.analytics,
     }
+}
+
+/// The accepted baseline for one tier that no later row supersedes.
+pub(super) fn current_baseline(
+    rows: &[BaselineRecord],
+    tier: ImprovementTier,
+) -> Option<&BaselineRecord> {
+    rows.iter().filter(|row| row.tier == tier).find(|row| {
+        !rows.iter().any(|other| {
+            other.tier == row.tier && other.supersedes.as_deref() == Some(row.baseline_id.as_str())
+        })
+    })
 }
 
 /// Allocate the next two-digit sequence for a tier and date.

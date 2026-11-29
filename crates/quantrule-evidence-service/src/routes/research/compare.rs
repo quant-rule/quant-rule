@@ -11,7 +11,10 @@ use quantrule_service_api::RunRecord;
 use serde::Deserialize;
 use serde_json::Value;
 
-use super::{artifact_json, linked_run, load, parse_run_id, refresh_digest, store, store_failure};
+use super::{
+    artifact_json, current_baseline, linked_run, load, parse_run_id, refresh_digest, store,
+    store_failure,
+};
 use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
 
@@ -78,17 +81,17 @@ pub(crate) async fn compare(
     let requested = query.baseline.or(detail.manifest.baseline.clone());
     let baseline = match requested {
         Some(id) => baselines
-            .into_iter()
+            .iter()
             .find(|row| row.baseline_id == id)
+            .cloned()
             .ok_or_else(|| {
                 failure(
                     ErrorCode::ResearchNotFound,
                     format!("baseline {id} is unknown"),
                 )
             })?,
-        None => baselines
-            .into_iter()
-            .find(|row| row.tier == detail.manifest.tier)
+        None => current_baseline(&baselines, detail.manifest.tier)
+            .cloned()
             .ok_or_else(|| {
                 failure(
                     ErrorCode::ResearchNotFound,
