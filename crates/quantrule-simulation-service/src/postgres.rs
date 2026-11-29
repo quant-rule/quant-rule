@@ -35,6 +35,7 @@ impl PgSimulationStore {
 
 const RUN_COLUMNS: &str = "
     r.sim_id, r.premise, r.bundle, r.inputs, r.inputs_digest, r.seed, r.criteria,
+    r.data_version, r.model_version, r.registry_version, r.partition,
     r.window_spec::text AS window_spec,
     r.oracle_spec::text AS oracle_spec,
     r.check_config::text AS check_config,
@@ -128,6 +129,10 @@ fn run_from_row(row: &sqlx::postgres::PgRow) -> Result<RunRecord, StoreError> {
         .map_err(|error| invalid(format!("the stored inputs digest is malformed: {error}")))?,
         seed: unsigned(row.try_get("seed").map_err(backend)?, "seed")?,
         criteria: row.try_get("criteria").map_err(backend)?,
+        data_version: row.try_get("data_version").map_err(backend)?,
+        model_version: row.try_get("model_version").map_err(backend)?,
+        registry_version: row.try_get("registry_version").map_err(backend)?,
+        partition: row.try_get("partition").map_err(backend)?,
         window_spec,
         oracle_spec,
         check_config,
@@ -301,9 +306,10 @@ impl SimulationStore for PgSimulationStore {
             sqlx::query(
                 "INSERT INTO simulation.runs
                      (sim_id, profile_id, premise, bundle, inputs, inputs_digest, seed,
-                      criteria, window_spec, oracle_spec, check_config, status, created_at)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, $10::jsonb,
-                         $11::jsonb, 'draft', $12::timestamptz)
+                      criteria, data_version, model_version, registry_version, partition,
+                      window_spec, oracle_spec, check_config, status, created_at)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
+                         $13::jsonb, $14::jsonb, $15::jsonb, 'draft', $16::timestamptz)
                  ON CONFLICT (sim_id) DO NOTHING",
             )
             .bind(&run.sim_id)
@@ -314,6 +320,10 @@ impl SimulationStore for PgSimulationStore {
             .bind(run.inputs_digest.to_string())
             .bind(i64::try_from(run.seed).map_err(|_| invalid("the seed does not fit"))?)
             .bind(&run.criteria)
+            .bind(&run.data_version)
+            .bind(&run.model_version)
+            .bind(&run.registry_version)
+            .bind(&run.partition)
             .bind(window_spec)
             .bind(oracle_spec)
             .bind(check_config)

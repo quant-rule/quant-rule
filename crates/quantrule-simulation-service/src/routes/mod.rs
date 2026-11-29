@@ -194,6 +194,8 @@ pub(crate) fn bundle_failure(error: BundleError) -> ApiFailure {
         }
         BundleError::Unavailable => failure(ErrorCode::ServiceUnavailable, error.to_string()),
         BundleError::Malformed(message) => failure(ErrorCode::SimulationMarkInvalid, message),
-        BundleError::Empty => failure(ErrorCode::SimulationMarkInvalid, error.to_string()),
+        BundleError::MissingIdentity(_) | BundleError::Empty => {
+            failure(ErrorCode::SimulationMarkInvalid, error.to_string())
+        }
     }
 }

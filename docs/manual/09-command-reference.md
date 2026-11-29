@@ -117,7 +117,9 @@ set.
 | `simulation decide` | `simulation decide <sim_id> <test\|refine\|stop> [--note <text>]` | simulation id, decision | `--note` | Decision record | `simulation.not_found`, `simulation.locked` | Simulation run → decision | `quantrule simulation decide <sim_id> test --note "the rule is testable"` |
 
 A simulation bundle is a `simulation-<timeframe>.json` artifact from a model
-stage; `stage show` prints its `sha256`, and that digest is `--bundle`. Choose a
+stage; `stage show` prints its `sha256`, and that digest is `--bundle`. The
+bundle must name model `M1.3` and registry `2026-11-10.2`, and its coverage must
+stay inside `strategy_dev` 2018–2022; create refuses anything else. Choose a
 timeframe with at least the default 400-bar window (the 1m bundle for the
 verify-mini data), or record a smaller `window_bars` in the criteria JSON. Both
 clients send the context `inputs`; the same text produces the same

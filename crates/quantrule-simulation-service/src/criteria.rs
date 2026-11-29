@@ -38,6 +38,21 @@ pub const DEFAULT_CONFIRMATION_BARS: usize = 1;
 /// The default round-trip cost proxy, in basis points.
 pub const DEFAULT_COST_BPS: f64 = 6.0;
 
+/// The declared simulation partition.
+pub const SIMULATION_PARTITION: &str = "strategy_dev";
+/// The first label date.
+pub const LABEL_FROM: &str = "2018-01-01";
+/// The last label date.
+pub const LABEL_TO: &str = "2019-12-31";
+/// The first check date.
+pub const CHECK_FROM: &str = "2020-01-01";
+/// The last check date.
+pub const CHECK_TO: &str = "2022-12-31";
+/// The model identity the simulation workflow accepts.
+pub const ENTRY_MODEL_VERSION: &str = "M1.3";
+/// The registry identity the simulation workflow accepts.
+pub const ENTRY_REGISTRY_VERSION: &str = "2026-11-10.2";
+
 /// Why a criteria document or a resolved parameter is unusable.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CriteriaError {
@@ -51,6 +66,8 @@ pub enum CriteriaError {
     Check(String),
     /// A date is not an ISO UTC date.
     Date(String),
+    /// The bundle identity is not the simulation entry condition.
+    Identity(String),
     /// The bundle publishes no event code to select on.
     NoEvents,
     /// The named indicator panel is unknown.
@@ -65,6 +82,7 @@ impl std::fmt::Display for CriteriaError {
             Self::Oracle(message) => formatter.write_str(message),
             Self::Check(message) => formatter.write_str(message),
             Self::Date(message) => formatter.write_str(message),
+            Self::Identity(message) => formatter.write_str(message),
             Self::NoEvents => formatter.write_str("the bundle publishes no event code"),
             Self::Panel(value) => write!(formatter, "the panel {value:?} is not rsi, rvol, or adx"),
         }
@@ -183,8 +201,22 @@ impl Criteria {
         if codes.is_empty() {
             return Err(CriteriaError::NoEvents);
         }
-        let from_ts = window.from.as_deref().map(parse_date).transpose()?;
-        let to_ts = window.to.as_deref().map(parse_date).transpose()?;
+        let from_ts = match window.from.as_deref() {
+            Some(value) => parse_date(value)?,
+            None => partition_start(LABEL_FROM)?,
+        };
+        let to_ts = match window.to.as_deref() {
+            Some(value) => parse_date(value)?,
+            None => partition_end(LABEL_TO)?,
+        };
+        ensure_within(
+            "label",
+            from_ts,
+            to_ts,
+            LABEL_FROM,
+            LABEL_TO,
+            CriteriaError::Window,
+        )?;
         let spec = WindowSpec {
             event_codes: codes,
             window_bars: window.window_bars.unwrap_or(DEFAULT_WINDOW_BARS),
@@ -193,8 +225,8 @@ impl Criteria {
             min_windows: window.min_windows.unwrap_or(DEFAULT_MIN_WINDOWS),
             seed,
             overlap_bars: window.overlap_bars.unwrap_or(DEFAULT_OVERLAP_BARS),
-            from_ts,
-            to_ts,
+            from_ts: Some(from_ts),
+            to_ts: Some(to_ts),
         };
         spec.validate()
             .map_err(|error| CriteriaError::Window(error.to_string()))?;
@@ -229,7 +261,6 @@ impl Criteria {
     pub fn check_config(
         &self,
         run_id: &str,
-        bundle: &LoadedBundle,
         window_spec: &WindowSpec,
     ) -> Result<CheckConfig, CriteriaError> {
         let check = self.check.clone().unwrap_or_default();
@@ -237,23 +268,22 @@ impl Criteria {
             .event_code
             .or_else(|| window_spec.event_codes.first().copied())
             .ok_or(CriteriaError::NoEvents)?;
-        let from = check
-            .from
-            .as_deref()
-            .map(parse_date)
-            .transpose()?
-            .unwrap_or_else(|| bundle.first_timestamp());
-        let to = check
-            .to
-            .as_deref()
-            .map(parse_date)
-            .transpose()?
-            .unwrap_or_else(|| bundle.last_timestamp());
-        if from > to {
-            return Err(CriteriaError::Check(
-                "the check window ends before it starts".to_owned(),
-            ));
-        }
+        let from = match check.from.as_deref() {
+            Some(value) => parse_date(value)?,
+            None => partition_start(CHECK_FROM)?,
+        };
+        let to = match check.to.as_deref() {
+            Some(value) => parse_date(value)?,
+            None => partition_end(CHECK_TO)?,
+        };
+        ensure_within(
+            "check",
+            from,
+            to,
+            CHECK_FROM,
+            CHECK_TO,
+            CriteriaError::Check,
+        )?;
         let control = match check.control.as_deref().unwrap_or("event") {
             "event" => Control::Event,
             "bars" => Control::Bars,
@@ -310,6 +340,74 @@ impl Criteria {
             other => Err(CriteriaError::Panel(other.to_owned())),
         }
     }
+}
+
+/// Refuse a bundle that the simulation entry condition does not name.
+///
+/// # Errors
+///
+/// Returns [`CriteriaError::Identity`] when the model or registry version is
+/// not the one the workflow accepts.
+pub fn ensure_entry_identity(bundle: &LoadedBundle) -> Result<(), CriteriaError> {
+    if bundle.model_version != ENTRY_MODEL_VERSION
+        || bundle.registry_version != ENTRY_REGISTRY_VERSION
+    {
+        return Err(CriteriaError::Identity(format!(
+            "the bundle identity is {}/{}; simulation requires {ENTRY_MODEL_VERSION}/{ENTRY_REGISTRY_VERSION}",
+            bundle.model_version, bundle.registry_version
+        )));
+    }
+    Ok(())
+}
+
+/// Refuse a bundle whose coverage leaves the declared `strategy_dev` partition.
+///
+/// # Errors
+///
+/// Returns [`CriteriaError::Date`] when the bundle starts before the label
+/// partition or ends after the check partition.
+pub fn ensure_partition_coverage(bundle: &LoadedBundle) -> Result<(), CriteriaError> {
+    let start = partition_start(LABEL_FROM)?;
+    let end = partition_end(CHECK_TO)?;
+    let first = bundle.first_timestamp();
+    let last = bundle.last_timestamp();
+    if first < start || last > end {
+        return Err(CriteriaError::Date(format!(
+            "the bundle covers {} to {}; simulation may read only {SIMULATION_PARTITION} {LABEL_FROM}..{CHECK_TO}",
+            utc_from_seconds(first),
+            utc_from_seconds(last)
+        )));
+    }
+    Ok(())
+}
+
+fn partition_start(value: &str) -> Result<i64, CriteriaError> {
+    parse_date(value)
+}
+
+fn partition_end(value: &str) -> Result<i64, CriteriaError> {
+    parse_date(value).map(|start| start + 86_399)
+}
+
+fn ensure_within(
+    label: &str,
+    from: i64,
+    to: i64,
+    first: &str,
+    last: &str,
+    error: fn(String) -> CriteriaError,
+) -> Result<(), CriteriaError> {
+    let start = partition_start(first)?;
+    let end = partition_end(last)?;
+    if from > to {
+        return Err(error(format!("the {label} window ends before it starts")));
+    }
+    if from < start || to > end {
+        return Err(error(format!(
+            "the {label} window must stay within {first}..{last}"
+        )));
+    }
+    Ok(())
 }
 
 fn parse_date(value: &str) -> Result<i64, CriteriaError> {

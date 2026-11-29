@@ -26,6 +26,11 @@ pub fn available() -> Vec<Migration> {
             name: "simulation-concurrency",
             sql: include_str!("../migrations/0016_simulation_concurrency.sql"),
         },
+        Migration {
+            version: 17,
+            name: "simulation-identity",
+            sql: include_str!("../migrations/0017_simulation_identity.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -48,7 +53,7 @@ mod tests {
 
     fn an_empty_database_gets_the_migration() {
         let available = available();
-        assert_eq!(plan(&[], &available).expect("plan").len(), 3);
+        assert_eq!(plan(&[], &available).expect("plan").len(), 4);
     }
 
     #[test]
@@ -65,6 +70,28 @@ mod tests {
         let mut applied = vec![applied(&available()[0])];
         applied[0].checksum = "0000000000000000".to_owned();
         assert!(plan(&applied, &available()).is_err());
+    }
+
+    #[test]
+
+    fn the_identity_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 17)
+            .expect("migration 17");
+        assert_eq!(migration.name, "simulation-identity");
+        for column in [
+            "data_version",
+            "model_version",
+            "registry_version",
+            "partition",
+        ] {
+            assert!(
+                migration.sql.contains(column),
+                "migration 17 must add {column}"
+            );
+        }
     }
 
     #[test]

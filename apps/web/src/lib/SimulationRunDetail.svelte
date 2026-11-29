@@ -119,6 +119,18 @@
         {#if run.criteria}
           <tr><th>Criteria</th><td class="wrap">{run.criteria}</td></tr>
         {/if}
+        {#if run.data_version}
+          <tr><th>Data version</th><td class="mono wrap">{run.data_version}</td></tr>
+        {/if}
+        {#if run.model_version}
+          <tr><th>Model</th><td class="mono">{run.model_version}</td></tr>
+        {/if}
+        {#if run.registry_version}
+          <tr><th>Registry</th><td class="mono">{run.registry_version}</td></tr>
+        {/if}
+        {#if run.partition}
+          <tr><th>Partition</th><td class="mono">{run.partition}</td></tr>
+        {/if}
       </tbody>
     </table>
 

@@ -69,6 +69,9 @@ A simulation run may start only when:
   before the first mark;
 - 2023, 2024, and 2025 are not read.
 
+The simulation service enforces the identity and partition at create and records
+the bundle's data, model, and registry version with the run.
+
 ## 5. Mark rules
 
 - A mark uses the human annotator schema:

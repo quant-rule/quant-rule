@@ -586,8 +586,8 @@ pub fn build_with_entries(
     Ok(ExitRecord {
         schema: EXIT_SCHEMA.to_owned(),
         run_id: config.run_id.clone(),
-        model: "M1.3".to_owned(),
-        registry_version: "2026-11-10.2".to_owned(),
+        model: bundle.model_version().to_owned(),
+        registry_version: bundle.registry_version().to_owned(),
         data_version: bundle.data_version().to_owned(),
         label_window: WindowText {
             from: config.from_text.clone(),
@@ -633,7 +633,10 @@ impl ExitRecord {
         let mut lines = vec![
             format!("# {} — Exit lab", self.run_id),
             String::new(),
-            "- Model: `M1.3`; registry `2026-11-10.2`".to_owned(),
+            format!(
+                "- Model: `{}`; registry `{}`",
+                self.model, self.registry_version
+            ),
             format!(
                 "- Label entries: {}; check entries: {}",
                 self.label_entries, self.check_entries

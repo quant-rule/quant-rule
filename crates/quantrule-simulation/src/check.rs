@@ -628,6 +628,8 @@ pub fn build_from_rows(
     config: &CheckConfig,
     rows: Rows<'_>,
     catalog: &Catalog,
+    model_version: &str,
+    registry_version: &str,
 ) -> Result<CheckRecord, CheckError> {
     if config.sides.is_empty() {
         return Err(CheckError::NoSides);
@@ -671,8 +673,8 @@ pub fn build_from_rows(
         from_text: config.from_text.clone(),
         to_text: config.to_text.clone(),
         data_version: rows.data_version.to_owned(),
-        model: "M1.3".to_owned(),
-        registry_version: "2026-11-10.2".to_owned(),
+        model: model_version.to_owned(),
+        registry_version: registry_version.to_owned(),
         thresholds: Thresholds {
             min_events: MIN_EVENTS,
             min_positive_half_years: MIN_POSITIVE_HALF_YEARS,
@@ -723,6 +725,8 @@ pub fn build(
             data_version: bundle.data_version(),
         },
         catalog,
+        bundle.model_version(),
+        bundle.registry_version(),
     )
 }
 
@@ -740,7 +744,7 @@ impl CheckRecord {
                 self.horizon_bars,
                 python_number(self.cost_bps)
             ),
-            "- Model: `M1.3`; registry `2026-11-10.2`".to_owned(),
+            format!("- Model: `{}`; registry `{}`", self.model, self.registry_version),
             format!("- Verdict: **{}**", self.verdict.as_str()),
             "- Claim: screen only; not an edge; no validation or holdout access".to_owned(),
             String::new(),

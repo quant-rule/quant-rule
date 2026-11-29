@@ -198,6 +198,10 @@ pub(crate) async fn create_run(
     let loaded = bundle::load(objects, &request.bundle)
         .await
         .map_err(bundle_failure)?;
+    crate::criteria::ensure_entry_identity(&loaded)
+        .map_err(|error| failure(ErrorCode::SimulationMarkInvalid, error.to_string()))?;
+    crate::criteria::ensure_partition_coverage(&loaded)
+        .map_err(|error| failure(ErrorCode::SimulationMarkInvalid, error.to_string()))?;
     let window_spec = criteria
         .window_spec(&loaded, request.seed)
         .map_err(|error| failure(ErrorCode::SimulationMarkInvalid, error.to_string()))?;
@@ -209,7 +213,7 @@ pub(crate) async fn create_run(
         .map_err(|error| failure(ErrorCode::SimulationMarkInvalid, error.to_string()))?;
     let sim_id = simulation_id(&profile, &request);
     let check_config = criteria
-        .check_config(&sim_id, &loaded, &window_spec)
+        .check_config(&sim_id, &window_spec)
         .map_err(|error| failure(ErrorCode::SimulationMarkInvalid, error.to_string()))?;
     let inputs_digest = inputs_digest(
         &request,
@@ -227,6 +231,10 @@ pub(crate) async fn create_run(
         inputs_digest,
         seed: request.seed,
         criteria: request.criteria,
+        data_version: loaded.data_version.clone(),
+        model_version: loaded.model_version.clone(),
+        registry_version: loaded.registry_version.clone(),
+        partition: crate::criteria::SIMULATION_PARTITION.to_owned(),
         window_spec,
         oracle_spec,
         check_config,

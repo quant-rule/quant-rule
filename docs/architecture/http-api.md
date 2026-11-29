@@ -178,7 +178,7 @@ no run lifecycle and no queue.
 |---|---|---|---|
 | GET | `/simulation/runs` | `status`, `limit` | simulation run summaries |
 | POST | `/simulation/runs` | premise, bundle ref, inputs, seed, criteria | `201` with `sim_id` |
-| GET | `/simulation/runs/{id}` | — | premise, inputs digest, counts, status |
+| GET | `/simulation/runs/{id}` | — | premise, bundle identity, partition, inputs digest, counts, status |
 | POST | `/simulation/runs/{id}/windows` | — | deterministic window selection |
 | GET | `/simulation/runs/{id}/windows/{n}/series` | — | candles, volume, EMA 20/50/200, one indicator panel, event markers, levels |
 | POST | `/simulation/runs/{id}/marks` | `chart`, `bar`, `action`, `quality`, `side`, `note` | `201` with `mark_id` |
@@ -195,6 +195,7 @@ shared types live in `quantrule-api`; the service re-exports them.
 
 Rules:
 
+- Create refuses a bundle that is not `M1.3`/`2026-11-10.2` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
 - `sim_id` is server-assigned; the client never supplies it.
 - `marked_time_utc` is assigned by the server; the client clock is untrusted.
 - `series` returns numbers and codes only. The client maps codes to words.

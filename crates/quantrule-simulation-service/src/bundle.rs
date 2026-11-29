@@ -31,6 +31,8 @@ pub enum BundleError {
     DigestMismatch,
     /// The body is not a bundle.
     Malformed(String),
+    /// The bundle omits a required identity field.
+    MissingIdentity(&'static str),
     /// The bundle carries no bars.
     Empty,
 }
@@ -44,6 +46,7 @@ impl std::fmt::Display for BundleError {
                 formatter.write_str("the stored bundle does not match its digest")
             }
             Self::Malformed(message) => write!(formatter, "the bundle is malformed: {message}"),
+            Self::MissingIdentity(field) => write!(formatter, "the bundle has no {field}"),
             Self::Empty => formatter.write_str("the bundle has no bars"),
         }
     }
@@ -118,8 +121,12 @@ pub struct LoadedBundle {
     pub levels: Vec<Level>,
     /// The event catalog.
     pub catalog: Catalog,
-    /// The recorded data version, when present.
+    /// The recorded data version.
     pub data_version: String,
+    /// The recorded model version.
+    pub model_version: String,
+    /// The recorded registry version.
+    pub registry_version: String,
 }
 
 impl LoadedBundle {
@@ -226,20 +233,32 @@ pub async fn load(
         }
     }
 
-    let data_version = decoded
-        .provenance
-        .get("data_version")
-        .cloned()
-        .unwrap_or_else(|| "unknown".to_owned());
+    let data_version = required_provenance(&decoded.provenance, "data_version")?;
+    let model_version = required_provenance(&decoded.provenance, "model_version")?;
+    let registry_version = required_provenance(&decoded.provenance, "registry_version")?;
     let events = decoded.events;
-    let bundle =
-        Bundle::new(decoded.timeframe_secs, bars, events).with_data_version(data_version.clone());
+    let bundle = Bundle::new(decoded.timeframe_secs, bars, events)
+        .with_data_version(data_version.clone())
+        .with_identity(model_version.clone(), registry_version.clone());
     Ok(LoadedBundle {
         bundle,
         levels,
         catalog: decoded.catalog,
         data_version,
+        model_version,
+        registry_version,
     })
+}
+
+fn required_provenance(
+    provenance: &BTreeMap<String, String>,
+    field: &'static str,
+) -> Result<String, BundleError> {
+    provenance
+        .get(field)
+        .filter(|value| !value.trim().is_empty())
+        .cloned()
+        .ok_or(BundleError::MissingIdentity(field))
 }
 
 /// Format a bar timestamp the way the mark schema stores it.
@@ -350,7 +369,11 @@ mod tests {
             "events": [],
             "levels": [],
             "catalog": {},
-            "provenance": {"data_version": "fixture"}
+            "provenance": {
+                "data_version": "fixture",
+                "model_version": "M1.3",
+                "registry_version": "2026-11-10.2"
+            }
         }))
         .expect("encode")
     }
