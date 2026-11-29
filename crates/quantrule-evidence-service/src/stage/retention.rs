@@ -16,11 +16,14 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use quantrule_api::CleanupReport;
 use quantrule_runtime::adapters::{ObjectStore, StoreError};
+use quantrule_runtime::client::DataClient;
 use quantrule_runtime::clock;
 use quantrule_service_api::StageManifest;
 
 use crate::operations::OperationsStatus;
-use crate::stage::{StageDeletion, StageExpiry, StageStore, StageStoreError};
+use crate::releases::ReferenceReleaseLog;
+use crate::runs::DatasetReferenceRelease;
+use crate::stage::{StageDeletion, StageExpiry, StageGate, StageStore, StageStoreError};
 
 /// Why stage retention could not finish.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -83,14 +86,33 @@ pub fn cutoff(now: SystemTime, days: u64) -> Result<String, RetentionError> {
 pub async fn purge_expired(
     stages: &dyn StageStore,
     objects: &dyn ObjectStore,
+    releases: Option<&dyn ReferenceReleaseLog>,
+    data: Option<&dyn DataClient>,
     cutoff: &str,
 ) -> Result<RetentionReport, RetentionError> {
     let expiry = stages.purge_expired(cutoff).await.map_err(store_error)?;
     let objects = remove_expiry(stages, objects, &expiry).await?;
+    release_pending(releases, data, &expiry.releases).await?;
     Ok(RetentionReport {
         stages: expiry.stage_run_ids.len(),
         objects,
     })
+}
+
+/// The dependencies one stage-retention sweep holds.
+pub struct RetentionServices {
+    /// The stage store whose expired rows are removed.
+    pub stages: Arc<dyn StageStore>,
+    /// The stage object namespace.
+    pub objects: Arc<dyn ObjectStore>,
+    /// The release tombstone log, when a database is configured.
+    pub releases: Option<Arc<dyn ReferenceReleaseLog>>,
+    /// The data service that confirms a dataset release.
+    pub data: Option<Arc<dyn DataClient>>,
+    /// The operations status the pass reports to.
+    pub operations: Arc<OperationsStatus>,
+    /// The cross-replica stage gate.
+    pub gate: Arc<dyn StageGate>,
 }
 
 /// Sweep expired stages now, then on every `period` until the task is dropped.
@@ -99,14 +121,19 @@ pub async fn purge_expired(
 /// The period is clamped to at least 1 ms so a zero value cannot panic the
 /// interval constructor.
 pub async fn sweep(
-    stages: Arc<dyn StageStore>,
-    objects: Arc<dyn ObjectStore>,
-    operations: Arc<OperationsStatus>,
-    gate: Arc<tokio::sync::Mutex<()>>,
+    services: RetentionServices,
     days: u64,
     period: Duration,
     mut shutdown: quantrule_runtime::shutdown::Shutdown,
 ) {
+    let RetentionServices {
+        stages,
+        objects,
+        releases,
+        data,
+        operations,
+        gate,
+    } = services;
     let mut interval = tokio::time::interval(period.max(Duration::from_millis(1)));
     loop {
         tokio::select! {
@@ -114,8 +141,28 @@ pub async fn sweep(
             () = shutdown.wait() => return,
             _ = interval.tick() => {}
         }
-        let _guard = gate.lock().await;
-        let report = run_cleanup(stages.as_ref(), objects.as_ref(), SystemTime::now(), days).await;
+        let _guard = match gate.lock().await {
+            Ok(guard) => guard,
+            Err(error) => {
+                tracing::warn!(%error, "stage retention could not take the cross-replica gate");
+                operations.record(CleanupReport {
+                    completed_utc: clock::rfc3339(0),
+                    stages_removed: 0,
+                    objects_removed: 0,
+                    error: Some(error.to_string()),
+                });
+                continue;
+            }
+        };
+        let report = run_cleanup(
+            stages.as_ref(),
+            objects.as_ref(),
+            releases.as_deref(),
+            data.as_deref(),
+            SystemTime::now(),
+            days,
+        )
+        .await;
         if let Some(error) = report.error.as_deref() {
             tracing::warn!(
                 %error,
@@ -143,6 +190,8 @@ pub async fn sweep(
 pub async fn run_cleanup(
     stages: &dyn StageStore,
     objects: &dyn ObjectStore,
+    releases: Option<&dyn ReferenceReleaseLog>,
+    data: Option<&dyn DataClient>,
     now: SystemTime,
     days: u64,
 ) -> CleanupReport {
@@ -151,7 +200,7 @@ pub async fn run_cleanup(
         |duration| clock::rfc3339(duration.as_secs()),
     );
     let result = match cutoff(now, days) {
-        Ok(cutoff) => purge_expired(stages, objects, &cutoff).await,
+        Ok(cutoff) => purge_expired(stages, objects, releases, data, &cutoff).await,
         Err(error) => Err(error),
     };
     match result {
@@ -178,13 +227,18 @@ pub async fn run_cleanup(
 pub async fn remove_deleted(
     stages: &dyn StageStore,
     objects: &dyn ObjectStore,
+    releases: Option<&dyn ReferenceReleaseLog>,
+    data: Option<&dyn DataClient>,
     deletion: &StageDeletion,
 ) -> Result<usize, RetentionError> {
     let expiry = StageExpiry {
         stage_run_ids: vec![deletion.stage_run_id.clone()],
         artifact_hashes: deletion.artifact_hashes.clone(),
+        releases: deletion.releases.clone(),
     };
-    remove_expiry(stages, objects, &expiry).await
+    let removed = remove_expiry(stages, objects, &expiry).await?;
+    release_pending(releases, data, &expiry.releases).await?;
+    Ok(removed)
 }
 
 async fn remove_expiry(
@@ -214,6 +268,45 @@ async fn remove_expiry(
         }
     }
     Ok(removed)
+}
+
+async fn release_pending(
+    releases: Option<&dyn ReferenceReleaseLog>,
+    data: Option<&dyn DataClient>,
+    pending: &[DatasetReferenceRelease],
+) -> Result<(), RetentionError> {
+    let (Some(releases), Some(data)) = (releases, data) else {
+        return Ok(());
+    };
+    for release in pending {
+        releases
+            .record(release.clone())
+            .await
+            .map_err(|error| RetentionError::Store(error.to_string()))?;
+        match data
+            .release_dataset_reference(
+                release.profile.clone(),
+                release.data_version.clone(),
+                release.reference_id.clone(),
+            )
+            .await
+        {
+            Ok(_) => {
+                releases
+                    .recorded(release, None)
+                    .await
+                    .map_err(|error| RetentionError::Store(error.to_string()))?;
+            }
+            Err(error) => {
+                releases
+                    .recorded(release, Some(&error.to_string()))
+                    .await
+                    .map_err(|record| RetentionError::Store(record.to_string()))?;
+                return Err(RetentionError::Store(error.to_string()));
+            }
+        }
+    }
+    Ok(())
 }
 
 fn store_error(error: StageStoreError) -> RetentionError {

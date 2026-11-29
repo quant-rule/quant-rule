@@ -33,6 +33,13 @@ async fn a_model_stage_is_content_addressed_queued_and_listed() {
     assert!(created.created);
     assert_eq!(created.state, StageState::Queued);
     assert_eq!(
+        harness.data.reference_ids(
+            &quantrule_api::ProfileId::parse("default").expect("profile"),
+            &data_version.to_string()
+        ),
+        vec![format!("stage:{}", created.stage_run_id)]
+    );
+    assert_eq!(
         created.stage_run_id,
         derive_stage_run_id(
             StageKind::Model,
@@ -821,6 +828,16 @@ async fn an_explicit_delete_removes_only_the_stage_and_its_objects() {
         .await
         .expect("response");
     assert_eq!(response.status(), StatusCode::NO_CONTENT);
+    assert!(
+        harness
+            .data
+            .reference_ids(
+                &quantrule_api::ProfileId::parse("default").expect("profile"),
+                &data_version.to_string()
+            )
+            .is_empty(),
+        "the deleted stage kept its dataset reference"
+    );
     assert!(
         harness
             .stages

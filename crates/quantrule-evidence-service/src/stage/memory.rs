@@ -12,18 +12,21 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 use quantrule_api::{
-    Digest, ProfileId, StageArtifact, StageKind, StageRunId, StageRunSummary, StageState,
+    DatasetReferenceKind, Digest, ProfileId, StageArtifact, StageKind, StageRunId, StageRunSummary,
+    StageState,
 };
 use quantrule_runtime::adapters::BoxFuture;
 use quantrule_service_api::STAGE_LEASE_TTL_SECONDS;
 
 use super::outbox::{StageOutbox, StageOutboxNotification};
 use super::store::{
-    MAX_ATTEMPTS, NewStageRun, StageCancelOutcome, StageClaimOutcome, StageCreateOutcome,
-    StageDeletion, StageExpiry, StageHeartbeatOutcome, StageRecord, StageStore, StageStoreError,
-    validate_artifact, validate_new_stage,
+    MAX_ATTEMPTS, NewStageRun, StageArtifactReferenceKind, StageCancelOutcome, StageClaimOutcome,
+    StageCreateOutcome, StageDatasetReference, StageDeleteOutcome, StageDeletion, StageExpiry,
+    StageHeartbeatOutcome, StageRecord, StageStore, StageStoreError, validate_artifact,
+    validate_new_stage,
 };
 use crate::outbox::{EnsureOutcome, OutboxError, ReconcileMode};
+use crate::runs::DatasetReferenceRelease;
 
 #[derive(Debug, Default)]
 struct MemoryState {
@@ -31,6 +34,7 @@ struct MemoryState {
     submissions: BTreeSet<(String, String)>,
     leases: BTreeMap<String, MemoryLease>,
     notifications: BTreeMap<String, MemoryNotification>,
+    artifact_references: BTreeMap<(String, String, String), StageArtifactReferenceKind>,
     next_event_id: i64,
 }
 
@@ -140,6 +144,39 @@ fn lock(
     inner
         .lock()
         .map_err(|_| StageStoreError("the stage lock is poisoned".to_owned()))
+}
+
+fn artifact_cited(state: &MemoryState, record: &StageRecord) -> bool {
+    record.artifact.as_ref().is_some_and(|artifact| {
+        state
+            .artifact_references
+            .keys()
+            .any(|(_, artifact_id, _)| artifact_id == &artifact.artifact_id.to_string())
+    })
+}
+
+fn stage_releases(
+    state: &MemoryState,
+    record: &StageRecord,
+) -> Result<Vec<DatasetReferenceRelease>, StageStoreError> {
+    let stage_run_id = record.stage_run_id.to_string();
+    let mut releases = Vec::new();
+    for (profile, submitted) in &state.submissions {
+        if submitted != &stage_run_id {
+            continue;
+        }
+        let profile = ProfileId::parse(profile).map_err(|error| {
+            StageStoreError(format!("a stored stage profile is malformed: {error}"))
+        })?;
+        releases.push(DatasetReferenceRelease {
+            profile,
+            data_version: record.provenance.data_version.clone(),
+            reference_id: format!("stage:{stage_run_id}"),
+            kind: DatasetReferenceKind::Stage,
+        });
+    }
+    releases.sort_by(|left, right| left.profile.as_str().cmp(right.profile.as_str()));
+    Ok(releases)
 }
 
 impl StageStore for MemoryStages {
@@ -467,7 +504,7 @@ impl StageStore for MemoryStages {
         &self,
         profile: ProfileId,
         stage_run_id: String,
-    ) -> BoxFuture<Result<Option<StageDeletion>, StageStoreError>> {
+    ) -> BoxFuture<Result<StageDeleteOutcome, StageStoreError>> {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let mut state = lock(&inner)?;
@@ -475,19 +512,25 @@ impl StageStore for MemoryStages {
                 .submissions
                 .contains(&(profile.as_str().to_owned(), stage_run_id.clone()))
             {
-                return Ok(None);
+                return Ok(StageDeleteOutcome::Missing);
             }
-            let Some(record) = state.runs.remove(&stage_run_id) else {
-                return Ok(None);
+            let Some(record) = state.runs.get(&stage_run_id).cloned() else {
+                return Ok(StageDeleteOutcome::Missing);
             };
+            if artifact_cited(&state, &record) {
+                return Ok(StageDeleteOutcome::Protected);
+            }
+            let releases = stage_releases(&state, &record)?;
+            state.runs.remove(&stage_run_id);
             state.leases.remove(&stage_run_id);
             state.notifications.remove(&stage_run_id);
             state
                 .submissions
                 .retain(|(_, stage_run_id)| stage_run_id != &record.stage_run_id.to_string());
-            Ok(Some(StageDeletion {
+            Ok(StageDeleteOutcome::Deleted(StageDeletion {
                 artifact_hashes: artifact_hashes(&record),
                 stage_run_id: record.stage_run_id,
+                releases,
             }))
         })
     }
@@ -500,15 +543,17 @@ impl StageStore for MemoryStages {
             let expired: Vec<StageRecord> = state
                 .runs
                 .values()
-                .filter(|record| record.submitted_at < cutoff)
+                .filter(|record| record.submitted_at < cutoff && !artifact_cited(&state, record))
                 .cloned()
                 .collect();
             let mut stage_run_ids = Vec::with_capacity(expired.len());
             let mut artifact_hashes = Vec::new();
+            let mut releases = Vec::new();
             for record in &expired {
                 let key = record.stage_run_id.to_string();
                 stage_run_ids.push(record.stage_run_id.clone());
                 artifact_hashes.extend(artifact_hashes_of(record));
+                releases.extend(stage_releases(&state, record)?);
                 state.runs.remove(&key);
                 state.leases.remove(&key);
                 state.notifications.remove(&key);
@@ -522,9 +567,16 @@ impl StageStore for MemoryStages {
                 .retain(|(_, stage_run_id)| !expired_ids.contains(stage_run_id));
             artifact_hashes.sort();
             artifact_hashes.dedup();
+            releases.sort_by(|left, right| {
+                left.profile
+                    .as_str()
+                    .cmp(right.profile.as_str())
+                    .then_with(|| left.reference_id.cmp(&right.reference_id))
+            });
             Ok(StageExpiry {
                 stage_run_ids,
                 artifact_hashes,
+                releases,
             })
         })
     }
@@ -541,6 +593,88 @@ impl StageStore for MemoryStages {
             }))
         })
     }
+
+    fn submitted_datasets(&self) -> BoxFuture<Result<Vec<StageDatasetReference>, StageStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            let state = lock(&inner)?;
+            let mut references = Vec::new();
+            for (profile, stage_run_id) in &state.submissions {
+                let Some(record) = state.runs.get(stage_run_id) else {
+                    continue;
+                };
+                references.push(StageDatasetReference {
+                    profile: ProfileId::parse(profile).map_err(|error| {
+                        StageStoreError(format!("a stored stage profile is malformed: {error}"))
+                    })?,
+                    stage_run_id: record.stage_run_id.clone(),
+                    data_version: record.provenance.data_version.clone(),
+                });
+            }
+            references.sort_by(|left, right| {
+                left.profile
+                    .as_str()
+                    .cmp(right.profile.as_str())
+                    .then_with(|| left.stage_run_id.cmp(&right.stage_run_id))
+            });
+            Ok(references)
+        })
+    }
+
+    fn add_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+        kind: StageArtifactReferenceKind,
+    ) -> BoxFuture<Result<u64, StageStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            let mut state = lock(&inner)?;
+            let key = (
+                profile.as_str().to_owned(),
+                artifact_id.to_string(),
+                reference_id,
+            );
+            state.artifact_references.entry(key).or_insert(kind);
+            Ok(artifact_reference_count(
+                &state,
+                profile.as_str(),
+                &artifact_id,
+            ))
+        })
+    }
+
+    fn release_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+    ) -> BoxFuture<Result<u64, StageStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            let mut state = lock(&inner)?;
+            state.artifact_references.remove(&(
+                profile.as_str().to_owned(),
+                artifact_id.to_string(),
+                reference_id,
+            ));
+            Ok(artifact_reference_count(
+                &state,
+                profile.as_str(),
+                &artifact_id,
+            ))
+        })
+    }
+}
+
+fn artifact_reference_count(state: &MemoryState, profile: &str, artifact_id: &Digest) -> u64 {
+    let artifact_id = artifact_id.to_string();
+    state
+        .artifact_references
+        .keys()
+        .filter(|(owner, id, _)| owner == profile && id == &artifact_id)
+        .count() as u64
 }
 
 impl StageOutbox for MemoryStages {

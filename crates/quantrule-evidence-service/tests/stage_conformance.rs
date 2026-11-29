@@ -13,8 +13,8 @@ use quantrule_api::{
 };
 use quantrule_evidence_service::migrations;
 use quantrule_evidence_service::stage::{
-    MemoryStages, NewStageRun, PgStageStore, StageCancelOutcome, StageClaimOutcome,
-    StageCreateOutcome, StageHeartbeatOutcome, StageStore,
+    MemoryStages, NewStageRun, PgStageGate, PgStageStore, StageCancelOutcome, StageClaimOutcome,
+    StageCreateOutcome, StageDeleteOutcome, StageGate, StageHeartbeatOutcome, StageStore,
 };
 
 /// A value unique to one invocation within this process.
@@ -538,18 +538,49 @@ async fn run_conformance(store: &dyn StageStore, token: &str) {
     let unique_hash = unique.files[0].sha256.clone();
 
     assert!(
-        store
-            .delete(beta.clone(), fourth_id.clone())
-            .await
-            .expect("the other profile delete")
-            .is_none(),
+        matches!(
+            store
+                .delete(beta.clone(), fourth_id.clone())
+                .await
+                .expect("the other profile delete"),
+            StageDeleteOutcome::Missing
+        ),
         "another profile deleted a stage it did not submit"
     );
-    let deletion = store
+    store
+        .add_artifact_reference(
+            alpha.clone(),
+            unique.artifact_id.clone(),
+            "signal:test".to_owned(),
+            quantrule_service_api::StageArtifactReferenceKind::Signal,
+        )
+        .await
+        .expect("the stage citation");
+    assert!(
+        matches!(
+            store
+                .delete(alpha.clone(), fourth_id.clone())
+                .await
+                .expect("the cited delete"),
+            StageDeleteOutcome::Protected
+        ),
+        "a cited stage was deleted"
+    );
+    store
+        .release_artifact_reference(
+            alpha.clone(),
+            unique.artifact_id.clone(),
+            "signal:test".to_owned(),
+        )
+        .await
+        .expect("the citation release");
+    let StageDeleteOutcome::Deleted(deletion) = store
         .delete(alpha.clone(), fourth_id.clone())
         .await
         .expect("the delete")
-        .expect("the deleted stage");
+    else {
+        panic!("the submitted stage was not deleted");
+    };
     assert_eq!(deletion.stage_run_id.to_string(), fourth_id);
     assert_eq!(deletion.artifact_hashes, vec![unique_hash.clone()]);
     assert_eq!(
@@ -575,9 +606,76 @@ async fn run_conformance(store: &dyn StageStore, token: &str) {
     );
 }
 
+async fn a_cited_stage_survives_retention(store: &dyn StageStore, token: &str) {
+    let alpha = profile("cited", token);
+    let run = new_run(token, "cited", StageKind::Model, "2020-01-01T00:00:00Z");
+    let created = store
+        .create(alpha.clone(), run)
+        .await
+        .expect("the cited stage");
+    let id = created.record().stage_run_id.clone();
+    let StageClaimOutcome::Claimed(claimed) = store
+        .claim(id.to_string(), "cited-worker".to_owned(), None)
+        .await
+        .expect("the cited claim")
+    else {
+        panic!("the cited stage was not claimed");
+    };
+    let artifact = artifacts();
+    store
+        .complete(id.to_string(), claimed.lease_term, artifact.clone())
+        .await
+        .expect("the cited completion");
+    store
+        .add_artifact_reference(
+            alpha.clone(),
+            artifact.artifact_id.clone(),
+            "signal:cited".to_owned(),
+            quantrule_service_api::StageArtifactReferenceKind::Signal,
+        )
+        .await
+        .expect("the cited reference");
+
+    let expiry = store
+        .purge_expired("2026-01-01T00:00:00Z")
+        .await
+        .expect("the cited retention");
+    assert!(
+        !expiry.stage_run_ids.contains(&id),
+        "retention removed a cited stage"
+    );
+    assert!(
+        store
+            .get(alpha.clone(), id.to_string())
+            .await
+            .expect("the cited read")
+            .is_some(),
+        "the cited stage vanished"
+    );
+
+    store
+        .release_artifact_reference(
+            alpha.clone(),
+            artifact.artifact_id.clone(),
+            "signal:cited".to_owned(),
+        )
+        .await
+        .expect("the cited release");
+    let expiry = store
+        .purge_expired("2026-01-01T00:00:00Z")
+        .await
+        .expect("the uncited retention");
+    assert!(
+        expiry.stage_run_ids.contains(&id),
+        "retention kept an uncited stage"
+    );
+}
+
 #[tokio::test]
 async fn the_memory_stage_store_conforms() {
-    run_conformance(&MemoryStages::default(), &token()).await;
+    let store = MemoryStages::default();
+    run_conformance(&store, &token()).await;
+    a_cited_stage_survives_retention(&store, &token()).await;
 }
 
 #[tokio::test]
@@ -593,5 +691,22 @@ async fn the_postgres_stage_store_conforms() {
     apply(database.pool(), "runs", &migrations::available())
         .await
         .expect("the evidence migrations");
-    run_conformance(&PgStageStore::new(database.pool().clone()), &token()).await;
+    let store = PgStageStore::new(database.pool().clone());
+    run_conformance(&store, &token()).await;
+    a_cited_stage_survives_retention(&store, &token()).await;
+
+    // Two replicas share the database but not the session. The second gate
+    // must wait for the first, which is the cross-replica exclusion the
+    // recording and retention paths rely on.
+    let first = PgStageGate::new(database.pool().clone());
+    let second = PgStageGate::new(database.pool().clone());
+    let held = first.lock().await.expect("the first gate");
+    let waiting = tokio::spawn(async move {
+        let guard = second.lock().await.expect("the second gate");
+        guard.release().await.expect("the second release");
+    });
+    tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    assert!(!waiting.is_finished(), "the second replica took the gate");
+    held.release().await.expect("the first release");
+    waiting.await.expect("the second gate task");
 }

@@ -21,7 +21,10 @@ pub mod signal;
 pub mod stage;
 pub mod storage;
 
-pub use artifact::{ArtifactRegistration, ArtifactRegistrationRequest};
+pub use artifact::{
+    ArtifactRegistration, ArtifactRegistrationRequest, StageArtifactReferenceCount,
+    StageArtifactReferenceKind, StageArtifactReferenceRequest,
+};
 pub use manifest::{
     ManifestArtifact, ManifestError, RunManifest, SCHEMA as RUN_MANIFEST_SCHEMA, canonical_digest,
 };

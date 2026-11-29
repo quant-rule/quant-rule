@@ -629,6 +629,29 @@ impl DataClient for FailingData {
         self.inner
             .release_dataset_reference(profile, data_version, reference_id)
     }
+
+    fn add_artifact_reference(
+        &self,
+        profile: ProfileId,
+        kind: quantrule_api::ArtifactKind,
+        artifact_id: quantrule_api::Digest,
+        reference_id: String,
+        reference_kind: quantrule_api::ArtifactReferenceKind,
+    ) -> BoxFuture<Result<quantrule_api::ArtifactReferenceCount, ClientError>> {
+        self.inner
+            .add_artifact_reference(profile, kind, artifact_id, reference_id, reference_kind)
+    }
+
+    fn release_artifact_reference(
+        &self,
+        profile: ProfileId,
+        kind: quantrule_api::ArtifactKind,
+        artifact_id: quantrule_api::Digest,
+        reference_id: String,
+    ) -> BoxFuture<Result<quantrule_api::ArtifactReferenceCount, ClientError>> {
+        self.inner
+            .release_artifact_reference(profile, kind, artifact_id, reference_id)
+    }
 }
 
 /// A model client that answers one fixed transport or status error.
@@ -734,6 +757,27 @@ impl EvidenceClient for EvidenceDown {
     ) -> BoxFuture<Result<RunRecord, ClientError>> {
         self.inner.failed(run_id, term, error, stages)
     }
+
+    fn add_stage_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+        kind: quantrule_service_api::StageArtifactReferenceKind,
+    ) -> BoxFuture<Result<quantrule_service_api::StageArtifactReferenceCount, ClientError>> {
+        self.inner
+            .add_stage_artifact_reference(profile, artifact_id, reference_id, kind)
+    }
+
+    fn release_stage_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+    ) -> BoxFuture<Result<quantrule_service_api::StageArtifactReferenceCount, ClientError>> {
+        self.inner
+            .release_stage_artifact_reference(profile, artifact_id, reference_id)
+    }
 }
 
 /// An evidence client that reports a cancellation on the Nth status check.
@@ -802,6 +846,27 @@ impl EvidenceClient for BoundaryEvidence {
         stages: Vec<quantrule_api::StageProgress>,
     ) -> BoxFuture<Result<RunRecord, ClientError>> {
         self.inner.failed(run_id, term, error, stages)
+    }
+
+    fn add_stage_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+        kind: quantrule_service_api::StageArtifactReferenceKind,
+    ) -> BoxFuture<Result<quantrule_service_api::StageArtifactReferenceCount, ClientError>> {
+        self.inner
+            .add_stage_artifact_reference(profile, artifact_id, reference_id, kind)
+    }
+
+    fn release_stage_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+    ) -> BoxFuture<Result<quantrule_service_api::StageArtifactReferenceCount, ClientError>> {
+        self.inner
+            .release_stage_artifact_reference(profile, artifact_id, reference_id)
     }
 }
 

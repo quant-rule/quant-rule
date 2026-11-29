@@ -14,14 +14,17 @@
 //! fail over the same three deliveries, so a client does not have to learn a
 //! second retry rule.
 
+pub mod gate;
 pub mod memory;
 pub mod outbox;
 pub mod postgres;
+mod postgres_artifact_refs;
 pub mod postgres_outbox;
 pub mod retention;
 pub mod store;
 pub mod verify;
 
+pub use gate::{MemoryStageGate, PgStageGate, StageGate, StageGateError, StageGateGuard};
 pub use memory::MemoryStages;
 pub use outbox::StageOutbox;
 pub use postgres::PgStageStore;
@@ -30,7 +33,10 @@ pub use quantrule_service_api::{
     StageRecord,
 };
 pub use retention::{RetentionError, RetentionReport, cutoff, purge_expired, remove_deleted};
-pub use store::{StageCreateOutcome, StageDeletion, StageExpiry, StageStore, StageStoreError};
+pub use store::{
+    StageCreateOutcome, StageDatasetReference, StageDeleteOutcome, StageDeletion, StageExpiry,
+    StageStore, StageStoreError,
+};
 pub use verify::{StageVerifyError, record_computed};
 
 #[cfg(test)]

@@ -20,6 +20,12 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- Runtime retention now follows one reference graph. A stage registers its
+  dataset reference at submit and releases it on delete or TTL; a stage cited by
+  a run or a signal survives delete and retention; a signal registers its model
+  stage and a run registers each cited signal artifact. Stage recording and both
+  cleanup paths share a PostgreSQL advisory lock, so two evidence replicas cannot
+  delete a blob a new stage is recording.
 - Simulation create now refuses a bundle whose model/registry is not
   `M1.3`/`2026-11-10.2`, or whose coverage leaves the `strategy_dev` 2018–2022
   partition. The run detail records the bundle data/model/registry identity and

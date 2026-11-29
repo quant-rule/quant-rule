@@ -6,9 +6,9 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use common::body_bytes;
 use quantrule_api::{
-    ArtifactRef, Digest, ErrorCode, ErrorEnvelope, PROFILE_HEADER, PackKind, PackProvenance,
-    PackState, ReferenceKind, RunArtifactReference, RunDetail, RunLineage, RunSummary,
-    StageArtifact, StageKind, StageProvenance, StageState, SubmitRunResponse,
+    ArtifactKind, ArtifactRef, Digest, ErrorCode, ErrorEnvelope, PROFILE_HEADER, PackKind,
+    PackProvenance, PackState, ReferenceKind, RunArtifactReference, RunDetail, RunLineage,
+    RunSummary, StageArtifact, StageKind, StageProvenance, StageState, SubmitRunResponse,
 };
 use quantrule_evidence_service::runs::MemoryRuns;
 use quantrule_evidence_service::stage::{MemoryStages, NewStageRun, StageClaimOutcome, StageStore};
@@ -160,7 +160,25 @@ fn v5_bundle(model: Digest) -> ConfigBundle {
     }
 }
 
+fn v5_signal_bundle(model: Digest) -> ConfigBundle {
+    let mut bundle = v5_bundle(model);
+    bundle.config_id = "cfg_v5_signal".to_owned();
+    bundle.config_hash = Some(digest(b"v5-signal"));
+    let signal = Digest::sha256(b"signal");
+    bundle.references.push(RunArtifactReference {
+        kind: ReferenceKind::SignalArtifact,
+        id: signal.clone(),
+        hash: signal,
+        pack: None,
+    });
+    bundle
+}
+
 async fn harness() -> Arc<EvidenceState> {
+    harness_with_data().await.0
+}
+
+async fn harness_with_data() -> (Arc<EvidenceState>, MemoryDataClient, MemoryStages) {
     let queue = MemoryQueue::default();
     let data = MemoryDataClient::default();
     let stages = MemoryStages::default();
@@ -175,6 +193,7 @@ async fn harness() -> Arc<EvidenceState> {
         data.add_config(profile, bundle("cfg_changed", b"changed", "M1.0"));
         data.add_config(profile, v3_bundle());
         data.add_config(profile, v5_bundle(v5_model.clone()));
+        data.add_config(profile, v5_signal_bundle(v5_model.clone()));
         data.add_config(profile, v5_bundle_without_model());
         for state in [PackState::Draft, PackState::Validated, PackState::Retired] {
             data.add_config(profile, v5_bundle_in_state(state));
@@ -187,20 +206,21 @@ async fn harness() -> Arc<EvidenceState> {
     };
     let runs = Arc::new(MemoryRuns::default());
     let lineage = runs.lineage();
-    Arc::new(EvidenceState::with_services(
+    let state = Arc::new(EvidenceState::with_services(
         &config,
         HealthRegistry::new(),
         EvidenceServices {
-            data: Some(Arc::new(data)),
+            data: Some(Arc::new(data.clone())),
             runs: Some(runs.clone()),
             outbox: Some(runs.clone()),
             releases: Some(runs),
             lineage: Some(Arc::new(lineage)),
-            stages: Some(Arc::new(stages)),
+            stages: Some(Arc::new(stages.clone())),
             queue: Some(Arc::new(queue)),
             ..EvidenceServices::default()
         },
-    ))
+    ));
+    (state, data, stages)
 }
 
 async fn seed_stages(stages: &MemoryStages) {
@@ -459,7 +479,7 @@ async fn a_v5_run_refuses_a_non_frozen_pack() {
 
 #[tokio::test]
 async fn a_v5_bundle_accepts_the_matching_model_artifact() {
-    let state = harness().await;
+    let (state, _, stages) = harness_with_data().await;
     let artifact = model_artifact(b"model").artifact_id;
     let response = submit_promoted(
         Arc::clone(&state),
@@ -484,6 +504,43 @@ async fn a_v5_bundle_accepts_the_matching_model_artifact() {
     assert_eq!(response.status(), StatusCode::OK);
     let lineage: RunLineage = decode(response).await;
     assert_eq!(lineage.references.len(), 4);
+    let profile = quantrule_api::ProfileId::parse("default").expect("profile");
+    let stage = stages
+        .find_by_artifact(profile.clone(), StageKind::Model, artifact)
+        .await
+        .expect("the model stage")
+        .expect("the published model stage");
+    assert!(
+        matches!(
+            stages
+                .delete(profile, stage.stage_run_id.to_string())
+                .await
+                .expect("the cited stage delete"),
+            quantrule_evidence_service::stage::StageDeleteOutcome::Protected
+        ),
+        "the run did not protect its model stage"
+    );
+}
+
+#[tokio::test]
+async fn a_v5_run_registers_its_signal_consumer_reference() {
+    let (state, data, _) = harness_with_data().await;
+    let artifact = model_artifact(b"model").artifact_id;
+    let response = submit_promoted(
+        Arc::clone(&state),
+        "default",
+        &digest(b"candles-a"),
+        "cfg_v5_signal",
+        &artifact,
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::ACCEPTED);
+    let created: SubmitRunResponse = decode(response).await;
+    let profile = quantrule_api::ProfileId::parse("default").expect("profile");
+    assert_eq!(
+        data.artifact_reference_ids(&profile, ArtifactKind::Signal, &Digest::sha256(b"signal")),
+        vec![format!("run:{}", created.run_id)]
+    );
 }
 
 #[tokio::test]

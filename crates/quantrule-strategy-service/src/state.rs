@@ -9,7 +9,7 @@ use std::sync::Arc;
 use quantrule_api::VersionInfo;
 use quantrule_runtime::Config;
 use quantrule_runtime::adapters::ObjectStore;
-use quantrule_runtime::client::{ArtifactClient, ModelClient, PackClient};
+use quantrule_runtime::client::{ArtifactClient, EvidenceClient, ModelClient, PackClient};
 use quantrule_runtime::health::HealthRegistry;
 
 /// The backing services the strategy routes call.
@@ -21,6 +21,8 @@ pub struct StrategyServices {
     pub model: Option<Arc<dyn ModelClient>>,
     /// The data service's metadata-only artifact registration.
     pub artifacts: Option<Arc<dyn ArtifactClient>>,
+    /// The evidence service's stage-artifact reference registry.
+    pub evidence: Option<Arc<dyn EvidenceClient>>,
     /// Where signal artifacts live.
     pub objects: Option<Arc<dyn ObjectStore>>,
 }
@@ -37,6 +39,8 @@ pub struct StrategyState {
     pub model: Option<Arc<dyn ModelClient>>,
     /// The data service's artifact registration; absent in a test that does not use it.
     pub artifacts: Option<Arc<dyn ArtifactClient>>,
+    /// The evidence service's stage-artifact reference registry.
+    pub evidence: Option<Arc<dyn EvidenceClient>>,
     /// Where signal bytes live; absent when no object store is configured.
     pub objects: Option<Arc<dyn ObjectStore>>,
 }
@@ -50,6 +54,7 @@ impl std::fmt::Debug for StrategyState {
             .field("packs", &self.packs.is_some())
             .field("model", &self.model.is_some())
             .field("artifacts", &self.artifacts.is_some())
+            .field("evidence", &self.evidence.is_some())
             .field("objects", &self.objects.is_some())
             .finish()
     }
@@ -69,6 +74,7 @@ impl StrategyState {
             packs: services.packs,
             model: services.model,
             artifacts: services.artifacts,
+            evidence: services.evidence,
             objects: services.objects,
         }
     }

@@ -74,7 +74,16 @@ A row is never published without its bytes while both replicas run this
 contract. A rolling upgrade from a pre-contract binary is not active/active;
 drain the old replica before starting the new pair.
 
-## 4. Packs and artifacts
+## 4. Stage recording and retention
+
+Stage recording, explicit stage delete, and the stage retention sweep take one
+PostgreSQL session advisory lock. The recorder verifies every blob and completes
+the row under the lock; the deleter removes rows, rechecks artifact references,
+and deletes the stage blobs under it. A second replica waits instead of deleting
+a blob after the recorder's check. The in-process stage gate remains as the
+fast-path serialiser; the advisory lock is the cross-replica one.
+
+## 5. Packs and artifacts
 
 Pack registration and computed-artifact registration use the same object-first
 rule and a unique metadata key:
@@ -92,7 +101,7 @@ object is written; the losing object is an orphan and no second row is
 published. The pack and artifact routes do not delete the bytes they registered,
 so an orphan is a storage leak, not a lost artifact.
 
-## 5. References and erase
+## 6. References and erase
 
 A dataset reference is registered with `INSERT ... ON CONFLICT DO NOTHING` and
 released with an exact-id delete. The Postgres store locks the dataset row
@@ -109,7 +118,7 @@ A dataset with any reference refuses erase with `history.protected`. A shared
 object survives one profile's erase because the erase transaction and the
 post-commit recheck both count every remaining row.
 
-## 6. Placement
+## 7. Placement
 
 Compose and the `quantrule.deploy/v2` multi-host profile run one data replica;
 the v2 validator refuses a replica count other than one. Two data replicas are
@@ -117,7 +126,7 @@ an HA-profile placement and require this contract. The v3 renderer, Swarm,
 MinIO distribution, quorum queues, the evidence leader, simulation concurrency,
 and backup/DR are separate HA leaves.
 
-## 7. Verification
+## 8. Verification
 
 - `cargo test -p quantrule-data-service --test active_active` covers two
   replicas over one memory catalog: identical upload, different uploads,
@@ -136,7 +145,7 @@ and backup/DR are separate HA leaves.
 - `tools/gate.sh` runs the whole workspace: fmt, clippy, tests, docs, and the
   governance checkers.
 
-## 8. Non-goals
+## 9. Non-goals
 
 - No quorum queue, evidence leader, simulation concurrency, v3 renderer, Swarm,
   MinIO distribution, or backup/DR in this slice.

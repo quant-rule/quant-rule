@@ -20,6 +20,7 @@ use quantrule_runtime::adapters::put_if_absent;
 use quantrule_runtime::client::ClientError;
 use quantrule_service_api::{
     MODEL_BUNDLE_SCHEMA, ModelBundleManifest, SignalRequest, SignalResponse,
+    StageArtifactReferenceKind,
 };
 
 use crate::error::{SignalServiceError, client_failure};
@@ -86,10 +87,22 @@ pub async fn compute_signal(
     }
     let registration = artifacts
         .register(
-            profile,
+            profile.clone(),
             ArtifactKind::Signal,
             artifact.id().clone(),
             bytes.len() as u64,
+        )
+        .await
+        .map_err(client_failure)?;
+    let evidence = state.evidence.as_ref().ok_or_else(|| {
+        SignalServiceError::Internal("no evidence reference registry is configured".to_owned())
+    })?;
+    evidence
+        .add_stage_artifact_reference(
+            profile,
+            request.model_artifact_id.clone(),
+            format!("signal:{}", artifact.id()),
+            StageArtifactReferenceKind::Signal,
         )
         .await
         .map_err(client_failure)?;

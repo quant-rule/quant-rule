@@ -16,8 +16,8 @@ use axum::extract::{Json, Path, State};
 use axum::http::HeaderMap;
 use quantrule_api::{Digest, ErrorCode, StageKind};
 use quantrule_service_api::{
-    StageClaim, StageClaimOutcome, StageComputed, StageFailed, StageHeartbeat,
-    StageHeartbeatOutcome, StageRecord,
+    StageArtifactReferenceCount, StageArtifactReferenceRequest, StageClaim, StageClaimOutcome,
+    StageComputed, StageFailed, StageHeartbeat, StageHeartbeatOutcome, StageRecord,
 };
 
 use crate::routes::{ApiFailure, failure, request_profile};
@@ -148,7 +148,11 @@ pub(crate) async fn computed_stage(
         .objects
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
-    let _guard = state.stage_gate.lock().await;
+    let _guard = state
+        .stage_gate
+        .lock()
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     record_computed(
         stages.as_ref(),
         objects.as_ref(),
@@ -159,6 +163,66 @@ pub(crate) async fn computed_stage(
     .await
     .map(Json)
     .map_err(|error| failure(ErrorCode::StageInvalid, error.to_string()))
+}
+
+pub(crate) async fn add_stage_artifact_reference(
+    State(state): State<Arc<EvidenceState>>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    payload: Result<Json<StageArtifactReferenceRequest>, JsonRejection>,
+) -> Result<Json<StageArtifactReferenceCount>, ApiFailure> {
+    let profile = request_profile(&headers)?;
+    let artifact_id =
+        Digest::parse(&id).map_err(|error| failure(ErrorCode::StageInvalid, error.to_string()))?;
+    let Json(request) = payload.map_err(|_| {
+        failure(
+            ErrorCode::StageInvalid,
+            "the body is not a stage artifact reference",
+        )
+    })?;
+    let reference_id = request.reference_id.trim().to_owned();
+    if reference_id.is_empty() || reference_id.len() > 256 {
+        return Err(failure(
+            ErrorCode::StageInvalid,
+            "a reference id must be between 1 and 256 characters",
+        ));
+    }
+    let stages = state
+        .stages
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::Internal, "no stage store is configured"))?;
+    let references = stages
+        .add_artifact_reference(profile, artifact_id, reference_id, request.kind)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    Ok(Json(StageArtifactReferenceCount { references }))
+}
+
+pub(crate) async fn release_stage_artifact_reference(
+    State(state): State<Arc<EvidenceState>>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+    payload: Result<Json<StageArtifactReferenceRequest>, JsonRejection>,
+) -> Result<Json<StageArtifactReferenceCount>, ApiFailure> {
+    let profile = request_profile(&headers)?;
+    let artifact_id =
+        Digest::parse(&id).map_err(|error| failure(ErrorCode::StageInvalid, error.to_string()))?;
+    let Json(request) = payload.map_err(|_| {
+        failure(
+            ErrorCode::StageInvalid,
+            "the body is not a stage artifact reference",
+        )
+    })?;
+    let reference_id = request.reference_id.trim().to_owned();
+    let stages = state
+        .stages
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::Internal, "no stage store is configured"))?;
+    let references = stages
+        .release_artifact_reference(profile, artifact_id, reference_id)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    Ok(Json(StageArtifactReferenceCount { references }))
 }
 
 pub(crate) async fn failed_stage(

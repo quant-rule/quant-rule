@@ -11,7 +11,8 @@ use std::sync::Arc;
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::backends::Objects;
 use quantrule_runtime::client::{
-    ArtifactClient, ClientError, HttpServiceClient, ModelClient, PackClient, Service,
+    ArtifactClient, ClientError, EvidenceClient, HttpServiceClient, ModelClient, PackClient,
+    Service,
 };
 use quantrule_runtime::config::ConfigError;
 use quantrule_runtime::metrics::{self, Metrics};
@@ -54,10 +55,14 @@ async fn main() -> Result<(), RuntimeError> {
         .with_retry(metrics.clone(), shutdown.clone());
     let model = HttpServiceClient::from_env(Service::Model)
         .map_err(data_config_error)?
+        .with_retry(metrics.clone(), shutdown.clone());
+    let evidence = HttpServiceClient::from_env(Service::Evidence)
+        .map_err(data_config_error)?
         .with_retry(metrics.clone(), shutdown);
     let packs: Arc<dyn PackClient> = Arc::new(data.clone());
     let artifacts: Arc<dyn ArtifactClient> = Arc::new(data);
     let model: Arc<dyn ModelClient> = Arc::new(model);
+    let evidence: Arc<dyn EvidenceClient> = Arc::new(evidence);
     let state = Arc::new(StrategyState::with_services(
         &config,
         health,
@@ -65,6 +70,7 @@ async fn main() -> Result<(), RuntimeError> {
             packs: Some(packs),
             model: Some(model),
             artifacts: Some(artifacts),
+            evidence: Some(evidence),
             objects: Some(objects),
         },
     ));

@@ -9,7 +9,8 @@ use std::collections::BTreeMap;
 use quantrule_api::{ArtifactRef, Digest, ProfileId, RunId, RunState, StageProgress};
 use quantrule_service_api::{
     RUN_LEASE_TTL_SECONDS, RunCancelOutcome, RunClaimOutcome, RunClaimRequest, RunComputed,
-    RunFailed, RunHeartbeat, RunRecord,
+    RunFailed, RunHeartbeat, RunRecord, StageArtifactReferenceCount, StageArtifactReferenceKind,
+    StageArtifactReferenceRequest,
 };
 
 use crate::adapters::BoxFuture;
@@ -62,6 +63,23 @@ pub trait EvidenceClient: Send + Sync {
         error: String,
         stages: Vec<StageProgress>,
     ) -> BoxFuture<Result<RunRecord, ClientError>>;
+
+    /// Register one consumer reference to a diagnostic stage artifact.
+    fn add_stage_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+        kind: StageArtifactReferenceKind,
+    ) -> BoxFuture<Result<StageArtifactReferenceCount, ClientError>>;
+
+    /// Release one consumer reference to a diagnostic stage artifact.
+    fn release_stage_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+    ) -> BoxFuture<Result<StageArtifactReferenceCount, ClientError>>;
 }
 
 impl EvidenceClient for HttpServiceClient {
@@ -204,6 +222,50 @@ impl EvidenceClient for HttpServiceClient {
                 .await
         })
     }
+
+    fn add_stage_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+        kind: StageArtifactReferenceKind,
+    ) -> BoxFuture<Result<StageArtifactReferenceCount, ClientError>> {
+        let client = self.clone();
+        Box::pin(async move {
+            let request = StageArtifactReferenceRequest { reference_id, kind };
+            client
+                .post_json_for(
+                    Service::Evidence,
+                    &profile,
+                    format!("/internal/v1/stage-artifacts/{artifact_id}/references"),
+                    &request,
+                )
+                .await
+        })
+    }
+
+    fn release_stage_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+    ) -> BoxFuture<Result<StageArtifactReferenceCount, ClientError>> {
+        let client = self.clone();
+        Box::pin(async move {
+            let request = StageArtifactReferenceRequest {
+                reference_id,
+                kind: StageArtifactReferenceKind::Signal,
+            };
+            client
+                .post_json_for(
+                    Service::Evidence,
+                    &profile,
+                    format!("/internal/v1/stage-artifacts/{artifact_id}/references/release"),
+                    &request,
+                )
+                .await
+        })
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -218,6 +280,7 @@ struct EvidenceState {
     runs: BTreeMap<String, RunRecord>,
     submissions: std::collections::BTreeSet<(String, String)>,
     leases: BTreeMap<String, FakeLease>,
+    stage_references: BTreeMap<(String, String), std::collections::BTreeSet<String>>,
 }
 
 impl EvidenceState {
@@ -355,6 +418,18 @@ impl MemoryEvidence {
             })?;
             Ok(state.runs.get(&run_id).cloned())
         })
+    }
+
+    /// The stage-artifact reference ids one profile holds, in identity order.
+    #[must_use]
+    pub fn stage_reference_ids(&self, profile: &ProfileId, artifact_id: &Digest) -> Vec<String> {
+        self.inner
+            .lock()
+            .expect("the evidence lock")
+            .stage_references
+            .get(&(profile.as_str().to_owned(), artifact_id.to_string()))
+            .map(|ids| ids.iter().cloned().collect())
+            .unwrap_or_default()
     }
 }
 
@@ -521,6 +596,53 @@ impl EvidenceClient for MemoryEvidence {
                 return Ok(record);
             }
             Ok(record.clone())
+        })
+    }
+
+    fn add_stage_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+        _kind: StageArtifactReferenceKind,
+    ) -> BoxFuture<Result<StageArtifactReferenceCount, ClientError>> {
+        let inner = std::sync::Arc::clone(&self.inner);
+        Box::pin(async move {
+            let mut state = inner.lock().map_err(|_| ClientError::InvalidResponse {
+                service: Service::Evidence,
+                message: "the evidence lock is poisoned".to_owned(),
+            })?;
+            let ids = state
+                .stage_references
+                .entry((profile.as_str().to_owned(), artifact_id.to_string()))
+                .or_default();
+            ids.insert(reference_id);
+            Ok(StageArtifactReferenceCount {
+                references: ids.len() as u64,
+            })
+        })
+    }
+
+    fn release_stage_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+    ) -> BoxFuture<Result<StageArtifactReferenceCount, ClientError>> {
+        let inner = std::sync::Arc::clone(&self.inner);
+        Box::pin(async move {
+            let mut state = inner.lock().map_err(|_| ClientError::InvalidResponse {
+                service: Service::Evidence,
+                message: "the evidence lock is poisoned".to_owned(),
+            })?;
+            let key = (profile.as_str().to_owned(), artifact_id.to_string());
+            let count = if let Some(ids) = state.stage_references.get_mut(&key) {
+                ids.remove(&reference_id);
+                ids.len() as u64
+            } else {
+                0
+            };
+            Ok(StageArtifactReferenceCount { references: count })
         })
     }
 }

@@ -19,7 +19,8 @@ use quantrule_runtime::Config;
 use quantrule_runtime::adapters::BoxFuture;
 use quantrule_runtime::adapters::memory::MemoryObjects;
 use quantrule_runtime::client::{
-    ArtifactClient, ClientError, MemoryArtifacts, MemoryModel, MemoryPacks, Service,
+    ArtifactClient, ClientError, EvidenceClient, MemoryArtifacts, MemoryEvidence, MemoryModel,
+    MemoryPacks, Service,
 };
 use quantrule_runtime::health::HealthRegistry;
 use quantrule_service_api::{
@@ -198,6 +199,7 @@ struct Fixture {
     packs: Arc<MemoryPacks>,
     model: Arc<MemoryModel>,
     artifacts: Arc<MemoryArtifacts>,
+    evidence: Arc<MemoryEvidence>,
     request: SignalRequest,
 }
 
@@ -218,6 +220,7 @@ async fn fixture_with(model: ModelFixture, pack: &StrategyPack) -> Fixture {
     let model_client = Arc::new(MemoryModel::new());
     model_client.add_bundle(&profile(), model.manifest.clone());
     let artifacts = Arc::new(MemoryArtifacts::default());
+    let evidence = Arc::new(MemoryEvidence::default());
     let state = Arc::new(StrategyState::with_services(
         &Config::default(),
         HealthRegistry::named("strategy"),
@@ -225,6 +228,7 @@ async fn fixture_with(model: ModelFixture, pack: &StrategyPack) -> Fixture {
             packs: Some(packs.clone()),
             model: Some(model_client.clone()),
             artifacts: Some(artifacts.clone()),
+            evidence: Some(evidence.clone() as Arc<dyn EvidenceClient>),
             objects: Some(Arc::new(objects.clone())),
         },
     ));
@@ -240,6 +244,7 @@ async fn fixture_with(model: ModelFixture, pack: &StrategyPack) -> Fixture {
         packs,
         model: model_client,
         artifacts,
+        evidence,
         request,
     }
 }
@@ -318,6 +323,12 @@ async fn one_request_publishes_one_object_and_one_row() {
     assert_eq!(fixture.model.calls(), 1);
     assert_eq!(fixture.packs.record_calls(), 1);
     assert_eq!(fixture.packs.byte_calls(), 1);
+    assert_eq!(
+        fixture
+            .evidence
+            .stage_reference_ids(&profile(), &fixture.request.model_artifact_id),
+        vec![format!("signal:{}", response.artifact.summary.artifact_id)]
+    );
 }
 
 #[tokio::test]
@@ -589,6 +600,7 @@ async fn a_failed_registration_leaves_only_the_safe_orphan_object() {
             packs: Some(packs),
             model: Some(model_client),
             artifacts: Some(Arc::new(FailingArtifacts)),
+            evidence: Some(Arc::new(MemoryEvidence::default())),
             objects: Some(Arc::new(objects.clone())),
         },
     ));

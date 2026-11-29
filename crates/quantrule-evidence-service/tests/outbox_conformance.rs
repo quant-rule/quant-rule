@@ -14,7 +14,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use quantrule_api::{
-    DatasetReferenceCount, DatasetReferenceKind, Digest, ProfileId, RunState, StageProgress,
+    ArtifactKind, ArtifactReferenceCount, ArtifactReferenceKind, DatasetReferenceCount,
+    DatasetReferenceKind, Digest, ProfileId, RunState, StageProgress,
 };
 use quantrule_evidence_service::leader::LeaderLease;
 use quantrule_evidence_service::migrations;
@@ -148,6 +149,27 @@ impl DataClient for RecordingData {
                 .push(reference_id);
             Ok(DatasetReferenceCount { references: 0 })
         })
+    }
+
+    fn add_artifact_reference(
+        &self,
+        _profile: ProfileId,
+        _kind: ArtifactKind,
+        _artifact_id: Digest,
+        _reference_id: String,
+        _reference_kind: ArtifactReferenceKind,
+    ) -> BoxFuture<Result<ArtifactReferenceCount, ClientError>> {
+        Box::pin(async { Ok(ArtifactReferenceCount { references: 1 }) })
+    }
+
+    fn release_artifact_reference(
+        &self,
+        _profile: ProfileId,
+        _kind: ArtifactKind,
+        _artifact_id: Digest,
+        _reference_id: String,
+    ) -> BoxFuture<Result<ArtifactReferenceCount, ClientError>> {
+        Box::pin(async { Ok(ArtifactReferenceCount { references: 0 }) })
     }
 }
 

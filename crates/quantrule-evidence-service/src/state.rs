@@ -19,7 +19,7 @@ use crate::outbox::RunOutbox;
 use crate::releases::ReferenceReleaseLog;
 use crate::research::{HypothesisStore, ImprovementStore};
 use crate::runs::RunStore;
-use crate::stage::{StageOutbox, StageStore};
+use crate::stage::{MemoryStageGate, StageGate, StageOutbox, StageStore};
 
 /// The backing services the evidence routes call.
 #[derive(Default)]
@@ -46,6 +46,8 @@ pub struct EvidenceServices {
     pub queue: Option<Arc<dyn Queue>>,
     /// The data service's typed reads, for submission validation.
     pub data: Option<Arc<dyn DataClient>>,
+    /// The cross-replica stage recording and retention gate.
+    pub stage_gate: Option<Arc<dyn StageGate>>,
 }
 
 /// What an evidence handler needs.
@@ -89,8 +91,9 @@ pub struct EvidenceState {
     /// The record path verifies every blob and marks the row succeeded; the
     /// retention and explicit-delete paths remove the row and the now-unused
     /// blobs. Holding this gate across both prevents a delete from removing a
-    /// blob after the reference check but before the row is recorded.
-    pub stage_gate: Arc<tokio::sync::Mutex<()>>,
+    /// blob after the reference check but before the row is recorded. A
+    /// database-backed gate makes the same exclusion hold across replicas.
+    pub stage_gate: Arc<dyn StageGate>,
     /// Serialises run submission with archive and erase.
     ///
     /// A run is content-addressed and shared. The gate keeps a last-submission
@@ -144,7 +147,9 @@ impl EvidenceState {
             queue: services.queue,
             data: services.data,
             operations: OperationsStatus::new(config.stage_retention_days, stage_store),
-            stage_gate: Arc::new(tokio::sync::Mutex::new(())),
+            stage_gate: services
+                .stage_gate
+                .unwrap_or_else(|| Arc::new(MemoryStageGate::default())),
             history_gate: Arc::new(tokio::sync::Mutex::new(())),
         }
     }

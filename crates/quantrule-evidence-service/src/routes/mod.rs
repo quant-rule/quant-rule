@@ -121,6 +121,14 @@ fn routes() -> Router<Arc<EvidenceState>> {
             "/internal/v1/stages/{id}/failed",
             post(stage_internal::failed_stage),
         )
+        .route(
+            "/internal/v1/stage-artifacts/{id}/references",
+            post(stage_internal::add_stage_artifact_reference),
+        )
+        .route(
+            "/internal/v1/stage-artifacts/{id}/references/release",
+            post(stage_internal::release_stage_artifact_reference),
+        )
         .merge(research::routes())
 }
 
