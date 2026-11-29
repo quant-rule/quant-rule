@@ -2,7 +2,7 @@
 
 - Date: 2026-11-29 (UTC)
 - Audit ID: `AUDIT-2026-11-29-whole-project`
-- Status: Published; 2 Critical, 31 Major, 39 Minor, and 3 Info findings: `AUD-2026-11-29-01`, `-02`, `-03`, `-05`, `-06`, `-07`, `-08`, `-09`, and `-10` are `Fixed`; 66 are `Triaged` under the approved remediation plan; 0 `Open`; no finding is `Verified`
+- Status: Published; 2 Critical, 31 Major, 39 Minor, and 3 Info findings: `AUD-2026-11-29-01`, `-02`, `-03`, `-05`, `-06`, `-07`, `-08`, `-09`, `-10`, `-18`, `-32`, and `-33` are `Fixed`; 63 are `Triaged` under the approved remediation plan; 0 `Open`; no finding is `Verified`
 - Baseline: `main` at `220f10b7a61a5b6d6787c7c8e32cc730e0eba217` (v1.6.3, clean working tree)
 - Scope: the whole repository — data engine and data service, model engine and
   model service, backtest strategy/execution/portfolio and backtest service,
@@ -106,7 +106,7 @@ audit.
 | AUD-2026-11-29-15 | Major | data/performance | Every `config list`, `config show`, and internal config fetch rescans the mount and upserts 583 records; one unreadable file fails all configs and runs | `crates/quantrule-data-service/src/routes.rs:345-395`; `configs/scan.rs:33-59`; `postgres.rs:650-708`; `compose.yaml:61,179` | O(583) file reads and write transactions per request; `internal_config` is on the run-submit path | A / B / C | A + C | A warm `internal_config` performs zero scans/upserts; one unreadable config does not block known configs | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-16 | Major | data/catalog | A tolerant upload's quality report is discarded when the accepted candles already exist | `crates/quantrule-data-service/src/routes.rs:261-280`; `catalog.rs:282-287`; `postgres.rs:156-168`; `docs/manual/02-data.md:58` | The record returns `200` with the first row's quality (often none); skipped-row evidence is lost | A / B / C | B | A strict-then-tolerant test returns the tolerant report; two variants are retrievable | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-17 | Minor | tests/backtest | Signal-mode v5 end-to-end coverage has one market-entry test; exit, bracket, min-holding, and cap paths are helper-level | `crates/quantrule-app/tests/run_v5_signal_e2e.rs:287`; `src/stages/signal_replay.rs:188-301`; `docs/reports/2026-11-28/v1.6.2-quant-validation.md:48-50` | A regression in exit replay or the policy caps passes the fast gate | A / B | A | E2E fixtures cover event exit, bracket, min-holding, and both caps | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
-| AUD-2026-11-29-18 | Minor | evidence/legacy | A stored run with NULL `image_digest`/`config_hash` is exposed with synthetic `sha256("unknown-image")`/`unknown-config` | `crates/quantrule-evidence-service/src/postgres.rs:79-88,202-204`; `migrations/0009_run_submissions.sql:10-12` | A legacy run appears to carry a real build/config identity; the null-with-reason rule is violated | A / B / C | A | A NULL row reads as unavailable, not a digest; a real row is unchanged | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
+| AUD-2026-11-29-18 | Minor | evidence/legacy | A stored run with NULL `image_digest`/`config_hash` is exposed with synthetic `sha256("unknown-image")`/`unknown-config` | `crates/quantrule-evidence-service/src/postgres.rs:79-88,202-204`; `migrations/0009_run_submissions.sql:10-12` | A legacy run appears to carry a real build/config identity; the null-with-reason rule is violated | A / B / C | A | A NULL row reads as unavailable, not a digest; a real row is unchanged | Fixed | [#1291](https://github.com/quant-rule/quant-rule/issues/1291), [#1292](https://github.com/quant-rule/quant-rule/pull/1292), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-19 | Minor | execution-plans | The `Verified` v1.6.1 remediation plan has 32/32 verification rows with empty `Reviewer` and `Date` | `docs/execution-plans/2026-11-26/rem-000-v1.6.1-remediation.md:4,352-389`; `crates/quantrule-governance/src/checks/execution_plans.rs:232-273` | A `Verified` plan has no attributable reviewer or date; the verification table is weakened | A / B | A | The checker fails a blank reviewer/date row; the current plan is backfilled or downgraded | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-20 | Minor | governance/doc-length | The doc-length checker misses the 348-line release index and the 387-line run contract, and treats exactly-at-cap documents as passing despite "under" caps | `crates/quantrule-governance/src/checks/doc_length.rs:18-57`; `docs/releases/README.md` (348); `docs/workflows/run-contract.md` (387); `docs/architecture/*.md` (170) | Current reference documents exceed the stated cap; the checker's coverage is narrower than the rule | A / B | A | The checker covers the release index; an exactly-at-cap fixture fails or the wording is "at most" | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-21 | Minor | workflows/run-contract | The workflow index says the run contract is "v2 current"; the contract and registry say v3 is current | `docs/workflows/README.md:54`; `docs/workflows/run-contract.md:5`; `docs/improvement/README.md:5` | An agent selecting the run contract sees the refused v2 as current | A / B | A | The index says v3; a checker compares the index to the contract status | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
@@ -120,8 +120,8 @@ audit.
 | AUD-2026-11-29-29 | Minor | data/catalog | Dataset lists are ordered by content hash, not creation time; a limited history list truncates an arbitrary subset | `crates/quantrule-data-service/src/catalog.rs:335-368`; `postgres.rs:233-278`; `docs/architecture/history-retention.md:153`; `docs/manual/02-data.md:33` | `history list --kind dataset --limit` does not return the newest records; the documented order is false | A / B / C | A | Upload A then B; the list and limited history return B | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-30 | Minor | docs/data | `data/README.md` names two non-existent Python tools and contradicts the no-Python invariant | `data/README.md:31,83,90`; `AGENTS.md:107,413`; `tools/README.md:16`; `git ls-files '*.py'` → 0 | An operator searches for missing Python scripts; the data guide violates the repository invariant | A / B | A | The stale names are gone; the cleanup command is `qr-governance worktree` | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-31 | Minor | docs/data-plane | The data-plane document says the data service's ladder is the run input; the model service builds its own ladder from the dataset | `docs/architecture/data-plane.md:25-28`; `crates/quantrule-model-service/src/bundle.rs:110`; `crates/quantrule-data-service/src/routes.rs:478-519` | A reviewer overestimates the data service's run role; the cached client ladder is not the run cache | A / B | A | The doc matches the model path; a model mock asserts the dataset object is read | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
-| AUD-2026-11-29-32 | Minor | evidence/research | `research compare` reads candidate and baseline artifacts without re-verifying their byte length or SHA-256 | `crates/quantrule-evidence-service/src/routes/research/mod.rs:145-168`; `routes/research/compare.rs:64-72,110-125`; `routes/runs.rs:670-679` | A corrupted content key can produce comparison numbers that no longer match the canonical digest | A / B | A | A changed metrics blob makes compare fail; the run-artifact read path already verifies | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
-| AUD-2026-11-29-33 | Minor | simulation/window | Stratified selection can exceed `max_windows` when the bundle spans more years than the cap | `crates/quantrule-simulation/src/window.rs:365-383`; `:86-101`; the cap test at `:590-594` is single-year | A three-year bundle with `max_windows = 2` selects three windows; the pre-registered cap is violated | A / B | A | A three-year fixture with cap 2 selects at most 2; the single-year test still passes | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
+| AUD-2026-11-29-32 | Minor | evidence/research | `research compare` reads candidate and baseline artifacts without re-verifying their byte length or SHA-256 | `crates/quantrule-evidence-service/src/routes/research/mod.rs:145-168`; `routes/research/compare.rs:64-72,110-125`; `routes/runs.rs:670-679` | A corrupted content key can produce comparison numbers that no longer match the canonical digest | A / B | A | A changed metrics blob makes compare fail; the run-artifact read path already verifies | Fixed | [#1291](https://github.com/quant-rule/quant-rule/issues/1291), [#1292](https://github.com/quant-rule/quant-rule/pull/1292), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
+| AUD-2026-11-29-33 | Minor | simulation/window | Stratified selection can exceed `max_windows` when the bundle spans more years than the cap | `crates/quantrule-simulation/src/window.rs:365-383`; `:86-101`; the cap test at `:590-594` is single-year | A three-year bundle with `max_windows = 2` selects three windows; the pre-registered cap is violated | A / B | A | A three-year fixture with cap 2 selects at most 2; the single-year test still passes | Fixed | [#1291](https://github.com/quant-rule/quant-rule/issues/1291), [#1292](https://github.com/quant-rule/quant-rule/pull/1292), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-34 | Info | docs/normative | The AGENTS workflow-selection table omits Simulation Research (and the Change-Scope Gate) while Stage 0 and the index include them | `AGENTS.md:900-918,1143-1148`; `docs/workflows/README.md:58,81,87` | An agent using the normative table can miss the chart-first research route | A / B | A | Every index selection row has an AGENTS counterpart or an explicit index link | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-35 | Info | data/ladder | `LadderWriter`/`LadderSummary` bypass candle validation while `TimeframeSet` validates; the parity claim is not enforced at the API boundary | `crates/quantrule-data/src/ladder.rs:3-5,52-127`; `timeframe_set.rs:283-294`; `crates/quantrule-data-service/src/inspect.rs:189-196` | A future caller can publish an invalid bar; no current service path does | A / B | A | A `high < low` push returns an error; both paths agree on a property test | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-36 | Major | model/artifact | A model bundle built with `model_timeframes` uses the data ladder for the report, result, CSVs, and manifest | `crates/quantrule-app/src/artifact/model_bundle/bundle.rs:38-44,91-102`; `pipeline.rs:145-151`; `model-service/src/bundle.rs:110-115`; `model-service/src/model/config.rs:32-39`; `report/flat.rs:289-300` | A subset model run publishes absent `bars: 0` frames and a manifest that says the full data ladder | A / B | A | A subset-ladder bundle has exactly the computed frames and `bars > 0`; the full-ladder fixture still passes | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
@@ -836,7 +836,14 @@ audit.
 - **Recommendation:** A.
 - **Verification:** A NULL row reads as unavailable, not a digest; a real row is
   unchanged; an API/route test covers both.
-- **Links:** [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Links:** [#1291](https://github.com/quant-rule/quant-rule/issues/1291), [#1292](https://github.com/quant-rule/quant-rule/pull/1292), [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Execution note (2026-11-29):** Fixed by #1292 (commit `af0751ea`, merged as
+  `9c56a434`). `Provenance.config_hash` and `image_digest` are nullable with
+  `config_hash_unavailable`/`image_digest_unavailable` reasons; `RunRecord`
+  carries availability flags so a Postgres NULL row projects as unavailable and
+  a real row keeps its digest. The shell and browser print `unavailable`. Full
+  gate passed: 3,506 passed, 0 failed, 38 ignored. The finding is `Fixed`, not
+  `Verified`.
 
 ### AUD-2026-11-29-19 — a Verified plan has no reviewer or date
 
@@ -1220,7 +1227,13 @@ audit.
 - **Verification:** Overwriting a stored `portfolio/metrics.json` makes compare
   return a conflict/internal error; the run-artifact route already has the
   analogous test.
-- **Links:** [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Links:** [#1291](https://github.com/quant-rule/quant-rule/issues/1291), [#1292](https://github.com/quant-rule/quant-rule/pull/1292), [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Execution note (2026-11-29):** Fixed by #1292. The compare read path checks
+  each candidate and baseline object's length and SHA-256 against the run's
+  recorded `ArtifactRef` before parsing it, reusing the same rule as the
+  run-artifact route. A changed metrics blob now makes compare fail; the
+  changed-metrics regression test covers it. The finding is `Fixed`, not
+  `Verified`.
 
 ### AUD-2026-11-29-33 — window selection can exceed the sample cap
 
@@ -1243,7 +1256,12 @@ audit.
 - **Recommendation:** A.
 - **Verification:** A three-year fixture with `max_windows = 2` selects at most 2;
   the single-year cap test still passes.
-- **Links:** [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Links:** [#1291](https://github.com/quant-rule/quant-rule/issues/1291), [#1292](https://github.com/quant-rule/quant-rule/pull/1292), [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Execution note (2026-11-29):** Fixed by #1292. `stratified_sample` limits
+  each year's take to the remaining `max_windows` budget and truncates the final
+  selection after sorting. A three-year bundle with a cap of two now selects at
+  most two windows; the multi-year regression test covers it, and the
+  single-year test still passes. The finding is `Fixed`, not `Verified`.
 
 ### AUD-2026-11-29-34 — the AGENTS workflow table omits Simulation Research
 
@@ -2342,14 +2360,15 @@ Limitations:
 
 The human approved the remediation plan
 [`docs/execution-plans/2026-11-29/whole-project-audit-remediation.md`](../../execution-plans/2026-11-29/whole-project-audit-remediation.md)
-on 2026-11-29. All 75 findings are mapped exactly once in that plan; nine are
-now `Fixed`, 66 remain `Triaged`, and none is `Verified`. The plan is `In
+on 2026-11-29. All 75 findings are mapped exactly once in that plan; twelve are
+now `Fixed`, 63 remain `Triaged`, and none is `Verified`. The plan is `In
 Progress` after P1.1 merged as `560d0827`, P1.2 merged as `d5ccec80`, P2.1 merged
-as `5d008fb3`, P2.2 merged as `4fa3fb89`, P2.3 merged as `d48ad375`, and P2.4
-merged as `829ce2f5`; the V02 through V07 evidence is recorded and the reviewer
-status remains `Pending`. Both Critical findings and the research-id, baseline,
-simulation-identity, and retention findings are now `Fixed`; the remaining Major
-findings are the next priority.
+as `5d008fb3`, P2.2 merged as `4fa3fb89`, P2.3 merged as `d48ad375`, P2.4
+merged as `829ce2f5`, and P2.5 merged as `9c56a434`; the V02 through V08
+evidence is recorded and the reviewer status remains `Pending`. Both Critical
+findings and the research-id, baseline, simulation-identity, retention, and
+evidence-edge findings are now `Fixed`; the remaining Major findings are the
+next priority.
 
 ## Recommended next step
 
