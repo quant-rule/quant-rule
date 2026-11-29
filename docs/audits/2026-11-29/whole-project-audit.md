@@ -2,7 +2,7 @@
 
 - Date: 2026-11-29 (UTC)
 - Audit ID: `AUDIT-2026-11-29-whole-project`
-- Status: Published; 2 Critical, 31 Major, 39 Minor, and 3 Info findings: `AUD-2026-11-29-01`, `AUD-2026-11-29-02`, and `AUD-2026-11-29-03` are `Fixed`; 72 are `Triaged` under the approved remediation plan; 0 `Open`; no finding is `Verified`
+- Status: Published; 2 Critical, 31 Major, 39 Minor, and 3 Info findings: `AUD-2026-11-29-01`, `AUD-2026-11-29-02`, `AUD-2026-11-29-03`, and `AUD-2026-11-29-05` are `Fixed`; 71 are `Triaged` under the approved remediation plan; 0 `Open`; no finding is `Verified`
 - Baseline: `main` at `220f10b7a61a5b6d6787c7c8e32cc730e0eba217` (v1.6.3, clean working tree)
 - Scope: the whole repository — data engine and data service, model engine and
   model service, backtest strategy/execution/portfolio and backtest service,
@@ -93,7 +93,7 @@ audit.
 | AUD-2026-11-29-02 | Critical | evidence/research | A failed `research create` releases the shared dataset reference on any `already` conflict, including an archived-id collision or a concurrent create | `crates/quantrule-evidence-service/src/routes/research/create.rs:75-112,368-392`; `research/ledger/postgres.rs:70-97`; `routes/research/mod.rs:209-233` | A live research record loses its dataset reference; the dataset can be erased while the record cites it | A / B | B + A | Two concurrent/archived-id creates leave the existing `research:<id>` reference present; dataset erase is refused | Fixed | [#1276](https://github.com/quant-rule/quant-rule/issues/1276), [#1277](https://github.com/quant-rule/quant-rule/pull/1277), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-03 | Major | evidence/research | `next_id` derives the sequence from the active list only; archived records cause ID reuse and erased IDs can be reissued | `routes/research/mod.rs:209-233`; `research/ledger/postgres.rs:410-418,592-600`; `docs/workflows/run-contract.md:67` | The assigned-once identity contract is violated; an archived record becomes invisible and a new create conflicts | A / B | A | Archive the newest id; the next create allocates a new id; an erased id is never reused | Fixed | [#1279](https://github.com/quant-rule/quant-rule/issues/1279), [#1280](https://github.com/quant-rule/quant-rule/pull/1280), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-04 | Major | shell/history | `history erase --kind stage` deletes the stage, then fails to decode the `204 No Content` response as a `StageRunSummary` | `crates/quantrule-evidence-service/src/routes/stages.rs:603`; `crates/quantrule-shell/src/command/dispatch/history.rs:215-221`; `crates/quantrule-shell/src/command/dispatch/mod.rs:316-320` | A destructive command reports failure after success; retry returns `stage.not_found`; automation cannot distinguish success | A / B | A | A shell/HTTP test prints the receipt and exits 0; a route test asserts a decodable body | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
-| AUD-2026-11-29-05 | Major | evidence/baselines | Accepted decisions always write `supersedes: None`; `baseline show` and `compare` return the first row by sort, not the current baseline | `routes/research/decision.rs:80-94`; `routes/research/registry.rs:34-37`; `routes/research/compare.rs:89-100`; `research/ledger/postgres.rs:751-758`; `migrations/0016_research_ledger.sql:139-150` | A model comparison can use the oldest seeded baseline; the one-current-baseline rule is unenforced | A / B | A | A seeded test shows `baseline show model` returns the latest baseline; a second acceptance supersedes the first | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
+| AUD-2026-11-29-05 | Major | evidence/baselines | Accepted decisions always write `supersedes: None`; `baseline show` and `compare` return the first row by sort, not the current baseline | `routes/research/decision.rs:80-94`; `routes/research/registry.rs:34-37`; `routes/research/compare.rs:89-100`; `research/ledger/postgres.rs:751-758`; `migrations/0016_research_ledger.sql:139-150` | A model comparison can use the oldest seeded baseline; the one-current-baseline rule is unenforced | A / B | A | A seeded test shows `baseline show model` returns the latest baseline; a second acceptance supersedes the first | Fixed | [#1282](https://github.com/quant-rule/quant-rule/issues/1282), [#1283](https://github.com/quant-rule/quant-rule/pull/1283), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-06 | Major | simulation/provenance | Simulation check and exit records hardcode model `M1.3` and registry `2026-11-10.2` instead of reading bundle provenance | `crates/quantrule-simulation/src/check.rs:673-675`; `exit.rs:589-590`; `crates/quantrule-simulation-service/src/bundle.rs:229-242`; `docs/workflows/simulation-research.md:63` | A bundle from another model is recorded as `M1.3`; the recorded research provenance is false | A / B | A | A bundle with another model either is refused or is recorded with its actual identity | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-07 | Major | simulation/partition | Simulation create does not record or enforce the 2018–2019 label / 2020–2022 check windows or the model/data identity | `crates/quantrule-simulation-service/src/routes/runs.rs:195-235`; `criteria.rs:186-198,240-251`; `crates/quantrule-simulation/src/window.rs:318-323`; `docs/workflows/simulation-research.md:65-70` | A 2018–2025 bundle can select windows and run a check over 2023–2025; the run detail cannot name the input identity | A / B | A | A 2024/2025-covering bundle is refused or bounded to 2018–2022; the run names its identity | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-08 | Major | evidence/retention | Stage retention serialises with a process-local mutex only; two evidence replicas can delete a blob after another replica's reference check | `crates/quantrule-evidence-service/src/main.rs:248-257`; `stage/retention.rs:117-118,203-213`; `stage/postgres.rs:827-835`; `deploy/v3/reference/three-az.json` | In HA, a newly recorded stage can cite a blob another replica has just deleted | A / B | A | A two-process/composed test keeps the new stage artifact readable; HA tier covers the interleaving | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
@@ -363,7 +363,15 @@ audit.
 - **Verification:** A seeded-profile test asserts `baseline show model` returns
   `MODEL-2026-11-04-10..11`; accepting a second model baseline supersedes the
   first and `compare` uses the second unless `--baseline` names the first.
-- **Links:** [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Links:** [#1282](https://github.com/quant-rule/quant-rule/issues/1282), [#1283](https://github.com/quant-rule/quant-rule/pull/1283), [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Execution note (2026-11-29):** Fixed by #1283 (commit `2d371e14`, merged as
+  `4fa3fb89`). Migration 24 chains the existing and seeded baselines and adds
+  one-root/one-successor unique indexes; the decision transaction sets
+  `supersedes` from the current row, and `baseline show`/`compare` select the row
+  without a successor. Regression tests cover the seeded chain, a second
+  acceptance, compare selection, and the Postgres decision path. The full gate
+  passed: 3,495 passed, 0 failed, 37 ignored. The finding is `Fixed`, not
+  `Verified`; the Improvement Verifier owns closure.
 
 ### AUD-2026-11-29-06 — simulation records hardcode model and registry
 
@@ -2296,20 +2304,21 @@ Limitations:
 
 The human approved the remediation plan
 [`docs/execution-plans/2026-11-29/whole-project-audit-remediation.md`](../../execution-plans/2026-11-29/whole-project-audit-remediation.md)
-on 2026-11-29. All 75 findings are mapped exactly once in that plan; three are
-now `Fixed`, 72 remain `Triaged`, and none is `Verified`. The plan is `In
-Progress` after P1.1 merged as `560d0827`, P1.2 merged as `d5ccec80`, and P2.1
-merged as `5d008fb3`; the V02, V03, and V04 evidence is recorded and the reviewer
-status remains `Pending`. Both Critical findings and the research-id finding are
-now `Fixed`; the remaining Major findings are the next priority.
+on 2026-11-29. All 75 findings are mapped exactly once in that plan; four are
+now `Fixed`, 71 remain `Triaged`, and none is `Verified`. The plan is `In
+Progress` after P1.1 merged as `560d0827`, P1.2 merged as `d5ccec80`, P2.1 merged
+as `5d008fb3`, and P2.2 merged as `4fa3fb89`; the V02, V03, V04, and V05 evidence
+is recorded and the reviewer status remains `Pending`. Both Critical findings and
+the research-id and baseline findings are now `Fixed`; the remaining Major
+findings are the next priority.
 
 ## Recommended next step
 
 Both Critical findings (`AUD-2026-11-29-01` and `-02`) are now `Fixed`: the data
 boundary no longer accepts silent volume corruption, and a research create no
 longer releases a live record's dataset reference. The retention
-cluster (`-08`–`-10`), the research-ledger baseline finding (`-05`),
-the backtest config-identity/manifest/finalization/cash cluster (`-56`–
+cluster (`-08`–`-10`), the backtest config-identity/manifest/finalization/cash
+cluster (`-56`–
 `-59`), and the model progression/divergence/registry cluster (`-37`–`-39`)
 follow because they determine whether a research result can be reproduced and
 trusted. The browser profile/selection/verdict cluster (`-46`–`-49`) and the
