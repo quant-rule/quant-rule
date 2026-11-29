@@ -521,15 +521,31 @@ async fn the_internal_stage_route_is_not_proxied() {
 
 #[tokio::test]
 async fn the_gateway_has_no_run_or_research_store() {
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
+
+    fn collect(directory: &Path, found: &mut Vec<PathBuf>) {
+        let Ok(entries) = std::fs::read_dir(directory) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                collect(&path, found);
+            } else if path.extension().is_some_and(|extension| extension == "rs") {
+                found.push(path);
+            }
+        }
+    }
 
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    for relative in [
-        "src/server.rs",
-        "src/bin/qr_gateway.rs",
-        "src/adapters/postgres/mod.rs",
-    ] {
-        let text = std::fs::read_to_string(manifest.join(relative)).expect("source");
+    let mut sources = Vec::new();
+    collect(&manifest.join("src/server"), &mut sources);
+    sources.push(manifest.join("src/bin/qr_gateway.rs"));
+    sources.push(manifest.join("src/adapters/postgres/mod.rs"));
+    sources.sort();
+    for path in sources {
+        let text = std::fs::read_to_string(&path).expect("source");
+        let relative = path.strip_prefix(&manifest).unwrap_or(&path).display();
         for forbidden in [
             "runs.runs",
             "runs.submissions",

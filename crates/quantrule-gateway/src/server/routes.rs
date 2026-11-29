@@ -1,0 +1,92 @@
+//! The gateway route table.
+//!
+//! This is the only module that names a public path. A route names the handler
+//! that owns its upstream family; the handler and its allowlist live in that
+//! family's proxy module.
+
+use std::sync::Arc;
+
+use axum::Router;
+use axum::extract::State;
+use axum::http::Uri;
+use axum::middleware;
+use axum::response::IntoResponse;
+use axum::routing::{any, get, post};
+
+use super::AppState;
+use super::probe::{health, ready, version};
+use super::proxy::{proxy_data, proxy_events, proxy_evidence, proxy_model, proxy_simulation};
+use crate::profile::{create_profile, list_profiles};
+
+/// The API routes, before state and the body limit are attached.
+fn routes() -> Router<Arc<AppState>> {
+    Router::new()
+        .route("/health", get(health))
+        .route("/ready", get(ready))
+        .route("/version", get(version))
+        .route("/profiles", get(list_profiles).post(create_profile))
+        .route("/runs", any(proxy_evidence))
+        .route("/runs/{id}", any(proxy_evidence))
+        .route("/runs/{id}/archive", any(proxy_evidence))
+        .route("/runs/{id}/cancel", any(proxy_evidence))
+        .route("/runs/{id}/digest", any(proxy_evidence))
+        .route("/runs/{id}/lineage", any(proxy_evidence))
+        .route("/runs/{id}/artifacts/{*name}", any(proxy_evidence))
+        .route("/hypotheses", any(proxy_evidence))
+        .route("/hypotheses/{*rest}", any(proxy_evidence))
+        .route("/research", any(proxy_evidence))
+        .route("/research/{*rest}", any(proxy_evidence))
+        .route("/operations", any(proxy_evidence))
+        .route("/operations/{*rest}", any(proxy_evidence))
+        .route("/stages", any(proxy_evidence))
+        .route("/stages/{*rest}", any(proxy_evidence))
+        .route("/catalog", any(proxy_data))
+        .route("/catalog/{*rest}", any(proxy_data))
+        .route("/datasets/{*rest}", any(proxy_data))
+        .route(
+            "/signals",
+            post(crate::signal_proxy::proxy_signal_create).get(proxy_data),
+        )
+        .route("/signals/{id}", get(proxy_data))
+        .route("/signals/{id}/bytes", get(proxy_data))
+        .route("/inspect/events", get(proxy_events))
+        .route("/inspect/{*rest}", any(proxy_data))
+        .route("/model", any(proxy_model))
+        .route("/model/{*rest}", any(proxy_model))
+        .route("/simulation", any(proxy_simulation))
+        .route("/simulation/{*rest}", any(proxy_simulation))
+}
+
+/// Build the router.
+///
+/// The client speaks `/api/v1`, the base in the contract. The same routes answer
+/// at the root so a probe and a same-origin operator keep working without the
+/// prefix. The API routes carry the bearer seam; the fallback does not, so the
+/// static client stays reachable when a token is configured.
+pub fn router(state: Arc<AppState>) -> Router {
+    let api = Router::new()
+        .merge(routes())
+        .nest("/api/v1", routes())
+        .layer(middleware::from_fn_with_state(
+            Arc::clone(&state),
+            crate::auth::authorize,
+        ));
+    let router = Router::new()
+        .merge(api)
+        .fallback(static_client)
+        .with_state(Arc::clone(&state));
+    quantrule_runtime::observability::instrument(
+        router,
+        state.metrics.clone(),
+        state.request_ids.clone(),
+    )
+}
+
+/// Serve the built client, or the SPA entry point, for a non-API path.
+async fn static_client(
+    State(state): State<Arc<AppState>>,
+    method: axum::http::Method,
+    uri: Uri,
+) -> impl IntoResponse {
+    crate::static_files::serve(&state, &uri, &method).await
+}
