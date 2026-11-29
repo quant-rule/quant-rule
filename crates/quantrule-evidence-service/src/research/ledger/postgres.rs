@@ -39,6 +39,17 @@ impl PgImprovementStore {
     }
 }
 
+fn baseline_write_error(error: sqlx::Error) -> ImprovementStoreError {
+    let message = error.to_string();
+    if message.contains("baselines_one_root_per_tier")
+        || message.contains("baselines_superseded_once")
+    {
+        ImprovementStoreError("the tier already has a current baseline".to_owned())
+    } else {
+        ImprovementStoreError(message)
+    }
+}
+
 pub(crate) type DetailRow = (
     String,
     String,
@@ -238,7 +249,7 @@ impl ImprovementStore for PgImprovementStore {
                 decision,
                 note,
                 decided_at,
-                baseline,
+                mut baseline,
                 invalidation,
             } = write;
             if note.trim().is_empty() {
@@ -313,6 +324,28 @@ impl ImprovementStore for PgImprovementStore {
                     ));
                 }
             }
+            if let Some(record) = baseline.as_mut() {
+                let current: Option<(String,)> = sqlx::query_as(
+                    "SELECT b.baseline_id
+                       FROM research.baselines b
+                      WHERE b.profile_id = $1 AND b.tier = $2
+                        AND NOT EXISTS (
+                            SELECT 1 FROM research.baselines later
+                             WHERE later.profile_id = b.profile_id
+                               AND later.tier = b.tier
+                               AND later.supersedes = b.baseline_id
+                        )
+                      ORDER BY b.accepted_on DESC, b.created_at DESC, b.baseline_id
+                      LIMIT 1
+                      FOR UPDATE",
+                )
+                .bind(&profile_id)
+                .bind(record.tier.as_str())
+                .fetch_optional(&mut *tx)
+                .await
+                .map_err(|error| ImprovementStoreError(error.to_string()))?;
+                record.supersedes = current.map(|(id,)| id);
+            }
             let changed = sqlx::query(
                 "UPDATE research.improvement_runs
                     SET state = 'decided', decision = $3, decision_note = $4,
@@ -352,7 +385,7 @@ impl ImprovementStore for PgImprovementStore {
                 .bind(&baseline.created_at)
                 .execute(&mut *tx)
                 .await
-                .map_err(|error| ImprovementStoreError(error.to_string()))?;
+                .map_err(baseline_write_error)?;
             }
             if let Some(invalidation) = invalidation {
                 sqlx::query(
@@ -748,7 +781,7 @@ impl ImprovementStore for PgImprovementStore {
             .bind(&record.created_at)
             .execute(&pool)
             .await
-            .map_err(|error| ImprovementStoreError(error.to_string()))?
+            .map_err(baseline_write_error)?
             .rows_affected();
             if inserted == 0 {
                 return Err(ImprovementStoreError(

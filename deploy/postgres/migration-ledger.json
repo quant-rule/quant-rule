@@ -181,6 +181,12 @@
           "name": "research-id-sequences",
           "file": "crates/quantrule-evidence-service/migrations/0023_research_id_sequences.sql",
           "checksum": "067a2baae929c174"
+        },
+        {
+          "version": 24,
+          "name": "research-baseline-supersession",
+          "file": "crates/quantrule-evidence-service/migrations/0024_research_baseline_supersession.sql",
+          "checksum": "e3ad59c0b55e5516"
         }
       ]
     },

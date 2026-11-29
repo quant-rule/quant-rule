@@ -300,7 +300,7 @@ pub async fn baseline_order_conformance(store: &dyn ImprovementStore, owner: &Pr
         accepted_by: "Human".to_owned(),
         accepted_on: "2026-11-17".to_owned(),
         scope: "the later same-day baseline".to_owned(),
-        supersedes: None,
+        supersedes: Some(earlier.baseline_id.clone()),
         created_at: "2026-11-17T01:00:00Z".to_owned(),
     };
     store

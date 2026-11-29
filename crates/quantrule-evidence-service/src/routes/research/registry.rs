@@ -7,7 +7,7 @@ use axum::extract::{Path, State};
 use axum::http::HeaderMap;
 use quantrule_api::{BaselineRecord, ErrorCode, InvalidationRecord};
 
-use super::{parse_tier, store, store_failure};
+use super::{current_baseline, parse_tier, store, store_failure};
 use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
 
@@ -32,8 +32,8 @@ pub(crate) async fn baseline(
     let tier = parse_tier(&tier)?;
     let store = store(&state)?;
     let rows = store.baselines(profile).await.map_err(store_failure)?;
-    rows.into_iter()
-        .find(|row| row.tier == tier)
+    current_baseline(&rows, tier)
+        .cloned()
         .map(Json)
         .ok_or_else(|| {
             failure(

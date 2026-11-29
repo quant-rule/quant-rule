@@ -17,10 +17,10 @@ by the agent that ran or reviewed the result.
 | Model | `MODEL-2026-11-04-01` | — | 2026-11-04 | v4 path gate; no tested signal-role family passed `model_dev`; validation not opened | `MODEL-2026-11-03-01..02` | Not accepted — no edge |
 | Model | `MODEL-2026-11-04-02` | — | 2026-11-04 | Compression-breakout range gate; outcome saturated; validation not opened | — | Not accepted — inconclusive |
 | Model | `MODEL-2026-11-04-03` | — | 2026-11-04 | Harder 3 ATR compression cells; 1m positive lead, 5m placebo fail; validation not opened | — | Not accepted — no edge |
-| Model | `MODEL-2026-11-04-04..05` | Human | 2026-11-04 | 1m, 4 ATR over 20 bars, BTCUSD/ETHUSD/XAUUSD; dev and validation pass | — | Accepted |
-| Model | `MODEL-2026-11-04-06..07` | Human | 2026-11-04 | 1m, 5-bar compression range, next-bar boundary touch; dev and validation pass; second use of `model_validation` disclosed | — | Accepted |
+| Model | `MODEL-2026-11-04-04..05` | Human | 2026-11-04 | 1m, 4 ATR over 20 bars, BTCUSD/ETHUSD/XAUUSD; dev and validation pass | — | Superseded by `MODEL-2026-11-04-06..07` |
+| Model | `MODEL-2026-11-04-06..07` | Human | 2026-11-04 | 1m, 5-bar compression range, next-bar boundary touch; dev and validation pass; second use of `model_validation` disclosed | `MODEL-2026-11-04-04..05` | Superseded by `MODEL-2026-11-04-10..11` |
 | Model | `MODEL-2026-11-04-08` | — | 2026-11-04 | 5m compression range; strong lift but back-lag control fails; validation not opened | — | Not accepted — no edge |
-| Model | `MODEL-2026-11-04-10..11` | Human | 2026-11-04 | 5m fresh-onset range; dev and validation pass; third use of `model_validation` disclosed | — | Accepted |
+| Model | `MODEL-2026-11-04-10..11` | Human | 2026-11-04 | 5m fresh-onset range; dev and validation pass; third use of `model_validation` disclosed | `MODEL-2026-11-04-06..07` | Accepted — current model baseline |
 | Model | `PROGRAM-2026-11-04-01` | — | 2026-11-04 | Divergence at a confirmed pivot (regular/hidden bullish/bearish) at 15m; four cells grade C; no validation | — | Not accepted — no edge |
 | Model | `PROGRAM-2026-11-04-02` | — | 2026-11-04 | Cross-timeframe 15m event with 1h trend agreement; three cells grade C; no validation | — | Not accepted — no edge |
 | Model | `PROGRAM-2026-11-04-03` | — | 2026-11-04 | Early progression target (stage 0/1); pre-flight 78 events, below the 200 minimum; gate not opened | — | Not accepted — inconclusive (underpowered) |

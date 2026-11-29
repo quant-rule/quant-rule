@@ -95,6 +95,11 @@ pub fn available() -> Vec<Migration> {
             name: "research-id-sequences",
             sql: include_str!("../migrations/0023_research_id_sequences.sql"),
         },
+        Migration {
+            version: 24,
+            name: "research-baseline-supersession",
+            sql: include_str!("../migrations/0024_research_baseline_supersession.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -137,7 +142,7 @@ mod tests {
         let pending = plan(&applied, &available).expect("plan");
         assert_eq!(
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
-            vec![4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+            vec![4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
         );
     }
 
@@ -160,7 +165,9 @@ mod tests {
             .collect();
         assert_eq!(
             versions,
-            vec![2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+            vec![
+                2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
+            ]
         );
     }
 
@@ -197,6 +204,27 @@ mod tests {
         assert!(
             migration.sql.contains("CREATE SCHEMA IF NOT EXISTS stage"),
             "migration 14 must create the stage schema"
+        );
+    }
+
+    #[test]
+
+    fn the_research_baseline_supersession_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 24)
+            .expect("migration 24");
+        assert_eq!(migration.name, "research-baseline-supersession");
+        for index in ["baselines_one_root_per_tier", "baselines_superseded_once"] {
+            assert!(
+                migration.sql.contains(index),
+                "migration 24 must create {index}"
+            );
+        }
+        assert!(
+            migration.sql.contains("baselines_append_only"),
+            "migration 24 must restore the append-only trigger"
         );
     }
 

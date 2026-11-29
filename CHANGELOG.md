@@ -29,6 +29,9 @@ history is in Git and the pull requests.
 - Research ids are now allocated from a monotonic per-profile/tier/date
   sequence, and erased ids are kept as append-only tombstones, so an archived or
   erased id is never reissued.
+- A new accepted research baseline now supersedes the tier's current baseline;
+  `baseline show` and `compare` select the row without a successor, and the
+  seeded model baselines are chained in acceptance order.
 
 ## [1.6.3] - 2026-11-29
 

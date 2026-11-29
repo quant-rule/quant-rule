@@ -7,10 +7,10 @@
 
 mod research_ledger_support;
 
-use quantrule_api::{Digest, ImprovementDecision, ImprovementTier, RunId};
+use quantrule_api::{BaselineRecord, Digest, ImprovementDecision, ImprovementTier, RunId};
 use quantrule_evidence_service::migrations;
 use quantrule_evidence_service::research::{
-    ImprovementStore, MemoryImprovementStore, PgImprovementStore,
+    DecisionWrite, ImprovementStore, MemoryImprovementStore, PgImprovementStore,
 };
 
 use research_ledger_support::{
@@ -108,11 +108,92 @@ async fn the_postgres_ledger_conforms() {
     )
     .await;
 
+    let baseline_owner = profile(&format!("pg-baseline-{}", std::process::id()));
+    for (id, seed) in [
+        ("MODEL-2026-11-17-11", "first baseline"),
+        ("MODEL-2026-11-17-12", "second baseline"),
+    ] {
+        store
+            .create(
+                baseline_owner.clone(),
+                manifest(id),
+                "2026-11-17T00:00:00Z".to_owned(),
+            )
+            .await
+            .expect("the baseline pre-registration");
+        store
+            .link_run(
+                baseline_owner.clone(),
+                id.to_owned(),
+                RunId(digest(seed)),
+                "2026-11-17T00:01:00Z".to_owned(),
+            )
+            .await
+            .expect("the baseline run link");
+        store
+            .link_digest(
+                baseline_owner.clone(),
+                id.to_owned(),
+                Digest::sha256(seed.as_bytes()),
+            )
+            .await
+            .expect("the baseline digest");
+        store
+            .decide_with_registry(
+                baseline_owner.clone(),
+                id.to_owned(),
+                DecisionWrite {
+                    decision: ImprovementDecision::Accepted,
+                    note: "the baseline criteria passed".to_owned(),
+                    decided_at: "2026-11-17T00:10:00Z".to_owned(),
+                    baseline: Some(BaselineRecord {
+                        baseline_id: id.to_owned(),
+                        tier: ImprovementTier::Model,
+                        run_id: Some(RunId(digest(seed)).to_string()),
+                        improvement_id: Some(id.to_owned()),
+                        accepted_by: "Human".to_owned(),
+                        accepted_on: "2026-11-17".to_owned(),
+                        scope: "the test baseline scope".to_owned(),
+                        supersedes: None,
+                        created_at: "2026-11-17T00:10:00Z".to_owned(),
+                    }),
+                    invalidation: None,
+                },
+            )
+            .await
+            .expect("the baseline decision");
+    }
+    let baseline_rows = store
+        .baselines(baseline_owner.clone())
+        .await
+        .expect("the baseline rows");
+    assert_eq!(baseline_rows.len(), 2);
+    let second_baseline = baseline_rows
+        .iter()
+        .find(|row| row.baseline_id == "MODEL-2026-11-17-12")
+        .expect("the second baseline");
+    assert_eq!(
+        second_baseline.supersedes.as_deref(),
+        Some("MODEL-2026-11-17-11")
+    );
+
     let baselines = store
         .baselines(profile("default"))
         .await
         .expect("baselines");
     assert_eq!(baselines.len(), 3);
+    let seeded: Vec<(String, Option<String>)> = sqlx::query_as(
+        "SELECT baseline_id, supersedes FROM research.baselines
+          WHERE profile_id = 'default' AND tier = 'model'
+          ORDER BY accepted_on, created_at, baseline_id",
+    )
+    .fetch_all(database.pool())
+    .await
+    .expect("the seeded baseline chain");
+    assert_eq!(seeded.len(), 3);
+    assert_eq!(seeded[0].1, None);
+    assert_eq!(seeded[1].1.as_deref(), Some("MODEL-2026-11-04-04..05"));
+    assert_eq!(seeded[2].1.as_deref(), Some("MODEL-2026-11-04-06..07"));
     let invalidations = store
         .invalidations(profile("default"))
         .await

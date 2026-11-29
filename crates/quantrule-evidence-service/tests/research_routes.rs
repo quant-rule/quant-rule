@@ -653,7 +653,7 @@ async fn a_stage_artifact_is_not_a_pipeline_run_for_acceptance() {
 }
 
 #[tokio::test]
-async fn baseline_show_selects_the_later_same_day_row() {
+async fn baseline_show_selects_the_row_without_a_successor() {
     let harness = harness();
     let earlier = BaselineRecord {
         baseline_id: "BASELINE-SAME-DAY-A".to_owned(),
@@ -670,7 +670,8 @@ async fn baseline_show_selects_the_later_same_day_row() {
     later.baseline_id = "BASELINE-SAME-DAY-Z".to_owned();
     later.run_id = Some("MODEL-SAME-DAY-Z".to_owned());
     later.scope = "the later row".to_owned();
-    later.created_at = "2026-11-17T01:00:00Z".to_owned();
+    later.supersedes = Some(earlier.baseline_id.clone());
+    later.created_at = earlier.created_at.clone();
     harness
         .improvements
         .add_baseline(profile("default"), earlier)
