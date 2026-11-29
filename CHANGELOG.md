@@ -23,6 +23,9 @@ history is in Git and the pull requests.
 - The CSV upload boundary now requires the expected five- or six-column OHLCV
   header and rejects a seven-column row or a header-like row after the data
   starts; the tolerant path reports the skipped row.
+- A failed or concurrent `research create` no longer releases the dataset
+  reference held by an existing or competing research record, and an archived
+  research id is no longer reused when the next id is allocated.
 
 ## [1.6.3] - 2026-11-29
 
