@@ -40,7 +40,9 @@ use quantrule_evidence_service::postgres_leader::PgLeaderLease;
 use quantrule_evidence_service::releases::ReferenceReleaseLog;
 use quantrule_evidence_service::research::{HypothesisStore, ImprovementStore};
 use quantrule_evidence_service::runs::RunStore;
-use quantrule_evidence_service::stage::{PgStageStore, StageOutbox, StageStore, retention};
+use quantrule_evidence_service::stage::{
+    MemoryStageGate, PgStageGate, PgStageStore, StageGate, StageOutbox, StageStore, retention,
+};
 use quantrule_evidence_service::{EvidenceState, router};
 
 /// The run store a route handler reads.
@@ -116,6 +118,10 @@ async fn main() -> Result<(), RuntimeError> {
     let stage_outbox: Option<Arc<dyn StageOutbox>> = stage_store
         .as_ref()
         .map(|store| Arc::clone(store) as Arc<dyn StageOutbox>);
+    let stage_gate: Arc<dyn StageGate> = match pool.as_ref() {
+        Some(pool) => Arc::new(PgStageGate::new(pool.clone())),
+        None => Arc::new(MemoryStageGate::default()),
+    };
     let hypotheses: Option<HypothesisHandle> = pool
         .as_ref()
         .map(|pool| Arc::new(PgHypothesisStore::new(pool.clone())) as Arc<dyn HypothesisStore>);
@@ -153,6 +159,7 @@ async fn main() -> Result<(), RuntimeError> {
     let publish: Arc<dyn Queue> = queue.clone();
     let reconcile_runs = runs.as_ref().map(Arc::clone);
     let reconcile_improvements = improvements.as_ref().map(Arc::clone);
+    let reconcile_stages = stages.as_ref().map(Arc::clone);
     let state = Arc::new(EvidenceState::with_services(
         &config,
         health,
@@ -168,6 +175,7 @@ async fn main() -> Result<(), RuntimeError> {
             objects: Some(Arc::clone(&objects)),
             queue: Some(publish),
             data: Some(data),
+            stage_gate: Some(stage_gate),
         },
     ));
 
@@ -211,14 +219,16 @@ async fn main() -> Result<(), RuntimeError> {
     // Rows written before the dataset-reference registry existed are registered
     // once. The sweep is idempotent and retries until the data service answers;
     // a missing reference blocks a dataset erase, which is the safe direction.
-    if let (Some(runs), Some(improvements), Some(data)) = (
+    if let (Some(runs), Some(improvements), Some(stages), Some(data)) = (
         reconcile_runs,
         reconcile_improvements,
+        reconcile_stages,
         state.data.as_ref().map(Arc::clone),
     ) {
         background.push(quantrule_evidence_service::reconcile::spawn_register_all(
             runs,
             improvements,
+            stages,
             data,
             Duration::from_secs(30),
             shutdown.clone(),
@@ -240,17 +250,22 @@ async fn main() -> Result<(), RuntimeError> {
         ));
     }
 
-    // Retention sweeps at startup and hourly. It names only the stage schema
-    // and the stage object namespace; a run, a research record, and a run
-    // artifact key are untouched. The outcome is recorded on the shared
-    // operations status, success or failure, and the service still starts
-    // because the health probes say what is down.
+    // Retention sweeps at startup and hourly under the cross-replica gate. It
+    // removes stage rows and the stage object namespace, releases each deleted
+    // stage's dataset reference, and leaves run and research rows untouched.
+    // The outcome is recorded on the shared operations status, success or
+    // failure, and the service still starts because the health probes say what
+    // is down.
     if let Some(stages) = stages.as_ref() {
         background.push(tokio::spawn(retention::sweep(
-            Arc::clone(stages),
-            Arc::clone(&objects),
-            Arc::clone(&state.operations),
-            Arc::clone(&state.stage_gate),
+            retention::RetentionServices {
+                stages: Arc::clone(stages),
+                objects: Arc::clone(&objects),
+                releases: state.releases.as_ref().map(Arc::clone),
+                data: state.data.as_ref().map(Arc::clone),
+                operations: Arc::clone(&state.operations),
+                gate: Arc::clone(&state.stage_gate),
+            },
             config.stage_retention_days,
             retention::SWEEP_INTERVAL,
             shutdown.clone(),

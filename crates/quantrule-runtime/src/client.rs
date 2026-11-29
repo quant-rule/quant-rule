@@ -10,8 +10,9 @@
 //! They are applied by the concrete client, never by a caller.
 
 use quantrule_api::{
+    ArtifactKind, ArtifactReferenceCount, ArtifactReferenceKind, ArtifactReferenceRequest,
     DatasetReferenceCount, DatasetReferenceKind, DatasetReferenceRequest, Digest, ProfileId,
-    ReleaseDatasetReferenceRequest,
+    ReleaseArtifactReferenceRequest, ReleaseDatasetReferenceRequest,
 };
 use quantrule_service_api::{ConfigBundle, DatasetObject};
 use std::collections::BTreeMap;
@@ -331,6 +332,25 @@ pub trait DataClient: Send + Sync {
         data_version: quantrule_api::Digest,
         reference_id: String,
     ) -> BoxFuture<Result<DatasetReferenceCount, ClientError>>;
+
+    /// Register one consumer reference to a computed artifact.
+    fn add_artifact_reference(
+        &self,
+        profile: ProfileId,
+        kind: ArtifactKind,
+        artifact_id: Digest,
+        reference_id: String,
+        reference_kind: ArtifactReferenceKind,
+    ) -> BoxFuture<Result<ArtifactReferenceCount, ClientError>>;
+
+    /// Release one consumer reference to a computed artifact.
+    fn release_artifact_reference(
+        &self,
+        profile: ProfileId,
+        kind: ArtifactKind,
+        artifact_id: Digest,
+        reference_id: String,
+    ) -> BoxFuture<Result<ArtifactReferenceCount, ClientError>>;
 }
 
 impl DataClient for HttpServiceClient {
@@ -459,9 +479,62 @@ impl DataClient for HttpServiceClient {
                 .await
         })
     }
+
+    fn add_artifact_reference(
+        &self,
+        profile: ProfileId,
+        kind: ArtifactKind,
+        artifact_id: Digest,
+        reference_id: String,
+        reference_kind: ArtifactReferenceKind,
+    ) -> BoxFuture<Result<ArtifactReferenceCount, ClientError>> {
+        let client = self.clone();
+        Box::pin(async move {
+            let request = ArtifactReferenceRequest {
+                reference_id,
+                kind: reference_kind,
+            };
+            client
+                .post_json_for_retryable(
+                    Service::Data,
+                    &profile,
+                    format!(
+                        "/internal/v1/artifacts/{}/{artifact_id}/references",
+                        kind.code()
+                    ),
+                    &request,
+                )
+                .await
+        })
+    }
+
+    fn release_artifact_reference(
+        &self,
+        profile: ProfileId,
+        kind: ArtifactKind,
+        artifact_id: Digest,
+        reference_id: String,
+    ) -> BoxFuture<Result<ArtifactReferenceCount, ClientError>> {
+        let client = self.clone();
+        Box::pin(async move {
+            let request = ReleaseArtifactReferenceRequest { reference_id };
+            client
+                .post_json_for_retryable(
+                    Service::Data,
+                    &profile,
+                    format!(
+                        "/internal/v1/artifacts/{}/{artifact_id}/references/release",
+                        kind.code()
+                    ),
+                    &request,
+                )
+                .await
+        })
+    }
 }
 
 type DatasetReferenceMap = BTreeMap<(String, String), std::collections::BTreeSet<String>>;
+type ArtifactReferenceMap = BTreeMap<(String, String, String), std::collections::BTreeSet<String>>;
 
 type ContentBytes = std::sync::Arc<std::sync::Mutex<BTreeMap<(String, String), Vec<u8>>>>;
 
@@ -473,6 +546,7 @@ pub struct MemoryDataClient {
     packs: ContentBytes,
     signals: ContentBytes,
     references: std::sync::Arc<std::sync::Mutex<DatasetReferenceMap>>,
+    artifact_references: std::sync::Arc<std::sync::Mutex<ArtifactReferenceMap>>,
 }
 
 impl MemoryDataClient {
@@ -515,6 +589,26 @@ impl MemoryDataClient {
             .lock()
             .expect("the reference map")
             .get(&(profile.as_str().to_owned(), data_version.to_owned()))
+            .map(|ids| ids.iter().cloned().collect())
+            .unwrap_or_default()
+    }
+
+    /// The reference ids registered for one computed artifact, in identity order.
+    #[must_use]
+    pub fn artifact_reference_ids(
+        &self,
+        profile: &ProfileId,
+        kind: ArtifactKind,
+        artifact_id: &Digest,
+    ) -> Vec<String> {
+        self.artifact_references
+            .lock()
+            .expect("the artifact reference map")
+            .get(&(
+                profile.as_str().to_owned(),
+                kind.code().to_owned(),
+                artifact_id.to_string(),
+            ))
             .map(|ids| ids.iter().cloned().collect())
             .unwrap_or_default()
     }
@@ -630,6 +724,56 @@ impl DataClient for MemoryDataClient {
                 0
             };
             Ok(DatasetReferenceCount { references: count })
+        })
+    }
+
+    fn add_artifact_reference(
+        &self,
+        profile: ProfileId,
+        kind: ArtifactKind,
+        artifact_id: Digest,
+        reference_id: String,
+        _reference_kind: ArtifactReferenceKind,
+    ) -> BoxFuture<Result<ArtifactReferenceCount, ClientError>> {
+        let references = std::sync::Arc::clone(&self.artifact_references);
+        Box::pin(async move {
+            let mut map = references.lock().expect("the artifact reference map");
+            let ids = map
+                .entry((
+                    profile.as_str().to_owned(),
+                    kind.code().to_owned(),
+                    artifact_id.to_string(),
+                ))
+                .or_default();
+            ids.insert(reference_id);
+            Ok(ArtifactReferenceCount {
+                references: ids.len() as u64,
+            })
+        })
+    }
+
+    fn release_artifact_reference(
+        &self,
+        profile: ProfileId,
+        kind: ArtifactKind,
+        artifact_id: Digest,
+        reference_id: String,
+    ) -> BoxFuture<Result<ArtifactReferenceCount, ClientError>> {
+        let references = std::sync::Arc::clone(&self.artifact_references);
+        Box::pin(async move {
+            let mut map = references.lock().expect("the artifact reference map");
+            let key = (
+                profile.as_str().to_owned(),
+                kind.code().to_owned(),
+                artifact_id.to_string(),
+            );
+            let count = if let Some(ids) = map.get_mut(&key) {
+                ids.remove(&reference_id);
+                ids.len() as u64
+            } else {
+                0
+            };
+            Ok(ArtifactReferenceCount { references: count })
         })
     }
 }

@@ -7,9 +7,9 @@
 //! a different set for the same run is refused. Deleting a run cascades to its
 //! lineage; the catalog rows and object bytes are the data service's records.
 //!
-//! This store does not call the data service. Registering a signal artifact's
-//! consumer reference is the signal writer's job when that writer lands; the
-//! generic reference and retention seam already exists in the catalog.
+//! This store does not call the data service. The signal writer registers its
+//! stage-artifact consumer reference at compute time, and run submission
+//! registers the run's references to every cited signal artifact.
 
 use quantrule_api::{ProfileId, RunArtifactReference, RunId, RunLineage};
 use quantrule_runtime::adapters::BoxFuture;

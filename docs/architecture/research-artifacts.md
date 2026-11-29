@@ -126,12 +126,12 @@ references with pack provenance. The set is immutable: the same set is
 idempotent and a different set is refused. No cross-database transaction exists
 and no fifth database is added.
 
-`catalog.artifacts` is the pre-run signal record: the strategy service writes
-the bytes and registers the row. Run lineage is recorded at submission, because
-the signal must exist first; that path adds `run:<id>` and no new reference kind.
-A registered reference protects an artifact; retention removes only an
-unreferenced artifact older than 30 days, writes a tombstone in the same
-transaction, and deletes an unshared object after the commit.
+`catalog.artifacts` is the pre-run signal record: the strategy service writes the
+bytes, registers the row, then registers `signal:<id>` against the model stage it
+read. Run submission registers `run:<id>` on every cited signal artifact. A
+reference protects an artifact; retention removes only an unreferenced artifact
+older than 30 days, writes a tombstone, and deletes an unshared object after the
+commit. `stage.artifact_references` protects the signal's model stage.
 
 ## 8. Alpha and edge
 

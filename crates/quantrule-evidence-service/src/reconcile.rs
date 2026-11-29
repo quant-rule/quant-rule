@@ -1,9 +1,10 @@
 //! Dataset-reference reconciliation.
 //!
-//! A run or research record registers its dataset reference in the same use
-//! case that writes the record. Rows written before the registry existed have
-//! no reference, so the service reconciles them once at startup. Registration is
-//! idempotent, so a restart or a repeated sweep cannot double-count.
+//! A run, research record, or stage registers its dataset reference in the same
+//! use case that writes the record. Rows written before the registry existed
+//! have no reference, so the service reconciles them once at startup.
+//! Registration is idempotent, so a restart or a repeated sweep cannot
+//! double-count.
 //!
 //! The other direction is the release: the consumer delete commits with a
 //! tombstone in the evidence database, then the data-service call is attempted.
@@ -21,6 +22,7 @@ use quantrule_runtime::client::{ClientError, DataClient};
 use crate::releases::ReferenceReleaseLog;
 use crate::research::ImprovementStore;
 use crate::runs::RunStore;
+use crate::stage::StageStore;
 
 /// Register every current run and research dataset reference.
 ///
@@ -31,6 +33,7 @@ use crate::runs::RunStore;
 pub async fn register_all(
     runs: Arc<dyn RunStore>,
     improvements: Arc<dyn ImprovementStore>,
+    stages: Arc<dyn StageStore>,
     data: Arc<dyn DataClient>,
 ) -> Result<usize, String> {
     let mut registered = 0;
@@ -62,6 +65,21 @@ pub async fn register_all(
         )
         .await
         .map_err(|error| format!("the research reference registration failed: {error}"))?;
+        registered += 1;
+    }
+    for row in stages
+        .submitted_datasets()
+        .await
+        .map_err(|error| format!("the stage reference scan failed: {error}"))?
+    {
+        data.register_dataset_reference(
+            row.profile,
+            row.data_version,
+            format!("stage:{}", row.stage_run_id),
+            DatasetReferenceKind::Stage,
+        )
+        .await
+        .map_err(|error| format!("the stage reference registration failed: {error}"))?;
         registered += 1;
     }
     Ok(registered)
@@ -125,6 +143,7 @@ pub async fn release_all(
 pub fn spawn_register_all(
     runs: Arc<dyn RunStore>,
     improvements: Arc<dyn ImprovementStore>,
+    stages: Arc<dyn StageStore>,
     data: Arc<dyn DataClient>,
     period: std::time::Duration,
     mut shutdown: quantrule_runtime::shutdown::Shutdown,
@@ -137,6 +156,7 @@ pub fn spawn_register_all(
             match register_all(
                 Arc::clone(&runs),
                 Arc::clone(&improvements),
+                Arc::clone(&stages),
                 Arc::clone(&data),
             )
             .await
@@ -236,9 +256,11 @@ mod tests {
             .expect("submit");
         let run_id = submitted.record().run_id.clone();
         let improvements: Arc<dyn ImprovementStore> = Arc::new(MemoryImprovementStore::default());
+        let stages: Arc<dyn StageStore> = Arc::new(crate::stage::MemoryStages::default());
         let registered = register_all(
             Arc::clone(&runs) as Arc<dyn RunStore>,
             improvements,
+            Arc::clone(&stages),
             Arc::clone(&data) as Arc<dyn DataClient>,
         )
         .await
@@ -253,6 +275,7 @@ mod tests {
         let registered = register_all(
             runs as Arc<dyn RunStore>,
             Arc::new(MemoryImprovementStore::default()),
+            stages,
             data as Arc<dyn DataClient>,
         )
         .await

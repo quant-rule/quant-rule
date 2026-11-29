@@ -96,6 +96,7 @@ pub(crate) struct Harness {
     pub(crate) queue: MemoryQueue,
     pub(crate) stages: MemoryStages,
     pub(crate) objects: MemoryObjects,
+    pub(crate) data: MemoryDataClient,
 }
 
 pub(crate) fn harness() -> Harness {
@@ -117,12 +118,14 @@ pub(crate) fn harness() -> Harness {
         image_digest: Some(Digest::sha256(b"no-image-digest")),
         ..Config::default()
     };
+    let runs = MemoryRuns::default();
     let state = Arc::new(EvidenceState::with_services(
         &config,
         HealthRegistry::new(),
         EvidenceServices {
-            data: Some(Arc::new(data)),
-            runs: Some(Arc::new(MemoryRuns::default())),
+            data: Some(Arc::new(data.clone())),
+            runs: Some(Arc::new(runs.clone())),
+            releases: Some(Arc::new(runs)),
             stages: Some(Arc::new(stages.clone())),
             stage_outbox: Some(Arc::new(stages.clone())),
             queue: Some(Arc::new(queue.clone())),
@@ -135,6 +138,7 @@ pub(crate) fn harness() -> Harness {
         queue,
         stages,
         objects,
+        data,
     }
 }
 

@@ -4,16 +4,19 @@
 //! implementation is the test double; the Postgres implementation
 //! own the two production backends. Every implementation enforces the same
 //! rules: the id is content-derived, the input belongs to the kind, a stage is
-//! profile-scoped through a submission row, and only a running stage can finish.
+//! profile-scoped through a submission row, only a running stage can finish, and
+//! a stage artifact cited by a run or signal is protected from delete and TTL.
 
 use quantrule_api::{
     Digest, ProfileId, StageArtifact, StageInput, StageKind, StageRunId, StageState,
 };
 use quantrule_runtime::adapters::BoxFuture;
 
+use crate::runs::DatasetReferenceRelease;
+
 pub use quantrule_service_api::{
-    MAX_ATTEMPTS, NewStageRun, StageCancelOutcome, StageClaimOutcome, StageHeartbeatOutcome,
-    StageRecord,
+    MAX_ATTEMPTS, NewStageRun, StageArtifactReferenceKind, StageCancelOutcome, StageClaimOutcome,
+    StageHeartbeatOutcome, StageRecord,
 };
 
 /// Why a stage write failed.
@@ -60,6 +63,8 @@ pub struct StageDeletion {
     pub stage_run_id: StageRunId,
     /// The artifact hashes its rows referenced.
     pub artifact_hashes: Vec<Digest>,
+    /// Dataset references the delete must release.
+    pub releases: Vec<DatasetReferenceRelease>,
 }
 
 /// What a retention pass removed from the stage tables.
@@ -72,6 +77,8 @@ pub struct StageExpiry {
     pub stage_run_ids: Vec<StageRunId>,
     /// The artifact hashes the expired rows referenced.
     pub artifact_hashes: Vec<Digest>,
+    /// Dataset references the expiry must release.
+    pub releases: Vec<DatasetReferenceRelease>,
 }
 
 impl StageExpiry {
@@ -80,6 +87,28 @@ impl StageExpiry {
     pub fn is_empty(&self) -> bool {
         self.stage_run_ids.is_empty()
     }
+}
+
+/// What an explicit stage deletion did.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StageDeleteOutcome {
+    /// The profile does not see the stage.
+    Missing,
+    /// A run or signal still cites the stage artifact.
+    Protected,
+    /// The stage row and its files were removed.
+    Deleted(StageDeletion),
+}
+
+/// One stage's dataset reference, for startup reconciliation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StageDatasetReference {
+    /// The profile that sees the stage.
+    pub profile: ProfileId,
+    /// The stage identity.
+    pub stage_run_id: StageRunId,
+    /// The dataset the stage consumes.
+    pub data_version: Digest,
 }
 
 /// Where stage runs live.
@@ -184,12 +213,12 @@ pub trait StageStore: Send + Sync {
     /// Delete one stage within a profile and return its object references.
     ///
     /// The row, its submission, and its artifact rows are removed in one
-    /// transaction. A run row is never named: the stage schema is separate.
+    /// transaction. A cited artifact is protected rather than removed.
     fn delete(
         &self,
         profile: ProfileId,
         stage_run_id: String,
-    ) -> BoxFuture<Result<Option<StageDeletion>, StageStoreError>>;
+    ) -> BoxFuture<Result<StageDeleteOutcome, StageStoreError>>;
 
     /// Delete every stage whose submission is older than `cutoff`.
     ///
@@ -200,6 +229,26 @@ pub trait StageStore: Send + Sync {
 
     /// Whether any remaining stage artifact references a hash.
     fn artifact_referenced(&self, sha256: Digest) -> BoxFuture<Result<bool, StageStoreError>>;
+
+    /// Every stage submission's dataset reference, for reconciliation.
+    fn submitted_datasets(&self) -> BoxFuture<Result<Vec<StageDatasetReference>, StageStoreError>>;
+
+    /// Register one consumer reference to a stage artifact.
+    fn add_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+        kind: StageArtifactReferenceKind,
+    ) -> BoxFuture<Result<u64, StageStoreError>>;
+
+    /// Release one consumer reference to a stage artifact.
+    fn release_artifact_reference(
+        &self,
+        profile: ProfileId,
+        artifact_id: Digest,
+        reference_id: String,
+    ) -> BoxFuture<Result<u64, StageStoreError>>;
 }
 
 /// Reject a submission whose identity or input contradicts the contract.

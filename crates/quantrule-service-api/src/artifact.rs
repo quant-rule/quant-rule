@@ -30,6 +30,55 @@ pub struct ArtifactRegistration {
     pub created: bool,
 }
 
+/// What kind of consumer cites a diagnostic stage artifact.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum StageArtifactReferenceKind {
+    /// A coupled pipeline run.
+    Run,
+    /// A computed signal artifact.
+    Signal,
+}
+
+impl StageArtifactReferenceKind {
+    /// The stable wire and storage token.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Run => "run",
+            Self::Signal => "signal",
+        }
+    }
+
+    /// Parse a stored token.
+    #[must_use]
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "run" => Some(Self::Run),
+            "signal" => Some(Self::Signal),
+            _ => None,
+        }
+    }
+}
+
+/// One consumer reference to a diagnostic stage artifact.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StageArtifactReferenceRequest {
+    /// Stable identity of the consumer record.
+    pub reference_id: String,
+    /// What kind of record holds the reference.
+    pub kind: StageArtifactReferenceKind,
+}
+
+/// The number of references a stage artifact still has.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StageArtifactReferenceCount {
+    /// Registered references, across every consumer kind.
+    pub references: u64,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

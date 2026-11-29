@@ -18,8 +18,8 @@ use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::IntoResponse;
 use quantrule_api::{
-    Digest, ErrorCode, StageArtifact, StageInput, StageKind, StageProvenance, StageRunDetail,
-    StageRunSummary, StageState, StageSubmitResponse,
+    DatasetReferenceKind, Digest, ErrorCode, StageArtifact, StageInput, StageKind, StageProvenance,
+    StageRunDetail, StageRunSummary, StageState, StageSubmitResponse,
 };
 use quantrule_runtime::clock;
 use quantrule_runtime::queue::ROUTING_STAGE_CANCELLED;
@@ -28,7 +28,10 @@ use serde::Deserialize;
 
 use crate::routes::runs::{artifact_content_type, check_artifact_name, model_version};
 use crate::routes::{ApiFailure, data_failure, failure, request_profile};
-use crate::stage::{StageCancelOutcome, StageCreateOutcome, StageStore, retention};
+use crate::runs::DatasetReferenceRelease;
+use crate::stage::{
+    StageCancelOutcome, StageCreateOutcome, StageDeleteOutcome, StageStore, retention,
+};
 use crate::state::EvidenceState;
 
 /// A stage submission: a [`StageRunRequest`](quantrule_api::StageRunRequest) and
@@ -336,10 +339,48 @@ pub(crate) async fn submit_stage(
         profile.as_str().to_owned(),
         submitted_at,
     );
-    let outcome = stages
-        .create(profile, run)
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let data = state.data.as_ref().ok_or_else(|| {
+        failure(
+            ErrorCode::ServiceUnavailable,
+            "no data service is configured",
+        )
+    })?;
+    let reference_id = format!("stage:{}", run.stage_run_id);
+    let data_version = run.provenance.data_version.clone();
+    // The dataset reference is registered before the stage row exists. A crash
+    // between the two leaves a blocking reference, not an unprotected dataset;
+    // the reconciler registers any row whose reference is missing.
+    data.register_dataset_reference(
+        profile.clone(),
+        data_version.clone(),
+        reference_id.clone(),
+        DatasetReferenceKind::Stage,
+    )
+    .await
+    .map_err(data_failure)?;
+    let outcome = match stages.create(profile.clone(), run).await {
+        Ok(outcome) => outcome,
+        Err(error) => {
+            let release = DatasetReferenceRelease {
+                profile: profile.clone(),
+                data_version: data_version.clone(),
+                reference_id: reference_id.clone(),
+                kind: DatasetReferenceKind::Stage,
+            };
+            if let Some(releases) = state.releases.as_ref()
+                && let Err(log) = releases.record(release).await
+            {
+                tracing::warn!(%log, "the failed stage submission's release was not recorded");
+            }
+            if let Err(release) = data
+                .release_dataset_reference(profile, data_version, reference_id)
+                .await
+            {
+                tracing::warn!(%release, "stage submission failed and its dataset reference was not released");
+            }
+            return Err(failure(ErrorCode::Internal, error.to_string()));
+        }
+    };
     let record = outcome.record().clone();
 
     // The stage row and its request intent committed together. A publish
@@ -576,15 +617,39 @@ pub(crate) async fn delete_stage(
         .ok_or_else(|| failure(ErrorCode::Internal, "no stage store is configured"))?;
     // The record path holds the same gate while it verifies blobs and marks the
     // row succeeded; the delete waits, then sees whether the row still exists.
-    let _guard = state.stage_gate.lock().await;
-    let deletion = stages
+    let _guard = state
+        .stage_gate
+        .lock()
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let deletion = match stages
         .delete(profile, id.clone())
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
-        .ok_or_else(|| failure(ErrorCode::StageNotFound, format!("stage {id} is unknown")))?;
+    {
+        StageDeleteOutcome::Deleted(deletion) => deletion,
+        StageDeleteOutcome::Missing => {
+            return Err(failure(
+                ErrorCode::StageNotFound,
+                format!("stage {id} is unknown"),
+            ));
+        }
+        StageDeleteOutcome::Protected => {
+            return Err(failure(
+                ErrorCode::HistoryProtected,
+                format!("stage {id} is cited by a run or signal"),
+            ));
+        }
+    };
     if let Some(objects) = state.objects.as_ref()
-        && let Err(error) =
-            retention::remove_deleted(stages.as_ref(), objects.as_ref(), &deletion).await
+        && let Err(error) = retention::remove_deleted(
+            stages.as_ref(),
+            objects.as_ref(),
+            state.releases.as_deref(),
+            state.data.as_deref(),
+            &deletion,
+        )
+        .await
     {
         tracing::warn!(stage_run_id = %deletion.stage_run_id, %error, "stage objects were not fully deleted");
     }
