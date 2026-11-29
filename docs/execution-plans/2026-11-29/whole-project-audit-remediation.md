@@ -6,7 +6,7 @@
 - In Progress: 2026-11-29 (UTC); P1.1 fixed by #1274 and merged as `560d0827`;
   P1.2 fixed by #1277 and merged as `d5ccec80`; P2.1 fixed by #1280 and merged as
   `5d008fb3`; P2.2 fixed by #1283 and merged as `4fa3fb89`; P2.3 fixed by #1286
-  and merged as `d48ad375`
+  and merged as `d48ad375`; P2.4 fixed by #1289 and merged as `829ce2f5`
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) stage 2
@@ -48,9 +48,9 @@ strategy, edge, profitability, or release claim.
 
 - The audit is at `docs/audits/2026-11-29/whole-project-audit.md`; it records
   the baseline, evidence, options, recommendation, and verification for all 75
-  findings. `AUD-2026-11-29-01`, `-02`, `-03`, `-05`, `-06`, and `-07` are
-  `Fixed` by #1274, #1277, #1280, #1283, and #1286; the other 69 are `Triaged`;
-  no finding is `Verified`.
+  findings. `AUD-2026-11-29-01`, `-02`, `-03`, `-05`, `-06`, `-07`, `-08`,
+  `-09`, and `-10` are `Fixed` by #1274, #1277, #1280, #1283, #1286, and #1289;
+  the other 66 are `Triaged`; no finding is `Verified`.
 - The baseline gate passed: `tools/gate.sh` printed `gate passed: full`; 3,478
   tests passed, 0 failed, 37 ignored; `qr-governance check --all` printed
   `governance check ok`; the audit-document link check passed.
@@ -193,7 +193,7 @@ issue number after approval.
 | P2.1 | 03 | Allocate research IDs from a monotonic sequence with tombstones; never reuse archived/erased IDs; test archive/erase/create | Implementation, Test | `fix/1279-research-id` | P1.2 | archiving/erasing the newest id cannot reissue it; a new create gets a new id; merged as `5d008fb3` |
 | P2.2 | 05 | Make one current baseline per tier; set `supersedes` in the decision transaction; select the row without a successor; add a seeded test | Quant Researcher, Implementation, Test, Quant Validator | `fix/1282-baseline-current` | P0.1 | `baseline show model` returns the latest accepted baseline; a second acceptance supersedes the first; merged as `4fa3fb89` |
 | P2.3 | 06, 07 | Read and record the bundle model/registry identity; bound the label/check windows to the declared partition; persist data/model/registry/partition on the run | Quant Researcher, Implementation, Test, Quant Validator | `fix/1285-simulation-identity` | P0.1 | a non-M1.3/registry bundle is refused or recorded truthfully; 2023–2025 are not read; the run detail names the identity; merged as `d48ad375` |
-| P2.4 | 08, 09, 10 | Add the reference graph for stage→dataset, run→stage, signal→model, run→signal; enforce it in TTL/delete; serialise across replicas with a leader/advisory lock; add two-process tests | Implementation, Test, Release/Operations | `fix/audit-2026-11-29-retention-refs` | P0.1, D3 | a cited stage/signal/model survives retention; an unreferenced one expires; the two-replica race keeps the new blob |
+| P2.4 | 08, 09, 10 | Add the reference graph for stage→dataset, run→stage, signal→model, run→signal; enforce it in TTL/delete; serialise across replicas with a leader/advisory lock; add two-process tests | Implementation, Test, Release/Operations | `fix/1288-retention-refs` | P0.1, D3 | a cited stage/signal/model survives retention; an unreferenced one expires; the two-replica race keeps the new blob; merged as `829ce2f5` |
 | P2.5 | 18, 32, 33 | Stop fabricating legacy digests (null + reason); verify compare artifacts by length/hash; cap window selection at `max_windows`; add tests | Implementation, Test | `fix/audit-2026-11-29-evidence-edges` | P2.4 | a NULL row reads unavailable; a changed blob makes compare fail; a three-year cap-2 selection returns at most 2 |
 
 ### P3 — Backtest, publishing, and accounting
@@ -291,7 +291,7 @@ runner. A tier that does not run is `Blocked`, not `Pass`.
 | V04 | P2.1 research ID | An archived/erased id is never reused | new allocation test; `research create` after archive/erase | new id; no conflict loop | Erased newest id not reissued; concurrent allocations were distinct; the conformance allocator started above existing ids; 83 unit, 19 route, 2 reference, 1 id, and 6 ledger tests pass; the Postgres migration/tombstone test passed on a disposable database; full gate 3,491 passed, 0 failed, 37 ignored; #1280 merged `5d008fb3` | Pending |  |  | Reviewer status remains pending |
 | V05 | P2.2 baseline | `baseline show`/`compare` select the current baseline; a new acceptance supersedes | seeded profile test; `cargo test -p quantrule-evidence-service` | latest model baseline; one current per tier | Seeded chain returns `MODEL-2026-11-04-10..11`; a second acceptance sets `supersedes` to the first; compare uses the current row unless the explicit baseline names the first; 84 unit, 3 baseline, 19 route, and 6 ledger tests pass; the Postgres decision/migration test passed on a disposable database; full gate 3,495 passed, 0 failed, 37 ignored; #1283 merged `4fa3fb89` | Pending |  |  | Reviewer status remains pending |
 | V06 | P2.3 simulation | Simulation records/enforces model, registry, data, and 2018–2022 windows | simulation service tests; HTTP run detail and browser meta | truthful identity; no 2023–2025 window | `M9.9` and missing-registry bundles are refused; a 2025-covering bundle is refused; prose criteria exclude a 2020 event from the label window and default the check to 2020–2022; 5 identity tests, 8 Postgres concurrency tests, 392 app tests, 186 web tests, and the full gate 3,501 passed, 0 failed, 38 ignored; #1286 merged `d48ad375` | Pending |  |  | Reviewer status remains pending; the shell has no `simulation show` command |
-| V07 | P2.4 retention | A cited stage/signal/model survives retention; an unreferenced one expires; the two-replica race keeps the blob | two-process/composed retention test | dependencies survive; unreferenced expires |  | Pending |  |  |  |
+| V07 | P2.4 retention | A cited stage/signal/model survives retention; an unreferenced one expires; the two-replica race keeps the blob | two-process/composed retention test | dependencies survive; unreferenced expires | Stage submit registers and release removes `stage:<id>`; a cited stage is `Protected` and skipped by TTL; a promoted run protects its model stage; a signal registers `signal:<id>`; a run registers `run:<id>` on its signal; the disposable Postgres conformance test passed citation/TTL and the two-session gate; full gate 3,502 passed, 0 failed, 38 ignored; #1289 merged `829ce2f5` | Pending |  |  | Reviewer status remains pending; a collected signal can leave a conservative model-stage citation |
 | V08 | P2.5 evidence edges | Legacy NULL reads unavailable; compare verifies hashes; window cap respected | evidence/simulation tests | no synthetic digest; changed blob fails; <= cap |  | Pending |  |  |  |
 | V09 | P3.1 stage/signal | Stage erase prints a receipt; signal e2e covers exit/bracket/caps | shell/http fixture; `run_v5_signal_e2e` | success output; e2e cases pass |  | Pending |  |  |  |
 | V10 | P3.2 config identity | Artifact config ids equal the run record's original hash | worker integration test | equality across strategy/execution/backtest/portfolio |  | Pending |  |  |  |
@@ -339,7 +339,7 @@ runner. A tier that does not run is `Blocked`, not `Pass`.
 | P2.1 | 03 | #1279 | #1280 | V04 |
 | P2.2 | 05 | #1282 | #1283 | V05 |
 | P2.3 | 06, 07 | #1285 | #1286 | V06 |
-| P2.4 | 08, 09, 10 | TBD | TBD | V07 |
+| P2.4 | 08, 09, 10 | #1288 | #1289 | V07 |
 | P2.5 | 18, 32, 33 | TBD | TBD | V08 |
 | P3.1 | 04, 17 | TBD | TBD | V09 |
 | P3.2 | 56 | TBD | TBD | V10 |

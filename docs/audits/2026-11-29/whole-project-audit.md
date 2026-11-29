@@ -2,7 +2,7 @@
 
 - Date: 2026-11-29 (UTC)
 - Audit ID: `AUDIT-2026-11-29-whole-project`
-- Status: Published; 2 Critical, 31 Major, 39 Minor, and 3 Info findings: `AUD-2026-11-29-01`, `-02`, `-03`, `-05`, `-06`, and `-07` are `Fixed`; 69 are `Triaged` under the approved remediation plan; 0 `Open`; no finding is `Verified`
+- Status: Published; 2 Critical, 31 Major, 39 Minor, and 3 Info findings: `AUD-2026-11-29-01`, `-02`, `-03`, `-05`, `-06`, `-07`, `-08`, `-09`, and `-10` are `Fixed`; 66 are `Triaged` under the approved remediation plan; 0 `Open`; no finding is `Verified`
 - Baseline: `main` at `220f10b7a61a5b6d6787c7c8e32cc730e0eba217` (v1.6.3, clean working tree)
 - Scope: the whole repository — data engine and data service, model engine and
   model service, backtest strategy/execution/portfolio and backtest service,
@@ -96,9 +96,9 @@ audit.
 | AUD-2026-11-29-05 | Major | evidence/baselines | Accepted decisions always write `supersedes: None`; `baseline show` and `compare` return the first row by sort, not the current baseline | `routes/research/decision.rs:80-94`; `routes/research/registry.rs:34-37`; `routes/research/compare.rs:89-100`; `research/ledger/postgres.rs:751-758`; `migrations/0016_research_ledger.sql:139-150` | A model comparison can use the oldest seeded baseline; the one-current-baseline rule is unenforced | A / B | A | A seeded test shows `baseline show model` returns the latest baseline; a second acceptance supersedes the first | Fixed | [#1282](https://github.com/quant-rule/quant-rule/issues/1282), [#1283](https://github.com/quant-rule/quant-rule/pull/1283), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-06 | Major | simulation/provenance | Simulation check and exit records hardcode model `M1.3` and registry `2026-11-10.2` instead of reading bundle provenance | `crates/quantrule-simulation/src/check.rs:673-675`; `exit.rs:589-590`; `crates/quantrule-simulation-service/src/bundle.rs:229-242`; `docs/workflows/simulation-research.md:63` | A bundle from another model is recorded as `M1.3`; the recorded research provenance is false | A / B | A | A bundle with another model either is refused or is recorded with its actual identity | Fixed | [#1285](https://github.com/quant-rule/quant-rule/issues/1285), [#1286](https://github.com/quant-rule/quant-rule/pull/1286), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-07 | Major | simulation/partition | Simulation create does not record or enforce the 2018–2019 label / 2020–2022 check windows or the model/data identity | `crates/quantrule-simulation-service/src/routes/runs.rs:195-235`; `criteria.rs:186-198,240-251`; `crates/quantrule-simulation/src/window.rs:318-323`; `docs/workflows/simulation-research.md:65-70` | A 2018–2025 bundle can select windows and run a check over 2023–2025; the run detail cannot name the input identity | A / B | A | A 2024/2025-covering bundle is refused or bounded to 2018–2022; the run names its identity | Fixed | [#1285](https://github.com/quant-rule/quant-rule/issues/1285), [#1286](https://github.com/quant-rule/quant-rule/pull/1286), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
-| AUD-2026-11-29-08 | Major | evidence/retention | Stage retention serialises with a process-local mutex only; two evidence replicas can delete a blob after another replica's reference check | `crates/quantrule-evidence-service/src/main.rs:248-257`; `stage/retention.rs:117-118,203-213`; `stage/postgres.rs:827-835`; `deploy/v3/reference/three-az.json` | In HA, a newly recorded stage can cite a blob another replica has just deleted | A / B | A | A two-process/composed test keeps the new stage artifact readable; HA tier covers the interleaving | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
-| AUD-2026-11-29-09 | Major | evidence/retention | Stage submission registers no dataset reference and stage TTL/delete ignores run citations | `crates/quantrule-evidence-service/src/routes/stages.rs:321`; `stage/postgres.rs:693-825`; `docs/architecture/history-retention.md:40,70-75` | A dataset can be erased while a stage cites it; a promoted run's model stage can be deleted | A / B | A | A stage registers `stage:<id>`; a dataset erase is refused; a run-cited stage survives TTL/delete | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
-| AUD-2026-11-29-10 | Major | evidence/retention | Computed-artifact reference endpoints have no production caller; a signal is not protected by its model stage and a run is not protected by its cited signal | `crates/quantrule-data-service/src/artifacts/routes.rs:61-66`; `crates/quantrule-strategy-service/src/resolve.rs:64-100`; `crates/quantrule-evidence-service/src/routes/runs.rs:280-305`; `docs/architecture/research-artifacts.md:129-133` | After the 30-day window, a signal can cite a deleted model stage or a run can cite a deleted signal; new signal-mode runs fail | A / B | A | Create a signal/run, advance the retention clock, and assert the dependency survives and a new run submits | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
+| AUD-2026-11-29-08 | Major | evidence/retention | Stage retention serialises with a process-local mutex only; two evidence replicas can delete a blob after another replica's reference check | `crates/quantrule-evidence-service/src/main.rs:248-257`; `stage/retention.rs:117-118,203-213`; `stage/postgres.rs:827-835`; `deploy/v3/reference/three-az.json` | In HA, a newly recorded stage can cite a blob another replica has just deleted | A / B | A | A two-process/composed test keeps the new stage artifact readable; HA tier covers the interleaving | Fixed | [#1288](https://github.com/quant-rule/quant-rule/issues/1288), [#1289](https://github.com/quant-rule/quant-rule/pull/1289), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
+| AUD-2026-11-29-09 | Major | evidence/retention | Stage submission registers no dataset reference and stage TTL/delete ignores run citations | `crates/quantrule-evidence-service/src/routes/stages.rs:321`; `stage/postgres.rs:693-825`; `docs/architecture/history-retention.md:40,70-75` | A dataset can be erased while a stage cites it; a promoted run's model stage can be deleted | A / B | A | A stage registers `stage:<id>`; a dataset erase is refused; a run-cited stage survives TTL/delete | Fixed | [#1288](https://github.com/quant-rule/quant-rule/issues/1288), [#1289](https://github.com/quant-rule/quant-rule/pull/1289), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
+| AUD-2026-11-29-10 | Major | evidence/retention | Computed-artifact reference endpoints have no production caller; a signal is not protected by its model stage and a run is not protected by its cited signal | `crates/quantrule-data-service/src/artifacts/routes.rs:61-66`; `crates/quantrule-strategy-service/src/resolve.rs:64-100`; `crates/quantrule-evidence-service/src/routes/runs.rs:280-305`; `docs/architecture/research-artifacts.md:129-133` | After the 30-day window, a signal can cite a deleted model stage or a run can cite a deleted signal; new signal-mode runs fail | A / B | A | Create a signal/run, advance the retention clock, and assert the dependency survives and a new run submits | Fixed | [#1288](https://github.com/quant-rule/quant-rule/issues/1288), [#1289](https://github.com/quant-rule/quant-rule/pull/1289), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-11 | Major | release/audit | Release notes claim `AUDIT-2026-11-17-whole-project` is `Verified`; the audit document says all 53 findings are `Fixed` and the independent Verifier was waived | `docs/audits/2026-11-17/whole-project-audit.md:5,168-172`; `docs/releases/2026-11-29/v1.6.3.md:17`; `v1.6.2.md:19`; `v1.6.1.md:19`; `v1.6.0.md:19`; `docs/execution-plans/2026-11-26/rem-000-v1.6.1-remediation.md:387` | A release record asserts a verification that did not occur; the audit green criterion is not met | A / B | A | A dated correction names the waiver; no unverified `Verified` claim remains | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-12 | Major | gate/audit | The audit checkers accept the contradiction: `audit-backlog` passes a `Fixed` Major and `release-audit` trusts the note's word | `crates/quantrule-governance/src/checks/audit_backlog.rs:30-39,95-99`; `release_audit.rs:27-71`; `docs/workflows/audit-workflow.md:104-116` | The gate is green with unverified Critical/Major findings; a release can claim `Verified` without it | A / B / C | A + C | A fixture with a `Fixed` Major and a `Verified` note fails; a corrected record passes | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-13 | Major | release/process | The release index still requires a signed image and claims the workflow runs `tools/gate.sh`, contradicting ADR-PC-001 and the actual workflow | `docs/releases/README.md:213,217,248,271,279-280,301`; `docs/adr/2026-11-29/1230-programme-boundary.md:42-46`; `docs/workflows/release-operations.md:203`; `.github/workflows/release.yml:130-143,305-328` | An operator following the index attempts an unsupported signing step and expects a gate step the workflow does not run | A / B | A | The index template says `none (ADR-PC-001)`; no signing instruction remains; the boundary checker catches the words | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
@@ -480,7 +480,13 @@ audit.
 - **Recommendation:** A.
 - **Verification:** A two-process/composed test records a new stage with H while
   another purges an expired stage with H; the new artifact remains readable.
-- **Links:** [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Links:** [#1288](https://github.com/quant-rule/quant-rule/issues/1288), [#1289](https://github.com/quant-rule/quant-rule/pull/1289), [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Execution note (2026-11-29):** Fixed by #1289 (commit `4abdf62d`, merged as
+  `829ce2f5`). `StageGate` has a PostgreSQL session advisory implementation; the
+  record, explicit delete, and retention paths hold it across verification, row
+  changes, and blob deletion. The disposable Postgres conformance test holds the
+  gate in one session and proves a second session waits. Full gate passed:
+  3,502 passed, 0 failed, 38 ignored. The finding is `Fixed`, not `Verified`.
 
 ### AUD-2026-11-29-09 — stages register no dataset reference and ignore run citations
 
@@ -512,7 +518,14 @@ audit.
 - **Verification:** Submitting a stage registers `stage:<id>` and a dataset erase
   is refused; promoting a model stage and then deleting the stage returns
   `history.protected`; the TTL sweep skips the cited stage.
-- **Links:** [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Links:** [#1288](https://github.com/quant-rule/quant-rule/issues/1288), [#1289](https://github.com/quant-rule/quant-rule/pull/1289), [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Execution note (2026-11-29):** Fixed by #1289. Stage submit registers its
+  dataset reference before the row; delete/TTL write the release tombstone in
+  the same transaction and release through the data service. Startup
+  reconciliation scans stages. `stage.artifact_references` makes a run-cited
+  stage `Protected` for delete and excluded from TTL. The regression tests cover
+  registration, release, and the cited-stage skip. The finding is `Fixed`, not
+  `Verified`.
 
 ### AUD-2026-11-29-10 — computed-artifact references are never registered
 
@@ -555,7 +568,16 @@ audit.
   30-day window, run both retention passes, and assert the model stage and signal
   object remain; a new signal-mode run submits. An unreferenced stage/signal is
   still deleted.
-- **Links:** [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Links:** [#1288](https://github.com/quant-rule/quant-rule/issues/1288), [#1289](https://github.com/quant-rule/quant-rule/pull/1289), [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Execution note (2026-11-29):** Fixed by #1289. Signal creation registers
+  `signal:<id>` against its model stage in `stage.artifact_references`; run
+  submission registers `run:<id>` on each cited signal artifact in the data
+  catalog; run erase releases both directions. Stage retention consults the
+  stage references, and catalog retention already consults the data artifact
+  references. Tests cover signal-to-model, run-to-signal, cited-stage delete,
+  and cited-stage TTL. A collected signal can leave its conservative model-stage
+  citation behind; this over-retains, never under-retains. The finding is
+  `Fixed`, not `Verified`.
 
 ### AUD-2026-11-29-11 — the release records claim an independent audit verification that was waived
 
@@ -2320,24 +2342,25 @@ Limitations:
 
 The human approved the remediation plan
 [`docs/execution-plans/2026-11-29/whole-project-audit-remediation.md`](../../execution-plans/2026-11-29/whole-project-audit-remediation.md)
-on 2026-11-29. All 75 findings are mapped exactly once in that plan; six are
-now `Fixed`, 69 remain `Triaged`, and none is `Verified`. The plan is `In
+on 2026-11-29. All 75 findings are mapped exactly once in that plan; nine are
+now `Fixed`, 66 remain `Triaged`, and none is `Verified`. The plan is `In
 Progress` after P1.1 merged as `560d0827`, P1.2 merged as `d5ccec80`, P2.1 merged
-as `5d008fb3`, P2.2 merged as `4fa3fb89`, and P2.3 merged as `d48ad375`; the V02
-through V06 evidence is recorded and the reviewer status remains `Pending`. Both
-Critical findings and the research-id, baseline, and simulation-identity findings
-are now `Fixed`; the remaining Major findings are the next priority.
+as `5d008fb3`, P2.2 merged as `4fa3fb89`, P2.3 merged as `d48ad375`, and P2.4
+merged as `829ce2f5`; the V02 through V07 evidence is recorded and the reviewer
+status remains `Pending`. Both Critical findings and the research-id, baseline,
+simulation-identity, and retention findings are now `Fixed`; the remaining Major
+findings are the next priority.
 
 ## Recommended next step
 
 Both Critical findings (`AUD-2026-11-29-01` and `-02`) are now `Fixed`: the data
 boundary no longer accepts silent volume corruption, and a research create no
-longer releases a live record's dataset reference. The retention
-cluster (`-08`–`-10`), the backtest config-identity/manifest/finalization/cash
-cluster (`-56`–
-`-59`), and the model progression/divergence/registry cluster (`-37`–`-39`)
-follow because they determine whether a research result can be reproduced and
-trusted. The browser profile/selection/verdict cluster (`-46`–`-49`) and the
+longer releases a live record's dataset reference. With the retention cluster
+(`-08`–`-10`) fixed, the backtest
+config-identity/manifest/finalization/cash cluster (`-56`–`-59`) and the model
+progression/divergence/registry cluster (`-37`–`-39`) follow because they
+determine whether a research result can be reproduced and trusted. The browser
+profile/selection/verdict cluster (`-46`–`-49`) and the
 remote-digest/readiness/proxy cluster (`-66`–`-68`) are the next operational
 priorities. The release/audit records (`-11`–`-14`) determine whether the next
 release can be called verified.
