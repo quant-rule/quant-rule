@@ -2,7 +2,7 @@
 
 - Date: 2026-11-29 (UTC)
 - Audit ID: `AUDIT-2026-11-29-whole-project`
-- Status: Published; 2 Critical, 31 Major, 39 Minor, and 3 Info findings: `AUD-2026-11-29-01` and `AUD-2026-11-29-02` are `Fixed`; 73 are `Triaged` under the approved remediation plan; 0 `Open`; no finding is `Verified`
+- Status: Published; 2 Critical, 31 Major, 39 Minor, and 3 Info findings: `AUD-2026-11-29-01`, `AUD-2026-11-29-02`, and `AUD-2026-11-29-03` are `Fixed`; 72 are `Triaged` under the approved remediation plan; 0 `Open`; no finding is `Verified`
 - Baseline: `main` at `220f10b7a61a5b6d6787c7c8e32cc730e0eba217` (v1.6.3, clean working tree)
 - Scope: the whole repository — data engine and data service, model engine and
   model service, backtest strategy/execution/portfolio and backtest service,
@@ -91,7 +91,7 @@ audit.
 |---|---|---|---|---|---|---|---|---|---|---|
 | AUD-2026-11-29-01 | Critical | data/ingest | A seven-column OHLCV row is accepted and column 6 is stored as volume; a mid-file header-like row is skipped in strict mode | `crates/quantrule-data-service/src/ingest.rs:149-162,228-234`; `tolerant.rs:44-60`; `docs/workflows/data-lifecycle.md:67-68`; `docs/manual/02-data.md:44` | Silent wrong volume and a wrong `data_version`; volume-based readings receive a price series | A / B / C | A | A seven-column upload returns `dataset.invalid`; a mid-file header-like row is a row error; existing 5/6-column fixtures still pass | Fixed | [#1272](https://github.com/quant-rule/quant-rule/issues/1272), [#1274](https://github.com/quant-rule/quant-rule/pull/1274), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-02 | Critical | evidence/research | A failed `research create` releases the shared dataset reference on any `already` conflict, including an archived-id collision or a concurrent create | `crates/quantrule-evidence-service/src/routes/research/create.rs:75-112,368-392`; `research/ledger/postgres.rs:70-97`; `routes/research/mod.rs:209-233` | A live research record loses its dataset reference; the dataset can be erased while the record cites it | A / B | B + A | Two concurrent/archived-id creates leave the existing `research:<id>` reference present; dataset erase is refused | Fixed | [#1276](https://github.com/quant-rule/quant-rule/issues/1276), [#1277](https://github.com/quant-rule/quant-rule/pull/1277), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
-| AUD-2026-11-29-03 | Major | evidence/research | `next_id` derives the sequence from the active list only; archived records cause ID reuse and erased IDs can be reissued | `routes/research/mod.rs:209-233`; `research/ledger/postgres.rs:410-418,592-600`; `docs/workflows/run-contract.md:67` | The assigned-once identity contract is violated; an archived record becomes invisible and a new create conflicts | A / B | A | Archive the newest id; the next create allocates a new id; an erased id is never reused | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
+| AUD-2026-11-29-03 | Major | evidence/research | `next_id` derives the sequence from the active list only; archived records cause ID reuse and erased IDs can be reissued | `routes/research/mod.rs:209-233`; `research/ledger/postgres.rs:410-418,592-600`; `docs/workflows/run-contract.md:67` | The assigned-once identity contract is violated; an archived record becomes invisible and a new create conflicts | A / B | A | Archive the newest id; the next create allocates a new id; an erased id is never reused | Fixed | [#1279](https://github.com/quant-rule/quant-rule/issues/1279), [#1280](https://github.com/quant-rule/quant-rule/pull/1280), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-04 | Major | shell/history | `history erase --kind stage` deletes the stage, then fails to decode the `204 No Content` response as a `StageRunSummary` | `crates/quantrule-evidence-service/src/routes/stages.rs:603`; `crates/quantrule-shell/src/command/dispatch/history.rs:215-221`; `crates/quantrule-shell/src/command/dispatch/mod.rs:316-320` | A destructive command reports failure after success; retry returns `stage.not_found`; automation cannot distinguish success | A / B | A | A shell/HTTP test prints the receipt and exits 0; a route test asserts a decodable body | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-05 | Major | evidence/baselines | Accepted decisions always write `supersedes: None`; `baseline show` and `compare` return the first row by sort, not the current baseline | `routes/research/decision.rs:80-94`; `routes/research/registry.rs:34-37`; `routes/research/compare.rs:89-100`; `research/ledger/postgres.rs:751-758`; `migrations/0016_research_ledger.sql:139-150` | A model comparison can use the oldest seeded baseline; the one-current-baseline rule is unenforced | A / B | A | A seeded test shows `baseline show model` returns the latest baseline; a second acceptance supersedes the first | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-06 | Major | simulation/provenance | Simulation check and exit records hardcode model `M1.3` and registry `2026-11-10.2` instead of reading bundle provenance | `crates/quantrule-simulation/src/check.rs:673-675`; `exit.rs:589-590`; `crates/quantrule-simulation-service/src/bundle.rs:229-242`; `docs/workflows/simulation-research.md:63` | A bundle from another model is recorded as `M1.3`; the recorded research provenance is false | A / B | A | A bundle with another model either is refused or is recorded with its actual identity | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
@@ -260,8 +260,8 @@ audit.
   two concurrent creates that share a snapshot; pre-fix the archived create
   returned `409` and the concurrent loser deleted the winner's reference. The
   full gate passed: 3,488 passed, 0 failed, 37 ignored. The monotonic
-  sequence/tombstone allocator remains `AUD-2026-11-29-03` / P2.1. The finding is
-  `Fixed`, not `Verified`; the Improvement Verifier owns closure.
+  sequence/tombstone allocator is `AUD-2026-11-29-03`, fixed separately by #1280.
+  The finding is `Fixed`, not `Verified`; the Improvement Verifier owns closure.
 
 ### AUD-2026-11-29-03 — research IDs are allocated from the active list only
 
@@ -292,7 +292,15 @@ audit.
   assert the new id is not the archived id; erase an archived undecided record
   and assert the erased id is not reused. A same-manifest create never returns
   an archived record as a new create.
-- **Links:** [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Links:** [#1279](https://github.com/quant-rule/quant-rule/issues/1279), [#1280](https://github.com/quant-rule/quant-rule/pull/1280), [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Execution note (2026-11-29):** Fixed by #1280 (commit `b66ccc74`, merged as
+  `5d008fb3`). Migration 23 adds a per-profile/tier/date sequence and append-only
+  erased-id tombstones; both stores allocate atomically and seed above existing
+  records and erase events. Regression tests cover an erased id (the old
+  allocator reissued `MODEL-2026-11-29-02`), concurrent allocations, and the
+  Postgres tombstone trigger. The full gate passed: 3,491 passed, 0 failed, 37
+  ignored. The finding is `Fixed`, not `Verified`; the Improvement Verifier owns
+  closure.
 
 ### AUD-2026-11-29-04 — `history erase --kind stage` fails after deleting
 
@@ -2288,19 +2296,20 @@ Limitations:
 
 The human approved the remediation plan
 [`docs/execution-plans/2026-11-29/whole-project-audit-remediation.md`](../../execution-plans/2026-11-29/whole-project-audit-remediation.md)
-on 2026-11-29. All 75 findings are mapped exactly once in that plan; two are now
-`Fixed`, 73 remain `Triaged`, and none is `Verified`. The plan is `In Progress`
-after P1.1 merged as `560d0827` and P1.2 merged as `d5ccec80`; the V02 and V03
-evidence is recorded and the reviewer status remains `Pending`. Both Critical
-findings are now `Fixed`; the Major findings are the next priority.
+on 2026-11-29. All 75 findings are mapped exactly once in that plan; three are
+now `Fixed`, 72 remain `Triaged`, and none is `Verified`. The plan is `In
+Progress` after P1.1 merged as `560d0827`, P1.2 merged as `d5ccec80`, and P2.1
+merged as `5d008fb3`; the V02, V03, and V04 evidence is recorded and the reviewer
+status remains `Pending`. Both Critical findings and the research-id finding are
+now `Fixed`; the remaining Major findings are the next priority.
 
 ## Recommended next step
 
 Both Critical findings (`AUD-2026-11-29-01` and `-02`) are now `Fixed`: the data
 boundary no longer accepts silent volume corruption, and a research create no
 longer releases a live record's dataset reference. The retention
-cluster (`-08`–`-10`), the research-ledger identity/baseline findings (`-03`,
-`-05`), the backtest config-identity/manifest/finalization/cash cluster (`-56`–
+cluster (`-08`–`-10`), the research-ledger baseline finding (`-05`),
+the backtest config-identity/manifest/finalization/cash cluster (`-56`–
 `-59`), and the model progression/divergence/registry cluster (`-37`–`-39`)
 follow because they determine whether a research result can be reproduced and
 trusted. The browser profile/selection/verdict cluster (`-46`–`-49`) and the
