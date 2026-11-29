@@ -63,9 +63,9 @@ A release is ready when:
   `qr-governance check --checker port-parity` passes;
 - the changelog release entry is present;
 - the release note names the scope, the verification, and the risks;
-- the release image digest, SBOM hash, CVE summary, and signature-bundle hash are
-  recorded, and `cosign verify --key deploy/v3/cosign.pub --local-image` verifies
-  the saved image;
+- the release image digest, SBOM hash, CVE summary, and
+  `Image signature: none (ADR-PC-001)` are recorded; no cosign key or signed
+  image is required;
 - no Critical audit finding is open on the changed path;
 - no unvalidated model or strategy change is included;
 - the command surface, README, help, and tutorials agree;
@@ -128,9 +128,9 @@ A release is green when:
 - the port-parity registry check passes and every registered port matches its
   fixture;
 - the changelog release entry and release note are present;
-- the image digest, SBOM hash, scan summary, and signature-bundle hash are present;
-- the Sigstore bundle and saved image verify against `deploy/v3/cosign.pub`, or the note is
-  explicitly `pending` before `Status: Released`;
+- the image digest, SBOM hash, scan summary, and `Image signature: none
+  (ADR-PC-001)` are present;
+- no signature is produced; the unsigned boundary is accepted by ADR-PC-001;
 - the verification record is present;
 - no Critical finding is open on the changed path;
 - the rollback or recovery approach is stated;
@@ -200,14 +200,14 @@ report, and the release note; there is no download page.
 | 5. Version image | `vX.Y.Z` and `sha-<commit>` pushed; digest equals the scanned staging digest |
 | 6. Contract check | `/version` reports the product version; `/health` reports the digest |
 | 7. Verification | Composed tier and a clean-host `make verify` |
-| 8. Signature | Operator records `cosign.bundle`, `attestation.bundle`, and `cosign save` `signed-image/`; `tools/release.sh verify` passes from the saved image |
-| 9. Note | The five supply-chain fields carry the digest and evidence hashes; PLAT-008 resolved 13 deployable infra pins and the Patroni base, and the app, `minio`, `minio_client`, and derived Patroni image remain blockers |
+| 8. Unsigned boundary | The note records `Image signature: none (ADR-PC-001)`; no cosign key, bundle, or signed image is produced |
+| 9. Note | The five supply-chain fields carry the digest and evidence hashes; PLAT-008 resolved 13 deployable infra pins and the Patroni base, and the app, `minio`, `minio_client`, and derived Patroni image are fixture templates in the lab/reference descriptors |
 | 10. Tag | Annotated `vMAJOR.MINOR.PATCH` from `main` after the release PR merges; human authorization |
 
 A `workflow_dispatch` with `publish_snapshot` pushes, scans, and records a
 `snapshot-<sha>` digest before the tag exists; that is the pre-tag GHCR proof. A
 tag run pushes the version image only after the scan, attaches the SBOM and CVE
-report, and writes the digest, hashes, manual signing step, and fixture-pin
+report, and writes the digest, hashes, unsigned boundary, and fixture-pin
 blocker into the release body.
 
 Rollback is the previous verified image digest. Migrations are forward-only; a

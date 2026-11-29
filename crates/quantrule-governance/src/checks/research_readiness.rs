@@ -16,23 +16,15 @@ use crate::report::Diagnostic;
 
 const MATRIX: &str = "docs/config/2026-11-25/research-readiness.json";
 const SCHEMA: &str = "quantrule.research-readiness/v1";
-const SIMULATED_RISK: &str = "AR-RESEARCH-SIMULATED-LAB";
-const ROW_STATUSES: [&str; 6] = [
+const SIMULATED_BOUNDARY: &str = "BND-RESEARCH-SIMULATED-LAB";
+const ROW_STATUSES: [&str; 5] = [
     "Current",
     "Measured",
     "Simulated HA",
-    "Accepted risk",
     "Unverified",
     "Retired",
 ];
-const TIERS: [&str; 6] = [
-    "Fast",
-    "Composed",
-    "Multi-host",
-    "Simulated HA",
-    "Real HA",
-    "Static",
-];
+const TIERS: [&str; 5] = ["Fast", "Composed", "Multi-host", "Simulated HA", "Static"];
 const REQUIRED_ROW_FIELDS: [&str; 11] = [
     "id",
     "claim",
@@ -359,7 +351,7 @@ fn check_row(
             format!("{id}: Simulated HA requires tier=Simulated HA"),
         ));
     }
-    if matches!(status, "Current" | "Measured") && matches!(tier, "Simulated HA" | "Real HA") {
+    if matches!(status, "Current" | "Measured") && tier == "Simulated HA" {
         diagnostics.push(Diagnostic::path(
             "research-readiness",
             path,
@@ -368,18 +360,6 @@ fn check_row(
         ));
     }
     match status {
-        "Accepted risk" => {
-            for field in ["accepted_by", "accepted_on", "residual_risk", "next_action"] {
-                if !text(row, field) {
-                    diagnostics.push(Diagnostic::path(
-                        "research-readiness",
-                        path,
-                        root,
-                        format!("{id}: Accepted risk requires {field}"),
-                    ));
-                }
-            }
-        }
         "Unverified" => {
             if !text(row, "next_action") {
                 diagnostics.push(Diagnostic::path(
@@ -495,7 +475,7 @@ fn check_risks(
                 format!("accepted risk {id}: duplicate"),
             ));
         }
-        if id == SIMULATED_RISK {
+        if id == SIMULATED_BOUNDARY {
             has_simulated = true;
         }
     }
@@ -504,7 +484,7 @@ fn check_risks(
             "research-readiness",
             path,
             root,
-            format!("a Simulated HA row requires the human-accepted {SIMULATED_RISK} risk"),
+            format!("a Simulated HA row requires the human-accepted {SIMULATED_BOUNDARY} risk"),
         ));
     }
 }
@@ -585,7 +565,7 @@ mod tests {
             },
             "rows": (1..=8).map(|n| row(&format!("RR-{n:02}"))).collect::<Vec<_>>(),
             "accepted_risks": [{
-                "id": SIMULATED_RISK,
+                "id": SIMULATED_BOUNDARY,
                 "risk": "simulated",
                 "impact": "impact",
                 "accepted_by": "human",
@@ -663,7 +643,7 @@ mod tests {
         assert!(
             check(&root)
                 .iter()
-                .any(|d| d.message.contains(SIMULATED_RISK))
+                .any(|d| d.message.contains(SIMULATED_BOUNDARY))
         );
         fs::remove_dir_all(&root).expect("cleanup");
     }

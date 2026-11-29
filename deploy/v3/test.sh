@@ -192,7 +192,7 @@ if [ "$plan" -eq 1 ]; then
 ha: plan (no Docker is contacted)
 ha: descriptor: $descriptor
 ha: 1. preflight: docker info, active Swarm manager, 3 odd managers, descriptor hosts resolve, VIP and CA present
-ha: 2. deploy: tools/swarm.sh --allow-unverified bootstrap (render, labels, jobs, stack; Unverified)
+ha: 2. deploy: tools/swarm.sh bootstrap (render, labels, jobs, stack)
 ha: 3. check: qr-deploy check --remote docker --overlay; ingress /health /ready /version over the private CA
 ha: 3a. runtime digest after deploy and after restore: docker run the descriptor image on the overlay; /version for gateway/data/model/strategy/evidence/simulation, /health for backtest on its metrics listener; every image_digest must equal the descriptor
 ha: 3b. the all-service digest row is Measured only when all seven match; a wrong or missing digest fails closed, an unavailable probe is Unverified
@@ -222,16 +222,16 @@ ha: 24. object preflight: lab-single-host, three MinIO nodes, six drives, EC:3, 
 ha: 25. object baseline: write the lab probe through https://minio:9000 with qr_app, record its SHA-256, read it back; optional tools/verify.sh digest
 ha: 26. object loss: docker stop the chosen MinIO node; reduced mc admin info; read the probe through minio:9000 and compare; app check; digest comparison
 ha: 27. object restore: docker start; wait for three nodes/all drives; bounded mc admin heal -r qr/quantrule; zero healing; probe hash; full check; value-free Simulated HA evidence
-ha: 28. --skip-object leaves the object row Unverified; the end-to-end digest is Measured only after tools/verify.sh succeeds; Real HA is HA-014
+ha: 28. --skip-object leaves the object row Unverified; the end-to-end digest is Measured only after tools/verify.sh succeeds; Real HA is a permanent non-goal
 ha: 29. observability: copy/start/wait/verify; health/ready probes 1; every job has a target; no unexpected alert
 ha: 30. observability: promtool rule-unit proof of GatewaySyntheticDown in the pinned image (not Simulated HA)
 ha: 31. observability: manager 3 -> 2; SwarmManagerQuorumAtRisk fires in Prometheus and Alertmanager; restore; resolved
 ha: 32. observability: ingress drain keeps the VIP ready probe 1; a pause on the non-VIP gateway makes GatewayReplicaDown fire; unpause; resolved
-ha: 33. --skip-observability leaves the observability row Unverified; Simulated HA only when both alerts fired and resolved; Real HA is HA-014
+ha: 33. --skip-observability leaves the observability row Unverified; Simulated HA only when both alerts fired and resolved; Real HA is a permanent non-goal
 ha: 34. disaster recovery: deploy/v3/dr.sh --plan is Docker-free; --dr runs the in-place lab restore after the failure phase, and --skip-dr leaves the DR row Unverified
 ha: 34a. DR restores every lab PGDATA with pgbackrest --delta, objects before rows, the queue user, then the same run/config digest; a mismatch fails; never Real HA
 $(chaos_plan)
-ha: evidence: Simulated HA for lab-single-host; all-service image digest and end-to-end canonical digest are printed separately; Real HA is HA-014 only
+ha: evidence: Simulated HA for lab-single-host; all-service image digest and end-to-end canonical digest are printed separately; Real HA is a permanent non-goal
 ha: this plan is not evidence
 PLAN
   exit 0
@@ -875,8 +875,8 @@ last_digest=""
 preflight
 
 if [ "$skip_deploy" -eq 0 ]; then
-  say "deploy: tools/swarm.sh --allow-unverified bootstrap ($descriptor)"
-  DESCRIPTOR="$descriptor" OUT="$out" ./tools/swarm.sh --allow-unverified bootstrap \
+  say "deploy: tools/swarm.sh bootstrap ($descriptor)"
+  DESCRIPTOR="$descriptor" OUT="$out" ./tools/swarm.sh bootstrap \
     || unverified "bootstrap failed"
   say "check: qr-deploy check --remote docker --overlay"
   qr_deploy check "$descriptor" --remote docker --overlay \
@@ -1023,4 +1023,4 @@ else
 fi
 say "summary: $evidence; worker/manager/ingress; database $database_status; queue $queue_status; object_store $object_status; observability $observability_status; chaos $chaos_status (HA-18..HA-21; HA-22/HA-23 Unverified); dr $dr_status"
 say "all-service image digest: $digest_status"
-say "end-to-end canonical digest: $end_to_end_digest_status; Real HA is HA-014"
+say "end-to-end canonical digest: $end_to_end_digest_status; Real HA is a permanent non-goal"

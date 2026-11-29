@@ -191,5 +191,5 @@ chaos_run() {
   chaos_cleanup
   trap - EXIT
   chaos_status="Simulated HA"
-  chaos_say "result: HA-18..HA-21 and F01/F11 Simulated HA; HA-22/HA-23 Unverified; Real HA is not claimed"
+  chaos_say "result: HA-18..HA-21 and F01/F11 Simulated HA; HA-22/HA-23 are permanent non-goals; no Real HA claim"
 }

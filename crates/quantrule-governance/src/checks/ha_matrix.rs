@@ -2,10 +2,11 @@
 //!
 //! The matrix is the one record of the 23 failure rows. A row must carry an
 //! explicit status, a test/evidence reference when it claims a proof, and the
-//! fields that make a simulated, real-host, accepted-risk, or retired claim
-//! honest. The checker never requires an evidence file to exist: a planned
-//! path is a location, and `Unverified` is the honest status until a run writes
-//! it.
+//! fields that make a simulated, unverified, permanent non-goal, or retired
+//! claim honest. The checker never requires an evidence file to exist: a
+//! planned path is a location, and `Unverified` is the honest status until a
+//! run writes it. `Real HA` is not a valid status: the final programme boundary
+//! stops at `Simulated HA`.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -17,12 +18,11 @@ use crate::report::Diagnostic;
 
 const MATRIX: &str = "docs/config/2026-11-24/chaos-matrix.json";
 const SCHEMA: &str = "quantrule.ha-matrix/v1";
-const ROW_STATUSES: [&str; 6] = [
+const ROW_STATUSES: [&str; 5] = [
     "Current",
     "Simulated HA",
-    "Real HA",
     "Unverified",
-    "Accepted risk",
+    "Permanent non-goal",
     "Retired",
 ];
 const REQUIRED_ROW_FIELDS: [&str; 14] = [
@@ -42,7 +42,7 @@ const REQUIRED_ROW_FIELDS: [&str; 14] = [
     "live_evidence",
 ];
 const OPTIONAL_ROW_FIELDS: [&str; 3] = ["fingerprints", "attestation", "superseded_by"];
-const PROVEN_STATUSES: [&str; 3] = ["Current", "Simulated HA", "Real HA"];
+const PROVEN_STATUSES: [&str; 2] = ["Current", "Simulated HA"];
 const RISK_FIELDS: [&str; 8] = [
     "id",
     "risk",
@@ -277,15 +277,13 @@ fn check_row(
                 ));
             }
         }
-        "Real HA" => check_real_ha(root, path, id, row, diagnostics),
-        "Accepted risk" => check_accepted_risk(root, path, id, row, diagnostics),
-        "Retired" => {
+        "Permanent non-goal" | "Retired" => {
             if !text(row, "superseded_by") {
                 diagnostics.push(Diagnostic::path(
                     "ha-matrix",
                     path,
                     root,
-                    format!("{id}: Retired requires superseded_by"),
+                    format!("{id}: {status} requires superseded_by"),
                 ));
             }
         }
@@ -298,119 +296,6 @@ fn check_row(
             ));
         }
         _ => {}
-    }
-}
-
-fn check_real_ha(
-    root: &Path,
-    path: &Path,
-    id: &str,
-    row: &Map<String, Value>,
-    diagnostics: &mut Vec<Diagnostic>,
-) {
-    if row.get("topology").and_then(Value::as_str) == Some("lab-single-host") {
-        diagnostics.push(Diagnostic::path(
-            "ha-matrix",
-            path,
-            root,
-            format!("{id}: Real HA cannot cite the lab-single-host topology"),
-        ));
-    }
-    if row
-        .get("physical_hosts")
-        .and_then(Value::as_u64)
-        .unwrap_or(0)
-        < 3
-    {
-        diagnostics.push(Diagnostic::path(
-            "ha-matrix",
-            path,
-            root,
-            format!("{id}: Real HA requires physical_hosts >= 3"),
-        ));
-    }
-    if row
-        .get("failure_domains")
-        .and_then(Value::as_u64)
-        .unwrap_or(0)
-        < 3
-    {
-        diagnostics.push(Diagnostic::path(
-            "ha-matrix",
-            path,
-            root,
-            format!("{id}: Real HA requires failure_domains >= 3"),
-        ));
-    }
-    let fingerprints = row
-        .get("fingerprints")
-        .and_then(Value::as_array)
-        .map(|items| {
-            items
-                .iter()
-                .filter_map(Value::as_str)
-                .filter(|value| !value.is_empty())
-                .collect::<BTreeSet<_>>()
-        })
-        .unwrap_or_default();
-    let total = row
-        .get("fingerprints")
-        .and_then(Value::as_array)
-        .map_or(0, Vec::len);
-    if fingerprints.len() < 3 || fingerprints.len() < total {
-        diagnostics.push(Diagnostic::path(
-            "ha-matrix",
-            path,
-            root,
-            format!("{id}: Real HA requires at least three distinct non-empty fingerprints"),
-        ));
-    }
-    let attestation = row.get("attestation").and_then(Value::as_object);
-    let attested = attestation.is_some_and(|value| {
-        value.get("by").and_then(Value::as_str) == Some("human")
-            && value
-                .get("signed_on")
-                .and_then(Value::as_str)
-                .is_some_and(|date| !date.is_empty())
-            && value
-                .get("statement")
-                .and_then(Value::as_str)
-                .is_some_and(|statement| !statement.is_empty())
-    });
-    if !attested {
-        diagnostics.push(Diagnostic::path(
-            "ha-matrix",
-            path,
-            root,
-            format!("{id}: Real HA requires a human attestation with signed_on and statement"),
-        ));
-    }
-}
-
-fn check_accepted_risk(
-    root: &Path,
-    path: &Path,
-    id: &str,
-    row: &Map<String, Value>,
-    diagnostics: &mut Vec<Diagnostic>,
-) {
-    for field in ["accepted_on", "residual_risk", "next_action"] {
-        if !text(row, field) {
-            diagnostics.push(Diagnostic::path(
-                "ha-matrix",
-                path,
-                root,
-                format!("{id}: Accepted risk requires {field}"),
-            ));
-        }
-    }
-    if row.get("accepted_by").and_then(Value::as_str) != Some("human") {
-        diagnostics.push(Diagnostic::path(
-            "ha-matrix",
-            path,
-            root,
-            format!("{id}: Accepted risk requires accepted_by=human"),
-        ));
     }
 }
 
@@ -669,24 +554,15 @@ mod tests {
     }
 
     #[test]
-    fn a_real_ha_row_citing_the_lab_is_reported() {
+    fn a_real_ha_status_is_rejected() {
         let root = fixture("real-lab");
         let mut matrix = sample();
         matrix["rows"][21]["status"] = json!("Real HA");
-        matrix["rows"][21]["topology"] = json!("lab-single-host");
-        matrix["rows"][21]["physical_hosts"] = json!(1);
-        matrix["rows"][21]["failure_domains"] = json!(3);
-        matrix["rows"][21]["fingerprints"] = json!(["a", "b", "c"]);
-        matrix["rows"][21]["attestation"] = json!({
-            "by": "human",
-            "signed_on": "2026-11-24",
-            "statement": "observed"
-        });
         write(&root, &matrix);
         assert!(
             check(&root)
                 .iter()
-                .any(|d| d.message.contains("lab-single-host"))
+                .any(|d| d.message.contains("unknown status"))
         );
         fs::remove_dir_all(&root).expect("cleanup");
     }

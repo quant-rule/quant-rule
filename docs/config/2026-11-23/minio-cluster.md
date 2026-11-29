@@ -4,7 +4,7 @@
 - Status: Current for the v3 MinIO render, TLS, HAProxy front door, boot order,
   bucket/versioning/policy/account bootstrap, the Docker-free check rows, and the
   node-loss lab. The lab evidence label is `Simulated HA`; no live run is claimed
-  here, `Real HA` is HA-014, and the end-to-end digest is `Measured` only after
+  here, `Real HA` is a permanent non-goal, and the end-to-end digest is `Measured` only after
   `tools/verify.sh` succeeds
 - Issue: [#1118](https://github.com/quant-rule/quant-rule/issues/1118)
 - Claim type: Behaviour Claim
@@ -230,7 +230,7 @@ layout, parity, quorum, stopped host, probe hash before/after, the heal, and the
 digest status. `--skip-object` leaves the object row `Unverified`. The
 end-to-end canonical digest is `Measured` only when `tools/verify.sh` succeeds;
 otherwise it is `Unverified` or `Blocked`, and no full-stack `PASS` is printed.
-`Real HA` is HA-014.
+`Real HA` is a permanent non-goal.
 
 ## 9. Check rows and verification
 

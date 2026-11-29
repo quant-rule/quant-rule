@@ -1,12 +1,13 @@
 # 14. Multi-Host Deployment
 
-- Status: Current
-- Audience: operator placing the six services on more than one Linux host
+- Status: Lab/reference only; not a supported production deployment
+- Audience: operator running the multi-host lab/reference shape
 - Boundary: the v2 descriptor places six services; the seventh `strategy`
   service is placed by the v3 Swarm profile in [chapter 15](15-ha-deployment.md).
   The gateway accepts an absent `QR_STRATEGY_URL`, so v2 still starts. Pack
   lifecycle, signal reads, and run lineage work on v2; `signal create` answers
   `503 service.unavailable` until the strategy service is deployed.
+  Permanent non-goals: multi-host production; Real HA; second-machine client; HTTP mTLS. See [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md).
 
 ## Goal
 
@@ -61,19 +62,19 @@ For the v3 TLS path, the shell reads the environment rather than a flag:
 `QUANTRULE_TOKEN` or `--token`. `--remote` is a `qr-deploy check` option, never a
 shell flag. `deploy/v3/lab.sh --remote-client --confirm` runs the client TLS/token
 phase outside the Swarm, prints only status/digest, and fails closed on a missing
-CA; the remote-client row stays `Unverified`; the 2026-11-25 lab is `Simulated HA`.
+CA; the client stays on the lab host; the 2026-11-25 lab is `Simulated HA`.
 
 Rotate the gateway token with the [manual 08 steps](08-operations.md): replace
 `env/secrets/bearer_token` on the gateway host, copy it into the gateway's
 staged path, and send `SIGHUP`. The next request sees the new value without a
 restart; an invalid file keeps the last good token. The v3 Swarm profile uses a
-new secret name and a rolling update instead; see
+new secret name and a drain instead; see
 [chapter 15](15-ha-deployment.md#token-rotation-under-swarm).
 
 The v2 profile requires TLS on PostgreSQL, RabbitMQ and MinIO. The descriptor
 uses `sslmode=verify-full`, `amqps://` and `https://`, and render copies each CA
 bundle into `env/pki/`; a plaintext stateful endpoint is refused. Internal HTTP
-stays plaintext on the private overlay. Full mTLS remains deferred beyond HA-012.
+stays plaintext on the private overlay. Service-to-service HTTP mTLS is not offered.
 
 The v2 profile runs one data, one simulation and one evidence instance. Two
 data replicas are an HA capability and require the

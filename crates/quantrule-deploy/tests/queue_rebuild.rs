@@ -39,7 +39,7 @@ fn the_plan_is_docker_ssh_jq_and_secret_free() {
         "never: purge/delete",
         "the queue is not archived",
         "empty-broker drill",
-        "Simulated HA is the maximum; Real HA is HA-014",
+        "Simulated HA is the maximum; Real HA is a permanent non-goal",
     ] {
         assert!(text.contains(expected), "{expected}: {text}");
     }

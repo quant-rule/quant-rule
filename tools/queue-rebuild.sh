@@ -135,7 +135,7 @@ queue-rebuild: live rebuild requires --confirm; a missing stack prints Unverifie
 queue-rebuild: empty-broker drill (lab, not run by this tool): publish a confirmed probe, recreate the broker with an empty data directory,
 queue-rebuild:   import the stored definitions, run queue-bootstrap, restart evidence and backtest, then assert the acknowledged row is
 queue-rebuild:   still readable and no second execution/artifact exists; inspect DLQ messages, never replay them
-queue-rebuild: Simulated HA is the maximum; Real HA is HA-014
+queue-rebuild: Simulated HA is the maximum; Real HA is a permanent non-goal
 PLAN
   exit 0
 fi
@@ -277,4 +277,4 @@ dlq=runs.dead-letter.g$generation
 printf 'queue-rebuild: queue depth: rabbitmqctl list_queues -p / name messages consumers\n'
 printf 'queue-rebuild: DLQ %s inspection (never replay): docker exec -u rabbitmq <broker> rabbitmqctl list_queues -p / name messages | grep %s\n' \
   "$dlq" "$dlq"
-printf 'queue-rebuild: evidence is Simulated HA at most; Real HA is HA-014\n'
+printf 'queue-rebuild: evidence is Simulated HA at most; Real HA is a permanent non-goal\n'

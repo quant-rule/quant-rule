@@ -157,7 +157,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             }
         }
         if version_at_least(version, SUPPLY_CHAIN_BASELINE) {
-            check_supply_chain(&path, root, &text, &mut diagnostics);
+            check_supply_chain(&path, root, &text, stem, &mut diagnostics);
         }
         let _ = relative;
     }
@@ -402,11 +402,18 @@ fn living_tag_claims(
     }
 }
 
-fn check_supply_chain(path: &Path, root: &Path, text: &str, diagnostics: &mut Vec<Diagnostic>) {
+fn check_supply_chain(
+    path: &Path,
+    root: &Path,
+    text: &str,
+    tag: &str,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
     let final_note = text
         .lines()
         .find_map(|line| line.strip_prefix("- Status:").map(str::trim))
         .is_none_or(|status| status.to_ascii_lowercase().contains("released"));
+    let boundary_note = tag_at_or_after(tag, "v1.6.3");
     let image = line_value(text, "- Image:");
     match image {
         None => diagnostics.push(Diagnostic::path(
@@ -455,6 +462,25 @@ fn check_supply_chain(path: &Path, root: &Path, text: &str, diagnostics: &mut Ve
             ));
             continue;
         };
+        if field == "- Image signature:" && boundary_note {
+            let lower = value.to_ascii_lowercase();
+            if is_pending(value) {
+                diagnostics.push(Diagnostic::path(
+                    "releases",
+                    path,
+                    root,
+                    "an image signature is not offered at or after v1.6.3; write 'none (ADR-PC-001)'",
+                ));
+            } else if !lower.starts_with("none") || !value.contains("ADR-PC-001") {
+                diagnostics.push(Diagnostic::path(
+                    "releases",
+                    path,
+                    root,
+                    "the v1.6.3 image signature must be 'none (ADR-PC-001)'",
+                ));
+            }
+            continue;
+        }
         if is_pending(value) {
             if final_note {
                 diagnostics.push(Diagnostic::path(
@@ -499,6 +525,13 @@ fn check_supply_chain(path: &Path, root: &Path, text: &str, diagnostics: &mut Ve
 fn line_value<'a>(text: &'a str, prefix: &str) -> Option<&'a str> {
     text.lines()
         .find_map(|line| line.strip_prefix(prefix).map(str::trim))
+}
+
+fn tag_at_or_after(tag: &str, baseline: &str) -> bool {
+    version_at_least(
+        tag.trim_start_matches('v'),
+        baseline.trim_start_matches('v'),
+    )
 }
 
 fn version_at_least(value: &str, baseline: &str) -> bool {
@@ -678,7 +711,6 @@ mod tests {
         }
         fs::write(path, text).expect("write");
     }
-
     fn note(path: &Path, tag: &str, date: &str) {
         write(
             path,
@@ -687,11 +719,9 @@ mod tests {
             ),
         );
     }
-
     fn changelog(release: &str) -> String {
         format!("# Changelog\n\n## [Unreleased]\n\n### Added\n\n- Pending change.\n\n{release}")
     }
-
     fn readme(mapping: &str, table: &[&str]) -> String {
         let rows = table
             .iter()
@@ -702,7 +732,6 @@ mod tests {
             "# Releases and Tags\n\n### Renumbering (2026-11-15)\n\n| Current tag | Commit | Was |\n|---|---|---|\n{rows}\n\n<!-- current-tags:start -->\n```json\n{mapping}\n```\n<!-- current-tags:end -->\n\n## 4. Historical tags\n"
         )
     }
-
     #[test]
     fn a_post_baseline_release_with_changelog_passes() {
         let root = fixture("pass");

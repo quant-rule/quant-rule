@@ -151,8 +151,8 @@ mode it also creates `quantrule_ingress_cert` and `quantrule_ingress_key`.
 | `deploy.ingress.vip` | Missing, non-IPv4, loopback, multicast, broadcast, or equal to an edge `public_address` | Use a distinct routable IPv4 VIP |
 | `deploy.ingress.interface` | Empty, too long, or an unsupported character | Use a 1–15 character Linux interface name |
 | VIP is not reachable | DNS points at a peer address, VRRP unicast is blocked, or no host is master | Check `ip addr` for the VIP, the keepalived log, and the peer addresses |
-| 443 is reachable but the certificate is wrong | The mounted pair is stale or the SAN is wrong | Reissue, create new object names, rolling update |
-| `already exists with a different rendered file` | A Traefik config or certificate changed under the same name | Rotate with a new name and a rolling update |
+| 443 is reachable but the certificate is wrong | The mounted pair is stale or the SAN is wrong | Reissue, create new object names, drain |
+| `already exists with a different rendered file` | A Traefik config or certificate changed under the same name | Rotate with a new name and a drain |
 | Traefik exits at startup | A cert-mode object is missing or unreadable | Check the four mounts and the `quantrule.source_sha256` labels |
 | Port 80 answers | A legacy proxy or firewall rule is still present | Remove it; the static config has no port 80 |
 
@@ -233,7 +233,7 @@ The fast tier proves the schema, the static/dynamic/keepalived bytes, the
 mounts, the header and port-80 rules, the certificate row via a fake, and the
 bootstrap drift/order; it starts no stack, holds no VIP, and opens no live TLS
 handshake. A three-VM lab may report `Simulated HA` when the VIP moves and 443
-survives; `Real HA` is HA-014 only. Without a lab the live row is `Unverified`,
+survives; `Real HA` is a permanent non-goal. Without a lab the live row is `Unverified`,
 not a pass. The shell/browser CA trust is proven by unit tests and the operator
 install step, not by a live handshake.
 
@@ -247,6 +247,5 @@ the gateway token remains the single human auth.
 
 No ACME automation, DNS provider integration, IPv6, port 80 redirect, WAF, rate
 limiting, ingress authentication, public dashboard, public metrics, or a second
-public port. Reference topologies, the remote client, and the `Real HA` evidence
-are PLAT-008 and HA-014.
+public port. Reference topologies are lab/reference designs; the remote client and Real HA are permanent non-goals.
 

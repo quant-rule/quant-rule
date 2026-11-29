@@ -258,8 +258,8 @@ fn problems(text: &str) -> Vec<String> {
         "gh release upload",
         "cve-report-$RELEASE_TAG.json",
         "sbom-$RELEASE_TAG.spdx.json",
-        "Image signature: pending",
-        "PLAT-008",
+        "Image signature: none (ADR-PC-001)",
+        "fixtures",
     ] {
         if !publish_body.contains(expected) {
             found.push(format!("the publish job does not name {expected:?}"));

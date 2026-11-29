@@ -79,5 +79,5 @@ and a recorded decision to accept the hypothesis, revise it, or stop at "no edge
 - A bundle is refused when its artifact set is incomplete.
 - Provenance names the image digest that produced the run.
 - Every command, argument, and output shape is discoverable from help.
-- A second machine following the verification tutorial prints the same digest.
+- A second verification run prints the same digest.
 - A negative result can be recorded and the workflow can stop.

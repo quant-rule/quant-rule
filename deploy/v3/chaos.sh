@@ -23,7 +23,7 @@ chaos: HA-19 evidence-leader SIGKILL: one higher lease term, one finalisation, o
 chaos: HA-20 no partial publish: a killed run is not succeeded without a digest and every referenced artifact fetches 200; F07
 chaos: HA-21 digest parity: tools/verify.sh --expected equals the clean baseline after both restarts; F07
 chaos: HA-22 power event on separate physical hosts: operator-only real-ha gate, never run by this script; Unverified
-chaos: HA-23 AZ loss, disk-controller failure, or true network partition: operator-only real-ha gate; the AZ1 MinIO/ingress limitation is an accepted risk, not a verified row
+chaos: HA-23 AZ loss, disk-controller failure, or true network partition: permanent non-goal; the AZ1 MinIO/ingress limitation is a permanent boundary, not a verified row
 chaos: F rows: F01..F17 are the static alert/check rows HA-01..HA-17; the live cases map to F01, F03, F06, F07, and F11
 chaos: extra live mappings: non-VIP gateway SIGKILL -> F01; etcd member stop/start -> F11
 chaos: flags: --chaos requires --confirm; --skip-chaos is the default and leaves every chaos row Unverified

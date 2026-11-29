@@ -132,7 +132,7 @@
       "tier": "Simulated HA",
       "boundary": "The lab exercises the remote client path from the lab host; the local shell and SPA are verified over loopback; it is not a separate physical machine or a public CA.",
       "recorded_on": "2026-11-25",
-      "notes": "Only 443 is public in the lab; the token is required; the private CA is used without a certificate bypass. The local v1.6.1 shell and SPA were verified over loopback; a second-machine client is accepted risk."
+      "notes": "Only 443 is public in the lab; the token is required; the private CA is used without a certificate bypass. The v1.6.1 shell and SPA were verified over loopback; the supported client is single-host."
     },
     {
       "id": "RR-08",
@@ -156,13 +156,13 @@
   ],
   "accepted_risks": [
     {
-      "id": "AR-RESEARCH-SIMULATED-LAB",
-      "risk": "RR-04, RR-05, RR-07 and RR-08 are proven on a single host (the three-VM lab or the Compose stack), not on separate physical hosts or a separate remote client machine; the 48-hour soak is on the same single host.",
-      "impact": "Host power loss, AZ loss, a true network partition, a real public-CA remote client, and production capacity remain unproven.",
+      "id": "BND-RESEARCH-SIMULATED-LAB",
+      "risk": "RR-04, RR-05, RR-07 and RR-08 are proven on a single host (the three-VM lab or the Compose stack).",
+      "impact": "Host power loss, AZ loss, a true network partition, a separate remote client, and production capacity are permanent non-goals of the final programme.",
       "accepted_by": "human",
       "accepted_on": "2026-11-25",
       "residual_risk": "Research readiness is Simulated HA; the 48-hour soak is not a production-capacity or Real HA claim.",
-      "next_action": "HA-22/HA-23 real-host gate, a second-machine client, and a multi-host soak if required; the release note states the boundary.",
+      "next_action": "None; permanent boundary (ADR-PC-001).",
       "links": [
         "docs/reports/2026-11-25/ha-014/lab.md",
         "docs/execution-plans/2026-11-22/1082-v1.6.0-ra-ha.md",

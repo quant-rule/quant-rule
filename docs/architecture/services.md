@@ -74,9 +74,9 @@ gateway token, and let a client depend on another service's schema.
 | Topology | Status | Shape |
 |---|---|---|
 | Single host, Compose | Supported; default | Seven services and three infrastructure containers on one host |
-| Split host, client/server | Supported | Full stack on one server; browser and shell on another machine |
-| Multi-host services | Supported; implemented, release pending | Six services across hosts; v3 (HA-012) adds `strategy` |
-| Cloud, HA, Kubernetes, mTLS | Not supported | A later decision with its own ADR |
+| v3 Swarm, three-VM lab | Lab/reference only | Seven services for `Simulated HA` evidence; not a production deployment |
+| Split host or second-machine client | Not supported | The client stays on the gateway host |
+| Multi-host production, Real HA, Kubernetes, HTTP mTLS | Not supported; permanent non-goals | No production claim; see [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md) |
 
 Distribution is about separate processes, failure units and scaling units, not
 one port per service. The one-port rule is a deployability and security

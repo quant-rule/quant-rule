@@ -1,5 +1,7 @@
 # REL-002 — Image Signature Accepted Risk
 
+> **Closed as a permanent non-goal by [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md) (2026-11-29).** This is a historical record; it is not open work.
+
 - Date: 2026-11-26 (UTC)
 - Status: **Accepted risk** (human, D6); no signed image and no signature claim.
 - Work item: [#1220](https://github.com/quant-rule/quant-rule/issues/1220)

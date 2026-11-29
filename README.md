@@ -5,18 +5,21 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 account, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v1.6.2** (2026-11-29), the signal
-> replay and portfolio policy closure; its image is published and unsigned,
-> and the signature is pending. The desktop distribution is retired, Python is removed
-> from the repository, and the browser and headless CLI are the only clients.
-> One image and seven services serve the server profile. Windows and Linux are
-> the supported browser and CLI platforms; macOS is unsupported. The browser
-> client and command shell share one `quantrule.api/v1` contract. **v1.6.1** is
-> the previous release, the remediation and evidence closure; **v1.6.0** is the
-> RA + HA edge research platform; **v1.5.2** is the release before that;
-> **v1.5.0** and **v1.5.1** are withdrawn because their Windows CLI gate
-> failed. Current note:
-> [`docs/releases/2026-11-29/v1.6.2.md`](docs/releases/2026-11-29/v1.6.2.md);
+> **Status.** The current release tag is **v1.6.3** (2026-11-29), the programme
+> closure. The final boundary is research-only: the image is published by
+> digest and unsigned, HA evidence stops at `Simulated HA` on the single-host
+> lab, the soak is 48 hours, and the supported client is single-host.
+> Permanent non-goals: signed image; Real HA; second-machine client; 72-hour soak; v3 production deployment; v3 rolling update; service-to-service HTTP mTLS. The desktop distribution is retired, Python is
+> removed from the repository, and the browser and headless CLI are the only
+> clients. One image and seven services serve the server profile. Windows and
+> Linux are the supported browser and CLI platforms; macOS is unsupported. The
+> browser client and command shell share one `quantrule.api/v1` contract.
+> **v1.6.2** is the previous release, the signal replay and portfolio policy
+> patch; **v1.6.1** is the remediation release; **v1.6.0** is the RA + HA edge
+> research platform; **v1.5.2** is the release before that; **v1.5.0** and
+> **v1.5.1** are withdrawn because their Windows CLI gate failed. Current note:
+> [`docs/releases/2026-11-29/v1.6.3.md`](docs/releases/2026-11-29/v1.6.3.md);
+> boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
 > architecture is specified in
 > [`docs/architecture/`](docs/architecture/README.md).
@@ -48,7 +51,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v1.6.2 ready → http://localhost:8080
+QuantRule v1.6.3 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,
@@ -321,7 +324,7 @@ run detail. The contract is
 | [`docs/architecture/multi-host.md`](docs/architecture/multi-host.md) | How the six services of the v2 profile run across hosts; v3 adds the seventh |
 | [Deployment v3](docs/config/2026-11-22/deploy-v3.md) | The Swarm HA descriptor, render targets, Patroni/etcd/HAProxy tier, check, and remote/overlay inspector |
 | [Ingress](docs/config/2026-11-23/ingress.md) | Traefik behind a keepalived VIP, DNS/TLS, cert rotation, headers, body limits, ingress check rows, private-CA client trust, and the VIP-loss lab |
-| [Swarm control plane](docs/config/2026-11-23/swarm-control.md) | Managers, node labels, drift refusal, rolling update, remote check, `ha` tier, and `tools/swarm.sh` |
+| [Swarm control plane](docs/config/2026-11-23/swarm-control.md) | Managers, node labels, drift refusal, drain order, remote check, `ha` tier, and `tools/swarm.sh` |
 | [HA deployment manual](docs/manual/15-ha-deployment.md) | Render, bootstrap, check, upgrade, and rotate the v3 profile |
 | [`docs/architecture/cross-database-consistency.md`](docs/architecture/cross-database-consistency.md) | Outbox, dataset references, reconciliation and tombstones across four databases |
 | [`docs/architecture/observability.md`](docs/architecture/observability.md) | Metrics, JSON logs, request/trace ids, the Prometheus/Alertmanager/Loki/Grafana tier, and non-goals |

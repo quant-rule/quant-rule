@@ -21,6 +21,7 @@ to the original.
 | Record | Path | ID | Owner | Statuses |
 |---|---|---|---|---|
 | Workflow | `docs/workflows/<name>.md` | — | Orchestrator | Current, Target, Historical, Deprecated, Proposed, Superseded |
+| Architecture decision | `docs/adr/<date>/<file>.md` | `ADR-<scope>-NN` | Architect + Human | Proposed, Accepted, Superseded |
 | Audit | `docs/audits/<date>/<scope>-audit.md` | `AUD-<date>-NN` | Audit Agent | Open, Triaged, Planned, In progress, Fixed, Verified, Won't fix, Duplicate, Stale |
 | Refactor | `docs/refactors/<date>/<scope>-refactor.md` | `REF-<date>-NN` | Structure Auditor | Open, Triaged, Planned, In progress, Refactored, Verified, Deferred, Won't refactor, Duplicate, Stale |
 | Improvement run | `research.improvement_runs` (v3); historical v2 `data/improvement/<date>/<run-id>/` | `MODEL-/STRATEGY-/PORTFOLIO-<date>-NN` | Loop Governor | created, submitted, decided; accepted, rejected, no-edge, invalidated, new-hypothesis |

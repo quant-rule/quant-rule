@@ -119,7 +119,7 @@ fn the_plan_names_the_minio_node_loss_and_the_skip_opt_out() {
         "zero healing",
         "--skip-object",
         "Unverified",
-        "Real HA is HA-014",
+        "Real HA is a permanent non-goal",
     ] {
         assert!(printed.contains(expected), "{expected}: {printed}");
     }
@@ -241,7 +241,7 @@ fn the_minio_script_keeps_the_evidence_scoped_and_value_free() {
         "scope: \"object_store\"",
         "object_store: \"Simulated HA\"",
         "end_to_end: $status",
-        "real_ha: \"HA-014 only\"",
+        "real_ha: \"permanent non-goal\"",
         "write_quorum: $quorum",
         "sha256: $hash",
         "SSL_CERT_FILE=/certs/ca.crt",

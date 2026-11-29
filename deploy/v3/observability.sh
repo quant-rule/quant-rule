@@ -3,7 +3,7 @@
 # It starts the tier, asserts the probes/jobs, proves GatewaySyntheticDown with a
 # promtool rule unit, and asserts SwarmManagerQuorumAtRisk and
 # GatewayReplicaDown fire and resolve. `Simulated HA` only on a full lab run;
-# `Real HA` is HA-014. No stack, volume, secret, config, node, or service is
+# `Real HA` is a permanent non-goal. No stack, volume, secret, config, node, or service is
 # removed. The mutations are the caller's node availability change, the gateway
 # pause/unpause, and the node_exporter textfile write.
 

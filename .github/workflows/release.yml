@@ -1,4 +1,4 @@
-# The release pipeline: one image digest, one signature step, and one record.
+# The release pipeline: one image digest, an unsigned boundary, and one record.
 #
 # A pushed v* tag builds and verifies the image, pushes a staging tag, generates
 # an SPDX SBOM from that exact digest, runs the CVE gate, and only then pushes the
@@ -604,14 +604,14 @@ jobs:
             echo
             echo "- Image: \`$IMAGE:$RELEASE_TAG\`"
             echo "- Image digest: \`$DIGEST\` ($SOURCE)"
-            echo "- Image signature: pending; the operator signs the pushed digest locally with \`tools/release.sh sign\`, records the Sigstore signature-bundle SHA-256, and verifies the \`signed-image\` with the offline key"
+            echo "- Image signature: none (ADR-PC-001); the image is unsigned by design and no cosign key or signed image is produced"
             echo "- SBOM: \`$sbom\` sha256:\`$sbom_sha\`"
             echo "- CVE scan: \`$cve\` sha256:\`$cve_sha\` ($counts)"
             echo
             echo "## Distribution boundary"
             echo
-            echo "- The 16 \`images.*\` infrastructure pins are fixtures; a production descriptor needs real digests (PLAT-008)."
-            echo "- The manual image signature and the three-VM lab are \`Unverified\`; the image push, SBOM, and CVE scan above are the published tag artifacts. \`Real HA\` is HA-014."
+            echo "- The 16 \`images.*\` infrastructure pins are fixtures; the v3 reference descriptors remain lab/reference templates and a production descriptor needs real digests."
+            echo "- The image is unsigned by design; the digest, SBOM, and CVE scan are the published tag artifacts. The maximum HA evidence is \`Simulated HA\`."
           } > release-body.md
           cp release-body.md "$RUNNER_TEMP/release-body.md"
           cp "$evidence/$sbom" "$RUNNER_TEMP/$sbom"
@@ -649,8 +649,8 @@ jobs:
             echo "::error::the release body does not name the digest $DIGEST" >&2
             exit 1
           fi
-          for field in "Image signature: pending" "SBOM: \`sbom-$RELEASE_TAG.spdx.json\`" \
-            "CVE scan: \`cve-report-$RELEASE_TAG.json\`" "PLAT-008"; do
+          for field in "Image signature: none (ADR-PC-001)" "SBOM: \`sbom-$RELEASE_TAG.spdx.json\`" \
+            "CVE scan: \`cve-report-$RELEASE_TAG.json\`" "fixtures"; do
             if ! jq -e --arg field "$field" '.body | contains($field)' release.json >/dev/null; then
               echo "::error::the release body does not name $field" >&2
               exit 1

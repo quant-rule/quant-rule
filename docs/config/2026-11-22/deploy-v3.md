@@ -9,7 +9,7 @@
   versioning, least-privilege account, object bootstrap, check rows, node-loss
   lab), the PLAT-006 observability tier (16 pins, scrape, 38 rules over 17
   rows, Loki/promtail, four dashboards, operator tool, static check, lab), the
-  PLAT-007 registry/signing/SBOM/CVE phases 1–2, HA-013 phase 1a pgBackRest/Compose archive/backup age, phase 2 stage lease/outbox and queue rebuild, and phase 3 object archive/DR/lab integration, and HA-014's 23-row failure matrix, opt-in chaos cases, and operator Real HA gate (running task images and the all-service runtime digest probe)
+  PLAT-007 registry/SBOM/CVE phases 1–2, HA-013 phase 1a pgBackRest/Compose archive/backup age, phase 2 stage lease/outbox and queue rebuild, and phase 3 object archive/DR/lab integration, and HA-014's 23-row failure matrix, opt-in chaos cases, and HA-22/HA-23 as permanent non-goals (running task images and the all-service runtime digest probe)
 - Claim type: Behaviour Claim
 - Issue: [#1110](https://github.com/quant-rule/quant-rule/issues/1110)
 - Related: [ADR-HA](../../adr/2026-11-22/1082-ha-deployment-profile.md),
@@ -41,13 +41,13 @@ v2 document, or a v2-only field in a v3 document, is a parse error rather than a
 
 | Profile | Failure domains | Anti-affinity | Evidence |
 |---|---|---|---|
-| `swarm-ha` | At least three distinct domains | Replicas <= distinct hosts and distinct domains; stateful members one per domain | `HA profile (unverified)` until HA-014 |
+| `swarm-ha` | At least three distinct domains | Replicas <= distinct hosts and distinct domains; stateful members one per domain | `HA profile (unverified)`; lab/reference only |
 | `single-az` | One availability zone, asserted by the operator | Replicas <= distinct hosts and distinct domains; no three-domain minimum | `Single-zone HA (unverified)` |
 | `lab-single-host` | One physical host | Co-location allowed for services; the ingress still needs distinct hosts for 443 | `Simulated HA`, never `Real HA` |
 
 The `lab-single-host` profile is the only co-location exception. It runs three
 VMs on one physical computer and proves simulated node failure only. A real
-host/AZ failure claim is HA-014 evidence, never a profile label. The renderer
+host/AZ failure claim is a permanent non-goal, never a profile label. The renderer
 raises `max_replicas_per_node` for the lab profile so co-location can schedule;
 the other profiles keep `1`.
 
@@ -301,7 +301,7 @@ all-service probe: the image's `qr-gateway --healthcheck --print` reads
 ## 7. Token rotation, commands, and compatibility
 
 A Swarm secret is immutable: rotate the gateway token with a new name and a
-rolling update; the mount target and `QR_BEARER_TOKEN_FILE` stay the same.
+drain; the mount target and `QR_BEARER_TOKEN_FILE` stay the same.
 
 | Command | Behavior |
 |---|---|
@@ -318,7 +318,7 @@ descriptor and image with forward-only migrations.
 worker, one manager, the VIP, the Patroni primary, one HAProxy, and one MinIO
 node; it records RTO, RPO 0, the rejoin, the object write quorum, and value-free
 `Simulated HA` evidence. `--dr` adds the in-place restore/digest drill and
-`--skip-dr` leaves it `Unverified`; the all-service digest is `Measured` only when all seven match, the end-to-end only after `tools/verify.sh`. `swarm-ha`/`single-az` stay unverified until HA-014; no output says `Real HA`.
+`--skip-dr` leaves it `Unverified`; the all-service digest is `Measured` only when all seven match, the end-to-end only after `tools/verify.sh`. The reference descriptors are lab/reference templates; no output says `Real HA`.
 ## 9. Non-goals
 
 No Kubernetes, autoscaling, accounts, tenancy, live trading, desktop packaging,
@@ -328,5 +328,5 @@ certificates, headers, and body limits are in the
 [PLAT-003](../2026-11-23/patroni-cluster.md); RabbitMQ is
 [PLAT-004](../2026-11-23/rabbitmq-cluster.md); MinIO is
 [PLAT-005](../2026-11-23/minio-cluster.md); observability is [PLAT-006](../2026-11-23/observability.md);
-[PLAT-007](../2026-11-24/registry.md) owns registry/signing/SBOM/CVE; HA-013 phase 1a owns pgBackRest, the derived Patroni image, and the four-database Compose archive; phase 3 owns the object archive/drill, and failure evidence is HA-014.
+[PLAT-007](../2026-11-24/registry.md) owns registry/SBOM/CVE; HA-013 phase 1a owns pgBackRest, the derived Patroni image, and the four-database Compose archive; phase 3 owns the object archive/drill, and failure evidence stops at `Simulated HA`.
 TLS/CA is [internal TLS](../2026-11-23/internal-tls.md); secrets and rotation are [file-backed secrets](../2026-11-23/secret-files.md).

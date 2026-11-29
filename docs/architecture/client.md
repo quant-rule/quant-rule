@@ -132,7 +132,6 @@ The client streams the CSV to `POST /catalog/datasets` and displays progress.
 A "Skip bad rows" control uses `POST /catalog/datasets/tolerant` and shows the
 quality report. The server owns the limit, the hash, and the catalog row. The
 client never constructs a `data_version`.
-
 ## 9. Platforms
 
 | Client | Windows | Linux | macOS |
@@ -140,19 +139,21 @@ client never constructs a `data_version`.
 | Browser GUI | Yes | Yes | **No** |
 | `quantrule` CLI | Yes | Yes | **No** |
 
-The browser is the only GUI. The CLI is the agent and automation client. There
+The browser is the only GUI; the CLI is the agent and automation client. There
 is no Tauri shell, desktop app, installer, or browser console. macOS is
-unsupported in the next release. In the v3 reference topologies the client reaches `https://quantrule.dev` on 443 through the VIP; the shell reads `QUANTRULE_API_URL`,
-`QUANTRULE_CA_CERT`, and `QUANTRULE_TOKEN`/`--token` and has no `--remote`, `--cacert`, or `--url` flag. The lab-gated remote browser suite
-uses the OS/NSS trust store with no certificate bypass and asserts load, token, `/version`, and a gated route ([reference topologies](../config/2026-11-24/reference-topologies.md)).
-
+unsupported in v1.6.3. The supported client runs on the gateway host; the v3
+reference topologies show an ingress name and the lab exercises a remote-style
+path, but there is no second-machine client. The shell reads `QUANTRULE_API_URL`,
+`QUANTRULE_CA_CERT`, and `QUANTRULE_TOKEN`/`--token` and has no `--remote`,
+`--cacert`, or `--url` flag. The lab-gated remote browser suite uses the OS/NSS
+trust store with no certificate bypass and asserts load, token, `/version`, and a
+gated route ([reference topologies](../config/2026-11-24/reference-topologies.md)).
 ## 10. Accessibility and determinism
 
 - Every action is reachable by keyboard and announced by role.
 - Status is text plus colour, never colour alone.
 - Rendered order is fixed; no timestamp is rendered from the client clock.
 - The same fixture produces the same DOM in Playwright.
-
 ## 11. Toolchain
 
 | Concern | Choice |
@@ -164,7 +165,6 @@ uses the OS/NSS trust store with no certificate bypass and asserts load, token, 
 | End-to-end | Playwright; the remote lab suite is gated by `QR_REMOTE_BROWSER=1` |
 
 Bun is the client toolchain only. The built assets are static and served by the gateway; no Bun runtime exists in the image.
-
 ## 12. Out of scope
 
 No offline mode, no native shell, no local file access beyond upload, no charting library, and no client-side model value or check arithmetic.

@@ -23,6 +23,7 @@ pub mod markdown;
 pub mod partitions;
 pub mod port_parity;
 pub mod private_keys;
+pub mod programme_boundary;
 pub mod py_guard;
 pub mod registry;
 pub mod release_audit;
@@ -123,6 +124,10 @@ pub const CHECKERS: &[Checker] = &[
         run: private_keys::check,
     },
     Checker {
+        name: "programme-boundary",
+        run: programme_boundary::check,
+    },
+    Checker {
         name: "py-guard",
         run: py_guard::check,
     },
@@ -211,7 +216,7 @@ mod tests {
 
     #[test]
     fn the_registry_has_one_unique_name_per_checker() {
-        assert_eq!(CHECKERS.len(), 29);
+        assert_eq!(CHECKERS.len(), 30);
         let names: BTreeSet<_> = CHECKERS.iter().map(|checker| checker.name).collect();
         assert_eq!(names.len(), CHECKERS.len());
     }

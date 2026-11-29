@@ -141,12 +141,12 @@ Measured"
   if [ "$unverified" -eq 1 ]; then
     dr_write_evidence "Unverified"
     dr_say "summary: $DR_MODE Unverified; RPO ${DR_RPO_SECONDS:-unverified}s; restore ${DR_RESTORE_SECONDS:-unverified}s, startup ${DR_STARTUP_SECONDS:-unverified}s, digest ${DR_DIGEST_SECONDS:-unverified}s, total ${DR_TOTAL_SECONDS}s"
-    dr_say "Real HA is HA-014; the three-VM lab is Simulated HA at most"
+    dr_say "Real HA is a permanent non-goal; the three-VM lab is Simulated HA at most"
     exit 3
   fi
   dr_write_evidence "Measured"
   dr_say "summary: $DR_MODE Measured; RPO ${DR_RPO_SECONDS}s; restore ${DR_RESTORE_SECONDS}s, startup ${DR_STARTUP_SECONDS}s, digest ${DR_DIGEST_SECONDS}s, total ${DR_TOTAL_SECONDS}s"
   dr_say "digest: expected sha256:$DR_EXPECTED_DIGEST; observed sha256:$DR_OBSERVED_DIGEST"
-  dr_say "labels: $DR_MODE is Measured for this operations run; the three-VM lab is Simulated HA at most; Real HA is HA-014"
+  dr_say "labels: $DR_MODE is Measured for this operations run; the three-VM lab is Simulated HA at most; Real HA is a permanent non-goal"
   exit 0
 }

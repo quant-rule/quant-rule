@@ -7,7 +7,7 @@ dr_say() {
 
 dr_unverified() {
   printf 'dr: UNVERIFIED: %s\n' "$*" >&2
-  printf 'dr: labels: Unverified; Real HA is HA-014\n' >&2
+  printf 'dr: labels: Unverified; Real HA is a permanent non-goal\n' >&2
   if [ -n "${DR_WORK:-}" ] && [ -f "$DR_WORK/facts.jsonl" ]; then
     dr_fact "error" "$*" 2>/dev/null || true
   fi
@@ -129,7 +129,7 @@ dr_write_evidence() {
   dr_fact "status" "$status"
   dr_fact "real_ha" "false"
   dr_fact "simulated_ha_maximum" "true"
-  dr_fact "note" "RPO is measured, not an SLO proof; Real HA is HA-014"
+  dr_fact "note" "RPO is measured, not an SLO proof; Real HA is a permanent non-goal"
   mkdir -p "$(dirname "$DR_EVIDENCE")"
   local temporary="$DR_EVIDENCE.tmp"
   if ! jq -s 'add' "$DR_WORK/facts.jsonl" > "$temporary"; then

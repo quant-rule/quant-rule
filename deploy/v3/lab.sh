@@ -42,7 +42,7 @@
 # Only `deploy/v3/deploy.lab.json` has lab hosts. The two reference descriptors
 # are designs; `--reference three-az|single-az` validates them and stops, it
 # never provisions them. `deploy/v3/test.sh` remains the failure harness.
-# `Simulated HA` is the maximum; `Real HA` is HA-014. No token, CA body, key, or
+# `Simulated HA` is the maximum; Real HA is a permanent non-goal. No token, CA body, key, or
 # inspect body is written to evidence or printed.
 set -euo pipefail
 
@@ -197,7 +197,7 @@ lab: references: three-az and single-az are designs; lab is the three-VM profile
 lab: descriptor: $descriptor
 lab: preflight: qr-deploy validate $descriptor --release
 lab: 1 stateful: tools/stateful.sh network, copy, start, wait, queue-bootstrap, object-bootstrap
-lab: 2 swarm: tools/swarm.sh --allow-unverified bootstrap (lab only; references need a signed image)
+lab: 2 swarm: tools/swarm.sh bootstrap (lab fixture pins are explicit)
 lab: 3 observability: tools/observability.sh copy, start, wait, verify
 lab: 4 check: qr-deploy check $descriptor --remote docker --overlay --runtime (7/7)
 lab: 5 failure (lab only, --confirm): deploy/v3/test.sh --confirm --skip-deploy
@@ -220,7 +220,7 @@ lab: preconditions: three VMs 10.10.0.11..13, VIP 10.10.0.20, /etc/hosts or DNS 
 lab:   private CA and real ingress cert/key, 443/VRRP 112 plus the direct-edge 443 firewall control,
 lab:   three managers, SSH/sudo, a resolved app image, and no fixture secret on a host
 lab: evidence: value-free JSON under ${QR_LAB_EVIDENCE:-deploy/v3/evidence/lab-<UTC>}{-provision,-failure,-remote}.json
-lab: boundary: Simulated HA at most; Real HA is HA-014; app/minio/minio_client/patroni stay fixture blockers; pgBackRest restore remains Unverified
+lab: boundary: Simulated HA at most; Real HA is a permanent non-goal; app/minio/minio_client/patroni stay fixture templates; pgBackRest restore remains Unverified
 lab: this plan is not evidence
 PLAN
   if [ "$reference" = "lab" ]; then
@@ -276,7 +276,7 @@ require_provision_tools() {
 }
 
 provision() {
-  local bootstrap=(--allow-unverified bootstrap)
+  local bootstrap=(bootstrap)
   if [ "$reference" != "lab" ]; then
     bootstrap=(bootstrap)
   fi
@@ -399,4 +399,4 @@ if [ "$failure_status" -ne 0 ]; then
 fi
 say "summary: provision ok; failure database $failure_database, queue $failure_queue, object $failure_object, observability $failure_observability, dr $failure_dr"
 say "remote client: run deploy/v3/lab.sh --remote-client --confirm on the client; browser is the separate apps/web suite"
-say "boundary: $overall_evidence at most; Real HA is HA-014"
+say "boundary: $overall_evidence at most; Real HA is a permanent non-goal"
