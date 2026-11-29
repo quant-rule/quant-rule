@@ -6,8 +6,8 @@ has closed. It is candles-only, rule-based, and deterministic. There is no
 account, no cloud provider, and no live trading.
 
 > **Status.** The current release tag is **v1.6.2** (2026-11-29), the signal
-> replay and portfolio policy closure; its image is a local candidate and is
-> not pushed or signed. The desktop distribution is retired, Python is removed
+> replay and portfolio policy closure; its image is published and unsigned,
+> and the signature is pending. The desktop distribution is retired, Python is removed
 > from the repository, and the browser and headless CLI are the only clients.
 > One image and seven services serve the server profile. Windows and Linux are
 > the supported browser and CLI platforms; macOS is unsupported. The browser
