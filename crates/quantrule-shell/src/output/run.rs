@@ -23,7 +23,15 @@ pub(crate) fn run_detail(writer: &mut dyn Write, detail: &RunDetail) -> io::Resu
     writeln!(writer, "status: {}", detail.status.as_str())?;
     writeln!(writer, "owner: {}", detail.owner)?;
     writeln!(writer, "data_version: {}", detail.provenance.data_version)?;
-    writeln!(writer, "config_hash: {}", detail.provenance.config_hash)?;
+    writeln!(
+        writer,
+        "config_hash: {}",
+        detail
+            .provenance
+            .config_hash
+            .as_ref()
+            .map_or_else(|| "unavailable".to_owned(), ToString::to_string)
+    )?;
     writeln!(writer, "model_version: {}", detail.provenance.model_version)?;
     writeln!(
         writer,
@@ -33,7 +41,15 @@ pub(crate) fn run_detail(writer: &mut dyn Write, detail: &RunDetail) -> io::Resu
             .as_ref()
             .map_or_else(|| String::from("none"), ToString::to_string)
     )?;
-    writeln!(writer, "image_digest: {}", detail.provenance.image_digest)?;
+    writeln!(
+        writer,
+        "image_digest: {}",
+        detail
+            .provenance
+            .image_digest
+            .as_ref()
+            .map_or_else(|| "unavailable".to_owned(), ToString::to_string)
+    )?;
     writeln!(writer, "stages: {}", detail.stages.len())?;
     for stage in &detail.stages {
         writeln!(

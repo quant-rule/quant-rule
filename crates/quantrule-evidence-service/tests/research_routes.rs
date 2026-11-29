@@ -10,6 +10,8 @@ use quantrule_api::{
     ImprovementRunState, ImprovementRunSummary, ImprovementTier,
 };
 use quantrule_evidence_service::research::ImprovementStore;
+use quantrule_runtime::adapters::ObjectStore;
+use quantrule_service_api::RunManifest;
 use research_routes_support::{
     artifact, config_with_window, create, create_body, error_code, fail_run, harness, link,
     link_digest, profile, send, show, succeed_run, succeed_seeded,
@@ -416,6 +418,83 @@ async fn compare_reads_portfolio_metrics_from_the_candidate_and_baseline() {
     assert_eq!(row.candidate, Some(0.20));
     assert_eq!(row.baseline, Some(0.10));
     assert_eq!(row.delta, Some(0.10));
+}
+
+#[tokio::test]
+async fn compare_refuses_a_changed_candidate_metrics_blob() {
+    let harness = harness();
+    let detail = create(
+        &harness,
+        "default",
+        ImprovementTier::Strategy,
+        ImprovementPartition::StrategyDev,
+    )
+    .await;
+    let metrics = serde_json::json!({
+        "schema": "quantrule.portfolio-metrics/v1",
+        "total_return": 0.20,
+        "max_drawdown": 0.08,
+        "trades": 40,
+        "profit_factor": 1.5,
+        "win_rate": 0.55,
+        "exposure": 0.30,
+        "net_pnl": 2000.0,
+        "final_equity": 12000.0
+    });
+    let candidate_artifact = artifact(&harness, "portfolio/metrics.json", metrics.clone()).await;
+    let candidate = succeed_seeded(
+        &harness,
+        b"candidate changed",
+        vec![candidate_artifact.clone()],
+        Digest::sha256(b"candidate changed digest"),
+    )
+    .await;
+    let baseline_artifact = artifact(&harness, "portfolio/metrics.json", metrics).await;
+    let baseline = succeed_seeded(
+        &harness,
+        b"baseline changed",
+        vec![baseline_artifact],
+        Digest::sha256(b"baseline changed digest"),
+    )
+    .await;
+    link(&harness, &detail.improvement_id, candidate).await;
+    harness
+        .improvements
+        .add_baseline(
+            profile("default"),
+            BaselineRecord {
+                baseline_id: "STRATEGY-CHANGED".to_owned(),
+                tier: ImprovementTier::Strategy,
+                run_id: Some(baseline.to_string()),
+                improvement_id: None,
+                accepted_by: "Human".to_owned(),
+                accepted_on: "2026-11-04".to_owned(),
+                scope: "the accepted strategy".to_owned(),
+                supersedes: None,
+                created_at: "2026-11-04T00:00:00Z".to_owned(),
+            },
+        )
+        .await
+        .expect("baseline");
+    harness
+        .objects
+        .put(
+            &RunManifest::blob_key(&candidate_artifact.sha256),
+            b"changed".to_vec(),
+        )
+        .await
+        .expect("corrupt the object");
+
+    let response = send(
+        harness.state.clone(),
+        "default",
+        Method::GET,
+        &format!("/research/runs/{}/compare", detail.improvement_id),
+        None,
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CONFLICT);
+    assert_eq!(error_code(response).await, "research.conflict");
 }
 
 #[tokio::test]

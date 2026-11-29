@@ -368,7 +368,11 @@ fn stratified_sample(candidates: &[Group], bundle: &Bundle, spec: &WindowSpec) -
     for (year, mut pool) in by_year {
         let mut generator = Mt19937::from_seed(spec.seed.wrapping_add(year as u64));
         generator.shuffle(&mut pool);
-        let take = per_year.min(pool.len());
+        // The year floor must never overrun the pre-registered maximum when
+        // the bundle spans more years than the cap.
+        let take = per_year
+            .min(pool.len())
+            .min(spec.max_windows.saturating_sub(selected.len()));
         selected.extend(pool.iter().take(take).cloned());
         remaining.extend(pool.into_iter().skip(take));
     }
@@ -382,6 +386,7 @@ fn stratified_sample(candidates: &[Group], bundle: &Bundle, spec: &WindowSpec) -
         );
     }
     selected.sort_by_key(|(index, events)| (bundle.bars[*index].timestamp, events[0].event_index));
+    selected.truncate(spec.max_windows);
     selected
 }
 
@@ -592,6 +597,23 @@ mod tests {
         spec.max_windows = 2;
         let record = select(&sample_bundle(), &spec, &catalog()).expect("select");
         assert_eq!(record.selected_count, 2);
+    }
+
+    #[test]
+    fn a_multi_year_bundle_respects_the_maximum() {
+        let bars = (0..1200)
+            .map(|index| bar(index, 1_514_764_800 + index as i64 * 86_400))
+            .collect();
+        let events = vec![event(1, 149, 150), event(2, 149, 550), event(3, 149, 950)];
+        let bundle = Bundle::new(900, bars, events);
+        let mut spec = spec();
+        spec.max_windows = 2;
+        let record = select(&bundle, &spec, &catalog()).expect("select");
+        assert!(
+            record.selected_count <= 2,
+            "selected {} windows for a cap of 2",
+            record.selected_count
+        );
     }
 
     #[test]

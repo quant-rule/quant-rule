@@ -198,13 +198,21 @@ pub struct StageProgress {
 pub struct Provenance {
     /// The dataset consumed.
     pub data_version: Digest,
-    /// The canonical configuration hash.
-    pub config_hash: Digest,
+    /// The canonical configuration hash, absent on a legacy row.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub config_hash: Option<Digest>,
+    /// Why the config hash is unavailable, when it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub config_hash_unavailable: Option<String>,
     /// The model identity from the run configuration's `model_id`, such as
     /// `M1.3`; the model bundle manifest records the registry version instead.
     pub model_version: String,
-    /// The image digest that executed the run.
-    pub image_digest: Digest,
+    /// The image digest that executed the run, absent on a legacy row.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_digest: Option<Digest>,
+    /// Why the image digest is unavailable, when it is.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image_digest_unavailable: Option<String>,
 }
 
 /// One artifact of a run.
@@ -394,9 +402,11 @@ mod tests {
             model_artifact_id: None,
             provenance: Provenance {
                 data_version: digest(),
-                config_hash: digest(),
+                config_hash: Some(digest()),
+                config_hash_unavailable: None,
                 model_version: "M1.3".to_owned(),
-                image_digest: digest(),
+                image_digest: Some(digest()),
+                image_digest_unavailable: None,
             },
             artifacts: vec![ArtifactRef {
                 name: "results.json".to_owned(),
@@ -409,5 +419,24 @@ mod tests {
         let text = serde_json::to_string(&detail).expect("encode");
         let back: RunDetail = serde_json::from_str(&text).expect("decode");
         assert_eq!(back, detail);
+    }
+
+    #[test]
+    fn a_legacy_detail_omits_the_identity_and_names_the_reason() {
+        let detail = Provenance {
+            data_version: digest(),
+            config_hash: None,
+            config_hash_unavailable: Some("a legacy row has no config hash".to_owned()),
+            model_version: "unknown".to_owned(),
+            image_digest: None,
+            image_digest_unavailable: Some("a legacy row has no image digest".to_owned()),
+        };
+        let value = serde_json::to_value(&detail).expect("encode");
+        assert!(value.get("config_hash").is_none());
+        assert!(value.get("image_digest").is_none());
+        assert_eq!(
+            value["config_hash_unavailable"],
+            "a legacy row has no config hash"
+        );
     }
 }

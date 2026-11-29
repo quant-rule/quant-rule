@@ -133,8 +133,8 @@ the retry is client-local: it does not change server idempotency or run identity
 `elapsed_ms` is control-plane metadata and never appears inside an artifact.
 
 `provenance.model_version` is the run config's `model_id` (such as `M1.3`); the
-bundle manifest records the registry version (`2026-11-10.2`), and
-`provenance.json` records the package version (`1.4.2`).
+bundle manifest records the registry version (`2026-11-10.2`). A legacy row
+omits `config_hash`/`image_digest` and adds their `*_unavailable` reason.
 
 ## 5. Error codes
 

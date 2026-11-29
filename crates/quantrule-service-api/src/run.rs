@@ -123,10 +123,16 @@ pub struct RunRecord {
     pub data_version: Digest,
     /// The canonical configuration hash.
     pub config_hash: Digest,
+    /// Whether the stored row carried a config hash.
+    #[serde(default = "available_by_default")]
+    pub config_hash_available: bool,
     /// The model identity.
     pub model_version: String,
     /// The image digest.
     pub image_digest: Digest,
+    /// Whether the stored row carried an image digest.
+    #[serde(default = "available_by_default")]
+    pub image_digest_available: bool,
     /// The frozen model artifact reused, when this is a promoted run.
     #[serde(default)]
     pub model_artifact_id: Option<Digest>,
@@ -164,8 +170,10 @@ impl RunRecord {
             config_id: run.config_id.clone(),
             data_version: run.data_version.clone(),
             config_hash: run.config_hash.clone(),
+            config_hash_available: true,
             model_version: run.model_version.clone(),
             image_digest: run.image_digest.clone(),
+            image_digest_available: true,
             model_artifact_id: run.model_artifact_id.clone(),
             submitted_at: run.submitted_at.clone(),
             stages: [
@@ -216,15 +224,25 @@ impl RunRecord {
             model_artifact_id: self.model_artifact_id.clone(),
             provenance: Provenance {
                 data_version: self.data_version.clone(),
-                config_hash: self.config_hash.clone(),
+                config_hash: self.config_hash_available.then(|| self.config_hash.clone()),
+                config_hash_unavailable: (!self.config_hash_available)
+                    .then(|| "the legacy run recorded no config hash".to_owned()),
                 model_version: self.model_version.clone(),
-                image_digest: self.image_digest.clone(),
+                image_digest: self
+                    .image_digest_available
+                    .then(|| self.image_digest.clone()),
+                image_digest_unavailable: (!self.image_digest_available)
+                    .then(|| "the legacy run recorded no image digest".to_owned()),
             },
             artifacts: self.artifacts.clone(),
             digest: self.digest.clone(),
             error: self.error.clone(),
         }
     }
+}
+
+fn available_by_default() -> bool {
+    true
 }
 
 /// A worker's request to take a delivery.
@@ -349,6 +367,23 @@ mod tests {
 
     fn record() -> RunRecord {
         RunRecord::queued(&new_run())
+    }
+
+    #[test]
+    fn a_legacy_record_projects_unavailable_identity() {
+        let mut legacy = record();
+        legacy.config_hash_available = false;
+        legacy.image_digest_available = false;
+        let detail = legacy.detail();
+        assert!(detail.provenance.config_hash.is_none());
+        assert!(detail.provenance.image_digest.is_none());
+        assert!(detail.provenance.config_hash_unavailable.is_some());
+        assert!(detail.provenance.image_digest_unavailable.is_some());
+
+        let detail = record().detail();
+        assert!(detail.provenance.config_hash.is_some());
+        assert!(detail.provenance.image_digest.is_some());
+        assert!(detail.provenance.config_hash_unavailable.is_none());
     }
 
     #[test]

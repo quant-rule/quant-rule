@@ -134,9 +134,11 @@ export interface StageProgress {
 
 export interface Provenance {
   data_version: Digest;
-  config_hash: Digest;
+  config_hash: Digest | null;
+  config_hash_unavailable?: string | null;
   model_version: string;
-  image_digest: Digest;
+  image_digest: Digest | null;
+  image_digest_unavailable?: string | null;
 }
 
 export interface ArtifactRef {
