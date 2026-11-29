@@ -126,7 +126,7 @@ v3 production deployment, and no v3 rolling-update evidence are produced. The
 | P06 | Release note | `none` accepted, `pending` rejected | `qr-governance check --checker releases` | Pass | `governance check ok` | Pass | agent | 2026-11-29 |  |
 | P07 | Unsigned deploy | No signature gate for release profiles | `cargo test -p quantrule-deploy` | Pass | 284 + integration tests passed | Pass | agent | 2026-11-29 |  |
 | P08 | Real HA removed | No current `real-ha.sh` reference | `rg "real-ha\\.sh"` on living docs/code | None | Historical records retain it; current docs/code do not | Pass | agent | 2026-11-29 |  |
-| P09 | Board | No open item; metadata backfilled or exception | board audit | Pass | 1,268 `Done`; 0 open; 24/26 `Item type` backfilled; 2 item types and the project README update are rate-limited metadata exceptions | Pass | agent | 2026-11-29 |  |
+| P09 | Board | No open item; metadata backfilled or exception | board audit | Pass | 1,268 `Done`; 0 open; 26/26 `Item type` backfilled; project README updated | Pass | agent | 2026-11-29 |  |
 | P10 | Gate | Full gate | `tools/gate.sh` | `gate passed: full` | `gate passed: full` with the worktree-local `target/gate` | Pass | agent | 2026-11-29 |  |
 | P11 | Release | v1.6.3 is annotated and published | `git cat-file -p v1.6.3` | Tag exists | Tag object `407021ca4ceb00d9e21139f116e0533593a3bb4b` on commit `2f1cc8e6`; release `46218709464` published image `sha256:aac219b6…` with SBOM and CVE | Pass | agent | 2026-11-29 |  |
 | P12 | Cleanup | Worktree and branches removed | `git worktree list` | Only main |  |  | agent | 2026-11-29 |  |

@@ -42,13 +42,13 @@ reopens them.
 - Project: `quant-rule` #1, `https://github.com/orgs/quant-rule/projects/1`.
 - Items: 1,268; status `Done` on every item.
 - Open issues: 0. Open pull requests: 0.
-- `Item type`: empty on all 1,268 items at inspection time. The closure backfills
-  it where the content type is known and records any residue as a historical
-  exception; no item is deleted, archived, or moved out of `Done`.
+- `Item type`: empty on 26 items at inspection time; all 26 were backfilled, so
+  there is no remaining item-type exception. No item is deleted, archived, or
+  moved out of `Done`.
 - `Claim Type`: the audit records missing values; a historical item without a
   claim type is not rewritten into a claim it never carried.
-- Project README: the intended replacement names v1.6.3; the API update was
-  rate-limited and is recorded as a metadata exception in the board audit.
+- Project README: updated to name v1.6.3 as the final release and point at
+  [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md).
 
 ## 4. Evidence boundary
 
