@@ -5,7 +5,7 @@
 - Approved: 2026-11-29 (UTC); human approval of this plan
 - In Progress: 2026-11-29 (UTC); P1.1 fixed by #1274 and merged as `560d0827`;
   P1.2 fixed by #1277 and merged as `d5ccec80`; P2.1 fixed by #1280 and merged as
-  `5d008fb3`
+  `5d008fb3`; P2.2 fixed by #1283 and merged as `4fa3fb89`
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) stage 2
@@ -47,8 +47,8 @@ strategy, edge, profitability, or release claim.
 
 - The audit is at `docs/audits/2026-11-29/whole-project-audit.md`; it records
   the baseline, evidence, options, recommendation, and verification for all 75
-  findings. `AUD-2026-11-29-01`, `-02`, and `-03` are `Fixed` by #1274, #1277,
-  and #1280; the other 72 are `Triaged`; no finding is `Verified`.
+  findings. `AUD-2026-11-29-01`, `-02`, `-03`, and `-05` are `Fixed` by #1274,
+  #1277, #1280, and #1283; the other 71 are `Triaged`; no finding is `Verified`.
 - The baseline gate passed: `tools/gate.sh` printed `gate passed: full`; 3,478
   tests passed, 0 failed, 37 ignored; `qr-governance check --all` printed
   `governance check ok`; the audit-document link check passed.
@@ -189,7 +189,7 @@ issue number after approval.
 | Work item | Findings | Scope | Roles | Branch | Depends on | Acceptance |
 |---|---|---|---|---|---|---|
 | P2.1 | 03 | Allocate research IDs from a monotonic sequence with tombstones; never reuse archived/erased IDs; test archive/erase/create | Implementation, Test | `fix/1279-research-id` | P1.2 | archiving/erasing the newest id cannot reissue it; a new create gets a new id; merged as `5d008fb3` |
-| P2.2 | 05 | Make one current baseline per tier; set `supersedes` in the decision transaction; select the row without a successor; add a seeded test | Quant Researcher, Implementation, Test, Quant Validator | `fix/audit-2026-11-29-baseline-current` | P0.1 | `baseline show model` returns the latest accepted baseline; a second acceptance supersedes the first |
+| P2.2 | 05 | Make one current baseline per tier; set `supersedes` in the decision transaction; select the row without a successor; add a seeded test | Quant Researcher, Implementation, Test, Quant Validator | `fix/1282-baseline-current` | P0.1 | `baseline show model` returns the latest accepted baseline; a second acceptance supersedes the first; merged as `4fa3fb89` |
 | P2.3 | 06, 07 | Read and record the bundle model/registry identity; bound the label/check windows to the declared partition; persist data/model/registry/partition on the run | Quant Researcher, Implementation, Test, Quant Validator | `fix/audit-2026-11-29-simulation-identity` | P0.1 | a non-M1.3/registry bundle is refused or recorded truthfully; 2023–2025 are not read; the run detail names the identity |
 | P2.4 | 08, 09, 10 | Add the reference graph for stage→dataset, run→stage, signal→model, run→signal; enforce it in TTL/delete; serialise across replicas with a leader/advisory lock; add two-process tests | Implementation, Test, Release/Operations | `fix/audit-2026-11-29-retention-refs` | P0.1, D3 | a cited stage/signal/model survives retention; an unreferenced one expires; the two-replica race keeps the new blob |
 | P2.5 | 18, 32, 33 | Stop fabricating legacy digests (null + reason); verify compare artifacts by length/hash; cap window selection at `max_windows`; add tests | Implementation, Test | `fix/audit-2026-11-29-evidence-edges` | P2.4 | a NULL row reads unavailable; a changed blob makes compare fail; a three-year cap-2 selection returns at most 2 |
@@ -287,7 +287,7 @@ runner. A tier that does not run is `Blocked`, not `Pass`.
 | V02 | P1.1 CSV | A seven-column upload is refused; a mid-file header-like row is a row error or a counted tolerant skip | `cargo test -p quantrule-data-service`; new route/ingest tests | `400 dataset.invalid`; no catalog row; 5/6-column fixtures pass | Seven-column upload refused with no catalog row; mid-file header strict error and tolerant skip; 79 unit plus all integration tests pass; full gate 3,486 passed, 0 failed, 37 ignored; #1274 merged `560d0827` | Pending |  |  | Reviewer status remains pending |
 | V03 | P1.2 research reference | A failed/concurrent/archived create cannot release a live `research:<id>` reference | `cargo test -p quantrule-evidence-service --test research_routes --test research_references`; new concurrent test | the existing reference remains; dataset erase refused | Archived newest id not reused; two concurrent creates left both `research:<id>` references; pre-fix the archived create returned `409` and the concurrent loser lost the winner's reference; 19 research-route + 2 reference tests pass; full gate 3,488 passed, 0 failed, 37 ignored; #1277 merged `d5ccec80` | Pending |  |  | Reviewer status remains pending |
 | V04 | P2.1 research ID | An archived/erased id is never reused | new allocation test; `research create` after archive/erase | new id; no conflict loop | Erased newest id not reissued; concurrent allocations were distinct; the conformance allocator started above existing ids; 83 unit, 19 route, 2 reference, 1 id, and 6 ledger tests pass; the Postgres migration/tombstone test passed on a disposable database; full gate 3,491 passed, 0 failed, 37 ignored; #1280 merged `5d008fb3` | Pending |  |  | Reviewer status remains pending |
-| V05 | P2.2 baseline | `baseline show`/`compare` select the current baseline; a new acceptance supersedes | seeded profile test; `cargo test -p quantrule-evidence-service` | latest model baseline; one current per tier |  | Pending |  |  |  |
+| V05 | P2.2 baseline | `baseline show`/`compare` select the current baseline; a new acceptance supersedes | seeded profile test; `cargo test -p quantrule-evidence-service` | latest model baseline; one current per tier | Seeded chain returns `MODEL-2026-11-04-10..11`; a second acceptance sets `supersedes` to the first; compare uses the current row unless the explicit baseline names the first; 84 unit, 3 baseline, 19 route, and 6 ledger tests pass; the Postgres decision/migration test passed on a disposable database; full gate 3,495 passed, 0 failed, 37 ignored; #1283 merged `4fa3fb89` | Pending |  |  | Reviewer status remains pending |
 | V06 | P2.3 simulation | Simulation records/enforces model, registry, data, and 2018–2022 windows | simulation service tests; `simulation show` | truthful identity; no 2023–2025 window |  | Pending |  |  |  |
 | V07 | P2.4 retention | A cited stage/signal/model survives retention; an unreferenced one expires; the two-replica race keeps the blob | two-process/composed retention test | dependencies survive; unreferenced expires |  | Pending |  |  |  |
 | V08 | P2.5 evidence edges | Legacy NULL reads unavailable; compare verifies hashes; window cap respected | evidence/simulation tests | no synthetic digest; changed blob fails; <= cap |  | Pending |  |  |  |
@@ -335,7 +335,7 @@ runner. A tier that does not run is `Blocked`, not `Pass`.
 | P1.1 | 01 | #1272 | #1274 | V02 |
 | P1.2 | 02 | #1276 | #1277 | V03 |
 | P2.1 | 03 | #1279 | #1280 | V04 |
-| P2.2 | 05 | TBD | TBD | V05 |
+| P2.2 | 05 | #1282 | #1283 | V05 |
 | P2.3 | 06, 07 | TBD | TBD | V06 |
 | P2.4 | 08, 09, 10 | TBD | TBD | V07 |
 | P2.5 | 18, 32, 33 | TBD | TBD | V08 |
