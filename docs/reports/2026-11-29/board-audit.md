@@ -13,8 +13,8 @@
 | `Item type` = `Issue` | 502 |
 | `Item type` = `Pull request` | 740 |
 | `Item type` missing at audit | 26 |
-| `Item type` backfilled | 24 |
-| `Item type` remaining exception | 2 (`#1221`, `#1226`) |
+| `Item type` backfilled | 26 |
+| `Item type` remaining exception | 0 |
 | Open issues | 0 |
 | Open pull requests | 0 |
 
@@ -24,11 +24,9 @@ archived, or moved by this closure.
 ## Defect and disposition
 
 The board rule requires `Item type` on every item. Twenty-six historical items
-lacked the field. The closure identified them and backfilled 24; two issues
-(`#1221`, `#1226`) remained when the GraphQL rate limit stopped the write
-session. They are recorded as a historical metadata exception and can be
-backfilled by the project-sync automation on a later event. No status, date, or
-content is rewritten.
+lacked the field. The closure identified and backfilled all 26 after the
+GraphQL rate limit cleared; there is no remaining item-type exception. No
+status, date, or content was rewritten.
 
 The `Claim Type` field is read by the project-sync script; the closure did not
 rewrite a historical item into a claim it never carried. The undated, unlabelled
@@ -36,8 +34,6 @@ residue is visible in the `Missing claim type` view rather than silently filled.
 
 ## Project README
 
-The board README still describes the `v1.0.0 distributed target`. The intended
-replacement names `v1.6.3` as the final release and points at
-[ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md). The API update
-was rate-limited in the same session as the item backfill and is recorded as a
-metadata exception; the checked-in project README is not the release artifact.
+The board README now names `v1.6.3` as the final release and points at
+[ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md). The update was
+applied through the project API after the rate limit cleared.
