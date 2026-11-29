@@ -18,6 +18,12 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Changed
+
+- The gateway proxy surface, the data-service route surface, and the deploy CLI
+  tests are split along their existing seams. Routes, responses, command output,
+  and test assertions are unchanged.
+
 ### Fixed
 
 - A legacy run with a NULL config hash or image digest now exposes the field as

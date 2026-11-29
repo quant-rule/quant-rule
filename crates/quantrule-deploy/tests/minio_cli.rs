@@ -1,8 +1,9 @@
 //! CLI tests for the MinIO check rows.
 //!
-//! `tests/cli.rs` is at its size limit; this file keeps the MinIO surface
-//! separate. The tests run the real binary with a recorded probe and a fake
-//! `openssl`, so the fast tier needs no network, Docker, or real secret.
+//! The validate, render, and check families live under `tests/cases/`; this file
+//! keeps the MinIO surface separate. The tests run the real binary with a
+//! recorded probe and a fake `openssl`, so the fast tier needs no network,
+//! Docker, or real secret.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
