@@ -1,6 +1,6 @@
 # Web Client
 
-- Status: Current; product 1.6.1, current tag `v1.6.1`; the next patch is unreleased work on the current tree; approved 2026-11-12
+- Status: Current; product 1.6.2, current tag `v1.6.2`; approved 2026-11-12
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-11-12-05`](../adr/2026-11-12/05-svelte-only-web-client.md)
 - Claim type: Behaviour Claim

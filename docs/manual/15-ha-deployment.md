@@ -1,5 +1,5 @@
 # 15. HA Deployment
-- Status: Current; v1.6.1
+- Status: Current; v1.6.2
 - Audience: operator rendering, bootstrapping, upgrading, and checking the v3 HA profile
 - Boundary: HA-012 owns the descriptor, render, check, jobs, and static tests.
   PLAT-001 owns bootstrap, labels, drift refusal, rolling-update order, the

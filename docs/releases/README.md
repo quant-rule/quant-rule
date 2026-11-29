@@ -86,14 +86,17 @@ historical heading and records the prepared version in a tag note.
 | `v1.5.2` | release merge | new 2026-11-21 (Windows fixture recovery) |
 | `v1.6.0` | `8eaa44c1` | new 2026-11-26 (RA + HA edge research platform) |
 | `v1.6.1` | `f80d3d8b` | new 2026-11-28 (remediation and evidence closure) |
+| `v1.6.2` | release merge | new 2026-11-29 (signal replay and portfolio policy closure) |
 
 The GitHub release pages follow the current tag names; published asset and image
 names keep their original build versions. The `v1.0.0` desktop release was built
 as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was
 reassigned to the 2026-11-16 release, and its digest is the stable reference.
 
-The current release tag is `v1.6.1` (2026-11-28), the remediation and evidence
-closure; its note is [`v1.6.1`](2026-11-28/v1.6.1.md). The previous release is
+The current release tag is `v1.6.2` (2026-11-29), the signal replay and
+portfolio policy closure; its note is [`v1.6.2`](2026-11-29/v1.6.2.md). The
+previous release is `v1.6.1` (2026-11-28), the remediation and evidence closure;
+its note is [`v1.6.1`](2026-11-28/v1.6.1.md). The release before that is
 `v1.6.0` (2026-11-26), the RA + HA edge research platform; its note is
 [`v1.6.0`](2026-11-26/v1.6.0.md). The release before that is `v1.5.2`
 (2026-11-21), the Windows fixture recovery; its note is
@@ -133,7 +136,8 @@ above; the checker fails when the two drift.
   "v1.5.1": "2026-11-21/v1.5.1.md",
   "v1.5.2": "2026-11-21/v1.5.2.md",
   "v1.6.0": "2026-11-26/v1.6.0.md",
-  "v1.6.1": "2026-11-28/v1.6.1.md"
+  "v1.6.1": "2026-11-28/v1.6.1.md",
+  "v1.6.2": "2026-11-29/v1.6.2.md"
 }
 ```
 <!-- current-tags:end -->
@@ -188,12 +192,12 @@ keeps its historical heading and states the prepared version in a tag note.
   backfilled.
 - A correction to a released section is a new release or a dated addendum in the
   next release.
-- The current release section is `1.6.1`; `1.6.0` is the RA + HA edge research
-  platform, `1.5.2` is the Windows fixture recovery, and `1.5.0`/`1.5.1` are
-  withdrawn. `1.4.2` is the second release recovery, `1.4.0` and `1.4.1` are
-  withdrawn, `1.3.0` is the stage execution surface, `1.1.0` is the 1.1.0
-  alignment, `1.0.0` is the desktop release, and `0.9.0` is the distributed
-  platform.
+- The current release section is `1.6.2`; `1.6.1` is the remediation and
+  evidence closure, `1.6.0` is the RA + HA edge research platform, `1.5.2` is
+  the Windows fixture recovery, and `1.5.0`/`1.5.1` are withdrawn. `1.4.2` is
+  the second release recovery, `1.4.0` and `1.4.1` are withdrawn, `1.3.0` is
+  the stage execution surface, `1.1.0` is the 1.1.0 alignment, `1.0.0` is the
+  desktop release, and `0.9.0` is the distributed platform.
 
 ## 6. Release note template
 ```markdown

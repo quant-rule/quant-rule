@@ -1,6 +1,6 @@
 # Deployment
 
-- Status: Current; released as v1.0.0 on 2026-11-15 (prepared as v1.1.0); current in v1.6.1; v3 render/check, the PLAT-001 remote check, the PLAT-002 ingress, the PLAT-003 stateful tier, the PLAT-004 RabbitMQ tier, the PLAT-005 MinIO tier/check rows/node-loss lab, the PLAT-006 observability tier, the PLAT-007 registry/signing/SBOM/CVE phases 1–2 (running task images and the all-service digest probe), the PLAT-008 reference topologies/sizing phase 1, and HA-013 phase 1a pgBackRest/Compose four-database archive/backup age plus phase 2 stage lease/outbox and queue rebuild are current; approved 2026-11-12
+- Status: Current; released as v1.0.0 on 2026-11-15 (prepared as v1.1.0); current in v1.6.2; v3 render/check, the PLAT-001 remote check, the PLAT-002 ingress, the PLAT-003 stateful tier, the PLAT-004 RabbitMQ tier, the PLAT-005 MinIO tier/check rows/node-loss lab, the PLAT-006 observability tier, the PLAT-007 registry/signing/SBOM/CVE phases 1–2 (running task images and the all-service digest probe), the PLAT-008 reference topologies/sizing phase 1, and HA-013 phase 1a pgBackRest/Compose four-database archive/backup age plus phase 2 stage lease/outbox and queue rebuild are current; approved 2026-11-12
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-11-12-01`](../adr/2026-11-12/01-adopt-distributed-service-based-architecture.md)
 - Claim type: Behaviour Claim
@@ -19,7 +19,7 @@ make up
 under `pki/`, builds the image, starts the stack, waits for health, and prints:
 
 ```text
-QuantRule v1.6.1 ready → http://localhost:8080
+QuantRule v1.6.2 ready → http://localhost:8080
 ```
 
 Stop with `make down`. Delete volumes with `make reset`; it asks for

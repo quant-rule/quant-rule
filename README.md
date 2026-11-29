@@ -5,17 +5,18 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 account, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v1.6.1** (2026-11-28), the
-> remediation and evidence closure; the next patch is unreleased work on the
-> current tree. The desktop distribution is retired, Python is removed from the
-> repository, and the browser and headless CLI are the only clients. One image
-> and seven services serve the server profile. Windows and Linux are the
-> supported browser and CLI platforms; macOS is unsupported. The browser client
-> and command shell share one `quantrule.api/v1` contract. **v1.6.0** is the
-> previous release, the RA + HA edge research platform; **v1.5.2** is the
-> release before that; **v1.5.0** and **v1.5.1** are withdrawn because their
-> Windows CLI gate failed. Current note:
-> [`docs/releases/2026-11-28/v1.6.1.md`](docs/releases/2026-11-28/v1.6.1.md);
+> **Status.** The current release tag is **v1.6.2** (2026-11-29), the signal
+> replay and portfolio policy closure; its image is a local candidate and is
+> not pushed or signed. The desktop distribution is retired, Python is removed
+> from the repository, and the browser and headless CLI are the only clients.
+> One image and seven services serve the server profile. Windows and Linux are
+> the supported browser and CLI platforms; macOS is unsupported. The browser
+> client and command shell share one `quantrule.api/v1` contract. **v1.6.1** is
+> the previous release, the remediation and evidence closure; **v1.6.0** is the
+> RA + HA edge research platform; **v1.5.2** is the release before that;
+> **v1.5.0** and **v1.5.1** are withdrawn because their Windows CLI gate
+> failed. Current note:
+> [`docs/releases/2026-11-29/v1.6.2.md`](docs/releases/2026-11-29/v1.6.2.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
 > architecture is specified in
 > [`docs/architecture/`](docs/architecture/README.md).
@@ -47,7 +48,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v1.6.1 ready → http://localhost:8080
+QuantRule v1.6.2 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,
