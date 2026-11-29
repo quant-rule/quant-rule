@@ -33,8 +33,18 @@ pub enum IngestError {
     NoCandles,
     /// The spooled upload could not be read.
     Io(String),
-    /// A line has too few fields.
+    /// A line does not have five or six fields.
     BadFields {
+        /// One-based line number.
+        line: usize,
+    },
+    /// The first line looks like a header but is not the expected OHLCV header.
+    BadHeader {
+        /// One-based line number.
+        line: usize,
+    },
+    /// A header-like line appears after the data has started.
+    UnexpectedHeader {
         /// One-based line number.
         line: usize,
     },
@@ -82,7 +92,15 @@ impl std::fmt::Display for IngestError {
             Self::NotUtf8 => formatter.write_str("the upload is not UTF-8"),
             Self::NoCandles => formatter.write_str("the upload holds no candles"),
             Self::Io(message) => write!(formatter, "the upload could not be read: {message}"),
-            Self::BadFields { line } => write!(formatter, "line {line} has too few fields"),
+            Self::BadFields { line } => {
+                write!(formatter, "line {line} does not have five or six fields")
+            }
+            Self::BadHeader { line } => {
+                write!(formatter, "line {line} is not the expected OHLCV header")
+            }
+            Self::UnexpectedHeader { line } => {
+                write!(formatter, "line {line} is a header after the data started")
+            }
             Self::Candle { line, source } => write!(formatter, "line {line}: {source}"),
             Self::Misaligned { line, timestamp } => write!(
                 formatter,
@@ -141,17 +159,25 @@ pub fn ingest(name: &str, source: &[u8]) -> Result<Ingested, IngestError> {
     let mut candles = Vec::new();
     let mut cadence = SourceCadence::new();
     let mut previous: Option<i64> = None;
+    let mut shape = CsvShape::new();
     for (index, line) in text.lines().enumerate() {
         let line = line.trim();
         if line.is_empty() {
             continue;
         }
         let fields: Vec<&str> = line.split(',').map(str::trim).collect();
-        if is_header(&fields) {
-            continue;
-        }
-        if fields.len() < 5 {
-            return Err(IngestError::BadFields { line: index + 1 });
+        match shape.classify(&fields) {
+            Ok(true) => continue,
+            Ok(false) => {}
+            Err(ShapeError::BadHeader) => {
+                return Err(IngestError::BadHeader { line: index + 1 });
+            }
+            Err(ShapeError::BadFields) => {
+                return Err(IngestError::BadFields { line: index + 1 });
+            }
+            Err(ShapeError::UnexpectedHeader) => {
+                return Err(IngestError::UnexpectedHeader { line: index + 1 });
+            }
         }
         let raw = RawCandle {
             date: fields[0],
@@ -224,13 +250,106 @@ pub fn ingest(name: &str, source: &[u8]) -> Result<Ingested, IngestError> {
     })
 }
 
-/// A first line of labels is not a candle.
-pub(crate) fn is_header(fields: &[&str]) -> bool {
-    // A header's first cell is a word such as `date`. A timestamp contains
-    // digits, so a malformed date is a row error, not a header to skip.
+/// Why a line does not match the CSV shape.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ShapeError {
+    /// The first header-like line is not the expected OHLCV header.
+    BadHeader,
+    /// A data row does not have five or six fields.
+    BadFields,
+    /// A header-like line appears after the first header or data row.
+    UnexpectedHeader,
+}
+
+/// The header and row-arity state machine shared by strict and tolerant ingest.
+#[derive(Debug, Default)]
+pub(crate) struct CsvShape {
+    columns: Option<usize>,
+    header_seen: bool,
+    data_seen: bool,
+}
+
+impl CsvShape {
+    /// Starts with no header and no data row.
+    pub(crate) const fn new() -> Self {
+        Self {
+            columns: None,
+            header_seen: false,
+            data_seen: false,
+        }
+    }
+
+    /// Classifies one line. Returns `true` for a header, `false` for a data row.
+    ///
+    /// Only the first non-empty line may be a header. A header sets the expected
+    /// arity; a headerless first data row sets it instead. Every later row must
+    /// match that arity.
+    pub(crate) fn classify(&mut self, fields: &[&str]) -> Result<bool, ShapeError> {
+        if looks_like_header(fields) {
+            if self.header_seen || self.data_seen {
+                return Err(ShapeError::UnexpectedHeader);
+            }
+            let Some(columns) = header_columns(fields) else {
+                return Err(ShapeError::BadHeader);
+            };
+            self.header_seen = true;
+            self.columns = Some(columns);
+            return Ok(true);
+        }
+        let columns = fields.len();
+        if columns != 5 && columns != 6 {
+            return Err(ShapeError::BadFields);
+        }
+        if let Some(expected) = self.columns
+            && expected != columns
+        {
+            return Err(ShapeError::BadFields);
+        }
+        self.columns = Some(columns);
+        self.data_seen = true;
+        Ok(false)
+    }
+}
+
+/// A header's first cell is a word such as `date`. A timestamp contains digits,
+/// so a malformed date is a data row, not a header.
+fn looks_like_header(fields: &[&str]) -> bool {
     fields
         .first()
         .is_some_and(|first| !first.is_empty() && first.chars().all(|c| c.is_ascii_alphabetic()))
+}
+
+/// Returns the header arity when every name is the expected OHLCV name.
+///
+/// `date`, `timestamp`, and `time` are accepted for the first column; the four
+/// price columns and `volume` are fixed. A five-column header has no volume.
+fn header_columns(fields: &[&str]) -> Option<usize> {
+    let timestamp = fields.first().is_some_and(|value| {
+        value.eq_ignore_ascii_case("date")
+            || value.eq_ignore_ascii_case("timestamp")
+            || value.eq_ignore_ascii_case("time")
+    });
+    if !timestamp {
+        return None;
+    }
+    let names = ["open", "high", "low", "close", "volume"];
+    match fields.len() {
+        6 if fields[1..]
+            .iter()
+            .zip(names)
+            .all(|(actual, expected)| actual.eq_ignore_ascii_case(expected)) =>
+        {
+            Some(6)
+        }
+        5 if fields[1..]
+            .iter()
+            .zip(&names[..4])
+            .all(|(actual, expected)| actual.eq_ignore_ascii_case(expected)) =>
+        {
+            Some(5)
+        }
+        _ => None,
+    }
 }
 
 #[cfg(test)]
@@ -290,6 +409,55 @@ mod tests {
     fn the_header_is_skipped() {
         let dataset = ingest("candles.csv", CSV.as_bytes()).expect("ingest");
         assert_eq!(dataset.candles, 2);
+    }
+
+    #[test]
+    fn a_seven_column_header_is_refused() {
+        let csv = "date,open,high,low,close,adj_close,volume\n\
+2024-01-01 00:00:00+00:00,100,101,99,100.5,99.9,10\n";
+        assert_eq!(
+            ingest("x.csv", csv.as_bytes()),
+            Err(IngestError::BadHeader { line: 1 })
+        );
+    }
+
+    #[test]
+    fn a_wrong_header_is_refused() {
+        let csv = "date,open,high,low,close,vol\n\
+2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n";
+        assert_eq!(
+            ingest("x.csv", csv.as_bytes()),
+            Err(IngestError::BadHeader { line: 1 })
+        );
+    }
+
+    #[test]
+    fn a_seven_column_row_is_refused() {
+        let csv = "date,open,high,low,close,volume\n\
+2024-01-01 00:00:00+00:00,100,101,99,100.5,10,extra\n";
+        assert_eq!(
+            ingest("x.csv", csv.as_bytes()),
+            Err(IngestError::BadFields { line: 2 })
+        );
+    }
+
+    #[test]
+    fn a_mid_file_header_is_refused() {
+        let csv = "date,open,high,low,close,volume\n\
+2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n\
+null,100,101,99,100.5,10\n";
+        assert_eq!(
+            ingest("x.csv", csv.as_bytes()),
+            Err(IngestError::UnexpectedHeader { line: 3 })
+        );
+    }
+
+    #[test]
+    fn a_timestamp_header_is_accepted() {
+        let csv = "timestamp,open,high,low,close,volume\n\
+2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n";
+        let dataset = ingest("x.csv", csv.as_bytes()).expect("the timestamp header is accepted");
+        assert_eq!(dataset.candles, 1);
     }
 
     #[test]
