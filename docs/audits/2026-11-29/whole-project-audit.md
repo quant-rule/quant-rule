@@ -2,7 +2,7 @@
 
 - Date: 2026-11-29 (UTC)
 - Audit ID: `AUDIT-2026-11-29-whole-project`
-- Status: Published; 2 Critical, 31 Major, 39 Minor, and 3 Info findings `Triaged` under the approved remediation plan; 0 `Open`; no finding is `Verified`
+- Status: Published; 2 Critical, 31 Major, 39 Minor, and 3 Info findings: `AUD-2026-11-29-01` is `Fixed`; 74 are `Triaged` under the approved remediation plan; 0 `Open`; no finding is `Verified`
 - Baseline: `main` at `220f10b7a61a5b6d6787c7c8e32cc730e0eba217` (v1.6.3, clean working tree)
 - Scope: the whole repository — data engine and data service, model engine and
   model service, backtest strategy/execution/portfolio and backtest service,
@@ -89,7 +89,7 @@ audit.
 
 | ID | Severity | Area | Finding | Evidence | Impact | Options | Recommended | Verification | Status | Links |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AUD-2026-11-29-01 | Critical | data/ingest | A seven-column OHLCV row is accepted and column 6 is stored as volume; a mid-file header-like row is skipped in strict mode | `crates/quantrule-data-service/src/ingest.rs:149-162,228-234`; `tolerant.rs:44-60`; `docs/workflows/data-lifecycle.md:67-68`; `docs/manual/02-data.md:44` | Silent wrong volume and a wrong `data_version`; volume-based readings receive a price series | A / B / C | A | A seven-column upload returns `dataset.invalid`; a mid-file header-like row is a row error; existing 5/6-column fixtures still pass | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
+| AUD-2026-11-29-01 | Critical | data/ingest | A seven-column OHLCV row is accepted and column 6 is stored as volume; a mid-file header-like row is skipped in strict mode | `crates/quantrule-data-service/src/ingest.rs:149-162,228-234`; `tolerant.rs:44-60`; `docs/workflows/data-lifecycle.md:67-68`; `docs/manual/02-data.md:44` | Silent wrong volume and a wrong `data_version`; volume-based readings receive a price series | A / B / C | A | A seven-column upload returns `dataset.invalid`; a mid-file header-like row is a row error; existing 5/6-column fixtures still pass | Fixed | [#1272](https://github.com/quant-rule/quant-rule/issues/1272), [#1274](https://github.com/quant-rule/quant-rule/pull/1274), [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-02 | Critical | evidence/research | A failed `research create` releases the shared dataset reference on any `already` conflict, including an archived-id collision or a concurrent create | `crates/quantrule-evidence-service/src/routes/research/create.rs:75-112,368-392`; `research/ledger/postgres.rs:70-97`; `routes/research/mod.rs:209-233` | A live research record loses its dataset reference; the dataset can be erased while the record cites it | A / B | B + A | Two concurrent/archived-id creates leave the existing `research:<id>` reference present; dataset erase is refused | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-03 | Major | evidence/research | `next_id` derives the sequence from the active list only; archived records cause ID reuse and erased IDs can be reissued | `routes/research/mod.rs:209-233`; `research/ledger/postgres.rs:410-418,592-600`; `docs/workflows/run-contract.md:67` | The assigned-once identity contract is violated; an archived record becomes invisible and a new create conflicts | A / B | A | Archive the newest id; the next create allocates a new id; an erased id is never reused | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
 | AUD-2026-11-29-04 | Major | shell/history | `history erase --kind stage` deletes the stage, then fails to decode the `204 No Content` response as a `StageRunSummary` | `crates/quantrule-evidence-service/src/routes/stages.rs:603`; `crates/quantrule-shell/src/command/dispatch/history.rs:215-221`; `crates/quantrule-shell/src/command/dispatch/mod.rs:316-320` | A destructive command reports failure after success; retry returns `stage.not_found`; automation cannot distinguish success | A / B | A | A shell/HTTP test prints the receipt and exits 0; a route test asserts a decodable body | Triaged | [plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md) |
@@ -204,7 +204,13 @@ audit.
   dataset.invalid` and creates no catalog row; a mid-file `null` row is a row
   error in strict mode and a counted skipped row in tolerant mode; the existing
   six-column and five-column fixtures still upload.
-- **Links:** [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Links:** [#1272](https://github.com/quant-rule/quant-rule/issues/1272), [#1274](https://github.com/quant-rule/quant-rule/pull/1274), [remediation plan](../../execution-plans/2026-11-29/whole-project-audit-remediation.md).
+- **Execution note (2026-11-29):** Fixed by #1274 (commit `0c4e2723`, merged as
+  `560d0827`). The ingest boundary requires the exact five- or six-column
+  header/arity, refuses a seven-column header or row, and treats a mid-file
+  header-like row as a strict error or a counted tolerant skip. The full gate
+  passed: 3,486 passed, 0 failed, 37 ignored. The finding is `Fixed`, not
+  `Verified`; the Improvement Verifier owns closure.
 
 ### AUD-2026-11-29-02 — a failed research create can release a live dataset reference
 
@@ -2273,11 +2279,11 @@ Limitations:
 
 The human approved the remediation plan
 [`docs/execution-plans/2026-11-29/whole-project-audit-remediation.md`](../../execution-plans/2026-11-29/whole-project-audit-remediation.md)
-on 2026-11-29. All 75 findings are `Triaged` and mapped exactly once in that
-plan; no finding is `Verified`. The plan is `Approved`; the next gate is the
-commit of the approved plan, then the Planner creates the fix issues and the
-first work item (P1.1, the CSV boundary) starts. No implementation, commit,
-issue, branch, or PR exists yet.
+on 2026-11-29. All 75 findings are mapped exactly once in that plan; one is now
+`Fixed`, 74 remain `Triaged`, and none is `Verified`. The plan is `In Progress`
+after P1.1 merged as `560d0827`; its V02 evidence is recorded and the reviewer
+status remains `Pending`. The two Critical findings are still the first
+priority: `AUD-2026-11-29-02` is the remaining Critical.
 
 ## Recommended next step
 

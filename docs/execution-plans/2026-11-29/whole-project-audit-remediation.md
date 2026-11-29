@@ -1,8 +1,9 @@
 # Execution Plan — 2026-11-29 Whole-Project Audit Remediation
 
-- Status: **Approved**
+- Status: **In Progress**
 - Proposed: 2026-11-29 (UTC)
 - Approved: 2026-11-29 (UTC); human approval of this plan
+- In Progress: 2026-11-29 (UTC); P1.1 fixed by #1274 and merged as `560d0827`
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) stage 2
@@ -44,7 +45,8 @@ strategy, edge, profitability, or release claim.
 
 - The audit is at `docs/audits/2026-11-29/whole-project-audit.md`; it records
   the baseline, evidence, options, recommendation, and verification for all 75
-  findings. All findings are `Open`; no fix has started.
+  findings. `AUD-2026-11-29-01` is `Fixed` by #1274; the other 74 are `Triaged`;
+  no finding is `Verified`.
 - The baseline gate passed: `tools/gate.sh` printed `gate passed: full`; 3,478
   tests passed, 0 failed, 37 ignored; `qr-governance check --all` printed
   `governance check ok`; the audit-document link check passed.
@@ -177,7 +179,7 @@ issue number after approval.
 
 | Work item | Findings | Scope | Roles | Branch | Depends on | Acceptance |
 |---|---|---|---|---|---|---|
-| P1.1 | 01 | Require the exact OHLCV header and arity; reject a seven-column row; reject a header-like mid-file row; add strict/tolerant tests | Implementation, Test, Code Reviewer | `fix/audit-2026-11-29-csv-arity` | P0.1 | a seven-column upload returns `dataset.invalid`; a mid-file `null` row is a row error or a counted tolerant skip; 5/6-column fixtures pass |
+| P1.1 | 01 | Require the exact OHLCV header and arity; reject a seven-column row; reject a header-like mid-file row; add strict/tolerant tests | Implementation, Test, Code Reviewer | `fix/1272-csv-arity` | P0.1 | a seven-column upload returns `dataset.invalid`; a mid-file `null` row is a row error or a counted tolerant skip; 5/6-column fixtures pass; merged as `560d0827` |
 | P1.2 | 02 | On any research-create conflict, reload the existing record; release only a reference this attempt created; make id allocation atomic; add concurrent/archived regression | Implementation, Test, Code Reviewer | `fix/audit-2026-11-29-research-reference` | P0.1, D3 | the existing `research:<id>` reference remains; a dataset erase is refused while the record exists; the loser gets `research.conflict` |
 
 ### P2 — Research, retention, and simulation
@@ -280,7 +282,7 @@ runner. A tier that does not run is `Blocked`, not `Pass`.
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | V01 | P0.1 triage | Every finding is re-read against `220f10b7` and has one work item or a dated `Stale`/`Duplicate` note | audit review; `qr-governance check --checker execution-plans` | 75 findings mapped; no `Open` Critical/Major without a decision |  | Pending |  |  |  |
-| V02 | P1.1 CSV | A seven-column upload is refused; a mid-file header-like row is a row error or a counted tolerant skip | `cargo test -p quantrule-data-service`; new route/ingest tests | `400 dataset.invalid`; no catalog row; 5/6-column fixtures pass |  | Pending |  |  |  |
+| V02 | P1.1 CSV | A seven-column upload is refused; a mid-file header-like row is a row error or a counted tolerant skip | `cargo test -p quantrule-data-service`; new route/ingest tests | `400 dataset.invalid`; no catalog row; 5/6-column fixtures pass | Seven-column upload refused with no catalog row; mid-file header strict error and tolerant skip; 79 unit plus all integration tests pass; full gate 3,486 passed, 0 failed, 37 ignored; #1274 merged `560d0827` | Pending |  |  | Reviewer status remains pending |
 | V03 | P1.2 research reference | A failed/concurrent/archived create cannot release a live `research:<id>` reference | `cargo test -p quantrule-evidence-service --test research_routes`; new concurrent test | the existing reference remains; dataset erase refused |  | Pending |  |  |  |
 | V04 | P2.1 research ID | An archived/erased id is never reused | new allocation test; `research create` after archive/erase | new id; no conflict loop |  | Pending |  |  |  |
 | V05 | P2.2 baseline | `baseline show`/`compare` select the current baseline; a new acceptance supersedes | seeded profile test; `cargo test -p quantrule-evidence-service` | latest model baseline; one current per tier |  | Pending |  |  |  |
@@ -328,7 +330,7 @@ runner. A tier that does not run is `Blocked`, not `Pass`.
 | Work item | Findings | Issue (after approval) | PR (after execution) | Verification |
 |---|---|---|---|---|
 | P0.1 | 01–75 triage | TBD | TBD | V01 |
-| P1.1 | 01 | TBD | TBD | V02 |
+| P1.1 | 01 | #1272 | #1274 | V02 |
 | P1.2 | 02 | TBD | TBD | V03 |
 | P2.1 | 03 | TBD | TBD | V04 |
 | P2.2 | 05 | TBD | TBD | V05 |
