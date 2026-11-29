@@ -20,6 +20,11 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- A legacy run with a NULL config hash or image digest now exposes the field as
+  unavailable with a reason instead of a synthetic digest.
+- `research compare` verifies each candidate and baseline artifact's byte length
+  and SHA-256 before using its numbers, and stratified window selection now
+  truncates to `max_windows` on a multi-year bundle.
 - Runtime retention now follows one reference graph. A stage registers its
   dataset reference at submit and releases it on delete or TTL; a stage cited by
   a run or a signal survives delete and retention; a signal registers its model

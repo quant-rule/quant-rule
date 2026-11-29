@@ -163,6 +163,11 @@ pub(super) async fn artifact_json(
         ))
         .await
         .map_err(|error| error.to_string())?;
+    if bytes.len() as u64 != artifact.bytes || Digest::sha256(&bytes) != artifact.sha256 {
+        return Err(format!(
+            "{name} does not match its recorded length and hash"
+        ));
+    }
     serde_json::from_slice(&bytes)
         .map(Some)
         .map_err(|error| format!("{name} is not JSON: {error}"))

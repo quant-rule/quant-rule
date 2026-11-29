@@ -202,8 +202,10 @@
         </tr>
         <tr>
           <th>Config hash</th>
-          <td class="mono" title={detail.provenance.config_hash}>
-            {shortId(detail.provenance.config_hash)}
+          <td class="mono" title={detail.provenance.config_hash ?? "unavailable"}>
+            {detail.provenance.config_hash == null
+              ? "unavailable"
+              : shortId(detail.provenance.config_hash)}
           </td>
         </tr>
         <tr>
@@ -223,7 +225,9 @@
         </tr>
         <tr>
           <th>Image digest</th>
-          <td><pre class="mono digest">{detail.provenance.image_digest}</pre></td>
+          <td>
+            <pre class="mono digest">{detail.provenance.image_digest ?? "unavailable"}</pre>
+          </td>
         </tr>
       </tbody>
     </table>

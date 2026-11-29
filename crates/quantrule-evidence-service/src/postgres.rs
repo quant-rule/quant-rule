@@ -189,6 +189,8 @@ pub(crate) async fn load_run_rows(
             })?,
         });
     }
+    let config_hash_available = row.5.is_some();
+    let image_digest_available = row.7.is_some();
     Ok(Some(crate::runs::RunRecord {
         run_id: quantrule_api::RunId(quantrule_api::Digest::parse(&row.0).map_err(|error| {
             crate::runs::RunStoreError(format!("a stored run id is malformed: {error}"))
@@ -200,8 +202,10 @@ pub(crate) async fn load_run_rows(
             crate::runs::RunStoreError(format!("a stored data version is malformed: {error}"))
         })?,
         config_hash: run_digest(row.5, b"unknown-config")?,
+        config_hash_available,
         model_version: row.6.unwrap_or_else(|| "unknown".to_owned()),
         image_digest: run_digest(row.7, b"unknown-image")?,
+        image_digest_available,
         submitted_at: row.8,
         stages: progress,
         digest: row

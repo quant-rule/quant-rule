@@ -83,9 +83,11 @@ fn run_detail_prints_the_frozen_model_artifact_or_none() {
         model_artifact_id: Some(digest.clone()),
         provenance: Provenance {
             data_version: digest.clone(),
-            config_hash: digest.clone(),
+            config_hash: Some(digest.clone()),
+            config_hash_unavailable: None,
             model_version: "M1.0".to_owned(),
-            image_digest: digest.clone(),
+            image_digest: Some(digest.clone()),
+            image_digest_unavailable: None,
         },
         artifacts: Vec::new(),
         digest: None,
