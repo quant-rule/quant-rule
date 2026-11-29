@@ -47,7 +47,8 @@ reopens them.
   exception; no item is deleted, archived, or moved out of `Done`.
 - `Claim Type`: the audit records missing values; a historical item without a
   claim type is not rewritten into a claim it never carried.
-- Project README: updated from the v1.0.0 target to the v1.6.3 final boundary.
+- Project README: the intended replacement names v1.6.3; the API update was
+  rate-limited and is recorded as a metadata exception in the board audit.
 
 ## 4. Evidence boundary
 
