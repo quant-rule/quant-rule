@@ -124,6 +124,10 @@ pub(super) fn simulation_json(
             "model_version".to_owned(),
             model_id.unwrap_or("unknown").to_owned(),
         ),
+        (
+            "registry_version".to_owned(),
+            quantrule_model::REGISTRY_VERSION.to_owned(),
+        ),
         ("timeframe".to_owned(), timeframe_secs.to_string()),
     ]);
     serde_json::to_string(&json!({
@@ -179,6 +183,10 @@ mod tests {
         assert!(value["bars"][0].get("atr").is_some());
         assert!(value["catalog"].is_object());
         assert_eq!(value["provenance"]["model_version"], "M1.3");
+        assert_eq!(
+            value["provenance"]["registry_version"],
+            quantrule_model::REGISTRY_VERSION
+        );
     }
 
     #[test]

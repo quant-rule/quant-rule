@@ -105,6 +105,14 @@ pub struct NewSimulation {
     pub seed: u64,
     /// The criteria as the researcher wrote them.
     pub criteria: String,
+    /// The recorded bundle data version.
+    pub data_version: String,
+    /// The recorded bundle model version.
+    pub model_version: String,
+    /// The recorded bundle registry version.
+    pub registry_version: String,
+    /// The declared partition.
+    pub partition: String,
     /// The recorded selection parameters.
     pub window_spec: WindowSpec,
     /// The recorded oracle criterion.
@@ -132,6 +140,14 @@ pub struct RunRecord {
     pub seed: u64,
     /// The criteria text.
     pub criteria: String,
+    /// The recorded bundle data version.
+    pub data_version: String,
+    /// The recorded bundle model version.
+    pub model_version: String,
+    /// The recorded bundle registry version.
+    pub registry_version: String,
+    /// The declared partition.
+    pub partition: String,
     /// The selection parameters.
     pub window_spec: WindowSpec,
     /// The oracle criterion.
@@ -204,6 +220,14 @@ pub struct SimulationDetail {
     pub seed: u64,
     /// The criteria text.
     pub criteria: String,
+    /// The recorded bundle data version.
+    pub data_version: String,
+    /// The recorded bundle model version.
+    pub model_version: String,
+    /// The recorded bundle registry version.
+    pub registry_version: String,
+    /// The declared partition.
+    pub partition: String,
     /// The counts.
     pub counts: SimulationCounts,
     /// The decision, when recorded.
@@ -240,6 +264,10 @@ impl RunRecord {
             inputs_digest: self.inputs_digest.clone(),
             seed: self.seed,
             criteria: self.criteria.clone(),
+            data_version: self.data_version.clone(),
+            model_version: self.model_version.clone(),
+            registry_version: self.registry_version.clone(),
+            partition: self.partition.clone(),
             counts: SimulationCounts {
                 windows: u32::try_from(self.windows().len()).unwrap_or(u32::MAX),
                 marked_windows: self.marked_windows,

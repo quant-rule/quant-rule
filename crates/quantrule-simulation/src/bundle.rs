@@ -246,11 +246,41 @@ impl Bundle {
         self
     }
 
+    /// Set the recorded model and registry identity.
+    #[must_use]
+    pub fn with_identity(
+        mut self,
+        model_version: impl Into<String>,
+        registry_version: impl Into<String>,
+    ) -> Self {
+        self.provenance
+            .insert("model_version".to_owned(), model_version.into());
+        self.provenance
+            .insert("registry_version".to_owned(), registry_version.into());
+        self
+    }
+
     /// The recorded data version, or an explicit unknown marker.
     #[must_use]
     pub fn data_version(&self) -> &str {
         self.provenance
             .get("data_version")
+            .map_or("unknown", String::as_str)
+    }
+
+    /// The recorded model version, or an explicit unknown marker.
+    #[must_use]
+    pub fn model_version(&self) -> &str {
+        self.provenance
+            .get("model_version")
+            .map_or("unknown", String::as_str)
+    }
+
+    /// The recorded registry version, or an explicit unknown marker.
+    #[must_use]
+    pub fn registry_version(&self) -> &str {
+        self.provenance
+            .get("registry_version")
             .map_or("unknown", String::as_str)
     }
 

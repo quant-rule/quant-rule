@@ -142,6 +142,8 @@ pub struct ContextRow {
 /// The review of one run.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Review {
+    /// The recorded model version.
+    pub model_version: String,
     /// Marks per quality and side.
     pub mark_counts: Vec<(MarkQuality, Side, usize)>,
     /// The round-trip table, ordered by quality and side.
@@ -277,6 +279,7 @@ pub fn review(
     let round_trips = table(&stats, &detail_by_key);
     let contexts = context_table(&stats, bundle, catalog, focus_events)?;
     Ok(Review {
+        model_version: bundle.model_version().to_owned(),
         mark_counts,
         round_trips,
         contexts,
@@ -428,7 +431,7 @@ impl Review {
             format!("# Review — {run_id}"),
             String::new(),
             format!("- Premise: {premise}"),
-            "- Model: `M1.3`".to_owned(),
+            format!("- Model: `{}`", self.model_version),
             "- Claim type: hindsight labels; no edge claim".to_owned(),
             String::new(),
             "## Mark counts".to_owned(),

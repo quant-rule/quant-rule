@@ -84,6 +84,14 @@ export interface SimulationRun {
   inputs_digest?: string;
   seed?: number;
   criteria?: string;
+  /** The recorded bundle data version. */
+  data_version?: string;
+  /** The recorded bundle model version. */
+  model_version?: string;
+  /** The recorded bundle registry version. */
+  registry_version?: string;
+  /** The declared research partition. */
+  partition?: string;
   counts?: SimulationCounts;
   decision?: SimulationDecision | null;
   created_at?: string;

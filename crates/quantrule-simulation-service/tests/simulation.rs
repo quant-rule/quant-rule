@@ -13,6 +13,16 @@ use axum::http::StatusCode;
 use common::{Fixture, MemoryObjects, MemoryStore, json, request, state, store_bundle};
 use serde_json::json;
 
+fn create_body(fixture: &Fixture) -> serde_json::Value {
+    json!({
+        "premise": "A fib level test needs a close back on the entry side",
+        "bundle": fixture.digest.to_string(),
+        "inputs": "EMA stack and RSI zone",
+        "seed": 0,
+        "criteria": "min_events=30; mean net > 0; hit rate > 0.5"
+    })
+}
+
 async fn create(
     state: Arc<quantrule_simulation_service::SimulationState>,
     profile: &str,
@@ -23,13 +33,7 @@ async fn create(
         "POST",
         "/simulation/runs",
         profile,
-        Some(json!({
-            "premise": "A fib level test needs a close back on the entry side",
-            "bundle": fixture.digest.to_string(),
-            "inputs": "EMA stack and RSI zone",
-            "seed": 0,
-            "criteria": "min_events=30; mean net > 0; hit rate > 0.5"
-        })),
+        Some(create_body(fixture)),
     )
     .await;
     assert_eq!(

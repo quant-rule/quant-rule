@@ -20,6 +20,11 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- Simulation create now refuses a bundle whose model/registry is not
+  `M1.3`/`2026-11-10.2`, or whose coverage leaves the `strategy_dev` 2018–2022
+  partition. The run detail records the bundle data/model/registry identity and
+  partition, and the check, exit, and review documents read the bundle identity
+  instead of restating constants.
 - The CSV upload boundary now requires the expected five- or six-column OHLCV
   header and rejects a seven-column row or a header-like row after the data
   starts; the tolerant path reports the skipped row.

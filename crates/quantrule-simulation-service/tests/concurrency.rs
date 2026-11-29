@@ -36,6 +36,10 @@ fn new_run(sim_id: &str) -> NewSimulation {
         inputs_digest: Digest::sha256(b"concurrency-inputs"),
         seed: 0,
         criteria: "min_events=30".to_owned(),
+        data_version: "fixture".to_owned(),
+        model_version: "M1.3".to_owned(),
+        registry_version: "2026-11-10.2".to_owned(),
+        partition: "strategy_dev".to_owned(),
         window_spec: WindowSpec {
             event_codes: vec![149],
             window_bars: 400,
@@ -390,6 +394,30 @@ async fn reset_postgres(pool: &sqlx::PgPool, sim_id: &str) {
         .execute(pool)
         .await
         .expect("the retention-event cleanup");
+}
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
+async fn the_postgres_row_keeps_the_identity() {
+    let (pool, store) = postgres_store().await;
+    let sim_id = "sim_pg_identity";
+    reset_postgres(&pool, sim_id).await;
+    create(&store, sim_id).await;
+
+    let stored = store
+        .get(profile(), sim_id.to_owned())
+        .await
+        .expect("the run read")
+        .expect("the run");
+    assert_eq!(stored.data_version, "fixture");
+    assert_eq!(stored.model_version, "M1.3");
+    assert_eq!(stored.registry_version, "2026-11-10.2");
+    assert_eq!(stored.partition, "strategy_dev");
+    let detail = stored.detail();
+    assert_eq!(detail.data_version, "fixture");
+    assert_eq!(detail.model_version, "M1.3");
+    assert_eq!(detail.registry_version, "2026-11-10.2");
+    assert_eq!(detail.partition, "strategy_dev");
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]

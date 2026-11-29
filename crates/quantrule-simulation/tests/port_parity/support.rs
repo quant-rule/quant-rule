@@ -295,7 +295,7 @@ fn run_oracle(input: &Value, datasets: &Datasets) -> Value {
 
 fn run_review(input: &Value, _datasets: &Datasets, catalog: &Catalog) -> Value {
     let input: ReviewInput = serde_json::from_value(input.clone()).expect("review input");
-    let bundle = Bundle::new(900, input.bars, input.events);
+    let bundle = Bundle::new(900, input.bars, input.events).with_identity("M1.3", "2026-11-10.2");
     let focus: BTreeSet<String> = input.focus_events.into_iter().collect();
     let review =
         review::review(&bundle, &input.marks, &input.details, catalog, &focus).expect("review");
@@ -334,6 +334,8 @@ fn run_check(input: &Value, datasets: &Datasets, catalog: &Catalog) -> Value {
             data_version: &input.data_version,
         },
         catalog,
+        "M1.3",
+        "2026-11-10.2",
     )
     .expect("check");
     json!({"record": record, "document": record.render_markdown()})
@@ -412,7 +414,7 @@ fn run_exit(input: &Value, datasets: &Datasets) -> Value {
         target.last_pivot_low = values[1].as_f64();
         target.last_pivot_high = values[2].as_f64();
     }
-    let bundle = Bundle::new(900, bars, Vec::new());
+    let bundle = Bundle::new(900, bars, Vec::new()).with_identity("M1.3", "2026-11-10.2");
     let record = build_exit_with_entries(
         &bundle,
         &input.config,
