@@ -18,6 +18,28 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+## [1.6.3] - 2026-11-29
+
+### Changed
+
+- The programme is closed at the research-only v1.6.3 boundary: the image is
+  published unsigned by digest, HA evidence stops at `Simulated HA`, the soak is
+  48 hours, and the supported client and deployment are single-host. A signed
+  image, Real HA, a second-machine client, a 72-hour soak, a production v3
+  deployment, a v3 rolling update, and service-to-service HTTP mTLS are permanent
+  non-goals under `ADR-PC-001`.
+- HA-22/HA-23 are `Permanent non-goal`; the v3 profile is a lab/reference shape,
+  not a production deployment. The release checker accepts
+  `Image signature: none (ADR-PC-001)` and rejects a pending signature.
+- `tools/swarm.sh` validates a release descriptor and digest without a signature;
+  the v1.6.3 version and release records are aligned.
+
+### Removed
+
+- The `deploy/v3/real-ha.sh` operator gate and the current documents that
+  presented Real HA, a signed image, a second-machine client, a 72-hour soak, or
+  a v3 rolling update as pending work.
+
 ## [1.6.2] - 2026-11-29
 
 ### Fixed

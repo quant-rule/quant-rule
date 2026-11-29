@@ -65,7 +65,7 @@ fn the_plan_names_the_database_failover_and_the_skip_opt_out() {
         "runtime digest",
         "all-service digest row",
         "database preflight",
-        "--allow-unverified bootstrap",
+        "tools/swarm.sh bootstrap",
         "database baseline",
         "database loss",
         "docker pause the primary Patroni container",
@@ -85,7 +85,7 @@ fn the_plan_names_the_database_failover_and_the_skip_opt_out() {
         "queue restore",
         "--skip-queue",
         "Unverified",
-        "Real HA is HA-014",
+        "Real HA is a permanent non-goal",
     ] {
         assert!(printed.contains(expected), "{expected}: {printed}");
     }
@@ -109,7 +109,7 @@ fn the_plan_names_the_observability_phase_and_its_skip_opt_out() {
         "VIP ready probe 1",
         "--skip-observability",
         "Simulated HA only when both alerts fired and resolved",
-        "Real HA is HA-014",
+        "Real HA is a permanent non-goal",
     ] {
         assert!(printed.contains(expected), "{expected}: {printed}");
     }
@@ -232,7 +232,7 @@ fn the_queue_script_keeps_the_evidence_scoped_and_value_free() {
         "queue_level: \"Simulated HA\"",
         "end_to_end: $end_to_end",
         "Unverified until the MinIO phase and tools/verify.sh succeed",
-        "HA-014 only",
+        "permanent non-goal",
         "users/permissions stripped",
         "q_cleanup",
         "docker_bin stop",
@@ -440,7 +440,7 @@ fn the_plan_is_docker_free_and_names_the_sequence() {
         "negative control",
         "VIP",
         "Simulated HA",
-        "Real HA is HA-014",
+        "Real HA is a permanent non-goal",
         "not evidence",
     ] {
         assert!(printed.contains(expected), "{expected}: {printed}");
@@ -642,7 +642,7 @@ fn the_lab_plan_is_docker_free_and_names_the_remote_phase() {
         "lab: descriptor: deploy/v3/deploy.lab.json",
         "tools/stateful.sh network",
         "queue-bootstrap, object-bootstrap",
-        "tools/swarm.sh --allow-unverified bootstrap",
+        "tools/swarm.sh bootstrap",
         "tools/observability.sh copy, start, wait, verify",
         "--remote docker --overlay --runtime",
         "deploy/v3/test.sh --confirm --skip-deploy",
@@ -654,7 +654,7 @@ fn the_lab_plan_is_docker_free_and_names_the_remote_phase() {
         "curl --cacert /dev/null",
         "browser (separate",
         "Simulated HA",
-        "Real HA is HA-014",
+        "Real HA is a permanent non-goal",
     ] {
         assert!(printed.contains(expected), "{expected}: {printed}");
     }
@@ -816,7 +816,7 @@ fn the_lab_keeps_the_provisioning_order_and_avoids_destructive_commands() {
         assert!(position > previous, "{marker} is out of order");
         previous = position;
     }
-    assert!(text.contains("--allow-unverified bootstrap"), "{text}");
+    assert!(text.contains("tools/swarm.sh bootstrap"), "{text}");
     assert!(text.contains("--remote-client"), "{text}");
     assert!(text.contains("QUANTRULE_API_URL"), "{text}");
     for script in [
@@ -857,7 +857,7 @@ fn the_ha_tier_plan_lists_the_lab_reference_and_remote_phases() {
         "lab: 6 remote client",
         "lab: 7 browser (separate, lab-gated)",
         "deploy/v3/test.sh --plan",
-        "Real HA is HA-014",
+        "Real HA is a permanent non-goal",
     ] {
         assert!(printed.contains(expected), "{expected}: {printed}");
     }

@@ -339,35 +339,37 @@
     },
     {
       "id": "HA-22",
-      "claim": "Power loss or reboot on separate physical hosts preserves one finalisation and the canonical digest.",
+      "claim": "Permanent non-goal: power loss or reboot on separate physical hosts was not tested and will not be claimed.",
       "owner": "HA-014",
       "issue": "#1112",
-      "test": "deploy/v3/real-ha.sh --confirm-real-ha --descriptor <descriptor> --evidence <file>",
+      "test": "",
       "evidence": "docs/reports/2026-11-25/ha-014/HA-22.json",
-      "status": "Unverified",
-      "tier": "real-host",
-      "topology": "physical-hosts",
+      "status": "Permanent non-goal",
+      "tier": "static",
+      "topology": "n/a",
       "physical_hosts": 0,
       "failure_domains": 0,
       "recorded_on": "2026-11-24",
-      "notes": "Operator-only gate. It requires at least three separate physical hosts, machine/product UUIDs, a before/after digest, and a human attestation; no live run exists here and the planned path is not created.",
-      "live_evidence": "Unverified"
+      "notes": "Permanent non-goal per ADR-PC-001. The historical JSON is a non-run record; no real-host power evidence exists or will be produced.",
+      "live_evidence": "Not applicable",
+      "superseded_by": "docs/adr/2026-11-29/1230-programme-boundary.md"
     },
     {
       "id": "HA-23",
-      "claim": "AZ loss, disk-controller failure, or a true network partition is survivable, or its AZ1 MinIO/ingress limitation is recorded as an accepted risk.",
+      "claim": "Permanent non-goal: AZ loss, disk-controller failure, or a true network partition is not claimed; the AZ1 limitation remains a boundary.",
       "owner": "HA-014",
       "issue": "#1112",
-      "test": "deploy/v3/real-ha.sh --confirm-real-ha --descriptor <descriptor> --evidence <file>",
+      "test": "",
       "evidence": "docs/reports/2026-11-25/ha-014/HA-23.json",
-      "status": "Unverified",
-      "tier": "real-host",
-      "topology": "three-az",
+      "status": "Permanent non-goal",
+      "tier": "static",
+      "topology": "n/a",
       "physical_hosts": 0,
       "failure_domains": 0,
       "recorded_on": "2026-11-24",
-      "notes": "Not run. The 3-AZ AZ1 MinIO/ingress limitation is recorded in accepted_risks; that record is not a verified HA-23 row.",
-      "live_evidence": "Unverified"
+      "notes": "Permanent non-goal per ADR-PC-001. The historical JSON is a non-run record; the AZ1 MinIO/ingress boundary is recorded in accepted_risks.",
+      "live_evidence": "Not applicable",
+      "superseded_by": "docs/adr/2026-11-29/1230-programme-boundary.md"
     }
   ],
   "accepted_risks": [
@@ -378,36 +380,10 @@
       "accepted_by": "human",
       "accepted_on": "2026-11-24",
       "residual_risk": "AZ1 loss is not survivable for ingress or MinIO writes; there is no second site.",
-      "next_action": "PLAT-009/follow-up topology review: a second ingress site and a MinIO placement/parity review.",
+      "next_action": "None; permanent boundary (ADR-PC-001).",
       "links": [
         "docs/config/2026-11-24/reference-topologies.md",
         "docs/adr/2026-11-24/1121-reference-topologies.md"
-      ]
-    },
-    {
-      "id": "AR-REAL-HA-22-23",
-      "risk": "HA-22/HA-23 (host power loss, AZ loss, disk-controller failure, true network partition) were not run on separate physical hosts; the only failure evidence is single-host lab/Compose.",
-      "impact": "A real-host power event or AZ loss could behave differently from the simulated lab; no machine/product UUID, before/after digest, or human attestation exists.",
-      "accepted_by": "human",
-      "accepted_on": "2026-11-26",
-      "residual_risk": "HA-22 and HA-23 remain Unverified; there is no Real HA claim and no second site.",
-      "next_action": "Run deploy/v3/real-ha.sh --confirm-real-ha on three separate physical hosts when hardware is available.",
-      "links": [
-        "docs/reports/2026-11-26/ha-004-real-ha-accepted-risk.md",
-        "docs/config/2026-11-24/chaos-matrix.md"
-      ]
-    },
-    {
-      "id": "AR-V3-ROLLING-UPDATE",
-      "risk": "The v3 Swarm rolling update from v1.6.0 to v1.6.1 and tools/swarm.sh rollback were not run; the three-VM lab is unprovisioned.",
-      "impact": "Active-run continuity, no-partial-publish, and the v3 rolling gate are unverified; only the Compose image swap was measured.",
-      "accepted_by": "human",
-      "accepted_on": "2026-11-26",
-      "residual_risk": "The v1.6.1 note must not claim a v3 rolling update, Simulated HA, or Real HA for this path.",
-      "next_action": "Run the v3 lab rolling update and rollback when the lab VMs are available.",
-      "links": [
-        "docs/reports/2026-11-26/ha-003-upgrade-risk.md",
-        "docs/execution-plans/2026-11-26/rem-000-v1.6.1-remediation.md"
       ]
     }
   ]

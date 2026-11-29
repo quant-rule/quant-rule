@@ -1,7 +1,7 @@
 # Support Matrix and Licence Boundary
 
 - Date: 2026-11-25 (UTC)
-- Status: Current for v1.6.0; the software licence is MIT, support terms are separate; releases up to v1.6.0 remain available under their published MIT OR Apache-2.0 dual grant
+- Status: Current for v1.6.3; the software licence is MIT, support terms are separate; releases up to v1.6.0 remain available under their published MIT OR Apache-2.0 dual grant
 - Issue: [#1130](https://github.com/quant-rule/quant-rule/issues/1130) (DOC-003)
 - Claim type: Behaviour Claim
 - Related: [reference topologies](../2026-11-24/reference-topologies.md), [registry and supply chain](../2026-11-24/registry.md), [deployment v3](../2026-11-22/deploy-v3.md), [manual 15](../../manual/15-ha-deployment.md)
@@ -15,7 +15,7 @@
 | Docker Compose | v2.30 or later | `make up`, `make remote`, the four migration jobs |
 | Browser client | Windows and Linux | Current Chromium and Firefox; no desktop package |
 | Command shell | Windows and Linux | Built from source; one HTTP client |
-| macOS | Unsupported | Not a supported server or client in v1.6.0 |
+| macOS | Unsupported | Not a supported server or client in v1.6.3 |
 | ARM64 server | Unsupported | The image and the pinned infrastructure are `linux/amd64` |
 | Cloud runtime | Unsupported | The operator runs the host; no managed control plane |
 
@@ -41,14 +41,17 @@ pinned digest on 2026-11-25; the descriptor digest is the authority.
 | QuantRule app | `ghcr.io/quant-rule/quantrule-platform` | Pulled by digest; the lab/sample fixture is not a release image |
 
 The derived `ghcr.io/quant-rule/patroni-pgbackrest` image, `minio`,
-`minio_client`, and the application image remain release blockers until the
-registry and signature evidence in [`registry.md`](../2026-11-24/registry.md)
-resolve them. The lab uses labelled fixtures; `qr-deploy validate --release`
-refuses them.
+`minio_client`, and the application image are fixture templates in the
+reference descriptors; the application image is published, and the v3 profile is
+a lab/reference shape, not a supported production deployment. The lab uses
+labelled fixtures; `qr-deploy validate --release` refuses them. No image
+signature is produced; the digest, SBOM, and CVE report are the supply-chain
+evidence.
 
 ## 3. Unsupported
 
 - macOS server, Windows server, and ARM64 server.
+- Permanent non-goals: signed image; second-machine client; `Real HA`; 72-hour soak; production v3 deployment; v3 rolling-update continuity; service-to-service HTTP mTLS. See [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md).
 - A single Swarm manager, one stateful node, or one MinIO drive.
 - All MinIO drives on one physical disk.
 - Public `8080/tcp`, `5432/tcp`, `9000/tcp`, `5671/tcp`, or `15672/tcp`.
@@ -59,7 +62,7 @@ refuses them.
 
 ## 4. Support window
 
-- v1.6.0 is supported on the matrix above, for one operator and one deployment.
+- v1.6.3 is supported on the matrix above, for one operator and one deployment.
 - Support is best-effort; there is no SLA or 24×7 commitment.
 - An upgrade follows the release note and `tools/swarm.sh upgrade` /
   `rollback` or the Compose restore path. A downgrade is an image rollback, not

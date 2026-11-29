@@ -7,8 +7,8 @@
 
 ## 1. Goal
 
-Reach one QuantRule server from a supported client without installing a desktop
-application.
+Reach one QuantRule server from a supported client on the same host without
+installing a desktop application. A second-machine client is not supported.
 
 ## 2. Supported clients
 
@@ -73,7 +73,7 @@ It never opens a local database and never runs a pipeline stage.
 make up
 ```
 
-A remote gateway needs no local Docker.
+There is no second-machine client; the supported gateway is on the same host.
 
 ## 6. What this proves
 
@@ -81,7 +81,8 @@ A remote gateway needs no local Docker.
 - The CLI reaches the same gateway with the same token and profile.
 - No desktop package is required.
 - The server remains the Linux image with seven services in the single-host
-  stack; the v2 multi-host profile places six.
+  stack; the v2 multi-host shape and the v3 Swarm profile are lab/reference only.
+- Permanent non-goals: multi-host production; Real HA; second-machine client.
 
 ## 7. Failure
 

@@ -1,5 +1,7 @@
 # HA-004 — Real HA HA-22/HA-23 Accepted Risk
 
+> **Closed as a permanent non-goal by [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md) (2026-11-29).** This is a historical record; it is not open work.
+
 - Date: 2026-11-26 (UTC)
 - Status: **Accepted risk** (human, D5); HA-22 and HA-23 remain `Unverified`.
 - Work item: [#1214](https://github.com/quant-rule/quant-rule/issues/1214)

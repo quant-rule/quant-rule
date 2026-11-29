@@ -318,7 +318,7 @@ is the target minus the newest covered marker; cluster RPO 0 is the
 synchronous-standby property, backup RPO is WAL lag, and object RPO is the
 archive interval. RTO is split into restore, startup, and digest seconds. The
 three-VM lab is `Simulated HA`; a scratch row is `Measured` only for the
-operations run; `Real HA` is HA-014. The [matrix](chaos-matrix.md) records F16 as static `Current`; the 2026-11-25 lab records the DR, while live backup/verify alarm triggers were not claimed.
+operations run; `Real HA` is a permanent non-goal. The [matrix](chaos-matrix.md) records F16 as static `Current`; the 2026-11-25 lab records the DR, while live backup/verify alarm triggers were not claimed.
 
 The queue is not archived. Evidence migration 22 adds a lease-fenced stage
 claim and a stage outbox; a live lease is never stolen, a terminal row is never

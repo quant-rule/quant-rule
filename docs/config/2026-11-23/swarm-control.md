@@ -240,7 +240,7 @@ met prints `UNVERIFIED` and exits non-zero.
 | Topology | Evidence |
 |---|---|
 | `lab-single-host`: three VMs on one physical computer | `Simulated HA`; simulated node failure only |
-| `swarm-ha` or `single-az` | `HA profile (unverified)`; real host/AZ failure is HA-014 |
+| `swarm-ha` or `single-az` | `HA profile (unverified)`; real host/AZ failure is a permanent non-goal |
 | Any profile | `Real HA` is never printed |
 
 ## 10. Verification
@@ -270,7 +270,7 @@ Fast, Docker-free evidence:
 The lab is `Unverified` in this repository environment: Docker 29.9.3 is
 present, but the daemon is a single node with Swarm inactive, so the three-VM
 lab was not run and no failure result is claimed. A three-VM result is
-`Simulated HA`; `Real HA` is HA-014.
+`Simulated HA`; `Real HA` is a permanent non-goal.
 
 ## 11. Non-goals
 

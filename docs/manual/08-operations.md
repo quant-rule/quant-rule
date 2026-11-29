@@ -12,7 +12,7 @@ recorded digest, and operate the deployment remotely without losing evidence.
 
 | Need | Value |
 |---|---|
-| Stack | Started with `make up` or `make remote`; the v3 release image is pulled by digest from GHCR and verified as a Sigstore bundle plus `cosign save` signed image with the offline key ([registry contract](../config/2026-11-24/registry.md)) |
+| Stack | Started with `make up`; the v3 image is pulled by digest from GHCR and published unsigned; SBOM and CVE are the supply-chain evidence ([registry contract](../config/2026-11-24/registry.md)) |
 | Profile | The active profile for record reads |
 | Token | Only when the gateway enforces one |
 | Host access | The machine that runs the containers for backup and restore |
@@ -59,7 +59,7 @@ token in local storage and sends it only as `Authorization: Bearer`.
 Loki 30d, Alertmanager 120h with one internal `quantrule-null` receiver, and
 four read-only Grafana dashboards. node_exporter and promtail run everywhere;
 manager quorum is a `docker node ls` textfile, never a container socket.
-F01..F17 and the ports are in the [observability contract](../config/2026-11-23/observability.md); `qr-deploy check` runs the 28 observability rows, `--remote docker` adds every running task image, `--runtime` proves all seven service digests, and the `ha` lab asserts the manager and gateway alerts fire and resolve; no port is public. HA-014 records the 23 failure rows in the [chaos matrix](../config/2026-11-24/chaos-matrix.md); `deploy/v3/test.sh --chaos --confirm` runs the lab cases and `deploy/v3/real-ha.sh` is the operator-only HA-22/HA-23 attestation gate; the 2026-11-25 lab records 13 `Simulated HA` rows, while HA-22/HA-23 remain `Unverified`.
+F01..F17 and the ports are in the [observability contract](../config/2026-11-23/observability.md); `qr-deploy check` runs the 28 observability rows, `--remote docker` adds every running task image, `--runtime` proves all seven service digests, and the `ha` lab asserts the manager and gateway alerts fire and resolve; no port is public. HA-014 records the 23 failure rows in the [chaos matrix](../config/2026-11-24/chaos-matrix.md); `deploy/v3/test.sh --chaos --confirm` runs the lab cases; the 2026-11-25 lab records 13 `Simulated HA` rows, and HA-22/HA-23 are `Permanent non-goal` under [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md).
 
 ## Retention fields
 
@@ -114,12 +114,12 @@ docker compose -f compose.yaml -f compose.remote.yaml kill -s HUP gateway
 export QUANTRULE_TOKEN="$(cat secrets/bearer_token)"
 ```
 
-On a second machine that runs no containers, point the shell at the server and
-use the same token:
+The supported client runs on the gateway host. No second-machine client, public
+CA, or public deployment is supported. The shell uses the same token when the
+gateway enforces one:
 
 ```bash
-export QUANTRULE_API_URL=http://<server>:8080/api/v1
-export QUANTRULE_TOKEN='<token printed by make remote>'
+export QUANTRULE_TOKEN='<token printed by make up>'
 quantrule health
 ```
 
@@ -138,10 +138,9 @@ Open the same host in the browser and enter the token on **Connection**; the
 browser trusts the private CA in its OS store, the shell reads
 `QUANTRULE_CA_CERT`, and a missing CA fails closed.
 `deploy/v3/lab.sh --remote-client --confirm` prints only status/digest; the
-browser suite is `apps/web/playwright.remote.config.ts`, and a missing lab prints
-`Unverified`. The shell default is `http://127.0.0.1:8080/api/v1`, so the export
-is what makes the laptop a client rather than a local stack. A token is a
-network gate, not an account. There is one principal.
+browser suite is `apps/web/playwright.remote.config.ts`, and a missing lab does
+not print a pass. The shell default is `http://127.0.0.1:8080/api/v1`. A token is
+a network gate, not an account. There is one principal.
 
 ## Metrics and logs
 

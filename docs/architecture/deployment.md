@@ -1,6 +1,6 @@
 # Deployment
 
-- Status: Current; released as v1.0.0 on 2026-11-15 (prepared as v1.1.0); current in v1.6.2; v3 render/check, the PLAT-001 remote check, the PLAT-002 ingress, the PLAT-003 stateful tier, the PLAT-004 RabbitMQ tier, the PLAT-005 MinIO tier/check rows/node-loss lab, the PLAT-006 observability tier, the PLAT-007 registry/signing/SBOM/CVE phases 1–2 (running task images and the all-service digest probe), the PLAT-008 reference topologies/sizing phase 1, and HA-013 phase 1a pgBackRest/Compose four-database archive/backup age plus phase 2 stage lease/outbox and queue rebuild are current; approved 2026-11-12
+- Status: Current; released as v1.0.0 on 2026-11-15 (prepared as v1.1.0); current in v1.6.3; the v3 control plane, ingress, stateful tier, RabbitMQ, MinIO, observability, registry/SBOM/CVE, reference topologies, pgBackRest, stage lease/outbox, and queue rebuild are current; approved 2026-11-12; the final boundary is [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md)
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-11-12-01`](../adr/2026-11-12/01-adopt-distributed-service-based-architecture.md)
 - Claim type: Behaviour Claim
@@ -19,7 +19,7 @@ make up
 under `pki/`, builds the image, starts the stack, waits for health, and prints:
 
 ```text
-QuantRule v1.6.2 ready → http://localhost:8080
+QuantRule v1.6.3 ready → http://localhost:8080
 ```
 
 Stop with `make down`. Delete volumes with `make reset`; it asks for
@@ -139,16 +139,11 @@ Service configuration is environment variables only; no config file is required.
 A config bundle is capped at 4 MiB by the config route, independently of `QR_UPLOAD_LIMIT_BYTES`; a larger config returns `413 upload.too_large`. Secrets come from files; no secret is committed.
 ## 5. Distribution profile
 
-QuantRule ships one profile: the Linux image with Postgres, S3, and RabbitMQ;
-the desktop profile, SQLite, filesystem CAS, and in-process queue are retired.
-The release image is `ghcr.io/quant-rule/quantrule-platform`, pulled by digest;
-clients are browser and `quantrule` CLI on Windows/Linux (macOS unsupported), via
-Docker/Podman Compose or Docker Desktop; the Sigstore bundle, `cosign save` signed image, and SBOM/CVE are the [registry contract](../config/2026-11-24/registry.md).
+QuantRule ships one profile: the Linux image with Postgres, S3, and RabbitMQ; the desktop profile, SQLite, filesystem CAS, and in-process queue are retired. The image is pulled by digest and published unsigned; SBOM and CVE are the supply-chain evidence ([registry contract](../config/2026-11-24/registry.md)). Clients are the browser and `quantrule` CLI on Windows/Linux (macOS unsupported), on the same host as the gateway.
 
-## 6. Split host
+## 6. Client boundary
 
-The server runs the ten long-running containers and the bootstrap; the client
-runs none and points at `http://<server>:8080`. Scaling is configuration.
+The supported client runs on the same host as the gateway. A second-machine client, a public CA, and a public deployment are not supported or claimed; the CLI URL option is a generic client feature.
 ## 7. Upgrade and rollback
 
 1. Record the current image and canonical digest; keep the previous image and
@@ -162,9 +157,7 @@ runs none and points at `http://<server>:8080`. Scaling is configuration.
    expanded and the previous image must tolerate it. See [migrations.md](migrations.md)
    §5. A destructive contract migration closes the window; recovery is the pgBackRest PITR, and the 2026-11-25 in-place drill is `Measured`.
 
-The split does not copy rows from the old `quantrule` database: use `make reset`
-for disposable data, or the migration runbook for kept evidence.
 ## 8. What deployment does not provide
 
-Autoscaling and real HA evidence are out of this profile; image distribution, signing, SBOM, and the CVE gate are the [registry contract](../config/2026-11-24/registry.md). PostgreSQL, RabbitMQ and MinIO use internal TLS; the gateway serves plain HTTP behind the ingress ([ingress contract](../config/2026-11-23/ingress.md)). Multi-host placement is in [multi-host.md](multi-host.md); v3 render/check and the `tools/swarm.sh` control plane are in [deploy/v3](../config/2026-11-22/deploy-v3.md) and [swarm-control](../config/2026-11-23/swarm-control.md); Patroni/etcd/HAProxy is in [patroni-cluster](../config/2026-11-23/patroni-cluster.md), RabbitMQ in [rabbitmq-cluster](../config/2026-11-23/rabbitmq-cluster.md), MinIO in [minio-cluster](../config/2026-11-23/minio-cluster.md), observability in [observability](../config/2026-11-23/observability.md), and backup in [backup and restore](../config/2026-11-24/backup-restore.md); real HA is HA-014.
+Autoscaling, Real HA, a signed image, a second-machine client, a production v3 deployment, a v3 rolling-update continuity claim, and service-to-service HTTP mTLS are permanent non-goals under [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md); SBOM and the CVE gate are the [registry contract](../config/2026-11-24/registry.md). PostgreSQL, RabbitMQ and MinIO use internal TLS; the gateway serves plain HTTP behind the ingress ([ingress contract](../config/2026-11-23/ingress.md)). Multi-host placement is in [multi-host.md](multi-host.md); v3 render/check and the `tools/swarm.sh` control plane are in [deploy/v3](../config/2026-11-22/deploy-v3.md) and [swarm-control](../config/2026-11-23/swarm-control.md); Patroni/etcd/HAProxy is in [patroni-cluster](../config/2026-11-23/patroni-cluster.md), RabbitMQ in [rabbitmq-cluster](../config/2026-11-23/rabbitmq-cluster.md), MinIO in [minio-cluster](../config/2026-11-23/minio-cluster.md), observability in [observability](../config/2026-11-23/observability.md), and backup in [backup and restore](../config/2026-11-24/backup-restore.md). The v3 profile is a lab/reference profile; `Simulated HA` is the maximum.
 The ingress/stateful/queue/MinIO check rows (`--out`/`QR_DEPLOY_OUT`), the `QUANTRULE_CA_CERT` trust path, the measured lab RTO, the MinIO probe hash/write quorum, `--skip-object`, and the `Simulated HA` lab boundary are documented in those contracts.

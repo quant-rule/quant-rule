@@ -169,7 +169,7 @@ then a reversible pause on the non-VIP gateway replica makes
 `GatewayReplicaDown` fire while the VIP still answers. Both must fire, reach
 Alertmanager, and resolve after restore. `--skip-observability` leaves the
 observability row `Unverified`. The lab prints `Simulated HA` only when both
-alerts fired and resolved; `Real HA` is HA-014.
+alerts fired and resolved; `Real HA` is a permanent non-goal.
 
 ## 7. Runtime metrics
 
@@ -193,5 +193,5 @@ with no alert, a public port, or an external receiver fails the check.
 A passing render proves the config, rules, dashboards, units, manifest, and
 static check contract. It does not prove a live scrape, a log delivery, an alert
 delivery, or a TLS handshake. A three-VM lab run is `Simulated HA` at the
-observability level, and `Real HA` is HA-014. The lab remains `Unverified` until
+observability level, and `Real HA` is a permanent non-goal. The lab remains `Unverified` until
 a full run.

@@ -24,9 +24,9 @@ failover result.
 | Gateway/internal services → PostgreSQL | TLS, `verify-full` | This contract |
 | Evidence/backtest → RabbitMQ | TLS on 5671 | This contract |
 | Services → MinIO | HTTPS | This contract |
-| Service → service | HTTP on the private overlay | Accepted residual risk (section 9) |
-| PostgreSQL/RabbitMQ client certificates | none | HA-012 |
-| Swarm secret objects, v3 `secrets.files` | none | HA-012 |
+| Service → service | HTTP on the private overlay | Permanent boundary; no HTTP mTLS (section 9) |
+| PostgreSQL/RabbitMQ client certificates | none | Permanent non-goal (ADR-PC-001) |
+| Swarm secret objects, v3 `secrets.files` | none | HA-012 (implemented) |
 | Patroni REST, etcd client/peer, HAProxy | mTLS or basic auth | PLAT-003 (this contract) |
 | RabbitMQ broker/front door | TLS-only 5671, shared `rabbitmq` alias | PLAT-004 (this contract) |
 | pgBackRest S3 repository TLS | `repo1-storage-verify-tls=y` plus `repo1-storage-ca-file` | HA-013 phase 1a (current) |
@@ -291,9 +291,9 @@ option B with this residual risk; human acceptance remains the final gate.
 | Client CA path in Compose and v2 | yes | — |
 | Patroni/etcd mTLS, HAProxy REST auth | no | PLAT-003 (current) |
 | pgBackRest repository TLS | yes (S3 verify-tls and CA) | HA-013 phase 1a (current) |
-| Client certificates and service identity for application clients | no | HA-012 |
-| Internal HTTP TLS/mTLS | no | HA-012 |
-| Swarm secrets, v3 `secrets.files` | no | HA-012 (app), PLAT-003 (stateful) |
+| Client certificates and service identity for application clients | none | Permanent non-goal (ADR-PC-001) |
+| Internal HTTP TLS/mTLS | no | Permanent non-goal (ADR-PC-001) |
+| Swarm secrets, v3 `secrets.files` | no | Implemented (HA-012/PLAT-003) |
 | Ingress TLS for `https://quantrule.dev` | no | PLAT-002 (cert mode; ACME reserved and refused) |
 | CA overlap and HA failover handshakes | not claimed | composed/HA evidence |
 

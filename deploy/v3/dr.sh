@@ -61,7 +61,7 @@
 #   QR_DR_CACERT / QR_DR_API_URL     in-place ingress CA and API base
 #
 # The three-VM lab is `Simulated HA` at most; a scratch drill is `Measured` for
-# the operations run. `Real HA` is HA-014 and is never claimed here.
+# the operations run. `Real HA` is a permanent non-goal and is never claimed here.
 set -euo pipefail
 
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -236,7 +236,7 @@ dr: 6 digest: rerun the same run/config and compare the canonical digest; a mism
 dr: 7 evidence: ${evidence:-deploy/v3/evidence/dr-<UTC>-$mode.json}
 dr: preconditions: $([ "$mode" = scratch ] && printf 'lab-single-host, Docker, a resolved app and derived Patroni image, SSH/sudo to the lab, an operator archive source/target' || printf 'lab-single-host, SSH/sudo to every lab node, a fresh full pre-restore backup, a disposable lab')
 dr: never: stack/volume/secret/config/node/service rm, swarm leave, pgbackrest expire/stanza-delete, mc rm on the source, DROP DATABASE/SCHEMA, rm -rf
-dr: labels: Measured for executed rows; Simulated HA at most for the three-VM lab; Unverified when skipped or missing; Real HA is HA-014
+dr: labels: Measured for executed rows; Simulated HA at most for the three-VM lab; Unverified when skipped or missing; Real HA is a permanent non-goal
 dr: this plan is not evidence
 PLAN
   exit 0

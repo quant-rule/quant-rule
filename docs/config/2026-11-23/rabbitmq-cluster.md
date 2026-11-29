@@ -263,7 +263,7 @@ at the queue level; `--skip-queue` leaves the row `Unverified`. The probe queue
 `qr.lab.queue-probe` is durable, lab-only, and empty after a successful consume.
 The end-to-end canonical digest is `Measured` only after `tools/verify.sh`
 succeeds; a queue-only test does not prove the run digest, so it is otherwise
-`Unverified` or `Blocked`; the MinIO phase follows with its own probe. `--dr` adds the in-place DR drill and `--skip-dr` leaves that row `Unverified`; `Real HA` is HA-014.
+`Unverified` or `Blocked`; the MinIO phase follows with its own probe. `--dr` adds the in-place DR drill and `--skip-dr` leaves that row `Unverified`; `Real HA` is a permanent non-goal.
 
 ## 11. Verification
 
@@ -326,4 +326,4 @@ service.
 | A definitions file leaks credentials | The export strips users, permissions, and topic permissions; it is mode 600, never in Git |
 | A lost queue is mistaken for a message restore | Definitions restore topology only; `tools/queue-rebuild.sh` re-arms run and stage rows; the empty-broker drill is a lab plan and no queue archive exists |
 | A stale probe message fails the lab | The queue phase drains only `quantrule-lab-queue-probe`-prefixed messages from `qr.lab.queue-probe` before publishing |
-| No live three-VM lab | The static contract and tests pass; the lab row is `Unverified`; `Real HA` is HA-014 |
+| No live three-VM lab | The static contract and tests pass; the lab row is `Unverified`; `Real HA` is a permanent non-goal |

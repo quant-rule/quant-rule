@@ -1,6 +1,6 @@
 # Multi-Host Deployment
 
-- Status: Implemented; hardening #980; release pending; the v3 Patroni/etcd/HAProxy tier, check rows, and failover harness are separate and current; the v3 RabbitMQ broker/checks/definitions are current and the 2026-11-25 lab records queue loss as `Simulated HA`; the v3 MinIO erasure/check rows/node-loss lab are current and the 2026-11-25 lab records object loss as `Simulated HA`; PLAT-007 running-task image and all-service digest checks are current; HA-013 phase 1a pgBackRest/Compose archive, phase 2 stage lease/outbox and queue rebuild, and phase 3 object archive/DR/lab integration are current; the 2026-11-25 in-place DR is `Measured`, while HA-22/HA-23 remain `Unverified`
+- Status: Lab/reference only; the v3 Patroni/etcd/HAProxy tier, check rows, RabbitMQ broker/checks/definitions, MinIO erasure/check rows/node-loss lab, running-task image and all-service digest checks, pgBackRest/Compose archive, stage lease/outbox, queue rebuild, object archive/DR/lab integration are current; the 2026-11-25 in-place DR is `Measured`; multi-host production, Real HA, a second-machine client, and HTTP mTLS are permanent non-goals under [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md)
 - Part of: [`README.md`](README.md)
 - Decision: [ADR-2026-11-20-01](../adr/2026-11-20/958-multi-host-deployment.md)
 - Claim type: Behaviour Claim
@@ -31,7 +31,6 @@ Host A — gateway :8080 (the only published service)
 
 The addresses and ports are descriptor values; this diagram is the reference,
 not a hard-coded layout.
-
 ## 3. Host roles
 
 | Role | Services | Owns | Public port |
@@ -44,7 +43,6 @@ not a hard-coded layout.
 A service may be placed on another host as long as the descriptor validates and
 the host has the same image digest. The core services need distinct ports when
 they share a host.
-
 ## 4. Descriptor and `qr-deploy`
 
 `deploy/multi-host/deploy.example.json` is the `quantrule.deploy/v2` contract.
@@ -82,7 +80,6 @@ services start with the application URL only. The v3 profile resolves per-role
 passwords, checks the stateful and MinIO rows, bootstraps the bucket/account,
 and the `ha` lab proves one MinIO node loss keeps the probe hash in
 [patroni-cluster](../config/2026-11-23/patroni-cluster.md) and [minio-cluster](../config/2026-11-23/minio-cluster.md).
-
 ## 5. Trust boundary
 
 Host D and the overlay are trusted. The gateway is the only public surface.
@@ -100,7 +97,6 @@ WireGuard or Tailscale provides transport encryption and host authentication,
 not service-to-service authentication. Every overlay peer is trusted. Client
 peers must be routed to the gateway only; if a client can reach the overlay
 subnet, it can call the internal services without the gateway token.
-
 ## 6. One image identity
 
 Every host must run the same `reference@sha256:<digest>`. The v2 role files keep
@@ -109,8 +105,7 @@ v3 pulls by digest from `ghcr.io/quant-rule/quantrule-platform` or an offline OC
 bundle from `tools/release.sh bundle`. Keep `QR_IMAGE_DIGEST` equal to the digest.
 `qr-deploy check` compares the reported digest; that is an environment check, not
 proof of the running image; a canonical digest is comparable only with the same
-image. The [registry contract](../config/2026-11-24/registry.md) covers the Sigstore bundle, saved signed image, SBOM, and CVE; `qr-deploy check` also compares every running task image.
-
+image. The [registry contract](../config/2026-11-24/registry.md) covers the unsigned digest, SBOM, and CVE; `qr-deploy check` also compares every running task image.
 ## 7. Start order
 
 1. Infra: Postgres, MinIO, RabbitMQ; create the bucket and run `db-bootstrap`.
@@ -149,14 +144,20 @@ The gateway `/ready` reports the upstream states.
 
 ## 10. What it does not provide
 
-No cloud provider integration, high availability, autoscaling, Kubernetes,
-multi-region placement, service-to-service mTLS, a self-hosted HA registry, RPM,
-or DEB. Windows multi-host servers are not supported; the server profile is Linux.
+No cloud provider integration, production multi-host deployment, Real HA,
+autoscaling, Kubernetes, multi-region placement, service-to-service HTTP mTLS, a
+self-hosted HA registry, RPM, or DEB. Windows multi-host servers are not
+supported; the server profile is Linux.
 
-Residual risks accepted for v1: database roles are per service but v2 uses one
-Postgres password for every role; every service shares the MinIO root
-credentials and one queue user; the overlay is the only service-to-service
-boundary and internal HTTP has no mTLS (HA-012); v2 `qr-deploy check` does not inspect a remote image (v3 `--remote docker` compares every running task image and `--runtime` proves seven digests); the v2 backup wrapper calls the Compose tools and the v3 pgBackRest path is separate with a 2026-11-25 `Measured` in-place drill; the infrastructure host is a single point of failure.
+The final programme boundary is [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md).
+Database roles are per service; v2 uses one Postgres password for every role;
+every service shares the MinIO root credentials and one queue user; the overlay
+is the only service-to-service boundary and internal HTTP has no mTLS; v2
+`qr-deploy check` does not inspect a remote image (v3 `--remote docker` compares
+every running task image and `--runtime` proves seven digests); the v2 backup
+wrapper calls the Compose tools and the v3 pgBackRest path is separate with a
+2026-11-25 `Measured` in-place drill; the infrastructure host is a single point
+of failure.
 
 ## 11. Related
 

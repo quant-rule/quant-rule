@@ -388,7 +388,7 @@ queue_evidence() {
     --arg digest_after "$([ -n "$q_digest_after" ] && printf 'sha256:%s' "$q_digest_after" || printf 'Unverified')" \
     --arg definitions "live export verified; users/permissions stripped; no value or hash recorded" \
     --arg end_to_end "Unverified until the MinIO phase and tools/verify.sh succeed" \
-    --arg real_ha "HA-014 only" \
+    --arg real_ha "permanent non-goal" \
     '{
       evidence: $evidence,
       scope: $scope,
@@ -443,5 +443,5 @@ queue_failover() {
   queue_evidence
   q_cleanup
   trap - EXIT
-  q_say "result: Simulated HA (queue); end-to-end digest $q_digest_status; Real HA is HA-014"
+  q_say "result: Simulated HA (queue); end-to-end digest $q_digest_status; Real HA is a permanent non-goal"
 }

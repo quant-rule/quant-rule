@@ -1,7 +1,7 @@
 # Reference Topologies, Sizing, and Lab Preconditions
 
 - Date: 2026-11-24 (UTC)
-- Status: Current; PLAT-008 phases 1–2
+- Status: Current; PLAT-008 phases 1–2; lab/reference only under [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md)
 - Issue: [#1121](https://github.com/quant-rule/quant-rule/issues/1121)
 - Claim type: Behaviour Claim
 - Related: [ADR-1121](../../adr/2026-11-24/1121-reference-topologies.md), [deploy/v3](../2026-11-22/deploy-v3.md), [registry](registry.md), [backup and restore](backup-restore.md), [multi-host chapter](../../manual/14-multi-host.md), [HA chapter](../../manual/15-ha-deployment.md), [remote compute](../../tutorials/2026-11-12/03-remote-compute.md)
@@ -25,7 +25,7 @@ Evidence labels are exact:
 - **Validated locally** — `qr-deploy validate`, `render --target all`, and `check --out` pass in the fast tier.
 - **Simulated HA** — the opt-in lab tier ran; only `deploy.lab.json` can reach it.
 - **Unverified** — no run exists here.
-- **Real HA** — HA-014 only; no PLAT-008 output says `Real HA`.
+- **Permanent non-goal** — `Real HA`, separate physical hosts, AZ/power failure, and a second-machine client are not offered.
 
 The reference descriptors do not add an `availability_zone` field and do not
 create a v4 schema. The existing `failure_domain` label carries the rack or zone.
@@ -250,9 +250,8 @@ blockers are exact and deliberate:
 | `images.patroni.digest` | `sha256:ffbf6f52…` | Derived pgBackRest image not built/pushed; base digest `sha256:0de7…` is also refused | `deploy.image.fixture` at `images.patroni.digest` |
 | any retired infra pin | the 16 old values | A revert must not pass silently | `deploy.image.fixture` at `images.<key>.digest` |
 
-Release mode is a denylist, not a signature, a vulnerability scan, or proof that
-a new digest exists. A production descriptor still runs `tools/release.sh pin`,
-`cosign verify`, and the CVE gate.
+Release mode is a denylist, not a signature or proof that a new digest exists.
+A production descriptor still runs `tools/release.sh pin` and the CVE gate.
 
 ## 8. Lab and remote client path
 
@@ -289,8 +288,8 @@ hash, image digest, tool versions, phase rows, remote/TLS rows, canonical digest
 and the evidence label. It never carries a token, CA body, key, or inspect body.
 The lab's remote path is `Unverified` here: no live host, certificate, token, or
 TLS connection was exercised in this work item. Phase 2 implements the harness
-and tests; a live lab remains `Unverified`, `Simulated HA` is the maximum, and
-`Real HA` is HA-014.
+and tests; a live lab remains `Unverified`, and `Simulated HA` is the maximum.
+No `Real HA` claim is offered.
 
 ## 9. Verification and evidence
 
@@ -301,9 +300,9 @@ and tests; a live lab remains `Unverified`, `Simulated HA` is the maximum, and
 | Rendered-tree check | `qr-deploy check <descriptor> --out <dir>` | Validated locally |
 | Sizing/doc agreement | `cargo test -p quantrule-deploy --test reference` | Validated locally |
 | Lab harness and remote tests | `deploy/v3/lab.sh --plan`; `cargo test -p quantrule-deploy --test ha_harness`; `cargo test -p quantrule-shell --test remote`; `bun test apps/web/e2e-remote/config.test.ts` | Validated locally; no host contacted |
-| 13 deployable pins plus the Patroni base | `skopeo inspect --raw` plus `--format '{{.Digest}}'` | Measured from registry metadata; the derived image is a blocker |
+| 13 deployable pins plus the Patroni base | `skopeo inspect --raw` plus `--format '{{.Digest}}'` | Measured from registry metadata; the derived image is a fixture template |
 | Live lab, VIP, remote TLS | `deploy/v3/lab.sh --confirm`; `deploy/v3/lab.sh --remote-client --confirm` | Unverified; fixtures block provisioning |
-| Physical host/AZ/power failure | HA-014 | `Real HA` only after HA-014 |
+| Physical host/AZ/power failure | HA-014 | `Permanent non-goal`; no Real HA claim |
 
 A passing local check proves the descriptor, placement, pins, secret file names,
 rendered units, harness order, and the recorded probe. It does not prove a live

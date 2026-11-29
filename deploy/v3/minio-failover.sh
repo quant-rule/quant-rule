@@ -588,7 +588,7 @@ o_evidence() {
       claims: {
         object_store: "Simulated HA",
         end_to_end: $status,
-        real_ha: "HA-014 only"
+        real_ha: "permanent non-goal"
       }
     }' > "$path"
   o_say "evidence: $path (object store Simulated HA; end-to-end $status)"
@@ -610,5 +610,5 @@ object_failover() {
   o_evidence
   o_cleanup
   trap - EXIT
-  o_say "result: Simulated HA (object store); end-to-end digest $o_digest_status; Real HA is HA-014"
+  o_say "result: Simulated HA (object store); end-to-end digest $o_digest_status; Real HA is a permanent non-goal"
 }

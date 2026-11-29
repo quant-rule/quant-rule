@@ -1,5 +1,7 @@
 # HA-005 — Local Client and Second-Machine Remote Accepted Risk
 
+> **Closed as a permanent non-goal by [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md) (2026-11-29).** This is a historical record; it is not open work.
+
 - Date: 2026-11-26 (UTC)
 - Status: **Local client verified over loopback; second-machine remote client
   accepted risk.** No remote claim beyond `Simulated HA`.

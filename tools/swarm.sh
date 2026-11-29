@@ -7,12 +7,12 @@
 # a Docker client crate. The fast test tier uses a fake `docker` binary and
 # `QR_DEPLOY_BIN`; no Docker daemon is required for `validate` or `render`.
 #
-# `bootstrap` and `upgrade` verify the app image signature with
-# `tools/release.sh verify` before they render or deploy. `swarm-ha` and
-# `single-az` fail closed. `lab-single-host` may continue only with the explicit
-# `--allow-unverified` flag, and prints `Unverified`, never a pass.
+# `bootstrap` and `upgrade` validate the descriptor and the app image digest
+# before they render or deploy. The image is unsigned; the digest, SBOM, and CVE
+# are the supply-chain evidence. `swarm-ha` and `single-az` require a
+# release-valid descriptor; `lab-single-host` may use its fixture pins.
 #
-# Usage: tools/swarm.sh [--allow-unverified] <command>
+# Usage: tools/swarm.sh <command>
 #
 #   validate   Validate the descriptor and the local secret/CA files.
 #   render     Render the stack, infra skeletons, jobs, secrets, and PKI.
@@ -115,30 +115,15 @@ verify_release() {
     *@sha256:*) ;;
     *) die "the descriptor image is not reference@sha256:<digest>" ;;
   esac
-  if [ "$allow_unverified" -eq 1 ]; then
-    if [ "$profile" = "lab-single-host" ]; then
-      printf 'swarm: Unverified: image signature not verified for lab-single-host (--allow-unverified)\n' >&2
-      return 0
-    fi
-    die "--allow-unverified is only valid for lab-single-host; $profile must verify"
+  if [ "$profile" = "lab-single-host" ]; then
+    qr_deploy validate "$descriptor" --files
+  else
+    qr_deploy validate "$descriptor" --files --release
   fi
-  "$root/tools/release.sh" verify "$target" \
-    || die "image signature verification failed; fix deploy/v3/cosign.pub or sign the digest"
 }
-
-allow_unverified=0
-while [ "$#" -gt 0 ]; do
-  case "$1" in
-    --allow-unverified) allow_unverified=1; shift ;;
-    *) break ;;
-  esac
-done
 
 command=${1:-}
 shift || true
-if [ "$allow_unverified" -eq 1 ] && [ "$command" != "bootstrap" ] && [ "$command" != "upgrade" ]; then
-  die "--allow-unverified is only valid for bootstrap or upgrade"
-fi
 case "$command" in
   '' | -h | --help | help)
     usage

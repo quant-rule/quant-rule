@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Build release evidence for the QuantRule application image.
 #
+# Optional signing commands are retained for historical reproduction only.
+# The supported release path is unsigned; see ADR-PC-001 and
+# docs/config/2026-11-24/registry.md.
+#
 # The operator/CI seam for the supply chain. It never signs in CI, holds no
 # private key, pushes no image, and starts no registry. `--plan` reads no Docker,
 # network, registry, key, or secret; the other commands read only their named
@@ -143,7 +147,7 @@ release: tools: registry image=$REGISTRY_IMAGE (transient offline serve)
 release: tools: cargo-audit=$CARGO_AUDIT_VERSION (crates.io)
 release: evidence: sbom-<tag>.spdx.json, cve-report-<tag>.json, Sigstore cosign.bundle + attestation.bundle, signed-image/
 release: blocker: app, minio, minio_client, and the derived Patroni pgBackRest image remain fixture digests; --release names each field (PLAT-008, HA-013)
-release: boundary: a live push, signature, SBOM, scan, and the three-VM lab are Unverified here; Real HA is HA-014
+release: boundary: a live push, signature, SBOM, scan, and the three-VM lab are Unverified here; Real HA is a permanent non-goal
 PLAN
 }
 fetch_verified() {

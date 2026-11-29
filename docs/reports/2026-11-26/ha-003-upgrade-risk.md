@@ -1,5 +1,7 @@
 # HA-003 — Versioned Upgrade and Rollback Accepted Risk
 
+> **Closed as a permanent non-goal by [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md) (2026-11-29).** This is a historical record; it is not open work.
+
 - Date: 2026-11-26 (UTC)
 - Status: **Accepted risk** for the v3 Swarm rolling gate; the Compose image
   swap and rollback are `Measured`.

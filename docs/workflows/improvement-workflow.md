@@ -3,8 +3,8 @@
 - Date: 2026-11-01 (UTC)
 - Updated: 2026-11-17 for the v3 research ledger and manifest
 - Status: Current; the gateway command surface, the v3 research-ledger store, and
-  the research commands and Research screen are implemented, no tiered run has
-  used v3 yet, and human acceptance of the surface is pending
+  the research commands and Research screen are implemented; no tiered run has
+  used v3 yet; the surface was accepted with the v1.6.0 release
 - Scope: model, strategy, and portfolio improvement runs
 
 ## Purpose

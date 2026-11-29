@@ -290,14 +290,14 @@ paused/surviving HAProxy and its `PGHOSTADDR` path. The application path remains
 `postgres` with `verify-full`; the control is a lab connectivity check. `--skip-database` leaves the row `Unverified`. RPO 0 covers
 acknowledged commits only; RTO is measured, not the 15-minute SLO; no disk,
 power, host, or AZ claim is made. A three-VM lab on one physical host is
-`Simulated HA`, never `Real HA`; `Real HA` remains HA-014. The default phase
+`Simulated HA`, never `Real HA`; `Real HA` is a permanent non-goal. The default phase
 does not exercise the watchdog `automatic`/`required` paths.
 
 ## 12. Residual risks
 
 | Risk | Control |
 |---|---|
-| The default lab pauses a container; it does not prove a host, disk, power, or AZ failure | Record `Simulated HA`; `Real HA` is HA-014 |
+| The default lab pauses a container; it does not prove a host, disk, power, or AZ failure | Record `Simulated HA`; `Real HA` is a permanent non-goal |
 | Watchdog `automatic`/`required` is not exercised by the pause lab | Keep the lab `off`; verify a softdog on the host before a separate phase |
 | A lost etcd quorum has no automatic failover; mTLS leaves rotate by restart | Keep three members across hosts; plan a rolling restart; never remove a member while quorum is lost |
 | The pgBackRest repository is configured but not exercised | Build and pin the derived image, run phase 1b smoke/verify/info, and keep the live drill `Unverified` until phase 3; `deploy/v3/dr.sh` is the drill. |

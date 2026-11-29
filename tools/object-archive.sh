@@ -398,4 +398,4 @@ printf 'object-archive: source bucket %s; target %s; objects %s files, %s bytes\
   "$source_bucket" "$target_bucket" "$object_count" "$object_bytes"
 printf 'object-archive: copied %s keys, %s bytes; manifest %s\n' "$new_keys" "$new_bytes" "$manifest"
 printf 'object-archive: evidence %s; labels Measured for this run only\n' "$evidence"
-printf 'object-archive: archive, not replication; object_replication false; Real HA is HA-014\n'
+printf 'object-archive: archive, not replication; object_replication false; Real HA is a permanent non-goal\n'

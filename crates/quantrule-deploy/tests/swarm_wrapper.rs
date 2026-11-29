@@ -46,8 +46,6 @@ struct Fixture {
     qr_log: PathBuf,
     docker_log: PathBuf,
     bootstrap_log: PathBuf,
-    cosign_log: PathBuf,
-    public_key: PathBuf,
 }
 
 fn fixture() -> Fixture {
@@ -101,18 +99,6 @@ esac
 "#,
         0o755,
     );
-    write_mode(
-        &bin.join("cosign"),
-        r#"#!/bin/sh
-set -eu
-printf 'cosign %s\n' "$*" >> "$FAKE_COSIGN_LOG"
-case "$1" in
-    verify) exit 0 ;;
-    *) exit 0 ;;
-esac
-"#,
-        0o755,
-    );
     let out = directory.join("out");
     std::fs::create_dir_all(&out).expect("out");
     write_mode(
@@ -126,9 +112,6 @@ esac
     let qr_log = directory.join("qr.log");
     let docker_log = directory.join("docker.log");
     let bootstrap_log = directory.join("bootstrap.log");
-    let cosign_log = directory.join("cosign.log");
-    let public_key = directory.join("cosign.pub");
-    std::fs::write(&public_key, "fixture public key\n").expect("public key");
     Fixture {
         directory,
         bin,
@@ -137,8 +120,6 @@ esac
         qr_log,
         docker_log,
         bootstrap_log,
-        cosign_log,
-        public_key,
     }
 }
 
@@ -160,11 +141,9 @@ impl Fixture {
             .env("DESCRIPTOR", "deploy/v3/deploy.example.json")
             .env("OUT", &self.out)
             .env("QR_SWARM_STATE", &self.state)
-            .env("QR_RELEASE_PUBLIC_KEY", &self.public_key)
             .env("FAKE_QR_LOG", &self.qr_log)
             .env("FAKE_DOCKER_LOG", &self.docker_log)
-            .env("FAKE_BOOTSTRAP_LOG", &self.bootstrap_log)
-            .env("FAKE_COSIGN_LOG", &self.cosign_log);
+            .env("FAKE_BOOTSTRAP_LOG", &self.bootstrap_log);
         for (key, value) in extra {
             command.env(key, value);
         }
@@ -231,13 +210,20 @@ fn validate_and_render_forward_the_descriptor_out_and_target() {
 }
 
 #[test]
-fn bootstrap_renders_before_it_runs_the_generated_script() {
+fn bootstrap_validates_the_release_descriptor_before_render() {
     let fixture = fixture();
     let output = fixture.run(&["bootstrap"]);
     assert!(
         output.status.success(),
         "{}",
         String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(
+        fixture
+            .qr()
+            .contains("validate deploy/v3/deploy.example.json --files --release"),
+        "{}",
+        fixture.qr()
     );
     assert!(fixture.qr().contains("render "), "{}", fixture.qr());
     assert_eq!(
@@ -246,30 +232,15 @@ fn bootstrap_renders_before_it_runs_the_generated_script() {
         "{}",
         fixture.bootstrap()
     );
-    let cosign = std::fs::read_to_string(&fixture.cosign_log).unwrap_or_default();
-    assert!(cosign.contains("verify"), "{cosign}");
+    assert!(!fixture.qr().contains("cosign"), "{}", fixture.qr());
     let _ = std::fs::remove_dir_all(fixture.directory);
 }
 
 #[test]
-fn bootstrap_fails_closed_without_the_public_key() {
+fn the_lab_uses_its_fixture_pins_without_a_release_gate() {
     let fixture = fixture();
     let output = fixture.run_with(
         &["bootstrap"],
-        &[("QR_RELEASE_PUBLIC_KEY", "/nonexistent/cosign.pub")],
-    );
-    assert_eq!(output.status.code(), Some(1));
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("public key is missing"), "{stderr}");
-    assert!(fixture.qr().is_empty(), "{}", fixture.qr());
-    let _ = std::fs::remove_dir_all(fixture.directory);
-}
-
-#[test]
-fn only_the_lab_may_continue_unverified_and_it_prints_unverified() {
-    let fixture = fixture();
-    let output = fixture.run_with(
-        &["--allow-unverified", "bootstrap"],
         &[("DESCRIPTOR", "deploy/v3/deploy.lab.json")],
     );
     assert!(
@@ -277,20 +248,38 @@ fn only_the_lab_may_continue_unverified_and_it_prints_unverified() {
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
+    assert!(
+        fixture
+            .qr()
+            .contains("validate deploy/v3/deploy.lab.json --files"),
+        "{}",
+        fixture.qr()
+    );
+    assert!(
+        !fixture
+            .qr()
+            .contains("validate deploy/v3/deploy.lab.json --files --release"),
+        "{}",
+        fixture.qr()
+    );
     let printed = format!(
         "{}{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
-    assert!(printed.contains("Unverified"), "{printed}");
-    assert!(!printed.contains("verified ghcr.io"), "{printed}");
+    assert!(!printed.contains("Unverified"), "{printed}");
+    let _ = std::fs::remove_dir_all(fixture.directory);
+}
 
-    let production = fixture.run(&["--allow-unverified", "bootstrap"]);
-    assert_eq!(production.status.code(), Some(1));
+#[test]
+fn the_old_unverified_flag_is_refused() {
+    let fixture = fixture();
+    let output = fixture.run(&["--allow-unverified", "bootstrap"]);
+    assert_eq!(output.status.code(), Some(2));
     assert!(
-        String::from_utf8_lossy(&production.stderr).contains("only valid for lab-single-host"),
+        String::from_utf8_lossy(&output.stderr).contains("unknown command"),
         "{}",
-        String::from_utf8_lossy(&production.stderr)
+        String::from_utf8_lossy(&output.stderr)
     );
     let _ = std::fs::remove_dir_all(fixture.directory);
 }

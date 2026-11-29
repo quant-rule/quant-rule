@@ -1,10 +1,10 @@
 # HA-014 Failure and Chaos Matrix
 
 - Date: 2026-11-24 (UTC)
-- Status: Current for the 23-row matrix, the `ha-matrix` checker, the `--chaos`
-  cases, and the operator Real HA gate. The 2026-11-25 single-host lab proves
-  HA-08, HA-10, HA-12, HA-14, HA-15, and HA-18..HA-21 as `Simulated HA`;
-  HA-22/HA-23 remain `Unverified` with accepted-risk records.
+- Status: Current for the 23-row matrix and the `--chaos` cases. The 2026-11-25
+  single-host lab proves HA-08, HA-10, HA-12, HA-14, HA-15, and HA-18..HA-21 as
+  `Simulated HA`. HA-22/HA-23 are `Permanent non-goal` under [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md);
+  `Simulated HA` is the maximum claim.
 - Issue: [#1112](https://github.com/quant-rule/quant-rule/issues/1112)
 - Claim type: Behaviour Claim
 - Related: [reference topologies](reference-topologies.md), [HA architecture](../../architecture/ha.md), [observability](../2026-11-23/observability.md), [deploy/v3](../2026-11-22/deploy-v3.md), [backup and restore](backup-restore.md), [HA manual](../../manual/15-ha-deployment.md), [ADR-HA](../../adr/2026-11-22/1082-ha-deployment-profile.md)
@@ -18,21 +18,20 @@ The 15 delivery issues are separate; no row ID is a delivery issue number.
 | Status | Meaning |
 |---|---|
 | `Current` | Static, unit, or gate proof exists; it is not a live failure. |
-| `Simulated HA` | The three-VM lab case actually passed. No such run exists here. |
-| `Real HA` | Separate physical hosts or AZs, fingerprints, and a human attestation. No such row exists here. |
-| `Unverified` | No run exists here, or the preconditions were not met. A reason is required. |
-| `Accepted risk` | The human accepted the named residual risk. The AZ1 limitation is recorded this way, not as a verified row. |
+| `Simulated HA` | The three-VM lab case actually passed. |
+| `Unverified` | A lab row was skipped or its preconditions were not met. A reason is required. |
+| `Permanent non-goal` | The row is out of scope for the programme and names `superseded_by`. |
 | `Retired` | The row is superseded and names `superseded_by`. |
 
-`Blocked` and `Measured` are not matrix statuses. `Measured` belongs to a
-specific run artifact; it is not a failure claim.
+`Real HA`, `Accepted risk`, `Blocked`, and `Measured` are not matrix statuses.
+`Measured` belongs to a specific run artifact, not a failure claim.
 
 ## 2. The 23 rows
 
 `F01..F17` are the alert/contract rows in the [observability
 contract](../2026-11-23/observability.md). A `Current` F row claims the static
 alert and check coverage only; the live failure is not run here. HA-08, HA-10,
-HA-12, HA-14, and HA-15 additionally carry `Simulated HA` lab evidence.
+HA-12, HA-14, HA-15, and HA-18..HA-21 carry `Simulated HA` lab evidence.
 
 | ID | Claim | Test / evidence | Status | Live |
 |---|---|---|---|---|
@@ -57,8 +56,8 @@ HA-12, HA-14, and HA-15 additionally carry `Simulated HA` lab evidence.
 | HA-19 | Evidence-leader SIGKILL: one takeover, one finalisation, one digest | `test.sh --chaos --confirm`; lab [`HA-19.json`](../../reports/2026-11-25/ha-014/HA-19.json) | `Simulated HA` | `Simulated HA` |
 | HA-20 | No partial publish after a worker or leader kill | `test.sh --chaos --confirm`; lab [`HA-20.json`](../../reports/2026-11-25/ha-014/HA-20.json) | `Simulated HA` | `Simulated HA` |
 | HA-21 | Canonical digest parity across failed and restarted worker/leader | `test.sh --chaos --confirm`; lab [`HA-21.json`](../../reports/2026-11-25/ha-014/HA-21.json) | `Simulated HA` | `Simulated HA` |
-| HA-22 | Power event on separate physical hosts | `real-ha.sh --confirm-real-ha`; `AR-REAL-HA-22-23` accepted risk | `Unverified` | `Unverified` |
-| HA-23 | AZ loss, disk-controller failure, or true network partition | `real-ha.sh --confirm-real-ha`; `AR-REAL-HA-22-23` accepted risk | `Unverified` | `Unverified` |
+| HA-22 | Power event on separate physical hosts | Permanent non-goal; historical non-run [`HA-22.json`](../../reports/2026-11-25/ha-014/HA-22.json) | `Permanent non-goal` | `Not applicable` |
+| HA-23 | AZ loss, disk-controller failure, or true network partition | Permanent non-goal; historical non-run [`HA-23.json`](../../reports/2026-11-25/ha-014/HA-23.json) | `Permanent non-goal` | `Not applicable` |
 
 ## 3. Chaos mode
 
@@ -93,52 +92,28 @@ The script also runs `qr-deploy check --remote docker --runtime` before and
 after the cases, so the all-service digest is a separate `Measured` row, not a
 failure claim.
 
-## 4. Real HA gate
+## 4. Permanent non-goals
 
-```bash
-deploy/v3/real-ha.sh --plan
-deploy/v3/real-ha.sh --confirm-real-ha \
-  --descriptor deploy/v3/reference/three-az.json \
-  --evidence docs/reports/2026-11-24/ha-014/HA-22.json
-```
+HA-22 and HA-23 are `Permanent non-goal` under
+[ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md). The historical
+`HA-22.json` and `HA-23.json` records are non-runs; they are retained as history.
+No operator gate, real-host evidence, power test, AZ test, or second site is
+supported. A new real-host programme needs a new ADR and release.
 
-The gate refuses `lab-single-host`, fewer than three failure domains, fewer than
-three hosts, non-distinct machine or product UUIDs, a missing before/after
-digest, unequal digests, and a missing or non-human attestation. The evidence is
-`quantrule.real-ha/v1` with `recorded_on`, `hosts[]` (`host`, `machine_id`,
-`product_uuid`), `failure_domains`, `digest_before`, `digest_after`, and
-`attestation` (`by: human`, `signed_on`, `statement`). The script only validates
-the record and prints the runbook; it never powers off, resets, reboots, or
-reconfigures a host. HA-22 and HA-23 remain `Unverified` until the human accepts
-the recorded evidence.
-
-## 5. Accepted risk: AZ1 MinIO and ingress
+## 5. Boundary: AZ1 MinIO and ingress
 
 The 3-AZ reference has four MinIO nodes with two in AZ1 at EC:2. Losing AZ1
 leaves two drives and blocks writes; the edge/VIP pair is AZ1-only, so a full
-AZ1 loss removes public ingress until AZ1 returns. The human accepted this on
-2026-11-24 as `AR-AZ1-MINIO-INGRESS`. The residual risk is recorded in the JSON
-`accepted_risks` array with the next action `PLAT-009/follow-up topology review`.
-This record does not make HA-23 verified and does not claim a second site.
-
-The JSON also records two 2026-11-26 accepted risks:
-
-- `AR-REAL-HA-22-23` — HA-22/HA-23 remain `Unverified`; the real-host gate was
-  not met on one laptop. See [`ha-004`](../../reports/2026-11-26/ha-004-real-ha-accepted-risk.md).
-- `AR-V3-ROLLING-UPDATE` — the Compose 1.6.1 → 1.6.0 → 1.6.1 swap was measured,
-  but the v3 Swarm rolling update, active-run continuity, and `tools/swarm.sh`
-  rollback were not run. See [`ha-003`](../../reports/2026-11-26/ha-003-upgrade-risk.md).
-
-Neither record changes a row status or supports a `Real HA`/`Simulated HA` claim
-for the v3 rolling path.
+AZ1 loss removes public ingress until AZ1 returns. This is a permanent
+architectural boundary, recorded as `AR-AZ1-MINIO-INGRESS` in the JSON
+`accepted_risks` array with the next action `None; permanent boundary
+(ADR-PC-001)`. It does not support a second site or a `Real HA` claim.
 
 ## 6. Evidence boundary
 
 A static F row is `Current` because its rule, check, and matrix test exist. A
-live row is `Unverified` when no lab or real-host run exists. The `Simulated HA`
-label is written only by a passing lab case; `Real HA` requires the operator gate
-and a human attestation. The `Simulated HA` paths under
-`docs/reports/2026-11-25/ha-014/` are the 2026-11-25 lab records; the HA-22/HA-23
-paths remain planned locations. `qr-governance check --checker ha-matrix` fails a
-missing row, an unknown status, a `Current` row without a test, a `Real HA` row
-citing the lab, or a missing AZ1 accepted risk.
+live row is `Unverified` when a lab case was skipped or a precondition was not
+met. The `Simulated HA` label is written only by a passing lab case; `Real HA` is
+not a valid status. `qr-governance check --checker ha-matrix` fails a missing row,
+an unknown status, a `Current` row without a test, a `Real HA` status, or a
+missing AZ1 boundary.

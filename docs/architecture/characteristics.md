@@ -94,7 +94,7 @@ browser ── HTTP ── gateway ── postgres
 ```
 
 **Why this is the least worst.** A monolith cannot detach a run from the client
-or use a second machine. Microservices add sagas, a mesh, and version skew for
+or scale compute independently. Microservices add sagas, a mesh, and version skew for
 no additional driver. Event-driven everywhere makes byte-identical output depend
 on delivery order. Space-based and SOA/ESB have no load profile or integration
 estate to serve. Service-Based plus a narrow event seam is the only option that

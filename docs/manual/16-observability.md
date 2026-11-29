@@ -3,9 +3,10 @@
 - Status: Current
 - Audience: operator running the v3 Prometheus/Alertmanager/Loki/Grafana tier
 - Boundary: PLAT-006 owns the scrape, rules, dashboards, log pipeline, and
-  `tools/observability.sh`. HA-013 phase 1a owns the backup-age textfile, phase 3 owns the object archive; HA-014 owns real HA
-  evidence; the 2026-11-25 lab is `Simulated HA`, and HA-22/HA-23 remain
-  `Unverified`.
+  `tools/observability.sh`. HA-013 phase 1a owns the backup-age textfile, phase 3
+  owns the object archive; HA-014 owns the 23-row matrix. The 2026-11-25 lab is
+  `Simulated HA`; HA-22/HA-23 are `Permanent non-goal` under
+  [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md).
 
 ## Goal
 
@@ -86,7 +87,7 @@ dashboard provisioning, per-host placement, and readiness; the 28
 `check/observability.rs` rows prove the static contract, including the 38-rule/
 17-row HA matrix. They do not prove a live scrape, log delivery, alert delivery,
 or a three-VM lab; the 2026-11-25 lab observably fires and resolves the
-manager/gateway alerts as `Simulated HA`, and `Real HA` is HA-014.
+manager/gateway alerts as `Simulated HA`; `Simulated HA` is the maximum and Real HA is a permanent non-goal.
 
 ## Failure
 

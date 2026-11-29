@@ -44,7 +44,7 @@ fn the_scratch_plan_names_the_phases_evidence_and_labels_without_docker() {
         "labels: Measured for executed rows",
         "Simulated HA at most for the three-VM lab",
         "Unverified when skipped or missing",
-        "Real HA is HA-014",
+        "Real HA is a permanent non-goal",
         "this plan is not evidence",
     ] {
         assert!(text.contains(expected), "{expected}: {text}");

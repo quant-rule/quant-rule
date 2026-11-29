@@ -1,15 +1,15 @@
 # 15. HA Deployment
-- Status: Current; v1.6.2
-- Audience: operator rendering, bootstrapping, upgrading, and checking the v3 HA profile
+- Status: Current; v1.6.3; lab/reference profile, not a production deployment
+- Audience: operator rendering, bootstrapping, and checking the v3 lab/reference profile
 - Boundary: HA-012 owns the descriptor, render, check, jobs, and static tests.
-  PLAT-001 owns bootstrap, labels, drift refusal, rolling-update order, the
+  PLAT-001 owns bootstrap, labels, drift refusal, the drain order, the
   remote/overlay check, and the `ha` lab tier. PLAT-002 owns ingress/keepalived.
   PLAT-003 owns Patroni, etcd, HAProxy, stateful rows, and failover. PLAT-004
   owns RabbitMQ, the queue front door, definitions, reconnect, and broker loss.
   PLAT-005 owns MinIO erasure/TLS/front door, bucket/versioning/`qr_app`,
   object bootstrap, check rows, and node-loss lab. PLAT-006 owns observability;
-  PLAT-007 owns registry distribution, Sigstore bundle/signed image, SBOM/CVE
-  evidence, running-task image checks, and the all-service digest probe; PLAT-008 owns the reference descriptors and the lab harness; HA-013 phase 1a owns pgBackRest, the derived Patroni image, the Compose four-database archive, and the backup-age signal; phase 1b owns the live smoke, phase 2 adds the stage lease/outbox and `tools/queue-rebuild.sh`, and phase 3 adds the one-way object archive, the `deploy/v3/dr.sh` drill, and the lab `--dr` hook; HA-014 owns real HA.
+  PLAT-007 owns registry distribution, SBOM/CVE evidence, running-task image
+  checks, and the all-service digest probe; PLAT-008 owns the reference descriptors and the lab harness; HA-013 phase 1a owns pgBackRest, the derived Patroni image, the Compose four-database archive, and the backup-age signal; phase 1b owns the live smoke, phase 2 adds the stage lease/outbox and `tools/queue-rebuild.sh`, and phase 3 adds the one-way object archive, the `deploy/v3/dr.sh` drill, and the lab `--dr` hook; HA-014 owns the 23-row matrix. HA-22/HA-23 are `Permanent non-goal`; `Simulated HA` is the maximum.
 
 ## Goal
 Render the seven-service Swarm stack and the pinned per-host stateful units,
@@ -25,12 +25,12 @@ before the stack, and check the one HTTPS ingress without overclaiming.
 | Hosts | Eleven Linux hosts or VMs on one overlay: two edge, two core, three compute, four infra; the reference descriptors use the same names (`three-az.json` spreads four racks over three AZs, `single-az.json` keeps four racks in one AZ); the lab uses three VMs |
 | Managers | Three odd declared hosts (`swarm.managers`), preferably dedicated; the lab uses its three VMs |
 | Docker | Swarm mode initialized; the declared manager hosts hold the manager role |
-| Image | `ghcr.io/quant-rule/quantrule-platform` pulled by digest, signed with the offline cosign key, and verified as a Sigstore bundle plus `cosign save` signed image before deploy (`jq` and `cosign` are required); 13 deployable infrastructure images are resolved and pinned by `sha256:` digest, while `minio`, `minio_client`, the app, and the derived Patroni pgBackRest image remain blockers ([reference contract](../config/2026-11-24/reference-topologies.md)) |
+| Image | `ghcr.io/quant-rule/quantrule-platform` pulled by digest and published unsigned; SBOM and CVE are the supply-chain evidence. The 13 deployable infrastructure pins and the Patroni base are resolved; the reference descriptors still carry fixture `minio`, `minio_client`, the app, and the derived Patroni pgBackRest digests, so they are lab/reference templates ([reference contract](../config/2026-11-24/reference-topologies.md)) |
 | Secrets | A mode-700 directory with one mode-600 file per name, including the five stateful secrets and the two MinIO root secrets; the fixture values are fake |
 | PKI | `endpoints.*.tls_ca` plus `postgres/server.*`, `etcd/{server,peer,client}.*`, `rabbitmq/server.*`, and `minio/{public.crt,private.key,CAs/ca.crt}` under the CA's parent; SANs `postgres`+every `patroni-<host>`, every `etcd-<host>`, `rabbitmq`+every `rabbitmq-<host>`, `minio`+every `minio-<host>`; keys mode 600 |
 | Ingress | One DNS `A` record TTL 60 -> `ingress.vip`; keepalived on the edge pair; cert mode; the private CA in the client trust store |
 | Stateful | MinIO, etcd, Patroni, HAProxy, and RabbitMQ units start before the full bootstrap; the overlay must exist first |
-| Client | A machine that resolves `quantrule.dev`, reaches 443, and trusts the private CA (`QUANTRULE_CA_CERT` for the shell, OS/browser store for the browser) |
+| Client | The same host as the gateway; a second-machine client, a public CA, and a public deployment are not supported |
 
 The lab profile runs three VMs on one physical host: the only co-location
 exception, with `Simulated HA` evidence. The template uses `10.10.0.11..13`, VIP
@@ -89,7 +89,7 @@ host-mode port with no app port.
 ### Token rotation under Swarm
 
 HA-009 replaces the staged file and sends `SIGHUP`; a Swarm secret is immutable,
-so this profile uses a new name and a rolling update:
+so this profile uses a new name and a drain:
 
 ```bash
 tools/token.sh --out secrets/gateway_token_v2
@@ -104,10 +104,12 @@ docker secret rm gateway_token
 The target stays `gateway_token`; update the descriptor, re-render, and remove
 the old secret after the update converges.
 
-## Rolling update and remote check
+## Drain update and remote check
 
 A service whose replicas fill every eligible host has no spare slot, so its
 update is `stop-first`; `start-first` is used only when a spare slot exists.
+This is a best-effort maintenance-window path, not a rolling-update continuity
+claim.
 `/health`, the `60 s` start period, retries, and the `180 s` monitor fit
 together, and a failed update returns the previous image. `tools/swarm.sh
 upgrade` snapshots the stack and `render.json` into `QR_SWARM_STATE`, renders,
@@ -142,7 +144,7 @@ or `--url` flag. The browser suite is `apps/web/playwright.remote.config.ts`
 `QR_LAB_EVIDENCE`; three VMs on one computer are `Simulated HA`, not host/AZ
 loss; the `swarm-ha`/`single-az` descriptors remain designs; the 2026-11-25 lab is `Simulated HA`.
 HA-013 phase 1a configures pgBackRest, the derived Patroni image, the Compose four-database archive, and the backup-age signal; phase 2 adds the stage lease/outbox and `tools/queue-rebuild.sh`; phase 3 adds the one-way `tools/object-archive.sh` and `deploy/v3/dr.sh`, and `--dr` runs the in-place lab drill after the failure phase while `--skip-dr` leaves it `Unverified`. The 2026-11-25 in-place drill is `Measured`; the empty-broker drill remains a plan. Object lock is not in v1.5.10.
-HA-014 adds `deploy/v3/chaos.sh`: `--chaos` requires `--confirm` and runs the HA-18..HA-21 worker/leader kills, the non-VIP gateway kill, and the etcd member stop/start; `--skip-chaos` is the default and leaves every chaos row `Unverified`. Evidence is one value-free `quantrule.ha-evidence/v1` JSON per row under `QR_HA_EVIDENCE`; `Simulated HA` is the maximum. `deploy/v3/real-ha.sh` is the operator-only HA-22/HA-23 gate: it refuses `lab-single-host` and a missing human attestation and never executes a power or disk command. The 23 rows are in the [failure and chaos matrix](../config/2026-11-24/chaos-matrix.md).
+HA-014 adds `deploy/v3/chaos.sh`: `--chaos` requires `--confirm` and runs the HA-18..HA-21 worker/leader kills, the non-VIP gateway kill, and the etcd member stop/start; `--skip-chaos` is the default and leaves every chaos row `Unverified`. Evidence is one value-free `quantrule.ha-evidence/v1` JSON per row under `QR_HA_EVIDENCE`; `Simulated HA` is the maximum. HA-22/HA-23 are `Permanent non-goal`; no operator gate exists. The 23 rows are in the [failure and chaos matrix](../config/2026-11-24/chaos-matrix.md).
 ## What you see
 
 | Field | Meaning |
@@ -171,7 +173,7 @@ labels, encryption, replicas, task images, ports, and task state; `--runtime`
 proves all seven service digests. After the stack is up, `tools/verify.sh`
 submits a v4 and a v5 config; each replica pair must produce one canonical
 digest, and the v5 pair proves pack resolution through the deployed services.
-Read the recorded set with `run lineage <run_id>`. The fast tier is static/golden/fake-probe; the lab proves simulated failure only; the chaos cases are `Simulated HA` at most, and `Real HA` is the operator-only gate. The v1.6.1 single-host 48-hour soak passed with 96 cycles and no failures; HA-22/HA-23, the v3 rolling update, and the second-machine client remain accepted risks.
+Read the recorded set with `run lineage <run_id>`. The fast tier is static/golden/fake-probe; the lab proves simulated failure only; the chaos cases are `Simulated HA` at most. The v1.6.1 single-host 48-hour soak passed with 96 cycles and no failures; Real HA, the v3 rolling update, and the second-machine client are permanent non-goals under [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md).
 
 ## Failure
 
@@ -187,10 +189,9 @@ Read the recorded set with `run lineage <run_id>`. The fast tier is static/golde
 | `deploy.stateful.rabbitmq.*` / `deploy.secret.queue_*` | Broker list/alarm or queue URL mismatch | Keep three odd brokers, 256+ MiB disk, 10–90% memory, and `qr_queue` on `rabbitmq:5671/%2f` |
 | `deploy.secret.mode` | A secret or PKI key is not mode 600 | `chmod 600`; never relax the rule |
 | `deploy.secret.duplicate_credential` | Two roles share a password | Issue a distinct credential |
-| Signature verification failed | The public key, Sigstore bundle, or signed image is absent, or cosign rejected the digest | Run `tools/release.sh verify <digest> <bundle>`; fix `deploy/v3/cosign.pub` or re-sign; do not use `--allow-unverified` outside the lab |
-| `deploy.remote.docker` / `deploy.overlay.network` / `runtime <service>` | Docker is unreachable, an inspect failed, the overlay is missing, or a service reports a foreign digest | Fix the daemon/permission/overlay/image; a failed or `Unverified` row is not a pass |
-| `UNVERIFIED` from `ha` | The lab or a preflight is not met | Fix the Swarm, managers, hosts, SSH, TLS, or watchdog mode; chaos and Real HA rows stay `Unverified`; do not claim a pass |
-| `already exists with a different rendered file` / `exists without the quantrule.source_sha256 label` | A secret/config changed under the same name, or predates the drift check | Rotate with a new name and a rolling update; remove the old object after it drains |
+| `deploy.remote.docker` / `deploy.overlay.network` / `runtime <service>` | Docker is unreachable, an inspect failed, the overlay is missing, or a service reports a foreign digest | Fix the daemon/permission/overlay/image; a failed row is not a pass |
+| `UNVERIFIED` from `ha` | The lab or a preflight is not met | Fix the Swarm, managers, hosts, SSH, TLS, or watchdog mode; chaos rows stay `Unverified`; Real HA is a permanent non-goal |
+| `already exists with a different rendered file` / `exists without the quantrule.source_sha256 label` | A secret/config changed under the same name, or predates the drift check | Rotate with a new name and a drain; remove the old object after it drains |
 | `stateful: not ready after …` | MinIO, etcd, Patroni, HAProxy, or RabbitMQ did not converge | Run `tools/stateful.sh status`; check the drive owner, `mc admin info` healing, mTLS SANs, the REST password, the sync standby, and the broker cluster |
 | `qr_app probe failed` | An existing user has a different secret | Rotate `object_store_secret_key`, update the app Swarm secret, rerun `object-bootstrap` |
 | `stateful: cannot copy …` | SSH or sudo failed, or the rendered file is missing | Fix the SSH/sudo path; render again; never put a secret on the command line |
