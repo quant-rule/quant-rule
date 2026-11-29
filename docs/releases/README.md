@@ -86,7 +86,7 @@ historical heading and records the prepared version in a tag note.
 | `v1.5.2` | release merge | new 2026-11-21 (Windows fixture recovery) |
 | `v1.6.0` | `8eaa44c1` | new 2026-11-26 (RA + HA edge research platform) |
 | `v1.6.1` | `f80d3d8b` | new 2026-11-28 (remediation and evidence closure) |
-| `v1.6.2` | `0732478d` | new 2026-11-29 (signal replay and portfolio policy closure) |
+| `v1.6.2` | release merge | new 2026-11-29 (signal replay and portfolio policy closure) |
 
 The GitHub release pages follow the current tag names; published asset and image
 names keep their original build versions. The `v1.0.0` desktop release was built
