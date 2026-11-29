@@ -18,6 +18,12 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Fixed
+
+- The CSV upload boundary now requires the expected five- or six-column OHLCV
+  header and rejects a seven-column row or a header-like row after the data
+  starts; the tolerant path reports the skipped row.
+
 ## [1.6.3] - 2026-11-29
 
 ### Changed

@@ -651,6 +651,39 @@ async fn the_strict_route_still_refuses_the_bad_rows() {
 }
 
 #[tokio::test]
+async fn a_seven_column_upload_is_refused_and_not_catalogued() {
+    let state = state_with_catalog().await;
+    let csv = "date,open,high,low,close,adj_close,volume\n\
+2024-01-01 00:00:00+00:00,100,101,99,100.5,99.9,10\n";
+    let response = router(Arc::clone(&state))
+        .oneshot(
+            Request::post("/catalog/datasets?name=seven.csv")
+                .header(PROFILE_HEADER, "default")
+                .body(Body::from(csv))
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let text = String::from_utf8(body_bytes(response).await).expect("utf8");
+    assert!(text.contains("dataset.invalid"), "{text}");
+
+    let response = router(state)
+        .oneshot(
+            Request::get("/catalog/datasets")
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let rows: Vec<DatasetSummary> =
+        serde_json::from_slice(&body_bytes(response).await).expect("dataset list");
+    assert!(rows.is_empty(), "a refused upload must not be catalogued");
+}
+
+#[tokio::test]
 async fn a_tolerant_upload_with_no_valid_row_is_refused() {
     let state = state_with_catalog().await;
     let csv = "date,open,high,low,close\nnot,a,candle\n";

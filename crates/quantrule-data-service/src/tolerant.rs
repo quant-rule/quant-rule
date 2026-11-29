@@ -6,7 +6,7 @@
 use quantrule_api::{QualityReport, SkippedRow};
 use quantrule_data::{Candle, RawCandle, SourceCadence, TimeframeError};
 
-use crate::ingest::{IngestError, Ingested, is_header};
+use crate::ingest::{CsvShape, IngestError, Ingested, ShapeError};
 
 /// A tolerant ingest: the accepted dataset and its quality report.
 #[derive(Debug, Clone, PartialEq)]
@@ -35,6 +35,7 @@ pub fn ingest_tolerant(name: &str, source: &[u8]) -> Result<TolerantIngested, In
     let mut quality = QualityReport::default();
     let mut cadence = SourceCadence::new();
     let mut previous: Option<i64> = None;
+    let mut shape = CsvShape::new();
 
     for (index, line) in text.lines().enumerate() {
         let line = line.trim();
@@ -42,15 +43,30 @@ pub fn ingest_tolerant(name: &str, source: &[u8]) -> Result<TolerantIngested, In
             continue;
         }
         let fields: Vec<&str> = line.split(',').map(str::trim).collect();
-        if is_header(&fields) {
-            continue;
+        let line_number = index as u64 + 1;
+        match shape.classify(&fields) {
+            Ok(true) => continue,
+            Ok(false) => {}
+            Err(ShapeError::BadHeader) => {
+                return Err(IngestError::BadHeader { line: index + 1 });
+            }
+            Err(ShapeError::BadFields) => {
+                quality.rows_read += 1;
+                skip(&mut quality, line_number, "field_count", Kind::Invalid);
+                continue;
+            }
+            Err(ShapeError::UnexpectedHeader) => {
+                quality.rows_read += 1;
+                skip(
+                    &mut quality,
+                    line_number,
+                    "unexpected_header",
+                    Kind::Invalid,
+                );
+                continue;
+            }
         }
         quality.rows_read += 1;
-        let line_number = index as u64 + 1;
-        if fields.len() < 5 {
-            skip(&mut quality, line_number, "field_count", Kind::Invalid);
-            continue;
-        }
         let raw = RawCandle {
             date: fields[0],
             open: fields[1],
@@ -192,6 +208,36 @@ mod tests {
         let strict = ingest("candles.csv", clean.as_bytes()).expect("strict");
         assert_eq!(tolerant.dataset.data_version, strict.data_version);
         assert_eq!(tolerant.dataset.content, strict.content);
+    }
+
+    #[test]
+    fn a_mid_file_header_is_counted_and_skipped() {
+        let csv = "date,open,high,low,close,volume\n\
+2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n\
+null,100,101,99,100.5,10\n\
+2024-01-01 00:01:00+00:00,100,101,99,100.5,10\n";
+        let tolerant = ingest_tolerant("x.csv", csv.as_bytes()).expect("ingest");
+        assert_eq!(tolerant.dataset.candles, 2);
+        assert_eq!(tolerant.quality.rows_read, 3);
+        assert_eq!(tolerant.quality.accepted, 2);
+        assert_eq!(tolerant.quality.rejected, 1);
+        assert_eq!(tolerant.quality.invalid, 1);
+        assert_eq!(tolerant.quality.skipped[0].line, 3);
+        assert_eq!(tolerant.quality.skipped[0].reason, "unexpected_header");
+    }
+
+    #[test]
+    fn a_seven_column_row_is_counted_and_skipped() {
+        let csv = "date,open,high,low,close,volume\n\
+2024-01-01 00:00:00+00:00,100,101,99,100.5,10,extra\n\
+2024-01-01 00:01:00+00:00,100,101,99,100.5,10\n";
+        let tolerant = ingest_tolerant("x.csv", csv.as_bytes()).expect("ingest");
+        assert_eq!(tolerant.dataset.candles, 1);
+        assert_eq!(tolerant.quality.rows_read, 2);
+        assert_eq!(tolerant.quality.accepted, 1);
+        assert_eq!(tolerant.quality.rejected, 1);
+        assert_eq!(tolerant.quality.invalid, 1);
+        assert_eq!(tolerant.quality.skipped[0].reason, "field_count");
     }
 
     #[test]
