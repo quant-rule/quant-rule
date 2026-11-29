@@ -1,7 +1,7 @@
 # PC-001 — Programme Closure at v1.6.3
 
 - Date: 2026-11-29 (UTC)
-- Status: In Progress; approved by the human on 2026-11-29
+- Status: In Review; released as v1.6.3 on 2026-11-29; cleanup follows the post-release record
 - Claim type: ADR (Architecture Decision)
 - Workflow: [Execution Plan](../../workflows/execution-plan.md), [Release & Operations](../../workflows/release-operations.md)
 - ADR: [`1230-programme-boundary.md`](../../adr/2026-11-29/1230-programme-boundary.md)
@@ -128,7 +128,7 @@ v3 production deployment, and no v3 rolling-update evidence are produced. The
 | P08 | Real HA removed | No current `real-ha.sh` reference | `rg "real-ha\\.sh"` on living docs/code | None | Historical records retain it; current docs/code do not | Pass | agent | 2026-11-29 |  |
 | P09 | Board | No open item; metadata backfilled or exception | board audit | Pass | 1,268 `Done`; 0 open; 24/26 `Item type` backfilled; 2 item types and the project README update are rate-limited metadata exceptions | Pass | agent | 2026-11-29 |  |
 | P10 | Gate | Full gate | `tools/gate.sh` | `gate passed: full` | `gate passed: full` with the worktree-local `target/gate` | Pass | agent | 2026-11-29 |  |
-| P11 | Release | v1.6.3 is annotated and published | `git cat-file -p v1.6.3` | Tag exists |  |  | agent | 2026-11-29 |  |
+| P11 | Release | v1.6.3 is annotated and published | `git cat-file -p v1.6.3` | Tag exists | Tag object `407021ca4ceb00d9e21139f116e0533593a3bb4b` on commit `2f1cc8e6`; release `46218709464` published image `sha256:aac219b6…` with SBOM and CVE | Pass | agent | 2026-11-29 |  |
 | P12 | Cleanup | Worktree and branches removed | `git worktree list` | Only main |  |  | agent | 2026-11-29 |  |
 
 ## 9. Risks and recovery
