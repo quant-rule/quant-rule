@@ -205,35 +205,28 @@ pub(super) fn manifest(
     }
 }
 
-/// The next two-digit sequence for a tier and date.
+/// Allocate the next two-digit sequence for a tier and date.
 ///
-/// Archived records are counted too: an id is assigned once and must not be
-/// reissued merely because its record left the active list.
+/// The store owns a monotonic per-profile/tier/date sequence, so an id that was
+/// allocated is never returned again even after its record is archived or
+/// erased. The store allocation is atomic; the route only formats the id.
 pub(super) async fn next_id(
     store: &dyn ImprovementStore,
     profile: &ProfileId,
     tier: ImprovementTier,
     date: &str,
 ) -> Result<String, ApiFailure> {
-    let prefix = format!("{}-{date}-", tier.id_prefix());
-    let rows = store
-        .list_including_archived(profile.clone(), 1_000)
+    let sequence = store
+        .allocate_improvement_sequence(profile.clone(), tier, date.to_owned())
         .await
         .map_err(store_failure)?;
-    let max = rows
-        .iter()
-        .filter_map(|row| row.improvement_id.strip_prefix(&prefix))
-        .filter_map(|sequence| sequence.parse::<u32>().ok())
-        .max()
-        .unwrap_or(0);
-    let next = max + 1;
-    if next > 99 {
+    if sequence > 99 {
         return Err(failure(
             ErrorCode::ResearchConflict,
             format!("the {tier:?} sequence for {date} is exhausted"),
         ));
     }
-    Ok(format!("{prefix}{next:02}"))
+    Ok(format!("{}-{date}-{sequence:02}", tier.id_prefix()))
 }
 
 /// Refuse a config that is not a full coupled run.

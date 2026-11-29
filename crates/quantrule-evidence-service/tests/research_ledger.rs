@@ -7,7 +7,7 @@
 
 mod research_ledger_support;
 
-use quantrule_api::{Digest, ImprovementDecision, RunId};
+use quantrule_api::{Digest, ImprovementDecision, ImprovementTier, RunId};
 use quantrule_evidence_service::migrations;
 use quantrule_evidence_service::research::{
     ImprovementStore, MemoryImprovementStore, PgImprovementStore,
@@ -34,6 +34,47 @@ async fn the_memory_registries_conform() {
 async fn the_memory_baselines_are_newest_first() {
     let store = MemoryImprovementStore::default();
     baseline_order_conformance(&store, &profile("memory-baseline-order")).await;
+}
+
+#[tokio::test]
+async fn concurrent_allocations_are_distinct() {
+    let store = MemoryImprovementStore::default();
+    let owner = profile("sequence-concurrent");
+    let first = {
+        let store = store.clone();
+        let owner = owner.clone();
+        tokio::spawn(async move {
+            store
+                .allocate_improvement_sequence(
+                    owner,
+                    ImprovementTier::Model,
+                    "2026-11-17".to_owned(),
+                )
+                .await
+        })
+    };
+    let second = {
+        let store = store.clone();
+        let owner = owner.clone();
+        tokio::spawn(async move {
+            store
+                .allocate_improvement_sequence(
+                    owner,
+                    ImprovementTier::Model,
+                    "2026-11-17".to_owned(),
+                )
+                .await
+        })
+    };
+    let (first, second) = tokio::join!(first, second);
+    let mut values = vec![
+        first.expect("the first task").expect("the first sequence"),
+        second
+            .expect("the second task")
+            .expect("the second sequence"),
+    ];
+    values.sort_unstable();
+    assert_eq!(values, vec![1, 2]);
 }
 
 #[tokio::test]
@@ -140,6 +181,48 @@ async fn the_postgres_ledger_conforms() {
     assert!(
         invalidation_delete.is_err(),
         "an invalidation cannot be deleted"
+    );
+
+    let erasure_owner = profile(&format!("pg-erasure-{}", std::process::id()));
+    let erasure_id = "MODEL-2026-11-17-09";
+    store
+        .create(
+            erasure_owner.clone(),
+            manifest(erasure_id),
+            "2026-11-17T00:00:00Z".to_owned(),
+        )
+        .await
+        .expect("the erasure pre-registration");
+    store
+        .archive(
+            erasure_owner.clone(),
+            erasure_id.to_owned(),
+            "2026-11-17T00:00:01Z".to_owned(),
+        )
+        .await
+        .expect("the erasure archive");
+    store
+        .erase(erasure_owner.clone(), erasure_id.to_owned())
+        .await
+        .expect("the erasure");
+    let tombstone: Option<(String,)> = sqlx::query_as(
+        "SELECT improvement_id FROM research.improvement_id_tombstones
+          WHERE profile_id = $1 AND improvement_id = $2",
+    )
+    .bind(erasure_owner.as_str())
+    .bind(erasure_id)
+    .fetch_optional(database.pool())
+    .await
+    .expect("the tombstone read");
+    assert_eq!(tombstone, Some((erasure_id.to_owned(),)));
+    let tombstone_delete =
+        sqlx::query("DELETE FROM research.improvement_id_tombstones WHERE profile_id = $1")
+            .bind(erasure_owner.as_str())
+            .execute(database.pool())
+            .await;
+    assert!(
+        tombstone_delete.is_err(),
+        "a research id tombstone is append-only"
     );
 
     let skip_submit_owner = profile(&format!("pg-skip-{}", std::process::id()));

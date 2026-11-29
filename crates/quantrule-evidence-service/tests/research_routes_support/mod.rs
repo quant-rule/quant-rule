@@ -5,8 +5,6 @@
 
 #![allow(dead_code)]
 
-pub mod racing_store;
-
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
@@ -129,16 +127,6 @@ pub fn config_with_window(id: &str, seed: &[u8], from: &str, to: &str) -> Config
 }
 
 pub fn harness() -> Harness {
-    let improvements = Arc::new(MemoryImprovementStore::default());
-    let store: Arc<dyn ImprovementStore> = improvements.clone();
-    harness_with_store(improvements, store)
-}
-
-/// Build the shared route harness with a store supplied by the test.
-pub fn harness_with_store(
-    improvements: Arc<MemoryImprovementStore>,
-    store: Arc<dyn ImprovementStore>,
-) -> Harness {
     let data = Arc::new(MemoryDataClient::default());
     let data_version = Digest::sha256(b"research dataset");
     let config_hash = Digest::sha256(b"coupled config");
@@ -148,6 +136,7 @@ pub fn harness_with_store(
         data.add_config(&owner, config("cfg_full", b"coupled config", true));
         data.add_config(&owner, config("cfg_model_only", b"model only", false));
     }
+    let improvements = Arc::new(MemoryImprovementStore::default());
     let runs = Arc::new(MemoryRuns::default());
     let objects = MemoryObjects::default();
     let queue = MemoryQueue::default();
@@ -160,7 +149,7 @@ pub fn harness_with_store(
         &config,
         HealthRegistry::new(),
         EvidenceServices {
-            improvements: Some(store),
+            improvements: Some(improvements.clone()),
             runs: Some(runs.clone()),
             outbox: Some(runs.clone()),
             releases: Some(runs.clone()),
