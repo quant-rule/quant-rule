@@ -35,6 +35,8 @@ history is in Git and the pull requests.
   a read-only governance checker. The fixture names every command, option,
   gateway route, output, and browser control; explicit waivers name the
   sub-issues that close the known gaps.
+- Simulation list filters, optional inputs and note, and the mark-origin filter
+  are available in the browser.
 - The gateway proxy surface, the data-service route surface, and the deploy CLI
   tests are split along their existing seams. Routes, responses, command output,
   and test assertions are unchanged.

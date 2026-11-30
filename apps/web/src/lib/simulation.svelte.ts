@@ -32,9 +32,12 @@ let current = $state<Simulations>({
 /** A counter that makes an in-flight read from a previous profile stale. */
 let generation = 0;
 
+let filters: { status?: import("./simulation").SimulationStatus; limit: number } = { limit: 100 };
+
 /** Drop every row; the next read belongs to the active profile. */
 export function reset(): void {
   generation += 1;
+  filters = { limit: 100 };
   current = { items: [], loading: false, error: null, creating: false };
 }
 
@@ -44,12 +47,17 @@ export function simulations(): Simulations {
 }
 
 /** Read the server's list; a failure clears the rows. */
+export function setFilters(next: { status?: import("./simulation").SimulationStatus; limit: number }): void {
+  filters = next;
+  void load();
+}
+
 export async function load(): Promise<void> {
   const at = generation;
   const first = current.items.length === 0;
   current = { ...current, loading: first, error: null };
   try {
-    const items = await listRuns({ limit: 100 });
+    const items = await listRuns({ limit: filters.limit, ...(filters.status === undefined ? {} : { status: filters.status }) });
     if (at !== generation) {
       return;
     }

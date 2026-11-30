@@ -96,7 +96,7 @@
       <div class="row">
         <button
           type="submit"
-          disabled={view.decisionBusy || decisionNote.trim() === ""}
+          disabled={view.decisionBusy}
           data-testid="sim-decision-submit"
         >
           {view.decisionBusy ? "Recording…" : "Record decision"}

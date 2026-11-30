@@ -7,6 +7,7 @@
     SimulationStatus,
     SimulationWindow,
   } from "./simulation";
+  import type { MarkOrigin } from "./chart/types";
   import { countMarks, sortMarks } from "./simulationReview";
   import SimulationMarksTable from "./SimulationMarksTable.svelte";
   import SimulationCheckPanel from "./SimulationCheckPanel.svelte";
@@ -15,6 +16,7 @@
   import {
     openRun,
     openWindow,
+    loadMarks,
     refreshRun,
     runOracle,
     setMarks,
@@ -46,6 +48,11 @@
   const ordered = $derived(sortMarks(marks));
   const human = $derived(countMarks(marks, "human"));
   const oracle = $derived(countMarks(marks, "oracle"));
+  let origin = $state<"" | MarkOrigin>("");
+
+  function applyOrigin(): void {
+    void loadMarks(simId, origin === "" ? undefined : origin);
+  }
 
   onMount(() => {
     void openRun(simId);
@@ -205,6 +212,17 @@
         <div class="notice">Select a window to draw it.</div>
       {/if}
     {/if}
+
+    <div class="row">
+      <label>
+        <span class="muted small">Mark origin</span>
+        <select bind:value={origin} onchange={applyOrigin} aria-label="Mark origin filter">
+          <option value="">all</option>
+          <option value="human">human</option>
+          <option value="oracle">oracle</option>
+        </select>
+      </label>
+    </div>
 
     <SimulationMarksTable marks={marks} loading={marksLoading} error={marksError} />
 

@@ -147,10 +147,10 @@ describe("canCreate", () => {
     expect(canCreate(CREATE)).toBe(true);
   });
 
-  it("rejects a blank field or an invalid seed", () => {
+  it("rejects a blank required field or an invalid seed", () => {
     expect(canCreate({ ...CREATE, premise: "  " })).toBe(false);
     expect(canCreate({ ...CREATE, bundle: "" })).toBe(false);
-    expect(canCreate({ ...CREATE, inputs: "" })).toBe(false);
+    expect(canCreate({ ...CREATE, inputs: "" })).toBe(true);
     expect(canCreate({ ...CREATE, criteria: "" })).toBe(false);
     expect(canCreate({ ...CREATE, seed: -1 })).toBe(false);
     expect(canCreate({ ...CREATE, seed: 1.5 })).toBe(false);

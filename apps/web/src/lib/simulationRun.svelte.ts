@@ -8,7 +8,7 @@
  */
 
 import { ApiError, errorText } from "./api";
-import type { ChartMark, ChartSeries } from "./chart/types";
+import type { ChartMark, ChartSeries, MarkOrigin } from "./chart/types";
 import {
   fetchCheck,
   fetchMarks,
@@ -183,11 +183,11 @@ export async function loadCheck(simId: string): Promise<void> {
 }
 
 /** Read the marks; a slower earlier request cannot overwrite them. */
-export async function loadMarks(simId: string): Promise<void> {
+export async function loadMarks(simId: string, origin?: MarkOrigin): Promise<void> {
   const request = (marksRequest += 1);
   current = { ...current, marksLoading: true, marksError: null };
   try {
-    const next = await fetchMarks(simId);
+    const next = await fetchMarks(simId, origin);
     if (request === marksRequest) {
       current = { ...current, marks: next };
     }
@@ -272,10 +272,6 @@ export async function submitDecision(
     return false;
   }
   const text = note.trim();
-  if (text === "") {
-    current = { ...current, decisionError: "A decision needs a note." };
-    return false;
-  }
   current = {
     ...current,
     decisionBusy: true,
