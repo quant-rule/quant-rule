@@ -1,7 +1,7 @@
 # Refactor Follow-Up Plan
 
 - Date: 2026-11-30 (UTC)
-- Status: Verified
+- Status: In Review
 - Workflow: [Refactor Workflow](../../workflows/refactor-workflow.md)
 - Assessment: [`docs/refactors/2026-11-29/whole-project-refactor.md`](../../refactors/2026-11-29/whole-project-refactor.md)
 - Baseline commit: `6a5998035bf736a8fc04a7f64db395d57b56bf8f`
@@ -143,7 +143,7 @@ benchmark is proposed.
 |---|---|---|---|---|---|---|---|---|---|
 | V01 | P0 plan | Plan and issues exist | `ls docs/execution-plans/2026-11-30/`; issues #1301-#1303 | Present | Plan and issues present | Pass | Implementer (self-check) | 2026-11-30 | |
 | V02 | C1 sizes | No release-checker module over 400 lines | `wc -l crates/quantrule-governance/src/checks/releases/**/*.rs` | At most 400 each | Largest 325 (`tags.rs`); every module under 400 | Pass | Implementer (self-check) | 2026-11-30 | |
-| V03 | C1 contract | Diagnostics and exit behavior unchanged | `check --checker releases` before/after | Identical | `check --checker releases` passes; the 8 release tests pass | Pass | Implementer (self-check) | 2026-11-30 | |
+| V03 | C1 contract | Diagnostics and exit behavior unchanged | `check --checker releases` before/after | Identical | `check --checker releases` passes; the 14 release tests pass | Pass | Implementer (self-check) | 2026-11-30 | |
 | V04 | C1 gate | Governance tests and checkers pass | `cargo test -p quantrule-governance`; `check --all` | PASS | Governance tests pass; `check --all` passes | Pass | Implementer (self-check) | 2026-11-30 | |
 | V05 | C2 sizes | One `failure` and one sync `request_profile` | `rg -e 'fn failure' -e 'fn request_profile'` | Runtime only + gateway async | Only `runtime/src/http.rs` and the gateway async lookup remain | Pass | Implementer (self-check) | 2026-11-30 | |
 | V06 | C2 contract | Status, code, message, and header behavior unchanged | Service tests; diff review | No semantic diff | The service tests pass; the helper bodies are identical | Pass | Implementer (self-check) | 2026-11-30 | |
@@ -155,6 +155,11 @@ benchmark is proposed.
 | V12 | All deps | No dependency or lockfile change | `git diff -- Cargo.toml Cargo.lock` | Empty | Empty | Pass | Implementer (self-check) | 2026-11-30 | |
 | V13 | All diff | Only the three seams | `git diff --stat`; review | No unrelated change | Release checker, runtime helper, records only | Pass | Implementer (self-check) | 2026-11-30 | |
 | V14 | V closure | Human acceptance, merge, cleanup | Board; `git worktree list`; `git branch -a` | Done, cleaned | Merged `886c9e4f`, `27393db3`, `3e7e7810`; post-merge full gate PASS; worktree and branches removed; board Done/Closed 2026-11-30 | Pass | Human | 2026-11-30 | |
+| V15 | V verification | Independent Refactor Verifier pass | Refactor Workflow review | A Verifier row, not an implementer self-check | Pending; this row is the only open item | Pending | Refactor Verifier | 2026-11-30 | V01–V14 are implementer self-checks; the plan stays `In Review` until this row passes |
+
+The plan is `In Review`: V01–V14 are implementer self-checks, and the
+independent Refactor Verifier pass (V15) is pending. The follow-up closure is
+not `Verified` until that row passes.
 
 ## Commit and pull request
 
