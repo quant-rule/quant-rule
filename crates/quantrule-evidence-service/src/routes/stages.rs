@@ -257,6 +257,24 @@ pub(crate) async fn submit_stage(
             "a valid config carries no hash",
         ));
     };
+    if matches!(kind, StageKind::Strategy | StageKind::Portfolio) {
+        let schema = config
+            .files
+            .get("run.json")
+            .and_then(|body| serde_json::from_str::<serde_json::Value>(body).ok())
+            .and_then(|value| {
+                value
+                    .get("schema")
+                    .and_then(serde_json::Value::as_str)
+                    .map(str::to_owned)
+            });
+        if schema.as_deref() == Some("quantrule.run/v5") {
+            return Err(failure(
+                ErrorCode::StageInvalid,
+                "the strategy and portfolio stages support quantrule.run/v4; a v5 config is a coupled run",
+            ));
+        }
+    }
     let model_version = model_version(config.files.get("run.json").map_or("", String::as_str));
     // A stage identity names the build that executed it. If the server has no
     // image digest, refuse the submission instead of recording a synthetic

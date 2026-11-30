@@ -14,9 +14,6 @@ alone for diagnosis and iteration. It is a **diagnostic** path: a stage run has
 no canonical digest, is never a baseline, and never enters the evidence path.
 The coupled backtest remains the only evidence run.
 
-This document describes the implemented API, commands, services, and client
-screens. The status table in §8 names what each slice covers.
-
 ## 2. Evidence boundary
 
 | Rule | Meaning |
@@ -102,6 +99,9 @@ the coupled strategy sees a flat position on the next bar, while the stage still
 holds the position it entered. The decision sequences can therefore differ, and
 a stage decision is never fed into a backtest. The divergence is deliberate and
 is covered by the worker's rejected-entry test.
+
+The strategy and portfolio stages accept `quantrule.run/v4`; a v5 submission
+returns `stage.invalid` before it is queued.
 
 ## 5. Clients
 
