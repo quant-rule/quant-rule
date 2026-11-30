@@ -4,24 +4,16 @@
 //! response headers are one implementation. A proxy module may not rebuild
 //! them; that is what keeps the five upstream families on one boundary.
 
-use axum::Json;
-use axum::http::{HeaderMap, StatusCode, header};
+use axum::http::{HeaderMap, header};
 use axum::response::Response;
-use quantrule_api::{ErrorCode, ErrorEnvelope, PROFILE_HEADER, ProfileId};
+use quantrule_api::{ErrorCode, PROFILE_HEADER, ProfileId};
 use quantrule_runtime::client::ClientError;
+pub(crate) use quantrule_runtime::http::{ApiFailure, failure};
 use quantrule_runtime::request_id::{
     REQUEST_ID_HEADER, TRACEPARENT_HEADER, is_valid_request_id, parse_traceparent,
 };
 
 use super::AppState;
-
-/// A failed request: a status and the shared envelope.
-pub(crate) type ApiFailure = (StatusCode, Json<ErrorEnvelope>);
-
-pub(crate) fn failure(code: ErrorCode, message: impl Into<String>) -> ApiFailure {
-    let status = StatusCode::from_u16(code.status()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
-    (status, Json(ErrorEnvelope::of(code, message)))
-}
 
 /// Map a service client failure onto the public envelope.
 ///

@@ -17,14 +17,15 @@ use axum::extract::{Json, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, post};
 use quantrule_api::{
-    Digest, ErrorCode, ErrorEnvelope, EventBatch, EventRecord, HealthReport, ModelComputeRequest,
-    ModelObject, PROFILE_HEADER, ProfileId, VersionInfo,
+    Digest, ErrorCode, EventBatch, EventRecord, HealthReport, ModelComputeRequest, ModelObject,
+    ProfileId, VersionInfo,
 };
 use quantrule_app::config::RunConfig;
 use quantrule_app::pack::{ContentReference, MemoryReferences, ReferenceKind};
 use quantrule_data::Timeframe;
 use quantrule_model::input::MarketStateConfig;
 use quantrule_runtime::client::{ClientError, DataClient};
+use quantrule_runtime::http::{ApiFailure, failure, request_profile};
 use quantrule_service_api::{ConfigBundle, ModelBundleManifest};
 use serde::Deserialize;
 
@@ -32,14 +33,6 @@ use crate::bundle::{self, BundleError};
 use crate::model::series::series;
 use crate::model::{ModelConfig, ModelError, compute_sharded, load_run_config};
 use crate::state::ModelState;
-
-/// A failed request: a status and the shared envelope.
-type ApiFailure = (StatusCode, Json<ErrorEnvelope>);
-
-fn failure(code: ErrorCode, message: impl Into<String>) -> ApiFailure {
-    let status = StatusCode::from_u16(code.status()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
-    (status, Json(ErrorEnvelope::of(code, message)))
-}
 
 /// Map a data-service client failure onto the public envelope.
 ///
@@ -159,24 +152,6 @@ async fn ready(State(state): State<Arc<ModelState>>) -> (StatusCode, Json<Health
 
 async fn version(State(state): State<Arc<ModelState>>) -> Json<VersionInfo> {
     Json(state.version.clone())
-}
-
-/// Read the injected profile header.
-///
-/// The gateway validates that the profile exists and injects the normalized
-/// value. The model service trusts that value; a direct caller cannot reach it on
-/// the published surface.
-fn request_profile(headers: &HeaderMap) -> Result<ProfileId, ApiFailure> {
-    let Some(value) = headers.get(PROFILE_HEADER) else {
-        return Err(failure(
-            ErrorCode::ProfileNotFound,
-            format!("{PROFILE_HEADER} is required"),
-        ));
-    };
-    let text = value
-        .to_str()
-        .map_err(|_| failure(ErrorCode::ProfileInvalid, "the profile header is not text"))?;
-    ProfileId::parse(text).map_err(|error| failure(ErrorCode::ProfileInvalid, error.to_string()))
 }
 
 /// The model inputs resolved from the data service and the object store.

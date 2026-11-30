@@ -64,7 +64,7 @@ cannot read a strategy, write a run, publish to the queue, or compute a model.
 | `quantrule-evidence-service` | `src/state.rs`, `src/postgres.rs`, `src/migrations.rs`, `src/leader.rs`, `src/postgres_leader.rs`, `src/postgres_finalize.rs`, `src/lineage.rs`, `src/outbox.rs`, `src/releases.rs`, `src/reconcile.rs`, `src/stage/` |
 | `quantrule-simulation-service` | `src/routes/`, `src/postgres.rs`, `src/bundle.rs` |
 | `quantrule-strategy-service` | `src/routes.rs`, `src/resolve.rs`, `src/state.rs` |
-| `quantrule-runtime` | `src/config.rs`, `src/health.rs`, `src/logging.rs`, `src/metrics.rs`, `src/request_id.rs`, `src/observability.rs`, `src/adapters/`, `src/client.rs`, `src/migrations.rs` |
+| `quantrule-runtime` | `src/config.rs`, `src/health.rs`, `src/http.rs`, `src/logging.rs`, `src/metrics.rs`, `src/request_id.rs`, `src/observability.rs`, `src/adapters/`, `src/client.rs`, `src/migrations.rs` |
 
 ## 3. Where to add a change
 

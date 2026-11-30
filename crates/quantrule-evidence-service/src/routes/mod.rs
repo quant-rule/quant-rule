@@ -19,22 +19,13 @@ use std::sync::Arc;
 use axum::Json;
 use axum::Router;
 use axum::extract::State;
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::StatusCode;
 use axum::routing::{get, post};
-use quantrule_api::{
-    ErrorCode, ErrorEnvelope, HealthReport, PROFILE_HEADER, ProfileId, VersionInfo,
-};
+use quantrule_api::{ErrorCode, HealthReport, VersionInfo};
 use quantrule_runtime::client::ClientError;
+pub(crate) use quantrule_runtime::http::{ApiFailure, failure, request_profile};
 
 use crate::state::EvidenceState;
-
-/// A failed request: a status and the shared envelope.
-pub(crate) type ApiFailure = (StatusCode, Json<ErrorEnvelope>);
-
-pub(crate) fn failure(code: ErrorCode, message: impl Into<String>) -> ApiFailure {
-    let status = StatusCode::from_u16(code.status()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
-    (status, Json(ErrorEnvelope::of(code, message)))
-}
 
 /// Map a data-service client failure onto the public envelope.
 ///
@@ -161,22 +152,4 @@ async fn ready(State(state): State<Arc<EvidenceState>>) -> (StatusCode, Json<Hea
 
 async fn version(State(state): State<Arc<EvidenceState>>) -> Json<VersionInfo> {
     Json(state.version.clone())
-}
-
-/// Read the injected profile header.
-///
-/// The gateway validates that the profile exists and injects the normalized
-/// value. Evidence trusts that value; a direct caller cannot reach it on the
-/// published surface.
-pub(crate) fn request_profile(headers: &HeaderMap) -> Result<ProfileId, ApiFailure> {
-    let Some(value) = headers.get(PROFILE_HEADER) else {
-        return Err(failure(
-            ErrorCode::ProfileNotFound,
-            format!("{PROFILE_HEADER} is required"),
-        ));
-    };
-    let text = value
-        .to_str()
-        .map_err(|_| failure(ErrorCode::ProfileInvalid, "the profile header is not text"))?;
-    ProfileId::parse(text).map_err(|error| failure(ErrorCode::ProfileInvalid, error.to_string()))
 }
