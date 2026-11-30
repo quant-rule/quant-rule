@@ -46,6 +46,15 @@ history is in Git and the pull requests.
   lists resolve their packs. Research actions stay on the selected run, a
   missing asset is not cached as immutable HTML, and a terminal progression leg
   waits for target stability before publishing stage 5.
+- The simulation check validates criteria keys, passes only when every declared
+  side survives, names its event/window/cost/control/filter, and publishes a
+  missing measurement as null; the shell gains `simulation show`.
+- A direct trend-direction flip emits the new side, a new session does not
+  compare the prior session's range, a lower Donchian touch publishes the lower
+  band, and duplicate RSI levels or EMA pairs are refused. The model registry
+  formulas and ADX availability now match the predicates.
+- Pre-fix signal artifacts can be given their missing model-stage citation with
+  the idempotent `qr-strategy --backfill-signal-refs <profile>` command.
 - A legacy run with a NULL config hash or image digest now exposes the field as
   unavailable with a reason instead of a synthetic digest.
 - `research compare` verifies each candidate and baseline artifact's byte length

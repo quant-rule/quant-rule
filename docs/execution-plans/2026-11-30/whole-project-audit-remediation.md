@@ -1,10 +1,11 @@
 # Execution Plan — 2026-11-30 Whole-Project Audit Remediation
 
-- Status: **In Progress**
+- Status: **In Review**
 - Proposed: 2026-11-30 (UTC)
 - Approved: 2026-11-30 (UTC); human approval of this plan
-- In Progress: 2026-11-30 (UTC); P0.1 triage complete; 31 findings fixed by PRs
-  #1309–#1322; P2.1 signal backfill, P6.2, P6.3, P9.1, P9.3, and P11.1 remain
+- In Progress: 2026-11-30 (UTC); P0.1 triage complete
+- In Review: 2026-11-30 (UTC); all 43 findings fixed by PRs #1309–#1327;
+  P11.1 closure is the remaining gate
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) stage 2
