@@ -814,6 +814,7 @@ services:
     environment:
       QR_BIND: "0.0.0.0:8080"
       QR_DATA_URL: "http://data:8080"
+      QR_EVIDENCE_URL: "http://evidence:8080"
       QR_IMAGE_DIGEST: "sha256:cdace4a996c06cd6142fb63eb23a52136c071d9450fe0e07f5556fc26b9edabe"
       QR_INTERNAL_ONLY: "1"
       QR_LOG_FORMAT: "json"
