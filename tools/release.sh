@@ -132,22 +132,16 @@ release: 4 staging push: push the image as staging-<commit>; inspect its digest
 release: 5 sbom: syft $SYFT_VERSION SPDX JSON from the exact staging digest
 release: 6 scan: Grype $GRYPE_VERSION plus cargo-audit $CARGO_AUDIT_VERSION; Critical and fixable High fail
 release: 7 version push: vX.Y.Z and sha-<commit> only after the scan passes; digest must equal staging
-release: 8 release: attach sbom-<tag>.spdx.json and cve-report-<tag>.json; body carries digest, hashes, signing step, fixture blocker
-release: manual: after the version image is pushed, the operator signs with the offline key:
-release:   COSIGN_PASSWORD=<vault> tools/release.sh sign ghcr.io/quant-rule/quantrule-platform@sha256:<digest> out/release sbom-<tag>.spdx.json
-release:   # writes cosign.bundle, attestation.bundle, signed-image/, and signature.json metadata
-release:   tools/release.sh verify ghcr.io/quant-rule/quantrule-platform@sha256:<digest> out/release
-release:   # offline proof: cosign verify --key cosign.pub --local-image out/release/signed-image <target>
-release:   tools/release.sh bundle ghcr.io/quant-rule/quantrule-platform@sha256:<digest> out/bundle out/release
-release: tools: cosign=$COSIGN_VERSION sha256=$COSIGN_SHA256
+release: 8 release: attach sbom-<tag>.spdx.json and cve-report-<tag>.json; body carries digest, hashes, fixture blocker
+release: signing: retired; the unsigned boundary is ADR-PC-001. The historical sign/verify/bundle subcommands remain for old records only.
 release: tools: syft=$SYFT_VERSION sha256=$SYFT_SHA256
 release: tools: grype=$GRYPE_VERSION sha256=$GRYPE_SHA256
 release: tools: skopeo image=$SKOPEO_IMAGE (bundle path)
 release: tools: registry image=$REGISTRY_IMAGE (transient offline serve)
 release: tools: cargo-audit=$CARGO_AUDIT_VERSION (crates.io)
-release: evidence: sbom-<tag>.spdx.json, cve-report-<tag>.json, Sigstore cosign.bundle + attestation.bundle, signed-image/
+release: evidence: sbom-<tag>.spdx.json, cve-report-<tag>.json; unsigned boundary (ADR-PC-001)
 release: blocker: app, minio, minio_client, and the derived Patroni pgBackRest image remain fixture digests; --release names each field (PLAT-008, HA-013)
-release: boundary: a live push, signature, SBOM, scan, and the three-VM lab are Unverified here; Real HA is a permanent non-goal
+release: boundary: a live push, SBOM, scan, and the three-VM lab are Unverified here; the image is unsigned (ADR-PC-001); Real HA is a permanent non-goal
 PLAN
 }
 fetch_verified() {

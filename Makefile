@@ -125,7 +125,7 @@ release-plan: ## Print the Docker/network-free release sequence and tool pins
 release-pin: ## Pin a release image into a descriptor (DESCRIPTOR= REF= DIGEST=)
 	@if [ -z "$(DESCRIPTOR)" ] || [ -z "$(REF)" ] || [ -z "$(DIGEST)" ]; then echo "release-pin: set DESCRIPTOR, REF, and DIGEST; the sample/lab fixture is not overwritten"; exit 2; fi
 	./tools/release.sh pin --descriptor "$(DESCRIPTOR)" --reference "$(REF)" --digest "$(DIGEST)"
-release-verify: ## Verify a signed digest locally (REF= reference@digest)
+release-verify: ## Historical signed-digest verification (REF= reference@digest; unsigned boundary ADR-PC-001)
 	@if [ -z "$(REF)" ]; then echo "release-verify: set REF to reference@sha256:..."; exit 2; fi
 	./tools/release.sh verify "$(REF)"
 

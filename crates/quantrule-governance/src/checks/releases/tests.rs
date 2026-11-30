@@ -142,13 +142,13 @@ fn a_bad_release_file_name_is_reported() {
 #[test]
 fn a_current_tag_resolves_through_the_map() {
     let root = fixture("resolve");
-    let note_path = root.join("docs/releases/2026-11-15/v1.1.0.md");
-    note(&note_path, "v1.1.0", "2026-11-15");
+    let note_path = root.join("docs/releases/2026-10-30/v0.3.0.md");
+    note(&note_path, "v0.3.0", "2026-10-30");
     write(
         &root.join("docs/releases/README.md"),
-        &readme(r#"{"v1.0.0": "2026-11-15/v1.1.0.md"}"#, &["v1.0.0"]),
+        &readme(r#"{"v0.2.0": "2026-10-30/v0.3.0.md"}"#, &["v0.2.0"]),
     );
-    assert_eq!(resolve(&root, "v1.0.0").expect("resolved"), note_path);
+    assert_eq!(resolve(&root, "v0.2.0").expect("resolved"), note_path);
     fs::remove_dir_all(&root).expect("cleanup");
 }
 
