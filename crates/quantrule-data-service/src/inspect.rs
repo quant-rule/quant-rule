@@ -261,6 +261,31 @@ mod tests {
     }
 
     #[test]
+    fn a_whole_bucket_gap_is_published() {
+        let mut text = String::from("date,open,high,low,close,volume\n");
+        for offset in [0, 1, 2, 3, 4, 15, 16, 17, 18, 19] {
+            let open = 100.0 + offset as f64;
+            text.push_str(&format!(
+                "2024-01-01 00:{offset:02}:00+00:00,{open},{},{},{},10\n",
+                open + 1.0,
+                open - 1.0,
+                open + 0.5
+            ));
+        }
+        let dataset = ingest("gap.csv", text.as_bytes()).expect("ingest");
+        let inspection = inspect(&dataset.content).expect("inspect");
+        let m5 = inspection
+            .timeframes
+            .iter()
+            .find(|coverage| coverage.timeframe.code() == "5m")
+            .expect("m5");
+        assert_eq!(m5.bars, 2);
+        assert_eq!(m5.partial_buckets, 0);
+        assert_eq!(m5.gaps, 1);
+        assert_eq!(m5.missing, 2);
+    }
+
+    #[test]
     fn an_empty_object_is_refused() {
         assert_eq!(inspect(b""), Err(InspectError::Empty));
     }

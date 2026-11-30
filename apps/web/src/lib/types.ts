@@ -197,6 +197,8 @@ export interface TimeframeBars {
   timeframe: string;
   bars: number;
   partial_buckets: number;
+  gaps: number;
+  missing: number;
   first_bar: number | null;
   last_bar: number | null;
 }

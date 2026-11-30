@@ -299,8 +299,8 @@ const COMMANDS: &[CommandHelp] = &[
     CommandHelp {
         name: "inspect timeframes",
         usage: "inspect timeframes <data_version>",
-        summary: "Read a dataset's complete bars and partial buckets per timeframe.",
-        output: "one line per timeframe: code, bars, partial_buckets, first_bar, last_bar",
+        summary: "Read a dataset's complete bars, gaps, and partial buckets per timeframe.",
+        output: "one line per timeframe: code, bars, partial_buckets, gaps, missing, first_bar, last_bar",
         notes: &["The ladder is built by the data service and cached by content."],
     },
     CommandHelp {

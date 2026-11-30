@@ -92,12 +92,14 @@ impl std::fmt::Display for IngestError {
             Self::NotUtf8 => formatter.write_str("the upload is not UTF-8"),
             Self::NoCandles => formatter.write_str("the upload holds no candles"),
             Self::Io(message) => write!(formatter, "the upload could not be read: {message}"),
-            Self::BadFields { line } => {
-                write!(formatter, "line {line} does not have five or six fields")
-            }
-            Self::BadHeader { line } => {
-                write!(formatter, "line {line} is not the expected OHLCV header")
-            }
+            Self::BadFields { line } => write!(
+                formatter,
+                "line {line} does not have five or six fields; expected timestamp,open,high,low,close[,volume]"
+            ),
+            Self::BadHeader { line } => write!(
+                formatter,
+                "line {line} is not the expected OHLCV header; expected date|timestamp|time,open,high,low,close[,volume]"
+            ),
             Self::UnexpectedHeader { line } => {
                 write!(formatter, "line {line} is a header after the data started")
             }

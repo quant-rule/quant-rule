@@ -14,10 +14,12 @@ pub(crate) fn timeframes(
     for timeframe in &inspection.timeframes {
         writeln!(
             writer,
-            "{}: bars={} partial_buckets={} first_bar={} last_bar={}",
+            "{}: bars={} partial_buckets={} gaps={} missing={} first_bar={} last_bar={}",
             timeframe.timeframe,
             timeframe.bars,
             timeframe.partial_buckets,
+            timeframe.gaps,
+            timeframe.missing,
             optional_number(timeframe.first_bar),
             optional_number(timeframe.last_bar)
         )?;

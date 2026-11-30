@@ -148,6 +148,8 @@
           <th>Timeframe</th>
           <th>Bars</th>
           <th>Partial buckets</th>
+          <th>Gaps</th>
+          <th>Missing buckets</th>
           <th>First bar</th>
           <th>Last bar</th>
         </tr>
@@ -158,6 +160,8 @@
             <td class="mono">{row.timeframe}</td>
             <td>{row.bars}</td>
             <td>{row.partial_buckets}</td>
+            <td>{row.gaps}</td>
+            <td>{row.missing}</td>
             <td class="mono">{row.first_bar ?? "—"}</td>
             <td class="mono">{row.last_bar ?? "—"}</td>
           </tr>

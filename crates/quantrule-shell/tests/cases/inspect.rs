@@ -23,9 +23,9 @@ fn inspect_candles_and_timeframes_print_coverage() {
         stdout(&timeframes),
         format!(
             "data_version: {}\ntimeframes: 3\n\
-             1m: bars=3 partial_buckets=0 first_bar=1704067200 last_bar=1704067320\n\
-             5m: bars=1 partial_buckets=1 first_bar=1704067200 last_bar=1704067200\n\
-             15m: bars=0 partial_buckets=1 first_bar=- last_bar=-\n",
+             1m: bars=3 partial_buckets=0 gaps=0 missing=0 first_bar=1704067200 last_bar=1704067320\n\
+             5m: bars=1 partial_buckets=1 gaps=0 missing=0 first_bar=1704067200 last_bar=1704067200\n\
+             15m: bars=0 partial_buckets=1 gaps=0 missing=0 first_bar=- last_bar=-\n",
             data_version()
         )
     );

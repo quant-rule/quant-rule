@@ -201,6 +201,8 @@
         "timeframe": "1m",
         "bars": 3,
         "partial_buckets": 0,
+          "gaps": 0,
+          "missing": 0,
         "first_bar": 1704067200,
         "last_bar": 1704067320
       },
@@ -208,6 +210,8 @@
         "timeframe": "5m",
         "bars": 1,
         "partial_buckets": 1,
+          "gaps": 0,
+          "missing": 0,
         "first_bar": 1704067200,
         "last_bar": 1704067200
       },
@@ -215,6 +219,8 @@
         "timeframe": "15m",
         "bars": 0,
         "partial_buckets": 1,
+          "gaps": 0,
+          "missing": 0,
         "first_bar": null,
         "last_bar": null
       }

@@ -88,8 +88,34 @@ pub(super) async fn inspect_candles(
     headers: HeaderMap,
     query: Result<Query<InspectQuery>, QueryRejection>,
 ) -> Result<Json<DatasetSummary>, ApiFailure> {
-    let (record, _inspection) = load_inspection(&state, &headers, query).await?;
-    Ok(Json(record.summary))
+    let (record, inspection) = load_inspection(&state, &headers, query).await?;
+    let summary = &record.summary;
+    if summary.candles != inspection.candles
+        || summary.first_bar != inspection.first_bar
+        || summary.last_bar != inspection.last_bar
+    {
+        return Err(failure(
+            ErrorCode::DatasetInvalid,
+            format!(
+                "the catalog counts (candles {}, first {}, last {}) disagree with the stored bytes (candles {}, first {}, last {})",
+                summary.candles,
+                summary.first_bar,
+                summary.last_bar,
+                inspection.candles,
+                inspection.first_bar,
+                inspection.last_bar
+            ),
+        ));
+    }
+    Ok(Json(DatasetSummary {
+        data_version: summary.data_version.clone(),
+        name: summary.name.clone(),
+        candles: inspection.candles,
+        first_bar: inspection.first_bar,
+        last_bar: inspection.last_bar,
+        bytes: summary.bytes,
+        archived_at: summary.archived_at.clone(),
+    }))
 }
 
 pub(super) async fn inspect_timeframes(
@@ -105,6 +131,8 @@ pub(super) async fn inspect_timeframes(
             timeframe: coverage.timeframe.code().to_owned(),
             bars: coverage.bars,
             partial_buckets: coverage.partial_buckets,
+            gaps: coverage.gaps,
+            missing: coverage.missing,
             first_bar: coverage
                 .first_bar
                 .and_then(|value| u64::try_from(value).ok()),
