@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import { saveArtifact } from "./artifacts";
+  import StageFilters from "./StageFilters.svelte";
   import { downloadStageArtifact, stageShortId } from "./stage";
   import {
     cancel,
@@ -25,9 +26,19 @@
   let saved = $state<string | null>(null);
   let busy = $state(false);
   let bar = $state(0);
+  let status = $state<"" | StageState>("");
+  let limit = $state(100);
+
+  function loadFor(): Promise<void> {
+    return load({
+      kind: "strategy",
+      ...(status === "" ? {} : { status }),
+      limit,
+    });
+  }
 
   onMount(() => {
-    void load();
+    void loadFor();
   });
 
   function stateBadge(state: StageState): string {
@@ -52,6 +63,7 @@
     }
     submitting = true;
     await submitStrategy(modelArtifact.trim(), configId.trim());
+    await loadFor();
     submitting = false;
   }
 
@@ -97,14 +109,31 @@
     }
     await explain(view.detail.stage_run_id, bar);
   }
+
+  function openTime(value: number | undefined): string {
+    if (value === undefined || !Number.isFinite(value)) {
+      return "—";
+    }
+    return new Date(value * 1_000).toISOString().replace("T", " ").replace(".000Z", "Z");
+  }
+
+  function evidenceCount(value: unknown): string {
+    return Array.isArray(value) ? String(value.length) : "—";
+  }
+
+  function evidenceText(value: unknown): string {
+    return value === undefined || value === null ? "none" : JSON.stringify(value);
+  }
 </script>
 
 <section class="stack">
   <div class="row">
     <h2>Strategy stage</h2>
     <span class="badge warn">diagnostic · not evidence</span>
-    <button onclick={() => void load()} disabled={view.loading}>Refresh</button>
+    <button onclick={() => void loadFor()} disabled={view.loading}>Refresh</button>
   </div>
+
+  <StageFilters bind:status bind:limit busy={view.loading} apply={() => void loadFor()} />
   <p class="muted small">
     The standalone strategy simulates its own position. It never reads execution
     feedback, fills, cash, P&amp;L, exposure, or drawdown.
@@ -169,6 +198,19 @@
           <div class="notice error" role="alert">{view.detail.error}</div>
         {/if}
 
+        <h4>Input</h4>
+        <table>
+          <tbody>
+            {#if view.detail.input.kind === "data_version"}
+              <tr><th>Data version</th><td class="mono">{view.detail.input.data_version}</td></tr>
+            {:else if view.detail.input.kind === "model_artifact"}
+              <tr><th>Model artifact</th><td class="mono">{view.detail.input.model_artifact_id}</td></tr>
+            {:else}
+              <tr><th>Decisions artifact</th><td class="mono">{view.detail.input.decisions_artifact_id}</td></tr>
+            {/if}
+          </tbody>
+        </table>
+
         <h4>Provenance</h4>
         <table>
           <tbody>
@@ -226,20 +268,29 @@
             <table data-testid="strategy-decisions">
               <thead>
                 <tr>
-                  <th>Bar</th><th>Decision</th><th>Side</th><th>Reason</th>
-                  <th>Before</th><th>After</th><th>ATR 14</th>
+                  <th>Bar</th><th>Timeframe (s)</th><th>Open (UTC)</th>
+                  <th>Decision</th><th>Side</th><th>Reason</th>
+                  <th>Before</th><th>After</th><th>ATR 14</th><th>Evidence</th>
                 </tr>
               </thead>
               <tbody>
                 {#each view.decisions as decision (decision.bar_index)}
                   <tr>
                     <td class="mono">{decision.bar_index}</td>
+                    <td class="mono">{decision.timeframe_secs ?? "—"}</td>
+                    <td class="mono">{openTime(decision.open_time)}</td>
                     <td>{decision.decision}</td>
                     <td>{decision.side ?? "none"}</td>
                     <td>{decision.reason ?? "none"}</td>
                     <td>{decision.position_before}</td>
                     <td>{decision.position_after}</td>
                     <td>{decision.atr14 ?? "none"}</td>
+                    <td>
+                      <details>
+                        <summary>{evidenceCount(decision.evidence)}</summary>
+                        <pre class="mono evidence">{evidenceText(decision.evidence)}</pre>
+                      </details>
+                    </td>
                   </tr>
                 {/each}
               </tbody>
@@ -260,12 +311,16 @@
             <table>
               <tbody>
                 <tr><th>Bar</th><td>{view.explain.bar_index}</td></tr>
+                <tr><th>Timeframe (s)</th><td>{view.explain.timeframe_secs ?? "—"}</td></tr>
+                <tr><th>Open (UTC)</th><td>{openTime(view.explain.open_time)}</td></tr>
                 <tr><th>Decision</th><td>{view.explain.decision}</td></tr>
                 <tr><th>Side</th><td>{view.explain.side ?? "none"}</td></tr>
                 <tr><th>Reason</th><td>{view.explain.reason ?? "none"}</td></tr>
+                <tr><th>Intent</th><td class="mono">{evidenceText(view.explain.intent)}</td></tr>
                 <tr><th>Position before</th><td>{view.explain.position_before}</td></tr>
                 <tr><th>Position after</th><td>{view.explain.position_after}</td></tr>
                 <tr><th>ATR 14</th><td>{view.explain.atr14 ?? "none"}</td></tr>
+                <tr><th>Evidence</th><td class="mono">{evidenceText(view.explain.evidence)}</td></tr>
               </tbody>
             </table>
           {/if}
@@ -306,6 +361,7 @@
   section { max-width: 80rem; gap: 0.8rem; }
   form { flex-wrap: wrap; }
   table { width: 100%; }
+  .evidence { margin: 0; max-width: 28rem; white-space: pre-wrap; font-size: 0.75rem; }
   .link {
     background: transparent;
     border: none;

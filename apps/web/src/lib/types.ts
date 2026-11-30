@@ -314,6 +314,7 @@ export interface StageDecision {
   timeframe_secs: number;
   bar_index: number;
   open_time: number;
+  evidence?: unknown;
   available_bar_index: number;
   position_before: "flat" | "long" | "short";
   position_after: "flat" | "long" | "short";

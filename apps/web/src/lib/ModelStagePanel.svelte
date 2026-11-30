@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { errorText } from "./api";
+  import StageFilters from "./StageFilters.svelte";
   import { downloadStageArtifact, stageShortId } from "./stage";
   import { saveArtifact } from "./artifacts";
   import {
@@ -25,9 +26,19 @@
   let saved = $state<string | null>(null);
   let busy = $state(false);
   let timeframe = $state("5m");
+  let status = $state<"" | StageState>("");
+  let limit = $state(100);
+
+  function loadFor(): Promise<void> {
+    return load({
+      kind: "model",
+      ...(status === "" ? {} : { status }),
+      limit,
+    });
+  }
 
   onMount(() => {
-    void load();
+    void loadFor();
   });
 
   function stateBadge(state: StageState): string {
@@ -52,6 +63,7 @@
     }
     submitting = true;
     await submit(dataVersion.trim(), configId.trim());
+    await loadFor();
     submitting = false;
   }
 
@@ -104,8 +116,10 @@
   <div class="row">
     <h2>Model stage</h2>
     <span class="badge">{rows.length} total</span>
-    <button onclick={() => void load()} disabled={view.loading}>Refresh</button>
+    <button onclick={() => void loadFor()} disabled={view.loading}>Refresh</button>
   </div>
+
+  <StageFilters bind:status bind:limit busy={view.loading} apply={() => void loadFor()} />
 
   <form class="row" data-testid="stage-submit" onsubmit={(event) => void run(event)}>
     <input
@@ -162,6 +176,19 @@
         {#if view.detail.error}
           <div class="notice error" role="alert">{view.detail.error}</div>
         {/if}
+
+        <h4>Input</h4>
+        <table>
+          <tbody>
+            {#if view.detail.input.kind === "data_version"}
+              <tr><th>Data version</th><td class="mono">{view.detail.input.data_version}</td></tr>
+            {:else if view.detail.input.kind === "model_artifact"}
+              <tr><th>Model artifact</th><td class="mono">{view.detail.input.model_artifact_id}</td></tr>
+            {:else}
+              <tr><th>Decisions artifact</th><td class="mono">{view.detail.input.decisions_artifact_id}</td></tr>
+            {/if}
+          </tbody>
+        </table>
 
         <h4>Provenance</h4>
         <table>

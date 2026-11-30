@@ -31,6 +31,8 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The Workbench shows each stage input, the strategy timeframe/open time,
+  intent, and evidence, and server-side stage status and limit filters.
 - Client parity is enforced by one machine-readable client-surface contract and
   a read-only governance checker. The fixture names every command, option,
   gateway route, output, and browser control; explicit waivers name the
