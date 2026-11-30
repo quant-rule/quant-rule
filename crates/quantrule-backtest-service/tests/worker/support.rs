@@ -343,6 +343,7 @@ pub async fn fixture() -> Fixture {
         objects: Arc::new(objects.clone()),
         queue: Arc::new(queue.clone()),
         holder: "test-worker".to_owned(),
+        image_digest: None,
     };
     Fixture {
         services,
@@ -436,6 +437,7 @@ pub fn services_with_manifest_failure(fixture: &Fixture) -> WorkerServices {
         }),
         queue: Arc::clone(&fixture.services.queue),
         holder: "test-worker".to_owned(),
+        image_digest: None,
     }
 }
 
@@ -450,6 +452,7 @@ pub fn services_with_put_failure(fixture: &Fixture) -> WorkerServices {
         }),
         queue: Arc::clone(&fixture.services.queue),
         holder: "test-worker".to_owned(),
+        image_digest: None,
     }
 }
 
@@ -546,6 +549,7 @@ pub fn services_with_stop_after(fixture: &Fixture, allowed: usize) -> WorkerServ
         }),
         queue: Arc::clone(&fixture.services.queue),
         holder: "test-worker".to_owned(),
+        image_digest: None,
     }
 }
 
@@ -884,5 +888,6 @@ pub fn services_with(
         objects: Arc::clone(&fixture.services.objects),
         queue: Arc::clone(&fixture.services.queue),
         holder: "test-worker".to_owned(),
+        image_digest: None,
     }
 }

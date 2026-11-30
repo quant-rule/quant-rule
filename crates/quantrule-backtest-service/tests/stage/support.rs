@@ -117,6 +117,7 @@ impl Fixture {
             objects: Arc::new(objects.clone()),
             queue: Arc::new(queue.clone()),
             holder: "stage-worker-test".to_owned(),
+            image_digest: None,
         };
         Self {
             evidence,
@@ -247,6 +248,7 @@ pub fn services_with_manifest_failure(fixture: &Fixture) -> StageWorkerServices 
         }),
         queue: Arc::clone(&fixture.services.queue),
         holder: "stage-worker-test".to_owned(),
+        image_digest: None,
     }
 }
 

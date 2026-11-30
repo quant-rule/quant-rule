@@ -59,6 +59,26 @@ async fn a_queued_run_computes_artifacts_and_digest() {
 }
 
 #[tokio::test]
+async fn a_different_image_does_not_execute_the_run() {
+    let mut fixture = fixture().await;
+    fixture.services.image_digest = Some(Digest::sha256(b"another-image"));
+    assert_eq!(
+        process(fixture.run_id.clone(), None, &fixture.services)
+            .await
+            .expect("process"),
+        ProcessOutcome::Skipped
+    );
+    let record = fixture
+        .runs
+        .get_any(fixture.run_id.clone())
+        .await
+        .expect("get")
+        .expect("record");
+    assert!(record.artifacts.is_empty());
+    assert_eq!(fixture.model.calls(), 0);
+}
+
+#[tokio::test]
 async fn a_second_delivery_does_not_execute_again() {
     let fixture = fixture().await;
     assert_eq!(

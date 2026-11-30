@@ -84,6 +84,8 @@ pub struct WorkerServices {
     pub queue: Arc<dyn Queue>,
     /// The worker identity recorded in the run lease.
     pub holder: String,
+    /// The worker build's image digest, when the process has one.
+    pub image_digest: Option<Digest>,
 }
 
 /// Process one `run.requested` run id.
@@ -132,6 +134,20 @@ pub async fn process(
             .await;
         }
     };
+    if let Some(expected) = services.image_digest.as_ref()
+        && record.image_digest != *expected
+    {
+        // The claim is already taken; do not execute a different build and do
+        // not heartbeat the lease. The outbox re-arms the run after the lease
+        // expires, so a worker with the recorded image can take it.
+        tracing::warn!(
+            %run_id,
+            expected = %expected,
+            recorded = %record.image_digest,
+            "the worker image does not match the run; leaving it for a matching worker"
+        );
+        return Ok(ProcessOutcome::Skipped);
+    }
     let attempts = record.attempts;
     let term = record.lease_term;
     let lease = LeaseHeartbeat::start(
