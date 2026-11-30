@@ -12,22 +12,13 @@ use axum::extract::rejection::JsonRejection;
 use axum::extract::{Json, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::{get, post};
-use quantrule_api::{
-    ErrorCode, ErrorEnvelope, HealthReport, PROFILE_HEADER, ProfileId, VersionInfo,
-};
+use quantrule_api::{ErrorCode, HealthReport, VersionInfo};
+use quantrule_runtime::http::{ApiFailure, failure, request_profile};
 use quantrule_service_api::{SignalRequest, SignalResponse};
 
 use crate::error::SignalServiceError;
 use crate::resolve;
 use crate::state::StrategyState;
-
-/// A failed request: a status and the shared envelope.
-type ApiFailure = (StatusCode, Json<ErrorEnvelope>);
-
-fn failure(code: ErrorCode, message: impl Into<String>) -> ApiFailure {
-    let status = StatusCode::from_u16(code.status()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
-    (status, Json(ErrorEnvelope::of(code, message)))
-}
 
 fn signal_failure(error: SignalServiceError) -> ApiFailure {
     match error {
@@ -83,20 +74,6 @@ async fn ready(State(state): State<Arc<StrategyState>>) -> (StatusCode, Json<Hea
 
 async fn version(State(state): State<Arc<StrategyState>>) -> Json<VersionInfo> {
     Json(state.version.clone())
-}
-
-/// Read the injected profile header.
-fn request_profile(headers: &HeaderMap) -> Result<ProfileId, ApiFailure> {
-    let Some(value) = headers.get(PROFILE_HEADER) else {
-        return Err(failure(
-            ErrorCode::ProfileNotFound,
-            format!("{PROFILE_HEADER} is required"),
-        ));
-    };
-    let text = value
-        .to_str()
-        .map_err(|_| failure(ErrorCode::ProfileInvalid, "the profile header is not text"))?;
-    ProfileId::parse(text).map_err(|error| failure(ErrorCode::ProfileInvalid, error.to_string()))
 }
 
 /// Compute and publish one signal artifact.
