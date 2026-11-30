@@ -18,14 +18,16 @@ use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::IntoResponse;
 use quantrule_api::{
-    DatasetReferenceKind, Digest, ErrorCode, StageArtifact, StageInput, StageKind, StageProvenance,
-    StageRunDetail, StageRunSummary, StageState, StageSubmitResponse,
+    DatasetReferenceKind, Digest, ErrorCode, ProfileId, StageArtifact, StageInput, StageKind,
+    StageProvenance, StageRunDetail, StageRunSummary, StageState, StageSubmitResponse,
 };
+use quantrule_runtime::client::DataClient;
 use quantrule_runtime::clock;
 use quantrule_runtime::queue::ROUTING_STAGE_CANCELLED;
 use quantrule_service_api::{NewStageRun, StageManifest};
 use serde::Deserialize;
 
+use crate::releases::ReferenceReleaseLog;
 use crate::routes::runs::{artifact_content_type, check_artifact_name, model_version};
 use crate::routes::{ApiFailure, data_failure, failure, request_profile};
 use crate::runs::DatasetReferenceRelease;
@@ -130,6 +132,67 @@ async fn validate_dataset(
             ErrorCode::DatasetNotFound,
             format!("dataset {data_version} is unknown"),
         )),
+    }
+}
+
+/// Release a failed stage submission's dataset reference only when no stage
+/// row owns it.
+///
+/// The stage store can commit the row and then fail its post-commit read. A
+/// pre-row failure has no row and must release the reference; a committed row
+/// must keep it. An unreadable store keeps the reference: a leak blocks an
+/// erase, while deleting a live stage's reference loses its dataset input.
+async fn release_unowned_stage(
+    stages: &dyn StageStore,
+    data: &dyn DataClient,
+    releases: Option<&dyn ReferenceReleaseLog>,
+    profile: &ProfileId,
+    stage_run_id: &str,
+    data_version: &Digest,
+) {
+    match stages.get(profile.clone(), stage_run_id.to_owned()).await {
+        Ok(None) => {}
+        Ok(Some(_)) => {
+            tracing::warn!(
+                stage_run_id,
+                "the failed submission already owns a stage; keeping its dataset reference"
+            );
+            return;
+        }
+        Err(error) => {
+            tracing::warn!(
+                stage_run_id,
+                %error,
+                "the failed submission's stage could not be read; keeping its dataset reference"
+            );
+            return;
+        }
+    }
+    let reference_id = format!("stage:{stage_run_id}");
+    if let Some(releases) = releases {
+        let release = DatasetReferenceRelease {
+            profile: profile.clone(),
+            data_version: data_version.clone(),
+            reference_id: reference_id.clone(),
+            kind: DatasetReferenceKind::Stage,
+        };
+        if let Err(error) = releases.record(release).await {
+            tracing::warn!(
+                stage_run_id,
+                %error,
+                "the failed stage submission's release was not recorded"
+            );
+        }
+    }
+    if let Err(error) = data
+        .release_dataset_reference(profile.clone(), data_version.clone(), reference_id)
+        .await
+    {
+        tracing::warn!(
+            stage_run_id,
+            %error,
+            "the failed stage submission's dataset reference was not released"
+        );
     }
 }
 
@@ -345,39 +408,44 @@ pub(crate) async fn submit_stage(
             "no data service is configured",
         )
     })?;
-    let reference_id = format!("stage:{}", run.stage_run_id);
+    let stage_run_id = run.stage_run_id.to_string();
+    let reference_id = format!("stage:{stage_run_id}");
     let data_version = run.provenance.data_version.clone();
     // The dataset reference is registered before the stage row exists. A crash
     // between the two leaves a blocking reference, not an unprotected dataset;
     // the reconciler registers any row whose reference is missing.
-    data.register_dataset_reference(
-        profile.clone(),
-        data_version.clone(),
-        reference_id.clone(),
-        DatasetReferenceKind::Stage,
-    )
-    .await
-    .map_err(data_failure)?;
+    if let Err(error) = data
+        .register_dataset_reference(
+            profile.clone(),
+            data_version.clone(),
+            reference_id.clone(),
+            DatasetReferenceKind::Stage,
+        )
+        .await
+    {
+        release_unowned_stage(
+            stages.as_ref(),
+            data.as_ref(),
+            state.releases.as_ref().map(Arc::as_ref),
+            &profile,
+            &stage_run_id,
+            &data_version,
+        )
+        .await;
+        return Err(data_failure(error));
+    }
     let outcome = match stages.create(profile.clone(), run).await {
         Ok(outcome) => outcome,
         Err(error) => {
-            let release = DatasetReferenceRelease {
-                profile: profile.clone(),
-                data_version: data_version.clone(),
-                reference_id: reference_id.clone(),
-                kind: DatasetReferenceKind::Stage,
-            };
-            if let Some(releases) = state.releases.as_ref()
-                && let Err(log) = releases.record(release).await
-            {
-                tracing::warn!(%log, "the failed stage submission's release was not recorded");
-            }
-            if let Err(release) = data
-                .release_dataset_reference(profile, data_version, reference_id)
-                .await
-            {
-                tracing::warn!(%release, "stage submission failed and its dataset reference was not released");
-            }
+            release_unowned_stage(
+                stages.as_ref(),
+                data.as_ref(),
+                state.releases.as_ref().map(Arc::as_ref),
+                &profile,
+                &stage_run_id,
+                &data_version,
+            )
+            .await;
             return Err(failure(ErrorCode::Internal, error.to_string()));
         }
     };
