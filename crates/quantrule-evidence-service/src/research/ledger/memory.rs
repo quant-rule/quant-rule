@@ -10,6 +10,7 @@ use quantrule_api::{
 };
 use quantrule_runtime::adapters::BoxFuture;
 
+use super::access::{access_key, same_identity};
 use super::store::{
     CreateOutcome, DecisionWrite, ImprovementStore, ImprovementStoreError, ResearchArchiveOutcome,
     ResearchDatasetReference, ResearchEraseOutcome, ResearchEraseReceipt, validate_baseline,
@@ -30,6 +31,8 @@ struct MemoryState {
     archived: BTreeMap<(String, String), String>,
     sequences: BTreeMap<(String, String, String), u32>,
     tombstones: BTreeSet<(String, String)>,
+    accesses: BTreeMap<(String, String, String), Vec<(u32, String)>>,
+    resets: BTreeMap<(String, String, String), BTreeSet<u32>>,
 }
 
 fn lock(
@@ -60,9 +63,68 @@ impl ImprovementStore for MemoryImprovementStore {
                 }
                 return Err(ImprovementStoreError::id_conflict());
             }
+            let access = access_key(&manifest);
+            if access.is_some()
+                && let Some(existing) = state
+                    .runs
+                    .values()
+                    .find(|record| same_identity(&record.manifest, &manifest))
+            {
+                return Ok(CreateOutcome::Existing(existing.clone()));
+            }
+            if let Some(access) = access {
+                let access = (
+                    profile.as_str().to_owned(),
+                    manifest.partition.as_str().to_owned(),
+                    access,
+                );
+                let next = state
+                    .accesses
+                    .get(&access)
+                    .and_then(|rows| rows.last())
+                    .map_or(1, |(index, _)| index + 1);
+                let allowed = state
+                    .resets
+                    .get(&access)
+                    .and_then(|indices| indices.last())
+                    .copied()
+                    .unwrap_or(0);
+                if next > 1 && allowed < next {
+                    return Err(ImprovementStoreError(format!(
+                        "the {} access is already used; a NewHypothesis decision must authorize another",
+                        manifest.partition.as_str()
+                    )));
+                }
+                state
+                    .accesses
+                    .entry(access)
+                    .or_default()
+                    .push((next, manifest.improvement_id.clone()));
+            }
             let detail = detail(&manifest, created_at);
             state.runs.insert(key, detail.clone());
             Ok(CreateOutcome::Created(detail))
+        })
+    }
+
+    fn find_rerun(
+        &self,
+        profile: ProfileId,
+        manifest: ImprovementManifest,
+    ) -> BoxFuture<Result<Option<ImprovementRunDetail>, ImprovementStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            if access_key(&manifest).is_none() {
+                return Ok(None);
+            }
+            let state = lock(&inner)?;
+            Ok(state
+                .runs
+                .iter()
+                .find(|((owner, _), record)| {
+                    owner == profile.as_str() && same_identity(&record.manifest, &manifest)
+                })
+                .map(|(_, record)| record.clone()))
         })
     }
 
@@ -247,6 +309,35 @@ impl ImprovementStore for MemoryImprovementStore {
                     ),
                     invalidation,
                 );
+            }
+            let manifest = state
+                .runs
+                .get(&key)
+                .ok_or_else(|| {
+                    ImprovementStoreError("the improvement record is unknown".to_owned())
+                })?
+                .manifest
+                .clone();
+            if decision == ImprovementDecision::NewHypothesis
+                && let Some(access) = access_key(&manifest)
+            {
+                let access = (
+                    profile.as_str().to_owned(),
+                    manifest.partition.as_str().to_owned(),
+                    access,
+                );
+                let consumed = state
+                    .accesses
+                    .get(&access)
+                    .is_some_and(|rows| rows.iter().any(|(_, id)| id == &key.1));
+                if consumed {
+                    let next = state
+                        .accesses
+                        .get(&access)
+                        .and_then(|rows| rows.last())
+                        .map_or(1, |(index, _)| index + 1);
+                    state.resets.entry(access).or_default().insert(next);
+                }
             }
             Ok(record)
         })

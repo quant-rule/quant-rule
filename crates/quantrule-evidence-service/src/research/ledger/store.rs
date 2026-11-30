@@ -130,6 +130,17 @@ pub trait ImprovementStore: Send + Sync {
         created_at: String,
     ) -> BoxFuture<Result<CreateOutcome, ImprovementStoreError>>;
 
+    /// Find a pre-registration with the same identity, apart from its id and
+    /// creation time.
+    ///
+    /// A byte-identical determinism rerun returns the first record and does not
+    /// consume another validation or holdout access.
+    fn find_rerun(
+        &self,
+        profile: ProfileId,
+        manifest: ImprovementManifest,
+    ) -> BoxFuture<Result<Option<ImprovementRunDetail>, ImprovementStoreError>>;
+
     /// Allocate the next two-digit sequence for a tier and date.
     ///
     /// The allocation is atomic and monotonic per profile, tier, and date. A

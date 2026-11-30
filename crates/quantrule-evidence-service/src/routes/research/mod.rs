@@ -17,6 +17,7 @@ use axum::routing::{get, post};
 use quantrule_api::{
     BaselineRecord, Digest, ErrorCode, ImprovementManifest, ImprovementPartition,
     ImprovementRunDetail, ImprovementRunState, ImprovementTier, ProfileId, RunId, RunState,
+    date_to_epoch,
 };
 use quantrule_runtime::clock;
 use quantrule_service_api::{ConfigBundle, DatasetObject, RunRecord};
@@ -309,10 +310,6 @@ pub(super) async fn ensure_partition_window(
     {
         return Err(outside(to));
     }
-    if from.is_some() && to.is_some() {
-        return Ok(());
-    }
-
     let data = state.data.as_ref().ok_or_else(|| {
         failure(
             ErrorCode::ServiceUnavailable,
@@ -346,6 +343,22 @@ pub(super) async fn ensure_partition_window(
                 "the dataset ends after the {} partition {partition_to}",
                 partition.as_str()
             ),
+        ));
+    }
+    if let Some(from) = from
+        && dataset.first_bar > date_to_epoch(from)
+    {
+        return Err(failure(
+            ErrorCode::ResearchInvalid,
+            format!("the dataset starts after the declared data window {from}"),
+        ));
+    }
+    if let Some(to) = to
+        && dataset.last_bar < date_to_epoch(to)
+    {
+        return Err(failure(
+            ErrorCode::ResearchInvalid,
+            format!("the dataset ends before the declared data window {to}"),
         ));
     }
     Ok(())
