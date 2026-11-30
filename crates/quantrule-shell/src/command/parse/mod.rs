@@ -285,6 +285,14 @@ fn parse_command(rest: &[String]) -> Result<Command, ParseError> {
             let line = usage("health");
             no_arguments(args, line.as_str()).map(|()| Command::Health)
         }
+        "version" => {
+            let line = usage("version");
+            no_arguments(args, line.as_str()).map(|()| Command::Version)
+        }
+        "operations" => {
+            let line = usage("operations");
+            no_arguments(args, line.as_str()).map(|()| Command::Operations)
+        }
         "dataset" => parse_dataset(args),
         "config" => parse_config(args),
         "run" => parse_run(args),

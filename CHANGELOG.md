@@ -18,6 +18,11 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Added
+
+- The shell exposes `version` and `operations`, matching the browser version
+  report and retention screen. The shared parity view grows to 64 commands.
+
 ### Changed
 
 - Client parity is enforced by one machine-readable client-surface contract and

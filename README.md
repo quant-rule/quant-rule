@@ -227,6 +227,8 @@ browser control for every command; the table below is the command index.
 | Command | Family | Purpose |
 |---|---|---|
 | `health` | Gateway | Read the service states, queue depth, and worker count |
+| `version` | Gateway | Read product, API, image digest, and contract versions |
+| `operations` | Gateway | Read stage retention and the last cleanup |
 | `dataset list` | Catalog | List datasets with coverage |
 | `dataset show` | Catalog | Read one dataset record |
 | `dataset upload` | Catalog | Upload a CSV and print its `data_version` |

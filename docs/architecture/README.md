@@ -80,7 +80,7 @@ repeating a status.
 | [`operations.md`](operations.md) | Current; released as v0.9.0 (prepared as v1.0.0); current in v1.6.3 | Running, backing up, recovering |
 | [`observability.md`](observability.md) | Current for HA-009 slices 1–3 and PLAT-006 phases 1–2 | Metrics, logs, request/trace ids, the scrape/alert/log/dashboard tier, the static check rows, and non-goals |
 | [`module-map.md`](module-map.md) | Current; released as v0.9.0 (prepared as v1.0.0); current in v1.6.3 | Where code lives |
-| [`command-surface.md`](command-surface.md) | Current; 61 commands (v1.6.0 plus the additive RA-009 slice); current in v1.6.3 | Implemented commands and the retirement record |
+| [`command-surface.md`](command-surface.md) | Current; 64 commands (v1.6.0 plus the additive RA-009 slice and client parity); current in v1.6.3 | Implemented commands and the retirement record |
 | [`stage-surface.md`](stage-surface.md) | Current; released as v1.3.0; current in v1.6.3 | The stage, research, and operations API, commands, services, and client screens |
 | [`history-retention.md`](history-retention.md) | Current; implemented for #937; pack and signal-artifact retention added by RA-006 | Runtime history ownership, states, and safety |
 | [`data-active-active.md`](data-active-active.md) | Current for HA-007; two data replicas are supported only with this contract | Content-addressed upload, object guards, unique catalog writes, and reference/erase locks |

@@ -68,6 +68,8 @@ The same steps are reachable without a browser:
 export QUANTRULE_API_URL=http://localhost:8080/api/v1
 
 quantrule health
+quantrule version
+quantrule operations
 quantrule dataset upload candles.csv --name btc-1m
 quantrule dataset list
 quantrule config list

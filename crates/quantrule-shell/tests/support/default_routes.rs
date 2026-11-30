@@ -49,6 +49,22 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
         );
     }
 
+    if path == "/operations" && request.method == "GET" {
+        return Response::json(
+            200,
+            &json!({
+                "stage_retention_days": 30,
+                "stage_store": true,
+                "last_cleanup": {
+                    "completed_utc": "2026-11-30T00:00:00Z",
+                    "stages_removed": 2,
+                    "objects_removed": 3,
+                    "error": null,
+                },
+            }),
+        );
+    }
+
     if !matches!(path, "/profiles" | "/health" | "/version") {
         let profile = request.header("x-quantrule-profile").unwrap_or("");
         if !state

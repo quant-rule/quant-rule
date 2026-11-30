@@ -9,6 +9,7 @@ test("shows the gateway identity when connected", async ({ page }) => {
   await expect(page.getByText("1.0.0", { exact: true })).toBeVisible();
   await expect(page.getByText(API, { exact: true })).toBeVisible();
   await expect(page.getByText(DIGEST, { exact: true })).toBeVisible();
+  await expect(page.getByTestId("version-report")).toBeVisible();
 });
 
 test("shows a version mismatch instead of connected", async ({ page }) => {

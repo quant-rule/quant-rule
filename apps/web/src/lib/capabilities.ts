@@ -108,6 +108,8 @@ export const COMMANDS: CommandCapability[] = [
   { command: "signal fetch", section: "packs", control: "Verified signal download", component: "PacksPanel.svelte", testId: "signal-fetch" },
   { command: "run lineage", section: "runs", control: "Run detail lineage block", component: "RunDetail.svelte", testId: "run-lineage" },
   { command: "simulation show", section: "simulation", control: "Simulation detail", component: "SimulationRunDetail.svelte", testId: "simulation-run" },
+  { command: "version", section: "connection", control: "Version report", component: "ConnectionPanel.svelte", testId: "version-report" },
+  { command: "operations", section: "operations", control: "Retention and cleanup report", component: "OperationsPanel.svelte", testId: "operations-retention" },
 ];
 
 /**

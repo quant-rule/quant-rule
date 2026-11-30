@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current; 62 commands (the last published command surface was v1.4.2; RA-009 adds the pack, signal, and lineage commands); the gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0), and the stage, research, operations, and research-artifact slices were added through #858 and RA-009
+- Status: Current; 64 commands (the last published command surface was v1.4.2; RA-009 adds the pack, signal, and lineage commands); the gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0), and the stage, research, operations, and research-artifact slices were added through #858 and RA-009
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -131,6 +131,8 @@ enforces the distinction.
 | `signal show` | Implemented | `signal_id` | one signal record |
 | `signal fetch` | Implemented | `signal_id`, file | verified signal document |
 | `run lineage` | Implemented | `run_id` | recorded reference set |
+| `version` | Implemented | — | product, API, image digest, and contract versions |
+| `operations` | Implemented | — | stage retention and last cleanup |
 
 The research commands are the governed improvement surface. An improvement run is a
 coupled pipeline run: the config must carry a strategy, and a model-tier run still freezes

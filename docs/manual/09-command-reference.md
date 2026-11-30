@@ -134,6 +134,13 @@ clients send the context `inputs`; the same text produces the same
 | `history archive` | `history archive --kind <run\|research\|simulation\|dataset> --id <id> [--dry-run]` | kind, id | `--dry-run` | `archived <kind> <id>` | `history.state`, `run.not_found`, `research.not_found`, `simulation.not_found`, `dataset.not_found` | History → Archive | `quantrule history archive --kind run --id <run_id>` |
 | `history erase` | `history erase --kind <run\|stage\|research\|simulation\|dataset> --id <id> --confirm <id> [--dry-run]` | kind, id, confirmation | `--dry-run` | `erased <kind> <id> bytes=<n>` | `history.state`, `history.protected`, `run.not_found`, `stage.not_found`, `research.not_found`, `simulation.not_found`, `dataset.not_found` | History → Erase with typed confirmation | `quantrule history erase --kind run --id <run_id> --confirm <run_id>` |
 
+## Version and operations
+
+| Command | Usage | Required | Optional | Output | Stable errors | Browser | Example |
+|---|---|---|---|---|---|---|---|
+| `version` | `version` | — | — | Product, API, image digest, and contract versions | `service.unavailable` | Connection → version report | `quantrule version` |
+| `operations` | `operations` | — | — | Stage retention days, stage-store flag, and the last cleanup | `service.unavailable` | Operations → retention | `quantrule operations` |
+
 ## Verify
 
 | Command | Usage | Required | Optional | Output | Stable errors | Browser | Example |

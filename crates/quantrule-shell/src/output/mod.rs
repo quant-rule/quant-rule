@@ -88,6 +88,7 @@ mod health;
 mod history;
 mod inspect;
 mod json;
+mod operations;
 mod pack;
 mod profile;
 mod research;
@@ -96,6 +97,7 @@ mod signal;
 mod simulation;
 mod stage;
 mod verify;
+mod version;
 
 pub(crate) use self::config::{config_list, config_record};
 pub(crate) use self::dataset::{dataset_list, dataset_record, dataset_summary};
@@ -103,6 +105,7 @@ pub(crate) use self::health::health;
 pub(crate) use self::history::{archived, dry_run, erased, history};
 pub(crate) use self::inspect::timeframes;
 pub(crate) use self::json::{write_json_line, write_records};
+pub(crate) use self::operations::operations;
 pub(crate) use self::pack::{pack_fetched, pack_list, pack_record};
 pub(crate) use self::profile::{active_profile, profile, profiles};
 pub(crate) use self::research::{
@@ -117,3 +120,4 @@ pub(crate) use self::stage::{
     stage_submitted,
 };
 pub(crate) use self::verify::digest;
+pub(crate) use self::version::version;
