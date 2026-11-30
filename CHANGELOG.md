@@ -20,6 +20,10 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- Client parity is enforced by one machine-readable client-surface contract and
+  a read-only governance checker. The fixture names every command, option,
+  gateway route, output, and browser control; explicit waivers name the
+  sub-issues that close the known gaps.
 - The gateway proxy surface, the data-service route surface, and the deploy CLI
   tests are split along their existing seams. Routes, responses, command output,
   and test assertions are unchanged.
