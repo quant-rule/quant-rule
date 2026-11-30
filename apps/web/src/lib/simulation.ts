@@ -131,7 +131,6 @@ export function canCreate(input: SimulationCreate): boolean {
   return (
     input.premise.trim().length > 0 &&
     input.bundle.trim().length > 0 &&
-    input.inputs.trim().length > 0 &&
     input.criteria.trim().length > 0 &&
     Number.isInteger(input.seed) &&
     input.seed >= 0

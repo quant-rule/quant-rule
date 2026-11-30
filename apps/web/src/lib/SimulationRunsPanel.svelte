@@ -10,7 +10,7 @@
     type SimulationCreate,
     type SimulationStatus,
   } from "./simulation";
-  import { create, load, simulations } from "./simulation.svelte";
+  import { create, load, setFilters, simulations } from "./simulation.svelte";
   import { profiles } from "./profiles.svelte";
   import SimulationRunDetail from "./SimulationRunDetail.svelte";
 
@@ -25,7 +25,14 @@
   let seed = $state(0);
   let criteria = $state("");
   let formError = $state<string | null>(null);
-  let scope = $state<string | null>(null);
+  let scope = <string | null>(null);
+  let status = $state<"" | import("./simulation").SimulationStatus>("");
+  let limit = $state(100);
+  const states: import("./simulation").SimulationStatus[] = ["draft", "marking", "reviewed", "checked", "decided"];
+
+  function applyFilters(): void {
+    setFilters({ ...(status === "" ? {} : { status }), limit });
+  }
 
   // A different profile must not keep the previous profile's open simulation.
   $effect(() => {
@@ -110,6 +117,20 @@
       >
         Refresh
       </button>
+    </div>
+
+    <div class="row filters">
+      <label>
+        <span class="muted small">Status</span>
+        <select bind:value={status} onchange={applyFilters} aria-label="Simulation status filter">
+          <option value="">all</option>
+          {#each states as state (state)}<option value={state}>{state}</option>{/each}
+        </select>
+      </label>
+      <label>
+        <span class="muted small">Limit</span>
+        <input bind:value={limit} type="number" min="1" max="200" onchange={applyFilters} aria-label="Simulation limit" class="mono" />
+      </label>
     </div>
 
     {#if link.state === "unreachable"}
@@ -262,6 +283,31 @@
 
   .premise {
     max-width: 32rem;
+  }
+
+  .filters {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .filters label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .filters select,
+  .filters input {
+    font: inherit;
+    color: inherit;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.3rem 0.5rem;
+  }
+
+  .filters input {
+    width: 5rem;
   }
 
   .create {
