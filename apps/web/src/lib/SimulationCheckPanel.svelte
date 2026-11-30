@@ -17,12 +17,18 @@
     unstable: "the direction does not hold across sub-periods",
   };
 
-  function percent(value: number): string {
-    return `${(value * 100).toFixed(2)}%`;
+  function percent(value: number | null): string {
+    return value == null ? "none" : `${(value * 100).toFixed(2)}%`;
   }
 
-  function decimal(value: number): string {
-    return value.toFixed(4);
+  function decimal(value: number | null): string {
+    return value == null ? "none" : value.toFixed(4);
+  }
+
+  function filterText(filter: Record<string, unknown> | undefined): string {
+    return filter == null || Object.keys(filter).length === 0
+      ? "none"
+      : JSON.stringify(filter);
   }
 
   function failureText(code: string): string {
@@ -54,6 +60,10 @@
   {:else if view.checkResult}
     <table data-testid="sim-check-table">
       <tbody>
+        <tr><th>Event</th><td>{view.checkResult.event} ({view.checkResult.event_code})</td></tr>
+        <tr><th>Window</th><td>{view.checkResult.from} → {view.checkResult.to}</td></tr>
+        <tr><th>Cost (bps)</th><td>{view.checkResult.cost_bps}</td></tr>
+        <tr><th>Control mode</th><td>{view.checkResult.control_mode}</td></tr>
         <tr><th>Filtered events</th><td>{view.checkResult.events}</td></tr>
         <tr><th>Mean net (R)</th><td>{decimal(view.checkResult.mean_net)}</td></tr>
         <tr><th>Hit rate</th><td>{percent(view.checkResult.hit_rate)}</td></tr>
@@ -68,10 +78,26 @@
         </tr>
         <tr>
           <th>Positive half-years</th>
-          <td>{view.checkResult.positive_half_years}</td>
+          <td>{view.checkResult.positive_half_years ?? "none"}</td>
         </tr>
       </tbody>
     </table>
+    {#if view.checkResult.sides?.length}
+      <table data-testid="sim-check-sides">
+        <thead>
+          <tr><th>Side</th><th>Verdict</th><th>Filter</th></tr>
+        </thead>
+        <tbody>
+          {#each view.checkResult.sides as side (side.side)}
+            <tr>
+              <td>{side.side}</td>
+              <td>{side.verdict}</td>
+              <td class="mono">{filterText(side.filter)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    {/if}
     <div
       class="notice"
       class:error={!view.checkResult.passed}

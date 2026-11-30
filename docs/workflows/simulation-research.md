@@ -90,12 +90,18 @@ the bundle's data, model, and registry version with the run.
 
 The check is an event study, not a backtest:
 
+- a JSON criteria document is strict: side keys are `long`/`short`, an ATR
+  bucket is `ge1`/`lt1`, and a misspelled key or value is refused;
 - at least 30 non-overlapping events in 2020–2022;
 - mean net 20-bar return > 0 after a 6 bps round-trip cost proxy;
 - hit rate > 50%;
 - the filtered set beats the unfiltered event control on mean return and hit
   rate;
-- the direction holds in at least 3 of 5 half-years.
+- the direction holds in at least 3 of 5 half-years;
+- a multi-side check passes only when every declared side survives; a
+  one-sided criteria document is judged on that side;
+- the response names the event, event code, window, cost, control mode, and
+  each side's filter; a set with no measurement publishes null, not zero.
 
 A passing screen is a hypothesis for Strategy Research. It is not a baseline and
 it is not an edge. If the rule cannot be expressed in the current strategy

@@ -99,15 +99,26 @@ export interface SimulationRun {
 
 /** The event study and its verdict; the field names match the check table. */
 export interface SimulationCheck {
+  event: string;
+  event_code: number;
+  from: string;
+  to: string;
+  cost_bps: number;
+  control_mode: string;
   events: number;
-  mean_net: number;
-  hit_rate: number;
+  mean_net: number | null;
+  hit_rate: number | null;
   control: number;
-  control_mean_net: number;
-  control_hit_rate: number;
-  positive_half_years: number;
+  control_mean_net: number | null;
+  control_hit_rate: number | null;
+  positive_half_years: number | null;
   passed: boolean;
   failures: string[];
+  sides?: {
+    side: string;
+    verdict: string;
+    filter?: Record<string, unknown>;
+  }[];
 }
 
 /** The response to a stored mark. */

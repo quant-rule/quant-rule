@@ -153,7 +153,7 @@ fn simulation_check_and_decide_print_the_gateway_result() {
     assert_success(&check);
     assert_eq!(
         stdout(&check),
-        "check: pass\nevents: 31\nmean_net: 0.01\nhit_rate: 0.6\ncontrol: 60\ncontrol_mean_net: 0.0\ncontrol_hit_rate: 0.5\npositive_half_years: 3\npassed: true\nside long: survives\n"
+        "check: pass\nevent: signal.ema_pair_cross (149)\nfrom: \"2018-01-01\"\nto: \"2022-12-31\"\ncost_bps: 6.0\ncontrol_mode: \"event\"\nevents: 31\nmean_net: 0.01\nhit_rate: 0.6\ncontrol: 60\ncontrol_mean_net: 0.0\ncontrol_hit_rate: 0.5\npositive_half_years: 3\npassed: true\nside long: survives filter={\"atr_bucket\":\"ge1\"}\n"
     );
 
     let decide = fixture.run(&[

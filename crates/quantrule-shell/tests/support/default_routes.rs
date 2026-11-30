@@ -320,6 +320,12 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
             200,
             &json!({
                 "sim_id": "sim-1",
+                "event": "signal.ema_pair_cross",
+                "event_code": 149,
+                "from": "2018-01-01",
+                "to": "2022-12-31",
+                "cost_bps": 6.0,
+                "control_mode": "event",
                 "events": 31,
                 "mean_net": 0.01,
                 "hit_rate": 0.6,
@@ -330,7 +336,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                 "passed": true,
                 "failures": [],
                 "verdict": "pass",
-                "sides": [{ "side": "long", "verdict": "survives" }],
+                "sides": [{ "side": "long", "verdict": "survives", "filter": { "atr_bucket": "ge1" } }],
             }),
         ),
         ("POST", ["simulation", "runs", _, "decision"]) => {

@@ -647,7 +647,7 @@ pub fn build_from_rows(
     }
     let verdict = if results
         .iter()
-        .any(|result| result.verdict == Verdict::Survives)
+        .all(|result| result.verdict == Verdict::Survives)
     {
         Verdict::Survives
     } else if results
