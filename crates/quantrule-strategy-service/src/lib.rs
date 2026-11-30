@@ -11,10 +11,12 @@
 
 #![forbid(unsafe_code)]
 
+pub mod backfill;
 pub mod error;
 pub mod resolve;
 pub mod routes;
 pub mod state;
 
+pub use backfill::backfill_signal_references;
 pub use routes::router;
 pub use state::{StrategyServices, StrategyState};

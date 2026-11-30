@@ -28,4 +28,7 @@ pub enum RuntimeError {
     /// Standard I/O failed.
     #[error("io: {0}")]
     Io(#[from] std::io::Error),
+    /// An operator action failed.
+    #[error("internal: {0}")]
+    Internal(String),
 }

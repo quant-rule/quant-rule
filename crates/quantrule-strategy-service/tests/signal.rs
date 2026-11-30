@@ -11,8 +11,8 @@ use std::sync::Arc;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use quantrule_api::{
-    ArtifactKind, Digest, ErrorCode, ErrorEnvelope, PROFILE_HEADER, PackKind, PackRecord,
-    PackState, PackSummary, ProfileId, VersionInfo,
+    ArtifactKind, ArtifactRecord, Digest, ErrorCode, ErrorEnvelope, PROFILE_HEADER, PackKind,
+    PackRecord, PackState, PackSummary, ProfileId, VersionInfo,
 };
 use quantrule_app::pack::StrategyPack;
 use quantrule_runtime::Config;
@@ -571,6 +571,14 @@ impl ArtifactClient for FailingArtifacts {
             })
         })
     }
+
+    fn list(
+        &self,
+        _profile: ProfileId,
+        _kind: ArtifactKind,
+    ) -> BoxFuture<Result<Vec<ArtifactRecord>, ClientError>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
 }
 
 #[tokio::test]
@@ -667,4 +675,47 @@ async fn health_and_version_are_the_shared_reports() {
         .await
         .expect("response");
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn the_backfill_registers_a_pre_fix_signal_citation() {
+    let fixture = fixture().await;
+    let response = router(Arc::clone(&fixture.state))
+        .oneshot(signal_request(&fixture.request))
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+
+    let evidence = Arc::new(MemoryEvidence::default());
+    let state = Arc::new(StrategyState::with_services(
+        &Config::default(),
+        HealthRegistry::named("strategy"),
+        StrategyServices {
+            artifacts: Some(fixture.artifacts.clone()),
+            evidence: Some(evidence.clone() as Arc<dyn EvidenceClient>),
+            objects: Some(Arc::new(fixture.objects.clone())),
+            ..StrategyServices::default()
+        },
+    ));
+    let first = quantrule_strategy_service::backfill_signal_references(&state, profile())
+        .await
+        .expect("backfill");
+    assert_eq!(first, 1);
+    assert_eq!(
+        evidence
+            .stage_reference_ids(&profile(), &fixture.request.model_artifact_id)
+            .len(),
+        1
+    );
+    let second = quantrule_strategy_service::backfill_signal_references(&state, profile())
+        .await
+        .expect("idempotent backfill");
+    assert_eq!(second, 1);
+    assert_eq!(
+        evidence
+            .stage_reference_ids(&profile(), &fixture.request.model_artifact_id)
+            .len(),
+        1,
+        "a repeated backfill does not duplicate the citation"
+    );
 }

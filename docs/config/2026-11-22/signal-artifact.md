@@ -232,6 +232,12 @@ recorded at run submission, not here, because the signal must exist first; that
 path adds the `run:<id>` reference. A new signal may stay unreferenced for the
 30-day retention window.
 
+A signal created before the model-stage citation was registered lacks that
+citation. Run `qr-strategy --backfill-signal-refs <profile>` once: it lists the
+profile's signal artifacts, verifies each stored hash, parses the canonical
+`model_artifact_id`, and registers the idempotent `signal:<id>` citation. It
+does not create a signal or change its bytes.
+
 ## 8. Non-goals
 
 - No fill, quantity, fee, cash, equity or P&L record.
