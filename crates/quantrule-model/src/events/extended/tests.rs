@@ -295,6 +295,26 @@ fn a_donchian_break_is_a_level_event() {
 }
 
 #[test]
+fn a_lower_donchian_touch_publishes_the_lower_band() {
+    let mut candles: Vec<Candle> = (0..30)
+        .map(|index| candle(index, 100.0, 101.0, 99.0, 100.0, 10.0))
+        .collect();
+    candles[29] = candle(29, 99.1, 99.2, 99.05, 99.1, 10.0);
+    let events = compute(&candles);
+    let event = events
+        .events()
+        .iter()
+        .find(|event| {
+            event.source_code == 32
+                && event.event_subtype_code == 1
+                && event.occurred_bar_index == 29
+        })
+        .expect("the lower-band touch");
+    assert_eq!(event.primary_value, Some(99.05));
+    assert_eq!(event.reference_value, Some(99.0));
+}
+
+#[test]
 fn a_one_bar_donchian_window_is_safe_at_bar_zero() {
     let candles: Vec<Candle> = (0..30)
         .map(|index| candle(index, 100.0, 101.0, 99.0, 100.0, 10.0))

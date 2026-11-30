@@ -57,6 +57,11 @@ impl SessionEventSeries {
         for bar in 0..candles.len() {
             let inside = in_session(sessions, bar);
             let previous_inside = bar > 0 && in_session(sessions, bar - 1);
+            if sessions.session_age.get(bar) == Some(0.0) {
+                // A new session never compares its range with the prior
+                // session's last in-session range.
+                last_inside_range = None;
+            }
             let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
             if inside && !previous_inside {
                 push(
@@ -764,8 +769,13 @@ mod tests {
                 .any(|event| event.event_code
                     == crate::events::codes::SIGNAL_SESSION_RANGE_EXPANSION)
         );
-        assert!(expanded.events().iter().any(
-            |event| event.event_code == crate::events::codes::SIGNAL_SESSION_RANGE_CONTRACTION
-        ));
+        assert!(
+            !expanded
+                .events()
+                .iter()
+                .any(|event| event.event_code
+                    == crate::events::codes::SIGNAL_SESSION_RANGE_CONTRACTION),
+            "a new session must not contract against the prior session's range"
+        );
     }
 }

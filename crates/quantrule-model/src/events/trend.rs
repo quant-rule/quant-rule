@@ -83,10 +83,12 @@ impl TrendContinuationSeries {
     ) -> Self {
         let len = readings.len().min(macd.len()).min(adx.len());
         let mut events = Vec::new();
-        let mut previous = false;
+        let mut previous: Option<i8> = None;
         for bar in 0..len {
             let active = conjunction(readings, macd, adx, bar, config);
-            if !previous && let Some(direction) = active {
+            if active != previous
+                && let Some(direction) = active
+            {
                 events.push(EventRecord {
                     event_code: crate::events::codes::SIGNAL_TREND_CONTINUATION,
                     event_type: EventType::Signal,
@@ -101,7 +103,7 @@ impl TrendContinuationSeries {
                     reference_value: Some(config.adx_threshold),
                 });
             }
-            previous = active.is_some();
+            previous = active;
         }
         Self { events }
     }
@@ -270,6 +272,71 @@ mod tests {
         assert_eq!(first.occurred_bar_index, 10);
         assert_eq!(first.available_bar_index, 10);
         assert!(first.primary_value.expect("ADX value") >= 25.0);
+    }
+
+    #[test]
+    fn a_direct_direction_flip_emits_the_new_side() {
+        use crate::readings::{PivotSeries, ReadingSeries};
+
+        let len = 12;
+        let candles = (0..len)
+            .map(|index| candle(index, 100.0 + index as f64, 1.0))
+            .collect::<Vec<_>>();
+        let series = |values: Vec<Option<f64>>| ReadingSeries::new(values);
+        let positive = |bar: usize| bar < 6;
+        let readings = Readings {
+            ema20: series(
+                (0..len)
+                    .map(|bar| Some(if positive(bar) { 3.0 } else { -3.0 }))
+                    .collect(),
+            ),
+            ema50: series(
+                (0..len)
+                    .map(|bar| Some(if positive(bar) { 2.0 } else { -2.0 }))
+                    .collect(),
+            ),
+            ema200: series(
+                (0..len)
+                    .map(|bar| Some(if positive(bar) { 1.0 } else { -1.0 }))
+                    .collect(),
+            ),
+            rsi14: series(vec![None; len]),
+            atr14: series(vec![None; len]),
+            rvol20: series(vec![None; len]),
+            pivots: PivotSeries::compute(&candles),
+        };
+        let macd = MacdSeries {
+            line: series(
+                (0..len)
+                    .map(|bar| Some(if positive(bar) { 1.0 } else { -1.0 }))
+                    .collect(),
+            ),
+            signal: series(vec![Some(0.0); len]),
+            histogram: series(
+                (0..len)
+                    .map(|bar| Some(if positive(bar) { 1.0 } else { -1.0 }))
+                    .collect(),
+            ),
+        };
+        let adx = AdxSeries {
+            adx: series((0..len).map(|bar| Some(20.0 + bar as f64)).collect()),
+            di_plus: series(
+                (0..len)
+                    .map(|bar| Some(if positive(bar) { 30.0 } else { 10.0 }))
+                    .collect(),
+            ),
+            di_minus: series(
+                (0..len)
+                    .map(|bar| Some(if positive(bar) { 10.0 } else { 30.0 }))
+                    .collect(),
+            ),
+        };
+        let events = TrendContinuationSeries::compute(&readings, &macd, &adx, &config());
+        assert_eq!(events.len(), 2);
+        assert_eq!(events.events()[0].direction_code, 1);
+        assert_eq!(events.events()[0].occurred_bar_index, 5);
+        assert_eq!(events.events()[1].direction_code, -1);
+        assert_eq!(events.events()[1].occurred_bar_index, 6);
     }
 
     #[test]
