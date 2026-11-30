@@ -219,6 +219,35 @@ async fn a_strategy_stage_derives_its_dataset_from_the_upstream_model_stage() {
 }
 
 #[tokio::test]
+async fn a_v5_config_is_refused_before_a_strategy_stage_is_queued() {
+    let harness = harness();
+    let (_, upstream) = completed_stage(&harness, &[("readings.csv", b"a\n")]).await;
+    let body = serde_json::json!({
+        "kind": "strategy",
+        "config_id": "cfg_v5",
+        "input": {
+            "kind": "model_artifact",
+            "model_artifact_id": upstream.artifact_id,
+        },
+    });
+    let queued = harness.queue.messages().len();
+    let response = submit(Arc::clone(&harness.state), "default", "strategy", &body).await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let envelope: ErrorEnvelope = json(response).await;
+    assert_eq!(envelope.error.code, ErrorCode::StageInvalid);
+    assert!(
+        envelope.error.message.contains("quantrule.run/v4"),
+        "{}",
+        envelope.error.message
+    );
+    assert_eq!(
+        harness.queue.messages().len(),
+        queued,
+        "a refused v5 stage was queued"
+    );
+}
+
+#[tokio::test]
 async fn a_strategy_stage_requires_the_upstream_model_version() {
     let harness = harness();
     let (_, upstream) =

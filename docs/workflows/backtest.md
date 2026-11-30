@@ -53,9 +53,10 @@ Do not use it when:
 A backtest freezes one full run configuration:
 
 - the `data_version`;
-- the six-file `quantrule.run/v4` config: run, data, model, execution, portfolio,
-  strategy; a model-only `quantrule.run/v3` config is allowed only for the model
-  tier and carries no strategy;
+- the coupled `quantrule.run/v4` or `quantrule.run/v5` config: run, data, model,
+  execution, portfolio, and strategy (v5 uses the pack references); a model-only
+  `quantrule.run/v3` is not an evidence run and is refused by `run submit` and
+  `research create`;
 - the declared partition;
 - the costs, drawdown limit, trade-count floor, and green criteria;
 - the hypothesis, when the run is an improvement run.

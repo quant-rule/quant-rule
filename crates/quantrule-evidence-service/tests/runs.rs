@@ -86,6 +86,20 @@ fn bundle(config_id: &str, hash_seed: &[u8], model: &str) -> ConfigBundle {
     }
 }
 
+fn v3_bundle() -> ConfigBundle {
+    ConfigBundle {
+        config_id: "cfg_v3".to_owned(),
+        references: Vec::new(),
+        files: BTreeMap::from([(
+            "run.json".to_owned(),
+            r#"{"schema":"quantrule.run/v3","model_id":"M1.0"}"#.to_owned(),
+        )]),
+        valid: true,
+        message: None,
+        config_hash: Some(digest(b"v3")),
+    }
+}
+
 async fn harness() -> (Arc<EvidenceState>, MemoryQueue) {
     harness_with_image(Some(Digest::sha256(b"image"))).await
 }
@@ -101,6 +115,7 @@ async fn harness_with_image(image_digest: Option<Digest>) -> (Arc<EvidenceState>
         }
         data.add_config(profile, bundle("cfg_valid", b"valid", "M1.0"));
         data.add_config(profile, bundle("cfg_changed", b"changed", "M1.0"));
+        data.add_config(profile, v3_bundle());
         data.add_config(
             profile,
             ConfigBundle {
@@ -191,6 +206,21 @@ async fn a_server_without_an_image_digest_refuses_submission() {
     assert!(
         queue.messages().is_empty(),
         "a refused run published a message"
+    );
+}
+
+#[tokio::test]
+async fn a_model_only_v3_config_is_refused_as_a_coupled_run() {
+    let (state, queue) = harness().await;
+    let data_version = digest(b"candles-a");
+    let response = submit(state, "default", &data_version, "cfg_v3").await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let text = String::from_utf8(body_bytes(response).await).expect("utf8");
+    assert!(text.contains("config.invalid"), "{text}");
+    assert!(text.contains("quantrule.run/v4"), "{text}");
+    assert!(
+        queue.messages().is_empty(),
+        "a refused v3 run published a message"
     );
 }
 

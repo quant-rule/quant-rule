@@ -203,6 +203,12 @@ pub fn run(request: &StrategyRunRequest<'_>) -> Result<StrategyOutcome, Strategy
             reason: "the bracket side is known only after a fill; use strategy explain for one decision",
         });
     }
+    if config.giveback_atr().is_some() {
+        return Err(StrategyRunError::UnsupportedEngine {
+            engine: "event_composite",
+            reason: "the giveback exit needs entry and excursion data; use the coupled run",
+        });
+    }
     let bundle = ModelBundle::load(request.model).map_err(StrategyRunError::Model)?;
     super::context::validate_context(&config, None, |timeframe| {
         bundle.contains_timeframe(timeframe)
@@ -243,8 +249,11 @@ pub fn run(request: &StrategyRunRequest<'_>) -> Result<StrategyOutcome, Strategy
     let mut counts = DecisionCounts::default();
     let mut first_open_time = None;
     let mut last_open_time = None;
-    for (index, row) in bars.iter().enumerate() {
-        if index > 0 && position.is_open() {
+    for row in bars {
+        if position
+            .entry_bar
+            .is_some_and(|entry_bar| row.bar > entry_bar)
+        {
             position.bars_held += 1;
         }
         let input = bundle
@@ -261,7 +270,9 @@ pub fn run(request: &StrategyRunRequest<'_>) -> Result<StrategyOutcome, Strategy
         last_open_time = Some(row.timestamp);
         match decision {
             Decision::Enter(entry) => {
-                position = StrategyPosition::opened(entry.side(), row.bar);
+                // The coupled execution fills at the next open. The stage
+                // records that fill bar so bars_held matches the engine.
+                position = StrategyPosition::opened(entry.side(), row.bar.saturating_add(1));
             }
             Decision::Exit(_) => position = StrategyPosition::flat(),
             Decision::EnterBracket(_) => {}
@@ -473,13 +484,125 @@ fn target_spec(spec: TargetSpec) -> Value {
 
 #[cfg(test)]
 mod tests {
-    use super::position_label;
+    use std::fs;
+    use std::path::{Path, PathBuf};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use serde_json::{Value, json};
+
+    use super::{StrategyRunError, StrategyRunRequest, position_label, run};
     use quantrule_backtest::side::Side;
+
+    fn fixture() -> PathBuf {
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/signal/model")
+    }
+
+    fn scratch_dir(label: &str) -> PathBuf {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("target")
+            .join(format!(
+                "strategy-run-{label}-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+        fs::create_dir_all(&root).expect("the scratch directory is created");
+        root
+    }
+
+    fn strategy_file(label: &str, extra: Value) -> (PathBuf, PathBuf) {
+        let root = scratch_dir(label);
+        let mut value = json!({
+            "schema": "quantrule.strategy/v1",
+            "id": label,
+            "engine": "event_composite",
+            "execution_timeframe": "5m",
+            "context_timeframes": [],
+            "event_window_bars": 1,
+            "time_stop_bars": 0,
+            "require_contiguous": true,
+            "risk": {"stop_atr_multiple": 2.0, "reward_to_risk": 1.5},
+            "entry": [{
+                "kind": "event",
+                "timeframe": "5m",
+                "event_type": 3,
+                "subtype": 1,
+                "source": 4,
+                "direction": 1
+            }],
+            "exit": []
+        });
+        for (key, field) in extra.as_object().expect("an object") {
+            value[key] = field.clone();
+        }
+        let path = root.join("strategy.json");
+        fs::write(&path, serde_json::to_vec(&value).expect("json"))
+            .expect("the strategy is written");
+        (root, path)
+    }
+
+    fn decisions(root: &Path) -> Vec<Value> {
+        let text = fs::read_to_string(root.join("strategy/decisions.ndjson"))
+            .expect("the decisions are written");
+        text.lines()
+            .map(|line| serde_json::from_str(line).expect("a decision record"))
+            .collect()
+    }
 
     #[test]
     fn position_labels_are_stable() {
         assert_eq!(position_label(None), "flat");
         assert_eq!(position_label(Some(Side::Long)), "long");
         assert_eq!(position_label(Some(Side::Short)), "short");
+    }
+
+    #[test]
+    fn the_time_stop_counts_from_the_next_open_fill() {
+        let (root, strategy) = strategy_file("time-stop", json!({"time_stop_bars": 1}));
+        run(&StrategyRunRequest {
+            model: &fixture(),
+            strategy: &strategy,
+            out: Some(&root),
+        })
+        .expect("the strategy runs");
+        let records = decisions(&root);
+        let exits: Vec<&Value> = records
+            .iter()
+            .filter(|record| record["decision"] == "exit")
+            .collect();
+        assert_eq!(exits.len(), 1, "one time-stop exit is expected");
+        assert_eq!(exits[0]["reason"], "time_stop");
+        // The entry event is knowable at bar 1, the coupled execution fills at
+        // the bar-2 open, and `time_stop_bars = 1` first exits at bar 3. The
+        // pre-fix stage counted the fill bar as held and exited at bar 2.
+        assert_eq!(exits[0]["bar_index"], 3);
+    }
+
+    #[test]
+    fn a_giveback_config_is_refused_standalone() {
+        let (root, strategy) = strategy_file(
+            "giveback",
+            json!({"time_stop_bars": 0, "giveback_atr": 1.0, "giveback_arm_atr": 0.5}),
+        );
+        let result = run(&StrategyRunRequest {
+            model: &fixture(),
+            strategy: &strategy,
+            out: Some(&root),
+        });
+        let Err(error) = result else {
+            panic!("the stage cannot supply the excursion fields");
+        };
+        assert!(matches!(
+            error,
+            StrategyRunError::UnsupportedEngine {
+                engine: "event_composite",
+                ..
+            }
+        ));
+        assert!(error.to_string().contains("giveback"));
+        assert!(
+            !root.join("strategy/decisions.ndjson").exists(),
+            "a refused run writes no decisions"
+        );
     }
 }
