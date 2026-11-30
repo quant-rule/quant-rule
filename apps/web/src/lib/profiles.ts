@@ -29,3 +29,30 @@ export function chooseProfile(
     : (items[0]?.profile_id ?? "default");
   return { active, unknown: false };
 }
+
+/**
+ * Derive the shell's profile id from a display name.
+ *
+ * The algorithm is deliberately identical to the shell: ASCII alphanumerics
+ * lower-case, every other run becomes one hyphen, and the result is capped at
+ * 64 characters. The browser must not invent a different id for the same name.
+ */
+export function profileIdFromName(name: string): string {
+  let slug = "";
+  let pending = false;
+  for (const character of name) {
+    if (/[A-Za-z0-9]/.test(character)) {
+      if (pending && slug !== "") {
+        slug += "-";
+      }
+      pending = false;
+      slug += character.toLowerCase();
+    } else {
+      pending = true;
+    }
+  }
+  if (slug.length > 64) {
+    slug = slug.slice(0, 64).replace(/-+$/, "");
+  }
+  return slug;
+}

@@ -57,11 +57,11 @@ export async function load(): Promise<void> {
 }
 
 /** Upload one CSV, then reload the list so the server's record is what shows. */
-export async function upload(file: File, tolerant = false): Promise<void> {
+export async function upload(file: File, tolerant = false, name = ""): Promise<void> {
   const at = generation;
   current = { ...current, uploading: true, error: null, lastQuality: null };
   try {
-    const record = await uploadDataset(file, { tolerant });
+    const record = await uploadDataset(file, { tolerant, name });
     if (at !== generation) {
       return;
     }

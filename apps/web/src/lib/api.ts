@@ -211,9 +211,10 @@ export async function fetchBytes(path: string, init: RequestInit = {}): Promise<
  */
 export async function uploadDataset(
   file: File,
-  options: { tolerant?: boolean } = {},
+  options: { tolerant?: boolean; name?: string } = {},
 ): Promise<DatasetRecord> {
-  const query = new URLSearchParams({ name: file.name });
+  const name = options.name?.trim() ?? "";
+  const query = new URLSearchParams({ name: name === "" ? file.name : name });
   const path = options.tolerant === true ? "/catalog/datasets/tolerant" : "/catalog/datasets";
   const response = await fetch(`${API_BASE}${path}?${query.toString()}`, {
     method: "POST",

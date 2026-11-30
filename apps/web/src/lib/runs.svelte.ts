@@ -1,7 +1,7 @@
 import { call, errorText } from "./api";
 import { selectionIsCurrent } from "./selection";
 import { pollDelay } from "./runs";
-import type { RunDetail, RunSummary } from "./types";
+import type { RunDetail, RunState, RunSummary } from "./types";
 
 /** What the runs inbox knows. */
 export interface Runs {
@@ -25,9 +25,12 @@ let current = $state<Runs>({
 /** A counter that makes an in-flight read from a previous profile stale. */
 let generation = 0;
 
+let filters: { status?: RunState; limit: number } = { limit: 100 };
+
 /** Drop every row and the open detail; the next read belongs to the active profile. */
 export function reset(): void {
   generation += 1;
+  filters = { limit: 100 };
   current = {
     items: [],
     loading: false,
@@ -49,7 +52,9 @@ export async function load(): Promise<void> {
   const first = current.items.length === 0;
   current = { ...current, loading: first, error: null };
   try {
-    const items = await call<RunSummary[]>("/runs?limit=100");
+    const query = new URLSearchParams({ limit: String(filters.limit) });
+    if (filters.status !== undefined) query.set("status", filters.status);
+    const items = await call<RunSummary[]>(`/runs?${query.toString()}`);
     if (at !== generation) {
       return;
     }
@@ -87,6 +92,11 @@ export async function select(runId: string): Promise<void> {
 }
 
 /** Return to the list. */
+export function setFilters(next: { status?: RunState; limit: number }): void {
+  filters = next;
+  void load();
+}
+
 export function clearSelection(): void {
   current = { ...current, selected: null, detail: null, detailLoading: false };
 }

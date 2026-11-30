@@ -77,14 +77,14 @@ test("polls a queued run through running to succeeded", async ({ page }) => {
   });
 
   await openRuns(page);
-  await expect(page.getByText("queued", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("run-table").getByText("queued", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Cancel/ })).toBeVisible();
 
   await page.clock.fastForward(2_100);
-  await expect(page.getByText("running", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("run-table").getByText("running", { exact: true })).toBeVisible();
 
   await page.clock.fastForward(2_100);
-  await expect(page.getByText("succeeded", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("run-table").getByText("succeeded", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Cancel/ })).toHaveCount(0);
 });
 
@@ -109,7 +109,7 @@ test("cancels an active run and shows the server's new state", async ({ page }) 
 
   await openRuns(page);
   await page.getByRole("button", { name: /^Cancel/ }).click();
-  await expect(page.getByText("cancelled", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("run-table").getByText("cancelled", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Cancel/ })).toHaveCount(0);
 });
 
@@ -146,9 +146,33 @@ test("the list survives a reload because the server is the truth", async ({ page
   });
 
   await openRuns(page);
-  await expect(page.getByText("succeeded", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("run-table").getByText("succeeded", { exact: true })).toBeVisible();
 
   await page.reload();
   await page.getByRole("button", { name: /Runs/ }).click();
-  await expect(page.getByText("succeeded", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("run-table").getByText("succeeded", { exact: true })).toBeVisible();
+});
+
+test("filters the run list server-side", async ({ page }) => {
+  const queries: URLSearchParams[] = [];
+  await page.route("**/api/v1/**", async (route) => {
+    if (await shell(route)) {
+      return;
+    }
+    const url = new URL(route.request().url());
+    const path = url.pathname.replace("/api/v1", "");
+    if (path === "/runs") {
+      queries.push(url.searchParams);
+      return route.fulfill({ json: [run("succeeded")] });
+    }
+    return route.fulfill({ status: 500, json: {} });
+  });
+
+  await openRuns(page);
+  await page.getByLabel("Run status").selectOption("succeeded");
+  await expect.poll(() => queries.at(-1)?.get("status")).toBe("succeeded");
+
+  await page.getByLabel("Run limit").fill("20");
+  await page.getByLabel("Run limit").press("Tab");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("20");
 });
