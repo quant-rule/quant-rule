@@ -78,7 +78,9 @@
     "signal show",
     "signal fetch",
     "run lineage",
-    "simulation show"
+    "simulation show",
+    "version",
+    "operations"
   ],
   "artifact": {
     "name": "results.json",

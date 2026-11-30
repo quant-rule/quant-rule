@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 
 import { DEFAULT_PROFILE, call, callVoid, currentProfile, setProfile, uploadDataset } from "./api";
 import { downloadArtifact, sha256Hex } from "./artifacts";
-import { COMMANDS, SECTIONS, missingCommands } from "./capabilities";
+import { COMMANDS, SECTIONS, missingCommands, type Section } from "./capabilities";
 import { fetchRunLineage } from "./lineage";
 import {
   createPack,
@@ -201,7 +201,7 @@ const EXPECTED = JSON.parse(readFileSync(VIEW_URL, "utf8")) as View;
 const SURFACE = JSON.parse(readFileSync(SURFACE_URL, "utf8")) as {
   commands: {
     name: string;
-    browser: { section: string; component: string; test_id: string };
+    browser: { section: Section; component: string; test_id: string };
   }[];
 };
 
@@ -904,7 +904,7 @@ describe("client parity", () => {
     await eraseHistory("run", API.run_id, API.run_id);
 
     expect(currentProfile()).toBe("parity");
-    expect(COMMANDS.length).toBe(62);
+    expect(COMMANDS.length).toBe(64);
     expect(seen.map((request) => request.path)).toEqual(
       expect.arrayContaining([
         "/catalog/datasets",

@@ -86,7 +86,7 @@
   </p>
 
   {#if view.version}
-    <table>
+    <table data-testid="version-report">
       <tbody>
         <tr><th>Product</th><td class="mono">{view.version.product}</td></tr>
         <tr><th>API</th><td class="mono">{view.version.api}</td></tr>

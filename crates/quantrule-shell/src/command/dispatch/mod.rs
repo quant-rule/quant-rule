@@ -7,6 +7,7 @@
 use std::io::Write;
 
 use self::history::{history_archive, history_erase, history_list};
+use self::version::{operations, version};
 use super::artifact_commands::{
     pack_create, pack_fetch, pack_freeze, pack_list, pack_retire, pack_show, pack_validate,
     run_lineage, signal_create, signal_fetch, signal_list, signal_show,
@@ -62,6 +63,8 @@ fn run(
     let client = session.client()?;
     match command {
         Command::Health => health(&client, globals, stdout),
+        Command::Version => version(&client, globals, stdout),
+        Command::Operations => operations(&client, globals, stdout),
         Command::DatasetList => dataset_list(&client, globals, stdout),
         Command::DatasetShow { data_version } => {
             dataset_show(&client, globals, stdout, &data_version)
@@ -339,6 +342,7 @@ mod profile;
 mod run;
 mod simulation;
 mod verify;
+mod version;
 
 use self::config::{config_list, config_show};
 use self::dataset::{dataset_list, dataset_show, dataset_upload};

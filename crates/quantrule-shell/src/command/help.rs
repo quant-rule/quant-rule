@@ -553,6 +553,20 @@ const COMMANDS: &[CommandHelp] = &[
         output: "sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, created_at, counts, decision",
         notes: &["The same detail the browser shows; it is read-only."],
     },
+    CommandHelp {
+        name: "version",
+        usage: "version",
+        summary: "Read what the gateway is and which contracts it speaks.",
+        output: "product, api, image_digest, and one line per contract",
+        notes: &["The gateway reports the product, API, image, and every contract version."],
+    },
+    CommandHelp {
+        name: "operations",
+        usage: "operations",
+        summary: "Read the evidence service's retention and startup cleanup snapshot.",
+        output: "stage_retention_days, stage_store, and the last cleanup or none",
+        notes: &["Only diagnostic stage artifacts expire; runs and evidence do not."],
+    },
 ];
 
 /// Whether `name` names a documented command.
@@ -735,10 +749,12 @@ mod tests {
             "signal show",
             "signal fetch",
             "run lineage",
+            "version",
+            "operations",
         ] {
             assert!(is_command(name), "{name} must be documented");
         }
-        assert_eq!(COMMANDS.len(), 62);
+        assert_eq!(COMMANDS.len(), 64);
     }
 
     #[test]

@@ -1095,6 +1095,38 @@
         "test_id": "simulation-run"
       },
       "exceptions": []
+    },
+    {
+      "name": "version",
+      "usage": "version",
+      "options": [],
+      "output": "product, api, image_digest, and one line per contract",
+      "routes": [
+        "GET /version"
+      ],
+      "browser": {
+        "section": "connection",
+        "control": "Version report",
+        "component": "ConnectionPanel.svelte",
+        "test_id": "version-report"
+      },
+      "exceptions": []
+    },
+    {
+      "name": "operations",
+      "usage": "operations",
+      "options": [],
+      "output": "stage_retention_days, stage_store, and the last cleanup or none",
+      "routes": [
+        "GET /operations"
+      ],
+      "browser": {
+        "section": "operations",
+        "control": "Retention and cleanup report",
+        "component": "OperationsPanel.svelte",
+        "test_id": "operations-retention"
+      },
+      "exceptions": []
     }
   ],
   "exceptions": [
@@ -1116,14 +1148,6 @@
     }
   ],
   "waivers": [
-    {
-      "issue": "B",
-      "gap": "/version has no shell command"
-    },
-    {
-      "issue": "B",
-      "gap": "/operations has no shell command"
-    },
     {
       "issue": "C",
       "gap": "/simulation/.../series has no shell command"

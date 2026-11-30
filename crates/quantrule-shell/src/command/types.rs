@@ -84,6 +84,10 @@ impl HistoryKind {
 pub(crate) enum Command {
     /// Read the gateway's health report.
     Health,
+    /// Read what the gateway is and which contracts it speaks.
+    Version,
+    /// Read the evidence service's retention and cleanup snapshot.
+    Operations,
     /// List datasets.
     DatasetList,
     /// Read one dataset record.
