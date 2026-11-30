@@ -749,9 +749,7 @@ impl StageStore for PgStageStore {
             .map_err(|error| StageStoreError(error.to_string()))?;
             let data_version = record.provenance.data_version.clone();
             let reference_id = format!("stage:{stage_run_id}");
-            let mut object_keys = Vec::with_capacity(hashes.len() + 1);
-            object_keys.push(format!("stages/{stage_run_id}/manifest.json"));
-            object_keys.extend(hashes.iter().map(|hash| format!("stages/blobs/{hash}")));
+            let object_keys = super::objects::stage_object_keys(&stage_run_id, &hashes);
             let mut transaction = pool
                 .begin()
                 .await
