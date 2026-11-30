@@ -60,6 +60,17 @@ pub struct RunDatasetReference {
     pub data_version: Digest,
 }
 
+/// One profile's citation of a run's model-stage artifact.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunStageCitation {
+    /// The profile that sees the run.
+    pub profile: ProfileId,
+    /// The run identity.
+    pub run_id: RunId,
+    /// The model-stage artifact the run cites.
+    pub artifact_id: Digest,
+}
+
 /// What an archive did.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RunArchiveOutcome {
@@ -220,6 +231,9 @@ pub trait RunStore: Send + Sync {
 
     /// Every run a profile sees, for dataset-reference reconciliation.
     fn submitted_datasets(&self) -> BoxFuture<Result<Vec<RunDatasetReference>, RunStoreError>>;
+
+    /// Every run's model-stage citation, for reference reconciliation.
+    fn stage_citations(&self) -> BoxFuture<Result<Vec<RunStageCitation>, RunStoreError>>;
 
     /// Cancel a run within a profile.
     fn cancel(

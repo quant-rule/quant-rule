@@ -25,7 +25,7 @@ use crate::releases::{ReferenceReleaseLog, ReleaseLogError};
 use super::store::{
     CancelOutcome, ClaimOutcome, DatasetReferenceRelease, HeartbeatOutcome, NewRun,
     NotificationKind, RunArchiveOutcome, RunDatasetReference, RunEraseOutcome, RunEraseReceipt,
-    RunNotification, RunRecord, RunStore, RunStoreError, SubmitOutcome,
+    RunNotification, RunRecord, RunStageCitation, RunStore, RunStoreError, SubmitOutcome,
 };
 
 #[derive(Debug, Default)]
@@ -545,6 +545,44 @@ impl RunStore for MemoryRuns {
                     data_version: record.data_version.clone(),
                 });
             }
+            Ok(rows)
+        })
+    }
+
+    fn stage_citations(&self) -> BoxFuture<Result<Vec<RunStageCitation>, RunStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            let state = inner
+                .lock()
+                .map_err(|_| RunStoreError("the run lock is poisoned".to_owned()))?;
+            let mut rows = Vec::new();
+            for key in state.submissions.keys() {
+                let (profile, run_id) = key;
+                let Some(record) = state.runs.get(run_id) else {
+                    continue;
+                };
+                let Some(artifact_id) = record.model_artifact_id.clone() else {
+                    continue;
+                };
+                rows.push(RunStageCitation {
+                    profile: ProfileId::parse(profile).map_err(|error| {
+                        RunStoreError(format!("a stored profile is malformed: {error}"))
+                    })?,
+                    run_id: record.run_id.clone(),
+                    artifact_id,
+                });
+            }
+            rows.sort_by(|left, right| {
+                left.profile
+                    .as_str()
+                    .cmp(right.profile.as_str())
+                    .then_with(|| left.run_id.to_string().cmp(&right.run_id.to_string()))
+                    .then_with(|| {
+                        left.artifact_id
+                            .to_string()
+                            .cmp(&right.artifact_id.to_string())
+                    })
+            });
             Ok(rows)
         })
     }

@@ -6,7 +6,9 @@
 use quantrule_runtime::adapters::BoxFuture;
 
 use crate::postgres::{PgRunStore, load_run, load_run_rows, run_state};
-use crate::runs::{RunArchiveOutcome, RunDatasetReference, RunEraseOutcome, RunEraseReceipt};
+use crate::runs::{
+    RunArchiveOutcome, RunDatasetReference, RunEraseOutcome, RunEraseReceipt, RunStageCitation,
+};
 
 impl crate::runs::RunStore for PgRunStore {
     fn submit(
@@ -560,6 +562,49 @@ impl crate::runs::RunStore for PgRunStore {
                             |error| {
                                 crate::runs::RunStoreError(format!(
                                     "a stored data version is malformed: {error}"
+                                ))
+                            },
+                        )?,
+                    })
+                })
+                .collect()
+        })
+    }
+
+    fn stage_citations(
+        &self,
+    ) -> BoxFuture<Result<Vec<RunStageCitation>, crate::runs::RunStoreError>> {
+        let pool = self.pool.clone();
+        Box::pin(async move {
+            let rows: Vec<(String, String, String)> = sqlx::query_as(
+                "SELECT s.profile_id, r.run_id, r.model_artifact_id
+                   FROM runs.submissions s
+                   JOIN runs.runs r ON r.run_id = s.run_id
+                  WHERE r.model_artifact_id IS NOT NULL
+                  ORDER BY s.profile_id, r.run_id",
+            )
+            .fetch_all(&pool)
+            .await
+            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            rows.into_iter()
+                .map(|(profile, run_id, artifact_id)| {
+                    Ok(RunStageCitation {
+                        profile: quantrule_api::ProfileId::parse(&profile).map_err(|error| {
+                            crate::runs::RunStoreError(format!(
+                                "a stored profile is malformed: {error}"
+                            ))
+                        })?,
+                        run_id: quantrule_api::RunId(
+                            quantrule_api::Digest::parse(&run_id).map_err(|error| {
+                                crate::runs::RunStoreError(format!(
+                                    "a stored run id is malformed: {error}"
+                                ))
+                            })?,
+                        ),
+                        artifact_id: quantrule_api::Digest::parse(&artifact_id).map_err(
+                            |error| {
+                                crate::runs::RunStoreError(format!(
+                                    "a stored model artifact id is malformed: {error}"
                                 ))
                             },
                         )?,

@@ -191,6 +191,14 @@ pub(crate) async fn add_stage_artifact_reference(
         .stages
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no stage store is configured"))?;
+    // The citation insert is part of the same critical section as stage
+    // delete/TTL. Without this gate, retention can see no citation, delete the
+    // stage, and then accept this citation for a stage that no longer exists.
+    let _gate = state
+        .stage_gate
+        .lock()
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let references = stages
         .add_artifact_reference(profile, artifact_id, reference_id, request.kind)
         .await
@@ -218,6 +226,12 @@ pub(crate) async fn release_stage_artifact_reference(
         .stages
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no stage store is configured"))?;
+    // The release joins the same critical section as add, delete, and TTL.
+    let _gate = state
+        .stage_gate
+        .lock()
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let references = stages
         .release_artifact_reference(profile, artifact_id, reference_id)
         .await

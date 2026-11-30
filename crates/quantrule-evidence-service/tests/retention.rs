@@ -161,6 +161,23 @@ async fn a_succeeded_run_refuses_erase() {
 }
 
 #[tokio::test]
+async fn a_run_stage_citation_is_listed_for_backfill() {
+    let runs = MemoryRuns::default();
+    let owner = common::profile("retention-citation");
+    let artifact_id = Digest::sha256(b"stage-artifact");
+    let mut run = new_run(b"retention-citation");
+    run.model_artifact_id = Some(artifact_id.clone());
+    let submitted = runs.submit(owner.clone(), run).await.expect("submit");
+    let id = submitted.record().run_id.to_string();
+
+    let citations = runs.stage_citations().await.expect("citations");
+    assert_eq!(citations.len(), 1);
+    assert_eq!(citations[0].profile, owner);
+    assert_eq!(citations[0].run_id.to_string(), id);
+    assert_eq!(citations[0].artifact_id, artifact_id);
+}
+
+#[tokio::test]
 async fn a_shared_run_survives_the_first_profile_erase() {
     use quantrule_evidence_service::runs::{RunArchiveOutcome, RunEraseOutcome};
 

@@ -411,6 +411,13 @@ pub(crate) async fn submit_validated_pipeline(
     let run_id_text = run_id.to_string();
     let submission = async {
         if let Some(stages) = state.stages.as_ref() {
+            // The run's citation insert is serialized with stage delete/TTL;
+            // the stage record path and retention use the same gate.
+            let _stage_gate = state
+                .stage_gate
+                .lock()
+                .await
+                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
             for artifact_id in &stage_artifacts {
                 stages
                     .add_artifact_reference(
@@ -685,40 +692,43 @@ pub(crate) async fn erase_run(
                 tracing::warn!(run_id = %id, %error, "erased run left a blob behind");
             }
         }
-        let reference_id = format!("run:{id}");
-        let mut stage_artifacts: Vec<Digest> = record.model_artifact_id.iter().cloned().collect();
-        let mut signal_artifacts = Vec::new();
-        if let Some(lineage) = &lineage {
-            for reference in &lineage.references {
-                match reference.kind {
-                    ReferenceKind::ModelArtifact => stage_artifacts.push(reference.id.clone()),
-                    ReferenceKind::SignalArtifact => signal_artifacts.push(reference.id.clone()),
-                    _ => {}
-                }
+    }
+    // A shared run can outlive the erasing profile's submission. Release that
+    // profile's citations even when the run row itself remains; the remaining
+    // profile's citations still protect the stage/signal.
+    let reference_id = format!("run:{id}");
+    let mut stage_artifacts: Vec<Digest> = record.model_artifact_id.iter().cloned().collect();
+    let mut signal_artifacts = Vec::new();
+    if let Some(lineage) = &lineage {
+        for reference in &lineage.references {
+            match reference.kind {
+                ReferenceKind::ModelArtifact => stage_artifacts.push(reference.id.clone()),
+                ReferenceKind::SignalArtifact => signal_artifacts.push(reference.id.clone()),
+                _ => {}
             }
         }
-        if let Some(stages) = state.stages.as_ref() {
-            for artifact_id in stage_artifacts {
-                if let Err(error) = stages
-                    .release_artifact_reference(profile.clone(), artifact_id, reference_id.clone())
-                    .await
-                {
-                    tracing::warn!(%error, "erased run did not release its stage reference");
-                }
-            }
-        }
-        for artifact_id in signal_artifacts {
-            if let Err(error) = data
-                .release_artifact_reference(
-                    profile.clone(),
-                    ArtifactKind::Signal,
-                    artifact_id,
-                    reference_id.clone(),
-                )
+    }
+    if let Some(stages) = state.stages.as_ref() {
+        for artifact_id in stage_artifacts {
+            if let Err(error) = stages
+                .release_artifact_reference(profile.clone(), artifact_id, reference_id.clone())
                 .await
             {
-                tracing::warn!(%error, "erased run did not release its signal reference");
+                tracing::warn!(%error, "erased run did not release its stage reference");
             }
+        }
+    }
+    for artifact_id in signal_artifacts {
+        if let Err(error) = data
+            .release_artifact_reference(
+                profile.clone(),
+                ArtifactKind::Signal,
+                artifact_id,
+                reference_id.clone(),
+            )
+            .await
+        {
+            tracing::warn!(%error, "erased run did not release its signal reference");
         }
     }
     // The store wrote the release tombstone in the erase transaction. Retrying

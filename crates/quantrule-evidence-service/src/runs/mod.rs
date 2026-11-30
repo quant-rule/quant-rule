@@ -20,5 +20,5 @@ pub use quantrule_service_api::{
 pub use store::{
     CancelOutcome, ClaimOutcome, DatasetReferenceRelease, HeartbeatOutcome, NewRun,
     NotificationKind, RunArchiveOutcome, RunDatasetReference, RunEraseOutcome, RunEraseReceipt,
-    RunNotification, RunRecord, RunStore, RunStoreError, SubmitOutcome,
+    RunNotification, RunRecord, RunStageCitation, RunStore, RunStoreError, SubmitOutcome,
 };
