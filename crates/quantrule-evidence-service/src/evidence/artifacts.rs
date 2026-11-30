@@ -23,13 +23,19 @@ use quantrule_service_api::RunManifest;
 pub async fn verify(
     objects: &Arc<dyn ObjectStore>,
     run_id: &str,
+    term: u64,
     artifacts: &[ArtifactRef],
 ) -> Result<Digest, EvidenceError> {
-    let key = RunManifest::key(run_id);
-    let bytes = objects
-        .get(&key)
-        .await
-        .map_err(|_| EvidenceError::MissingManifest)?;
+    let term_key = RunManifest::term_key(run_id, term);
+    let bytes = match objects.get(&term_key).await {
+        Ok(bytes) => bytes,
+        // A run computed before the term-scoped key still has the shared key.
+        // The finalizer reads it as the documented compatibility fallback.
+        Err(_) => objects
+            .get(&RunManifest::key(run_id))
+            .await
+            .map_err(|_| EvidenceError::MissingManifest)?,
+    };
     let manifest =
         RunManifest::from_bytes(&bytes).map_err(|error| EvidenceError::Manifest(error.0))?;
     if manifest.run_id != run_id {

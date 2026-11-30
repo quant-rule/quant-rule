@@ -40,7 +40,7 @@ async fn a_queued_run_computes_artifacts_and_digest() {
         let bytes = fixture.objects.get(&key).await.expect("artifact");
         assert_eq!(Digest::sha256(&bytes), artifact.sha256);
     }
-    let manifest_key = RunManifest::key(&fixture.run_id);
+    let manifest_key = RunManifest::term_key(&fixture.run_id, record.lease_term);
     let manifest_bytes = fixture.objects.get(&manifest_key).await.expect("manifest");
     let manifest = RunManifest::from_bytes(&manifest_bytes).expect("manifest decode");
     assert_eq!(manifest.refs(), record.artifacts);
@@ -216,7 +216,7 @@ async fn a_manifest_write_failure_leaves_no_published_set() {
     assert!(
         !fixture
             .objects
-            .exists(&RunManifest::key(&fixture.run_id))
+            .exists(&RunManifest::term_key(&fixture.run_id, record.lease_term))
             .await
             .expect("manifest")
     );
@@ -302,7 +302,7 @@ async fn a_stage_failure_retries_then_dead_letters() {
     assert!(
         !fixture
             .objects
-            .exists(&RunManifest::key(&fixture.run_id))
+            .exists(&RunManifest::term_key(&fixture.run_id, record.lease_term))
             .await
             .expect("manifest")
     );
@@ -353,7 +353,7 @@ async fn a_run_cancelled_after_claim_writes_no_bundle() {
     assert!(
         !fixture
             .objects
-            .exists(&RunManifest::key(&fixture.run_id))
+            .exists(&RunManifest::term_key(&fixture.run_id, record.lease_term))
             .await
             .expect("manifest")
     );

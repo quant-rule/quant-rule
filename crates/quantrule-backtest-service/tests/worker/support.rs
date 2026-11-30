@@ -403,7 +403,11 @@ impl ObjectStore for ManifestFails {
     }
 
     fn put(&self, key: &str, bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>> {
-        if key.ends_with("/manifest.json") {
+        if key
+            .rsplit('/')
+            .next()
+            .is_some_and(|name| name.starts_with("manifest") && name.ends_with(".json"))
+        {
             return Box::pin(async {
                 Err(StoreError(
                     "the worker was killed before publish".to_owned(),

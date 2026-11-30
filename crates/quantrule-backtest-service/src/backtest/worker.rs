@@ -375,7 +375,7 @@ pub async fn process(
         .map_err(|error| WorkerError(error.to_string()))?;
     if let Err(error) = services
         .objects
-        .put(&RunManifest::key(&run_id), manifest_bytes)
+        .put(&RunManifest::term_key(&run_id, term), manifest_bytes)
         .await
     {
         return retry_or_exhaust(services, &run_id, term, &error.to_string(), attempts).await;
