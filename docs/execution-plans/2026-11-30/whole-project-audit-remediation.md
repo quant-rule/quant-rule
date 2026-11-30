@@ -3,7 +3,8 @@
 - Status: **In Progress**
 - Proposed: 2026-11-30 (UTC)
 - Approved: 2026-11-30 (UTC); human approval of this plan
-- In Progress: 2026-11-30 (UTC); P0.1 triage complete; P1.1 next
+- In Progress: 2026-11-30 (UTC); P0.1 triage complete; 31 findings fixed by PRs
+  #1309–#1322; P2.1 signal backfill, P6.2, P6.3, P9.1, P9.3, and P11.1 remain
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) stage 2

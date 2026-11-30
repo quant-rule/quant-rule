@@ -29,6 +29,23 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The 2026-11-30 audit remediation batch fixes submission-reference ownership,
+  stage-citation serialization and run-citation backfill, shared-run erase
+  release, erased-object tombstones and sweeps, simulation mark mirrors, and
+  signal-artifact collection. A staged worker with another image cannot claim a
+  run, and the run manifest is read from its lease term.
+- The strategy stage refuses a giveback config it cannot support and counts the
+  time stop from the next open; a v5 stage submission returns `stage.invalid`.
+  Release records follow the unsigned boundary, private PKI keys are checked,
+  note/tag bindings are enforced, and the compiled registry selects the full
+  gate.
+- Unknown secret-adjacent `QR_*` variables fail closed and internal typed calls
+  bound the response body. Research validation/holdout access is one-shot, a
+  declared data window must be covered, dataset gaps and missing buckets are
+  published, `inspect candles` uses the recomputed inspection, and v5 config
+  lists resolve their packs. Research actions stay on the selected run, a
+  missing asset is not cached as immutable HTML, and a terminal progression leg
+  waits for target stability before publishing stage 5.
 - A legacy run with a NULL config hash or image digest now exposes the field as
   unavailable with a reason instead of a synthetic digest.
 - `research compare` verifies each candidate and baseline artifact's byte length

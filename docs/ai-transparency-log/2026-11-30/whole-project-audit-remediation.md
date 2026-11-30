@@ -101,3 +101,25 @@
   under the separate Git approval gates.
 
 **Approve the remediation plan**
+
+## Execution and merge (2026-11-30)
+
+The human authorized commits, pushes, pull requests, and merges. The batch was
+implemented in one worktree per work item and merged through PRs #1309–#1322
+after CI passed on each.
+
+- Verification: `plan_and_check`, `rust`, `web`, `web-e2e`,
+  `web-cross-browser`, and `Gate` passed on every PR. The full workspace gate
+  therefore ran in CI; it was not re-run locally for each branch.
+- Merge reconciliation: the research access migration was renumbered to 0027
+  after the object-deletion migration took 0026. The research-controls PR
+  carried a merge commit for that reconciliation.
+- Cleanup: every task worktree and local/remote branch was removed after the
+  merge; `qr-governance worktree check` reported clean for each.
+- Status: 31 findings are `Fixed`. `AUD-2026-11-30-03` remains `Triaged`
+  because signal citations await D9; the other open findings are `-17`, `-19`,
+  `-20`, `-21`, `-31`, `-34`, `-35`, `-36`, `-38`, `-42`, and `-43`.
+- Role disclosure: the Quant Researcher, Quant Developer, and Quant Validator
+  passes for P6.1 and P9.2 were sequential, not independent agents or model
+  judgments. The P6.1 reset trigger is a human `NewHypothesis` decision on the
+  run that consumed the access; the human should confirm that policy.
