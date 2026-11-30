@@ -27,27 +27,28 @@ Bun runtime exists in the image.
 
 | Path | Role |
 |---|---|
-| `src/App.svelte` | Shell and navigation |
+| `src/App.svelte` | Shell, navigation, and the open-by-id control |
+| `src/lib/router.ts` | Pure hash parser |
+| `src/lib/router.svelte.ts` | Browser hash route state |
 | `src/lib/api.ts` | The only transport seam |
 | `src/lib/types.ts` | Contract types |
-| `src/lib/connection.svelte.ts` | Gateway state |
+| `src/lib/capabilities.ts` | The browser command map |
+| `src/lib/commandHelp.generated.ts` | Generated usage, options, and output for Help |
 | `src/lib/ConnectionPanel.svelte` | Connection screen |
-| `src/lib/datasets.svelte.ts` | Dataset list and upload state |
-| `src/lib/DatasetsPanel.svelte` | Datasets screen and CSV upload |
-| `src/lib/profiles.ts` | Active-profile selection |
-| `src/lib/profiles.svelte.ts` | Profile list, create, and remembered id |
-| `src/lib/ProfilesPanel.svelte` | Profiles screen |
-| `src/lib/ProfileSwitcher.svelte` | Active profile in the topbar |
-| `src/lib/runs.ts` | Run status, polling, and display helpers |
-| `src/lib/runs.svelte.ts` | Run list and polling state |
-| `src/lib/RunsPanel.svelte` | Runs inbox and cancel |
-| `src/lib/RunDetail.svelte` | Stages, provenance, artifacts, digest |
-| `src/lib/configs.ts` | Submit eligibility |
-| `src/lib/configs.svelte.ts` | Config list and submission state |
-| `src/lib/ConfigsPanel.svelte` | Configs screen and run submission |
+| `src/lib/ProfilesPanel.svelte`, `ProfileSwitcher.svelte` | Profiles |
+| `src/lib/DatasetsPanel.svelte` | Datasets and CSV upload |
+| `src/lib/ConfigsPanel.svelte` | Configs and run submission |
+| `src/lib/RunsPanel.svelte`, `RunDetail.svelte` | Runs, artifacts, digest, lineage |
+| `src/lib/WorkbenchPanel.svelte`, stage panels | Data, model, strategy, portfolio |
+| `src/lib/PacksPanel.svelte` | Packs and signals |
+| `src/lib/ResearchPanel.svelte` | Improvement runs, baselines, decisions |
+| `src/lib/Simulation*` | Research-plane marking and checks |
+| `src/lib/InspectPanel.svelte` | Read-only candles, ladder, events |
+| `src/lib/HistoryPanel.svelte` | Archive and typed-confirmation erase |
+| `src/lib/HelpPanel.svelte` | The 67-command contract |
 
-Screens arrive with their issues; the connection and datasets screens are
-implemented.
+The browser and shell share one client-surface fixture; the parity tests fail
+when a command, route, option, output, or browser control drifts.
 
 ## Development gate
 

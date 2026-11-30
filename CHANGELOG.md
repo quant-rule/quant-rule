@@ -20,25 +20,23 @@ history is in Git and the pull requests.
 
 ### Added
 
-- The shell exposes `version` and `operations`, matching the browser version
-  report and retention screen. The shared parity view grows to 64 commands.
-- The shell exposes `simulation series` and `simulation unmark`, matching the
-  browser chart and undo action. The parity view grows to 66 commands.
-- The simulation service publishes a stored check through
-  `GET /simulation/runs/{id}/check` and the shell command
-  `simulation check show`; both clients display the stored result and allow a
-  check after a decision. The parity view grows to 67 commands.
+- The shell exposes `version`, `operations`, `simulation series`,
+  `simulation unmark`, and `simulation check show`; the shared parity view and
+  Help screen reach 67 commands. The simulation service publishes the stored
+  check through `GET /simulation/runs/{id}/check`.
+- The browser exposes the shell options and fields for datasets, profiles, runs,
+  stages, research, packs, signals, and simulations, including a copy of the
+  shell profile slug, verified download-all, stage evidence and intent, the
+  research manifest, and the stored simulation check.
 
 ### Changed
 
-- The Workbench shows each stage input, the strategy timeframe/open time,
-  intent, and evidence, and server-side stage status and limit filters.
 - Client parity is enforced by one machine-readable client-surface contract and
   a read-only governance checker. The fixture names every command, option,
-  gateway route, output, and browser control; explicit waivers name the
-  sub-issues that close the known gaps.
-- Simulation list filters, optional inputs and note, and the mark-origin filter
-  are available in the browser.
+  gateway route, output, and browser control; the E–H waivers are removed and
+  the final surface has no waivers.
+- The browser uses hash routes and open-by-id for known records, and Help renders
+  the generated usage, options, and output contract.
 - The gateway proxy surface, the data-service route surface, and the deploy CLI
   tests are split along their existing seams. Routes, responses, command output,
   and test assertions are unchanged.
