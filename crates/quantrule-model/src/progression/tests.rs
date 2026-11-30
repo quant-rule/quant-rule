@@ -203,7 +203,14 @@ fn a_confirmation_promotes_the_origin_and_completes_the_prior_leg() {
         .find(|leg| leg.scale_code == 1 && leg.origin_occurred_at == 4)
         .expect("the completed leg is retained");
     assert_eq!(completed.lifecycle_code, 2);
-    assert_eq!(completed.stage_code, Some(5));
+    assert_eq!(completed.target_stable_code, 0);
+    assert_eq!(completed.stage_code, None);
+
+    for leg in series.legs() {
+        if leg.origin_confirmed_code == 0 || leg.target_stable_code == 0 {
+            assert_eq!(leg.stage_code, None, "{leg:?}");
+        }
+    }
 }
 
 #[test]
@@ -358,7 +365,7 @@ fn a_forming_leg_that_breaches_and_fails_is_invalidated() {
     assert_eq!(leg.lifecycle_code, 3);
     assert_eq!(leg.origin_confirmed_code, 0);
     assert_eq!(leg.origin_available_at, None);
-    assert_eq!(leg.stage_code, Some(5));
+    assert_eq!(leg.stage_code, None);
 }
 
 #[test]
@@ -392,7 +399,8 @@ fn a_same_kind_confirmation_supersedes_the_active_leg() {
         .expect("the first downward leg is retained");
     assert_eq!(prior.origin_confirmed_code, 1);
     assert_eq!(prior.lifecycle_code, 4);
-    assert_eq!(prior.stage_code, Some(5));
+    assert_eq!(prior.target_stable_code, 0);
+    assert_eq!(prior.stage_code, None);
 
     let newer = series
         .legs()
