@@ -25,7 +25,7 @@ mod yaml;
 
 use std::path::{Path, PathBuf};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::descriptor::v3::{Descriptor, ImagePin, Profile};
 use crate::error::Error;
@@ -257,7 +257,14 @@ pub(crate) fn safe_component(value: &str, field: &str) -> Result<(), Error> {
     Ok(())
 }
 
-/// Create the output directory and remove only the renderer's own stale files.
+/// The subset of the previous `render.json` the cleanup trusts.
+#[derive(Deserialize)]
+struct ExistingManifest {
+    #[serde(default)]
+    files: Vec<String>,
+}
+
+/// Create the output directory and remove only files named by its manifest.
 fn prepare_output(out: &Path) -> Result<(), Error> {
     if out.as_os_str().is_empty() || out.parent().is_none() {
         return Err(Error::rule(
@@ -291,108 +298,69 @@ fn prepare_output(out: &Path) -> Result<(), Error> {
         }
     }
     create_dir(out)?;
-    for name in [
-        "stack.yaml",
-        "infra",
-        "bootstrap.sh",
-        "jobs",
-        "secrets",
-        "pki",
-        "render.json",
-        "quantrule_traefik.yml",
-        "traefik-dynamic.yml",
-        "stateful-manifest.json",
-        "minio-policy.json",
-        "minio-archive-policy.json",
-        "prometheus.yml",
-        "alert-rules.yml",
-        "alertmanager.yml",
-        "loki.yml",
-        "blackbox.yml",
-        "grafana",
-        "observability-manifest.json",
-    ] {
-        remove_existing(&out.join(name))?;
-    }
-    remove_stale_keepalived(out)?;
-    remove_stale_stateful(out)?;
-    remove_stale_observability(out)?;
-    Ok(())
-}
-
-/// Remove every rendered stateful file, including a host that left the descriptor.
-fn remove_stale_stateful(out: &Path) -> Result<(), Error> {
-    let entries = match std::fs::read_dir(out) {
-        Ok(entries) => entries,
-        Err(source) if source.kind() == std::io::ErrorKind::NotFound => return Ok(()),
-        Err(source) => {
-            return Err(Error::Write {
+    let manifest_path = out.join("render.json");
+    match std::fs::symlink_metadata(&manifest_path) {
+        Ok(metadata) if metadata.file_type().is_symlink() || !metadata.is_file() => {
+            return Err(Error::rule(
+                "deploy.render.path",
+                "render.json",
+                "must be a regular file owned by the renderer",
+            ));
+        }
+        Ok(_) => {
+            let bytes = std::fs::read(&manifest_path).map_err(|source| Error::Write {
+                path: manifest_path.clone(),
+                source,
+            })?;
+            let manifest: ExistingManifest = serde_json::from_slice(&bytes).map_err(|_| {
+                Error::rule(
+                    "deploy.render.path",
+                    "render.json",
+                    "must be a renderer manifest with a files list",
+                )
+            })?;
+            for relative in manifest.files {
+                remove_manifest_path(out, &relative)?;
+            }
+        }
+        Err(source) if source.kind() == std::io::ErrorKind::NotFound => {
+            let mut entries = std::fs::read_dir(out).map_err(|source| Error::Write {
                 path: out.to_path_buf(),
                 source,
-            });
+            })?;
+            if entries.next().is_some() {
+                return Err(Error::rule(
+                    "deploy.render.path",
+                    "out",
+                    "must be empty or contain a renderer-owned render.json",
+                ));
+            }
         }
-    };
-    for entry in entries.flatten() {
-        let name = entry.file_name();
-        let name = name.to_string_lossy();
-        if (["patroni-", "etcd-", "haproxy-"]
-            .iter()
-            .any(|prefix| name.starts_with(prefix))
-            && (name.ends_with(".yml") || name.ends_with(".cfg")))
-            || (name.starts_with("pgbackrest-") && name.ends_with(".conf"))
-            || name == "pgbackrest-backup.sh"
-            || (name.starts_with("rabbitmq-") && name.ends_with(".conf"))
-            || name == "rabbitmq-enabled_plugins"
-            || (name.starts_with("minio-") && name.ends_with(".conf"))
-        {
-            remove_existing(&entry.path())?;
+        Err(source) => {
+            return Err(Error::Write {
+                path: manifest_path,
+                source,
+            });
         }
     }
     Ok(())
 }
 
-/// Remove every rendered keepalived file, including a host that left the descriptor.
-fn remove_stale_keepalived(out: &Path) -> Result<(), Error> {
-    let entries = match std::fs::read_dir(out) {
-        Ok(entries) => entries,
-        Err(source) if source.kind() == std::io::ErrorKind::NotFound => return Ok(()),
-        Err(source) => {
-            return Err(Error::Write {
-                path: out.to_path_buf(),
-                source,
-            });
-        }
-    };
-    for entry in entries.flatten() {
-        let name = entry.file_name();
-        let name = name.to_string_lossy();
-        if name.starts_with("keepalived-") && name.ends_with(".conf") {
-            remove_existing(&entry.path())?;
-        }
+/// Remove one manifest entry, refusing an absolute, parent, or prefix path.
+fn remove_manifest_path(out: &Path, relative: &str) -> Result<(), Error> {
+    let path = Path::new(relative);
+    if path.is_absolute()
+        || path
+            .components()
+            .any(|component| !matches!(component, std::path::Component::Normal(_)))
+    {
+        return Err(Error::rule(
+            "deploy.render.path",
+            "render.json",
+            "contains an unsafe file path",
+        ));
     }
-    Ok(())
-}
-
-/// Remove every rendered promtail file, including a host that left the descriptor.
-fn remove_stale_observability(out: &Path) -> Result<(), Error> {
-    let entries = match std::fs::read_dir(out) {
-        Ok(entries) => entries,
-        Err(source) if source.kind() == std::io::ErrorKind::NotFound => return Ok(()),
-        Err(source) => {
-            return Err(Error::Write {
-                path: out.to_path_buf(),
-                source,
-            });
-        }
-    };
-    for entry in entries.flatten() {
-        let name = entry.file_name();
-        let name = name.to_string_lossy();
-        if name.starts_with("promtail-") && name.ends_with(".yml") {
-            remove_existing(&entry.path())?;
-        }
-    }
-    Ok(())
+    remove_existing(&out.join(path))
 }
 
 fn remove_existing(path: &Path) -> Result<(), Error> {
@@ -562,43 +530,50 @@ mod tests {
     }
 
     #[test]
-    fn stale_renderer_output_is_removed_but_operator_files_survive() {
+    fn an_unowned_nonempty_output_is_refused_before_deleting() {
         let out = temp_dir();
-        std::fs::write(out.join("stack.yaml"), "stale").expect("stale stack");
-        std::fs::write(out.join("quantrule_traefik.yml"), "stale").expect("stale static");
-        std::fs::write(out.join("traefik-dynamic.yml"), "stale").expect("stale dynamic");
-        std::fs::write(out.join("keepalived-edge-1.conf"), "stale").expect("stale keepalived");
-        std::fs::write(out.join("keepalived-edge-old.conf"), "stale").expect("stale keepalived");
-        std::fs::write(out.join("patroni-infra-old.yml"), "stale").expect("stale patroni");
-        std::fs::write(out.join("etcd-infra-old.conf.yml"), "stale").expect("stale etcd");
-        std::fs::write(out.join("haproxy-edge-old.cfg"), "stale").expect("stale haproxy");
-        std::fs::write(out.join("rabbitmq-infra-old.conf"), "stale").expect("stale rabbitmq");
-        std::fs::write(out.join("rabbitmq-enabled_plugins"), "stale").expect("stale plugins");
-        std::fs::write(out.join("minio-infra-old.conf"), "stale").expect("stale minio");
-        std::fs::write(out.join("minio-policy.json"), "stale").expect("stale minio policy");
-        std::fs::write(out.join("stateful-manifest.json"), "stale").expect("stale manifest");
-        std::fs::create_dir_all(out.join("infra")).expect("stale infra");
-        std::fs::write(out.join("infra/old.yaml"), "stale").expect("stale unit");
+        std::fs::create_dir_all(out.join("pki/ca")).expect("pki");
+        std::fs::create_dir_all(out.join("secrets")).expect("secrets");
+        std::fs::write(out.join("pki/ca/root.key"), "root key").expect("root key");
+        std::fs::write(out.join("secrets/token"), "token").expect("token");
+        std::fs::write(out.join("stack.yaml"), "operator").expect("stack");
+        std::fs::write(out.join("keep.txt"), "keep").expect("keep");
+
+        let error = prepare_output(&out).expect_err("unowned output");
+        assert!(error.to_string().contains("render.json"), "{error}");
+        assert!(out.join("pki/ca/root.key").exists());
+        assert!(out.join("secrets/token").exists());
+        assert!(out.join("stack.yaml").exists());
+        assert!(out.join("keep.txt").exists());
+        std::fs::remove_dir_all(&out).expect("cleanup");
+    }
+
+    #[test]
+    fn a_manifest_owns_only_the_files_it_lists() {
+        let out = temp_dir();
+        std::fs::write(
+            out.join("render.json"),
+            r#"{"files":["stack.yaml","infra/old.yaml","pki/server.crt"]}"#,
+        )
+        .expect("manifest");
+        std::fs::create_dir_all(out.join("infra")).expect("infra");
+        std::fs::create_dir_all(out.join("pki/ca")).expect("pki");
+        std::fs::write(out.join("stack.yaml"), "stale").expect("stack");
+        std::fs::write(out.join("infra/old.yaml"), "stale").expect("old unit");
+        std::fs::write(out.join("pki/server.crt"), "stale").expect("server cert");
+        std::fs::write(out.join("pki/ca/root.key"), "operator root").expect("root key");
         std::fs::write(out.join("keep.txt"), "keep").expect("operator file");
-        prepare_output(&out).expect("prepare");
+
+        prepare_output(&out).expect("owned output");
         assert!(!out.join("stack.yaml").exists());
-        assert!(!out.join("quantrule_traefik.yml").exists());
-        assert!(!out.join("traefik-dynamic.yml").exists());
-        assert!(!out.join("keepalived-edge-1.conf").exists());
-        assert!(!out.join("keepalived-edge-old.conf").exists());
-        assert!(!out.join("patroni-infra-old.yml").exists());
-        assert!(!out.join("etcd-infra-old.conf.yml").exists());
-        assert!(!out.join("haproxy-edge-old.cfg").exists());
-        assert!(!out.join("rabbitmq-infra-old.conf").exists());
-        assert!(!out.join("rabbitmq-enabled_plugins").exists());
-        assert!(!out.join("minio-infra-old.conf").exists());
-        assert!(!out.join("minio-policy.json").exists());
-        assert!(!out.join("stateful-manifest.json").exists());
-        assert!(!out.join("infra").exists());
+        assert!(!out.join("infra/old.yaml").exists());
+        assert!(!out.join("pki/server.crt").exists());
+        assert!(out.join("pki/ca/root.key").exists());
         assert_eq!(
             std::fs::read_to_string(out.join("keep.txt")).expect("operator file"),
             "keep"
         );
+        assert!(out.join("render.json").exists());
         std::fs::remove_dir_all(&out).expect("cleanup");
     }
 }
