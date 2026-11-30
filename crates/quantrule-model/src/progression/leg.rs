@@ -246,6 +246,9 @@ impl Leg {
         self.update_stability(bar);
 
         if self.frozen {
+            if self.lifecycle.is_terminal() {
+                self.update_stage();
+            }
             return;
         }
 
@@ -375,7 +378,7 @@ impl Leg {
 
     fn update_stage(&mut self) {
         if self.lifecycle.is_terminal() {
-            self.stage = Some(5);
+            self.stage = (self.origin_confirmed && self.target_stable).then_some(5);
             return;
         }
         if self.lifecycle == Lifecycle::Forming || !self.target_stable {
@@ -841,7 +844,7 @@ mod tests {
         leg.terminate(Lifecycle::Completed);
 
         leg.update(Some(105.0), 7);
-        assert_eq!(leg.stage, Some(5));
+        assert_eq!(leg.stage, None);
         assert!(!leg.target_stable);
 
         leg.update(Some(200.0), 8);

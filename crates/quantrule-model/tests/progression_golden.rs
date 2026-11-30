@@ -612,7 +612,7 @@ fn every_lifecycle_code_is_reachable() {
 }
 
 #[test]
-fn every_stage_code_is_reachable_in_the_scale_records() {
+fn the_fixture_scale_records_reach_stages_zero_to_four() {
     let rows = load();
     let candles: Vec<Candle> = rows.iter().map(|row| row.candle).collect();
     let readings = Readings::compute(&candles);
@@ -627,9 +627,10 @@ fn every_stage_code_is_reachable_in_the_scale_records() {
         }
     }
 
-    // The published leg is forming on almost every bar, so the per-bar scale
-    // records are what prove that every stage is reachable from the fixture.
-    assert_eq!(codes, std::collections::BTreeSet::from([0, 1, 2, 3, 4, 5]));
+    // The fixture's terminal legs are all still waiting for target stability,
+    // so stage 5 is not published here; `a_terminal_leg_regains_target_stability`
+    // covers that code directly. The per-bar scale records prove stages 0–4.
+    assert_eq!(codes, std::collections::BTreeSet::from([0, 1, 2, 3, 4]));
 }
 
 #[test]
