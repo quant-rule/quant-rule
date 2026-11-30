@@ -115,7 +115,7 @@ fn compose_enables_json_logs_and_the_internal_metrics_bind() {
 fn every_service_serves_a_readiness_route() {
     for (service, path) in [
         ("gateway", "crates/quantrule-gateway/src/server/routes.rs"),
-        ("data", "crates/quantrule-data-service/src/routes.rs"),
+        ("data", "crates/quantrule-data-service/src/routes/mod.rs"),
         ("model", "crates/quantrule-model-service/src/routes.rs"),
         (
             "evidence",
