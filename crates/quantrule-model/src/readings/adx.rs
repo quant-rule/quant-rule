@@ -351,10 +351,12 @@ mod tests {
     }
 
     #[test]
-    fn the_first_adx_is_at_twice_the_period_minus_one() {
+    fn the_first_adx_needs_twice_the_period_closed_bars() {
         let candles = trend(30, 1.0);
         let series = AdxSeries::compute(&candles, 14);
 
+        // The first value is at zero-based index 2*n-1, which is the 2*n-th
+        // closed bar.
         assert_eq!(series.adx.get(26), None);
         assert!(series.adx.get(27).is_some());
         assert_eq!(series.di_plus.get(13), None);
