@@ -78,7 +78,7 @@ fn every_service_starts_metrics_and_structured_logging() {
 fn http_services_instrument_the_router_and_backtest_does_not() {
     for (service, path, http) in SERVICES {
         let text = if service == "gateway" {
-            read("crates/quantrule-gateway/src/server.rs")
+            read("crates/quantrule-gateway/src/server/routes.rs")
         } else {
             read(path)
         };
@@ -114,7 +114,7 @@ fn compose_enables_json_logs_and_the_internal_metrics_bind() {
 #[test]
 fn every_service_serves_a_readiness_route() {
     for (service, path) in [
-        ("gateway", "crates/quantrule-gateway/src/server.rs"),
+        ("gateway", "crates/quantrule-gateway/src/server/routes.rs"),
         ("data", "crates/quantrule-data-service/src/routes.rs"),
         ("model", "crates/quantrule-model-service/src/routes.rs"),
         (
@@ -169,7 +169,7 @@ fn the_drain_deadlines_fit_the_stop_grace_period() {
 
 #[test]
 fn the_gateway_does_not_proxy_metrics() {
-    let server = read("crates/quantrule-gateway/src/server.rs");
+    let server = read("crates/quantrule-gateway/src/server/routes.rs");
     assert!(
         !server.contains("/metrics"),
         "the gateway must not add a /metrics proxy route"

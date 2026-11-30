@@ -1,7 +1,7 @@
 use axum::http::Method;
 use quantrule_runtime::client::REQUEST_TIMEOUT;
 
-use super::{LONG_REQUEST_TIMEOUT, proxy_deadline};
+use super::proxy::{LONG_REQUEST_TIMEOUT, proxy_deadline};
 
 #[test]
 fn long_routes_get_the_transfer_deadline() {

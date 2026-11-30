@@ -1,0 +1,145 @@
+//! Shared HTTP helpers for the gateway surface.
+//!
+//! The profile header, the error envelope, and the forwarded request and
+//! response headers are one implementation. A proxy module may not rebuild
+//! them; that is what keeps the five upstream families on one boundary.
+
+use axum::Json;
+use axum::http::{HeaderMap, StatusCode, header};
+use axum::response::Response;
+use quantrule_api::{ErrorCode, ErrorEnvelope, PROFILE_HEADER, ProfileId};
+use quantrule_runtime::client::ClientError;
+use quantrule_runtime::request_id::{
+    REQUEST_ID_HEADER, TRACEPARENT_HEADER, is_valid_request_id, parse_traceparent,
+};
+
+use super::AppState;
+
+/// A failed request: a status and the shared envelope.
+pub(crate) type ApiFailure = (StatusCode, Json<ErrorEnvelope>);
+
+pub(crate) fn failure(code: ErrorCode, message: impl Into<String>) -> ApiFailure {
+    let status = StatusCode::from_u16(code.status()).unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+    (status, Json(ErrorEnvelope::of(code, message)))
+}
+
+/// Map a service client failure onto the public envelope.
+///
+/// A transport failure is a 503 `service.unavailable`; an undecodable body is a
+/// 500 `internal`. A 4xx the caller did not expect is an internal defect, not a
+/// client error, because the gateway already validated the request.
+pub(crate) fn service_failure(error: ClientError) -> ApiFailure {
+    match &error {
+        ClientError::InvalidResponse { .. } | ClientError::InvalidBase { .. } => {
+            failure(ErrorCode::Internal, error.to_string())
+        }
+        ClientError::Unreachable { .. }
+        | ClientError::Timeout { .. }
+        | ClientError::Unconfigured { .. }
+        | ClientError::Interrupted { .. }
+        | ClientError::Status { .. } => failure(ErrorCode::ServiceUnavailable, error.to_string()),
+    }
+}
+
+/// Read the profile header and confirm the profile exists. Every record is
+/// scoped, so a request without one is refused rather than defaulted.
+pub(crate) async fn request_profile(
+    state: &AppState,
+    headers: &HeaderMap,
+) -> Result<ProfileId, ApiFailure> {
+    let Some(value) = headers.get(PROFILE_HEADER) else {
+        return Err(failure(
+            ErrorCode::ProfileNotFound,
+            format!("{PROFILE_HEADER} is required"),
+        ));
+    };
+    let text = value
+        .to_str()
+        .map_err(|_| failure(ErrorCode::ProfileInvalid, "the profile header is not text"))?;
+    let profile = ProfileId::parse(text)
+        .map_err(|error| failure(ErrorCode::ProfileInvalid, error.to_string()))?;
+    let store = state
+        .profiles
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::Internal, "no profile store is configured"))?;
+    match store.get(profile.clone()).await {
+        Ok(Some(_)) => Ok(profile),
+        Ok(None) => Err(failure(
+            ErrorCode::ProfileNotFound,
+            format!("profile {profile} is unknown"),
+        )),
+        Err(error) => Err(failure(ErrorCode::Internal, error.to_string())),
+    }
+}
+
+/// The request headers the gateway forwards. Everything else, including a
+/// client-set profile, host, authorization, and internal headers, is dropped.
+///
+/// The two observability headers are re-validated here even though the gateway
+/// middleware has already normalized them: a handler that builds a request
+/// without the middleware must not be able to forward an unchecked value.
+pub(crate) fn proxy_request_headers(source: &HeaderMap, profile: &ProfileId) -> HeaderMap {
+    const ALLOWED: [&str; 4] = ["content-type", "accept", "if-none-match", "content-length"];
+    let mut headers = HeaderMap::new();
+    for name in ALLOWED {
+        if let Some(value) = source.get(name) {
+            headers.insert(header::HeaderName::from_static(name), value.clone());
+        }
+    }
+    if let Some(value) = source
+        .get(REQUEST_ID_HEADER)
+        .and_then(|value| value.to_str().ok())
+        .filter(|value| is_valid_request_id(value))
+        .and_then(|value| header::HeaderValue::from_str(value).ok())
+    {
+        headers.insert(header::HeaderName::from_static(REQUEST_ID_HEADER), value);
+    }
+    if let Some(context) = source
+        .get(TRACEPARENT_HEADER)
+        .and_then(|value| value.to_str().ok())
+        .and_then(parse_traceparent)
+        .and_then(|context| header::HeaderValue::from_str(&context.traceparent).ok())
+    {
+        headers.insert(header::HeaderName::from_static(TRACEPARENT_HEADER), context);
+    }
+    if let Ok(value) = header::HeaderValue::from_str(profile.as_str()) {
+        headers.insert(
+            header::HeaderName::from_static("x-quantrule-profile"),
+            value,
+        );
+    }
+    headers
+}
+
+/// The response headers the gateway forwards. A hop-by-hop header is dropped.
+pub(crate) fn proxy_response(response: Response<axum::body::Body>) -> Response {
+    const ALLOWED: [&str; 5] = [
+        "content-type",
+        "etag",
+        "last-modified",
+        "cache-control",
+        "content-disposition",
+    ];
+    let (parts, body) = response.into_parts();
+    let mut filtered = HeaderMap::new();
+    for name in ALLOWED {
+        if let Some(value) = parts.headers.get(name) {
+            filtered.insert(header::HeaderName::from_static(name), value.clone());
+        }
+    }
+    let mut response = Response::new(body);
+    *response.status_mut() = parts.status;
+    *response.version_mut() = parts.version;
+    *response.headers_mut() = filtered;
+    response
+}
+
+/// The nested artifact name in an artifact download path.
+pub(super) fn artifact_name(path: &str) -> Option<&str> {
+    let rest = path.strip_prefix("/runs/")?;
+    let (id, name) = rest.split_once("/artifacts/")?;
+    if id.is_empty() {
+        return None;
+    }
+    Some(name)
+}
