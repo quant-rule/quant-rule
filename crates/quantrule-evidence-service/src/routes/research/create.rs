@@ -78,6 +78,13 @@ pub(crate) async fn create(
         manifest
             .validate()
             .map_err(|error| failure(ErrorCode::ResearchInvalid, error.to_string()))?;
+        if let Some(existing) = store
+            .find_rerun(profile.clone(), manifest.clone())
+            .await
+            .map_err(store_failure)?
+        {
+            return Ok((StatusCode::OK, Json(existing)));
+        }
         let reference_id = format!("research:{improvement_id}");
         let _gate = state.history_gate.lock().await;
         data.register_dataset_reference(

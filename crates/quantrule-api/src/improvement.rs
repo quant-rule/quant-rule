@@ -140,7 +140,8 @@ impl ImprovementPartition {
 ///
 /// Howard Hinnant's civil-date algorithm; it is pure integer arithmetic and
 /// does not read a clock. The input is validated by the manifest/config parser.
-fn date_to_epoch(date: &str) -> u64 {
+#[must_use]
+pub fn date_to_epoch(date: &str) -> u64 {
     let mut parts = date.split('-');
     let year: i64 = parts.next().unwrap_or("1970").parse().unwrap_or(1970);
     let month: i64 = parts.next().unwrap_or("1").parse().unwrap_or(1);

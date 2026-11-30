@@ -79,8 +79,8 @@ fn dataset(version: &Digest) -> DatasetObject {
         object_key: format!("datasets/{}", version.as_hex()),
         sha256: version.clone(),
         candles: 10,
-        first_bar: 1,
-        last_bar: 10,
+        first_bar: quantrule_api::date_to_epoch("2018-01-01"),
+        last_bar: quantrule_api::date_to_epoch("2020-12-31"),
         bytes: 100,
     }
 }

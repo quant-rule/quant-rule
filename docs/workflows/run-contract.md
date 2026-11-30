@@ -291,6 +291,14 @@ reset.
 
 Every holdout access is recorded in the manifest and in the decision note.
 
+The evidence service records each gated access in `research.partition_access`.
+A validation key is the hypothesis text; the holdout key is `holdout`, so a new
+hypothesis cannot open the 2025 window twice. The first create claims index 1
+and a later create returns `research.conflict`; a byte-identical rerun returns
+the first record. A `NewHypothesis` decision on the run that consumed the access
+writes the next index, which the next create claims once. A declared `from` or
+`to` must be covered by the dataset the run reads, or the create is refused.
+
 ## Invalidation policy
 
 A run is invalid when:

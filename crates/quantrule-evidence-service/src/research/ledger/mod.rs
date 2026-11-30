@@ -14,6 +14,8 @@ pub mod postgres;
 pub(crate) mod postgres_rows;
 pub mod store;
 
+mod access;
+
 pub use memory::{MemoryImprovementStore, seeded_baselines};
 pub use postgres::PgImprovementStore;
 pub use store::{

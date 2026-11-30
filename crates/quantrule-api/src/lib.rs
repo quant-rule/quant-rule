@@ -50,7 +50,7 @@ pub use improvement::{
     HoldoutAccess, IMPROVEMENT_RUN_SCHEMA, IMPROVEMENT_RUN_SCHEMA_V2, ImprovementComparison,
     ImprovementDecision, ImprovementManifest, ImprovementManifestError, ImprovementPartition,
     ImprovementRunDetail, ImprovementRunState, ImprovementRunSummary, ImprovementTier,
-    InvalidationRecord,
+    InvalidationRecord, date_to_epoch,
 };
 pub use model::{EventBatch, EventRecord, ModelComputeRequest, ModelObject};
 pub use operations::{CleanupReport, OperationsReport};

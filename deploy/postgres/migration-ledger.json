@@ -193,6 +193,12 @@
           "name": "stage-artifact-references",
           "file": "crates/quantrule-evidence-service/migrations/0025_stage_artifact_references.sql",
           "checksum": "993b0492b6b73752"
+        },
+        {
+          "version": 26,
+          "name": "research-partition-access",
+          "file": "crates/quantrule-evidence-service/migrations/0026_research_partition_access.sql",
+          "checksum": "e168ff8cb160cdc6"
         }
       ]
     },

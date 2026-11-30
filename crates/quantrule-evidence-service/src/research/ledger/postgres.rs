@@ -15,6 +15,7 @@ use quantrule_api::{
 use quantrule_runtime::adapters::BoxFuture;
 use sqlx::PgPool;
 
+use super::access::access_key;
 use super::postgres_rows::{
     BaselineRow, InvalidationRow, SummaryRow, baseline_from_row, invalidation_from_row,
     load_baseline, load_detail, load_invalidation, summary_from_row,
@@ -24,6 +25,8 @@ use super::store::{
     ResearchDatasetReference, ResearchEraseOutcome, ResearchEraseReceipt, validate_baseline,
     validate_decision_registry, validate_invalidation,
 };
+
+mod access;
 
 /// A research ledger backed by Postgres.
 #[derive(Debug, Clone)]
@@ -79,31 +82,99 @@ impl ImprovementStore for PgImprovementStore {
             let improvement_id = manifest.improvement_id.clone();
             let body = serde_json::to_string(&manifest)
                 .map_err(|error| ImprovementStoreError(error.to_string()))?;
-            let inserted = sqlx::query(
+            let mut tx = pool
+                .begin()
+                .await
+                .map_err(|error| ImprovementStoreError(error.to_string()))?;
+            let same_id: Option<(bool,)> = sqlx::query_as(
+                "SELECT manifest = $3::jsonb FROM research.improvement_runs
+                  WHERE profile_id = $1 AND improvement_id = $2",
+            )
+            .bind(&profile_id)
+            .bind(&improvement_id)
+            .bind(&body)
+            .fetch_optional(&mut *tx)
+            .await
+            .map_err(|error| ImprovementStoreError(error.to_string()))?;
+            if let Some((identical,)) = same_id {
+                tx.commit()
+                    .await
+                    .map_err(|error| ImprovementStoreError(error.to_string()))?;
+                if !identical {
+                    return Err(ImprovementStoreError::id_conflict());
+                }
+                let existing = load_detail(&pool, &profile_id, &improvement_id)
+                    .await?
+                    .ok_or_else(|| {
+                        ImprovementStoreError(
+                            "the research record vanished after create".to_owned(),
+                        )
+                    })?;
+                return Ok(CreateOutcome::Existing(existing));
+            }
+            if access_key(&manifest).is_some()
+                && let Some(existing_id) = access::rerun_id(&mut tx, &profile_id, &body).await?
+            {
+                tx.commit()
+                    .await
+                    .map_err(|error| ImprovementStoreError(error.to_string()))?;
+                let existing = load_detail(&pool, &profile_id, &existing_id)
+                    .await?
+                    .ok_or_else(|| {
+                        ImprovementStoreError(
+                            "the research record vanished after create".to_owned(),
+                        )
+                    })?;
+                return Ok(CreateOutcome::Existing(existing));
+            }
+            access::claim(
+                &mut tx,
+                &profile_id,
+                &manifest,
+                &improvement_id,
+                &created_at,
+            )
+            .await?;
+            sqlx::query(
                 "INSERT INTO research.improvement_runs
                      (profile_id, improvement_id, manifest, state, created_at)
-                 VALUES ($1, $2, $3::jsonb, 'created', $4::timestamptz)
-                 ON CONFLICT (profile_id, improvement_id) DO NOTHING",
+                 VALUES ($1, $2, $3::jsonb, 'created', $4::timestamptz)",
             )
             .bind(&profile_id)
             .bind(&improvement_id)
             .bind(&body)
             .bind(&created_at)
-            .execute(&pool)
+            .execute(&mut *tx)
             .await
-            .map_err(|error| ImprovementStoreError(error.to_string()))?
-            .rows_affected();
-            let existing = load_detail(&pool, &profile_id, &improvement_id)
+            .map_err(|error| ImprovementStoreError(error.to_string()))?;
+            tx.commit()
+                .await
+                .map_err(|error| ImprovementStoreError(error.to_string()))?;
+            let created = load_detail(&pool, &profile_id, &improvement_id)
                 .await?
                 .ok_or_else(|| {
                     ImprovementStoreError("the research record vanished after create".to_owned())
                 })?;
-            if inserted == 1 {
-                Ok(CreateOutcome::Created(existing))
-            } else if existing.manifest == manifest {
-                Ok(CreateOutcome::Existing(existing))
-            } else {
-                Err(ImprovementStoreError::id_conflict())
+            Ok(CreateOutcome::Created(created))
+        })
+    }
+
+    fn find_rerun(
+        &self,
+        profile: ProfileId,
+        manifest: ImprovementManifest,
+    ) -> BoxFuture<Result<Option<ImprovementRunDetail>, ImprovementStoreError>> {
+        let pool = self.pool.clone();
+        Box::pin(async move {
+            if access_key(&manifest).is_none() {
+                return Ok(None);
+            }
+            let profile_id = profile.as_str().to_owned();
+            let body = serde_json::to_string(&manifest)
+                .map_err(|error| ImprovementStoreError(error.to_string()))?;
+            match access::rerun_id_on_pool(&pool, &profile_id, &body).await? {
+                Some(improvement_id) => load_detail(&pool, &profile_id, &improvement_id).await,
+                None => Ok(None),
             }
         })
     }
@@ -263,8 +334,8 @@ impl ImprovementStore for PgImprovementStore {
                 .begin()
                 .await
                 .map_err(|error| ImprovementStoreError(error.to_string()))?;
-            let row: Option<(String, Option<String>)> = sqlx::query_as(
-                "SELECT state, canonical_digest FROM research.improvement_runs
+            let row: Option<(String, Option<String>, String)> = sqlx::query_as(
+                "SELECT state, canonical_digest, manifest::text FROM research.improvement_runs
                   WHERE profile_id = $1 AND improvement_id = $2 FOR UPDATE",
             )
             .bind(&profile_id)
@@ -272,7 +343,7 @@ impl ImprovementStore for PgImprovementStore {
             .fetch_optional(&mut *tx)
             .await
             .map_err(|error| ImprovementStoreError(error.to_string()))?;
-            let Some((state, digest)) = row else {
+            let Some((state, digest, manifest_body)) = row else {
                 return Err(ImprovementStoreError(
                     "the improvement record is unknown".to_owned(),
                 ));
@@ -405,6 +476,16 @@ impl ImprovementStore for PgImprovementStore {
                 .execute(&mut *tx)
                 .await
                 .map_err(|error| ImprovementStoreError(error.to_string()))?;
+            }
+            if decision == ImprovementDecision::NewHypothesis {
+                access::grant_reset(
+                    &mut tx,
+                    &profile_id,
+                    &improvement_id,
+                    &manifest_body,
+                    &decided_at,
+                )
+                .await?;
             }
             tx.commit()
                 .await
