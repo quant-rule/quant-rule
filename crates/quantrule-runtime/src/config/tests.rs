@@ -1,5 +1,6 @@
 //! Unit tests for configuration, secrets and validation.
 
+use super::variables::is_known;
 use super::*;
 
 fn values(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
@@ -43,6 +44,40 @@ fn config_with_files(
 }
 
 const SENTINEL_TOKEN: &str = "sentinel-0123456789abcdef0123456789abcdef0123456789abcdef0123456789";
+
+#[test]
+fn the_allowlist_covers_every_declared_secret_and_service_url() {
+    for (plain, file) in SECRET_VARIABLES {
+        assert!(is_known(plain), "{plain}");
+        assert!(is_known(file), "{file}");
+    }
+    for service in [
+        crate::client::Service::Data,
+        crate::client::Service::Model,
+        crate::client::Service::Evidence,
+        crate::client::Service::Simulation,
+        crate::client::Service::Backtest,
+        crate::client::Service::Strategy,
+    ] {
+        assert!(is_known(service.url_variable()), "{}", service.name());
+    }
+}
+
+#[test]
+fn a_misspelled_token_variable_is_refused() {
+    let error = config_with_files(&[("QR_BEARER_TOKEN_FIL", "/run/secrets/bearer_token")], &[])
+        .expect_err("a near miss must not silently disable authentication");
+    assert!(
+        matches!(error, ConfigError::Unknown { ref name, .. } if name == "QR_BEARER_TOKEN_FIL")
+    );
+    assert!(error.to_string().contains("QR_BEARER_TOKEN_FIL"));
+}
+
+#[test]
+fn an_unrelated_unknown_variable_is_ignored() {
+    config_with_files(&[("QR_UNRELATED_FLAG", "1")], &[])
+        .expect("an unknown non-secret variable does not change a known value");
+}
 
 #[test]
 fn the_application_and_owner_urls_are_separate() {

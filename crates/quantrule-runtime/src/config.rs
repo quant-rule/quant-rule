@@ -60,26 +60,10 @@ pub const MAX_TOKEN_RELOAD_SECONDS: u64 = 3600;
 /// The minimum bearer-token length, in bytes.
 pub const MIN_BEARER_TOKEN_BYTES: usize = 32;
 
-/// The secret-bearing variable and its file-backed counterpart.
-///
-/// The plain variable is refused in every profile: a value that reaches the
-/// process environment is visible to `/proc`, `docker inspect` and a child
-/// process. The `_FILE` variable names an absolute path the runtime reads once
-/// at startup.
-pub const SECRET_VARIABLES: [(&str, &str); 6] = [
-    ("QR_DATABASE_URL", "QR_DATABASE_URL_FILE"),
-    ("QR_DATABASE_OWNER_URL", "QR_DATABASE_OWNER_URL_FILE"),
-    ("QR_QUEUE_URL", "QR_QUEUE_URL_FILE"),
-    ("QR_BEARER_TOKEN", "QR_BEARER_TOKEN_FILE"),
-    (
-        "QR_OBJECT_STORE_ACCESS_KEY",
-        "QR_OBJECT_STORE_ACCESS_KEY_FILE",
-    ),
-    (
-        "QR_OBJECT_STORE_SECRET_KEY",
-        "QR_OBJECT_STORE_SECRET_KEY_FILE",
-    ),
-];
+mod variables;
+
+pub use variables::SECRET_VARIABLES;
+use variables::check_unknown_variables;
 
 /// Why a configuration value was rejected.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -108,6 +92,13 @@ pub enum ConfigError {
         /// Why it was rejected.
         reason: &'static str,
     },
+    /// A variable is outside the declared configuration allowlist.
+    Unknown {
+        /// The variable name.
+        name: String,
+        /// Why it was rejected.
+        reason: &'static str,
+    },
 }
 
 impl std::fmt::Display for ConfigError {
@@ -120,6 +111,12 @@ impl std::fmt::Display for ConfigError {
                 reason,
             } => write!(formatter, "{name}={value:?} is invalid: {reason}"),
             Self::Secret { name, reason } => write!(formatter, "{name} is invalid: {reason}"),
+            Self::Unknown { name, reason } => {
+                write!(
+                    formatter,
+                    "{name} is not a recognized configuration variable: {reason}"
+                )
+            }
         }
     }
 }
@@ -595,6 +592,7 @@ impl Config {
         values: &BTreeMap<String, String>,
         reader: &impl SecretFileReader,
     ) -> Result<Self, ConfigError> {
+        check_unknown_variables(values)?;
         let mut resolved = values.clone();
         let mut bearer_token_file = None;
         for (plain, file) in SECRET_VARIABLES {

@@ -124,14 +124,14 @@ pub struct RunRecord {
     /// The canonical configuration hash.
     pub config_hash: Digest,
     /// Whether the stored row carried a config hash.
-    #[serde(default = "available_by_default")]
+    #[serde(default)]
     pub config_hash_available: bool,
     /// The model identity.
     pub model_version: String,
     /// The image digest.
     pub image_digest: Digest,
     /// Whether the stored row carried an image digest.
-    #[serde(default = "available_by_default")]
+    #[serde(default)]
     pub image_digest_available: bool,
     /// The frozen model artifact reused, when this is a promoted run.
     #[serde(default)]
@@ -239,10 +239,6 @@ impl RunRecord {
             error: self.error.clone(),
         }
     }
-}
-
-fn available_by_default() -> bool {
-    true
 }
 
 /// A worker's request to take a delivery.
@@ -384,6 +380,22 @@ mod tests {
         assert!(detail.provenance.config_hash.is_some());
         assert!(detail.provenance.image_digest.is_some());
         assert!(detail.provenance.config_hash_unavailable.is_none());
+    }
+
+    #[test]
+    fn an_old_record_without_identity_flags_projects_unavailable() {
+        let mut value = serde_json::to_value(record()).expect("encode");
+        let object = value.as_object_mut().expect("an object");
+        object.remove("config_hash_available");
+        object.remove("image_digest_available");
+        let legacy: RunRecord = serde_json::from_value(value).expect("decode an old record");
+        assert!(!legacy.config_hash_available);
+        assert!(!legacy.image_digest_available);
+        let detail = legacy.detail();
+        assert!(detail.provenance.config_hash.is_none());
+        assert!(detail.provenance.image_digest.is_none());
+        assert!(detail.provenance.config_hash_unavailable.is_some());
+        assert!(detail.provenance.image_digest_unavailable.is_some());
     }
 
     #[test]

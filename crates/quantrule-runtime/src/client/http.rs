@@ -277,36 +277,43 @@ impl HttpServiceClient {
         request: ServiceRequest,
     ) -> Result<ServiceResponse, ClientError> {
         let request = self.request(service, request)?;
-        let response = tokio::time::timeout(REQUEST_TIMEOUT, self.transport.send(request))
-            .await
-            .map_err(|_| ClientError::Timeout { service })?
-            .map_err(|message| ClientError::Unreachable { service, message })?;
-        let status = response.status().as_u16();
-        let content_type = response
-            .headers()
-            .get(header::CONTENT_TYPE)
-            .and_then(|value| value.to_str().ok())
-            .map(str::to_owned);
-        let etag = response
-            .headers()
-            .get(header::ETAG)
-            .and_then(|value| value.to_str().ok())
-            .map(str::to_owned);
-        let body = Limited::new(response.into_body(), MAX_INTERNAL_BODY)
-            .collect()
-            .await
-            .map_err(|error| ClientError::InvalidResponse {
-                service,
-                message: error.to_string(),
-            })?
-            .to_bytes()
-            .to_vec();
-        Ok(ServiceResponse {
-            status,
-            content_type,
-            etag,
-            body,
+        // The deadline covers the headers and the body. A service that sends
+        // headers and then stalls must not hold a worker lease forever.
+        tokio::time::timeout(REQUEST_TIMEOUT, async {
+            let response = self
+                .transport
+                .send(request)
+                .await
+                .map_err(|message| ClientError::Unreachable { service, message })?;
+            let status = response.status().as_u16();
+            let content_type = response
+                .headers()
+                .get(header::CONTENT_TYPE)
+                .and_then(|value| value.to_str().ok())
+                .map(str::to_owned);
+            let etag = response
+                .headers()
+                .get(header::ETAG)
+                .and_then(|value| value.to_str().ok())
+                .map(str::to_owned);
+            let body = Limited::new(response.into_body(), MAX_INTERNAL_BODY)
+                .collect()
+                .await
+                .map_err(|error| ClientError::InvalidResponse {
+                    service,
+                    message: error.to_string(),
+                })?
+                .to_bytes()
+                .to_vec();
+            Ok::<_, ClientError>(ServiceResponse {
+                status,
+                content_type,
+                etag,
+                body,
+            })
         })
+        .await
+        .map_err(|_| ClientError::Timeout { service })?
     }
 
     /// Send an audited idempotent call under the configured policy.
@@ -565,6 +572,41 @@ pub(crate) fn upstream_message(body: &[u8]) -> String {
         .unwrap_or_else(|_| String::from_utf8_lossy(body).into_owned())
 }
 
+/// A client whose upstream sends headers and then never completes the body.
+///
+/// The model and evidence clients are tested through this seam: the deadline
+/// must cover the body read, not only the header exchange.
+#[cfg(test)]
+pub(crate) fn stalled_body_client(service: Service) -> HttpServiceClient {
+    struct StalledBody;
+
+    impl Transport for StalledBody {
+        fn send(&self, _request: Request<Body>) -> TransportFuture {
+            Box::pin(async {
+                let body = Body::from_stream(futures_util::stream::pending::<
+                    Result<axum::body::Bytes, std::io::Error>,
+                >());
+                Response::builder()
+                    .status(200)
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(body)
+                    .map_err(|error| error.to_string())
+            })
+        }
+    }
+
+    HttpServiceClient {
+        bases: std::sync::Arc::new(BTreeMap::from([(
+            service,
+            format!("http://{}.test", service.name())
+                .parse()
+                .expect("a test URI"),
+        )])),
+        transport: std::sync::Arc::new(StalledBody),
+        retry: None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::VecDeque;
@@ -648,6 +690,27 @@ mod tests {
             .expect("response");
         assert_eq!(response.status, 503);
         assert_eq!(transport.calls(), 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn a_stalled_body_hits_the_request_deadline() {
+        let client = stalled_body_client(Service::Evidence);
+        let started = tokio::time::Instant::now();
+        let result = tokio::time::timeout(
+            REQUEST_TIMEOUT * 2,
+            client.send(Service::Evidence, ServiceRequest::get("/x")),
+        )
+        .await;
+        let error = result
+            .expect("the outer timeout must not fire")
+            .expect_err("a stalled body is not a response");
+        assert!(matches!(
+            error,
+            ClientError::Timeout {
+                service: Service::Evidence
+            }
+        ));
+        assert!(started.elapsed() >= REQUEST_TIMEOUT);
     }
 
     #[tokio::test(start_paused = true)]
