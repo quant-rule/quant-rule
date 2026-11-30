@@ -391,6 +391,18 @@ fn v4_signal(
                 ));
             }
         }
+        if levels
+            .iter()
+            .enumerate()
+            .any(|(index, level)| levels[..index].contains(level))
+        {
+            return Err(ConfigError::range(
+                file,
+                &levels_path,
+                "three distinct levels",
+                "a duplicate level",
+            ));
+        }
         settings.rsi_levels = levels;
     }
 
@@ -427,6 +439,18 @@ fn v4_signal(
                 ));
             }
             pairs[index] = (fast, slow);
+        }
+        if pairs
+            .iter()
+            .enumerate()
+            .any(|(index, pair)| pairs[..index].contains(pair))
+        {
+            return Err(ConfigError::range(
+                file,
+                &pairs_path,
+                "three distinct pairs",
+                "a duplicate pair",
+            ));
         }
         settings.ema_pairs = pairs;
     }

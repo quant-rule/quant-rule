@@ -88,48 +88,6 @@ fn sweep_candles(close: f64) -> Vec<Candle> {
     candles
 }
 
-fn contraction_candles() -> Vec<Candle> {
-    let mut candles = fade_candles();
-    let previous_close = candles[31].close();
-    let timestamp = candles[32].timestamp();
-    candles[32] = Candle::new(
-        32,
-        timestamp,
-        previous_close + 5.0,
-        previous_close + 6.0,
-        previous_close + 1.0,
-        previous_close + 2.0,
-        Some(10.0),
-    )
-    .expect("the overnight-fade candle is valid");
-    let base = candles[32].close();
-    for (bar, candle) in candles.iter_mut().enumerate().take(34).skip(32) {
-        let timestamp = candle.timestamp();
-        *candle = Candle::new(
-            bar as u64,
-            timestamp,
-            base,
-            base + 0.2,
-            base - 0.2,
-            base,
-            Some(10.0),
-        )
-        .expect("the narrow candle is valid");
-    }
-    let timestamp = candles[34].timestamp();
-    candles[34] = Candle::new(
-        34,
-        timestamp,
-        base,
-        base + 10.0,
-        base - 10.0,
-        base,
-        Some(10.0),
-    )
-    .expect("the wide candle is valid");
-    candles
-}
-
 struct Expected {
     event_type: EventType,
     subtype: u8,
@@ -312,22 +270,132 @@ fn signal_overnight_fade_row_contract() {
 
 #[test]
 fn signal_session_range_contraction_row_contract() {
-    let candles = contraction_candles();
-    assert_contract(
-        "session range contraction",
-        codes::SIGNAL_SESSION_RANGE_CONTRACTION,
-        candles.len(),
-        &[31, 32, 33, 48],
-        Expected {
-            event_type: EventType::Signal,
-            subtype: 23,
-            source: 53,
-            direction: -1,
-            occurred: 32,
-            available: 32,
-            primary: 0.2419121435168931,
-            reference: 0.7,
-        },
-        |len| events(&candles[..len]).events().to_vec(),
+    use crate::readings::ReadingSeries;
+
+    let candles = (0..2)
+        .map(|index| {
+            Candle::new(
+                index,
+                index as i64 * 3_600,
+                100.0,
+                101.0,
+                99.0,
+                100.0,
+                Some(1.0),
+            )
+            .expect("valid candle")
+        })
+        .collect::<Vec<_>>();
+    let readings = Readings::compute(&candles);
+    let series = |values: Vec<Option<f64>>| ReadingSeries::new(values);
+    let sessions = SessionReadings {
+        session_code: series(vec![Some(1.0); 2]),
+        session_age: series(vec![Some(1.0), Some(2.0)]),
+        opening_range_high: series(vec![None; 2]),
+        opening_range_low: series(vec![None; 2]),
+        opening_range_atr: series(vec![None; 2]),
+        session_range_atr: series(vec![Some(1.0), Some(0.5)]),
+        session_vwap: series(vec![None; 2]),
+        overnight_return: series(vec![None; 2]),
+        intraday_return: series(vec![None; 2]),
+        calendar_bucket: series(vec![None; 2]),
+    };
+    let events =
+        SessionEventSeries::compute(&candles, &readings, &sessions, &SessionConfig::utc(), 3_600);
+    let event = events
+        .events()
+        .iter()
+        .find(|event| event.event_code == codes::SIGNAL_SESSION_RANGE_CONTRACTION)
+        .expect("a within-session contraction");
+    assert_eq!(event.occurred_bar_index, 1);
+    assert_eq!(event.available_bar_index, 1);
+    assert_eq!(event.direction_code, -1);
+    assert_eq!(event.primary_value, Some(0.5));
+    assert_eq!(event.reference_value, Some(0.7));
+}
+
+#[test]
+fn a_new_session_does_not_compare_the_prior_range() {
+    use crate::readings::ReadingSeries;
+
+    let candles = (0..3)
+        .map(|index| {
+            Candle::new(
+                index,
+                index as i64 * 3_600,
+                100.0,
+                101.0,
+                99.0,
+                100.0,
+                Some(1.0),
+            )
+            .expect("valid candle")
+        })
+        .collect::<Vec<_>>();
+    let readings = Readings::compute(&candles);
+    let series = |values: Vec<Option<f64>>| ReadingSeries::new(values);
+    let sessions = SessionReadings {
+        session_code: series(vec![Some(1.0), Some(0.0), Some(1.0)]),
+        session_age: series(vec![Some(2.0), None, Some(0.0)]),
+        opening_range_high: series(vec![None; 3]),
+        opening_range_low: series(vec![None; 3]),
+        opening_range_atr: series(vec![None; 3]),
+        session_range_atr: series(vec![Some(1.0), None, Some(1.6)]),
+        session_vwap: series(vec![None; 3]),
+        overnight_return: series(vec![None; 3]),
+        intraday_return: series(vec![None; 3]),
+        calendar_bucket: series(vec![None; 3]),
+    };
+    let events =
+        SessionEventSeries::compute(&candles, &readings, &sessions, &SessionConfig::utc(), 3_600);
+    assert!(
+        !events
+            .events()
+            .iter()
+            .any(|event| event.event_code == codes::SIGNAL_SESSION_RANGE_EXPANSION),
+        "a new session must not compare the prior session's range"
+    );
+}
+
+#[test]
+fn a_within_session_range_expansion_still_emits() {
+    use crate::readings::ReadingSeries;
+
+    let candles = (0..2)
+        .map(|index| {
+            Candle::new(
+                index,
+                index as i64 * 3_600,
+                100.0,
+                101.0,
+                99.0,
+                100.0,
+                Some(1.0),
+            )
+            .expect("valid candle")
+        })
+        .collect::<Vec<_>>();
+    let readings = Readings::compute(&candles);
+    let series = |values: Vec<Option<f64>>| ReadingSeries::new(values);
+    let sessions = SessionReadings {
+        session_code: series(vec![Some(1.0); 2]),
+        session_age: series(vec![Some(1.0), Some(2.0)]),
+        opening_range_high: series(vec![None; 2]),
+        opening_range_low: series(vec![None; 2]),
+        opening_range_atr: series(vec![None; 2]),
+        session_range_atr: series(vec![Some(1.0), Some(1.6)]),
+        session_vwap: series(vec![None; 2]),
+        overnight_return: series(vec![None; 2]),
+        intraday_return: series(vec![None; 2]),
+        calendar_bucket: series(vec![None; 2]),
+    };
+    let events =
+        SessionEventSeries::compute(&candles, &readings, &sessions, &SessionConfig::utc(), 3_600);
+    assert!(
+        events
+            .events()
+            .iter()
+            .any(|event| event.event_code == codes::SIGNAL_SESSION_RANGE_EXPANSION),
+        "a within-session range expansion must still emit"
     );
 }

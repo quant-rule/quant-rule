@@ -373,6 +373,38 @@ fn model_v4_rejects_ema_pairs_outside_the_configured_triple() {
 }
 
 #[test]
+fn model_v4_rejects_duplicate_rsi_levels() {
+    assert_rejected(
+        model::parse(
+            &set(
+                model_v4_object(),
+                &["defaults", "events", "signal", "rsi_levels"],
+                json!([30.0, 30.0, 70.0]),
+            ),
+            "model.json",
+        ),
+        Range,
+        "$.defaults.events.signal.rsi_levels",
+    );
+}
+
+#[test]
+fn model_v4_rejects_duplicate_ema_pairs() {
+    assert_rejected(
+        model::parse(
+            &set(
+                model_v4_object(),
+                &["defaults", "events", "signal", "ema_pairs"],
+                json!([[20, 50], [20, 50], [20, 200]]),
+            ),
+            "model.json",
+        ),
+        Range,
+        "$.defaults.events.signal.ema_pairs",
+    );
+}
+
+#[test]
 fn retired_model_schemas_are_rejected() {
     for schema in [
         "quantrule.model/v1",

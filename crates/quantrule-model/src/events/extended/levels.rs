@@ -83,9 +83,14 @@ pub(super) fn level_extended_events(
         extended.donchian_lower.get(bar),
         atr,
     ) {
-        if (candle.high() - upper).abs() <= config.level_atr * atr
-            || (candle.low() - lower).abs() <= config.level_atr * atr
-        {
+        let upper_touch = (candle.high() - upper).abs() <= config.level_atr * atr;
+        let lower_touch = (candle.low() - lower).abs() <= config.level_atr * atr;
+        if upper_touch || lower_touch {
+            let (primary, reference) = if upper_touch {
+                (candle.high(), upper)
+            } else {
+                (candle.low(), lower)
+            };
             push(
                 events,
                 codes::LEVEL_DONCHIAN_TEST,
@@ -95,8 +100,8 @@ pub(super) fn level_extended_events(
                 timeframe,
                 bar,
                 0,
-                Some(candle.high()),
-                Some(upper),
+                Some(primary),
+                Some(reference),
             );
         }
         if bar > 0
