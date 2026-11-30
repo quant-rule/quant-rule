@@ -362,7 +362,7 @@ impl DataClient for HttpServiceClient {
         let client = self.clone();
         Box::pin(async move {
             client
-                .get_json(
+                .get_config_json(
                     Service::Data,
                     Some(&profile),
                     format!("/internal/v1/configs/{config_id}"),

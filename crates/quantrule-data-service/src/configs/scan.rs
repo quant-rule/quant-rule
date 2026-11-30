@@ -113,7 +113,7 @@ pub(crate) fn record(
     }
 }
 
-fn is_v5(body: &str) -> bool {
+pub(crate) fn is_v5(body: &str) -> bool {
     serde_json::from_str::<Value>(body)
         .ok()
         .and_then(|value| {

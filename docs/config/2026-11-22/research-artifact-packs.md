@@ -249,7 +249,10 @@ hash and the canonical digest still covers result artifacts only.
 
 A v5 config is validated at upload by `parse_v5_references` plus
 `config_references`: the data service verifies each pack and signal byte and the
-frozen pack state. The full `RunConfig::load_with` cross-field checks run at
+frozen pack state. `config list` resolves the same set for a repository config:
+a missing pack lists `valid: false` with that pack id, and the internal bundle
+preserves `pack.not_found` instead of reporting the config as unknown. The full
+`RunConfig::load_with` cross-field checks run at
 submission and in the model/worker loader. The model service resolves the same
 set before a full model compute, and the worker resolves it once before the
 fold. Run submission records the reference set and the `run:<id>` lineage

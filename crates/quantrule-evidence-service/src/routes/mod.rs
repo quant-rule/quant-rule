@@ -37,6 +37,9 @@ pub(crate) fn data_failure(error: ClientError) -> ApiFailure {
         ClientError::InvalidResponse { .. } | ClientError::InvalidBase { .. } => {
             failure(ErrorCode::Internal, error.to_string())
         }
+        ClientError::Status { message, .. } if message.starts_with("pack.not_found:") => {
+            failure(ErrorCode::PackNotFound, message.clone())
+        }
         ClientError::Unreachable { .. }
         | ClientError::Timeout { .. }
         | ClientError::Unconfigured { .. }
@@ -152,4 +155,21 @@ async fn ready(State(state): State<Arc<EvidenceState>>) -> (StatusCode, Json<Hea
 
 async fn version(State(state): State<Arc<EvidenceState>>) -> Json<VersionInfo> {
     Json(state.version.clone())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_missing_pack_keeps_its_code() {
+        let (status, Json(envelope)) =
+            data_failure(quantrule_runtime::client::ClientError::Status {
+                service: quantrule_runtime::client::Service::Data,
+                status: 404,
+                message: "pack.not_found: pack sha256:0000 is unknown".to_owned(),
+            });
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert_eq!(envelope.error.code, ErrorCode::PackNotFound);
+    }
 }

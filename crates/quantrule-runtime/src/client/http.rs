@@ -15,7 +15,7 @@ use http_body_util::{BodyExt, Limited};
 use hyper_util::client::legacy::Client;
 use hyper_util::client::legacy::connect::HttpConnector;
 use hyper_util::rt::TokioExecutor;
-use quantrule_api::{HealthReport, PROFILE_HEADER, ProfileId};
+use quantrule_api::{ErrorCode, ErrorEnvelope, HealthReport, PROFILE_HEADER, ProfileId};
 
 use super::{ClientError, Method, Service, ServiceClient, ServiceRequest, ServiceResponse};
 use crate::adapters::BoxFuture;
@@ -438,6 +438,53 @@ impl HttpServiceClient {
         }
     }
 
+    /// Read one config bundle, preserving a missing-pack error.
+    ///
+    /// A `404` with `config.invalid` means the profile holds no such config and
+    /// returns `None`. A `404` with `pack.not_found` names a missing dependency
+    /// and is returned as an upstream status, so the caller does not report the
+    /// config itself as unknown.
+    pub(crate) async fn get_config_json<T>(
+        &self,
+        service: Service,
+        profile: Option<&ProfileId>,
+        path: String,
+    ) -> Result<Option<T>, ClientError>
+    where
+        T: serde::de::DeserializeOwned,
+    {
+        let mut request = ServiceRequest::get(path);
+        if let Some(profile) = profile {
+            request = request.with_header(PROFILE_HEADER, profile.as_str());
+        }
+        let response = self.send_retryable(service, request).await?;
+        match response.status {
+            200 => serde_json::from_slice(&response.body)
+                .map(Some)
+                .map_err(|error| ClientError::InvalidResponse {
+                    service,
+                    message: error.to_string(),
+                }),
+            404 => {
+                if let Ok(envelope) = serde_json::from_slice::<ErrorEnvelope>(&response.body)
+                    && envelope.error.code == ErrorCode::PackNotFound
+                {
+                    return Err(ClientError::Status {
+                        service,
+                        status: 404,
+                        message: format!("pack.not_found: {}", envelope.error.message),
+                    });
+                }
+                Ok(None)
+            }
+            status => Err(ClientError::Status {
+                service,
+                status,
+                message: upstream_message(&response.body),
+            }),
+        }
+    }
+
     /// Read one raw internal body, or `None` when the service answers `404`.
     pub(crate) async fn get_bytes(
         &self,
@@ -690,6 +737,46 @@ mod tests {
             .expect("response");
         assert_eq!(response.status, 503);
         assert_eq!(transport.calls(), 1);
+    }
+
+    #[tokio::test]
+    async fn a_config_read_preserves_a_missing_pack() {
+        struct MissingPack;
+        impl Transport for MissingPack {
+            fn send(&self, _request: Request<Body>) -> TransportFuture {
+                Box::pin(async {
+                    let body = serde_json::to_vec(&ErrorEnvelope::of(
+                        ErrorCode::PackNotFound,
+                        "pack sha256:0000 is unknown",
+                    ))
+                    .expect("envelope");
+                    Response::builder()
+                        .status(404)
+                        .header(header::CONTENT_TYPE, "application/json")
+                        .body(Body::from(body))
+                        .map_err(|error| error.to_string())
+                })
+            }
+        }
+        let client = HttpServiceClient::new(Service::Data, "http://data:8080")
+            .expect("client")
+            .with_transport(std::sync::Arc::new(MissingPack));
+        let error = client
+            .get_config_json::<serde_json::Value>(
+                Service::Data,
+                None,
+                "/internal/v1/configs/cfg".to_owned(),
+            )
+            .await
+            .expect_err("a missing pack is not an unknown config");
+        match error {
+            ClientError::Status {
+                status: 404,
+                ref message,
+                ..
+            } => assert!(message.starts_with("pack.not_found:"), "{message}"),
+            other => panic!("unexpected error: {other:?}"),
+        }
     }
 
     #[tokio::test(start_paused = true)]

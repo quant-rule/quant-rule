@@ -91,7 +91,14 @@ async fn sync_configs(state: &DataState, profile: &ProfileId) -> Result<(), ApiF
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    for record in records {
+    for mut record in records {
+        if record.valid
+            && scan::is_v5(&record.body)
+            && let Err((_, Json(envelope))) = config_references(state, profile, &record.body).await
+        {
+            record.valid = false;
+            record.message = Some(envelope.error.message);
+        }
         store
             .upsert(profile.clone(), record)
             .await
@@ -140,10 +147,10 @@ pub(super) async fn internal_config(
             format!("config {config_id} is unknown"),
         )
     })?;
-    let references = if record.valid {
-        config_references(&state, &profile, &record.body).await?
-    } else {
-        Vec::new()
+    let references = match config_references(&state, &profile, &record.body).await {
+        Ok(references) => references,
+        Err((_, Json(envelope))) if envelope.error.code == ErrorCode::ConfigInvalid => Vec::new(),
+        Err(error) => return Err(error),
     };
     Ok(Json(ConfigBundle {
         config_id: record.config_id,
