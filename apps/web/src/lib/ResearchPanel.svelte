@@ -36,6 +36,18 @@
   let decision = $state<ImprovementDecision>("rejected");
   let note = $state("");
   let baselineTier = $state<ImprovementTier>("model");
+  let tierFilter = $state<"" | ImprovementTier>("");
+  let stateFilter = $state<"" | "created" | "submitted" | "decided">("");
+  let listLimit = $state(100);
+  let compareBaseline = $state("");
+
+  function applyFilters(): void {
+    void load({
+      ...(tierFilter === "" ? {} : { tier: tierFilter }),
+      ...(stateFilter === "" ? {} : { state: stateFilter }),
+      limit: listLimit,
+    });
+  }
 
   const partitions: Record<ImprovementTier, ImprovementPartition[]> = {
     model: ["model_dev", "model_validation"],
@@ -221,6 +233,28 @@
 
     <div class="list">
       <h3>Improvement runs</h3>
+      <div class="row filters">
+        <label>
+          <span class="muted small">Tier</span>
+          <select bind:value={tierFilter} onchange={applyFilters} aria-label="Research tier filter">
+            <option value="">all</option>
+            {#each tiers as item (item)}<option value={item}>{item}</option>{/each}
+          </select>
+        </label>
+        <label>
+          <span class="muted small">State</span>
+          <select bind:value={stateFilter} onchange={applyFilters} aria-label="Research state filter">
+            <option value="">all</option>
+            <option value="created">created</option>
+            <option value="submitted">submitted</option>
+            <option value="decided">decided</option>
+          </select>
+        </label>
+        <label>
+          <span class="muted small">Limit</span>
+          <input bind:value={listLimit} type="number" min="1" max="200" onchange={applyFilters} aria-label="Research limit" class="mono" />
+        </label>
+      </div>
       <table data-testid="research-table">
         <thead>
           <tr>
@@ -228,6 +262,9 @@
             <th>tier</th>
             <th>state</th>
             <th>decision</th>
+            <th>created</th>
+            <th>submitted</th>
+            <th>decided</th>
             <th></th>
           </tr>
         </thead>
@@ -238,10 +275,13 @@
               <td>{item.tier}</td>
               <td>{item.state}</td>
               <td>{item.decision ?? "—"}</td>
+              <td class="mono">{item.created_at}</td>
+              <td class="mono">{item.submitted_at ?? "—"}</td>
+              <td class="mono">{item.decided_at ?? "—"}</td>
               <td><button class="ghost" onclick={() => open(item.improvement_id)}>Open</button></td>
             </tr>
           {:else}
-            <tr><td colspan="5" class="muted">No improvement runs.</td></tr>
+            <tr><td colspan="8" class="muted">No improvement runs.</td></tr>
           {/each}
         </tbody>
       </table>
@@ -278,11 +318,24 @@
         <dt>config_id</dt><dd>{view.detail.manifest.config_id}</dd>
         <dt>criteria_id</dt><dd>{view.detail.manifest.criteria_id ?? "—"}</dd>
         <dt>baseline</dt><dd>{view.detail.manifest.baseline ?? "—"}</dd>
+        <dt>green_criteria</dt>
+        <dd><pre class="mono wrap">{JSON.stringify(view.detail.manifest.green_criteria, null, 2)}</pre></dd>
+        <dt>seed</dt><dd>{view.detail.manifest.seed}</dd>
+        <dt>analytics</dt><dd>{view.detail.manifest.analytics ?? "—"}</dd>
+        <dt>holdout_access</dt><dd>{view.detail.manifest.holdout_access}</dd>
+        <dt>command</dt><dd class="mono">{view.detail.manifest.command ?? "—"}</dd>
         <dt>decision_note</dt><dd>{view.detail.decision_note ?? "—"}</dd>
       </dl>
 
       <div class="row">
-        <button class="ghost" onclick={() => void compare(view.detail!.improvement_id)}>
+        <label>
+          Baseline override
+          <input bind:value={compareBaseline} placeholder="optional baseline id" aria-label="Comparison baseline" />
+        </label>
+        <button
+          class="ghost"
+          onclick={() => void compare(view.detail!.improvement_id, compareBaseline.trim() === "" ? undefined : compareBaseline.trim())}
+        >
           Compare with baseline
         </button>
       </div>
@@ -340,7 +393,7 @@
       <h3>Accepted baselines</h3>
       <table data-testid="baseline-table">
         <thead>
-          <tr><th>baseline_id</th><th>tier</th><th>accepted_on</th><th></th></tr>
+          <tr><th>baseline_id</th><th>tier</th><th>accepted_on</th><th>accepted_by</th><th>run</th><th>improvement</th><th>scope</th><th>supersedes</th><th></th></tr>
         </thead>
         <tbody>
           {#each view.baselines as row (row.baseline_id)}
@@ -348,6 +401,11 @@
               <td class="mono">{row.baseline_id}</td>
               <td>{row.tier}</td>
               <td>{row.accepted_on}</td>
+              <td>{row.accepted_by}</td>
+              <td class="mono">{row.run_id ?? "—"}</td>
+              <td class="mono">{row.improvement_id ?? "—"}</td>
+              <td>{row.scope}</td>
+              <td class="mono">{row.supersedes ?? "—"}</td>
               <td>
                 <button class="ghost" onclick={() => { baselineTier = row.tier; void showBaseline(row.tier); }}>
                   Show {row.tier}
@@ -355,7 +413,7 @@
               </td>
             </tr>
           {:else}
-            <tr><td colspan="4" class="muted">No accepted baselines.</td></tr>
+            <tr><td colspan="9" class="muted">No accepted baselines.</td></tr>
           {/each}
         </tbody>
       </table>
@@ -390,6 +448,7 @@
             <strong>{row.invalidation_id}</strong>
             <div class="muted">{row.date} · {row.removed}</div>
             <div>{row.reason}</div>
+            <div class="mono small">commit {row.commit} · superseded by {row.superseded_by ?? "—"}</div>
           </li>
         {:else}
           <li class="muted">No invalidation tombstones.</li>
@@ -404,6 +463,8 @@
   .intro { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
   h2, h3, h4 { margin: 0; }
   .grid { display: grid; grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr); gap: 1rem; }
+  .grid > section { min-width: 0; }
+  table { table-layout: fixed; }
   .row { display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; }
   .card.small { margin-top: 0.75rem; }
@@ -412,6 +473,7 @@
   label.check { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0; }
   input, select, textarea { background: #0d1219; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.55rem; font: inherit; }
   textarea { resize: vertical; }
+  pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
   table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
   th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 0.4rem; vertical-align: top; }
   dt { color: var(--muted); font-size: 0.85rem; }

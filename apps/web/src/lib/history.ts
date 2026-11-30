@@ -36,11 +36,12 @@ export function canArchive(kind: HistoryKind): boolean {
 export async function list(
   kind: HistoryKind,
   includeArchived: boolean,
+  limit = 200,
 ): Promise<HistoryEntry[]> {
   switch (kind) {
     case "run": {
       const rows = await call<RunSummary[]>(
-        `/runs?limit=200${includeArchived ? "&include_archived=true" : ""}`,
+        `/runs?limit=${limit}${includeArchived ? "&include_archived=true" : ""}`,
       );
       return rows.map((row) => ({
         kind,
@@ -51,7 +52,7 @@ export async function list(
       }));
     }
     case "stage": {
-      const rows = await call<StageRunSummary[]>("/stages/runs?limit=200");
+      const rows = await call<StageRunSummary[]>(`/stages/runs?limit=${limit}`);
       return rows.map((row) => ({
         kind,
         id: row.stage_run_id,
@@ -62,7 +63,7 @@ export async function list(
     }
     case "research": {
       const rows = await call<ImprovementRunSummary[]>(
-        `/research/runs?limit=200${includeArchived ? "&include_archived=true" : ""}`,
+        `/research/runs?limit=${limit}${includeArchived ? "&include_archived=true" : ""}`,
       );
       return rows.map((row) => ({
         kind,
@@ -74,7 +75,7 @@ export async function list(
     }
     case "simulation": {
       const rows = await call<SimulationSummary[]>(
-        `/simulation/runs?limit=200${includeArchived ? "&include_archived=true" : ""}`,
+        `/simulation/runs?limit=${limit}${includeArchived ? "&include_archived=true" : ""}`,
       );
       return rows.map((row) => ({
         kind,
