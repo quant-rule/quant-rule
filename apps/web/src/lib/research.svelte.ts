@@ -7,7 +7,7 @@
  */
 
 import { errorText } from "./api";
-import { selectionIsCurrent } from "./selection";
+import { createIsCurrent, selectionIsCurrent } from "./selection";
 import {
   compareRun,
   createRun,
@@ -128,10 +128,12 @@ export async function select(improvementId: string): Promise<void> {
 /** Create one pre-registration and select it. */
 export async function create(input: CreateImprovement): Promise<boolean> {
   const at = generation;
+  const selected = current.selected;
   current = { ...current, creating: true, error: null };
   try {
     const detail = await createRun(input);
-    if (at !== generation) {
+    if (!createIsCurrent(at, generation, current.selected, selected)) {
+      current = { ...current, creating: false };
       return false;
     }
     current = {
@@ -144,7 +146,8 @@ export async function create(input: CreateImprovement): Promise<boolean> {
     await load();
     return true;
   } catch (error) {
-    if (at !== generation) {
+    if (!createIsCurrent(at, generation, current.selected, selected)) {
+      current = { ...current, creating: false };
       return false;
     }
     current = { ...current, creating: false, error: errorText(error) };
@@ -158,13 +161,15 @@ export async function submit(improvementId: string): Promise<void> {
   current = { ...current, submitting: true, error: null };
   try {
     const detail = await submitRun(improvementId);
-    if (at !== generation) {
+    if (!selectionIsCurrent(at, improvementId, generation, current.selected)) {
+      current = { ...current, submitting: false };
       return;
     }
     current = { ...current, submitting: false, detail };
     await load();
   } catch (error) {
-    if (at !== generation) {
+    if (!selectionIsCurrent(at, improvementId, generation, current.selected)) {
+      current = { ...current, submitting: false };
       return;
     }
     current = { ...current, submitting: false, error: errorText(error) };
@@ -180,12 +185,12 @@ export async function compare(
   current = { ...current, error: null, comparison: null };
   try {
     const comparison = await compareRun(improvementId, baseline);
-    if (at !== generation) {
+    if (!selectionIsCurrent(at, improvementId, generation, current.selected)) {
       return;
     }
     current = { ...current, comparison };
   } catch (error) {
-    if (at !== generation) {
+    if (!selectionIsCurrent(at, improvementId, generation, current.selected)) {
       return;
     }
     current = { ...current, error: errorText(error) };
@@ -202,14 +207,16 @@ export async function decide(
   current = { ...current, deciding: true, error: null };
   try {
     const detail = await decideRun(improvementId, decision, note);
-    if (at !== generation) {
+    if (!selectionIsCurrent(at, improvementId, generation, current.selected)) {
+      current = { ...current, deciding: false };
       return false;
     }
     current = { ...current, deciding: false, detail };
     await load();
     return true;
   } catch (error) {
-    if (at !== generation) {
+    if (!selectionIsCurrent(at, improvementId, generation, current.selected)) {
+      current = { ...current, deciding: false };
       return false;
     }
     current = { ...current, deciding: false, error: errorText(error) };

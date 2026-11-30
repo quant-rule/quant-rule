@@ -67,6 +67,19 @@ async fn an_asset_is_served_as_a_javascript_module() {
 }
 
 #[tokio::test]
+async fn a_missing_asset_is_not_the_spa() {
+    let response = get("/assets/missing.js").await;
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    assert_ne!(
+        response
+            .headers()
+            .get("cache-control")
+            .and_then(|value| value.to_str().ok()),
+        Some("public, max-age=31536000, immutable")
+    );
+}
+
+#[tokio::test]
 async fn an_unknown_page_falls_back_to_the_entry_point() {
     let response = get("/unknown-page").await;
     assert_eq!(response.status(), StatusCode::OK);
