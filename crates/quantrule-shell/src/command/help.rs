@@ -742,6 +742,45 @@ mod tests {
     }
 
     #[test]
+    fn the_help_registry_matches_the_client_surface() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../tests/fixtures/client-parity/surface.json");
+        let text = std::fs::read_to_string(&path).expect("the client surface fixture");
+        let value: serde_json::Value = serde_json::from_str(&text).expect("surface JSON");
+        let rows = value["commands"].as_array().expect("surface commands");
+        let names: Vec<&str> = rows.iter().filter_map(|row| row["name"].as_str()).collect();
+        let expected: Vec<&str> = COMMANDS.iter().map(|command| command.name).collect();
+        assert_eq!(names, expected);
+        for (row, command) in rows.iter().zip(COMMANDS) {
+            assert_eq!(row["usage"].as_str(), Some(command.usage));
+            assert_eq!(row["output"].as_str(), Some(command.output));
+            let mut options: Vec<String> = Vec::new();
+            let mut rest = command.usage;
+            while let Some(index) = rest.find("--") {
+                let after = &rest[index + 2..];
+                let end = after
+                    .find(|character: char| !(character.is_ascii_lowercase() || character == '-'))
+                    .unwrap_or(after.len());
+                let option = &after[..end];
+                if option.is_empty() {
+                    break;
+                }
+                if !options.iter().any(|value| value == option) {
+                    options.push(option.to_owned());
+                }
+                rest = &after[end..];
+            }
+            let surface: Vec<&str> = row["options"]
+                .as_array()
+                .expect("surface options")
+                .iter()
+                .filter_map(|value| value.as_str())
+                .collect();
+            assert_eq!(surface, options);
+        }
+    }
+
+    #[test]
     fn a_retired_stage_command_is_not_documented() {
         for name in [
             "candles",

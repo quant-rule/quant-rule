@@ -194,9 +194,16 @@ type View = Record<string, unknown>;
 
 const FIXTURE_URL = new URL("../../../../tests/fixtures/client-parity/api.json", import.meta.url);
 const VIEW_URL = new URL("../../../../tests/fixtures/client-parity/view.json", import.meta.url);
+const SURFACE_URL = new URL("../../../../tests/fixtures/client-parity/surface.json", import.meta.url);
 
 const API = JSON.parse(readFileSync(FIXTURE_URL, "utf8")) as ApiFixture;
 const EXPECTED = JSON.parse(readFileSync(VIEW_URL, "utf8")) as View;
+const SURFACE = JSON.parse(readFileSync(SURFACE_URL, "utf8")) as {
+  commands: {
+    name: string;
+    browser: { section: string; component: string; test_id: string };
+  }[];
+};
 
 const original = globalThis.fetch;
 
@@ -826,6 +833,19 @@ describe("client parity", () => {
     expect(commands).toEqual(API.commands);
     expect(missingCommands(commands, API.commands)).toEqual([]);
     expect(new Set(commands).size).toBe(commands.length);
+  });
+
+  it("the browser mapping matches the client-surface contract", () => {
+    expect(SURFACE.commands.map((item) => item.name)).toEqual(
+      COMMANDS.map((item) => item.command),
+    );
+    for (const entry of SURFACE.commands) {
+      const capability = COMMANDS.find((item) => item.command === entry.name);
+      expect(capability, entry.name).toBeDefined();
+      expect(capability?.section).toBe(entry.browser.section);
+      expect(capability?.component).toBe(entry.browser.component);
+      expect(capability?.testId).toBe(entry.browser.test_id);
+    }
   });
 
   it("every command names a screen that exists", () => {
