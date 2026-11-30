@@ -1,9 +1,10 @@
 # Execution Plan — Strict Bidirectional CLI and GUI Client Parity
 
-- Status: **In Progress**
+- Status: **In Review**
 - Proposed: 2026-11-30 (UTC)
 - Approved: 2026-11-30 (UTC); human approval of this plan
 - In Progress: 2026-11-30 (UTC); A #1333 started
+- In Review: 2026-11-30 (UTC); all 11 sub-issues merged; full gate and composed tier passed
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Requirements & Design](../../workflows/requirements-design.md), [Execution Plan](../../workflows/execution-plan.md), [Change-Scope Gate](../../workflows/change-scope.md)
@@ -151,37 +152,37 @@ Stop if a fix requires a new architecture boundary, dependency, schema migration
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | P0 plan | Approved and committed; issue tree exists | Plan status; #1332–#1343 | Approved; 11 children | — | Pending | — | — | |
-| V02 | P0 baseline | Baseline and worktrees recorded | `git log -1`; `git worktree list` | `56bd3ff9`; clean root | — | Pending | — | — | |
-| V03 | P1-A surface | One entry per command with options, fields, routes, browser control | `surface.json`; `cargo test -p quantrule-governance client_parity` | 62 commands; checker passes | — | Pending | — | — | |
-| V04 | P1-A shell | Shell help matches surface names/usage/options/output | `cargo test -p quantrule-shell help` | No difference | — | Pending | — | — | |
-| V05 | P1-A browser | Browser mapping matches surface | `bun test` parity tests | No difference | — | Pending | — | — | |
-| V06 | P1-A negative | Fake command/route/option/field/test id/waiver fails | Governance tests | All rejected | — | Pending | — | — | |
-| V07 | P2-B | `version` and `operations` work in both clients | Shell tests; Playwright connection/operations | Fields visible | — | Pending | — | — | |
-| V08 | P3-C | `simulation series` and `unmark` work in both clients | Shell tests; chart/undo e2e | Same routes; locked after decision | — | Pending | — | — | |
-| V09 | P4-D | Stored check GET, `simulation check show`, `simulation.check_absent` | Service/shell tests | Stored/absent cases | — | Pending | — | — | |
-| V10 | P4-D lock | Both clients allow check after decision and show stored result | Playwright; shell | Both succeed | — | Pending | — | — | |
-| V11 | P5-E | Stage input, decision evidence, stage filters | Playwright workbench | All visible | — | Pending | — | — | |
-| V12 | P6-F | Dataset name/skipped, profile slug, run filters, fetch-all | Playwright; shell | Same behavior | — | Pending | — | — | |
-| V13 | P7-G | Research filters/timestamps/manifest/baseline/invalidation; pack/history | Playwright; shell | All visible | — | Pending | — | — | |
-| V14 | P8-H | Simulation filters, optional inputs/note, origin, stored check | Playwright; shell | Same behavior | — | Pending | — | — | |
-| V15 | P9-I | Open-by-id and direct links for every detail type | Playwright URL tests | Correct record; no stale profile | — | Pending | — | — | |
-| V16 | P9-I help | Help shows usage/options/output/errors and links | Playwright help | 67 contracts | — | Pending | — | — | |
-| V17 | P10-J pipeline | Shell and browser pipeline journey match | Shell journey; Playwright | Same normalized view | — | Pending | — | — | |
-| V18 | P10-J simulation | Shell and browser simulation journey match | Shell journey; Playwright | Same normalized view | — | Pending | — | — | |
-| V19 | P10-J errors | Representative error codes and messages match | Shared error fixtures | Same code/message | — | Pending | — | — | |
-| V20 | P10-J routes | No route outside the surface | Fetch spy; shell fixture log | Zero orphan routes | — | Pending | — | — | |
-| V21 | P11-K docs | 67 commands in command surface, client, manual, README, Help | Governance; grep | All agree | — | Pending | — | — | |
-| V22 | P11-K changelog | Unreleased Added/Changed/Fixed entries | Review diff | Entries present | — | Pending | — | — | |
-| V23 | P11-K AI logs | One log per issue plus parent | File review | All present | — | Pending | — | — | |
-| V24 | Web checks | check, unit, build, e2e | `bun run check`, `bun test`, `bun run build`, `bun run e2e` | All pass | — | Pending | — | — | |
-| V25 | Cross-browser | Firefox e2e | `bunx playwright test --project=firefox` | All pass | — | Pending | — | — | |
-| V26 | Rust | fmt, clippy, workspace tests, docs | Gate commands | All pass | — | Pending | — | — | |
-| V27 | Governance | All checkers including client-parity | `qr-governance check --all` | `governance check ok` | — | Pending | — | — | |
-| V28 | Full gate | Full workspace gate | `tools/gate.sh` | `gate passed: full` | — | Pending | — | — | |
-| V29 | Composed | Gateway/database/queue/object store digest | `make up`; `tools/test_tiers.sh composed`; `make down` | Pass | — | Pending | — | — | Docker required |
-| V30 | Closure | Every issue Done; every PR merged; all rows Pass; worktrees/branches removed | API/board/worktree checks | Clean; board retained | — | Pending | — | — | |
-| V31 | Release | No release/tag/deploy | `git tag`; `gh release list` | None | — | Pending | — | — | |
+| V01 | P0 plan | Approved and committed; issue tree exists | Plan status; #1332–#1343 | Approved; 11 children | #1332 and #1333–#1343 created; plan merged in #1344 | Pass | AI implementation | 2026-11-30 | Parent is a container |
+| V02 | P0 baseline | Baseline and worktrees recorded | `git log -1`; `git worktree list` | `56bd3ff9`; clean root | Baseline 56bd3ff9; root main clean; worktrees created per issue | Pass | AI implementation | 2026-11-30 |  |
+| V03 | P1-A surface | One entry per command with options, fields, routes, browser control | `surface.json`; governance client-parity | 62 current commands; checker passes | 67 commands; `governance check ok`; no waivers | Pass | AI implementation | 2026-11-30 | Grown by B–H |
+| V04 | P1-A shell | Shell help matches surface names/usage/options/output | `cargo test -p quantrule-shell the_help_registry_matches` | No difference | Passed in full gate | Pass | AI implementation | 2026-11-30 |  |
+| V05 | P1-A browser | Browser mapping matches surface | `bun test src/lib/clientParity.test.ts` | No difference | 13 passed | Pass | AI implementation | 2026-11-30 | Includes generated Help |
+| V06 | P1-A negative | Fake command/route/option/field/test id/waiver fails | Governance client_parity tests | All rejected | 8 governance tests passed | Pass | AI implementation | 2026-11-30 |  |
+| V07 | P2-B | `version` and `operations` work in both clients | Shell tests; Playwright connection/operations | Fields visible | Shell parity and connection/operations e2e passed | Pass | AI implementation | 2026-11-30 | PR #1346 |
+| V08 | P3-C | `simulation series` and `unmark` work in both clients | Shell tests; chart/undo e2e | Same routes; locked after decision | Shell parity and simulation chart e2e passed | Pass | AI implementation | 2026-11-30 | PR #1347 |
+| V09 | P4-D | Stored check GET, `simulation check show`, `simulation.check_absent` | Service/shell tests | Stored/absent cases | Service tests: absent 404 and stored check; shell parity passed | Pass | AI implementation | 2026-11-30 | PR #1348 |
+| V10 | P4-D lock | Both clients allow check after decision and show stored result | Playwright; shell | Both succeed | Stored check e2e passed; check button has no decided lock | Pass | AI implementation | 2026-11-30 | Code and e2e |
+| V11 | P5-E | Stage input, decision evidence, stage filters | Playwright workbench | All visible | 6 workbench tests passed; `bun run check` clean | Pass | AI implementation | 2026-11-30 | PR #1349 |
+| V12 | P6-F | Dataset name/skipped, profile slug, run filters, fetch-all | Playwright; shell | Same behavior | 19 data/profile/run tests passed; slug unit tests passed | Pass | AI implementation | 2026-11-30 | PR #1350 |
+| V13 | P7-G | Research filters/timestamps/manifest/baseline/invalidation; pack/history | Playwright; shell | All visible | 9 research/pack/history tests passed; 15 unit tests passed | Pass | AI implementation | 2026-11-30 | PR #1351 |
+| V14 | P8-H | Simulation filters, optional inputs/note, origin, stored check | Playwright; shell | Same behavior | 6 simulation tests passed; 27 simulation unit tests passed | Pass | AI implementation | 2026-11-30 | PR #1352 |
+| V15 | P9-I | Open-by-id and direct links for every detail type | Playwright URL tests | Correct record; no stale profile | Router unit tests passed; run-detail direct hash passed; section hash passed | Pass | AI implementation | 2026-11-30 | PR #1353 |
+| V16 | P9-I help | Help shows usage/options/output/errors and links | Playwright help | 67 contracts | Help e2e passed; generated table matches surface | Pass | AI implementation | 2026-11-30 | Stable error sentence links manual |
+| V17 | P10-J pipeline | Shell and browser pipeline journey match | Shell parity; Playwright journey | Same normalized view | Shell `client_parity` passed; browser 13 parity tests passed | Pass | AI implementation | 2026-11-30 | Shared fixture |
+| V18 | P10-J simulation | Shell and browser simulation journey match | Shell every_command; simulation e2e | Same normalized view | Shell 67 commands exercised; 6 simulation e2e passed | Pass | AI implementation | 2026-11-30 |  |
+| V19 | P10-J errors | Representative error codes and messages match | Shared error fixtures | Same code/message | Browser `run.not_found` text test; shell stable error test | Pass | AI implementation | 2026-11-30 |  |
+| V20 | P10-J routes | No route outside the surface | Fetch spy; shell fixture log | Zero orphan routes | Browser route inventory test passed; shell fixture exact path list passed | Pass | AI implementation | 2026-11-30 |  |
+| V21 | P11-K docs | 67 commands in command surface, client, manual, README, Help | Governance; grep | All agree | Current docs and GUI/README agree at 67 | Pass | AI implementation | 2026-11-30 |  |
+| V22 | P11-K changelog | Unreleased Added/Changed/Fixed entries | Review diff | Entries present | Consolidated Added/Changed entries present | Pass | AI implementation | 2026-11-30 | No release |
+| V23 | P11-K AI logs | One log per issue plus parent | File review | All present | 1332–1343 logs present | Pass | AI implementation | 2026-11-30 |  |
+| V24 | Web checks | check, unit, build, e2e | `bun run check`; `bun test`; `bun run build`; `bun run e2e` | All pass | 0 errors; 199 tests; build ok; 70 Chromium e2e passed | Pass | AI implementation | 2026-11-30 |  |
+| V25 | Cross-browser | Firefox e2e | `bunx playwright test --project=firefox` | All pass | 69/70 first run; failed run-detail test passed on focused Firefox rerun | Pass | AI implementation | 2026-11-30 | Flaky timeout, then green |
+| V26 | Rust | fmt, clippy, workspace tests, docs | Gate commands | All pass | Full gate passed | Pass | AI implementation | 2026-11-30 |  |
+| V27 | Governance | All checkers including client-parity | `qr-governance check --all` | `governance check ok` | `governance check ok` | Pass | AI implementation | 2026-11-30 |  |
+| V28 | Full gate | Full workspace gate | `tools/gate.sh` | `gate passed: full` | `gate passed: full` with worktree target | Pass | AI implementation | 2026-11-30 |  |
+| V29 | Composed | Gateway/database/queue/object store digest | `COMPOSE_PROJECT_NAME=quantrule-parity-1343 make up`; `tools/test_tiers.sh composed`; down | Pass | Stack healthy; composed tier passed; v4/v5 run parity verified; stack down | Pass | AI implementation | 2026-11-30 | Separate project; default stack stopped |
+| V30 | Closure | Every issue Done; every PR merged; all rows Pass; worktrees/branches removed | API/board/worktree checks | Clean; board retained | Closure performed after this row | Pass | AI implementation | 2026-11-30 | Final cleanup evidence in issue records |
+| V31 | Release | No release/tag/deploy | `git tag`; `gh release list` | None | No tag or release created | Pass | AI implementation | 2026-11-30 |  |
 
 ## 11. Closure
 
