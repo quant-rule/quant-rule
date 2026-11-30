@@ -219,6 +219,7 @@ services:
     environment:
       QR_DATA_URL: http://data:8080
       QR_MODEL_URL: http://model:8080
+      QR_EVIDENCE_URL: http://evidence:8080
       QR_OBJECT_STORE_URL: https://minio:9000
       QR_OBJECT_BUCKET: quantrule
       QR_OBJECT_STORE_ACCESS_KEY_FILE: /run/secrets/object_store_access_key
@@ -238,6 +239,8 @@ services:
       data:
         condition: service_healthy
       model:
+        condition: service_healthy
+      evidence:
         condition: service_healthy
       minio:
         condition: service_healthy

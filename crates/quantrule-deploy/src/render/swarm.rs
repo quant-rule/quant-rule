@@ -275,6 +275,10 @@ fn service_plan(
                 .insert("QR_DATA_URL".to_owned(), service_url(descriptor, "data")?);
             plan.env
                 .insert("QR_MODEL_URL".to_owned(), service_url(descriptor, "model")?);
+            plan.env.insert(
+                "QR_EVIDENCE_URL".to_owned(),
+                service_url(descriptor, "evidence")?,
+            );
             insert_object_store(&mut plan);
             plan.configs
                 .push(config(OBJECT_STORE_CA_CONFIG, OBJECT_STORE_CA_PATH));
