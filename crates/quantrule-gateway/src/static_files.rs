@@ -2,8 +2,8 @@
 //!
 //! The gateway is the only surface a client sees, so it serves the SPA at the
 //! same origin as the API. A path outside the configured root is refused; an
-//! unknown page falls back to `index.html`, but an `/api/*` or `/internal/*`
-//! path never does.
+//! unknown page falls back to `index.html`, an `/assets/` path returns 404, and
+//! an `/api/*` or `/internal/*` path never falls back.
 
 use std::path::{Path, PathBuf};
 
@@ -28,6 +28,9 @@ pub async fn serve(state: &AppState, uri: &Uri, method: &Method) -> Response {
     let relative = path.trim_start_matches('/');
     let file = match file_under(root, Path::new(relative)).await {
         Some(file) => file,
+        None if path.starts_with("/assets/") => {
+            return StatusCode::NOT_FOUND.into_response();
+        }
         None => match file_under(root, Path::new("index.html")).await {
             Some(index) => index,
             None => return StatusCode::NOT_FOUND.into_response(),
