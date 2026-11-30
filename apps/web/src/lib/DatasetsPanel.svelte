@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import { datasetRecord } from "./datasets";
+  import { recordId } from "./router.svelte";
   import { datasets, load, upload } from "./datasets.svelte";
   import type { DatasetRecord } from "./types";
 
@@ -15,6 +16,8 @@
   let detailError = $state<string | null>(null);
 
   onMount(() => {
+    const id = recordId();
+    if (id !== null) void open(id);
     void load();
   });
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { errorText } from "./api";
+  import { recordId } from "./router.svelte";
   import {
     canCreate,
     type CreateImprovement,
@@ -67,6 +68,8 @@
     // The profile scope also resets and reloads this store. Its generation
     // counter makes a mount read from an old profile stale, so the two reads
     // cannot overwrite the active profile's rows.
+    const id = recordId();
+    if (id !== null) void select(id);
     void load();
     return () => reset();
   });

@@ -15,14 +15,16 @@
   import SimulationChartHarness from "./lib/SimulationChartHarness.svelte";
   import SimulationRunsPanel from "./lib/SimulationRunsPanel.svelte";
   import WorkbenchPanel from "./lib/WorkbenchPanel.svelte";
-  import { SECTIONS, type Section } from "./lib/capabilities";
+  import { SECTIONS } from "./lib/capabilities";
+  import { navigate, route } from "./lib/router.svelte";
   import { initialise } from "./lib/connection.svelte";
   import { load as loadProfiles } from "./lib/profiles.svelte";
   import { transport } from "./lib/transport";
 
   const sections = SECTIONS;
 
-  let section = $state<Section>("connection");
+  const section = $derived(route().section);
+  let openId = $state("");
   const fixture = new URLSearchParams(window.location.search).get("fixture");
 
   onMount(() => {
@@ -55,7 +57,7 @@
         <button
           class:active={section === item.id}
           aria-current={section === item.id ? "page" : undefined}
-          onclick={() => (section = item.id)}
+          onclick={() => navigate(item.id)}
         >
           <span>{item.label}</span>
           <small>{item.hint}</small>
@@ -78,6 +80,18 @@
 
     <header class="topbar">
       <h1>{sections.find((item) => item.id === section)?.label}</h1>
+      <form
+        class="open-id"
+        onsubmit={(event) => {
+          event.preventDefault();
+          const id = openId.trim();
+          if (id !== "") navigate(section, id);
+          openId = "";
+        }}
+      >
+        <input bind:value={openId} placeholder="Open record by id" aria-label="Open record by id" spellcheck="false" class="mono" />
+        <button type="submit" disabled={openId.trim() === ""}>Open</button>
+      </form>
       <ProfileSwitcher />
     </header>
 
@@ -91,7 +105,7 @@
       {:else if section === "datasets"}
         <DatasetsPanel />
       {:else if section === "configs"}
-        <ConfigsPanel onOpenRuns={() => (section = "runs")} />
+        <ConfigsPanel onOpenRuns={() => navigate("runs")} />
       {:else if section === "runs"}
         <RunsPanel />
       {:else if section === "packs"}
@@ -194,6 +208,9 @@
   }
 
   .content { padding: 1.25rem; }
+
+  .open-id { display: flex; gap: 0.35rem; align-items: center; }
+  .open-id input { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0.35rem 0.5rem; width: 16rem; }
 
   @media (max-width: 800px) {
     .app { grid-template-columns: 1fr; }

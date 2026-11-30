@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { errorText } from "./api";
+  import { recordId } from "./router.svelte";
   import { saveArtifact } from "./artifacts";
   import { downloadPack, type PackRecord, type PackState } from "./packs";
   import {
@@ -33,6 +34,7 @@
   let downloading = $state<string | null>(null);
   let saved = $state<string | null>(null);
   let downloadError = $state<string | null>(null);
+  let signalId = $state("");
 
   const packView = $derived(packs());
   const signalView = $derived(signals());
@@ -61,6 +63,8 @@
   );
 
   onMount(() => {
+    const id = recordId();
+    if (id !== null) void selectPack(id);
     void loadPacks();
     void loadSignals();
   });
@@ -358,6 +362,11 @@
         {bytes(signalView.created.artifact.summary.bytes)}.
       </div>
     {/if}
+
+    <form class="row" onsubmit={(event) => { event.preventDefault(); if (signalId.trim() !== "") void selectSignal(signalId.trim()); }}>
+      <input bind:value={signalId} placeholder="Open signal by id" aria-label="Open signal by id" spellcheck="false" class="mono" />
+      <button type="submit" disabled={signalId.trim() === ""}>Open signal</button>
+    </form>
 
     {#if signalView.loading && signalView.items.length === 0}
       <div class="notice">Loading signals…</div>

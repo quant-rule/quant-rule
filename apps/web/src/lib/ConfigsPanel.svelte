@@ -3,6 +3,7 @@
   import { canSubmit, findConfig } from "./configs";
   import { configs, load, submit } from "./configs.svelte";
   import { datasets, load as loadDatasets } from "./datasets.svelte";
+  import { recordId } from "./router.svelte";
   import { shortId } from "./runs";
   import type { ConfigSummary } from "./types";
 
@@ -18,6 +19,11 @@
     void (async () => {
       await loadDatasets();
       await load();
+      const id = recordId();
+      if (id !== null) {
+        const found = findConfig(view.items, id);
+        if (found !== null) selected = found;
+      }
     })();
   });
 
