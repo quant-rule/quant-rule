@@ -334,6 +334,11 @@ pub(crate) enum Command {
         /// The mark criterion and check thresholds.
         criteria: String,
     },
+    /// Show one simulation run with its recorded identity and decision.
+    SimulationShow {
+        /// The simulation id.
+        sim_id: String,
+    },
     /// Select the windows of a simulation run.
     SimulationWindows {
         /// The simulation id.

@@ -103,6 +103,12 @@ const RUN: SimulationRun = {
 };
 
 const CHECK: SimulationCheck = {
+  event: "signal.ema_pair_cross",
+  event_code: 149,
+  from: "2018-01-01",
+  to: "2022-12-31",
+  cost_bps: 6.0,
+  control_mode: "event",
   events: 42,
   mean_net: 0.12,
   hit_rate: 0.57,
@@ -112,6 +118,7 @@ const CHECK: SimulationCheck = {
   positive_half_years: 4,
   passed: true,
   failures: [],
+  sides: [{ side: "long", verdict: "survives", filter: { atr_bucket: "ge1" } }],
 };
 
 describe("simulation paths", () => {

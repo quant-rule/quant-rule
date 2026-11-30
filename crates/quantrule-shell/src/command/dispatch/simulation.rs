@@ -209,3 +209,17 @@ pub(super) fn mark_origin(origin: quantrule_api::MarkOrigin) -> &'static str {
         quantrule_api::MarkOrigin::Oracle => "oracle",
     }
 }
+
+pub(super) fn simulation_show(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    sim_id: &str,
+) -> Result<(), RunError> {
+    let path = format!("/simulation/runs/{}", encode(sim_id));
+    let response = client.get(&path)?;
+    let value: Value = decode_json!(Value, response, &path);
+    output::emit(globals.json, value.clone(), stdout, |writer| {
+        output::simulation_show(writer, &value)
+    })
+}

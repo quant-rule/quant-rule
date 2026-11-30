@@ -167,6 +167,8 @@ pub struct MarkDraft {
 pub struct CheckSideView {
     /// The side.
     pub side: String,
+    /// The filter the side applied.
+    pub filter: quantrule_simulation::SideFilter,
     /// The filtered set.
     pub filtered: quantrule_simulation::Stats,
     /// The control set.
@@ -182,20 +184,32 @@ pub struct CheckSideView {
 pub struct CheckView {
     /// The inputs digest the check was computed over.
     pub inputs_digest: Digest,
+    /// The event name.
+    pub event: String,
+    /// The event code.
+    pub event_code: u32,
+    /// The check window start as recorded.
+    pub from: String,
+    /// The check window end as recorded.
+    pub to: String,
+    /// The round-trip cost proxy, in basis points.
+    pub cost_bps: f64,
+    /// Where the control set came from.
+    pub control_mode: String,
     /// Events that produced a row.
     pub events: usize,
-    /// The first side's mean net result.
-    pub mean_net: f64,
-    /// The first side's hit rate.
-    pub hit_rate: f64,
+    /// The first side's mean net result, when measured.
+    pub mean_net: Option<f64>,
+    /// The first side's hit rate, when measured.
+    pub hit_rate: Option<f64>,
     /// The first side's control count.
     pub control: usize,
-    /// The first side's control mean net result.
-    pub control_mean_net: f64,
-    /// The first side's control hit rate.
-    pub control_hit_rate: f64,
-    /// Positive half-years with enough events.
-    pub positive_half_years: usize,
+    /// The first side's control mean net result, when measured.
+    pub control_mean_net: Option<f64>,
+    /// The first side's control hit rate, when measured.
+    pub control_hit_rate: Option<f64>,
+    /// Positive half-years with enough events, when measured.
+    pub positive_half_years: Option<usize>,
     /// The screen verdict.
     pub passed: bool,
     /// The conditions that failed, in contract order.
@@ -538,27 +552,31 @@ pub fn check(run: &RunRecord, bundle: &LoadedBundle) -> Result<CheckRecord, Rese
 pub fn check_view(record: &CheckRecord, inputs_digest: &Digest) -> CheckView {
     let first = record.results.first();
     let (mean_net, hit_rate, control, control_mean_net, control_hit_rate, positive) =
-        first.map_or((0.0, 0.0, 0, 0.0, 0.0, 0), |side| {
+        first.map_or((None, None, 0, None, None, None), |side| {
             (
-                side.filtered.mean_net.unwrap_or(0.0),
-                side.filtered.hit_rate.unwrap_or(0.0),
+                side.filtered.mean_net,
+                side.filtered.hit_rate,
                 side.control.n,
-                side.control.mean_net.unwrap_or(0.0),
-                side.control.hit_rate.unwrap_or(0.0),
-                side.filtered.positive_half_years.unwrap_or(0),
+                side.control.mean_net,
+                side.control.hit_rate,
+                side.filtered.positive_half_years,
             )
         });
     let passed = record.verdict == CheckVerdict::Survives;
     let mut failures = Vec::new();
-    if let Some(side) = first {
+    if record.results.is_empty() {
+        failures.push("the check produced no side result".to_owned());
+    }
+    for side in &record.results {
+        let prefix = format!("{}: ", side.side);
         if side.underpowered {
-            failures.push("fewer than 30 non-overlapping events".to_owned());
+            failures.push(format!("{prefix}fewer than 30 non-overlapping events"));
         }
         if side.filtered.mean_net.is_none_or(|value| value <= 0.0) {
-            failures.push("the filtered mean net is not positive".to_owned());
+            failures.push(format!("{prefix}the filtered mean net is not positive"));
         }
         if side.filtered.hit_rate.is_none_or(|value| value <= 0.5) {
-            failures.push("the filtered hit rate is not above 50%".to_owned());
+            failures.push(format!("{prefix}the filtered hit rate is not above 50%"));
         }
         if side
             .filtered
@@ -566,7 +584,9 @@ pub fn check_view(record: &CheckRecord, inputs_digest: &Digest) -> CheckView {
             .zip(side.control.mean_net)
             .is_none_or(|(filtered, control)| filtered <= control)
         {
-            failures.push("the filtered set does not beat the control mean".to_owned());
+            failures.push(format!(
+                "{prefix}the filtered set does not beat the control mean"
+            ));
         }
         if side
             .filtered
@@ -574,20 +594,28 @@ pub fn check_view(record: &CheckRecord, inputs_digest: &Digest) -> CheckView {
             .zip(side.control.hit_rate)
             .is_none_or(|(filtered, control)| filtered <= control)
         {
-            failures.push("the filtered set does not beat the control hit rate".to_owned());
+            failures.push(format!(
+                "{prefix}the filtered set does not beat the control hit rate"
+            ));
         }
         if side
             .filtered
             .positive_half_years
             .is_none_or(|value| value < 3)
         {
-            failures.push("the direction does not hold in three half-years".to_owned());
+            failures.push(format!(
+                "{prefix}the direction does not hold in three half-years"
+            ));
         }
-    } else {
-        failures.push("the check produced no side result".to_owned());
     }
     CheckView {
         inputs_digest: inputs_digest.clone(),
+        event: record.event.clone(),
+        event_code: record.event_code,
+        from: record.from_text.clone(),
+        to: record.to_text.clone(),
+        cost_bps: record.cost_bps,
+        control_mode: record.control.clone(),
         events: record.candidate_count,
         mean_net,
         hit_rate,
@@ -604,6 +632,7 @@ pub fn check_view(record: &CheckRecord, inputs_digest: &Digest) -> CheckView {
             .iter()
             .map(|side| CheckSideView {
                 side: side.side.clone(),
+                filter: side.filter.clone(),
                 filtered: side.filtered.clone(),
                 control: side.control.clone(),
                 underpowered: side.underpowered,
@@ -699,4 +728,123 @@ fn local_of(window: &WindowRecord, bundle: &LoadedBundle, bar: u64) -> Option<u6
         return None;
     }
     u64::try_from(position - window.start_index).ok()
+}
+
+#[cfg(test)]
+mod view_tests {
+    use super::*;
+    use quantrule_simulation::check::{CHECK_SCHEMA, SideResult};
+    use quantrule_simulation::{SideFilter, Stats};
+
+    fn stats(mean: Option<f64>) -> Stats {
+        Stats {
+            n: 40,
+            mean_net: mean,
+            hit_rate: mean.map(|_| 0.6),
+            half_years: Vec::new(),
+            positive_half_years: mean.map(|_| 3),
+        }
+    }
+
+    fn side(name: &str, verdict: CheckVerdict, mean: Option<f64>) -> SideResult {
+        SideResult {
+            side: name.to_owned(),
+            filter: SideFilter::default(),
+            filtered: stats(mean),
+            control: Stats {
+                hit_rate: mean.map(|_| 0.4),
+                ..stats(Some(0.1))
+            },
+            underpowered: verdict == CheckVerdict::Underpowered,
+            verdict,
+        }
+    }
+
+    fn record(results: Vec<SideResult>, verdict: CheckVerdict) -> CheckRecord {
+        CheckRecord {
+            schema: CHECK_SCHEMA.to_owned(),
+            run_id: "SIM-1".to_owned(),
+            event: "signal.ema_pair_cross".to_owned(),
+            event_code: 149,
+            horizon_bars: 60,
+            confirmation_bars: 1,
+            control: "event".to_owned(),
+            cost_bps: 6.0,
+            from_text: "2018-01-01".to_owned(),
+            to_text: "2022-12-31".to_owned(),
+            data_version: "sha256:data".to_owned(),
+            model: "M1.3".to_owned(),
+            registry_version: "2026-11-10.2".to_owned(),
+            thresholds: Thresholds {
+                min_events: 30,
+                min_positive_half_years: 3,
+            },
+            candidate_count: 80,
+            results,
+            verdict,
+            claim: "diagnostic".to_owned(),
+        }
+    }
+
+    #[test]
+    fn one_failing_side_is_not_a_pass_and_is_listed() {
+        let view = check_view(
+            &record(
+                vec![
+                    side("long", CheckVerdict::Survives, Some(0.4)),
+                    side("short", CheckVerdict::NoPattern, Some(-0.2)),
+                ],
+                CheckVerdict::NoPattern,
+            ),
+            &Digest::sha256(b"inputs"),
+        );
+        assert!(!view.passed);
+        assert!(
+            view.failures
+                .iter()
+                .any(|failure| failure.starts_with("short:"))
+        );
+        assert_eq!(view.event_code, 149);
+        assert_eq!(view.control_mode, "event");
+        assert_eq!(view.cost_bps, 6.0);
+    }
+
+    #[test]
+    fn both_sides_must_survive_a_two_sided_check() {
+        let both = check_view(
+            &record(
+                vec![
+                    side("long", CheckVerdict::Survives, Some(0.4)),
+                    side("short", CheckVerdict::Survives, Some(0.3)),
+                ],
+                CheckVerdict::Survives,
+            ),
+            &Digest::sha256(b"inputs"),
+        );
+        assert!(both.passed);
+        assert!(both.failures.is_empty());
+
+        let one = check_view(
+            &record(
+                vec![side("long", CheckVerdict::Survives, Some(0.4))],
+                CheckVerdict::Survives,
+            ),
+            &Digest::sha256(b"inputs"),
+        );
+        assert!(one.passed);
+    }
+
+    #[test]
+    fn a_missing_measurement_stays_null() {
+        let view = check_view(
+            &record(
+                vec![side("long", CheckVerdict::Underpowered, None)],
+                CheckVerdict::Underpowered,
+            ),
+            &Digest::sha256(b"inputs"),
+        );
+        assert_eq!(view.mean_net, None);
+        assert_eq!(view.hit_rate, None);
+        assert_eq!(view.positive_half_years, None);
+    }
 }

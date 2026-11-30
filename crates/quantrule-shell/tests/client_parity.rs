@@ -360,7 +360,7 @@ fn difference(left: &Value, right: &Value) -> Option<String> {
 #[test]
 fn every_command_is_exercised() {
     // The view covers the shared normalized fields; these commands only need
-    // to reach the gateway once, so the union is the full 61-command surface.
+    // to reach the gateway once, so the union is the full 62-command surface.
     let fixture = Fixture::start();
     let api = client_parity_api();
     let dataset_id = api["dataset_id"].as_str().expect("the fixture dataset id");
@@ -469,7 +469,7 @@ fn every_command_is_exercised() {
         ],
     );
 
-    assert_eq!(shell_commands(&fixture).len(), 61);
+    assert_eq!(shell_commands(&fixture).len(), 62);
 }
 
 #[test]

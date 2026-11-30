@@ -139,6 +139,7 @@ quantrule simulation create \
   --bundle <simulation_digest> --inputs "EMA stack and RSI zone" \
   --seed 7 --criteria "good entry within five bars"
 quantrule simulation list --status marking
+quantrule simulation show <sim_id>
 quantrule simulation windows <sim_id>
 quantrule simulation mark <sim_id> --chart 0 --bar 80 \
   --action entry --quality good --side long --note "higher low"
@@ -148,9 +149,8 @@ quantrule simulation check <sim_id>
 quantrule simulation decide <sim_id> test --note "the rule is testable"
 ```
 
-The `--bundle` is the model stage's `simulation-1m.json` sha256; both clients
-send the same `inputs`, so the same premise, inputs, seed, and criteria produce
-the same `inputs_digest`; a decision closes marking with `simulation.locked`.
+The `--bundle` is the `simulation-1m.json` sha256; the same premise, inputs,
+seed, and criteria produce the same `inputs_digest`; a decision closes marking.
 
 ## 8. Research ledger
 

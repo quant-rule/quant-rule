@@ -265,6 +265,7 @@ browser control for every command; the table below is the command index.
 | `profile use` | Profiles | Store the local default profile |
 | `simulation list` | Research | List simulation runs |
 | `simulation create` | Research | Create a simulation run from a bundle |
+| `simulation show` | Research | Show a simulation run's recorded detail |
 | `simulation windows` | Research | Select the simulation windows |
 | `simulation mark` | Research | Add one human mark |
 | `simulation marks` | Research | List human and oracle marks |

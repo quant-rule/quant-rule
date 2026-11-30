@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current; 61 commands (the last published command surface was v1.4.2; RA-009 adds the pack, signal, and lineage commands); the gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0), and the stage, research, operations, and research-artifact slices were added through #858 and RA-009
+- Status: Current; 62 commands (the last published command surface was v1.4.2; RA-009 adds the pack, signal, and lineage commands); the gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0), and the stage, research, operations, and research-artifact slices were added through #858 and RA-009
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -89,6 +89,7 @@ enforces the distinction.
 | `profile use` | Implemented | `profile_id` | active profile |
 | `simulation list` | Implemented | `status`, `limit` | simulation run summaries |
 | `simulation create` | Implemented | premise, bundle, inputs, seed, criteria | `sim_id` |
+| `simulation show` | Implemented | `sim_id` | recorded detail |
 | `simulation windows` | Implemented | `sim_id` | deterministic window selection |
 | `simulation mark` | Implemented | `sim_id`, chart, bar, action, quality, side, note | mark id |
 | `simulation marks` | Implemented | `sim_id`, origin | human and oracle marks |

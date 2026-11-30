@@ -293,18 +293,13 @@ impl Criteria {
                 )));
             }
         };
-        let mut sides = check.sides.unwrap_or_else(|| {
+        let sides = check.sides.unwrap_or_else(|| {
             BTreeMap::from([
                 ("long".to_owned(), SideFilter::default()),
                 ("short".to_owned(), SideFilter::default()),
             ])
         });
-        sides.retain(|side, _| side == "long" || side == "short");
-        if sides.is_empty() {
-            return Err(CriteriaError::Check(
-                "the check must name long or short".to_owned(),
-            ));
-        }
+        validate_sides(&sides)?;
         let cost_bps = check.cost_bps.unwrap_or(DEFAULT_COST_BPS);
         if !cost_bps.is_finite() || cost_bps < 0.0 {
             return Err(CriteriaError::Check(
@@ -325,8 +320,82 @@ impl Criteria {
             sides,
         })
     }
+}
 
-    /// The indicator panel code and the reading name it publishes.
+/// Refuse a side key or filter value the check cannot interpret.
+fn validate_sides(sides: &BTreeMap<String, SideFilter>) -> Result<(), CriteriaError> {
+    if sides.is_empty() {
+        return Err(CriteriaError::Check(
+            "the check must name long or short".to_owned(),
+        ));
+    }
+    for (side, filter) in sides {
+        if side != "long" && side != "short" {
+            return Err(CriteriaError::Check(format!(
+                "the side {side:?} is not long or short"
+            )));
+        }
+        if let Some(bucket) = &filter.atr_bucket
+            && bucket != "ge1"
+            && bucket != "lt1"
+        {
+            return Err(CriteriaError::Check(format!(
+                "the ATR bucket {bucket:?} is not ge1 or lt1"
+            )));
+        }
+        if let Some(column) = &filter.wick_column
+            && !matches!(
+                column.as_str(),
+                "close_position"
+                    | "upper_wick_ratio"
+                    | "lower_wick_ratio"
+                    | "body_ratio"
+                    | "last_pivot_low"
+                    | "last_pivot_high"
+                    | "rsi"
+                    | "rvol"
+                    | "adx"
+                    | "atr_ratio"
+            )
+        {
+            return Err(CriteriaError::Check(format!(
+                "the wick column {column:?} is not a published reading"
+            )));
+        }
+        for value in [
+            filter.rvol_min,
+            filter.wick_min,
+            filter.close_min,
+            filter.close_max,
+        ]
+        .into_iter()
+        .flatten()
+        {
+            if !value.is_finite() {
+                return Err(CriteriaError::Check(
+                    "a side filter must be a finite number".to_owned(),
+                ));
+            }
+        }
+        if filter
+            .close_min
+            .zip(filter.close_max)
+            .is_some_and(|(min, max)| min > max)
+        {
+            return Err(CriteriaError::Check(
+                "the close-position minimum is above its maximum".to_owned(),
+            ));
+        }
+        if filter.direction_only == Some(true) && filter.opposite_direction == Some(true) {
+            return Err(CriteriaError::Check(
+                "a side cannot require both agreeing and opposite direction".to_owned(),
+            ));
+        }
+    }
+    Ok(())
+}
+
+impl Criteria {
     ///
     /// # Errors
     ///
@@ -459,5 +528,66 @@ mod tests {
             ..Criteria::default()
         };
         assert!(matches!(criteria.panel(), Err(CriteriaError::Panel(_))));
+    }
+}
+
+#[cfg(test)]
+mod validation_tests {
+    use super::*;
+    use quantrule_simulation::WindowSpec;
+
+    fn spec() -> WindowSpec {
+        WindowSpec {
+            event_codes: vec![149],
+            window_bars: 60,
+            candidate_zone: (10, 20),
+            max_windows: 10,
+            min_windows: 1,
+            seed: 0,
+            overlap_bars: 0,
+            from_ts: Some(0),
+            to_ts: Some(1),
+        }
+    }
+
+    fn criteria(sides: BTreeMap<String, SideFilter>) -> Criteria {
+        Criteria {
+            check: Some(CheckCriteria {
+                sides: Some(sides),
+                ..CheckCriteria::default()
+            }),
+            ..Criteria::default()
+        }
+    }
+
+    #[test]
+    fn a_misspelled_side_is_refused() {
+        let sides = BTreeMap::from([("lng".to_owned(), SideFilter::default())]);
+        assert!(criteria(sides).check_config("sim", &spec()).is_err());
+    }
+
+    #[test]
+    fn an_unknown_atr_bucket_is_refused() {
+        let filter = SideFilter {
+            atr_bucket: Some("ge2".to_owned()),
+            ..SideFilter::default()
+        };
+        let sides = BTreeMap::from([("long".to_owned(), filter)]);
+        assert!(criteria(sides).check_config("sim", &spec()).is_err());
+    }
+
+    #[test]
+    fn valid_sides_and_buckets_pass() {
+        for bucket in [None, Some("ge1".to_owned()), Some("lt1".to_owned())] {
+            let filter = SideFilter {
+                atr_bucket: bucket,
+                ..SideFilter::default()
+            };
+            let sides = BTreeMap::from([
+                ("long".to_owned(), filter.clone()),
+                ("short".to_owned(), filter),
+            ]);
+            assert!(criteria(sides).check_config("sim", &spec()).is_ok());
+        }
     }
 }
