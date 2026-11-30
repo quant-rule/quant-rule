@@ -749,6 +749,7 @@ impl StageStore for PgStageStore {
             .map_err(|error| StageStoreError(error.to_string()))?;
             let data_version = record.provenance.data_version.clone();
             let reference_id = format!("stage:{stage_run_id}");
+            let object_keys = super::objects::stage_object_keys(&stage_run_id, &hashes);
             let mut transaction = pool
                 .begin()
                 .await
@@ -760,11 +761,12 @@ impl StageStore for PgStageStore {
                 .map_err(|error| StageStoreError(error.to_string()))?;
             sqlx::query(
                 "INSERT INTO stage.retention_events
-                     (profile_id, kind, record_id, action, reason, bytes)
-                 VALUES ($1, 'stage', $2, 'erase', 'operator.erase', 0)",
+                     (profile_id, kind, record_id, action, reason, bytes, object_keys)
+                 VALUES ($1, 'stage', $2, 'erase', 'operator.erase', 0, $3)",
             )
             .bind(profile.as_str())
             .bind(&stage_run_id)
+            .bind(&object_keys)
             .execute(&mut *transaction)
             .await
             .map_err(|error| StageStoreError(error.to_string()))?;

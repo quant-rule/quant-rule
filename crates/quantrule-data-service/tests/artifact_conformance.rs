@@ -83,6 +83,10 @@ async fn conformance(catalog: &dyn ArtifactCatalog) {
             .len(),
         3
     );
+    assert_eq!(
+        catalog.profiles().await.expect("profiles"),
+        vec![owner.clone()]
+    );
 
     for _ in 0..2 {
         assert_eq!(

@@ -24,6 +24,7 @@ pub mod evidence;
 pub mod leader;
 pub mod lineage;
 pub mod migrations;
+pub mod object_deletions;
 pub mod operations;
 pub mod outbox;
 pub mod postgres;

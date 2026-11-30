@@ -13,7 +13,7 @@ use quantrule_runtime::Config;
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::health::HealthRegistry;
 
-use crate::artifacts::ArtifactCatalog;
+use crate::artifacts::{ArtifactCatalog, ArtifactObjectGate, MemoryArtifactGate};
 use crate::catalog::DatasetCatalog;
 use crate::configs::ConfigCatalog;
 use crate::packs::PackRegistry;
@@ -31,6 +31,8 @@ pub struct DataServices {
     pub artifacts: Option<Arc<dyn ArtifactCatalog>>,
     /// Where dataset bytes live.
     pub objects: Option<Arc<dyn ObjectStore>>,
+    /// The cross-replica gate shared by artifact registration and collection.
+    pub artifact_object_gate: Option<Arc<dyn ArtifactObjectGate>>,
 }
 
 /// What a data handler needs.
@@ -69,6 +71,8 @@ pub struct DataState {
     /// inside this process. The artifact row locks are the cross-replica
     /// authority for references.
     pub artifact_gate: Arc<tokio::sync::Mutex<()>>,
+    /// Orders artifact registration and collection across data replicas.
+    pub artifact_object_gate: Arc<dyn ArtifactObjectGate>,
 }
 
 impl std::fmt::Debug for DataState {
@@ -87,6 +91,7 @@ impl std::fmt::Debug for DataState {
             .field("dataset_gate", &Arc::strong_count(&self.dataset_gate))
             .field("pack_gate", &Arc::strong_count(&self.pack_gate))
             .field("artifact_gate", &Arc::strong_count(&self.artifact_gate))
+            .field("artifact_object_gate", &"configured")
             .finish()
     }
 }
@@ -108,6 +113,9 @@ impl DataState {
             dataset_gate: Arc::new(tokio::sync::Mutex::new(())),
             pack_gate: Arc::new(tokio::sync::Mutex::new(())),
             artifact_gate: Arc::new(tokio::sync::Mutex::new(())),
+            artifact_object_gate: services
+                .artifact_object_gate
+                .unwrap_or_else(|| Arc::new(MemoryArtifactGate::default())),
         }
     }
 }

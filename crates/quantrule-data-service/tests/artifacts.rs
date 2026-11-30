@@ -261,6 +261,40 @@ async fn a_metadata_registered_artifact_stays_referenced() {
 }
 
 #[tokio::test]
+async fn the_retention_sweep_collects_an_expired_artifact() {
+    use quantrule_data_service::artifacts::MemoryArtifactGate;
+
+    let (_state, objects, _packs, artifacts) = state_with_research_artifacts().await;
+    let stale = NewArtifact {
+        artifact_id: Digest::sha256(b"stale"),
+        kind: ArtifactKind::Signal,
+        object_key: format!("artifacts/{}", Digest::sha256(b"stale").as_hex()),
+        bytes: 64,
+        created_at: "2026-01-01T00:00:00Z".to_owned(),
+    };
+    artifacts
+        .register(profile("default"), stale.clone())
+        .await
+        .expect("register");
+    objects
+        .store(&stale.object_key, vec![b'x'; stale.bytes as usize])
+        .await
+        .expect("object");
+
+    let gate = MemoryArtifactGate::default();
+    let report = quantrule_data_service::artifacts::retention::sweep_once(
+        artifacts.as_ref(),
+        &objects,
+        &gate,
+    )
+    .await
+    .expect("sweep");
+    assert_eq!(report.collected, 1);
+    assert_eq!(report.bytes, 64);
+    assert!(!objects.exists(&stale.object_key).await.expect("gone"));
+}
+
+#[tokio::test]
 async fn a_referenced_artifact_is_retained_and_an_unreferenced_one_is_collected() {
     let (state, objects, _packs, artifacts) = state_with_research_artifacts().await;
     let retained = NewArtifact {

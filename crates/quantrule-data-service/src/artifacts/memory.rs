@@ -216,6 +216,26 @@ impl ArtifactCatalog for MemoryArtifacts {
         })
     }
 
+    fn profiles(&self) -> BoxFuture<Result<Vec<ProfileId>, ArtifactError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            let state = inner
+                .lock()
+                .map_err(|_| ArtifactError::Store("the artifact lock is poisoned".to_owned()))?;
+            let mut profiles = std::collections::BTreeSet::new();
+            for (profile, _, _) in state.rows.keys() {
+                profiles.insert(profile.clone());
+            }
+            profiles
+                .into_iter()
+                .map(|profile| {
+                    ProfileId::parse(&profile)
+                        .map_err(|error| ArtifactError::Store(error.to_string()))
+                })
+                .collect()
+        })
+    }
+
     fn collect(
         &self,
         profile: ProfileId,

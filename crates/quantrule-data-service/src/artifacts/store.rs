@@ -108,6 +108,9 @@ pub trait ArtifactCatalog: Send + Sync {
         artifact_id: String,
     ) -> BoxFuture<Result<Vec<ArtifactReference>, ArtifactError>>;
 
+    /// Every profile that holds at least one artifact, in identity order.
+    fn profiles(&self) -> BoxFuture<Result<Vec<ProfileId>, ArtifactError>>;
+
     /// Collect unreferenced artifacts created at or before `cutoff`.
     ///
     /// The row delete and its retention tombstone commit together. The caller

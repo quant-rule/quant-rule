@@ -11,11 +11,16 @@
 //! referenced object is not, so the row and tombstone commit first and the
 //! caller deletes an unshared object afterwards.
 
+pub mod gate;
 pub mod memory;
 pub mod postgres;
+pub mod retention;
 pub mod routes;
 pub mod store;
 
+pub use gate::{
+    ArtifactGateError, ArtifactGateGuard, ArtifactObjectGate, MemoryArtifactGate, PgArtifactGate,
+};
 pub use memory::MemoryArtifacts;
 pub use postgres::PgArtifacts;
 pub use routes::routes;

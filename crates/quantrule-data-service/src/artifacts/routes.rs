@@ -8,7 +8,6 @@
 //! bytes for a download.
 
 use std::sync::Arc;
-use std::time::{Duration, SystemTime};
 
 use axum::extract::rejection::{JsonRejection, QueryRejection};
 use axum::extract::{DefaultBodyLimit, Path, Query, Request, State};
@@ -25,8 +24,8 @@ use quantrule_runtime::clock;
 use quantrule_service_api::{ArtifactRegistration, ArtifactRegistrationRequest};
 use serde::Deserialize;
 
+use crate::artifacts::ArtifactCatalog;
 use crate::artifacts::store::{ArtifactError, NewArtifact};
-use crate::artifacts::{ARTIFACT_RETENTION_DAYS, ArtifactCatalog};
 use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::DataState;
 use quantrule_runtime::adapters::put_if_absent;
@@ -135,6 +134,11 @@ async fn register_artifact(
     };
 
     let _gate = state.artifact_gate.lock().await;
+    let _object_gate = state
+        .artifact_object_gate
+        .lock()
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     // The object is written first. The unique artifact key makes a duplicate
     // registration idempotent after the write; a metadata failure leaves an
     // orphan object, which is safe, never a row without bytes.
@@ -181,6 +185,12 @@ async fn register_artifact_metadata(
         .objects
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
+    let _gate = state.artifact_gate.lock().await;
+    let _object_gate = state
+        .artifact_object_gate
+        .lock()
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let present = objects
         .exists(&object_key)
         .await
@@ -210,7 +220,6 @@ async fn register_artifact_metadata(
         created_at: clock::now_utc()
             .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?,
     };
-    let _gate = state.artifact_gate.lock().await;
     let outcome = catalog(&state)?
         .register(profile, artifact)
         .await
@@ -503,53 +512,22 @@ async fn collect_artifacts(
     headers: HeaderMap,
 ) -> Result<Json<CollectArtifactsResponse>, ApiFailure> {
     let profile = request_profile(&headers)?;
-    let now = SystemTime::now();
-    let cutoff = now
-        .checked_sub(Duration::from_secs(
-            ARTIFACT_RETENTION_DAYS.saturating_mul(86_400),
-        ))
-        .ok_or_else(|| {
-            failure(
-                ErrorCode::Internal,
-                "the system clock is before the retention window",
-            )
-        })?;
-    let collected_at =
-        clock::rfc3339_at(now).map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    let cutoff = clock::rfc3339_at(cutoff)
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let objects = state
         .objects
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
     let _gate = state.artifact_gate.lock().await;
-    let collected = catalog(&state)?
-        .collect(profile, ArtifactKind::Signal, cutoff, collected_at)
+    let _object_gate = state
+        .artifact_object_gate
+        .lock()
         .await
-        .map_err(store_failure)?;
-    let mut response = CollectArtifactsResponse {
-        collected: collected.len() as u64,
-        ..CollectArtifactsResponse::default()
-    };
-    for artifact in collected {
-        if artifact.object_shared {
-            continue;
-        }
-        match objects.delete(&artifact.object_key).await {
-            Ok(()) => {
-                response.bytes = response.bytes.saturating_add(artifact.bytes);
-                response.objects.push(artifact.object_key);
-            }
-            Err(error) => {
-                // The row and tombstone are already committed. An orphan
-                // object is a storage leak, never a missing shared artifact.
-                tracing::warn!(
-                    object_key = %artifact.object_key,
-                    %error,
-                    "collected artifact left an orphan object"
-                );
-            }
-        }
-    }
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let response = crate::artifacts::retention::collect_profile(
+        catalog(&state)?.as_ref(),
+        objects.as_ref(),
+        profile,
+    )
+    .await
+    .map_err(|error| failure(ErrorCode::Internal, error))?;
     Ok(Json(response))
 }
