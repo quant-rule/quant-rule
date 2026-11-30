@@ -498,14 +498,22 @@ impl crate::runs::RunStore for PgRunStore {
                     }
                 }
             }
+            let mut object_keys = Vec::new();
+            if remaining.0 == 0 {
+                object_keys.push(quantrule_service_api::RunManifest::key(&run_id));
+                for blob in &blobs {
+                    object_keys.push(quantrule_service_api::RunManifest::blob_key(blob));
+                }
+            }
             sqlx::query(
                 "INSERT INTO runs.retention_events
-                     (profile_id, kind, record_id, action, reason, bytes)
-                 VALUES ($1, 'run', $2, 'erase', 'operator.erase', $3)",
+                     (profile_id, kind, record_id, action, reason, bytes, object_keys)
+                 VALUES ($1, 'run', $2, 'erase', 'operator.erase', $3, $4)",
             )
             .bind(profile.as_str())
             .bind(&run_id)
             .bind(i64::try_from(bytes).unwrap_or(i64::MAX))
+            .bind(&object_keys)
             .execute(&mut *transaction)
             .await
             .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
