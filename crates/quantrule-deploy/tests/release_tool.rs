@@ -189,7 +189,7 @@ fn the_tool_is_valid_shell() {
 }
 
 #[test]
-fn the_plan_is_offline_and_names_the_pins_and_manual_signing_step() {
+fn the_plan_is_offline_and_names_the_pins_and_unsigned_boundary() {
     let output = run(&["--plan"], &[]);
     assert_success(&output);
     let text = String::from_utf8_lossy(&output.stdout);
@@ -199,14 +199,10 @@ fn the_plan_is_offline_and_names_the_pins_and_manual_signing_step() {
         "syft 1.57.2",
         "Grype 0.122.1",
         "cargo-audit 0.23.0",
-        "cosign=v3.1.4",
         "skopeo image=quay.io/skopeo/stable@sha256:",
         "registry image=registry:2@sha256:",
-        "manual: after the version image is pushed",
-        "tools/release.sh sign",
-        "tools/release.sh verify",
-        "cosign verify --key cosign.pub --local-image",
-        "signed-image",
+        "signing: retired; the unsigned boundary is ADR-PC-001",
+        "unsigned boundary (ADR-PC-001)",
         "app, minio, minio_client, and the derived Patroni pgBackRest image remain fixture digests",
         "Unverified",
         "Real HA is a permanent non-goal",
@@ -241,7 +237,6 @@ fn the_tool_has_no_destructive_or_unverified_download_path() {
     for expected in [
         "sha256sum -c",
         "QR_RELEASE_PRIVATE_KEY",
-        "COSIGN_PASSWORD",
         "attest --type spdxjson",
         "save --dir",
         "--local-image",
