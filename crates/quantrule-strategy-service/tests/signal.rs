@@ -574,7 +574,7 @@ impl ArtifactClient for FailingArtifacts {
 }
 
 #[tokio::test]
-async fn a_failed_registration_leaves_only_the_safe_orphan_object() {
+async fn a_failed_registration_leaves_a_safe_orphan_and_citation() {
     let data_version = Digest::sha256(b"fixture-dataset");
     let model = model_fixture(&data_version);
     let pack = signal_pack();
@@ -593,6 +593,7 @@ async fn a_failed_registration_leaves_only_the_safe_orphan_object() {
     );
     let model_client = Arc::new(MemoryModel::new());
     model_client.add_bundle(&profile(), model.manifest.clone());
+    let evidence = Arc::new(MemoryEvidence::default());
     let state = Arc::new(StrategyState::with_services(
         &Config::default(),
         HealthRegistry::named("strategy"),
@@ -600,7 +601,7 @@ async fn a_failed_registration_leaves_only_the_safe_orphan_object() {
             packs: Some(packs),
             model: Some(model_client),
             artifacts: Some(Arc::new(FailingArtifacts)),
-            evidence: Some(Arc::new(MemoryEvidence::default())),
+            evidence: Some(evidence.clone() as Arc<dyn EvidenceClient>),
             objects: Some(Arc::new(objects.clone())),
         },
     ));
@@ -619,6 +620,13 @@ async fn a_failed_registration_leaves_only_the_safe_orphan_object() {
         signal_keys(&objects).len(),
         1,
         "the content-addressed object is the safe orphan"
+    );
+    assert_eq!(
+        evidence
+            .stage_reference_ids(&profile(), &model.manifest.artifact_id())
+            .len(),
+        1,
+        "the model-stage citation is registered before the signal row"
     );
 }
 
