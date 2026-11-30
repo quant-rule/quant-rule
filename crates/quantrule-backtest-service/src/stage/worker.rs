@@ -67,6 +67,8 @@ pub struct StageWorkerServices {
     pub queue: Arc<dyn Queue>,
     /// The worker identity recorded in the stage lease.
     pub holder: String,
+    /// The worker build's image digest, when the process has one.
+    pub image_digest: Option<Digest>,
 }
 
 /// Process one `stage.requested` stage run id.
@@ -124,6 +126,19 @@ pub async fn process_stage(
         }
         StageClaimOutcome::Missing => return Ok(StageProcessOutcome::Skipped),
     };
+    if let Some(expected) = services.image_digest.as_ref()
+        && record.provenance.image_digest != *expected
+    {
+        // Do not execute a different build and do not heartbeat the lease.
+        // The stage outbox re-arms the row after the lease expires.
+        tracing::warn!(
+            %stage_run_id,
+            expected = %expected,
+            recorded = %record.provenance.image_digest,
+            "the worker image does not match the stage; leaving it for a matching worker"
+        );
+        return Ok(StageProcessOutcome::Skipped);
+    }
     let attempts = record.attempts;
     let term = record.lease_term;
     let lease = StageLeaseHeartbeat::start(

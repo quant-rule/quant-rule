@@ -52,7 +52,7 @@ done
 
 command -v openssl >/dev/null 2>&1 || { echo "pki: openssl is required" >&2; exit 1; }
 
-required="$out/ca.crt $out/postgres/server.crt $out/etcd/server.crt $out/etcd/peer.crt $out/etcd/client.crt $out/rabbitmq/server.crt $out/minio/public.crt $out/minio/CAs/ca.crt"
+required="$out/ca.crt $out/ca/root.key $out/ca/intermediate.key $out/postgres/server.crt $out/postgres/server.key $out/etcd/server.crt $out/etcd/server.key $out/etcd/peer.crt $out/etcd/peer.key $out/etcd/client.crt $out/etcd/client.key $out/rabbitmq/server.crt $out/rabbitmq/server.key $out/minio/public.crt $out/minio/private.key $out/minio/CAs/ca.crt"
 if [ "$force" -eq 0 ]; then
   missing=0
   for path in $required; do

@@ -687,6 +687,12 @@ pub(crate) async fn erase_run(
         if let Err(error) = objects.delete(&RunManifest::key(&id)).await {
             tracing::warn!(run_id = %id, %error, "erased run left its manifest behind");
         }
+        if let Err(error) = objects
+            .delete(&RunManifest::term_key(&id, record.lease_term))
+            .await
+        {
+            tracing::warn!(run_id = %id, %error, "erased run left its term manifest behind");
+        }
         for blob in &receipt.blobs {
             if let Err(error) = objects.delete(&RunManifest::blob_key(blob)).await {
                 tracing::warn!(run_id = %id, %error, "erased run left a blob behind");

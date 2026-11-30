@@ -3,8 +3,9 @@
 # A pushed v* tag builds and verifies the image, pushes a staging tag, generates
 # an SPDX SBOM from that exact digest, runs the CVE gate, and only then pushes the
 # version tag. The version and staging manifests must have the same digest. The
-# SBOM and scan report are release assets; the body records their hashes and the
-# manual operator signing step. CI never signs and never holds a private key.
+# SBOM and scan report are release assets; the body records their hashes. The
+# boundary is unsigned (ADR-PC-001); there is no signing step, and CI never
+# signs or holds a private key.
 #
 # The default registry is GHCR and the default image is
 # ghcr.io/<owner>/quantrule-platform, authenticated with the workflow's

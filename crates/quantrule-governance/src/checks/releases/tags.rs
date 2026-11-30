@@ -124,16 +124,30 @@ pub(super) fn current_tags(
             ));
             continue;
         }
-        if note
-            .file_stem()
-            .and_then(|stem| stem.to_str())
-            .is_none_or(|stem| !is_tag(stem))
-        {
+        let Some(stem) = note.file_stem().and_then(|stem| stem.to_str()) else {
             diagnostics.push(Diagnostic::path(
                 "releases",
                 &path,
                 root,
                 format!("current tag {key} points to {relative}, not a vMAJOR.MINOR.PATCH note"),
+            ));
+            continue;
+        };
+        if !is_tag(stem) {
+            diagnostics.push(Diagnostic::path(
+                "releases",
+                &path,
+                root,
+                format!("current tag {key} points to {relative}, not a vMAJOR.MINOR.PATCH note"),
+            ));
+            continue;
+        }
+        if key.as_str() != stem && !(key == "v0.2.0" && stem == "v0.3.0") {
+            diagnostics.push(Diagnostic::path(
+                "releases",
+                &path,
+                root,
+                format!("current tag {key} points to {relative}, not its own note"),
             ));
             continue;
         }

@@ -343,6 +343,7 @@ pub async fn fixture() -> Fixture {
         objects: Arc::new(objects.clone()),
         queue: Arc::new(queue.clone()),
         holder: "test-worker".to_owned(),
+        image_digest: None,
     };
     Fixture {
         services,
@@ -402,7 +403,11 @@ impl ObjectStore for ManifestFails {
     }
 
     fn put(&self, key: &str, bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>> {
-        if key.ends_with("/manifest.json") {
+        if key
+            .rsplit('/')
+            .next()
+            .is_some_and(|name| name.starts_with("manifest") && name.ends_with(".json"))
+        {
             return Box::pin(async {
                 Err(StoreError(
                     "the worker was killed before publish".to_owned(),
@@ -436,6 +441,7 @@ pub fn services_with_manifest_failure(fixture: &Fixture) -> WorkerServices {
         }),
         queue: Arc::clone(&fixture.services.queue),
         holder: "test-worker".to_owned(),
+        image_digest: None,
     }
 }
 
@@ -450,6 +456,7 @@ pub fn services_with_put_failure(fixture: &Fixture) -> WorkerServices {
         }),
         queue: Arc::clone(&fixture.services.queue),
         holder: "test-worker".to_owned(),
+        image_digest: None,
     }
 }
 
@@ -546,6 +553,7 @@ pub fn services_with_stop_after(fixture: &Fixture, allowed: usize) -> WorkerServ
         }),
         queue: Arc::clone(&fixture.services.queue),
         holder: "test-worker".to_owned(),
+        image_digest: None,
     }
 }
 
@@ -884,5 +892,6 @@ pub fn services_with(
         objects: Arc::clone(&fixture.services.objects),
         queue: Arc::clone(&fixture.services.queue),
         holder: "test-worker".to_owned(),
+        image_digest: None,
     }
 }

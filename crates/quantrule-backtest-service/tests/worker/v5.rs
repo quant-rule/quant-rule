@@ -208,7 +208,7 @@ async fn a_v5_run_resolves_packs_fetches_artifacts_and_records_a_digest() {
     let digest = record.digest.clone().expect("the staged digest");
     assert!(!record.artifacts.is_empty());
 
-    let manifest_key = RunManifest::key(&run_id);
+    let manifest_key = RunManifest::term_key(&run_id, record.lease_term);
     let manifest = RunManifest::from_bytes(
         &f.objects
             .get(&manifest_key)
@@ -235,7 +235,7 @@ async fn a_missing_v5_pack_publishes_nothing() {
     assert_eq!(record.status, RunState::Failed, "{record:?}");
     assert!(record.digest.is_none());
     assert!(record.artifacts.is_empty());
-    let manifest_key = RunManifest::key(&run_id);
+    let manifest_key = RunManifest::term_key(&run_id, record.lease_term);
     assert!(
         f.objects.get(&manifest_key).await.is_err(),
         "a failed v5 run published a manifest"

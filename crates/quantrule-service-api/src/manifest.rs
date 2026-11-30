@@ -115,6 +115,16 @@ impl RunManifest {
         format!("runs/{run_id}/manifest.json")
     }
 
+    /// The object key of one attempt's manifest.
+    ///
+    /// A worker writes only its own lease term's key. The finalizer reads the
+    /// term recorded on the run, so a stale attempt cannot replace the live
+    /// attempt's manifest.
+    #[must_use]
+    pub fn term_key(run_id: &str, term: u64) -> String {
+        format!("runs/{run_id}/manifest-{term}.json")
+    }
+
     /// The object key of one content-addressed blob.
     #[must_use]
     pub fn blob_key(sha256: &Digest) -> String {
@@ -192,6 +202,14 @@ fn canonical(name: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_term_key_is_term_scoped() {
+        assert_eq!(
+            RunManifest::term_key("sha256:run", 3),
+            "runs/sha256:run/manifest-3.json"
+        );
+    }
 
     fn artifact(name: &str, bytes: &[u8]) -> ArtifactRef {
         ArtifactRef {

@@ -3,6 +3,7 @@
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 use crate::report::Diagnostic;
 
@@ -18,6 +19,7 @@ use self::tags::current_tags;
 use self::tags::{find_tag, is_date, is_tag, living_tag_claims, relative, release_notes};
 
 const BASELINE: &str = "2026-11-07";
+const COMMIT_BASELINE: &str = "2026-11-26";
 const SUPPLY_CHAIN_BASELINE: &str = "1.5.10";
 
 /// Check release notes, the current-tag map, and changelog alignment.
@@ -124,6 +126,43 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 ),
             ));
         }
+        let commit = text
+            .lines()
+            .find_map(|line| line.strip_prefix("- Commit:").map(str::trim));
+        if note_date >= COMMIT_BASELINE {
+            match commit {
+                None => diagnostics.push(Diagnostic::path(
+                    "releases",
+                    &path,
+                    root,
+                    "missing '- Commit:' line",
+                )),
+                Some(value) => {
+                    let value = value
+                        .split_whitespace()
+                        .next()
+                        .unwrap_or_default()
+                        .trim_matches('`');
+                    if !is_commit(value) {
+                        diagnostics.push(Diagnostic::path(
+                            "releases",
+                            &path,
+                            root,
+                            "'- Commit:' must be a SHA-1 hex prefix",
+                        ));
+                    } else if let Some(expected) = tag_commit(root, stem)
+                        && !expected.starts_with(value)
+                    {
+                        diagnostics.push(Diagnostic::path(
+                            "releases",
+                            &path,
+                            root,
+                            format!("'- Commit:' {value} does not match the tag commit"),
+                        ));
+                    }
+                }
+            }
+        }
         let version = &stem[1..];
         if note_date >= BASELINE {
             match changelog.get(version) {
@@ -171,6 +210,30 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         }
     }
     diagnostics
+}
+
+/// Whether a commit value is a 7-40 character lowercase hex SHA-1 prefix.
+fn is_commit(value: &str) -> bool {
+    (7..=40).contains(&value.len())
+        && value
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+}
+
+/// The commit a tag resolves to, when the repository can resolve it.
+fn tag_commit(root: &Path, tag: &str) -> Option<String> {
+    let output = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .arg("rev-parse")
+        .arg(format!("{tag}^{{commit}}"))
+        .output()
+        .ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let commit = String::from_utf8_lossy(&output.stdout).trim().to_owned();
+    (!commit.is_empty()).then_some(commit)
 }
 
 /// Resolve a current tag to its release note.

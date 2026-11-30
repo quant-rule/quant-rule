@@ -187,6 +187,7 @@ fn services(fixture: &Fixture) -> WorkerServices {
         objects: Arc::clone(&fixture.services.objects),
         queue: Arc::clone(&fixture.services.queue),
         holder: "test-worker".to_owned(),
+        image_digest: None,
     }
 }
 

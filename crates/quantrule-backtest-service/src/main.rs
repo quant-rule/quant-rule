@@ -142,12 +142,14 @@ async fn main() -> Result<(), RuntimeError> {
         objects,
         queue: publish,
         holder,
+        image_digest: config.image_digest.clone(),
     });
     let stage_services = Arc::new(StageWorkerServices {
         evidence: stage_evidence,
         objects: Arc::clone(&stage_objects),
         queue: stage_publish,
         holder: worker_holder(),
+        image_digest: config.image_digest.clone(),
     });
     let dispatch = Arc::new(
         StageDispatch::new()
