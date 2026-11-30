@@ -74,6 +74,19 @@ async fn main() -> Result<(), RuntimeError> {
             objects: Some(objects),
         },
     ));
+    if let Some(index) = std::env::args().position(|arg| arg == "--backfill-signal-refs") {
+        let name = std::env::args().nth(index + 1).ok_or_else(|| {
+            RuntimeError::Internal("--backfill-signal-refs needs a profile".to_owned())
+        })?;
+        let profile = quantrule_api::ProfileId::parse(&name).map_err(|error| {
+            RuntimeError::Internal(format!("invalid profile {name:?}: {error}"))
+        })?;
+        let count = quantrule_strategy_service::backfill_signal_references(&state, profile)
+            .await
+            .map_err(|error| RuntimeError::Internal(error.to_string()))?;
+        println!("backfilled {count} signal references");
+        return Ok(());
+    }
     tracing::info!(bind = %config.bind, "starting strategy service");
     std::mem::drop(watch_signal(trigger));
     serve_config(

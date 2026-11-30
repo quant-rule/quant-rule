@@ -27,6 +27,13 @@ pub trait ArtifactClient: Send + Sync {
         artifact_id: Digest,
         bytes: u64,
     ) -> BoxFuture<Result<ArtifactRegistration, ClientError>>;
+
+    /// List one profile's artifacts of one kind, ordered by id.
+    fn list(
+        &self,
+        profile: ProfileId,
+        kind: ArtifactKind,
+    ) -> BoxFuture<Result<Vec<ArtifactRecord>, ClientError>>;
 }
 
 impl ArtifactClient for HttpServiceClient {
@@ -48,6 +55,24 @@ impl ArtifactClient for HttpServiceClient {
                     &request,
                 )
                 .await
+        })
+    }
+
+    fn list(
+        &self,
+        profile: ProfileId,
+        kind: ArtifactKind,
+    ) -> BoxFuture<Result<Vec<ArtifactRecord>, ClientError>> {
+        let client = self.clone();
+        Box::pin(async move {
+            let path = format!("/internal/v1/artifacts?kind={}", kind.code());
+            client
+                .get_json(Service::Data, Some(&profile), path)
+                .await?
+                .ok_or(ClientError::InvalidResponse {
+                    service: Service::Data,
+                    message: "the artifact list answered 404".to_owned(),
+                })
         })
     }
 }
@@ -74,6 +99,20 @@ impl MemoryArtifacts {
             })
             .map(|(_, record)| record.clone())
             .collect()
+    }
+
+    /// List one kind for a profile, ordered by id.
+    fn rows_for(&self, profile: &ProfileId, kind: ArtifactKind) -> Vec<ArtifactRecord> {
+        let rows = self.rows.lock().expect("the artifact lock");
+        let mut values: Vec<ArtifactRecord> = rows
+            .iter()
+            .filter(|((owner, stored_kind, _), _)| {
+                owner == profile.as_str() && stored_kind == kind.code()
+            })
+            .map(|(_, record)| record.clone())
+            .collect();
+        values.sort_by(|left, right| left.summary.artifact_id.cmp(&right.summary.artifact_id));
+        values
     }
 
     /// How many registrations this fake has answered.
@@ -126,6 +165,14 @@ impl ArtifactClient for MemoryArtifacts {
                 created: true,
             })
         })
+    }
+    fn list(
+        &self,
+        profile: ProfileId,
+        kind: ArtifactKind,
+    ) -> BoxFuture<Result<Vec<ArtifactRecord>, ClientError>> {
+        let rows = self.rows_for(&profile, kind);
+        Box::pin(async move { Ok(rows) })
     }
 }
 
