@@ -1,11 +1,11 @@
 # Execution Plan — 2026-11-30 Whole-Project Audit Remediation
 
-- Status: **In Review**
+- Status: **Verified**
 - Proposed: 2026-11-30 (UTC)
 - Approved: 2026-11-30 (UTC); human approval of this plan
 - In Progress: 2026-11-30 (UTC); P0.1 triage complete
-- In Review: 2026-11-30 (UTC); all 43 findings fixed by PRs #1309–#1327;
-  P11.1 closure is the remaining gate
+- In Review: 2026-11-30 (UTC); all 43 findings fixed by PRs #1309–#1327
+- Verified: 2026-11-30 (UTC); the human accepted V22 with the HA lab Blocked; composed and the full gate passed
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) stage 2
@@ -310,7 +310,7 @@ fix issues remain `TBD` under D8.
 | V19 | P9.2 model progression | A terminal unstable-target leg publishes null | model test; Quant Validator record | null; invariant holds | PR #1321; model/golden tests; terminal null invariant | Pass | Implementer (self-check) | 2026-11-30 | PR #1321 |
 | V20 | P9.3 model registry | Each row matches the chosen predicate; ADX availability matches | registry/availability tests; Quant Validator record | match; matrix evidence | PR #1326; registry formulas, ADX 2*n, generated matrix | Pass | Implementer (self-check) | 2026-11-30 | PR #1326 |
 | V21 | P10.1 records | The refactor status/evidence and `Unreleased` claim are correct | plan/assessment review; doc check | 14 tests; verifier or downgrade; index matches | PRs #1322/#1323; governance checkers pass | Pass | Implementer (self-check) | 2026-11-30 | PRs #1322, #1323 |
-| V22 | P11.1 closure | Gate, web/composed/HA, audit statuses, changelog, AI logs, and cleanup are complete | `tools/gate.sh`; `test_tiers.sh`; audit review; `git worktree list`; `git branch -a` | pass or human accepted risk; no task worktree/branch | Full gate on main 77d424dc; composed v4/v5 parity; HA plan only | Blocked | Human | 2026-11-30 | HA lab not run; composed passed; human acceptance pending |
+| V22 | P11.1 closure | Gate, web/composed/HA, audit statuses, changelog, AI logs, and cleanup are complete | `tools/gate.sh`; `test_tiers.sh`; audit review; `git worktree list`; `git branch -a` | pass or human accepted risk; no task worktree/branch | Full gate on main eb7326ff; composed v4/v5 parity; HA plan only; no task worktree or branch | Pass | Human | 2026-11-30 | The human accepted the HA residual: the lab was not run, composed is the supported tier, and the plan is Verified |
 
 ## 10. Traceability
 
