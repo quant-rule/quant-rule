@@ -163,12 +163,11 @@ omits `config_hash`/`image_digest` and adds their `*_unavailable` reason.
 | `simulation.not_found` | 404 | Unknown simulation run |
 | `simulation.mark_invalid` | 400 | Bar outside the window, or a schema violation |
 | `simulation.check_incomplete` | 409 | Fewer than 30 events, or an unmarked check window |
+| `simulation.check_absent` | 404 | The run has no stored check |
 | `simulation.locked` | 409 | Marking or a second decision after the decision is recorded |
-
 An upload is idempotent: the same bytes return the existing record, never a
 second row. A config row carries the whole bundle, so a run reproduces after
 staging is gone.
-
 ## 6. Simulation endpoints — the research plane
 
 `simulation` is reachable under the same contract and the same principal. It has
@@ -185,6 +184,7 @@ no run lifecycle and no queue.
 | GET | `/simulation/runs/{id}/marks` | `origin` | human and oracle marks |
 | DELETE | `/simulation/runs/{id}/marks/{mark_id}` | — | `204` |
 | POST | `/simulation/runs/{id}/oracle` | — | oracle marks, deterministic |
+| GET | `/simulation/runs/{id}/check` | — | stored check table and verdict |
 | POST | `/simulation/runs/{id}/check` | — | check table and verdict |
 | POST | `/simulation/runs/{id}/decision` | `test`, `refine`, or `stop`, plus a note | `201` |
 

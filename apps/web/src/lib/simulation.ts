@@ -338,6 +338,16 @@ export async function postCheck(
 
 type DecisionBody = SimulationDecision | { decision?: SimulationDecision };
 
+/** Read the stored check; an absent check is a stable error. */
+export async function fetchCheck(simulationId: string): Promise<SimulationCheck> {
+  const body = await call<CheckBody>(checkPath(simulationId));
+  const result = "passed" in body ? body : body.check;
+  if (result === undefined || typeof result.passed !== "boolean") {
+    throw new Error("the server returned no check verdict");
+  }
+  return result;
+}
+
 /** Record test, refine, or stop, with the reason; the run locks marking. */
 export async function postDecision(
   simulationId: string,

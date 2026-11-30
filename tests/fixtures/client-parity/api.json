@@ -82,7 +82,8 @@
     "version",
     "operations",
     "simulation series",
-    "simulation unmark"
+    "simulation unmark",
+    "simulation check show"
   ],
   "artifact": {
     "name": "results.json",

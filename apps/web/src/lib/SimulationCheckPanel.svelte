@@ -4,10 +4,6 @@
   let { simId }: { simId: string } = $props();
 
   const view = $derived(simulationRun());
-  const locked = $derived(
-    view.run?.status === "decided" || view.run?.decision != null,
-  );
-
   const FAILURE_TEXT: Readonly<Record<string, string>> = {
     too_few_events: "too few filtered events",
     mean_not_positive: "the filtered mean is not positive",
@@ -41,14 +37,11 @@
     <h3>Check</h3>
     <button
       onclick={() => void runCheck(simId)}
-      disabled={view.checkBusy || locked}
+      disabled={view.checkBusy}
       data-testid="sim-check-run"
     >
       {view.checkBusy ? "Checking…" : "Run check"}
     </button>
-    {#if locked}
-      <span class="muted small">A decided run is closed.</span>
-    {/if}
   </div>
 
   {#if view.checkError}

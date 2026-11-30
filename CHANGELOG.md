@@ -24,6 +24,10 @@ history is in Git and the pull requests.
   report and retention screen. The shared parity view grows to 64 commands.
 - The shell exposes `simulation series` and `simulation unmark`, matching the
   browser chart and undo action. The parity view grows to 66 commands.
+- The simulation service publishes a stored check through
+  `GET /simulation/runs/{id}/check` and the shell command
+  `simulation check show`; both clients display the stored result and allow a
+  check after a decision. The parity view grows to 67 commands.
 
 ### Changed
 

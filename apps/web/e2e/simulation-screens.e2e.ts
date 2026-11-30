@@ -72,6 +72,7 @@ interface Server {
   markPosts: number;
   oracleCalls: number;
   checkCalls: number;
+  check: typeof CHECK | null;
   decisionCalls: number;
 }
 
@@ -230,6 +231,7 @@ async function installServer(
     markPosts: 0,
     oracleCalls: 0,
     checkCalls: 0,
+    check: null,
     decisionCalls: 0,
   };
 
@@ -337,8 +339,22 @@ async function installServer(
       await route.fulfill({ json: { marks: run.marks } });
       return;
     }
+    if (path === `${base}/check` && request.method() === "GET") {
+      if (server.check === null) {
+        await route.fulfill({
+          status: 404,
+          json: {
+            error: { code: "simulation.check_absent", message: "the run has no stored check" },
+          },
+        });
+        return;
+      }
+      await route.fulfill({ json: server.check });
+      return;
+    }
     if (path === `${base}/check` && request.method() === "POST") {
       server.checkCalls += 1;
+      server.check = CHECK;
       if (run.status === "reviewed") {
         run.status = "checked";
       }
@@ -486,6 +502,17 @@ test("a decided run opens locked and refuses every mark", async ({ page }) => {
   await page.getByTestId("mark-class-1").click({ force: true });
   await expect(page.getByTestId("sim-marks-empty")).toBeVisible();
   expect(server.markPosts).toBe(0);
+});
+
+test("a checked run opens with the stored check without rerunning", async ({ page }) => {
+  const run = seededRun("checked");
+  const server = await installServer(page, run);
+  server.check = CHECK;
+  await openRun(page, run);
+
+  await expect(page.getByTestId("sim-check-table")).toBeVisible();
+  await expect(page.getByTestId("sim-check-verdict")).toHaveText("passed");
+  expect(server.checkCalls).toBe(0);
 });
 
 test("a server-locked run refuses a mark and keeps the note", async ({ page }) => {

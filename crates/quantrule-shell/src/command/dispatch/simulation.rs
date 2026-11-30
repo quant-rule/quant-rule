@@ -214,6 +214,20 @@ pub(super) fn simulation_check(
     })
 }
 
+pub(super) fn simulation_check_show(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    sim_id: &str,
+) -> Result<(), RunError> {
+    let path = format!("/simulation/runs/{}/check", encode(sim_id));
+    let response = client.get(&path)?;
+    let value: Value = decode_json!(Value, response, &path);
+    output::emit(globals.json, value.clone(), stdout, |writer| {
+        output::simulation_check(writer, &value)
+    })
+}
+
 pub(super) fn simulation_decide(
     client: &Client,
     globals: &GlobalOptions,

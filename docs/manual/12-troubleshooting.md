@@ -36,6 +36,7 @@ stale data. The token code is `auth.unauthorized`; there is no `token.invalid`.
 | `simulation.not_found` | Unknown simulation id | The run is unavailable | Re-read `simulation list` |
 | `simulation.mark_invalid` | Bar outside the window, or a schema violation | The mark is refused; the note is kept | Select a bar in the window; fix the mark fields |
 | `simulation.check_incomplete` | Fewer than 30 events produced a check row; the sample is underpowered | The check is refused | Use a bundle or timeframe with at least 30 events; do not mark the same small sample harder |
+| `simulation.check_absent` | The run has no stored check | The stored-check read returns 404 | Run `simulation check` first, or open the run after a check has been recorded |
 | `simulation.locked` | Marking after a decision, or a second decision from another replica | The chart is locked and the first decision is final | Read the simulation; do not retry the decision, and start a new run if needed |
 | `internal` | Unclassified server defect | The call fails with `internal` | Record the request, check logs, and report the defect |
 

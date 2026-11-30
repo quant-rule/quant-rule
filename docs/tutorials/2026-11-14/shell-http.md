@@ -147,9 +147,9 @@ quantrule simulation marks <sim_id> --origin human
 quantrule simulation unmark <sim_id> <mark_id>
 quantrule simulation oracle <sim_id>
 quantrule simulation check <sim_id>
+quantrule simulation check show <sim_id>
 quantrule simulation decide <sim_id> test --note "the rule is testable"
 ```
-
 The `--bundle` is the `simulation-1m.json` sha256; the same premise, inputs,
 seed, and criteria produce the same `inputs_digest`; a decision closes marking.
 ## 8. Research ledger

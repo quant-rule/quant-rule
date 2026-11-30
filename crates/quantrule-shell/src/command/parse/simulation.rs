@@ -124,6 +124,17 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
             single(rest, usage).map(|sim_id| Command::SimulationOracle { sim_id })
         }
         "check" => {
+            if rest.first().map(String::as_str) == Some("show") {
+                let line = usage("simulation check show");
+                let usage = line.as_str();
+                let options = parse_options(&rest[1..], usage, &[], &[])?;
+                options.expect_positionals(1, usage)?;
+                return Ok(Command::SimulationCheckShow {
+                    sim_id: options
+                        .positional(0, "the simulation id", usage)?
+                        .to_owned(),
+                });
+            }
             let line = usage("simulation check");
             let usage = line.as_str();
             single(rest, usage).map(|sim_id| Command::SimulationCheck { sim_id })

@@ -57,7 +57,10 @@ fn routes() -> Router<Arc<SimulationState>> {
             delete(marks::delete_mark),
         )
         .route("/simulation/runs/{id}/oracle", post(marks::run_oracle))
-        .route("/simulation/runs/{id}/check", post(check::run_check))
+        .route(
+            "/simulation/runs/{id}/check",
+            get(check::show_check).post(check::run_check),
+        )
         .route(
             "/simulation/runs/{id}/decision",
             post(check::record_decision),

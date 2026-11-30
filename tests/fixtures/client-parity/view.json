@@ -66,7 +66,8 @@
     "version",
     "operations",
     "simulation series",
-    "simulation unmark"
+    "simulation unmark",
+    "simulation check show"
   ],
   "health": {
     "v": "quantrule.api/v1",

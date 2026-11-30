@@ -112,6 +112,7 @@ export const COMMANDS: CommandCapability[] = [
   { command: "operations", section: "operations", control: "Retention and cleanup report", component: "OperationsPanel.svelte", testId: "operations-retention" },
   { command: "simulation series", section: "simulation", control: "Simulation chart series", component: "SimulationChart.svelte", testId: "simulation-chart" },
   { command: "simulation unmark", section: "simulation", control: "Undo last mark", component: "SimulationChart.svelte", testId: "mark-undo" },
+  { command: "simulation check show", section: "simulation", control: "Stored check display", component: "SimulationCheckPanel.svelte", testId: "sim-check" },
 ];
 
 /**
