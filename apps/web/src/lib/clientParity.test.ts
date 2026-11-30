@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { DEFAULT_PROFILE, call, callVoid, currentProfile, setProfile, uploadDataset } from "./api";
 import { downloadArtifact, sha256Hex } from "./artifacts";
 import { COMMANDS, SECTIONS, missingCommands, type Section } from "./capabilities";
+import { COMMAND_HELP } from "./commandHelp.generated";
 import { fetchRunLineage } from "./lineage";
 import {
   createPack,
@@ -201,6 +202,9 @@ const EXPECTED = JSON.parse(readFileSync(VIEW_URL, "utf8")) as View;
 const SURFACE = JSON.parse(readFileSync(SURFACE_URL, "utf8")) as {
   commands: {
     name: string;
+    usage: string;
+    options: string[];
+    output: string;
     browser: { section: Section; component: string; test_id: string };
   }[];
 };
@@ -833,6 +837,17 @@ describe("client parity", () => {
     expect(commands).toEqual(API.commands);
     expect(missingCommands(commands, API.commands)).toEqual([]);
     expect(new Set(commands).size).toBe(commands.length);
+  });
+
+  it("the generated Help contract matches the client surface", () => {
+    expect(Object.keys(COMMAND_HELP)).toEqual(SURFACE.commands.map((item) => item.name));
+    for (const entry of SURFACE.commands) {
+      expect(COMMAND_HELP[entry.name]).toEqual({
+        usage: entry.usage,
+        options: entry.options,
+        output: entry.output,
+      });
+    }
   });
 
   it("the browser mapping matches the client-surface contract", () => {

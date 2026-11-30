@@ -1,0 +1,82 @@
+/**
+ * The command contract rendered by the Help screen.
+ *
+ * Generated from tests/fixtures/client-parity/surface.json; the parity test
+ * compares it with the same fixture, so the Help screen cannot drift from the
+ * shell registry.
+ */
+export interface CommandHelp {
+  usage: string;
+  options: string[];
+  output: string;
+}
+
+export const COMMAND_HELP: Record<string, CommandHelp> = {
+  "health": {"usage":"health","options":[],"output":"api version, aggregate state, queue depth, worker count, image digest, and one line per service"},
+  "dataset list": {"usage":"dataset list","options":[],"output":"one line per dataset: data_version, name, candles, first_bar, last_bar, bytes"},
+  "dataset show": {"usage":"dataset show <data_version>","options":[],"output":"data_version, name, coverage, bytes, object_key, sha256, quality, created_at"},
+  "dataset upload": {"usage":"dataset upload <csv-path> [--name <name>] [--tolerant]","options":["name","tolerant"],"output":"the dataset record, with data_version, coverage, and quality"},
+  "config list": {"usage":"config list","options":[],"output":"one line per config: config_id, name, origin, validity, hash"},
+  "config show": {"usage":"config show <config_id>","options":[],"output":"config_id, name, origin, valid, message, config_hash"},
+  "run submit": {"usage":"run submit <data_version> <config_id> [--model-artifact <id>]","options":["model-artifact"],"output":"run_id, status, created"},
+  "run status": {"usage":"run status <run_id>","options":[],"output":"run identity, optional frozen model artifact reference, stage lines, artifact lines, canonical digest, error"},
+  "run list": {"usage":"run list [--status <state>] [--limit <n>]","options":["status","limit"],"output":"one line per run: run_id, status, config, data_version, submitted_at, elapsed"},
+  "run fetch": {"usage":"run fetch <run_id> <directory>","options":[],"output":"the run id, the target directory, and one line per artifact"},
+  "run cancel": {"usage":"run cancel <run_id>","options":[],"output":"the run detail after the transition"},
+  "stage run model": {"usage":"stage run model <data_version> <config_id>","options":[],"output":"stage_run_id, state, created"},
+  "stage run strategy": {"usage":"stage run strategy <model_artifact_id> <config_id>","options":[],"output":"stage_run_id, state, created"},
+  "stage run portfolio": {"usage":"stage run portfolio <decisions_artifact_id> <config_id>","options":[],"output":"stage_run_id, state, created"},
+  "stage explain": {"usage":"stage explain <stage_run_id> --bar <n>","options":["bar"],"output":"decision, side, reason, position before/after, and the published evidence fields"},
+  "stage list": {"usage":"stage list [--kind model|strategy|portfolio] [--status <state>] [--limit <n>]","options":["kind","status","limit"],"output":"one line per stage: stage_run_id, kind, state, config, submitted_at, artifact"},
+  "stage show": {"usage":"stage show <stage_run_id>","options":[],"output":"identity, state, owner, config, input, provenance, attempts, error, artifact files"},
+  "stage events": {"usage":"stage events <stage_run_id> --timeframe <tf>","options":["timeframe"],"output":"the event table for the timeframe and one coverage line per report timeframe"},
+  "stage fetch": {"usage":"stage fetch <stage_run_id> <directory>","options":[],"output":"the stage id, the target directory, and one line per artifact"},
+  "stage cancel": {"usage":"stage cancel <stage_run_id>","options":[],"output":"the stage detail after the transition"},
+  "stage delete": {"usage":"stage delete <stage_run_id>","options":[],"output":"the deleted stage_run_id"},
+  "research create": {"usage":"research create --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>]","options":["tier","hypothesis","partition","data-version","config","criteria","green-criteria","code-commit","baseline","seed","analytics"],"output":"improvement_id, tier, state, manifest fields, and timestamps"},
+  "research submit": {"usage":"research submit <improvement_id>","options":[],"output":"the improvement detail with pipeline_run_id and state=submitted"},
+  "research list": {"usage":"research list [--tier <tier>] [--state <state>] [--limit <n>]","options":["tier","state","limit"],"output":"one line per run: improvement_id, tier, state, decision, created_at, submitted_at, decided_at"},
+  "research show": {"usage":"research show <improvement_id>","options":[],"output":"state, decision, note, manifest, pipeline run, canonical digest, and timestamps"},
+  "research compare": {"usage":"research compare <improvement_id> [--baseline <id>]","options":["baseline"],"output":"candidate and baseline ids and digests, metric rows, and an unavailability note"},
+  "research decide": {"usage":"research decide <improvement_id> --decision <accepted|rejected|no-edge|invalidated|new-hypothesis> --note <text>","options":["decision","note"],"output":"the decided improvement detail"},
+  "baseline list": {"usage":"baseline list","options":[],"output":"one line per baseline: baseline_id, tier, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes"},
+  "baseline show": {"usage":"baseline show <model|strategy|portfolio>","options":[],"output":"the baseline row"},
+  "invalidation list": {"usage":"invalidation list","options":[],"output":"one line per tombstone: invalidation_id, date, commit, removed, reason, superseded_by"},
+  "inspect candles": {"usage":"inspect candles <data_version>","options":[],"output":"data_version, name, candles, first_bar, last_bar, bytes"},
+  "inspect timeframes": {"usage":"inspect timeframes <data_version>","options":[],"output":"one line per timeframe: code, bars, partial_buckets, gaps, missing, first_bar, last_bar"},
+  "inspect events": {"usage":"inspect events <data_version> --timeframe <tf>","options":["timeframe"],"output":"one JSON event record per line, in the gateway's availability order"},
+  "verify": {"usage":"verify <run_id>","options":[],"output":"run_id and digest"},
+  "profile list": {"usage":"profile list","options":[],"output":"the active profile and one line per profile: id, name, datasets, runs, simulations"},
+  "profile create": {"usage":"profile create <name> [--id <profile_id>]","options":["id"],"output":"profile_id, name, datasets, runs, simulations"},
+  "profile use": {"usage":"profile use <profile_id>","options":[],"output":"the active profile"},
+  "simulation list": {"usage":"simulation list [--status <status>] [--limit <n>]","options":["status","limit"],"output":"one line per simulation: sim_id, status, windows, marks, premise"},
+  "simulation create": {"usage":"simulation create --premise <text> --bundle <digest> [--inputs <text>] --seed <n> --criteria <text>","options":["premise","bundle","inputs","seed","criteria"],"output":"the server-assigned sim_id"},
+  "simulation windows": {"usage":"simulation windows <sim_id>","options":[],"output":"the window selection the gateway returns"},
+  "simulation mark": {"usage":"simulation mark <sim_id> --chart <chart> --bar <n> --action entry|exit --quality good|bad|neutral --side long|short [--note <text>]","options":["chart","bar","action","quality","side","note"],"output":"the server-assigned mark identity"},
+  "simulation marks": {"usage":"simulation marks <sim_id> [--origin human|oracle]","options":["origin"],"output":"one JSON mark record per line"},
+  "simulation oracle": {"usage":"simulation oracle <sim_id>","options":[],"output":"one JSON mark record per line"},
+  "simulation check": {"usage":"simulation check <sim_id>","options":[],"output":"the check table and verdict"},
+  "simulation decide": {"usage":"simulation decide <sim_id> <test|refine|stop> [--note <text>]","options":["note"],"output":"the decision record"},
+  "history list": {"usage":"history list --kind <run|stage|research|simulation|dataset> [--include-archived] [--limit <n>]","options":["kind","include-archived","limit"],"output":"one header and one deterministic line per record, including its archived state"},
+  "history archive": {"usage":"history archive --kind <run|research|simulation|dataset> --id <id> [--dry-run]","options":["kind","id","dry-run"],"output":"archived <kind> <id>"},
+  "history erase": {"usage":"history erase --kind <run|stage|research|simulation|dataset> --id <id> --confirm <id> [--dry-run]","options":["kind","id","confirm","dry-run"],"output":"erased <kind> <id> bytes=<n>"},
+  "help": {"usage":"help [<command>|all|glossary|workflows]","options":[],"output":"plain text"},
+  "pack create": {"usage":"pack create <pack.json>","options":[],"output":"the pack record with its content id, lifecycle state, object key, and hash"},
+  "pack list": {"usage":"pack list [--kind strategy|portfolio|execution] [--state draft|validated|frozen|retired]","options":["kind","state"],"output":"one line per pack: pack_id, kind, state, name, version, owner, bytes, created_at"},
+  "pack show": {"usage":"pack show <pack_id>","options":[],"output":"pack identity, object key, hash, validation attempts, lifecycle events"},
+  "pack validate": {"usage":"pack validate <pack_id>","options":[],"output":"the updated pack record"},
+  "pack freeze": {"usage":"pack freeze <pack_id>","options":[],"output":"the updated pack record"},
+  "pack retire": {"usage":"pack retire <pack_id>","options":[],"output":"the updated pack record"},
+  "pack fetch": {"usage":"pack fetch <pack_id> <file>","options":[],"output":"the pack id, target file, byte count, and verified hash"},
+  "signal create": {"usage":"signal create --model-artifact <id> --data-version <digest> --config <config_id> --strategy-pack <pack_id>","options":["model-artifact","data-version","config","strategy-pack"],"output":"the response schema, signal_id, artifact metadata, and created"},
+  "signal list": {"usage":"signal list [--limit <n>]","options":["limit"],"output":"one line per signal: signal_id, bytes, created_at"},
+  "signal show": {"usage":"signal show <signal_id>","options":[],"output":"signal_id, kind, bytes, created_at, object_key, sha256"},
+  "signal fetch": {"usage":"signal fetch <signal_id> <file>","options":[],"output":"the signal id, target file, byte count, and verified hash"},
+  "run lineage": {"usage":"run lineage <run_id>","options":[],"output":"run_id, recorded_at, and one line per reference with kind, id, hash, and pack provenance"},
+  "simulation show": {"usage":"simulation show <sim_id>","options":[],"output":"sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, created_at, counts, decision"},
+  "version": {"usage":"version","options":[],"output":"product, api, image_digest, and one line per contract"},
+  "operations": {"usage":"operations","options":[],"output":"stage_retention_days, stage_store, and the last cleanup or none"},
+  "simulation series": {"usage":"simulation series <sim_id> --chart <n>","options":["chart"],"output":"the series object: candles, moving averages, panel, events, and levels"},
+  "simulation unmark": {"usage":"simulation unmark <sim_id> <mark_id>","options":[],"output":"the simulation id and the deleted mark id"},
+  "simulation check show": {"usage":"simulation check show <sim_id>","options":[],"output":"the stored check table and verdict"},
+};

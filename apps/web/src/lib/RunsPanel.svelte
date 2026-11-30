@@ -3,6 +3,7 @@
   import { connection } from "./connection.svelte";
   import RunDetailView from "./RunDetail.svelte";
   import { cancel, clearSelection, load, runs, select, setFilters, startPolling } from "./runs.svelte";
+  import { recordId } from "./router.svelte";
   import { elapsed, isActive, shortId, submitted } from "./runs";
   import type { RunState } from "./types";
 
@@ -18,7 +19,11 @@
     setFilters({ ...(status === "" ? {} : { status }), limit });
   }
 
-  onMount(() => startPolling());
+  onMount(() => {
+    const id = recordId();
+    if (id !== null) void select(id);
+    return startPolling();
+  });
 
   function badge(status: RunState): string {
     switch (status) {

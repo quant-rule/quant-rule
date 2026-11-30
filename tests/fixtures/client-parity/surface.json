@@ -1197,22 +1197,5 @@
       "reason": "A typed confirmation preview is the browser equivalent of a non-executing dry run."
     }
   ],
-  "waivers": [
-    {
-      "issue": "E",
-      "gap": "workbench stage input, evidence, and stage filters are not exposed in the GUI"
-    },
-    {
-      "issue": "F",
-      "gap": "dataset name/skipped rows, profile id, run filters, and fetch-all are not exposed in the GUI"
-    },
-    {
-      "issue": "G",
-      "gap": "research, pack, and history options/fields are not exposed in the GUI"
-    },
-    {
-      "issue": "H",
-      "gap": "simulation filters, optional inputs/note, and origin are not exposed in the GUI"
-    }
-  ]
+  "waivers": []
 }

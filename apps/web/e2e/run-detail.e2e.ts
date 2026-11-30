@@ -244,3 +244,10 @@ test("a run without lineage shows an empty state, not a run error", async ({ pag
   await expect(page.getByRole("alert")).toHaveCount(0);
   await expect(page.getByText("Run detail")).toBeVisible();
 });
+
+test("opens a run from a direct hash link", async ({ page }) => {
+  await mockDetail(page, "succeeded");
+  await page.goto(`/#/runs/${encodeURIComponent(RUN)}`);
+  await expect(page.getByRole("heading", { name: "Run detail" })).toBeVisible();
+  await expect(page.getByText(DIGEST)).toBeVisible();
+});

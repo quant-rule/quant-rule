@@ -10,6 +10,7 @@
     type SimulationCreate,
     type SimulationStatus,
   } from "./simulation";
+  import { recordId } from "./router.svelte";
   import { create, load, setFilters, simulations } from "./simulation.svelte";
   import { profiles } from "./profiles.svelte";
   import SimulationRunDetail from "./SimulationRunDetail.svelte";
@@ -47,6 +48,8 @@
   });
 
   onMount(() => {
+    const id = recordId();
+    if (id !== null) selected = id;
     void load();
   });
 
