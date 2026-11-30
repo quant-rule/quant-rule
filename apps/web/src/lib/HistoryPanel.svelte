@@ -13,6 +13,7 @@
 
   let kind = $state<HistoryKind>("run");
   let includeArchived = $state(true);
+  let limit = $state(200);
   let entries = $state<HistoryEntry[]>([]);
   let loading = $state(false);
   let error = $state<string | null>(null);
@@ -37,7 +38,7 @@
     loading = true;
     error = null;
     try {
-      const rows = await list(requested, includeArchived);
+      const rows = await list(requested, includeArchived, limit);
       if (requested !== kind) {
         return;
       }
@@ -138,6 +139,10 @@
         onchange={() => void load()}
       />
       Include archived
+    </label>
+    <label class="row">
+      <span class="muted small">Limit</span>
+      <input bind:value={limit} type="number" min="1" max="200" onchange={() => void load()} aria-label="History limit" class="mono" />
     </label>
   {/if}
 

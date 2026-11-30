@@ -23,6 +23,7 @@ import {
   type ImprovementComparison,
   type ImprovementDecision,
   type ImprovementRunDetail,
+  type ImprovementState,
   type ImprovementRunSummary,
   type ImprovementTier,
   type InvalidationRecord,
@@ -73,12 +74,16 @@ export function research(): ResearchState {
 }
 
 /** Read the list and both registries. */
-export async function load(): Promise<void> {
+export async function load(options: {
+  tier?: ImprovementTier;
+  state?: ImprovementState;
+  limit?: number;
+} = {}): Promise<void> {
   const at = generation;
   current = { ...current, loading: current.items.length === 0, error: null };
   try {
     const [items, baselines, invalidations] = await Promise.all([
-      listRuns({ limit: 100 }),
+      listRuns({ limit: options.limit ?? 100, ...(options.tier === undefined ? {} : { tier: options.tier }), ...(options.state === undefined ? {} : { state: options.state }) }),
       listBaselines(),
       listInvalidations(),
     ]);

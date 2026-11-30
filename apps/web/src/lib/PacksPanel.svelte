@@ -282,6 +282,39 @@
         {#if downloadError}
           <div class="notice error" role="alert">{downloadError}</div>
         {/if}
+        {#if selectedPack.validations.length > 0}
+          <h4>Validations</h4>
+          <table data-testid="pack-validations">
+            <thead><tr><th>Validator</th><th>Valid</th><th>Message</th><th>Created (UTC)</th></tr></thead>
+            <tbody>
+              {#each selectedPack.validations as record, index (index)}
+                <tr>
+                  <td>{record.validator}</td>
+                  <td>{record.valid ? "yes" : "no"}</td>
+                  <td>{record.message ?? "—"}</td>
+                  <td class="mono">{record.created_at}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        {/if}
+        {#if selectedPack.events.length > 0}
+          <h4>Lifecycle events</h4>
+          <table data-testid="pack-events">
+            <thead><tr><th>Action</th><th>From</th><th>To</th><th>Reason</th><th>Created (UTC)</th></tr></thead>
+            <tbody>
+              {#each selectedPack.events as event, index (index)}
+                <tr>
+                  <td>{event.action}</td>
+                  <td>{event.from ?? "—"}</td>
+                  <td>{event.to}</td>
+                  <td>{event.reason ?? "—"}</td>
+                  <td class="mono">{event.created_at}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        {/if}
       </div>
     {/if}
   {:else}
