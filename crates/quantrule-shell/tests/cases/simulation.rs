@@ -147,6 +147,32 @@ fn simulation_marks_and_oracle_print_their_records() {
 }
 
 #[test]
+fn simulation_show_prints_the_recorded_detail() {
+    let fixture = Fixture::start();
+    let show = fixture.run(&["simulation", "show", "sim-1"]);
+    assert_success(&show);
+    let text = stdout(&show);
+    for expected in [
+        "sim_id: sim-1",
+        "status: draft",
+        "premise: first",
+        "bundle: ",
+        "inputs: context inputs",
+        "inputs_digest: ",
+        "seed: 7",
+        "criteria: min_events=30",
+        "data_version: ",
+        "model_version: M1.3",
+        "registry_version: 2026-11-10.2",
+        "partition: strategy_dev",
+        "created_at: 2026-11-14T10:00:00Z",
+        "counts: windows=3 marked_windows=0 human_marks=0 oracle_marks=0",
+    ] {
+        assert!(text.contains(expected), "{expected}: {text}");
+    }
+}
+
+#[test]
 fn simulation_check_and_decide_print_the_gateway_result() {
     let fixture = Fixture::start();
     let check = fixture.run(&["simulation", "check", "sim-1"]);

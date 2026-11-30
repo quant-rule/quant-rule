@@ -111,7 +111,7 @@ pub(crate) use self::research::{
 };
 pub(crate) use self::run::{fetched, run_detail, run_lineage, run_list, run_submit};
 pub(crate) use self::signal::{signal_created, signal_fetched, signal_list, signal_record};
-pub(crate) use self::simulation::{simulation_check, simulation_list};
+pub(crate) use self::simulation::{simulation_check, simulation_list, simulation_show};
 pub(crate) use self::stage::{
     stage_deleted, stage_detail, stage_events, stage_explain, stage_fetched, stage_list,
     stage_submitted,

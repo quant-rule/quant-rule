@@ -61,7 +61,8 @@
     "signal list",
     "signal show",
     "signal fetch",
-    "run lineage"
+    "run lineage",
+    "simulation show"
   ],
   "health": {
     "v": "quantrule.api/v1",

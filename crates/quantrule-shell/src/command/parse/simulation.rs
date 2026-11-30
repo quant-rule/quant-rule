@@ -6,7 +6,7 @@ use super::{parse_limit, parse_options, parse_u64, single, usage};
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: simulation list|create|windows <sim_id>|mark <sim_id>|marks <sim_id>|oracle <sim_id>|check <sim_id>|decide <sim_id>";
+    const FAMILY: &str = "usage: simulation list|create|show <sim_id>|windows <sim_id>|mark <sim_id>|marks <sim_id>|oracle <sim_id>|check <sim_id>|decide <sim_id>";
     let (name, rest) = args
         .split_first()
         .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
@@ -45,6 +45,11 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
                 seed: parse_u64(options.required("seed", usage)?, "--seed", usage)?,
                 criteria: options.required("criteria", usage)?.to_owned(),
             })
+        }
+        "show" => {
+            let line = usage("simulation show");
+            let usage = line.as_str();
+            single(rest, usage).map(|sim_id| Command::SimulationShow { sim_id })
         }
         "windows" => {
             let line = usage("simulation windows");

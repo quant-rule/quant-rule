@@ -546,6 +546,13 @@ const COMMANDS: &[CommandHelp] = &[
         output: "run_id, recorded_at, and one line per reference with kind, id, hash, and pack provenance",
         notes: &["A run with no recorded lineage is refused with run.lineage_not_found."],
     },
+    CommandHelp {
+        name: "simulation show",
+        usage: "simulation show <sim_id>",
+        summary: "Show one simulation run's recorded identity, criteria, and decision.",
+        output: "sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, created_at, counts, decision",
+        notes: &["The same detail the browser shows; it is read-only."],
+    },
 ];
 
 /// Whether `name` names a documented command.
@@ -731,7 +738,7 @@ mod tests {
         ] {
             assert!(is_command(name), "{name} must be documented");
         }
-        assert_eq!(COMMANDS.len(), 61);
+        assert_eq!(COMMANDS.len(), 62);
     }
 
     #[test]

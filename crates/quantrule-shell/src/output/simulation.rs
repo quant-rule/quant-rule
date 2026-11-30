@@ -35,6 +35,57 @@ fn simulation_status(status: SimulationStatus) -> &'static str {
         SimulationStatus::Decided => "decided",
     }
 }
+
+/// Render one simulation run's recorded detail.
+pub(crate) fn simulation_show(writer: &mut dyn Write, value: &Value) -> io::Result<()> {
+    let text = |name: &str| {
+        value
+            .get(name)
+            .and_then(Value::as_str)
+            .unwrap_or("none")
+            .to_owned()
+    };
+    let number = |name: &str| match value.get(name) {
+        None | Some(Value::Null) => String::from("none"),
+        Some(value) => value.to_string(),
+    };
+    writeln!(writer, "sim_id: {}", text("sim_id"))?;
+    writeln!(writer, "status: {}", text("status"))?;
+    writeln!(writer, "premise: {}", text("premise"))?;
+    writeln!(writer, "bundle: {}", text("bundle"))?;
+    writeln!(writer, "inputs: {}", text("inputs"))?;
+    writeln!(writer, "inputs_digest: {}", text("inputs_digest"))?;
+    writeln!(writer, "seed: {}", number("seed"))?;
+    writeln!(writer, "criteria: {}", text("criteria"))?;
+    writeln!(writer, "data_version: {}", text("data_version"))?;
+    writeln!(writer, "model_version: {}", text("model_version"))?;
+    writeln!(writer, "registry_version: {}", text("registry_version"))?;
+    writeln!(writer, "partition: {}", text("partition"))?;
+    writeln!(writer, "created_at: {}", text("created_at"))?;
+    if let Some(counts) = value.get("counts") {
+        writeln!(
+            writer,
+            "counts: windows={} marked_windows={} human_marks={} oracle_marks={}",
+            counts
+                .get("windows")
+                .map_or_else(|| String::from("none"), Value::to_string),
+            counts
+                .get("marked_windows")
+                .map_or_else(|| String::from("none"), Value::to_string),
+            counts
+                .get("human_marks")
+                .map_or_else(|| String::from("none"), Value::to_string),
+            counts
+                .get("oracle_marks")
+                .map_or_else(|| String::from("none"), Value::to_string)
+        )?;
+    }
+    if let Some(decision) = value.get("decision").filter(|value| !value.is_null()) {
+        writeln!(writer, "decision: {decision}")?;
+    }
+    Ok(())
+}
+
 /// Render the simulation check table and verdict.
 ///
 /// The check payload is a research diagnostic; the shell prints its numbers
