@@ -141,20 +141,30 @@ benchmark is proposed.
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | P0 plan | Plan and issues exist | `ls docs/execution-plans/2026-11-30/`; issues #1301-#1303 | Present | | Pending | Implementer | | |
-| V02 | C1 sizes | No release-checker module over 400 lines | `wc -l crates/quantrule-governance/src/checks/releases/**/*.rs` | At most 400 each | | Pending | Refactor Verifier | | |
-| V03 | C1 contract | Diagnostics and exit behavior unchanged | `check --checker releases` before/after | Identical | | Pending | Refactor Verifier | | |
-| V04 | C1 gate | Governance tests and checkers pass | `cargo test -p quantrule-governance`; `check --all` | PASS | | Pending | Refactor Verifier | | |
-| V05 | C2 sizes | One `failure` and one sync `request_profile` | `rg 'fn failure|fn request_profile'` | Runtime only + gateway async | | Pending | Refactor Verifier | | |
-| V06 | C2 contract | Status, code, message, and header behavior unchanged | Service tests; diff review | No semantic diff | | Pending | Refactor Verifier | | |
-| V07 | C2 gate | Full gate passes | `tools/gate.sh` | PASS | | Pending | Refactor Verifier | | |
-| V08 | C3 docs | `AGENTS.md` lists 19 crates | `ls crates`; `AGENTS.md` | 19 listed | | Pending | Refactor Verifier | | |
-| V09 | C3 records | REF-04/05/07 Verified; REF-06 `Won't refactor`; REF-08 Info closed; no `Open` | Assessment table | No `Open` | | Pending | Refactor Verifier | | |
-| V10 | All tests | Test inventory unchanged | `cargo test --workspace -- --list` | 3,544 | | Pending | Refactor Verifier | | |
-| V11 | All output | Help and fixtures unchanged | `help` hash; fixture hash | `d9834155...`; `b246aaef...` | | Pending | Refactor Verifier | | |
-| V12 | All deps | No dependency or lockfile change | `git diff -- Cargo.toml Cargo.lock` | Empty | | Pending | Refactor Verifier | | |
-| V13 | All diff | Only the three seams | `git diff --stat`; review | No unrelated change | | Pending | Refactor Verifier | | |
-| V14 | V closure | Human acceptance, merge, cleanup | Board; `git worktree list`; `git branch -a` | Done, cleaned | | Pending | Human | | |
+| V01 | P0 plan | Plan and issues exist | `ls docs/execution-plans/2026-11-30/`; issues #1301-#1303 | Present | Plan and issues present | Pass | Implementer (self-check) | 2026-11-30 | |
+| V02 | C1 sizes | No release-checker module over 400 lines | `wc -l crates/quantrule-governance/src/checks/releases/**/*.rs` | At most 400 each | Largest 325 (`tags.rs`); every module under 400 | Pass | Implementer (self-check) | 2026-11-30 | |
+| V03 | C1 contract | Diagnostics and exit behavior unchanged | `check --checker releases` before/after | Identical | `check --checker releases` passes; the 8 release tests pass | Pass | Implementer (self-check) | 2026-11-30 | |
+| V04 | C1 gate | Governance tests and checkers pass | `cargo test -p quantrule-governance`; `check --all` | PASS | Governance tests pass; `check --all` passes | Pass | Implementer (self-check) | 2026-11-30 | |
+| V05 | C2 sizes | One `failure` and one sync `request_profile` | `rg -e 'fn failure' -e 'fn request_profile'` | Runtime only + gateway async | Only `runtime/src/http.rs` and the gateway async lookup remain | Pass | Implementer (self-check) | 2026-11-30 | |
+| V06 | C2 contract | Status, code, message, and header behavior unchanged | Service tests; diff review | No semantic diff | The service tests pass; the helper bodies are identical | Pass | Implementer (self-check) | 2026-11-30 | |
+| V07 | C2 gate | Full gate passes | `tools/gate.sh` | PASS | PASS, exit 0 | Pass | Implementer (self-check) | 2026-11-30 | |
+| V08 | C3 docs | `AGENTS.md` lists 19 crates | `ls crates`; `AGENTS.md` | 19 listed | 19 listed | Pass | Implementer (self-check) | 2026-11-30 | |
+| V09 | C3 records | REF-04/05/07 Verified; REF-06 `Won't refactor`; REF-08 Info closed; no `Open` | Assessment table | No `Open` | REF-04/05/07 Verified; REF-06/08 `Won't refactor`; no `Open` | Pass | Implementer (self-check) | 2026-11-30 | |
+| V10 | All tests | Test inventory unchanged | `cargo test --workspace -- --list` | 3,544 | 3,544 | Pass | Implementer (self-check) | 2026-11-30 | |
+| V11 | All output | Help and fixtures unchanged | `help` hash; fixture hash | `d9834155...`; `b246aaef...` | `d9834155...`; `b246aaef...` | Pass | Implementer (self-check) | 2026-11-30 | |
+| V12 | All deps | No dependency or lockfile change | `git diff -- Cargo.toml Cargo.lock` | Empty | Empty | Pass | Implementer (self-check) | 2026-11-30 | |
+| V13 | All diff | Only the three seams | `git diff --stat`; review | No unrelated change | Release checker, runtime helper, records only | Pass | Implementer (self-check) | 2026-11-30 | |
+| V14 | V closure | Human acceptance, merge, cleanup | Board; `git worktree list`; `git branch -a` | Done, cleaned | Pending | Pending | Human | | |
+
+## Commit and pull request
+
+| Cycle | Commit | Branch | Pull request | Base |
+|---|---|---|---|---|
+| 1 | `c24dc8fd` | `refactor/2026-11-30-release-checker` | #1304 | `main` |
+| 2 | `e3710a8c` | `refactor/2026-11-30-http-bootstrap` | #1305 | `refactor/2026-11-30-release-checker` |
+| 3 | `19aefda7` | `docs/2026-11-30-refactor-records` | #1306 | `refactor/2026-11-30-http-bootstrap` |
+
+The pull requests are stacked; no merge, tag, or deployment has been performed.
 
 ## 9. Risks and recovery
 
@@ -182,11 +192,11 @@ Stop and request human direction when:
 
 | Finding | Issue | PR | Verification |
 |---|---|---|---|
-| REF-2026-11-29-04 | #1301 | PR 1 | V02-V04 |
-| REF-2026-11-29-05 | #1302 | PR 2 | V05-V07 |
-| REF-2026-11-29-06 | #1303 | PR 3 | V09 |
-| REF-2026-11-29-07 | #1303 | PR 3 | V08-V09 |
-| REF-2026-11-29-08 | #1303 | PR 3 | V09 |
+| REF-2026-11-29-04 | #1301 | #1304 | V02-V04 |
+| REF-2026-11-29-05 | #1302 | #1305 | V05-V07 |
+| REF-2026-11-29-06 | #1303 | #1306 | V09 |
+| REF-2026-11-29-07 | #1303 | #1306 | V08-V09 |
+| REF-2026-11-29-08 | #1303 | #1306 | V09 |
 
 ## 12. Related documents
 

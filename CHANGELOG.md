@@ -23,6 +23,9 @@ history is in Git and the pull requests.
 - The gateway proxy surface, the data-service route surface, and the deploy CLI
   tests are split along their existing seams. Routes, responses, command output,
   and test assertions are unchanged.
+- The release checker is split into release-note, supply-chain, and changelog
+  modules; the service HTTP envelope and profile helpers are shared in
+  `quantrule_runtime::http`. No output or behavior changed.
 
 ### Fixed
 
