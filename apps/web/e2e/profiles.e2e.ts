@@ -175,3 +175,15 @@ test("an unknown stored profile shows the error", async ({ page }) => {
   await page.getByRole("button", { name: /Datasets/ }).click();
   await expect(page.getByText(/profile\.not_found/)).toBeVisible();
 });
+
+test("derives a profile id from the name when the id is blank", async ({ page }) => {
+  const mock = seed();
+  await open(page, mock);
+
+  await page.getByRole("button", { name: /Profiles/ }).click();
+  await page.getByLabel("New profile name").fill("Research Lab");
+  await page.getByRole("button", { name: "Create profile" }).click();
+
+  await expect(page.getByLabel("Active profile")).toHaveValue("research-lab");
+  expect(mock.profiles.some((item) => item.profile_id === "research-lab")).toBe(true);
+});

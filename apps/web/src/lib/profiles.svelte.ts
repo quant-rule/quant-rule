@@ -1,5 +1,5 @@
 import { call, errorText, setProfile } from "./api";
-import { chooseProfile } from "./profiles";
+import { chooseProfile, profileIdFromName } from "./profiles";
 import type { ProfileSummary } from "./types";
 
 const STORAGE_KEY = "quantrule.profile";
@@ -76,12 +76,17 @@ export async function select(profile: string): Promise<void> {
 
 /** Create a profile and select it. Returns whether the server accepted it. */
 export async function create(profileId: string, name: string): Promise<boolean> {
+  const id = profileId.trim() === "" ? profileIdFromName(name) : profileId.trim();
+  if (id === "") {
+    current = { ...current, error: "profile.invalid: a profile name needs a letter or digit" };
+    return false;
+  }
   try {
     await call<ProfileSummary>("/profiles", {
       method: "POST",
-      body: JSON.stringify({ profile_id: profileId, name }),
+      body: JSON.stringify({ profile_id: id, name }),
     });
-    await select(profileId);
+    await select(id);
     await load();
     return true;
   } catch (error) {

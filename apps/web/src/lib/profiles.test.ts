@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { chooseProfile } from "./profiles";
+import { chooseProfile, profileIdFromName } from "./profiles";
 import type { ProfileSummary } from "./types";
 
 function profile(id: string): ProfileSummary {
@@ -37,5 +37,18 @@ describe("chooseProfile", () => {
 
   it("keeps default on an empty server", () => {
     expect(chooseProfile([], null)).toEqual({ active: "default", unknown: false });
+  });
+});
+
+describe("profileIdFromName", () => {
+  it("matches the shell slug algorithm", () => {
+    expect(profileIdFromName("Research 2026")).toBe("research-2026");
+    expect(profileIdFromName("  --Alpha-- ")).toBe("alpha");
+    expect(profileIdFromName("BTC 15m")).toBe("btc-15m");
+    expect(profileIdFromName("")).toBe("");
+  });
+
+  it("caps the slug at sixty-four characters", () => {
+    expect(profileIdFromName("a".repeat(80))).toHaveLength(64);
   });
 });

@@ -1,11 +1,13 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { profileIdFromName } from "./profiles";
   import { create, load, profiles } from "./profiles.svelte";
   import { switchProfile } from "./profileScope.svelte";
 
   const view = $derived(profiles());
   let profileId = $state("");
   let name = $state("");
+  const derivedId = $derived(profileId.trim() === "" ? profileIdFromName(name) : profileId.trim());
 
   onMount(() => {
     void load();
@@ -13,11 +15,14 @@
 
   async function submit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (profileId.trim() === "" || name.trim() === "") {
+    if (name.trim() === "") {
       return;
     }
-    const id = profileId.trim();
-    if (await create(id, name.trim())) {
+    const id = derivedId;
+    if (id === "") {
+      return;
+    }
+    if (await create(profileId, name.trim())) {
       profileId = "";
       name = "";
       await switchProfile(id);
@@ -71,15 +76,16 @@
   <form class="row" data-testid="profile-create" onsubmit={(event) => void submit(event)}>
     <input
       bind:value={profileId}
-      placeholder="profile-id"
+      placeholder="profile-id (optional)"
       aria-label="New profile id"
       pattern="[a-z0-9][a-z0-9-]*"
     />
     <input bind:value={name} placeholder="Name" aria-label="New profile name" />
-    <button type="submit" disabled={profileId.trim() === "" || name.trim() === ""}>
+    <button type="submit" disabled={name.trim() === "" || derivedId === ""}>
       Create profile
     </button>
   </form>
+  <p class="muted small">Profile id: <span class="mono">{derivedId === "" ? "derive one from the name" : derivedId}</span>. An explicit id must match the profile pattern.</p>
 </section>
 
 <style>

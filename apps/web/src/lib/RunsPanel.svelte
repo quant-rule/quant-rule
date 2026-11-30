@@ -2,13 +2,21 @@
   import { onMount } from "svelte";
   import { connection } from "./connection.svelte";
   import RunDetailView from "./RunDetail.svelte";
-  import { cancel, clearSelection, load, runs, select, startPolling } from "./runs.svelte";
+  import { cancel, clearSelection, load, runs, select, setFilters, startPolling } from "./runs.svelte";
   import { elapsed, isActive, shortId, submitted } from "./runs";
   import type { RunState } from "./types";
 
   const view = $derived(runs());
   const link = $derived(connection());
   let cancelling = $state<string | null>(null);
+  let status = $state<"" | RunState>("");
+  let limit = $state(100);
+
+  const states: RunState[] = ["queued", "running", "succeeded", "failed", "cancelled"];
+
+  function applyFilters(): void {
+    setFilters({ ...(status === "" ? {} : { status }), limit });
+  }
 
   onMount(() => startPolling());
 
@@ -39,6 +47,20 @@
     <h2>Runs</h2>
     <span class="badge">{view.items.length} total</span>
     <button onclick={() => void load()} disabled={view.loading}>Refresh</button>
+  </div>
+
+  <div class="row filters">
+    <label>
+      <span class="muted small">Status</span>
+      <select bind:value={status} onchange={applyFilters} aria-label="Run status">
+        <option value="">all</option>
+        {#each states as state (state)}<option value={state}>{state}</option>{/each}
+      </select>
+    </label>
+    <label>
+      <span class="muted small">Limit</span>
+      <input bind:value={limit} type="number" min="1" max="200" onchange={applyFilters} aria-label="Run limit" class="mono" />
+    </label>
   </div>
 
   {#if link.state === "unreachable"}
@@ -115,6 +137,31 @@
   section {
     max-width: 80rem;
     gap: 0.8rem;
+  }
+
+  .filters {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .filters label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .filters select,
+  .filters input {
+    font: inherit;
+    color: inherit;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.3rem 0.5rem;
+  }
+
+  .filters input {
+    width: 5rem;
   }
 
   .link {

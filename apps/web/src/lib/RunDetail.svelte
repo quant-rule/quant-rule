@@ -31,6 +31,7 @@
   let verified = $state<RunDigest | null>(null);
   let verifyError = $state<string | null>(null);
   let downloading = $state<string | null>(null);
+  let downloadingAll = $state(false);
   let downloadError = $state<string | null>(null);
   let saved = $state<string | null>(null);
   let lineage = $state<RunLineage | null>(null);
@@ -107,6 +108,28 @@
   }
 
   /** Fetch one artifact and offer it only when the bytes match the record. */
+  async function downloadAll(): Promise<void> {
+    if (!detail || detail.artifacts.length === 0 || downloadingAll) {
+      return;
+    }
+    downloadingAll = true;
+    downloadError = null;
+    saved = null;
+    try {
+      for (const artifact of detail.artifacts) {
+        downloading = artifact.name;
+        const body = await downloadArtifact(detail.run_id, artifact);
+        saveArtifact(body, artifact.name);
+      }
+      saved = ` artifacts matched the record and were saved.`;
+    } catch (error) {
+      downloadError = errorText(error);
+    } finally {
+      downloading = null;
+      downloadingAll = false;
+    }
+  }
+
   async function download(artifact: ArtifactRef): Promise<void> {
     if (!detail) {
       return;
@@ -303,7 +326,16 @@
     {/if}
 
     {#if detail.status !== "failed"}
-      <h3>Artifacts</h3>
+      <div class="row">
+        <h3>Artifacts</h3>
+        <button
+          data-testid="run-fetch-all"
+          onclick={() => void downloadAll()}
+          disabled={downloadingAll || detail.artifacts.length === 0}
+        >
+          {downloadingAll ? "Downloading…" : "Download all"}
+        </button>
+      </div>
       {#if detail.artifacts.length === 0}
         <div class="notice">No artifacts yet.</div>
       {:else}

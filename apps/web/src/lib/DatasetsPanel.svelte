@@ -9,6 +9,7 @@
   let file = $state<File | null>(null);
   let input = $state<HTMLInputElement | null>(null);
   let tolerant = $state(false);
+  let name = $state("");
   let selected = $state<DatasetRecord | null>(null);
   let detailLoading = $state(false);
   let detailError = $state<string | null>(null);
@@ -50,7 +51,7 @@
     if (!file || view.uploading) {
       return;
     }
-    await upload(file, tolerant);
+    await upload(file, tolerant, name.trim());
     file = null;
     if (input) {
       input.value = "";
@@ -83,6 +84,12 @@
       accept=".csv,text/csv"
       aria-label="CSV file"
       onchange={choose}
+    />
+    <input
+      bind:value={name}
+      placeholder="Dataset name (optional)"
+      aria-label="Dataset name"
+      spellcheck="false"
     />
     <label class="row small">
       <input type="checkbox" bind:checked={tolerant} />
@@ -191,6 +198,17 @@
             </tr>
           </tbody>
         </table>
+        {#if selected.quality && selected.quality.skipped.length > 0}
+          <h4>Skipped rows</h4>
+          <table data-testid="dataset-skipped">
+            <thead><tr><th>Line</th><th>Reason</th></tr></thead>
+            <tbody>
+              {#each selected.quality.skipped as row (row.line)}
+                <tr><td class="mono">{row.line}</td><td>{row.reason}</td></tr>
+              {/each}
+            </tbody>
+          </table>
+        {/if}
       </section>
     {/if}
   {/if}

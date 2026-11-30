@@ -36,18 +36,21 @@ async function shell(route: Route): Promise<boolean> {
 
 test("a tolerant upload shows the skipped rows", async ({ page }) => {
   let tolerant = false;
+  let uploadedName = "";
 
   await page.route("**/api/v1/**", async (route) => {
     if (await shell(route)) {
       return;
     }
     const request = route.request();
-    const path = new URL(request.url()).pathname.replace("/api/v1", "");
+    const url = new URL(request.url());
+    const path = url.pathname.replace("/api/v1", "");
     if (path === "/catalog/datasets" && request.method() === "GET") {
       return route.fulfill({ json: [] });
     }
     if (path === "/catalog/datasets/tolerant" && request.method() === "POST") {
       tolerant = true;
+      uploadedName = url.searchParams.get("name") ?? "";
       return route.fulfill({
         status: 201,
         json: {
@@ -91,12 +94,14 @@ test("a tolerant upload shows the skipped rows", async ({ page }) => {
     mimeType: "text/csv",
     buffer: Buffer.from("date,open,high,low,close,volume\n"),
   });
+  await page.getByLabel("Dataset name").fill("btc-1m");
   await page.getByLabel("Skip bad rows").check();
   await page.getByRole("button", { name: "Upload" }).click();
 
   await expect(page.getByText(/4 of 8 rows skipped/)).toBeVisible();
   await expect(page.getByText(/line 4/)).toBeVisible();
   expect(tolerant).toBe(true);
+  expect(uploadedName).toBe("btc-1m");
 });
 
 test("a dataset row opens its stored record", async ({ page }) => {
