@@ -22,6 +22,8 @@ history is in Git and the pull requests.
 
 - The shell exposes `version` and `operations`, matching the browser version
   report and retention screen. The shared parity view grows to 64 commands.
+- The shell exposes `simulation series` and `simulation unmark`, matching the
+  browser chart and undo action. The parity view grows to 66 commands.
 
 ### Changed
 

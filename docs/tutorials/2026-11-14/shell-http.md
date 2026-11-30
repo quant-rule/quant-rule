@@ -130,7 +130,6 @@ inspection path for the published `portfolio/metrics.json`, including fees,
 funding, drawdown, and exposure. The published P&L is diagnostic accounting, not
 an accepted result; it carries no canonical digest and is never evidence or a
 baseline. A coupled backtest recomputes strategy, execution, and portfolio.
-
 ## 7. Simulation research
 
 ```bash
@@ -141,9 +140,11 @@ quantrule simulation create \
 quantrule simulation list --status marking
 quantrule simulation show <sim_id>
 quantrule simulation windows <sim_id>
+quantrule simulation series <sim_id> --chart 0
 quantrule simulation mark <sim_id> --chart 0 --bar 80 \
   --action entry --quality good --side long --note "higher low"
 quantrule simulation marks <sim_id> --origin human
+quantrule simulation unmark <sim_id> <mark_id>
 quantrule simulation oracle <sim_id>
 quantrule simulation check <sim_id>
 quantrule simulation decide <sim_id> test --note "the rule is testable"
@@ -151,7 +152,6 @@ quantrule simulation decide <sim_id> test --note "the rule is testable"
 
 The `--bundle` is the `simulation-1m.json` sha256; the same premise, inputs,
 seed, and criteria produce the same `inputs_digest`; a decision closes marking.
-
 ## 8. Research ledger
 
 ```bash

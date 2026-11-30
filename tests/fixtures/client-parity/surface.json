@@ -1127,6 +1127,40 @@
         "test_id": "operations-retention"
       },
       "exceptions": []
+    },
+    {
+      "name": "simulation series",
+      "usage": "simulation series <sim_id> --chart <n>",
+      "options": [
+        "chart"
+      ],
+      "output": "the series object: candles, moving averages, panel, events, and levels",
+      "routes": [
+        "GET /simulation/runs/{sim_id}/windows/{chart}/series"
+      ],
+      "browser": {
+        "section": "simulation",
+        "control": "Simulation chart series",
+        "component": "SimulationChart.svelte",
+        "test_id": "simulation-chart"
+      },
+      "exceptions": []
+    },
+    {
+      "name": "simulation unmark",
+      "usage": "simulation unmark <sim_id> <mark_id>",
+      "options": [],
+      "output": "the simulation id and the deleted mark id",
+      "routes": [
+        "DELETE /simulation/runs/{sim_id}/marks/{mark_id}"
+      ],
+      "browser": {
+        "section": "simulation",
+        "control": "Undo last mark",
+        "component": "SimulationChart.svelte",
+        "test_id": "mark-undo"
+      },
+      "exceptions": []
     }
   ],
   "exceptions": [
@@ -1148,14 +1182,6 @@
     }
   ],
   "waivers": [
-    {
-      "issue": "C",
-      "gap": "/simulation/.../series has no shell command"
-    },
-    {
-      "issue": "C",
-      "gap": "DELETE /simulation/.../marks/{mark_id} has no shell command"
-    },
     {
       "issue": "D",
       "gap": "stored simulation check has no read route or command"

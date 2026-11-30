@@ -416,6 +416,7 @@ fn every_command_is_exercised() {
         ],
     );
     command(&fixture, &["simulation", "windows", "sim-1"]);
+    command(&fixture, &["simulation", "series", "sim-1", "--chart", "0"]);
     command(
         &fixture,
         &[
@@ -438,6 +439,7 @@ fn every_command_is_exercised() {
         &fixture,
         &["simulation", "marks", "sim-1", "--origin", "human"],
     );
+    command(&fixture, &["simulation", "unmark", "sim-1", "mark-1"]);
     command(&fixture, &["simulation", "oracle", "sim-1"]);
     command(&fixture, &["simulation", "check", "sim-1"]);
     command(
@@ -471,7 +473,7 @@ fn every_command_is_exercised() {
         ],
     );
 
-    assert_eq!(shell_commands(&fixture).len(), 64);
+    assert_eq!(shell_commands(&fixture).len(), 66);
 }
 
 #[test]

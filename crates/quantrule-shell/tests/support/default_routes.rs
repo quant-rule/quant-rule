@@ -305,6 +305,25 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                 ],
             }),
         ),
+        ("GET", ["simulation", "runs", _, "windows", _, "series"]) => Response::json(
+            200,
+            &json!({
+                "sim_id": "sim-1",
+                "chart": 0,
+                "candles": [
+                    { "bar": 0, "open": 1.0, "high": 2.0, "low": 0.5, "close": 1.5, "volume": 10.0 }
+                ],
+                "ema_fast": [1.5],
+                "ema_mid": [1.5],
+                "ema_slow": [1.5],
+                "panel": { "indicator_code": 2, "values": [55.0] },
+                "events": [],
+                "levels": [],
+            }),
+        ),
+        ("DELETE", ["simulation", "runs", _, "marks", _]) => {
+            Response::bytes(204, "application/json", Vec::new())
+        }
         ("POST", ["simulation", "runs", _, "marks"]) => {
             let body = request.json();
             let mark_id = format!("mark-{}", state.marks.len() + 1);
