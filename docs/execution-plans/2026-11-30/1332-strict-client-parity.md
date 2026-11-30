@@ -1,10 +1,11 @@
 # Execution Plan — Strict Bidirectional CLI and GUI Client Parity
 
-- Status: **In Review**
+- Status: **Verified**
 - Proposed: 2026-11-30 (UTC)
 - Approved: 2026-11-30 (UTC); human approval of this plan
 - In Progress: 2026-11-30 (UTC); A #1333 started
 - In Review: 2026-11-30 (UTC); all 11 sub-issues merged; full gate and composed tier passed
+- Verified: 2026-11-30 (UTC); human accepted the plan; all 31 verification rows Pass; worktrees and branches removed
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Requirements & Design](../../workflows/requirements-design.md), [Execution Plan](../../workflows/execution-plan.md), [Change-Scope Gate](../../workflows/change-scope.md)
@@ -181,7 +182,7 @@ Stop if a fix requires a new architecture boundary, dependency, schema migration
 | V27 | Governance | All checkers including client-parity | `qr-governance check --all` | `governance check ok` | `governance check ok` | Pass | AI implementation | 2026-11-30 |  |
 | V28 | Full gate | Full workspace gate | `tools/gate.sh` | `gate passed: full` | `gate passed: full` with worktree target | Pass | AI implementation | 2026-11-30 |  |
 | V29 | Composed | Gateway/database/queue/object store digest | `COMPOSE_PROJECT_NAME=quantrule-parity-1343 make up`; `tools/test_tiers.sh composed`; down | Pass | Stack healthy; composed tier passed; v4/v5 run parity verified; stack down | Pass | AI implementation | 2026-11-30 | Separate project; default stack stopped |
-| V30 | Closure | Every issue Done; every PR merged; all rows Pass; worktrees/branches removed | API/board/worktree checks | Clean; board retained | Closure performed after this row | Pass | AI implementation | 2026-11-30 | Final cleanup evidence in issue records |
+| V30 | Closure | Every issue Done; every PR merged; all rows Pass; worktrees/branches removed | API/board/worktree checks | Clean; board retained | All 11 sub-issues and parent Done; only the main worktree remains; remote task branches deleted | Pass | AI implementation | 2026-11-30 | Board items retained |
 | V31 | Release | No release/tag/deploy | `git tag`; `gh release list` | None | No tag or release created | Pass | AI implementation | 2026-11-30 |  |
 
 ## 11. Closure
