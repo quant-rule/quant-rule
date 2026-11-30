@@ -59,6 +59,7 @@ The Rust workspace holds one crate per pipeline stage, a shared application serv
 - `crates/quantrule-gateway` — the gateway: profiles in the `gateway` schema, the static client, the proxy table, and health. It links no app, engine, or domain service crate.
 - `crates/quantrule-data-service` — `qr-data`: the `catalog` schema, ingest, datasets, configs, inspection, and ladder.
 - `crates/quantrule-deploy` — `qr-deploy`: the multi-host descriptor validator, env renderer, and deployment checker.
+- `crates/quantrule-governance` — `qr-governance`: repository governance and historical evidence; developer tooling, not a product service.
 - `crates/quantrule-model-service` — `qr-model`: model compute and model bundles.
 - `crates/quantrule-backtest-service` — `qr-backtest`: the run worker, the diagnostic stage worker and executor seam, strategy, execution, portfolio, and artifact objects.
 - `crates/quantrule-strategy-service` — `qr-strategy`: a stateless adapter over `quantrule-app::signal` for signal-mode pack validation, signal-artifact computation, and metadata-only registration.

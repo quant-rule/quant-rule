@@ -16,7 +16,19 @@ pipeline and the large-file watch-list.
 
 This session performed the Refactor Planner and Implementer passes. It did not
 create a commit, push, pull request, or merge during the implementation pass; the
-files are committed and merged only after the human's explicit instruction.
+commits follow the human's approval.
+
+## Commit and verification (2026-11-30)
+
+| Cycle | Commit | Scope |
+|---|---|---|
+| 1 | `c24dc8fd` | Split the release checker into `releases/{mod,tags,supply_chain,changelog,tests}.rs` |
+| 2 | `e3710a8c` | Add `quantrule_runtime::http` and delete the service copies |
+
+The full `tools/gate.sh` passed on the task branch: fmt, clippy, 3,544 tests,
+rustdoc, and 30 checkers. The help hash (`d9834155...`), fixture aggregate
+(`b246aaef...`), and dependency files are unchanged. Issues #1301, #1302, and
+#1303 track the work; the pull requests and merge follow the human's approval.
 
 ## Verification and evidence
 
@@ -63,5 +75,6 @@ no Quant Validator is required.
 
 ## Boundary
 
-The changes are implemented and self-checked. Commit, push, pull request, and
-merge follow the human's approval; no tag or deployment is proposed.
+The changes are committed on the task branch and the full gate passes. The pull
+requests, merge, and cleanup follow the human's approval; no tag or deployment
+is proposed.
