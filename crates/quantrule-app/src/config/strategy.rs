@@ -232,6 +232,18 @@ impl StrategyConfig {
         }
     }
 
+    /// The configured giveback threshold, when the engine has one.
+    ///
+    /// The standalone strategy stage cannot provide the entry and excursion
+    /// fields this exit needs, so the stage refuses a config that sets it.
+    #[must_use]
+    pub fn giveback_atr(&self) -> Option<f64> {
+        match &self.engine {
+            StrategyEngine::EventComposite(config) => config.giveback_atr(),
+            StrategyEngine::CompressionBracket(_) => None,
+        }
+    }
+
     /// The event window in bars used to build the per-bar snapshot.
     #[must_use]
     pub fn event_window_bars(&self) -> usize {

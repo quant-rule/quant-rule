@@ -80,6 +80,20 @@ fn bundle(config_id: &str, hash_seed: &[u8], model: &str) -> ConfigBundle {
     }
 }
 
+fn v5_bundle() -> ConfigBundle {
+    ConfigBundle {
+        config_id: "cfg_v5".to_owned(),
+        references: Vec::new(),
+        files: BTreeMap::from([(
+            "run.json".to_owned(),
+            r#"{"schema":"quantrule.run/v5"}"#.to_owned(),
+        )]),
+        valid: true,
+        message: None,
+        config_hash: Some(digest(b"v5")),
+    }
+}
+
 fn invalid_bundle() -> ConfigBundle {
     ConfigBundle {
         config_id: "cfg_invalid".to_owned(),
@@ -112,6 +126,7 @@ pub(crate) fn harness() -> Harness {
         }
         data.add_config(profile, bundle("cfg_valid", b"valid", "M1.3"));
         data.add_config(profile, bundle("cfg_m99", b"m99", "M9.9"));
+        data.add_config(profile, v5_bundle());
         data.add_config(profile, invalid_bundle());
     }
     let config = Config {

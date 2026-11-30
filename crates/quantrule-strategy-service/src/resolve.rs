@@ -85,24 +85,28 @@ pub async fn compute_signal(
             ));
         }
     }
-    let registration = artifacts
-        .register(
-            profile.clone(),
-            ArtifactKind::Signal,
-            artifact.id().clone(),
-            bytes.len() as u64,
-        )
-        .await
-        .map_err(client_failure)?;
+    // Register the model-stage citation before the signal row. A failed data
+    // registration then leaves a conservative, idempotent citation, never a
+    // live signal whose model stage is unprotected. The signal id is already
+    // known, so a retry registers the same reference and row.
     let evidence = state.evidence.as_ref().ok_or_else(|| {
         SignalServiceError::Internal("no evidence reference registry is configured".to_owned())
     })?;
     evidence
         .add_stage_artifact_reference(
-            profile,
+            profile.clone(),
             request.model_artifact_id.clone(),
             format!("signal:{}", artifact.id()),
             StageArtifactReferenceKind::Signal,
+        )
+        .await
+        .map_err(client_failure)?;
+    let registration = artifacts
+        .register(
+            profile,
+            ArtifactKind::Signal,
+            artifact.id().clone(),
+            bytes.len() as u64,
         )
         .await
         .map_err(client_failure)?;

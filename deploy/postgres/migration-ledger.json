@@ -196,8 +196,14 @@
         },
         {
           "version": 26,
+          "name": "object-deletions",
+          "file": "crates/quantrule-evidence-service/migrations/0026_object_deletions.sql",
+          "checksum": "b05b2d327dc31a4e"
+        },
+        {
+          "version": 27,
           "name": "research-partition-access",
-          "file": "crates/quantrule-evidence-service/migrations/0026_research_partition_access.sql",
+          "file": "crates/quantrule-evidence-service/migrations/0027_research_partition_access.sql",
           "checksum": "e168ff8cb160cdc6"
         }
       ]

@@ -130,6 +130,7 @@ Service configuration is environment variables only; no config file is required.
 | `QR_LEADER_ID` | hostname + process id | Evidence leader holder; a distinct value per replica makes logs clear, and the term, not the holder, is the fence |
 | `QR_UPLOAD_LIMIT_BYTES` | `536870912` | Dataset upload cap; a config bundle is capped at 4 MiB separately |
 | `QR_BEARER_TOKEN_FILE` | unset | Enables authentication when set; the gateway re-reads it every `QR_TOKEN_RELOAD_SECONDS` and on `SIGHUP` |
+| Unknown `QR_*` | — | A near miss of a secret variable is a startup error; any other unknown `QR_*` is ignored with a warning |
 | `QR_BACKTEST_CONCURRENCY` | `1` | Runs per worker |
 | `QR_STAGE_RETENTION_DAYS` | `30` | Diagnostic stage retention in days |
 | `QR_DRAIN_TIMEOUT_HTTP` / `QR_DRAIN_TIMEOUT_WORK` | `20` / `25` | SIGTERM grace for a request and a run; `1`–`300` seconds; Compose waits `40s` |

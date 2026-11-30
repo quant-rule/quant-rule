@@ -13,7 +13,7 @@ use quantrule_evidence_service::evidence::{
 use quantrule_evidence_service::leader::LeaderLease;
 use quantrule_evidence_service::runs::{
     CancelOutcome, ClaimOutcome, MemoryRuns, NewRun, RunArchiveOutcome, RunDatasetReference,
-    RunEraseOutcome, RunRecord, RunStore, RunStoreError, SubmitOutcome, derive,
+    RunEraseOutcome, RunRecord, RunStageCitation, RunStore, RunStoreError, SubmitOutcome, derive,
 };
 use quantrule_runtime::adapters::{BoxFuture, ObjectStore};
 
@@ -119,6 +119,10 @@ impl RunStore for CompleteFails {
 
     fn submitted_datasets(&self) -> BoxFuture<Result<Vec<RunDatasetReference>, RunStoreError>> {
         self.inner.submitted_datasets()
+    }
+
+    fn stage_citations(&self) -> BoxFuture<Result<Vec<RunStageCitation>, RunStoreError>> {
+        self.inner.stage_citations()
     }
 
     fn cancel(

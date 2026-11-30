@@ -89,8 +89,34 @@ fn latest_note(root: &Path) -> Option<PathBuf> {
             }
         }
     }
-    notes.sort();
+    notes.sort_by_key(|left| note_key(left));
     notes.pop()
+}
+
+fn note_key(path: &Path) -> (String, (u64, u64, u64)) {
+    let date = path
+        .parent()
+        .and_then(|parent| parent.file_name())
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let version = path
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .and_then(parse_version)
+        .unwrap_or((0, 0, 0));
+    (date, version)
+}
+
+fn parse_version(stem: &str) -> Option<(u64, u64, u64)> {
+    let rest = stem.strip_prefix('v')?;
+    let mut parts = rest.split('.');
+    let major = parts.next()?.parse().ok()?;
+    let minor = parts.next()?.parse().ok()?;
+    let patch = parts.next()?.parse().ok()?;
+    if parts.next().is_some() {
+        return None;
+    }
+    Some((major, minor, patch))
 }
 
 fn audit_id(text: &str) -> Option<&str> {
@@ -125,6 +151,22 @@ fn audit_id(text: &str) -> Option<&str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_latest_note_is_selected_by_semantic_version() {
+        let root = std::env::temp_dir().join(format!("qr-audit-latest-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let directory = root.join("docs/releases/2026-11-29");
+        fs::create_dir_all(&directory).expect("tree");
+        fs::write(directory.join("v1.9.0.md"), "older\n").expect("older");
+        fs::write(directory.join("v1.10.0.md"), "newer\n").expect("newer");
+        let latest = latest_note(&root).expect("latest");
+        assert_eq!(
+            latest.file_name().and_then(|name| name.to_str()),
+            Some("v1.10.0.md")
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
 
     #[test]
     fn a_status_without_an_audit_id_is_reported() {

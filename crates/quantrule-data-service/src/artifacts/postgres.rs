@@ -316,6 +316,26 @@ impl ArtifactCatalog for PgArtifacts {
         })
     }
 
+    fn profiles(&self) -> BoxFuture<Result<Vec<ProfileId>, ArtifactError>> {
+        let pool = self.pool.clone();
+        Box::pin(async move {
+            let rows: Vec<(String,)> = sqlx::query_as(
+                "SELECT DISTINCT profile_id
+                   FROM catalog.artifacts
+                  ORDER BY profile_id",
+            )
+            .fetch_all(&pool)
+            .await
+            .map_err(|error| ArtifactError::Store(error.to_string()))?;
+            rows.into_iter()
+                .map(|(profile,)| {
+                    ProfileId::parse(&profile)
+                        .map_err(|error| ArtifactError::Store(error.to_string()))
+                })
+                .collect()
+        })
+    }
+
     fn collect(
         &self,
         profile: ProfileId,

@@ -81,7 +81,14 @@ pub async fn finalize(
             .await;
         }
     }
-    let digest = match artifacts::verify(&services.objects, &run_id, &record.artifacts).await {
+    let digest = match artifacts::verify(
+        &services.objects,
+        &run_id,
+        record.lease_term,
+        &record.artifacts,
+    )
+    .await
+    {
         Ok(digest) => digest,
         Err(error) => {
             return fail(services, &run_id, leader_term, &error.to_string(), &record).await;

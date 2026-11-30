@@ -131,9 +131,27 @@ pub(crate) async fn erase_run(
         .await
         .map_err(store_failure)?
     {
-        EraseOutcome::Erased(sim_id) => Ok(Json(SimulationEraseResponse {
-            sim_id: SimulationId(sim_id),
-        })),
+        EraseOutcome::Erased(sim_id) => {
+            // The marks CSV mirrors are written outside the record row. Remove
+            // them with the record; a missing mirror is harmless, but a live
+            // mirror after an erase is a retention defect.
+            if let Some(objects) = state.objects.as_ref() {
+                for suffix in ["marks-human.csv", "marks-oracle.csv"] {
+                    let key = format!("simulation/runs/{sim_id}/{suffix}");
+                    if let Err(error) = objects.delete(&key).await {
+                        tracing::warn!(
+                            %error,
+                            %sim_id,
+                            %suffix,
+                            "erased simulation left a mark mirror"
+                        );
+                    }
+                }
+            }
+            Ok(Json(SimulationEraseResponse {
+                sim_id: SimulationId(sim_id),
+            }))
+        }
         EraseOutcome::NotFound => Err(failure(
             ErrorCode::SimulationNotFound,
             "the simulation run is unknown",

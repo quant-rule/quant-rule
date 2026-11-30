@@ -195,6 +195,28 @@ mod tests {
         assert_eq!(body["config_id"], "cfg_1");
     }
 
+    #[tokio::test(start_paused = true)]
+    async fn a_stalled_bundle_body_times_out() {
+        let client = crate::client::http::stalled_body_client(Service::Model);
+        let profile = ProfileId::parse("default").expect("profile");
+        let started = tokio::time::Instant::now();
+        let result = tokio::time::timeout(
+            crate::client::REQUEST_TIMEOUT * 2,
+            client.bundle(profile, Digest::sha256(b"data"), "cfg_1".to_owned()),
+        )
+        .await;
+        let error = result
+            .expect("the outer timeout must not fire")
+            .expect_err("a stalled bundle body is not a bundle");
+        assert!(matches!(
+            error,
+            ClientError::Timeout {
+                service: Service::Model
+            }
+        ));
+        assert!(started.elapsed() >= crate::client::REQUEST_TIMEOUT);
+    }
+
     #[tokio::test]
     async fn a_registered_bundle_is_returned_for_its_profile() {
         let model = MemoryModel::new();

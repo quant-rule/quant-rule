@@ -646,3 +646,38 @@ impl EvidenceClient for MemoryEvidence {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test(start_paused = true)]
+    async fn a_stalled_computed_body_times_out() {
+        let client = crate::client::http::stalled_body_client(Service::Evidence);
+        let started = tokio::time::Instant::now();
+        let result = tokio::time::timeout(
+            crate::client::REQUEST_TIMEOUT * 2,
+            client.computed(
+                Digest::sha256(b"run").to_string(),
+                1,
+                Digest::sha256(b"digest"),
+                Vec::new(),
+                Vec::new(),
+            ),
+        )
+        .await;
+        let error = result
+            .expect("the outer timeout must not fire")
+            .expect_err("a stalled computed body is not a record");
+        assert!(
+            matches!(
+                error,
+                ClientError::Timeout {
+                    service: Service::Evidence
+                }
+            ),
+            "{error:?}"
+        );
+        assert!(started.elapsed() >= crate::client::REQUEST_TIMEOUT);
+    }
+}

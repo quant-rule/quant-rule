@@ -17,17 +17,20 @@ use quantrule_api::{
     ArtifactKind, DatasetReferenceKind, Digest, EraseReceipt, ErrorCode, ProfileId, ReferenceKind,
     RunDetail, RunDigest, RunState, RunSummary, StageKind, SubmitRunRequest, SubmitRunResponse,
 };
+use quantrule_runtime::client::DataClient;
 use quantrule_runtime::clock;
 use quantrule_runtime::queue::ROUTING_CANCELLED;
 use quantrule_service_api::{ConfigBundle, RunManifest, StageArtifactReferenceKind};
 use serde::Deserialize;
 
 use crate::lineage::normalize;
+use crate::releases::ReferenceReleaseLog;
 use crate::routes::{ApiFailure, data_failure, failure, request_profile};
 use crate::runs::{
     CancelOutcome, DatasetReferenceRelease, NewRun, RunArchiveOutcome, RunEraseOutcome, RunRecord,
-    derive_with_model,
+    RunStore, derive_with_model,
 };
+use crate::stage::StageStore;
 use crate::state::EvidenceState;
 
 /// The optional filters on a run list.
@@ -138,6 +141,120 @@ pub(crate) async fn validated_config(
             .map_err(|error| failure(ErrorCode::RunInvalid, error.to_string()))?;
     }
     Ok(config)
+}
+
+/// The references one failed submission may have registered.
+struct UnownedRunReferences<'a> {
+    runs: &'a dyn RunStore,
+    data: &'a dyn DataClient,
+    stages: Option<&'a dyn StageStore>,
+    releases: Option<&'a dyn ReferenceReleaseLog>,
+    profile: &'a ProfileId,
+    run_id: &'a str,
+    data_version: &'a Digest,
+    stage_artifacts: &'a [Digest],
+    signal_artifacts: &'a [Digest],
+}
+
+/// Release a failed submission's references only when no run row owns them.
+///
+/// A store can commit the run and then fail its post-commit read. The route
+/// cannot distinguish that from a pre-row failure by the error alone, so it
+/// asks the store for the run before releasing. `Some` keeps the references:
+/// the run is live. `None` releases them. An error keeps them: a leaked
+/// reference blocks an erase, while deleting a live reference loses the run's
+/// input.
+async fn release_unowned_run(references: UnownedRunReferences<'_>) {
+    let UnownedRunReferences {
+        runs,
+        data,
+        stages,
+        releases,
+        profile,
+        run_id,
+        data_version,
+        stage_artifacts,
+        signal_artifacts,
+    } = references;
+    match runs.get(profile.clone(), run_id.to_owned()).await {
+        Ok(None) => {}
+        Ok(Some(_)) => {
+            tracing::warn!(
+                run_id,
+                "the failed submission already owns a run; keeping its references"
+            );
+            return;
+        }
+        Err(error) => {
+            tracing::warn!(
+                run_id,
+                %error,
+                "the failed submission's run could not be read; keeping its references"
+            );
+            return;
+        }
+    }
+    let reference_id = format!("run:{run_id}");
+    if let Some(releases) = releases {
+        let release = DatasetReferenceRelease {
+            profile: profile.clone(),
+            data_version: data_version.clone(),
+            reference_id: reference_id.clone(),
+            kind: DatasetReferenceKind::Run,
+        };
+        if let Err(error) = releases.record(release).await {
+            tracing::warn!(
+                run_id,
+                %error,
+                "the failed submission's release was not recorded"
+            );
+        }
+    }
+    if let Err(error) = data
+        .release_dataset_reference(profile.clone(), data_version.clone(), reference_id.clone())
+        .await
+    {
+        tracing::warn!(
+            run_id,
+            %error,
+            "the failed submission's dataset reference was not released"
+        );
+    }
+    if let Some(stages) = stages {
+        for artifact_id in stage_artifacts {
+            if let Err(error) = stages
+                .release_artifact_reference(
+                    profile.clone(),
+                    artifact_id.clone(),
+                    reference_id.clone(),
+                )
+                .await
+            {
+                tracing::warn!(
+                    run_id,
+                    %error,
+                    "the failed submission's stage reference was not released"
+                );
+            }
+        }
+    }
+    for artifact_id in signal_artifacts {
+        if let Err(error) = data
+            .release_artifact_reference(
+                profile.clone(),
+                ArtifactKind::Signal,
+                artifact_id.clone(),
+                reference_id.clone(),
+            )
+            .await
+        {
+            tracing::warn!(
+                run_id,
+                %error,
+                "the failed submission's signal reference was not released"
+            );
+        }
+    }
 }
 
 /// Submit a pipeline run whose dataset and configuration are already validated.
@@ -291,31 +408,39 @@ pub(crate) async fn submit_validated_pipeline(
     stage_artifacts.dedup();
     signal_artifacts.sort();
     signal_artifacts.dedup();
-    if let Some(stages) = state.stages.as_ref() {
-        for artifact_id in &stage_artifacts {
-            stages
-                .add_artifact_reference(
-                    profile.clone(),
-                    artifact_id.clone(),
-                    reference_id.clone(),
-                    StageArtifactReferenceKind::Run,
-                )
+    let run_id_text = run_id.to_string();
+    let submission = async {
+        if let Some(stages) = state.stages.as_ref() {
+            // The run's citation insert is serialized with stage delete/TTL;
+            // the stage record path and retention use the same gate.
+            let _stage_gate = state
+                .stage_gate
+                .lock()
                 .await
                 .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+            for artifact_id in &stage_artifacts {
+                stages
+                    .add_artifact_reference(
+                        profile.clone(),
+                        artifact_id.clone(),
+                        reference_id.clone(),
+                        StageArtifactReferenceKind::Run,
+                    )
+                    .await
+                    .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+            }
         }
-    }
-    for artifact_id in &signal_artifacts {
-        data.add_artifact_reference(
-            profile.clone(),
-            ArtifactKind::Signal,
-            artifact_id.clone(),
-            reference_id.clone(),
-            DatasetReferenceKind::Run,
-        )
-        .await
-        .map_err(data_failure)?;
-    }
-    let outcome = {
+        for artifact_id in &signal_artifacts {
+            data.add_artifact_reference(
+                profile.clone(),
+                ArtifactKind::Signal,
+                artifact_id.clone(),
+                reference_id.clone(),
+                DatasetReferenceKind::Run,
+            )
+            .await
+            .map_err(data_failure)?;
+        }
         let _gate = state.history_gate.lock().await;
         data.register_dataset_reference(
             profile.clone(),
@@ -325,72 +450,42 @@ pub(crate) async fn submit_validated_pipeline(
         )
         .await
         .map_err(data_failure)?;
-        match runs
-            .submit(
-                profile.clone(),
-                NewRun {
-                    run_id,
-                    config_id: request.config_id,
-                    data_version: request.data_version,
-                    config_hash,
-                    model_version,
-                    image_digest,
-                    model_artifact_id,
-                    lineage: config.references.clone(),
-                    owner: profile.as_str().to_owned(),
-                    submitted_at: clock::now_utc()
-                        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?,
-                },
-            )
-            .await
-        {
-            Ok(outcome) => outcome,
-            Err(error) => {
-                if let Some(releases) = state.releases.as_ref() {
-                    let release = DatasetReferenceRelease {
-                        profile: profile.clone(),
-                        data_version: data_version.clone(),
-                        reference_id: reference_id.clone(),
-                        kind: DatasetReferenceKind::Run,
-                    };
-                    if let Err(log) = releases.record(release).await {
-                        tracing::warn!(%log, "the failed submission's release was not recorded");
-                    }
-                }
-                if let Err(release) = data
-                    .release_dataset_reference(profile.clone(), data_version, reference_id.clone())
-                    .await
-                {
-                    tracing::warn!(%release, "run submission failed and its dataset reference was not released");
-                }
-                for artifact_id in &stage_artifacts {
-                    if let Some(stages) = state.stages.as_ref()
-                        && let Err(release) = stages
-                            .release_artifact_reference(
-                                profile.clone(),
-                                artifact_id.clone(),
-                                reference_id.clone(),
-                            )
-                            .await
-                    {
-                        tracing::warn!(%release, "run submission failed and its stage reference was not released");
-                    }
-                }
-                for artifact_id in &signal_artifacts {
-                    if let Err(release) = data
-                        .release_artifact_reference(
-                            profile.clone(),
-                            ArtifactKind::Signal,
-                            artifact_id.clone(),
-                            reference_id.clone(),
-                        )
-                        .await
-                    {
-                        tracing::warn!(%release, "run submission failed and its signal reference was not released");
-                    }
-                }
-                return Err(failure(ErrorCode::Internal, error.to_string()));
-            }
+        runs.submit(
+            profile.clone(),
+            NewRun {
+                run_id,
+                config_id: request.config_id,
+                data_version: request.data_version,
+                config_hash,
+                model_version,
+                image_digest,
+                model_artifact_id,
+                lineage: config.references.clone(),
+                owner: profile.as_str().to_owned(),
+                submitted_at: clock::now_utc()
+                    .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?,
+            },
+        )
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))
+    }
+    .await;
+    let outcome = match submission {
+        Ok(outcome) => outcome,
+        Err(error) => {
+            release_unowned_run(UnownedRunReferences {
+                runs: runs.as_ref(),
+                data: data.as_ref(),
+                stages: state.stages.as_ref().map(Arc::as_ref),
+                releases: state.releases.as_ref().map(Arc::as_ref),
+                profile,
+                run_id: &run_id_text,
+                data_version: &data_version,
+                stage_artifacts: &stage_artifacts,
+                signal_artifacts: &signal_artifacts,
+            })
+            .await;
+            return Err(error);
         }
     };
     let record = outcome.record().clone();
@@ -592,45 +687,54 @@ pub(crate) async fn erase_run(
         if let Err(error) = objects.delete(&RunManifest::key(&id)).await {
             tracing::warn!(run_id = %id, %error, "erased run left its manifest behind");
         }
+        if let Err(error) = objects
+            .delete(&RunManifest::term_key(&id, record.lease_term))
+            .await
+        {
+            tracing::warn!(run_id = %id, %error, "erased run left its term manifest behind");
+        }
         for blob in &receipt.blobs {
             if let Err(error) = objects.delete(&RunManifest::blob_key(blob)).await {
                 tracing::warn!(run_id = %id, %error, "erased run left a blob behind");
             }
         }
-        let reference_id = format!("run:{id}");
-        let mut stage_artifacts: Vec<Digest> = record.model_artifact_id.iter().cloned().collect();
-        let mut signal_artifacts = Vec::new();
-        if let Some(lineage) = &lineage {
-            for reference in &lineage.references {
-                match reference.kind {
-                    ReferenceKind::ModelArtifact => stage_artifacts.push(reference.id.clone()),
-                    ReferenceKind::SignalArtifact => signal_artifacts.push(reference.id.clone()),
-                    _ => {}
-                }
+    }
+    // A shared run can outlive the erasing profile's submission. Release that
+    // profile's citations even when the run row itself remains; the remaining
+    // profile's citations still protect the stage/signal.
+    let reference_id = format!("run:{id}");
+    let mut stage_artifacts: Vec<Digest> = record.model_artifact_id.iter().cloned().collect();
+    let mut signal_artifacts = Vec::new();
+    if let Some(lineage) = &lineage {
+        for reference in &lineage.references {
+            match reference.kind {
+                ReferenceKind::ModelArtifact => stage_artifacts.push(reference.id.clone()),
+                ReferenceKind::SignalArtifact => signal_artifacts.push(reference.id.clone()),
+                _ => {}
             }
         }
-        if let Some(stages) = state.stages.as_ref() {
-            for artifact_id in stage_artifacts {
-                if let Err(error) = stages
-                    .release_artifact_reference(profile.clone(), artifact_id, reference_id.clone())
-                    .await
-                {
-                    tracing::warn!(%error, "erased run did not release its stage reference");
-                }
-            }
-        }
-        for artifact_id in signal_artifacts {
-            if let Err(error) = data
-                .release_artifact_reference(
-                    profile.clone(),
-                    ArtifactKind::Signal,
-                    artifact_id,
-                    reference_id.clone(),
-                )
+    }
+    if let Some(stages) = state.stages.as_ref() {
+        for artifact_id in stage_artifacts {
+            if let Err(error) = stages
+                .release_artifact_reference(profile.clone(), artifact_id, reference_id.clone())
                 .await
             {
-                tracing::warn!(%error, "erased run did not release its signal reference");
+                tracing::warn!(%error, "erased run did not release its stage reference");
             }
+        }
+    }
+    for artifact_id in signal_artifacts {
+        if let Err(error) = data
+            .release_artifact_reference(
+                profile.clone(),
+                ArtifactKind::Signal,
+                artifact_id,
+                reference_id.clone(),
+            )
+            .await
+        {
+            tracing::warn!(%error, "erased run did not release its signal reference");
         }
     }
     // The store wrote the release tombstone in the erase transaction. Retrying
@@ -831,3 +935,6 @@ pub(crate) async fn get_run_digest(
         Err(error) => Err(failure(ErrorCode::Internal, error.to_string())),
     }
 }
+
+#[cfg(test)]
+mod tests;

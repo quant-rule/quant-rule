@@ -16,6 +16,7 @@
 
 pub mod gate;
 pub mod memory;
+mod objects;
 pub mod outbox;
 pub mod postgres;
 mod postgres_artifact_refs;

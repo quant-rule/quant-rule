@@ -18,7 +18,9 @@ use quantrule_runtime::{
     watch_signal,
 };
 
-use quantrule_data_service::artifacts::PgArtifacts;
+use quantrule_data_service::artifacts::{
+    ArtifactObjectGate, MemoryArtifactGate, PgArtifactGate, PgArtifacts,
+};
 use quantrule_data_service::packs::PgPacks;
 use quantrule_data_service::postgres::{PgConfigStore, PgDatasetCatalog};
 use quantrule_data_service::{DataServices, DataState};
@@ -31,6 +33,14 @@ type ConfigHandle = Arc<dyn quantrule_data_service::ConfigCatalog>;
 type PackHandle = Arc<dyn quantrule_data_service::PackRegistry>;
 /// The artifact catalog a route handler reads.
 type ArtifactHandle = Arc<dyn quantrule_data_service::ArtifactCatalog>;
+/// The optional stores and the artifact object gate built from one database.
+type DataServicesBundle = (
+    Option<CatalogHandle>,
+    Option<ConfigHandle>,
+    Option<PackHandle>,
+    Option<ArtifactHandle>,
+    Arc<dyn ArtifactObjectGate>,
+);
 
 #[tokio::main]
 async fn main() -> Result<(), RuntimeError> {
@@ -61,25 +71,28 @@ async fn main() -> Result<(), RuntimeError> {
     metrics::start(&config, &metrics).await?;
     let mut health = HealthRegistry::named("data")
         .with_metrics(metrics.clone())
-        .with_shutdown(shutdown);
+        .with_shutdown(shutdown.clone());
     let opened = open_service_database(&config, &mut health).await?;
-    let (catalog, configs, packs, artifacts): (
-        Option<CatalogHandle>,
-        Option<ConfigHandle>,
-        Option<PackHandle>,
-        Option<ArtifactHandle>,
-    ) = match opened {
-        Some(database) => {
-            let pool = database.pool().clone();
-            (
-                Some(Arc::new(PgDatasetCatalog::new(pool.clone()))),
-                Some(Arc::new(PgConfigStore::new(pool.clone()))),
-                Some(Arc::new(PgPacks::new(pool.clone()))),
-                Some(Arc::new(PgArtifacts::new(pool))),
-            )
-        }
-        None => (None, None, None, None),
-    };
+    let (catalog, configs, packs, artifacts, artifact_object_gate): DataServicesBundle =
+        match opened {
+            Some(database) => {
+                let pool = database.pool().clone();
+                (
+                    Some(Arc::new(PgDatasetCatalog::new(pool.clone()))),
+                    Some(Arc::new(PgConfigStore::new(pool.clone()))),
+                    Some(Arc::new(PgPacks::new(pool.clone()))),
+                    Some(Arc::new(PgArtifacts::new(pool.clone()))),
+                    Arc::new(PgArtifactGate::new(pool)),
+                )
+            }
+            None => (
+                None,
+                None,
+                None,
+                None,
+                Arc::new(MemoryArtifactGate::default()),
+            ),
+        };
 
     let backend = Objects::open(&config).await?;
     let objects: Arc<dyn ObjectStore> = Arc::new(backend.clone());
@@ -96,9 +109,19 @@ async fn main() -> Result<(), RuntimeError> {
             configs,
             packs,
             artifacts,
-            objects: Some(objects),
+            objects: Some(Arc::clone(&objects)),
+            artifact_object_gate: Some(artifact_object_gate),
         },
     ));
+    if let Some(artifacts) = state.artifacts.as_ref().map(Arc::clone) {
+        tokio::spawn(quantrule_data_service::artifacts::retention::spawn(
+            artifacts,
+            Arc::clone(&objects),
+            Arc::clone(&state.artifact_object_gate),
+            quantrule_data_service::artifacts::retention::SWEEP_INTERVAL,
+            shutdown.clone(),
+        ));
+    }
     tracing::info!(bind = %config.bind, "starting data service");
     std::mem::drop(watch_signal(trigger));
     serve_config(

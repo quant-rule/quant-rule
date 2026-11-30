@@ -16,8 +16,9 @@
 
 use std::sync::Arc;
 
-use quantrule_api::DatasetReferenceKind;
+use quantrule_api::{DatasetReferenceKind, StageKind};
 use quantrule_runtime::client::{ClientError, DataClient};
+use quantrule_service_api::StageArtifactReferenceKind;
 
 use crate::releases::ReferenceReleaseLog;
 use crate::research::ImprovementStore;
@@ -50,6 +51,34 @@ pub async fn register_all(
         )
         .await
         .map_err(|error| format!("the run reference registration failed: {error}"))?;
+        registered += 1;
+    }
+    for row in runs
+        .stage_citations()
+        .await
+        .map_err(|error| format!("the run stage-citation scan failed: {error}"))?
+    {
+        let exists = stages
+            .find_by_artifact(
+                row.profile.clone(),
+                StageKind::Model,
+                row.artifact_id.clone(),
+            )
+            .await
+            .map_err(|error| format!("the run stage-citation lookup failed: {error}"))?
+            .is_some();
+        if !exists {
+            continue;
+        }
+        stages
+            .add_artifact_reference(
+                row.profile,
+                row.artifact_id,
+                format!("run:{}", row.run_id),
+                StageArtifactReferenceKind::Run,
+            )
+            .await
+            .map_err(|error| format!("the run stage-citation registration failed: {error}"))?;
         registered += 1;
     }
     for row in improvements

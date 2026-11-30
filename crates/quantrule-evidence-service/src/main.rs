@@ -250,6 +250,18 @@ async fn main() -> Result<(), RuntimeError> {
         ));
     }
 
+    // Object deletion retries the keys named by an erased run or stage. The
+    // first pass is immediate, so a restart drains the pending set before it
+    // serves new work; the erase route still attempts the delete inline.
+    if let Some(pool) = pool.as_ref() {
+        background.push(quantrule_evidence_service::object_deletions::spawn(
+            pool.clone(),
+            Arc::clone(&objects),
+            Duration::from_secs(60),
+            shutdown.clone(),
+        ));
+    }
+
     // Retention sweeps at startup and hourly under the cross-replica gate. It
     // removes stage rows and the stage object namespace, releases each deleted
     // stage's dataset reference, and leaves run and research rows untouched.
