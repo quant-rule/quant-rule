@@ -889,3 +889,8 @@ fn fibonacci_nulls_a_zero_span_leg() {
     assert!(extended.fib_high.get(30).is_none());
     assert!(extended.fib_236.get(30).is_none());
 }
+
+#[test]
+fn the_level_strength_tolerance_is_a_quarter_atr() {
+    assert_eq!(ExtendedConfig::DEFAULT.level_atr, 0.25);
+}

@@ -327,7 +327,7 @@
         "adx_regime",
         "adx_slope"
       ],
-      "availability": "2*n-1 closed bars",
+      "availability": "2*n closed bars",
       "events": [
         "signal.trend_continuation"
       ],
@@ -1984,7 +1984,7 @@
         "determinism"
       ],
       "status": "active",
-      "formula": "sign(EMA_fast - EMA_mid) or sign(EMA_mid - EMA_slow) changes"
+      "formula": "the three-state ema_stack (fast>mid>slow, fast<mid<slow, or mixed) changes"
     },
     {
       "id": "signal.rsi_zone_change",
@@ -2181,7 +2181,7 @@
         "edge_cases"
       ],
       "status": "active",
-      "formula": "range <= coiling_atr*ATR for N consecutive bars"
+      "formula": "the context coiling code (range <= coiling_atr*ATR) holds for N consecutive bars"
     },
     {
       "id": "signal.compression_range_onset",
@@ -2206,7 +2206,7 @@
         "edge_cases"
       ],
       "status": "active",
-      "formula": "first bar of a new coiling window after a non-coiling bar"
+      "formula": "the last bar of the first completed coiling window after a non-coiling bar"
     },
     {
       "id": "level.vwap_test",
@@ -3297,7 +3297,7 @@
       "indicator": "level_strength",
       "role": "context",
       "claim": "A confirmed level tested at least twice within the test band marks a stronger level.",
-      "formula": "level_touches >= 2 within 0.2ATR",
+      "formula": "level_touches >= 2 within 0.25ATR",
       "parameters": [],
       "tests": [
         "event",
@@ -4451,7 +4451,7 @@
       "indicator": "opening_range",
       "role": "signal",
       "claim": "A sweep of the completed opening range that closes back inside predicts a reversal.",
-      "formula": "after k bars: H>ORH+sweep*ATR and C<ORH -> -1, or L<ORL-sweep*ATR and C>ORL -> +1; if both sides sweep, the larger excursion wins and an exact tie emits no event",
+      "formula": "after k bars: H>ORH+sweep*ATR, previous H<=ORH, and C<ORH -> -1, or L<ORL-sweep*ATR, previous L>=ORL, and C>ORL -> +1; if both sides sweep, the larger excursion wins and an exact tie emits no event",
       "parameters": [
         "model.session.opening_range_bars",
         "model.session.sweep_atr"
