@@ -80,7 +80,9 @@
     "run lineage",
     "simulation show",
     "version",
-    "operations"
+    "operations",
+    "simulation series",
+    "simulation unmark"
   ],
   "artifact": {
     "name": "results.json",

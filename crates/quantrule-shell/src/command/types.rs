@@ -348,6 +348,20 @@ pub(crate) enum Command {
         /// The simulation id.
         sim_id: String,
     },
+    /// Read one chart window series.
+    SimulationSeries {
+        /// The simulation id.
+        sim_id: String,
+        /// The zero-based window number.
+        chart: u64,
+    },
+    /// Delete one human mark.
+    SimulationUnmark {
+        /// The simulation id.
+        sim_id: String,
+        /// The mark id.
+        mark_id: String,
+    },
     /// Add one mark to a simulation window.
     SimulationMark {
         /// The simulation id.

@@ -269,6 +269,8 @@ browser control for every command; the table below is the command index.
 | `simulation create` | Research | Create a simulation run from a bundle |
 | `simulation show` | Research | Show a simulation run's recorded detail |
 | `simulation windows` | Research | Select the simulation windows |
+| `simulation series` | Research | Read one chart window series |
+| `simulation unmark` | Research | Delete one human mark |
 | `simulation mark` | Research | Add one human mark |
 | `simulation marks` | Research | List human and oracle marks |
 | `simulation oracle` | Research | Read the deterministic oracle marks |

@@ -567,6 +567,20 @@ const COMMANDS: &[CommandHelp] = &[
         output: "stage_retention_days, stage_store, and the last cleanup or none",
         notes: &["Only diagnostic stage artifacts expire; runs and evidence do not."],
     },
+    CommandHelp {
+        name: "simulation series",
+        usage: "simulation series <sim_id> --chart <n>",
+        summary: "Read one chart window's published series.",
+        output: "the series object: candles, moving averages, panel, events, and levels",
+        notes: &["The series is numeric and read-only; the chart renders what the server returns."],
+    },
+    CommandHelp {
+        name: "simulation unmark",
+        usage: "simulation unmark <sim_id> <mark_id>",
+        summary: "Delete one human mark from a simulation run.",
+        output: "the simulation id and the deleted mark id",
+        notes: &["A decided run refuses unmark with simulation.locked."],
+    },
 ];
 
 /// Whether `name` names a documented command.
@@ -751,10 +765,12 @@ mod tests {
             "run lineage",
             "version",
             "operations",
+            "simulation series",
+            "simulation unmark",
         ] {
             assert!(is_command(name), "{name} must be documented");
         }
-        assert_eq!(COMMANDS.len(), 64);
+        assert_eq!(COMMANDS.len(), 66);
     }
 
     #[test]

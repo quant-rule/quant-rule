@@ -95,6 +95,44 @@ pub(super) struct MarkInput<'a> {
     pub(super) note: &'a str,
 }
 
+pub(super) fn simulation_series(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    sim_id: &str,
+    chart: u64,
+) -> Result<(), RunError> {
+    let path = format!(
+        "/simulation/runs/{}/windows/{}/series",
+        encode(sim_id),
+        chart
+    );
+    let response = client.get(&path)?;
+    let value: Value = decode_json!(Value, response, &path);
+    output::emit_raw(globals.json, value.clone(), stdout, |writer| {
+        output::write_records(writer, &value)
+    })
+}
+
+pub(super) fn simulation_unmark(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    sim_id: &str,
+    mark_id: &str,
+) -> Result<(), RunError> {
+    let path = format!(
+        "/simulation/runs/{}/marks/{}",
+        encode(sim_id),
+        encode(mark_id)
+    );
+    client.delete_empty(&path)?;
+    let value = json!({ "sim_id": sim_id, "mark_id": mark_id });
+    output::emit(globals.json, value, stdout, |writer| {
+        writeln!(writer, "unmarked {sim_id} {mark_id}")
+    })
+}
+
 pub(super) fn simulation_mark(
     client: &Client,
     globals: &GlobalOptions,

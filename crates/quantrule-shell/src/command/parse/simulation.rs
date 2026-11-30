@@ -6,7 +6,7 @@ use super::{parse_limit, parse_options, parse_u64, single, usage};
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: simulation list|create|show <sim_id>|windows <sim_id>|mark <sim_id>|marks <sim_id>|oracle <sim_id>|check <sim_id>|decide <sim_id>";
+    const FAMILY: &str = "usage: simulation list|create|show <sim_id>|windows <sim_id>|series <sim_id>|mark <sim_id>|unmark <sim_id>|marks <sim_id>|oracle <sim_id>|check <sim_id>|decide <sim_id>";
     let (name, rest) = args
         .split_first()
         .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
@@ -55,6 +55,30 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
             let line = usage("simulation windows");
             let usage = line.as_str();
             single(rest, usage).map(|sim_id| Command::SimulationWindows { sim_id })
+        }
+        "series" => {
+            let line = usage("simulation series");
+            let usage = line.as_str();
+            let options = parse_options(rest, usage, &["chart"], &[])?;
+            options.expect_positionals(1, usage)?;
+            Ok(Command::SimulationSeries {
+                sim_id: options
+                    .positional(0, "the simulation id", usage)?
+                    .to_owned(),
+                chart: parse_u64(options.required("chart", usage)?, "--chart", usage)?,
+            })
+        }
+        "unmark" => {
+            let line = usage("simulation unmark");
+            let usage = line.as_str();
+            let options = parse_options(rest, usage, &[], &[])?;
+            options.expect_positionals(2, usage)?;
+            Ok(Command::SimulationUnmark {
+                sim_id: options
+                    .positional(0, "the simulation id", usage)?
+                    .to_owned(),
+                mark_id: options.positional(1, "the mark id", usage)?.to_owned(),
+            })
         }
         "mark" => {
             let line = usage("simulation mark");
