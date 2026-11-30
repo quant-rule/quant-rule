@@ -1,7 +1,7 @@
 # Refactor Follow-Up Plan
 
 - Date: 2026-11-30 (UTC)
-- Status: In Progress
+- Status: Verified
 - Workflow: [Refactor Workflow](../../workflows/refactor-workflow.md)
 - Assessment: [`docs/refactors/2026-11-29/whole-project-refactor.md`](../../refactors/2026-11-29/whole-project-refactor.md)
 - Baseline commit: `6a5998035bf736a8fc04a7f64db395d57b56bf8f`
@@ -154,7 +154,7 @@ benchmark is proposed.
 | V11 | All output | Help and fixtures unchanged | `help` hash; fixture hash | `d9834155...`; `b246aaef...` | `d9834155...`; `b246aaef...` | Pass | Implementer (self-check) | 2026-11-30 | |
 | V12 | All deps | No dependency or lockfile change | `git diff -- Cargo.toml Cargo.lock` | Empty | Empty | Pass | Implementer (self-check) | 2026-11-30 | |
 | V13 | All diff | Only the three seams | `git diff --stat`; review | No unrelated change | Release checker, runtime helper, records only | Pass | Implementer (self-check) | 2026-11-30 | |
-| V14 | V closure | Human acceptance, merge, cleanup | Board; `git worktree list`; `git branch -a` | Done, cleaned | Pending | Pending | Human | | |
+| V14 | V closure | Human acceptance, merge, cleanup | Board; `git worktree list`; `git branch -a` | Done, cleaned | Merged `886c9e4f`, `27393db3`, `3e7e7810`; post-merge full gate PASS; worktree and branches removed; board Done/Closed 2026-11-30 | Pass | Human | 2026-11-30 | |
 
 ## Commit and pull request
 
@@ -164,7 +164,7 @@ benchmark is proposed.
 | 2 | `e3710a8c` | `refactor/2026-11-30-http-bootstrap` | #1305 | `refactor/2026-11-30-release-checker` |
 | 3 | `19aefda7` | `docs/2026-11-30-refactor-records` | #1306 | `refactor/2026-11-30-http-bootstrap` |
 
-The pull requests are stacked; no merge, tag, or deployment has been performed.
+The three pull requests merged into `main` as `886c9e4f`, `27393db3`, and `3e7e7810`. The post-merge full gate passed; the task worktree and branches were removed. No tag or deployment was performed.
 
 ## 9. Risks and recovery
 

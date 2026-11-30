@@ -67,6 +67,19 @@ recorded in the plan's verification table.
 | Re-export `current_tags` from the facade at `pub(super)` | Rejected; the item is only visible in `releases`, so the tests import it from `super::tags` instead. |
 | Keep a local `ApiFailure` alias in each service | Rejected; it would leave a second envelope type. The runtime type is the one implementation. |
 
+## Merge and closure (2026-11-30)
+
+The three pull requests merged into `main` as `886c9e4f` (#1304), `27393db3`
+(#1305), and `3e7e7810` (#1306). The post-merge full `tools/gate.sh` passed:
+fmt, clippy, 3,544 tests, rustdoc, and 30 checkers. The task worktree and the
+local and remote task branches were removed. The issues and pull requests are
+`Done`, `Closed`, with `Closed date` 2026-11-30 on the board.
+
+The findings and this plan are `Verified`/`Won't refactor` by human acceptance.
+One agent performed the planning, implementation, and self-check sequentially;
+the human acceptance is the verification record. No independent Refactor
+Verifier or Code Reviewer pass exists. No tag or deployment was performed.
+
 ## Disclosure
 
 One agent performed the planning, implementation, and self-check passes
@@ -76,6 +89,7 @@ no Quant Validator is required.
 
 ## Boundary
 
-The changes are committed on the task branch and the full gate passes. The pull
-requests, merge, and cleanup follow the human's approval; no tag or deployment
-is proposed.
+The work is merged into `main`, the post-merge full gate passed, and the task
+worktree and branches are removed. The plan and findings are closed by human
+acceptance; no independent agent review is claimed. No tag or deployment was
+performed.

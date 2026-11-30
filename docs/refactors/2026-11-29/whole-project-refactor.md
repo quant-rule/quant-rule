@@ -513,10 +513,13 @@ an independent agent review.
 ## Follow-up closure (2026-11-30)
 
 The human approved closing the remaining findings. REF-04, REF-05, and REF-07
-are implemented in #1301, #1302, and #1303; REF-06 is `Won't refactor` because
+are implemented in #1301, #1302, and #1303 and merged as #1304, #1305, and
+#1306 (`886c9e4f`, `27393db3`, `3e7e7810`); REF-06 is `Won't refactor` because
 the path-validation pipeline is stable and order-sensitive; REF-08 is
-`Won't refactor` as an Info watch-list. No finding is left `Open`. The follow-up
-plan is `docs/execution-plans/2026-11-30/refactor-followups.md`.
+`Won't refactor` as an Info watch-list. No finding is left `Open`. The
+post-merge full gate passed, the worktree and branches were removed, and the
+board is `Done`/`Closed` with `Closed date` 2026-11-30. The follow-up plan is
+`docs/execution-plans/2026-11-30/refactor-followups.md`.
 
 ## Campaign recommendation
 
