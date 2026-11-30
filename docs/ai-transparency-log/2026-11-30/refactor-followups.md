@@ -28,7 +28,8 @@ commits follow the human's approval.
 The full `tools/gate.sh` passed on the task branch: fmt, clippy, 3,544 tests,
 rustdoc, and 30 checkers. The help hash (`d9834155...`), fixture aggregate
 (`b246aaef...`), and dependency files are unchanged. Issues #1301, #1302, and
-#1303 track the work; the pull requests and merge follow the human's approval.
+#1303 track the work; the stacked pull requests are #1304, #1305, and #1306.
+The merge follows the human's approval.
 
 ## Verification and evidence
 
