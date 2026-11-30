@@ -11,6 +11,8 @@ import {
 import type {
   PortfolioView,
   StageDecision,
+  StageKind,
+  StageState,
   StageEventView,
   StageRunDetail,
   StageRunSummary,
@@ -111,12 +113,20 @@ export function stages(): Stages {
 }
 
 /** Read the profile's stage list. */
-export async function load(): Promise<void> {
+export async function load(options: {
+  kind?: StageKind;
+  status?: StageState;
+  limit?: number;
+} = {}): Promise<void> {
   const at = generation;
   const first = current.items.length === 0;
   current = { ...current, loading: first, error: null };
   try {
-    const items = await call<StageRunSummary[]>("/stages/runs?limit=100");
+    const query = new URLSearchParams();
+    if (options.kind !== undefined) query.set("kind", options.kind);
+    if (options.status !== undefined) query.set("status", options.status);
+    query.set("limit", String(options.limit ?? 100));
+    const items = await call<StageRunSummary[]>(`/stages/runs?${query.toString()}`);
     if (at !== generation) {
       return;
     }

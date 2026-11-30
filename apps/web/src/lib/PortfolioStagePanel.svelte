@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import { saveArtifact } from "./artifacts";
+  import StageFilters from "./StageFilters.svelte";
   import { downloadStageArtifact, stageShortId } from "./stage";
   import {
     cancel,
@@ -23,9 +24,19 @@
   let downloadError = $state<string | null>(null);
   let saved = $state<string | null>(null);
   let busy = $state(false);
+  let status = $state<"" | StageState>("");
+  let limit = $state(100);
+
+  function loadFor(): Promise<void> {
+    return load({
+      kind: "portfolio",
+      ...(status === "" ? {} : { status }),
+      limit,
+    });
+  }
 
   onMount(() => {
-    void load();
+    void loadFor();
   });
 
   function stateBadge(state: StageState): string {
@@ -54,6 +65,7 @@
     }
     submitting = true;
     await submitPortfolio(decisionsArtifact.trim(), configId.trim());
+    await loadFor();
     submitting = false;
   }
 
@@ -98,8 +110,10 @@
   <div class="row">
     <h2>Portfolio stage</h2>
     <span class="badge warn">diagnostic · not evidence</span>
-    <button onclick={() => void load()} disabled={view.loading}>Refresh</button>
+    <button onclick={() => void loadFor()} disabled={view.loading}>Refresh</button>
   </div>
+
+  <StageFilters bind:status bind:limit busy={view.loading} apply={() => void loadFor()} />
   <p class="muted small">
     The stage replays a frozen decisions artifact through execution and portfolio
     accounting. It does not decide a signal, and its P&amp;L is not evidence.
@@ -163,6 +177,19 @@
         {#if view.detail.error}
           <div class="notice error" role="alert">{view.detail.error}</div>
         {/if}
+
+        <h4>Input</h4>
+        <table>
+          <tbody>
+            {#if view.detail.input.kind === "data_version"}
+              <tr><th>Data version</th><td class="mono">{view.detail.input.data_version}</td></tr>
+            {:else if view.detail.input.kind === "model_artifact"}
+              <tr><th>Model artifact</th><td class="mono">{view.detail.input.model_artifact_id}</td></tr>
+            {:else}
+              <tr><th>Decisions artifact</th><td class="mono">{view.detail.input.decisions_artifact_id}</td></tr>
+            {/if}
+          </tbody>
+        </table>
 
         <h4>Provenance</h4>
         <table>
