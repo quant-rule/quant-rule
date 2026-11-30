@@ -9,7 +9,7 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 
-import { DEFAULT_PROFILE, call, callVoid, currentProfile, setProfile, uploadDataset } from "./api";
+import { ApiError, DEFAULT_PROFILE, call, callVoid, currentProfile, errorText, setProfile, uploadDataset } from "./api";
 import { downloadArtifact, sha256Hex } from "./artifacts";
 import { COMMANDS, SECTIONS, missingCommands, type Section } from "./capabilities";
 import { COMMAND_HELP } from "./commandHelp.generated";
@@ -205,6 +205,7 @@ const SURFACE = JSON.parse(readFileSync(SURFACE_URL, "utf8")) as {
     usage: string;
     options: string[];
     output: string;
+    routes: string[];
     browser: { section: Section; component: string; test_id: string };
   }[];
 };
@@ -980,5 +981,45 @@ describe("client parity", () => {
     const divergence = difference(view, EXPECTED);
     expect(divergence).not.toBeNull();
     expect(divergence).toContain('"queue_depth": 3');
+  });
+});
+
+/**
+ * Match one observed path against a surface route template.
+ *
+ * A `{name}` segment matches one non-empty path segment; no wildcard crosses a
+ * slash, so a route cannot silently absorb an unrelated endpoint.
+ */
+function matchesRoute(path: string, route: string): boolean {
+  const observed = path.split("/").filter((segment) => segment.length > 0);
+  const expected = route.split("/").filter((segment) => segment.length > 0);
+  if (observed.length !== expected.length) {
+    return false;
+  }
+  return expected.every((segment, index) => {
+    const value = observed[index] ?? "";
+    return segment.startsWith("{") && segment.endsWith("}") ? value.length > 0 : segment === value;
+  });
+}
+
+describe("parity journeys", () => {
+  it("every browser request belongs to a surface route", async () => {
+    const seen = install(API);
+    await browserView(API);
+    const routes = SURFACE.commands
+      .flatMap((entry) => entry.routes)
+      .filter((route) => route !== "local")
+      .map((route) => route.split(" ")[1] ?? "");
+    for (const request of seen) {
+      expect(
+        routes.some((route) => matchesRoute(request.path, route)),
+        `${request.path} has no surface route`,
+      ).toBe(true);
+    }
+  });
+
+  it("the browser renders a stable error code and message", () => {
+    const error = new ApiError(404, "run.not_found", "run is unknown");
+    expect(errorText(error)).toBe("run.not_found: run is unknown");
   });
 });
