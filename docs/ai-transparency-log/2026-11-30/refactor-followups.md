@@ -1,0 +1,67 @@
+# AI Transparency Log — Refactor Follow-Ups
+
+- Date: 2026-11-30 (UTC)
+- Tool: OpenCode, DeepSeek V4.1 Flash
+- Work item: close the 2026-11-29 refactor follow-ups
+- Plan: [`docs/execution-plans/2026-11-30/refactor-followups.md`](../../execution-plans/2026-11-30/refactor-followups.md)
+- Assessment: [`docs/refactors/2026-11-29/whole-project-refactor.md`](../../refactors/2026-11-29/whole-project-refactor.md)
+- Claim type: Behaviour Claim
+
+## Intent and boundary
+
+The human approved the closure list: split the release checker, share the
+service HTTP envelope and profile helpers, add the missing governance crate to
+the normative list, and record the human decisions for the stable path-validation
+pipeline and the large-file watch-list.
+
+This session performed the Refactor Planner and Implementer passes. It did not
+create a commit, push, pull request, or merge during the implementation pass; the
+files are committed and merged only after the human's explicit instruction.
+
+## Verification and evidence
+
+| Command | Result |
+|---|---|
+| `cargo test -p quantrule-governance` | PASS |
+| `cargo check --workspace` | PASS |
+| `cargo test -p quantrule-runtime -p quantrule-data-service -p quantrule-evidence-service -p quantrule-model-service -p quantrule-simulation-service -p quantrule-strategy-service -p quantrule-gateway` | PASS |
+| `wc -l crates/quantrule-governance/src/checks/releases/*.rs` | largest 325 (`tags.rs`); every module under 400 |
+| `wc -l crates/quantrule-runtime/src/http.rs` | 41 |
+| `rg 'fn failure|fn request_profile'` | only the runtime module and the gateway async profile lookup |
+
+The full `tools/gate.sh`, test inventory, help hash, and fixture aggregate are
+recorded in the plan's verification table.
+
+## Learning
+
+- The release checker splits cleanly into `tags`, `supply_chain`, `changelog`,
+  and `tests`; `check` and `resolve` stay in the facade. The tests only need
+  `check`, `resolve`, and `current_tags`, so `current_tags` stays private to the
+  `releases` module and the tests import it from `super::tags`.
+- The six `failure` copies and five `request_profile` copies are identical. The
+  runtime already depends on `axum` and `quantrule-api`, so the shared module is
+  a pure move. The gateway keeps its async profile-store lookup.
+- The data service re-exports the shared helpers so `packs`, `artifacts`, and
+  `configs/references` keep their existing `crate::routes::{...}` imports; the
+  surface does not change.
+
+## Rejected or corrected suggestions
+
+| Suggestion | Disposition |
+|---|---|
+| Split the path-validation pipeline | Rejected; stable, order-sensitive, and not worth the numeric risk. Recorded `Won't refactor`. |
+| Split every file over 900 lines | Rejected; most are one cohesive aggregate or implementation. Closed as an Info watch-list. |
+| Re-export `current_tags` from the facade at `pub(super)` | Rejected; the item is only visible in `releases`, so the tests import it from `super::tags` instead. |
+| Keep a local `ApiFailure` alias in each service | Rejected; it would leave a second envelope type. The runtime type is the one implementation. |
+
+## Disclosure
+
+One agent performed the planning, implementation, and self-check passes
+sequentially. No independent Refactor Verifier or Code Reviewer pass exists.
+The refactor is behavior-neutral and does not change model or strategy output, so
+no Quant Validator is required.
+
+## Boundary
+
+The changes are implemented and self-checked. Commit, push, pull request, and
+merge follow the human's approval; no tag or deployment is proposed.
