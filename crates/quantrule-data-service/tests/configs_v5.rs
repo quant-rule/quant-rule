@@ -124,6 +124,42 @@ async fn uploads(state: Arc<DataState>) -> Vec<ConfigSummary> {
 }
 
 #[tokio::test]
+async fn a_repository_v5_config_without_packs_is_listed_invalid() {
+    let (state, _objects, _packs) = state_with_configs_and_artifacts().await;
+    let response = router(Arc::clone(&state))
+        .oneshot(
+            Request::get("/catalog/configs")
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let listed: Vec<ConfigSummary> = decode(response).await;
+    let v5 = listed
+        .iter()
+        .find(|config| config.name.contains("valid-v5"))
+        .expect("the v5 fixture is listed");
+    assert!(!v5.valid, "{v5:?}");
+    let message = v5.message.as_deref().expect("the missing pack is named");
+    assert!(message.contains("pack"), "{message}");
+
+    let response = router(state)
+        .oneshot(
+            Request::get(format!("/internal/v1/configs/{}", v5.config_id))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    let error: ErrorEnvelope = decode(response).await;
+    assert_eq!(error.error.code, ErrorCode::PackNotFound);
+}
+
+#[tokio::test]
 async fn a_v5_upload_requires_frozen_packs() {
     let (state, _objects, _packs) = state_with_configs_and_artifacts().await;
     let strategy = create_pack(Arc::clone(&state), "strategy.json").await;
