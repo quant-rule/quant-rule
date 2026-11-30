@@ -123,3 +123,20 @@ after CI passed on each.
   passes for P6.1 and P9.2 were sequential, not independent agents or model
   judgments. The P6.1 reset trigger is a human `NewHypothesis` decision on the
   run that consumed the access; the human should confirm that policy.
+
+## Second batch (2026-11-30)
+
+The remaining findings were implemented and merged after the first batch:
+
+- P6.2/P6.3 (#1324): strict criteria, all-sides pass, check identity and null
+  measurements, and the `simulation show` command.
+- P9.1 (#1325): duplicate config rejection, trend direction flip, session
+  boundary reset, and lower Donchian values.
+- P9.3 (#1326): registry formulas and ADX availability, with the generated
+  event verification matrix.
+- P2.1 signal half (#1327): one-shot `qr-strategy --backfill-signal-refs`.
+
+All 43 findings are now `Fixed`; the plan is `In Review` pending P11.1 closure.
+The Quant Researcher/Developer/Validator passes for P9.1/P9.3 and P6.2 were
+sequential, not independent. The composed and HA tiers remain to be run in
+closure.
