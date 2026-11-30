@@ -52,6 +52,22 @@ pub(crate) async fn run_check(
     Ok(Json(research::check_view(&record, &run.inputs_digest)))
 }
 
+pub(crate) async fn show_check(
+    State(state): State<Arc<SimulationState>>,
+    headers: HeaderMap,
+    Path(sim_id): Path<String>,
+) -> Result<Json<CheckView>, ApiFailure> {
+    let profile = request_profile(&headers)?;
+    let run = load_run(&state, &profile, &sim_id).await?;
+    let Some(record) = run.check_result.as_ref() else {
+        return Err(failure(
+            ErrorCode::SimulationCheckAbsent,
+            "the simulation has no stored check",
+        ));
+    };
+    Ok(Json(research::check_view(record, &run.inputs_digest)))
+}
+
 pub(crate) async fn record_decision(
     State(state): State<Arc<SimulationState>>,
     headers: HeaderMap,

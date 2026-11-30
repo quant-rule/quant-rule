@@ -1161,6 +1161,22 @@
         "test_id": "mark-undo"
       },
       "exceptions": []
+    },
+    {
+      "name": "simulation check show",
+      "usage": "simulation check show <sim_id>",
+      "options": [],
+      "output": "the stored check table and verdict",
+      "routes": [
+        "GET /simulation/runs/{sim_id}/check"
+      ],
+      "browser": {
+        "section": "simulation",
+        "control": "Stored check display",
+        "component": "SimulationCheckPanel.svelte",
+        "test_id": "sim-check"
+      },
+      "exceptions": []
     }
   ],
   "exceptions": [
@@ -1182,10 +1198,6 @@
     }
   ],
   "waivers": [
-    {
-      "issue": "D",
-      "gap": "stored simulation check has no read route or command"
-    },
     {
       "issue": "E",
       "gap": "workbench stage input, evidence, and stage filters are not exposed in the GUI"

@@ -7,9 +7,10 @@
  * shows what the server recorded.
  */
 
-import { errorText } from "./api";
+import { ApiError, errorText } from "./api";
 import type { ChartMark, ChartSeries } from "./chart/types";
 import {
+  fetchCheck,
   fetchMarks,
   fetchRun,
   fetchSeries,
@@ -115,7 +116,7 @@ export async function openRun(simId: string): Promise<void> {
     return;
   }
   current = { ...current, runLoading: false };
-  await Promise.all([loadWindows(simId), loadMarks(simId)]);
+  await Promise.all([loadWindows(simId), loadMarks(simId), loadCheck(simId)]);
 }
 
 /** Read the selected windows and draw the preferred one. */
@@ -164,6 +165,20 @@ export async function openWindow(simId: string, index: number): Promise<void> {
     if (request === windowRequest) {
       current = { ...current, seriesLoading: false };
     }
+  }
+}
+
+/** Read the stored check; an absent check is an empty state, not an error. */
+export async function loadCheck(simId: string): Promise<void> {
+  try {
+    const result = await fetchCheck(simId);
+    current = { ...current, checkResult: result, checkError: null };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "simulation.check_absent") {
+      current = { ...current, checkResult: null, checkError: null };
+      return;
+    }
+    current = { ...current, checkError: errorText(error) };
   }
 }
 
@@ -221,7 +236,7 @@ export async function runOracle(simId: string): Promise<void> {
 
 /** Run the check on the unmarked window, then re-read the run. */
 export async function runCheck(simId: string): Promise<void> {
-  if (current.checkBusy || locked()) {
+  if (current.checkBusy) {
     return;
   }
   current = {

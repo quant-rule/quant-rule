@@ -396,6 +396,11 @@ pub(crate) enum Command {
         /// The simulation id.
         sim_id: String,
     },
+    /// Read the stored simulation check.
+    SimulationCheckShow {
+        /// The simulation id.
+        sim_id: String,
+    },
     /// Record a simulation decision.
     SimulationDecide {
         /// The simulation id.

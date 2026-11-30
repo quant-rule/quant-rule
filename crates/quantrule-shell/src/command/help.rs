@@ -581,6 +581,13 @@ const COMMANDS: &[CommandHelp] = &[
         output: "the simulation id and the deleted mark id",
         notes: &["A decided run refuses unmark with simulation.locked."],
     },
+    CommandHelp {
+        name: "simulation check show",
+        usage: "simulation check show <sim_id>",
+        summary: "Read the stored event-study check for a simulation run.",
+        output: "the stored check table and verdict",
+        notes: &["A run with no stored check is refused with simulation.check_absent."],
+    },
 ];
 
 /// Whether `name` names a documented command.
@@ -767,10 +774,11 @@ mod tests {
             "operations",
             "simulation series",
             "simulation unmark",
+            "simulation check show",
         ] {
             assert!(is_command(name), "{name} must be documented");
         }
-        assert_eq!(COMMANDS.len(), 66);
+        assert_eq!(COMMANDS.len(), 67);
     }
 
     #[test]

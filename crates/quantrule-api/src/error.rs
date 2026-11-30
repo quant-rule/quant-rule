@@ -104,6 +104,9 @@ pub enum ErrorCode {
     /// The check window is too small or not fully marked.
     #[serde(rename = "simulation.check_incomplete")]
     SimulationCheckIncomplete,
+    /// No stored check exists for the run.
+    #[serde(rename = "simulation.check_absent")]
+    SimulationCheckAbsent,
     /// Marking is closed after a decision is recorded.
     #[serde(rename = "simulation.locked")]
     SimulationLocked,
@@ -157,6 +160,7 @@ impl ErrorCode {
             Self::SimulationNotFound => "simulation.not_found",
             Self::SimulationMarkInvalid => "simulation.mark_invalid",
             Self::SimulationCheckIncomplete => "simulation.check_incomplete",
+            Self::SimulationCheckAbsent => "simulation.check_absent",
             Self::SimulationLocked => "simulation.locked",
             Self::HistoryProtected => "history.protected",
             Self::HistoryState => "history.state",
@@ -192,7 +196,8 @@ impl ErrorCode {
             | Self::LineageNotFound
             | Self::StageNotFound
             | Self::ResearchNotFound
-            | Self::SimulationNotFound => 404,
+            | Self::SimulationNotFound
+            | Self::SimulationCheckAbsent => 404,
             Self::RunConflict
             | Self::StageConflict
             | Self::ResearchConflict
@@ -260,7 +265,7 @@ impl ErrorEnvelope {
 mod tests {
     use super::*;
 
-    const ALL: [ErrorCode; 35] = [
+    const ALL: [ErrorCode; 36] = [
         ErrorCode::ProfileNotFound,
         ErrorCode::ProfileInvalid,
         ErrorCode::HypothesisNotFound,
@@ -291,6 +296,7 @@ mod tests {
         ErrorCode::SimulationNotFound,
         ErrorCode::SimulationMarkInvalid,
         ErrorCode::SimulationCheckIncomplete,
+        ErrorCode::SimulationCheckAbsent,
         ErrorCode::SimulationLocked,
         ErrorCode::HistoryProtected,
         ErrorCode::HistoryState,

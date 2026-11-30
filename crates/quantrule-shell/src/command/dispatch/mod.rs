@@ -282,6 +282,9 @@ fn run(
             simulation_oracle(&client, globals, stdout, &sim_id)
         }
         Command::SimulationCheck { sim_id } => simulation_check(&client, globals, stdout, &sim_id),
+        Command::SimulationCheckShow { sim_id } => {
+            simulation_check_show(&client, globals, stdout, &sim_id)
+        }
         Command::SimulationDecide {
             sim_id,
             decision,
@@ -357,8 +360,8 @@ use self::inspect::{inspect_candles, inspect_events, inspect_timeframes};
 use self::profile::{profile_create, profile_list, profile_use};
 use self::run::{run_cancel, run_fetch, run_list, run_status, run_submit};
 use self::simulation::{
-    MarkInput, SimulationInput, simulation_check, simulation_create, simulation_decide,
-    simulation_list, simulation_mark, simulation_marks, simulation_oracle, simulation_series,
-    simulation_show, simulation_unmark, simulation_windows,
+    MarkInput, SimulationInput, simulation_check, simulation_check_show, simulation_create,
+    simulation_decide, simulation_list, simulation_mark, simulation_marks, simulation_oracle,
+    simulation_series, simulation_show, simulation_unmark, simulation_windows,
 };
 use self::verify::verify;

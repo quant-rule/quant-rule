@@ -442,6 +442,7 @@ fn every_command_is_exercised() {
     command(&fixture, &["simulation", "unmark", "sim-1", "mark-1"]);
     command(&fixture, &["simulation", "oracle", "sim-1"]);
     command(&fixture, &["simulation", "check", "sim-1"]);
+    command(&fixture, &["simulation", "check", "show", "sim-1"]);
     command(
         &fixture,
         &[
@@ -473,7 +474,7 @@ fn every_command_is_exercised() {
         ],
     );
 
-    assert_eq!(shell_commands(&fixture).len(), 66);
+    assert_eq!(shell_commands(&fixture).len(), 67);
 }
 
 #[test]

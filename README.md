@@ -271,6 +271,7 @@ browser control for every command; the table below is the command index.
 | `simulation windows` | Research | Select the simulation windows |
 | `simulation series` | Research | Read one chart window series |
 | `simulation unmark` | Research | Delete one human mark |
+| `simulation check show` | Research | Read the stored check and verdict |
 | `simulation mark` | Research | Add one human mark |
 | `simulation marks` | Research | List human and oracle marks |
 | `simulation oracle` | Research | Read the deterministic oracle marks |
