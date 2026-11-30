@@ -71,7 +71,8 @@ same bytes return the same `data_version`.
 | `quality` | The tolerant report, or `none` |
 | `created_at` | Server-assigned UTC creation time |
 
-The timeframe ladder reports complete bars and partial buckets separately. A
+The timeframe ladder reports complete bars, gaps, and missing buckets
+separately; `partial_buckets` counts only the trailing incomplete bucket. A
 partial bucket is not a complete candle and is never silently treated as one.
 
 ## What it proves

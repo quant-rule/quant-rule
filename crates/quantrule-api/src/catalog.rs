@@ -257,6 +257,13 @@ pub struct TimeframeBars {
     pub bars: u64,
     /// Trailing buckets missing at least one M1 candle.
     pub partial_buckets: u64,
+    /// Gap events: a missing whole bucket or an incomplete bucket before the
+    /// end of the input.
+    #[serde(default)]
+    pub gaps: u64,
+    /// Buckets entirely absent from the input.
+    #[serde(default)]
+    pub missing: u64,
     /// First complete bar, Unix seconds UTC.
     pub first_bar: Option<u64>,
     /// Last complete bar, Unix seconds UTC.

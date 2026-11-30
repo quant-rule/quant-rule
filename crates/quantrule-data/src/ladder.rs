@@ -151,8 +151,13 @@ pub struct TimeframeCoverage {
     pub timeframe: Timeframe,
     /// Complete bars.
     pub bars: u64,
-    /// Trailing buckets that were missing at least one M1 candle.
+    /// Incomplete buckets at the end of the input.
     pub partial_buckets: u64,
+    /// Gaps in the input: a missing whole bucket or an incomplete bucket
+    /// before the end.
+    pub gaps: u64,
+    /// Buckets that are entirely absent from the input.
+    pub missing: u64,
     /// First complete bar, Unix seconds UTC.
     pub first_bar: Option<i64>,
     /// Last complete bar, Unix seconds UTC.
@@ -165,6 +170,8 @@ impl TimeframeCoverage {
             timeframe,
             bars: 0,
             partial_buckets: 0,
+            gaps: 0,
+            missing: 0,
             first_bar: None,
             last_bar: None,
         }
@@ -176,6 +183,7 @@ impl TimeframeCoverage {
 pub struct LadderSummary {
     writer: LadderWriter,
     series: [TimeframeCoverage; 5],
+    last_timestamp: Option<i64>,
 }
 
 impl LadderSummary {
@@ -185,6 +193,7 @@ impl LadderSummary {
         Self {
             writer: LadderWriter::new(),
             series: Timeframe::ALL.map(TimeframeCoverage::new),
+            last_timestamp: None,
         }
     }
 
@@ -194,15 +203,32 @@ impl LadderSummary {
     ///
     /// Returns the same errors as [`LadderWriter::push`].
     pub fn push(&mut self, values: CandleValues) -> Result<(), TimeframeError> {
+        if let Some(previous) = self.last_timestamp {
+            for timeframe in Timeframe::ALL {
+                let previous_bucket = timeframe.bucket_start(previous);
+                let current_bucket = timeframe.bucket_start(values.timestamp);
+                if current_bucket > previous_bucket {
+                    let step = i64::from(timeframe.seconds());
+                    let missing = u64::try_from((current_bucket - previous_bucket) / step - 1)
+                        .unwrap_or(u64::MAX);
+                    if missing > 0 {
+                        let coverage = &mut self.series[series_position(timeframe)];
+                        coverage.gaps += 1;
+                        coverage.missing += missing;
+                    }
+                }
+            }
+        }
+        self.last_timestamp = Some(values.timestamp);
         let writer = &mut self.writer;
         let series = &mut self.series;
-        writer.push(values, &mut |emission| record(series, emission))
+        writer.push(values, &mut |emission| record(series, emission, false))
     }
 
     /// Finalizes the trailing buckets. Calling it again is a no-op.
     pub fn finish(&mut self) {
-        let Self { writer, series } = self;
-        writer.finish(&mut |emission| record(series, emission));
+        let Self { writer, series, .. } = self;
+        writer.finish(&mut |emission| record(series, emission, true));
     }
 
     /// Whether [`LadderSummary::finish`] has been called.
@@ -247,7 +273,7 @@ impl Default for LadderSummary {
     }
 }
 
-fn record(series: &mut [TimeframeCoverage; 5], emission: LadderEmission) {
+fn record(series: &mut [TimeframeCoverage; 5], emission: LadderEmission, trailing: bool) {
     match emission {
         LadderEmission::Bar(timeframe, candle) => {
             let coverage = &mut series[series_position(timeframe)];
@@ -256,7 +282,12 @@ fn record(series: &mut [TimeframeCoverage; 5], emission: LadderEmission) {
             coverage.last_bar = Some(candle.timestamp);
         }
         LadderEmission::Partial(timeframe, _) => {
-            series[series_position(timeframe)].partial_buckets += 1;
+            let coverage = &mut series[series_position(timeframe)];
+            if trailing {
+                coverage.partial_buckets += 1;
+            } else {
+                coverage.gaps += 1;
+            }
         }
     }
 }
@@ -332,6 +363,43 @@ mod tests {
         assert_eq!(m5.bars, 2);
         assert_eq!(m5.first_bar, Some(BASE));
         assert_eq!(m5.last_bar, Some(BASE + 5 * 60));
+    }
+
+    #[test]
+    fn a_whole_bucket_gap_is_counted() {
+        let mut summary = LadderSummary::new();
+        for offset in (0..5).chain(15..20) {
+            summary.push(values(offset)).expect("candle");
+        }
+        summary.finish();
+
+        let m5 = summary.coverage(Timeframe::M5);
+        assert_eq!(m5.bars, 2);
+        assert_eq!(m5.partial_buckets, 0);
+        assert_eq!(m5.gaps, 1);
+        assert_eq!(m5.missing, 2);
+        assert_eq!(m5.first_bar, Some(BASE));
+        assert_eq!(m5.last_bar, Some(BASE + 15 * 60));
+
+        let m1 = summary.coverage(Timeframe::M1);
+        assert_eq!(m1.bars, 10);
+        assert_eq!(m1.gaps, 1);
+        assert_eq!(m1.missing, 10);
+    }
+
+    #[test]
+    fn a_mid_series_partial_is_a_gap_not_a_trailing_partial() {
+        let mut summary = LadderSummary::new();
+        for offset in (0..4).chain(5..10) {
+            summary.push(values(offset)).expect("candle");
+        }
+        summary.finish();
+
+        let m5 = summary.coverage(Timeframe::M5);
+        assert_eq!(m5.bars, 1);
+        assert_eq!(m5.gaps, 1);
+        assert_eq!(m5.missing, 0);
+        assert_eq!(m5.partial_buckets, 0);
     }
 
     #[test]

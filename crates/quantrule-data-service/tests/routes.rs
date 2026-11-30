@@ -270,6 +270,59 @@ async fn a_dataset_is_inspected_by_its_version() {
 }
 
 #[tokio::test]
+async fn a_catalog_count_that_disagrees_with_the_bytes_is_refused() {
+    use quantrule_api::DatasetRecord;
+
+    let (state, objects) = state_with_catalog_and_objects().await;
+    let bytes = b"1704067200,100,101,99,100.5,10\n1704067260,100.5,101.5,100,101,12".to_vec();
+    let sha = Digest::sha256(&bytes);
+    let version = sha.to_string();
+    let object_key = format!("datasets/{version}");
+    objects
+        .put(&object_key, bytes.clone())
+        .await
+        .expect("object");
+    let record = DatasetRecord {
+        summary: DatasetSummary {
+            data_version: sha.clone(),
+            name: "candles.csv".to_owned(),
+            candles: 99,
+            first_bar: 1,
+            last_bar: 2,
+            bytes: bytes.len() as u64,
+            archived_at: None,
+        },
+        object_key,
+        sha256: sha,
+        quality: None,
+        created_at: "2026-11-30T00:00:00Z".to_owned(),
+    };
+    state
+        .catalog
+        .as_ref()
+        .expect("catalog")
+        .insert(
+            quantrule_api::ProfileId::parse("default").expect("profile"),
+            record,
+        )
+        .await
+        .expect("insert");
+
+    let response = router(state)
+        .oneshot(
+            Request::get(format!("/inspect/candles?data_version={version}"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let text = String::from_utf8(body_bytes(response).await).expect("utf8");
+    assert!(text.contains("disagree"), "{text}");
+}
+
+#[tokio::test]
 async fn an_unknown_version_cannot_be_inspected() {
     let version = Digest::sha256(b"missing").to_string();
     let response = router(state_with_catalog().await)
