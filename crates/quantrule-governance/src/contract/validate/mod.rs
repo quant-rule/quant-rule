@@ -36,6 +36,18 @@ const TOP_LEVEL: [&str; 8] = [
 
 const HTTP_METHODS: [&str; 5] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
 const OPTION_KINDS: [&str; 2] = ["value", "flag"];
+const LOOKUPS: [&str; 10] = [
+    "dataset",
+    "config",
+    "model-artifact",
+    "decisions-artifact",
+    "pack",
+    "baseline",
+    "signal",
+    "run",
+    "stage",
+    "simulation-bundle",
+];
 const FIELD_TYPES: [&str; 10] = [
     "string", "text", "digest", "integer", "number", "boolean", "object", "array", "enum", "json",
 ];
@@ -468,6 +480,11 @@ fn check_options<'a>(
                 "the flag {option_name:?} of command {name:?} has a default"
             ));
         }
+        check_lookup(
+            option,
+            &format!("option {option_name:?} of command {name:?}"),
+            errors,
+        );
     }
 }
 
@@ -510,6 +527,24 @@ fn check_positionals(
                 "the positional {positional_name:?} of command {name:?} has no required flag"
             ));
         }
+        check_lookup(
+            positional,
+            &format!("positional {positional_name:?} of command {name:?}"),
+            errors,
+        );
+    }
+}
+
+fn check_lookup(entry: &Value, label: &str, errors: &mut Vec<String>) {
+    let Some(lookup) = entry.get("lookup") else {
+        return;
+    };
+    if lookup.is_null() {
+        return;
+    }
+    match lookup.as_str() {
+        Some(value) if LOOKUPS.contains(&value) => {}
+        _ => errors.push(format!("the {label} has an unknown lookup")),
     }
 }
 

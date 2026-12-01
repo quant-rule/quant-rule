@@ -101,7 +101,8 @@
           "name": "data_version",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "dataset"
         }
       ],
       "ops": [
@@ -308,7 +309,8 @@
           "name": "config_id",
           "type": "text",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "config"
         }
       ],
       "ops": [
@@ -358,7 +360,8 @@
           "name": "config_id",
           "type": "string",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "config"
         }
       ],
       "ops": [
@@ -482,7 +485,8 @@
           "default": null,
           "values": [],
           "min": null,
-          "max": null
+          "max": null,
+          "lookup": "model-artifact"
         }
       ],
       "positionals": [
@@ -490,13 +494,15 @@
           "name": "data_version",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "dataset"
         },
         {
           "name": "config_id",
           "type": "text",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "config"
         }
       ],
       "ops": [
@@ -560,7 +566,8 @@
           "name": "run_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "run"
         }
       ],
       "ops": [
@@ -615,7 +622,8 @@
           "name": "run_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "run"
         }
       ],
       "ops": [
@@ -678,7 +686,8 @@
           "name": "run_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "run"
         }
       ],
       "ops": [
@@ -734,7 +743,8 @@
           "name": "run_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "run"
         }
       ],
       "ops": [
@@ -786,13 +796,15 @@
           "name": "candidate_run_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "run"
         },
         {
           "name": "baseline_run_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "run"
         }
       ],
       "ops": [
@@ -925,7 +937,8 @@
           "name": "run_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "run"
         },
         {
           "name": "directory",
@@ -1001,7 +1014,8 @@
           "name": "run_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "run"
         }
       ],
       "ops": [
@@ -1053,13 +1067,15 @@
           "name": "data_version",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "dataset"
         },
         {
           "name": "config_id",
           "type": "text",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "config"
         }
       ],
       "ops": [
@@ -1128,13 +1144,15 @@
           "name": "model_artifact_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "model-artifact"
         },
         {
           "name": "config_id",
           "type": "text",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "config"
         }
       ],
       "ops": [
@@ -1205,13 +1223,15 @@
           "name": "decisions_artifact_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "decisions-artifact"
         },
         {
           "name": "config_id",
           "type": "text",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "config"
         }
       ],
       "ops": [
@@ -1291,7 +1311,8 @@
           "name": "stage_run_id",
           "type": "id",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "stage"
         }
       ],
       "ops": [
@@ -1447,7 +1468,8 @@
           "name": "stage_run_id",
           "type": "id",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "stage"
         }
       ],
       "ops": [
@@ -1511,7 +1533,8 @@
           "name": "stage_run_id",
           "type": "id",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "stage"
         }
       ],
       "ops": [
@@ -1586,7 +1609,8 @@
           "name": "stage_run_id",
           "type": "id",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "stage"
         },
         {
           "name": "directory",
@@ -1660,7 +1684,8 @@
           "name": "stage_run_id",
           "type": "id",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "stage"
         }
       ],
       "ops": [
@@ -1711,7 +1736,8 @@
           "name": "stage_run_id",
           "type": "id",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "stage"
         }
       ],
       "ops": [
@@ -1809,7 +1835,8 @@
           "default": null,
           "values": [],
           "min": null,
-          "max": null
+          "max": null,
+          "lookup": "dataset"
         },
         {
           "name": "config",
@@ -1819,7 +1846,8 @@
           "default": null,
           "values": [],
           "min": null,
-          "max": null
+          "max": null,
+          "lookup": "config"
         },
         {
           "name": "criteria",
@@ -1859,7 +1887,8 @@
           "default": null,
           "values": [],
           "min": null,
-          "max": null
+          "max": null,
+          "lookup": "baseline"
         },
         {
           "name": "seed",
@@ -2179,7 +2208,8 @@
           "default": null,
           "values": [],
           "min": null,
-          "max": null
+          "max": null,
+          "lookup": "baseline"
         }
       ],
       "positionals": [
@@ -2459,7 +2489,8 @@
           "name": "data_version",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "dataset"
         }
       ],
       "ops": [
@@ -2513,7 +2544,8 @@
           "name": "data_version",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "dataset"
         }
       ],
       "ops": [
@@ -2578,7 +2610,8 @@
           "name": "data_version",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "dataset"
         }
       ],
       "ops": [
@@ -2637,7 +2670,8 @@
           "name": "run_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "run"
         }
       ],
       "ops": [
@@ -2936,7 +2970,8 @@
           "default": null,
           "values": [],
           "min": null,
-          "max": null
+          "max": null,
+          "lookup": "simulation-bundle"
         },
         {
           "name": "inputs",
@@ -4266,7 +4301,8 @@
           "name": "pack_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "pack"
         }
       ],
       "ops": [
@@ -4321,7 +4357,8 @@
           "name": "pack_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "pack"
         }
       ],
       "ops": [
@@ -4373,7 +4410,8 @@
           "name": "pack_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "pack"
         }
       ],
       "ops": [
@@ -4424,7 +4462,8 @@
           "name": "pack_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "pack"
         }
       ],
       "ops": [
@@ -4475,7 +4514,8 @@
           "name": "pack_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "pack"
         },
         {
           "name": "file",
@@ -4537,7 +4577,8 @@
           "default": null,
           "values": [],
           "min": null,
-          "max": null
+          "max": null,
+          "lookup": "model-artifact"
         },
         {
           "name": "data-version",
@@ -4547,7 +4588,8 @@
           "default": null,
           "values": [],
           "min": null,
-          "max": null
+          "max": null,
+          "lookup": "dataset"
         },
         {
           "name": "config",
@@ -4557,7 +4599,8 @@
           "default": null,
           "values": [],
           "min": null,
-          "max": null
+          "max": null,
+          "lookup": "config"
         },
         {
           "name": "strategy-pack",
@@ -4567,7 +4610,8 @@
           "default": null,
           "values": [],
           "min": null,
-          "max": null
+          "max": null,
+          "lookup": "pack"
         }
       ],
       "positionals": [],
@@ -4690,7 +4734,8 @@
           "name": "signal_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "signal"
         }
       ],
       "ops": [
@@ -4740,7 +4785,8 @@
           "name": "signal_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "signal"
         },
         {
           "name": "file",
@@ -4798,7 +4844,8 @@
           "name": "run_id",
           "type": "digest",
           "required": true,
-          "values": []
+          "values": [],
+          "lookup": "run"
         }
       ],
       "ops": [

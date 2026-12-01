@@ -85,6 +85,7 @@ export interface OptionSpec {
   readonly values: readonly string[];
   readonly min: number | null;
   readonly max: number | null;
+  readonly lookup: string | null;
 }
 
 export interface PositionalSpec {
@@ -92,6 +93,7 @@ export interface PositionalSpec {
   readonly type: string;
   readonly required: boolean;
   readonly values: readonly string[];
+  readonly lookup: string | null;
 }
 
 export interface BindingSpec {
@@ -251,7 +253,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Catalog",
     options: [],
     positionals: [
-            { name: "data_version", type: "digest", required: true, values: [] },
+            { name: "data_version", type: "digest", required: true, values: [], lookup: "dataset" },
     ],
     ops: [
             {
@@ -282,11 +284,11 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["The file body is the request; the gateway owns the limit and the hash.", "--tolerant uses the tolerant ingest and prints the quality report.", "An identical upload returns the existing record."],
     family: "Catalog",
     options: [
-            { name: "name", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null },
-            { name: "tolerant", kind: "flag", type: "boolean", required: false, default: null, values: [], min: null, max: null },
+            { name: "name", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "tolerant", kind: "flag", type: "boolean", required: false, default: null, values: [], min: null, max: null, lookup: null },
     ],
     positionals: [
-            { name: "csv-path", type: "file", required: true, values: [] },
+            { name: "csv-path", type: "file", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -371,7 +373,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Catalog",
     options: [],
     positionals: [
-            { name: "config_id", type: "text", required: true, values: [] },
+            { name: "config_id", type: "text", required: true, values: [], lookup: "config" },
     ],
     ops: [
             {
@@ -403,7 +405,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Catalog",
     options: [],
     positionals: [
-            { name: "config_id", type: "string", required: true, values: [] },
+            { name: "config_id", type: "string", required: true, values: [], lookup: "config" },
     ],
     ops: [
             {
@@ -434,10 +436,10 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["The directory files are sent as a relative-path map; the client never sends a filesystem path.", "A bundle needs run.json and every referenced file; the server owns validation and the hash.", "An identical bundle returns the existing config."],
     family: "Catalog",
     options: [
-            { name: "name", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null },
+            { name: "name", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: null },
     ],
     positionals: [
-            { name: "directory", type: "directory", required: true, values: [] },
+            { name: "directory", type: "directory", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -470,11 +472,11 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["The gateway validates the dataset and config before accepting the run.", "`--model-artifact` reuses a frozen model stage artifact; strategy, execution, and portfolio are recomputed.", "A duplicate submission returns the existing run with created=false."],
     family: "Runs",
     options: [
-            { name: "model-artifact", kind: "value", type: "digest", required: false, default: null, values: [], min: null, max: null },
+            { name: "model-artifact", kind: "value", type: "digest", required: false, default: null, values: [], min: null, max: null, lookup: "model-artifact" },
     ],
     positionals: [
-            { name: "data_version", type: "digest", required: true, values: [] },
-            { name: "config_id", type: "text", required: true, values: [] },
+            { name: "data_version", type: "digest", required: true, values: [], lookup: "dataset" },
+            { name: "config_id", type: "text", required: true, values: [], lookup: "config" },
     ],
     ops: [
             {
@@ -510,7 +512,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Runs",
     options: [],
     positionals: [
-            { name: "run_id", type: "digest", required: true, values: [] },
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
     ],
     ops: [
             {
@@ -542,7 +544,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Runs",
     options: [],
     positionals: [
-            { name: "run_id", type: "digest", required: true, values: [] },
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
     ],
     ops: [
             {
@@ -573,10 +575,10 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["Reads the recorded portfolio/trades.csv; it never recomputes a trade statistic.", "A queued, running, failed, or cancelled run returns available=false and a note.", "--limit defaults to 100 and caps the returned rows; total is the published count."],
     family: "Runs",
     options: [
-            { name: "limit", kind: "value", type: "integer", required: false, default: "100", values: [], min: 1, max: 1000 },
+            { name: "limit", kind: "value", type: "integer", required: false, default: "100", values: [], min: 1, max: 1000, lookup: null },
     ],
     positionals: [
-            { name: "run_id", type: "digest", required: true, values: [] },
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
     ],
     ops: [
             {
@@ -610,7 +612,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Runs",
     options: [],
     positionals: [
-            { name: "run_id", type: "digest", required: true, values: [] },
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
     ],
     ops: [
             {
@@ -642,8 +644,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Runs",
     options: [],
     positionals: [
-            { name: "candidate_run_id", type: "digest", required: true, values: [] },
-            { name: "baseline_run_id", type: "digest", required: true, values: [] },
+            { name: "candidate_run_id", type: "digest", required: true, values: [], lookup: "run" },
+            { name: "baseline_run_id", type: "digest", required: true, values: [], lookup: "run" },
     ],
     ops: [
             {
@@ -676,8 +678,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["--status accepts queued, running, succeeded, failed, or cancelled."],
     family: "Runs",
     options: [
-            { name: "status", kind: "value", type: "enum", required: false, default: null, values: ["queued", "running", "succeeded", "failed", "cancelled"], min: null, max: null },
-            { name: "limit", kind: "value", type: "integer", required: false, default: "50", values: [], min: 1, max: 200 },
+            { name: "status", kind: "value", type: "enum", required: false, default: null, values: ["queued", "running", "succeeded", "failed", "cancelled"], min: null, max: null, lookup: null },
+            { name: "limit", kind: "value", type: "integer", required: false, default: "50", values: [], min: 1, max: 200, lookup: null },
     ],
     positionals: [],
     ops: [
@@ -713,8 +715,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Runs",
     options: [],
     positionals: [
-            { name: "run_id", type: "digest", required: true, values: [] },
-            { name: "directory", type: "directory", required: true, values: [] },
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
+            { name: "directory", type: "directory", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -759,7 +761,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Runs",
     options: [],
     positionals: [
-            { name: "run_id", type: "digest", required: true, values: [] },
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
     ],
     ops: [
             {
@@ -791,8 +793,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "data_version", type: "digest", required: true, values: [] },
-            { name: "config_id", type: "text", required: true, values: [] },
+            { name: "data_version", type: "digest", required: true, values: [], lookup: "dataset" },
+            { name: "config_id", type: "text", required: true, values: [], lookup: "config" },
     ],
     ops: [
             {
@@ -829,8 +831,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "model_artifact_id", type: "digest", required: true, values: [] },
-            { name: "config_id", type: "text", required: true, values: [] },
+            { name: "model_artifact_id", type: "digest", required: true, values: [], lookup: "model-artifact" },
+            { name: "config_id", type: "text", required: true, values: [], lookup: "config" },
     ],
     ops: [
             {
@@ -867,8 +869,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "decisions_artifact_id", type: "digest", required: true, values: [] },
-            { name: "config_id", type: "text", required: true, values: [] },
+            { name: "decisions_artifact_id", type: "digest", required: true, values: [], lookup: "decisions-artifact" },
+            { name: "config_id", type: "text", required: true, values: [], lookup: "config" },
     ],
     ops: [
             {
@@ -904,10 +906,10 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["The shell selects the record with matching bar_index; it never recomputes the decision.", "--json prints the selected decision record."],
     family: "Stages",
     options: [
-            { name: "bar", kind: "value", type: "integer", required: true, default: null, values: [], min: 0, max: null },
+            { name: "bar", kind: "value", type: "integer", required: true, default: null, values: [], min: 0, max: null, lookup: null },
     ],
     positionals: [
-            { name: "stage_run_id", type: "id", required: true, values: [] },
+            { name: "stage_run_id", type: "id", required: true, values: [], lookup: "stage" },
     ],
     ops: [
             {
@@ -949,9 +951,9 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["Rows are newest first, then by stage_run_id."],
     family: "Stages",
     options: [
-            { name: "kind", kind: "value", type: "enum", required: false, default: null, values: ["model", "strategy", "portfolio"], min: null, max: null },
-            { name: "status", kind: "value", type: "enum", required: false, default: null, values: ["queued", "running", "succeeded", "failed", "cancelled"], min: null, max: null },
-            { name: "limit", kind: "value", type: "integer", required: false, default: "50", values: [], min: 1, max: 200 },
+            { name: "kind", kind: "value", type: "enum", required: false, default: null, values: ["model", "strategy", "portfolio"], min: null, max: null, lookup: null },
+            { name: "status", kind: "value", type: "enum", required: false, default: null, values: ["queued", "running", "succeeded", "failed", "cancelled"], min: null, max: null, lookup: null },
+            { name: "limit", kind: "value", type: "integer", required: false, default: "50", values: [], min: 1, max: 200, lookup: null },
     ],
     positionals: [],
     ops: [
@@ -988,7 +990,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "stage_run_id", type: "id", required: true, values: [] },
+            { name: "stage_run_id", type: "id", required: true, values: [], lookup: "stage" },
     ],
     ops: [
             {
@@ -1019,10 +1021,10 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["The shell reads events.csv and report.json; it computes no model value.", "--json prints one deterministic JSON value."],
     family: "Stages",
     options: [
-            { name: "timeframe", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
+            { name: "timeframe", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
     ],
     positionals: [
-            { name: "stage_run_id", type: "id", required: true, values: [] },
+            { name: "stage_run_id", type: "id", required: true, values: [], lookup: "stage" },
     ],
     ops: [
             {
@@ -1076,8 +1078,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "stage_run_id", type: "id", required: true, values: [] },
-            { name: "directory", type: "directory", required: true, values: [] },
+            { name: "stage_run_id", type: "id", required: true, values: [], lookup: "stage" },
+            { name: "directory", type: "directory", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1122,7 +1124,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "stage_run_id", type: "id", required: true, values: [] },
+            { name: "stage_run_id", type: "id", required: true, values: [], lookup: "stage" },
     ],
     ops: [
             {
@@ -1154,7 +1156,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "stage_run_id", type: "id", required: true, values: [] },
+            { name: "stage_run_id", type: "id", required: true, values: [], lookup: "stage" },
     ],
     ops: [
             {
@@ -1185,17 +1187,17 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["The server assigns the improvement_id and created_utc; the manifest is immutable.", "A repeated public create is a new pre-registration; an internal same-id create is idempotent.", "An improvement run is a coupled pipeline run: the config must carry a strategy, and model tier still runs strategy and portfolio.", "--criteria is required for a strategy or portfolio run; it is optional for model."],
     family: "Research",
     options: [
-            { name: "tier", kind: "value", type: "enum", required: true, default: null, values: ["model", "strategy", "portfolio"], min: null, max: null },
-            { name: "hypothesis", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
-            { name: "partition", kind: "value", type: "enum", required: true, default: null, values: ["model_dev", "model_validation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], min: null, max: null },
-            { name: "data-version", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null },
-            { name: "config", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
-            { name: "criteria", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null },
-            { name: "green-criteria", kind: "value", type: "json", required: true, default: null, values: [], min: null, max: null },
-            { name: "code-commit", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
-            { name: "baseline", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null },
-            { name: "seed", kind: "value", type: "integer", required: false, default: "0", values: [], min: 0, max: null },
-            { name: "analytics", kind: "value", type: "boolean", required: false, default: null, values: ["true", "false"], min: null, max: null },
+            { name: "tier", kind: "value", type: "enum", required: true, default: null, values: ["model", "strategy", "portfolio"], min: null, max: null, lookup: null },
+            { name: "hypothesis", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "partition", kind: "value", type: "enum", required: true, default: null, values: ["model_dev", "model_validation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], min: null, max: null, lookup: null },
+            { name: "data-version", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null, lookup: "dataset" },
+            { name: "config", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: "config" },
+            { name: "criteria", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "green-criteria", kind: "value", type: "json", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "code-commit", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "baseline", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: "baseline" },
+            { name: "seed", kind: "value", type: "integer", required: false, default: "0", values: [], min: 0, max: null, lookup: null },
+            { name: "analytics", kind: "value", type: "boolean", required: false, default: null, values: ["true", "false"], min: null, max: null, lookup: null },
     ],
     positionals: [],
     ops: [
@@ -1240,7 +1242,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "improvement_id", type: "id", required: true, values: [] },
+            { name: "improvement_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1271,9 +1273,9 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["Rows are newest first."],
     family: "Research",
     options: [
-            { name: "tier", kind: "value", type: "enum", required: false, default: null, values: ["model", "strategy", "portfolio"], min: null, max: null },
-            { name: "state", kind: "value", type: "enum", required: false, default: null, values: ["created", "submitted", "decided"], min: null, max: null },
-            { name: "limit", kind: "value", type: "integer", required: false, default: "50", values: [], min: 1, max: 200 },
+            { name: "tier", kind: "value", type: "enum", required: false, default: null, values: ["model", "strategy", "portfolio"], min: null, max: null, lookup: null },
+            { name: "state", kind: "value", type: "enum", required: false, default: null, values: ["created", "submitted", "decided"], min: null, max: null, lookup: null },
+            { name: "limit", kind: "value", type: "integer", required: false, default: "50", values: [], min: 1, max: 200, lookup: null },
     ],
     positionals: [],
     ops: [
@@ -1310,7 +1312,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "improvement_id", type: "id", required: true, values: [] },
+            { name: "improvement_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1341,10 +1343,10 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["The comparison reads model/report.json coverage or portfolio/metrics.json; it never recomputes a model or metric.", "A historical baseline row with no pipeline run has null baseline values."],
     family: "Research",
     options: [
-            { name: "baseline", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null },
+            { name: "baseline", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: "baseline" },
     ],
     positionals: [
-            { name: "improvement_id", type: "id", required: true, values: [] },
+            { name: "improvement_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1377,11 +1379,11 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["A non-empty note is required; an accepted decision also requires a succeeded run and canonical digest.", "A second decision is refused with research.conflict.", "An accepted decision appends one baseline; an invalidated decision appends one tombstone."],
     family: "Research",
     options: [
-            { name: "decision", kind: "value", type: "enum", required: true, default: null, values: ["accepted", "rejected", "no-edge", "invalidated", "new-hypothesis"], min: null, max: null },
-            { name: "note", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
+            { name: "decision", kind: "value", type: "enum", required: true, default: null, values: ["accepted", "rejected", "no-edge", "invalidated", "new-hypothesis"], min: null, max: null, lookup: null },
+            { name: "note", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
     ],
     positionals: [
-            { name: "improvement_id", type: "id", required: true, values: [] },
+            { name: "improvement_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1446,7 +1448,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "tier", type: "enum", required: true, values: [] },
+            { name: "tier", type: "enum", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1508,7 +1510,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Inspection",
     options: [],
     positionals: [
-            { name: "data_version", type: "digest", required: true, values: [] },
+            { name: "data_version", type: "digest", required: true, values: [], lookup: "dataset" },
     ],
     ops: [
             {
@@ -1542,7 +1544,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Inspection",
     options: [],
     positionals: [
-            { name: "data_version", type: "digest", required: true, values: [] },
+            { name: "data_version", type: "digest", required: true, values: [], lookup: "dataset" },
     ],
     ops: [
             {
@@ -1575,10 +1577,10 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["Event records carry numbers and codes; the shell does not relabel them."],
     family: "Inspection",
     options: [
-            { name: "timeframe", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
+            { name: "timeframe", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
     ],
     positionals: [
-            { name: "data_version", type: "digest", required: true, values: [] },
+            { name: "data_version", type: "digest", required: true, values: [], lookup: "dataset" },
     ],
     ops: [
             {
@@ -1613,7 +1615,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Evidence",
     options: [],
     positionals: [
-            { name: "run_id", type: "digest", required: true, values: [] },
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
     ],
     ops: [
             {
@@ -1674,10 +1676,10 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["Without --id the id is a slug of the name: lowercase, digits, and hyphens.", "The command does not change the local default; profile use does."],
     family: "Profiles",
     options: [
-            { name: "id", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null },
+            { name: "id", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: null },
     ],
     positionals: [
-            { name: "name", type: "text", required: true, values: [] },
+            { name: "name", type: "text", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1712,7 +1714,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Profiles",
     options: [],
     positionals: [
-            { name: "profile_id", type: "id", required: true, values: [] },
+            { name: "profile_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1743,8 +1745,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["--status accepts draft, marking, reviewed, checked, or decided."],
     family: "Research",
     options: [
-            { name: "status", kind: "value", type: "enum", required: false, default: null, values: ["draft", "marking", "reviewed", "checked", "decided"], min: null, max: null },
-            { name: "limit", kind: "value", type: "integer", required: false, default: "50", values: [], min: 1, max: 200 },
+            { name: "status", kind: "value", type: "enum", required: false, default: null, values: ["draft", "marking", "reviewed", "checked", "decided"], min: null, max: null, lookup: null },
+            { name: "limit", kind: "value", type: "integer", required: false, default: "50", values: [], min: 1, max: 200, lookup: null },
     ],
     positionals: [],
     ops: [
@@ -1779,11 +1781,11 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["The bundle is a simulation-<timeframe>.json digest from a model stage artifact.", "The default window is 400 bars; a shorter bundle selects no windows.", "The premise and criteria are recorded before the first mark.", "Both clients send the context inputs; the same text produces the same inputs digest."],
     family: "Research",
     options: [
-            { name: "premise", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
-            { name: "bundle", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null },
-            { name: "inputs", kind: "value", type: "text", required: false, default: "", values: [], min: null, max: null },
-            { name: "seed", kind: "value", type: "integer", required: true, default: null, values: [], min: 0, max: null },
-            { name: "criteria", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
+            { name: "premise", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "bundle", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null, lookup: "simulation-bundle" },
+            { name: "inputs", kind: "value", type: "text", required: false, default: "", values: [], min: null, max: null, lookup: null },
+            { name: "seed", kind: "value", type: "integer", required: true, default: null, values: [], min: 0, max: null, lookup: null },
+            { name: "criteria", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
     ],
     positionals: [],
     ops: [
@@ -1822,7 +1824,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "sim_id", type: "id", required: true, values: [] },
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1853,15 +1855,15 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["The server assigns marked_time_utc and the mark id.", "A bar outside the window is refused with simulation.mark_invalid."],
     family: "Research",
     options: [
-            { name: "chart", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
-            { name: "bar", kind: "value", type: "integer", required: true, default: null, values: [], min: 0, max: null },
-            { name: "action", kind: "value", type: "enum", required: true, default: null, values: ["entry", "exit"], min: null, max: null },
-            { name: "quality", kind: "value", type: "enum", required: true, default: null, values: ["good", "bad", "neutral"], min: null, max: null },
-            { name: "side", kind: "value", type: "enum", required: true, default: null, values: ["long", "short"], min: null, max: null },
-            { name: "note", kind: "value", type: "text", required: false, default: "", values: [], min: null, max: null },
+            { name: "chart", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "bar", kind: "value", type: "integer", required: true, default: null, values: [], min: 0, max: null, lookup: null },
+            { name: "action", kind: "value", type: "enum", required: true, default: null, values: ["entry", "exit"], min: null, max: null, lookup: null },
+            { name: "quality", kind: "value", type: "enum", required: true, default: null, values: ["good", "bad", "neutral"], min: null, max: null, lookup: null },
+            { name: "side", kind: "value", type: "enum", required: true, default: null, values: ["long", "short"], min: null, max: null, lookup: null },
+            { name: "note", kind: "value", type: "text", required: false, default: "", values: [], min: null, max: null, lookup: null },
     ],
     positionals: [
-            { name: "sim_id", type: "id", required: true, values: [] },
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1899,10 +1901,10 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["Omit --origin to read every mark."],
     family: "Research",
     options: [
-            { name: "origin", kind: "value", type: "enum", required: false, default: null, values: ["human", "oracle"], min: null, max: null },
+            { name: "origin", kind: "value", type: "enum", required: false, default: null, values: ["human", "oracle"], min: null, max: null, lookup: null },
     ],
     positionals: [
-            { name: "sim_id", type: "id", required: true, values: [] },
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1936,7 +1938,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "sim_id", type: "id", required: true, values: [] },
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1968,7 +1970,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "sim_id", type: "id", required: true, values: [] },
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -1999,11 +2001,11 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["Marking after a decision is refused with simulation.locked."],
     family: "Research",
     options: [
-            { name: "note", kind: "value", type: "text", required: false, default: "", values: [], min: null, max: null },
+            { name: "note", kind: "value", type: "text", required: false, default: "", values: [], min: null, max: null, lookup: null },
     ],
     positionals: [
-            { name: "sim_id", type: "id", required: true, values: [] },
-            { name: "decision", type: "enum", required: true, values: ["test", "refine", "stop"] },
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
+            { name: "decision", type: "enum", required: true, values: ["test", "refine", "stop"], lookup: null },
     ],
     ops: [
             {
@@ -2037,9 +2039,9 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["Stage runs have no archive state.", "A dataset list is capped client-side when --limit is given."],
     family: "History",
     options: [
-            { name: "kind", kind: "value", type: "enum", required: true, default: null, values: ["run", "stage", "research", "simulation", "dataset"], min: null, max: null },
-            { name: "include-archived", kind: "flag", type: "boolean", required: false, default: null, values: [], min: null, max: null },
-            { name: "limit", kind: "value", type: "integer", required: false, default: "50", values: [], min: 1, max: 200 },
+            { name: "kind", kind: "value", type: "enum", required: true, default: null, values: ["run", "stage", "research", "simulation", "dataset"], min: null, max: null, lookup: null },
+            { name: "include-archived", kind: "flag", type: "boolean", required: false, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "limit", kind: "value", type: "integer", required: false, default: "50", values: [], min: 1, max: 200, lookup: null },
     ],
     positionals: [],
     ops: [
@@ -2138,9 +2140,9 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["A stage has no archive; use history erase.", "--dry-run prints the intent and calls nothing."],
     family: "History",
     options: [
-            { name: "kind", kind: "value", type: "enum", required: true, default: null, values: ["run", "research", "simulation", "dataset"], min: null, max: null },
-            { name: "id", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
-            { name: "dry-run", kind: "flag", type: "boolean", required: false, default: null, values: [], min: null, max: null },
+            { name: "kind", kind: "value", type: "enum", required: true, default: null, values: ["run", "research", "simulation", "dataset"], min: null, max: null, lookup: null },
+            { name: "id", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "dry-run", kind: "flag", type: "boolean", required: false, default: null, values: [], min: null, max: null, lookup: null },
     ],
     positionals: [],
     ops: [
@@ -2238,10 +2240,10 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["--confirm must equal --id.", "Succeeded runs, decided research records, checked or decided simulation runs, and referenced datasets refuse erase.", "A stage erase uses the existing stage delete path."],
     family: "History",
     options: [
-            { name: "kind", kind: "value", type: "enum", required: true, default: null, values: ["run", "stage", "research", "simulation", "dataset"], min: null, max: null },
-            { name: "id", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
-            { name: "confirm", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
-            { name: "dry-run", kind: "flag", type: "boolean", required: false, default: null, values: [], min: null, max: null },
+            { name: "kind", kind: "value", type: "enum", required: true, default: null, values: ["run", "stage", "research", "simulation", "dataset"], min: null, max: null, lookup: null },
+            { name: "id", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "confirm", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "dry-run", kind: "flag", type: "boolean", required: false, default: null, values: [], min: null, max: null, lookup: null },
     ],
     positionals: [],
     ops: [
@@ -2364,7 +2366,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Shell",
     options: [],
     positionals: [
-            { name: "topic", type: "text", required: false, values: [] },
+            { name: "topic", type: "text", required: false, values: [], lookup: null },
     ],
     ops: [],
     response_kind: "array",
@@ -2384,7 +2386,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "pack.json", type: "file", required: true, values: [] },
+            { name: "pack.json", type: "file", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -2417,8 +2419,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["Rows are sorted by pack_id."],
     family: "Research artifacts",
     options: [
-            { name: "kind", kind: "value", type: "enum", required: false, default: null, values: ["strategy", "portfolio", "execution"], min: null, max: null },
-            { name: "state", kind: "value", type: "enum", required: false, default: null, values: ["draft", "validated", "frozen", "retired"], min: null, max: null },
+            { name: "kind", kind: "value", type: "enum", required: false, default: null, values: ["strategy", "portfolio", "execution"], min: null, max: null, lookup: null },
+            { name: "state", kind: "value", type: "enum", required: false, default: null, values: ["draft", "validated", "frozen", "retired"], min: null, max: null, lookup: null },
     ],
     positionals: [],
     ops: [
@@ -2454,7 +2456,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "pack_id", type: "digest", required: true, values: [] },
+            { name: "pack_id", type: "digest", required: true, values: [], lookup: "pack" },
     ],
     ops: [
             {
@@ -2486,7 +2488,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "pack_id", type: "digest", required: true, values: [] },
+            { name: "pack_id", type: "digest", required: true, values: [], lookup: "pack" },
     ],
     ops: [
             {
@@ -2518,7 +2520,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "pack_id", type: "digest", required: true, values: [] },
+            { name: "pack_id", type: "digest", required: true, values: [], lookup: "pack" },
     ],
     ops: [
             {
@@ -2550,7 +2552,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "pack_id", type: "digest", required: true, values: [] },
+            { name: "pack_id", type: "digest", required: true, values: [], lookup: "pack" },
     ],
     ops: [
             {
@@ -2582,8 +2584,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "pack_id", type: "digest", required: true, values: [] },
-            { name: "file", type: "file", required: true, values: [] },
+            { name: "pack_id", type: "digest", required: true, values: [], lookup: "pack" },
+            { name: "file", type: "file", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -2614,10 +2616,10 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["The strategy service refuses a fold-mode pack before any model call or write.", "A deployment without the strategy service answers 503 service.unavailable."],
     family: "Research artifacts",
     options: [
-            { name: "model-artifact", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null },
-            { name: "data-version", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null },
-            { name: "config", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
-            { name: "strategy-pack", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null },
+            { name: "model-artifact", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null, lookup: "model-artifact" },
+            { name: "data-version", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null, lookup: "dataset" },
+            { name: "config", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: "config" },
+            { name: "strategy-pack", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null, lookup: "pack" },
     ],
     positionals: [],
     ops: [
@@ -2654,7 +2656,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["The list carries metadata only; signal fetch reads the document."],
     family: "Research artifacts",
     options: [
-            { name: "limit", kind: "value", type: "integer", required: false, default: "50", values: [], min: 1, max: 200 },
+            { name: "limit", kind: "value", type: "integer", required: false, default: "50", values: [], min: 1, max: 200, lookup: null },
     ],
     positionals: [],
     ops: [
@@ -2689,7 +2691,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "signal_id", type: "digest", required: true, values: [] },
+            { name: "signal_id", type: "digest", required: true, values: [], lookup: "signal" },
     ],
     ops: [
             {
@@ -2721,8 +2723,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "signal_id", type: "digest", required: true, values: [] },
-            { name: "file", type: "file", required: true, values: [] },
+            { name: "signal_id", type: "digest", required: true, values: [], lookup: "signal" },
+            { name: "file", type: "file", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -2754,7 +2756,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "run_id", type: "digest", required: true, values: [] },
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
     ],
     ops: [
             {
@@ -2786,7 +2788,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "sim_id", type: "id", required: true, values: [] },
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -2877,10 +2879,10 @@ export const COMMANDS: readonly CommandSpec[] = [
     notes: ["The series is numeric and read-only; the chart renders what the server returns."],
     family: "Research",
     options: [
-            { name: "chart", kind: "value", type: "integer", required: true, default: null, values: [], min: 0, max: null },
+            { name: "chart", kind: "value", type: "integer", required: true, default: null, values: [], min: 0, max: null, lookup: null },
     ],
     positionals: [
-            { name: "sim_id", type: "id", required: true, values: [] },
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -2912,8 +2914,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "sim_id", type: "id", required: true, values: [] },
-            { name: "mark_id", type: "id", required: true, values: [] },
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
+            { name: "mark_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -2945,7 +2947,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "sim_id", type: "id", required: true, values: [] },
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
     ],
     ops: [
             {
@@ -4041,7 +4043,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:1549f01fe789fe9ddc74c4d7e537fb46baa42a1774cf54c7748f9b51329c8710";
+export const CONTRACT_HASH = "sha256:3593a3dd0d15dbd5984fd337fd23bb95109a074ba272e2a6da073062d444150d";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);
