@@ -72,6 +72,48 @@ const INVALIDATION = {
   created_at: "2026-11-10T00:00:00Z",
 };
 
+function validation(body: { tier: string; partition: string; green_criteria: unknown }) {
+  const valid = body.partition.startsWith(body.tier);
+  return {
+    valid,
+    tier: body.tier,
+    partition: body.partition,
+    holdout_access: body.partition === "portfolio_holdout" ? "final" : "none",
+    config_from: "2018-01-01",
+    config_to: "2020-12-31",
+    dataset_first_bar: 1_704_067_200,
+    dataset_last_bar: 1_704_067_320,
+    fee_rate: 0,
+    slippage_bps: 1.5,
+    checks: [
+      { id: "config", passed: true, message: null },
+      { id: "coupled", passed: true, message: null },
+      {
+        id: "partition",
+        passed: valid,
+        message: valid ? null : `partition ${body.partition} belongs to another tier`,
+      },
+      {
+        id: "manifest",
+        passed: valid,
+        message: valid ? null : `partition ${body.partition} belongs to another tier`,
+      },
+    ],
+  };
+}
+
+const COVERAGE = {
+  data_version: DATA,
+  first_bar: 1_704_067_200,
+  last_bar: 1_704_067_320,
+  timeframes: [
+    { timeframe: "1m", bars: 3, partial_buckets: 0, gaps: 0, missing: 0, coverage_share: 1, first_bar: 1_704_067_200, last_bar: 1_704_067_320 },
+  ],
+  partitions: [],
+  holdout_covered: false,
+  excluded_2023: false,
+};
+
 async function shell(route: Route): Promise<boolean> {
   const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
   if (path === "/version") {
@@ -130,6 +172,12 @@ async function mockResearch(page: Page): Promise<void> {
     if (path === "/research/runs" && request.method() === "POST") {
       return route.fulfill({ status: 201, json: detail("created") });
     }
+    if (path === "/research/validate" && request.method() === "POST") {
+      return route.fulfill({ json: validation(request.postDataJSON()) });
+    }
+    if (path === "/inspect/coverage" && request.method() === "GET") {
+      return route.fulfill({ json: COVERAGE });
+    }
     if (path === `/research/runs/${ID}` && request.method() === "GET") {
       return route.fulfill({ json: detail(state, state === "decided" ? "accepted" : null) });
     }
@@ -185,7 +233,14 @@ test("pre-registers, submits, compares, and decides explicitly", async ({ page }
   await page.getByLabel("Data version").fill(DATA);
   await page.getByLabel("Config id").fill("cfg_abc");
   await page.getByLabel("Code commit").fill("c236539f");
-  await page.getByLabel("Green criteria (JSON)").fill('{"criteria":[{"metric":"1m.coverage_share","operator":"gte","target":0.9,"unit":"ratio"}]}');
+  await page.getByLabel("Criterion 1 metric").fill("1m.coverage_share");
+  await page.getByLabel("Criterion 1 target").fill("0.9");
+  await page.getByLabel("Criterion 1 unit").fill("ratio");
+  await page.getByRole("button", { name: "Validate preflight" }).click();
+  await expect(page.getByTestId("research-preflight-checks")).toContainText("config");
+  await expect(page.getByTestId("research-preflight-checks")).toContainText("pass");
+  await expect(page.getByTestId("research-preflight")).toContainText("ready");
+  await expect(page.getByTestId("research-coverage")).toContainText("1m");
   await page.getByRole("button", { name: "Create pre-registration" }).click();
 
   await expect(page.getByTestId("research-table")).toContainText(ID);
@@ -205,8 +260,14 @@ test("pre-registers, submits, compares, and decides explicitly", async ({ page }
     compareMeta.locator('[data-field="baseline_digest"]'),
   ).toHaveAttribute("data-value", "null");
 
-  await page.getByTestId("research-decide").getByLabel("Decision").selectOption("accepted");
-  await page.getByTestId("research-decide").getByLabel("Note").fill("the fixture passed");
+  const decide = page.getByTestId("research-decide");
+  await expect(decide.getByLabel("Decision")).toHaveValue("");
+  await expect(page.getByRole("button", { name: "Record decision" })).toBeDisabled();
+  await decide.getByLabel("Decision").selectOption("accepted");
+  await decide.getByLabel("Note").fill("the fixture passed");
+  await expect(decide.getByText(/Accepting this result appends a baseline/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Record decision" })).toBeDisabled();
+  await decide.getByLabel("Confirm consequence (accepted only)").check();
   await page.getByRole("button", { name: "Record decision" }).click();
   await expect(page.getByTestId("research-detail")).toContainText("decided");
   await expect(page.getByTestId("research-detail")).toContainText("accepted");
@@ -311,4 +372,38 @@ test("archives and erases from the server-owned action list", async ({ page }) =
   await page.getByTestId("research-erase").click();
   await expect.poll(() => erased).toBe(true);
   expect(mutations).toEqual(["archive", "erase"]);
+});
+
+test("blocks a wrong partition and requires the holdout confirmation", async ({ page }) => {
+  await mockResearch(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Research/ }).click();
+
+  await page.getByLabel("Hypothesis").fill("the fixture hypothesis");
+  await page.getByLabel("Data version").fill(DATA);
+  await page.getByLabel("Config id").fill("cfg_abc");
+  await page.getByLabel("Code commit").fill("c236539f");
+  await page.getByLabel("Criterion 1 metric").fill("1m.coverage_share");
+  await page.getByLabel("Criterion 1 target").fill("0.9");
+  const form = page.getByTestId("research-create");
+  await form.getByLabel("Partition").selectOption("strategy_dev");
+  await page.getByRole("button", { name: "Validate preflight" }).click();
+  await expect(page.getByTestId("research-preflight")).toContainText("blocked");
+  await expect(page.getByTestId("research-preflight-checks")).toContainText(
+    "belongs to another tier",
+  );
+  await expect(page.getByRole("button", { name: "Create pre-registration" })).toBeDisabled();
+
+  await form.getByLabel("Tier").selectOption("portfolio");
+  await form.getByLabel("Criteria id").fill("criteria_abc");
+  await form.getByLabel("Partition").selectOption("portfolio_holdout");
+  await page.getByRole("button", { name: "Validate preflight" }).click();
+  await expect(page.getByTestId("research-preflight")).toContainText(
+    "Confirm the one-shot portfolio holdout",
+  );
+  await expect(page.getByRole("button", { name: "Create pre-registration" })).toBeDisabled();
+  await form.getByLabel("Confirm one-shot holdout").check();
+  await page.getByRole("button", { name: "Validate preflight" }).click();
+  await expect(page.getByTestId("research-preflight")).toContainText("ready");
+  await expect(page.getByRole("button", { name: "Create pre-registration" })).toBeEnabled();
 });

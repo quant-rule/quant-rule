@@ -31,7 +31,7 @@ evidence visible on the evidence path.
 
 | Area | State |
 |---|---|
-| Contract | 73 commands, 89 views, 37 errors after #1390; generated shell/browser hosts; conformance gate |
+| Contract | 75 commands, 94 views, 37 errors after #1393; generated shell/browser hosts; conformance gate |
 | Run report | Metrics and monthly returns are readable in both clients; trades, equity, and comparison are not |
 | Configs | List/show only; `ConfigSummary` has id/name/origin/valid/message/hash; `POST /catalog/configs` exists but no client command |
 | Research | Pre-registration is raw IDs and JSON; no preflight, partition guard, holdout warning, or criteria scorecard |
@@ -317,10 +317,11 @@ Leaf-specific gates are in §8.
 
 - Preflight requires dataset/config/baseline/criteria; the tier chooses the
   partition; the holdout is confirmed explicitly.
-- `research.validate` (if added) is read-only and returns the same validation
-  the create route would apply.
+- `research validate` is added as a read-only command: it returns the same
+  config, partition-window, manifest, and structured-criteria validation the
+  create route applies, without allocating an id or writing a record.
 - Decision forms start empty; recording requires a select and a note; accepted
-  requires a succeeded digest.
+  requires a succeeded digest and `--confirm-consequence` (browser checkbox).
 - Tests: wrong partition, missing criteria, holdout confirmation, no default
   decision, accepted/rejected/no-edge, parity.
 
@@ -429,7 +430,7 @@ a model or strategy value, it stops and routes to the owning quant workflow.
 |---|---|---|---|
 | D1 | Run notes/tags schema: fields, ownership, history, migration | Human | Opens #1400; otherwise leave it as a documented follow-up |
 | D2 | Programme/charter: read-only view vs CLI-only boundary | Human | Opens #1401 ADR; otherwise record the parity boundary |
-| D3 | `research.validate` dry-run: add the command or use existing reads | Human/Architect | Shapes #1393 |
+| D3 | `research.validate` dry-run: add the command or use existing reads | Human/Architect | **Resolved by Architect:** add the read-only `research validate` command. The alternative duplicated the server tier/partition and window rules in the browser, violating the client boundary. No schema or dependency change. |
 | D4 | Chart presentation-only entries: approve the two typed IDs | Human | Required before #1396 |
 | D5 | Any new dependency or schema change | Human | Per AGENTS §14 |
 
@@ -496,7 +497,7 @@ Stop and ask the human when:
 | L04 | #1390 green criteria | Schema; server scorecard; both clients; Quant Validator | Plan row; PR | Pass | 89 views; structured schema validation; 4 evaluator + 5 criteria + 1 shell scorecard tests; 93 Chromium; 93 Firefox; `gate passed: full`; sequential Quant Validator | Pass | Quant Validator | 2026-12-01 | Sequential pass; not independent |
 | L05 | #1391 pickers/lookup | Lookup metadata; picker; shell hints; parity | Plan row; PR | Pass | 73/89 contract; lookup on reference options/positionals; generated combobox; shell help lookup hints; 247 web tests; 93 Chromium; 93 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
 | L06 | #1392 coverage/partition | Coverage calendar; partition badges; holdout warning | Plan row; PR | Pass | 74/92 contract; coverage share and partition overlap; holdout/2023 warnings; data + shell + E2E tests; 93 Chromium; 93 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
-| L07 | #1393 research preflight | Preflight; tier→partition; holdout; decision safety | Plan row; PR | Pass |  | Pending | Implementation |  |  |
+| L07 | #1393 research preflight | Preflight; tier→partition; holdout; decision safety | Plan row; PR | Pass | 75/94 contract; read-only `/research/validate`; coverage/cost context; structured criteria editor; holdout and accepted-decision confirmations; evidence + shell + web + Chromium/Firefox tests; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
 | L08 | #1394 overview and IA | `overview`; Home; nav groups; parity | Plan row; PR | Pass |  | Pending | Implementation |  |  |
 | L09 | #1395 watch/timeline | `run.watch`; browser timeline; parity | Plan row; PR | Pass |  | Pending | Implementation |  |  |
 | L10 | #1396 chart/attribution | Deterministic chart; trade link; typed presentation-only | Plan row; PR | Pass |  | Pending | Implementation |  |  |

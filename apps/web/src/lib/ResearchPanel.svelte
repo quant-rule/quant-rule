@@ -2,14 +2,19 @@
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import { recordId } from "./router.svelte";
+  import { inspectCoverage } from "./inspect";
   import {
     canCreate,
+    validateRun,
     type CreateImprovement,
     type ImprovementDecision,
     type ImprovementPartition,
     type ImprovementRunSummary,
     type ImprovementTier,
+    type ResearchValidation,
   } from "./research";
+  import { criteriaObject, emptyCriterion, type CriterionRow } from "./criteria";
+  import type { CoverageReport } from "./types";
   import {
     archive,
     compare,
@@ -25,11 +30,12 @@
   } from "./research.svelte";
   import { VIEWS } from "./generated/contract";
   import OptionForm from "./OptionForm.svelte";
+  import CriteriaEditor from "./CriteriaEditor.svelte";
   import ActionButton from "./ActionButton.svelte";
   import RawJson from "./RawJson.svelte";
   import RecordDetail from "./RecordDetail.svelte";
   import RecordTable from "./RecordTable.svelte";
-  import type { FormPayload, FormValues } from "./optionForm";
+  import type { FormValues } from "./optionForm";
   import type { Formatters, Labels } from "./recordView";
   import { requireCommand } from "./screens";
 
@@ -52,10 +58,50 @@
     analytics: true,
   });
   let createReset = $state(0);
-  let decideValues = $state<FormValues>({ decision: "rejected", note: "" });
+  let decideValues = $state<FormValues>({
+    decision: "",
+    note: "",
+    "confirm-consequence": false,
+  });
   let decideReset = $state(0);
   let formError = $state<string | null>(null);
   let decideError = $state<string | null>(null);
+  let criteriaRows = $state<CriterionRow[]>([emptyCriterion()]);
+  let validation = $state<ResearchValidation | null>(null);
+  let validatedKey = $state<string | null>(null);
+  let validating = $state(false);
+  let preflightError = $state<string | null>(null);
+  let coverage = $state<CoverageReport | null>(null);
+  const createOnly = createSpec.options
+    .map((option) => option.name)
+    .filter((name) => name !== "green-criteria");
+  const decisionValues =
+    decideSpec.options.find((option) => option.name === "decision")?.values ?? [];
+  const preflightInput = $derived.by(() => buildInput(createValues));
+  const preflightKey = $derived(
+    preflightInput === null ? "" : JSON.stringify(preflightInput),
+  );
+  const holdoutConfirmed = $derived(
+    createValues.partition !== "portfolio_holdout" ||
+      createValues["confirm-holdout"] === true,
+  );
+  const validationCurrent = $derived(
+    validation !== null && validatedKey !== null && validatedKey === preflightKey,
+  );
+  const preflightReady = $derived(
+    validation !== null &&
+      validation.valid &&
+      validatedKey !== null &&
+      validatedKey === preflightKey &&
+      preflightKey !== "" &&
+      holdoutConfirmed,
+  );
+  const decisionReady = $derived(
+    decideValues.decision !== "" &&
+      String(decideValues.note ?? "").trim() !== "" &&
+      (decideValues.decision !== "accepted" ||
+        decideValues["confirm-consequence"] === true),
+  );
   let baselineTier = $state<ImprovementTier>("model");
   let tierFilter = $state<"" | ImprovementTier>("");
   let stateFilter = $state<"" | "created" | "submitted" | "decided">("");
@@ -78,6 +124,12 @@
     baseline: "Baseline",
     seed: "Seed",
     analytics: "Analytics",
+    "confirm-holdout": "Confirm one-shot holdout",
+  };
+  const decideLabels = {
+    decision: "Decision",
+    note: "Note",
+    "confirm-consequence": "Confirm consequence (accepted only)",
   };
 
   const summaryLabels: Labels = {
@@ -192,53 +244,88 @@
     });
   }
 
-  function parsedGreenCriteria(raw: string): Record<string, unknown> | null {
-    try {
-      const value = JSON.parse(raw) as unknown;
-      return value !== null && typeof value === "object" && !Array.isArray(value)
-        ? (value as Record<string, unknown>)
-        : null;
-    } catch {
+  function buildInput(values: FormValues): CreateImprovement | null {
+    const greenCriteria = criteriaObject(criteriaRows);
+    if (greenCriteria === null) {
       return null;
+    }
+    const input: CreateImprovement = {
+      tier: String(values.tier ?? "") as ImprovementTier,
+      hypothesis: String(values.hypothesis ?? "").trim(),
+      partition: String(values.partition ?? "") as ImprovementPartition,
+      data_version: String(values["data-version"] ?? "").trim(),
+      config_id: String(values.config ?? "").trim(),
+      criteria_id:
+        String(values.criteria ?? "").trim() === ""
+          ? null
+          : String(values.criteria).trim(),
+      green_criteria: greenCriteria,
+      baseline:
+        String(values.baseline ?? "").trim() === ""
+          ? null
+          : String(values.baseline).trim(),
+      code_commit: String(values["code-commit"] ?? "").trim(),
+      seed: Number(values.seed ?? 0),
+      analytics:
+        typeof values.analytics === "boolean" ? values.analytics : null,
+    };
+    return canCreate(input) ? input : null;
+  }
+
+  async function validatePreflight(): Promise<void> {
+    const input = preflightInput;
+    if (input === null) {
+      preflightError =
+        "Complete every required field and add at least one green criterion.";
+      return;
+    }
+    if (!holdoutConfirmed) {
+      preflightError =
+        "Confirm the one-shot portfolio holdout before validating.";
+      return;
+    }
+    const key = JSON.stringify(input);
+    validating = true;
+    preflightError = null;
+    try {
+      const [report, context] = await Promise.all([
+        validateRun(input),
+        inspectCoverage(input.data_version).catch(() => null),
+      ]);
+      validation = report;
+      validatedKey = key;
+      coverage = context;
+    } catch (error) {
+      validation = null;
+      validatedKey = null;
+      coverage = null;
+      preflightError = errorText(error);
+    } finally {
+      validating = false;
     }
   }
 
-  async function createImprovement(payload: FormPayload): Promise<void> {
-    const options = payload.options;
-    const greenCriteria = parsedGreenCriteria(
-      String(options["green-criteria"] ?? ""),
-    );
-    if (greenCriteria === null) {
-      formError = "Green criteria must be a JSON object.";
+  async function createImprovement(values: FormValues): Promise<void> {
+    const input = buildInput(values);
+    if (input === null) {
+      formError =
+        "A hypothesis, data version, config, code commit, non-negative seed, structured criteria, and (for strategy or portfolio) criteria id are required.";
       return;
     }
-    const input: CreateImprovement = {
-      tier: String(options.tier ?? "") as ImprovementTier,
-      hypothesis: String(options.hypothesis ?? "").trim(),
-      partition: String(options.partition ?? "") as ImprovementPartition,
-      data_version: String(options["data-version"] ?? "").trim(),
-      config_id: String(options.config ?? "").trim(),
-      criteria_id:
-        String(options.criteria ?? "").trim() === ""
-          ? null
-          : String(options.criteria).trim(),
-      green_criteria: greenCriteria,
-      baseline:
-        String(options.baseline ?? "").trim() === ""
-          ? null
-          : String(options.baseline).trim(),
-      code_commit: String(options["code-commit"] ?? "").trim(),
-      seed: Number(options.seed),
-      analytics:
-        typeof options.analytics === "boolean" ? options.analytics : null,
-    };
-    if (!canCreate(input)) {
-      formError =
-        "A hypothesis, data version, config, code commit, non-negative seed, green criteria, and (for strategy or portfolio) criteria id are required.";
+    if (!holdoutConfirmed) {
+      formError = "Confirm the one-shot portfolio holdout before creating.";
+      return;
+    }
+    if (validation === null || validatedKey !== JSON.stringify(input)) {
+      formError = "Validate the preflight for these exact inputs first.";
       return;
     }
     formError = null;
     if (await create(input)) {
+      criteriaRows = [emptyCriterion()];
+      validation = null;
+      validatedKey = null;
+      coverage = null;
       createValues = {
         tier: input.tier,
         partition: input.partition,
@@ -257,15 +344,37 @@
     if (view.detail === null) {
       return;
     }
-    const decision = String(decideValues.decision ?? "") as ImprovementDecision;
+    const decision = String(decideValues.decision ?? "");
     const note = String(decideValues.note ?? "");
+    if (decision === "" || !decisionValues.includes(decision)) {
+      decideError = "Select a decision and write a note.";
+      return;
+    }
     if (note.trim() === "") {
       decideError = "A non-empty decision note is required.";
       return;
     }
+    if (
+      decision === "accepted" &&
+      decideValues["confirm-consequence"] !== true
+    ) {
+      decideError =
+        "An accepted decision is final and appends a baseline; confirm the consequence.";
+      return;
+    }
     decideError = null;
-    if (await decide(view.detail.improvement_id, decision, note)) {
-      decideValues = { decision: "rejected", note: "" };
+    if (
+      await decide(
+        view.detail.improvement_id,
+        decision as ImprovementDecision,
+        note,
+      )
+    ) {
+      decideValues = {
+        decision: "",
+        note: "",
+        "confirm-consequence": false,
+      };
       decideReset += 1;
     }
   }
@@ -328,20 +437,123 @@
       <h3>Create pre-registration</h3>
       <OptionForm
         command={createSpec}
+        only={createOnly}
         bind:value={createValues}
         labels={createLabels}
         placeholders={{ hypothesis: "One falsifiable sentence" }}
-        submitLabel={view.creating ? "Creating…" : "Create pre-registration"}
-        disabled={view.creating}
+        submitLabel={null}
+        disabled={!preflightReady || view.creating}
         resetKey={createReset}
-        onSubmit={(payload) => void createImprovement(payload)}
+        onSubmit={(payload) =>
+          void createImprovement({ ...createValues, ...payload.options })}
       />
       {#if formError}
         <p class="error" role="alert">{formError}</p>
       {/if}
-      <p class="muted small">
-        Structured <code>green_criteria</code>: <code>{"{"}"criteria":[{"{"}"metric":"profit_factor","operator":"gte","target":1.2,"unit":"ratio"{"}"}]{"}"}</code>.
-      </p>
+      <CriteriaEditor bind:rows={criteriaRows} />
+      <div class="preflight" data-testid="research-preflight">
+        <div class="row">
+          <h4>Preflight</h4>
+          <button
+            type="button"
+            class="ghost"
+            disabled={validating}
+            onclick={() => void validatePreflight()}
+          >
+            {validating ? "Validating…" : "Validate preflight"}
+          </button>
+          {#if validation}
+            <span class="badge {validation.valid && validationCurrent ? "ok" : "error"}">
+              {validation.valid && validationCurrent ? "ready" : "blocked"}
+            </span>
+          {/if}
+        </div>
+        <p class="muted small">
+          A read-only dry-run: no id is allocated, no record is written, and no
+          dataset reference is registered.
+        </p>
+        {#if preflightError}
+          <p class="error" role="alert">{preflightError}</p>
+        {/if}
+        {#if validation && !validationCurrent}
+          <p class="notice warn" role="status">
+            Inputs changed since this preflight; validate again.
+          </p>
+        {/if}
+        {#if validation}
+          <p class="muted small">
+            {validation.tier} / {validation.partition} · holdout
+            {validation.holdout_access} · config
+            {validation.config_from ?? "—"}..{validation.config_to ?? "—"} ·
+            dataset {validation.dataset_first_bar ?? "—"}..{validation.dataset_last_bar ??
+              "—"} · fee {validation.fee_rate ?? "—"} · slippage
+            {validation.slippage_bps ?? "—"} bps
+          </p>
+          <table data-testid="research-preflight-checks">
+            <thead>
+              <tr><th>Check</th><th>Result</th><th>Detail</th></tr>
+            </thead>
+            <tbody>
+              {#each validation.checks as check (check.id)}
+                <tr>
+                  <td>{check.id}</td>
+                  <td>
+                    <span class="badge {check.passed ? "ok" : "error"}">
+                      {check.passed ? "pass" : "fail"}
+                    </span>
+                  </td>
+                  <td>{check.message ?? "—"}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+          {#if coverage}
+            <h4>Coverage</h4>
+            {#if coverage.holdout_covered}
+              <p class="notice warn" role="status">
+                This dataset overlaps the portfolio holdout (2025).
+              </p>
+            {/if}
+            {#if coverage.excluded_2023}
+              <p class="notice warn" role="status">
+                This dataset overlaps the excluded 2023 window.
+              </p>
+            {/if}
+            <table data-testid="research-coverage">
+              <thead>
+                <tr><th>Timeframe</th><th>Bars</th><th>Coverage</th><th>Gaps</th></tr>
+              </thead>
+              <tbody>
+                {#each coverage.timeframes as frame (frame.timeframe)}
+                  <tr>
+                    <td>{frame.timeframe}</td>
+                    <td class="mono">{frame.bars}</td>
+                    <td class="mono">
+                      {frame.coverage_share === null
+                        ? "—"
+                        : `${(frame.coverage_share * 100).toFixed(2)}%`}
+                    </td>
+                    <td class="mono">{frame.gaps}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          {/if}
+        {/if}
+        {#if createValues.partition === "portfolio_holdout"}
+          <p class="notice warn" role="status">
+            This partition opens the one-shot 2025 portfolio holdout. Tick the
+            confirmation in the form above.
+          </p>
+        {/if}
+        <button
+          type="button"
+          disabled={!preflightReady || view.creating}
+          onclick={() => void createImprovement(createValues)}
+        >
+          {view.creating ? "Creating…" : "Create pre-registration"}
+        </button>
+      </div>
     </div>
 
     <div class="list">
@@ -499,14 +711,20 @@
         </p>
         <OptionForm
           command={decideSpec}
-          only={["decision", "note"]}
+          only={["decision", "note", "confirm-consequence"]}
           bind:value={decideValues}
-          labels={{ decision: "Decision", note: "Note" }}
+          labels={decideLabels}
           placeholders={{ note: "required by the server" }}
           submitLabel={null}
           disabled={view.deciding}
           resetKey={decideReset}
         />
+        {#if decideValues.decision === "accepted"}
+          <p class="notice warn" role="status">
+            Accepting this result appends a baseline and is final. Confirm the
+            consequence before recording it.
+          </p>
+        {/if}
         {#if decideError}
           <p class="error" role="alert">{decideError}</p>
         {/if}
@@ -516,7 +734,7 @@
           label={view.deciding ? "Recording…" : "Record decision"}
           testId="research-decide-submit"
           onAction={() => void decideSelected()}
-          disabled={view.deciding}
+          disabled={view.deciding || !decisionReady}
         />
       </div>
     </article>
@@ -600,6 +818,11 @@
   .error { color: #ff8a80; }
   .rule { margin: 0; padding: 0.6rem 0.8rem; background: #0d1219; border-left: 3px solid var(--accent); border-radius: 6px; }
   .decision { margin-top: 0.75rem; border-top: 1px solid var(--line); padding-top: 0.75rem; display: grid; gap: 0.5rem; }
+  .preflight { border-top: 1px solid var(--line); padding-top: 0.75rem; display: grid; gap: 0.5rem; }
+  .preflight table, .preflight h4 { margin: 0; }
+  .notice.warn { margin: 0; padding: 0.5rem 0.7rem; background: #2a2010; border-left: 3px solid var(--warn); border-radius: 6px; }
+  .badge.error { color: #ff8a80; border-color: #ff8a80; }
+  .badge.ok { color: #7ee2a8; border-color: #7ee2a8; }
   .ghost { background: transparent; border-color: var(--line); }
   .table-scroll { overflow-x: auto; min-width: 0; }
   .list { min-width: 0; overflow-x: auto; }

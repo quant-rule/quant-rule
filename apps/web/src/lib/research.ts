@@ -118,6 +118,28 @@ export interface ImprovementComparison {
   note: string | null;
 }
 
+/** One preflight rule and whether the dry-run passed it. */
+export interface ResearchCheck {
+  id: string;
+  passed: boolean;
+  message: string | null;
+}
+
+/** A read-only research preflight report. */
+export interface ResearchValidation {
+  valid: boolean;
+  tier: ImprovementTier;
+  partition: ImprovementPartition;
+  holdout_access: "none" | "final";
+  config_from: string | null;
+  config_to: string | null;
+  dataset_first_bar: number | null;
+  dataset_last_bar: number | null;
+  fee_rate: number | null;
+  slippage_bps: number | null;
+  checks: ResearchCheck[];
+}
+
 export interface CreateImprovement {
   tier: ImprovementTier;
   hypothesis: string;
@@ -239,6 +261,16 @@ export async function listRuns(
   } = {},
 ): Promise<ImprovementRunSummary[]> {
   return call<ImprovementRunSummary[]>(runsPath(options));
+}
+
+/** Validate one pre-registration without creating it. */
+export async function validateRun(
+  input: CreateImprovement,
+): Promise<ResearchValidation> {
+  return call<ResearchValidation>("/research/validate", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
 }
 
 /** Create one pre-registration and return the server-assigned record. */

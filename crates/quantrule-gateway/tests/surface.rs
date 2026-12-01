@@ -27,7 +27,7 @@ use quantrule_service_api::DatasetObject;
 use tower::ServiceExt;
 
 /// Every endpoint the HTTP contract documents, with its success status.
-const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 50] = [
+const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 51] = [
     ("GET", "/health", 200),
     ("GET", "/version", 200),
     ("GET", "/operations", 200),
@@ -75,6 +75,7 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 50] = [
     ("POST", "/simulation/runs/{id}/decision", 201),
     ("GET", "/research/runs", 200),
     ("POST", "/research/runs", 201),
+    ("POST", "/research/validate", 200),
     ("GET", "/research/runs/{id}", 200),
     ("POST", "/research/runs/{id}/submit", 202),
     ("GET", "/research/runs/{id}/compare", 200),
@@ -85,7 +86,7 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 50] = [
 ];
 
 /// The record routes, which require a known profile.
-const RECORD_ENDPOINTS: [(&str, &str, u16); 46] = [
+const RECORD_ENDPOINTS: [(&str, &str, u16); 47] = [
     ("GET", "/operations", 200),
     ("GET", "/hypotheses/{fingerprint}", 200),
     ("POST", "/hypotheses", 201),
@@ -129,6 +130,7 @@ const RECORD_ENDPOINTS: [(&str, &str, u16); 46] = [
     ("POST", "/simulation/runs/{id}/decision", 201),
     ("GET", "/research/runs", 200),
     ("POST", "/research/runs", 201),
+    ("POST", "/research/validate", 200),
     ("GET", "/research/runs/{id}", 200),
     ("POST", "/research/runs/{id}/submit", 202),
     ("GET", "/research/runs/{id}/compare", 200),
@@ -212,6 +214,7 @@ fn documented_status(method: &Method, path: &str) -> Option<StatusCode> {
         ("POST", ["simulation", "runs", _, "decision"]) => StatusCode::CREATED,
         ("GET", ["research", "runs"]) => StatusCode::OK,
         ("POST", ["research", "runs"]) => StatusCode::CREATED,
+        ("POST", ["research", "validate"]) => StatusCode::OK,
         ("GET", ["research", "runs", _]) => StatusCode::OK,
         ("POST", ["research", "runs", _, "submit"]) => StatusCode::ACCEPTED,
         ("GET", ["research", "runs", _, "compare"]) => StatusCode::OK,

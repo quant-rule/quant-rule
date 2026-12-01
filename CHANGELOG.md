@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `research validate` is a read-only preflight that applies the create config, partition-window, manifest, and structured-criteria rules without allocating an id or writing a record. The browser preflight shows the checks, config/dataset windows, coverage, and costs; a `portfolio_holdout` requires explicit confirmation, and an accepted decision requires `--confirm-consequence`.
+
 - `inspect coverage <data_version>` and the Inspect Coverage view present timeframe coverage shares and overlap with the fixed research partitions, including holdout and excluded-2023 warnings. The read is diagnostic and never evidence.
 
 - Reference options and positionals carry a contract `lookup` source, and generated browser forms render a combobox that fetches the matching datasets, configs, stage artifacts, packs, baselines, signals, runs, stages, or simulation bundles. The shell `help` prints the same lookup hint; typed ids remain accepted.

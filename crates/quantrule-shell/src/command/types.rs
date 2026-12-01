@@ -475,6 +475,35 @@ pub(crate) enum Command {
         seed: u64,
         /// Whether analytics output is part of the run.
         analytics: Option<bool>,
+        /// The deliberate one-shot holdout confirmation.
+        confirm_holdout: bool,
+    },
+    /// Validate a pre-registration without creating it.
+    ResearchValidate {
+        /// The tier that changes.
+        tier: ImprovementTier,
+        /// One falsifiable sentence.
+        hypothesis: String,
+        /// The declared partition.
+        partition: ImprovementPartition,
+        /// The gateway dataset reference.
+        data_version: String,
+        /// The gateway configuration reference.
+        config_id: String,
+        /// The qualification-criteria reference.
+        criteria_id: Option<String>,
+        /// The non-empty green-criteria object.
+        green_criteria: serde_json::Value,
+        /// The accepted baseline reference.
+        baseline: Option<String>,
+        /// The repository commit at pre-registration.
+        code_commit: String,
+        /// The deterministic seed.
+        seed: u64,
+        /// Whether analytics output is part of the run.
+        analytics: Option<bool>,
+        /// The deliberate one-shot holdout confirmation.
+        confirm_holdout: bool,
     },
     /// Submit the coupled pipeline run for a pre-registration.
     ResearchSubmit {
@@ -510,6 +539,8 @@ pub(crate) enum Command {
         decision: ImprovementDecision,
         /// The note.
         note: String,
+        /// The deliberate consequence confirmation for an accepted decision.
+        confirm_consequence: bool,
     },
     /// List accepted baselines.
     BaselineList,

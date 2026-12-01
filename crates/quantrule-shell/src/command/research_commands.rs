@@ -13,7 +13,7 @@ use crate::output;
 use quantrule_api::{
     BaselineRecord, CreateImprovementRequest, DecideImprovementRequest, ImprovementComparison,
     ImprovementDecision, ImprovementPartition, ImprovementRunDetail, ImprovementRunState,
-    ImprovementRunSummary, ImprovementTier, InvalidationRecord,
+    ImprovementRunSummary, ImprovementTier, InvalidationRecord, ResearchValidation,
 };
 
 macro_rules! decode {
@@ -47,8 +47,101 @@ pub(crate) fn research_create(
     code_commit: &str,
     seed: u64,
     analytics: Option<bool>,
+    confirm_holdout: bool,
 ) -> Result<(), RunError> {
-    let request = CreateImprovementRequest {
+    confirm_holdout_guard(partition, confirm_holdout)?;
+    let request = create_request(
+        tier,
+        hypothesis,
+        partition,
+        data_version,
+        config_id,
+        criteria_id,
+        green_criteria,
+        baseline,
+        code_commit,
+        seed,
+        analytics,
+    )?;
+    let body = serde_json::to_string(&request)
+        .map_err(|error| RunError::decode("the create request", error))?;
+    let response = client.post_json("/research/runs", &body)?;
+    let detail: ImprovementRunDetail = decode!(ImprovementRunDetail, response, "/research/runs");
+    output::emit(globals.json, json_value!(&detail), stdout, |writer| {
+        output::improvement_detail(writer, &detail)
+    })
+}
+
+/// Validate one pre-registration without creating it.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn research_validate(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    tier: ImprovementTier,
+    hypothesis: &str,
+    partition: ImprovementPartition,
+    data_version: &str,
+    config_id: &str,
+    criteria_id: Option<&str>,
+    green_criteria: &serde_json::Value,
+    baseline: Option<&str>,
+    code_commit: &str,
+    seed: u64,
+    analytics: Option<bool>,
+    confirm_holdout: bool,
+) -> Result<(), RunError> {
+    confirm_holdout_guard(partition, confirm_holdout)?;
+    let request = create_request(
+        tier,
+        hypothesis,
+        partition,
+        data_version,
+        config_id,
+        criteria_id,
+        green_criteria,
+        baseline,
+        code_commit,
+        seed,
+        analytics,
+    )?;
+    let body = serde_json::to_string(&request)
+        .map_err(|error| RunError::decode("the preflight request", error))?;
+    let response = client.post_json("/research/validate", &body)?;
+    let validation: ResearchValidation =
+        decode!(ResearchValidation, response, "/research/validate");
+    output::emit(globals.json, json_value!(&validation), stdout, |writer| {
+        output::research_validation(writer, &validation)
+    })
+}
+
+fn confirm_holdout_guard(
+    partition: ImprovementPartition,
+    confirm_holdout: bool,
+) -> Result<(), RunError> {
+    if partition == ImprovementPartition::PortfolioHoldout && !confirm_holdout {
+        return Err(RunError::Usage(String::from(
+            "portfolio_holdout needs --confirm-holdout to open the one-shot holdout",
+        )));
+    }
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn create_request(
+    tier: ImprovementTier,
+    hypothesis: &str,
+    partition: ImprovementPartition,
+    data_version: &str,
+    config_id: &str,
+    criteria_id: Option<&str>,
+    green_criteria: &serde_json::Value,
+    baseline: Option<&str>,
+    code_commit: &str,
+    seed: u64,
+    analytics: Option<bool>,
+) -> Result<CreateImprovementRequest, RunError> {
+    Ok(CreateImprovementRequest {
         tier,
         hypothesis: hypothesis.to_owned(),
         partition,
@@ -64,13 +157,6 @@ pub(crate) fn research_create(
         code_commit: code_commit.to_owned(),
         seed,
         analytics,
-    };
-    let body = serde_json::to_string(&request)
-        .map_err(|error| RunError::decode("the create request", error))?;
-    let response = client.post_json("/research/runs", &body)?;
-    let detail: ImprovementRunDetail = decode!(ImprovementRunDetail, response, "/research/runs");
-    output::emit(globals.json, json_value!(&detail), stdout, |writer| {
-        output::improvement_detail(writer, &detail)
     })
 }
 
@@ -167,7 +253,13 @@ pub(crate) fn research_decide(
     improvement_id: &str,
     decision: ImprovementDecision,
     note: &str,
+    confirm_consequence: bool,
 ) -> Result<(), RunError> {
+    if decision == ImprovementDecision::Accepted && !confirm_consequence {
+        return Err(RunError::Usage(String::from(
+            "an accepted decision needs --confirm-consequence",
+        )));
+    }
     let request = DecideImprovementRequest {
         decision,
         note: note.to_owned(),
