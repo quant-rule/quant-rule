@@ -64,6 +64,7 @@ function detail() {
     error: null,
     attempts: 1,
     evidence: false,
+    allowed_actions: ["fetch", "delete"],
   };
 }
 
@@ -115,6 +116,7 @@ async function mockPortfolio(page: Page): Promise<void> {
             submitted_at: "2026-11-17T00:00:01Z",
             artifact_id: DECISIONS,
             evidence: false,
+            allowed_actions: ["fetch", "delete"],
           },
           {
             stage_run_id: STAGE,
@@ -124,6 +126,7 @@ async function mockPortfolio(page: Page): Promise<void> {
             submitted_at: "2026-11-17T00:00:02Z",
             artifact_id: DIGEST,
             evidence: false,
+            allowed_actions: ["fetch", "delete"],
           },
         ],
       });
@@ -169,6 +172,10 @@ test("submits, reads the published bundles, and downloads a nested artifact", as
   await expect(page.getByTestId("portfolio-metrics")).toContainText("10020");
   await expect(page.getByTestId("portfolio-metrics")).toContainText("Exposure");
   await expect(page.getByTestId("portfolio-metrics")).toContainText("0.500000");
+  await expect(page.locator('[data-field="metrics.exposure"]')).toHaveAttribute(
+    "data-value",
+    "0.5",
+  );
   await expect(page.getByTestId("portfolio-execution-summary")).toContainText("slippage=2");
   await expect(page.getByTestId("portfolio-fills")).toContainText("buy");
   await expect(page.getByTestId("portfolio-orders")).toContainText("filled");

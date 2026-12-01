@@ -1,9 +1,21 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { errorText } from "./api";
+  import ActionButton from "./ActionButton.svelte";
+  import { actionState } from "./actions";
+  import { saveArtifact } from "./artifacts";
+  import { optionLimit, optionText } from "./commandFilters";
+  import { VIEWS } from "./generated/contract";
+  import OptionForm from "./OptionForm.svelte";
+  import type { FormPayload, FormValues } from "./optionForm";
+  import RawJson from "./RawJson.svelte";
+  import RecordDetail from "./RecordDetail.svelte";
+  import RecordTable from "./RecordTable.svelte";
+  import type { Formatters, Labels } from "./recordView";
+  import { submitted } from "./runs";
+  import { requireCommand } from "./screens";
   import StageFilters from "./StageFilters.svelte";
   import { downloadStageArtifact, stageShortId } from "./stage";
-  import { saveArtifact } from "./artifacts";
   import {
     cancel,
     clearSelection,
@@ -14,51 +26,105 @@
     stages,
     submit,
   } from "./stages.svelte";
-  import type { ArtifactRef, StageState } from "./types";
+  import type { ArtifactRef, StageKind, StageRunDetail, StageRunSummary, StageState } from "./types";
+
+  type StageRow = StageRunSummary & { allowed_actions?: readonly string[] };
+  type StageDetailRow = StageRunDetail & { allowed_actions?: readonly string[] };
 
   const view = $derived(stages());
-  const rows = $derived(view.items.filter((item) => item.kind === "model"));
-  let dataVersion = $state("");
-  let configId = $state("");
+  const submitSpec = requireCommand("stage.run.model");
+  const listSpec = requireCommand("stage.list");
+  const rows = $derived(
+    view.items.filter((item) => item.kind === filterKind()) as StageRow[],
+  );
+  const detail = $derived(view.detail as StageDetailRow | null);
+  let formValues = $state<FormValues>({});
+  let filters = $state<FormValues>({ kind: "model" });
   let submitting = $state(false);
   let downloading = $state<string | null>(null);
   let downloadError = $state<string | null>(null);
   let saved = $state<string | null>(null);
   let busy = $state(false);
   let timeframe = $state("5m");
-  let status = $state<"" | StageState>("");
-  let limit = $state(50);
 
-  function loadFor(): Promise<void> {
+  const tableLabels: Labels = {
+    stage_run_id: "Stage",
+    kind: "Kind",
+    state: "State",
+    config_id: "Config",
+    submitted_at: "Submitted (UTC)",
+    artifact_id: "Artifact",
+    evidence: "Evidence",
+    allowed_actions: "Allowed actions",
+  };
+
+  const tableFormatters: Formatters = {
+    stage_run_id: (value) => stageShortId(String(value)),
+    submitted_at: (value) => submitted(String(value)),
+    artifact_id: (value) =>
+      value === null || value === undefined ? "none" : stageShortId(String(value)),
+  };
+
+  const detailLabels: Labels = {
+    stage_run_id: "Stage",
+    kind: "Kind",
+    state: "State",
+    owner: "Owner",
+    config_id: "Config",
+    input: "Input",
+    "input.kind": "Input kind",
+    "input.data_version": "Data version",
+    "input.model_artifact_id": "Model artifact",
+    "input.decisions_artifact_id": "Decisions artifact",
+    provenance: "Provenance",
+    "provenance.data_version": "Data version",
+    "provenance.config_hash": "Config hash",
+    "provenance.model_version": "Model version",
+    "provenance.image_digest": "Image digest",
+    artifact: "Artifact",
+    "artifact.artifact_id": "Artifact id",
+    "artifact.files": "Files",
+    submitted_at: "Submitted (UTC)",
+    error: "Error",
+    attempts: "Attempts",
+    evidence: "Evidence",
+    allowed_actions: "Allowed actions",
+  };
+
+  const detailFormatters: Formatters = {
+    submitted_at: (value) => submitted(String(value)),
+    error: (value) => (value === null || value === undefined ? "none" : String(value)),
+  };
+
+  function filterKind(values: FormValues = filters): StageKind {
+    return (optionText(listSpec, values, "kind") as StageKind | undefined) ?? "model";
+  }
+
+  function loadFor(values: FormValues = filters): Promise<void> {
+    const status = optionText(listSpec, values, "status") as StageState | undefined;
     return load({
-      kind: "model",
-      ...(status === "" ? {} : { status }),
-      limit,
+      kind: filterKind(values),
+      ...(status === undefined ? {} : { status }),
+      limit: optionLimit(listSpec, values),
     });
+  }
+
+  function applyFilters(values: FormValues): void {
+    void loadFor(values);
   }
 
   onMount(() => {
     void loadFor();
   });
 
-  function stateBadge(state: StageState): string {
-    switch (state) {
-      case "queued":
-        return "warn";
-      case "running":
-        return "ok";
-      case "succeeded":
-        return "ok";
-      case "failed":
-        return "error";
-      case "cancelled":
-        return "";
-    }
-  }
-
-  async function run(event: SubmitEvent): Promise<void> {
-    event.preventDefault();
-    if (submitting) {
+  async function run(payload: FormPayload): Promise<void> {
+    const dataVersion = payload.positionals["data_version"];
+    const configId = payload.positionals["config_id"];
+    if (
+      submitting ||
+      typeof dataVersion !== "string" ||
+      typeof configId !== "string"
+    ) {
       return;
     }
     submitting = true;
@@ -68,20 +134,20 @@
   }
 
   async function stop(): Promise<void> {
-    if (view.detail === null || busy) {
+    if (detail === null || busy) {
       return;
     }
     busy = true;
-    await cancel(view.detail.stage_run_id);
+    await cancel(detail.stage_run_id);
     busy = false;
   }
 
   async function destroy(): Promise<void> {
-    if (view.detail === null || busy) {
+    if (detail === null || busy) {
       return;
     }
     busy = true;
-    await remove(view.detail.stage_run_id);
+    await remove(detail.stage_run_id);
     busy = false;
   }
 
@@ -90,14 +156,14 @@
   }
 
   async function download(artifact: ArtifactRef): Promise<void> {
-    if (view.detail === null) {
+    if (detail === null) {
       return;
     }
     downloading = artifact.name;
     downloadError = null;
     saved = null;
     try {
-      const bytes = await downloadStageArtifact(view.detail.stage_run_id, artifact);
+      const bytes = await downloadStageArtifact(detail.stage_run_id, artifact);
       saveArtifact(bytes, artifact.name);
       saved = artifact.name;
     } catch (error) {
@@ -119,116 +185,80 @@
     <button onclick={() => void loadFor()} disabled={view.loading}>Refresh</button>
   </div>
 
-  <StageFilters bind:status bind:limit busy={view.loading} apply={() => void loadFor()} />
+  <StageFilters bind:values={filters} busy={view.loading} apply={applyFilters} />
 
-  <form class="row" data-testid="stage-submit" onsubmit={(event) => void run(event)}>
-    <input
-      bind:value={dataVersion}
-      placeholder="data_version"
-      aria-label="Data version"
-      spellcheck="false"
-      class="mono"
+  <div data-testid="stage-submit">
+    <OptionForm
+      command={submitSpec}
+      bind:value={formValues}
+      labels={{ data_version: "Data version", config_id: "Config id" }}
+      placeholders={{ data_version: "sha256:…", config_id: "cfg_…" }}
+      submitLabel={submitting ? "Submitting…" : "Run model stage"}
+      disabled={submitting}
+      onSubmit={(payload) => void run(payload)}
     />
-    <input
-      bind:value={configId}
-      placeholder="config_id"
-      aria-label="Config id"
-      spellcheck="false"
-      class="mono"
-    />
-    <button type="submit" disabled={submitting || dataVersion.trim() === "" || configId.trim() === ""}>
-      {submitting ? "Submitting…" : "Run model stage"}
-    </button>
-  </form>
+  </div>
 
   {#if view.error}
     <div class="notice error" role="alert">{view.error}</div>
   {/if}
 
-  {#if view.selected && (view.detail === null || view.detail.kind === "model")}
+  {#if view.selected}
     <section class="detail stack" data-testid="stage-detail">
       <div class="row">
         <button onclick={clearSelection} aria-label="Back to stages">Back</button>
         <h3>Stage detail</h3>
-        {#if view.detail}
-          <span class="mono" title={view.detail.stage_run_id}>{stageShortId(view.detail.stage_run_id)}</span>
-          <span class="badge {stateBadge(view.detail.state)}">{view.detail.state}</span>
-          {#if view.detail.state === "queued" || view.detail.state === "running"}
-            <button data-testid="stage-cancel" onclick={() => void stop()} disabled={busy}>
-              Cancel
-            </button>
+        {#if detail}
+          <span class="mono" title={detail.stage_run_id}>{stageShortId(detail.stage_run_id)}</span>
+          <span class="badge">{detail.state}</span>
+          {#if actionState(detail, "cancel") === "enabled"}
+            <span class="action" data-testid="stage-cancel">
+              <ActionButton
+                record={detail}
+                action="cancel"
+                disabled={busy}
+                onAction={() => void stop()}
+              />
+            </span>
           {/if}
-          <button data-testid="stage-delete" onclick={() => void destroy()} disabled={busy}>
-            Delete
-          </button>
+          <span class="action" data-testid="stage-delete">
+            <ActionButton
+              record={detail}
+              action="delete"
+              disabled={busy}
+              onAction={() => void destroy()}
+            />
+          </span>
         {/if}
       </div>
 
-      {#if view.detailLoading && !view.detail}
+      {#if view.detailLoading && !detail}
         <div class="notice">Loading stage…</div>
-      {:else if !view.detail}
+      {:else if !detail}
         <div class="notice">The stage is unavailable.</div>
       {:else}
-        <p class="muted small">
-          Owner {view.detail.owner}, config {view.detail.config_id}, attempts {view.detail.attempts}.
-          Evidence: false.
-        </p>
-        {#if view.detail.error}
-          <div class="notice error" role="alert">{view.detail.error}</div>
-        {/if}
+        <RecordDetail
+          view={VIEWS.StageRunDetail}
+          value={detail}
+          labels={detailLabels}
+          formatters={detailFormatters}
+        />
 
-        <h4>Input</h4>
-        <table>
-          <tbody>
-            {#if view.detail.input.kind === "data_version"}
-              <tr><th>Data version</th><td class="mono">{view.detail.input.data_version}</td></tr>
-            {:else if view.detail.input.kind === "model_artifact"}
-              <tr><th>Model artifact</th><td class="mono">{view.detail.input.model_artifact_id}</td></tr>
-            {:else}
-              <tr><th>Decisions artifact</th><td class="mono">{view.detail.input.decisions_artifact_id}</td></tr>
-            {/if}
-          </tbody>
-        </table>
-
-        <h4>Provenance</h4>
-        <table>
-          <tbody>
-            <tr><th>Data version</th><td class="mono">{view.detail.provenance.data_version}</td></tr>
-            <tr><th>Config hash</th><td class="mono">{view.detail.provenance.config_hash}</td></tr>
-            <tr><th>Model version</th><td class="mono">{view.detail.provenance.model_version}</td></tr>
-            <tr><th>Image digest</th><td class="mono">{view.detail.provenance.image_digest}</td></tr>
-          </tbody>
-        </table>
-
-        <h4>Artifact</h4>
-        {#if view.detail.artifact === null}
-          <div class="notice">No artifact yet.</div>
-        {:else}
-          <p class="mono small">artifact_id: {view.detail.artifact.artifact_id}</p>
-          <table>
-            <thead>
-              <tr><th>Name</th><th>Bytes</th><th>SHA-256</th><th>Download</th></tr>
-            </thead>
-            <tbody>
-              {#each view.detail.artifact.files as artifact (artifact.name)}
-                <tr>
-                  <td class="mono">{artifact.name}</td>
-                  <td>{artifact.bytes}</td>
-                  <td class="mono" title={artifact.sha256}>{stageShortId(artifact.sha256)}</td>
-                  <td>
-                    <button
-                      data-testid="stage-fetch"
-                      onclick={() => void download(artifact)}
-                      disabled={downloading !== null}
-                      aria-label={`Download ${artifact.name}`}
-                    >
-                      {downloading === artifact.name ? "Checking…" : "Download"}
-                    </button>
-                  </td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
+        {#if detail.artifact !== null && actionState(detail, "fetch") === "enabled"}
+          <h4>Artifact files</h4>
+          <div class="row" data-testid="stage-fetch">
+            {#each detail.artifact.files as artifact (artifact.name)}
+              <ActionButton
+                record={detail}
+                action="fetch"
+                label={downloading === artifact.name
+                  ? "Checking…"
+                  : `Download ${artifact.name}`}
+                disabled={downloading !== null}
+                onAction={() => void download(artifact)}
+              />
+            {/each}
+          </div>
           {#if saved}
             <div class="notice small">{saved} matched the stage record and was saved.</div>
           {/if}
@@ -242,6 +272,8 @@
           <input
             bind:value={timeframe}
             aria-label="Event timeframe"
+            data-field="timeframe"
+            data-value={JSON.stringify(timeframe)}
             class="mono"
             placeholder="5m"
           />
@@ -266,7 +298,11 @@
               <tbody>
                 {#each view.events.events as event, index (index)}
                   <tr>
-                    {#each view.events.columns as column (column)}<td class="mono">{event[column]}</td>{/each}
+                    {#each view.events.columns as column (column)}
+                      <td class="mono" data-field={column} data-value={JSON.stringify(event[column] ?? null)}>
+                        {event[column]}
+                      </td>
+                    {/each}
                   </tr>
                 {/each}
               </tbody>
@@ -278,16 +314,25 @@
               <tr><th>Timeframe (s)</th><th>Bars</th><th>Expected</th><th>Coverage</th></tr>
             </thead>
             <tbody>
-              {#each view.events.coverage as row (row.timeframe_secs)}
+              {#each view.events.coverage as row, index (row.timeframe_secs)}
                 <tr>
-                  <td class="mono">{row.timeframe_secs}</td>
-                  <td>{row.bars ?? "—"}</td>
-                  <td>{row.expected_bars ?? "—"}</td>
-                  <td>{coverageShare(row.coverage_share)}</td>
+                  <td class="mono" data-field={`coverage.${index}.timeframe_secs`} data-value={JSON.stringify(row.timeframe_secs)}>
+                    {row.timeframe_secs}
+                  </td>
+                  <td data-field={`coverage.${index}.bars`} data-value={JSON.stringify(row.bars)}>
+                    {row.bars ?? "—"}
+                  </td>
+                  <td data-field={`coverage.${index}.expected_bars`} data-value={JSON.stringify(row.expected_bars)}>
+                    {row.expected_bars ?? "—"}
+                  </td>
+                  <td data-field={`coverage.${index}.coverage_share`} data-value={JSON.stringify(row.coverage_share)}>
+                    {coverageShare(row.coverage_share)}
+                  </td>
                 </tr>
               {/each}
             </tbody>
           </table>
+          <RawJson value={view.events} label="Raw event view" testId="stage-events-raw" />
         {/if}
       {/if}
     </section>
@@ -296,37 +341,34 @@
   {:else if rows.length === 0}
     <div class="notice">No stage runs. Submit a model stage above.</div>
   {:else}
-    <table data-testid="stage-table" aria-busy={view.loading}>
-      <thead>
-        <tr>
-          <th>Stage</th><th>Kind</th><th>State</th><th>Config</th><th>Submitted (UTC)</th><th>Artifact</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each rows as item (item.stage_run_id)}
-          <tr>
-            <td>
-              <button class="link" onclick={() => void select(item.stage_run_id)} aria-label={`Open ${item.stage_run_id}`}>
-                {stageShortId(item.stage_run_id)}
-              </button>
-            </td>
-            <td>{item.kind}</td>
-            <td><span class="badge {stateBadge(item.state)}">{item.state}</span></td>
-            <td class="mono">{item.config_id}</td>
-            <td class="mono">{item.submitted_at.replace("T", " ")}</td>
-            <td class="mono" title={item.artifact_id ?? "none"}>{item.artifact_id === null ? "none" : stageShortId(item.artifact_id)}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+    <div data-testid="stage-table" aria-busy={view.loading}>
+      <RecordTable
+        view={VIEWS.StageRunSummary}
+        rows={rows}
+        labels={tableLabels}
+        formatters={tableFormatters}
+        rowKey={(row) => (row as StageRow).stage_run_id}
+      >
+        {#snippet actions(row)}
+          {@const item = row as StageRow}
+          <button
+            class="link"
+            aria-label={`Open ${item.stage_run_id}`}
+            onclick={() => void select(item.stage_run_id)}
+          >
+            Open
+          </button>
+        {/snippet}
+      </RecordTable>
+    </div>
   {/if}
 </section>
 
 <style>
   section { max-width: 80rem; gap: 0.8rem; }
-  form { flex-wrap: wrap; }
   table { width: 100%; }
   .scroll { overflow-x: auto; }
+  .action { display: inline-flex; }
   .link {
     background: transparent;
     border: none;

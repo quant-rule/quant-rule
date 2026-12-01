@@ -50,6 +50,13 @@ history is in Git and the pull requests.
   JSON `data-value`, and `screens.ts` binds every command id explicitly so a new
   command fails `svelte-check` until a screen names it. `ActionButton` enables a
   control only from the record's server-owned `allowed_actions`.
+- The workbench, runs, and packs screens render from the generated contract:
+  stage and signal submit forms use `OptionForm`, stage/run/pack/signal records
+  use `RecordTable`/`RecordDetail`, filter bars use the generated list options
+  with the 50-row default, and cancel, delete, fetch, validate, freeze, and
+  retire controls are gated by `allowed_actions`. Decision, event, coverage,
+  portfolio, and record details expose `data-field`/`data-value`, with `RawJson`
+  for run, pack, signal, decision, event, and lineage payloads.
 - Client parity is enforced by one machine-readable client-surface contract and
   a read-only governance checker. The fixture names every command, option,
   gateway route, output, and browser control; the E–H waivers are removed and

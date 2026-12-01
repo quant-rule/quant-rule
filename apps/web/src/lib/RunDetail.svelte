@@ -1,17 +1,23 @@
 <script lang="ts">
   import { errorText } from "./api";
+  import ActionButton from "./ActionButton.svelte";
+  import { actionState } from "./actions";
   import { downloadArtifact, saveArtifact } from "./artifacts";
+  import { VIEWS } from "./generated/contract";
   import { verifyRun } from "./inspect";
   import { fetchRunLineage } from "./lineage";
-  import { bytes, elapsed, isActive, shortId } from "./runs";
+  import RawJson from "./RawJson.svelte";
+  import RecordDetail from "./RecordDetail.svelte";
+  import type { Formatters, Labels } from "./recordView";
+  import { bytes, elapsed, shortId } from "./runs";
   import type {
     ArtifactRef,
     RunDetail,
     RunDigest,
     RunLineage,
-    RunState,
-    StageStatus,
   } from "./types";
+
+  type RunDetailRow = RunDetail & { allowed_actions?: readonly string[] };
 
   let {
     detail,
@@ -25,6 +31,7 @@
     onCancel: (runId: string) => void;
   } = $props();
 
+  const record = $derived(detail as RunDetailRow | null);
   let copied = $state(false);
   let copyError = $state<string | null>(null);
   let verifying = $state(false);
@@ -38,6 +45,62 @@
   let lineageLoaded = $state(false);
   let lineageError = $state<string | null>(null);
   let lineageRunId: string | null = null;
+
+  const detailLabels: Labels = {
+    run_id: "Run",
+    status: "Status",
+    owner: "Owner",
+    stages: "Stages",
+    name: "Stage",
+    state: "State",
+    elapsed_ms: "Elapsed",
+    model_artifact_id: "Frozen model artifact",
+    provenance: "Provenance",
+    "provenance.data_version": "Data version",
+    "provenance.config_hash": "Config hash",
+    "provenance.model_version": "Model identity",
+    "provenance.image_digest": "Image digest",
+    artifacts: "Artifacts",
+    bytes: "Size",
+    sha256: "SHA-256",
+    digest: "Canonical digest",
+    error: "Error",
+    allowed_actions: "Allowed actions",
+  };
+
+  const detailFormatters: Formatters = {
+    run_id: (value) => shortId(String(value)),
+    "provenance.data_version": (value) => shortId(String(value)),
+    "provenance.config_hash": (value) =>
+      value === null || value === undefined ? "unavailable" : shortId(String(value)),
+    model_artifact_id: (value) =>
+      value === null || value === undefined ? "none" : shortId(String(value)),
+    elapsed_ms: (value) => elapsed(value as number | null),
+    bytes: (value) => bytes(Number(value)),
+    sha256: (value) => shortId(String(value)),
+    digest: (value) => (value === null || value === undefined ? "none" : String(value)),
+    error: (value) => (value === null || value === undefined ? "none" : String(value)),
+  };
+
+  const lineageLabels: Labels = {
+    run_id: "Run",
+    references: "References",
+    kind: "Kind",
+    id: "Id",
+    hash: "Hash",
+    pack: "Pack",
+    name: "Name",
+    version: "Version",
+    owner: "Owner",
+    state: "State",
+    recorded_at: "Recorded at",
+  };
+
+  const lineageFormatters: Formatters = {
+    id: (value) => shortId(String(value)),
+    hash: (value) => shortId(String(value)),
+    run_id: (value) => shortId(String(value)),
+  };
 
   // A run record is the run; its lineage is a separate read. A recorded absence
   // is an empty state, so it must not turn the run into an error.
@@ -147,47 +210,23 @@
       downloading = null;
     }
   }
-
-  function statusBadge(status: RunState): string {
-    switch (status) {
-      case "queued":
-        return "warn";
-      case "running":
-        return "ok";
-      case "succeeded":
-        return "ok";
-      case "failed":
-        return "error";
-      case "cancelled":
-        return "";
-    }
-  }
-
-  function stageBadge(status: StageStatus): string {
-    switch (status) {
-      case "done":
-        return "ok";
-      case "failed":
-        return "error";
-      case "running":
-        return "warn";
-      case "pending":
-      case "skipped":
-        return "";
-    }
-  }
-
 </script>
 
 <section class="stack" data-testid="run-status">
   <div class="row">
     <button onclick={onBack} aria-label="Back to runs">Back</button>
     <h2>Run detail</h2>
-    {#if detail}
-      <span class="mono" title={detail.run_id}>{shortId(detail.run_id)}</span>
-      <span class="badge {statusBadge(detail.status)}">{detail.status}</span>
-      {#if isActive(detail.status)}
-        <button onclick={() => onCancel(detail.run_id)}>Cancel</button>
+    {#if record}
+      <span class="mono" title={record.run_id}>{shortId(record.run_id)}</span>
+      <span class="badge">{record.status}</span>
+      {#if actionState(record, "cancel") === "enabled"}
+        <ActionButton
+          record={record}
+          action="cancel"
+          testId="run-cancel"
+          label="Cancel"
+          onAction={() => onCancel(record.run_id)}
+        />
       {/if}
     {/if}
   </div>
@@ -197,63 +236,18 @@
   {:else if !detail}
     <div class="notice">The run is unavailable.</div>
   {:else}
-    <p class="muted small">Owner {detail.owner}</p>
+    <RecordDetail
+      view={VIEWS.RunDetail}
+      value={detail}
+      labels={detailLabels}
+      formatters={detailFormatters}
+    />
 
-    {#if detail.error}
-      <div class="notice error" role="alert">{detail.error}</div>
+    {#if detail.model_artifact_id != null}
+      <div class="row">
+        <span class="badge warn">diagnostic input</span>
+      </div>
     {/if}
-
-    <h3>Stages</h3>
-    <ol class="stages">
-      {#each detail.stages as stage (stage.name)}
-        <li>
-          <span class="mono">{stage.name}</span>
-          <span class="badge {stageBadge(stage.state)}">{stage.state}</span>
-          <span class="muted small">{elapsed(stage.elapsed_ms)}</span>
-        </li>
-      {/each}
-    </ol>
-
-    <h3>Provenance</h3>
-    <table>
-      <tbody>
-        <tr>
-          <th>Data version</th>
-          <td class="mono" title={detail.provenance.data_version}>
-            {shortId(detail.provenance.data_version)}
-          </td>
-        </tr>
-        <tr>
-          <th>Config hash</th>
-          <td class="mono" title={detail.provenance.config_hash ?? "unavailable"}>
-            {detail.provenance.config_hash == null
-              ? "unavailable"
-              : shortId(detail.provenance.config_hash)}
-          </td>
-        </tr>
-        <tr>
-          <th>Model identity</th>
-          <td class="mono">{detail.provenance.model_version}</td>
-        </tr>
-        <tr>
-          <th>Frozen model artifact</th>
-          <td class="mono" title={detail.model_artifact_id ?? "none"}>
-            {detail.model_artifact_id == null
-              ? "none"
-              : shortId(detail.model_artifact_id)}
-            {#if detail.model_artifact_id != null}
-              <span class="badge warn">diagnostic input</span>
-            {/if}
-          </td>
-        </tr>
-        <tr>
-          <th>Image digest</th>
-          <td>
-            <pre class="mono digest">{detail.provenance.image_digest ?? "unavailable"}</pre>
-          </td>
-        </tr>
-      </tbody>
-    </table>
 
     <div class="stack" data-testid="run-lineage">
       <div class="row">
@@ -267,38 +261,18 @@
       {:else if lineage === null}
         <div class="notice">No recorded lineage</div>
       {:else}
-        <p class="muted small">
-          Recorded {lineage.recorded_at}. The set is immutable; a later pack retire
-          does not rewrite what this run cited.
-        </p>
-        <table>
-          <thead>
-            <tr><th>Kind</th><th>Id</th><th>Hash</th><th>Pack</th></tr>
-          </thead>
-          <tbody>
-            {#each lineage.references as reference}
-              <tr>
-                <td>{reference.kind}</td>
-                <td class="mono" title={reference.id}>{shortId(reference.id)}</td>
-                <td class="mono" title={reference.hash}>{shortId(reference.hash)}</td>
-                <td>
-                  {#if reference.pack}
-                    {reference.pack.name} {reference.pack.version}
-                    <span class="badge">{reference.pack.state}</span>
-                  {:else}
-                    none
-                  {/if}
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
+        <RecordDetail
+          view={VIEWS.RunLineage}
+          value={lineage}
+          labels={lineageLabels}
+          formatters={lineageFormatters}
+        />
+        <RawJson value={lineage} label="Raw lineage record" testId="run-lineage-raw" />
       {/if}
     </div>
 
     {#if detail.digest}
       <div class="row">
-        <h3>Canonical digest</h3>
         <button data-testid="run-verify" onclick={() => void verify()} disabled={verifying} aria-label="Verify canonical digest">
           {verifying ? "Verifying…" : "Verify"}
         </button>
@@ -309,7 +283,6 @@
           <span class="notice error small" role="alert">{copyError}</span>
         {/if}
       </div>
-      <pre class="mono digest">{detail.digest}</pre>
       {#if verified}
         <div class="notice small">
           The run record reports <span class="mono">{verified.digest}</span>
@@ -325,52 +298,40 @@
       {/if}
     {/if}
 
-    {#if detail.status !== "failed"}
+    {#if detail.artifacts.length > 0 && actionState(record, "fetch") === "enabled"}
       <div class="row">
-        <h3>Artifacts</h3>
-        <button
-          data-testid="run-fetch-all"
-          onclick={() => void downloadAll()}
-          disabled={downloadingAll || detail.artifacts.length === 0}
-        >
-          {downloadingAll ? "Downloading…" : "Download all"}
-        </button>
+        <h3>Artifact downloads</h3>
+        <ActionButton
+          record={record}
+          action="fetch"
+          testId="run-fetch-all"
+          label={downloadingAll ? "Downloading…" : "Download all"}
+          disabled={downloadingAll}
+          onAction={() => void downloadAll()}
+        />
       </div>
-      {#if detail.artifacts.length === 0}
-        <div class="notice">No artifacts yet.</div>
-      {:else}
-        <table>
-          <thead>
-            <tr><th>Name</th><th>Size</th><th>SHA-256</th><th>Download</th></tr>
-          </thead>
-          <tbody>
-            {#each detail.artifacts as artifact (artifact.name)}
-              <tr>
-                <td class="mono">{artifact.name}</td>
-                <td>{bytes(artifact.bytes)}</td>
-                <td class="mono" title={artifact.sha256}>{shortId(artifact.sha256)}</td>
-                <td>
-                  <button
-                    data-testid="run-fetch"
-                    onclick={() => void download(artifact)}
-                    disabled={downloading !== null}
-                    aria-label={`Download ${artifact.name}`}
-                  >
-                    {downloading === artifact.name ? "Checking…" : "Download"}
-                  </button>
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-        {#if saved}
-          <div class="notice small">{saved} matched the record and was saved.</div>
-        {/if}
-        {#if downloadError}
-          <div class="notice error" role="alert">{downloadError}</div>
-        {/if}
+      <div class="row" data-testid="run-fetch">
+        {#each detail.artifacts as artifact (artifact.name)}
+          <ActionButton
+            record={record}
+            action="fetch"
+            label={downloading === artifact.name
+              ? "Checking…"
+              : `Download ${artifact.name}`}
+            disabled={downloading !== null}
+            onAction={() => void download(artifact)}
+          />
+        {/each}
+      </div>
+      {#if saved}
+        <div class="notice small">{saved} matched the record and was saved.</div>
+      {/if}
+      {#if downloadError}
+        <div class="notice error" role="alert">{downloadError}</div>
       {/if}
     {/if}
+
+    <RawJson value={detail} label="Raw run record" testId="run-raw" />
   {/if}
 </section>
 
@@ -378,29 +339,5 @@
   section {
     max-width: 80rem;
     gap: 0.8rem;
-  }
-
-  .stages {
-    display: grid;
-    gap: 0.35rem;
-    margin: 0;
-    padding-left: 1.2rem;
-  }
-
-  .stages li {
-    display: flex;
-    gap: 0.6rem;
-    align-items: center;
-  }
-
-  .digest {
-    margin: 0;
-    padding: 0.5rem 0.6rem;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    overflow-wrap: anywhere;
-    white-space: pre-wrap;
-    font-size: 0.82rem;
   }
 </style>
