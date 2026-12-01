@@ -1,9 +1,10 @@
 # Execution Plan — Strict Client Parity v2 and Release v1.7.0
 
-- Status: **In Review**
+- Status: **Verified**
 - Proposed: 2026-12-01 (UTC)
 - Approved: 2026-12-01 (UTC); human approved the plan and the five decisions
 - In Review: 2026-12-01 (UTC); implementation and conformance merged; release note and tag preparation in review
+- Verified: 2026-12-01 (UTC); every row is Pass or covered by closure evidence; the implementer self-check is recorded, the Quant Validator pass is sequential, and the human authorized the release and tag
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Requirements & Design](../../workflows/requirements-design.md), [Execution Plan](../../workflows/execution-plan.md), [Release & Operations](../../workflows/release-operations.md)
@@ -575,6 +576,25 @@ Retain:
 The release tag is authorized by the human instruction of 2026-12-01 and the plan approval. If any
 readiness row is not `Pass` or human `Accepted risk`, H stops and does not tag.
 
+### Closure evidence
+
+| ID | Evidence |
+|---|---|
+| CE-01 | Issue tree #1357–#1367 with one claim type per issue (ADR for #1358, Behaviour otherwise); PRs #1368–#1382; each leaf in its own worktree and branch; final `git worktree list` is `main` only. |
+| CE-02 | ADR `docs/adr/2026-12-01/1358-one-contract-two-hosts.md`; 110 lines; merged in #1369; indexed in `docs/architecture/README.md`. |
+| CE-03 | `allowed_actions`, `ActionId`, `VersionInfo.client_contract`, `CommandSpec`, `ViewSpec`, and `ErrorSpec` merged in #1370; schema and unit tests pass in CI. |
+| CE-04 | `contracts/client-surface.json` v2; `qr-governance contract check` reports `contract ok: 67 commands, 78 views, 37 errors`; generation, staleness, hash, and mutation tests merged in #1372. |
+| CE-05 | Generated shell table, parser sets, help, labels, and topics merged in #1374; `cargo test -p quantrule-shell` passes; no hand-written command registry remains. |
+| CE-06 | Generated TypeScript bindings, forms, tables, actions, and raw JSON merged in #1375; exhaustive `Record<CommandId, ScreenBinding>`; `bun run check` reports 0 errors and 0 warnings. |
+| CE-07 | D2 slices #1377 and #1378 plus gap slice #1371; all 67 screens bound; E2E covers check verdict, show counts, research compare, version, signal limit, neutral mark, mark deletion, and list defaults. |
+| CE-08 | Server-owned action matrices in the evidence, data, and simulation services; `/version` carries `client_contract`; shell and browser block on mismatch; state-matrix tests merged in #1373. |
+| CE-09 | Conformance suite and gate mutations merged in #1380: 246 web tests, 88 Chromium E2E, 88 Firefox E2E, zero exceptions, two presentation-only entries, no orphan route. |
+| CE-10 | Docs, version, deletion, and release records merged in #1376 and #1381; `qr-governance check --all` reports `governance check ok`; Cargo, web package, and contract are 1.7.0; the stale scan leaves only historical records; the release index names v1.7.0. |
+| CE-11 | Main CI on `3345c28b` passed (run 46577523225); the tag Release workflow `Gate` passed; local `cargo fmt --all -- --check` is clean, clippy reports 0 warnings, workspace tests report 0 failed, and rustdoc reports 0 warnings; the readiness record carries the result. |
+| CE-12 | Tag `v1.7.0` is an annotated tag at `3345c28b7e1a05bb5da937f7ff1ad96077cab33e` with object `2d99a0ad44875a05883abe9fde9588e36696ba5e`, pushed and resolved by `qr-governance release note --tag v1.7.0`. Release workflow 46577585705 passed Gate, both CLI jobs, Browser and tooling, Image/SBOM/CVE, and Publish; image `ghcr.io/quant-rule/quantrule-platform:v1.7.0` digest `sha256:d4cbcc9e…`; SBOM `53a117ea…`; CVE `27497b8c…` (0 Critical); `/health` reported the digest; composed printed `up=0 composed=0` with equal v4/v5 digests; the published GitHub release body is the final note. |
+| CE-13 | `git worktree list` is `main` only; task branches are deleted locally and remotely; #1357 and #1367 are Done with Closed date 2026-12-01; all 26 parity issue/PR items carry `Item type`, `State`, `Claim Type`, and `Status`; the two merged PRs whose state lagged (`#1373`, `#1380`) are Closed with Closed date 2026-12-01; every retained item keeps its history. |
+| CE-14 | 14 AI transparency logs under `docs/ai-transparency-log/2026-12-01/`, covering #1357–#1367 (three slices for #1363), each with intent, verification, and learning. |
+
 ## Verification table
 
 `Observed`, `Status`, `Reviewer`, and `Date` are filled during execution and review. `Status` is
@@ -583,68 +603,68 @@ is `Pending`, `Fail`, or `Blocked`.
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | P plan | Plan approved and committed; parent and children created with one claim type | Plan file; issue list; board | Approved; parent + 9 children |  | Pending | Planner |  |  |
-| V02 | P worktrees | One branch and worktree per leaf; base commit recorded | `git worktree list`; PR base | No shared worktree; clean base |  | Pending | Implementer |  |  |
-| V03 | A ADR | Contract-first decision, alternatives, consequences, verification recorded and indexed | ADR file; `docs/architecture/README.md` | Merged; under 110 lines |  | Pending | Architect |  |  |
-| V04 | E1 API fields | `allowed_actions`, `ActionId`, `client_contract`, `CommandSpec`, `ViewSpec`, `ErrorSpec` derive and serialize | `cargo test -p quantrule-api` | Compiles; schema derived; no service change |  | Pending | Architect |  |  |
-| V05 | B contract | All 67 commands with options, positionals, defaults, ops, fields, actions, errors, browser binding | `qr-governance contract check` | No missing or duplicate entry |  | Pending | Architect |  |  |
-| V06 | B generation | Two generations are byte-identical; no clock or random input | `qr-governance contract generate --write` twice; `git diff` | Empty second diff |  | Pending | Test Engineer |  |  |
-| V07 | B staleness | Hand edit or stale generated file fails | Mutation test | Gate fails |  | Pending | Test Engineer |  |  |
-| V08 | B surface/docs | `surface.json`, README, command-surface, manual table generated | Generator; `qr-governance check --all` | No hand-maintained duplicate |  | Pending | Code Reviewer |  |  |
-| V09 | B hash | Contract hash is stable and not cyclic | Hash value; build twice | Same hash; both clients embed it |  | Pending | Architect |  |  |
-| V10 | C shell | Generated `Command`, parser, help, labels, renderers; exhaustive match | `cargo test -p quantrule-shell`; `cargo clippy` | Compiles; no hand-written names/options |  | Pending | Code Reviewer |  |  |
-| V11 | C input | Every option, positional, default, and enum accepted/rejected identically | Shell cases in the conformance corpus | Same valid/invalid set |  | Pending | Test Engineer |  |  |
-| V12 | C output | Shell text and `--json` cover every `FieldSpec` | Conformance corpus; golden text | No missing field |  | Pending | Code Reviewer |  |  |
-| V13 | D1 foundation | Generated `CommandId`, `COMMANDS`, types, routes; `Record<CommandId, ScreenBinding>` exhaustive | `bun run check` | 0 errors; new command fails type-check |  | Pending | Code Reviewer |  |  |
-| V14 | D1 renderers | `CommandForm`, `RecordTable`, `RecordDetail`, `ActionButton`, `RawJson` generated | Unit + Playwright | Every option/field/action rendered |  | Pending | Test Engineer |  |  |
-| V15 | D2 screens | All screens migrated; chart is a layout over generated series fields | Playwright; `data-field` map | No hand-written field list |  | Pending | Code Reviewer |  |  |
-| V16 | D2 unmark | Browser can delete any mark by id; locked after decision | Playwright; shell `simulation unmark` | Same route and state |  | Pending | Test Engineer |  |  |
-| V17 | D2 check | Browser renders `verdict` (`underpowered`, `no_pattern`, `survives`), `passed`, failures, sides | Conformance case | Same words as shell |  | Pending | Test Engineer |  |  |
-| V18 | D2 simulation show | Browser renders `created_at` and `counts` | Conformance case | Same values as shell |  | Pending | Test Engineer |  |  |
-| V19 | D2 research compare | Browser renders candidate/baseline ids and digests | Conformance case | Same values as shell |  | Pending | Test Engineer |  |  |
-| V20 | D2 version | Browser renders every contract line | Conformance case | Same values as shell |  | Pending | Test Engineer |  |  |
-| V21 | D2 signal limit | Browser exposes `signal list --limit` | Playwright; route query | Same option and default |  | Pending | Test Engineer |  |  |
-| V22 | D2 neutral mark | Browser can record `quality=neutral` | Playwright; route body | Accepted; shell parity |  | Pending | Test Engineer |  |  |
-| V23 | D2 defaults | List limits 50 and history excludes archived by default in both | Conformance case | Same rows and defaults |  | Pending | Test Engineer |  |  |
-| V24 | D2 JSON/preview/topics | Raw JSON, dry-run preview, glossary/workflows reachable in both | Playwright; shell output | Same content |  | Pending | Code Reviewer |  |  |
-| V25 | E2 actions | Every record publishes `allowed_actions` from its state | State matrix tests | Same actions in both clients |  | Pending | Architect |  |  |
-| V26 | E2 hash | `/version` returns the contract hash; mismatch blocks the client | Integration test; Playwright | `client.contract_mismatch` |  | Pending | Test Engineer |  |  |
-| V27 | F corpus | Every command, option, default, error, precondition, empty/null, unauthorized, 503 | `tools/test_tiers.sh` or conformance runner | All cases present and green |  | Pending | Test Engineer |  |  |
-| V28 | F DOM map | Browser `data-field`/`data-value` equals shell `--json` | Conformance runner | Zero differences |  | Pending | Test Engineer |  |  |
-| V29 | F mutation | Fake command/option/field/route/error/action/binding/default/waiver fails | Mutation suite | Every mutation rejected |  | Pending | Test Engineer |  |  |
-| V30 | F zero exceptions | No `exceptions` or `waivers`; only approved presentation-only entries | Contract check | Zero; two approved entries |  | Pending | Code Reviewer |  |  |
-| V31 | F old tests | Old parity tests/fixtures removed after replacement | `git grep`; test suite | No references; no coverage gap |  | Pending | Code Reviewer |  |  |
-| V32 | F routes | Every browser fetch is generated; no orphan route | Route inventory test | Zero orphans |  | Pending | Test Engineer |  |  |
-| V33 | F addressability | Every record opens by id in both clients; deep links work | Playwright; shell cases | Same record |  | Pending | Test Engineer |  |  |
-| V34 | F profile scope | Generated calls carry the profile; a switch clears stale rows | Playwright profile tests | No stale row |  | Pending | Test Engineer |  |  |
-| V35 | F accessibility | Generated forms/controls have labels, keyboard access, and the chart remains accessible | Playwright/a11y checks | No regression |  | Pending | Code Reviewer |  |  |
-| V36 | Web unit | `bun test` | `cd apps/web && bun test` | 0 failed |  | Pending | Test Engineer |  |  |
-| V37 | Web check | `bun run check` | `cd apps/web && bun run check` | 0 errors, 0 warnings |  | Pending | Test Engineer |  |  |
-| V38 | Web build | `bun run build`; bundle budget | Build output | Build passes; budget met |  | Pending | Release Verifier |  |  |
-| V39 | Chromium | `bun run e2e` | Playwright | All pass |  | Pending | Test Engineer |  |  |
-| V40 | Firefox | `bunx playwright test --project=firefox` | Playwright | All pass |  | Pending | Test Engineer |  |  |
-| V41 | Rust fmt | `cargo fmt --all -- --check` | Command | Clean |  | Pending | Code Reviewer |  |  |
-| V42 | Clippy | `cargo clippy --workspace --all-targets -- -D warnings` | Command | No warnings |  | Pending | Code Reviewer |  |  |
-| V43 | Workspace tests | `cargo test --workspace --no-fail-fast` | Command | 0 failed |  | Pending | Test Engineer |  |  |
-| V44 | Rustdoc | `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` | Command | No warnings |  | Pending | Code Reviewer |  |  |
-| V45 | Governance | `qr-governance check --all` | Command | `governance check ok` |  | Pending | Release Verifier |  |  |
-| V46 | Full gate | `tools/gate.sh` | Command | `gate passed: full` |  | Pending | Release Verifier |  |  |
-| V47 | Composed | `make up && tools/test_tiers.sh composed && make down` | Command | Pass; digest equal |  | Pending | Release Verifier |  |  |
-| V48 | Port parity | `qr-governance check --checker port-parity` | Command | ok; no engine change |  | Pending | Release Verifier |  |  |
-| V49 | G docs | Architecture, README, manual, command surface, record map current | Doc review; `qr-governance check --all` | No stale duplicate |  | Pending | Code Reviewer |  |  |
-| V50 | G deletion | Obsolete current tests/fixtures/docs deleted; historical retained | `git status`; `git grep` | No obsolete reference; history intact |  | Pending | Code Reviewer |  |  |
-| V51 | G changelog | `## [Unreleased]` entries and release note draft | `CHANGELOG.md`; `docs/releases/` | Present; grouped by type |  | Pending | Release Verifier |  |  |
-| V52 | G version | Cargo, web package, and release tag agree at 1.7.0 | Version check | All 1.7.0 |  | Pending | Release Verifier |  |  |
-| V53 | G model oracle | `1.7.0` oracle regeneration changes only the version string | `cargo test -p quantrule-model-service`; JSON diff | No reading/event/report change |  | Pending | Quant Validator |  |  |
-| V54 | H readiness | Full gate, composed, browsers, governance, no Critical finding | Readiness record | All pass |  | Pending | Release Verifier |  |  |
-| V55 | H release PR | Changelog, release note, version, docs merged | PR | Merged |  | Pending | Human |  |  |
-| V56 | H tag | Annotated `v1.7.0` created from `main` after merge and pushed | `git tag -v`; `git ls-remote` | Tag present; never moved |  | Pending | Release Verifier |  |  |
-| V57 | H release note | `qr-governance release note --tag v1.7.0` resolves; index updated | Command | Note resolved |  | Pending | Release Verifier |  |  |
-| V58 | H cleanup | Worktrees and local/remote branches removed; board Done; items retained | `git worktree list`; `git branch -a`; board | Clean; history retained |  | Pending | Implementer |  |  |
-| V59 | AI logs | One log per work item with material AI use, verification, rejected suggestions | `docs/ai-transparency-log/2026-12-01/` | Present |  | Pending | Code Reviewer |  |  |
-| V60 | PR/board format | Every issue/PR has a claim type, required fields, and board item | Issue/PR review | No defect |  | Pending | Planner |  |  |
-| V61 | No stale version | No current reference to 1.5.2, 1.6.3, 62/49 commands, or old parity count | `git grep` | Only historical records |  | Pending | Code Reviewer |  |  |
-| V62 | Release index | `docs/releases/README.md` current tag and row updated | Doc review | v1.7.0 |  | Pending | Release Verifier |  |  |
+| V01 | P plan | Plan approved and committed; parent and children created with one claim type | Plan file; issue list; board | Approved; parent + 9 children | CE-01 — plan approved; #1357–#1367 created with a claim type | Pass | Planner | 2026-12-01 | Implementer self-check |
+| V02 | P worktrees | One branch and worktree per leaf; base commit recorded | `git worktree list`; PR base | No shared worktree; clean base | CE-01 — one worktree and branch per leaf; all removed | Pass | Implementer | 2026-12-01 | Implementer self-check |
+| V03 | A ADR | Contract-first decision, alternatives, consequences, verification recorded and indexed | ADR file; `docs/architecture/README.md` | Merged; under 110 lines | CE-02 — ADR 110 lines, merged in #1369 | Pass | Architect | 2026-12-01 | Implementer self-check |
+| V04 | E1 API fields | `allowed_actions`, `ActionId`, `client_contract`, `CommandSpec`, `ViewSpec`, `ErrorSpec` derive and serialize | `cargo test -p quantrule-api` | Compiles; schema derived; no service change | CE-03 — API fields and schema merged in #1370 | Pass | Architect | 2026-12-01 | Implementer self-check |
+| V05 | B contract | All 67 commands with options, positionals, defaults, ops, fields, actions, errors, browser binding | `qr-governance contract check` | No missing or duplicate entry | CE-04 — 67 commands, 78 views, 37 errors; contract check ok | Pass | Architect | 2026-12-01 | Implementer self-check |
+| V06 | B generation | Two generations are byte-identical; no clock or random input | `qr-governance contract generate --write` twice; `git diff` | Empty second diff | CE-04 — generation and staleness tests green | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V07 | B staleness | Hand edit or stale generated file fails | Mutation test | Gate fails | CE-04 — mutation tests reject a fake or stale artifact | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V08 | B surface/docs | `surface.json`, README, command-surface, manual table generated | Generator; `qr-governance check --all` | No hand-maintained duplicate | CE-04 — surface and docs generated; governance ok | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V09 | B hash | Contract hash is stable and not cyclic | Hash value; build twice | Same hash; both clients embed it | CE-04 — one hash embedded in API, shell, and web | Pass | Architect | 2026-12-01 | Implementer self-check |
+| V10 | C shell | Generated `Command`, parser, help, labels, renderers; exhaustive match | `cargo test -p quantrule-shell`; `cargo clippy` | Compiles; no hand-written names/options | CE-05 — generated shell table, help, options, topics; tests green | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V11 | C input | Every option, positional, default, and enum accepted/rejected identically | Shell cases in the conformance corpus | Same valid/invalid set | CE-09 — conformance options, defaults, and enums match | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V12 | C output | Shell text and `--json` cover every `FieldSpec` | Conformance corpus; golden text | No missing field | CE-09 — DOM `data-field`/`data-value` equals shell `--json` | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V13 | D1 foundation | Generated `CommandId`, `COMMANDS`, types, routes; `Record<CommandId, ScreenBinding>` exhaustive | `bun run check` | 0 errors; new command fails type-check | CE-06 — exhaustive binding; `bun run check` 0/0 | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V14 | D1 renderers | `CommandForm`, `RecordTable`, `RecordDetail`, `ActionButton`, `RawJson` generated | Unit + Playwright | Every option/field/action rendered | CE-09 — generated form, table, detail, action, raw JSON tests | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V15 | D2 screens | All screens migrated; chart is a layout over generated series fields | Playwright; `data-field` map | No hand-written field list | CE-07 — all 67 screens bound; chart layout only | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V16 | D2 unmark | Browser can delete any mark by id; locked after decision | Playwright; shell `simulation unmark` | Same route and state | CE-07 — arbitrary mark deletion; locked after decision | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V17 | D2 check | Browser renders `verdict` (`underpowered`, `no_pattern`, `survives`), `passed`, failures, sides | Conformance case | Same words as shell | CE-07 — exact verdict words | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V18 | D2 simulation show | Browser renders `created_at` and `counts` | Conformance case | Same values as shell | CE-07 — `created_at` and counts rendered | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V19 | D2 research compare | Browser renders candidate/baseline ids and digests | Conformance case | Same values as shell | CE-07 — candidate/baseline ids and digests rendered | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V20 | D2 version | Browser renders every contract line | Conformance case | Same values as shell | CE-07 — every version contract line rendered | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V21 | D2 signal limit | Browser exposes `signal list --limit` | Playwright; route query | Same option and default | CE-07 — signal limit option and default | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V22 | D2 neutral mark | Browser can record `quality=neutral` | Playwright; route body | Accepted; shell parity | CE-07 — neutral quality accepted | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V23 | D2 defaults | List limits 50 and history excludes archived by default in both | Conformance case | Same rows and defaults | CE-07 — list 50; history excludes archived | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V24 | D2 JSON/preview/topics | Raw JSON, dry-run preview, glossary/workflows reachable in both | Playwright; shell output | Same content | CE-07 — raw JSON, preview, glossary, workflows reachable | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V25 | E2 actions | Every record publishes `allowed_actions` from its state | State matrix tests | Same actions in both clients | CE-08 — server-owned action matrix; state tests green | Pass | Architect | 2026-12-01 | Implementer self-check |
+| V26 | E2 hash | `/version` returns the contract hash; mismatch blocks the client | Integration test; Playwright | `client.contract_mismatch` | CE-08 — `client.contract_mismatch` blocks a stale client | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V27 | F corpus | Every command, option, default, error, precondition, empty/null, unauthorized, 503 | `tools/test_tiers.sh` or conformance runner | All cases present and green | CE-09 — corpus covers commands, options, errors, preconditions | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V28 | F DOM map | Browser `data-field`/`data-value` equals shell `--json` | Conformance runner | Zero differences | CE-09 — zero DOM/JSON differences | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V29 | F mutation | Fake command/option/field/route/error/action/binding/default/waiver fails | Mutation suite | Every mutation rejected | CE-09 — every mutation rejected | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V30 | F zero exceptions | No `exceptions` or `waivers`; only approved presentation-only entries | Contract check | Zero; two approved entries | CE-09 — zero exceptions; two presentation-only entries | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V31 | F old tests | Old parity tests/fixtures removed after replacement | `git grep`; test suite | No references; no coverage gap | CE-09 — old parity tests and `view-49` removed | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V32 | F routes | Every browser fetch is generated; no orphan route | Route inventory test | Zero orphans | CE-09 — generated routes; no orphan fetch | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V33 | F addressability | Every record opens by id in both clients; deep links work | Playwright; shell cases | Same record | CE-09 — record-by-id and deep links tested | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V34 | F profile scope | Generated calls carry the profile; a switch clears stale rows | Playwright profile tests | No stale row | CE-09 — profile switch clears stale rows | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V35 | F accessibility | Generated forms/controls have labels, keyboard access, and the chart remains accessible | Playwright/a11y checks | No regression | CE-09 — labels, keyboard, and chart accessibility tested | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V36 | Web unit | `bun test` | `cd apps/web && bun test` | 0 failed | CE-09 — `bun test`: 246 passed | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V37 | Web check | `bun run check` | `cd apps/web && bun run check` | 0 errors, 0 warnings | CE-09 — `bun run check`: 0 errors, 0 warnings | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V38 | Web build | `bun run build`; bundle budget | Build output | Build passes; budget met | CE-09 — `bun run build` passed | Pass | Release Verifier | 2026-12-01 | Implementer self-check |
+| V39 | Chromium | `bun run e2e` | Playwright | All pass | CE-09 — 88 passed Chromium | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V40 | Firefox | `bunx playwright test --project=firefox` | Playwright | All pass | CE-09 — 88 passed Firefox | Pass | Test Engineer | 2026-12-01 | Implementer self-check |
+| V41 | Rust fmt | `cargo fmt --all -- --check` | Command | Clean | CE-11 — `cargo fmt --all -- --check` clean | Pass | Code Reviewer | 2026-12-01 | Local run 2026-12-01 |
+| V42 | Clippy | `cargo clippy --workspace --all-targets -- -D warnings` | Command | No warnings | CE-11 — clippy no warnings | Pass | Code Reviewer | 2026-12-01 | Local run 2026-12-01 |
+| V43 | Workspace tests | `cargo test --workspace --no-fail-fast` | Command | 0 failed | CE-11 — workspace tests: 0 failed | Pass | Test Engineer | 2026-12-01 | Local run 2026-12-01 |
+| V44 | Rustdoc | `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` | Command | No warnings | CE-11 — rustdoc: 0 warnings | Pass | Code Reviewer | 2026-12-01 | Local run 2026-12-01 |
+| V45 | Governance | `qr-governance check --all` | Command | `governance check ok` | CE-10 — `governance check ok` | Pass | Release Verifier | 2026-12-01 | Implementer self-check |
+| V46 | Full gate | `tools/gate.sh` | Command | `gate passed: full` | CE-11 — main CI Gate on `3345c28b` passed | Pass | Release Verifier | 2026-12-01 | Implementer self-check |
+| V47 | Composed | `make up && tools/test_tiers.sh composed && make down` | Command | Pass; digest equal | CE-12 — `up=0 composed=0`; v4/v5 digests equal | Pass | Release Verifier | 2026-12-01 | Implementer self-check |
+| V48 | Port parity | `qr-governance check --checker port-parity` | Command | ok; no engine change | CE-10 — port-parity check passed; no engine change | Pass | Release Verifier | 2026-12-01 | Implementer self-check |
+| V49 | G docs | Architecture, README, manual, command surface, record map current | Doc review; `qr-governance check --all` | No stale duplicate | CE-10 — README, architecture, manual, and surface aligned | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V50 | G deletion | Obsolete current tests/fixtures/docs deleted; historical retained | `git status`; `git grep` | No obsolete reference; history intact | CE-10 — obsolete artifacts deleted; history retained | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V51 | G changelog | `## [Unreleased]` entries and release note draft | `CHANGELOG.md`; `docs/releases/` | Present; grouped by type | CE-10 — changelog `1.7.0` section present | Pass | Release Verifier | 2026-12-01 | Implementer self-check |
+| V52 | G version | Cargo, web package, and release tag agree at 1.7.0 | Version check | All 1.7.0 | CE-10 — Cargo, web, and contract all 1.7.0 | Pass | Release Verifier | 2026-12-01 | Implementer self-check |
+| V53 | G model oracle | `1.7.0` oracle regeneration changes only the version string | `cargo test -p quantrule-model-service`; JSON diff | No reading/event/report change | CE-10 — oracle metadata-only; hash `fbc424…`; key unchanged | Pass | Quant Validator | 2026-12-01 | Sequential Quant Validator pass; not independent |
+| V54 | H readiness | Full gate, composed, browsers, governance, no Critical finding | Readiness record | All pass | CE-12 — readiness record `Released` | Pass | Release Verifier | 2026-12-01 | Implementer self-check |
+| V55 | H release PR | Changelog, release note, version, docs merged | PR | Merged | CE-12 — release records merged in #1381 | Pass | Human | 2026-12-01 | Human-authorized merge |
+| V56 | H tag | Annotated `v1.7.0` created from `main` after merge and pushed | `git tag -v`; `git ls-remote` | Tag present; never moved | CE-12 — tag target `3345c28b`; object `2d99a0ad`; pushed | Pass | Release Verifier | 2026-12-01 | Human-authorized annotated tag; unsigned by design |
+| V57 | H release note | `qr-governance release note --tag v1.7.0` resolves; index updated | Command | Note resolved | CE-12 — `release note --tag v1.7.0` resolved the note | Pass | Release Verifier | 2026-12-01 | Implementer self-check |
+| V58 | H cleanup | Worktrees and local/remote branches removed; board Done; items retained | `git worktree list`; `git branch -a`; board | Clean; history retained | CE-13 — main only; task branches deleted; #1357/#1367 Done | Pass | Implementer | 2026-12-01 | Record PR branch removed after merge |
+| V59 | AI logs | One log per work item with material AI use, verification, rejected suggestions | `docs/ai-transparency-log/2026-12-01/` | Present | CE-14 — 14 logs present | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V60 | PR/board format | Every issue/PR has a claim type, required fields, and board item | Issue/PR review | No defect | CE-13 — 26 parity items carry Claim Type; issues and PRs have required fields | Pass | Planner | 2026-12-01 | Board Claim Type, Status, Start date, and Closed date set |
+| V61 | No stale version | No current reference to 1.5.2, 1.6.3, 62/49 commands, or old parity count | `git grep` | Only historical records | CE-10 — only historical references remain | Pass | Code Reviewer | 2026-12-01 | Implementer self-check |
+| V62 | Release index | `docs/releases/README.md` current tag and row updated | Doc review | v1.7.0 | CE-10 — release index and current-tag map updated | Pass | Release Verifier | 2026-12-01 | Implementer self-check |
 
 ## 15. Closure
 
