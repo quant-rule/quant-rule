@@ -1,57 +1,62 @@
 {
-  "schema": "quantrule.client-surface/v1",
   "commands": [
     {
+      "browser": {
+        "component": "ConnectionPanel.svelte",
+        "control": "Health report and service table",
+        "section": "connection",
+        "test_id": "health-report"
+      },
+      "exceptions": [],
       "name": "health",
-      "usage": "health",
       "options": [],
       "output": "api version, aggregate state, queue depth, worker count, image digest, and one line per service",
       "routes": [
         "GET /health"
       ],
-      "browser": {
-        "section": "connection",
-        "control": "Health report and service table",
-        "component": "ConnectionPanel.svelte",
-        "test_id": "health-report"
-      },
-      "exceptions": []
+      "usage": "health"
     },
     {
+      "browser": {
+        "component": "DatasetsPanel.svelte",
+        "control": "Dataset table",
+        "section": "datasets",
+        "test_id": "dataset-table"
+      },
+      "exceptions": [],
       "name": "dataset list",
-      "usage": "dataset list",
       "options": [],
       "output": "one line per dataset: data_version, name, candles, first_bar, last_bar, bytes",
       "routes": [
         "GET /catalog/datasets"
       ],
-      "browser": {
-        "section": "datasets",
-        "control": "Dataset table",
-        "component": "DatasetsPanel.svelte",
-        "test_id": "dataset-table"
-      },
-      "exceptions": []
+      "usage": "dataset list"
     },
     {
+      "browser": {
+        "component": "DatasetsPanel.svelte",
+        "control": "Dataset record detail",
+        "section": "datasets",
+        "test_id": "dataset-detail"
+      },
+      "exceptions": [],
       "name": "dataset show",
-      "usage": "dataset show <data_version>",
       "options": [],
       "output": "data_version, name, coverage, bytes, object_key, sha256, quality, created_at",
       "routes": [
         "GET /catalog/datasets/{data_version}"
       ],
-      "browser": {
-        "section": "datasets",
-        "control": "Dataset record detail",
-        "component": "DatasetsPanel.svelte",
-        "test_id": "dataset-detail"
-      },
-      "exceptions": []
+      "usage": "dataset show <data_version>"
     },
     {
+      "browser": {
+        "component": "DatasetsPanel.svelte",
+        "control": "Upload form",
+        "section": "datasets",
+        "test_id": "dataset-upload"
+      },
+      "exceptions": [],
       "name": "dataset upload",
-      "usage": "dataset upload <csv-path> [--name <name>] [--tolerant]",
       "options": [
         "name",
         "tolerant"
@@ -61,49 +66,49 @@
         "POST /catalog/datasets",
         "POST /catalog/datasets/tolerant"
       ],
-      "browser": {
-        "section": "datasets",
-        "control": "Upload form",
-        "component": "DatasetsPanel.svelte",
-        "test_id": "dataset-upload"
-      },
-      "exceptions": []
+      "usage": "dataset upload <csv-path> [--name <name>] [--tolerant]"
     },
     {
+      "browser": {
+        "component": "ConfigsPanel.svelte",
+        "control": "Config table",
+        "section": "configs",
+        "test_id": "config-table"
+      },
+      "exceptions": [],
       "name": "config list",
-      "usage": "config list",
       "options": [],
       "output": "one line per config: config_id, name, origin, validity, hash",
       "routes": [
         "GET /catalog/configs"
       ],
-      "browser": {
-        "section": "configs",
-        "control": "Config table",
-        "component": "ConfigsPanel.svelte",
-        "test_id": "config-table"
-      },
-      "exceptions": []
+      "usage": "config list"
     },
     {
+      "browser": {
+        "component": "ConfigsPanel.svelte",
+        "control": "Config record detail",
+        "section": "configs",
+        "test_id": "config-detail"
+      },
+      "exceptions": [],
       "name": "config show",
-      "usage": "config show <config_id>",
       "options": [],
       "output": "config_id, name, origin, valid, message, config_hash",
       "routes": [
-        "GET /catalog/configs/{config_id}"
+        "GET /catalog/configs"
       ],
-      "browser": {
-        "section": "configs",
-        "control": "Config record detail",
-        "component": "ConfigsPanel.svelte",
-        "test_id": "config-detail"
-      },
-      "exceptions": []
+      "usage": "config show <config_id>"
     },
     {
+      "browser": {
+        "component": "ConfigsPanel.svelte",
+        "control": "Submit action",
+        "section": "configs",
+        "test_id": "run-submit"
+      },
+      "exceptions": [],
       "name": "run submit",
-      "usage": "run submit <data_version> <config_id> [--model-artifact <id>]",
       "options": [
         "model-artifact"
       ],
@@ -111,33 +116,33 @@
       "routes": [
         "POST /runs"
       ],
-      "browser": {
-        "section": "configs",
-        "control": "Submit action",
-        "component": "ConfigsPanel.svelte",
-        "test_id": "run-submit"
-      },
-      "exceptions": []
+      "usage": "run submit <data_version> <config_id> [--model-artifact <id>]"
     },
     {
+      "browser": {
+        "component": "RunDetail.svelte",
+        "control": "Run detail view",
+        "section": "runs",
+        "test_id": "run-status"
+      },
+      "exceptions": [],
       "name": "run status",
-      "usage": "run status <run_id>",
       "options": [],
       "output": "run identity, optional frozen model artifact reference, stage lines, artifact lines, canonical digest, error",
       "routes": [
         "GET /runs/{run_id}"
       ],
-      "browser": {
-        "section": "runs",
-        "control": "Run detail view",
-        "component": "RunDetail.svelte",
-        "test_id": "run-status"
-      },
-      "exceptions": []
+      "usage": "run status <run_id>"
     },
     {
+      "browser": {
+        "component": "RunsPanel.svelte",
+        "control": "Runs table",
+        "section": "runs",
+        "test_id": "run-table"
+      },
+      "exceptions": [],
       "name": "run list",
-      "usage": "run list [--status <state>] [--limit <n>]",
       "options": [
         "status",
         "limit"
@@ -146,98 +151,98 @@
       "routes": [
         "GET /runs"
       ],
-      "browser": {
-        "section": "runs",
-        "control": "Runs table",
-        "component": "RunsPanel.svelte",
-        "test_id": "run-table"
-      },
-      "exceptions": []
+      "usage": "run list [--status <state>] [--limit <n>]"
     },
     {
+      "browser": {
+        "component": "RunDetail.svelte",
+        "control": "Verified artifact download",
+        "section": "runs",
+        "test_id": "run-fetch"
+      },
+      "exceptions": [],
       "name": "run fetch",
-      "usage": "run fetch <run_id> <directory>",
       "options": [],
       "output": "the run id, the target directory, and one line per artifact",
       "routes": [
         "GET /runs/{run_id}",
         "GET /runs/{run_id}/artifacts/{name}"
       ],
-      "browser": {
-        "section": "runs",
-        "control": "Verified artifact download",
-        "component": "RunDetail.svelte",
-        "test_id": "run-fetch"
-      },
-      "exceptions": []
+      "usage": "run fetch <run_id> <directory>"
     },
     {
+      "browser": {
+        "component": "RunsPanel.svelte",
+        "control": "Cancel action",
+        "section": "runs",
+        "test_id": "run-cancel"
+      },
+      "exceptions": [],
       "name": "run cancel",
-      "usage": "run cancel <run_id>",
       "options": [],
       "output": "the run detail after the transition",
       "routes": [
         "POST /runs/{run_id}/cancel"
       ],
-      "browser": {
-        "section": "runs",
-        "control": "Cancel action",
-        "component": "RunsPanel.svelte",
-        "test_id": "run-cancel"
-      },
-      "exceptions": []
+      "usage": "run cancel <run_id>"
     },
     {
+      "browser": {
+        "component": "ModelStagePanel.svelte",
+        "control": "Model stage submit form",
+        "section": "workbench",
+        "test_id": "stage-submit"
+      },
+      "exceptions": [],
       "name": "stage run model",
-      "usage": "stage run model <data_version> <config_id>",
       "options": [],
       "output": "stage_run_id, state, created",
       "routes": [
         "POST /stages/model/runs"
       ],
-      "browser": {
-        "section": "workbench",
-        "control": "Model stage submit form",
-        "component": "ModelStagePanel.svelte",
-        "test_id": "stage-submit"
-      },
-      "exceptions": []
+      "usage": "stage run model <data_version> <config_id>"
     },
     {
+      "browser": {
+        "component": "StrategyStagePanel.svelte",
+        "control": "Strategy stage submit form",
+        "section": "workbench",
+        "test_id": "strategy-submit"
+      },
+      "exceptions": [],
       "name": "stage run strategy",
-      "usage": "stage run strategy <model_artifact_id> <config_id>",
       "options": [],
       "output": "stage_run_id, state, created",
       "routes": [
         "POST /stages/strategy/runs"
       ],
-      "browser": {
-        "section": "workbench",
-        "control": "Strategy stage submit form",
-        "component": "StrategyStagePanel.svelte",
-        "test_id": "strategy-submit"
-      },
-      "exceptions": []
+      "usage": "stage run strategy <model_artifact_id> <config_id>"
     },
     {
+      "browser": {
+        "component": "PortfolioStagePanel.svelte",
+        "control": "Portfolio stage submit form",
+        "section": "workbench",
+        "test_id": "portfolio-submit"
+      },
+      "exceptions": [],
       "name": "stage run portfolio",
-      "usage": "stage run portfolio <decisions_artifact_id> <config_id>",
       "options": [],
       "output": "stage_run_id, state, created",
       "routes": [
         "POST /stages/portfolio/runs"
       ],
-      "browser": {
-        "section": "workbench",
-        "control": "Portfolio stage submit form",
-        "component": "PortfolioStagePanel.svelte",
-        "test_id": "portfolio-submit"
-      },
-      "exceptions": []
+      "usage": "stage run portfolio <decisions_artifact_id> <config_id>"
     },
     {
+      "browser": {
+        "component": "StrategyStagePanel.svelte",
+        "control": "Strategy decision explain control",
+        "section": "workbench",
+        "test_id": "strategy-explain"
+      },
+      "exceptions": [],
       "name": "stage explain",
-      "usage": "stage explain <stage_run_id> --bar <n>",
       "options": [
         "bar"
       ],
@@ -246,17 +251,17 @@
         "GET /stages/runs/{stage_run_id}",
         "GET /stages/runs/{stage_run_id}/artifacts/decisions.ndjson"
       ],
-      "browser": {
-        "section": "workbench",
-        "control": "Strategy decision explain control",
-        "component": "StrategyStagePanel.svelte",
-        "test_id": "strategy-explain"
-      },
-      "exceptions": []
+      "usage": "stage explain <stage_run_id> --bar <n>"
     },
     {
+      "browser": {
+        "component": "ModelStagePanel.svelte",
+        "control": "Stage table",
+        "section": "workbench",
+        "test_id": "stage-table"
+      },
+      "exceptions": [],
       "name": "stage list",
-      "usage": "stage list [--kind model|strategy|portfolio] [--status <state>] [--limit <n>]",
       "options": [
         "kind",
         "status",
@@ -266,33 +271,33 @@
       "routes": [
         "GET /stages/runs"
       ],
-      "browser": {
-        "section": "workbench",
-        "control": "Stage table",
-        "component": "ModelStagePanel.svelte",
-        "test_id": "stage-table"
-      },
-      "exceptions": []
+      "usage": "stage list [--kind model|strategy|portfolio] [--status <state>] [--limit <n>]"
     },
     {
+      "browser": {
+        "component": "ModelStagePanel.svelte",
+        "control": "Stage detail view",
+        "section": "workbench",
+        "test_id": "stage-detail"
+      },
+      "exceptions": [],
       "name": "stage show",
-      "usage": "stage show <stage_run_id>",
       "options": [],
       "output": "identity, state, owner, config, input, provenance, attempts, error, artifact files",
       "routes": [
         "GET /stages/runs/{stage_run_id}"
       ],
-      "browser": {
-        "section": "workbench",
-        "control": "Stage detail view",
-        "component": "ModelStagePanel.svelte",
-        "test_id": "stage-detail"
-      },
-      "exceptions": []
+      "usage": "stage show <stage_run_id>"
     },
     {
+      "browser": {
+        "component": "ModelStagePanel.svelte",
+        "control": "Event table and coverage",
+        "section": "workbench",
+        "test_id": "stage-events"
+      },
+      "exceptions": [],
       "name": "stage events",
-      "usage": "stage events <stage_run_id> --timeframe <tf>",
       "options": [
         "timeframe"
       ],
@@ -302,66 +307,66 @@
         "GET /stages/runs/{stage_run_id}/artifacts/events.csv",
         "GET /stages/runs/{stage_run_id}/artifacts/report.json"
       ],
-      "browser": {
-        "section": "workbench",
-        "control": "Event table and coverage",
-        "component": "ModelStagePanel.svelte",
-        "test_id": "stage-events"
-      },
-      "exceptions": []
+      "usage": "stage events <stage_run_id> --timeframe <tf>"
     },
     {
+      "browser": {
+        "component": "ModelStagePanel.svelte",
+        "control": "Verified artifact download",
+        "section": "workbench",
+        "test_id": "stage-fetch"
+      },
+      "exceptions": [],
       "name": "stage fetch",
-      "usage": "stage fetch <stage_run_id> <directory>",
       "options": [],
       "output": "the stage id, the target directory, and one line per artifact",
       "routes": [
         "GET /stages/runs/{stage_run_id}",
         "GET /stages/runs/{stage_run_id}/artifacts/{name}"
       ],
-      "browser": {
-        "section": "workbench",
-        "control": "Verified artifact download",
-        "component": "ModelStagePanel.svelte",
-        "test_id": "stage-fetch"
-      },
-      "exceptions": []
+      "usage": "stage fetch <stage_run_id> <directory>"
     },
     {
+      "browser": {
+        "component": "ModelStagePanel.svelte",
+        "control": "Cancel action",
+        "section": "workbench",
+        "test_id": "stage-cancel"
+      },
+      "exceptions": [],
       "name": "stage cancel",
-      "usage": "stage cancel <stage_run_id>",
       "options": [],
       "output": "the stage detail after the transition",
       "routes": [
         "POST /stages/runs/{stage_run_id}/cancel"
       ],
-      "browser": {
-        "section": "workbench",
-        "control": "Cancel action",
-        "component": "ModelStagePanel.svelte",
-        "test_id": "stage-cancel"
-      },
-      "exceptions": []
+      "usage": "stage cancel <stage_run_id>"
     },
     {
+      "browser": {
+        "component": "ModelStagePanel.svelte",
+        "control": "Delete action",
+        "section": "workbench",
+        "test_id": "stage-delete"
+      },
+      "exceptions": [],
       "name": "stage delete",
-      "usage": "stage delete <stage_run_id>",
       "options": [],
       "output": "the deleted stage_run_id",
       "routes": [
         "DELETE /stages/runs/{stage_run_id}"
       ],
-      "browser": {
-        "section": "workbench",
-        "control": "Delete action",
-        "component": "ModelStagePanel.svelte",
-        "test_id": "stage-delete"
-      },
-      "exceptions": []
+      "usage": "stage delete <stage_run_id>"
     },
     {
+      "browser": {
+        "component": "ResearchPanel.svelte",
+        "control": "Create pre-registration form",
+        "section": "research",
+        "test_id": "research-create"
+      },
+      "exceptions": [],
       "name": "research create",
-      "usage": "research create --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>]",
       "options": [
         "tier",
         "hypothesis",
@@ -379,33 +384,33 @@
       "routes": [
         "POST /research/runs"
       ],
-      "browser": {
-        "section": "research",
-        "control": "Create pre-registration form",
-        "component": "ResearchPanel.svelte",
-        "test_id": "research-create"
-      },
-      "exceptions": []
+      "usage": "research create --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>]"
     },
     {
+      "browser": {
+        "component": "ResearchPanel.svelte",
+        "control": "Submit pipeline run action",
+        "section": "research",
+        "test_id": "research-submit"
+      },
+      "exceptions": [],
       "name": "research submit",
-      "usage": "research submit <improvement_id>",
       "options": [],
       "output": "the improvement detail with pipeline_run_id and state=submitted",
       "routes": [
         "POST /research/runs/{improvement_id}/submit"
       ],
-      "browser": {
-        "section": "research",
-        "control": "Submit pipeline run action",
-        "component": "ResearchPanel.svelte",
-        "test_id": "research-submit"
-      },
-      "exceptions": []
+      "usage": "research submit <improvement_id>"
     },
     {
+      "browser": {
+        "component": "ResearchPanel.svelte",
+        "control": "Improvement-run table",
+        "section": "research",
+        "test_id": "research-table"
+      },
+      "exceptions": [],
       "name": "research list",
-      "usage": "research list [--tier <tier>] [--state <state>] [--limit <n>]",
       "options": [
         "tier",
         "state",
@@ -415,33 +420,33 @@
       "routes": [
         "GET /research/runs"
       ],
-      "browser": {
-        "section": "research",
-        "control": "Improvement-run table",
-        "component": "ResearchPanel.svelte",
-        "test_id": "research-table"
-      },
-      "exceptions": []
+      "usage": "research list [--tier <tier>] [--state <state>] [--limit <n>]"
     },
     {
+      "browser": {
+        "component": "ResearchPanel.svelte",
+        "control": "Improvement-run detail",
+        "section": "research",
+        "test_id": "research-detail"
+      },
+      "exceptions": [],
       "name": "research show",
-      "usage": "research show <improvement_id>",
       "options": [],
       "output": "state, decision, note, manifest, pipeline run, canonical digest, and timestamps",
       "routes": [
         "GET /research/runs/{improvement_id}"
       ],
-      "browser": {
-        "section": "research",
-        "control": "Improvement-run detail",
-        "component": "ResearchPanel.svelte",
-        "test_id": "research-detail"
-      },
-      "exceptions": []
+      "usage": "research show <improvement_id>"
     },
     {
+      "browser": {
+        "component": "ResearchPanel.svelte",
+        "control": "Comparison table",
+        "section": "research",
+        "test_id": "research-compare"
+      },
+      "exceptions": [],
       "name": "research compare",
-      "usage": "research compare <improvement_id> [--baseline <id>]",
       "options": [
         "baseline"
       ],
@@ -449,17 +454,17 @@
       "routes": [
         "GET /research/runs/{improvement_id}/compare"
       ],
-      "browser": {
-        "section": "research",
-        "control": "Comparison table",
-        "component": "ResearchPanel.svelte",
-        "test_id": "research-compare"
-      },
-      "exceptions": []
+      "usage": "research compare <improvement_id> [--baseline <id>]"
     },
     {
+      "browser": {
+        "component": "ResearchPanel.svelte",
+        "control": "Human decision form",
+        "section": "research",
+        "test_id": "research-decide"
+      },
+      "exceptions": [],
       "name": "research decide",
-      "usage": "research decide <improvement_id> --decision <accepted|rejected|no-edge|invalidated|new-hypothesis> --note <text>",
       "options": [
         "decision",
         "note"
@@ -468,97 +473,97 @@
       "routes": [
         "POST /research/runs/{improvement_id}/decision"
       ],
-      "browser": {
-        "section": "research",
-        "control": "Human decision form",
-        "component": "ResearchPanel.svelte",
-        "test_id": "research-decide"
-      },
-      "exceptions": []
+      "usage": "research decide <improvement_id> --decision <accepted|rejected|no-edge|invalidated|new-hypothesis> --note <text>"
     },
     {
+      "browser": {
+        "component": "ResearchPanel.svelte",
+        "control": "Baseline table",
+        "section": "research",
+        "test_id": "baseline-table"
+      },
+      "exceptions": [],
       "name": "baseline list",
-      "usage": "baseline list",
       "options": [],
       "output": "one line per baseline: baseline_id, tier, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes",
       "routes": [
         "GET /research/baselines"
       ],
-      "browser": {
-        "section": "research",
-        "control": "Baseline table",
-        "component": "ResearchPanel.svelte",
-        "test_id": "baseline-table"
-      },
-      "exceptions": []
+      "usage": "baseline list"
     },
     {
+      "browser": {
+        "component": "ResearchPanel.svelte",
+        "control": "Baseline detail",
+        "section": "research",
+        "test_id": "baseline-detail"
+      },
+      "exceptions": [],
       "name": "baseline show",
-      "usage": "baseline show <model|strategy|portfolio>",
       "options": [],
       "output": "the baseline row",
       "routes": [
         "GET /research/baselines/{tier}"
       ],
-      "browser": {
-        "section": "research",
-        "control": "Baseline detail",
-        "component": "ResearchPanel.svelte",
-        "test_id": "baseline-detail"
-      },
-      "exceptions": []
+      "usage": "baseline show <model|strategy|portfolio>"
     },
     {
+      "browser": {
+        "component": "ResearchPanel.svelte",
+        "control": "Invalidation tombstone list",
+        "section": "research",
+        "test_id": "invalidation-list"
+      },
+      "exceptions": [],
       "name": "invalidation list",
-      "usage": "invalidation list",
       "options": [],
       "output": "one line per tombstone: invalidation_id, date, commit, removed, reason, superseded_by",
       "routes": [
         "GET /research/invalidations"
       ],
-      "browser": {
-        "section": "research",
-        "control": "Invalidation tombstone list",
-        "component": "ResearchPanel.svelte",
-        "test_id": "invalidation-list"
-      },
-      "exceptions": []
+      "usage": "invalidation list"
     },
     {
+      "browser": {
+        "component": "InspectPanel.svelte",
+        "control": "Candles inspection",
+        "section": "inspect",
+        "test_id": "inspect-candles"
+      },
+      "exceptions": [],
       "name": "inspect candles",
-      "usage": "inspect candles <data_version>",
       "options": [],
       "output": "data_version, name, candles, first_bar, last_bar, bytes",
       "routes": [
         "GET /inspect/candles"
       ],
-      "browser": {
-        "section": "inspect",
-        "control": "Candles inspection",
-        "component": "InspectPanel.svelte",
-        "test_id": "inspect-candles"
-      },
-      "exceptions": []
+      "usage": "inspect candles <data_version>"
     },
     {
+      "browser": {
+        "component": "InspectPanel.svelte",
+        "control": "Timeframe ladder inspection",
+        "section": "inspect",
+        "test_id": "inspect-timeframes"
+      },
+      "exceptions": [],
       "name": "inspect timeframes",
-      "usage": "inspect timeframes <data_version>",
       "options": [],
       "output": "one line per timeframe: code, bars, partial_buckets, gaps, missing, first_bar, last_bar",
       "routes": [
         "GET /inspect/timeframes"
       ],
-      "browser": {
-        "section": "inspect",
-        "control": "Timeframe ladder inspection",
-        "component": "InspectPanel.svelte",
-        "test_id": "inspect-timeframes"
-      },
-      "exceptions": []
+      "usage": "inspect timeframes <data_version>"
     },
     {
+      "browser": {
+        "component": "InspectPanel.svelte",
+        "control": "Event batch inspection",
+        "section": "inspect",
+        "test_id": "inspect-events"
+      },
+      "exceptions": [],
       "name": "inspect events",
-      "usage": "inspect events <data_version> --timeframe <tf>",
       "options": [
         "timeframe"
       ],
@@ -566,49 +571,49 @@
       "routes": [
         "GET /inspect/events"
       ],
-      "browser": {
-        "section": "inspect",
-        "control": "Event batch inspection",
-        "component": "InspectPanel.svelte",
-        "test_id": "inspect-events"
-      },
-      "exceptions": []
+      "usage": "inspect events <data_version> --timeframe <tf>"
     },
     {
+      "browser": {
+        "component": "RunDetail.svelte",
+        "control": "Verify action",
+        "section": "runs",
+        "test_id": "run-verify"
+      },
+      "exceptions": [],
       "name": "verify",
-      "usage": "verify <run_id>",
       "options": [],
       "output": "run_id and digest",
       "routes": [
         "GET /runs/{run_id}/digest"
       ],
-      "browser": {
-        "section": "runs",
-        "control": "Verify action",
-        "component": "RunDetail.svelte",
-        "test_id": "run-verify"
-      },
-      "exceptions": []
+      "usage": "verify <run_id>"
     },
     {
+      "browser": {
+        "component": "ProfilesPanel.svelte",
+        "control": "Profile table",
+        "section": "profiles",
+        "test_id": "profile-table"
+      },
+      "exceptions": [],
       "name": "profile list",
-      "usage": "profile list",
       "options": [],
       "output": "the active profile and one line per profile: id, name, datasets, runs, simulations",
       "routes": [
         "GET /profiles"
       ],
-      "browser": {
-        "section": "profiles",
-        "control": "Profile table",
-        "component": "ProfilesPanel.svelte",
-        "test_id": "profile-table"
-      },
-      "exceptions": []
+      "usage": "profile list"
     },
     {
+      "browser": {
+        "component": "ProfilesPanel.svelte",
+        "control": "Create profile form",
+        "section": "profiles",
+        "test_id": "profile-create"
+      },
+      "exceptions": [],
       "name": "profile create",
-      "usage": "profile create <name> [--id <profile_id>]",
       "options": [
         "id"
       ],
@@ -616,33 +621,33 @@
       "routes": [
         "POST /profiles"
       ],
-      "browser": {
-        "section": "profiles",
-        "control": "Create profile form",
-        "component": "ProfilesPanel.svelte",
-        "test_id": "profile-create"
-      },
-      "exceptions": []
+      "usage": "profile create <name> [--id <profile_id>]"
     },
     {
+      "browser": {
+        "component": "ProfileSwitcher.svelte",
+        "control": "Profile switcher",
+        "section": "profiles",
+        "test_id": "profile-use"
+      },
+      "exceptions": [],
       "name": "profile use",
-      "usage": "profile use <profile_id>",
       "options": [],
       "output": "the active profile",
       "routes": [
         "GET /profiles"
       ],
-      "browser": {
-        "section": "profiles",
-        "control": "Profile switcher",
-        "component": "ProfileSwitcher.svelte",
-        "test_id": "profile-use"
-      },
-      "exceptions": []
+      "usage": "profile use <profile_id>"
     },
     {
+      "browser": {
+        "component": "SimulationRunsPanel.svelte",
+        "control": "Simulation table",
+        "section": "simulation",
+        "test_id": "simulation-table"
+      },
+      "exceptions": [],
       "name": "simulation list",
-      "usage": "simulation list [--status <status>] [--limit <n>]",
       "options": [
         "status",
         "limit"
@@ -651,17 +656,17 @@
       "routes": [
         "GET /simulation/runs"
       ],
-      "browser": {
-        "section": "simulation",
-        "control": "Simulation table",
-        "component": "SimulationRunsPanel.svelte",
-        "test_id": "simulation-table"
-      },
-      "exceptions": []
+      "usage": "simulation list [--status <status>] [--limit <n>]"
     },
     {
+      "browser": {
+        "component": "SimulationRunsPanel.svelte",
+        "control": "Create simulation form",
+        "section": "simulation",
+        "test_id": "simulation-create"
+      },
+      "exceptions": [],
       "name": "simulation create",
-      "usage": "simulation create --premise <text> --bundle <digest> [--inputs <text>] --seed <n> --criteria <text>",
       "options": [
         "premise",
         "bundle",
@@ -673,33 +678,33 @@
       "routes": [
         "POST /simulation/runs"
       ],
-      "browser": {
-        "section": "simulation",
-        "control": "Create simulation form",
-        "component": "SimulationRunsPanel.svelte",
-        "test_id": "simulation-create"
-      },
-      "exceptions": []
+      "usage": "simulation create --premise <text> --bundle <digest> [--inputs <text>] --seed <n> --criteria <text>"
     },
     {
+      "browser": {
+        "component": "SimulationRunDetail.svelte",
+        "control": "Window table",
+        "section": "simulation",
+        "test_id": "sim-windows"
+      },
+      "exceptions": [],
       "name": "simulation windows",
-      "usage": "simulation windows <sim_id>",
       "options": [],
       "output": "the window selection the gateway returns",
       "routes": [
         "POST /simulation/runs/{sim_id}/windows"
       ],
-      "browser": {
-        "section": "simulation",
-        "control": "Window table",
-        "component": "SimulationRunDetail.svelte",
-        "test_id": "sim-windows"
-      },
-      "exceptions": []
+      "usage": "simulation windows <sim_id>"
     },
     {
+      "browser": {
+        "component": "SimulationChart.svelte",
+        "control": "Mark form",
+        "section": "simulation",
+        "test_id": "sim-mark"
+      },
+      "exceptions": [],
       "name": "simulation mark",
-      "usage": "simulation mark <sim_id> --chart <chart> --bar <n> --action entry|exit --quality good|bad|neutral --side long|short [--note <text>]",
       "options": [
         "chart",
         "bar",
@@ -712,17 +717,17 @@
       "routes": [
         "POST /simulation/runs/{sim_id}/marks"
       ],
-      "browser": {
-        "section": "simulation",
-        "control": "Mark form",
-        "component": "SimulationChart.svelte",
-        "test_id": "sim-mark"
-      },
-      "exceptions": []
+      "usage": "simulation mark <sim_id> --chart <chart> --bar <n> --action entry|exit --quality good|bad|neutral --side long|short [--note <text>]"
     },
     {
+      "browser": {
+        "component": "SimulationMarksTable.svelte",
+        "control": "Marks table",
+        "section": "simulation",
+        "test_id": "sim-marks"
+      },
+      "exceptions": [],
       "name": "simulation marks",
-      "usage": "simulation marks <sim_id> [--origin human|oracle]",
       "options": [
         "origin"
       ],
@@ -730,49 +735,49 @@
       "routes": [
         "GET /simulation/runs/{sim_id}/marks"
       ],
-      "browser": {
-        "section": "simulation",
-        "control": "Marks table",
-        "component": "SimulationMarksTable.svelte",
-        "test_id": "sim-marks"
-      },
-      "exceptions": []
+      "usage": "simulation marks <sim_id> [--origin human|oracle]"
     },
     {
+      "browser": {
+        "component": "SimulationRunDetail.svelte",
+        "control": "Oracle result",
+        "section": "simulation",
+        "test_id": "sim-oracle"
+      },
+      "exceptions": [],
       "name": "simulation oracle",
-      "usage": "simulation oracle <sim_id>",
       "options": [],
       "output": "one JSON mark record per line",
       "routes": [
         "POST /simulation/runs/{sim_id}/oracle"
       ],
-      "browser": {
-        "section": "simulation",
-        "control": "Oracle result",
-        "component": "SimulationRunDetail.svelte",
-        "test_id": "sim-oracle"
-      },
-      "exceptions": []
+      "usage": "simulation oracle <sim_id>"
     },
     {
+      "browser": {
+        "component": "SimulationCheckPanel.svelte",
+        "control": "Check action",
+        "section": "simulation",
+        "test_id": "sim-check"
+      },
+      "exceptions": [],
       "name": "simulation check",
-      "usage": "simulation check <sim_id>",
       "options": [],
       "output": "the check table and verdict",
       "routes": [
         "POST /simulation/runs/{sim_id}/check"
       ],
-      "browser": {
-        "section": "simulation",
-        "control": "Check action",
-        "component": "SimulationCheckPanel.svelte",
-        "test_id": "sim-check"
-      },
-      "exceptions": []
+      "usage": "simulation check <sim_id>"
     },
     {
+      "browser": {
+        "component": "SimulationDecisionPanel.svelte",
+        "control": "Decision action",
+        "section": "simulation",
+        "test_id": "sim-decision"
+      },
+      "exceptions": [],
       "name": "simulation decide",
-      "usage": "simulation decide <sim_id> <test|refine|stop> [--note <text>]",
       "options": [
         "note"
       ],
@@ -780,17 +785,17 @@
       "routes": [
         "POST /simulation/runs/{sim_id}/decision"
       ],
-      "browser": {
-        "section": "simulation",
-        "control": "Decision action",
-        "component": "SimulationDecisionPanel.svelte",
-        "test_id": "sim-decision"
-      },
-      "exceptions": []
+      "usage": "simulation decide <sim_id> <test|refine|stop> [--note <text>]"
     },
     {
+      "browser": {
+        "component": "HistoryPanel.svelte",
+        "control": "History table with kind tabs",
+        "section": "history",
+        "test_id": "history-table"
+      },
+      "exceptions": [],
       "name": "history list",
-      "usage": "history list --kind <run|stage|research|simulation|dataset> [--include-archived] [--limit <n>]",
       "options": [
         "kind",
         "include-archived",
@@ -804,17 +809,17 @@
         "GET /simulation/runs",
         "GET /catalog/datasets"
       ],
-      "browser": {
-        "section": "history",
-        "control": "History table with kind tabs",
-        "component": "HistoryPanel.svelte",
-        "test_id": "history-table"
-      },
-      "exceptions": []
+      "usage": "history list --kind <run|stage|research|simulation|dataset> [--include-archived] [--limit <n>]"
     },
     {
+      "browser": {
+        "component": "HistoryPanel.svelte",
+        "control": "Archive action",
+        "section": "history",
+        "test_id": "history-archive"
+      },
+      "exceptions": [],
       "name": "history archive",
-      "usage": "history archive --kind <run|research|simulation|dataset> --id <id> [--dry-run]",
       "options": [
         "kind",
         "id",
@@ -827,17 +832,17 @@
         "POST /simulation/runs/{sim_id}/archive",
         "POST /catalog/datasets/{data_version}/archive"
       ],
-      "browser": {
-        "section": "history",
-        "control": "Archive action",
-        "component": "HistoryPanel.svelte",
-        "test_id": "history-archive"
-      },
-      "exceptions": []
+      "usage": "history archive --kind <run|research|simulation|dataset> --id <id> [--dry-run]"
     },
     {
+      "browser": {
+        "component": "HistoryPanel.svelte",
+        "control": "Typed-confirmation erase action",
+        "section": "history",
+        "test_id": "history-erase"
+      },
+      "exceptions": [],
       "name": "history erase",
-      "usage": "history erase --kind <run|stage|research|simulation|dataset> --id <id> --confirm <id> [--dry-run]",
       "options": [
         "kind",
         "id",
@@ -852,51 +857,49 @@
         "DELETE /simulation/runs/{sim_id}",
         "DELETE /catalog/datasets/{data_version}"
       ],
-      "browser": {
-        "section": "history",
-        "control": "Typed-confirmation erase action",
-        "component": "HistoryPanel.svelte",
-        "test_id": "history-erase"
-      },
-      "exceptions": []
+      "usage": "history erase --kind <run|stage|research|simulation|dataset> --id <id> --confirm <id> [--dry-run]"
     },
     {
+      "browser": {
+        "component": "HelpPanel.svelte",
+        "control": "Command reference table",
+        "section": "help",
+        "test_id": "help-table"
+      },
+      "exceptions": [],
       "name": "help",
-      "usage": "help [<command>|all|glossary|workflows]",
       "options": [],
       "output": "plain text",
       "routes": [
         "local"
       ],
-      "browser": {
-        "section": "help",
-        "control": "Command reference table",
-        "component": "HelpPanel.svelte",
-        "test_id": "help-table"
-      },
-      "exceptions": [
-        "terminal reference topics are presentation-only"
-      ]
+      "usage": "help [<command>|all|glossary|workflows]"
     },
     {
+      "browser": {
+        "component": "PacksPanel.svelte",
+        "control": "Register pack file",
+        "section": "packs",
+        "test_id": "pack-create"
+      },
+      "exceptions": [],
       "name": "pack create",
-      "usage": "pack create <pack.json>",
       "options": [],
       "output": "the pack record with its content id, lifecycle state, object key, and hash",
       "routes": [
         "POST /catalog/packs"
       ],
-      "browser": {
-        "section": "packs",
-        "control": "Register pack file",
-        "component": "PacksPanel.svelte",
-        "test_id": "pack-create"
-      },
-      "exceptions": []
+      "usage": "pack create <pack.json>"
     },
     {
+      "browser": {
+        "component": "PacksPanel.svelte",
+        "control": "Pack table with filters",
+        "section": "packs",
+        "test_id": "packs-table"
+      },
+      "exceptions": [],
       "name": "pack list",
-      "usage": "pack list [--kind strategy|portfolio|execution] [--state draft|validated|frozen|retired]",
       "options": [
         "kind",
         "state"
@@ -905,97 +908,97 @@
       "routes": [
         "GET /catalog/packs"
       ],
-      "browser": {
-        "section": "packs",
-        "control": "Pack table with filters",
-        "component": "PacksPanel.svelte",
-        "test_id": "packs-table"
-      },
-      "exceptions": []
+      "usage": "pack list [--kind strategy|portfolio|execution] [--state draft|validated|frozen|retired]"
     },
     {
+      "browser": {
+        "component": "PacksPanel.svelte",
+        "control": "Pack record detail",
+        "section": "packs",
+        "test_id": "pack-detail"
+      },
+      "exceptions": [],
       "name": "pack show",
-      "usage": "pack show <pack_id>",
       "options": [],
       "output": "pack identity, object key, hash, validation attempts, lifecycle events",
       "routes": [
         "GET /catalog/packs/{pack_id}"
       ],
-      "browser": {
-        "section": "packs",
-        "control": "Pack record detail",
-        "component": "PacksPanel.svelte",
-        "test_id": "pack-detail"
-      },
-      "exceptions": []
+      "usage": "pack show <pack_id>"
     },
     {
+      "browser": {
+        "component": "PacksPanel.svelte",
+        "control": "Validate action",
+        "section": "packs",
+        "test_id": "pack-validate"
+      },
+      "exceptions": [],
       "name": "pack validate",
-      "usage": "pack validate <pack_id>",
       "options": [],
       "output": "the updated pack record",
       "routes": [
         "POST /catalog/packs/{pack_id}/validate"
       ],
-      "browser": {
-        "section": "packs",
-        "control": "Validate action",
-        "component": "PacksPanel.svelte",
-        "test_id": "pack-validate"
-      },
-      "exceptions": []
+      "usage": "pack validate <pack_id>"
     },
     {
+      "browser": {
+        "component": "PacksPanel.svelte",
+        "control": "Freeze action",
+        "section": "packs",
+        "test_id": "pack-freeze"
+      },
+      "exceptions": [],
       "name": "pack freeze",
-      "usage": "pack freeze <pack_id>",
       "options": [],
       "output": "the updated pack record",
       "routes": [
         "POST /catalog/packs/{pack_id}/freeze"
       ],
-      "browser": {
-        "section": "packs",
-        "control": "Freeze action",
-        "component": "PacksPanel.svelte",
-        "test_id": "pack-freeze"
-      },
-      "exceptions": []
+      "usage": "pack freeze <pack_id>"
     },
     {
+      "browser": {
+        "component": "PacksPanel.svelte",
+        "control": "Retire action",
+        "section": "packs",
+        "test_id": "pack-retire"
+      },
+      "exceptions": [],
       "name": "pack retire",
-      "usage": "pack retire <pack_id>",
       "options": [],
       "output": "the updated pack record",
       "routes": [
         "POST /catalog/packs/{pack_id}/retire"
       ],
-      "browser": {
-        "section": "packs",
-        "control": "Retire action",
-        "component": "PacksPanel.svelte",
-        "test_id": "pack-retire"
-      },
-      "exceptions": []
+      "usage": "pack retire <pack_id>"
     },
     {
+      "browser": {
+        "component": "PacksPanel.svelte",
+        "control": "Verified pack download",
+        "section": "packs",
+        "test_id": "pack-fetch"
+      },
+      "exceptions": [],
       "name": "pack fetch",
-      "usage": "pack fetch <pack_id> <file>",
       "options": [],
       "output": "the pack id, target file, byte count, and verified hash",
       "routes": [
         "GET /catalog/packs/{pack_id}/bytes"
       ],
-      "browser": {
-        "section": "packs",
-        "control": "Verified pack download",
-        "component": "PacksPanel.svelte",
-        "test_id": "pack-fetch"
-      },
-      "exceptions": []
+      "usage": "pack fetch <pack_id> <file>"
     },
     {
+      "browser": {
+        "component": "PacksPanel.svelte",
+        "control": "Signal create form",
+        "section": "packs",
+        "test_id": "signal-create"
+      },
+      "exceptions": [],
       "name": "signal create",
-      "usage": "signal create --model-artifact <id> --data-version <digest> --config <config_id> --strategy-pack <pack_id>",
       "options": [
         "model-artifact",
         "data-version",
@@ -1006,17 +1009,17 @@
       "routes": [
         "POST /signals"
       ],
-      "browser": {
-        "section": "packs",
-        "control": "Signal create form",
-        "component": "PacksPanel.svelte",
-        "test_id": "signal-create"
-      },
-      "exceptions": []
+      "usage": "signal create --model-artifact <id> --data-version <digest> --config <config_id> --strategy-pack <pack_id>"
     },
     {
+      "browser": {
+        "component": "PacksPanel.svelte",
+        "control": "Signal table",
+        "section": "packs",
+        "test_id": "signal-table"
+      },
+      "exceptions": [],
       "name": "signal list",
-      "usage": "signal list [--limit <n>]",
       "options": [
         "limit"
       ],
@@ -1024,113 +1027,113 @@
       "routes": [
         "GET /signals"
       ],
-      "browser": {
-        "section": "packs",
-        "control": "Signal table",
-        "component": "PacksPanel.svelte",
-        "test_id": "signal-table"
-      },
-      "exceptions": []
+      "usage": "signal list [--limit <n>]"
     },
     {
+      "browser": {
+        "component": "PacksPanel.svelte",
+        "control": "Signal record detail",
+        "section": "packs",
+        "test_id": "signal-detail"
+      },
+      "exceptions": [],
       "name": "signal show",
-      "usage": "signal show <signal_id>",
       "options": [],
       "output": "signal_id, kind, bytes, created_at, object_key, sha256",
       "routes": [
         "GET /signals/{signal_id}"
       ],
-      "browser": {
-        "section": "packs",
-        "control": "Signal record detail",
-        "component": "PacksPanel.svelte",
-        "test_id": "signal-detail"
-      },
-      "exceptions": []
+      "usage": "signal show <signal_id>"
     },
     {
+      "browser": {
+        "component": "PacksPanel.svelte",
+        "control": "Verified signal download",
+        "section": "packs",
+        "test_id": "signal-fetch"
+      },
+      "exceptions": [],
       "name": "signal fetch",
-      "usage": "signal fetch <signal_id> <file>",
       "options": [],
       "output": "the signal id, target file, byte count, and verified hash",
       "routes": [
         "GET /signals/{signal_id}/bytes"
       ],
-      "browser": {
-        "section": "packs",
-        "control": "Verified signal download",
-        "component": "PacksPanel.svelte",
-        "test_id": "signal-fetch"
-      },
-      "exceptions": []
+      "usage": "signal fetch <signal_id> <file>"
     },
     {
+      "browser": {
+        "component": "RunDetail.svelte",
+        "control": "Run detail lineage block",
+        "section": "runs",
+        "test_id": "run-lineage"
+      },
+      "exceptions": [],
       "name": "run lineage",
-      "usage": "run lineage <run_id>",
       "options": [],
       "output": "run_id, recorded_at, and one line per reference with kind, id, hash, and pack provenance",
       "routes": [
         "GET /runs/{run_id}/lineage"
       ],
-      "browser": {
-        "section": "runs",
-        "control": "Run detail lineage block",
-        "component": "RunDetail.svelte",
-        "test_id": "run-lineage"
-      },
-      "exceptions": []
+      "usage": "run lineage <run_id>"
     },
     {
+      "browser": {
+        "component": "SimulationRunDetail.svelte",
+        "control": "Simulation detail",
+        "section": "simulation",
+        "test_id": "simulation-run"
+      },
+      "exceptions": [],
       "name": "simulation show",
-      "usage": "simulation show <sim_id>",
       "options": [],
       "output": "sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, created_at, counts, decision",
       "routes": [
         "GET /simulation/runs/{sim_id}"
       ],
-      "browser": {
-        "section": "simulation",
-        "control": "Simulation detail",
-        "component": "SimulationRunDetail.svelte",
-        "test_id": "simulation-run"
-      },
-      "exceptions": []
+      "usage": "simulation show <sim_id>"
     },
     {
+      "browser": {
+        "component": "ConnectionPanel.svelte",
+        "control": "Version report",
+        "section": "connection",
+        "test_id": "version-report"
+      },
+      "exceptions": [],
       "name": "version",
-      "usage": "version",
       "options": [],
       "output": "product, api, image_digest, and one line per contract",
       "routes": [
         "GET /version"
       ],
-      "browser": {
-        "section": "connection",
-        "control": "Version report",
-        "component": "ConnectionPanel.svelte",
-        "test_id": "version-report"
-      },
-      "exceptions": []
+      "usage": "version"
     },
     {
+      "browser": {
+        "component": "OperationsPanel.svelte",
+        "control": "Retention and cleanup report",
+        "section": "operations",
+        "test_id": "operations-retention"
+      },
+      "exceptions": [],
       "name": "operations",
-      "usage": "operations",
       "options": [],
       "output": "stage_retention_days, stage_store, and the last cleanup or none",
       "routes": [
         "GET /operations"
       ],
-      "browser": {
-        "section": "operations",
-        "control": "Retention and cleanup report",
-        "component": "OperationsPanel.svelte",
-        "test_id": "operations-retention"
-      },
-      "exceptions": []
+      "usage": "operations"
     },
     {
+      "browser": {
+        "component": "SimulationChart.svelte",
+        "control": "Simulation chart series",
+        "section": "simulation",
+        "test_id": "simulation-chart"
+      },
+      "exceptions": [],
       "name": "simulation series",
-      "usage": "simulation series <sim_id> --chart <n>",
       "options": [
         "chart"
       ],
@@ -1138,64 +1141,42 @@
       "routes": [
         "GET /simulation/runs/{sim_id}/windows/{chart}/series"
       ],
-      "browser": {
-        "section": "simulation",
-        "control": "Simulation chart series",
-        "component": "SimulationChart.svelte",
-        "test_id": "simulation-chart"
-      },
-      "exceptions": []
+      "usage": "simulation series <sim_id> --chart <n>"
     },
     {
+      "browser": {
+        "component": "SimulationChart.svelte",
+        "control": "Undo last mark",
+        "section": "simulation",
+        "test_id": "mark-undo"
+      },
+      "exceptions": [],
       "name": "simulation unmark",
-      "usage": "simulation unmark <sim_id> <mark_id>",
       "options": [],
       "output": "the simulation id and the deleted mark id",
       "routes": [
         "DELETE /simulation/runs/{sim_id}/marks/{mark_id}"
       ],
-      "browser": {
-        "section": "simulation",
-        "control": "Undo last mark",
-        "component": "SimulationChart.svelte",
-        "test_id": "mark-undo"
-      },
-      "exceptions": []
+      "usage": "simulation unmark <sim_id> <mark_id>"
     },
     {
+      "browser": {
+        "component": "SimulationCheckPanel.svelte",
+        "control": "Stored check display",
+        "section": "simulation",
+        "test_id": "sim-check"
+      },
+      "exceptions": [],
       "name": "simulation check show",
-      "usage": "simulation check show <sim_id>",
       "options": [],
       "output": "the stored check table and verdict",
       "routes": [
         "GET /simulation/runs/{sim_id}/check"
       ],
-      "browser": {
-        "section": "simulation",
-        "control": "Stored check display",
-        "component": "SimulationCheckPanel.svelte",
-        "test_id": "sim-check"
-      },
-      "exceptions": []
+      "usage": "simulation check show <sim_id>"
     }
   ],
-  "exceptions": [
-    {
-      "id": "filesystem-path",
-      "reason": "The browser downloads artifacts instead of accepting a local destination path."
-    },
-    {
-      "id": "terminal-format",
-      "reason": "Text layout and --json envelopes are presentation; the same fields are exposed."
-    },
-    {
-      "id": "client-visual",
-      "reason": "The chart and SVG export render an existing series; they add no server capability."
-    },
-    {
-      "id": "dry-run",
-      "reason": "A typed confirmation preview is the browser equivalent of a non-executing dry run."
-    }
-  ],
+  "exceptions": [],
+  "schema": "quantrule.client-surface/v1",
   "waivers": []
 }

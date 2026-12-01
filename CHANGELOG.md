@@ -40,6 +40,11 @@ history is in Git and the pull requests.
   a read-only governance checker. The fixture names every command, option,
   gateway route, output, and browser control; the E–H waivers are removed and
   the final surface has no waivers.
+- The client surface is now declared once in `contracts/client-surface.json`.
+  `qr-governance contract generate` emits the shell table, the TypeScript
+  contract, the legacy surface, the API/shell/web contract hash, and the command
+  tables in README, the architecture document, and the manual. `qr-governance
+  contract check` fails on any drift.
 - Browser list defaults match the shell: 50 rows for the run, stage, research,
   simulation, and history lists, and history excludes archived records by
   default. The limits remain visible and editable.

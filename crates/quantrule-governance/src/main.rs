@@ -4,6 +4,8 @@
 //!
 //! ```text
 //! qr-governance check --all | --checker <name> | --list [--root <path>]
+//! qr-governance contract generate [--write] [--root <path>]
+//! qr-governance contract check [--root <path>]
 //! qr-governance gate plan --changed <range>|--files <paths> [--json]
 //! qr-governance registry [--write] [--root <path>]
 //! qr-governance structure [--report] [--root <path>]
@@ -23,12 +25,13 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some(command) = args.first() else {
         eprintln!(
-            "usage: qr-governance <check|gate|registry|structure|worktree|labels|verification|improvement|research|guard|release|history> ..."
+            "usage: qr-governance <check|contract|gate|registry|structure|worktree|labels|verification|improvement|research|guard|release|history> ..."
         );
         return ExitCode::from(2);
     };
     match command.as_str() {
         "check" => quantrule_governance::check::run(&args[1..]),
+        "contract" => quantrule_governance::contract::run(&args[1..]),
         "gate" => quantrule_governance::gate::run(&args[1..]),
         "registry" => quantrule_governance::registry::run(&args[1..]),
         "structure" => quantrule_governance::structure::run(&args[1..]),
