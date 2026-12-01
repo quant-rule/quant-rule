@@ -1,6 +1,7 @@
 //! The `dataset` family parser.
 
 use super::{no_arguments, parse_options, single, usage};
+use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_dataset(args: &[String]) -> Result<Command, ParseError> {
@@ -21,7 +22,12 @@ pub(super) fn parse_dataset(args: &[String]) -> Result<Command, ParseError> {
         "upload" => {
             let line = usage("dataset upload");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["name"], &["tolerant"])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("dataset upload"),
+                generated::flag_names("dataset upload"),
+            )?;
             options.expect_positionals(1, usage)?;
             Ok(Command::DatasetUpload {
                 path: options.positional(0, "the CSV path", usage)?.into(),

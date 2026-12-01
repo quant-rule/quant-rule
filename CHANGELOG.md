@@ -36,6 +36,14 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The product version is 1.7.0 across the Rust workspace, the browser package,
+  and the client contract; a version-consistency checker fails when they drift.
+  The model object's embedded version string is 1.7.0; its key, byte length, and
+  readings, events, and reports are unchanged.
+- The shell renders `help`, `help <command>`, and `help all` from the generated
+  command table and accepts each command's options and flags from the same
+  generated contract; the hand-written 67-command registry is removed. `version`
+  prints the gateway's client contract hash or `none`.
 - The browser renders datasets and configs from the generated client contract:
   `OptionForm`, `RecordTable`, `RecordDetail`, and `RawJson` read the generated
   `CommandSpec`/`ViewSpec` fields, every cell and value carries `data-field` and

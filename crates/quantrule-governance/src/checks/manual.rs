@@ -139,7 +139,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     if commands.is_empty() {
         diagnostics.push(Diagnostic::path(
             "manual",
-            &root.join("crates/quantrule-shell/src/command/help.rs"),
+            &root.join("crates/quantrule-shell/src/command/generated.rs"),
             root,
             "no commands",
         ));
@@ -232,7 +232,7 @@ fn chapter_file(cell: &str) -> String {
 }
 
 fn help_commands(root: &Path) -> Vec<String> {
-    let text = fs::read_to_string(root.join("crates/quantrule-shell/src/command/help.rs"))
+    let text = fs::read_to_string(root.join("crates/quantrule-shell/src/command/generated.rs"))
         .unwrap_or_default();
     let Some(start) = text.find("const COMMANDS") else {
         return Vec::new();
@@ -240,17 +240,20 @@ fn help_commands(root: &Path) -> Vec<String> {
     let end = text[start..]
         .find("];")
         .map_or(text.len(), |offset| start + offset);
-    text[start..end]
-        .lines()
-        .filter_map(|line| {
-            let rest = line.trim().strip_prefix("name:")?;
-            quoted(rest)
-        })
-        .collect()
+    let mut names = Vec::new();
+    for entry in text[start..end].split("CommandSpec {").skip(1) {
+        if let Some(name) = entry
+            .lines()
+            .find_map(|line| line.trim().strip_prefix("name:").and_then(quoted))
+        {
+            names.push(name);
+        }
+    }
+    names
 }
 
 fn help_usages(root: &Path) -> std::collections::BTreeMap<String, String> {
-    let text = fs::read_to_string(root.join("crates/quantrule-shell/src/command/help.rs"))
+    let text = fs::read_to_string(root.join("crates/quantrule-shell/src/command/generated.rs"))
         .unwrap_or_default();
     let Some(start) = text.find("const COMMANDS") else {
         return std::collections::BTreeMap::new();
@@ -259,7 +262,7 @@ fn help_usages(root: &Path) -> std::collections::BTreeMap<String, String> {
         .find("];")
         .map_or(text.len(), |offset| start + offset);
     let mut usages = std::collections::BTreeMap::new();
-    for entry in text[start..end].split("CommandHelp {").skip(1) {
+    for entry in text[start..end].split("CommandSpec {").skip(1) {
         let name = entry
             .lines()
             .find_map(|line| quoted(line.trim().strip_prefix("name:")?));

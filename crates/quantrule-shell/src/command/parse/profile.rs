@@ -1,6 +1,7 @@
 //! The `profile` family parser.
 
 use super::{no_arguments, parse_options, single, usage};
+use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_profile(args: &[String]) -> Result<Command, ParseError> {
@@ -16,7 +17,12 @@ pub(super) fn parse_profile(args: &[String]) -> Result<Command, ParseError> {
         "create" => {
             let line = usage("profile create");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["id"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("profile create"),
+                generated::flag_names("profile create"),
+            )?;
             options.expect_positionals(1, usage)?;
             let name = options.positional(0, "the profile name", usage)?.to_owned();
             if name.trim().is_empty() {
