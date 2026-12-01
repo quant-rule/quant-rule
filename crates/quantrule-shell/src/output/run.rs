@@ -293,6 +293,43 @@ pub(crate) fn run_equity(
     Ok(())
 }
 
+/// Render a comparison of two runs' published metrics.
+pub(crate) fn run_compare(
+    writer: &mut dyn Write,
+    comparison: &quantrule_api::RunComparison,
+) -> io::Result<()> {
+    writeln!(writer, "candidate_run_id: {}", comparison.candidate_run_id)?;
+    writeln!(writer, "baseline_run_id: {}", comparison.baseline_run_id)?;
+    writeln!(
+        writer,
+        "candidate_status: {}",
+        comparison.candidate_status.as_str()
+    )?;
+    writeln!(
+        writer,
+        "baseline_status: {}",
+        comparison.baseline_status.as_str()
+    )?;
+    writeln!(writer, "available: {}", comparison.available)?;
+    writeln!(
+        writer,
+        "note: {}",
+        comparison.note.as_deref().unwrap_or("none")
+    )?;
+    for row in &comparison.rows {
+        writeln!(
+            writer,
+            "metric {}: candidate={} baseline={} delta={} direction={}",
+            row.metric,
+            option(row.candidate),
+            option(row.baseline),
+            option(row.delta),
+            row.direction,
+        )?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -228,3 +228,26 @@ fn run_trades_json_prints_the_contract_shape() {
     assert_eq!(value["trades"][0]["exit_reason"], json!("target"));
     assert_eq!(value["limit"], json!(100));
 }
+
+#[test]
+fn run_compare_prints_the_candidate_baseline_and_delta() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["run", "compare", &run_id(), &digest('e')]);
+    assert_success(&output);
+    let text = stdout(&output);
+    assert!(text.contains("available: true"), "{text}");
+    assert!(text.contains("metric total_return:"), "{text}");
+    assert!(text.contains("delta=0.01"), "{text}");
+    assert_eq!(
+        fixture.last_request().path,
+        format!("/runs/{}/compare", run_id())
+    );
+    assert_eq!(
+        fixture
+            .last_request()
+            .query
+            .get("baseline")
+            .map(String::as_str),
+        Some(digest('e').as_str())
+    );
+}

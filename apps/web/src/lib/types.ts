@@ -264,6 +264,26 @@ export interface RunEquity {
   points: RunEquityPoint[];
 }
 
+/** One metric row in a run comparison. */
+export interface RunComparisonRow {
+  metric: string;
+  candidate: number | null;
+  baseline: number | null;
+  delta: number | null;
+  direction: "higher" | "lower" | "neutral";
+}
+
+/** A comparison of two runs' published portfolio metrics. */
+export interface RunComparison {
+  candidate_run_id: Digest;
+  baseline_run_id: Digest;
+  candidate_status: RunState;
+  baseline_status: RunState;
+  available: boolean;
+  note: string | null;
+  rows: RunComparisonRow[];
+}
+
 /** The role one cited object plays in a run. */
 export type ReferenceKind =
   | "model_artifact"

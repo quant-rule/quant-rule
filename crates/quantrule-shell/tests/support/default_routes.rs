@@ -222,6 +222,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
         ("GET", ["runs", _, "report"]) => Response::json(200, &run_report()),
         ("GET", ["runs", _, "trades"]) => Response::json(200, &run_trades()),
         ("GET", ["runs", _, "equity"]) => Response::json(200, &run_equity()),
+        ("GET", ["runs", _, "compare"]) => Response::json(200, &run_comparison()),
         ("GET", ["runs", _, "artifacts", ..]) => Response::bytes(
             200,
             "application/octet-stream",
@@ -442,6 +443,21 @@ fn dataset_summary(name: &str) -> Value {
         "first_bar": 1_704_067_200,
         "last_bar": 1_704_067_320,
         "bytes": 96,
+    })
+}
+
+fn run_comparison() -> Value {
+    json!({
+        "candidate_run_id": run_id(),
+        "baseline_run_id": run_id(),
+        "candidate_status": "succeeded",
+        "baseline_status": "succeeded",
+        "available": true,
+        "note": null,
+        "rows": [
+            { "metric": "total_return", "candidate": 0.02, "baseline": 0.01, "delta": 0.01, "direction": "higher" },
+            { "metric": "max_drawdown", "candidate": 0.01, "baseline": 0.02, "delta": -0.01, "direction": "lower" }
+        ]
     })
 }
 

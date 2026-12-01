@@ -261,7 +261,10 @@ pub async fn finished_run_named(
     use quantrule_service_api::RunManifest;
 
     let submitted = runs
-        .submit(crate::common::profile("default"), new_run(name.as_bytes()))
+        .submit(
+            crate::common::profile("default"),
+            new_run(&[name.as_bytes(), body].concat()),
+        )
         .await
         .expect("submit");
     let id = submitted.record().run_id.to_string();

@@ -33,6 +33,7 @@ fn routes() -> Router<Arc<AppState>> {
         .route("/runs/{id}/report", any(proxy_evidence))
         .route("/runs/{id}/trades", any(proxy_evidence))
         .route("/runs/{id}/equity", any(proxy_evidence))
+        .route("/runs/{id}/compare", any(proxy_evidence))
         .route("/runs/{id}/lineage", any(proxy_evidence))
         .route("/runs/{id}/artifacts/{*name}", any(proxy_evidence))
         .route("/hypotheses", any(proxy_evidence))

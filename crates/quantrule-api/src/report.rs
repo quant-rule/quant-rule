@@ -410,3 +410,64 @@ mod result_tests {
         assert!(text.contains("the run is queued"));
     }
 }
+
+/// One metric row in a run comparison.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RunComparisonRow {
+    /// The published metric name.
+    pub metric: String,
+    /// The candidate value, when published.
+    pub candidate: Option<f64>,
+    /// The baseline value, when published.
+    pub baseline: Option<f64>,
+    /// Candidate minus baseline, when both are published.
+    pub delta: Option<f64>,
+    /// `higher`, `lower`, or `neutral`.
+    pub direction: String,
+}
+
+/// A comparison of two runs' published portfolio metrics.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RunComparison {
+    /// The candidate run.
+    pub candidate_run_id: RunId,
+    /// The baseline run.
+    pub baseline_run_id: RunId,
+    /// The candidate state at read time.
+    pub candidate_status: RunState,
+    /// The baseline state at read time.
+    pub baseline_status: RunState,
+    /// Whether both metrics artifacts were published.
+    pub available: bool,
+    /// Why the comparison is unavailable, or `None` when available.
+    pub note: Option<String>,
+    /// The metric rows.
+    pub rows: Vec<RunComparisonRow>,
+}
+
+#[cfg(test)]
+mod comparison_tests {
+    use super::*;
+
+    #[test]
+    fn a_comparison_round_trips_with_null_values() {
+        let comparison = RunComparison {
+            candidate_run_id: RunId(Digest::sha256(b"candidate")),
+            baseline_run_id: RunId(Digest::sha256(b"baseline")),
+            candidate_status: RunState::Succeeded,
+            baseline_status: RunState::Succeeded,
+            available: true,
+            note: None,
+            rows: vec![RunComparisonRow {
+                metric: "profit_factor".to_owned(),
+                candidate: Some(2.0),
+                baseline: None,
+                delta: None,
+                direction: "higher".to_owned(),
+            }],
+        };
+        let text = serde_json::to_string(&comparison).expect("encode");
+        let back: RunComparison = serde_json::from_str(&text).expect("decode");
+        assert_eq!(back, comparison);
+    }
+}

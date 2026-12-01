@@ -10,7 +10,7 @@ use std::sync::Arc;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
-use quantrule_api::{ErrorCode, RunReport, RunState};
+use quantrule_api::{ErrorCode, RunMetrics, RunReport, RunState};
 
 use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
@@ -68,10 +68,10 @@ pub(crate) async fn get_run_report(
             ..base
         }));
     };
-    let metrics = serde_json::from_slice(&bytes).map_err(|error| {
+    let metrics = parse_metrics(&bytes).map_err(|message| {
         failure(
             ErrorCode::Internal,
-            format!("the published portfolio metrics are invalid: {error}"),
+            format!("the published portfolio metrics are invalid: {message}"),
         )
     })?;
     Ok(Json(RunReport {
@@ -79,4 +79,9 @@ pub(crate) async fn get_run_report(
         metrics: Some(metrics),
         ..base
     }))
+}
+
+/// Parse the published portfolio metrics artifact.
+pub(super) fn parse_metrics(bytes: &[u8]) -> Result<RunMetrics, String> {
+    serde_json::from_slice(bytes).map_err(|error| error.to_string())
 }

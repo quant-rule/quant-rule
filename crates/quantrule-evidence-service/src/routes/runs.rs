@@ -8,6 +8,7 @@
 //! key the run recorded; a name never selects a file.
 
 mod artifact;
+pub(crate) mod compare;
 pub(crate) mod equity;
 pub(crate) mod report;
 pub(crate) mod trades;

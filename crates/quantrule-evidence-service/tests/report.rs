@@ -241,3 +241,79 @@ async fn get_json(
         .await
         .expect("response")
 }
+
+#[tokio::test]
+async fn two_finished_runs_compare_their_published_metrics() {
+    use quantrule_api::RunComparison;
+    let runs = MemoryRuns::default();
+    let objects = common::MemoryObjects::default();
+    let candidate = METRICS.replace("\"total_return\": 0.02", "\"total_return\": 0.03");
+    let (candidate_run, _, _) = finished_run_named(
+        &runs,
+        &objects,
+        "portfolio/metrics.json",
+        candidate.as_bytes(),
+    )
+    .await;
+    let (baseline_run, _, _) = finished_run_named(
+        &runs,
+        &objects,
+        "portfolio/metrics.json",
+        METRICS.as_bytes(),
+    )
+    .await;
+    let state = state_with(runs, objects);
+
+    let response = get_json(
+        state,
+        &format!("/runs/{candidate_run}/compare?baseline={baseline_run}"),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let comparison: RunComparison =
+        serde_json::from_slice(&body_bytes(response).await).expect("comparison");
+    assert!(comparison.available);
+    let row = comparison
+        .rows
+        .iter()
+        .find(|row| row.metric == "total_return")
+        .expect("total_return row");
+    assert_eq!(row.candidate, Some(0.03));
+    assert_eq!(row.baseline, Some(0.02));
+    assert!((row.delta.unwrap_or_default() - 0.01).abs() < 1e-12);
+    assert_eq!(row.direction, "higher");
+}
+
+#[tokio::test]
+async fn a_comparison_without_baseline_metrics_is_unavailable() {
+    use quantrule_api::RunComparison;
+    let runs = MemoryRuns::default();
+    let objects = common::MemoryObjects::default();
+    let (candidate_run, _, _) = finished_run_named(
+        &runs,
+        &objects,
+        "portfolio/metrics.json",
+        METRICS.as_bytes(),
+    )
+    .await;
+    let (baseline_run, _, _) = finished_run_named(&runs, &objects, "results.json", b"{}").await;
+    let state = state_with(runs, objects);
+
+    let response = get_json(
+        state,
+        &format!("/runs/{candidate_run}/compare?baseline={baseline_run}"),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let comparison: RunComparison =
+        serde_json::from_slice(&body_bytes(response).await).expect("comparison");
+    assert!(!comparison.available);
+    assert!(comparison.rows.is_empty());
+    assert!(
+        comparison
+            .note
+            .as_deref()
+            .unwrap_or_default()
+            .contains("baseline publishes no portfolio metrics")
+    );
+}

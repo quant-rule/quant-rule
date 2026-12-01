@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.7.0; 70 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.7.0; 71 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -81,6 +81,7 @@ enforces the distinction.
 | `run report` | Implemented | `run_id` | run identity, availability, note, portfolio metrics, and monthly returns |
 | `run trades` | Implemented | `run_id`; optional `--limit <integer>` | run identity, availability, note, total trade count, limit, and trade rows |
 | `run equity` | Implemented | `run_id` | run identity, availability, note, and equity points |
+| `run compare` | Implemented | `candidate_run_id`, `baseline_run_id` | candidate and baseline ids and statuses, availability, note, and metric rows |
 | `run list` | Implemented | `--status <enum>`, `--limit <integer>` | one line per run: run_id, status, config, data_version, submitted_at, elapsed |
 | `run fetch` | Implemented | `run_id`, `directory` | the run id, the target directory, and one line per artifact |
 | `run cancel` | Implemented | `run_id` | the run detail after the transition |

@@ -12,6 +12,7 @@
     "run report",
     "run trades",
     "run equity",
+    "run compare",
     "run list",
     "run fetch",
     "run cancel",

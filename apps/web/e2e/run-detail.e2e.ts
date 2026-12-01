@@ -90,6 +90,21 @@ function trades() {
   };
 }
 
+function comparison() {
+  return {
+    candidate_run_id: RUN,
+    baseline_run_id: "sha256:" + "9".repeat(64),
+    candidate_status: "succeeded",
+    baseline_status: "succeeded",
+    available: true,
+    note: null,
+    rows: [
+      { metric: "total_return", candidate: 0.02, baseline: 0.01, delta: 0.01, direction: "higher" },
+      { metric: "max_drawdown", candidate: 0.01, baseline: 0.02, delta: -0.01, direction: "lower" },
+    ],
+  };
+}
+
 function equity() {
   return {
     run_id: RUN,
@@ -237,6 +252,9 @@ async function mockDetail(
     }
     if (path === `/runs/${RUN}/equity`) {
       return route.fulfill({ json: equity() });
+    }
+    if (path === `/runs/${RUN}/compare`) {
+      return route.fulfill({ json: comparison() });
     }
     if (path === `/runs/${RUN}/artifacts/results.json`) {
       return route.fulfill({
@@ -399,4 +417,15 @@ test("renders the published trades and equity without downloading", async ({ pag
   await expect(page.getByTestId("run-equity")).toBeVisible();
   await expect(page.getByTestId("run-equity-table")).toContainText("2023-11-15");
   await expect(page.locator('[data-field="points.1.date"]')).toHaveText("2023-11-15T22:13:20Z");
+});
+
+
+test("compares the candidate with a baseline run", async ({ page }) => {
+  await openDetail(page, "succeeded");
+  await page.getByTestId("run-compare-open").click();
+  await page.getByTestId("run-compare-baseline").fill("sha256:" + "9".repeat(64));
+  await page.getByTestId("run-compare-submit").click();
+  await expect(page.getByTestId("run-compare-table")).toContainText("total_return");
+  await expect(page.locator('[data-field="rows.total_return.candidate"]')).toHaveText("0.020000");
+  await expect(page.getByTestId("run-compare-table")).toContainText("higher");
 });

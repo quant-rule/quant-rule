@@ -10,6 +10,7 @@
   import RunReportView from "./RunReport.svelte";
   import RunTradesView from "./RunTrades.svelte";
   import RunEquityView from "./RunEquity.svelte";
+  import RunCompareView from "./RunCompare.svelte";
   import RecordDetail from "./RecordDetail.svelte";
   import type { Formatters, Labels } from "./recordView";
   import { bytes, elapsed, shortId } from "./runs";
@@ -35,7 +36,7 @@
   } = $props();
 
   const record = $derived(detail as RunDetailRow | null);
-  let tab = $state<"record" | "report" | "trades" | "equity">("record");
+  let tab = $state<"record" | "report" | "trades" | "equity" | "compare">("record");
   let shownRun: string | null = null;
   let copied = $state(false);
   let copyError = $state<string | null>(null);
@@ -233,7 +234,7 @@
     {#if record}
       <span class="mono" title={record.run_id}>{shortId(record.run_id)}</span>
       <span class="badge">{record.status}</span>
-      {#each [["record", "Record"], ["report", "Report"], ["trades", "Trades"], ["equity", "Equity"]] as [value, label] (value)}
+      {#each [["record", "Record"], ["report", "Report"], ["trades", "Trades"], ["equity", "Equity"], ["compare", "Compare"]] as [value, label] (value)}
         <button
           data-testid={`run-${value}-open`}
           aria-pressed={tab === value}
@@ -264,6 +265,8 @@
     <RunTradesView runId={detail.run_id} />
   {:else if tab === "equity"}
     <RunEquityView runId={detail.run_id} />
+  {:else if tab === "compare"}
+    <RunCompareView runId={detail.run_id} />
   {:else}
     <RecordDetail
       view={VIEWS.RunDetail}
