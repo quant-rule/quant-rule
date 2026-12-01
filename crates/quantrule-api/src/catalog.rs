@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use crate::action::ActionId;
 use crate::digest::Digest;
 
 /// Where a configuration came from.
@@ -189,6 +190,28 @@ pub struct ConfigSummary {
     pub message: Option<String>,
     /// The canonical hash, present when valid.
     pub config_hash: Option<Digest>,
+}
+
+/// A dataset summary with the actions its state allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DatasetSummaryView {
+    /// The summary fields at the top level.
+    #[serde(flatten)]
+    pub dataset: DatasetSummary,
+    /// Actions this record currently allows.
+    #[serde(default)]
+    pub allowed_actions: Vec<ActionId>,
+}
+
+/// A dataset detail with the actions its state allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DatasetRecordView {
+    /// The detail fields at the top level.
+    #[serde(flatten)]
+    pub dataset: DatasetRecord,
+    /// Actions this record currently allows.
+    #[serde(default)]
+    pub allowed_actions: Vec<ActionId>,
 }
 
 #[cfg(test)]

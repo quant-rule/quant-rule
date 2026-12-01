@@ -11,6 +11,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod action;
 pub mod artifact;
 pub mod catalog;
 pub mod digest;
@@ -30,16 +31,17 @@ pub mod simulation;
 pub mod stage;
 pub mod version;
 
+pub use action::ActionId;
 pub use artifact::{
     ArtifactKind, ArtifactRecord, ArtifactReference, ArtifactReferenceCount, ArtifactReferenceKind,
     ArtifactReferenceRequest, ArtifactSummary, CollectArtifactsResponse, CollectedArtifact,
     ReleaseArtifactReferenceRequest,
 };
 pub use catalog::{
-    ConfigOrigin, ConfigSummary, DatasetRecord, DatasetReference, DatasetReferenceCount,
-    DatasetReferenceKind, DatasetReferenceRequest, DatasetSummary, EraseDatasetResponse,
-    QualityReport, ReleaseDatasetReferenceRequest, SkippedRow, TimeframeBars, TimeframeInspection,
-    UploadConfigRequest,
+    ConfigOrigin, ConfigSummary, DatasetRecord, DatasetRecordView, DatasetReference,
+    DatasetReferenceCount, DatasetReferenceKind, DatasetReferenceRequest, DatasetSummary,
+    DatasetSummaryView, EraseDatasetResponse, QualityReport, ReleaseDatasetReferenceRequest,
+    SkippedRow, TimeframeBars, TimeframeInspection, UploadConfigRequest,
 };
 pub use digest::{Digest, DigestError, model_input_hash};
 pub use error::{ApiError, ErrorCode, ErrorEnvelope};
@@ -49,13 +51,14 @@ pub use improvement::{
     BaselineRecord, ComparisonRow, CreateImprovementRequest, DecideImprovementRequest,
     HoldoutAccess, IMPROVEMENT_RUN_SCHEMA, IMPROVEMENT_RUN_SCHEMA_V2, ImprovementComparison,
     ImprovementDecision, ImprovementManifest, ImprovementManifestError, ImprovementPartition,
-    ImprovementRunDetail, ImprovementRunState, ImprovementRunSummary, ImprovementTier,
-    InvalidationRecord, date_to_epoch,
+    ImprovementRunDetail, ImprovementRunDetailView, ImprovementRunState, ImprovementRunSummary,
+    ImprovementRunSummaryView, ImprovementTier, InvalidationRecord, date_to_epoch,
 };
 pub use model::{EventBatch, EventRecord, ModelComputeRequest, ModelObject};
 pub use operations::{CleanupReport, OperationsReport};
 pub use pack::{
-    PackKind, PackLifecycleEvent, PackRecord, PackState, PackSummary, PackValidationRecord,
+    PackKind, PackLifecycleEvent, PackRecord, PackRecordView, PackState, PackSummary,
+    PackSummaryView, PackValidationRecord,
 };
 pub use profile::{
     CreateProfileRequest, DEFAULT_PROFILE, PROFILE_HEADER, ProfileId, ProfileSummary,
@@ -65,18 +68,20 @@ pub use research::{
     RunLineage,
 };
 pub use run::{
-    ArtifactRef, Provenance, RunDetail, RunDigest, RunId, RunState, RunSummary, StageName,
-    StageProgress, StageStatus, SubmitRunRequest, SubmitRunResponse,
+    ArtifactRef, Provenance, RunDetail, RunDetailView, RunDigest, RunId, RunState, RunSummary,
+    RunSummaryView, StageName, StageProgress, StageStatus, SubmitRunRequest, SubmitRunResponse,
 };
 pub use sha256::{sha256, sha256_hex};
 pub use signal::{SIGNAL_REQUEST_SCHEMA, SIGNAL_RESPONSE_SCHEMA, SignalRequest, SignalResponse};
 pub use simulation::{
-    CreateSimulationRequest, Mark, MarkAction, MarkOrigin, MarkQuality, Side,
-    SimulationEraseResponse, SimulationId, SimulationStatus, SimulationSummary,
+    CreateSimulationRequest, Mark, MarkAction, MarkOrigin, MarkQuality, Side, SimulationCounts,
+    SimulationDecisionKind, SimulationDecisionView, SimulationDetailView, SimulationEraseResponse,
+    SimulationId, SimulationStatus, SimulationSummary, SimulationSummaryView,
 };
 pub use stage::{
     StageArtifact, StageArtifactError, StageInput, StageKind, StageProvenance, StageRunDetail,
-    StageRunId, StageRunRequest, StageRunSummary, StageState, StageSubmitResponse,
+    StageRunDetailView, StageRunId, StageRunRequest, StageRunSummary, StageRunSummaryView,
+    StageState, StageSubmitResponse,
 };
 pub use version::{
     API_VERSION, BUNDLE_CONTRACT, DATASET_CONTRACT, DEPLOY_CONTRACT, LABELS_CONTRACT,

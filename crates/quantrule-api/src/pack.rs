@@ -13,6 +13,7 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+use crate::action::ActionId;
 use crate::digest::Digest;
 
 /// The kind of document carried in a pack payload.
@@ -199,6 +200,28 @@ pub struct PackRecord {
     pub validations: Vec<PackValidationRecord>,
     /// Lifecycle transitions, oldest first.
     pub events: Vec<PackLifecycleEvent>,
+}
+
+/// A pack summary with the actions its state allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PackSummaryView {
+    /// The summary fields at the top level.
+    #[serde(flatten)]
+    pub pack: PackSummary,
+    /// Actions this record currently allows.
+    #[serde(default)]
+    pub allowed_actions: Vec<ActionId>,
+}
+
+/// A pack detail with the actions its state allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PackRecordView {
+    /// The detail fields at the top level.
+    #[serde(flatten)]
+    pub pack: PackRecord,
+    /// Actions this record currently allows.
+    #[serde(default)]
+    pub allowed_actions: Vec<ActionId>,
 }
 
 #[cfg(test)]
