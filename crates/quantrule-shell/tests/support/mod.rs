@@ -118,6 +118,8 @@ struct FixtureState {
     token: Option<String>,
     /// Scripted transient failures, consumed in order.
     failures: Vec<Failure>,
+    /// Scripted run-detail states for `run watch`, consumed in order.
+    watch_states: Vec<Value>,
 }
 
 /// The response a handler builds.
@@ -251,6 +253,7 @@ impl Fixture {
             parity,
             token: None,
             failures: Vec::new(),
+            watch_states: Vec::new(),
         }));
         let stop = Arc::new(AtomicBool::new(false));
         let handle = {
@@ -276,6 +279,11 @@ impl Fixture {
     /// The base URL, including `/api/v1`.
     pub fn url(&self) -> String {
         format!("http://{}/api/v1", self.address)
+    }
+
+    /// Script the run-detail states a watch observes, in order.
+    pub fn watch_states(&self, states: Vec<Value>) {
+        self.state.lock().expect("the fixture state").watch_states = states;
     }
 
     /// The shell's local state directory.

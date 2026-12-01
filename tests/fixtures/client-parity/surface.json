@@ -186,6 +186,25 @@
     },
     {
       "browser": {
+        "component": "RunTimeline.svelte",
+        "control": "Stage timeline",
+        "section": "runs",
+        "test_id": "run-timeline"
+      },
+      "exceptions": [],
+      "name": "run watch",
+      "options": [
+        "interval",
+        "timeout"
+      ],
+      "output": "run id, status changes, and stage state/elapsed changes; --json prints one RunDetail snapshot per change",
+      "routes": [
+        "GET /runs/{run_id}"
+      ],
+      "usage": "run watch <run_id> [--interval <seconds>] [--timeout <seconds>]"
+    },
+    {
+      "browser": {
         "component": "RunReport.svelte",
         "control": "Run report",
         "section": "runs",

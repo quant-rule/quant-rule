@@ -15,6 +15,7 @@ pub(crate) mod help;
 mod overview_commands;
 mod parse;
 mod research_commands;
+mod run_watch;
 pub(crate) mod stage;
 mod stage_commands;
 pub(crate) mod types;

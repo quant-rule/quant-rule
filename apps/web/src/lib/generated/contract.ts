@@ -13,6 +13,7 @@ export type CommandId =
   | "config.upload"
   | "run.submit"
   | "run.status"
+  | "run.watch"
   | "run.report"
   | "run.trades"
   | "run.equity"
@@ -566,6 +567,41 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: ["cancel", "archive", "erase", "fetch"],
     errors: ["run.not_found", "profile.not_found", "service.unavailable"],
     browser: { section: "runs", component: "RunDetail.svelte", control: "Run detail view", test_id: "run-status" },
+  },
+  {
+    id: "run.watch",
+    name: "run watch",
+    usage: "run watch <run_id> [--interval <seconds>] [--timeout <seconds>]",
+    summary: "Poll one run until a terminal state and print stage transitions.",
+    output: "run id, status changes, and stage state/elapsed changes; --json prints one RunDetail snapshot per change",
+    notes: ["Only observed state changes are printed; the shell invents no percentage.", "The timeout is a client bound; a timed-out watch exits non-zero after printing the last observed state.", "A terminal run returns after the first read."],
+    family: "Runs",
+    options: [
+            { name: "interval", kind: "value", type: "integer", required: false, default: "2", values: [], min: 1, max: 60, lookup: null },
+            { name: "timeout", kind: "value", type: "integer", required: false, default: "300", values: [], min: 1, max: 3600, lookup: null },
+    ],
+    positionals: [
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
+    ],
+    ops: [
+            {
+        id: "watch",
+        method: "GET",
+        path: "/runs/{run_id}",
+        query: [],
+        body: [],
+        local: ["interval", "timeout"],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "RunDetail",
+    view: "RunDetail",
+    actions: [],
+    errors: ["run.not_found", "profile.not_found", "service.unavailable"],
+    browser: { section: "runs", component: "RunTimeline.svelte", control: "Stage timeline", test_id: "run-timeline" },
   },
   {
     id: "run.report",
@@ -4280,7 +4316,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:a20f84235e79449b30b380d6249618a6637ab51528b2bb9a554f06631568dd3b";
+export const CONTRACT_HASH = "sha256:e319ba99f4c7a2f166b38f2c9e3458171d92adfab99308351f37fd54abfc922d";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

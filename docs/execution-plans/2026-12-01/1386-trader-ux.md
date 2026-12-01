@@ -31,7 +31,7 @@ evidence visible on the evidence path.
 
 | Area | State |
 |---|---|
-| Contract | 76 commands, 99 views, 37 errors after #1394; generated shell/browser hosts; conformance gate |
+| Contract | 77 commands, 99 views, 37 errors after #1395; generated shell/browser hosts; conformance gate |
 | Run report | Metrics and monthly returns are readable in both clients; trades, equity, and comparison are not |
 | Configs | List/show only; `ConfigSummary` has id/name/origin/valid/message/hash; `POST /catalog/configs` exists but no client command |
 | Research | Pre-registration is raw IDs and JSON; no preflight, partition guard, holdout warning, or criteria scorecard |
@@ -499,7 +499,7 @@ Stop and ask the human when:
 | L06 | #1392 coverage/partition | Coverage calendar; partition badges; holdout warning | Plan row; PR | Pass | 74/92 contract; coverage share and partition overlap; holdout/2023 warnings; data + shell + E2E tests; 93 Chromium; 93 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
 | L07 | #1393 research preflight | Preflight; tier→partition; holdout; decision safety | Plan row; PR | Pass | 75/94 contract; read-only `/research/validate`; coverage/cost context; structured criteria editor; holdout and accepted-decision confirmations; evidence + shell + web + Chromium/Firefox tests; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
 | L08 | #1394 overview and IA | `overview`; Home; nav groups; parity | Plan row; PR | Pass | 76/99 contract; server `/overview`; browser Home; seven nav groups; Diagnostics/Backtests labels; `help groups`; 253 web; 97 Chromium; 97 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
-| L09 | #1395 watch/timeline | `run.watch`; browser timeline; parity | Plan row; PR | Pass |  | Pending | Implementation |  |  |
+| L09 | #1395 watch/timeline | `run.watch`; browser timeline; parity | Plan row; PR | Pass | 77/99 contract; `run watch` transitions/timeout/JSON; browser stage timeline; shell + E2E tests; 97 Chromium; 97 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
 | L10 | #1396 chart/attribution | Deterministic chart; trade link; typed presentation-only | Plan row; PR | Pass |  | Pending | Implementation |  |  |
 | L11 | #1397 tables/formats | Sorting, filters, pagination, formats, direction | Plan row; PR | Pass |  | Pending | Implementation |  |  |
 | L12 | #1398 export/rerun | Markdown/CSV; run again; compare previous | Plan row; PR | Pass |  | Pending | Implementation |  |  |

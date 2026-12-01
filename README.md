@@ -239,6 +239,7 @@ browser control for every command; the table below is the command index.
 | `config upload` | Catalog | Upload one run-config bundle from a directory. |
 | `run submit` | Runs | Submit a run and print its id and initial state. |
 | `run status` | Runs | Read one run's stages, provenance, artifacts, and digest. |
+| `run watch` | Runs | Poll one run until a terminal state and print stage transitions. |
 | `run report` | Runs | Read one run's published portfolio report. |
 | `run trades` | Runs | Read one run's published closed trades. |
 | `run equity` | Runs | Read one run's published equity and drawdown series. |

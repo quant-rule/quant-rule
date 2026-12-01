@@ -301,6 +301,12 @@ async function openDetail(
 test("renders stages, provenance, artifacts, and copies the digest", async ({ page }) => {
   await openDetail(page, "succeeded");
 
+  const timeline = page.getByTestId("run-timeline");
+  await expect(timeline).toBeVisible();
+  await expect(timeline).toContainText("data");
+  await expect(timeline).toContainText("done");
+  await expect(timeline).toContainText("1.2s");
+  await expect(timeline).not.toContainText("%");
   await expect(page.locator('[data-field="stages[0].name"]')).toHaveText("data");
   await expect(page.locator('[data-field="stages[3].name"]')).toHaveText("evidence");
   await expect(page.locator('[data-field="provenance.model_version"]')).toHaveText("M1.0");

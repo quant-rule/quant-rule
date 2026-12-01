@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:a20f84235e79449b30b380d6249618a6637ab51528b2bb9a554f06631568dd3b";
+pub const CONTRACT_HASH: &str = "sha256:e319ba99f4c7a2f166b38f2c9e3458171d92adfab99308351f37fd54abfc922d";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -674,6 +674,72 @@ pub const COMMANDS: &[CommandSpec] = &[
             component: "RunDetail.svelte",
             control: "Run detail view",
             test_id: "run-status",
+        },
+    },
+    CommandSpec {
+        id: "run.watch",
+        name: "run watch",
+        usage: "run watch <run_id> [--interval <seconds>] [--timeout <seconds>]",
+        summary: "Poll one run until a terminal state and print stage transitions.",
+        output: "run id, status changes, and stage state/elapsed changes; --json prints one RunDetail snapshot per change",
+        notes: &["Only observed state changes are printed; the shell invents no percentage.", "The timeout is a client bound; a timed-out watch exits non-zero after printing the last observed state.", "A terminal run returns after the first read."],
+        family: "Runs",
+        options: &[
+            OptionSpec {
+                name: "interval",
+                kind: "value",
+                value_type: "integer",
+                required: false,
+                default: Some("2"),
+                values: &[],
+                min: Some(1),
+                max: Some(60),
+                lookup: None,
+            },
+            OptionSpec {
+                name: "timeout",
+                kind: "value",
+                value_type: "integer",
+                required: false,
+                default: Some("300"),
+                values: &[],
+                min: Some(1),
+                max: Some(3600),
+                lookup: None,
+            },
+        ],
+        positionals: &[
+            PositionalSpec {
+                name: "run_id",
+                value_type: "digest",
+                required: true,
+                values: &[],
+                lookup: Some("run"),
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "watch",
+                method: "GET",
+                path: "/runs/{run_id}",
+                query: &[],
+                body: &[],
+                local: &["interval", "timeout"],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "RunDetail",
+        view: "RunDetail",
+        actions: &[],
+        errors: &["run.not_found", "profile.not_found", "service.unavailable"],
+        browser: BrowserSpec {
+            section: "runs",
+            component: "RunTimeline.svelte",
+            control: "Stage timeline",
+            test_id: "run-timeline",
         },
     },
     CommandSpec {
@@ -4633,6 +4699,7 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "config upload" => &["name"],
         "run submit" => &["model-artifact"],
         "run status" => &[],
+        "run watch" => &["interval", "timeout"],
         "run report" => &[],
         "run trades" => &["limit"],
         "run equity" => &[],
@@ -4718,6 +4785,7 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "config upload" => &[],
         "run submit" => &[],
         "run status" => &[],
+        "run watch" => &[],
         "run report" => &[],
         "run trades" => &[],
         "run equity" => &[],
