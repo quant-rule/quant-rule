@@ -74,6 +74,7 @@ interface Server {
   checkCalls: number;
   check: typeof CHECK | null;
   decisionCalls: number;
+  listQueries: URLSearchParams[];
 }
 
 const CHECK = {
@@ -86,6 +87,7 @@ const CHECK = {
   positive_half_years: 4,
   passed: true,
   failures: [] as string[],
+  verdict: "survives",
 };
 
 function seededRun(status: Status): RunRow {
@@ -233,6 +235,7 @@ async function installServer(
     checkCalls: 0,
     check: null,
     decisionCalls: 0,
+    listQueries: [],
   };
 
   await page.route("**/api/v1/**", async (route: Route) => {
@@ -252,6 +255,7 @@ async function installServer(
     const run = server.run;
 
     if (path === "/simulation/runs" && request.method() === "GET") {
+      server.listQueries.push(new URL(request.url()).searchParams);
       await route.fulfill({ json: run === null ? [] : [summary(run)] });
       return;
     }
@@ -408,6 +412,10 @@ test("creates a run and walks premise, mark, oracle, review, check, decision", a
   const server = await installServer(page, null);
   await openSimulation(page);
   await expect(page.getByTestId("simulation-empty")).toHaveText("No simulation runs.");
+  await expect.poll(() => server.listQueries.at(-1)?.get("limit")).toBe("50");
+  await page.getByLabel("Simulation limit").fill("20");
+  await page.getByLabel("Simulation limit").press("Tab");
+  await expect.poll(() => server.listQueries.at(-1)?.get("limit")).toBe("20");
 
   const premise = "Higher lows into a confirmed level";
   await page.getByTestId("sim-create-premise").fill(premise);
@@ -453,7 +461,8 @@ test("creates a run and walks premise, mark, oracle, review, check, decision", a
 
   await page.getByTestId("sim-check-run").click();
   await expect(page.getByTestId("sim-status")).toHaveText("checked");
-  await expect(page.getByTestId("sim-check-verdict")).toHaveText("passed");
+  await expect(page.getByTestId("sim-check-verdict")).toHaveText("survives");
+  await expect(page.getByTestId("sim-check-passed")).toHaveText("passed: true");
   await expect(page.getByTestId("sim-check-table")).toContainText("42");
   expect(server.checkCalls).toBe(1);
 
@@ -511,8 +520,115 @@ test("a checked run opens with the stored check without rerunning", async ({ pag
   await openRun(page, run);
 
   await expect(page.getByTestId("sim-check-table")).toBeVisible();
-  await expect(page.getByTestId("sim-check-verdict")).toHaveText("passed");
+  await expect(page.getByTestId("sim-check-verdict")).toHaveText("survives");
   expect(server.checkCalls).toBe(0);
+});
+
+test("an underpowered check is not rendered as failed", async ({ page }) => {
+  const run = seededRun("checked");
+  const server = await installServer(page, run);
+  server.check = {
+    ...CHECK,
+    verdict: "underpowered",
+    passed: false,
+    failures: ["too_few_events"],
+  };
+  await openRun(page, run);
+
+  await expect(page.getByTestId("sim-check-verdict")).toHaveText("underpowered");
+  await expect(page.getByTestId("sim-check-passed")).toHaveText("passed: false");
+  await expect(page.getByTestId("sim-check-failures")).toContainText("too few filtered events");
+  await expect(page.getByTestId("sim-check-verdict")).not.toHaveText("failed");
+  expect(server.checkCalls).toBe(0);
+});
+
+test("simulation show renders created_at and counts", async ({ page }) => {
+  const run = seededRun("marking");
+  run.marks = [
+    {
+      mark_id: "loaded-human-1",
+      chart: 0,
+      bar: 2,
+      marked_time_utc: STAMP,
+      action: "entry",
+      quality: "good",
+      side: "long",
+      origin: "human",
+      note: "loaded from the server",
+    },
+  ];
+  await installServer(page, run);
+  await openRun(page, run);
+
+  const meta = page.getByTestId("sim-run-meta");
+  await expect(meta).toContainText("Created (UTC)");
+  await expect(meta).toContainText("2026-11-14 10:00:00Z");
+  await expect(meta.locator('[data-field="counts.windows"]')).toHaveText("2");
+  await expect(meta.locator('[data-field="counts.marked_windows"]')).toHaveText("1");
+  await expect(meta.locator('[data-field="counts.human_marks"]')).toHaveText("1");
+  await expect(meta.locator('[data-field="counts.oracle_marks"]')).toHaveText("0");
+});
+
+test("records an explicit neutral mark with a note", async ({ page }) => {
+  const run = seededRun("marking");
+  const server = await installServer(page, run);
+  await openRun(page, run);
+
+  await page.getByTestId("chart-application").focus();
+  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowLeft");
+  await page.getByTestId("mark-note").fill("no clear edge");
+  await page.getByTestId("mark-action").selectOption("exit");
+  await page.getByTestId("mark-quality").selectOption("neutral");
+  await page.getByTestId("mark-side").selectOption("short");
+  await page.getByTestId("mark-submit").click();
+
+  await expect(page.getByTestId("sim-marks")).toContainText("Exit · Neutral · Short");
+  await expect(page.getByTestId("sim-review-human-total")).toHaveText("1");
+  expect(server.run?.marks).toHaveLength(1);
+  expect(server.run?.marks[0]).toMatchObject({
+    action: "exit",
+    quality: "neutral",
+    side: "short",
+    note: "no clear edge",
+  });
+});
+
+test("deletes a human mark loaded from the server", async ({ page }) => {
+  const run = seededRun("marking");
+  run.marks = [
+    {
+      mark_id: "loaded-human-1",
+      chart: 0,
+      bar: 2,
+      marked_time_utc: STAMP,
+      action: "entry",
+      quality: "good",
+      side: "long",
+      origin: "human",
+      note: "loaded from the server",
+    },
+  ];
+  const server = await installServer(page, run);
+  await openRun(page, run);
+
+  await expect(page.getByTestId("sim-mark-loaded-human-1")).toBeVisible();
+  await page.getByTestId("sim-mark-delete-loaded-human-1").click();
+  await expect(page.getByTestId("sim-mark-loaded-human-1")).toHaveCount(0);
+  await expect(page.getByTestId("sim-marks-empty")).toBeVisible();
+  expect(server.run?.marks).toHaveLength(0);
+});
+
+test("does not offer delete on an oracle mark", async ({ page }) => {
+  const run = seededRun("reviewed");
+  run.marks = oracleMarks(run);
+  await installServer(page, run);
+  await openRun(page, run);
+
+  await expect(page.getByTestId(`sim-mark-${run.sim_id}-oracle-1`)).toBeVisible();
+  await expect(
+    page.getByTestId(`sim-mark-delete-${run.sim_id}-oracle-1`),
+  ).toHaveCount(0);
 });
 
 test("a server-locked run refuses a mark and keeps the note", async ({ page }) => {

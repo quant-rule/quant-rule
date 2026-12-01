@@ -40,6 +40,9 @@ history is in Git and the pull requests.
   a read-only governance checker. The fixture names every command, option,
   gateway route, output, and browser control; the E–H waivers are removed and
   the final surface has no waivers.
+- Browser list defaults match the shell: 50 rows for the run, stage, research,
+  simulation, and history lists, and history excludes archived records by
+  default. The limits remain visible and editable.
 - The browser uses hash routes and open-by-id for known records, and Help renders
   the generated usage, options, and output contract.
 - The gateway proxy surface, the data-service route surface, and the deploy CLI
@@ -54,6 +57,12 @@ history is in Git and the pull requests.
 - The evidence service's in-memory run history list now returns the archive
   marker on an archived row, so a published action list and the history table
   agree on whether a run can be erased.
+- The browser renders the exact simulation check verdict, so `underpowered`
+  is no longer shown as failed, and it shows the simulation run's `created_at`
+  and counts, the research comparison ids and digests, and every contract
+  version. The signals tab now sends `limit`, the mark form records a neutral
+  quality, and the marks table deletes any human mark while keeping the
+  session undo.
 - The 2026-11-30 audit remediation batch fixes submission-reference ownership,
   stage-citation serialization and run-citation backfill, shared-run erase
   release, erased-object tombstones and sweeps, simulation mark mirrors, and

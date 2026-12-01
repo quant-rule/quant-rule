@@ -36,7 +36,7 @@ export function canArchive(kind: HistoryKind): boolean {
 export async function list(
   kind: HistoryKind,
   includeArchived: boolean,
-  limit = 200,
+  limit = 50,
 ): Promise<HistoryEntry[]> {
   switch (kind) {
     case "run": {

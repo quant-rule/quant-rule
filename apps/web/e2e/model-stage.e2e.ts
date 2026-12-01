@@ -100,16 +100,22 @@ async function shell(route: Route): Promise<boolean> {
   return false;
 }
 
-async function mockStage(page: Page, state: string): Promise<{ deleted: () => boolean }> {
+async function mockStage(
+  page: Page,
+  state: string,
+): Promise<{ deleted: () => boolean; queries: () => URLSearchParams[] }> {
   let deleted = false;
   let currentState = state;
+  const queries: URLSearchParams[] = [];
   await page.route("**/api/v1/**", async (route) => {
     if (await shell(route)) {
       return;
     }
     const request = route.request();
-    const path = decodeURIComponent(new URL(request.url()).pathname).replace("/api/v1", "");
+    const url = new URL(request.url());
+    const path = decodeURIComponent(url.pathname).replace("/api/v1", "");
     if (path === "/stages/runs" && request.method() === "GET") {
+      queries.push(url.searchParams);
       return route.fulfill({ json: deleted ? [] : list(currentState) });
     }
     if (path === "/stages/model/runs" && request.method() === "POST") {
@@ -145,7 +151,7 @@ async function mockStage(page: Page, state: string): Promise<{ deleted: () => bo
     }
     return route.fulfill({ status: 500, json: {} });
   });
-  return { deleted: () => deleted };
+  return { deleted: () => deleted, queries: () => queries };
 }
 
 async function openWorkbench(page: Page): Promise<void> {
@@ -157,6 +163,7 @@ async function openWorkbench(page: Page): Promise<void> {
 test("submits, inspects, downloads, and deletes a model stage", async ({ page }) => {
   const stage = await mockStage(page, "succeeded");
   await openWorkbench(page);
+  await expect.poll(() => stage.queries().at(-1)?.get("limit")).toBe("50");
 
   await expect(page.getByRole("tab", { name: "Data" })).toBeVisible();
   await page.getByLabel("Data version").fill(DATA);

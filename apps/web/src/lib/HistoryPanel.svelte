@@ -12,8 +12,8 @@
   } from "./history";
 
   let kind = $state<HistoryKind>("run");
-  let includeArchived = $state(true);
-  let limit = $state(200);
+  let includeArchived = $state(false);
+  let limit = $state(50);
   let entries = $state<HistoryEntry[]>([]);
   let loading = $state(false);
   let error = $state<string | null>(null);
@@ -137,14 +137,26 @@
         data-testid="history-include-archived"
         bind:checked={includeArchived}
         onchange={() => void load()}
+        data-field="include_archived"
+        data-value={JSON.stringify(includeArchived)}
       />
       Include archived
     </label>
-    <label class="row">
-      <span class="muted small">Limit</span>
-      <input bind:value={limit} type="number" min="1" max="200" onchange={() => void load()} aria-label="History limit" class="mono" />
-    </label>
   {/if}
+  <label class="row">
+    <span class="muted small">Limit</span>
+    <input
+      bind:value={limit}
+      type="number"
+      min="1"
+      max="200"
+      onchange={() => void load()}
+      aria-label="History limit"
+      class="mono"
+      data-field="limit"
+      data-value={JSON.stringify(limit)}
+    />
+  </label>
 
   {#if error}
     <div class="notice error" role="alert">{error}</div>

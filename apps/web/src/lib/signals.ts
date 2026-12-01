@@ -36,6 +36,9 @@ export interface SignalResponse {
   created: boolean;
 }
 
+/** The server's default page when a list command omits `--limit`. */
+export const DEFAULT_SIGNAL_LIMIT = 50;
+
 /** The signal list path. */
 export function signalsPath(limit?: number): string {
   return limit === undefined ? "/signals" : `/signals?limit=${limit}`;

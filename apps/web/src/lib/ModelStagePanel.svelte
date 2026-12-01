@@ -27,7 +27,7 @@
   let busy = $state(false);
   let timeframe = $state("5m");
   let status = $state<"" | StageState>("");
-  let limit = $state(100);
+  let limit = $state(50);
 
   function loadFor(): Promise<void> {
     return load({

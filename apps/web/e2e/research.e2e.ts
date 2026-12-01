@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page, Route } from "@playwright/test";
+import { installFixture } from "./fixtures";
 
 const DIGEST = "sha256:" + "a".repeat(64);
 const DATA = "sha256:" + "c".repeat(64);
@@ -181,12 +182,45 @@ test("pre-registers, submits, compares, and decides explicitly", async ({ page }
 
   await page.getByRole("button", { name: "Compare with baseline" }).click();
   await expect(page.getByTestId("research-compare")).toContainText("1m.coverage_share");
+  const compareMeta = page.getByTestId("research-compare-meta");
+  await expect(compareMeta).toContainText(RUN);
+  await expect(compareMeta).toContainText(BASELINE.baseline_id);
+  await expect(compareMeta).toContainText(DIGEST);
+  await expect(
+    compareMeta.locator('[data-field="baseline_digest"]'),
+  ).toHaveAttribute("data-value", "null");
 
   await page.getByTestId("research-decide").getByLabel("Decision").selectOption("accepted");
   await page.getByTestId("research-decide").getByLabel("Note").fill("the fixture passed");
   await page.getByRole("button", { name: "Record decision" }).click();
   await expect(page.getByTestId("research-detail")).toContainText("decided");
   await expect(page.getByTestId("research-detail")).toContainText("accepted");
+});
+
+test("defaults the research list to the shell limit", async ({ page }) => {
+  const queries: URLSearchParams[] = [];
+  await installFixture(page, {
+    routes: async (rawPath, route) => {
+      const path = decodeURIComponent(rawPath);
+      if (path === "/research/runs" && route.request().method() === "GET") {
+        queries.push(new URL(route.request().url()).searchParams);
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      if (path === "/research/baselines" || path === "/research/invalidations") {
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Research/ }).click();
+
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("50");
+  await page.getByLabel("Research limit").fill("20");
+  await page.getByLabel("Research limit").press("Tab");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("20");
 });
 
 test("reads the seeded baseline limitation and the invalidation tombstone", async ({ page }) => {
