@@ -31,6 +31,10 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The shell renders `help`, `help <command>`, and `help all` from the generated
+  command table and accepts each command's options and flags from the same
+  generated contract; the hand-written 67-command registry is removed. `version`
+  prints the gateway's client contract hash or `none`.
 - Client parity is enforced by one machine-readable client-surface contract and
   a read-only governance checker. The fixture names every command, option,
   gateway route, output, and browser control; the E–H waivers are removed and
