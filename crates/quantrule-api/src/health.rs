@@ -110,7 +110,7 @@ impl VersionInfo {
                 .iter()
                 .map(|(name, value)| ((*name).to_owned(), (*value).to_owned()))
                 .collect(),
-            client_contract: String::new(),
+            client_contract: crate::client_contract_hash::CLIENT_CONTRACT_HASH.to_owned(),
         }
     }
 
@@ -176,7 +176,10 @@ mod tests {
                 .iter()
                 .all(|(_, value)| value.ends_with("/v1"))
         );
-        assert!(info.client_contract.is_empty());
+        assert_eq!(
+            info.client_contract,
+            crate::client_contract_hash::CLIENT_CONTRACT_HASH
+        );
         let info = info.with_client_contract("abc123");
         assert_eq!(info.client_contract, "abc123");
     }
