@@ -249,3 +249,54 @@ async fn a_bundle_without_run_json_is_refused() {
     let response = upload(state_with_configs().await, payload).await;
     assert_eq!(response.status(), StatusCode::BAD_REQUEST);
 }
+
+async fn inspect(
+    state: Arc<quantrule_data_service::DataState>,
+    config_id: &str,
+) -> axum::response::Response {
+    router(state)
+        .oneshot(
+            Request::get(format!("/catalog/configs/{config_id}"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response")
+}
+
+#[tokio::test]
+async fn a_config_detail_redacts_server_paths() {
+    use quantrule_api::ConfigDetail;
+    let state = state_with_configs().await;
+    let response = list(Arc::clone(&state)).await;
+    let records: Vec<ConfigSummary> =
+        serde_json::from_slice(&body_bytes(response).await).expect("configs");
+    let valid = records
+        .iter()
+        .find(|record| record.name == "valid/run.json")
+        .expect("valid");
+    let response = inspect(state, &valid.config_id).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let detail: ConfigDetail = serde_json::from_slice(&body_bytes(response).await).expect("detail");
+    assert_eq!(detail.summary.config_id, valid.config_id);
+    assert!(detail.summary.valid);
+    let run = detail.run.expect("run section");
+    assert!(run.get("output_root").is_none(), "{run}");
+    let data = detail.data.expect("data section");
+    assert!(
+        data.get("source")
+            .and_then(|source| source.get("path"))
+            .is_none(),
+        "{data}"
+    );
+    assert!(detail.references.is_empty());
+}
+
+#[tokio::test]
+async fn an_unknown_config_detail_is_not_found() {
+    let response = inspect(state_with_configs().await, "cfg_missing").await;
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    let text = String::from_utf8(body_bytes(response).await).expect("utf8");
+    assert!(text.contains("config.invalid"), "{text}");
+}

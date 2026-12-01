@@ -37,6 +37,8 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "dataset.upload": { command: "dataset.upload", section: "datasets", component: "DatasetsPanel.svelte", control: "Upload form", testId: "dataset-upload" },
   "config.list": { command: "config.list", section: "configs", component: "ConfigsPanel.svelte", control: "Config table", testId: "config-table" },
   "config.show": { command: "config.show", section: "configs", component: "ConfigsPanel.svelte", control: "Config record detail", testId: "config-detail" },
+  "config.inspect": { command: "config.inspect", section: "configs", component: "ConfigsPanel.svelte", control: "Config record detail", testId: "config-inspect" },
+  "config.upload": { command: "config.upload", section: "configs", component: "ConfigsPanel.svelte", control: "Config upload", testId: "config-upload" },
   "run.submit": { command: "run.submit", section: "configs", component: "ConfigsPanel.svelte", control: "Submit action", testId: "run-submit" },
   "run.status": { command: "run.status", section: "runs", component: "RunDetail.svelte", control: "Run detail view", testId: "run-status" },
   "run.report": { command: "run.report", section: "runs", component: "RunReport.svelte", control: "Run report", testId: "run-report" },

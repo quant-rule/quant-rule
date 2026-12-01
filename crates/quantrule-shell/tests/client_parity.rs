@@ -474,7 +474,7 @@ fn every_command_is_exercised() {
         ],
     );
 
-    assert_eq!(shell_commands(&fixture).len(), 71);
+    assert_eq!(shell_commands(&fixture).len(), 73);
 }
 
 #[test]

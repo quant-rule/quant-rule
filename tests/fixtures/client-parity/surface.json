@@ -103,6 +103,40 @@
     {
       "browser": {
         "component": "ConfigsPanel.svelte",
+        "control": "Config record detail",
+        "section": "configs",
+        "test_id": "config-inspect"
+      },
+      "exceptions": [],
+      "name": "config inspect",
+      "options": [],
+      "output": "config identity, validity, created time, run/data/model/execution/portfolio/strategy sections, and references",
+      "routes": [
+        "GET /catalog/configs/{config_id}"
+      ],
+      "usage": "config inspect <config_id>"
+    },
+    {
+      "browser": {
+        "component": "ConfigsPanel.svelte",
+        "control": "Config upload",
+        "section": "configs",
+        "test_id": "config-upload"
+      },
+      "exceptions": [],
+      "name": "config upload",
+      "options": [
+        "name"
+      ],
+      "output": "the configuration summary the gateway created or reused",
+      "routes": [
+        "POST /catalog/configs"
+      ],
+      "usage": "config upload <directory> [--name <name>]"
+    },
+    {
+      "browser": {
+        "component": "ConfigsPanel.svelte",
         "control": "Submit action",
         "section": "configs",
         "test_id": "run-submit"

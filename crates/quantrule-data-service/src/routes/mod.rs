@@ -29,7 +29,7 @@ use quantrule_api::{DatasetRecord, Digest, ErrorCode, ErrorEnvelope, HealthRepor
 use quantrule_runtime::adapters::ObjectStore;
 pub(crate) use quantrule_runtime::http::{ApiFailure, failure, request_profile};
 
-use self::configs::{internal_config, list_configs, upload_config};
+use self::configs::{inspect_config, internal_config, list_configs, upload_config};
 use self::datasets::{
     archive_dataset, create_dataset, create_dataset_tolerant, erase_dataset, get_candles,
     get_dataset, internal_dataset, internal_dataset_count, list_datasets,
@@ -69,6 +69,7 @@ fn routes() -> Router<Arc<DataState>> {
                 .post(upload_config)
                 .layer(DefaultBodyLimit::max(4 * 1024 * 1024)),
         )
+        .route("/catalog/configs/{config_id}", get(inspect_config))
         .route("/inspect/candles", get(inspect_candles))
         .route("/inspect/timeframes", get(inspect_timeframes))
         .merge(crate::packs::routes())

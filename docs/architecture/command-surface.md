@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.7.0; 71 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.7.0; 73 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -76,6 +76,8 @@ enforces the distinction.
 | `dataset upload` | Implemented | `csv-path`; optional `--name <text>`, `--tolerant` | the dataset record, with data_version, coverage, and quality |
 | `config list` | Implemented | — | one line per config: config_id, name, origin, validity, hash |
 | `config show` | Implemented | `config_id` | config_id, name, origin, valid, message, config_hash |
+| `config inspect` | Implemented | `config_id` | config identity, validity, created time, run/data/model/execution/portfolio/strategy sections, and references |
+| `config upload` | Implemented | `directory`; optional `--name <text>` | the configuration summary the gateway created or reused |
 | `run submit` | Implemented | `data_version`, `config_id`; optional `--model-artifact <digest>` | run_id, status, created |
 | `run status` | Implemented | `run_id` | run identity, optional frozen model artifact reference, stage lines, artifact lines, canonical digest, error |
 | `run report` | Implemented | `run_id` | run identity, availability, note, portfolio metrics, and monthly returns |

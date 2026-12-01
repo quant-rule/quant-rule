@@ -53,3 +53,32 @@ fn config_origin(origin: ConfigOrigin) -> &'static str {
         ConfigOrigin::Upload => "upload",
     }
 }
+
+/// Render one configuration detail with its redacted sections.
+pub(crate) fn config_detail(
+    writer: &mut dyn Write,
+    detail: &quantrule_api::ConfigDetail,
+) -> io::Result<()> {
+    config_record(writer, &detail.summary)?;
+    writeln!(writer, "created_at: {}", detail.created_at)?;
+    for (label, value) in [
+        ("run", &detail.run),
+        ("data", &detail.data),
+        ("model", &detail.model),
+        ("execution", &detail.execution),
+        ("portfolio", &detail.portfolio),
+        ("strategy", &detail.strategy),
+    ] {
+        match value {
+            Some(value) => {
+                writeln!(
+                    writer,
+                    "{label}: {}",
+                    serde_json::to_string(value).unwrap_or_default()
+                )?;
+            }
+            None => writeln!(writer, "{label}: none")?,
+        }
+    }
+    writeln!(writer, "references: {}", detail.references.len())
+}

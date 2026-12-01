@@ -111,6 +111,18 @@ pub(crate) enum Command {
         /// The stable config id.
         config_id: String,
     },
+    /// Read one configuration detail.
+    ConfigInspect {
+        /// The stable config id.
+        config_id: String,
+    },
+    /// Upload a configuration bundle from a directory.
+    ConfigUpload {
+        /// The local bundle directory.
+        directory: PathBuf,
+        /// The human label; the directory name when absent.
+        name: Option<String>,
+    },
     /// Submit a run.
     RunSubmit {
         /// The dataset to consume.

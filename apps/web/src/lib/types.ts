@@ -119,6 +119,20 @@ export interface ConfigSummary {
   config_hash: Digest | null;
 }
 
+
+/** One configuration with normalized, path-redacted sections. */
+export interface ConfigDetail {
+  summary: ConfigSummary;
+  created_at: string;
+  run: unknown | null;
+  data: unknown | null;
+  model: unknown | null;
+  execution: unknown | null;
+  portfolio: unknown | null;
+  strategy: unknown | null;
+  references: RunArtifactReference[];
+}
+
 /** The response to a run submission. */
 export interface SubmitRunResponse {
   run_id: Digest;
