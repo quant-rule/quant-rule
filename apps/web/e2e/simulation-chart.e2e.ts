@@ -91,6 +91,9 @@ async function installSimulation(page: Page): Promise<Harness> {
 async function openHarness(page: Page): Promise<void> {
   await page.goto("/?fixture=simulation-chart");
   await expect(page.getByTestId("simulation-chart")).toBeVisible();
+  // The harness is taller than a short viewport; scroll the SVG into view so
+  // mouse coordinates are inside the viewport in every CI browser.
+  await page.getByTestId("simulation-chart").scrollIntoViewIfNeeded();
 }
 
 async function plotPoint(
