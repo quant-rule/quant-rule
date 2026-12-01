@@ -45,6 +45,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                 "api": "quantrule.api/v1",
                 "image_digest": image_digest(),
                 "contracts": [["api", "quantrule.api/v1"]],
+                "client_contract": quantrule_api::client_contract_hash::CLIENT_CONTRACT_HASH,
             }),
         );
     }

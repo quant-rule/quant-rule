@@ -73,6 +73,9 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The client contract exposes positional enum values, describes the
+  `VersionInfo.contracts` tuple array as JSON, and the shell `version` command
+  refuses a gateway contract hash mismatch with `client.contract_mismatch`.
 - The evidence service's in-memory run history list now returns the archive
   marker on an archived row, so a published action list and the history table
   agree on whether a run can be erased.
