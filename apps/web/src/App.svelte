@@ -7,6 +7,7 @@
   import HistoryPanel from "./lib/HistoryPanel.svelte";
   import InspectPanel from "./lib/InspectPanel.svelte";
   import OperationsPanel from "./lib/OperationsPanel.svelte";
+  import OverviewPanel from "./lib/OverviewPanel.svelte";
   import PacksPanel from "./lib/PacksPanel.svelte";
   import ProfilesPanel from "./lib/ProfilesPanel.svelte";
   import ResearchPanel from "./lib/ResearchPanel.svelte";
@@ -15,13 +16,17 @@
   import SimulationChartHarness from "./lib/SimulationChartHarness.svelte";
   import SimulationRunsPanel from "./lib/SimulationRunsPanel.svelte";
   import WorkbenchPanel from "./lib/WorkbenchPanel.svelte";
-  import { SECTIONS } from "./lib/capabilities";
+  import { GROUPS, SECTIONS } from "./lib/capabilities";
   import { navigate, route } from "./lib/router.svelte";
   import { initialise } from "./lib/connection.svelte";
   import { load as loadProfiles } from "./lib/profiles.svelte";
   import { transport } from "./lib/transport";
 
   const sections = SECTIONS;
+  const grouped = GROUPS.map((group) => ({
+    group,
+    items: SECTIONS.filter((item) => item.group === group),
+  }));
 
   const section = $derived(route().section);
   let openId = $state("");
@@ -53,15 +58,18 @@
     </div>
 
     <nav aria-label="Sections">
-      {#each sections as item (item.id)}
-        <button
-          class:active={section === item.id}
-          aria-current={section === item.id ? "page" : undefined}
-          onclick={() => navigate(item.id)}
-        >
-          <span>{item.label}</span>
-          <small>{item.hint}</small>
-        </button>
+      {#each grouped as group (group.group)}
+        <div class="group-label">{group.group}</div>
+        {#each group.items as item (item.id)}
+          <button
+            class:active={section === item.id}
+            aria-current={section === item.id ? "page" : undefined}
+            onclick={() => navigate(item.id)}
+          >
+            <span>{item.label}</span>
+            <small>{item.hint}</small>
+          </button>
+        {/each}
       {/each}
     </nav>
 
@@ -96,7 +104,9 @@
     </header>
 
     <section class="content">
-      {#if section === "connection"}
+      {#if section === "overview"}
+        <OverviewPanel />
+      {:else if section === "connection"}
         <ConnectionPanel />
       {:else if section === "profiles"}
         <ProfilesPanel />
@@ -164,6 +174,7 @@
   }
 
   nav { display: grid; gap: 0.3rem; }
+  .group-label { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; margin: 0.5rem 0.2rem 0.1rem; }
 
   nav button {
     display: grid;

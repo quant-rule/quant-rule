@@ -11,8 +11,8 @@
 
 use quantrule_api::{
     ArtifactKind, ArtifactReferenceCount, ArtifactReferenceKind, ArtifactReferenceRequest,
-    DatasetReferenceCount, DatasetReferenceKind, DatasetReferenceRequest, Digest, ProfileId,
-    ReleaseArtifactReferenceRequest, ReleaseDatasetReferenceRequest,
+    DatasetReferenceCount, DatasetReferenceKind, DatasetReferenceRequest, DatasetSummary, Digest,
+    ProfileId, ReleaseArtifactReferenceRequest, ReleaseDatasetReferenceRequest,
 };
 use quantrule_service_api::{ConfigBundle, DatasetObject};
 use std::collections::BTreeMap;
@@ -299,6 +299,12 @@ pub trait DataClient: Send + Sync {
         data_version: String,
     ) -> BoxFuture<Result<Option<DatasetObject>, ClientError>>;
 
+    /// List a profile's datasets, newest first by last bar.
+    fn dataset_summaries(
+        &self,
+        profile: ProfileId,
+    ) -> BoxFuture<Result<Vec<DatasetSummary>, ClientError>>;
+
     /// Read one pack's canonical bytes, or `None` when the pack is unknown.
     fn pack_bytes(
         &self,
@@ -385,6 +391,26 @@ impl DataClient for HttpServiceClient {
                     format!("/internal/v1/datasets/{data_version}"),
                 )
                 .await
+        })
+    }
+
+    fn dataset_summaries(
+        &self,
+        profile: ProfileId,
+    ) -> BoxFuture<Result<Vec<DatasetSummary>, ClientError>> {
+        let client = self.clone();
+        Box::pin(async move {
+            client
+                .get_json(
+                    Service::Data,
+                    Some(&profile),
+                    "/internal/v1/datasets".to_owned(),
+                )
+                .await?
+                .ok_or(ClientError::InvalidResponse {
+                    service: Service::Data,
+                    message: "the dataset list is missing".to_owned(),
+                })
         })
     }
 
@@ -642,6 +668,38 @@ impl DataClient for MemoryDataClient {
                 .expect("the dataset map")
                 .get(&(profile.as_str().to_owned(), data_version))
                 .cloned())
+        })
+    }
+
+    fn dataset_summaries(
+        &self,
+        profile: ProfileId,
+    ) -> BoxFuture<Result<Vec<DatasetSummary>, ClientError>> {
+        let datasets = std::sync::Arc::clone(&self.datasets);
+        Box::pin(async move {
+            let mut rows: Vec<DatasetSummary> = datasets
+                .lock()
+                .expect("the dataset map")
+                .iter()
+                .filter(|((owner, _), _)| owner == profile.as_str())
+                .map(|(_, object)| DatasetSummary {
+                    data_version: object.data_version.clone(),
+                    name: format!("dataset {}", &object.data_version.as_hex()[..8]),
+                    candles: object.candles,
+                    first_bar: object.first_bar,
+                    last_bar: object.last_bar,
+                    bytes: object.bytes,
+                    archived_at: None,
+                })
+                .collect();
+            rows.sort_by(|left, right| {
+                right.last_bar.cmp(&left.last_bar).then_with(|| {
+                    left.data_version
+                        .to_string()
+                        .cmp(&right.data_version.to_string())
+                })
+            });
+            Ok(rows)
         })
     }
 

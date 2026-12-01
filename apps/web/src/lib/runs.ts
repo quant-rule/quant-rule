@@ -29,6 +29,14 @@ export function submitted(iso: string): string {
   return iso.replace("T", " ").replace(".000Z", "Z");
 }
 
+/** A Unix-second bar time as a UTC table value. */
+export function barTime(seconds: number): string {
+  return new Date(seconds * 1_000)
+    .toISOString()
+    .replace(".000Z", "Z")
+    .replace("T", " ");
+}
+
 /** A byte count in a fixed, locale-independent form. */
 export function bytes(count: number): string {
   if (count < 1_024) {

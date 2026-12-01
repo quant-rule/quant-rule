@@ -46,6 +46,7 @@ pub(crate) fn run_help(topic: &HelpTopic, writer: &mut impl Write) -> Result<(),
         HelpTopic::All => write_all(writer),
         HelpTopic::Glossary => render_glossary(writer),
         HelpTopic::Workflows => render_workflows(writer),
+        HelpTopic::Groups => write_groups(writer),
         HelpTopic::Command(name) => {
             let command = generated::command(name)
                 .ok_or_else(|| RunError::Usage(format!("unknown command '{name}'")))?;
@@ -97,7 +98,34 @@ fn write_short(writer: &mut impl Write) -> std::io::Result<()> {
     )?;
     writeln!(
         writer,
-        "help glossary and help workflows print the reference topics."
+        "help groups, help glossary, and help workflows print the reference topics."
+    )
+}
+
+fn write_groups(writer: &mut impl Write) -> std::io::Result<()> {
+    writeln!(writer, "Trader-first navigation groups")?;
+    writeln!(writer)?;
+    for (group, commands) in [
+        ("Overview", "overview"),
+        ("Data", "dataset, inspect"),
+        ("Design", "config, pack, signal"),
+        ("Backtest", "stage, run submit"),
+        (
+            "Results",
+            "run list|status|report|trades|equity|compare, simulation",
+        ),
+        ("Research", "research, baseline, invalidation"),
+        (
+            "System",
+            "health, version, operations, profile, history, help",
+        ),
+    ] {
+        writeln!(writer, "  {group:<10} {commands}")?;
+    }
+    writeln!(writer)?;
+    writeln!(
+        writer,
+        "The browser sidebar uses the same groups; every command remains reachable."
     )
 }
 
@@ -145,7 +173,7 @@ mod tests {
 
     #[test]
     fn the_generated_table_is_the_command_set() {
-        assert_eq!(generated::COMMANDS.len(), 75);
+        assert_eq!(generated::COMMANDS.len(), 76);
         let mut seen = std::collections::BTreeSet::new();
         for command in generated::COMMANDS {
             assert!(!command.name.is_empty(), "a command has no name");
@@ -196,8 +224,8 @@ mod tests {
         let text = render(&HelpTopic::All);
         assert_eq!(
             text.matches("  usage:  ").count(),
-            75,
-            "help all does not list 75 commands"
+            76,
+            "help all does not list 76 commands"
         );
         for command in generated::COMMANDS {
             assert!(

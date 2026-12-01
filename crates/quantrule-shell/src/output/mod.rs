@@ -89,6 +89,7 @@ mod history;
 mod inspect;
 mod json;
 mod operations;
+mod overview;
 mod pack;
 mod profile;
 mod research;
@@ -106,6 +107,7 @@ pub(crate) use self::history::{archived, dry_run, erased, history};
 pub(crate) use self::inspect::{coverage, timeframes};
 pub(crate) use self::json::{write_json_line, write_records};
 pub(crate) use self::operations::operations;
+pub(crate) use self::overview::overview;
 pub(crate) use self::pack::{pack_fetched, pack_list, pack_record};
 pub(crate) use self::profile::{active_profile, profile, profiles};
 pub(crate) use self::research::{

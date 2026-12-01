@@ -23,6 +23,7 @@ pub mod history;
 pub mod improvement;
 pub mod model;
 pub mod operations;
+mod overview;
 pub mod pack;
 mod preflight;
 pub mod profile;
@@ -62,6 +63,7 @@ pub use improvement::{
 };
 pub use model::{EventBatch, EventRecord, ModelComputeRequest, ModelObject};
 pub use operations::{CleanupReport, OperationsReport};
+pub use overview::{Overview, OverviewCounts, OverviewDataset, OverviewResearch, OverviewRun};
 pub use pack::{
     PackKind, PackLifecycleEvent, PackRecord, PackRecordView, PackState, PackSummary,
     PackSummaryView, PackValidationRecord,

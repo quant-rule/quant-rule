@@ -4,7 +4,7 @@ import { API, DIGEST, installFixture } from "./fixtures";
 
 test("shows the gateway identity when connected", async ({ page }) => {
   await installFixture(page);
-  await page.goto("/");
+  await page.goto("/#/connection");
 
   await expect(page.getByText("connected", { exact: true })).toBeVisible();
   await expect(page.getByText("1.0.0", { exact: true })).toBeVisible();
@@ -22,7 +22,7 @@ test("renders every contract version as a table row", async ({ page }) => {
       ],
     },
   });
-  await page.goto("/");
+  await page.goto("/#/connection");
 
   const table = page.getByTestId("contract-table");
   await expect(table).toBeVisible();
@@ -37,7 +37,7 @@ test("renders every contract version as a table row", async ({ page }) => {
 
 test("renders the client contract the gateway reports", async ({ page }) => {
   await installFixture(page);
-  await page.goto("/");
+  await page.goto("/#/connection");
 
   const report = page.getByTestId("version-report");
   await expect(report.locator('[data-field="client_contract"]')).toHaveText(
@@ -52,7 +52,7 @@ test("renders the client contract the gateway reports", async ({ page }) => {
 test("blocks a stale client contract instead of showing connected", async ({ page }) => {
   const stale = "sha256:" + "f".repeat(64);
   await installFixture(page, { version: { client_contract: stale } });
-  await page.goto("/");
+  await page.goto("/#/connection");
 
   await expect(page.getByText("contract mismatch", { exact: true })).toBeVisible();
   await expect(page.locator(".notice.error")).toContainText("client.contract_mismatch");
@@ -62,7 +62,7 @@ test("blocks a stale client contract instead of showing connected", async ({ pag
 
 test("shows a version mismatch instead of connected", async ({ page }) => {
   await installFixture(page, { version: { api: "quantrule.api/v2" } });
-  await page.goto("/");
+  await page.goto("/#/connection");
 
   await expect(page.getByText("version mismatch", { exact: true })).toBeVisible();
   await expect(page.locator(".notice.error")).toContainText("quantrule.api/v2");
@@ -72,7 +72,7 @@ test("shows a version mismatch instead of connected", async ({ page }) => {
 
 test("shows unreachable when the gateway does not answer", async ({ page }) => {
   await installFixture(page, { unreachable: true });
-  await page.goto("/");
+  await page.goto("/#/connection");
 
   await expect(page.getByText("unreachable", { exact: true })).toBeVisible();
   await expect(page.locator(".notice.error")).toBeVisible();
@@ -81,7 +81,7 @@ test("shows unreachable when the gateway does not answer", async ({ page }) => {
 
 test("shows the reconnect banner across the bounded retry budget", async ({ page }) => {
   await installFixture(page, { unreachable: true });
-  await page.goto("/");
+  await page.goto("/#/connection");
 
   const banner = page.getByTestId("reconnect-banner");
   await expect(banner).toBeVisible();
@@ -97,7 +97,7 @@ test("shows degraded and names the down dependency", async ({ page }) => {
       services: [{ name: "postgres", state: "down", detail: "connection refused" }],
     },
   });
-  await page.goto("/");
+  await page.goto("/#/connection");
 
   await expect(page.getByText("degraded", { exact: true })).toBeVisible();
   await expect(page.getByText("postgres", { exact: true })).toBeVisible();

@@ -63,7 +63,7 @@ async function shell(route: Route): Promise<boolean> {
 
 async function openRuns(page: Page): Promise<void> {
   await page.goto("/");
-  await page.getByRole("button", { name: /Runs/ }).click();
+  await page.getByRole("button", { name: /Backtests/ }).click();
 }
 
 test("polls a queued run through running to succeeded", async ({ page }) => {
@@ -157,7 +157,7 @@ test("the list survives a reload because the server is the truth", async ({ page
   await expect(page.getByTestId("run-table").getByText("succeeded", { exact: true })).toBeVisible();
 
   await page.reload();
-  await page.getByRole("button", { name: /Runs/ }).click();
+  await page.getByRole("button", { name: /Backtests/ }).click();
   await expect(page.getByTestId("run-table").getByText("succeeded", { exact: true })).toBeVisible();
 });
 

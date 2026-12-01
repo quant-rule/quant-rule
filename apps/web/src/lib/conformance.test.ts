@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from "bun:test";
 
-import { SECTIONS } from "./capabilities";
+import { GROUPS, SECTIONS } from "./capabilities";
 import {
   ACTIONS,
   COMMANDS,
@@ -76,7 +76,7 @@ function nestedPaths(view: ViewSpec, prefix = ""): string[] {
 
 describe("client conformance", () => {
   it("binds every generated command once and names a real screen", () => {
-    expect(COMMANDS.length).toBe(75);
+    expect(COMMANDS.length).toBe(76);
     expect(new Set(COMMANDS.map((command) => command.name)).size).toBe(COMMANDS.length);
     expect(new Set(COMMANDS.map((command) => command.id)).size).toBe(COMMANDS.length);
     expect(new Set(COMMANDS.map((command) => command.browser.test_id)).size).toBe(
@@ -96,8 +96,24 @@ describe("client conformance", () => {
     }
   });
 
+  it("places every screen in one trader-first navigation group", () => {
+    expect(SECTIONS).toHaveLength(14);
+    const groups = new Set<string>(GROUPS);
+    const ids = new Set(SECTIONS.map((section) => section.id));
+    expect(ids.size).toBe(SECTIONS.length);
+    for (const section of SECTIONS) {
+      expect(groups.has(section.group), section.id).toBe(true);
+    }
+    for (const group of GROUPS) {
+      expect(
+        SECTIONS.some((section) => section.group === group),
+        group,
+      ).toBe(true);
+    }
+  });
+
   it("renders every declared view field and every nested field", () => {
-    expect(Object.keys(VIEWS).length).toBe(94);
+    expect(Object.keys(VIEWS).length).toBe(99);
     for (const [name, view] of Object.entries(VIEWS)) {
       const value = sampleView(name);
       const rows = detailRows(view, value);

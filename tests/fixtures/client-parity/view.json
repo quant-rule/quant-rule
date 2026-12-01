@@ -1,6 +1,7 @@
 {
   "profile": "default",
   "commands": [
+    "overview",
     "health",
     "dataset list",
     "dataset show",

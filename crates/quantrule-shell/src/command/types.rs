@@ -82,6 +82,8 @@ impl HistoryKind {
 /// A parsed shell command.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Command {
+    /// Read the trader overview.
+    Overview,
     /// Read the gateway's health report.
     Health,
     /// Read what the gateway is and which contracts it speaks.
@@ -597,6 +599,8 @@ pub(crate) enum HelpTopic {
     Glossary,
     /// The workflow selection guide.
     Workflows,
+    /// The trader-first navigation groups.
+    Groups,
     /// One command, named by one or two words.
     Command(String),
 }

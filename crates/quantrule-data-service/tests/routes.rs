@@ -220,6 +220,32 @@ async fn an_oversized_upload_is_refused() {
 }
 
 #[tokio::test]
+async fn the_internal_dataset_list_is_available_to_another_service() {
+    let (state, _objects) = state_with_catalog_and_objects().await;
+    let response = router(Arc::clone(&state))
+        .oneshot(upload("candles.csv"))
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::CREATED);
+
+    let response = router(state)
+        .oneshot(
+            Request::get("/internal/v1/datasets")
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let rows: Vec<DatasetSummary> =
+        serde_json::from_slice(&body_bytes(response).await).expect("dataset list");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].name, "candles.csv");
+    assert_eq!(rows[0].candles, 2);
+}
+
+#[tokio::test]
 async fn a_dataset_is_inspected_by_its_version() {
     let (state, _objects) = state_with_catalog_and_objects().await;
     let response = router(Arc::clone(&state))

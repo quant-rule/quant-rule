@@ -2,7 +2,8 @@
 // Do not edit by hand; run `qr-governance contract generate --write`.
 
 export type CommandId =
-  "health"
+  "overview"
+  | "health"
   | "dataset.list"
   | "dataset.show"
   | "dataset.upload"
@@ -185,6 +186,36 @@ export interface HelpTopics {
 }
 
 export const COMMANDS: readonly CommandSpec[] = [
+  {
+    id: "overview",
+    name: "overview",
+    usage: "overview",
+    summary: "Read the trader overview: active runs, recent results, pending decisions, baselines, and data freshness.",
+    output: "counts and the latest rows for each section",
+    notes: ["The overview is a server read model of existing records; it computes no metric and writes nothing.", "Runs, research, and baselines are newest first and capped at ten; datasets are newest last bar first and capped at five."],
+    family: "Overview",
+    options: [],
+    positionals: [],
+    ops: [
+            {
+        id: "overview",
+        method: "GET",
+        path: "/overview",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "Overview",
+    view: "Overview",
+    actions: [],
+    errors: ["profile.not_found", "service.unavailable"],
+    browser: { section: "overview", component: "OverviewPanel.svelte", control: "Trader overview", test_id: "overview" },
+  },
   {
     id: "health",
     name: "health",
@@ -2452,10 +2483,10 @@ export const COMMANDS: readonly CommandSpec[] = [
   {
     id: "help",
     name: "help",
-    usage: "help [<command>|all|glossary|workflows]",
+    usage: "help [<command>|all|groups|glossary|workflows]",
     summary: "Print the command map, one command contract, or a reference topic.",
     output: "plain text",
-    notes: ["help all prints every contract; help glossary and help workflows print static topics."],
+    notes: ["help all prints every contract; help groups lists the trader-first navigation groups; help glossary and help workflows print static topics."],
     family: "Shell",
     options: [],
     positionals: [
@@ -3450,6 +3481,58 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "last_cleanup", type: "object", nullable: true, values: [], format: null, item_view: null, view: "CleanupReport" },
     ],
   },
+  "Overview": {
+    name: "Overview",
+    fields: [
+      { name: "counts", type: "object", nullable: false, values: [], format: null, item_view: null, view: "OverviewCounts" },
+      { name: "active_runs", type: "array", nullable: false, values: [], format: null, item_view: "OverviewRun", view: null },
+      { name: "recent_results", type: "array", nullable: false, values: [], format: null, item_view: "OverviewRun", view: null },
+      { name: "pending_decisions", type: "array", nullable: false, values: [], format: null, item_view: "OverviewResearch", view: null },
+      { name: "baselines", type: "array", nullable: false, values: [], format: null, item_view: "BaselineRecord", view: null },
+      { name: "latest_datasets", type: "array", nullable: false, values: [], format: null, item_view: "OverviewDataset", view: null },
+    ],
+  },
+  "OverviewCounts": {
+    name: "OverviewCounts",
+    fields: [
+      { name: "active_runs", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "recent_results", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "pending_decisions", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "baselines", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "datasets", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+    ],
+  },
+  "OverviewDataset": {
+    name: "OverviewDataset",
+    fields: [
+      { name: "data_version", type: "digest", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "name", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "candles", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "first_bar", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "last_bar", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "bytes", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+    ],
+  },
+  "OverviewResearch": {
+    name: "OverviewResearch",
+    fields: [
+      { name: "improvement_id", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "tier", type: "enum", nullable: false, values: ["model", "strategy", "portfolio"], format: null, item_view: null, view: null },
+      { name: "state", type: "enum", nullable: false, values: ["created", "submitted", "decided"], format: null, item_view: null, view: null },
+      { name: "submitted_at", type: "string", nullable: true, values: [], format: "rfc3339", item_view: null, view: null },
+    ],
+  },
+  "OverviewRun": {
+    name: "OverviewRun",
+    fields: [
+      { name: "run_id", type: "digest", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "status", type: "enum", nullable: false, values: ["queued", "running", "succeeded", "failed", "cancelled"], format: null, item_view: null, view: null },
+      { name: "config_id", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "data_version", type: "digest", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "submitted_at", type: "string", nullable: false, values: [], format: "rfc3339", item_view: null, view: null },
+      { name: "elapsed_ms", type: "integer", nullable: true, values: [], format: null, item_view: null, view: null },
+    ],
+  },
   "PackFetchResult": {
     name: "PackFetchResult",
     fields: [
@@ -4197,7 +4280,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:9ba68cbf0162f2f801759767fee17d36f947e756578e3f9118fe1b9016e2ebbf";
+export const CONTRACT_HASH = "sha256:a20f84235e79449b30b380d6249618a6637ab51528b2bb9a554f06631568dd3b";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

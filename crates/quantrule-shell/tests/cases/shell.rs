@@ -174,3 +174,17 @@ fn a_retired_stage_command_is_unknown() {
     assert!(stderr(&output).contains("unknown command 'backtest'"));
     assert!(fixture.requests().is_empty());
 }
+
+#[test]
+fn help_groups_lists_the_trader_first_navigation() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["help", "groups"]);
+    assert_success(&output);
+    let text = stdout(&output);
+    for group in [
+        "Overview", "Data", "Design", "Backtest", "Results", "Research", "System",
+    ] {
+        assert!(text.contains(group), "{group} missing from {text}");
+    }
+    assert!(text.contains("overview"), "{text}");
+}

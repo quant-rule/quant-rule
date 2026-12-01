@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `overview` and the browser Home are one server read model of active runs, recent results, pending decisions, accepted baselines, and dataset freshness. The sidebar groups the screens as Overview, Data, Design, Backtest, Results, Research, and System; `help groups` mirrors the groups in the shell.
+
 - `research validate` is a read-only preflight that applies the create config, partition-window, manifest, and structured-criteria rules without allocating an id or writing a record. The browser preflight shows the checks, config/dataset windows, coverage, and costs; a `portfolio_holdout` requires explicit confirmation, and an accepted decision requires `--confirm-consequence`.
 
 - `inspect coverage <data_version>` and the Inspect Coverage view present timeframe coverage shares and overlap with the fixed research partitions, including holdout and excluded-2023 warnings. The read is diagnostic and never evidence.

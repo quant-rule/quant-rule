@@ -10,7 +10,7 @@ describe("parseHash", () => {
   });
 
   it("falls back to Connection for an unknown section", () => {
-    expect(parseHash("#/unknown/id")).toEqual({ section: "connection", id: "id" });
+    expect(parseHash("#/unknown/id")).toEqual({ section: "overview", id: "id" });
   });
 
   it("reads a section without an id", () => {

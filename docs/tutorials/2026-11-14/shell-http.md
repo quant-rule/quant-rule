@@ -178,6 +178,7 @@ lazily. A stage artifact is never a pipeline run or a baseline; a historical
 baseline returns null values.
 ## 9. Help and JSON
 ```bash
+quantrule overview
 quantrule help
 quantrule help run submit
 quantrule help all
@@ -187,7 +188,6 @@ quantrule run status <run_id> --json
 ```
 `--json` prints the gateway value, so an agent reads the contract shape rather
 than parsing the human table.
-
 ## Failure you should be able to explain
 
 | Symptom | Cause |

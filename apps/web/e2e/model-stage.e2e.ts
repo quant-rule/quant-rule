@@ -166,7 +166,7 @@ async function mockStage(
 
 async function openWorkbench(page: Page): Promise<void> {
   await page.goto("/");
-  await page.getByRole("button", { name: /Workbench/ }).click();
+  await page.getByRole("button", { name: /Diagnostics/ }).click();
   await page.getByRole("tab", { name: "Model" }).click();
 }
 

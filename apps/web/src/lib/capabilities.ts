@@ -1,5 +1,5 @@
 /**
- * The browser's command coverage.
+ * The browser's command coverage and trader-first navigation.
  *
  * The shell registry is the command surface; this table names the screen and
  * control that reaches each command's use case in the browser. The parity test
@@ -10,23 +10,34 @@
  * reference from this same table.
  */
 
+/** One navigation group in the browser sidebar. */
+export const GROUPS = [
+  "Overview",
+  "Data",
+  "Design",
+  "Backtest",
+  "Results",
+  "Research",
+  "System",
+] as const;
+
 /** One screen in the browser client. */
 export const SECTIONS = [
-  { id: "connection", label: "Connection", hint: "Gateway and services" },
-  { id: "profiles", label: "Profiles", hint: "Research lines" },
-  { id: "workbench", label: "Workbench", hint: "Data, model, and strategy stages" },
-  { id: "datasets", label: "Datasets", hint: "Candles by content" },
-  { id: "configs", label: "Configs", hint: "Hypotheses and runs" },
-  { id: "runs", label: "Runs", hint: "Queued and finished" },
-  { id: "packs", label: "Packs", hint: "Definitions and computed alpha" },
-  { id: "research", label: "Research", hint: "Pre-registration and decisions" },
-  { id: "operations", label: "Operations", hint: "Health, retention, verification" },
-  { id: "inspect", label: "Inspect", hint: "Candles, ladders, events" },
-  { id: "simulation", label: "Simulation", hint: "Chart-first research" },
-  { id: "history", label: "History", hint: "Archive and erase" },
-  { id: "help", label: "Help", hint: "Command reference" },
+  { id: "overview", label: "Overview", hint: "What to work on now", group: "Overview" },
+  { id: "datasets", label: "Datasets", hint: "Candles by content", group: "Data" },
+  { id: "inspect", label: "Inspect", hint: "Candles, ladders, coverage, events", group: "Data" },
+  { id: "configs", label: "Configs", hint: "Hypotheses and run bundles", group: "Design" },
+  { id: "packs", label: "Packs", hint: "Definitions and computed alpha", group: "Design" },
+  { id: "workbench", label: "Diagnostics", hint: "Model, strategy, and portfolio stages", group: "Backtest" },
+  { id: "runs", label: "Backtests", hint: "Queued and finished results", group: "Results" },
+  { id: "simulation", label: "Simulation", hint: "Chart-first research", group: "Results" },
+  { id: "research", label: "Research", hint: "Pre-registration and decisions", group: "Research" },
+  { id: "connection", label: "Connection", hint: "Gateway and services", group: "System" },
+  { id: "profiles", label: "Profiles", hint: "Research lines", group: "System" },
+  { id: "operations", label: "Operations", hint: "Health, retention, verification", group: "System" },
+  { id: "history", label: "History", hint: "Archive and erase", group: "System" },
+  { id: "help", label: "Help", hint: "Command reference", group: "System" },
 ] as const;
 
 /** The id of one browser screen. */
 export type Section = (typeof SECTIONS)[number]["id"];
-

@@ -34,6 +34,7 @@ never renders a label, and never returns a raw engine type.
 | GET | `/profiles`, `/version` | — | profiles with counts; product and contract versions |
 | POST | `/profiles` | `profile_id`, `name` | `201` new, `200` existing, with the summary |
 | GET | `/operations` | profile and token | diagnostic stage retention, store presence, last cleanup; bearer gate |
+| GET | `/overview` | profile | counts and the latest active runs, recent results, pending decisions, baselines, and datasets |
 | GET, POST | `/hypotheses`, `/hypotheses/{fingerprint}` | hypothesis JSON | one sealed hypothesis in the profile |
 | GET, POST | `/catalog/datasets` | `name` query; CSV bytes | list, or `201` new / `200` existing |
 | POST | `/catalog/datasets/tolerant` | CSV bytes, `name` query | the record plus the quality report |
@@ -204,7 +205,6 @@ Rules:
 - `oracle` and `check` are synchronous and idempotent: the same inputs digest
   yields the same output. A decision is terminal: the first wins and a later one is `simulation.locked`.
 - No simulation endpoint can write into a run artifact or read a strategy.
-
 ## 7. Profiles
 
 | Rule | Value |

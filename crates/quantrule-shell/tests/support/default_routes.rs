@@ -50,6 +50,62 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
         );
     }
 
+    if path == "/overview" && request.method == "GET" {
+        return Response::json(
+            200,
+            &json!({
+                "counts": {
+                    "active_runs": 1,
+                    "recent_results": 1,
+                    "pending_decisions": 1,
+                    "baselines": 1,
+                    "datasets": 1
+                },
+                "active_runs": [{
+                    "run_id": run_id(),
+                    "status": "running",
+                    "config_id": "cfg_abc",
+                    "data_version": data_version(),
+                    "submitted_at": "2026-11-17T00:00:00Z",
+                    "elapsed_ms": null
+                }],
+                "recent_results": [{
+                    "run_id": canonical_digest(),
+                    "status": "succeeded",
+                    "config_id": "cfg_abc",
+                    "data_version": data_version(),
+                    "submitted_at": "2026-11-16T00:00:00Z",
+                    "elapsed_ms": 1200
+                }],
+                "pending_decisions": [{
+                    "improvement_id": "MODEL-2026-11-17-01",
+                    "tier": "model",
+                    "state": "submitted",
+                    "submitted_at": "2026-11-17T00:05:00Z"
+                }],
+                "baselines": [{
+                    "baseline_id": "MODEL-2026-11-04-04..05",
+                    "tier": "model",
+                    "run_id": "MODEL-2026-11-04-04..05",
+                    "improvement_id": null,
+                    "accepted_by": "Human",
+                    "accepted_on": "2026-11-04",
+                    "scope": "1m, 4 ATR over 20 bars",
+                    "supersedes": null,
+                    "created_at": "2026-11-04T00:00:00Z"
+                }],
+                "latest_datasets": [{
+                    "data_version": data_version(),
+                    "name": "candles.csv",
+                    "candles": 3,
+                    "first_bar": 1_704_067_200,
+                    "last_bar": 1_704_067_320,
+                    "bytes": 96
+                }]
+            }),
+        );
+    }
+
     if path == "/operations" && request.method == "GET" {
         return Response::json(
             200,

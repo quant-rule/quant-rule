@@ -65,7 +65,7 @@
 
 <section class="stack">
   <div class="row">
-    <h2>Runs</h2>
+    <h2>Backtests</h2>
     <span class="badge">{view.items.length} total</span>
     <button onclick={() => void load()} disabled={view.loading}>Refresh</button>
   </div>
