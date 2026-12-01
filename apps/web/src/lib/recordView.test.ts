@@ -11,6 +11,8 @@ import { VIEWS } from "./generated/contract";
 import {
   defaultDisplay,
   detailRows,
+  directionOf,
+  formatNumber,
   getPath,
   jsonValue,
   tableCells,
@@ -186,6 +188,7 @@ describe("RecordTable cells", () => {
           nullable: false,
           values: [],
           format: null,
+          direction: null,
           item_view: null,
           view: null,
         },
@@ -213,5 +216,42 @@ describe("field access", () => {
     expect(defaultDisplay(null)).toBe("none");
     expect(defaultDisplay(0)).toBe("0");
     expect(defaultDisplay(false)).toBe("false");
+  });
+});
+
+describe("numeric formats", () => {
+  it("formats the contract's six presentation kinds without changing the value", () => {
+    expect(formatNumber("percent", 0.1234)).toBe("12.34%");
+    expect(formatNumber("currency", 1234.5)).toBe("1,234.50");
+    expect(formatNumber("currency", -1234.5)).toBe("-1,234.50");
+    expect(formatNumber("bps", 12.345)).toBe("12.35 bps");
+    expect(formatNumber("r", 1.2)).toBe("1.20R");
+    expect(formatNumber("duration", 1_234)).toBe("1.2s");
+    expect(formatNumber("duration", 125_000)).toBe("2m 5s");
+    expect(formatNumber("signed", 12.3)).toBe("+12.30");
+    expect(formatNumber("signed", -12.3)).toBe("-12.30");
+    expect(formatNumber("signed", 0)).toBe("+0.00");
+    expect(formatNumber("percent", null)).toBe("—");
+    expect(formatNumber(null, 0.5)).toBeNull();
+  });
+
+  it("reads direction-of-good from the generated field metadata", () => {
+    const metrics = VIEWS.RunMetrics.fields;
+    const total = metrics.find((field) => field.name === "total_return");
+    const drawdown = metrics.find((field) => field.name === "max_drawdown");
+    expect(total === undefined ? null : directionOf(total)).toBe("higher");
+    expect(drawdown === undefined ? null : directionOf(drawdown)).toBe("lower");
+  });
+
+  it("uses the format in table cells and keeps the raw value in data-value", () => {
+    const cells = tableCells(VIEWS.RunMetrics, {
+      total_return: 0.1234,
+      max_drawdown: 0.05,
+    });
+    const total = cells.find((cell) => cell.field === "total_return");
+    const drawdown = cells.find((cell) => cell.field === "max_drawdown");
+    expect(total?.display).toBe("12.34%");
+    expect(total?.dataValue).toBe("0.1234");
+    expect(drawdown?.display).toBe("5.00%");
   });
 });

@@ -293,10 +293,12 @@ test("defaults the research list to the shell limit", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /^Research/ }).click();
 
-  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("50");
+  await expect(page.getByLabel("Research limit")).toHaveValue("50");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("200");
   await page.getByLabel("Research limit").fill("20");
   await page.getByLabel("Research limit").press("Tab");
-  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("20");
+  await expect(page.getByLabel("Research limit")).toHaveValue("20");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("200");
 });
 
 test("reads the seeded baseline limitation and the invalidation tombstone", async ({ page }) => {

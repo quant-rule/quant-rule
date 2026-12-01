@@ -10,19 +10,67 @@
   import RecordTable from "./RecordTable.svelte";
   import type { Formatters, Labels } from "./recordView";
   import RunDetailView from "./RunDetail.svelte";
-  import { recordId } from "./router.svelte";
-  import { elapsed, shortId, submitted } from "./runs";
+  import { navigate, recordId, route } from "./router.svelte";
+  import { compareRun, elapsed, shortId, submitted } from "./runs";
   import { cancel, clearSelection, load, runs, select, setFilters, startPolling } from "./runs.svelte";
+  import { archive } from "./history";
+  import { getPath } from "./recordView";
   import { requireCommand } from "./screens";
-  import type { RunState, RunSummary } from "./types";
+  import {
+    clampOffset,
+    compareRows,
+    pageRows,
+    readTableState,
+    toggleColumn,
+    writeTableState,
+    type TableSort,
+  } from "./tableState";
+  import type { RunComparison, RunState, RunSummary } from "./types";
 
   type RunRow = RunSummary & { allowed_actions?: readonly string[] };
 
   const view = $derived(runs());
   const link = $derived(connection());
   const listSpec = requireCommand("run.list");
+  const ALL_COLUMNS = [
+    "run_id",
+    "status",
+    "config_id",
+    "data_version",
+    "submitted_at",
+    "elapsed_ms",
+  ] as const;
+  const FETCH_LIMIT = 200;
+  const initial = readTableState(route().query, {
+    sort: "submitted_at",
+    pageSize: 50,
+    columns: ALL_COLUMNS,
+  });
   let cancelling = $state<string | null>(null);
-  let filters = $state<FormValues>({});
+  let filters = $state<FormValues>({
+    status: route().query.get("status") ?? "",
+    limit: String(initial.pageSize),
+  });
+  let sort = $state<TableSort>(initial.sort);
+  let pageSize = $state(initial.pageSize);
+  let offset = $state(initial.offset);
+  let visible = $state<string[]>([...initial.columns]);
+  let selected = $state<Set<string>>(new Set());
+  let bulkBusy = $state(false);
+  let bulkError = $state<string | null>(null);
+  let bulkNote = $state<string | null>(null);
+  let baselineId = $state("");
+  let comparison = $state<RunComparison | null>(null);
+  const sortedRows = $derived(
+    compareRows(view.items, sort, (row, field) =>
+      getPath(row as RunRow, field),
+    ),
+  );
+  const safeOffset = $derived(clampOffset(offset, sortedRows.length, pageSize));
+  const page = $derived(pageRows(sortedRows, safeOffset, pageSize));
+  const pageCount = $derived(
+    sortedRows.length === 0 ? 0 : Math.floor((sortedRows.length - 1) / pageSize) + 1,
+  );
 
   const tableLabels: Labels = {
     run_id: "Run",
@@ -42,17 +90,120 @@
     elapsed_ms: (value) => elapsed(value as number | null),
   };
 
+  function syncUrl(): void {
+    const status = optionText(listSpec, filters, "status");
+    const next = writeTableState(route().query, {
+      sort,
+      offset,
+      pageSize,
+      columns: visible,
+    });
+    if (status === undefined) next.delete("status");
+    else next.set("status", status);
+    navigate("runs", undefined, next);
+  }
+
   function applyFilters(values: FormValues): void {
     const status = optionText(listSpec, values, "status") as RunState | undefined;
+    const nextPageSize = optionLimit(listSpec, values);
+    filters = {
+      ...(status === undefined ? {} : { status }),
+      limit: String(nextPageSize),
+    };
+    pageSize = nextPageSize;
+    offset = 0;
     setFilters({
       ...(status === undefined ? {} : { status }),
-      limit: optionLimit(listSpec, values),
+      limit: FETCH_LIMIT,
     });
+    syncUrl();
+  }
+
+  function onSort(field: string): void {
+    sort =
+      sort.field === field && sort.direction === "asc"
+        ? { field, direction: "desc" }
+        : { field, direction: "asc" };
+    offset = 0;
+    syncUrl();
+  }
+
+  function setPage(next: number): void {
+    offset = Math.max(0, next);
+    syncUrl();
+  }
+
+  function chooseColumn(name: string): void {
+    visible = toggleColumn(visible, name);
+    if (visible.length === 0) visible = [name];
+    syncUrl();
+  }
+
+  function toggleSelected(key: string, checked: boolean): void {
+    const next = new Set(selected);
+    if (checked) next.add(key);
+    else next.delete(key);
+    selected = next;
+  }
+
+  function toggleAll(checked: boolean): void {
+    selected = checked ? new Set(page.map((row) => row.run_id)) : new Set();
+  }
+
+  async function archiveSelected(): Promise<void> {
+    if (selected.size === 0) {
+      bulkError = "Select at least one run.";
+      return;
+    }
+    bulkBusy = true;
+    bulkError = null;
+    bulkNote = null;
+    try {
+      for (const runId of selected) {
+        await archive("run", runId);
+      }
+      bulkNote = `Archived ${selected.size} run${selected.size === 1 ? "" : "s"}.`;
+      selected = new Set();
+      await load();
+    } catch (error) {
+      bulkError = error instanceof Error ? error.message : String(error);
+    } finally {
+      bulkBusy = false;
+    }
+  }
+
+  async function compareSelected(): Promise<void> {
+    const ids = [...selected];
+    if (ids.length !== 2) {
+      bulkError = "Select exactly two runs to compare.";
+      return;
+    }
+    bulkBusy = true;
+    bulkError = null;
+    bulkNote = null;
+    try {
+      const baseline = baselineId.trim() === "" ? ids[1]! : baselineId.trim();
+      comparison = await compareRun(ids[0]!, baseline);
+    } catch (error) {
+      comparison = null;
+      bulkError = error instanceof Error ? error.message : String(error);
+    } finally {
+      bulkBusy = false;
+    }
   }
 
   onMount(() => {
     const id = recordId();
     if (id !== null) void select(id);
+    setFilters(
+      {
+        ...(route().query.get("status") === null
+          ? {}
+          : { status: route().query.get("status") as RunState }),
+        limit: FETCH_LIMIT,
+      },
+      false,
+    );
     return startPolling();
   });
 
@@ -66,7 +217,7 @@
 <section class="stack">
   <div class="row">
     <h2>Backtests</h2>
-    <span class="badge">{view.items.length} total</span>
+    <span class="badge">{sortedRows.length} total</span>
     <button onclick={() => void load()} disabled={view.loading}>Refresh</button>
   </div>
 
@@ -96,16 +247,61 @@
   {:else if link.state !== "unreachable"}
     {#if view.loading && view.items.length === 0}
       <div class="notice">Loading runs…</div>
-    {:else if view.items.length === 0}
+    {:else if sortedRows.length === 0}
       <div class="notice">No runs. Submit one from Configs.</div>
     {:else}
+      <div class="row bulk" data-testid="run-bulk">
+        <span class="muted small">{selected.size} selected</span>
+        <button type="button" disabled={bulkBusy || selected.size === 0} onclick={() => void archiveSelected()}>
+          Archive selected
+        </button>
+        <button type="button" disabled={bulkBusy || selected.size !== 2} onclick={() => void compareSelected()}>
+          Compare selected
+        </button>
+        <input bind:value={baselineId} placeholder="baseline id (optional)" aria-label="Bulk comparison baseline" class="mono" />
+        {#if bulkError}<span class="error small" role="alert">{bulkError}</span>{/if}
+        {#if bulkNote}<span class="muted small">{bulkNote}</span>{/if}
+      </div>
+      <details class="columns" data-testid="run-columns">
+        <summary>Columns</summary>
+        <div class="row">
+          {#each ALL_COLUMNS as column (column)}
+            <label class="check">
+              <input type="checkbox" checked={visible.includes(column)} onchange={() => chooseColumn(column)} />
+              {column}
+            </label>
+          {/each}
+        </div>
+      </details>
+      {#if comparison}
+        <div class="card" data-testid="run-bulk-compare">
+          <p class="muted small">
+            {comparison.candidate_run_id} vs {comparison.baseline_run_id}
+            {#if !comparison.available}· {comparison.note ?? "unavailable"}{/if}
+          </p>
+          <RecordTable
+            view={VIEWS.RunComparisonRow}
+            rows={comparison.rows}
+            labels={{ metric: "Metric", candidate: "Candidate", baseline: "Baseline", delta: "Delta", direction: "Better" }}
+            rowKey={(row) => (row as { metric: string }).metric}
+          />
+        </div>
+      {/if}
       <div data-testid="run-table" aria-busy={view.loading}>
         <RecordTable
           view={VIEWS.RunSummary}
-          rows={view.items}
+          rows={page}
           labels={tableLabels}
           formatters={tableFormatters}
           rowKey={(row) => (row as RunRow).run_id}
+          sort={sort}
+          onSort={onSort}
+          sortable={ALL_COLUMNS}
+          selectable
+          selected={selected}
+          onSelect={toggleSelected}
+          onSelectAll={toggleAll}
+          visibleColumns={visible}
         >
           {#snippet actions(row)}
             {@const item = row as RunRow}
@@ -129,6 +325,11 @@
             {/if}
           {/snippet}
         </RecordTable>
+        <div class="row pager">
+          <button type="button" disabled={safeOffset === 0} onclick={() => setPage(safeOffset - pageSize)}>Previous</button>
+          <span class="muted small">Page {pageCount === 0 ? 0 : Math.floor(safeOffset / pageSize) + 1} of {pageCount}</span>
+          <button type="button" disabled={safeOffset + pageSize >= sortedRows.length} onclick={() => setPage(safeOffset + pageSize)}>Next</button>
+        </div>
       </div>
     {/if}
   {/if}
@@ -152,4 +353,12 @@
   .action {
     display: inline-flex;
   }
+
+  .bulk, .pager, .columns { align-items: center; }
+  .check { display: inline-flex; gap: 0.3rem; align-items: center; color: var(--muted); font-size: 0.8rem; }
+  .columns summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem; display: grid; gap: 0.5rem; }
+  .error { color: #ff8a80; }
+  .small { font-size: 0.8rem; }
+  .muted { color: var(--muted); }
 </style>

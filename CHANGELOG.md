@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Numeric fields carry a contract `format` (`percent`, `currency`, `bps`, `R`, `duration`, `signed`) and `direction` metadata; one browser formatter renders the report, trades, equity, tables, and details. Backtest tables gain URL-backed filters, sorting, offset paging, column selection, and explicit bulk compare/archive.
+
 - `run watch` polls one run until a terminal state and prints only observed status and stage transitions; `--json` prints one snapshot per change. The run detail adds a stage timeline with the same states and elapsed values, never an estimated percentage.
 
 - `overview` and the browser Home are one server read model of active runs, recent results, pending decisions, accepted baselines, and dataset freshness. The sidebar groups the screens as Overview, Data, Design, Backtest, Results, Research, and System; `help groups` mirrors the groups in the shell.

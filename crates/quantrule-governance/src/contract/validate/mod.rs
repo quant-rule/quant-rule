@@ -255,6 +255,14 @@ fn check_field(
     {
         errors.push(format!("the field {view}.{name} has a non-string format"));
     }
+    if let Some(direction) = field.get("direction")
+        && !direction.is_null()
+        && !matches!(direction.as_str(), Some("higher" | "lower" | "neutral"))
+    {
+        errors.push(format!(
+            "the field {view}.{name} has an unknown direction {direction:?}"
+        ));
+    }
     for key in ["view", "item_view"] {
         let Some(reference) = field.get(key) else {
             errors.push(format!("the field {view}.{name} has no {key}"));

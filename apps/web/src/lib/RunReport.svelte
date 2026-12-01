@@ -1,6 +1,8 @@
 <script lang="ts">
   import { call, errorText } from "./api";
   import RawJson from "./RawJson.svelte";
+  import { VIEWS } from "./generated/contract";
+  import { formatNumber } from "./recordView";
   import { shortId } from "./runs";
   import type { RunReport } from "./types";
 
@@ -14,7 +16,7 @@
   const metricRows: [keyof NonNullable<RunReport["metrics"]>, string][] = [
     ["initial_cash", "Initial cash"],
     ["final_equity", "Final equity"],
-    ["total_return", "Total return (fraction)"],
+    ["total_return", "Total return"],
     ["realized_pnl", "Realized P&L"],
     ["unrealized_pnl", "Unrealized P&L"],
     ["gross_pnl", "Gross P&L"],
@@ -28,7 +30,7 @@
     ["trades", "Closed trades"],
     ["wins", "Wins"],
     ["losses", "Losses"],
-    ["win_rate", "Win rate (fraction)"],
+    ["win_rate", "Win rate"],
     ["profit_factor", "Profit factor"],
     ["average_trade", "Average trade"],
     ["average_hold_bars", "Average hold (bars)"],
@@ -65,6 +67,16 @@
       return "—";
     }
     return typeof value === "number" ? value.toFixed(6) : String(value);
+  }
+
+  function metric(key: string, value: unknown): string {
+    const field = VIEWS.RunMetrics.fields.find((item) => item.name === key);
+    return formatNumber(field?.format ?? null, value) ?? number(value);
+  }
+
+  function monthly(value: unknown): string {
+    const field = VIEWS.MonthlyReturn.fields.find((item) => item.name === "return_fraction");
+    return formatNumber(field?.format ?? null, value) ?? number(value);
   }
 
   function digest(value: string | null): string {
@@ -111,7 +123,7 @@
             <tr>
               <th>{label}</th>
               <td class="mono" data-field={`metrics.${key}`} data-value={JSON.stringify(value ?? null)}>
-                {number(value)}
+                {metric(String(key), value)}
               </td>
             </tr>
           {/each}
@@ -135,7 +147,7 @@
                   data-field={`monthly_returns.${month.year}-${month.month}`}
                   data-value={JSON.stringify(month.return_fraction)}
                 >
-                  {number(month.return_fraction)}
+                  {monthly(month.return_fraction)}
                 </td>
               </tr>
             {/each}

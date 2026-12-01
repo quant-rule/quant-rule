@@ -1,5 +1,7 @@
 <script lang="ts">
   import { call, errorText } from "./api";
+  import { VIEWS } from "./generated/contract";
+  import { formatNumber } from "./recordView";
   import RawJson from "./RawJson.svelte";
   import type { RunEquity } from "./types";
 
@@ -42,6 +44,11 @@
     }
     return typeof value === "number" ? value.toFixed(6) : String(value);
   }
+
+  function cell(name: string, value: unknown): string {
+    const field = VIEWS.RunEquityPoint.fields.find((item) => item.name === name);
+    return formatNumber(field?.format ?? null, value) ?? number(value);
+  }
 </script>
 
 <section class="stack" data-testid="run-equity">
@@ -75,11 +82,11 @@
             {#each report.points as point, index (point.date + index)}
               <tr>
                 <td class="mono" data-field={`points.${index}.date`}>{point.date}</td>
-                <td class="mono">{number(point.cash)}</td>
-                <td class="mono">{number(point.position_value)}</td>
-                <td class="mono">{number(point.equity)}</td>
-                <td class="mono">{number(point.peak_equity)}</td>
-                <td class="mono">{number(point.drawdown)}</td>
+                <td class="mono">{cell("cash", point.cash)}</td>
+                <td class="mono">{cell("position_value", point.position_value)}</td>
+                <td class="mono">{cell("equity", point.equity)}</td>
+                <td class="mono">{cell("peak_equity", point.peak_equity)}</td>
+                <td class="mono">{cell("drawdown", point.drawdown)}</td>
               </tr>
             {/each}
           </tbody>

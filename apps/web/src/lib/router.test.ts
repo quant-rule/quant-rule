@@ -6,14 +6,31 @@ describe("parseHash", () => {
     expect(parseHash("#/runs/sha256%3Aabc")).toEqual({
       section: "runs",
       id: "sha256:abc",
+      query: new URLSearchParams(),
     });
   });
 
   it("falls back to Connection for an unknown section", () => {
-    expect(parseHash("#/unknown/id")).toEqual({ section: "overview", id: "id" });
+    expect(parseHash("#/unknown/id")).toEqual({
+      section: "overview",
+      id: "id",
+      query: new URLSearchParams(),
+    });
+  });
+
+  it("reads URL-backed table state", () => {
+    expect(parseHash("#/runs?status=succeeded&sort=status&dir=asc&offset=25")).toEqual({
+      section: "runs",
+      id: null,
+      query: new URLSearchParams("status=succeeded&sort=status&dir=asc&offset=25"),
+    });
   });
 
   it("reads a section without an id", () => {
-    expect(parseHash("#/simulation")).toEqual({ section: "simulation", id: null });
+    expect(parseHash("#/simulation")).toEqual({
+      section: "simulation",
+      id: null,
+      query: new URLSearchParams(),
+    });
   });
 });

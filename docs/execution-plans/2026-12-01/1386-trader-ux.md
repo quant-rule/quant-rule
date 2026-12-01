@@ -501,7 +501,7 @@ Stop and ask the human when:
 | L08 | #1394 overview and IA | `overview`; Home; nav groups; parity | Plan row; PR | Pass | 76/99 contract; server `/overview`; browser Home; seven nav groups; Diagnostics/Backtests labels; `help groups`; 253 web; 97 Chromium; 97 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
 | L09 | #1395 watch/timeline | `run.watch`; browser timeline; parity | Plan row; PR | Pass | 77/99 contract; `run watch` transitions/timeout/JSON; browser stage timeline; shell + E2E tests; 97 Chromium; 97 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
 | L10 | #1396 chart/attribution | Deterministic chart; trade link; typed presentation-only | Plan row; PR | Pass |  | Pending | Implementation |  |  |
-| L11 | #1397 tables/formats | Sorting, filters, pagination, formats, direction | Plan row; PR | Pass |  | Pending | Implementation |  |  |
+| L11 | #1397 tables/formats | Sorting, filters, pagination, formats, direction | Plan row; PR | Pass | 77/99 contract; format/direction metadata; one formatter; URL sort/page/columns; bulk compare/archive; 262 web; 98 Chromium; 98 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-02 | Implementer self-check |
 | L12 | #1398 export/rerun | Markdown/CSV; run again; compare previous | Plan row; PR | Pass |  | Pending | Implementation |  |  |
 | L13 | #1399 CLI/palette | Completion; palette; raw JSON disclosure | Plan row; PR | Pass |  | Pending | Implementation |  |  |
 | F01 | Trader walkthrough | Data → config → run → report → compare → preflight → decision in both clients | E2E; shell transcript | Equal values |  | Pending | Release Verifier |  |  |

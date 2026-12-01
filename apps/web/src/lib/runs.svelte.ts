@@ -92,9 +92,14 @@ export async function select(runId: string): Promise<void> {
 }
 
 /** Return to the list. */
-export function setFilters(next: { status?: RunState; limit: number }): void {
+export function setFilters(
+  next: { status?: RunState; limit: number },
+  read = true,
+): void {
   filters = next;
-  void load();
+  if (read) {
+    void load();
+  }
 }
 
 export function clearSelection(): void {

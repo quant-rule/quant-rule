@@ -137,10 +137,12 @@ test("lands on the overview and opens the work it names", async ({ page }) => {
   await expect.poll(() => new URL(page.url()).hash).toBe(`#/runs/${encodeURIComponent(RUN)}`);
 
   await page.getByRole("button", { name: /Overview/ }).click();
+  await expect(page.getByTestId("overview-decisions")).toContainText(IMPROVEMENT);
   await page.getByTestId("overview-decisions").getByRole("button").first().click();
-  await expect.poll(() => new URL(page.url()).hash).toBe(`#/research/${encodeURIComponent(IMPROVEMENT)}`);
+  await expect.poll(() => new URL(page.url()).hash.split("?")[0]).toBe(`#/research/${encodeURIComponent(IMPROVEMENT)}`);
 
   await page.getByRole("button", { name: /Overview/ }).click();
+  await expect(page.getByTestId("overview-data")).toContainText("candles.csv");
   await page.getByTestId("overview-data").getByRole("button").first().click();
   await expect.poll(() => new URL(page.url()).hash).toBe(`#/datasets/${encodeURIComponent(DATA)}`);
 });

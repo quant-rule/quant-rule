@@ -80,6 +80,19 @@ fn an_unknown_lookup_source_is_refused() {
 }
 
 #[test]
+fn an_unknown_field_direction_is_refused() {
+    let mut value = contract();
+    let field = value["views"]["RunMetrics"]["fields"]
+        .as_array_mut()
+        .expect("fields")
+        .iter_mut()
+        .find(|field| field["name"] == json!("total_return"))
+        .expect("total_return");
+    field["direction"] = json!("sideways");
+    assert_rejected(&value, "direction");
+}
+
+#[test]
 fn the_contract_covers_77_commands_and_every_command_has_a_browser_binding() {
     let value = contract();
     assert_eq!(command_count(&value).expect("commands"), 77);

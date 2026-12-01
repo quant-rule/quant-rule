@@ -443,13 +443,18 @@ fn ts_field(field: &Value, context: &str) -> Result<String, String> {
         Some(Value::String(value)) => ts_string(value),
         _ => String::from("null"),
     };
+    let direction = match field.get("direction") {
+        Some(Value::String(value)) => ts_string(value),
+        _ => String::from("null"),
+    };
     Ok(format!(
-        "{{ name: {}, type: {}, nullable: {}, values: {}, format: {}, item_view: {}, view: {} }},",
+        "{{ name: {}, type: {}, nullable: {}, values: {}, format: {}, direction: {}, item_view: {}, view: {} }},",
         ts_string(text(field, "name", context)?),
         ts_string(text(field, "type", context)?),
         boolean(field, "nullable", context)?,
         ts_array(&strings(field, "values", context)?),
         format,
+        direction,
         item_view,
         view,
     ))
@@ -577,7 +582,7 @@ pub fn generated_ts(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str("export interface OpSpec {\n  readonly id: string;\n  readonly method: string;\n  readonly path: string;\n  readonly query: readonly BindingSpec[];\n  readonly body: readonly BindingSpec[];\n  readonly local: readonly string[];\n  readonly path_bindings: readonly BindingSpec[];\n  readonly when: readonly WhenSpec[];\n  readonly select: string | null;\n}\n\n");
     out.push_str("export interface BrowserSpec {\n  readonly section: string;\n  readonly component: string;\n  readonly control: string;\n  readonly test_id: string;\n}\n\n");
     out.push_str("export interface CommandSpec {\n  readonly id: CommandId;\n  readonly name: string;\n  readonly usage: string;\n  readonly summary: string;\n  readonly output: string;\n  readonly notes: readonly string[];\n  readonly family: string;\n  readonly options: readonly OptionSpec[];\n  readonly positionals: readonly PositionalSpec[];\n  readonly ops: readonly OpSpec[];\n  readonly response_kind: \"object\" | \"array\";\n  readonly response: string;\n  readonly view: string;\n  readonly actions: readonly string[];\n  readonly errors: readonly string[];\n  readonly browser: BrowserSpec;\n}\n\n");
-    out.push_str("export interface FieldSpec {\n  readonly name: string;\n  readonly type: string;\n  readonly nullable: boolean;\n  readonly values: readonly string[];\n  readonly format: string | null;\n  readonly item_view: string | null;\n  readonly view: string | null;\n}\n\n");
+    out.push_str("export interface FieldSpec {\n  readonly name: string;\n  readonly type: string;\n  readonly nullable: boolean;\n  readonly values: readonly string[];\n  readonly format: string | null;\n  readonly direction: string | null;\n  readonly item_view: string | null;\n  readonly view: string | null;\n}\n\n");
     out.push_str("export interface ViewSpec {\n  readonly name: string;\n  readonly fields: readonly FieldSpec[];\n}\n\n");
     out.push_str("export interface ErrorSpec {\n  readonly code: string;\n  readonly status: number;\n  readonly message: string;\n  readonly hint: string;\n}\n\n");
     out.push_str("export interface HelpTopicEntry {\n  readonly term: string;\n  readonly definition: string;\n}\n\n");

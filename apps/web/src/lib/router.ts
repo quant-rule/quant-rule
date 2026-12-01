@@ -6,6 +6,8 @@ import { SECTIONS, type Section } from "./capabilities";
 export interface Route {
   section: Section;
   id: string | null;
+  /** The URL-backed filter, sort, page, and column state. */
+  query: URLSearchParams;
 }
 
 const DEFAULT_SECTION: Section = "overview";
@@ -13,10 +15,11 @@ const DEFAULT_SECTION: Section = "overview";
 /** Parse one hash value; a section id outside the table falls back to Overview. */
 export function parseHash(hashValue: string): Route {
   const hash = hashValue.replace(/^#\/?/, "");
-  const [rawSection, rawId] = hash.split("/");
+  const [path, queryText = ""] = hash.split("?");
+  const [rawSection, rawId] = (path ?? "").split("/");
   const section = SECTIONS.some((item) => item.id === rawSection)
     ? (rawSection as Section)
     : DEFAULT_SECTION;
   const id = rawId === undefined || rawId === "" ? null : decodeURIComponent(rawId);
-  return { section, id };
+  return { section, id, query: new URLSearchParams(queryText) };
 }

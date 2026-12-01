@@ -26,8 +26,13 @@ export function recordId(): string | null {
 }
 
 /** Move to a section, optionally opening one record. */
-export function navigate(section: Section, id?: string): void {
-  const next = `#/${section}${id === undefined || id === "" ? "" : `/${encodeURIComponent(id)}`}`;
+export function navigate(
+  section: Section,
+  id?: string,
+  query?: URLSearchParams,
+): void {
+  const suffix = query === undefined || query.toString() === "" ? "" : `?${query.toString()}`;
+  const next = `#/${section}${id === undefined || id === "" ? "" : `/${encodeURIComponent(id)}`}${suffix}`;
   if (window.location.hash === next) {
     current = parseHash(next);
     return;
