@@ -14,6 +14,7 @@
 pub mod action;
 pub mod artifact;
 pub mod catalog;
+pub mod client_contract_hash;
 pub mod digest;
 pub mod error;
 pub mod health;

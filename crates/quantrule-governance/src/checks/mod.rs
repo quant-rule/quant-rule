@@ -11,6 +11,7 @@ pub mod claims;
 pub mod client_docs;
 pub mod client_parity;
 pub mod command_surface;
+pub mod contract;
 pub mod doc_length;
 pub mod event_emitters;
 pub mod execution_plans;
@@ -79,6 +80,10 @@ pub const CHECKERS: &[Checker] = &[
     Checker {
         name: "command-surface",
         run: command_surface::check,
+    },
+    Checker {
+        name: "contract",
+        run: contract::check,
     },
     Checker {
         name: "doc-length",
@@ -221,7 +226,7 @@ mod tests {
 
     #[test]
     fn the_registry_has_one_unique_name_per_checker() {
-        assert_eq!(CHECKERS.len(), 31);
+        assert_eq!(CHECKERS.len(), 32);
         let names: BTreeSet<_> = CHECKERS.iter().map(|checker| checker.name).collect();
         assert_eq!(names.len(), CHECKERS.len());
     }
