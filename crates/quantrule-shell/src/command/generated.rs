@@ -4024,3 +4024,46 @@ pub fn help_entries() -> Vec<CommandHelp> {
         })
         .collect()
 }
+/// The glossary title the shell prints.
+#[rustfmt::skip]
+pub const GLOSSARY_TITLE: &str = "Glossary";
+
+/// The glossary rows, in contract order.
+#[rustfmt::skip]
+pub const GLOSSARY: &[(&str, &str)] = &[
+    ("data_version", "Content identity of the normalized candles; the only name a dataset has."),
+    ("run", "The full pipeline over one dataset and one config, with a content-derived id."),
+    ("stage", "One data-plane step: data, model, backtest, or evidence."),
+    ("artifact", "A file the run produced, named by its hash and size."),
+    ("digest", "SHA-256 over the run's data artifacts; it excludes provenance and logs."),
+    ("profile", "An organisational scope for datasets, runs, and simulations."),
+    ("simulation", "A chart-first simulation run with a recorded bundle and human marks."),
+    ("mark", "A human or oracle judgment on one bar of a simulation window."),
+    ("oracle", "The deterministic hindsight labeler; idempotent for one inputs digest."),
+    ("check", "The event study over an unmarked window; it reports, it does not decide."),
+    ("profile scope", "Not a security boundary. One principal; no isolation promise."),
+];
+
+/// The workflow-selection title the shell prints.
+#[rustfmt::skip]
+pub const WORKFLOW_TITLE: &str = "Workflow selection";
+
+/// The workflow-selection introduction.
+#[rustfmt::skip]
+pub const WORKFLOW_INTRO: &str = "Choose the workflow by your intention, not by the command you happen to know. The full contracts are in docs/workflows/README.md.";
+
+/// The workflow-selection rows, in contract order.
+#[rustfmt::skip]
+pub const WORKFLOWS: &[(&str, &str, &str)] = &[
+    ("Find or fix a defect", "Audit", "audit document, then remediation plan"),
+    ("Restructure without behavior change", "Refactor", "refactor assessment, then plan"),
+    ("Inspect candles or timeframes", "Data Lifecycle", "inspect candles, inspect timeframes"),
+    ("Inspect events or the model report", "Model Research", "inspect events, run submit"),
+    ("Test a strategy hypothesis", "Strategy Research", "run submit"),
+    ("Test execution or portfolio mechanics", "Portfolio Research", "run submit"),
+    ("Explore historical charts", "Simulation", "simulation create"),
+    ("Change a data source or partition", "Data Lifecycle", "dataset upload, data/partitions.json"),
+    ("Add a command or report", "Requirements & Design", "requirements record, then plan"),
+    ("Release or tag", "Release & Operations", "release note, then gate"),
+    ("Retire a model or command", "Deprecation & Retirement", "retirement record"),
+];

@@ -4,6 +4,7 @@
 //! and config that produced it, and a frozen signal-mode strategy pack.
 
 use super::{pair, parse_digest, parse_limit, parse_options, single, usage};
+use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_signal(args: &[String]) -> Result<Command, ParseError> {
@@ -18,8 +19,8 @@ pub(super) fn parse_signal(args: &[String]) -> Result<Command, ParseError> {
             let options = parse_options(
                 rest,
                 usage,
-                &["model-artifact", "data-version", "config", "strategy-pack"],
-                &[],
+                generated::option_names("signal create"),
+                generated::flag_names("signal create"),
             )?;
             options.expect_positionals(0, usage)?;
             Ok(Command::SignalCreate {
@@ -44,7 +45,12 @@ pub(super) fn parse_signal(args: &[String]) -> Result<Command, ParseError> {
         "list" => {
             let line = usage("signal list");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["limit"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("signal list"),
+                generated::flag_names("signal list"),
+            )?;
             options.expect_positionals(0, usage)?;
             let limit = options
                 .value("limit")
