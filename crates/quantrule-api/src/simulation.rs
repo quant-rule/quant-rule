@@ -6,6 +6,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::action::ActionId;
 use crate::digest::Digest;
 
 /// The simulation bundle schema token.
@@ -154,6 +155,91 @@ pub struct CreateSimulationRequest {
     pub seed: u64,
     /// The mark criterion and check thresholds, recorded before the first mark.
     pub criteria: String,
+}
+
+/// A simulation summary with the actions its state allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SimulationSummaryView {
+    /// The summary fields at the top level.
+    #[serde(flatten)]
+    pub simulation: SimulationSummary,
+    /// Actions this record currently allows.
+    #[serde(default)]
+    pub allowed_actions: Vec<ActionId>,
+}
+
+/// The counts a simulation record carries.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SimulationCounts {
+    /// Windows selected.
+    pub windows: u32,
+    /// Windows carrying at least one human mark.
+    pub marked_windows: u64,
+    /// Human marks.
+    pub human_marks: u64,
+    /// Oracle marks.
+    pub oracle_marks: u64,
+}
+
+/// The human outcome recorded for a simulation run.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SimulationDecisionKind {
+    /// Promote the pattern to a test.
+    Test,
+    /// Refine the premise and mark again.
+    Refine,
+    /// Stop the hypothesis.
+    Stop,
+}
+
+/// One recorded simulation decision.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SimulationDecisionView {
+    /// The outcome.
+    pub decision: SimulationDecisionKind,
+    /// The human note.
+    pub note: String,
+    /// The server-assigned decision time, RFC 3339 UTC.
+    pub decided_at_utc: String,
+}
+
+/// One simulation run in detail, with the actions its state allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SimulationDetailView {
+    /// The id.
+    pub sim_id: SimulationId,
+    /// The premise.
+    pub premise: String,
+    /// The research-loop stage.
+    pub status: SimulationStatus,
+    /// The bundle reference.
+    pub bundle: Digest,
+    /// The context inputs.
+    pub inputs: String,
+    /// The inputs digest.
+    pub inputs_digest: Digest,
+    /// The seed.
+    pub seed: u64,
+    /// The criteria text.
+    pub criteria: String,
+    /// The recorded bundle data version.
+    pub data_version: String,
+    /// The recorded bundle model version.
+    pub model_version: String,
+    /// The recorded bundle registry version.
+    pub registry_version: String,
+    /// The declared partition.
+    pub partition: String,
+    /// The counts.
+    pub counts: SimulationCounts,
+    /// The decision, when recorded.
+    pub decision: Option<SimulationDecisionView>,
+    /// Server-assigned creation time, RFC 3339 UTC.
+    pub created_at: String,
+    /// Actions this record currently allows.
+    #[serde(default)]
+    pub allowed_actions: Vec<ActionId>,
 }
 
 #[cfg(test)]

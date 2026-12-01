@@ -93,6 +93,9 @@ pub struct VersionInfo {
     pub image_digest: Option<Digest>,
     /// Every contract and its version.
     pub contracts: Vec<(String, String)>,
+    /// The generated client contract hash both clients must embed.
+    #[serde(default)]
+    pub client_contract: String,
 }
 
 impl VersionInfo {
@@ -107,7 +110,15 @@ impl VersionInfo {
                 .iter()
                 .map(|(name, value)| ((*name).to_owned(), (*value).to_owned()))
                 .collect(),
+            client_contract: String::new(),
         }
+    }
+
+    /// Attach the generated client contract hash.
+    #[must_use]
+    pub fn with_client_contract(mut self, hash: impl Into<String>) -> Self {
+        self.client_contract = hash.into();
+        self
     }
 }
 
@@ -165,6 +176,9 @@ mod tests {
                 .iter()
                 .all(|(_, value)| value.ends_with("/v1"))
         );
+        assert!(info.client_contract.is_empty());
+        let info = info.with_client_contract("abc123");
+        assert_eq!(info.client_contract, "abc123");
     }
 
     #[test]

@@ -12,6 +12,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::action::ActionId;
 use crate::digest::Digest;
 use crate::run::ArtifactRef;
 
@@ -361,7 +362,6 @@ pub struct StageSubmitResponse {
 
 /// A stage run in a list.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct StageRunSummary {
     /// The stage run id.
     pub stage_run_id: StageRunId,
@@ -381,7 +381,6 @@ pub struct StageRunSummary {
 
 /// A stage run in detail.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct StageRunDetail {
     /// The stage run id.
     pub stage_run_id: StageRunId,
@@ -407,6 +406,28 @@ pub struct StageRunDetail {
     pub attempts: u32,
     /// Always `false`; a stage run is diagnostic and never evidence.
     pub evidence: bool,
+}
+
+/// A stage summary with the actions its state allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StageRunSummaryView {
+    /// The summary fields at the top level.
+    #[serde(flatten)]
+    pub stage: StageRunSummary,
+    /// Actions this record currently allows.
+    #[serde(default)]
+    pub allowed_actions: Vec<ActionId>,
+}
+
+/// A stage detail with the actions its state allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StageRunDetailView {
+    /// The detail fields at the top level.
+    #[serde(flatten)]
+    pub stage: StageRunDetail,
+    /// Actions this record currently allows.
+    #[serde(default)]
+    pub allowed_actions: Vec<ActionId>,
 }
 
 #[cfg(test)]
@@ -702,9 +723,10 @@ mod tests {
         assert!(!detail.evidence);
         let mut with_unknown = serde_json::to_value(&detail).expect("value");
         with_unknown["path"] = serde_json::json!("/tmp");
-        assert!(
-            serde_json::from_value::<StageRunDetail>(with_unknown).is_err(),
-            "a detail accepted an unknown field"
+        assert_eq!(
+            serde_json::from_value::<StageRunDetail>(with_unknown).expect("additive field"),
+            detail,
+            "a detail ignores an additive field for forward compatibility"
         );
         let summary = StageRunSummary {
             stage_run_id: detail.stage_run_id.clone(),
