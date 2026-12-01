@@ -26,6 +26,18 @@ function run(status: RunState) {
   };
 }
 
+function runAt(id: string, status: RunState, submitted: string, config = "cfg_abc") {
+  return {
+    run_id: id,
+    status,
+    config_id: config,
+    data_version: DATA,
+    submitted_at: submitted,
+    elapsed_ms: status === "succeeded" ? 1_200 : null,
+    allowed_actions: status === "succeeded" ? ["fetch"] : ["cancel"],
+  };
+}
+
 async function shell(route: Route): Promise<boolean> {
   const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
   if (path === "/version") {
@@ -177,13 +189,15 @@ test("filters the run list server-side", async ({ page }) => {
   });
 
   await openRuns(page);
-  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("50");
+  await expect(page.getByLabel("Run limit")).toHaveValue("50");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("200");
   await page.getByLabel("Run status").selectOption("succeeded");
   await expect.poll(() => queries.at(-1)?.get("status")).toBe("succeeded");
 
   await page.getByLabel("Run limit").fill("20");
   await page.getByLabel("Run limit").press("Tab");
-  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("20");
+  await expect(page.getByLabel("Run limit")).toHaveValue("20");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("200");
 });
 
 test("a running row without the cancel action shows no cancel control", async ({ page }) => {
@@ -201,4 +215,95 @@ test("a running row without the cancel action shows no cancel control", async ({
   await openRuns(page);
   await expect(page.getByTestId("run-table").getByText("running", { exact: true })).toBeVisible();
   await expect(page.getByTestId("run-cancel")).toHaveCount(0);
+});
+
+function hashQuery(page: import("@playwright/test").Page): URLSearchParams {
+  const hash = page.url().split("#")[1] ?? "";
+  return new URLSearchParams(hash.split("?")[1] ?? "");
+}
+
+test("sorts, pages, restores filters, hides columns, and acts on a selection", async ({ page }) => {
+  const A = "sha256:" + "1".repeat(64);
+  const B = "sha256:" + "2".repeat(64);
+  const C = "sha256:" + "3".repeat(64);
+  const rows = [
+    runAt(A, "succeeded", "2026-11-15T00:00:00Z", "cfg_c"),
+    runAt(B, "failed", "2026-11-14T00:00:00Z", "cfg_a"),
+    runAt(C, "running", "2026-11-13T00:00:00Z", "cfg_b"),
+  ];
+  const archives: string[] = [];
+  let comparisons = 0;
+  await page.route("**/api/v1/**", async (route) => {
+    if (await shell(route)) {
+      return;
+    }
+    const request = route.request();
+    const url = new URL(request.url());
+    const path = url.pathname.replace("/api/v1", "");
+    if (path === "/runs" && request.method() === "GET") {
+      const status = url.searchParams.get("status");
+      return route.fulfill({ json: status === null ? rows : rows.filter((row) => row.status === status) });
+    }
+    if (path.endsWith("/archive") && request.method() === "POST") {
+      archives.push(path);
+      return route.fulfill({ json: {} });
+    }
+    if (path.endsWith("/compare") && request.method() === "GET") {
+      comparisons += 1;
+      return route.fulfill({
+        json: {
+          candidate_run_id: A,
+          baseline_run_id: B,
+          candidate_status: "succeeded",
+          baseline_status: "failed",
+          available: true,
+          note: null,
+          rows: [
+            { metric: "total_return", candidate: 0.02, baseline: 0.01, delta: 0.01, direction: "higher" },
+          ],
+        },
+      });
+    }
+    return route.fulfill({ status: 500, json: {} });
+  });
+
+  await page.goto("/#/runs?status=failed");
+  await page.getByRole("button", { name: /Backtests/ }).click();
+  await expect(page.getByLabel("Run status")).toHaveValue("failed");
+  await expect(page.getByTestId("run-table")).toContainText("failed");
+  await expect(page.getByTestId("run-table")).not.toContainText("succeeded");
+
+  await page.getByLabel("Run status").selectOption("");
+  await expect.poll(() => hashQuery(page).get("status")).toBeNull();
+  await expect(page.getByTestId("run-table")).toContainText("succeeded");
+
+  await page.getByTestId("run-table").getByRole("button", { name: /^Status/ }).click();
+  await expect(page.getByTestId("run-table").locator('th[data-column="status"]')).toHaveAttribute("aria-sort", "ascending");
+  const firstStatus = page.getByTestId("run-table").locator("tbody tr").first().locator('[data-field="status"]');
+  await expect(firstStatus).toHaveText("failed");
+
+  await page.getByTestId("run-columns").getByText("Columns").click();
+  await page.getByTestId("run-columns").getByLabel("data_version").uncheck();
+  await expect(page.getByTestId("run-table").locator('[data-field="data_version"]')).toHaveCount(0);
+  await expect.poll(() => hashQuery(page).get("columns")).not.toContain("data_version");
+
+  await page.getByLabel("Run limit").fill("2");
+  await page.getByLabel("Run limit").press("Tab");
+  await expect(page.getByTestId("run-table").locator("tbody tr")).toHaveCount(2);
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect.poll(() => hashQuery(page).get("offset")).toBe("2");
+  await expect(page.getByTestId("run-table").locator("tbody tr")).toHaveCount(1);
+
+  await page.getByLabel("Run limit").fill("3");
+  await page.getByLabel("Run limit").press("Tab");
+  await page.getByLabel(`Select ${A}`).check();
+  await page.getByLabel(`Select ${B}`).check();
+  await page.getByRole("button", { name: "Compare selected" }).click();
+  await expect(page.getByTestId("run-bulk-compare")).toContainText("total_return");
+  await expect(page.getByTestId("run-bulk-compare")).toContainText("higher");
+  expect(comparisons).toBe(1);
+
+  await page.getByRole("button", { name: "Archive selected" }).click();
+  await expect.poll(() => archives.length).toBe(2);
+  await expect(page.getByTestId("run-bulk")).toContainText("Archived 2 runs");
 });

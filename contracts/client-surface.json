@@ -6795,7 +6795,7 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -6822,7 +6822,7 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -6831,7 +6831,7 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -6840,7 +6840,7 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -6849,7 +6849,7 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -6858,7 +6858,7 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -6867,18 +6867,20 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "return_fraction",
           "type": "number",
           "nullable": true,
           "values": [],
-          "format": null,
+          "format": "percent",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "hold_bars",
@@ -6977,7 +6979,7 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -6986,7 +6988,7 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -6995,16 +6997,17 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "peak_equity",
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -7013,9 +7016,10 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "percent",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "lower"
         }
       ]
     },
@@ -7161,70 +7165,77 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "final_equity",
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "total_return",
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "percent",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "realized_pnl",
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "unrealized_pnl",
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "gross_pnl",
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "net_pnl",
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "execution_fees",
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -7233,7 +7244,7 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -7242,7 +7253,7 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -7251,7 +7262,7 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
           "view": null
         },
@@ -7260,9 +7271,10 @@
           "type": "number",
           "nullable": false,
           "values": [],
-          "format": null,
+          "format": "percent",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "lower"
         },
         {
           "name": "max_drawdown_duration_bars",
@@ -7305,9 +7317,10 @@
           "type": "number",
           "nullable": true,
           "values": [],
-          "format": null,
+          "format": "percent",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "profit_factor",
@@ -7316,16 +7329,18 @@
           "values": [],
           "format": null,
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "average_trade",
           "type": "number",
           "nullable": true,
           "values": [],
-          "format": null,
+          "format": "currency",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         },
         {
           "name": "average_hold_bars",
@@ -7341,7 +7356,7 @@
           "type": "number",
           "nullable": true,
           "values": [],
-          "format": null,
+          "format": "percent",
           "item_view": null,
           "view": null
         },
@@ -7391,9 +7406,10 @@
           "type": "number",
           "nullable": true,
           "values": [],
-          "format": null,
+          "format": "percent",
           "item_view": null,
-          "view": null
+          "view": null,
+          "direction": "higher"
         }
       ]
     },
@@ -9452,7 +9468,7 @@
           "type": "number",
           "nullable": true,
           "values": [],
-          "format": null,
+          "format": "percent",
           "item_view": null,
           "view": null
         },
@@ -9461,7 +9477,7 @@
           "type": "number",
           "nullable": true,
           "values": [],
-          "format": null,
+          "format": "bps",
           "item_view": null,
           "view": null
         },

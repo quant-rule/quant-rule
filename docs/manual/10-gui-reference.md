@@ -23,6 +23,23 @@ a defect.
 `overview` is the default landing screen. `help groups` prints the same grouping
 in the shell; every command remains reachable from its screen.
 
+## Number formats
+
+The contract names the presentation for numeric fields; one formatter renders
+them in tables, details, the report, trades, and equity. Raw values stay in
+`data-value` and in `--json`.
+
+| Format | Rendering |
+|---|---|
+| `percent` | Fraction ×100 with two decimals and `%` |
+| `currency` | Grouped fixed two decimals, no symbol |
+| `bps` | Two decimals with `bps` |
+| `r` | Two decimals with `R` |
+| `duration` | Milliseconds as `1.2s` or `2m 5s` |
+| `signed` | Explicit `+` or `-` and two decimals |
+| null value | `—` for a formatted field |
+| `direction` | `higher`, `lower`, or `neutral` from the contract; never inferred from a number |
+
 | Screen / tab | Component | Shows | Controls and test ids | Evidence badge | Commands mirrored |
 |---|---|---|---|---|---|
 | Connection | `ConnectionPanel.svelte` | Gateway state, product, API, image digest, service health, token entry | Refresh; token input; Use token; Forget token; `health-report`; `version-report` | Connection badge: `connected`, `degraded`, `version mismatch`, `unreachable`, or `token required`; no evidence badge | `health`, `version` |
@@ -37,11 +54,11 @@ in the shell; every command remains reachable from its screen.
 | Configs | `ConfigsPanel.svelte` | Config table, validity, parser message, submit, detail | `config-table`; `config-detail-open`; `config-detail`; `run-submit` | `valid` or `invalid` badge; a frozen model artifact is marked `diagnostic input` on the run detail | `config list`, `config show`, `run submit` |
 | Config upload | `ConfigsPanel.svelte` | Multi-file bundle upload; name and file map | `config-upload`; `config-upload-files` | Server validation, hash, and profile scope; no client path | `config upload` |
 | Config sections | `ConfigsPanel.svelte` | Run, data, model, execution, portfolio, strategy, and references with server paths redacted | `config-inspect-open`; `config-inspect`; `config-inspect-raw` | Full normalized sections, or a parser message | `config inspect` |
-| Backtests | `RunsPanel.svelte` | Backtest rows, status/limit filters, cancel | `run-table`; `run-cancel`; open a run by its id | Run status badge: `queued`, `running`, `succeeded`, `failed`, `cancelled` | `run list`, `run cancel` |
+| Backtests | `RunsPanel.svelte` | Backtest rows, URL-backed status/page filters, sortable headers, column selection, bulk compare/archive, cancel | `run-table`; `run-bulk`; `run-bulk-compare`; `run-columns`; `run-cancel`; open a run by its id | Run status badge: `queued`, `running`, `succeeded`, `failed`, `cancelled`; a selection is explicit | `run list`, `run cancel`, `run compare`, `history archive` |
 | Run detail | `RunDetail.svelte` | Stage timeline with state and elapsed, provenance, lineage references, frozen model artifact, digest, verified downloads including download-all | `run-status`; `run-timeline`; `run-lineage`; `run-verify`; `run-fetch`; `run-fetch-all` | Run status badge; timeline uses only observed stage states and elapsed, never a percentage; `recorded references · not evidence` on lineage; `diagnostic input` badge on a frozen model artifact | `run status`, `run watch`, `run lineage`, `run fetch`, `verify` |
-| Run report | `RunReport.svelte` | Published portfolio metrics, monthly returns, availability note | `run-report-open`; `run-report`; `run-report-metrics`; `run-report-monthly`; `run-report-note` | `published metrics` or `unavailable`; the note explains a non-succeeded or metrics-less run | `run report` |
-| Run trades | `RunTrades.svelte` | Published closed trades, costs, and exit reasons | `run-trades-open`; `run-trades`; `run-trades-table`; `run-trades-limit`; `run-trades-note` | `closed trades` or `unavailable`; the note explains a non-succeeded or trades-less run | `run trades` |
-| Run equity | `RunEquity.svelte` | Published cash, position value, equity, peak, and drawdown points | `run-equity-open`; `run-equity`; `run-equity-table`; `run-equity-note` | `points` or `unavailable`; the note explains a non-succeeded or equity-less run | `run equity` |
+| Run report | `RunReport.svelte` | Published portfolio metrics with generated percent/currency formats, monthly returns, availability note | `run-report-open`; `run-report`; `run-report-metrics`; `run-report-monthly`; `run-report-note` | `published metrics` or `unavailable`; the note explains a non-succeeded or metrics-less run | `run report` |
+| Run trades | `RunTrades.svelte` | Published closed trades, costs, and exit reasons with generated formats | `run-trades-open`; `run-trades`; `run-trades-table`; `run-trades-limit`; `run-trades-note` | `closed trades` or `unavailable`; the note explains a non-succeeded or trades-less run | `run trades` |
+| Run equity | `RunEquity.svelte` | Published cash, position value, equity, peak, and drawdown points with generated formats | `run-equity-open`; `run-equity`; `run-equity-table`; `run-equity-note` | `points` or `unavailable`; the note explains a non-succeeded or equity-less run | `run equity` |
 | Run comparison | `RunCompare.svelte` | Candidate/baseline metrics, deltas, and direction-of-good | `run-compare-open`; `run-compare`; `run-compare-baseline`; `run-compare-submit`; `run-compare-table`; `run-compare-note` | `candidate vs baseline`; unavailable note when either run has no metrics | `run compare` |
 | Packs | `PacksPanel.svelte` | Packs/Signals tabs, filters, create, lifecycle, detail, download, signal create | `packs-table`; `pack-detail`; `pack-create`; `pack-validate`; `pack-freeze`; `pack-retire`; `pack-fetch`; `signal-table`; `signal-detail`; `signal-create`; `signal-fetch` | `definition · not evidence` on packs; `computed alpha · not evidence` on signals; a v2 create gap is stated | `pack create`, `pack list`, `pack show`, `pack validate`, `pack freeze`, `pack retire`, `pack fetch`, `signal create`, `signal list`, `signal show`, `signal fetch` |
 | Research | `ResearchPanel.svelte` | Create form, structured criteria editor, read-only preflight with checks/coverage/costs, tier/state/limit filters, improvement table with timestamps, manifest detail, comparison with baseline override, decision, baselines, invalidations | `research-create`; `research-preflight`; `research-preflight-checks`; `criteria-editor`; `research-table`; `research-detail`; `research-submit`; `research-compare`; `research-decide`; `baseline-table`; `baseline-detail`; `invalidation-list` | State and decision labels; `ready`/`blocked` preflight; the record is governed evidence; the human decision starts empty and an accepted result needs confirmation | `research validate`, `research create`, `research submit`, `research list`, `research show`, `research compare`, `research decide`, `baseline list`, `baseline show`, `invalidation list` |

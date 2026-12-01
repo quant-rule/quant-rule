@@ -116,8 +116,73 @@ export function isMono(field: FieldSpec): boolean {
     field.type === "integer" ||
     field.type === "number" ||
     field.format === "rfc3339" ||
-    field.format === "date"
+    field.format === "date" ||
+    field.format !== null
   );
+}
+
+/**
+ * Format a numeric value from the contract's `format` metadata.
+ *
+ * This is the one formatter the generated views share; a screen can override a
+ * label, but it cannot invent a second scale. A null value is an em dash for a
+ * numeric format and `none` for an unformatted field. No metric is computed.
+ */
+export function formatNumber(
+  format: string | null,
+  value: unknown,
+): string | null {
+  if (format === null) {
+    return null;
+  }
+  if (value === null || value === undefined) {
+    return "—";
+  }
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return String(value);
+  }
+  switch (format) {
+    case "percent":
+      return `${(value * 100).toFixed(2)}%`;
+    case "currency":
+      return fixed(value, 2);
+    case "bps":
+      return `${value.toFixed(2)} bps`;
+    case "r":
+      return `${value.toFixed(2)}R`;
+    case "duration":
+      return duration(value);
+    case "signed":
+      return `${value >= 0 ? "+" : ""}${fixed(value, 2)}`;
+    default:
+      return null;
+  }
+}
+
+/** Format one field from its generated `format`, or fall back to the screen. */
+export function formatValue(value: unknown, field: FieldSpec): string | null {
+  return formatNumber(field.format, value);
+}
+
+/** The better direction the contract declares for a numeric field. */
+export function directionOf(field: FieldSpec): string | null {
+  return field.direction;
+}
+
+function fixed(value: number, digits: number): string {
+  const text = Math.abs(value).toFixed(digits);
+  const grouped = text.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return value < 0 ? `-${grouped}` : grouped;
+}
+
+function duration(milliseconds: number): string {
+  const seconds = milliseconds / 1_000;
+  if (seconds < 60) {
+    return `${seconds.toFixed(1)}s`;
+  }
+  const minutes = Math.floor(seconds / 60);
+  const rest = Math.round(seconds % 60);
+  return `${minutes}m ${rest}s`;
 }
 
 /** The visible text for one value when the screen supplies no formatter. */
@@ -166,7 +231,10 @@ export function tableCells(
       field: field.name,
       value: raw,
       dataValue: jsonValue(raw),
-      display: formatter?.(raw, field, field.name) ?? defaultDisplay(raw),
+      display:
+        formatter?.(raw, field, field.name) ??
+        formatValue(raw, field) ??
+        defaultDisplay(raw),
       mono: isMono(field),
     };
   });
@@ -207,7 +275,8 @@ export function detailRows(
       depth,
       value: raw,
       dataValue: jsonValue(raw),
-      display: formatter?.(raw, field, path) ?? defaultDisplay(raw),
+      display:
+        formatter?.(raw, field, path) ?? formatValue(raw, field) ?? defaultDisplay(raw),
       mono: isMono(field),
       container,
       testId: options.testIds?.[path],

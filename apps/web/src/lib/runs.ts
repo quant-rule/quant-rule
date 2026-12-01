@@ -1,4 +1,5 @@
-import type { RunState, RunSummary } from "./types";
+import { call } from "./api";
+import type { RunComparison, RunState, RunSummary } from "./types";
 
 /** Whether a run still expects to change. */
 export function isActive(status: RunState): boolean {
@@ -44,4 +45,14 @@ export function bytes(count: number): string {
   }
   const kib = count / 1_024;
   return kib < 1_024 ? `${kib.toFixed(1)} KiB` : `${(kib / 1_024).toFixed(1)} MiB`;
+}
+
+/** Compare two runs' published metrics; the server computes every delta. */
+export async function compareRun(
+  candidate: string,
+  baseline: string,
+): Promise<RunComparison> {
+  return call<RunComparison>(
+    `/runs/${encodeURIComponent(candidate)}/compare?baseline=${encodeURIComponent(baseline)}`,
+  );
 }

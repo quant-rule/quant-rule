@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { errorText } from "./api";
-  import { recordId } from "./router.svelte";
+  import { navigate, recordId, route } from "./router.svelte";
   import { inspectCoverage } from "./inspect";
   import {
     canCreate,
@@ -36,8 +36,17 @@
   import RecordDetail from "./RecordDetail.svelte";
   import RecordTable from "./RecordTable.svelte";
   import type { FormValues } from "./optionForm";
-  import type { Formatters, Labels } from "./recordView";
+  import { getPath, type Formatters, type Labels } from "./recordView";
   import { requireCommand } from "./screens";
+  import {
+    clampOffset,
+    compareRows,
+    pageRows,
+    readTableState,
+    toggleColumn,
+    writeTableState,
+    type TableSort,
+  } from "./tableState";
 
   const view = $derived(research());
   const createSpec = requireCommand("research.create");
@@ -102,11 +111,42 @@
       (decideValues.decision !== "accepted" ||
         decideValues["confirm-consequence"] === true),
   );
+  const ALL_COLUMNS = [
+    "improvement_id",
+    "tier",
+    "state",
+    "decision",
+    "created_at",
+    "submitted_at",
+    "decided_at",
+  ] as const;
+  const initial = readTableState(route().query, {
+    sort: "created_at",
+    pageSize: defaultLimit,
+    columns: ALL_COLUMNS,
+  });
   let baselineTier = $state<ImprovementTier>("model");
-  let tierFilter = $state<"" | ImprovementTier>("");
-  let stateFilter = $state<"" | "created" | "submitted" | "decided">("");
-  let listLimit = $state(defaultLimit);
+  let tierFilter = $state<"" | ImprovementTier>(
+    (route().query.get("tier") as ImprovementTier | null) ?? "",
+  );
+  let stateFilter = $state<"" | "created" | "submitted" | "decided">(
+    (route().query.get("state") as "created" | "submitted" | "decided" | null) ?? "",
+  );
+  let listLimit = $state(initial.pageSize);
   let compareBaseline = $state("");
+  let sort = $state<TableSort>(initial.sort);
+  let offset = $state(initial.offset);
+  let visible = $state<string[]>([...initial.columns]);
+  const sortedRows = $derived(
+    compareRows(view.items, sort, (row, field) =>
+      getPath(row as ImprovementRunSummary, field),
+    ),
+  );
+  const safeOffset = $derived(clampOffset(offset, sortedRows.length, listLimit));
+  const page = $derived(pageRows(sortedRows, safeOffset, listLimit));
+  const pageCount = $derived(
+    sortedRows.length === 0 ? 0 : Math.floor((sortedRows.length - 1) / listLimit) + 1,
+  );
 
   const selectedSummary = $derived(
     view.items.find((item) => item.improvement_id === view.selected) ?? null,
@@ -228,7 +268,7 @@
     // cannot overwrite the active profile's rows.
     const id = recordId();
     if (id !== null) void select(id);
-    void load();
+    void applyFilters();
     return () => reset();
   });
 
@@ -237,11 +277,43 @@
   }
 
   function applyFilters(): void {
+    offset = 0;
+    const next = writeTableState(route().query, {
+      sort,
+      offset,
+      pageSize: listLimit,
+      columns: visible,
+    });
+    if (tierFilter === "") next.delete("tier");
+    else next.set("tier", tierFilter);
+    if (stateFilter === "") next.delete("state");
+    else next.set("state", stateFilter);
+    navigate("research", recordId() ?? undefined, next);
     void load({
       ...(tierFilter === "" ? {} : { tier: tierFilter }),
       ...(stateFilter === "" ? {} : { state: stateFilter }),
-      limit: listLimit,
+      limit: 200,
     });
+  }
+
+  function onSort(field: string): void {
+    sort =
+      sort.field === field && sort.direction === "asc"
+        ? { field, direction: "desc" }
+        : { field, direction: "asc" };
+    offset = 0;
+    applyFilters();
+  }
+
+  function setPage(next: number): void {
+    offset = Math.max(0, next);
+    applyFilters();
+  }
+
+  function chooseColumn(name: string): void {
+    visible = toggleColumn(visible, name);
+    if (visible.length === 0) visible = [name];
+    applyFilters();
   }
 
   function buildInput(values: FormValues): CreateImprovement | null {
@@ -591,16 +663,38 @@
       <div class="table-scroll" data-testid="research-table">
         <RecordTable
           view={VIEWS.ImprovementRunSummary}
-          rows={view.items}
+          rows={page}
           labels={summaryLabels}
           formatters={dateFormatters}
           rowKey={(row) => (row as ImprovementRunSummary).improvement_id}
+          sort={sort}
+          onSort={onSort}
+          sortable={ALL_COLUMNS}
+          visibleColumns={visible}
         >
           {#snippet actions(row)}
             {@const item = row as ImprovementRunSummary}
             <button class="ghost" onclick={() => open(item.improvement_id)}>Open</button>
           {/snippet}
         </RecordTable>
+      </div>
+      <div class="row">
+        <details class="columns" data-testid="research-columns">
+          <summary>Columns</summary>
+          <div class="row">
+            {#each ALL_COLUMNS as column (column)}
+              <label class="check">
+                <input type="checkbox" checked={visible.includes(column)} onchange={() => chooseColumn(column)} />
+                {column}
+              </label>
+            {/each}
+          </div>
+        </details>
+      </div>
+      <div class="row">
+        <button type="button" disabled={safeOffset === 0} onclick={() => setPage(safeOffset - listLimit)}>Previous</button>
+        <span class="muted small">Page {pageCount === 0 ? 0 : Math.floor(safeOffset / listLimit) + 1} of {pageCount}</span>
+        <button type="button" disabled={safeOffset + listLimit >= sortedRows.length} onclick={() => setPage(safeOffset + listLimit)}>Next</button>
       </div>
       <RawJson value={view.items} label="Raw improvement-run rows" />
     </div>
@@ -824,6 +918,8 @@
   .badge.error { color: #ff8a80; border-color: #ff8a80; }
   .badge.ok { color: #7ee2a8; border-color: #7ee2a8; }
   .ghost { background: transparent; border-color: var(--line); }
+  .columns summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
+  .check { display: inline-flex; gap: 0.3rem; align-items: center; color: var(--muted); font-size: 0.8rem; }
   .table-scroll { overflow-x: auto; min-width: 0; }
   .list { min-width: 0; overflow-x: auto; }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }

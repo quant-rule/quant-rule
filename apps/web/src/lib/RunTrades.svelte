@@ -1,5 +1,7 @@
 <script lang="ts">
   import { call, errorText } from "./api";
+  import { VIEWS } from "./generated/contract";
+  import { formatNumber } from "./recordView";
   import RawJson from "./RawJson.svelte";
   import type { RunTrades } from "./types";
 
@@ -47,6 +49,11 @@
       return "—";
     }
     return typeof value === "number" ? value.toFixed(6) : String(value);
+  }
+
+  function cell(name: string, value: unknown): string {
+    const field = VIEWS.RunTrade.fields.find((item) => item.name === name);
+    return formatNumber(field?.format ?? null, value) ?? number(value);
   }
 
   function reload(): void {
@@ -101,15 +108,15 @@
               <tr>
                 <td class="mono" data-field={`trades.${trade.trade_id}.trade_id`}>{trade.trade_id}</td>
                 <td>{trade.side}</td>
-                <td class="mono">{number(trade.quantity)}</td>
-                <td class="mono">{trade.entry_time} @ {number(trade.entry_price)}</td>
-                <td class="mono">{trade.exit_time} @ {number(trade.exit_price)}</td>
-                <td class="mono">{number(trade.gross_pnl)}</td>
-                <td class="mono">{number(trade.execution_fees)}</td>
-                <td class="mono">{number(trade.commission)}</td>
-                <td class="mono">{number(trade.funding)}</td>
-                <td class="mono">{number(trade.net_pnl)}</td>
-                <td class="mono">{number(trade.return_fraction)}</td>
+                <td class="mono">{cell("quantity", trade.quantity)}</td>
+                <td class="mono">{trade.entry_time} @ {cell("entry_price", trade.entry_price)}</td>
+                <td class="mono">{trade.exit_time} @ {cell("exit_price", trade.exit_price)}</td>
+                <td class="mono">{cell("gross_pnl", trade.gross_pnl)}</td>
+                <td class="mono">{cell("execution_fees", trade.execution_fees)}</td>
+                <td class="mono">{cell("commission", trade.commission)}</td>
+                <td class="mono">{cell("funding", trade.funding)}</td>
+                <td class="mono">{cell("net_pnl", trade.net_pnl)}</td>
+                <td class="mono">{cell("return_fraction", trade.return_fraction)}</td>
                 <td class="mono">{trade.hold_bars}</td>
                 <td>{trade.exit_reason}</td>
               </tr>
