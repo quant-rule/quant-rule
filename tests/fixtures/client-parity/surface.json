@@ -1164,7 +1164,7 @@
         "component": "SimulationCheckPanel.svelte",
         "control": "Stored check display",
         "section": "simulation",
-        "test_id": "sim-check"
+        "test_id": "sim-check-stored"
       },
       "exceptions": [],
       "name": "simulation check show",

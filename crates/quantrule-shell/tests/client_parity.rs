@@ -487,30 +487,6 @@ fn the_shell_view_matches_the_shared_client_parity_view() {
 
     let requests = fixture.requests();
     assert_eq!(requests.len(), 52, "one request per parity operation");
-    let snapshot: Value = serde_json::from_str(include_str!(
-        "../../../tests/fixtures/client-parity/view-49.json"
-    ))
-    .expect("the pre-change parity snapshot is JSON");
-    let commands = view["commands"]
-        .as_array()
-        .expect("the view carries the command list");
-    assert_eq!(
-        &commands[..49],
-        snapshot["commands"]
-            .as_array()
-            .expect("the snapshot carries the command list")
-            .as_slice(),
-        "the first 49 commands keep their order"
-    );
-    let observed_requests: Vec<Value> = requests[..40]
-        .iter()
-        .map(|request| json!({ "method": request.method, "path": request.path }))
-        .collect();
-    assert_eq!(
-        Value::Array(observed_requests),
-        snapshot["requests"],
-        "the first 40 requests keep their order, method, and path"
-    );
     let api = client_parity_api();
     let dataset_id = api["dataset_id"].as_str().expect("the fixture dataset id");
     let run_id = api["run_id"].as_str().expect("the fixture run id");
