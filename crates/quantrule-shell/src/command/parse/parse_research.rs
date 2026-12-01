@@ -6,6 +6,7 @@ use quantrule_api::{
 use serde_json::Value;
 
 use super::{parse_limit, parse_options, single, usage};
+use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_research(args: &[String]) -> Result<Command, ParseError> {
@@ -20,20 +21,8 @@ pub(super) fn parse_research(args: &[String]) -> Result<Command, ParseError> {
             let options = parse_options(
                 rest,
                 usage,
-                &[
-                    "tier",
-                    "hypothesis",
-                    "partition",
-                    "data-version",
-                    "config",
-                    "criteria",
-                    "green-criteria",
-                    "baseline",
-                    "code-commit",
-                    "seed",
-                    "analytics",
-                ],
-                &[],
+                generated::option_names("research create"),
+                generated::flag_names("research create"),
             )?;
             options.expect_positionals(0, usage)?;
             let tier = parse_tier(options.required("tier", usage)?, usage)?;
@@ -71,7 +60,12 @@ pub(super) fn parse_research(args: &[String]) -> Result<Command, ParseError> {
         "list" => {
             let line = usage("research list");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["tier", "state", "limit"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("research list"),
+                generated::flag_names("research list"),
+            )?;
             options.expect_positionals(0, usage)?;
             let tier = options
                 .value("tier")
@@ -95,7 +89,12 @@ pub(super) fn parse_research(args: &[String]) -> Result<Command, ParseError> {
         "compare" => {
             let line = usage("research compare");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["baseline"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("research compare"),
+                generated::flag_names("research compare"),
+            )?;
             options.expect_positionals(1, usage)?;
             Ok(Command::ResearchCompare {
                 improvement_id: options
@@ -107,7 +106,12 @@ pub(super) fn parse_research(args: &[String]) -> Result<Command, ParseError> {
         "decide" => {
             let line = usage("research decide");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["decision", "note"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("research decide"),
+                generated::flag_names("research decide"),
+            )?;
             options.expect_positionals(1, usage)?;
             Ok(Command::ResearchDecide {
                 improvement_id: options

@@ -306,3 +306,110 @@ fn run_lineage_parses_one_run_id() {
     ));
     assert!(parse_line("run lineage").is_err());
 }
+
+/// The checked-in client contract, the source the parser tables are generated from.
+const CONTRACT: &str = include_str!("../../../../../contracts/client-surface.json");
+
+fn digest() -> String {
+    format!("sha256:{}", "a".repeat(64))
+}
+
+/// A valid value for a contract positional, chosen by its name.
+fn sample_positional(name: &str) -> String {
+    match name {
+        "data_version"
+        | "model_artifact_id"
+        | "decisions_artifact_id"
+        | "pack_id"
+        | "signal_id" => digest(),
+        "config_id" => "cfg".to_owned(),
+        "run_id" => "run-1".to_owned(),
+        "directory" => "out".to_owned(),
+        "file" => "out.json".to_owned(),
+        "csv-path" => "candles.csv".to_owned(),
+        "pack.json" => "pack.json".to_owned(),
+        "tier" => "model".to_owned(),
+        "decision" => "test".to_owned(),
+        "profile_id" => "research".to_owned(),
+        "name" => "Research".to_owned(),
+        _ => "sample".to_owned(),
+    }
+}
+
+/// A valid value for a contract option, chosen by its enum values and name.
+fn sample_option(name: &str, values: &[serde_json::Value]) -> String {
+    if let Some(first) = values.first().and_then(serde_json::Value::as_str) {
+        return first.to_owned();
+    }
+    match name {
+        "model-artifact" | "data-version" | "bundle" | "strategy-pack" => digest(),
+        "bar" | "chart" | "limit" | "seed" => "1".to_owned(),
+        "green-criteria" => "{}".to_owned(),
+        "id" | "confirm" => "research".to_owned(),
+        _ => "sample".to_owned(),
+    }
+}
+
+/// One complete contract line, optionally omitting one option.
+fn contract_line(command: &serde_json::Value, skip: Option<&str>) -> String {
+    let name = command["name"].as_str().expect("a command name");
+    let mut tokens: Vec<String> = name.split(' ').map(str::to_owned).collect();
+    for positional in command["positionals"]
+        .as_array()
+        .expect("command positionals")
+    {
+        let positional = positional["name"].as_str().expect("a positional name");
+        tokens.push(sample_positional(positional));
+    }
+    for option in command["options"].as_array().expect("command options") {
+        let option_name = option["name"].as_str().expect("an option name");
+        if skip == Some(option_name) {
+            continue;
+        }
+        tokens.push(format!("--{option_name}"));
+        if option["kind"].as_str() == Some("value") {
+            let values = option["values"].as_array().expect("option values");
+            tokens.push(sample_option(option_name, values));
+        }
+    }
+    tokens.join(" ")
+}
+
+#[test]
+fn every_contract_option_is_accepted_by_the_parser() {
+    use crate::command::generated;
+
+    let contract: serde_json::Value =
+        serde_json::from_str(CONTRACT).expect("the client contract is JSON");
+    let commands = contract["commands"].as_array().expect("contract commands");
+    let mut covered = 0;
+    for command in commands {
+        let options = command["options"].as_array().expect("command options");
+        if options.is_empty() {
+            continue;
+        }
+        let name = command["name"].as_str().expect("a command name");
+        let line = contract_line(command, None);
+        parse_line(&line)
+            .unwrap_or_else(|error| panic!("{name} rejects its contract options: {error}\n{line}"));
+        covered += 1;
+
+        let mut table: Vec<&str> = generated::option_names(name).to_vec();
+        table.extend_from_slice(generated::flag_names(name));
+        for option in options {
+            let option_name = option["name"].as_str().expect("an option name");
+            assert!(
+                table.contains(&option_name),
+                "{name} --{option_name} is missing from the generated parser table"
+            );
+            if option["required"].as_bool() == Some(true) {
+                let line = contract_line(command, Some(option_name));
+                assert!(
+                    parse_line(&line).is_err(),
+                    "{name} accepts a line without required --{option_name}: {line}"
+                );
+            }
+        }
+    }
+    assert_eq!(covered, 24, "the contract commands with options changed");
+}

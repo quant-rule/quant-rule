@@ -36,6 +36,10 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The shell renders `help`, `help <command>`, and `help all` from the generated
+  command table and accepts each command's options and flags from the same
+  generated contract; the hand-written 67-command registry is removed. `version`
+  prints the gateway's client contract hash or `none`.
 - The browser renders datasets and configs from the generated client contract:
   `OptionForm`, `RecordTable`, `RecordDetail`, and `RawJson` read the generated
   `CommandSpec`/`ViewSpec` fields, every cell and value carries `data-field` and

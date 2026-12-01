@@ -3,6 +3,7 @@
 use quantrule_api::{Digest, MarkAction, MarkOrigin, MarkQuality, Side, SimulationStatus};
 
 use super::{parse_limit, parse_options, parse_u64, single, usage};
+use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
@@ -14,7 +15,12 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
         "list" => {
             let line = usage("simulation list");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["status", "limit"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("simulation list"),
+                generated::flag_names("simulation list"),
+            )?;
             options.expect_positionals(0, usage)?;
             let status = options
                 .value("status")
@@ -32,8 +38,8 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
             let options = parse_options(
                 rest,
                 usage,
-                &["premise", "bundle", "inputs", "seed", "criteria"],
-                &[],
+                generated::option_names("simulation create"),
+                generated::flag_names("simulation create"),
             )?;
             options.expect_positionals(0, usage)?;
             let bundle = Digest::parse(options.required("bundle", usage)?)
@@ -59,7 +65,12 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
         "series" => {
             let line = usage("simulation series");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["chart"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("simulation series"),
+                generated::flag_names("simulation series"),
+            )?;
             options.expect_positionals(1, usage)?;
             Ok(Command::SimulationSeries {
                 sim_id: options
@@ -71,7 +82,12 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
         "unmark" => {
             let line = usage("simulation unmark");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &[], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("simulation unmark"),
+                generated::flag_names("simulation unmark"),
+            )?;
             options.expect_positionals(2, usage)?;
             Ok(Command::SimulationUnmark {
                 sim_id: options
@@ -86,8 +102,8 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
             let options = parse_options(
                 rest,
                 usage,
-                &["chart", "bar", "action", "quality", "side", "note"],
-                &[],
+                generated::option_names("simulation mark"),
+                generated::flag_names("simulation mark"),
             )?;
             options.expect_positionals(1, usage)?;
             Ok(Command::SimulationMark {
@@ -105,7 +121,12 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
         "marks" => {
             let line = usage("simulation marks");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["origin"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("simulation marks"),
+                generated::flag_names("simulation marks"),
+            )?;
             options.expect_positionals(1, usage)?;
             let origin = match options.value("origin") {
                 None | Some("all") => None,
@@ -127,7 +148,12 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
             if rest.first().map(String::as_str) == Some("show") {
                 let line = usage("simulation check show");
                 let usage = line.as_str();
-                let options = parse_options(&rest[1..], usage, &[], &[])?;
+                let options = parse_options(
+                    &rest[1..],
+                    usage,
+                    generated::option_names("simulation check show"),
+                    generated::flag_names("simulation check show"),
+                )?;
                 options.expect_positionals(1, usage)?;
                 return Ok(Command::SimulationCheckShow {
                     sim_id: options
@@ -142,7 +168,12 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
         "decide" => {
             let line = usage("simulation decide");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["note"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("simulation decide"),
+                generated::flag_names("simulation decide"),
+            )?;
             options.expect_positionals(2, usage)?;
             let decision = options
                 .positional(1, "a decision (test, refine, or stop)", usage)?
