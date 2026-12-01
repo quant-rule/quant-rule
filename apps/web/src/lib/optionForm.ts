@@ -30,6 +30,7 @@ export interface FormField {
   readonly values: readonly string[];
   readonly min: number | null;
   readonly max: number | null;
+  readonly lookup: string | null;
 }
 
 /** The payload a submit handler receives, split by the contract's two kinds. */
@@ -94,6 +95,7 @@ export function formFields(
       values: positional.values,
       min: null,
       max: null,
+      lookup: positional.lookup,
     });
   }
   for (const option of command.options) {
@@ -111,6 +113,7 @@ export function formFields(
       values: option.values,
       min: option.min,
       max: option.max,
+      lookup: option.lookup,
     });
   }
   return fields;

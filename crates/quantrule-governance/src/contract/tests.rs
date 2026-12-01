@@ -61,6 +61,25 @@ fn two_generations_are_byte_identical() {
 }
 
 #[test]
+fn an_unknown_lookup_source_is_refused() {
+    let mut value = contract();
+    let command = value["commands"]
+        .as_array_mut()
+        .expect("commands")
+        .iter_mut()
+        .find(|command| command["id"] == json!("run.submit"))
+        .expect("run.submit");
+    let option = command["options"]
+        .as_array_mut()
+        .expect("options")
+        .iter_mut()
+        .find(|option| option["name"] == json!("model-artifact"))
+        .expect("model-artifact");
+    option["lookup"] = json!("not-a-source");
+    assert_rejected(&value, "lookup");
+}
+
+#[test]
 fn the_contract_covers_73_commands_and_every_command_has_a_browser_binding() {
     let value = contract();
     assert_eq!(command_count(&value).expect("commands"), 73);

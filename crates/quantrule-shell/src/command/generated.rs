@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:1549f01fe789fe9ddc74c4d7e537fb46baa42a1774cf54c7748f9b51329c8710";
+pub const CONTRACT_HASH: &str = "sha256:3593a3dd0d15dbd5984fd337fd23bb95109a074ba272e2a6da073062d444150d";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -24,6 +24,8 @@ pub struct OptionSpec {
     pub min: Option<i64>,
     /// The inclusive maximum for an integer option.
     pub max: Option<i64>,
+    /// The reference lookup source, when the field names one.
+    pub lookup: Option<&'static str>,
 }
 
 /// One positional argument.
@@ -37,6 +39,8 @@ pub struct PositionalSpec {
     pub required: bool,
     /// The accepted enum values, empty for a free value.
     pub values: &'static [&'static str],
+    /// The reference lookup source, when the field names one.
+    pub lookup: Option<&'static str>,
 }
 
 /// One request field bound to an option, positional, constant, or response value.
@@ -233,6 +237,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("dataset"),
             },
         ],
         ops: &[
@@ -278,6 +283,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "tolerant",
@@ -288,6 +294,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[
@@ -296,6 +303,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "file",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -396,6 +404,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "text",
                 required: true,
                 values: &[],
+                lookup: Some("config"),
             },
         ],
         ops: &[
@@ -438,6 +447,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "string",
                 required: true,
                 values: &[],
+                lookup: Some("config"),
             },
         ],
         ops: &[
@@ -483,6 +493,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[
@@ -491,6 +502,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "directory",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -538,6 +550,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: Some("model-artifact"),
             },
         ],
         positionals: &[
@@ -546,12 +559,14 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("dataset"),
             },
             PositionalSpec {
                 name: "config_id",
                 value_type: "text",
                 required: true,
                 values: &[],
+                lookup: Some("config"),
             },
         ],
         ops: &[
@@ -598,6 +613,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("run"),
             },
         ],
         ops: &[
@@ -640,6 +656,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("run"),
             },
         ],
         ops: &[
@@ -685,6 +702,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: Some(1),
                 max: Some(1000),
+                lookup: None,
             },
         ],
         positionals: &[
@@ -693,6 +711,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("run"),
             },
         ],
         ops: &[
@@ -737,6 +756,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("run"),
             },
         ],
         ops: &[
@@ -779,12 +799,14 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("run"),
             },
             PositionalSpec {
                 name: "baseline_run_id",
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("run"),
             },
         ],
         ops: &[
@@ -832,6 +854,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["queued", "running", "succeeded", "failed", "cancelled"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "limit",
@@ -842,6 +865,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: Some(1),
                 max: Some(200),
+                lookup: None,
             },
         ],
         positionals: &[],
@@ -888,12 +912,14 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("run"),
             },
             PositionalSpec {
                 name: "directory",
                 value_type: "directory",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -949,6 +975,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("run"),
             },
         ],
         ops: &[
@@ -991,12 +1018,14 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("dataset"),
             },
             PositionalSpec {
                 name: "config_id",
                 value_type: "text",
                 required: true,
                 values: &[],
+                lookup: Some("config"),
             },
         ],
         ops: &[
@@ -1044,12 +1073,14 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("model-artifact"),
             },
             PositionalSpec {
                 name: "config_id",
                 value_type: "text",
                 required: true,
                 values: &[],
+                lookup: Some("config"),
             },
         ],
         ops: &[
@@ -1097,12 +1128,14 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("decisions-artifact"),
             },
             PositionalSpec {
                 name: "config_id",
                 value_type: "text",
                 required: true,
                 values: &[],
+                lookup: Some("config"),
             },
         ],
         ops: &[
@@ -1153,6 +1186,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: Some(0),
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[
@@ -1161,6 +1195,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: Some("stage"),
             },
         ],
         ops: &[
@@ -1217,6 +1252,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["model", "strategy", "portfolio"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "status",
@@ -1227,6 +1263,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["queued", "running", "succeeded", "failed", "cancelled"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "limit",
@@ -1237,6 +1274,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: Some(1),
                 max: Some(200),
+                lookup: None,
             },
         ],
         positionals: &[],
@@ -1284,6 +1322,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: Some("stage"),
             },
         ],
         ops: &[
@@ -1329,6 +1368,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[
@@ -1337,6 +1377,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: Some("stage"),
             },
         ],
         ops: &[
@@ -1401,12 +1442,14 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: Some("stage"),
             },
             PositionalSpec {
                 name: "directory",
                 value_type: "directory",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -1462,6 +1505,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: Some("stage"),
             },
         ],
         ops: &[
@@ -1504,6 +1548,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: Some("stage"),
             },
         ],
         ops: &[
@@ -1549,6 +1594,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["model", "strategy", "portfolio"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "hypothesis",
@@ -1559,6 +1605,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "partition",
@@ -1569,6 +1616,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["model_dev", "model_validation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "data-version",
@@ -1579,6 +1627,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: Some("dataset"),
             },
             OptionSpec {
                 name: "config",
@@ -1589,6 +1638,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: Some("config"),
             },
             OptionSpec {
                 name: "criteria",
@@ -1599,6 +1649,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "green-criteria",
@@ -1609,6 +1660,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "code-commit",
@@ -1619,6 +1671,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "baseline",
@@ -1629,6 +1682,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: Some("baseline"),
             },
             OptionSpec {
                 name: "seed",
@@ -1639,6 +1693,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: Some(0),
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "analytics",
@@ -1649,6 +1704,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["true", "false"],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[],
@@ -1704,6 +1760,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -1749,6 +1806,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["model", "strategy", "portfolio"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "state",
@@ -1759,6 +1817,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["created", "submitted", "decided"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "limit",
@@ -1769,6 +1828,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: Some(1),
                 max: Some(200),
+                lookup: None,
             },
         ],
         positionals: &[],
@@ -1816,6 +1876,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -1861,6 +1922,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: Some("baseline"),
             },
         ],
         positionals: &[
@@ -1869,6 +1931,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -1916,6 +1979,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["accepted", "rejected", "no-edge", "invalidated", "new-hypothesis"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "note",
@@ -1926,6 +1990,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[
@@ -1934,6 +1999,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -2014,6 +2080,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "enum",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -2091,6 +2158,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("dataset"),
             },
         ],
         ops: &[
@@ -2135,6 +2203,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("dataset"),
             },
         ],
         ops: &[
@@ -2182,6 +2251,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[
@@ -2190,6 +2260,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("dataset"),
             },
         ],
         ops: &[
@@ -2235,6 +2306,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("run"),
             },
         ],
         ops: &[
@@ -2315,6 +2387,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[
@@ -2323,6 +2396,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "text",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -2368,6 +2442,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -2413,6 +2488,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["draft", "marking", "reviewed", "checked", "decided"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "limit",
@@ -2423,6 +2499,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: Some(1),
                 max: Some(200),
+                lookup: None,
             },
         ],
         positionals: &[],
@@ -2472,6 +2549,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "bundle",
@@ -2482,6 +2560,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: Some("simulation-bundle"),
             },
             OptionSpec {
                 name: "inputs",
@@ -2492,6 +2571,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "seed",
@@ -2502,6 +2582,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: Some(0),
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "criteria",
@@ -2512,6 +2593,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[],
@@ -2561,6 +2643,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -2606,6 +2689,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "bar",
@@ -2616,6 +2700,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: Some(0),
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "action",
@@ -2626,6 +2711,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["entry", "exit"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "quality",
@@ -2636,6 +2722,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["good", "bad", "neutral"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "side",
@@ -2646,6 +2733,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["long", "short"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "note",
@@ -2656,6 +2744,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[
@@ -2664,6 +2753,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -2716,6 +2806,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["human", "oracle"],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[
@@ -2724,6 +2815,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -2768,6 +2860,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -2810,6 +2903,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -2855,6 +2949,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[
@@ -2863,12 +2958,14 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
             PositionalSpec {
                 name: "decision",
                 value_type: "enum",
                 required: true,
                 values: &["test", "refine", "stop"],
+                lookup: None,
             },
         ],
         ops: &[
@@ -2917,6 +3014,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["run", "stage", "research", "simulation", "dataset"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "include-archived",
@@ -2927,6 +3025,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "limit",
@@ -2937,6 +3036,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: Some(1),
                 max: Some(200),
+                lookup: None,
             },
         ],
         positionals: &[],
@@ -3050,6 +3150,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["run", "research", "simulation", "dataset"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "id",
@@ -3060,6 +3161,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "dry-run",
@@ -3070,6 +3172,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[],
@@ -3182,6 +3285,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["run", "stage", "research", "simulation", "dataset"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "id",
@@ -3192,6 +3296,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "confirm",
@@ -3202,6 +3307,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "dry-run",
@@ -3212,6 +3318,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[],
@@ -3345,6 +3452,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "text",
                 required: false,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[],
@@ -3375,6 +3483,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "file",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -3422,6 +3531,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["strategy", "portfolio", "execution"],
                 min: None,
                 max: None,
+                lookup: None,
             },
             OptionSpec {
                 name: "state",
@@ -3432,6 +3542,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &["draft", "validated", "frozen", "retired"],
                 min: None,
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[],
@@ -3478,6 +3589,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("pack"),
             },
         ],
         ops: &[
@@ -3520,6 +3632,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("pack"),
             },
         ],
         ops: &[
@@ -3562,6 +3675,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("pack"),
             },
         ],
         ops: &[
@@ -3604,6 +3718,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("pack"),
             },
         ],
         ops: &[
@@ -3646,12 +3761,14 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("pack"),
             },
             PositionalSpec {
                 name: "file",
                 value_type: "file",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -3697,6 +3814,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: Some("model-artifact"),
             },
             OptionSpec {
                 name: "data-version",
@@ -3707,6 +3825,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: Some("dataset"),
             },
             OptionSpec {
                 name: "config",
@@ -3717,6 +3836,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: Some("config"),
             },
             OptionSpec {
                 name: "strategy-pack",
@@ -3727,6 +3847,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: None,
                 max: None,
+                lookup: Some("pack"),
             },
         ],
         positionals: &[],
@@ -3778,6 +3899,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: Some(1),
                 max: Some(200),
+                lookup: None,
             },
         ],
         positionals: &[],
@@ -3823,6 +3945,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("signal"),
             },
         ],
         ops: &[
@@ -3865,12 +3988,14 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("signal"),
             },
             PositionalSpec {
                 name: "file",
                 value_type: "file",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -3913,6 +4038,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "digest",
                 required: true,
                 values: &[],
+                lookup: Some("run"),
             },
         ],
         ops: &[
@@ -3955,6 +4081,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -4070,6 +4197,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 values: &[],
                 min: Some(0),
                 max: None,
+                lookup: None,
             },
         ],
         positionals: &[
@@ -4078,6 +4206,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -4120,12 +4249,14 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
             PositionalSpec {
                 name: "mark_id",
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[
@@ -4168,6 +4299,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "id",
                 required: true,
                 values: &[],
+                lookup: None,
             },
         ],
         ops: &[

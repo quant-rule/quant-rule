@@ -19,6 +19,7 @@
     type FormValues,
   } from "./optionForm";
   import { jsonValue } from "./recordView";
+  import RecordPicker from "./RecordPicker.svelte";
 
   let {
     command,
@@ -103,7 +104,16 @@
           {labels?.[field.name] ?? field.label}
           {#if field.required}<span class="required" aria-hidden="true">*</span>{/if}
         </span>
-        {#if field.control === "enum"}
+        {#if field.lookup !== null}
+          <RecordPicker
+            lookup={field.lookup}
+            name={field.name}
+            label={labels?.[field.name] ?? field.label}
+            value={String(current(field))}
+            required={field.required}
+            onchange={(next) => set(field, next)}
+          />
+        {:else if field.control === "enum"}
           <select
             data-field={field.name}
             data-value={dataValue(field)}

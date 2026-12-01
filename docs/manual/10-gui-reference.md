@@ -36,6 +36,13 @@ a defect.
 | History | `HistoryPanel.svelte` | Five kind tabs, archived filter, archive, typed-confirmation erase | `history-table`; `history-tab-<kind>`; `history-include-archived`; `history-archive`; `history-erase`; `history-confirm-input`; `history-confirm-erase` | Active or archived state; a protected record refuses erase | `history list`, `history archive`, `history erase` |
 | Help | `HelpPanel.svelte` | Every command with usage, options, output, and the screen that reaches it | `help-table`; open-by-id | `73 commands` badge; no evidence badge | `help` |
 
+## Reference lookups
+
+A reference field is a generated combobox: it fetches the dataset, config,
+stage artifact, pack, baseline, signal, run, stage, or simulation-bundle choices
+and still accepts a typed id. The shell prints the same source as a `lookup:`
+hint in `help <command>`.
+
 ## Screen rules
 
 | Rule | Meaning |

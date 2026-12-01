@@ -119,6 +119,16 @@ fn write_command(command: &CommandSpec, writer: &mut impl Write) -> std::io::Res
     for note in command.notes {
         writeln!(writer, "  note:   {note}")?;
     }
+    for option in command.options {
+        if let Some(lookup) = option.lookup {
+            writeln!(writer, "  lookup: --{} -> {lookup}", option.name)?;
+        }
+    }
+    for positional in command.positionals {
+        if let Some(lookup) = positional.lookup {
+            writeln!(writer, "  lookup: <{}> -> {lookup}", positional.name)?;
+        }
+    }
     Ok(())
 }
 

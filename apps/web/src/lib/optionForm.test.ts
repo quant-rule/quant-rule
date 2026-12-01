@@ -64,6 +64,18 @@ describe("form fields", () => {
     expect(limit.required).toBe(false);
   });
 
+  it("carries the contract lookup source for a reference field", () => {
+    const submit = formFields(requireCommand("run.submit"));
+    expect(submit.find((field) => field.name === "model-artifact")?.lookup).toBe(
+      "model-artifact",
+    );
+    const research = formFields(requireCommand("research.create"));
+    expect(research.find((field) => field.name === "data-version")?.lookup).toBe(
+      "dataset",
+    );
+    expect(research.find((field) => field.name === "config")?.lookup).toBe("config");
+  });
+
   it("keeps a required option and its lower bound", () => {
     const fields = formFields(requireCommand("stage.explain"));
     const bar = fields.find((field) => field.name === "bar");
