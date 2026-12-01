@@ -10,6 +10,7 @@ export type CommandId =
   | "config.show"
   | "run.submit"
   | "run.status"
+  | "run.report"
   | "run.list"
   | "run.fetch"
   | "run.cancel"
@@ -457,6 +458,38 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: ["cancel", "archive", "erase", "fetch"],
     errors: ["run.not_found", "profile.not_found", "service.unavailable"],
     browser: { section: "runs", component: "RunDetail.svelte", control: "Run detail view", test_id: "run-status" },
+  },
+  {
+    id: "run.report",
+    name: "run report",
+    usage: "run report <run_id>",
+    summary: "Read one run's published portfolio report.",
+    output: "run identity, availability, note, portfolio metrics, and monthly returns",
+    notes: ["Reads the recorded portfolio/metrics.json; it never recomputes a metric.", "A queued, running, failed, or cancelled run returns available=false and a note.", "A succeeded run without the metrics artifact returns available=false and a note."],
+    family: "Runs",
+    options: [],
+    positionals: [
+            { name: "run_id", type: "digest", required: true, values: [] },
+    ],
+    ops: [
+            {
+        id: "report",
+        method: "GET",
+        path: "/runs/{run_id}/report",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "RunReport",
+    view: "RunReport",
+    actions: [],
+    errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+    browser: { section: "runs", component: "RunReport.svelte", control: "Run report", test_id: "run-report" },
   },
   {
     id: "run.list",
@@ -3090,6 +3123,14 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "mark_id", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
     ],
   },
+  "MonthlyReturn": {
+    name: "MonthlyReturn",
+    fields: [
+      { name: "year", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "month", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "return_fraction", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+    ],
+  },
   "OperationsReport": {
     name: "OperationsReport",
     fields: [
@@ -3249,6 +3290,48 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "run_id", type: "digest", nullable: false, values: [], format: null, item_view: null, view: null },
       { name: "references", type: "array", nullable: false, values: [], format: null, item_view: "RunArtifactReference", view: null },
       { name: "recorded_at", type: "string", nullable: false, values: [], format: "rfc3339", item_view: null, view: null },
+    ],
+  },
+  "RunMetrics": {
+    name: "RunMetrics",
+    fields: [
+      { name: "initial_cash", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "final_equity", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "total_return", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "realized_pnl", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "unrealized_pnl", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "gross_pnl", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "net_pnl", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "execution_fees", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "commission", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "funding_paid", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "funding_received", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "max_drawdown", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "max_drawdown_duration_bars", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "trades", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "wins", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "losses", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "win_rate", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "profit_factor", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "average_trade", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "average_hold_bars", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "exposure", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "halted", type: "boolean", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "monthly_returns", type: "array", nullable: false, values: [], format: null, item_view: "MonthlyReturn", view: null },
+    ],
+  },
+  "RunReport": {
+    name: "RunReport",
+    fields: [
+      { name: "run_id", type: "digest", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "status", type: "enum", nullable: false, values: ["queued", "running", "succeeded", "failed", "cancelled"], format: null, item_view: null, view: null },
+      { name: "data_version", type: "digest", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "config_hash", type: "digest", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "model_artifact_id", type: "digest", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "digest", type: "digest", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "available", type: "boolean", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "note", type: "string", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "metrics", type: "object", nullable: true, values: [], format: null, item_view: null, view: "RunMetrics" },
     ],
   },
   "RunSummary": {
@@ -3677,7 +3760,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:d324b33d40cbb6e2ea2d636bd1ae09a115049f0a73dbbfa1bb089bb4e83ae9d7";
+export const CONTRACT_HASH = "sha256:239fd2bf8947ec6aa6ccfbb2d80cb7a7906e20d8d4b68eb5b47943a119c3962a";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

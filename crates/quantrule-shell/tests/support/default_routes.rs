@@ -219,6 +219,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
             200,
             &json!({ "run_id": run_id(), "digest": canonical_digest() }),
         ),
+        ("GET", ["runs", _, "report"]) => Response::json(200, &run_report()),
         ("GET", ["runs", _, "artifacts", ..]) => Response::bytes(
             200,
             "application/octet-stream",
@@ -439,6 +440,46 @@ fn dataset_summary(name: &str) -> Value {
         "first_bar": 1_704_067_200,
         "last_bar": 1_704_067_320,
         "bytes": 96,
+    })
+}
+
+fn run_report() -> Value {
+    json!({
+        "run_id": run_id(),
+        "status": "succeeded",
+        "data_version": data_version(),
+        "config_hash": config_hash(),
+        "model_artifact_id": null,
+        "digest": canonical_digest(),
+        "available": true,
+        "note": null,
+        "metrics": {
+            "initial_cash": 10_000.0,
+            "final_equity": 10_200.0,
+            "total_return": 0.02,
+            "realized_pnl": 200.0,
+            "unrealized_pnl": 0.0,
+            "gross_pnl": 210.0,
+            "net_pnl": 200.0,
+            "execution_fees": 5.0,
+            "commission": 5.0,
+            "funding_paid": 0.0,
+            "funding_received": 0.0,
+            "max_drawdown": 0.01,
+            "max_drawdown_duration_bars": 3,
+            "trades": 2,
+            "wins": 1,
+            "losses": 1,
+            "win_rate": 0.5,
+            "profit_factor": 2.0,
+            "average_trade": 100.0,
+            "average_hold_bars": 4.0,
+            "exposure": null,
+            "halted": false,
+            "monthly_returns": [
+                { "year": 2026, "month": 12, "return_fraction": 0.02 }
+            ]
+        }
     })
 }
 

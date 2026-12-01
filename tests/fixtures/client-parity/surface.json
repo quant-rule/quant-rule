@@ -136,6 +136,22 @@
     },
     {
       "browser": {
+        "component": "RunReport.svelte",
+        "control": "Run report",
+        "section": "runs",
+        "test_id": "run-report"
+      },
+      "exceptions": [],
+      "name": "run report",
+      "options": [],
+      "output": "run identity, availability, note, portfolio metrics, and monthly returns",
+      "routes": [
+        "GET /runs/{run_id}/report"
+      ],
+      "usage": "run report <run_id>"
+    },
+    {
+      "browser": {
         "component": "RunsPanel.svelte",
         "control": "Runs table",
         "section": "runs",

@@ -7,7 +7,7 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: run submit <data_version> <config_id> [--model-artifact <id>]|status <run_id>|list|cancel <run_id>|fetch <run_id> <directory>|lineage <run_id>";
+    const FAMILY: &str = "usage: run submit <data_version> <config_id> [--model-artifact <id>]|status <run_id>|report <run_id>|list|cancel <run_id>|fetch <run_id> <directory>|lineage <run_id>";
     let (name, rest) = args
         .split_first()
         .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
@@ -32,6 +32,11 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
             let line = usage("run status");
             let usage = line.as_str();
             single(rest, usage).map(|run_id| Command::RunStatus { run_id })
+        }
+        "report" => {
+            let line = usage("run report");
+            let usage = line.as_str();
+            single(rest, usage).map(|run_id| Command::RunReport { run_id })
         }
         "list" => {
             let line = usage("run list");

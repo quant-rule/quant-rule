@@ -18,6 +18,14 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Added
+
+- `run report <run_id>` and the browser Run detail **Report** view present a
+  finished run's published `portfolio/metrics.json`: return, P&L, costs,
+  drawdown, trade statistics, exposure, and monthly returns. A queued, running,
+  failed, or metrics-less run returns `available: false` with a note; no client
+  recomputes a metric.
+
 ## [1.7.0] - 2026-12-01
 
 ### Added

@@ -236,6 +236,7 @@ browser control for every command; the table below is the command index.
 | `config show` | Catalog | Read one configuration summary and its validation state. |
 | `run submit` | Runs | Submit a run and print its id and initial state. |
 | `run status` | Runs | Read one run's stages, provenance, artifacts, and digest. |
+| `run report` | Runs | Read one run's published portfolio report. |
 | `run list` | Runs | List runs in the active profile. |
 | `run fetch` | Runs | Download every artifact of a run into a local directory. |
 | `run cancel` | Runs | Cancel a queued or running run and print its new state. |
