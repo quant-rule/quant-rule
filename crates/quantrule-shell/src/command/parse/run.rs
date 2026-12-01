@@ -3,6 +3,7 @@
 use quantrule_api::RunState;
 
 use super::{pair, parse_limit, parse_options, single, usage};
+use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
@@ -14,7 +15,12 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
         "submit" => {
             let line = usage("run submit");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["model-artifact"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("run submit"),
+                generated::flag_names("run submit"),
+            )?;
             options.expect_positionals(2, usage)?;
             Ok(Command::RunSubmit {
                 data_version: options.positional(0, "the data_version", usage)?.to_owned(),
@@ -30,7 +36,12 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
         "list" => {
             let line = usage("run list");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["status", "limit"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("run list"),
+                generated::flag_names("run list"),
+            )?;
             options.expect_positionals(0, usage)?;
             let status = options
                 .value("status")

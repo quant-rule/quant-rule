@@ -3,6 +3,7 @@
 //! The family owns one command per implemented stage use case.
 
 use super::{pair, parse_limit, parse_options, single, usage};
+use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_stage(args: &[String]) -> Result<Command, ParseError> {
@@ -52,7 +53,12 @@ pub(super) fn parse_stage(args: &[String]) -> Result<Command, ParseError> {
         "list" => {
             let line = usage("stage list");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["kind", "status", "limit"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("stage list"),
+                generated::flag_names("stage list"),
+            )?;
             options.expect_positionals(0, usage)?;
             let kind = options
                 .value("kind")
@@ -80,7 +86,12 @@ pub(super) fn parse_stage(args: &[String]) -> Result<Command, ParseError> {
         "explain" => {
             let line = usage("stage explain");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["bar"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("stage explain"),
+                generated::flag_names("stage explain"),
+            )?;
             options.expect_positionals(1, usage)?;
             Ok(Command::StageExplain {
                 stage_run_id: options.positional(0, "the stage run id", usage)?.to_owned(),
@@ -90,7 +101,12 @@ pub(super) fn parse_stage(args: &[String]) -> Result<Command, ParseError> {
         "events" => {
             let line = usage("stage events");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["timeframe"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("stage events"),
+                generated::flag_names("stage events"),
+            )?;
             options.expect_positionals(1, usage)?;
             Ok(Command::StageEvents {
                 stage_run_id: options.positional(0, "the stage run id", usage)?.to_owned(),

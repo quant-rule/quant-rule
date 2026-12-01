@@ -5,6 +5,7 @@
 //! dispatcher sends as the request body.
 
 use super::{pair, parse_digest, parse_options, single, usage};
+use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_pack(args: &[String]) -> Result<Command, ParseError> {
@@ -21,7 +22,12 @@ pub(super) fn parse_pack(args: &[String]) -> Result<Command, ParseError> {
         "list" => {
             let line = usage("pack list");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["kind", "state"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("pack list"),
+                generated::flag_names("pack list"),
+            )?;
             options.expect_positionals(0, usage)?;
             let kind = options
                 .value("kind")

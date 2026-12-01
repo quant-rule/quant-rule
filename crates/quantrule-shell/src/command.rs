@@ -6,6 +6,11 @@
 
 mod artifact_commands;
 mod dispatch;
+// The generated contract is wired in stages: this work item consumes the help
+// and parser tables; the route, response, and hash tables are consumed by the
+// later parity work items, so the rest is intentionally unused until then.
+#[allow(dead_code)]
+mod generated;
 pub(crate) mod help;
 mod parse;
 mod research_commands;
