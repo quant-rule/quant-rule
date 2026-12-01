@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:3593a3dd0d15dbd5984fd337fd23bb95109a074ba272e2a6da073062d444150d";
+pub const CONTRACT_HASH: &str = "sha256:ac55d9eae54c8cbfc7dd81a0ab497731d88dd2bb2924cebb392b005e38e0a2b0";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -2234,6 +2234,51 @@ pub const COMMANDS: &[CommandSpec] = &[
         },
     },
     CommandSpec {
+        id: "inspect.coverage",
+        name: "inspect coverage",
+        usage: "inspect coverage <data_version>",
+        summary: "Read a dataset's timeframe coverage and research-partition overlap.",
+        output: "first/last bar, per-timeframe coverage share, partition overlap, holdout and 2023-exclusion flags",
+        notes: &["Coverage is counted from the stored bytes; partition overlap is derived from the fixed declared windows.", "The read is diagnostic and never evidence."],
+        family: "Inspection",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "data_version",
+                value_type: "digest",
+                required: true,
+                values: &[],
+                lookup: Some("dataset"),
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "coverage",
+                method: "GET",
+                path: "/inspect/coverage",
+                query: &[
+                    BindingSpec { name: "data_version", source: "positional:data_version" },
+                ],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "CoverageReport",
+        view: "CoverageReport",
+        actions: &[],
+        errors: &["dataset.not_found", "dataset.invalid", "profile.not_found", "service.unavailable"],
+        browser: BrowserSpec {
+            section: "inspect",
+            component: "InspectPanel.svelte",
+            control: "Coverage and partition inspection",
+            test_id: "inspect-coverage",
+        },
+    },
+    CommandSpec {
         id: "inspect.events",
         name: "inspect events",
         usage: "inspect events <data_version> --timeframe <tf>",
@@ -4378,6 +4423,7 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "invalidation list" => &[],
         "inspect candles" => &[],
         "inspect timeframes" => &[],
+        "inspect coverage" => &[],
         "inspect events" => &["timeframe"],
         "verify" => &[],
         "profile list" => &[],
@@ -4460,6 +4506,7 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "invalidation list" => &[],
         "inspect candles" => &[],
         "inspect timeframes" => &[],
+        "inspect coverage" => &[],
         "inspect events" => &[],
         "verify" => &[],
         "profile list" => &[],

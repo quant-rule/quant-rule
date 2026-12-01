@@ -241,6 +241,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
             state.artifact_bytes.clone(),
         ),
         ("GET", ["inspect", "candles"]) => Response::json(200, &dataset_summary("candles.csv")),
+        ("GET", ["inspect", "coverage"]) => Response::json(200, &coverage_report()),
         ("GET", ["inspect", "timeframes"]) => Response::json(
             200,
             &json!({
@@ -534,6 +535,22 @@ fn config_detail() -> Value {
         "portfolio": { "initial_cash": 10000.0 },
         "strategy": null,
         "references": []
+    })
+}
+
+fn coverage_report() -> Value {
+    json!({
+        "data_version": data_version(),
+        "first_bar": 1_704_067_200,
+        "last_bar": 1_704_067_320,
+        "timeframes": [
+            { "timeframe": "1m", "bars": 3, "partial_buckets": 0, "gaps": 0, "missing": 0, "coverage_share": 1.0, "first_bar": 1_704_067_200, "last_bar": 1_704_067_320 }
+        ],
+        "partitions": [
+            { "partition": "strategy_validation", "from": "2024-01-01", "to": "2024-12-31", "overlap_from": "2024-01-01T00:00:00Z", "overlap_to": "2024-01-02T00:00:00Z", "overlap_days": 1, "covered": true }
+        ],
+        "holdout_covered": false,
+        "excluded_2023": false
     })
 }
 

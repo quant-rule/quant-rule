@@ -22,6 +22,20 @@ const TIMEFRAMES = {
   ],
 };
 
+const COVERAGE = {
+  data_version: DATA,
+  first_bar: 1_704_067_200,
+  last_bar: 1_704_067_320,
+  timeframes: [
+    { timeframe: "1m", bars: 3, partial_buckets: 0, gaps: 0, missing: 0, coverage_share: 1, first_bar: 1_704_067_200, last_bar: 1_704_067_320 },
+  ],
+  partitions: [
+    { partition: "strategy_validation", from: "2024-01-01", to: "2024-12-31", overlap_from: "2024-01-01T00:00:00Z", overlap_to: "2024-01-02T00:00:00Z", overlap_days: 1, covered: true },
+  ],
+  holdout_covered: false,
+  excluded_2023: false,
+};
+
 const EVENTS = {
   data_version: DATA,
   timeframe: "5m",
@@ -68,6 +82,10 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
         await route.fulfill({ json: TIMEFRAMES });
         return true;
       }
+      if (path === "/inspect/coverage") {
+        await route.fulfill({ json: COVERAGE });
+        return true;
+      }
       if (path === "/inspect/events") {
         await route.fulfill({ json: EVENTS });
         return true;
@@ -99,6 +117,14 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
   await expect(ladder.locator('[data-field="timeframes[0].partial_buckets"]')).toHaveText("0");
   await expect(ladder.locator('[data-field="timeframes[1].timeframe"]')).toHaveText("5m");
   await expect(ladder.locator('[data-field="timeframes[1].partial_buckets"]')).toHaveText("1");
+
+  await page.getByLabel("Inspection").selectOption("coverage");
+  await page.getByRole("button", { name: "Inspect", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Coverage" })).toBeVisible();
+  const coverage = page.getByTestId("inspect-coverage");
+  await expect(coverage).toContainText("1m");
+  await expect(coverage).toContainText("strategy_validation");
+  await expect(page.getByTestId("inspect-partitions")).toContainText("covered");
 
   await page.getByLabel("Inspection").selectOption("events");
   await page.getByRole("button", { name: "Inspect", exact: true }).click();

@@ -2,7 +2,7 @@
 
 use std::io::Write;
 
-use quantrule_api::{DatasetSummary, TimeframeInspection};
+use quantrule_api::{CoverageReport, DatasetSummary, TimeframeInspection};
 use serde_json::Value;
 
 use crate::client::{Client, encode};
@@ -54,5 +54,19 @@ pub(super) fn inspect_events(
     let events: Value = decode_json!(Value, response, &path);
     output::emit_raw(globals.json, events.clone(), stdout, |writer| {
         output::write_records(writer, &events)
+    })
+}
+
+pub(super) fn inspect_coverage(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    data_version: &str,
+) -> Result<(), RunError> {
+    let path = format!("/inspect/coverage?data_version={}", encode(data_version));
+    let response = client.get(&path)?;
+    let report: CoverageReport = decode_json!(CoverageReport, response, &path);
+    output::emit(globals.json, json_view!(&report), stdout, |writer| {
+        output::coverage(writer, &report)
     })
 }

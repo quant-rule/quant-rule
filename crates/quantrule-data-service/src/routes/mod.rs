@@ -34,7 +34,7 @@ use self::datasets::{
     archive_dataset, create_dataset, create_dataset_tolerant, erase_dataset, get_candles,
     get_dataset, internal_dataset, internal_dataset_count, list_datasets,
 };
-use self::inspect::{get_ladder, inspect_candles, inspect_timeframes};
+use self::inspect::{get_ladder, inspect_candles, inspect_coverage, inspect_timeframes};
 use self::references::{
     list_dataset_references, register_dataset_reference, release_dataset_reference,
 };
@@ -72,6 +72,7 @@ fn routes() -> Router<Arc<DataState>> {
         .route("/catalog/configs/{config_id}", get(inspect_config))
         .route("/inspect/candles", get(inspect_candles))
         .route("/inspect/timeframes", get(inspect_timeframes))
+        .route("/inspect/coverage", get(inspect_coverage))
         .merge(crate::packs::routes())
         .merge(crate::artifacts::routes())
         .route("/datasets/{version}/candles", get(get_candles))

@@ -145,7 +145,7 @@ mod tests {
 
     #[test]
     fn the_generated_table_is_the_command_set() {
-        assert_eq!(generated::COMMANDS.len(), 73);
+        assert_eq!(generated::COMMANDS.len(), 74);
         let mut seen = std::collections::BTreeSet::new();
         for command in generated::COMMANDS {
             assert!(!command.name.is_empty(), "a command has no name");
@@ -196,8 +196,8 @@ mod tests {
         let text = render(&HelpTopic::All);
         assert_eq!(
             text.matches("  usage:  ").count(),
-            73,
-            "help all does not list 73 commands"
+            74,
+            "help all does not list 74 commands"
         );
         for command in generated::COMMANDS {
             assert!(

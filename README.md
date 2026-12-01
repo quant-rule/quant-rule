@@ -266,6 +266,7 @@ browser control for every command; the table below is the command index.
 | `invalidation list` | Research | List append-only invalidation tombstones. |
 | `inspect candles` | Inspection | Read a dataset's candle count and coverage. |
 | `inspect timeframes` | Inspection | Read a dataset's complete bars, gaps, and partial buckets per timeframe. |
+| `inspect coverage` | Inspection | Read a dataset's timeframe coverage and research-partition overlap. |
 | `inspect events` | Inspection | Read a dataset's event batch for one timeframe. |
 | `verify` | Evidence | Print the canonical digest the gateway recorded for a completed run. |
 | `profile list` | Profiles | List the profiles the gateway knows, with their record counts. |

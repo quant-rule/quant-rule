@@ -50,3 +50,14 @@ fn inspect_events_prints_one_json_record_per_line() {
         Some(data_version().as_str())
     );
 }
+
+#[test]
+fn inspect_coverage_prints_the_timeframes_and_partitions() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["inspect", "coverage", &crate::support::data_version()]);
+    assert_success(&output);
+    let text = stdout(&output);
+    assert!(text.contains("coverage 1m: bars=3"), "{text}");
+    assert!(text.contains("partition strategy_validation:"), "{text}");
+    assert!(text.contains("covered=true"), "{text}");
+}

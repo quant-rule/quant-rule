@@ -39,6 +39,7 @@
     "invalidation list",
     "inspect candles",
     "inspect timeframes",
+    "inspect coverage",
     "inspect events",
     "verify",
     "profile list",

@@ -69,6 +69,7 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "invalidation.list": { command: "invalidation.list", section: "research", component: "ResearchPanel.svelte", control: "Invalidation tombstone list", testId: "invalidation-list" },
   "inspect.candles": { command: "inspect.candles", section: "inspect", component: "InspectPanel.svelte", control: "Candles inspection", testId: "inspect-candles" },
   "inspect.timeframes": { command: "inspect.timeframes", section: "inspect", component: "InspectPanel.svelte", control: "Timeframe ladder inspection", testId: "inspect-timeframes" },
+  "inspect.coverage": { command: "inspect.coverage", section: "inspect", component: "InspectPanel.svelte", control: "Coverage and partition inspection", testId: "inspect-coverage" },
   "inspect.events": { command: "inspect.events", section: "inspect", component: "InspectPanel.svelte", control: "Event batch inspection", testId: "inspect-events" },
   "verify": { command: "verify", section: "runs", component: "RunDetail.svelte", control: "Verify action", testId: "run-verify" },
   "profile.list": { command: "profile.list", section: "profiles", component: "ProfilesPanel.svelte", control: "Profile table", testId: "profile-table" },

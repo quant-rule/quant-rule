@@ -10,8 +10,12 @@ use axum::extract::rejection::QueryRejection;
 use axum::extract::{Json, Path, Query, State};
 use axum::http::HeaderMap;
 use axum::response::IntoResponse;
-use quantrule_api::{DatasetRecord, DatasetSummary, ErrorCode, TimeframeBars, TimeframeInspection};
+use quantrule_api::{
+    CoverageReport, DatasetRecord, DatasetSummary, ErrorCode, ImprovementPartition,
+    PartitionCoverage, TimeframeBars, TimeframeCoverage, TimeframeInspection,
+};
 use quantrule_data::Timeframe;
+use quantrule_runtime::clock;
 use serde::Deserialize;
 
 use super::{ApiFailure, csv_response, failure, load_dataset_object};
@@ -145,4 +149,83 @@ pub(super) async fn inspect_timeframes(
         data_version: record.summary.data_version,
         timeframes,
     }))
+}
+
+pub(super) async fn inspect_coverage(
+    State(state): State<Arc<DataState>>,
+    headers: HeaderMap,
+    query: Result<Query<InspectQuery>, QueryRejection>,
+) -> Result<Json<CoverageReport>, ApiFailure> {
+    let (record, inspection) = load_inspection(&state, &headers, query).await?;
+    let timeframes = inspection
+        .timeframes
+        .iter()
+        .map(|coverage| {
+            let total = coverage.bars + coverage.missing + coverage.partial_buckets;
+            TimeframeCoverage {
+                timeframe: coverage.timeframe.code().to_owned(),
+                bars: coverage.bars,
+                partial_buckets: coverage.partial_buckets,
+                gaps: coverage.gaps,
+                missing: coverage.missing,
+                coverage_share: (total > 0).then(|| coverage.bars as f64 / total as f64),
+                first_bar: coverage
+                    .first_bar
+                    .and_then(|value| u64::try_from(value).ok()),
+                last_bar: coverage
+                    .last_bar
+                    .and_then(|value| u64::try_from(value).ok()),
+            }
+        })
+        .collect();
+    let first = inspection.first_bar;
+    let last = inspection.last_bar;
+    let partitions: Vec<PartitionCoverage> = [
+        ImprovementPartition::ModelDev,
+        ImprovementPartition::ModelValidation,
+        ImprovementPartition::StrategyDev,
+        ImprovementPartition::StrategyValidation,
+        ImprovementPartition::PortfolioDev,
+        ImprovementPartition::PortfolioHoldout,
+    ]
+    .into_iter()
+    .map(|partition| partition_coverage(partition, first, last))
+    .collect();
+    let holdout_covered = partitions
+        .iter()
+        .any(|row| row.partition == ImprovementPartition::PortfolioHoldout && row.covered);
+    let excluded_start = quantrule_api::date_to_epoch("2023-01-01");
+    let excluded_end = quantrule_api::date_to_epoch("2024-01-01");
+    let excluded_2023 = first < excluded_end && last >= excluded_start;
+    Ok(Json(CoverageReport {
+        data_version: record.summary.data_version,
+        first_bar: first,
+        last_bar: last,
+        timeframes,
+        partitions,
+        holdout_covered,
+        excluded_2023,
+    }))
+}
+
+fn partition_coverage(partition: ImprovementPartition, first: u64, last: u64) -> PartitionCoverage {
+    let (from, to) = partition.window();
+    let (start, end) = partition.unix_window();
+    let overlap_start = first.max(start);
+    let overlap_end = (last + 1).min(end);
+    let covered = overlap_start < overlap_end;
+    let overlap_days = if covered {
+        (overlap_end - overlap_start).div_ceil(86_400)
+    } else {
+        0
+    };
+    PartitionCoverage {
+        partition,
+        from: from.to_owned(),
+        to: to.to_owned(),
+        overlap_from: covered.then(|| clock::rfc3339(overlap_start)),
+        overlap_to: covered.then(|| clock::rfc3339(overlap_end)),
+        overlap_days,
+        covered,
+    }
 }
