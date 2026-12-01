@@ -234,6 +234,8 @@ browser control for every command; the table below is the command index.
 | `dataset upload` | Catalog | Upload one CSV and print the record the gateway created or reused. |
 | `config list` | Catalog | List the run configurations in the active profile. |
 | `config show` | Catalog | Read one configuration summary and its validation state. |
+| `config inspect` | Catalog | Read one configuration and its normalized sections. |
+| `config upload` | Catalog | Upload one run-config bundle from a directory. |
 | `run submit` | Runs | Submit a run and print its id and initial state. |
 | `run status` | Runs | Read one run's stages, provenance, artifacts, and digest. |
 | `run report` | Runs | Read one run's published portfolio report. |

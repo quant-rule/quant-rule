@@ -342,6 +342,126 @@
       }
     },
     {
+      "id": "config.inspect",
+      "name": "config inspect",
+      "usage": "config inspect <config_id>",
+      "summary": "Read one configuration and its normalized sections.",
+      "output": "config identity, validity, created time, run/data/model/execution/portfolio/strategy sections, and references",
+      "notes": [
+        "Reads the recorded bundle; server filesystem paths are redacted.",
+        "The sections are the published configuration values; the client does not parse a path."
+      ],
+      "family": "Catalog",
+      "options": [],
+      "positionals": [
+        {
+          "name": "config_id",
+          "type": "string",
+          "required": true,
+          "values": []
+        }
+      ],
+      "ops": [
+        {
+          "id": "inspect",
+          "method": "GET",
+          "path": "/catalog/configs/{config_id}",
+          "query": [],
+          "body": [],
+          "local": [],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "ConfigDetail",
+      "view": "ConfigDetail",
+      "actions": [],
+      "errors": [
+        "config.invalid",
+        "profile.not_found",
+        "service.unavailable",
+        "internal"
+      ],
+      "browser": {
+        "section": "configs",
+        "control": "Config record detail",
+        "component": "ConfigsPanel.svelte",
+        "test_id": "config-inspect"
+      }
+    },
+    {
+      "id": "config.upload",
+      "name": "config upload",
+      "usage": "config upload <directory> [--name <name>]",
+      "summary": "Upload one run-config bundle from a directory.",
+      "output": "the configuration summary the gateway created or reused",
+      "notes": [
+        "The directory files are sent as a relative-path map; the client never sends a filesystem path.",
+        "A bundle needs run.json and every referenced file; the server owns validation and the hash.",
+        "An identical bundle returns the existing config."
+      ],
+      "family": "Catalog",
+      "options": [
+        {
+          "name": "name",
+          "kind": "value",
+          "type": "text",
+          "required": false,
+          "default": null,
+          "values": [],
+          "min": null,
+          "max": null
+        }
+      ],
+      "positionals": [
+        {
+          "name": "directory",
+          "type": "directory",
+          "required": true,
+          "values": []
+        }
+      ],
+      "ops": [
+        {
+          "id": "upload",
+          "method": "POST",
+          "path": "/catalog/configs",
+          "query": [],
+          "body": [
+            {
+              "name": "name",
+              "source": "option:name"
+            }
+          ],
+          "local": [
+            "directory"
+          ],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "ConfigSummary",
+      "view": "ConfigSummary",
+      "actions": [],
+      "errors": [
+        "config.invalid",
+        "upload.too_large",
+        "profile.not_found",
+        "service.unavailable",
+        "internal"
+      ],
+      "browser": {
+        "section": "configs",
+        "control": "Config upload",
+        "component": "ConfigsPanel.svelte",
+        "test_id": "config-upload"
+      }
+    },
+    {
       "id": "run.submit",
       "name": "run submit",
       "usage": "run submit <data_version> <config_id> [--model-artifact <id>]",
@@ -5532,6 +5652,92 @@
           "values": [],
           "format": null,
           "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "ConfigDetail": {
+      "name": "ConfigDetail",
+      "fields": [
+        {
+          "name": "summary",
+          "type": "object",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": "ConfigSummary"
+        },
+        {
+          "name": "created_at",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": "rfc3339",
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "run",
+          "type": "json",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "data",
+          "type": "json",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "model",
+          "type": "json",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "execution",
+          "type": "json",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "portfolio",
+          "type": "json",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "strategy",
+          "type": "json",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "references",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": "RunArtifactReference",
           "view": null
         }
       ]

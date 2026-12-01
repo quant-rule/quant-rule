@@ -27,7 +27,7 @@ use quantrule_service_api::DatasetObject;
 use tower::ServiceExt;
 
 /// Every endpoint the HTTP contract documents, with its success status.
-const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 48] = [
+const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 49] = [
     ("GET", "/health", 200),
     ("GET", "/version", 200),
     ("GET", "/operations", 200),
@@ -40,6 +40,7 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 48] = [
     ("POST", "/catalog/datasets/tolerant", 200),
     ("GET", "/catalog/datasets/{version}", 200),
     ("GET", "/catalog/configs", 200),
+    ("GET", "/catalog/configs/{id}", 200),
     ("POST", "/catalog/configs", 201),
     ("GET", "/runs", 200),
     ("POST", "/runs", 202),
@@ -83,7 +84,7 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 48] = [
 ];
 
 /// The record routes, which require a known profile.
-const RECORD_ENDPOINTS: [(&str, &str, u16); 44] = [
+const RECORD_ENDPOINTS: [(&str, &str, u16); 45] = [
     ("GET", "/operations", 200),
     ("GET", "/hypotheses/{fingerprint}", 200),
     ("POST", "/hypotheses", 201),
@@ -92,6 +93,7 @@ const RECORD_ENDPOINTS: [(&str, &str, u16); 44] = [
     ("POST", "/catalog/datasets/tolerant", 200),
     ("GET", "/catalog/datasets/{version}", 200),
     ("GET", "/catalog/configs", 200),
+    ("GET", "/catalog/configs/{id}", 200),
     ("POST", "/catalog/configs", 201),
     ("GET", "/runs", 200),
     ("POST", "/runs", 202),
@@ -174,6 +176,7 @@ fn documented_status(method: &Method, path: &str) -> Option<StatusCode> {
         ("POST", ["catalog", "datasets", "tolerant"]) => StatusCode::OK,
         ("GET", ["catalog", "datasets", _]) => StatusCode::OK,
         ("GET", ["catalog", "configs"]) => StatusCode::OK,
+        ("GET", ["catalog", "configs", _]) => StatusCode::OK,
         ("POST", ["catalog", "configs"]) => StatusCode::CREATED,
         ("GET", ["datasets", _, "candles"]) => StatusCode::OK,
         ("GET", ["datasets", _, "ladder", _]) => StatusCode::OK,

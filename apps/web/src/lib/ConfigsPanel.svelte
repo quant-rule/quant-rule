@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { call, errorText } from "./api";
   import { canSubmit, findConfig } from "./configs";
   import { configs, load, submit } from "./configs.svelte";
   import { datasets, load as loadDatasets } from "./datasets.svelte";
@@ -13,7 +14,7 @@
   import { recordId } from "./router.svelte";
   import { shortId } from "./runs";
   import { requireCommand } from "./screens";
-  import type { ConfigSummary } from "./types";
+  import type { ConfigDetail, ConfigSummary } from "./types";
 
   let { onOpenRuns }: { onOpenRuns?: () => void } = $props();
 
@@ -23,6 +24,13 @@
   let dataVersion = $state("");
   let runValues = $state<FormValues>({});
   let selected = $state<ConfigSummary | null>(null);
+  let inspected = $state<ConfigDetail | null>(null);
+  let inspectLoading = $state(false);
+  let inspectError = $state<string | null>(null);
+  let uploadName = $state("");
+  let uploadFiles = $state<FileList | null>(null);
+  let uploading = $state(false);
+  let uploadError = $state<string | null>(null);
 
   const configTableLabels: Labels = {
     config_id: "Config id",
@@ -89,8 +97,60 @@
     selected = findConfig(view.items, configId);
   }
 
+  async function inspect(configId: string): Promise<void> {
+    inspectLoading = true;
+    inspectError = null;
+    inspected = null;
+    try {
+      inspected = await call<ConfigDetail>(`/catalog/configs/${encodeURIComponent(configId)}`);
+    } catch (failure) {
+      inspectError = errorText(failure);
+    } finally {
+      inspectLoading = false;
+    }
+  }
+
+  async function upload(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    const files = uploadFiles === null ? [] : Array.from(uploadFiles);
+    if (files.length === 0) {
+      uploadError = "Select the config bundle files.";
+      return;
+    }
+    const name = uploadName.trim() === "" ? files[0]?.name ?? "config" : uploadName.trim();
+    const map: Record<string, string> = {};
+    for (const file of files) {
+      const relative = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
+      map[relative] = await file.text();
+    }
+    if (map["run.json"] === undefined) {
+      uploadError = "A bundle must contain run.json.";
+      return;
+    }
+    uploading = true;
+    uploadError = null;
+    try {
+      await call<ConfigSummary>("/catalog/configs", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, files: map }),
+      });
+      await load();
+      uploadName = "";
+      uploadFiles = null;
+      const input = document.getElementById("config-upload-files") as HTMLInputElement | null;
+      if (input !== null) input.value = "";
+    } catch (failure) {
+      uploadError = errorText(failure);
+    } finally {
+      uploading = false;
+    }
+  }
+
   function closeDetail(): void {
     selected = null;
+    inspected = null;
+    inspectError = null;
   }
 
   function modelArtifact(): string | null {
@@ -110,6 +170,31 @@
     <span class="badge">{view.items.length} total</span>
     <button onclick={() => void load()} disabled={view.loading}>Refresh</button>
   </div>
+
+  <form class="upload" data-testid="config-upload" onsubmit={(event) => void upload(event)}>
+    <div class="row">
+      <h3>Upload config bundle</h3>
+      <span class="muted small">All files, including run.json, are sent as a relative-path map.</span>
+    </div>
+    <div class="row">
+      <label class="row">
+        <span class="muted small">Name</span>
+        <input bind:value={uploadName} placeholder="config name" aria-label="Config name" />
+      </label>
+      <label class="row">
+        <span class="muted small">Files</span>
+        <input
+          id="config-upload-files"
+          type="file"
+          multiple
+          aria-label="Config bundle files"
+          onchange={(event) => (uploadFiles = (event.currentTarget as HTMLInputElement).files)}
+        />
+      </label>
+      <button type="submit" disabled={uploading}>{uploading ? "Uploading…" : "Upload"}</button>
+    </div>
+    {#if uploadError}<div class="notice error" role="alert">{uploadError}</div>{/if}
+  </form>
 
   <label class="row">
     <span class="muted small">Dataset</span>
@@ -133,7 +218,9 @@
   />
 
   <p class="muted small">
-    The model is reused; strategy, execution, and portfolio are recomputed.
+    {modelArtifact() === null
+      ? "A full run computes the model, strategy, execution, and portfolio."
+      : "The frozen model is reused; strategy, execution, and portfolio are recomputed."}
   </p>
 
   {#if data.items.length === 0}
@@ -177,6 +264,14 @@
             Details
           </button>
           <button
+            data-testid="config-inspect-open"
+            aria-label={`Inspect ${item.name}`}
+            title={`Inspect ${item.name}`}
+            onclick={() => void inspect(item.config_id)}
+          >
+            Inspect
+          </button>
+          <button
             data-testid="run-submit"
             onclick={() => submitConfig(item)}
             disabled={!canSubmit(item, dataVersion, view.submitting)}
@@ -202,6 +297,36 @@
           formatters={detailFormatters}
         />
         <RawJson value={selected} label="Raw config record" />
+      </section>
+    {/if}
+
+    {#if inspectLoading}
+      <div class="notice" data-testid="config-inspect-loading">Loading the configuration sections…</div>
+    {:else if inspectError}
+      <div class="notice error" role="alert" data-testid="config-inspect-error">{inspectError}</div>
+    {:else if inspected}
+      <section class="detail" data-testid="config-inspect">
+        <div class="row">
+          <h3>Config sections</h3>
+          <button onclick={closeDetail}>Close</button>
+        </div>
+        <RecordDetail
+          view={VIEWS.ConfigSummary}
+          value={inspected.summary}
+          labels={configDetailLabels}
+          formatters={detailFormatters}
+        />
+        <p class="muted small">Created {inspected.created_at}; server filesystem paths are redacted.</p>
+        {#each [["run", inspected.run], ["data", inspected.data], ["model", inspected.model], ["execution", inspected.execution], ["portfolio", inspected.portfolio], ["strategy", inspected.strategy]] as [label, value] (label)}
+          <h4>{label}</h4>
+          {#if value === null}
+            <div class="notice">No {label} section.</div>
+          {:else}
+            <pre class="mono" data-field={`sections.${label}`}>{JSON.stringify(value, null, 2)}</pre>
+          {/if}
+        {/each}
+        <p class="muted small">References: {inspected.references.length}</p>
+        <RawJson value={inspected} label="Raw config detail" testId="config-inspect-raw" />
       </section>
     {/if}
   {/if}

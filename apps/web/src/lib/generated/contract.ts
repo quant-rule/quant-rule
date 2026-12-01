@@ -8,6 +8,8 @@ export type CommandId =
   | "dataset.upload"
   | "config.list"
   | "config.show"
+  | "config.inspect"
+  | "config.upload"
   | "run.submit"
   | "run.status"
   | "run.report"
@@ -390,6 +392,74 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["config.invalid", "profile.not_found", "service.unavailable", "internal"],
     browser: { section: "configs", component: "ConfigsPanel.svelte", control: "Config record detail", test_id: "config-detail" },
+  },
+  {
+    id: "config.inspect",
+    name: "config inspect",
+    usage: "config inspect <config_id>",
+    summary: "Read one configuration and its normalized sections.",
+    output: "config identity, validity, created time, run/data/model/execution/portfolio/strategy sections, and references",
+    notes: ["Reads the recorded bundle; server filesystem paths are redacted.", "The sections are the published configuration values; the client does not parse a path."],
+    family: "Catalog",
+    options: [],
+    positionals: [
+            { name: "config_id", type: "string", required: true, values: [] },
+    ],
+    ops: [
+            {
+        id: "inspect",
+        method: "GET",
+        path: "/catalog/configs/{config_id}",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ConfigDetail",
+    view: "ConfigDetail",
+    actions: [],
+    errors: ["config.invalid", "profile.not_found", "service.unavailable", "internal"],
+    browser: { section: "configs", component: "ConfigsPanel.svelte", control: "Config record detail", test_id: "config-inspect" },
+  },
+  {
+    id: "config.upload",
+    name: "config upload",
+    usage: "config upload <directory> [--name <name>]",
+    summary: "Upload one run-config bundle from a directory.",
+    output: "the configuration summary the gateway created or reused",
+    notes: ["The directory files are sent as a relative-path map; the client never sends a filesystem path.", "A bundle needs run.json and every referenced file; the server owns validation and the hash.", "An identical bundle returns the existing config."],
+    family: "Catalog",
+    options: [
+            { name: "name", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null },
+    ],
+    positionals: [
+            { name: "directory", type: "directory", required: true, values: [] },
+    ],
+    ops: [
+            {
+        id: "upload",
+        method: "POST",
+        path: "/catalog/configs",
+        query: [],
+        body: [
+      { name: "name", source: "option:name" },
+    ],
+        local: ["directory"],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ConfigSummary",
+    view: "ConfigSummary",
+    actions: [],
+    errors: ["config.invalid", "upload.too_large", "profile.not_found", "service.unavailable", "internal"],
+    browser: { section: "configs", component: "ConfigsPanel.svelte", control: "Config upload", test_id: "config-upload" },
   },
   {
     id: "run.submit",
@@ -3021,6 +3091,20 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "delta", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
     ],
   },
+  "ConfigDetail": {
+    name: "ConfigDetail",
+    fields: [
+      { name: "summary", type: "object", nullable: false, values: [], format: null, item_view: null, view: "ConfigSummary" },
+      { name: "created_at", type: "string", nullable: false, values: [], format: "rfc3339", item_view: null, view: null },
+      { name: "run", type: "json", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "data", type: "json", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "model", type: "json", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "execution", type: "json", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "portfolio", type: "json", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "strategy", type: "json", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "references", type: "array", nullable: false, values: [], format: null, item_view: "RunArtifactReference", view: null },
+    ],
+  },
   "ConfigSummary": {
     name: "ConfigSummary",
     fields: [
@@ -3943,7 +4027,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:4b45e91de9a47ec2189409446a56930bcf0fc426aa5f722a94cc5b13d91f6eda";
+export const CONTRACT_HASH = "sha256:3bb7a3a032ec236685a050a1c5836f1ff7cc7d9d282d4665dd08333f455cde3b";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

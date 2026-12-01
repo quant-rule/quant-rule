@@ -31,7 +31,7 @@ evidence visible on the evidence path.
 
 | Area | State |
 |---|---|
-| Contract | 71 commands, 87 views, 37 errors after #1388; generated shell/browser hosts; conformance gate |
+| Contract | 73 commands, 88 views, 37 errors after #1389; generated shell/browser hosts; conformance gate |
 | Run report | Metrics and monthly returns are readable in both clients; trades, equity, and comparison are not |
 | Configs | List/show only; `ConfigSummary` has id/name/origin/valid/message/hash; `POST /catalog/configs` exists but no client command |
 | Research | Pre-registration is raw IDs and JSON; no preflight, partition guard, holdout warning, or criteria scorecard |
@@ -492,7 +492,7 @@ Stop and ask the human when:
 | P02 | Plan committed | This plan is committed and linked from the parent | `git log`; plan file | Merged | Merged in #1400 | Pass | Planner | 2026-12-01 | Implementer self-check |
 | L01 | #1387 trades and equity | `run.trades`, `run.equity`; both clients; tests; full gate | Plan row; PR | Pass | 70/85 contract; 8 evidence + 11 gateway + 3 shell + 2 API tests; 246 web; 91 Chromium; 91 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
 | L02 | #1388 run comparison | `run.compare`; deltas; both clients; tests | Plan row; PR | Pass | 71/87 contract; 10 evidence + 1 API + 1 shell tests; 92 Chromium; 92 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
-| L03 | #1389 config upload/inspection | `config.upload`; full config; security review; tests | Plan row; PR | Pass |  | Pending | Implementation |  |  |
+| L03 | #1389 config upload/inspection | `config.upload`; full config; security review; tests | Plan row; PR | Pass | 73/88 contract; 11 data-config tests; 2 shell tests; 93 Chromium; 93 Firefox; paths redacted; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check; security review by implementer |
 | L04 | #1390 green criteria | Schema; server scorecard; both clients; Quant Validator | Plan row; PR | Pass |  | Pending | Quant Validator |  |  |
 | L05 | #1391 pickers/lookup | Lookup metadata; picker; shell hints; parity | Plan row; PR | Pass |  | Pending | Implementation |  |  |
 | L06 | #1392 coverage/partition | Coverage calendar; partition badges; holdout warning | Plan row; PR | Pass |  | Pending | Implementation |  |  |

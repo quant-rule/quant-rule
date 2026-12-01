@@ -40,7 +40,7 @@ pub use artifact::{
     ReleaseArtifactReferenceRequest,
 };
 pub use catalog::{
-    ConfigOrigin, ConfigSummary, DatasetRecord, DatasetRecordView, DatasetReference,
+    ConfigDetail, ConfigOrigin, ConfigSummary, DatasetRecord, DatasetRecordView, DatasetReference,
     DatasetReferenceCount, DatasetReferenceKind, DatasetReferenceRequest, DatasetSummary,
     DatasetSummaryView, EraseDatasetResponse, QualityReport, ReleaseDatasetReferenceRequest,
     SkippedRow, TimeframeBars, TimeframeInspection, UploadConfigRequest,

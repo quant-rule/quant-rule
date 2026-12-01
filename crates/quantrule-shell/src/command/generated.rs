@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:4b45e91de9a47ec2189409446a56930bcf0fc426aa5f722a94cc5b13d91f6eda";
+pub const CONTRACT_HASH: &str = "sha256:3bb7a3a032ec236685a050a1c5836f1ff7cc7d9d282d4665dd08333f455cde3b";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -421,6 +421,103 @@ pub const COMMANDS: &[CommandSpec] = &[
             component: "ConfigsPanel.svelte",
             control: "Config record detail",
             test_id: "config-detail",
+        },
+    },
+    CommandSpec {
+        id: "config.inspect",
+        name: "config inspect",
+        usage: "config inspect <config_id>",
+        summary: "Read one configuration and its normalized sections.",
+        output: "config identity, validity, created time, run/data/model/execution/portfolio/strategy sections, and references",
+        notes: &["Reads the recorded bundle; server filesystem paths are redacted.", "The sections are the published configuration values; the client does not parse a path."],
+        family: "Catalog",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "config_id",
+                value_type: "string",
+                required: true,
+                values: &[],
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "inspect",
+                method: "GET",
+                path: "/catalog/configs/{config_id}",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "ConfigDetail",
+        view: "ConfigDetail",
+        actions: &[],
+        errors: &["config.invalid", "profile.not_found", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "configs",
+            component: "ConfigsPanel.svelte",
+            control: "Config record detail",
+            test_id: "config-inspect",
+        },
+    },
+    CommandSpec {
+        id: "config.upload",
+        name: "config upload",
+        usage: "config upload <directory> [--name <name>]",
+        summary: "Upload one run-config bundle from a directory.",
+        output: "the configuration summary the gateway created or reused",
+        notes: &["The directory files are sent as a relative-path map; the client never sends a filesystem path.", "A bundle needs run.json and every referenced file; the server owns validation and the hash.", "An identical bundle returns the existing config."],
+        family: "Catalog",
+        options: &[
+            OptionSpec {
+                name: "name",
+                kind: "value",
+                value_type: "text",
+                required: false,
+                default: None,
+                values: &[],
+                min: None,
+                max: None,
+            },
+        ],
+        positionals: &[
+            PositionalSpec {
+                name: "directory",
+                value_type: "directory",
+                required: true,
+                values: &[],
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "upload",
+                method: "POST",
+                path: "/catalog/configs",
+                query: &[],
+                body: &[
+                    BindingSpec { name: "name", source: "option:name" },
+                ],
+                local: &["directory"],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "ConfigSummary",
+        view: "ConfigSummary",
+        actions: &[],
+        errors: &["config.invalid", "upload.too_large", "profile.not_found", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "configs",
+            component: "ConfigsPanel.svelte",
+            control: "Config upload",
+            test_id: "config-upload",
         },
     },
     CommandSpec {
@@ -4117,6 +4214,8 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "dataset upload" => &["name"],
         "config list" => &[],
         "config show" => &[],
+        "config inspect" => &[],
+        "config upload" => &["name"],
         "run submit" => &["model-artifact"],
         "run status" => &[],
         "run report" => &[],
@@ -4197,6 +4296,8 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "dataset upload" => &["tolerant"],
         "config list" => &[],
         "config show" => &[],
+        "config inspect" => &[],
+        "config upload" => &[],
         "run submit" => &[],
         "run status" => &[],
         "run report" => &[],

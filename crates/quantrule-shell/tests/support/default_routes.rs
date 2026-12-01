@@ -173,6 +173,18 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                 }
             ]),
         ),
+        ("GET", ["catalog", "configs", _]) => Response::json(200, &config_detail()),
+        ("POST", ["catalog", "configs"]) => Response::json(
+            200,
+            &json!({
+                "config_id": "cfg_abc",
+                "name": "run",
+                "origin": "upload",
+                "valid": true,
+                "message": null,
+                "config_hash": config_hash(),
+            }),
+        ),
         ("POST", ["runs", id, "archive"]) => Response::json(
             200,
             &json!({
@@ -501,6 +513,27 @@ fn run_equity() -> Value {
             { "date": "2023-11-14T22:13:20Z", "cash": 9000.0, "position_value": 1000.0, "equity": 10000.0, "peak_equity": 10000.0, "drawdown": 0.0 },
             { "date": "2023-11-15T22:13:20Z", "cash": 9200.0, "position_value": 1100.0, "equity": 10300.0, "peak_equity": 10300.0, "drawdown": 0.0 }
         ]
+    })
+}
+
+fn config_detail() -> Value {
+    json!({
+        "summary": {
+            "config_id": "cfg_abc",
+            "name": "run",
+            "origin": "repository",
+            "valid": true,
+            "message": null,
+            "config_hash": config_hash(),
+        },
+        "created_at": "2026-11-14T00:00:00Z",
+        "run": { "schema": "quantrule.run/v4", "model_id": "M1.0" },
+        "data": { "data_version": "test:v1", "source": { "kind": "csv" } },
+        "model": { "schema": "quantrule.model/v4" },
+        "execution": { "fee_rate": 0.0 },
+        "portfolio": { "initial_cash": 10000.0 },
+        "strategy": null,
+        "references": []
     })
 }
 

@@ -192,6 +192,29 @@ pub struct ConfigSummary {
     pub config_hash: Option<Digest>,
 }
 
+/// One configuration with its normalized, path-redacted sections.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ConfigDetail {
+    /// The catalog summary.
+    pub summary: ConfigSummary,
+    /// The first-seen time, RFC 3339 UTC.
+    pub created_at: String,
+    /// The run section, or `None` when the bundle is invalid.
+    pub run: Option<serde_json::Value>,
+    /// The data section, or `None` when absent or invalid.
+    pub data: Option<serde_json::Value>,
+    /// The model section, or `None` when absent or invalid.
+    pub model: Option<serde_json::Value>,
+    /// The execution section, or `None` when absent or invalid.
+    pub execution: Option<serde_json::Value>,
+    /// The portfolio section, or `None` when absent or invalid.
+    pub portfolio: Option<serde_json::Value>,
+    /// The strategy section, or `None` when absent or invalid.
+    pub strategy: Option<serde_json::Value>,
+    /// The v5 reference set, empty for v3/v4.
+    pub references: Vec<crate::research::RunArtifactReference>,
+}
+
 /// A dataset summary with the actions its state allows.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DatasetSummaryView {

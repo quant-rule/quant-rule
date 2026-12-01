@@ -9,7 +9,7 @@ use std::sync::Arc;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Json, Path, State};
 use axum::http::{HeaderMap, StatusCode};
-use quantrule_api::{ConfigSummary, ErrorCode, ProfileId, UploadConfigRequest};
+use quantrule_api::{ConfigDetail, ConfigSummary, ErrorCode, ProfileId, UploadConfigRequest};
 use quantrule_runtime::clock;
 use quantrule_service_api::ConfigBundle;
 
@@ -160,4 +160,91 @@ pub(super) async fn internal_config(
         message: record.message,
         config_hash: record.config_hash,
     }))
+}
+
+/// Read one configuration with its normalized, path-redacted sections.
+pub(super) async fn inspect_config(
+    State(state): State<Arc<DataState>>,
+    headers: HeaderMap,
+    Path(config_id): Path<String>,
+) -> Result<Json<ConfigDetail>, ApiFailure> {
+    let profile = request_profile(&headers)?;
+    sync_configs(&state, &profile).await?;
+    let store = state
+        .configs
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::Internal, "no config catalog is configured"))?;
+    let record = store
+        .get(profile.clone(), config_id.clone())
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+        .ok_or_else(|| {
+            failure_with_status(
+                StatusCode::NOT_FOUND,
+                ErrorCode::ConfigInvalid,
+                format!("config {config_id} is unknown"),
+            )
+        })?;
+    let references = match config_references(&state, &profile, &record.body).await {
+        Ok(references) => references,
+        Err((_, Json(envelope))) if envelope.error.code == ErrorCode::ConfigInvalid => Vec::new(),
+        Err(error) => return Err(error),
+    };
+    let run = parse_section(&record.files, "run.json");
+    let data = section(&record.files, run.as_ref(), "data");
+    let model = section(&record.files, run.as_ref(), "model");
+    let execution = section(&record.files, run.as_ref(), "execution");
+    let portfolio = section(&record.files, run.as_ref(), "portfolio");
+    let strategy = section(&record.files, run.as_ref(), "strategy");
+    Ok(Json(ConfigDetail {
+        summary: record.summary(),
+        created_at: record.created_at,
+        run,
+        data,
+        model,
+        execution,
+        portfolio,
+        strategy,
+        references,
+    }))
+}
+
+fn parse_section(
+    files: &std::collections::BTreeMap<String, String>,
+    name: &str,
+) -> Option<serde_json::Value> {
+    let text = files.get(name)?;
+    let mut value: serde_json::Value = serde_json::from_str(text).ok()?;
+    redact(&mut value);
+    Some(value)
+}
+
+fn section(
+    files: &std::collections::BTreeMap<String, String>,
+    run: Option<&serde_json::Value>,
+    key: &str,
+) -> Option<serde_json::Value> {
+    let path = run?.get(key)?.as_str()?;
+    let text = files.get(path)?;
+    let mut value: serde_json::Value = serde_json::from_str(text).ok()?;
+    redact(&mut value);
+    Some(value)
+}
+
+fn redact(value: &mut serde_json::Value) {
+    match value {
+        serde_json::Value::Object(object) => {
+            object.remove("output_root");
+            object.remove("path");
+            for child in object.values_mut() {
+                redact(child);
+            }
+        }
+        serde_json::Value::Array(values) => {
+            for child in values {
+                redact(child);
+            }
+        }
+        _ => {}
+    }
 }

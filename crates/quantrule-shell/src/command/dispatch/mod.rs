@@ -76,6 +76,12 @@ fn run(
         } => dataset_upload(&client, globals, stdout, &path, name.as_deref(), tolerant),
         Command::ConfigList => config_list(&client, globals, stdout),
         Command::ConfigShow { config_id } => config_show(&client, globals, stdout, &config_id),
+        Command::ConfigInspect { config_id } => {
+            config_inspect(&client, globals, stdout, &config_id)
+        }
+        Command::ConfigUpload { directory, name } => {
+            config_upload(&client, globals, stdout, &directory, name.as_deref())
+        }
         Command::RunSubmit {
             data_version,
             config_id,
@@ -368,7 +374,7 @@ mod simulation;
 mod verify;
 mod version;
 
-use self::config::{config_list, config_show};
+use self::config::{config_inspect, config_list, config_show, config_upload};
 use self::dataset::{dataset_list, dataset_show, dataset_upload};
 use self::health::health;
 use self::inspect::{inspect_candles, inspect_events, inspect_timeframes};

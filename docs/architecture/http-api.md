@@ -39,7 +39,7 @@ never renders a label, and never returns a raw engine type.
 | POST | `/catalog/datasets/tolerant` | CSV bytes, `name` query | the record plus the quality report |
 | GET | `/catalog/datasets/{version}` | — | one dataset record |
 | GET | `/datasets/{version}/candles`, `/datasets/{version}/ladder/{timeframe}` | — | canonical CSV bytes with an ETag; `304` on `If-None-Match` |
-| GET, POST | `/catalog/configs` | run-config bundle | configs with validity; `201` new or `200` existing |
+| GET, POST | `/catalog/configs`, `/catalog/configs/{id}` | run-config bundle | summary list or one detail with path-redacted sections; `201` new or `200` existing |
 | POST | `/model/compute` | `{data_version, config_id, timeframes?}` | model object with registry version, CAS key, hash, and bytes |
 | GET, POST | `/runs` | `status`, `limit`; submission | run summaries; `202`/`200` with `run_id` |
 | GET | `/runs/{id}`, `/runs/{id}/digest`, `/runs/{id}/artifacts/{*name}`, `/runs/{id}/report`, `/runs/{id}/trades`, `/runs/{id}/equity` | — | run detail; canonical digest; artifact bytes; published metrics, trades, and equity, or `available: false` with a note |
