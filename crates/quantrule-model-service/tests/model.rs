@@ -14,18 +14,18 @@ use tower::ServiceExt;
 /// fixture. It is the regression oracle for the move: the public model object
 /// must stay byte-identical.
 ///
-/// The oracle was regenerated for `1.6.3`. The object carries the compiled
+/// The oracle was regenerated for `1.7.0`. The object carries the compiled
 /// package version. The `1.6.0` object is 66,022 bytes and hashes to
 /// `sha256:684760a01fce09f3c458ff7dbdfb3090b5d2a5fb06de2e375e850c543d93aae2`;
 /// `1.6.1` hashes to
 /// `sha256:ead976e866f9bd32ae85c5a5c71ca4fc81a54c4a0240a5d78544c24aa63c8061`;
 /// `1.6.2` hashes to
 /// `sha256:538ef7deb714447f69e403aeac927338de0649a53b403d3e466b77d8550c0b4a`;
-/// `1.6.3` has the same length and changes only that string. The object key's
-/// model-registry component (`2026-11-10.2`) is unchanged, and no reading,
-/// event, or report value changed.
+/// `1.6.3` hash is recorded in Git history; `1.7.0` changes only the version
+/// string. The object key's model-registry component (`2026-11-10.2`) is
+/// unchanged, and no reading, event, or report value changed.
 const BASELINE_SHA256: &str =
-    "sha256:37669ae538e3a29fa4209e1e3589020a5bb669b35bcc74cc71692f88c28b1d8d";
+    "sha256:fbc424102857e917d8c943a2d0133552ea0c55ee24e87b963e281d55bea7ba4a";
 const BASELINE_BYTES: u64 = 66_022;
 
 async fn compute(

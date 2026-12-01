@@ -157,15 +157,15 @@ fn run(root: &Path) -> Result<Vec<Diagnostic>, String> {
 }
 
 fn help_commands(root: &Path) -> Result<BTreeMap<String, Help>, String> {
-    let path = root.join("crates/quantrule-shell/src/command/help.rs");
+    let path = root.join("crates/quantrule-shell/src/command/generated.rs");
     let text = read(&path, root)?;
     let start = text
         .find("const COMMANDS")
-        .ok_or_else(|| "help.rs has no COMMANDS registry".to_owned())?;
+        .ok_or_else(|| "generated.rs has no COMMANDS registry".to_owned())?;
     let end = text[start..]
         .find("];")
         .map(|offset| start + offset)
-        .ok_or_else(|| "help.rs has an unterminated COMMANDS registry".to_owned())?;
+        .ok_or_else(|| "generated.rs has an unterminated COMMANDS registry".to_owned())?;
     let block = &text[start..end];
     let starts: Vec<usize> = entry_starts(block);
     let mut commands = BTreeMap::new();
@@ -179,13 +179,13 @@ fn help_commands(root: &Path) -> Result<BTreeMap<String, Help>, String> {
             .collect();
         if !missing.is_empty() {
             return Err(format!(
-                "a CommandHelp entry is missing {}",
+                "a CommandSpec entry is missing {}",
                 missing.join(", ")
             ));
         }
         let name = fields["name"].clone();
         if commands.contains_key(&name) {
-            return Err(format!("help.rs documents '{name}' twice"));
+            return Err(format!("generated.rs documents '{name}' twice"));
         }
         let usage = fields["usage"].clone();
         let name_tokens: Vec<&str> = name.split_whitespace().collect();
@@ -194,13 +194,13 @@ fn help_commands(root: &Path) -> Result<BTreeMap<String, Help>, String> {
             || usage_tokens[..name_tokens.len()] != name_tokens
         {
             return Err(format!(
-                "help.rs usage for '{name}' does not start with the command name: {usage:?}"
+                "generated.rs usage for '{name}' does not start with the command name: {usage:?}"
             ));
         }
         commands.insert(name, Help { usage });
     }
     if commands.is_empty() {
-        return Err("help.rs documents no commands".to_owned());
+        return Err("generated.rs documents no commands".to_owned());
     }
     Ok(commands)
 }
@@ -208,14 +208,14 @@ fn help_commands(root: &Path) -> Result<BTreeMap<String, Help>, String> {
 fn entry_starts(block: &str) -> Vec<usize> {
     let mut starts = Vec::new();
     let mut search = 0;
-    while let Some(index) = block[search..].find("CommandHelp") {
+    while let Some(index) = block[search..].find("CommandSpec") {
         let absolute = search + index;
-        let mut rest = &block[absolute + "CommandHelp".len()..];
+        let mut rest = &block[absolute + "CommandSpec".len()..];
         rest = rest.trim_start();
         if rest.starts_with('{') {
             starts.push(absolute);
         }
-        search = absolute + "CommandHelp".len();
+        search = absolute + "CommandSpec".len();
     }
     starts
 }
@@ -242,7 +242,9 @@ fn fields(entry: &str) -> BTreeMap<String, String> {
         if tail != "," {
             continue;
         }
-        fields.insert(key.to_owned(), value[..end].to_owned());
+        fields
+            .entry(key.to_owned())
+            .or_insert_with(|| value[..end].to_owned());
     }
     fields
 }
@@ -531,7 +533,7 @@ fn compare(
             "command-surface",
             path,
             root,
-            format!("{label} lists '{name}', which help.rs does not implement"),
+            format!("{label} lists '{name}', which generated.rs does not implement"),
         ));
     }
 }

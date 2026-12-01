@@ -41,11 +41,11 @@ mod tests {
 
     #[test]
     fn a_version_report_names_every_contract() {
-        let version = VersionInfo::current("1.6.3", None);
+        let version = VersionInfo::current("1.7.0", None);
         let mut output = Vec::new();
         crate::output::version(&mut output, &version).expect("render");
         let text = String::from_utf8(output).expect("utf8");
-        assert!(text.contains("product: 1.6.3"));
+        assert!(text.contains("product: 1.7.0"));
         assert!(text.contains("api: quantrule.api/v1"));
         assert!(text.contains("contract api: quantrule.api/v1"));
     }

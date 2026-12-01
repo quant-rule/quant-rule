@@ -1,6 +1,7 @@
 //! The `inspect` family parser.
 
 use super::{parse_options, single, usage};
+use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_inspect(args: &[String]) -> Result<Command, ParseError> {
@@ -22,7 +23,12 @@ pub(super) fn parse_inspect(args: &[String]) -> Result<Command, ParseError> {
         "events" => {
             let line = usage("inspect events");
             let usage = line.as_str();
-            let options = parse_options(rest, usage, &["timeframe"], &[])?;
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("inspect events"),
+                generated::flag_names("inspect events"),
+            )?;
             options.expect_positionals(1, usage)?;
             Ok(Command::InspectEvents {
                 data_version: options.positional(0, "the data version", usage)?.to_owned(),
