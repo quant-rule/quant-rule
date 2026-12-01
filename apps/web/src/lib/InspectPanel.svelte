@@ -3,17 +3,18 @@
   import { errorText } from "./api";
   import { datasets, load as loadDatasets } from "./datasets.svelte";
   import { VIEWS } from "./generated/contract";
-  import { inspectCandles, inspectEvents, inspectTimeframes } from "./inspect";
+  import { inspectCandles, inspectCoverage, inspectEvents, inspectTimeframes } from "./inspect";
   import { profiles } from "./profiles.svelte";
   import type {
     DatasetSummary,
+    CoverageReport,
     InspectEvents,
     TimeframeInspection,
   } from "./types";
   import RawJson from "./RawJson.svelte";
   import RecordDetail from "./RecordDetail.svelte";
 
-  type Mode = "candles" | "timeframes" | "events";
+  type Mode = "candles" | "timeframes" | "coverage" | "events";
 
   const data = $derived(datasets());
   const first = $derived(data.items[0]?.data_version ?? "");
@@ -26,6 +27,7 @@
   let candles = $state<DatasetSummary | null>(null);
   let ladder = $state<TimeframeInspection | null>(null);
   let events = $state<InspectEvents | null>(null);
+  let coverage = $state<CoverageReport | null>(null);
   let scope = $state<string | null>(null);
 
   onMount(() => {
@@ -51,6 +53,7 @@
       candles = null;
       ladder = null;
       events = null;
+      coverage = null;
       error = null;
     }
   });
@@ -61,11 +64,14 @@
     candles = null;
     ladder = null;
     events = null;
+    coverage = null;
     try {
       if (mode === "candles") {
         candles = await inspectCandles(dataVersion);
       } else if (mode === "timeframes") {
         ladder = await inspectTimeframes(dataVersion);
+      } else if (mode === "coverage") {
+        coverage = await inspectCoverage(dataVersion);
       } else {
         events = await inspectEvents(dataVersion, timeframe);
       }
@@ -110,6 +116,7 @@
       <select bind:value={mode} aria-label="Inspection" data-field="mode" data-value={JSON.stringify(mode)}>
         <option value="candles">Candles</option>
         <option value="timeframes">Timeframes</option>
+        <option value="coverage">Coverage</option>
         <option value="events">Events</option>
       </select>
     </label>
@@ -133,6 +140,44 @@
     <div data-testid="inspect-candles">
       <RecordDetail view={VIEWS.DatasetSummary} value={candles} />
       <RawJson value={candles} label="Raw candle inspection" />
+    </div>
+  {:else if coverage}
+    <h3>Coverage</h3>
+    <div data-testid="inspect-coverage">
+      {#if coverage.holdout_covered}<div class="notice warn" role="status">The dataset overlaps the portfolio holdout (2025). Confirm a one-shot holdout before a portfolio run.</div>{/if}
+      {#if coverage.excluded_2023}<div class="notice warn" role="status">The dataset overlaps 2023, which is excluded from every partition.</div>{/if}
+      <p class="muted small">First bar {coverage.first_bar} · last bar {coverage.last_bar}</p>
+      <table>
+        <thead><tr><th>Timeframe</th><th>Bars</th><th>Partial</th><th>Gaps</th><th>Missing</th><th>Coverage</th></tr></thead>
+        <tbody>
+          {#each coverage.timeframes as frame (frame.timeframe)}
+            <tr>
+              <td>{frame.timeframe}</td>
+              <td class="mono">{frame.bars}</td>
+              <td class="mono">{frame.partial_buckets}</td>
+              <td class="mono">{frame.gaps}</td>
+              <td class="mono">{frame.missing}</td>
+              <td class="mono">{frame.coverage_share === null ? "—" : `${(frame.coverage_share * 100).toFixed(2)}%`}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+      <h4>Partitions</h4>
+      <table data-testid="inspect-partitions">
+        <thead><tr><th>Partition</th><th>Window</th><th>Overlap</th><th>Days</th><th>Covered</th></tr></thead>
+        <tbody>
+          {#each coverage.partitions as row (row.partition)}
+            <tr>
+              <td>{row.partition}</td>
+              <td>{row.from}..{row.to}</td>
+              <td class="mono">{row.overlap_from === null ? "—" : `${row.overlap_from}..${row.overlap_to}`}</td>
+              <td class="mono">{row.overlap_days}</td>
+              <td><span class="badge {row.covered ? "ok" : ""}">{row.covered ? "covered" : "outside"}</span></td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+      <RawJson value={coverage} label="Raw coverage report" testId="inspect-coverage-raw" />
     </div>
   {:else if ladder}
     <h3>Timeframes</h3>
@@ -171,6 +216,10 @@
     gap: 0.25rem;
     min-width: 12rem;
   }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 
   input,
   select {

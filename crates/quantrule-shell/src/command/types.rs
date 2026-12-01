@@ -328,6 +328,11 @@ pub(crate) enum Command {
         /// The content identity.
         data_version: String,
     },
+    /// Read one dataset's coverage and partition context.
+    InspectCoverage {
+        /// The dataset version.
+        data_version: String,
+    },
     /// Read a dataset's event batch for one timeframe.
     InspectEvents {
         /// The content identity.

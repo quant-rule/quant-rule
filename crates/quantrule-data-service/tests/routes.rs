@@ -11,7 +11,7 @@ use common::{
     CSV, body_bytes, minutes, read_dataset, state_with_catalog, state_with_catalog_and_objects,
     state_with_small_upload, upload,
 };
-use quantrule_api::{DatasetSummary, Digest, PROFILE_HEADER, TimeframeInspection};
+use quantrule_api::{CoverageReport, DatasetSummary, Digest, PROFILE_HEADER, TimeframeInspection};
 use quantrule_data_service::router;
 use quantrule_runtime::adapters::ObjectStore;
 use std::sync::Arc;
@@ -245,7 +245,7 @@ async fn a_dataset_is_inspected_by_its_version() {
     assert_eq!(summary.candles, 2);
     assert_eq!(summary.first_bar, 1_704_067_200);
 
-    let response = router(state)
+    let response = router(Arc::clone(&state))
         .oneshot(
             Request::get(format!("/inspect/timeframes?data_version={version}"))
                 .header(PROFILE_HEADER, "default")
@@ -267,6 +267,29 @@ async fn a_dataset_is_inspected_by_its_version() {
     assert_eq!(inspection.timeframes[0].bars, 2);
     assert_eq!(inspection.timeframes[1].bars, 0);
     assert_eq!(inspection.timeframes[1].partial_buckets, 1);
+
+    let response = router(Arc::clone(&state))
+        .oneshot(
+            Request::get(format!("/inspect/coverage?data_version={version}"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let coverage: CoverageReport =
+        serde_json::from_slice(&body_bytes(response).await).expect("coverage");
+    assert_eq!(coverage.data_version, record.summary.data_version);
+    assert!(!coverage.holdout_covered);
+    assert!(!coverage.excluded_2023);
+    let strategy = coverage
+        .partitions
+        .iter()
+        .find(|row| row.partition.as_str() == "strategy_validation")
+        .expect("strategy validation partition");
+    assert!(strategy.covered);
+    assert!(strategy.overlap_days > 0);
 }
 
 #[tokio::test]

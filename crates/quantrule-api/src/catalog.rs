@@ -325,6 +325,65 @@ pub struct TimeframeInspection {
     pub timeframes: Vec<TimeframeBars>,
 }
 
+/// One timeframe's coverage in a coverage report.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct TimeframeCoverage {
+    /// Short code, such as `5m`.
+    pub timeframe: String,
+    /// Complete bars.
+    pub bars: u64,
+    /// Trailing buckets missing at least one M1 candle.
+    pub partial_buckets: u64,
+    /// Gap events.
+    pub gaps: u64,
+    /// Buckets entirely absent.
+    pub missing: u64,
+    /// `bars / (bars + missing + partial_buckets)`, or `None` when empty.
+    pub coverage_share: Option<f64>,
+    /// First complete bar, Unix seconds UTC.
+    pub first_bar: Option<u64>,
+    /// Last complete bar, Unix seconds UTC.
+    pub last_bar: Option<u64>,
+}
+
+/// The overlap between one dataset and one fixed research partition.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PartitionCoverage {
+    /// The declared partition.
+    pub partition: crate::improvement::ImprovementPartition,
+    /// The partition start date, `YYYY-MM-DD`.
+    pub from: String,
+    /// The partition end date, `YYYY-MM-DD`.
+    pub to: String,
+    /// The overlap start, RFC 3339 UTC.
+    pub overlap_from: Option<String>,
+    /// The overlap end, RFC 3339 UTC.
+    pub overlap_to: Option<String>,
+    /// Whole or partial days of overlap.
+    pub overlap_days: u64,
+    /// Whether the dataset overlaps the partition at all.
+    pub covered: bool,
+}
+
+/// A dataset's timeframe coverage and research-partition context.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CoverageReport {
+    /// Content identity.
+    pub data_version: Digest,
+    /// First M1 bar, Unix seconds UTC.
+    pub first_bar: u64,
+    /// Last M1 bar, Unix seconds UTC.
+    pub last_bar: u64,
+    /// One entry per timeframe, ascending.
+    pub timeframes: Vec<TimeframeCoverage>,
+    /// The declared partitions, in fixed order.
+    pub partitions: Vec<PartitionCoverage>,
+    /// Whether the dataset overlaps the portfolio holdout.
+    pub holdout_covered: bool,
+    /// Whether the dataset overlaps the excluded 2023 window.
+    pub excluded_2023: bool,
+}
+
 /// A run-config bundle uploaded as one body.
 ///
 /// The keys are relative paths inside the bundle; `run.json` is required and

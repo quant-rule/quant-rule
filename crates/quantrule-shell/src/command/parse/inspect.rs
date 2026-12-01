@@ -5,7 +5,7 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_inspect(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: inspect candles <data_version>|timeframes <data_version>|events <data_version> --timeframe <tf>";
+    const FAMILY: &str = "usage: inspect candles <data_version>|timeframes <data_version>|coverage <data_version>|events <data_version> --timeframe <tf>";
     let (name, rest) = args
         .split_first()
         .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
@@ -14,6 +14,11 @@ pub(super) fn parse_inspect(args: &[String]) -> Result<Command, ParseError> {
             let line = usage("inspect candles");
             let usage = line.as_str();
             single(rest, usage).map(|data_version| Command::InspectCandles { data_version })
+        }
+        "coverage" => {
+            let line = usage("inspect coverage");
+            let usage = line.as_str();
+            single(rest, usage).map(|data_version| Command::InspectCoverage { data_version })
         }
         "timeframes" => {
             let line = usage("inspect timeframes");

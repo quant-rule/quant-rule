@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.7.0; 73 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.7.0; 74 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -108,6 +108,7 @@ enforces the distinction.
 | `invalidation list` | Implemented | — | one line per tombstone: invalidation_id, date, commit, removed, reason, superseded_by |
 | `inspect candles` | Implemented | `data_version` | data_version, name, candles, first_bar, last_bar, bytes |
 | `inspect timeframes` | Implemented | `data_version` | one line per timeframe: code, bars, partial_buckets, gaps, missing, first_bar, last_bar |
+| `inspect coverage` | Implemented | `data_version` | first/last bar, per-timeframe coverage share, partition overlap, holdout and 2023-exclusion flags |
 | `inspect events` | Implemented | `data_version`, `--timeframe <text>` | one JSON event record per line, in the gateway's availability order |
 | `verify` | Implemented | `run_id` | run_id and digest |
 | `profile list` | Implemented | — | the active profile and one line per profile: id, name, datasets, runs, simulations |

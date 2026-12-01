@@ -330,6 +330,40 @@ export interface RunLineage {
   recorded_at: string;
 }
 
+/** One timeframe's coverage in a coverage report. */
+export interface TimeframeCoverage {
+  timeframe: string;
+  bars: number;
+  partial_buckets: number;
+  gaps: number;
+  missing: number;
+  coverage_share: number | null;
+  first_bar: number | null;
+  last_bar: number | null;
+}
+
+/** One dataset/partition overlap. */
+export interface PartitionCoverage {
+  partition: "model_dev" | "model_validation" | "strategy_dev" | "strategy_validation" | "portfolio_dev" | "portfolio_holdout";
+  from: string;
+  to: string;
+  overlap_from: string | null;
+  overlap_to: string | null;
+  overlap_days: number;
+  covered: boolean;
+}
+
+/** A dataset's coverage and research-partition context. */
+export interface CoverageReport {
+  data_version: Digest;
+  first_bar: number;
+  last_bar: number;
+  timeframes: TimeframeCoverage[];
+  partitions: PartitionCoverage[];
+  holdout_covered: boolean;
+  excluded_2023: boolean;
+}
+
 /** One timeframe's bars and coverage in an inspection. */
 export interface TimeframeBars {
   timeframe: string;

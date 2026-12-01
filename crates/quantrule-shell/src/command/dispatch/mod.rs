@@ -212,6 +212,9 @@ fn run(
         Command::InspectTimeframes { data_version } => {
             inspect_timeframes(&client, globals, stdout, &data_version)
         }
+        Command::InspectCoverage { data_version } => {
+            inspect_coverage(&client, globals, stdout, &data_version)
+        }
         Command::InspectEvents {
             data_version,
             timeframe,
@@ -377,7 +380,7 @@ mod version;
 use self::config::{config_inspect, config_list, config_show, config_upload};
 use self::dataset::{dataset_list, dataset_show, dataset_upload};
 use self::health::health;
-use self::inspect::{inspect_candles, inspect_events, inspect_timeframes};
+use self::inspect::{inspect_candles, inspect_coverage, inspect_events, inspect_timeframes};
 use self::profile::{profile_create, profile_list, profile_use};
 use self::run::{
     run_cancel, run_compare, run_equity, run_fetch, run_list, run_report, run_status, run_submit,

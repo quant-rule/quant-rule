@@ -658,6 +658,22 @@
     {
       "browser": {
         "component": "InspectPanel.svelte",
+        "control": "Coverage and partition inspection",
+        "section": "inspect",
+        "test_id": "inspect-coverage"
+      },
+      "exceptions": [],
+      "name": "inspect coverage",
+      "options": [],
+      "output": "first/last bar, per-timeframe coverage share, partition overlap, holdout and 2023-exclusion flags",
+      "routes": [
+        "GET /inspect/coverage"
+      ],
+      "usage": "inspect coverage <data_version>"
+    },
+    {
+      "browser": {
+        "component": "InspectPanel.svelte",
         "control": "Event batch inspection",
         "section": "inspect",
         "test_id": "inspect-events"

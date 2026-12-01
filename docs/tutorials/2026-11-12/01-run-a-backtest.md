@@ -72,6 +72,7 @@ quantrule version
 quantrule operations
 quantrule dataset upload candles.csv --name btc-1m
 quantrule dataset list
+quantrule inspect coverage <data_version>
 quantrule config list
 quantrule config inspect <config_id>
 quantrule config upload ./config-bundle --name my-config

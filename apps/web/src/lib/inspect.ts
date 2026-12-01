@@ -10,6 +10,7 @@ import { call } from "./api";
 import type {
   DatasetSummary,
   Digest,
+  CoverageReport,
   InspectEvents,
   RunDigest,
   TimeframeInspection,
@@ -42,4 +43,12 @@ export function inspectEvents(
 /** The recorded canonical digest of one run. */
 export function verifyRun(runId: Digest): Promise<RunDigest> {
   return call<RunDigest>(`/runs/${encodeURIComponent(runId)}/digest`);
+}
+
+
+/** The timeframe coverage and partition context of one dataset. */
+export function inspectCoverage(dataVersion: Digest): Promise<CoverageReport> {
+  return call<CoverageReport>(
+    `/inspect/coverage?data_version=${encodeURIComponent(dataVersion)}`,
+  );
 }

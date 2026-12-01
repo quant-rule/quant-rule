@@ -41,10 +41,11 @@ pub use artifact::{
     ReleaseArtifactReferenceRequest,
 };
 pub use catalog::{
-    ConfigDetail, ConfigOrigin, ConfigSummary, DatasetRecord, DatasetRecordView, DatasetReference,
-    DatasetReferenceCount, DatasetReferenceKind, DatasetReferenceRequest, DatasetSummary,
-    DatasetSummaryView, EraseDatasetResponse, QualityReport, ReleaseDatasetReferenceRequest,
-    SkippedRow, TimeframeBars, TimeframeInspection, UploadConfigRequest,
+    ConfigDetail, ConfigOrigin, ConfigSummary, CoverageReport, DatasetRecord, DatasetRecordView,
+    DatasetReference, DatasetReferenceCount, DatasetReferenceKind, DatasetReferenceRequest,
+    DatasetSummary, DatasetSummaryView, EraseDatasetResponse, PartitionCoverage, QualityReport,
+    ReleaseDatasetReferenceRequest, SkippedRow, TimeframeBars, TimeframeCoverage,
+    TimeframeInspection, UploadConfigRequest,
 };
 pub use criteria::CriteriaResult;
 pub use digest::{Digest, DigestError, model_input_hash};

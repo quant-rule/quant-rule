@@ -40,6 +40,7 @@ export type CommandId =
   | "invalidation.list"
   | "inspect.candles"
   | "inspect.timeframes"
+  | "inspect.coverage"
   | "inspect.events"
   | "verify"
   | "profile.list"
@@ -1567,6 +1568,40 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["dataset.not_found", "dataset.invalid", "profile.not_found", "service.unavailable"],
     browser: { section: "inspect", component: "InspectPanel.svelte", control: "Timeframe ladder inspection", test_id: "inspect-timeframes" },
+  },
+  {
+    id: "inspect.coverage",
+    name: "inspect coverage",
+    usage: "inspect coverage <data_version>",
+    summary: "Read a dataset's timeframe coverage and research-partition overlap.",
+    output: "first/last bar, per-timeframe coverage share, partition overlap, holdout and 2023-exclusion flags",
+    notes: ["Coverage is counted from the stored bytes; partition overlap is derived from the fixed declared windows.", "The read is diagnostic and never evidence."],
+    family: "Inspection",
+    options: [],
+    positionals: [
+            { name: "data_version", type: "digest", required: true, values: [], lookup: "dataset" },
+    ],
+    ops: [
+            {
+        id: "coverage",
+        method: "GET",
+        path: "/inspect/coverage",
+        query: [
+      { name: "data_version", source: "positional:data_version" },
+    ],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "CoverageReport",
+    view: "CoverageReport",
+    actions: [],
+    errors: ["dataset.not_found", "dataset.invalid", "profile.not_found", "service.unavailable"],
+    browser: { section: "inspect", component: "InspectPanel.svelte", control: "Coverage and partition inspection", test_id: "inspect-coverage" },
   },
   {
     id: "inspect.events",
@@ -3118,6 +3153,18 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "config_hash", type: "digest", nullable: true, values: [], format: null, item_view: null, view: null },
     ],
   },
+  "CoverageReport": {
+    name: "CoverageReport",
+    fields: [
+      { name: "data_version", type: "digest", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "first_bar", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "last_bar", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "timeframes", type: "array", nullable: false, values: [], format: null, item_view: "TimeframeCoverage", view: null },
+      { name: "partitions", type: "array", nullable: false, values: [], format: null, item_view: "PartitionCoverage", view: null },
+      { name: "holdout_covered", type: "boolean", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "excluded_2023", type: "boolean", nullable: false, values: [], format: null, item_view: null, view: null },
+    ],
+  },
   "CriteriaResult": {
     name: "CriteriaResult",
     fields: [
@@ -3416,6 +3463,18 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
     fields: [
       { name: "indicator_code", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
       { name: "values", type: "array", nullable: false, values: [], format: null, item_view: null, view: null },
+    ],
+  },
+  "PartitionCoverage": {
+    name: "PartitionCoverage",
+    fields: [
+      { name: "partition", type: "enum", nullable: false, values: ["model_dev", "model_validation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], format: null, item_view: null, view: null },
+      { name: "from", type: "string", nullable: false, values: [], format: "date", item_view: null, view: null },
+      { name: "to", type: "string", nullable: false, values: [], format: "date", item_view: null, view: null },
+      { name: "overlap_from", type: "string", nullable: true, values: [], format: "rfc3339", item_view: null, view: null },
+      { name: "overlap_to", type: "string", nullable: true, values: [], format: "rfc3339", item_view: null, view: null },
+      { name: "overlap_days", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "covered", type: "boolean", nullable: false, values: [], format: null, item_view: null, view: null },
     ],
   },
   "ProfileSummary": {
@@ -3938,6 +3997,19 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "last_bar", type: "integer", nullable: true, values: [], format: null, item_view: null, view: null },
     ],
   },
+  "TimeframeCoverage": {
+    name: "TimeframeCoverage",
+    fields: [
+      { name: "timeframe", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "bars", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "partial_buckets", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "gaps", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "missing", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "coverage_share", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "first_bar", type: "integer", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "last_bar", type: "integer", nullable: true, values: [], format: null, item_view: null, view: null },
+    ],
+  },
   "TimeframeInspection": {
     name: "TimeframeInspection",
     fields: [
@@ -4043,7 +4115,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:3593a3dd0d15dbd5984fd337fd23bb95109a074ba272e2a6da073062d444150d";
+export const CONTRACT_HASH = "sha256:ac55d9eae54c8cbfc7dd81a0ab497731d88dd2bb2924cebb392b005e38e0a2b0";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);
