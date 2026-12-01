@@ -3,6 +3,7 @@
 - Status: Current; current in v1.6.3; approved 2026-11-12
 - Global index: `docs/README.md`
 - Decision: [`ADR-2026-11-12-01`](../adr/2026-11-12/01-adopt-distributed-service-based-architecture.md)
+- Client contract: [`ADR-1358`](../adr/2026-12-01/1358-one-contract-two-hosts.md)
 
 This folder is the entry point for the living system documentation. It holds the
 product kata, the architecture characteristics, the service catalog, and the
