@@ -61,6 +61,8 @@ fn routes() -> Router<Arc<EvidenceState>> {
         .route("/runs/{id}/cancel", post(runs::cancel_run))
         .route("/runs/{id}/artifacts/{*name}", get(runs::get_run_artifact))
         .route("/runs/{id}/report", get(runs::report::get_run_report))
+        .route("/runs/{id}/trades", get(runs::trades::get_run_trades))
+        .route("/runs/{id}/equity", get(runs::equity::get_run_equity))
         .route("/runs/{id}/digest", get(runs::get_run_digest))
         .route("/runs/{id}/lineage", get(lineage::get_lineage))
         .route("/hypotheses", post(hypotheses::create_hypothesis))

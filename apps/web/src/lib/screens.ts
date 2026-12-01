@@ -40,6 +40,8 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "run.submit": { command: "run.submit", section: "configs", component: "ConfigsPanel.svelte", control: "Submit action", testId: "run-submit" },
   "run.status": { command: "run.status", section: "runs", component: "RunDetail.svelte", control: "Run detail view", testId: "run-status" },
   "run.report": { command: "run.report", section: "runs", component: "RunReport.svelte", control: "Run report", testId: "run-report" },
+  "run.trades": { command: "run.trades", section: "runs", component: "RunTrades.svelte", control: "Run trades", testId: "run-trades" },
+  "run.equity": { command: "run.equity", section: "runs", component: "RunEquity.svelte", control: "Run equity", testId: "run-equity" },
   "run.list": { command: "run.list", section: "runs", component: "RunsPanel.svelte", control: "Runs table", testId: "run-table" },
   "run.fetch": { command: "run.fetch", section: "runs", component: "RunDetail.svelte", control: "Verified artifact download", testId: "run-fetch" },
   "run.cancel": { command: "run.cancel", section: "runs", component: "RunsPanel.svelte", control: "Cancel action", testId: "run-cancel" },

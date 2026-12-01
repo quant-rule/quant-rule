@@ -42,7 +42,7 @@ never renders a label, and never returns a raw engine type.
 | GET, POST | `/catalog/configs` | run-config bundle | configs with validity; `201` new or `200` existing |
 | POST | `/model/compute` | `{data_version, config_id, timeframes?}` | model object with registry version, CAS key, hash, and bytes |
 | GET, POST | `/runs` | `status`, `limit`; submission | run summaries; `202`/`200` with `run_id` |
-| GET | `/runs/{id}`, `/runs/{id}/digest`, `/runs/{id}/artifacts/{*name}`, `/runs/{id}/report` | — | run detail; canonical digest; nested artifact bytes; published portfolio metrics, or `available: false` with a note |
+| GET | `/runs/{id}`, `/runs/{id}/digest`, `/runs/{id}/artifacts/{*name}`, `/runs/{id}/report`, `/runs/{id}/trades`, `/runs/{id}/equity` | — | run detail; canonical digest; artifact bytes; published metrics, trades, and equity, or `available: false` with a note |
 | GET | `/runs/{id}/lineage` | — | recorded references; `404 run.lineage_not_found` |
 | POST | `/runs/{id}/cancel` | — | `202` or `409` |
 | GET | `/signals` | `limit` | signal metadata only |

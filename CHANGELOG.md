@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `run trades` and `run equity`, with browser Run detail Trades and Equity views, present the published `portfolio/trades.csv` and `portfolio/equity.csv`. A queued, running, failed, or artifact-less run returns `available: false` with a note; no client recomputes a trade statistic, return, or drawdown.
+
 - `run report <run_id>` and the browser Run detail **Report** view present a
   finished run's published `portfolio/metrics.json`: return, P&L, costs,
   drawdown, trade statistics, exposure, and monthly returns. A queued, running,

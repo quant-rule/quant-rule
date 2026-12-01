@@ -90,6 +90,10 @@ fn run(
         ),
         Command::RunStatus { run_id } => run_status(&client, globals, stdout, &run_id),
         Command::RunReport { run_id } => run_report(&client, globals, stdout, &run_id),
+        Command::RunTrades { run_id, limit } => {
+            run_trades(&client, globals, stdout, &run_id, limit)
+        }
+        Command::RunEquity { run_id } => run_equity(&client, globals, stdout, &run_id),
         Command::RunList { status, limit } => run_list(&client, globals, stdout, status, limit),
         Command::RunFetch { run_id, directory } => {
             run_fetch(&client, globals, stdout, &run_id, &directory)
@@ -359,7 +363,9 @@ use self::dataset::{dataset_list, dataset_show, dataset_upload};
 use self::health::health;
 use self::inspect::{inspect_candles, inspect_events, inspect_timeframes};
 use self::profile::{profile_create, profile_list, profile_use};
-use self::run::{run_cancel, run_fetch, run_list, run_report, run_status, run_submit};
+use self::run::{
+    run_cancel, run_equity, run_fetch, run_list, run_report, run_status, run_submit, run_trades,
+};
 use self::simulation::{
     MarkInput, SimulationInput, simulation_check, simulation_check_show, simulation_create,
     simulation_decide, simulation_list, simulation_mark, simulation_marks, simulation_oracle,

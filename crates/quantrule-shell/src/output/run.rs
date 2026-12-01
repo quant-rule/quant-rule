@@ -233,6 +233,66 @@ fn elapsed(value: Option<u64>) -> String {
     value.map_or_else(|| String::from("-"), |value| format!("{value}ms"))
 }
 
+/// Render a run's published trades.
+pub(crate) fn run_trades(
+    writer: &mut dyn Write,
+    trades: &quantrule_api::RunTrades,
+) -> io::Result<()> {
+    writeln!(writer, "run_id: {}", trades.run_id)?;
+    writeln!(writer, "status: {}", trades.status.as_str())?;
+    writeln!(writer, "available: {}", trades.available)?;
+    writeln!(writer, "note: {}", trades.note.as_deref().unwrap_or("none"))?;
+    writeln!(writer, "total: {}", trades.total)?;
+    writeln!(writer, "limit: {}", trades.limit)?;
+    for trade in &trades.trades {
+        writeln!(
+            writer,
+            "trade {}: side={} quantity={} entry={}@{} exit={}@{} gross={} fees={} commission={} funding={} net={} return={} hold={} reason={}",
+            trade.trade_id,
+            trade.side,
+            trade.quantity,
+            trade.entry_time,
+            trade.entry_price,
+            trade.exit_time,
+            trade.exit_price,
+            trade.gross_pnl,
+            trade.execution_fees,
+            trade.commission,
+            trade.funding,
+            trade.net_pnl,
+            option(trade.return_fraction),
+            trade.hold_bars,
+            trade.exit_reason,
+        )?;
+    }
+    Ok(())
+}
+
+/// Render a run's published equity and drawdown series.
+pub(crate) fn run_equity(
+    writer: &mut dyn Write,
+    equity: &quantrule_api::RunEquity,
+) -> io::Result<()> {
+    writeln!(writer, "run_id: {}", equity.run_id)?;
+    writeln!(writer, "status: {}", equity.status.as_str())?;
+    writeln!(writer, "available: {}", equity.available)?;
+    writeln!(writer, "note: {}", equity.note.as_deref().unwrap_or("none"))?;
+    writeln!(writer, "points: {}", equity.points.len())?;
+    for point in &equity.points {
+        writeln!(
+            writer,
+            "equity {}: cash={} position={} equity={} peak={} drawdown={}",
+            point.date,
+            point.cash,
+            point.position_value,
+            point.equity,
+            point.peak_equity,
+            point.drawdown,
+        )?;
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

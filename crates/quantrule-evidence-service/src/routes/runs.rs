@@ -7,7 +7,10 @@
 //! message instead of losing the run. Artifact bytes are read by the content
 //! key the run recorded; a name never selects a file.
 
+mod artifact;
+pub(crate) mod equity;
 pub(crate) mod report;
+pub(crate) mod trades;
 
 use std::sync::Arc;
 

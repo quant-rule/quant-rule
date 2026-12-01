@@ -181,3 +181,50 @@ fn run_report_json_prints_the_report_object() {
     assert_eq!(value["metrics"]["total_return"], json!(0.02));
     assert_eq!(value["metrics"]["monthly_returns"][0]["month"], json!(12));
 }
+
+#[test]
+fn run_trades_prints_the_published_rows_and_passes_the_limit() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["run", "trades", &run_id(), "--limit", "5"]);
+    assert_success(&output);
+    let text = stdout(&output);
+    assert!(text.contains("available: true"), "{text}");
+    assert!(text.contains("total: 1"), "{text}");
+    assert!(text.contains("trade 1: side=long"), "{text}");
+    assert_eq!(
+        fixture.last_request().path,
+        format!("/runs/{}/trades", run_id())
+    );
+    assert_eq!(
+        fixture
+            .last_request()
+            .query
+            .get("limit")
+            .map(String::as_str),
+        Some("5")
+    );
+}
+
+#[test]
+fn run_equity_prints_the_published_series() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["run", "equity", &run_id()]);
+    assert_success(&output);
+    let text = stdout(&output);
+    assert!(text.contains("points: 2"), "{text}");
+    assert!(text.contains("equity 2023-11-15T22:13:20Z:"), "{text}");
+    assert_eq!(
+        fixture.last_request().path,
+        format!("/runs/{}/equity", run_id())
+    );
+}
+
+#[test]
+fn run_trades_json_prints_the_contract_shape() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["--json", "run", "trades", &run_id()]);
+    assert_success(&output);
+    let value: Value = serde_json::from_str(&stdout(&output)).expect("trades JSON");
+    assert_eq!(value["trades"][0]["exit_reason"], json!("target"));
+    assert_eq!(value["limit"], json!(100));
+}

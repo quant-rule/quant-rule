@@ -261,7 +261,7 @@ pub async fn finished_run_named(
     use quantrule_service_api::RunManifest;
 
     let submitted = runs
-        .submit(crate::common::profile("default"), new_run(b"artifact"))
+        .submit(crate::common::profile("default"), new_run(name.as_bytes()))
         .await
         .expect("submit");
     let id = submitted.record().run_id.to_string();
@@ -309,5 +309,9 @@ pub async fn finished_run_named(
     )
     .await
     .expect("complete");
+    runs.leader_lease()
+        .release("artifact-leader".to_owned(), leader_term)
+        .await
+        .expect("release the leader lease");
     (id, digest, bytes)
 }

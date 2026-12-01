@@ -10,12 +10,12 @@ use std::sync::Arc;
 use axum::Json;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
-use quantrule_api::{Digest, ErrorCode, RunReport, RunState};
-use quantrule_service_api::RunManifest;
+use quantrule_api::{ErrorCode, RunReport, RunState};
 
 use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
 
+use super::artifact;
 use super::parse_run_id;
 
 /// The one artifact this read model presents.
@@ -62,30 +62,12 @@ pub(crate) async fn get_run_report(
             ..base
         }));
     }
-    let Some(artifact) = record
-        .artifacts
-        .iter()
-        .find(|artifact| artifact.name == METRICS_ARTIFACT)
-    else {
+    let Some(bytes) = artifact::read(&state, &record, METRICS_ARTIFACT).await? else {
         return Ok(Json(RunReport {
             note: Some(String::from("the run publishes no portfolio metrics")),
             ..base
         }));
     };
-    let objects = state
-        .objects
-        .as_ref()
-        .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
-    let bytes = objects
-        .get(&RunManifest::blob_key(&artifact.sha256))
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if bytes.len() as u64 != artifact.bytes || Digest::sha256(&bytes) != artifact.sha256 {
-        return Err(failure(
-            ErrorCode::Internal,
-            "the stored portfolio metrics do not match the run record",
-        ));
-    }
     let metrics = serde_json::from_slice(&bytes).map_err(|error| {
         failure(
             ErrorCode::Internal,

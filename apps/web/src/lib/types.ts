@@ -213,6 +213,57 @@ export interface RunReport {
   metrics: RunMetrics | null;
 }
 
+/** One published closed trade. */
+export interface RunTrade {
+  trade_id: number;
+  side: "long" | "short";
+  quantity: number;
+  entry_bar: number;
+  entry_time: string;
+  entry_price: number;
+  exit_bar: number;
+  exit_time: string;
+  exit_price: number;
+  gross_pnl: number;
+  execution_fees: number;
+  commission: number;
+  funding: number;
+  net_pnl: number;
+  return_fraction: number | null;
+  hold_bars: number;
+  exit_reason: "strategy" | "stop" | "target";
+}
+
+/** One run's published trades, capped by the requested limit. */
+export interface RunTrades {
+  run_id: Digest;
+  status: RunState;
+  available: boolean;
+  note: string | null;
+  total: number;
+  limit: number;
+  trades: RunTrade[];
+}
+
+/** One published equity point. */
+export interface RunEquityPoint {
+  date: string;
+  cash: number;
+  position_value: number;
+  equity: number;
+  peak_equity: number;
+  drawdown: number;
+}
+
+/** One run's published equity and drawdown series. */
+export interface RunEquity {
+  run_id: Digest;
+  status: RunState;
+  available: boolean;
+  note: string | null;
+  points: RunEquityPoint[];
+}
+
 /** The role one cited object plays in a run. */
 export type ReferenceKind =
   | "model_artifact"

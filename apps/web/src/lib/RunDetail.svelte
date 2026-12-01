@@ -8,6 +8,8 @@
   import { fetchRunLineage } from "./lineage";
   import RawJson from "./RawJson.svelte";
   import RunReportView from "./RunReport.svelte";
+  import RunTradesView from "./RunTrades.svelte";
+  import RunEquityView from "./RunEquity.svelte";
   import RecordDetail from "./RecordDetail.svelte";
   import type { Formatters, Labels } from "./recordView";
   import { bytes, elapsed, shortId } from "./runs";
@@ -33,7 +35,7 @@
   } = $props();
 
   const record = $derived(detail as RunDetailRow | null);
-  let tab = $state<"record" | "report">("record");
+  let tab = $state<"record" | "report" | "trades" | "equity">("record");
   let shownRun: string | null = null;
   let copied = $state(false);
   let copyError = $state<string | null>(null);
@@ -231,13 +233,15 @@
     {#if record}
       <span class="mono" title={record.run_id}>{shortId(record.run_id)}</span>
       <span class="badge">{record.status}</span>
-      <button
-        data-testid="run-report-open"
-        aria-pressed={tab === "report"}
-        onclick={() => (tab = tab === "report" ? "record" : "report")}
-      >
-        {tab === "report" ? "Record" : "Report"}
-      </button>
+      {#each [["record", "Record"], ["report", "Report"], ["trades", "Trades"], ["equity", "Equity"]] as [value, label] (value)}
+        <button
+          data-testid={`run-${value}-open`}
+          aria-pressed={tab === value}
+          onclick={() => (tab = value as typeof tab)}
+        >
+          {label}
+        </button>
+      {/each}
       {#if actionState(record, "cancel") === "enabled"}
         <ActionButton
           record={record}
@@ -256,6 +260,10 @@
     <div class="notice">The run is unavailable.</div>
   {:else if tab === "report"}
     <RunReportView runId={detail.run_id} />
+  {:else if tab === "trades"}
+    <RunTradesView runId={detail.run_id} />
+  {:else if tab === "equity"}
+    <RunEquityView runId={detail.run_id} />
   {:else}
     <RecordDetail
       view={VIEWS.RunDetail}

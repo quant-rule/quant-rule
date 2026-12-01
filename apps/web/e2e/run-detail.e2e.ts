@@ -60,6 +60,49 @@ function detail(status: string) {
   };
 }
 
+function trades() {
+  return {
+    run_id: RUN,
+    status: "succeeded",
+    available: true,
+    note: null,
+    total: 1,
+    limit: 100,
+    trades: [{
+      trade_id: 1,
+      side: "long",
+      quantity: 2,
+      entry_bar: 10,
+      entry_time: "2023-11-14T22:13:20Z",
+      entry_price: 100,
+      exit_bar: 20,
+      exit_time: "2023-11-14T22:28:20Z",
+      exit_price: 110,
+      gross_pnl: 20,
+      execution_fees: 1,
+      commission: 2,
+      funding: 0.5,
+      net_pnl: 16.5,
+      return_fraction: 0.00165,
+      hold_bars: 10,
+      exit_reason: "target",
+    }],
+  };
+}
+
+function equity() {
+  return {
+    run_id: RUN,
+    status: "succeeded",
+    available: true,
+    note: null,
+    points: [
+      { date: "2023-11-14T22:13:20Z", cash: 9000, position_value: 1000, equity: 10000, peak_equity: 10000, drawdown: 0 },
+      { date: "2023-11-15T22:13:20Z", cash: 9200, position_value: 1100, equity: 10300, peak_equity: 10300, drawdown: 0 },
+    ],
+  };
+}
+
 function report(status: string) {
   const succeeded = status === "succeeded";
   return {
@@ -188,6 +231,12 @@ async function mockDetail(
     }
     if (path === `/runs/${RUN}/report`) {
       return route.fulfill({ json: report(status) });
+    }
+    if (path === `/runs/${RUN}/trades`) {
+      return route.fulfill({ json: trades() });
+    }
+    if (path === `/runs/${RUN}/equity`) {
+      return route.fulfill({ json: equity() });
     }
     if (path === `/runs/${RUN}/artifacts/results.json`) {
       return route.fulfill({
@@ -337,4 +386,17 @@ test("a non-succeeded run report is unavailable with a note", async ({ page }) =
   await page.getByTestId("run-report-open").click();
   await expect(page.getByTestId("run-report-note")).toContainText("the run is running");
   await expect(page.getByTestId("run-report-metrics")).toHaveCount(0);
+});
+
+
+test("renders the published trades and equity without downloading", async ({ page }) => {
+  await openDetail(page, "succeeded");
+  await page.getByTestId("run-trades-open").click();
+  await expect(page.getByTestId("run-trades")).toBeVisible();
+  await expect(page.getByTestId("run-trades-table")).toContainText("target");
+  await expect(page.locator('[data-field="trades.1.trade_id"]')).toHaveText("1");
+  await page.getByTestId("run-equity-open").click();
+  await expect(page.getByTestId("run-equity")).toBeVisible();
+  await expect(page.getByTestId("run-equity-table")).toContainText("2023-11-15");
+  await expect(page.locator('[data-field="points.1.date"]')).toHaveText("2023-11-15T22:13:20Z");
 });

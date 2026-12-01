@@ -220,6 +220,8 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
             &json!({ "run_id": run_id(), "digest": canonical_digest() }),
         ),
         ("GET", ["runs", _, "report"]) => Response::json(200, &run_report()),
+        ("GET", ["runs", _, "trades"]) => Response::json(200, &run_trades()),
+        ("GET", ["runs", _, "equity"]) => Response::json(200, &run_equity()),
         ("GET", ["runs", _, "artifacts", ..]) => Response::bytes(
             200,
             "application/octet-stream",
@@ -440,6 +442,49 @@ fn dataset_summary(name: &str) -> Value {
         "first_bar": 1_704_067_200,
         "last_bar": 1_704_067_320,
         "bytes": 96,
+    })
+}
+
+fn run_trades() -> Value {
+    json!({
+        "run_id": run_id(),
+        "status": "succeeded",
+        "available": true,
+        "note": null,
+        "total": 1,
+        "limit": 100,
+        "trades": [{
+            "trade_id": 1,
+            "side": "long",
+            "quantity": 2.0,
+            "entry_bar": 10,
+            "entry_time": "2023-11-14T22:13:20Z",
+            "entry_price": 100.0,
+            "exit_bar": 20,
+            "exit_time": "2023-11-14T22:28:20Z",
+            "exit_price": 110.0,
+            "gross_pnl": 20.0,
+            "execution_fees": 1.0,
+            "commission": 2.0,
+            "funding": 0.5,
+            "net_pnl": 16.5,
+            "return_fraction": 0.00165,
+            "hold_bars": 10,
+            "exit_reason": "target"
+        }]
+    })
+}
+
+fn run_equity() -> Value {
+    json!({
+        "run_id": run_id(),
+        "status": "succeeded",
+        "available": true,
+        "note": null,
+        "points": [
+            { "date": "2023-11-14T22:13:20Z", "cash": 9000.0, "position_value": 1000.0, "equity": 10000.0, "peak_equity": 10000.0, "drawdown": 0.0 },
+            { "date": "2023-11-15T22:13:20Z", "cash": 9200.0, "position_value": 1100.0, "equity": 10300.0, "peak_equity": 10300.0, "drawdown": 0.0 }
+        ]
     })
 }
 
