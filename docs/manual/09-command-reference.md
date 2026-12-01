@@ -10,6 +10,7 @@ follow the `help` registry; the stable-error column names codes from
 `quantrule-api`. The manual checker fails when a command is missing here or its
 usage drifts from the registry.
 
+<!-- BEGIN GENERATED COMMAND TABLE -->
 ## Health and profiles
 
 | Command | Usage | Required | Optional | Output | Stable errors | Browser | Example |
@@ -155,3 +156,4 @@ clients send the context `inputs`; the same text produces the same
 | Command | Usage | Required | Optional | Output | Stable errors | Browser | Example |
 |---|---|---|---|---|---|---|---|
 | `help` | `help [<command>\|all\|glossary\|workflows]` | — | topic | Plain-text command map or contract | `internal` | Help → command table | `quantrule help run submit` |
+<!-- END GENERATED COMMAND TABLE -->

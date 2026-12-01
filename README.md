@@ -224,6 +224,7 @@ removed in the distributed release (v0.9.0, prepared as v1.0.0).
 The [user manual](docs/manual/README.md) teaches each journey and lists the
 browser control for every command; the table below is the command index.
 
+<!-- BEGIN GENERATED COMMAND TABLE -->
 | Command | Family | Purpose |
 |---|---|---|
 | `health` | Gateway | Read the service states, queue depth, and worker count |
@@ -293,6 +294,7 @@ browser control for every command; the table below is the command index.
 | `signal show` | Research artifacts | Read one signal artifact record |
 | `signal fetch` | Research artifacts | Download one signal's verified document |
 | `run lineage` | Research artifacts | Read the references a run recorded |
+<!-- END GENERATED COMMAND TABLE -->
 
 ### Stage, research, and operations surface
 

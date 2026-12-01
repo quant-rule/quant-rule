@@ -67,6 +67,7 @@ a row in the README command table, and a runnable example in a tutorial. The
 checker `qr-governance check --checker command-surface`
 enforces the distinction.
 
+<!-- BEGIN GENERATED COMMAND TABLE -->
 | Command | Status | Input | Output |
 |---|---|---|---|
 | `health` | Implemented | — | service states, queue depth, worker count |
@@ -136,6 +137,7 @@ enforces the distinction.
 | `simulation series` | Implemented | `sim_id`, `--chart` | chart series |
 | `simulation unmark` | Implemented | `sim_id`, `mark_id` | deleted mark |
 | `simulation check show` | Implemented | `sim_id` | stored check table and verdict |
+<!-- END GENERATED COMMAND TABLE -->
 
 The research commands are the governed improvement surface. An improvement run is a
 coupled pipeline run: the config must carry a strategy, and a model-tier run still freezes
