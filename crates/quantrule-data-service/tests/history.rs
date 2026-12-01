@@ -274,3 +274,57 @@ async fn an_unknown_reference_is_refused() {
     let text = String::from_utf8(body_bytes(response).await).expect("utf8");
     assert!(text.contains("dataset.not_found"), "{text}");
 }
+
+#[tokio::test]
+async fn allowed_actions_follow_the_dataset_state() {
+    let (state, _objects) = state_with_catalog_and_objects().await;
+    let response = call(Arc::clone(&state), upload("candles.csv")).await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let created: serde_json::Value =
+        serde_json::from_slice(&body_bytes(response).await).expect("dataset");
+    let version = created["summary"]["data_version"]
+        .as_str()
+        .expect("the dataset version")
+        .to_owned();
+    assert_eq!(
+        created["allowed_actions"],
+        serde_json::json!(["archive"]),
+        "an active dataset is archived, never erased directly"
+    );
+
+    let response = call(
+        Arc::clone(&state),
+        Request::get("/catalog/datasets")
+            .header(PROFILE_HEADER, "default")
+            .body(Body::empty())
+            .expect("the list request"),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let rows: Vec<serde_json::Value> =
+        serde_json::from_slice(&body_bytes(response).await).expect("the dataset list");
+    assert_eq!(rows[0]["allowed_actions"], serde_json::json!(["archive"]));
+
+    let archived = archive(Arc::clone(&state), "default", &version).await;
+    assert_eq!(archived.status(), StatusCode::OK);
+    let archived: serde_json::Value =
+        serde_json::from_slice(&body_bytes(archived).await).expect("dataset");
+    assert_eq!(
+        archived["allowed_actions"],
+        serde_json::json!(["erase"]),
+        "an archived dataset is erasable"
+    );
+
+    let response = call(
+        Arc::clone(&state),
+        Request::get(format!("/catalog/datasets/{version}"))
+            .header(PROFILE_HEADER, "default")
+            .body(Body::empty())
+            .expect("the read request"),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let shown: serde_json::Value =
+        serde_json::from_slice(&body_bytes(response).await).expect("dataset");
+    assert_eq!(shown["allowed_actions"], serde_json::json!(["erase"]));
+}

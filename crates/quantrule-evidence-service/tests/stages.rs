@@ -12,6 +12,7 @@ use quantrule_api::{
     ArtifactRef, Digest, ErrorCode, ErrorEnvelope, PROFILE_HEADER, StageArtifact, StageKind,
     StageRunDetail, StageRunSummary, StageState, StageSubmitResponse,
 };
+use quantrule_evidence_service::EvidenceState;
 use quantrule_evidence_service::router;
 use quantrule_evidence_service::stage::StageStore;
 use quantrule_runtime::adapters::ObjectStore;
@@ -822,6 +823,96 @@ async fn artifacts_are_exposed_only_after_success_and_cancellation_is_idempotent
         .await
         .expect("response");
     assert_eq!(response.status(), StatusCode::CONFLICT);
+}
+
+#[tokio::test]
+async fn allowed_actions_follow_the_stage_state() {
+    let harness = harness();
+    let data_version = digest(b"candles-b");
+    let response = submit(
+        Arc::clone(&harness.state),
+        "default",
+        "model",
+        &model_body(&data_version),
+    )
+    .await;
+    let created: StageSubmitResponse = json(response).await;
+    let id = created.stage_run_id.to_string();
+
+    let detail = stage_json(Arc::clone(&harness.state), &id).await;
+    assert_eq!(
+        detail["allowed_actions"],
+        serde_json::json!(["cancel", "delete"]),
+        "a queued stage offers cancel, delete, and no artifact"
+    );
+    let rows = stage_list(Arc::clone(&harness.state)).await;
+    assert_eq!(
+        rows[0]["allowed_actions"],
+        serde_json::json!(["cancel", "delete"])
+    );
+
+    let response = router(Arc::clone(&harness.state))
+        .oneshot(
+            Request::post(format!("/stages/runs/{id}/cancel"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::ACCEPTED);
+    let cancelled: serde_json::Value =
+        serde_json::from_slice(&body_bytes(response).await).expect("detail");
+    assert_eq!(
+        cancelled["allowed_actions"],
+        serde_json::json!(["delete"]),
+        "a cancelled stage is still deletable"
+    );
+
+    let (done, _artifact) = completed_stage(&harness, &[("model.json", b"{}")]).await;
+    let detail = stage_json(Arc::clone(&harness.state), &done).await;
+    assert_eq!(
+        detail["allowed_actions"],
+        serde_json::json!(["delete", "fetch"]),
+        "a succeeded stage fetches its verified artifact"
+    );
+    let rows = stage_list(Arc::clone(&harness.state)).await;
+    let row = rows
+        .iter()
+        .find(|row| row["stage_run_id"] == serde_json::json!(done))
+        .expect("the completed stage row");
+    assert_eq!(
+        row["allowed_actions"],
+        serde_json::json!(["delete", "fetch"])
+    );
+}
+
+async fn stage_json(state: Arc<EvidenceState>, id: &str) -> serde_json::Value {
+    let response = router(state)
+        .oneshot(
+            Request::get(format!("/stages/runs/{id}"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    serde_json::from_slice(&body_bytes(response).await).expect("detail")
+}
+
+async fn stage_list(state: Arc<EvidenceState>) -> Vec<serde_json::Value> {
+    let response = router(state)
+        .oneshot(
+            Request::get("/stages/runs")
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    serde_json::from_slice(&body_bytes(response).await).expect("list")
 }
 
 #[tokio::test]

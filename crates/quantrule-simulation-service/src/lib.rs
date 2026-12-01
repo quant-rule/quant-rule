@@ -11,6 +11,7 @@
 
 #![forbid(unsafe_code)]
 
+mod actions;
 pub mod bundle;
 pub mod criteria;
 pub mod migrations;
