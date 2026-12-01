@@ -19,6 +19,13 @@ const PROVENANCE = {
   image_digest: IMAGE,
 };
 
+function actions(status: string): string[] {
+  if (status === "queued" || status === "running") {
+    return ["cancel"];
+  }
+  return status === "succeeded" ? ["fetch"] : [];
+}
+
 function list(status: string) {
   return [
     {
@@ -28,6 +35,7 @@ function list(status: string) {
       data_version: DATA,
       submitted_at: "2026-11-13T12:00:00Z",
       elapsed_ms: 1_200,
+      allowed_actions: actions(status),
     },
   ];
 }
@@ -48,6 +56,7 @@ function detail(status: string) {
     artifacts: [{ name: "results.json", bytes: ARTIFACT_BYTES, sha256: ARTIFACT }],
     digest: status === "succeeded" ? DIGEST : null,
     error: status === "failed" ? "data stage failed" : null,
+    allowed_actions: actions(status),
   };
 }
 
@@ -86,6 +95,7 @@ async function mockDetail(
   status: string,
   artifactBody = ARTIFACT_BODY,
   lineage = true,
+  recordActions?: string[],
 ): Promise<void> {
   await page.route("**/api/v1/**", async (route) => {
     if (await shell(route)) {
@@ -143,7 +153,11 @@ async function mockDetail(
       });
     }
     if (path.startsWith("/runs/") && request.method() === "GET") {
-      return route.fulfill({ json: detail(status) });
+      const value = detail(status);
+      if (recordActions !== undefined) {
+        value.allowed_actions = recordActions;
+      }
+      return route.fulfill({ json: value });
     }
     return route.fulfill({ status: 500, json: {} });
   });
@@ -154,6 +168,7 @@ async function openDetail(
   status: string,
   artifactBody = ARTIFACT_BODY,
   lineage = true,
+  recordActions?: string[],
 ): Promise<void> {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", {
@@ -165,7 +180,7 @@ async function openDetail(
       },
     });
   });
-  await mockDetail(page, status, artifactBody, lineage);
+  await mockDetail(page, status, artifactBody, lineage, recordActions);
   await page.goto("/");
   await page.getByRole("button", { name: /Runs/ }).click();
   await page.getByRole("button", { name: `Open ${RUN}` }).click();
@@ -175,16 +190,16 @@ async function openDetail(
 test("renders stages, provenance, artifacts, and copies the digest", async ({ page }) => {
   await openDetail(page, "succeeded");
 
-  await expect(page.getByText("data", { exact: true })).toBeVisible();
-  await expect(page.getByText("evidence", { exact: true })).toBeVisible();
-  await expect(page.getByText("M1.0")).toBeVisible();
+  await expect(page.locator('[data-field="stages[0].name"]')).toHaveText("data");
+  await expect(page.locator('[data-field="stages[3].name"]')).toHaveText("evidence");
+  await expect(page.locator('[data-field="provenance.model_version"]')).toHaveText("M1.0");
   await expect(page.getByText("Frozen model artifact")).toBeVisible();
   await expect(page.getByText("diagnostic input")).toBeVisible();
-  await expect(page.getByText(IMAGE)).toBeVisible();
+  await expect(page.locator('[data-field="provenance.image_digest"]')).toHaveText(IMAGE);
   await expect(page.getByText("Canonical digest")).toBeVisible();
-  await expect(page.getByText(DIGEST)).toBeVisible();
-  await expect(page.getByText("results.json")).toBeVisible();
-  await expect(page.getByText("12 B")).toBeVisible();
+  await expect(page.locator('[data-field="digest"]')).toHaveText(DIGEST);
+  await expect(page.locator('[data-field="artifacts[0].name"]')).toHaveText("results.json");
+  await expect(page.locator('[data-field="artifacts[0].bytes"]')).toHaveText("12 B");
 
   await page.getByRole("button", { name: "Copy canonical digest" }).click();
   await expect(page.getByText("Copied")).toBeVisible();
@@ -193,12 +208,14 @@ test("renders stages, provenance, artifacts, and copies the digest", async ({ pa
   ).toBe(DIGEST);
 });
 
-test("a failed run shows the error and hides the artifact section", async ({ page }) => {
+test("a failed run shows its recorded artifacts but offers no downloads", async ({ page }) => {
   await openDetail(page, "failed");
 
-  await expect(page.getByText("data stage failed")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Artifacts" })).toHaveCount(0);
-  await expect(page.getByText("results.json")).toHaveCount(0);
+  await expect(page.locator('[data-field="error"]')).toHaveText("data stage failed");
+  await expect(page.locator('[data-field="artifacts[0].name"]')).toHaveText("results.json");
+  await expect(page.getByRole("heading", { name: "Artifact downloads" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Download results.json" })).toHaveCount(0);
+  await expect(page.getByTestId("run-verify")).toHaveCount(0);
 });
 
 test("verify reads the recorded digest", async ({ page }) => {
@@ -226,6 +243,15 @@ test("a substituted artifact is refused", async ({ page }) => {
   await expect(page.getByText(/matched the record and was saved/)).toHaveCount(0);
 });
 
+test("a succeeded run whose record withholds fetch offers no download", async ({ page }) => {
+  await openDetail(page, "succeeded", ARTIFACT_BODY, true, []);
+
+  await expect(page.locator('[data-field="digest"]')).toHaveText(DIGEST);
+  await expect(page.getByRole("heading", { name: "Artifact downloads" })).toHaveCount(0);
+  await expect(page.getByTestId("run-fetch")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Download results.json" })).toHaveCount(0);
+});
+
 test("the lineage block shows the recorded references", async ({ page }) => {
   await openDetail(page, "succeeded");
 
@@ -249,5 +275,5 @@ test("opens a run from a direct hash link", async ({ page }) => {
   await mockDetail(page, "succeeded");
   await page.goto(`/#/runs/${encodeURIComponent(RUN)}`);
   await expect(page.getByRole("heading", { name: "Run detail" })).toBeVisible();
-  await expect(page.getByText(DIGEST)).toBeVisible();
+  await expect(page.locator('[data-field="digest"]')).toHaveText(DIGEST);
 });

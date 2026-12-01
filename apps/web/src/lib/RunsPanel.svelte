@@ -1,22 +1,53 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import ActionButton from "./ActionButton.svelte";
+  import { actionState } from "./actions";
+  import { optionLimit, optionText } from "./commandFilters";
   import { connection } from "./connection.svelte";
+  import { VIEWS } from "./generated/contract";
+  import OptionsBar from "./OptionsBar.svelte";
+  import type { FormValues } from "./optionForm";
+  import RecordTable from "./RecordTable.svelte";
+  import type { Formatters, Labels } from "./recordView";
   import RunDetailView from "./RunDetail.svelte";
-  import { cancel, clearSelection, load, runs, select, setFilters, startPolling } from "./runs.svelte";
   import { recordId } from "./router.svelte";
-  import { elapsed, isActive, shortId, submitted } from "./runs";
-  import type { RunState } from "./types";
+  import { elapsed, shortId, submitted } from "./runs";
+  import { cancel, clearSelection, load, runs, select, setFilters, startPolling } from "./runs.svelte";
+  import { requireCommand } from "./screens";
+  import type { RunState, RunSummary } from "./types";
+
+  type RunRow = RunSummary & { allowed_actions?: readonly string[] };
 
   const view = $derived(runs());
   const link = $derived(connection());
+  const listSpec = requireCommand("run.list");
   let cancelling = $state<string | null>(null);
-  let status = $state<"" | RunState>("");
-  let limit = $state(50);
+  let filters = $state<FormValues>({});
 
-  const states: RunState[] = ["queued", "running", "succeeded", "failed", "cancelled"];
+  const tableLabels: Labels = {
+    run_id: "Run",
+    status: "Status",
+    config_id: "Config",
+    data_version: "Data",
+    submitted_at: "Submitted (UTC)",
+    elapsed_ms: "Duration",
+    archived_at: "Archived",
+    allowed_actions: "Allowed actions",
+  };
 
-  function applyFilters(): void {
-    setFilters({ ...(status === "" ? {} : { status }), limit });
+  const tableFormatters: Formatters = {
+    run_id: (value) => shortId(String(value)),
+    data_version: (value) => shortId(String(value)),
+    submitted_at: (value) => submitted(String(value)),
+    elapsed_ms: (value) => elapsed(value as number | null),
+  };
+
+  function applyFilters(values: FormValues): void {
+    const status = optionText(listSpec, values, "status") as RunState | undefined;
+    setFilters({
+      ...(status === undefined ? {} : { status }),
+      limit: optionLimit(listSpec, values),
+    });
   }
 
   onMount(() => {
@@ -24,21 +55,6 @@
     if (id !== null) void select(id);
     return startPolling();
   });
-
-  function badge(status: RunState): string {
-    switch (status) {
-      case "queued":
-        return "warn";
-      case "running":
-        return "ok";
-      case "succeeded":
-        return "ok";
-      case "failed":
-        return "error";
-      case "cancelled":
-        return "";
-    }
-  }
 
   async function stop(runId: string): Promise<void> {
     cancelling = runId;
@@ -54,29 +70,13 @@
     <button onclick={() => void load()} disabled={view.loading}>Refresh</button>
   </div>
 
-  <div class="row filters">
-    <label>
-      <span class="muted small">Status</span>
-      <select bind:value={status} onchange={applyFilters} aria-label="Run status">
-        <option value="">all</option>
-        {#each states as state (state)}<option value={state}>{state}</option>{/each}
-      </select>
-    </label>
-    <label>
-      <span class="muted small">Limit</span>
-      <input
-        bind:value={limit}
-        type="number"
-        min="1"
-        max="200"
-        onchange={applyFilters}
-        aria-label="Run limit"
-        class="mono"
-        data-field="limit"
-        data-value={JSON.stringify(limit)}
-      />
-    </label>
-  </div>
+  <OptionsBar
+    command={listSpec}
+    bind:values={filters}
+    busy={view.loading}
+    prefix="Run"
+    onChange={applyFilters}
+  />
 
   {#if link.state === "unreachable"}
     <div class="notice error">Disconnected. The run list is not shown.</div>
@@ -99,51 +99,37 @@
     {:else if view.items.length === 0}
       <div class="notice">No runs. Submit one from Configs.</div>
     {:else}
-      <table data-testid="run-table" aria-busy={view.loading}>
-        <thead>
-          <tr>
-            <th>Run</th>
-            <th>Status</th>
-            <th>Config</th>
-            <th>Data</th>
-            <th>Submitted (UTC)</th>
-            <th>Duration</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each view.items as item (item.run_id)}
-            <tr>
-              <td>
-                <button
-                  class="link"
-                  onclick={() => void select(item.run_id)}
-                  aria-label={`Open ${item.run_id}`}
-                >
-                  {shortId(item.run_id)}
-                </button>
-              </td>
-              <td><span class="badge {badge(item.status)}">{item.status}</span></td>
-              <td class="mono">{item.config_id}</td>
-              <td class="mono" title={item.data_version}>{shortId(item.data_version)}</td>
-              <td class="mono">{submitted(item.submitted_at)}</td>
-              <td>{elapsed(item.elapsed_ms)}</td>
-              <td>
-                {#if isActive(item.status)}
-                  <button
-                    data-testid="run-cancel"
-                    onclick={() => void stop(item.run_id)}
-                    disabled={cancelling === item.run_id}
-                    aria-label={`Cancel ${item.run_id}`}
-                  >
-                    Cancel
-                  </button>
-                {/if}
-              </td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
+      <div data-testid="run-table" aria-busy={view.loading}>
+        <RecordTable
+          view={VIEWS.RunSummary}
+          rows={view.items}
+          labels={tableLabels}
+          formatters={tableFormatters}
+          rowKey={(row) => (row as RunRow).run_id}
+        >
+          {#snippet actions(row)}
+            {@const item = row as RunRow}
+            <button
+              class="link"
+              aria-label={`Open ${item.run_id}`}
+              onclick={() => void select(item.run_id)}
+            >
+              Open
+            </button>
+            {#if actionState(item, "cancel") === "enabled"}
+              <span class="action" data-testid="run-cancel">
+                <ActionButton
+                  record={item}
+                  action="cancel"
+                  label="Cancel"
+                  disabled={cancelling === item.run_id}
+                  onAction={() => void stop(item.run_id)}
+                />
+              </span>
+            {/if}
+          {/snippet}
+        </RecordTable>
+      </div>
     {/if}
   {/if}
 </section>
@@ -154,31 +140,6 @@
     gap: 0.8rem;
   }
 
-  .filters {
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .filters label {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-
-  .filters select,
-  .filters input {
-    font: inherit;
-    color: inherit;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0.3rem 0.5rem;
-  }
-
-  .filters input {
-    width: 5rem;
-  }
-
   .link {
     background: transparent;
     border: none;
@@ -186,5 +147,9 @@
     color: var(--accent);
     font-family: var(--mono);
     cursor: pointer;
+  }
+
+  .action {
+    display: inline-flex;
   }
 </style>

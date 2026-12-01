@@ -7,9 +7,7 @@ import {
   retirePack,
   validatePack,
   type PackFilter,
-  type PackKind,
   type PackRecord,
-  type PackState,
   type PackSummary,
 } from "./packs";
 
@@ -151,9 +149,3 @@ export async function transition(
     current = { ...current, acting: null, error: errorText(error) };
   }
 }
-
-/** The lifecycle state labels the filter offers. */
-export const PACK_STATES: PackState[] = ["draft", "validated", "frozen", "retired"];
-
-/** The pack kind labels the filter offers. */
-export const PACK_KINDS: PackKind[] = ["strategy", "portfolio", "execution"];
