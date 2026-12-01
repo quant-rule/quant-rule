@@ -39,8 +39,10 @@ source of truth.
 2. A Rust generator in `qr-governance` emits both hosts from that contract: the
    shell's command enum, parser tables, help, labels, and view renderers, and the
    browser's types, route builders, `COMMANDS`, forms, tables, detail views,
-   action buttons, and label table. Response fields derive from `quantrule-api`
-   through `schemars`; there is no second type source.
+   action buttons, and label table. The contract's explicit field specs are the
+   single declaration; a fixture-based coverage check proves every serialized
+   field is declared and every declared field is present. `schemars` remains an
+   approved option for the API graph but is not required for the first cut.
 3. Action availability is server-owned. Conditional record responses carry
    `allowed_actions`, and both clients enable controls only from that list. The
    server remains authoritative; neither client duplicates the predicate.
@@ -104,6 +106,7 @@ Verified when the plan's implementation rows pass; this ADR claims no result:
 ## Revisit trigger
 
 Revisit if a required client interaction cannot be expressed in the contract, if
-a second dependency beyond `schemars` is needed, if a client cannot consume the
-generated surface without a new architecture decision, or if a shared WASM core
-becomes justified by a measured duplication or bundle problem.
+the fixture-based field coverage proves insufficient and `schemars` is needed for
+the API graph, if a client cannot consume the generated surface without a new
+architecture decision, or if a shared WASM core becomes justified by a measured
+duplication or bundle problem.
