@@ -154,13 +154,13 @@ pub(super) fn check_registry(
         }
         if command.get("usage").and_then(Value::as_str) != Some(usage) {
             errors.push(format!(
-                "the contract usage for {name:?} differs from help.rs"
+                "the contract usage for {name:?} differs from generated.rs"
             ));
         }
     }
 }
 
-/// Read the shell's `CommandHelp` registry, in order, while it still exists.
+/// Read the shell's `CommandSpec` registry, in order, while it still exists.
 ///
 /// The legacy registry is the coverage baseline for this slice. Once the shell
 /// consumes the generated table, the file is absent and the check is skipped
@@ -170,34 +170,34 @@ pub(super) fn check_registry(
 ///
 /// Returns a message when the registry exists but cannot be read or parsed.
 pub fn shell_registry(root: &Path) -> Result<Option<Vec<(String, String)>>, String> {
-    let path = root.join("crates/quantrule-shell/src/command/help.rs");
+    let path = root.join("crates/quantrule-shell/src/command/generated.rs");
     let text = match fs::read_to_string(&path) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(format!("cannot read help.rs: {error}")),
+        Err(error) => return Err(format!("cannot read generated.rs: {error}")),
     };
     let start = text
         .find("const COMMANDS")
-        .ok_or_else(|| String::from("help.rs has no COMMANDS registry"))?;
+        .ok_or_else(|| String::from("generated.rs has no COMMANDS registry"))?;
     let end = text[start..]
         .find("];")
         .map(|offset| start + offset)
-        .ok_or_else(|| String::from("help.rs has an unterminated COMMANDS registry"))?;
+        .ok_or_else(|| String::from("generated.rs has an unterminated COMMANDS registry"))?;
     let block = &text[start..end];
     let mut commands = Vec::new();
-    for entry in block.split("CommandHelp").skip(1) {
+    for entry in block.split("CommandSpec").skip(1) {
         let entry = entry.trim_start();
         if !entry.starts_with('{') {
             continue;
         }
         let name = quoted_field(entry, "name")
-            .ok_or_else(|| String::from("a CommandHelp entry has no name"))?;
+            .ok_or_else(|| String::from("a CommandSpec entry has no name"))?;
         let usage = quoted_field(entry, "usage")
-            .ok_or_else(|| String::from("a CommandHelp entry has no usage"))?;
+            .ok_or_else(|| String::from("a CommandSpec entry has no usage"))?;
         commands.push((name, usage));
     }
     if commands.is_empty() {
-        return Err(String::from("help.rs documents no commands"));
+        return Err(String::from("generated.rs documents no commands"));
     }
     Ok(Some(commands))
 }
