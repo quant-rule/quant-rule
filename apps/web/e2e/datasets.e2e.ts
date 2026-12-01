@@ -96,6 +96,22 @@ test("a tolerant upload shows the skipped rows", async ({ page }) => {
   });
   await page.getByLabel("Dataset name").fill("btc-1m");
   await page.getByLabel("Skip bad rows").check();
+
+  await expect(page.getByLabel("CSV file")).toHaveAttribute("data-field", "csv-path");
+  await expect(page.getByLabel("CSV file")).toHaveAttribute(
+    "data-value",
+    JSON.stringify("candles.csv"),
+  );
+  await expect(page.getByLabel("Dataset name")).toHaveAttribute("data-field", "name");
+  await expect(page.getByLabel("Dataset name")).toHaveAttribute(
+    "data-value",
+    JSON.stringify("btc-1m"),
+  );
+  await expect(page.getByLabel("Skip bad rows")).toHaveAttribute(
+    "data-value",
+    "true",
+  );
+
   await page.getByRole("button", { name: "Upload" }).click();
 
   await expect(page.getByText(/4 of 8 rows skipped/)).toBeVisible();
@@ -148,7 +164,21 @@ test("a dataset row opens its stored record", async ({ page }) => {
 
   await page.goto("/");
   await page.getByRole("button", { name: /Datasets/ }).click();
+
+  const row = page.getByTestId("dataset-table").locator('[data-field="data_version"]').first();
+  await expect(row).toHaveAttribute("data-value", JSON.stringify(DATA));
+
   await page.getByTestId("dataset-table").getByRole("button", { name: "Details" }).click();
-  await expect(page.getByTestId("dataset-detail")).toContainText("datasets/bbb");
-  await expect(page.getByTestId("dataset-detail")).toContainText("2026-11-13T00:00:00Z");
+  const detail = page.getByTestId("dataset-detail");
+  await expect(detail).toContainText("datasets/bbb");
+  await expect(detail).toContainText("2026-11-13T00:00:00Z");
+  await expect(detail.locator('[data-field="summary.name"]')).toHaveAttribute(
+    "data-value",
+    JSON.stringify("candles.csv"),
+  );
+  await expect(detail.locator('[data-field="quality"]')).toHaveAttribute(
+    "data-value",
+    "null",
+  );
+  await expect(detail.getByText("Raw dataset record")).toBeVisible();
 });

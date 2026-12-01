@@ -66,23 +66,25 @@
   {:else if view.checkBusy}
     <div class="notice" data-testid="sim-check-busy">Running the check…</div>
   {:else if view.checkResult}
-    <div class="row verdict" data-testid="sim-check-verdict-row">
-      <span
-        class="badge {verdictBadge(view.checkResult.verdict)}"
-        data-testid="sim-check-verdict"
-        data-field="verdict"
-        data-value={JSON.stringify(view.checkResult.verdict)}
-      >
-        {view.checkResult.verdict}
-      </span>
-      <span
-        class="muted small"
-        data-testid="sim-check-passed"
-        data-field="passed"
-        data-value={JSON.stringify(view.checkResult.passed)}
-      >
-        passed: {view.checkResult.passed ? "true" : "false"}
-      </span>
+    <div data-testid="sim-check-stored">
+      <div class="row verdict" data-testid="sim-check-verdict-row">
+        <span
+          class="badge {verdictBadge(view.checkResult.verdict)}"
+          data-testid="sim-check-verdict"
+          data-field="verdict"
+          data-value={JSON.stringify(view.checkResult.verdict)}
+        >
+          {view.checkResult.verdict}
+        </span>
+        <span
+          class="muted small"
+          data-testid="sim-check-passed"
+          data-field="passed"
+          data-value={JSON.stringify(view.checkResult.passed)}
+        >
+          passed: {view.checkResult.passed ? "true" : "false"}
+        </span>
+      </div>
     </div>
     <table data-testid="sim-check-table">
       <tbody>

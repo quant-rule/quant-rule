@@ -4,16 +4,80 @@
   import { datasetRecord } from "./datasets";
   import { recordId } from "./router.svelte";
   import { datasets, load, upload } from "./datasets.svelte";
-  import type { DatasetRecord } from "./types";
+  import { VIEWS } from "./generated/contract";
+  import OptionForm from "./OptionForm.svelte";
+  import RawJson from "./RawJson.svelte";
+  import RecordDetail from "./RecordDetail.svelte";
+  import RecordTable from "./RecordTable.svelte";
+  import type { FormPayload, FormValues } from "./optionForm";
+  import type { Formatters, Labels } from "./recordView";
+  import { requireCommand } from "./screens";
+  import type { DatasetRecord, DatasetSummary, QualityReport } from "./types";
 
   const view = $derived(datasets());
-  let file = $state<File | null>(null);
-  let input = $state<HTMLInputElement | null>(null);
-  let tolerant = $state(false);
-  let name = $state("");
+  const uploadSpec = requireCommand("dataset.upload");
+  let uploadValues = $state<FormValues>({});
+  let uploadReset = $state(0);
   let selected = $state<DatasetRecord | null>(null);
   let detailLoading = $state(false);
   let detailError = $state<string | null>(null);
+
+  const datasetLabels: Labels = {
+    data_version: "Version",
+    name: "Name",
+    candles: "Candles",
+    first_bar: "First bar (UTC)",
+    last_bar: "Last bar (UTC)",
+    bytes: "Bytes",
+    archived_at: "Archived",
+    allowed_actions: "Allowed actions",
+  };
+
+  const datasetFormatters: Formatters = {
+    data_version: (value) => version(String(value)),
+    first_bar: (value) => (typeof value === "number" ? utc(value) : String(value)),
+    last_bar: (value) => (typeof value === "number" ? utc(value) : String(value)),
+  };
+
+  const detailLabels: Labels = {
+    summary: "Summary",
+    "summary.data_version": "Data version",
+    "summary.name": "Name",
+    "summary.candles": "Candles",
+    "summary.first_bar": "First bar (UTC)",
+    "summary.last_bar": "Last bar (UTC)",
+    "summary.bytes": "Bytes",
+    "summary.archived_at": "Archived",
+    "summary.allowed_actions": "Allowed actions",
+    object_key: "Object key",
+    sha256: "SHA-256",
+    quality: "Quality",
+    "quality.rows_read": "Rows read",
+    "quality.accepted": "Accepted",
+    "quality.rejected": "Rejected",
+    "quality.duplicates": "Duplicates",
+    "quality.out_of_order": "Out of order",
+    "quality.invalid": "Invalid",
+    "quality.skipped": "Skipped rows",
+    created_at: "Created",
+    allowed_actions: "Allowed actions",
+  };
+
+  const detailFormatters: Formatters = {
+    "summary.first_bar": (value) =>
+      typeof value === "number" ? utc(value) : String(value),
+    "summary.last_bar": (value) =>
+      typeof value === "number" ? utc(value) : String(value),
+    quality: (value) => {
+      if (value === null || value === undefined) {
+        return "none";
+      }
+      const quality = value as QualityReport;
+      return `${quality.accepted}/${quality.rows_read} accepted, ${quality.rejected} rejected`;
+    },
+  };
+
+  const detailTestIds = { "quality.skipped": "dataset-skipped" };
 
   onMount(() => {
     const id = recordId();
@@ -44,21 +108,20 @@
     selected = null;
   }
 
-  function choose(event: Event): void {
-    const target = event.currentTarget as HTMLInputElement;
-    file = target.files?.[0] ?? null;
-  }
-
-  async function submit(event: SubmitEvent): Promise<void> {
-    event.preventDefault();
-    if (!file || view.uploading) {
+  async function submitUpload(payload: FormPayload): Promise<void> {
+    const file = payload.positionals["csv-path"];
+    if (!(file instanceof File) || view.uploading) {
       return;
     }
-    await upload(file, tolerant, name.trim());
-    file = null;
-    if (input) {
-      input.value = "";
-    }
+    const rawName = payload.options.name;
+    const tolerant = payload.options.tolerant === true;
+    await upload(
+      file,
+      tolerant,
+      typeof rawName === "string" ? rawName.trim() : "",
+    );
+    uploadValues = {};
+    uploadReset += 1;
   }
 
   function utc(seconds: number): string {
@@ -80,28 +143,22 @@
     <button onclick={() => void load()} disabled={view.loading}>Refresh</button>
   </div>
 
-  <form class="row" data-testid="dataset-upload" onsubmit={(event) => void submit(event)}>
-    <input
-      bind:this={input}
-      type="file"
-      accept=".csv,text/csv"
-      aria-label="CSV file"
-      onchange={choose}
+  <div data-testid="dataset-upload">
+    <OptionForm
+      command={uploadSpec}
+      bind:value={uploadValues}
+      labels={{
+        "csv-path": "CSV file",
+        name: "Dataset name",
+        tolerant: "Skip bad rows",
+      }}
+      placeholders={{ name: "Dataset name (optional)" }}
+      submitLabel={view.uploading ? "Uploading…" : "Upload"}
+      disabled={view.uploading}
+      resetKey={uploadReset}
+      onSubmit={(payload) => void submitUpload(payload)}
     />
-    <input
-      bind:value={name}
-      placeholder="Dataset name (optional)"
-      aria-label="Dataset name"
-      spellcheck="false"
-    />
-    <label class="row small">
-      <input type="checkbox" bind:checked={tolerant} />
-      Skip bad rows
-    </label>
-    <button type="submit" disabled={!file || view.uploading}>
-      {view.uploading ? "Uploading…" : "Upload"}
-    </button>
-  </form>
+  </div>
 
   {#if view.uploading}
     <div class="progress" role="progressbar" aria-label="Uploading"><span></span></div>
@@ -128,40 +185,28 @@
   {:else if view.items.length === 0}
     <div class="notice">No datasets. Upload a CSV.</div>
   {:else}
-    <table data-testid="dataset-table">
-      <thead>
-        <tr>
-          <th>Version</th>
-          <th>Name</th>
-          <th>Candles</th>
-          <th>First bar (UTC)</th>
-          <th>Last bar (UTC)</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each view.items as item (item.data_version)}
-          <tr>
-            <td class="mono" title={item.data_version}>{version(item.data_version)}</td>
-            <td>{item.name}</td>
-            <td>{item.candles}</td>
-            <td class="mono">{utc(item.first_bar)}</td>
-            <td class="mono">{utc(item.last_bar)}</td>
-            <td>
-              <button
-                data-testid="dataset-detail-open"
-                aria-label="Details"
-                title={`Details for ${item.name}`}
-                onclick={() => void open(item.data_version)}
-                disabled={detailLoading}
-              >
-                Details
-              </button>
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+    <div data-testid="dataset-table">
+      <RecordTable
+        view={VIEWS.DatasetSummary}
+        rows={view.items}
+        labels={datasetLabels}
+        formatters={datasetFormatters}
+        rowKey={(row) => (row as DatasetSummary).data_version}
+      >
+        {#snippet actions(row)}
+          {@const item = row as DatasetSummary}
+          <button
+            data-testid="dataset-detail-open"
+            aria-label="Details"
+            title={`Details for ${item.name}`}
+            onclick={() => void open(item.data_version)}
+            disabled={detailLoading}
+          >
+            Details
+          </button>
+        {/snippet}
+      </RecordTable>
+    </div>
 
     {#if detailLoading}
       <div class="notice" role="status">Loading dataset detail…</div>
@@ -175,43 +220,14 @@
           <h3>Dataset detail</h3>
           <button onclick={closeDetail}>Close</button>
         </div>
-        <table>
-          <tbody>
-            <tr><th>Name</th><td>{selected.summary.name}</td></tr>
-            <tr><th>Data version</th><td class="mono">{selected.summary.data_version}</td></tr>
-            <tr><th>Object key</th><td class="mono">{selected.object_key}</td></tr>
-            <tr><th>SHA-256</th><td class="mono">{selected.sha256}</td></tr>
-            <tr><th>Candles</th><td>{selected.summary.candles}</td></tr>
-            <tr>
-              <th>Coverage</th>
-              <td class="mono">{utc(selected.summary.first_bar)} → {utc(selected.summary.last_bar)}</td>
-            </tr>
-            <tr><th>Bytes</th><td>{selected.summary.bytes}</td></tr>
-            <tr><th>Created</th><td class="mono">{selected.created_at}</td></tr>
-            <tr>
-              <th>Quality</th>
-              <td>
-                {#if selected.quality}
-                  {selected.quality.accepted}/{selected.quality.rows_read} accepted,
-                  {selected.quality.rejected} rejected
-                {:else}
-                  none
-                {/if}
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        {#if selected.quality && selected.quality.skipped.length > 0}
-          <h4>Skipped rows</h4>
-          <table data-testid="dataset-skipped">
-            <thead><tr><th>Line</th><th>Reason</th></tr></thead>
-            <tbody>
-              {#each selected.quality.skipped as row (row.line)}
-                <tr><td class="mono">{row.line}</td><td>{row.reason}</td></tr>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
+        <RecordDetail
+          view={VIEWS.DatasetRecord}
+          value={selected}
+          labels={detailLabels}
+          formatters={detailFormatters}
+          testIds={detailTestIds}
+        />
+        <RawJson value={selected} label="Raw dataset record" />
       </section>
     {/if}
   {/if}
@@ -221,10 +237,6 @@
   section {
     max-width: 70rem;
     gap: 0.8rem;
-  }
-
-  form {
-    flex-wrap: wrap;
   }
 
   .progress {

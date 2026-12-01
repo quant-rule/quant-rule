@@ -115,6 +115,14 @@ test("a valid config submits the chosen dataset and opens the run list", async (
   expect(submitted).toEqual({ data_version: DATA, config_id: "cfg_valid" });
 
   await page.getByLabel("Frozen model artifact").fill(DIGEST);
+  await expect(page.getByLabel("Frozen model artifact")).toHaveAttribute(
+    "data-field",
+    "model-artifact",
+  );
+  await expect(page.getByLabel("Frozen model artifact")).toHaveAttribute(
+    "data-value",
+    JSON.stringify(DIGEST),
+  );
   await page.getByRole("button", { name: "Submit valid/run.json" }).click();
   await expect
     .poll(() => submitted)
@@ -147,9 +155,23 @@ test("a config row opens its catalog record", async ({ page }) => {
 
   await page.goto("/");
   await page.getByRole("button", { name: /Configs/ }).click();
+
+  const row = page.getByTestId("config-table").locator('[data-field="config_id"]').first();
+  await expect(row).toHaveAttribute("data-value", JSON.stringify("cfg_valid"));
+
   await page.getByTestId("config-table").getByRole("button", { name: "Details" }).first().click();
-  await expect(page.getByTestId("config-detail")).toContainText("cfg_valid");
-  await expect(page.getByTestId("config-detail")).toContainText(DIGEST);
+  const detail = page.getByTestId("config-detail");
+  await expect(detail).toContainText("cfg_valid");
+  await expect(detail).toContainText(DIGEST);
+  await expect(detail.locator('[data-field="valid"]')).toHaveAttribute(
+    "data-value",
+    "true",
+  );
+  await expect(detail.locator('[data-field="config_hash"]')).toHaveAttribute(
+    "data-value",
+    JSON.stringify(DIGEST),
+  );
+  await expect(detail.getByText("Raw config record")).toBeVisible();
 });
 
 test("without a dataset every submit is disabled", async ({ page }) => {
