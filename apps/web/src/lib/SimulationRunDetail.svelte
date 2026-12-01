@@ -18,6 +18,7 @@
     openWindow,
     loadMarks,
     refreshRun,
+    removeMark,
     runOracle,
     setMarks,
     simulationRun,
@@ -49,9 +50,19 @@
   const human = $derived(countMarks(marks, "human"));
   const oracle = $derived(countMarks(marks, "oracle"));
   let origin = $state<"" | MarkOrigin>("");
+  let deleting = $state<string | null>(null);
 
   function applyOrigin(): void {
     void loadMarks(simId, origin === "" ? undefined : origin);
+  }
+
+  async function deleteHumanMark(markId: string, markOrigin: MarkOrigin): Promise<void> {
+    if (locked || markOrigin !== "human" || deleting !== null) {
+      return;
+    }
+    deleting = markId;
+    await removeMark(simId, markId);
+    deleting = null;
   }
 
   onMount(() => {
@@ -137,6 +148,42 @@
         {/if}
         {#if run.partition}
           <tr><th>Partition</th><td class="mono">{run.partition}</td></tr>
+        {/if}
+        {#if run.created_at}
+          <tr>
+            <th>Created (UTC)</th>
+            <td
+              class="mono"
+              data-field="created_at"
+              data-value={JSON.stringify(run.created_at)}
+            >{utc(run.created_at)}</td>
+          </tr>
+        {/if}
+        {#if run.counts}
+          <tr data-field="counts" data-value={JSON.stringify(run.counts)}>
+            <th>Windows</th>
+            <td data-field="counts.windows" data-value={JSON.stringify(run.counts.windows ?? null)}>
+              {run.counts.windows ?? "—"}
+            </td>
+          </tr>
+          <tr>
+            <th>Marked windows</th>
+            <td data-field="counts.marked_windows" data-value={JSON.stringify(run.counts.marked_windows ?? null)}>
+              {run.counts.marked_windows ?? "—"}
+            </td>
+          </tr>
+          <tr>
+            <th>Human marks</th>
+            <td data-field="counts.human_marks" data-value={JSON.stringify(run.counts.human_marks ?? null)}>
+              {run.counts.human_marks ?? "—"}
+            </td>
+          </tr>
+          <tr>
+            <th>Oracle marks</th>
+            <td data-field="counts.oracle_marks" data-value={JSON.stringify(run.counts.oracle_marks ?? null)}>
+              {run.counts.oracle_marks ?? "—"}
+            </td>
+          </tr>
         {/if}
       </tbody>
     </table>
@@ -224,7 +271,14 @@
       </label>
     </div>
 
-    <SimulationMarksTable marks={marks} loading={marksLoading} error={marksError} />
+    <SimulationMarksTable
+      marks={marks}
+      loading={marksLoading}
+      error={marksError}
+      {locked}
+      {deleting}
+      onDelete={(mark) => void deleteHumanMark(mark.mark_id, mark.origin)}
+    />
 
     <section class="review" data-testid="sim-review">
       <div class="row">

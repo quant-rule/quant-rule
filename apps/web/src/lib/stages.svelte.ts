@@ -125,7 +125,7 @@ export async function load(options: {
     const query = new URLSearchParams();
     if (options.kind !== undefined) query.set("kind", options.kind);
     if (options.status !== undefined) query.set("status", options.status);
-    query.set("limit", String(options.limit ?? 100));
+    query.set("limit", String(options.limit ?? 50));
     const items = await call<StageRunSummary[]>(`/stages/runs?${query.toString()}`);
     if (at !== generation) {
       return;

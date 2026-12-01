@@ -19,6 +19,7 @@
     create as runSignalCreate,
     load as loadSignals,
     select as selectSignal,
+    setLimit as setSignalLimit,
     signals,
   } from "./signals.svelte";
 
@@ -327,6 +328,26 @@
       signal-mode strategy pack. The list is metadata only; the download is the
       document.
     </p>
+
+    <div class="row filters">
+      <label>
+        <span class="muted small">Limit</span>
+        <input
+          type="number"
+          min="1"
+          max="200"
+          value={signalView.limit}
+          data-testid="signal-limit"
+          data-field="limit"
+          data-value={JSON.stringify(signalView.limit)}
+          aria-label="Signal limit"
+          class="mono"
+          onchange={(event) =>
+            setSignalLimit(Number((event.currentTarget as HTMLInputElement).value))}
+        />
+      </label>
+      <span class="muted small">The server default is 50; the shell sends `--limit`.</span>
+    </div>
 
     <form class="stack" onsubmit={(event) => void submitSignal(event)}>
       <div class="row">

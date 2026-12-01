@@ -97,6 +97,9 @@ export interface SimulationRun {
   created_at?: string;
 }
 
+/** The server's top-level check verdict; `underpowered` is not a failure. */
+export type SimulationVerdict = "underpowered" | "no_pattern" | "survives";
+
 /** The event study and its verdict; the field names match the check table. */
 export interface SimulationCheck {
   event: string;
@@ -114,6 +117,8 @@ export interface SimulationCheck {
   positive_half_years: number | null;
   passed: boolean;
   failures: string[];
+  /** The exact word the shell prints: `underpowered`, `no_pattern`, or `survives`. */
+  verdict: SimulationVerdict;
   sides?: {
     side: string;
     verdict: string;

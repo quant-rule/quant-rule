@@ -118,6 +118,7 @@ const CHECK: SimulationCheck = {
   positive_half_years: 4,
   passed: true,
   failures: [],
+  verdict: "survives",
   sides: [{ side: "long", verdict: "survives", filter: { atr_bucket: "ge1" } }],
 };
 
@@ -364,16 +365,37 @@ describe("postOracle", () => {
 });
 
 describe("postCheck", () => {
-  it("reads a direct check and its verdict", async () => {
+  it("reads a direct check and its exact verdict word", async () => {
     const seen = capture(200, CHECK);
     const check = await postCheck("sim");
     expect(seen[0]?.url).toBe("/api/v1/simulation/runs/sim/check");
     expect(check.passed).toBe(true);
+    expect(check.verdict).toBe("survives");
     expect(check.events).toBe(42);
   });
 
+  it("keeps an underpowered verdict distinct from a failed check", async () => {
+    capture(200, {
+      ...CHECK,
+      passed: false,
+      verdict: "underpowered",
+      failures: ["too_few_events"],
+    });
+    const check = await postCheck("sim");
+    expect(check.passed).toBe(false);
+    expect(check.verdict).toBe("underpowered");
+    expect(check.failures).toEqual(["too_few_events"]);
+  });
+
   it("accepts a wrapped check and refuses a missing verdict", async () => {
-    capture(200, { check: { ...CHECK, passed: false, failures: ["unstable"] } });
+    capture(200, {
+      check: {
+        ...CHECK,
+        passed: false,
+        verdict: "no_pattern",
+        failures: ["unstable"],
+      },
+    });
     const check = await postCheck("sim");
     expect(check.passed).toBe(false);
     expect(check.failures).toEqual(["unstable"]);

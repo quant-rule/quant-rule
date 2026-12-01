@@ -30,6 +30,21 @@
   function failureText(code: string): string {
     return FAILURE_TEXT[code] ?? code;
   }
+
+  /**
+   * An underpowered check is a warning, not a failure: the server has not yet
+   * collected enough events to judge the pattern. Only `no_pattern` is red.
+   */
+  function verdictBadge(verdict: string): string {
+    switch (verdict) {
+      case "survives":
+        return "ok";
+      case "underpowered":
+        return "warn";
+      default:
+        return "error";
+    }
+  }
 </script>
 
 <section class="check" data-testid="sim-check">
@@ -51,6 +66,24 @@
   {:else if view.checkBusy}
     <div class="notice" data-testid="sim-check-busy">Running the check…</div>
   {:else if view.checkResult}
+    <div class="row verdict" data-testid="sim-check-verdict-row">
+      <span
+        class="badge {verdictBadge(view.checkResult.verdict)}"
+        data-testid="sim-check-verdict"
+        data-field="verdict"
+        data-value={JSON.stringify(view.checkResult.verdict)}
+      >
+        {view.checkResult.verdict}
+      </span>
+      <span
+        class="muted small"
+        data-testid="sim-check-passed"
+        data-field="passed"
+        data-value={JSON.stringify(view.checkResult.passed)}
+      >
+        passed: {view.checkResult.passed ? "true" : "false"}
+      </span>
+    </div>
     <table data-testid="sim-check-table">
       <tbody>
         <tr><th>Event</th><td>{view.checkResult.event} ({view.checkResult.event_code})</td></tr>
@@ -91,16 +124,12 @@
         </tbody>
       </table>
     {/if}
-    <div
-      class="notice"
-      class:error={!view.checkResult.passed}
-      role="status"
-      data-testid="sim-check-verdict"
-    >
-      {view.checkResult.passed ? "passed" : "failed"}
-    </div>
     {#if view.checkResult.failures.length > 0}
-      <ul data-testid="sim-check-failures">
+      <ul
+        data-testid="sim-check-failures"
+        data-field="failures"
+        data-value={JSON.stringify(view.checkResult.failures)}
+      >
         {#each view.checkResult.failures as failure (failure)}
           <li>{failureText(failure)}</li>
         {/each}

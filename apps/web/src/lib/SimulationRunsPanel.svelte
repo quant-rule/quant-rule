@@ -28,7 +28,7 @@
   let formError = $state<string | null>(null);
   let scope = <string | null>(null);
   let status = $state<"" | import("./simulation").SimulationStatus>("");
-  let limit = $state(100);
+  let limit = $state(50);
   const states: import("./simulation").SimulationStatus[] = ["draft", "marking", "reviewed", "checked", "decided"];
 
   function applyFilters(): void {
@@ -132,7 +132,17 @@
       </label>
       <label>
         <span class="muted small">Limit</span>
-        <input bind:value={limit} type="number" min="1" max="200" onchange={applyFilters} aria-label="Simulation limit" class="mono" />
+        <input
+          bind:value={limit}
+          type="number"
+          min="1"
+          max="200"
+          onchange={applyFilters}
+          aria-label="Simulation limit"
+          class="mono"
+          data-field="limit"
+          data-value={JSON.stringify(limit)}
+        />
       </label>
     </div>
 
