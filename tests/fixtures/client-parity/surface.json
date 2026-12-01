@@ -870,7 +870,9 @@
       "name": "help",
       "options": [],
       "output": "plain text",
-      "routes": [],
+      "routes": [
+        "local"
+      ],
       "usage": "help [<command>|all|glossary|workflows]"
     },
     {
