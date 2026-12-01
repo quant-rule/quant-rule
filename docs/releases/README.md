@@ -88,14 +88,17 @@ historical heading and records the prepared version in a tag note.
 | `v1.6.1` | `f80d3d8b` | new 2026-11-28 (remediation and evidence closure) |
 | `v1.6.2` | `24f0e065` | new 2026-11-29 (signal replay and portfolio policy closure) |
 | `v1.6.3` | release merge | new 2026-11-29 (programme closure) |
+| `v1.7.0` | release merge | new 2026-12-01 (strict client parity) |
 
 The GitHub release pages follow the current tag names; published asset and image
 names keep their original build versions. The `v1.0.0` desktop release was built
 as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was
 reassigned to the 2026-11-16 release, and its digest is the stable reference.
 
-The current release tag is `v1.6.3` (2026-11-29), the programme closure; its
-note is [`v1.6.3`](2026-11-29/v1.6.3.md). The previous release is `v1.6.2`
+The current release tag is `v1.7.0` (2026-12-01), strict client parity; its
+note is [`v1.7.0`](2026-12-01/v1.7.0.md). The previous release is `v1.6.3`
+(2026-11-29), the programme closure; its note is
+[`v1.6.3`](2026-11-29/v1.6.3.md). The release before that is `v1.6.2`
 (2026-11-29), the signal replay and portfolio policy patch; its note is
 [`v1.6.2`](2026-11-29/v1.6.2.md). The release before that is `v1.6.1`
 (2026-11-28), the remediation and evidence closure; its note is
@@ -141,7 +144,8 @@ above; the checker fails when the two drift.
   "v1.6.0": "2026-11-26/v1.6.0.md",
   "v1.6.1": "2026-11-28/v1.6.1.md",
   "v1.6.2": "2026-11-29/v1.6.2.md",
-  "v1.6.3": "2026-11-29/v1.6.3.md"
+  "v1.6.3": "2026-11-29/v1.6.3.md",
+  "v1.7.0": "2026-12-01/v1.7.0.md"
 }
 ```
 <!-- current-tags:end -->
@@ -154,6 +158,7 @@ date. `v0.3.0` is the release commit itself and resolves to the same note.
 
 | Release | Tag | Notes |
 |---|---|---|
+| Strict client parity | `v1.7.0` | [`docs/releases/2026-12-01/v1.7.0.md`](2026-12-01/v1.7.0.md) |
 | Stage execution surface | `v1.3.0` | [`docs/releases/2026-11-17/v1.3.0.md`](2026-11-17/v1.3.0.md) |
 | Version alignment | `v1.2.0` | [`docs/releases/2026-11-16/v1.2.0.md`](2026-11-16/v1.2.0.md) |
 | 1.1.0 alignment | `v1.1.0` | [`docs/releases/2026-11-16/v1.1.0.md`](2026-11-16/v1.1.0.md) |

@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current; 67 commands (the last published command surface was v1.4.2; RA-009 adds the pack, signal, and lineage commands); the gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0), and the stage, research, operations, and research-artifact slices were added through #858 and RA-009
+- Status: Current in v1.7.0; 67 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -177,18 +177,17 @@ A command exists only when all five surfaces agree:
 
 | Surface | What it carries |
 |---|---|
-| `help.rs` | The name, usage, summary, output shape, and contract notes. |
-| README command table | The current command set and a one-line output description. |
-| Tutorial | At least one runnable invocation. |
-| Command registry table | The status, input, and output. |
-| Checker | A failing gate when any of the other four disagree. |
+| `contracts/client-surface.json` | The command, options, positionals, routes, views, errors, actions, browser binding, and help topics. |
+| `crates/quantrule-shell/src/command/generated.rs` | The shell command table, option/flag sets, help, and topics. |
+| `apps/web/src/lib/generated/contract.ts` and `screens.ts` | The browser command/field specs and the exhaustive screen binding. |
+| Generated docs | README, this registry, and the manual command table, all from the contract. |
+| Checker and conformance | `qr-governance contract check`, the command-surface checker, and the client conformance tests. |
 
-The checker reads the implemented commands from `help.rs`, the README table, the
-registry table above, and the fenced code blocks under `docs/tutorials/`. It
-fails when an implemented command is missing from any surface, when a README or
-registry row names a command `help.rs` does not have, when a tutorial invokes an
-unimplemented command, or when a `CommandHelp` entry has an empty usage,
-summary, or output contract.
+The checker reads the contract, the generated artifacts, the README table, the
+registry table, the manual, and the fenced code blocks under `docs/tutorials/`.
+It fails when a command is missing from any surface, when a row names a command
+the contract does not have, when a tutorial invokes an unimplemented command, or
+when a generated artifact is stale.
 
 ## 6. Qualification Engine boundary
 
@@ -215,11 +214,13 @@ The criteria contract is in
 A new command lands as one coherent change:
 
 1. Add the server capability and its contract route; the shell gains no engine.
-2. Add the `CommandHelp` entry with usage, summary, output, and notes.
-3. Add the README row and the tutorial invocation.
-4. Add the registry row.
-5. Add the printed-output test against the fixture server.
-6. Run `qr-governance check --checker command-surface` and the full gate.
+2. Add the command to `contracts/client-surface.json` with usage, options,
+   positionals, routes, views, errors, actions, browser binding, and notes.
+3. Run `qr-governance contract generate --write`; it emits the shell table,
+   browser contract, legacy surface, hash, and command docs.
+4. Add the shell handler (the enum is exhaustive) and the browser screen binding.
+5. Add the printed-output and conformance cases; run `qr-governance contract check`,
+   `qr-governance check --all`, and the full gate.
 
 A change to an existing command's meaning is not part of this checklist. It is a
 contract change reserved to the human.

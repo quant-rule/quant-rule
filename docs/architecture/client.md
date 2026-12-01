@@ -1,6 +1,6 @@
 # Web Client
 
-- Status: Current; product 1.6.2, current tag `v1.6.2`; approved 2026-11-12
+- Status: Current; product 1.7.0, current tag `v1.7.0`; approved 2026-11-12
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-11-12-05`](../adr/2026-11-12/05-svelte-only-web-client.md)
 - Claim type: Behaviour Claim
@@ -31,8 +31,7 @@ returns 404, and an `/api/*` path never falls back to the client.
 | History | `HistoryPanel.svelte` | Kind tabs, archived filter, archive, and typed-confirmation erase | "No run records." |
 | Help | `HelpPanel.svelte` | The 67 registered commands and the screen that reaches each use case | — |
 
-Every screen is owned by one component. The browser and the command shell reach one HTTP
-contract; the shared fixture and both parity tests enforce one browser control per command.
+Every screen is owned by one component. The browser and the command shell reach one HTTP contract; the generated contract, the explicit screen binding, and the conformance tests enforce one command source and one browser control per command.
 ## 2. Stores
 
 | Store | Holds | Polling |
