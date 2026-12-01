@@ -247,7 +247,7 @@ test("a profile switch clears runs and simulations before the new read", async (
   openGate();
   await expect(page.getByText("alpha premise")).toBeVisible();
 
-  await page.getByRole("button", { name: /Runs/ }).click();
+  await page.getByRole("button", { name: /Backtests/ }).click();
   await expect(page.getByRole("row", { name: /dddddddd/ })).toBeVisible();
   await expect(page.getByText(/cccccccc/)).toHaveCount(0);
 });
@@ -272,7 +272,7 @@ test("a profile switch clears and reloads stage rows", async ({ page }) => {
   await install(page, server);
   await page.goto("/");
 
-  await page.getByRole("button", { name: /Workbench/ }).click();
+  await page.getByRole("button", { name: /Diagnostics/ }).click();
   await page.getByRole("tab", { name: "Model" }).click();
   await expect(page.getByTestId("stage-table")).toContainText("111111");
 
@@ -305,7 +305,7 @@ test("disconnection clears the open run detail", async ({ page }) => {
   await install(page, server);
   await page.goto("/");
 
-  await page.getByRole("button", { name: /Runs/ }).click();
+  await page.getByRole("button", { name: /Backtests/ }).click();
   await page.getByRole("button", { name: `Open ${DEFAULT_RUN}` }).click();
   await expect(page.getByRole("heading", { name: "Run detail" })).toBeVisible();
 
@@ -313,7 +313,7 @@ test("disconnection clears the open run detail", async ({ page }) => {
   await page.getByRole("button", { name: /Connection/ }).click();
   await page.getByRole("button", { name: "Refresh" }).click();
 
-  await page.getByRole("button", { name: /Runs/ }).click();
+  await page.getByRole("button", { name: /Backtests/ }).click();
   await expect(page.getByText("Disconnected. The run list is not shown.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Run detail" })).toHaveCount(0);
   await expect(page.getByRole("row", { name: /cccccccc/ })).toHaveCount(0);

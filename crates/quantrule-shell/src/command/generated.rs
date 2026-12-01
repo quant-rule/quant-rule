@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:9ba68cbf0162f2f801759767fee17d36f947e756578e3f9118fe1b9016e2ebbf";
+pub const CONTRACT_HASH: &str = "sha256:a20f84235e79449b30b380d6249618a6637ab51528b2bb9a554f06631568dd3b";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -152,6 +152,41 @@ pub struct CommandHelp {
 /// Every command, in the order the shell lists it.
 #[rustfmt::skip]
 pub const COMMANDS: &[CommandSpec] = &[
+    CommandSpec {
+        id: "overview",
+        name: "overview",
+        usage: "overview",
+        summary: "Read the trader overview: active runs, recent results, pending decisions, baselines, and data freshness.",
+        output: "counts and the latest rows for each section",
+        notes: &["The overview is a server read model of existing records; it computes no metric and writes nothing.", "Runs, research, and baselines are newest first and capped at ten; datasets are newest last bar first and capped at five."],
+        family: "Overview",
+        options: &[],
+        positionals: &[],
+        ops: &[
+            OpSpec {
+                id: "overview",
+                method: "GET",
+                path: "/overview",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "Overview",
+        view: "Overview",
+        actions: &[],
+        errors: &["profile.not_found", "service.unavailable"],
+        browser: BrowserSpec {
+            section: "overview",
+            component: "OverviewPanel.svelte",
+            control: "Trader overview",
+            test_id: "overview",
+        },
+    },
     CommandSpec {
         id: "health",
         name: "health",
@@ -3687,10 +3722,10 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "help",
         name: "help",
-        usage: "help [<command>|all|glossary|workflows]",
+        usage: "help [<command>|all|groups|glossary|workflows]",
         summary: "Print the command map, one command contract, or a reference topic.",
         output: "plain text",
-        notes: &["help all prints every contract; help glossary and help workflows print static topics."],
+        notes: &["help all prints every contract; help groups lists the trader-first navigation groups; help glossary and help workflows print static topics."],
         family: "Shell",
         options: &[],
         positionals: &[
@@ -4587,6 +4622,7 @@ pub fn command(name: &str) -> Option<&'static CommandSpec> {
 #[rustfmt::skip]
 pub fn option_names(name: &str) -> &'static [&'static str] {
     match name {
+        "overview" => &[],
         "health" => &[],
         "dataset list" => &[],
         "dataset show" => &[],
@@ -4671,6 +4707,7 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
 #[rustfmt::skip]
 pub fn flag_names(name: &str) -> &'static [&'static str] {
     match name {
+        "overview" => &[],
         "health" => &[],
         "dataset list" => &[],
         "dataset show" => &[],

@@ -204,7 +204,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         ));
     }
     for tab in tabs {
-        let label = format!("Workbench — {tab}");
+        let label = format!("Diagnostics — {tab}");
         if !markdown::has_row(&gui, &label) {
             diagnostics.push(Diagnostic::path(
                 "manual",

@@ -94,6 +94,13 @@ impl DataClient for RecordingData {
         Box::pin(async { Ok(None) })
     }
 
+    fn dataset_summaries(
+        &self,
+        _profile: ProfileId,
+    ) -> BoxFuture<Result<Vec<quantrule_api::DatasetSummary>, ClientError>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+
     fn pack_bytes(
         &self,
         _profile: ProfileId,

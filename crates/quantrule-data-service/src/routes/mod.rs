@@ -32,7 +32,7 @@ pub(crate) use quantrule_runtime::http::{ApiFailure, failure, request_profile};
 use self::configs::{inspect_config, internal_config, list_configs, upload_config};
 use self::datasets::{
     archive_dataset, create_dataset, create_dataset_tolerant, erase_dataset, get_candles,
-    get_dataset, internal_dataset, internal_dataset_count, list_datasets,
+    get_dataset, internal_dataset, internal_dataset_count, internal_datasets, list_datasets,
 };
 use self::inspect::{get_ladder, inspect_candles, inspect_coverage, inspect_timeframes};
 use self::references::{
@@ -78,6 +78,7 @@ fn routes() -> Router<Arc<DataState>> {
         .route("/datasets/{version}/candles", get(get_candles))
         .route("/datasets/{version}/ladder/{timeframe}", get(get_ladder))
         .route("/internal/v1/configs/{config_id}", get(internal_config))
+        .route("/internal/v1/datasets", get(internal_datasets))
         .route("/internal/v1/datasets/{version}", get(internal_dataset))
         .route(
             "/internal/v1/datasets/{version}/references",

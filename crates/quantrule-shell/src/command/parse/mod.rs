@@ -281,6 +281,10 @@ fn parse_command(rest: &[String]) -> Result<Command, ParseError> {
         .split_first()
         .ok_or_else(|| ParseError::Usage(String::from("no command; type help")))?;
     match name.as_str() {
+        "overview" => {
+            let line = usage("overview");
+            no_arguments(args, line.as_str()).map(|()| Command::Overview)
+        }
         "health" => {
             let line = usage("health");
             no_arguments(args, line.as_str()).map(|()| Command::Health)
@@ -371,10 +375,14 @@ fn parse_help(args: &[String]) -> Result<HelpTopic, ParseError> {
             "all" => return Ok(HelpTopic::All),
             "glossary" => return Ok(HelpTopic::Glossary),
             "workflows" => return Ok(HelpTopic::Workflows),
+            "groups" => return Ok(HelpTopic::Groups),
             _ => {}
         }
     }
-    if matches!(args[0].as_str(), "all" | "glossary" | "workflows") {
+    if matches!(
+        args[0].as_str(),
+        "all" | "glossary" | "workflows" | "groups"
+    ) {
         return Err(ParseError::Usage(usage.to_owned()));
     }
     let name = args.join(" ");

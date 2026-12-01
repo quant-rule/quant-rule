@@ -597,6 +597,13 @@ impl DataClient for FailingData {
         self.inner.dataset_object(profile, data_version)
     }
 
+    fn dataset_summaries(
+        &self,
+        profile: ProfileId,
+    ) -> BoxFuture<Result<Vec<quantrule_api::DatasetSummary>, ClientError>> {
+        self.inner.dataset_summaries(profile)
+    }
+
     fn pack_bytes(
         &self,
         profile: ProfileId,

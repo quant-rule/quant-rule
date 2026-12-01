@@ -2,6 +2,22 @@
   "commands": [
     {
       "browser": {
+        "component": "OverviewPanel.svelte",
+        "control": "Trader overview",
+        "section": "overview",
+        "test_id": "overview"
+      },
+      "exceptions": [],
+      "name": "overview",
+      "options": [],
+      "output": "counts and the latest rows for each section",
+      "routes": [
+        "GET /overview"
+      ],
+      "usage": "overview"
+    },
+    {
+      "browser": {
         "component": "ConnectionPanel.svelte",
         "control": "Health report and service table",
         "section": "connection",
@@ -1020,7 +1036,7 @@
       "routes": [
         "local"
       ],
-      "usage": "help [<command>|all|glossary|workflows]"
+      "usage": "help [<command>|all|groups|glossary|workflows]"
     },
     {
       "browser": {

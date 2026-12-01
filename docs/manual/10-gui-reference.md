@@ -8,20 +8,36 @@ a Playwright test and the client-doc checker use them. The evidence badge column
 names what the screen must display; a screen that hides a diagnostic boundary is
 a defect.
 
+## Navigation groups
+
+| Group | Screens |
+|---|---|
+| Overview | Overview |
+| Data | Datasets, Inspect |
+| Design | Configs, Packs |
+| Backtest | Diagnostics |
+| Results | Backtests, Simulation |
+| Research | Research |
+| System | Connection, Profiles, Operations, History, Help |
+
+`overview` is the default landing screen. `help groups` prints the same grouping
+in the shell; every command remains reachable from its screen.
+
 | Screen / tab | Component | Shows | Controls and test ids | Evidence badge | Commands mirrored |
 |---|---|---|---|---|---|
 | Connection | `ConnectionPanel.svelte` | Gateway state, product, API, image digest, service health, token entry | Refresh; token input; Use token; Forget token; `health-report`; `version-report` | Connection badge: `connected`, `degraded`, `version mismatch`, `unreachable`, or `token required`; no evidence badge | `health`, `version` |
 | Profiles | `ProfilesPanel.svelte` | Profile list, counts, create | Refresh; `profile-table`; `profile-create` | `active` badge on the selected profile; no evidence badge | `profile list`, `profile create` |
-| Workbench | `WorkbenchPanel.svelte` | Data, Model, Strategy, Portfolio tabs | Tab buttons (role `tab`); no command test id | None; the container shows no evidence claim | — |
-| Workbench — Data | `DatasetsPanel.svelte` | Dataset table, upload with optional name, record detail, quality and skipped rows | Upload; name; Skip bad rows; `dataset-upload`; `dataset-table`; `dataset-detail-open`; `dataset-detail` | None; upload is diagnostic preparation | `dataset list`, `dataset show`, `dataset upload` |
-| Workbench — Model | `ModelStagePanel.svelte` | Model stage form, status/limit filters, stage table, detail with input, events, coverage, downloads | `stage-submit`; `stage-table`; `stage-detail`; `stage-events`; `stage-fetch`; `stage-cancel`; `stage-delete` | `Evidence: false` in the detail; the stage is diagnostic and never evidence | `stage run model`, `stage list`, `stage show`, `stage events`, `stage fetch`, `stage cancel`, `stage delete` |
-| Workbench — Strategy | `StrategyStagePanel.svelte` | Strategy stage form, status/limit filters, decisions with timeframe/open time/intent/evidence, explain, downloads | `strategy-submit`; `strategy-table`; `strategy-detail`; `strategy-decisions`; `strategy-explain`; `strategy-fetch`; `strategy-cancel`; `strategy-delete` | `diagnostic · not evidence`; `Evidence: false`; no P&L | `stage run strategy`, `stage list`, `stage show`, `stage explain`, `stage fetch`, `stage cancel`, `stage delete` |
-| Workbench — Portfolio | `PortfolioStagePanel.svelte` | Portfolio form, status/limit filters, input, metrics, execution and portfolio tables | `portfolio-submit`; `portfolio-table`; `portfolio-detail`; `portfolio-metrics`; `portfolio-summary`; `portfolio-execution-summary`; `portfolio-orders`; `portfolio-fills`; `portfolio-rejections`; `portfolio-fetch`; `portfolio-cancel`; `portfolio-delete` | `diagnostic · not evidence`; `Evidence: false`; P&L is diagnostic accounting | `stage run portfolio`, `stage list`, `stage show`, `stage fetch`, `stage cancel`, `stage delete` |
+| Overview | `OverviewPanel.svelte` | Counts and the latest active runs, recent results, pending decisions, baselines, and datasets | `overview`; `overview-active`; `overview-results`; `overview-decisions`; `overview-baselines`; `overview-data` | One server read model; no client aggregate | `overview` |
+| Diagnostics | `WorkbenchPanel.svelte` | Diagnostic stage tabs for data, model, strategy, and portfolio | `stage-table`; `stage-submit`; tab controls | `diagnostic · not evidence`; no P&L on the strategy and model stages | `stage run model`, `stage run strategy`, `stage run portfolio`, `stage list` |
+| Diagnostics — Data | `DatasetsPanel.svelte` | Dataset table, upload with optional name, record detail, quality and skipped rows | Upload; name; Skip bad rows; `dataset-upload`; `dataset-table`; `dataset-detail-open`; `dataset-detail` | None; upload is diagnostic preparation | `dataset list`, `dataset show`, `dataset upload` |
+| Diagnostics — Model | `ModelStagePanel.svelte` | Model stage form, status/limit filters, stage table, detail with input, events, coverage, downloads | `stage-submit`; `stage-table`; `stage-detail`; `stage-events`; `stage-fetch`; `stage-cancel`; `stage-delete` | `Evidence: false` in the detail; the stage is diagnostic and never evidence | `stage run model`, `stage list`, `stage show`, `stage events`, `stage fetch`, `stage cancel`, `stage delete` |
+| Diagnostics — Strategy | `StrategyStagePanel.svelte` | Strategy stage form, status/limit filters, decisions with timeframe/open time/intent/evidence, explain, downloads | `strategy-submit`; `strategy-table`; `strategy-detail`; `strategy-decisions`; `strategy-explain`; `strategy-fetch`; `strategy-cancel`; `strategy-delete` | `diagnostic · not evidence`; `Evidence: false`; no P&L | `stage run strategy`, `stage list`, `stage show`, `stage explain`, `stage fetch`, `stage cancel`, `stage delete` |
+| Diagnostics — Portfolio | `PortfolioStagePanel.svelte` | Portfolio form, status/limit filters, input, metrics, execution and portfolio tables | `portfolio-submit`; `portfolio-table`; `portfolio-detail`; `portfolio-metrics`; `portfolio-summary`; `portfolio-execution-summary`; `portfolio-orders`; `portfolio-fills`; `portfolio-rejections`; `portfolio-fetch`; `portfolio-cancel`; `portfolio-delete` | `diagnostic · not evidence`; `Evidence: false`; P&L is diagnostic accounting | `stage run portfolio`, `stage list`, `stage show`, `stage fetch`, `stage cancel`, `stage delete` |
 | Datasets | `DatasetsPanel.svelte` | Dataset table, upload with optional name, record detail and skipped rows | `dataset-table`; `dataset-detail`; `dataset-upload` | None; data identity and quality only | `dataset list`, `dataset show`, `dataset upload` |
 | Configs | `ConfigsPanel.svelte` | Config table, validity, parser message, submit, detail | `config-table`; `config-detail-open`; `config-detail`; `run-submit` | `valid` or `invalid` badge; a frozen model artifact is marked `diagnostic input` on the run detail | `config list`, `config show`, `run submit` |
 | Config upload | `ConfigsPanel.svelte` | Multi-file bundle upload; name and file map | `config-upload`; `config-upload-files` | Server validation, hash, and profile scope; no client path | `config upload` |
 | Config sections | `ConfigsPanel.svelte` | Run, data, model, execution, portfolio, strategy, and references with server paths redacted | `config-inspect-open`; `config-inspect`; `config-inspect-raw` | Full normalized sections, or a parser message | `config inspect` |
-| Runs | `RunsPanel.svelte` | Run rows, status/limit filters, cancel | `run-table`; `run-cancel`; open a run by its id | Run status badge: `queued`, `running`, `succeeded`, `failed`, `cancelled` | `run list`, `run cancel` |
+| Backtests | `RunsPanel.svelte` | Backtest rows, status/limit filters, cancel | `run-table`; `run-cancel`; open a run by its id | Run status badge: `queued`, `running`, `succeeded`, `failed`, `cancelled` | `run list`, `run cancel` |
 | Run detail | `RunDetail.svelte` | Stages, provenance, lineage references, frozen model artifact, digest, verified downloads including download-all | `run-status`; `run-lineage`; `run-verify`; `run-fetch`; `run-fetch-all` | Run status badge; `recorded references · not evidence` on lineage; `diagnostic input` badge on a frozen model artifact | `run status`, `run lineage`, `run fetch`, `verify` |
 | Run report | `RunReport.svelte` | Published portfolio metrics, monthly returns, availability note | `run-report-open`; `run-report`; `run-report-metrics`; `run-report-monthly`; `run-report-note` | `published metrics` or `unavailable`; the note explains a non-succeeded or metrics-less run | `run report` |
 | Run trades | `RunTrades.svelte` | Published closed trades, costs, and exit reasons | `run-trades-open`; `run-trades`; `run-trades-table`; `run-trades-limit`; `run-trades-note` | `closed trades` or `unavailable`; the note explains a non-succeeded or trades-less run | `run trades` |
@@ -34,7 +50,7 @@ a defect.
 | Simulation | `SimulationRunsPanel.svelte` | Simulation rows, status/limit filters, create form, retry | `simulation-table`; `simulation-create`; `simulation-refresh`; `simulation-retry`; `simulation-empty` | Simulation status badge; research plane, never evidence | `simulation list`, `simulation create` |
 | Simulation run | `SimulationRunDetail.svelte` | Meta, windows, chart, marks with origin filter, oracle, stored check, decision | `simulation-run`; `sim-back`; `sim-status`; `sim-run-meta`; `sim-windows`; `sim-window-<n>`; `sim-mark`; `sim-marks`; `sim-oracle`; `sim-review`; `sim-check`; `sim-decision`; `sim-lock` | Status badge; locking notice after a decision; never evidence | `simulation show`, `simulation windows`, `simulation mark`, `simulation marks`, `simulation oracle`, `simulation check`, `simulation decide`, `simulation series`, `simulation unmark`, `simulation check show` |
 | History | `HistoryPanel.svelte` | Five kind tabs, archived filter, archive, typed-confirmation erase | `history-table`; `history-tab-<kind>`; `history-include-archived`; `history-archive`; `history-erase`; `history-confirm-input`; `history-confirm-erase` | Active or archived state; a protected record refuses erase | `history list`, `history archive`, `history erase` |
-| Help | `HelpPanel.svelte` | Every command with usage, options, output, and the screen that reaches it | `help-table`; open-by-id | `75 commands` badge; no evidence badge | `help` |
+| Help | `HelpPanel.svelte` | Every command with usage, options, output, and the screen that reaches it | `help-table`; open-by-id | `76 commands` badge; no evidence badge | `help` |
 
 ## Reference lookups
 

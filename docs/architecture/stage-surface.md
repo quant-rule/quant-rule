@@ -64,7 +64,7 @@ provenance; an unknown or non-strategy artifact returns `stage.not_found`, and a
 The gateway proxies `/stages/*`, `/research/*`, and `/operations` with the same profile header, bearer token, path allowlist, and error envelope; it never reaches an engine.
 ## 4. Command surface
 
-The current 75 commands are in [`command-surface.md`](command-surface.md); pack,
+The current 76 commands are in [`command-surface.md`](command-surface.md); pack,
 signal and lineage are in [`research-artifacts.md`](research-artifacts.md). The
 model, strategy and portfolio stage commands (`stage run model`, `stage list`,
 `stage show`, `stage events`, `stage fetch`, `stage cancel`, `stage delete`,

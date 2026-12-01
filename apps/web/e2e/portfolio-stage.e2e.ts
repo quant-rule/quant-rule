@@ -157,7 +157,7 @@ async function mockPortfolio(page: Page): Promise<void> {
 test("submits, reads the published bundles, and downloads a nested artifact", async ({ page }) => {
   await mockPortfolio(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Workbench/ }).click();
+  await page.getByRole("button", { name: /Diagnostics/ }).click();
   await page.getByRole("tab", { name: "Portfolio" }).click();
 
   await expect(page.getByText(/P&L is not evidence/)).toBeVisible();
@@ -193,7 +193,7 @@ test("submits, reads the published bundles, and downloads a nested artifact", as
 test("a strategy stage does not leak into the portfolio tab", async ({ page }) => {
   await mockPortfolio(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Workbench/ }).click();
+  await page.getByRole("button", { name: /Diagnostics/ }).click();
   await page.getByRole("tab", { name: "Strategy" }).click();
   await page.getByRole("button", { name: `Open ${STRATEGY_STAGE}` }).click();
   await page.getByRole("tab", { name: "Portfolio" }).click();

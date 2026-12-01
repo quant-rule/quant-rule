@@ -220,6 +220,25 @@ pub(super) async fn internal_dataset(
     }))
 }
 
+/// Every dataset a profile holds, as another service consumes the list.
+pub(super) async fn internal_datasets(
+    State(state): State<Arc<DataState>>,
+    headers: HeaderMap,
+) -> Result<Json<Vec<DatasetSummary>>, ApiFailure> {
+    let profile = request_profile(&headers)?;
+    let catalog = state
+        .catalog
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::Internal, "no dataset catalog is configured"))?;
+    let records = catalog
+        .list(profile)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    Ok(Json(
+        records.into_iter().map(|record| record.summary).collect(),
+    ))
+}
+
 pub(super) async fn internal_dataset_count(
     State(state): State<Arc<DataState>>,
     headers: HeaderMap,

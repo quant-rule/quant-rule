@@ -293,7 +293,7 @@ async function openDetail(
   });
   await mockDetail(page, status, artifactBody, lineage, recordActions);
   await page.goto("/");
-  await page.getByRole("button", { name: /Runs/ }).click();
+  await page.getByRole("button", { name: /Backtests/ }).click();
   await page.getByRole("button", { name: `Open ${RUN}` }).click();
   await expect(page.getByRole("heading", { name: "Run detail" })).toBeVisible();
 }

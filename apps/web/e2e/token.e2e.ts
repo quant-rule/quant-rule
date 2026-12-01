@@ -23,7 +23,7 @@ test("a gated API shows token required, not a stale connected state", async ({
   page,
 }) => {
   await installFixture(page, { token: TOKEN });
-  await page.goto("/");
+  await page.goto("/#/connection");
 
   await expect(page.getByText("token required", { exact: true })).toBeVisible();
   await expect(page.locator(".notice.error")).toContainText("bearer token");
@@ -33,7 +33,7 @@ test("a gated API shows token required, not a stale connected state", async ({
 test("entering the token connects and sends the header", async ({ page }) => {
   const authorization = watchAuthorization(page);
   await installFixture(page, { token: TOKEN });
-  await page.goto("/");
+  await page.goto("/#/connection");
   await expect(page.getByText("token required", { exact: true })).toBeVisible();
 
   await enterToken(page, TOKEN);
@@ -43,7 +43,7 @@ test("entering the token connects and sends the header", async ({ page }) => {
 
 test("the stored token survives a reload", async ({ page }) => {
   await installFixture(page, { token: TOKEN });
-  await page.goto("/");
+  await page.goto("/#/connection");
   await enterToken(page, TOKEN);
   await expect(page.getByText("connected", { exact: true })).toBeVisible();
 
@@ -58,7 +58,7 @@ test("forgetting the token returns to token required", async ({ page }) => {
     ["quantrule.token", TOKEN],
   );
   await installFixture(page, { token: TOKEN });
-  await page.goto("/");
+  await page.goto("/#/connection");
   await expect(page.getByText("connected", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Forget token" }).click();
@@ -73,7 +73,7 @@ test("the token never enters the URL, the page text, or a cookie", async ({
   const urls: string[] = [];
   page.on("request", (request) => urls.push(request.url()));
   await installFixture(page, { token: TOKEN });
-  await page.goto("/");
+  await page.goto("/#/connection");
   await enterToken(page, TOKEN);
   await expect(page.getByText("connected", { exact: true })).toBeVisible();
 
@@ -91,7 +91,7 @@ test("a wrong token stays token required without echoing the value", async ({
   page,
 }) => {
   await installFixture(page, { token: TOKEN });
-  await page.goto("/");
+  await page.goto("/#/connection");
   await enterToken(page, "wrong-token");
 
   await expect(page.getByText("token required", { exact: true })).toBeVisible();

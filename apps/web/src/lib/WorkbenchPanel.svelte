@@ -33,7 +33,7 @@
 </script>
 
 <section class="stack">
-  <div class="row" role="tablist" aria-label="Workbench tabs">
+  <div class="row" role="tablist" aria-label="Diagnostic stage tabs">
     <button
       role="tab"
       aria-selected={tab === "data"}

@@ -148,7 +148,7 @@ test("a valid config submits the chosen dataset and opens the run list", async (
     });
 
   await page.getByRole("button", { name: "View runs" }).click();
-  await expect(page.getByRole("heading", { name: "Runs", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Backtests", level: 1 })).toBeVisible();
   await expect(page.getByText("No runs. Submit one from Configs.")).toBeVisible();
 });
 

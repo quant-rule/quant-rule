@@ -12,6 +12,7 @@ mod dispatch;
 #[allow(dead_code)]
 mod generated;
 pub(crate) mod help;
+mod overview_commands;
 mod parse;
 mod research_commands;
 pub(crate) mod stage;

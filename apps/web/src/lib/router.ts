@@ -8,9 +8,9 @@ export interface Route {
   id: string | null;
 }
 
-const DEFAULT_SECTION: Section = "connection";
+const DEFAULT_SECTION: Section = "overview";
 
-/** Parse one hash value; a section id outside the table falls back to Connection. */
+/** Parse one hash value; a section id outside the table falls back to Overview. */
 export function parseHash(hashValue: string): Route {
   const hash = hashValue.replace(/^#\/?/, "");
   const [rawSection, rawId] = hash.split("/");

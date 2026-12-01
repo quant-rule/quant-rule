@@ -6,7 +6,6 @@
 - Claim type: Behaviour Claim
 
 The client is a Svelte 5 single-page application served by the gateway at the same origin as the API; it holds no domain logic and no source of truth.
-
 The gateway serves the built assets from `QR_STATIC_DIR`. A path outside that
 root is refused, an unknown page falls back to `index.html`, an `/assets/` path
 returns 404, and an `/api/*` path never falls back to the client.
@@ -15,12 +14,13 @@ returns 404, and an `/api/*` path never falls back to the client.
 
 | Screen | Component | Shows | Empty state |
 |---|---|---|---|
+| Overview | `OverviewPanel.svelte` | Counts and the latest active runs, recent results, pending decisions, baselines, and datasets from one server read model | "No queued or running backtests." |
 | Connection | `ConnectionPanel.svelte` | Gateway state, version, image digest, service health, bearer token | `unreachable` or `token required` with a retry |
 | Profiles | `ProfilesPanel.svelte` | Profile list, counts, create; the top-bar `ProfileSwitcher.svelte` selects the active profile | "No profiles. Create one." |
-| Workbench | `WorkbenchPanel.svelte` | Data, Model, Strategy, and Portfolio tabs; the tabs render `DatasetsPanel.svelte`, `ModelStagePanel.svelte`, `StrategyStagePanel.svelte`, and `PortfolioStagePanel.svelte` | "No stage runs. Submit a model stage above." |
+| Diagnostics | `WorkbenchPanel.svelte` | Diagnostic stage tabs: Data, Model, Strategy, and Portfolio; the tabs render `DatasetsPanel.svelte`, `ModelStagePanel.svelte`, `StrategyStagePanel.svelte`, and `PortfolioStagePanel.svelte` | "No stage runs. Submit a model stage above." |
 | Datasets | `DatasetsPanel.svelte` | `data_version`, candles, first and last bar, upload, record detail with object key, hash, quality, and created time | "No datasets. Upload a CSV." |
 | Configs | `ConfigsPanel.svelte` | Name, origin (repo or uploaded), validity, parser message, optional frozen model artifact, submit, record detail with config id and hash | "No configs on the server." |
-| Runs | `RunsPanel.svelte` | Status, id, config, data version, submitted, duration, cancel | "No runs. Submit one from Configs." |
+| Backtests | `RunsPanel.svelte` | Backtest status, id, config, data version, submitted, duration, cancel | "No runs. Submit one from Configs." |
 | Run detail | `RunDetail.svelte` | Stages, provenance, lineage references, the frozen model artifact input, canonical digest with Verify, artifacts with verified download | Only for a known run |
 | Run report | `RunReport.svelte` | Published portfolio metrics and monthly returns; the run detail also owns the Trades and Equity tabs (`RunTrades.svelte`, `RunEquity.svelte`), and a succeeded run is readable without a download | Only for a known run |
 | Packs | `PacksPanel.svelte` | Packs and Signals tabs: pack list/filter/create/validate/freeze/retire/download, signal metadata/create/download, and the v2 create gap | "No packs. Register one above." / "No signals. Create one above." |
@@ -30,7 +30,7 @@ returns 404, and an `/api/*` path never falls back to the client.
 | Simulation | `SimulationRunsPanel.svelte` | `sim_id`, premise, bundle, windows, marked/unmarked, status | "No simulation runs." |
 | Simulation run | `SimulationRunDetail.svelte` | Run state and requests from `simulationRun.svelte.ts`; window navigator, chart, review, and the marks, check, and decision panels | Only for a known run |
 | History | `HistoryPanel.svelte` | Kind tabs, archived filter, archive, and typed-confirmation erase | "No run records." |
-| Help | `HelpPanel.svelte` | The 75 registered commands and the screen that reaches each use case | — |
+| Help | `HelpPanel.svelte` | The 76 registered commands and the screen that reaches each use case | — |
 
 Every screen is owned by one component. The browser and the command shell reach one HTTP contract; the generated contract, the explicit screen binding, and the conformance tests enforce one command source and one browser control per command.
 ## 2. Stores
