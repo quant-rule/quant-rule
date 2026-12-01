@@ -7,6 +7,13 @@ const DIGEST = "sha256:" + "a".repeat(64);
 const RUN_ID = "sha256:" + "b".repeat(64);
 const DATA = "sha256:" + "c".repeat(64);
 
+function actions(status: RunState): string[] {
+  if (status === "queued" || status === "running") {
+    return ["cancel"];
+  }
+  return status === "succeeded" ? ["fetch"] : [];
+}
+
 function run(status: RunState) {
   return {
     run_id: RUN_ID,
@@ -15,6 +22,7 @@ function run(status: RunState) {
     data_version: DATA,
     submitted_at: "2026-11-13T12:00:00Z",
     elapsed_ms: null,
+    allowed_actions: actions(status),
   };
 }
 
@@ -176,4 +184,21 @@ test("filters the run list server-side", async ({ page }) => {
   await page.getByLabel("Run limit").fill("20");
   await page.getByLabel("Run limit").press("Tab");
   await expect.poll(() => queries.at(-1)?.get("limit")).toBe("20");
+});
+
+test("a running row without the cancel action shows no cancel control", async ({ page }) => {
+  await page.route("**/api/v1/**", async (route) => {
+    if (await shell(route)) {
+      return;
+    }
+    const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
+    if (path === "/runs") {
+      return route.fulfill({ json: [{ ...run("running"), allowed_actions: [] }] });
+    }
+    return route.fulfill({ status: 500, json: {} });
+  });
+
+  await openRuns(page);
+  await expect(page.getByTestId("run-table").getByText("running", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("run-cancel")).toHaveCount(0);
 });

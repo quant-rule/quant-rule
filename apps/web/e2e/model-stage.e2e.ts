@@ -17,7 +17,14 @@ const REPORT =
 const EVENTS_SHA = "sha256:" + createHash("sha256").update(EVENTS).digest("hex");
 const REPORT_SHA = "sha256:" + createHash("sha256").update(REPORT).digest("hex");
 
-function list(state: string) {
+function actions(state: string, kind: "summary" | "detail" = "summary"): string[] {
+  if (state === "queued" || state === "running") {
+    return kind === "detail" ? ["cancel", "delete"] : ["cancel"];
+  }
+  return state === "succeeded" ? ["fetch", "delete"] : [];
+}
+
+function list(state: string, actionsOverride?: string[]) {
   return [
     {
       stage_run_id: STAGE,
@@ -27,11 +34,12 @@ function list(state: string) {
       submitted_at: "2026-11-17T00:00:00Z",
       artifact_id: state === "succeeded" ? ARTIFACT : null,
       evidence: false,
+      allowed_actions: actionsOverride ?? actions(state),
     },
   ];
 }
 
-function detail(state: string) {
+function detail(state: string, actionsOverride?: string[]) {
   return {
     stage_run_id: STAGE,
     kind: "model",
@@ -67,6 +75,7 @@ function detail(state: string) {
     error: null,
     attempts: 1,
     evidence: false,
+    allowed_actions: actionsOverride ?? actions(state, "detail"),
   };
 }
 
@@ -103,6 +112,7 @@ async function shell(route: Route): Promise<boolean> {
 async function mockStage(
   page: Page,
   state: string,
+  detailActions?: string[],
 ): Promise<{ deleted: () => boolean; queries: () => URLSearchParams[] }> {
   let deleted = false;
   let currentState = state;
@@ -116,7 +126,7 @@ async function mockStage(
     const path = decodeURIComponent(url.pathname).replace("/api/v1", "");
     if (path === "/stages/runs" && request.method() === "GET") {
       queries.push(url.searchParams);
-      return route.fulfill({ json: deleted ? [] : list(currentState) });
+      return route.fulfill({ json: deleted ? [] : list(currentState, detailActions) });
     }
     if (path === "/stages/model/runs" && request.method() === "POST") {
       return route.fulfill({
@@ -147,7 +157,7 @@ async function mockStage(
       });
     }
     if (path === `/stages/runs/${STAGE}` && request.method() === "GET") {
-      return route.fulfill({ json: detail(currentState) });
+      return route.fulfill({ json: detail(currentState, detailActions) });
     }
     return route.fulfill({ status: 500, json: {} });
   });
@@ -184,6 +194,11 @@ test("submits, inspects, downloads, and deletes a model stage", async ({ page })
   await expect(page.getByText("2 event(s) at 5m.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Coverage", exact: true })).toBeVisible();
   await expect(page.getByTestId("stage-detail")).toContainText("1.0000");
+  await expect(page.locator('[data-field="coverage.0.coverage_share"]')).toHaveAttribute(
+    "data-value",
+    "1",
+  );
+  await expect(page.getByTestId("stage-events-raw")).toBeVisible();
 
   const pending = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download events.csv" }).click();
@@ -202,4 +217,30 @@ test("cancels a running stage", async ({ page }) => {
   await page.getByRole("button", { name: `Open ${STAGE}` }).click();
   await page.getByTestId("stage-cancel").click();
   await expect(page.getByTestId("stage-detail")).toContainText("cancelled");
+});
+
+test("filters the stage list with the generated stage.list options", async ({ page }) => {
+  const stage = await mockStage(page, "succeeded");
+  await openWorkbench(page);
+  await expect.poll(() => stage.queries().at(-1)?.get("limit")).toBe("50");
+  await expect.poll(() => stage.queries().at(-1)?.get("kind")).toBe("model");
+
+  await page.getByLabel("Stage status").selectOption("failed");
+  await expect.poll(() => stage.queries().at(-1)?.get("status")).toBe("failed");
+
+  await page.getByLabel("Stage limit").fill("20");
+  await page.getByLabel("Stage limit").press("Tab");
+  await expect.poll(() => stage.queries().at(-1)?.get("limit")).toBe("20");
+});
+
+test("withholds the fetch control when allowed_actions does not name it", async ({ page }) => {
+  await mockStage(page, "succeeded", ["delete"]);
+  await openWorkbench(page);
+  await page.getByRole("button", { name: `Open ${STAGE}` }).click();
+
+  const detail = page.getByTestId("stage-detail");
+  await expect(detail).toBeVisible();
+  await expect(page.getByTestId("stage-delete").getByRole("button")).toBeEnabled();
+  await expect(page.getByTestId("stage-cancel")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Download events.csv" })).toHaveCount(0);
 });

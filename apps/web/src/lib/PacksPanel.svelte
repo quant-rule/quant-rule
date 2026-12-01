@@ -1,19 +1,41 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { errorText } from "./api";
-  import { recordId } from "./router.svelte";
+  import ActionButton from "./ActionButton.svelte";
   import { saveArtifact } from "./artifacts";
-  import { downloadPack, type PackRecord, type PackState } from "./packs";
+  import { optionLimit, optionText } from "./commandFilters";
+  import { VIEWS } from "./generated/contract";
+  import OptionForm from "./OptionForm.svelte";
+  import OptionsBar from "./OptionsBar.svelte";
   import {
-    PACK_KINDS,
-    PACK_STATES,
+    complete,
+    effectiveValues,
+    formFields,
+    formPayload,
+    initialValues,
+    type FormValues,
+  } from "./optionForm";
+  import {
+    downloadPack,
+    type PackKind,
+    type PackRecord,
+    type PackState,
+    type PackSummary,
+  } from "./packs";
+  import {
     create as registerPack,
     load as loadPacks,
     packs,
     select as selectPack,
     transition as transitionPack,
   } from "./packs.svelte";
+  import RawJson from "./RawJson.svelte";
+  import RecordDetail from "./RecordDetail.svelte";
+  import RecordTable from "./RecordTable.svelte";
+  import type { Formatters, Labels } from "./recordView";
+  import { recordId } from "./router.svelte";
   import { bytes, shortId, submitted } from "./runs";
+  import { requireCommand } from "./screens";
   import { downloadSignal } from "./signals";
   import {
     create as runSignalCreate,
@@ -24,44 +46,153 @@
   } from "./signals.svelte";
 
   type Tab = "packs" | "signals";
-
-  let tab = $state<Tab>("packs");
-  let kind = $state<"" | (typeof PACK_KINDS)[number]>("");
-  let packState = $state<"" | PackState>("");
-  let modelArtifactId = $state("");
-  let dataVersion = $state("");
-  let configId = $state("");
-  let strategyPackId = $state("");
-  let downloading = $state<string | null>(null);
-  let saved = $state<string | null>(null);
-  let downloadError = $state<string | null>(null);
-  let signalId = $state("");
+  type PackRecordRow = PackRecord & { allowed_actions?: readonly string[] };
 
   const packView = $derived(packs());
   const signalView = $derived(signals());
+  const packListSpec = requireCommand("pack.list");
+  const signalListSpec = requireCommand("signal.list");
+  const signalCreateSpec = requireCommand("signal.create");
+  const signalCreateFields = $derived(
+    formFields(signalCreateSpec, ["model-artifact", "data-version", "config"]),
+  );
+  const signalCreateDefaults = $derived(initialValues(signalCreateFields));
   const frozenPacks = $derived(
     packView.items.filter(
       (item) => item.kind === "strategy" && item.state === "frozen",
     ),
   );
   const selectedPack = $derived(
-    packView.detail?.summary.pack_id === packView.selected
-      ? packView.detail
-      : null,
+    packView.detail as PackRecordRow | null,
   );
   const selectedSignal = $derived(
     signalView.detail?.summary.artifact_id === signalView.selected
       ? signalView.detail
       : null,
   );
+
+  let tab = $state<Tab>("packs");
+  let packFilters = $state<FormValues>({});
+  let signalFilters = $state<FormValues>({});
+  let signalValues = $state<FormValues>({});
+  let strategyPackId = $state("");
+  let downloadedFile = $state<string | null>(null);
+  let downloading = $state<string | null>(null);
+  let saved = $state<string | null>(null);
+  let downloadError = $state<string | null>(null);
+  let signalId = $state("");
+
+  const signalCurrent = $derived(
+    effectiveValues(signalCreateFields, signalValues, signalCreateDefaults),
+  );
   const canCreateSignal = $derived(
     !signalView.unavailable &&
       !signalView.creating &&
-      modelArtifactId.trim() !== "" &&
-      dataVersion.trim() !== "" &&
-      configId.trim() !== "" &&
-      strategyPackId !== "",
+      strategyPackId !== "" &&
+      complete(signalCreateFields, signalCurrent),
   );
+
+  const packLabels: Labels = {
+    pack_id: "Pack",
+    kind: "Kind",
+    state: "State",
+    name: "Name",
+    version: "Version",
+    owner: "Owner",
+    bytes: "Bytes",
+    created_at: "Created (UTC)",
+    validated_at: "Validated (UTC)",
+    frozen_at: "Frozen (UTC)",
+    retired_at: "Retired (UTC)",
+    allowed_actions: "Allowed actions",
+  };
+
+  const packFormatters: Formatters = {
+    pack_id: (value) => shortId(String(value)),
+    bytes: (value) => bytes(Number(value)),
+    created_at: (value) => submitted(String(value)),
+    validated_at: (value) =>
+      value === null || value === undefined ? "none" : submitted(String(value)),
+    frozen_at: (value) =>
+      value === null || value === undefined ? "none" : submitted(String(value)),
+    retired_at: (value) =>
+      value === null || value === undefined ? "none" : submitted(String(value)),
+  };
+
+  const packDetailLabels: Labels = {
+    summary: "Summary",
+    "summary.pack_id": "Pack id",
+    "summary.kind": "Kind",
+    "summary.state": "State",
+    "summary.name": "Name",
+    "summary.version": "Version",
+    "summary.owner": "Owner",
+    "summary.bytes": "Bytes",
+    "summary.created_at": "Created (UTC)",
+    "summary.validated_at": "Validated (UTC)",
+    "summary.frozen_at": "Frozen (UTC)",
+    "summary.retired_at": "Retired (UTC)",
+    "summary.allowed_actions": "Allowed actions",
+    object_key: "Object key",
+    sha256: "SHA-256",
+    validations: "Validations",
+    validator: "Validator",
+    valid: "Valid",
+    message: "Message",
+    created_at: "Created (UTC)",
+    events: "Lifecycle events",
+    from: "From",
+    to: "To",
+    action: "Action",
+    reason: "Reason",
+    allowed_actions: "Allowed actions",
+  };
+
+  const packDetailFormatters: Formatters = {
+    "summary.pack_id": (value) => String(value),
+    "summary.bytes": (value) => bytes(Number(value)),
+    "summary.created_at": (value) => submitted(String(value)),
+    "summary.validated_at": (value) =>
+      value === null || value === undefined ? "none" : submitted(String(value)),
+    "summary.frozen_at": (value) =>
+      value === null || value === undefined ? "none" : submitted(String(value)),
+    "summary.retired_at": (value) =>
+      value === null || value === undefined ? "none" : submitted(String(value)),
+    valid: (value) => (value === true ? "yes" : "no"),
+    message: (value) => (value === null || value === undefined ? "none" : String(value)),
+    reason: (value) => (value === null || value === undefined ? "none" : String(value)),
+    from: (value) => (value === null || value === undefined ? "—" : String(value)),
+    created_at: (value) => submitted(String(value)),
+  };
+
+  const signalLabels: Labels = {
+    artifact_id: "Signal",
+    kind: "Kind",
+    bytes: "Bytes",
+    created_at: "Created (UTC)",
+  };
+
+  const signalFormatters: Formatters = {
+    artifact_id: (value) => shortId(String(value)),
+    bytes: (value) => bytes(Number(value)),
+    created_at: (value) => submitted(String(value)),
+  };
+
+  const signalDetailLabels: Labels = {
+    summary: "Summary",
+    "summary.artifact_id": "Signal id",
+    "summary.kind": "Kind",
+    "summary.bytes": "Bytes",
+    "summary.created_at": "Created (UTC)",
+    object_key: "Object key",
+    sha256: "SHA-256",
+  };
+
+  const signalDetailFormatters: Formatters = {
+    "summary.artifact_id": (value) => String(value),
+    "summary.bytes": (value) => bytes(Number(value)),
+    "summary.created_at": (value) => submitted(String(value)),
+  };
 
   onMount(() => {
     const id = recordId();
@@ -70,11 +201,25 @@
     void loadSignals();
   });
 
-  async function filterPacks(): Promise<void> {
+  function packKind(values: FormValues): PackKind | undefined {
+    return optionText(packListSpec, values, "kind") as PackKind | undefined;
+  }
+
+  function packState(values: FormValues): PackState | undefined {
+    return optionText(packListSpec, values, "state") as PackState | undefined;
+  }
+
+  async function filterPacks(values: FormValues = packFilters): Promise<void> {
+    const kind = packKind(values);
+    const state = packState(values);
     await loadPacks({
-      ...(kind === "" ? {} : { kind }),
-      ...(packState === "" ? {} : { state: packState }),
+      ...(kind === undefined ? {} : { kind }),
+      ...(state === undefined ? {} : { state }),
     });
+  }
+
+  function applySignalLimit(values: FormValues): void {
+    setSignalLimit(optionLimit(signalListSpec, values));
   }
 
   async function uploadPack(event: Event): Promise<void> {
@@ -83,11 +228,13 @@
     if (file === undefined) {
       return;
     }
+    downloadedFile = file.name;
     await registerPack(file);
     input.value = "";
+    downloadedFile = null;
   }
 
-  async function downloadSelectedPack(record: PackRecord): Promise<void> {
+  async function downloadSelectedPack(record: PackRecordRow): Promise<void> {
     downloading = record.summary.pack_id;
     downloadError = null;
     saved = null;
@@ -123,12 +270,25 @@
     }
   }
 
-  async function submitSignal(event: SubmitEvent): Promise<void> {
-    event.preventDefault();
+  async function submitSignal(): Promise<void> {
+    if (!canCreateSignal) {
+      return;
+    }
+    const payload = formPayload(signalCreateFields, signalCurrent);
+    const modelArtifact = payload.options["model-artifact"];
+    const dataVersion = payload.options["data-version"];
+    const config = payload.options.config;
+    if (
+      typeof modelArtifact !== "string" ||
+      typeof dataVersion !== "string" ||
+      typeof config !== "string"
+    ) {
+      return;
+    }
     await runSignalCreate({
-      model_artifact_id: modelArtifactId.trim(),
+      model_artifact_id: modelArtifact.trim(),
       data_version: dataVersion.trim(),
-      config_id: configId.trim(),
+      config_id: config.trim(),
       strategy_pack_id: strategyPackId,
     });
   }
@@ -167,26 +327,21 @@
     </p>
 
     <div class="row">
-      <label>
-        Kind
-        <select bind:value={kind} onchange={() => void filterPacks()}>
-          <option value="">all</option>
-          {#each PACK_KINDS as option (option)}<option value={option}>{option}</option>{/each}
-        </select>
-      </label>
-      <label>
-        State
-        <select bind:value={packState} onchange={() => void filterPacks()}>
-          <option value="">all</option>
-          {#each PACK_STATES as option (option)}<option value={option}>{option}</option>{/each}
-        </select>
-      </label>
+      <OptionsBar
+        command={packListSpec}
+        bind:values={packFilters}
+        busy={packView.loading}
+        prefix="Pack"
+        onChange={(values) => void filterPacks(values)}
+      />
       <label class="create">
         <span>Register pack</span>
         <input
           type="file"
           accept="application/json,.json"
           data-testid="pack-create"
+          data-field="pack.json"
+          data-value={JSON.stringify(downloadedFile)}
           onchange={(event) => void uploadPack(event)}
           disabled={packView.acting !== null}
         />
@@ -209,32 +364,26 @@
     {:else if packView.items.length === 0}
       <div class="notice">No packs. Register one above.</div>
     {:else}
-      <table data-testid="packs-table" aria-busy={packView.loading}>
-        <thead>
-          <tr>
-            <th>Pack</th><th>Kind</th><th>State</th><th>Name</th><th>Version</th>
-            <th>Owner</th><th>Bytes</th><th>Created (UTC)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each packView.items as item (item.pack_id)}
-            <tr>
-              <td>
-                <button class="link" onclick={() => void selectPack(item.pack_id)} aria-label={`Open pack ${item.pack_id}`}>
-                  {shortId(item.pack_id)}
-                </button>
-              </td>
-              <td>{item.kind}</td>
-              <td><span class="badge">{item.state}</span></td>
-              <td>{item.name}</td>
-              <td>{item.version}</td>
-              <td>{item.owner}</td>
-              <td>{bytes(item.bytes)}</td>
-              <td class="mono">{submitted(item.created_at)}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
+      <div data-testid="packs-table" aria-busy={packView.loading}>
+        <RecordTable
+          view={VIEWS.PackSummary}
+          rows={packView.items}
+          labels={packLabels}
+          formatters={packFormatters}
+          rowKey={(row) => (row as PackSummary).pack_id}
+        >
+          {#snippet actions(row)}
+            {@const item = row as PackSummary}
+            <button
+              class="link"
+              aria-label={`Open pack ${item.pack_id}`}
+              onclick={() => void selectPack(item.pack_id)}
+            >
+              Open
+            </button>
+          {/snippet}
+        </RecordTable>
+      </div>
     {/if}
 
     {#if packView.detailLoading}
@@ -245,41 +394,47 @@
           <h3>Pack detail</h3>
           <span class="badge">definition · not evidence</span>
         </div>
-        <table>
-          <tbody>
-            <tr><th>Pack id</th><td class="mono">{selectedPack.summary.pack_id}</td></tr>
-            <tr><th>Kind</th><td>{selectedPack.summary.kind}</td></tr>
-            <tr><th>State</th><td>{selectedPack.summary.state}</td></tr>
-            <tr><th>Name</th><td>{selectedPack.summary.name}</td></tr>
-            <tr><th>Version</th><td>{selectedPack.summary.version}</td></tr>
-            <tr><th>Owner</th><td>{selectedPack.summary.owner}</td></tr>
-            <tr><th>Object key</th><td class="mono">{selectedPack.object_key}</td></tr>
-            <tr><th>SHA-256</th><td class="mono">{selectedPack.sha256}</td></tr>
-            <tr><th>Validations</th><td>{selectedPack.validations.length}</td></tr>
-            <tr><th>Events</th><td>{selectedPack.events.length}</td></tr>
-          </tbody>
-        </table>
+        <RecordDetail
+          view={VIEWS.PackRecord}
+          value={selectedPack}
+          labels={packDetailLabels}
+          formatters={packDetailFormatters}
+          testIds={{ validations: "pack-validations", events: "pack-events" }}
+        />
         <div class="row">
-          <button
-            data-testid="pack-validate"
-            onclick={() => void transitionPack(selectedPack.summary.pack_id, "validate")}
-            disabled={packView.acting !== null || selectedPack.summary.state !== "draft"}
-          >Validate</button>
-          <button
-            data-testid="pack-freeze"
-            onclick={() => void transitionPack(selectedPack.summary.pack_id, "freeze")}
-            disabled={packView.acting !== null || selectedPack.summary.state !== "validated"}
-          >Freeze</button>
-          <button
-            data-testid="pack-retire"
-            onclick={() => void transitionPack(selectedPack.summary.pack_id, "retire")}
-            disabled={packView.acting !== null || selectedPack.summary.state !== "frozen"}
-          >Retire</button>
-          <button
-            data-testid="pack-fetch"
-            onclick={() => void downloadSelectedPack(selectedPack)}
-            disabled={downloading !== null}
-          >Download</button>
+          <span class="action" data-testid="pack-validate">
+            <ActionButton
+              record={selectedPack}
+              action="validate"
+              disabled={packView.acting !== null}
+              onAction={() => void transitionPack(selectedPack.summary.pack_id, "validate")}
+            />
+          </span>
+          <span class="action" data-testid="pack-freeze">
+            <ActionButton
+              record={selectedPack}
+              action="freeze"
+              disabled={packView.acting !== null}
+              onAction={() => void transitionPack(selectedPack.summary.pack_id, "freeze")}
+            />
+          </span>
+          <span class="action" data-testid="pack-retire">
+            <ActionButton
+              record={selectedPack}
+              action="retire"
+              disabled={packView.acting !== null}
+              onAction={() => void transitionPack(selectedPack.summary.pack_id, "retire")}
+            />
+          </span>
+          <span class="action" data-testid="pack-fetch">
+            <ActionButton
+              record={selectedPack}
+              action="fetch"
+              label="Download"
+              disabled={downloading !== null}
+              onAction={() => void downloadSelectedPack(selectedPack)}
+            />
+          </span>
         </div>
         {#if saved}
           <div class="notice small">{saved} matched the record and was saved.</div>
@@ -287,39 +442,7 @@
         {#if downloadError}
           <div class="notice error" role="alert">{downloadError}</div>
         {/if}
-        {#if selectedPack.validations.length > 0}
-          <h4>Validations</h4>
-          <table data-testid="pack-validations">
-            <thead><tr><th>Validator</th><th>Valid</th><th>Message</th><th>Created (UTC)</th></tr></thead>
-            <tbody>
-              {#each selectedPack.validations as record, index (index)}
-                <tr>
-                  <td>{record.validator}</td>
-                  <td>{record.valid ? "yes" : "no"}</td>
-                  <td>{record.message ?? "—"}</td>
-                  <td class="mono">{record.created_at}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
-        {#if selectedPack.events.length > 0}
-          <h4>Lifecycle events</h4>
-          <table data-testid="pack-events">
-            <thead><tr><th>Action</th><th>From</th><th>To</th><th>Reason</th><th>Created (UTC)</th></tr></thead>
-            <tbody>
-              {#each selectedPack.events as event, index (index)}
-                <tr>
-                  <td>{event.action}</td>
-                  <td>{event.from ?? "—"}</td>
-                  <td>{event.to}</td>
-                  <td>{event.reason ?? "—"}</td>
-                  <td class="mono">{event.created_at}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
+        <RawJson value={selectedPack} label="Raw pack record" testId="pack-raw" />
       </div>
     {/if}
   {:else}
@@ -330,33 +453,41 @@
     </p>
 
     <div class="row filters">
-      <label>
-        <span class="muted small">Limit</span>
-        <input
-          type="number"
-          min="1"
-          max="200"
-          value={signalView.limit}
-          data-testid="signal-limit"
-          data-field="limit"
-          data-value={JSON.stringify(signalView.limit)}
-          aria-label="Signal limit"
-          class="mono"
-          onchange={(event) =>
-            setSignalLimit(Number((event.currentTarget as HTMLInputElement).value))}
-        />
-      </label>
+      <OptionsBar
+        command={signalListSpec}
+        only={["limit"]}
+        bind:values={signalFilters}
+        busy={signalView.loading}
+        prefix="Signal"
+        testIds={{ limit: "signal-limit" }}
+        onChange={applySignalLimit}
+      />
       <span class="muted small">The server default is 50; the shell sends `--limit`.</span>
     </div>
 
-    <form class="stack" onsubmit={(event) => void submitSignal(event)}>
+    <div class="stack signal-form">
       <div class="row">
-        <label>Model artifact id <input bind:value={modelArtifactId} placeholder="sha256:…" /></label>
-        <label>Data version <input bind:value={dataVersion} placeholder="sha256:…" /></label>
-        <label>Config id <input bind:value={configId} placeholder="cfg_…" /></label>
+        <OptionForm
+          command={signalCreateSpec}
+          only={["model-artifact", "data-version", "config"]}
+          bind:value={signalValues}
+          labels={{
+            "model-artifact": "Model artifact id",
+            "data-version": "Data version",
+            config: "Config id",
+          }}
+          placeholders={{
+            "model-artifact": "sha256:…",
+            "data-version": "sha256:…",
+            config: "cfg_…",
+          }}
+          submitLabel={null}
+          disabled={!canCreateSignal}
+          onSubmit={() => void submitSignal()}
+        />
         <label>
           Strategy pack
-          <select bind:value={strategyPackId}>
+          <select bind:value={strategyPackId} data-field="strategy-pack" data-value={JSON.stringify(strategyPackId)}>
             <option value="">select a frozen strategy pack</option>
             {#each frozenPacks as item (item.pack_id)}
               <option value={item.pack_id}>{item.name} {item.version}</option>
@@ -364,15 +495,16 @@
           </select>
         </label>
         <button
-          type="submit"
+          type="button"
           data-testid="signal-create"
           disabled={!canCreateSignal}
+          onclick={() => void submitSignal()}
         >{signalView.creating ? "Computing…" : "Create signal"}</button>
       </div>
       {#if frozenPacks.length === 0}
         <div class="notice small">Freeze a strategy pack before creating a signal.</div>
       {/if}
-    </form>
+    </div>
 
     {#if signalView.error}
       <div class="notice error" role="status">{signalView.error}</div>
@@ -394,25 +526,26 @@
     {:else if signalView.items.length === 0}
       <div class="notice">No signals. Create one above.</div>
     {:else}
-      <table data-testid="signal-table" aria-busy={signalView.loading}>
-        <thead>
-          <tr><th>Signal</th><th>Kind</th><th>Bytes</th><th>Created (UTC)</th></tr>
-        </thead>
-        <tbody>
-          {#each signalView.items as item (item.summary.artifact_id)}
-            <tr>
-              <td>
-                <button class="link" onclick={() => void selectSignal(item.summary.artifact_id)} aria-label={`Open signal ${item.summary.artifact_id}`}>
-                  {shortId(item.summary.artifact_id)}
-                </button>
-              </td>
-              <td>{item.summary.kind}</td>
-              <td>{bytes(item.summary.bytes)}</td>
-              <td class="mono">{submitted(item.summary.created_at)}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
+      <div data-testid="signal-table" aria-busy={signalView.loading}>
+        <RecordTable
+          view={VIEWS.ArtifactSummary}
+          rows={signalView.items.map((item) => item.summary)}
+          labels={signalLabels}
+          formatters={signalFormatters}
+          rowKey={(row) => (row as { artifact_id: string }).artifact_id}
+        >
+          {#snippet actions(row)}
+            {@const item = row as { artifact_id: string }}
+            <button
+              class="link"
+              aria-label={`Open signal ${item.artifact_id}`}
+              onclick={() => void selectSignal(item.artifact_id)}
+            >
+              Open
+            </button>
+          {/snippet}
+        </RecordTable>
+      </div>
     {/if}
 
     {#if signalView.detailLoading}
@@ -423,16 +556,12 @@
           <h3>Signal detail</h3>
           <span class="badge">computed alpha · not evidence</span>
         </div>
-        <table>
-          <tbody>
-            <tr><th>Signal id</th><td class="mono">{selectedSignal.summary.artifact_id}</td></tr>
-            <tr><th>Kind</th><td>{selectedSignal.summary.kind}</td></tr>
-            <tr><th>Bytes</th><td>{bytes(selectedSignal.summary.bytes)}</td></tr>
-            <tr><th>Created (UTC)</th><td class="mono">{selectedSignal.summary.created_at}</td></tr>
-            <tr><th>Object key</th><td class="mono">{selectedSignal.object_key}</td></tr>
-            <tr><th>SHA-256</th><td class="mono">{selectedSignal.sha256}</td></tr>
-          </tbody>
-        </table>
+        <RecordDetail
+          view={VIEWS.ArtifactRecord}
+          value={selectedSignal}
+          labels={signalDetailLabels}
+          formatters={signalDetailFormatters}
+        />
         <div class="row">
           <button
             data-testid="signal-fetch"
@@ -446,6 +575,7 @@
         {#if downloadError}
           <div class="notice error" role="alert">{downloadError}</div>
         {/if}
+        <RawJson value={selectedSignal} label="Raw signal record" testId="signal-raw" />
       </div>
     {/if}
   {/if}
@@ -462,7 +592,12 @@
     gap: 0.2rem;
   }
 
-  form {
+  .action {
+    display: inline-flex;
+  }
+
+  form,
+  .signal-form {
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 0.8rem;

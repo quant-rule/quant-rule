@@ -12,6 +12,19 @@ const DATA = "sha256:" + "d".repeat(64);
 
 type PackState = "draft" | "validated" | "frozen" | "retired";
 
+function actions(state: PackState): string[] {
+  switch (state) {
+    case "draft":
+      return ["validate", "fetch"];
+    case "validated":
+      return ["freeze", "fetch"];
+    case "frozen":
+      return ["retire", "fetch"];
+    case "retired":
+      return ["fetch"];
+  }
+}
+
 function summary(state: PackState) {
   return {
     pack_id: PACK,
@@ -22,16 +35,19 @@ function summary(state: PackState) {
     state,
     bytes: Buffer.byteLength(PACK_BODY),
     created_at: "2026-11-22T00:00:00Z",
+    allowed_actions: actions(state),
   };
 }
 
 function record(state: PackState) {
+  const { allowed_actions, ...pack } = summary(state);
   return {
-    summary: summary(state),
+    summary: pack,
     object_key: "packs/" + PACK.slice(7),
     sha256: PACK,
     validations: [],
     events: [],
+    allowed_actions,
   };
 }
 
@@ -96,10 +112,16 @@ test("a pack moves through validate, freeze, retire and downloads", async ({ pag
 
   await page.getByTestId("pack-validate").click();
   await expect(page.getByTestId("pack-detail")).toContainText("validated");
+  await expect(page.getByTestId("pack-freeze").getByRole("button")).toBeEnabled();
   await page.getByTestId("pack-freeze").click();
   await expect(page.getByTestId("pack-detail")).toContainText("frozen");
+  await expect(page.getByTestId("pack-retire").getByRole("button")).toBeEnabled();
   await page.getByTestId("pack-retire").click();
   await expect(page.getByTestId("pack-detail")).toContainText("retired");
+  for (const action of ["pack-validate", "pack-freeze", "pack-retire"]) {
+    await expect(page.getByTestId(action).getByRole("button")).toBeDisabled();
+  }
+  await expect(page.getByTestId("pack-fetch").getByRole("button")).toBeEnabled();
 
   const pending = page.waitForEvent("download");
   await page.getByTestId("pack-fetch").click();
@@ -192,6 +214,8 @@ test("signal create computes alpha and the download is the document", async ({ p
   await expect(page.getByTestId("signal-table")).toContainText("signal");
   await page.getByRole("button", { name: `Open signal ${SIGNAL}` }).click();
   await expect(page.getByTestId("signal-detail")).toContainText("computed alpha");
+  await expect(page.locator('[data-field="summary.artifact_id"]')).toHaveText(SIGNAL);
+  await expect(page.getByTestId("signal-raw")).toBeVisible();
 
   const pending = page.waitForEvent("download");
   await page.getByTestId("signal-fetch").click();

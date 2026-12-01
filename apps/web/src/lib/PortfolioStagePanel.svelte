@@ -1,7 +1,18 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { errorText } from "./api";
+  import ActionButton from "./ActionButton.svelte";
+  import { actionState } from "./actions";
   import { saveArtifact } from "./artifacts";
+  import { optionLimit, optionText } from "./commandFilters";
+  import { VIEWS } from "./generated/contract";
+  import OptionForm from "./OptionForm.svelte";
+  import type { FormPayload, FormValues } from "./optionForm";
+  import RecordDetail from "./RecordDetail.svelte";
+  import RecordTable from "./RecordTable.svelte";
+  import type { Formatters, Labels } from "./recordView";
+  import { submitted } from "./runs";
+  import { requireCommand } from "./screens";
   import StageFilters from "./StageFilters.svelte";
   import { downloadStageArtifact, stageShortId } from "./stage";
   import {
@@ -13,54 +24,110 @@
     stages,
     submitPortfolio,
   } from "./stages.svelte";
-  import type { ArtifactRef, StageState } from "./types";
+  import type {
+    ArtifactRef,
+    StageKind,
+    StageRunDetail,
+    StageRunSummary,
+    StageState,
+  } from "./types";
+
+  type StageRow = StageRunSummary & { allowed_actions?: readonly string[] };
+  type StageDetailRow = StageRunDetail & { allowed_actions?: readonly string[] };
 
   const view = $derived(stages());
-  const rows = $derived(view.items.filter((item) => item.kind === "portfolio"));
-  let decisionsArtifact = $state("");
-  let configId = $state("");
+  const submitSpec = requireCommand("stage.run.portfolio");
+  const listSpec = requireCommand("stage.list");
+  const rows = $derived(
+    view.items.filter((item) => item.kind === filterKind()) as StageRow[],
+  );
+  const detail = $derived(view.detail as StageDetailRow | null);
+  let formValues = $state<FormValues>({});
+  let filters = $state<FormValues>({ kind: "portfolio" });
   let submitting = $state(false);
   let downloading = $state<string | null>(null);
   let downloadError = $state<string | null>(null);
   let saved = $state<string | null>(null);
   let busy = $state(false);
-  let status = $state<"" | StageState>("");
-  let limit = $state(50);
 
-  function loadFor(): Promise<void> {
+  const tableLabels: Labels = {
+    stage_run_id: "Stage",
+    kind: "Kind",
+    state: "State",
+    config_id: "Config",
+    submitted_at: "Submitted (UTC)",
+    artifact_id: "Artifact",
+    evidence: "Evidence",
+    allowed_actions: "Allowed actions",
+  };
+
+  const tableFormatters: Formatters = {
+    stage_run_id: (value) => stageShortId(String(value)),
+    submitted_at: (value) => submitted(String(value)),
+    artifact_id: (value) =>
+      value === null || value === undefined ? "none" : stageShortId(String(value)),
+  };
+
+  const detailLabels: Labels = {
+    stage_run_id: "Stage",
+    kind: "Kind",
+    state: "State",
+    owner: "Owner",
+    config_id: "Config",
+    input: "Input",
+    "input.kind": "Input kind",
+    "input.data_version": "Data version",
+    "input.model_artifact_id": "Model artifact",
+    "input.decisions_artifact_id": "Decisions artifact",
+    provenance: "Provenance",
+    "provenance.data_version": "Data version",
+    "provenance.config_hash": "Config hash",
+    "provenance.model_version": "Model version",
+    "provenance.image_digest": "Image digest",
+    artifact: "Artifact",
+    "artifact.artifact_id": "Artifact id",
+    "artifact.files": "Files",
+    submitted_at: "Submitted (UTC)",
+    error: "Error",
+    attempts: "Attempts",
+    evidence: "Evidence",
+    allowed_actions: "Allowed actions",
+  };
+
+  const detailFormatters: Formatters = {
+    submitted_at: (value) => submitted(String(value)),
+    error: (value) => (value === null || value === undefined ? "none" : String(value)),
+  };
+
+  function filterKind(values: FormValues = filters): StageKind {
+    return (optionText(listSpec, values, "kind") as StageKind | undefined) ?? "portfolio";
+  }
+
+  function loadFor(values: FormValues = filters): Promise<void> {
+    const status = optionText(listSpec, values, "status") as StageState | undefined;
     return load({
-      kind: "portfolio",
-      ...(status === "" ? {} : { status }),
-      limit,
+      kind: filterKind(values),
+      ...(status === undefined ? {} : { status }),
+      limit: optionLimit(listSpec, values),
     });
+  }
+
+  function applyFilters(values: FormValues): void {
+    void loadFor(values);
   }
 
   onMount(() => {
     void loadFor();
   });
 
-  function stateBadge(state: StageState): string {
-    switch (state) {
-      case "queued":
-        return "warn";
-      case "running":
-        return "ok";
-      case "succeeded":
-        return "ok";
-      case "failed":
-        return "error";
-      case "cancelled":
-        return "";
-    }
-  }
-
-  function number(value: number): string {
-    return value.toFixed(6);
-  }
-
-  async function run(event: SubmitEvent): Promise<void> {
-    event.preventDefault();
-    if (submitting) {
+  async function run(payload: FormPayload): Promise<void> {
+    const decisionsArtifact = payload.positionals["decisions_artifact_id"];
+    const configId = payload.positionals["config_id"];
+    if (
+      submitting ||
+      typeof decisionsArtifact !== "string" ||
+      typeof configId !== "string"
+    ) {
       return;
     }
     submitting = true;
@@ -70,32 +137,32 @@
   }
 
   async function stop(): Promise<void> {
-    if (view.detail === null || busy) {
+    if (detail === null || busy) {
       return;
     }
     busy = true;
-    await cancel(view.detail.stage_run_id);
+    await cancel(detail.stage_run_id);
     busy = false;
   }
 
   async function destroy(): Promise<void> {
-    if (view.detail === null || busy) {
+    if (detail === null || busy) {
       return;
     }
     busy = true;
-    await remove(view.detail.stage_run_id);
+    await remove(detail.stage_run_id);
     busy = false;
   }
 
   async function read(artifact: ArtifactRef): Promise<void> {
-    if (view.detail === null) {
+    if (detail === null) {
       return;
     }
     downloading = artifact.name;
     downloadError = null;
     saved = null;
     try {
-      const bytes = await downloadStageArtifact(view.detail.stage_run_id, artifact);
+      const bytes = await downloadStageArtifact(detail.stage_run_id, artifact);
       saveArtifact(bytes, artifact.name.split("/").at(-1) ?? artifact.name);
       saved = artifact.name;
     } catch (error) {
@@ -103,6 +170,26 @@
     } finally {
       downloading = null;
     }
+  }
+
+  function number(value: number): string {
+    return value.toFixed(6);
+  }
+
+  function metricValue(value: unknown): string {
+    if (value === null || value === undefined) {
+      return "—";
+    }
+    return typeof value === "number" ? number(value) : String(value);
+  }
+
+  function metricLabel(key: string): string {
+    const spaced = key.replace(/_/g, " ");
+    return spaced.length === 0 ? key : spaced[0]!.toUpperCase() + spaced.slice(1);
+  }
+
+  function dataValue(value: unknown): string {
+    return JSON.stringify(value === undefined ? null : value);
   }
 </script>
 
@@ -113,228 +200,256 @@
     <button onclick={() => void loadFor()} disabled={view.loading}>Refresh</button>
   </div>
 
-  <StageFilters bind:status bind:limit busy={view.loading} apply={() => void loadFor()} />
+  <StageFilters bind:values={filters} busy={view.loading} apply={applyFilters} />
   <p class="muted small">
     The stage replays a frozen decisions artifact through execution and portfolio
     accounting. It does not decide a signal, and its P&amp;L is not evidence.
   </p>
 
-  <form class="row" data-testid="portfolio-submit" onsubmit={(event) => void run(event)}>
-    <input
-      bind:value={decisionsArtifact}
-      placeholder="decisions_artifact_id"
-      aria-label="Decisions artifact id"
-      spellcheck="false"
-      class="mono"
+  <div data-testid="portfolio-submit">
+    <OptionForm
+      command={submitSpec}
+      bind:value={formValues}
+      labels={{ decisions_artifact_id: "Decisions artifact id", config_id: "Config id" }}
+      placeholders={{ decisions_artifact_id: "sha256:…", config_id: "cfg_…" }}
+      submitLabel={submitting ? "Submitting…" : "Run portfolio stage"}
+      disabled={submitting}
+      onSubmit={(payload) => void run(payload)}
     />
-    <input
-      bind:value={configId}
-      placeholder="config_id"
-      aria-label="Config id"
-      spellcheck="false"
-      class="mono"
-    />
-    <button
-      type="submit"
-      disabled={submitting || decisionsArtifact.trim() === "" || configId.trim() === ""}
-    >
-      {submitting ? "Submitting…" : "Run portfolio stage"}
-    </button>
-  </form>
+  </div>
 
   {#if view.error}
     <div class="notice error" role="alert">{view.error}</div>
   {/if}
 
-  {#if view.selected && (view.detail === null || view.detail.kind === "portfolio")}
+  {#if view.selected}
     <section class="detail stack" data-testid="portfolio-detail">
       <div class="row">
         <button onclick={clearSelection} aria-label="Back to portfolios">Back</button>
         <h3>Portfolio detail</h3>
-        {#if view.detail}
-          <span class="mono" title={view.detail.stage_run_id}>{stageShortId(view.detail.stage_run_id)}</span>
-          <span class="badge {stateBadge(view.detail.state)}">{view.detail.state}</span>
-          {#if view.detail.state === "queued" || view.detail.state === "running"}
-            <button data-testid="portfolio-cancel" onclick={() => void stop()} disabled={busy}>
-              Cancel
-            </button>
+        {#if detail}
+          <span class="mono" title={detail.stage_run_id}>{stageShortId(detail.stage_run_id)}</span>
+          <span class="badge">{detail.state}</span>
+          {#if actionState(detail, "cancel") === "enabled"}
+            <span class="action" data-testid="portfolio-cancel">
+              <ActionButton
+                record={detail}
+                action="cancel"
+                disabled={busy}
+                onAction={() => void stop()}
+              />
+            </span>
           {/if}
-          <button data-testid="portfolio-delete" onclick={() => void destroy()} disabled={busy}>
-            Delete
-          </button>
+          <span class="action" data-testid="portfolio-delete">
+            <ActionButton
+              record={detail}
+              action="delete"
+              disabled={busy}
+              onAction={() => void destroy()}
+            />
+          </span>
         {/if}
       </div>
 
-      {#if view.detailLoading && !view.detail}
+      {#if view.detailLoading && !detail}
         <div class="notice">Loading stage…</div>
-      {:else if !view.detail}
+      {:else if !detail}
         <div class="notice">The stage is unavailable.</div>
       {:else}
         <p class="muted small">
-          Owner {view.detail.owner}, config {view.detail.config_id}, attempts {view.detail.attempts}.
-          Evidence: false. The published P&amp;L is diagnostic accounting, not an accepted result.
+          The published P&amp;L is diagnostic accounting, not an accepted result.
         </p>
-        {#if view.detail.error}
-          <div class="notice error" role="alert">{view.detail.error}</div>
-        {/if}
+        <RecordDetail
+          view={VIEWS.StageRunDetail}
+          value={detail}
+          labels={detailLabels}
+          formatters={detailFormatters}
+        />
 
-        <h4>Input</h4>
-        <table>
-          <tbody>
-            {#if view.detail.input.kind === "data_version"}
-              <tr><th>Data version</th><td class="mono">{view.detail.input.data_version}</td></tr>
-            {:else if view.detail.input.kind === "model_artifact"}
-              <tr><th>Model artifact</th><td class="mono">{view.detail.input.model_artifact_id}</td></tr>
-            {:else}
-              <tr><th>Decisions artifact</th><td class="mono">{view.detail.input.decisions_artifact_id}</td></tr>
-            {/if}
-          </tbody>
-        </table>
-
-        <h4>Provenance</h4>
-        <table>
-          <tbody>
-            <tr><th>Data version</th><td class="mono">{view.detail.provenance.data_version}</td></tr>
-            <tr><th>Config hash</th><td class="mono">{view.detail.provenance.config_hash}</td></tr>
-            <tr><th>Model version</th><td class="mono">{view.detail.provenance.model_version}</td></tr>
-            <tr><th>Image digest</th><td class="mono">{view.detail.provenance.image_digest}</td></tr>
-          </tbody>
-        </table>
-
-        <h4>Artifacts</h4>
-        {#if view.detail.artifact === null}
-          <div class="notice">No artifact yet.</div>
-        {:else}
-          <p class="mono small">artifact_id: {view.detail.artifact.artifact_id}</p>
-          <table>
-            <thead>
-              <tr><th>Name</th><th>Bytes</th><th>SHA-256</th><th>Download</th></tr>
-            </thead>
-            <tbody>
-              {#each view.detail.artifact.files as artifact (artifact.name)}
-                <tr>
-                  <td class="mono">{artifact.name}</td>
-                  <td>{artifact.bytes}</td>
-                  <td class="mono" title={artifact.sha256}>{stageShortId(artifact.sha256)}</td>
-                  <td>
-                    <button
-                      data-testid="portfolio-fetch"
-                      onclick={() => void read(artifact)}
-                      disabled={downloading !== null}
-                      aria-label={`Download ${artifact.name}`}
-                    >
-                      {downloading === artifact.name ? "Checking…" : "Download"}
-                    </button>
-                  </td>
-                </tr>
+        {#if detail.artifact !== null}
+          {#if actionState(detail, "fetch") === "enabled"}
+            <h4>Artifacts</h4>
+            <div class="row" data-testid="portfolio-fetch">
+              {#each detail.artifact.files as artifact (artifact.name)}
+                <ActionButton
+                  record={detail}
+                  action="fetch"
+                  label={downloading === artifact.name
+                    ? "Checking…"
+                    : `Download ${artifact.name}`}
+                  disabled={downloading !== null}
+                  onAction={() => void read(artifact)}
+                />
               {/each}
-            </tbody>
-          </table>
-          {#if saved}
-            <div class="notice small">{saved} matched the stage record and was saved.</div>
+            </div>
+            {#if saved}
+              <div class="notice small">{saved} matched the stage record and was saved.</div>
+            {/if}
+            {#if downloadError}
+              <div class="notice error" role="alert">{downloadError}</div>
+            {/if}
           {/if}
-          {#if downloadError}
-            <div class="notice error" role="alert">{downloadError}</div>
-          {/if}
 
-          {#if view.portfolioLoading}
-            <div class="notice">Reading published bundles…</div>
-          {:else if view.portfolioError}
-            <div class="notice error" role="alert">{view.portfolioError}</div>
-          {:else if view.portfolio}
-            <h4>Metrics</h4>
-            <table data-testid="portfolio-metrics">
-              <tbody>
-                <tr><th>Initial cash</th><td>{number(view.portfolio.metrics.initial_cash)}</td></tr>
-                <tr><th>Final equity</th><td>{number(view.portfolio.metrics.final_equity)}</td></tr>
-                <tr><th>Net P&amp;L</th><td>{number(view.portfolio.metrics.net_pnl)}</td></tr>
-                <tr><th>Execution fees</th><td>{number(view.portfolio.metrics.execution_fees)}</td></tr>
-                <tr><th>Commission</th><td>{number(view.portfolio.metrics.commission)}</td></tr>
-                <tr><th>Funding paid</th><td>{number(view.portfolio.metrics.funding_paid)}</td></tr>
-                <tr><th>Funding received</th><td>{number(view.portfolio.metrics.funding_received)}</td></tr>
-                <tr><th>Max drawdown</th><td>{number(view.portfolio.metrics.max_drawdown)}</td></tr>
-                <tr><th>Exposure</th><td>{view.portfolio.metrics.exposure === null ? "—" : number(view.portfolio.metrics.exposure)}</td></tr>
-                <tr><th>Halted</th><td>{view.portfolio.metrics.halted}</td></tr>
-              </tbody>
-            </table>
+          {#if detail.kind === "portfolio"}
+            {#if view.portfolioLoading}
+              <div class="notice">Reading published bundles…</div>
+            {:else if view.portfolioError}
+              <div class="notice error" role="alert">{view.portfolioError}</div>
+            {:else if view.portfolio}
+              <h4>Metrics</h4>
+              <table data-testid="portfolio-metrics">
+                <tbody>
+                  {#each Object.entries(view.portfolio.metrics) as [key, value] (key)}
+                    {#if key !== "schema"}
+                      <tr>
+                        <th>{metricLabel(key)}</th>
+                        <td data-field={`metrics.${key}`} data-value={dataValue(value)}>
+                          {metricValue(value)}
+                        </td>
+                      </tr>
+                    {/if}
+                  {/each}
+                </tbody>
+              </table>
 
-            <h4>Summary</h4>
-            <table data-testid="portfolio-summary">
-              <tbody>
-                {#each view.portfolio.summary as entry (entry.label)}
-                  <tr><th>{entry.label}</th><td>{entry.value}</td></tr>
-                {/each}
-              </tbody>
-            </table>
+              <h4>Summary</h4>
+              <table data-testid="portfolio-summary">
+                <tbody>
+                  {#each view.portfolio.summary as entry (entry.label)}
+                    <tr>
+                      <th>{entry.label}</th>
+                      <td data-field={`summary.${entry.label}`} data-value={dataValue(entry.value)}>
+                        {entry.value}
+                      </td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
 
-            <h4>Execution summary</h4>
-            <table data-testid="portfolio-execution-summary">
-              <tbody>
-                {#each view.portfolio.executionSummary as entry (entry.label)}
-                  <tr><th>{entry.label}</th><td>{entry.value}</td></tr>
-                {/each}
-              </tbody>
-            </table>
+              <h4>Execution summary</h4>
+              <table data-testid="portfolio-execution-summary">
+                <tbody>
+                  {#each view.portfolio.executionSummary as entry (entry.label)}
+                    <tr>
+                      <th>{entry.label}</th>
+                      <td data-field={`execution_summary.${entry.label}`} data-value={dataValue(entry.value)}>
+                        {entry.value}
+                      </td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
 
-            <h4>Orders</h4>
-            <table data-testid="portfolio-orders">
-              <thead>
-                <tr>{#each view.portfolio.orders.columns as column (column)}<th>{column}</th>{/each}</tr>
-              </thead>
-              <tbody>
-                {#each view.portfolio.orders.rows as row, index (index)}
-                  <tr>{#each row as value, cell (cell)}<td class="mono">{value}</td>{/each}</tr>
-                {/each}
-              </tbody>
-            </table>
+              <h4>Orders</h4>
+              <table data-testid="portfolio-orders">
+                <thead>
+                  <tr>{#each view.portfolio.orders.columns as column (column)}<th>{column}</th>{/each}</tr>
+                </thead>
+                <tbody>
+                  {#each view.portfolio.orders.rows as row, rowIndex (rowIndex)}
+                    <tr>
+                      {#each row as value, cell (cell)}
+                        <td
+                          class="mono"
+                          data-field={`orders.${rowIndex}.${view.portfolio.orders.columns[cell] ?? cell}`}
+                          data-value={dataValue(value)}
+                        >
+                          {value}
+                        </td>
+                      {/each}
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
 
-            <h4>Fills</h4>
-            <table data-testid="portfolio-fills">
-              <thead>
-                <tr>{#each view.portfolio.fills.columns as column (column)}<th>{column}</th>{/each}</tr>
-              </thead>
-              <tbody>
-                {#each view.portfolio.fills.rows as row, index (index)}
-                  <tr>{#each row as value, cell (cell)}<td class="mono">{value}</td>{/each}</tr>
-                {/each}
-              </tbody>
-            </table>
+              <h4>Fills</h4>
+              <table data-testid="portfolio-fills">
+                <thead>
+                  <tr>{#each view.portfolio.fills.columns as column (column)}<th>{column}</th>{/each}</tr>
+                </thead>
+                <tbody>
+                  {#each view.portfolio.fills.rows as row, rowIndex (rowIndex)}
+                    <tr>
+                      {#each row as value, cell (cell)}
+                        <td
+                          class="mono"
+                          data-field={`fills.${rowIndex}.${view.portfolio.fills.columns[cell] ?? cell}`}
+                          data-value={dataValue(value)}
+                        >
+                          {value}
+                        </td>
+                      {/each}
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
 
-            <h4>Rejections</h4>
-            <table data-testid="portfolio-rejections">
-              <thead>
-                <tr>{#each view.portfolio.rejections.columns as column (column)}<th>{column}</th>{/each}</tr>
-              </thead>
-              <tbody>
-                {#each view.portfolio.rejections.rows as row, index (index)}
-                  <tr>{#each row as value, cell (cell)}<td class="mono">{value}</td>{/each}</tr>
-                {/each}
-              </tbody>
-            </table>
+              <h4>Rejections</h4>
+              <table data-testid="portfolio-rejections">
+                <thead>
+                  <tr>{#each view.portfolio.rejections.columns as column (column)}<th>{column}</th>{/each}</tr>
+                </thead>
+                <tbody>
+                  {#each view.portfolio.rejections.rows as row, rowIndex (rowIndex)}
+                    <tr>
+                      {#each row as value, cell (cell)}
+                        <td
+                          class="mono"
+                          data-field={`rejections.${rowIndex}.${view.portfolio.rejections.columns[cell] ?? cell}`}
+                          data-value={dataValue(value)}
+                        >
+                          {value}
+                        </td>
+                      {/each}
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
 
-            <h4>Trades</h4>
-            <table>
-              <thead>
-                <tr>{#each view.portfolio.trades.columns as column (column)}<th>{column}</th>{/each}</tr>
-              </thead>
-              <tbody>
-                {#each view.portfolio.trades.rows as row, index (index)}
-                  <tr>{#each row as value, cell (cell)}<td class="mono">{value}</td>{/each}</tr>
-                {/each}
-              </tbody>
-            </table>
+              <h4>Trades</h4>
+              <table>
+                <thead>
+                  <tr>{#each view.portfolio.trades.columns as column (column)}<th>{column}</th>{/each}</tr>
+                </thead>
+                <tbody>
+                  {#each view.portfolio.trades.rows as row, rowIndex (rowIndex)}
+                    <tr>
+                      {#each row as value, cell (cell)}
+                        <td
+                          class="mono"
+                          data-field={`trades.${rowIndex}.${view.portfolio.trades.columns[cell] ?? cell}`}
+                          data-value={dataValue(value)}
+                        >
+                          {value}
+                        </td>
+                      {/each}
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
 
-            <h4>Risk events</h4>
-            <table>
-              <thead>
-                <tr>{#each view.portfolio.riskEvents.columns as column (column)}<th>{column}</th>{/each}</tr>
-              </thead>
-              <tbody>
-                {#each view.portfolio.riskEvents.rows as row, index (index)}
-                  <tr>{#each row as value, cell (cell)}<td class="mono">{value}</td>{/each}</tr>
-                {/each}
-              </tbody>
-            </table>
+              <h4>Risk events</h4>
+              <table>
+                <thead>
+                  <tr>{#each view.portfolio.riskEvents.columns as column (column)}<th>{column}</th>{/each}</tr>
+                </thead>
+                <tbody>
+                  {#each view.portfolio.riskEvents.rows as row, rowIndex (rowIndex)}
+                    <tr>
+                      {#each row as value, cell (cell)}
+                        <td
+                          class="mono"
+                          data-field={`risk_events.${rowIndex}.${view.portfolio.riskEvents.columns[cell] ?? cell}`}
+                          data-value={dataValue(value)}
+                        >
+                          {value}
+                        </td>
+                      {/each}
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            {/if}
           {/if}
         {/if}
       {/if}
@@ -344,35 +459,33 @@
   {:else if rows.length === 0}
     <div class="notice">No portfolio stages. Submit one above.</div>
   {:else}
-    <table data-testid="portfolio-table" aria-busy={view.loading}>
-      <thead>
-        <tr>
-          <th>Stage</th><th>State</th><th>Config</th><th>Submitted (UTC)</th><th>Artifact</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each rows as item (item.stage_run_id)}
-          <tr>
-            <td>
-              <button class="link" onclick={() => void select(item.stage_run_id)} aria-label={`Open ${item.stage_run_id}`}>
-                {stageShortId(item.stage_run_id)}
-              </button>
-            </td>
-            <td><span class="badge {stateBadge(item.state)}">{item.state}</span></td>
-            <td class="mono">{item.config_id}</td>
-            <td class="mono">{item.submitted_at.replace("T", " ")}</td>
-            <td class="mono" title={item.artifact_id ?? "none"}>{item.artifact_id === null ? "none" : stageShortId(item.artifact_id)}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+    <div data-testid="portfolio-table" aria-busy={view.loading}>
+      <RecordTable
+        view={VIEWS.StageRunSummary}
+        rows={rows}
+        labels={tableLabels}
+        formatters={tableFormatters}
+        rowKey={(row) => (row as StageRow).stage_run_id}
+      >
+        {#snippet actions(row)}
+          {@const item = row as StageRow}
+          <button
+            class="link"
+            aria-label={`Open ${item.stage_run_id}`}
+            onclick={() => void select(item.stage_run_id)}
+          >
+            Open
+          </button>
+        {/snippet}
+      </RecordTable>
+    </div>
   {/if}
 </section>
 
 <style>
   section { max-width: 80rem; gap: 0.8rem; }
-  form { flex-wrap: wrap; }
   table { width: 100%; }
+  .action { display: inline-flex; }
   .link {
     background: transparent;
     border: none;

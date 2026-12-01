@@ -64,6 +64,7 @@ function detail(state: string) {
     error: null,
     attempts: 1,
     evidence: false,
+    allowed_actions: ["fetch", "delete"],
   };
 }
 
@@ -86,6 +87,7 @@ function modelDetail() {
     error: null,
     attempts: 1,
     evidence: false,
+    allowed_actions: ["delete"],
   };
 }
 
@@ -137,6 +139,7 @@ async function mockStrategy(page: Page): Promise<void> {
             submitted_at: "2026-11-17T00:00:00Z",
             artifact_id: null,
             evidence: false,
+            allowed_actions: ["delete"],
           },
           {
             stage_run_id: STAGE,
@@ -146,6 +149,7 @@ async function mockStrategy(page: Page): Promise<void> {
             submitted_at: "2026-11-17T00:00:01Z",
             artifact_id: DIGEST,
             evidence: false,
+            allowed_actions: ["fetch", "delete"],
           },
         ],
       });
@@ -191,10 +195,14 @@ test("submits, explains, downloads, and shows the no-P&L boundary", async ({ pag
   await expect(page.getByTestId("strategy-detail")).toContainText("No P&L");
   await expect(page.getByTestId("strategy-decisions")).toContainText("enter");
   await expect(page.getByTestId("strategy-decisions")).toContainText("hold");
+  await expect(
+    page.getByTestId("strategy-decisions").locator('[data-field="decision"]').first(),
+  ).toHaveText("enter");
   await page.getByLabel("Decision bar").fill("1");
   await page.getByTestId("strategy-explain").click();
   await expect(page.getByTestId("strategy-detail")).toContainText("hold");
   await expect(page.getByTestId("strategy-detail")).toContainText("long");
+  await expect(page.getByTestId("strategy-explain-raw")).toBeVisible();
 
   const pending = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download decisions.ndjson" }).click();
