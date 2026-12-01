@@ -27,7 +27,7 @@
   let busy = $state(false);
   let bar = $state(0);
   let status = $state<"" | StageState>("");
-  let limit = $state(100);
+  let limit = $state(50);
 
   function loadFor(): Promise<void> {
     return load({

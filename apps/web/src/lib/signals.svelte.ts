@@ -1,6 +1,7 @@
 import { ApiError, errorText } from "./api";
 import {
   createSignal,
+  DEFAULT_SIGNAL_LIMIT,
   fetchSignal,
   listSignals,
   type ArtifactRecord,
@@ -19,6 +20,8 @@ export interface Signals {
   creating: boolean;
   created: SignalResponse | null;
   unavailable: boolean;
+  /** The page size the user asked for; 50 matches the server default. */
+  limit: number;
 }
 
 const EMPTY: Signals = {
@@ -31,6 +34,7 @@ const EMPTY: Signals = {
   creating: false,
   created: null,
   unavailable: false,
+  limit: DEFAULT_SIGNAL_LIMIT,
 };
 
 let current = $state<Signals>({ ...EMPTY });
@@ -49,12 +53,28 @@ export function signals(): Signals {
   return current;
 }
 
+/**
+ * Replace the page size and re-read the list.
+ *
+ * The shell's `signal list --limit` is a positive integer; anything else falls
+ * back to the server default rather than sending a query the API rejects.
+ */
+export function setLimit(limit: number): void {
+  const next =
+    Number.isInteger(limit) && limit > 0 ? Math.min(limit, 200) : DEFAULT_SIGNAL_LIMIT;
+  if (next === current.limit) {
+    return;
+  }
+  current = { ...current, limit: next };
+  void load();
+}
+
 /** Read the profile's signal metadata. */
 export async function load(): Promise<void> {
   const at = generation;
   current = { ...current, loading: current.items.length === 0, error: null };
   try {
-    const items = await listSignals();
+    const items = await listSignals(current.limit);
     if (at !== generation) {
       return;
     }

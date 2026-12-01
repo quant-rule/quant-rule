@@ -4,6 +4,7 @@ import {
   appendMark,
   capNote,
   draftForClass,
+  draftForSelection,
   lastSessionMark,
   NOTE_LIMIT,
   removeMarkById,
@@ -38,6 +39,36 @@ describe("draftForClass", () => {
       side: "long",
       note: "higher low",
     });
+  });
+});
+
+describe("draftForSelection", () => {
+  it("builds the exact body for a neutral mark outside the quick keys", () => {
+    expect(
+      draftForSelection(
+        { action: "exit", quality: "neutral", side: "short" },
+        2,
+        17,
+        "no clear edge",
+      ),
+    ).toEqual({
+      chart: 2,
+      bar: 17,
+      action: "exit",
+      quality: "neutral",
+      side: "short",
+      note: "no clear edge",
+    });
+  });
+
+  it("caps the note at the schema limit", () => {
+    const draft = draftForSelection(
+      { action: "entry", quality: "neutral", side: "long" },
+      0,
+      1,
+      "a".repeat(NOTE_LIMIT + 5),
+    );
+    expect(draft.note).toHaveLength(NOTE_LIMIT);
   });
 });
 

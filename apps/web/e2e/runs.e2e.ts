@@ -169,6 +169,7 @@ test("filters the run list server-side", async ({ page }) => {
   });
 
   await openRuns(page);
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("50");
   await page.getByLabel("Run status").selectOption("succeeded");
   await expect.poll(() => queries.at(-1)?.get("status")).toBe("succeeded");
 

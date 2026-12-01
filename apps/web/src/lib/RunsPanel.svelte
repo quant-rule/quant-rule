@@ -11,7 +11,7 @@
   const link = $derived(connection());
   let cancelling = $state<string | null>(null);
   let status = $state<"" | RunState>("");
-  let limit = $state(100);
+  let limit = $state(50);
 
   const states: RunState[] = ["queued", "running", "succeeded", "failed", "cancelled"];
 
@@ -64,7 +64,17 @@
     </label>
     <label>
       <span class="muted small">Limit</span>
-      <input bind:value={limit} type="number" min="1" max="200" onchange={applyFilters} aria-label="Run limit" class="mono" />
+      <input
+        bind:value={limit}
+        type="number"
+        min="1"
+        max="200"
+        onchange={applyFilters}
+        aria-label="Run limit"
+        class="mono"
+        data-field="limit"
+        data-value={JSON.stringify(limit)}
+      />
     </label>
   </div>
 

@@ -7,7 +7,17 @@
     marks,
     loading,
     error,
-  }: { marks: ChartMark[]; loading: boolean; error: string | null } = $props();
+    locked = false,
+    deleting = null,
+    onDelete,
+  }: {
+    marks: ChartMark[];
+    loading: boolean;
+    error: string | null;
+    locked?: boolean;
+    deleting?: string | null;
+    onDelete?: (mark: ChartMark) => void;
+  } = $props();
 
   const ordered = $derived(sortMarks(marks));
 
@@ -46,25 +56,45 @@
         <th>Class</th>
         <th>Note</th>
         <th>Recorded (UTC)</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
       {#each ordered as mark (mark.mark_id)}
         <tr class="mark-row {mark.origin}" data-testid={`sim-mark-${mark.mark_id}`}>
-          <td class="mono">{mark.mark_id}</td>
+          <td class="mono" data-field="mark_id" data-value={JSON.stringify(mark.mark_id)}>
+            {mark.mark_id}
+          </td>
           <td>
             <span
               class="badge {mark.origin === 'human' ? 'ok' : 'warn'}"
               data-origin={mark.origin}
+              data-field="origin"
+              data-value={JSON.stringify(mark.origin)}
             >
               {mark.origin}
             </span>
           </td>
           <td>{mark.chart}</td>
           <td>{mark.bar}</td>
-          <td>{markClassLabel(mark)}</td>
+          <td data-field="class" data-value={JSON.stringify(`${mark.action}/${mark.quality}/${mark.side}`)}>
+            {markClassLabel(mark)}
+          </td>
           <td class="note">{mark.note === "" ? "—" : mark.note}</td>
           <td class="mono">{utc(mark.marked_time_utc)}</td>
+          <td>
+            {#if mark.origin === "human" && !locked}
+              <button
+                data-testid={`sim-mark-delete-${mark.mark_id}`}
+                data-action="unmark"
+                onclick={() => onDelete?.(mark)}
+                disabled={deleting === mark.mark_id}
+                aria-label={`Delete mark ${mark.mark_id}`}
+              >
+                {deleting === mark.mark_id ? "Deleting…" : "Delete"}
+              </button>
+            {/if}
+          </td>
         </tr>
       {/each}
     </tbody>

@@ -135,6 +135,7 @@ test("a pack is registered from a local file", async ({ page }) => {
 
 test("signal create computes alpha and the download is the document", async ({ page }) => {
   let signals: ReturnType<typeof signalRecord>[] = [];
+  const signalQueries: URLSearchParams[] = [];
   await installFixture(page, {
     routes: async (rawPath, route) => {
       const path = decodeURIComponent(rawPath);
@@ -143,6 +144,7 @@ test("signal create computes alpha and the download is the document", async ({ p
         return true;
       }
       if (path === "/signals" && route.request().method() === "GET") {
+        signalQueries.push(new URL(route.request().url()).searchParams);
         await route.fulfill({ json: signals });
         return true;
       }
@@ -177,6 +179,10 @@ test("signal create computes alpha and the download is the document", async ({ p
   await page.goto("/");
   await page.getByRole("button", { name: /^Packs/ }).click();
   await page.getByRole("tab", { name: "Signals" }).click();
+  await expect.poll(() => signalQueries.at(-1)?.get("limit")).toBe("50");
+  await page.getByTestId("signal-limit").fill("20");
+  await page.getByTestId("signal-limit").press("Tab");
+  await expect.poll(() => signalQueries.at(-1)?.get("limit")).toBe("20");
   await page.getByLabel("Model artifact id").fill(MODEL);
   await page.getByLabel("Data version").fill(DATA);
   await page.getByLabel("Config id").fill("cfg_abc");

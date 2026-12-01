@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "bun:test";
 import { sha256Hex } from "./artifacts";
 import {
   createSignal,
+  DEFAULT_SIGNAL_LIMIT,
   downloadSignal,
   fetchSignal,
   listSignals,
@@ -63,6 +64,7 @@ describe("signalsPath", () => {
   it("adds the optional limit", () => {
     expect(signalsPath()).toBe("/signals");
     expect(signalsPath(5)).toBe("/signals?limit=5");
+    expect(signalsPath(DEFAULT_SIGNAL_LIMIT)).toBe("/signals?limit=50");
   });
 });
 

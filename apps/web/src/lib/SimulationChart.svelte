@@ -3,20 +3,28 @@
   import { indicatorName } from "./chart/labels";
   import {
     markClassForKey,
+    markClassLabel,
     MARK_CLASSES,
     type MarkClassKey,
   } from "./chart/markClasses";
   import {
     appendMark,
-    draftForClass,
+    draftForSelection,
     lastSessionMark,
     removeMarkById,
+    type MarkSelection,
   } from "./chart/marks";
   import { arrowPath, diamondPath } from "./chart/paths";
   import { barAtPointer, barCenter, DEFAULT_LAYOUT, viewBoxX } from "./chart/scale";
   import { downloadSvg, svgFilename, type SvgSurface } from "./chart/export";
   import { buildChartScene } from "./chart/scene";
-  import type { ChartMark, ChartSeries } from "./chart/types";
+  import type {
+    ChartMark,
+    ChartSeries,
+    MarkAction,
+    MarkQuality,
+    Side,
+  } from "./chart/types";
   import { deleteMark, postMark } from "./simulation";
 
   interface Props {
@@ -49,6 +57,9 @@
   let hoverBar = $state<number | null>(null);
   let activeBar = $state<number | null>(null);
   let selectedKey = $state<MarkClassKey | null>(null);
+  let manualAction = $state<MarkAction>("entry");
+  let manualQuality = $state<MarkQuality>("neutral");
+  let manualSide = $state<Side>("long");
   let note = $state("");
   let busy = $state(false);
   let error = $state<string | null>(null);
@@ -153,14 +164,17 @@
     }
   }
 
-  async function capture(key: MarkClassKey): Promise<void> {
+  async function captureSelection(
+    selection: MarkSelection,
+    key: MarkClassKey | null,
+    label: string,
+  ): Promise<void> {
     if (locked) {
       error = "This run has a decision; marking is closed.";
       status = null;
       return;
     }
-    const markClass = markClassForKey(key);
-    if (markClass === null || busy) {
+    if (busy) {
       return;
     }
     selectedKey = key;
@@ -171,7 +185,7 @@
       return;
     }
 
-    const draft = draftForClass(markClass, series.chart, bar, note);
+    const draft = draftForSelection(selection, series.chart, bar, note);
     busy = true;
     error = null;
     status = null;
@@ -184,7 +198,7 @@
       });
       postedIds = [...postedIds, ack.mark_id];
       note = "";
-      status = `${markClass.label} at bar ${bar}.`;
+      status = `${label} at bar ${bar}.`;
       onMarksChanged?.(marks);
       onMarkPosted?.();
     } catch (failure) {
@@ -193,6 +207,23 @@
     } finally {
       busy = false;
     }
+  }
+
+  function capture(key: MarkClassKey): void {
+    const markClass = markClassForKey(key);
+    if (markClass !== null) {
+      void captureSelection(markClass, key, markClass.label);
+    }
+  }
+
+  function captureManual(event: SubmitEvent): void {
+    event.preventDefault();
+    const selection: MarkSelection = {
+      action: manualAction,
+      quality: manualQuality,
+      side: manualSide,
+    };
+    void captureSelection(selection, null, markClassLabel(selection));
   }
 
   async function undo(): Promise<void> {
@@ -270,6 +301,53 @@
     {/each}
   </div>
 
+  <form class="mark-form" onsubmit={captureManual} data-testid="mark-form">
+    <span class="muted small">Explicit mark, including a neutral quality:</span>
+    <label>
+      <span class="muted small">Action</span>
+      <select
+        bind:value={manualAction}
+        disabled={locked}
+        data-testid="mark-action"
+        data-field="action"
+        data-value={JSON.stringify(manualAction)}
+      >
+        <option value="entry">entry</option>
+        <option value="exit">exit</option>
+      </select>
+    </label>
+    <label>
+      <span class="muted small">Quality</span>
+      <select
+        bind:value={manualQuality}
+        disabled={locked}
+        data-testid="mark-quality"
+        data-field="quality"
+        data-value={JSON.stringify(manualQuality)}
+      >
+        <option value="good">good</option>
+        <option value="bad">bad</option>
+        <option value="neutral">neutral</option>
+      </select>
+    </label>
+    <label>
+      <span class="muted small">Side</span>
+      <select
+        bind:value={manualSide}
+        disabled={locked}
+        data-testid="mark-side"
+        data-field="side"
+        data-value={JSON.stringify(manualSide)}
+      >
+        <option value="long">long</option>
+        <option value="short">short</option>
+      </select>
+    </label>
+    <button type="submit" disabled={busy || locked} data-testid="mark-submit">
+      Record mark
+    </button>
+  </form>
+
   <label class="note">
     <span class="muted small">Note (optional, {note.length}/500)</span>
     <textarea
@@ -279,6 +357,8 @@
       placeholder="Why this bar: the visual reason and the event or indicator reason."
       disabled={locked}
       data-testid="mark-note"
+      data-field="note"
+      data-value={JSON.stringify(note)}
     ></textarea>
   </label>
 
@@ -461,8 +541,9 @@
       {#if locked}
         This run is decided; the chart is read-only.
       {:else}
-        Point at a bar and press 1–8 to capture a mark; Z removes the last mark from
-        this session. The server is the record.
+        Point at a bar and press 1–8 to capture a quick mark, or use the form for
+        an explicit neutral mark; Z removes the last mark from this session. The
+        server is the record.
       {/if}
     </p>
   {/if}
@@ -543,6 +624,30 @@
     height: 7px;
     border-radius: 50%;
     background: var(--accent);
+  }
+
+  .mark-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.5rem 0.6rem;
+  }
+
+  .mark-form label {
+    display: grid;
+    gap: 0.2rem;
+  }
+
+  .mark-form select {
+    font: inherit;
+    color: inherit;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.3rem 0.5rem;
   }
 
   .note {

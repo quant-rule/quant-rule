@@ -7,20 +7,33 @@
  * do not drift.
  */
 
-import type { ChartMark, MarkDraft } from "./types";
+import type {
+  ChartMark,
+  MarkAction,
+  MarkDraft,
+  MarkQuality,
+  Side,
+} from "./types";
 import type { MarkClass } from "./markClasses";
 
 /** The longest note the mark schema accepts. */
 export const NOTE_LIMIT = 500;
+
+/** The action, quality, and side a human picked outside the quick keys. */
+export interface MarkSelection {
+  action: MarkAction;
+  quality: MarkQuality;
+  side: Side;
+}
 
 /** Cap a note at the schema limit. */
 export function capNote(note: string): string {
   return note.length > NOTE_LIMIT ? note.slice(0, NOTE_LIMIT) : note;
 }
 
-/** Build the request body for one class at one bar. */
-export function draftForClass(
-  markClass: MarkClass,
+/** Build the request body for one explicit selection at one bar. */
+export function draftForSelection(
+  selection: MarkSelection,
   chart: number,
   bar: number,
   note: string,
@@ -28,11 +41,21 @@ export function draftForClass(
   return {
     chart,
     bar,
-    action: markClass.action,
-    quality: markClass.quality,
-    side: markClass.side,
+    action: selection.action,
+    quality: selection.quality,
+    side: selection.side,
     note: capNote(note),
   };
+}
+
+/** Build the request body for one quick class at one bar. */
+export function draftForClass(
+  markClass: MarkClass,
+  chart: number,
+  bar: number,
+  note: string,
+): MarkDraft {
+  return draftForSelection(markClass, chart, bar, note);
 }
 
 /** Append one acknowledged mark without mutating the current list. */

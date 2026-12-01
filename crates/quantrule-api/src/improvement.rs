@@ -11,6 +11,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
+use crate::action::ActionId;
 use crate::digest::Digest;
 
 /// The current improvement-run manifest schema.
@@ -463,7 +464,6 @@ impl ImprovementDecision {
 
 /// One improvement run summary.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct ImprovementRunSummary {
     /// The pre-registration identity.
     pub improvement_id: String,
@@ -486,7 +486,6 @@ pub struct ImprovementRunSummary {
 
 /// One improvement run detail.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct ImprovementRunDetail {
     /// The pre-registration identity.
     pub improvement_id: String,
@@ -770,6 +769,28 @@ fn valid_date(year: i32, month: u32, day: u32) -> bool {
         _ => return false,
     };
     day >= 1 && day <= days
+}
+
+/// An improvement summary with the actions its state allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ImprovementRunSummaryView {
+    /// The summary fields at the top level.
+    #[serde(flatten)]
+    pub improvement: ImprovementRunSummary,
+    /// Actions this record currently allows.
+    #[serde(default)]
+    pub allowed_actions: Vec<ActionId>,
+}
+
+/// An improvement detail with the actions its state allows.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ImprovementRunDetailView {
+    /// The detail fields at the top level.
+    #[serde(flatten)]
+    pub improvement: ImprovementRunDetail,
+    /// Actions this record currently allows.
+    #[serde(default)]
+    pub allowed_actions: Vec<ActionId>,
 }
 
 #[cfg(test)]

@@ -39,7 +39,7 @@
   let baselineTier = $state<ImprovementTier>("model");
   let tierFilter = $state<"" | ImprovementTier>("");
   let stateFilter = $state<"" | "created" | "submitted" | "decided">("");
-  let listLimit = $state(100);
+  let listLimit = $state(50);
   let compareBaseline = $state("");
 
   function applyFilters(): void {
@@ -255,7 +255,17 @@
         </label>
         <label>
           <span class="muted small">Limit</span>
-          <input bind:value={listLimit} type="number" min="1" max="200" onchange={applyFilters} aria-label="Research limit" class="mono" />
+          <input
+            bind:value={listLimit}
+            type="number"
+            min="1"
+            max="200"
+            onchange={applyFilters}
+            aria-label="Research limit"
+            class="mono"
+            data-field="limit"
+            data-value={JSON.stringify(listLimit)}
+          />
         </label>
       </div>
       <table data-testid="research-table">
@@ -342,6 +352,34 @@
           Compare with baseline
         </button>
       </div>
+      {#if view.comparison}
+        <dl class="compare-meta" data-testid="research-compare-meta">
+          <dt>candidate_run_id</dt>
+          <dd
+            class="mono"
+            data-field="candidate_run_id"
+            data-value={JSON.stringify(view.comparison.candidate_run_id)}
+          >{view.comparison.candidate_run_id}</dd>
+          <dt>baseline_id</dt>
+          <dd
+            class="mono"
+            data-field="baseline_id"
+            data-value={JSON.stringify(view.comparison.baseline_id)}
+          >{view.comparison.baseline_id ?? "—"}</dd>
+          <dt>candidate_digest</dt>
+          <dd
+            class="mono"
+            data-field="candidate_digest"
+            data-value={JSON.stringify(view.comparison.candidate_digest)}
+          >{view.comparison.candidate_digest ?? "—"}</dd>
+          <dt>baseline_digest</dt>
+          <dd
+            class="mono"
+            data-field="baseline_digest"
+            data-value={JSON.stringify(view.comparison.baseline_digest)}
+          >{view.comparison.baseline_digest ?? "—"}</dd>
+        </dl>
+      {/if}
       <table data-testid="research-compare">
         <thead>
           <tr><th>metric</th><th>candidate</th><th>baseline</th><th>delta</th></tr>

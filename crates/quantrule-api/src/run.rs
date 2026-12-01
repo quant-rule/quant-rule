@@ -5,6 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::action::ActionId;
 use crate::digest::Digest;
 
 /// The content-derived identity of a run.
@@ -294,6 +295,28 @@ pub struct SubmitRunResponse {
     pub created: bool,
 }
 
+/// A run summary with the actions its state allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RunSummaryView {
+    /// The summary fields at the top level.
+    #[serde(flatten)]
+    pub run: RunSummary,
+    /// Actions this record currently allows.
+    #[serde(default)]
+    pub allowed_actions: Vec<ActionId>,
+}
+
+/// A run detail with the actions its state allows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RunDetailView {
+    /// The detail fields at the top level.
+    #[serde(flatten)]
+    pub run: RunDetail,
+    /// Actions this record currently allows.
+    #[serde(default)]
+    pub allowed_actions: Vec<ActionId>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -330,6 +353,30 @@ mod tests {
         assert_eq!(
             serde_json::to_string(&StageName::Backtest).expect("encode"),
             "\"backtest\""
+        );
+    }
+
+    #[test]
+    fn a_run_summary_view_flattens_the_actions() {
+        let summary = RunSummary {
+            run_id: RunId(digest()),
+            status: RunState::Queued,
+            config_id: "cfg".to_owned(),
+            data_version: digest(),
+            submitted_at: "2026-12-01T00:00:00Z".to_owned(),
+            elapsed_ms: None,
+            archived_at: None,
+        };
+        let view = RunSummaryView {
+            run: summary,
+            allowed_actions: vec![ActionId::Cancel, ActionId::Fetch],
+        };
+        let value = serde_json::to_value(&view).expect("encode");
+        assert!(value.get("run_id").is_some());
+        assert!(value.get("allowed_actions").is_some());
+        assert_eq!(
+            value["allowed_actions"],
+            serde_json::json!(["cancel", "fetch"])
         );
     }
 

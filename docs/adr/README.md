@@ -29,3 +29,4 @@ record keeps its path and gains a superseded status.
 | Reference topologies, four rack domains, and the managed-stateful boundary | Accepted 2026-11-24 | `docs/adr/2026-11-24/1121-reference-topologies.md` |
 | pgBackRest, the derived Patroni image, and the Compose archive | Accepted 2026-11-24 | `docs/adr/2026-11-24/1111-backup-restore.md` |
 | Programme closure: research-only v1.6.3 boundary | Accepted 2026-11-29 | `docs/adr/2026-11-29/1230-programme-boundary.md` |
+| One contract, two generated hosts | Accepted 2026-12-01 | `docs/adr/2026-12-01/1358-one-contract-two-hosts.md` |
