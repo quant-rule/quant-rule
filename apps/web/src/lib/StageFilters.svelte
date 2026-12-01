@@ -3,7 +3,7 @@
 
   let {
     status = $bindable(""),
-    limit = $bindable(100),
+    limit = $bindable(50),
     busy = false,
     apply,
   }: {
@@ -41,6 +41,8 @@
       disabled={busy}
       aria-label="Stage limit"
       class="mono"
+      data-field="limit"
+      data-value={JSON.stringify(limit)}
     />
   </label>
 </div>

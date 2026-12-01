@@ -78,6 +78,30 @@ test("archives and erases a run with typed confirmation", async ({ page }) => {
   await expect(page.getByText("No run records.")).toBeVisible();
 });
 
+test("defaults to the shell limit and excludes archived records", async ({ page }) => {
+  const queries: URLSearchParams[] = [];
+  await installFixture(page, {
+    routes: async (path: string, route: Route) => {
+      if (decodeURIComponent(path) === "/runs") {
+        queries.push(new URL(route.request().url()).searchParams);
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^History/ }).click();
+
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("50");
+  expect(queries.at(-1)?.get("include_archived")).toBeNull();
+  const includeArchived = page.getByTestId("history-include-archived");
+  await expect(includeArchived).not.toBeChecked();
+
+  await includeArchived.check();
+  await expect.poll(() => queries.at(-1)?.get("include_archived")).toBe("true");
+});
+
 test("the stage tab has no archive and no archive filter", async ({ page }) => {
   await installFixture(page, {
     routes: async (path: string, route: Route) => {

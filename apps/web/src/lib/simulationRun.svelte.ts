@@ -10,6 +10,7 @@
 import { ApiError, errorText } from "./api";
 import type { ChartMark, ChartSeries, MarkOrigin } from "./chart/types";
 import {
+  deleteMark,
   fetchCheck,
   fetchMarks,
   fetchRun,
@@ -199,6 +200,29 @@ export async function loadMarks(simId: string, origin?: MarkOrigin): Promise<voi
     if (request === marksRequest) {
       current = { ...current, marksLoading: false };
     }
+  }
+}
+
+/**
+ * Delete one recorded human mark, then re-read the marks and the run.
+ *
+ * The marks table can delete any human mark the server returned, not only a
+ * mark this session posted; the chart's session undo stays the quick path. A
+ * decided run refuses the removal, and the server enforces the same boundary.
+ */
+export async function removeMark(simId: string, markId: string): Promise<boolean> {
+  if (locked()) {
+    return false;
+  }
+  current = { ...current, actionError: null, actionStatus: null };
+  try {
+    await deleteMark(simId, markId);
+    await Promise.all([loadMarks(simId), refreshRun(simId)]);
+    current = { ...current, actionStatus: `Removed ${markId}.` };
+    return true;
+  } catch (error) {
+    current = { ...current, actionError: errorText(error) };
+    return false;
   }
 }
 

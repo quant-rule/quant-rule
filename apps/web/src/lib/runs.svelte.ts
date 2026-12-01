@@ -25,12 +25,12 @@ let current = $state<Runs>({
 /** A counter that makes an in-flight read from a previous profile stale. */
 let generation = 0;
 
-let filters: { status?: RunState; limit: number } = { limit: 100 };
+let filters: { status?: RunState; limit: number } = { limit: 50 };
 
 /** Drop every row and the open detail; the next read belongs to the active profile. */
 export function reset(): void {
   generation += 1;
-  filters = { limit: 100 };
+  filters = { limit: 50 };
   current = {
     items: [],
     loading: false,

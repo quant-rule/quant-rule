@@ -83,7 +83,7 @@ export async function load(options: {
   current = { ...current, loading: current.items.length === 0, error: null };
   try {
     const [items, baselines, invalidations] = await Promise.all([
-      listRuns({ limit: options.limit ?? 100, ...(options.tier === undefined ? {} : { tier: options.tier }), ...(options.state === undefined ? {} : { state: options.state }) }),
+      listRuns({ limit: options.limit ?? 50, ...(options.tier === undefined ? {} : { tier: options.tier }), ...(options.state === undefined ? {} : { state: options.state }) }),
       listBaselines(),
       listInvalidations(),
     ]);

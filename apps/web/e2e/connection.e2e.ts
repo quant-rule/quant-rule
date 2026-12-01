@@ -12,6 +12,28 @@ test("shows the gateway identity when connected", async ({ page }) => {
   await expect(page.getByTestId("version-report")).toBeVisible();
 });
 
+test("renders every contract version as a table row", async ({ page }) => {
+  await installFixture(page, {
+    version: {
+      contracts: [
+        ["quantrule.api/v1", "1.6.3"],
+        ["quantrule.persistence/v1", "1.6.3"],
+      ],
+    },
+  });
+  await page.goto("/");
+
+  const table = page.getByTestId("contract-table");
+  await expect(table).toBeVisible();
+  await expect(table.locator("tbody tr")).toHaveCount(2);
+  await expect(table).toContainText("quantrule.api/v1");
+  await expect(table).toContainText("quantrule.persistence/v1");
+  await expect(table.locator('[data-field="contracts.name"]').first()).toHaveAttribute(
+    "data-value",
+    JSON.stringify("quantrule.api/v1"),
+  );
+});
+
 test("shows a version mismatch instead of connected", async ({ page }) => {
   await installFixture(page, { version: { api: "quantrule.api/v2" } });
   await page.goto("/");

@@ -93,6 +93,25 @@
         <tr><th>Image digest</th><td class="mono">{view.version.image_digest ?? "unknown"}</td></tr>
       </tbody>
     </table>
+    <table
+      data-testid="contract-table"
+      data-field="contracts"
+      data-value={JSON.stringify(view.version.contracts)}
+    >
+      <thead>
+        <tr><th>Contract</th><th>Version</th></tr>
+      </thead>
+      <tbody>
+        {#each view.version.contracts as [name, version] (name)}
+          <tr>
+            <td class="mono" data-field="contracts.name" data-value={JSON.stringify(name)}>{name}</td>
+            <td class="mono" data-field="contracts.version" data-value={JSON.stringify(version)}>{version}</td>
+          </tr>
+        {:else}
+          <tr><td colspan="2" class="muted">No contracts reported.</td></tr>
+        {/each}
+      </tbody>
+    </table>
   {/if}
 
   {#if view.health}

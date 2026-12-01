@@ -495,7 +495,7 @@ function install(fixture: ApiFixture): Seen[] {
         positive_half_years: 3,
         passed: true,
         failures: [],
-        verdict: "pass",
+        verdict: "survives",
       });
     }
     if (path === "/simulation/runs/sim-1/decision" && method === "POST") {

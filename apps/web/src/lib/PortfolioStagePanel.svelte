@@ -25,7 +25,7 @@
   let saved = $state<string | null>(null);
   let busy = $state(false);
   let status = $state<"" | StageState>("");
-  let limit = $state(100);
+  let limit = $state(50);
 
   function loadFor(): Promise<void> {
     return load({
