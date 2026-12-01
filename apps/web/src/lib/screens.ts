@@ -1,0 +1,115 @@
+/**
+ * The browser binding for every generated command.
+ *
+ * The record is explicit, not derived from `COMMANDS`: a new command id in the
+ * generated contract then fails `svelte-check` until a screen names the
+ * section, component, control, and test id that reaches it. The contract stays
+ * the only source of command names, options, and routes;
+ * `contractBinding.test.ts` proves every entry matches the generated `browser`
+ * block and names a component that carries the test id.
+ */
+
+import type { Section } from "./capabilities";
+import { commandById } from "./generated/contract";
+import type { CommandId, CommandSpec } from "./generated/contract";
+
+/** One screen binding for one generated command. */
+export interface ScreenBinding<K extends CommandId = CommandId> {
+  /** The generated command id this binding reaches. */
+  readonly command: K;
+  /** The browser section that owns the use case. */
+  readonly section: Section;
+  /** The component that owns the control. */
+  readonly component: string;
+  /** The human-readable control name from the contract. */
+  readonly control: string;
+  /** The stable test id the component carries. */
+  readonly testId: string;
+}
+
+type ScreenBindingMap = { readonly [K in CommandId]: ScreenBinding<K> };
+
+/** Every command id mapped to the browser screen that reaches it. */
+export const SCREEN_BINDINGS: ScreenBindingMap = {
+  "health": { command: "health", section: "connection", component: "ConnectionPanel.svelte", control: "Health report and service table", testId: "health-report" },
+  "dataset.list": { command: "dataset.list", section: "datasets", component: "DatasetsPanel.svelte", control: "Dataset table", testId: "dataset-table" },
+  "dataset.show": { command: "dataset.show", section: "datasets", component: "DatasetsPanel.svelte", control: "Dataset record detail", testId: "dataset-detail" },
+  "dataset.upload": { command: "dataset.upload", section: "datasets", component: "DatasetsPanel.svelte", control: "Upload form", testId: "dataset-upload" },
+  "config.list": { command: "config.list", section: "configs", component: "ConfigsPanel.svelte", control: "Config table", testId: "config-table" },
+  "config.show": { command: "config.show", section: "configs", component: "ConfigsPanel.svelte", control: "Config record detail", testId: "config-detail" },
+  "run.submit": { command: "run.submit", section: "configs", component: "ConfigsPanel.svelte", control: "Submit action", testId: "run-submit" },
+  "run.status": { command: "run.status", section: "runs", component: "RunDetail.svelte", control: "Run detail view", testId: "run-status" },
+  "run.list": { command: "run.list", section: "runs", component: "RunsPanel.svelte", control: "Runs table", testId: "run-table" },
+  "run.fetch": { command: "run.fetch", section: "runs", component: "RunDetail.svelte", control: "Verified artifact download", testId: "run-fetch" },
+  "run.cancel": { command: "run.cancel", section: "runs", component: "RunsPanel.svelte", control: "Cancel action", testId: "run-cancel" },
+  "stage.run.model": { command: "stage.run.model", section: "workbench", component: "ModelStagePanel.svelte", control: "Model stage submit form", testId: "stage-submit" },
+  "stage.run.strategy": { command: "stage.run.strategy", section: "workbench", component: "StrategyStagePanel.svelte", control: "Strategy stage submit form", testId: "strategy-submit" },
+  "stage.run.portfolio": { command: "stage.run.portfolio", section: "workbench", component: "PortfolioStagePanel.svelte", control: "Portfolio stage submit form", testId: "portfolio-submit" },
+  "stage.explain": { command: "stage.explain", section: "workbench", component: "StrategyStagePanel.svelte", control: "Strategy decision explain control", testId: "strategy-explain" },
+  "stage.list": { command: "stage.list", section: "workbench", component: "ModelStagePanel.svelte", control: "Stage table", testId: "stage-table" },
+  "stage.show": { command: "stage.show", section: "workbench", component: "ModelStagePanel.svelte", control: "Stage detail view", testId: "stage-detail" },
+  "stage.events": { command: "stage.events", section: "workbench", component: "ModelStagePanel.svelte", control: "Event table and coverage", testId: "stage-events" },
+  "stage.fetch": { command: "stage.fetch", section: "workbench", component: "ModelStagePanel.svelte", control: "Verified artifact download", testId: "stage-fetch" },
+  "stage.cancel": { command: "stage.cancel", section: "workbench", component: "ModelStagePanel.svelte", control: "Cancel action", testId: "stage-cancel" },
+  "stage.delete": { command: "stage.delete", section: "workbench", component: "ModelStagePanel.svelte", control: "Delete action", testId: "stage-delete" },
+  "research.create": { command: "research.create", section: "research", component: "ResearchPanel.svelte", control: "Create pre-registration form", testId: "research-create" },
+  "research.submit": { command: "research.submit", section: "research", component: "ResearchPanel.svelte", control: "Submit pipeline run action", testId: "research-submit" },
+  "research.list": { command: "research.list", section: "research", component: "ResearchPanel.svelte", control: "Improvement-run table", testId: "research-table" },
+  "research.show": { command: "research.show", section: "research", component: "ResearchPanel.svelte", control: "Improvement-run detail", testId: "research-detail" },
+  "research.compare": { command: "research.compare", section: "research", component: "ResearchPanel.svelte", control: "Comparison table", testId: "research-compare" },
+  "research.decide": { command: "research.decide", section: "research", component: "ResearchPanel.svelte", control: "Human decision form", testId: "research-decide" },
+  "baseline.list": { command: "baseline.list", section: "research", component: "ResearchPanel.svelte", control: "Baseline table", testId: "baseline-table" },
+  "baseline.show": { command: "baseline.show", section: "research", component: "ResearchPanel.svelte", control: "Baseline detail", testId: "baseline-detail" },
+  "invalidation.list": { command: "invalidation.list", section: "research", component: "ResearchPanel.svelte", control: "Invalidation tombstone list", testId: "invalidation-list" },
+  "inspect.candles": { command: "inspect.candles", section: "inspect", component: "InspectPanel.svelte", control: "Candles inspection", testId: "inspect-candles" },
+  "inspect.timeframes": { command: "inspect.timeframes", section: "inspect", component: "InspectPanel.svelte", control: "Timeframe ladder inspection", testId: "inspect-timeframes" },
+  "inspect.events": { command: "inspect.events", section: "inspect", component: "InspectPanel.svelte", control: "Event batch inspection", testId: "inspect-events" },
+  "verify": { command: "verify", section: "runs", component: "RunDetail.svelte", control: "Verify action", testId: "run-verify" },
+  "profile.list": { command: "profile.list", section: "profiles", component: "ProfilesPanel.svelte", control: "Profile table", testId: "profile-table" },
+  "profile.create": { command: "profile.create", section: "profiles", component: "ProfilesPanel.svelte", control: "Create profile form", testId: "profile-create" },
+  "profile.use": { command: "profile.use", section: "profiles", component: "ProfileSwitcher.svelte", control: "Profile switcher", testId: "profile-use" },
+  "simulation.list": { command: "simulation.list", section: "simulation", component: "SimulationRunsPanel.svelte", control: "Simulation table", testId: "simulation-table" },
+  "simulation.create": { command: "simulation.create", section: "simulation", component: "SimulationRunsPanel.svelte", control: "Create simulation form", testId: "simulation-create" },
+  "simulation.windows": { command: "simulation.windows", section: "simulation", component: "SimulationRunDetail.svelte", control: "Window table", testId: "sim-windows" },
+  "simulation.mark": { command: "simulation.mark", section: "simulation", component: "SimulationChart.svelte", control: "Mark form", testId: "sim-mark" },
+  "simulation.marks": { command: "simulation.marks", section: "simulation", component: "SimulationMarksTable.svelte", control: "Marks table", testId: "sim-marks" },
+  "simulation.oracle": { command: "simulation.oracle", section: "simulation", component: "SimulationRunDetail.svelte", control: "Oracle result", testId: "sim-oracle" },
+  "simulation.check": { command: "simulation.check", section: "simulation", component: "SimulationCheckPanel.svelte", control: "Check action", testId: "sim-check" },
+  "simulation.decide": { command: "simulation.decide", section: "simulation", component: "SimulationDecisionPanel.svelte", control: "Decision action", testId: "sim-decision" },
+  "history.list": { command: "history.list", section: "history", component: "HistoryPanel.svelte", control: "History table with kind tabs", testId: "history-table" },
+  "history.archive": { command: "history.archive", section: "history", component: "HistoryPanel.svelte", control: "Archive action", testId: "history-archive" },
+  "history.erase": { command: "history.erase", section: "history", component: "HistoryPanel.svelte", control: "Typed-confirmation erase action", testId: "history-erase" },
+  "help": { command: "help", section: "help", component: "HelpPanel.svelte", control: "Command reference table", testId: "help-table" },
+  "pack.create": { command: "pack.create", section: "packs", component: "PacksPanel.svelte", control: "Register pack file", testId: "pack-create" },
+  "pack.list": { command: "pack.list", section: "packs", component: "PacksPanel.svelte", control: "Pack table with filters", testId: "packs-table" },
+  "pack.show": { command: "pack.show", section: "packs", component: "PacksPanel.svelte", control: "Pack record detail", testId: "pack-detail" },
+  "pack.validate": { command: "pack.validate", section: "packs", component: "PacksPanel.svelte", control: "Validate action", testId: "pack-validate" },
+  "pack.freeze": { command: "pack.freeze", section: "packs", component: "PacksPanel.svelte", control: "Freeze action", testId: "pack-freeze" },
+  "pack.retire": { command: "pack.retire", section: "packs", component: "PacksPanel.svelte", control: "Retire action", testId: "pack-retire" },
+  "pack.fetch": { command: "pack.fetch", section: "packs", component: "PacksPanel.svelte", control: "Verified pack download", testId: "pack-fetch" },
+  "signal.create": { command: "signal.create", section: "packs", component: "PacksPanel.svelte", control: "Signal create form", testId: "signal-create" },
+  "signal.list": { command: "signal.list", section: "packs", component: "PacksPanel.svelte", control: "Signal table", testId: "signal-table" },
+  "signal.show": { command: "signal.show", section: "packs", component: "PacksPanel.svelte", control: "Signal record detail", testId: "signal-detail" },
+  "signal.fetch": { command: "signal.fetch", section: "packs", component: "PacksPanel.svelte", control: "Verified signal download", testId: "signal-fetch" },
+  "run.lineage": { command: "run.lineage", section: "runs", component: "RunDetail.svelte", control: "Run detail lineage block", testId: "run-lineage" },
+  "simulation.show": { command: "simulation.show", section: "simulation", component: "SimulationRunDetail.svelte", control: "Simulation detail", testId: "simulation-run" },
+  "version": { command: "version", section: "connection", component: "ConnectionPanel.svelte", control: "Version report", testId: "version-report" },
+  "operations": { command: "operations", section: "operations", component: "OperationsPanel.svelte", control: "Retention and cleanup report", testId: "operations-retention" },
+  "simulation.series": { command: "simulation.series", section: "simulation", component: "SimulationChart.svelte", control: "Simulation chart series", testId: "simulation-chart" },
+  "simulation.unmark": { command: "simulation.unmark", section: "simulation", component: "SimulationChart.svelte", control: "Undo last mark", testId: "mark-undo" },
+  "simulation.check.show": { command: "simulation.check.show", section: "simulation", component: "SimulationCheckPanel.svelte", control: "Stored check display", testId: "sim-check-stored" },
+};
+
+/** The screen binding for one generated command. */
+export function bindingFor(id: CommandId): ScreenBinding {
+  return SCREEN_BINDINGS[id];
+}
+
+/** The generated command spec a screen renders, or a loud failure. */
+export function requireCommand(id: CommandId): CommandSpec {
+  const command = commandById(id);
+  if (command === undefined) {
+    throw new Error(`the contract carries no command ${id}`);
+  }
+  return command;
+}

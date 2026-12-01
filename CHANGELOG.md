@@ -40,6 +40,12 @@ history is in Git and the pull requests.
   command table and accepts each command's options and flags from the same
   generated contract; the hand-written 67-command registry is removed. `version`
   prints the gateway's client contract hash or `none`.
+- The browser renders datasets and configs from the generated client contract:
+  `OptionForm`, `RecordTable`, `RecordDetail`, and `RawJson` read the generated
+  `CommandSpec`/`ViewSpec` fields, every cell and value carries `data-field` and
+  JSON `data-value`, and `screens.ts` binds every command id explicitly so a new
+  command fails `svelte-check` until a screen names it. `ActionButton` enables a
+  control only from the record's server-owned `allowed_actions`.
 - Client parity is enforced by one machine-readable client-surface contract and
   a read-only governance checker. The fixture names every command, option,
   gateway route, output, and browser control; the E–H waivers are removed and
