@@ -333,6 +333,34 @@ pub fn generated_rust(value: &Value, hash: &str) -> Result<String, String> {
     }
     out.push_str("        _ => &[],\n    }\n}\n\n");
     out.push_str("/// The help entries the shell prints.\n#[must_use]\npub fn help_entries() -> Vec<CommandHelp> {\n    COMMANDS\n        .iter()\n        .map(|command| CommandHelp {\n            name: command.name,\n            usage: command.usage,\n            summary: command.summary,\n            output: command.output,\n            notes: command.notes,\n        })\n        .collect()\n}\n");
+    let topics = Value::Object(object(value, "help_topics", "the contract")?.clone());
+    let glossary = Value::Object(object(&topics, "glossary", "the help topics")?.clone());
+    let workflows = Value::Object(object(&topics, "workflows", "the help topics")?.clone());
+    out.push_str("/// The glossary title the shell prints.\n#[rustfmt::skip]\npub const GLOSSARY_TITLE: &str = ");
+    out.push_str(&rust_string(text(&glossary, "title", "the glossary")?));
+    out.push_str(";\n\n/// The glossary rows, in contract order.\n#[rustfmt::skip]\npub const GLOSSARY: &[(&str, &str)] = &[\n");
+    for entry in array(&glossary, "entries", "the glossary")? {
+        out.push_str(&format!(
+            "    ({}, {}),\n",
+            rust_string(text(entry, "term", "a glossary entry")?),
+            rust_string(text(entry, "definition", "a glossary entry")?)
+        ));
+    }
+    out.push_str("];\n\n");
+    out.push_str("/// The workflow-selection title the shell prints.\n#[rustfmt::skip]\npub const WORKFLOW_TITLE: &str = ");
+    out.push_str(&rust_string(text(&workflows, "title", "the workflows")?));
+    out.push_str(";\n\n/// The workflow-selection introduction.\n#[rustfmt::skip]\npub const WORKFLOW_INTRO: &str = ");
+    out.push_str(&rust_string(text(&workflows, "intro", "the workflows")?));
+    out.push_str(";\n\n/// The workflow-selection rows, in contract order.\n#[rustfmt::skip]\npub const WORKFLOWS: &[(&str, &str, &str)] = &[\n");
+    for row in array(&workflows, "rows", "the workflows")? {
+        out.push_str(&format!(
+            "    ({}, {}, {}),\n",
+            rust_string(text(row, "intention", "a workflow row")?),
+            rust_string(text(row, "workflow", "a workflow row")?),
+            rust_string(text(row, "start", "a workflow row")?)
+        ));
+    }
+    out.push_str("];\n");
     Ok(out)
 }
 
