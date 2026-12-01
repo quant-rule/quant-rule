@@ -77,11 +77,33 @@ fn invalidation_row() -> Value {
     })
 }
 
+fn validation() -> Value {
+    json!({
+        "valid": true,
+        "tier": "model",
+        "partition": "model_dev",
+        "holdout_access": "none",
+        "config_from": "2018-01-01",
+        "config_to": "2020-12-31",
+        "dataset_first_bar": 1_546_300_800,
+        "dataset_last_bar": 1_609_459_200,
+        "fee_rate": 0.0,
+        "slippage_bps": 1.5,
+        "checks": [
+            {"id": "config", "passed": true, "message": null},
+            {"id": "coupled", "passed": true, "message": null},
+            {"id": "partition", "passed": true, "message": null},
+            {"id": "manifest", "passed": true, "message": null}
+        ]
+    })
+}
+
 /// Answer one research route, or None when the path is not research.
 pub(super) fn route(request: &Request, segments: &[&str]) -> Option<Response> {
     match (request.method.as_str(), segments) {
         ("GET", ["research", "runs"]) => Some(Response::json(200, &json!([summary()]))),
         ("POST", ["research", "runs"]) => Some(Response::json(201, &detail())),
+        ("POST", ["research", "validate"]) => Some(Response::json(200, &validation())),
         ("GET", ["research", "runs", _]) => Some(Response::json(200, &detail())),
         ("POST", ["research", "runs", id, "submit"]) if *id == "MODEL-CONFLICT" => Some(
             Response::error(409, "research.conflict", "the decision is already recorded"),

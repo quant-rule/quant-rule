@@ -478,13 +478,43 @@
         "code-commit",
         "baseline",
         "seed",
-        "analytics"
+        "analytics",
+        "confirm-holdout"
       ],
       "output": "improvement_id, tier, state, manifest fields, and timestamps",
       "routes": [
         "POST /research/runs"
       ],
-      "usage": "research create --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>]"
+      "usage": "research create --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>] [--confirm-holdout]"
+    },
+    {
+      "browser": {
+        "component": "ResearchPanel.svelte",
+        "control": "Research preflight",
+        "section": "research",
+        "test_id": "research-preflight"
+      },
+      "exceptions": [],
+      "name": "research validate",
+      "options": [
+        "tier",
+        "hypothesis",
+        "partition",
+        "data-version",
+        "config",
+        "criteria",
+        "green-criteria",
+        "code-commit",
+        "baseline",
+        "seed",
+        "analytics",
+        "confirm-holdout"
+      ],
+      "output": "valid, tier, partition, holdout, config and dataset windows, costs, and one check per rule",
+      "routes": [
+        "POST /research/validate"
+      ],
+      "usage": "research validate --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>] [--confirm-holdout]"
     },
     {
       "browser": {
@@ -567,13 +597,14 @@
       "name": "research decide",
       "options": [
         "decision",
-        "note"
+        "note",
+        "confirm-consequence"
       ],
       "output": "the decided improvement detail",
       "routes": [
         "POST /research/runs/{improvement_id}/decision"
       ],
-      "usage": "research decide <improvement_id> --decision <accepted|rejected|no-edge|invalidated|new-hypothesis> --note <text>"
+      "usage": "research decide <improvement_id> --decision <accepted|rejected|no-edge|invalidated|new-hypothesis> --note <text> [--confirm-consequence]"
     },
     {
       "browser": {

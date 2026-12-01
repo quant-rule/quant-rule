@@ -16,6 +16,7 @@ import {
   RESEARCH_LIST_LIMIT,
   runsPath,
   submitRun,
+  validateRun,
   type CreateImprovement,
 } from "./research";
 
@@ -198,6 +199,31 @@ describe("research API paths", () => {
     expect(JSON.parse(seen[0]!.body!)).toEqual({
       decision: "rejected",
       note: "the fixture failed",
+    });
+  });
+
+  it("posts the preflight dry-run without changing the request", async () => {
+    const seen = install({
+      valid: true,
+      tier: "model",
+      partition: "model_dev",
+      holdout_access: "none",
+      config_from: "2018-01-01",
+      config_to: "2020-12-31",
+      dataset_first_bar: 1_546_300_800,
+      dataset_last_bar: 1_609_459_200,
+      fee_rate: 0,
+      slippage_bps: 1.5,
+      checks: [{ id: "config", passed: true, message: null }],
+    });
+    await validateRun(draft());
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.url).toBe("/api/v1/research/validate");
+    expect(seen[0]!.method).toBe("POST");
+    expect(JSON.parse(seen[0]!.body!)).toMatchObject({
+      tier: "model",
+      partition: "model_dev",
+      green_criteria: { return_target: 0.1 },
     });
   });
 

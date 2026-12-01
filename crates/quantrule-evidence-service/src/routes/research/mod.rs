@@ -9,6 +9,7 @@ mod compare;
 mod create;
 mod decision;
 mod registry;
+mod validate;
 
 use std::sync::Arc;
 
@@ -32,6 +33,7 @@ use crate::state::EvidenceState;
 pub(super) fn routes() -> Router<Arc<EvidenceState>> {
     Router::new()
         .route("/research/runs", get(create::list).post(create::create))
+        .route("/research/validate", post(validate::validate))
         .route(
             "/research/runs/{id}",
             get(create::show).delete(create::erase),

@@ -24,13 +24,13 @@ returns 404, and an `/api/*` path never falls back to the client.
 | Run detail | `RunDetail.svelte` | Stages, provenance, lineage references, the frozen model artifact input, canonical digest with Verify, artifacts with verified download | Only for a known run |
 | Run report | `RunReport.svelte` | Published portfolio metrics and monthly returns; the run detail also owns the Trades and Equity tabs (`RunTrades.svelte`, `RunEquity.svelte`), and a succeeded run is readable without a download | Only for a known run |
 | Packs | `PacksPanel.svelte` | Packs and Signals tabs: pack list/filter/create/validate/freeze/retire/download, signal metadata/create/download, and the v2 create gap | "No packs. Register one above." / "No signals. Create one above." |
-| Research | `ResearchPanel.svelte` | Improvement-run table, v3 create form, detail, submit, comparison, explicit decision, baseline table/detail, and invalidation list | "No improvement runs." |
+| Research | `ResearchPanel.svelte` | Improvement-run table, v3 create form, structured criteria editor, read-only preflight with coverage/costs, detail, submit, comparison, explicit decision with confirmation, baseline table/detail, and invalidation list | "No improvement runs." |
 | Operations | `OperationsPanel.svelte` | Connection, product, API, health, image digest, active profile, token presence, retention days, last cleanup counts and error, and the run verification form | "Retention status is unavailable." |
 | Inspect | `InspectPanel.svelte` | Candles, timeframe ladder, coverage/partition context, and event batch for one dataset; read-only | "No datasets to inspect." |
 | Simulation | `SimulationRunsPanel.svelte` | `sim_id`, premise, bundle, windows, marked/unmarked, status | "No simulation runs." |
 | Simulation run | `SimulationRunDetail.svelte` | Run state and requests from `simulationRun.svelte.ts`; window navigator, chart, review, and the marks, check, and decision panels | Only for a known run |
 | History | `HistoryPanel.svelte` | Kind tabs, archived filter, archive, and typed-confirmation erase | "No run records." |
-| Help | `HelpPanel.svelte` | The 74 registered commands and the screen that reaches each use case | — |
+| Help | `HelpPanel.svelte` | The 75 registered commands and the screen that reaches each use case | — |
 
 Every screen is owned by one component. The browser and the command shell reach one HTTP contract; the generated contract, the explicit screen binding, and the conformance tests enforce one command source and one browser control per command.
 ## 2. Stores

@@ -15,7 +15,7 @@ use super::artifact_commands::{
 use super::help::run_help;
 use super::research_commands::{
     baseline_list, baseline_show, invalidation_list, research_compare, research_create,
-    research_decide, research_list, research_show, research_submit,
+    research_decide, research_list, research_show, research_submit, research_validate,
 };
 use super::stage_commands::{
     stage_cancel, stage_delete, stage_events_command, stage_explain, stage_fetch, stage_list,
@@ -163,6 +163,7 @@ fn run(
             code_commit,
             seed,
             analytics,
+            confirm_holdout,
         } => research_create(
             &client,
             globals,
@@ -178,6 +179,37 @@ fn run(
             &code_commit,
             seed,
             analytics,
+            confirm_holdout,
+        ),
+        Command::ResearchValidate {
+            tier,
+            hypothesis,
+            partition,
+            data_version,
+            config_id,
+            criteria_id,
+            green_criteria,
+            baseline,
+            code_commit,
+            seed,
+            analytics,
+            confirm_holdout,
+        } => research_validate(
+            &client,
+            globals,
+            stdout,
+            tier,
+            &hypothesis,
+            partition,
+            &data_version,
+            &config_id,
+            criteria_id.as_deref(),
+            &green_criteria,
+            baseline.as_deref(),
+            &code_commit,
+            seed,
+            analytics,
+            confirm_holdout,
         ),
         Command::ResearchSubmit { improvement_id } => {
             research_submit(&client, globals, stdout, &improvement_id)
@@ -202,7 +234,16 @@ fn run(
             improvement_id,
             decision,
             note,
-        } => research_decide(&client, globals, stdout, &improvement_id, decision, &note),
+            confirm_consequence,
+        } => research_decide(
+            &client,
+            globals,
+            stdout,
+            &improvement_id,
+            decision,
+            &note,
+            confirm_consequence,
+        ),
         Command::BaselineList => baseline_list(&client, globals, stdout),
         Command::BaselineShow { tier } => baseline_show(&client, globals, stdout, tier),
         Command::InvalidationList => invalidation_list(&client, globals, stdout),

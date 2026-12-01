@@ -59,6 +59,7 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "stage.cancel": { command: "stage.cancel", section: "workbench", component: "ModelStagePanel.svelte", control: "Cancel action", testId: "stage-cancel" },
   "stage.delete": { command: "stage.delete", section: "workbench", component: "ModelStagePanel.svelte", control: "Delete action", testId: "stage-delete" },
   "research.create": { command: "research.create", section: "research", component: "ResearchPanel.svelte", control: "Create pre-registration form", testId: "research-create" },
+  "research.validate": { command: "research.validate", section: "research", component: "ResearchPanel.svelte", control: "Research preflight", testId: "research-preflight" },
   "research.submit": { command: "research.submit", section: "research", component: "ResearchPanel.svelte", control: "Submit pipeline run action", testId: "research-submit" },
   "research.list": { command: "research.list", section: "research", component: "ResearchPanel.svelte", control: "Improvement-run table", testId: "research-table" },
   "research.show": { command: "research.show", section: "research", component: "ResearchPanel.svelte", control: "Improvement-run detail", testId: "research-detail" },

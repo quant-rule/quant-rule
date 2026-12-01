@@ -153,29 +153,30 @@ quantrule simulation decide <sim_id> test --note "the rule is testable"
 The `--bundle` is the `simulation-1m.json` sha256; the same premise, inputs,
 seed, and criteria produce the same `inputs_digest`; a decision closes marking.
 ## 8. Research ledger
-
 ```bash
-quantrule research create --tier model --hypothesis "a retest holds" \
-  --partition model_dev --data-version <data_version> --config <config_id> \
-  --green-criteria '{"return_target":0.1}' --code-commit <commit>
+quantrule research validate --tier model --hypothesis "a retest holds" --partition model_dev \
+  --data-version <data_version> --config <config_id> --code-commit <commit> \
+  --green-criteria '{"criteria":[{"metric":"profit_factor","operator":"gte","target":1.2,"unit":"ratio"}]}'
+quantrule research create --tier model --hypothesis "a retest holds" --partition model_dev \
+  --data-version <data_version> --config <config_id> --code-commit <commit> \
+  --green-criteria '{"criteria":[{"metric":"profit_factor","operator":"gte","target":1.2,"unit":"ratio"}]}'
 quantrule research submit <improvement_id>
 quantrule research list --tier model
 quantrule research show <improvement_id>
 quantrule research compare <improvement_id> --baseline <baseline_id>
-quantrule research decide <improvement_id> --decision accepted --note "criteria passed"
+quantrule research decide <improvement_id> --decision accepted --note "criteria passed" --confirm-consequence
 quantrule baseline list
 quantrule baseline show model
 quantrule invalidation list
 ```
-An improvement run is a coupled pipeline run; the config must carry a strategy. `accepted`
-requires a succeeded run and canonical digest; `rejected`, `no-edge`,
-`new-hypothesis`, and `invalidated` may omit it. `research show` links a
-succeeded digest lazily. A stage artifact is never a pipeline run or a baseline.
-The comparison reads published coverage or portfolio metrics, and a historical
-baseline with no pipeline run returns null values.
-
+An improvement run is a coupled pipeline run; the config must carry a strategy.
+`research validate` applies the same config, partition-window, manifest, and
+structured-criteria rules without writing a record. A `portfolio_holdout`
+request needs `--confirm-holdout`; `accepted` needs a succeeded run, canonical
+digest, and `--confirm-consequence`. `research show` links a succeeded digest
+lazily. A stage artifact is never a pipeline run or a baseline; a historical
+baseline returns null values.
 ## 9. Help and JSON
-
 ```bash
 quantrule help
 quantrule help run submit
@@ -184,7 +185,6 @@ quantrule help glossary
 quantrule help workflows
 quantrule run status <run_id> --json
 ```
-
 `--json` prints the gateway value, so an agent reads the contract shape rather
 than parsing the human table.
 

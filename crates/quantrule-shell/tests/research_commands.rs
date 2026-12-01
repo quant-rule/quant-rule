@@ -161,6 +161,7 @@ fn research_compare_and_decide_print_the_published_numbers_and_decision() {
         "accepted",
         "--note",
         "the fixture passed",
+        "--confirm-consequence",
     ]);
     assert_success(&decide);
     let text = stdout(&decide);
@@ -203,6 +204,129 @@ fn baseline_and_invalidation_commands_print_their_registries() {
     assert!(text.contains("invalidations: 1"), "{text}");
     assert!(text.contains("INVALIDATION-2026-11-10-01"), "{text}");
     assert_eq!(fixture.last_request().path, "/research/invalidations");
+}
+
+#[test]
+fn research_validate_prints_the_checks_and_windows() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&[
+        "research",
+        "validate",
+        "--tier",
+        "model",
+        "--hypothesis",
+        "the fixture hypothesis",
+        "--partition",
+        "model_dev",
+        "--data-version",
+        &data_version(),
+        "--config",
+        "cfg_abc",
+        "--green-criteria",
+        r#"{"criteria":[{"metric":"profit_factor","operator":"gte","target":1.2,"unit":"ratio"}]}"#,
+        "--code-commit",
+        "c236539f",
+        "--seed",
+        "0",
+    ]);
+    assert_success(&output);
+    let text = stdout(&output);
+    assert!(text.contains("valid: true"), "{text}");
+    assert!(
+        text.contains("config_window: 2018-01-01..2020-12-31"),
+        "{text}"
+    );
+    assert!(
+        text.contains("dataset_window: 1546300800..1609459200"),
+        "{text}"
+    );
+    assert!(text.contains("fee_rate: 0"), "{text}");
+    assert!(text.contains("slippage_bps: 1.5"), "{text}");
+    assert!(text.contains("check config: passed"), "{text}");
+    assert!(text.contains("check manifest: passed"), "{text}");
+    let request = fixture.last_request();
+    assert_eq!(request.method, "POST");
+    assert_eq!(request.path, "/research/validate");
+    assert_eq!(request.json()["partition"], "model_dev");
+}
+
+#[test]
+fn research_create_holdout_needs_explicit_confirmation() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&[
+        "research",
+        "create",
+        "--tier",
+        "portfolio",
+        "--hypothesis",
+        "the fixture hypothesis",
+        "--partition",
+        "portfolio_holdout",
+        "--data-version",
+        &data_version(),
+        "--config",
+        "cfg_abc",
+        "--criteria",
+        "criteria_abc",
+        "--green-criteria",
+        r#"{"criteria":[{"metric":"profit_factor","operator":"gte","target":1.2,"unit":"ratio"}]}"#,
+        "--code-commit",
+        "c236539f",
+    ]);
+    assert_failure(&output);
+    assert!(
+        stderr(&output).contains("--confirm-holdout"),
+        "{}",
+        stderr(&output)
+    );
+
+    let confirmed = fixture.run(&[
+        "research",
+        "create",
+        "--tier",
+        "portfolio",
+        "--hypothesis",
+        "the fixture hypothesis",
+        "--partition",
+        "portfolio_holdout",
+        "--data-version",
+        &data_version(),
+        "--config",
+        "cfg_abc",
+        "--criteria",
+        "criteria_abc",
+        "--green-criteria",
+        r#"{"criteria":[{"metric":"profit_factor","operator":"gte","target":1.2,"unit":"ratio"}]}"#,
+        "--code-commit",
+        "c236539f",
+        "--confirm-holdout",
+    ]);
+    assert_success(&confirmed);
+    assert_eq!(fixture.last_request().path, "/research/runs");
+    assert_eq!(
+        fixture.last_request().json()["partition"],
+        "portfolio_holdout"
+    );
+}
+
+#[test]
+fn research_decide_accepted_needs_explicit_confirmation() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&[
+        "research",
+        "decide",
+        "MODEL-2026-11-17-01",
+        "--decision",
+        "accepted",
+        "--note",
+        "the fixture passed",
+    ]);
+    assert_failure(&output);
+    assert!(
+        stderr(&output).contains("--confirm-consequence"),
+        "{}",
+        stderr(&output)
+    );
 }
 
 #[test]

@@ -103,6 +103,63 @@ pub(crate) fn improvement_detail(
     )
 }
 
+/// Render a read-only research preflight report.
+pub(crate) fn research_validation(
+    writer: &mut dyn Write,
+    validation: &quantrule_api::ResearchValidation,
+) -> io::Result<()> {
+    writeln!(writer, "valid: {}", validation.valid)?;
+    writeln!(writer, "tier: {}", validation.tier.as_str())?;
+    writeln!(writer, "partition: {}", validation.partition.as_str())?;
+    writeln!(
+        writer,
+        "holdout_access: {}",
+        validation.holdout_access.as_str()
+    )?;
+    writeln!(
+        writer,
+        "config_window: {}..{}",
+        validation.config_from.as_deref().unwrap_or("none"),
+        validation.config_to.as_deref().unwrap_or("none")
+    )?;
+    writeln!(
+        writer,
+        "dataset_window: {}..{}",
+        validation
+            .dataset_first_bar
+            .map_or_else(|| String::from("none"), |value| value.to_string()),
+        validation
+            .dataset_last_bar
+            .map_or_else(|| String::from("none"), |value| value.to_string())
+    )?;
+    writeln!(
+        writer,
+        "fee_rate: {}",
+        validation
+            .fee_rate
+            .map_or_else(|| String::from("none"), |value| value.to_string())
+    )?;
+    writeln!(
+        writer,
+        "slippage_bps: {}",
+        validation
+            .slippage_bps
+            .map_or_else(|| String::from("none"), |value| value.to_string())
+    )?;
+    for check in &validation.checks {
+        writeln!(
+            writer,
+            "check {}: {}",
+            check.id,
+            check
+                .message
+                .as_deref()
+                .unwrap_or(if check.passed { "passed" } else { "failed" })
+        )?;
+    }
+    Ok(())
+}
+
 /// Render the improvement-run table.
 pub(crate) fn improvement_list(
     writer: &mut dyn Write,

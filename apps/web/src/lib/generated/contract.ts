@@ -30,6 +30,7 @@ export type CommandId =
   | "stage.cancel"
   | "stage.delete"
   | "research.create"
+  | "research.validate"
   | "research.submit"
   | "research.list"
   | "research.show"
@@ -1182,10 +1183,10 @@ export const COMMANDS: readonly CommandSpec[] = [
   {
     id: "research.create",
     name: "research create",
-    usage: "research create --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>]",
+    usage: "research create --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>] [--confirm-holdout]",
     summary: "Create one v3 improvement-run pre-registration.",
     output: "improvement_id, tier, state, manifest fields, and timestamps",
-    notes: ["The server assigns the improvement_id and created_utc; the manifest is immutable.", "A repeated public create is a new pre-registration; an internal same-id create is idempotent.", "An improvement run is a coupled pipeline run: the config must carry a strategy, and model tier still runs strategy and portfolio.", "--criteria is required for a strategy or portfolio run; it is optional for model."],
+    notes: ["The server assigns the improvement_id and created_utc; the manifest is immutable.", "A repeated public create is a new pre-registration; an internal same-id create is idempotent.", "An improvement run is a coupled pipeline run: the config must carry a strategy, and model tier still runs strategy and portfolio.", "--criteria is required for a strategy or portfolio run; it is optional for model.", "A portfolio_holdout create needs --confirm-holdout; the shell refuses to send it otherwise."],
     family: "Research",
     options: [
             { name: "tier", kind: "value", type: "enum", required: true, default: null, values: ["model", "strategy", "portfolio"], min: null, max: null, lookup: null },
@@ -1199,6 +1200,7 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "baseline", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: "baseline" },
             { name: "seed", kind: "value", type: "integer", required: false, default: "0", values: [], min: 0, max: null, lookup: null },
             { name: "analytics", kind: "value", type: "boolean", required: false, default: null, values: ["true", "false"], min: null, max: null, lookup: null },
+            { name: "confirm-holdout", kind: "flag", type: "boolean", required: false, default: null, values: [], min: null, max: null, lookup: null },
     ],
     positionals: [],
     ops: [
@@ -1220,7 +1222,7 @@ export const COMMANDS: readonly CommandSpec[] = [
       { name: "seed", source: "option:seed" },
       { name: "analytics", source: "option:analytics" },
     ],
-        local: [],
+        local: ["confirm-holdout"],
         path_bindings: [],
         when: [],
         select: null,
@@ -1232,6 +1234,61 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["research.invalid", "config.invalid", "dataset.not_found", "profile.not_found", "service.unavailable"],
     browser: { section: "research", component: "ResearchPanel.svelte", control: "Create pre-registration form", test_id: "research-create" },
+  },
+  {
+    id: "research.validate",
+    name: "research validate",
+    usage: "research validate --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>] [--confirm-holdout]",
+    summary: "Validate a research pre-registration without creating it.",
+    output: "valid, tier, partition, holdout, config and dataset windows, costs, and one check per rule",
+    notes: ["The dry-run is read-only: it allocates no improvement_id, writes no record, and registers no dataset reference.", "It applies the same config, partition-window, manifest, and green-criteria validation as research create.", "A portfolio_holdout request needs --confirm-holdout before the shell sends it."],
+    family: "Research",
+    options: [
+            { name: "tier", kind: "value", type: "enum", required: true, default: null, values: ["model", "strategy", "portfolio"], min: null, max: null, lookup: null },
+            { name: "hypothesis", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "partition", kind: "value", type: "enum", required: true, default: null, values: ["model_dev", "model_validation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], min: null, max: null, lookup: null },
+            { name: "data-version", kind: "value", type: "digest", required: true, default: null, values: [], min: null, max: null, lookup: "dataset" },
+            { name: "config", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: "config" },
+            { name: "criteria", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "green-criteria", kind: "value", type: "json", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "code-commit", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "baseline", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: "baseline" },
+            { name: "seed", kind: "value", type: "integer", required: false, default: "0", values: [], min: 0, max: null, lookup: null },
+            { name: "analytics", kind: "value", type: "boolean", required: false, default: null, values: ["true", "false"], min: null, max: null, lookup: null },
+            { name: "confirm-holdout", kind: "flag", type: "boolean", required: false, default: null, values: [], min: null, max: null, lookup: null },
+    ],
+    positionals: [],
+    ops: [
+            {
+        id: "validate",
+        method: "POST",
+        path: "/research/validate",
+        query: [],
+        body: [
+      { name: "tier", source: "option:tier" },
+      { name: "hypothesis", source: "option:hypothesis" },
+      { name: "partition", source: "option:partition" },
+      { name: "data_version", source: "option:data-version" },
+      { name: "config_id", source: "option:config" },
+      { name: "criteria_id", source: "option:criteria" },
+      { name: "green_criteria", source: "option:green-criteria" },
+      { name: "baseline", source: "option:baseline" },
+      { name: "code_commit", source: "option:code-commit" },
+      { name: "seed", source: "option:seed" },
+      { name: "analytics", source: "option:analytics" },
+    ],
+        local: ["confirm-holdout"],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ResearchValidation",
+    view: "ResearchValidation",
+    actions: [],
+    errors: ["research.invalid", "config.invalid", "dataset.not_found", "profile.not_found", "service.unavailable"],
+    browser: { section: "research", component: "ResearchPanel.svelte", control: "Research preflight", test_id: "research-preflight" },
   },
   {
     id: "research.submit",
@@ -1374,14 +1431,15 @@ export const COMMANDS: readonly CommandSpec[] = [
   {
     id: "research.decide",
     name: "research decide",
-    usage: "research decide <improvement_id> --decision <accepted|rejected|no-edge|invalidated|new-hypothesis> --note <text>",
+    usage: "research decide <improvement_id> --decision <accepted|rejected|no-edge|invalidated|new-hypothesis> --note <text> [--confirm-consequence]",
     summary: "Record exactly one human decision and its registry row.",
     output: "the decided improvement detail",
-    notes: ["A non-empty note is required; an accepted decision also requires a succeeded run and canonical digest.", "A second decision is refused with research.conflict.", "An accepted decision appends one baseline; an invalidated decision appends one tombstone."],
+    notes: ["A non-empty note is required; an accepted decision also requires a succeeded run and canonical digest.", "A second decision is refused with research.conflict.", "An accepted decision appends one baseline; an invalidated decision appends one tombstone.", "An accepted decision needs --confirm-consequence; the server still requires a succeeded run and canonical digest."],
     family: "Research",
     options: [
             { name: "decision", kind: "value", type: "enum", required: true, default: null, values: ["accepted", "rejected", "no-edge", "invalidated", "new-hypothesis"], min: null, max: null, lookup: null },
             { name: "note", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "confirm-consequence", kind: "flag", type: "boolean", required: false, default: null, values: [], min: null, max: null, lookup: null },
     ],
     positionals: [
             { name: "improvement_id", type: "id", required: true, values: [], lookup: null },
@@ -1396,7 +1454,7 @@ export const COMMANDS: readonly CommandSpec[] = [
       { name: "decision", source: "option:decision" },
       { name: "note", source: "option:note" },
     ],
-        local: [],
+        local: ["confirm-consequence"],
         path_bindings: [],
         when: [],
         select: null,
@@ -3510,6 +3568,30 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "skipped", type: "array", nullable: false, values: [], format: null, item_view: "SkippedRow", view: null },
     ],
   },
+  "ResearchCheck": {
+    name: "ResearchCheck",
+    fields: [
+      { name: "id", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "passed", type: "boolean", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "message", type: "string", nullable: true, values: [], format: null, item_view: null, view: null },
+    ],
+  },
+  "ResearchValidation": {
+    name: "ResearchValidation",
+    fields: [
+      { name: "valid", type: "boolean", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "tier", type: "enum", nullable: false, values: ["model", "strategy", "portfolio"], format: null, item_view: null, view: null },
+      { name: "partition", type: "enum", nullable: false, values: ["model_dev", "model_validation", "strategy_dev", "strategy_validation", "portfolio_dev", "portfolio_holdout"], format: null, item_view: null, view: null },
+      { name: "holdout_access", type: "enum", nullable: false, values: ["none", "final"], format: null, item_view: null, view: null },
+      { name: "config_from", type: "string", nullable: true, values: [], format: "date", item_view: null, view: null },
+      { name: "config_to", type: "string", nullable: true, values: [], format: "date", item_view: null, view: null },
+      { name: "dataset_first_bar", type: "integer", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "dataset_last_bar", type: "integer", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "fee_rate", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "slippage_bps", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "checks", type: "array", nullable: false, values: [], format: null, item_view: "ResearchCheck", view: null },
+    ],
+  },
   "RunArtifactReference": {
     name: "RunArtifactReference",
     fields: [
@@ -4115,7 +4197,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:ac55d9eae54c8cbfc7dd81a0ab497731d88dd2bb2924cebb392b005e38e0a2b0";
+export const CONTRACT_HASH = "sha256:9ba68cbf0162f2f801759767fee17d36f947e756578e3f9118fe1b9016e2ebbf";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

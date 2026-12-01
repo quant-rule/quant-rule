@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.7.0; 74 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.7.0; 75 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -97,12 +97,13 @@ enforces the distinction.
 | `stage fetch` | Implemented | `stage_run_id`, `directory` | the stage id, the target directory, and one line per artifact |
 | `stage cancel` | Implemented | `stage_run_id` | the stage detail after the transition |
 | `stage delete` | Implemented | `stage_run_id` | the deleted stage_run_id |
-| `research create` | Implemented | `--tier <enum>`, `--hypothesis <text>`, `--partition <enum>`, `--data-version <digest>`, `--config <text>`, `--green-criteria <json>`, `--code-commit <text>`; optional `--criteria <text>`, `--baseline <text>`, `--seed <integer>`, `--analytics <boolean>` | improvement_id, tier, state, manifest fields, and timestamps |
+| `research create` | Implemented | `--tier <enum>`, `--hypothesis <text>`, `--partition <enum>`, `--data-version <digest>`, `--config <text>`, `--green-criteria <json>`, `--code-commit <text>`; optional `--criteria <text>`, `--baseline <text>`, `--seed <integer>`, `--analytics <boolean>`, `--confirm-holdout` | improvement_id, tier, state, manifest fields, and timestamps |
+| `research validate` | Implemented | `--tier <enum>`, `--hypothesis <text>`, `--partition <enum>`, `--data-version <digest>`, `--config <text>`, `--green-criteria <json>`, `--code-commit <text>`; optional `--criteria <text>`, `--baseline <text>`, `--seed <integer>`, `--analytics <boolean>`, `--confirm-holdout` | valid, tier, partition, holdout, config and dataset windows, costs, and one check per rule |
 | `research submit` | Implemented | `improvement_id` | the improvement detail with pipeline_run_id and state=submitted |
 | `research list` | Implemented | `--tier <enum>`, `--state <enum>`, `--limit <integer>` | one line per run: improvement_id, tier, state, decision, created_at, submitted_at, decided_at |
 | `research show` | Implemented | `improvement_id` | state, decision, note, manifest, pipeline run, canonical digest, and timestamps |
 | `research compare` | Implemented | `improvement_id`; optional `--baseline <text>` | candidate and baseline ids and digests, metric rows, and an unavailability note |
-| `research decide` | Implemented | `improvement_id`, `--decision <enum>`, `--note <text>` | the decided improvement detail |
+| `research decide` | Implemented | `improvement_id`, `--decision <enum>`, `--note <text>`; optional `--confirm-consequence` | the decided improvement detail |
 | `baseline list` | Implemented | — | one line per baseline: baseline_id, tier, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes |
 | `baseline show` | Implemented | `tier` | the baseline row |
 | `invalidation list` | Implemented | — | one line per tombstone: invalidation_id, date, commit, removed, reason, superseded_by |

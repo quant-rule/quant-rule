@@ -29,6 +29,7 @@
     "stage cancel",
     "stage delete",
     "research create",
+    "research validate",
     "research submit",
     "research list",
     "research show",

@@ -411,5 +411,5 @@ fn every_contract_option_is_accepted_by_the_parser() {
             }
         }
     }
-    assert_eq!(covered, 26, "the contract commands with options changed");
+    assert_eq!(covered, 27, "the contract commands with options changed");
 }

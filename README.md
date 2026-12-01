@@ -256,6 +256,7 @@ browser control for every command; the table below is the command index.
 | `stage cancel` | Stages | Cancel a queued or running stage and print its new state. |
 | `stage delete` | Stages | Delete one diagnostic stage run and its artifact objects. |
 | `research create` | Research | Create one v3 improvement-run pre-registration. |
+| `research validate` | Research | Validate a research pre-registration without creating it. |
 | `research submit` | Research | Submit the coupled pipeline run for a created pre-registration. |
 | `research list` | Research | List improvement runs in the active profile. |
 | `research show` | Research | Read one improvement run and lazily link a successful digest. |

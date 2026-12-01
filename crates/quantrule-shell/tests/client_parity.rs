@@ -211,6 +211,7 @@ fn shell_view(fixture: &Fixture) -> Value {
             "accepted",
             "--note",
             "the fixture decision",
+            "--confirm-consequence",
         ],
     );
     let baselines = command(fixture, &["baseline", "list"]);
@@ -474,7 +475,7 @@ fn every_command_is_exercised() {
         ],
     );
 
-    assert_eq!(shell_commands(&fixture).len(), 74);
+    assert_eq!(shell_commands(&fixture).len(), 75);
 }
 
 #[test]

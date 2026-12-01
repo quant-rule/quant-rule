@@ -50,6 +50,45 @@ pub(super) fn parse_research(args: &[String]) -> Result<Command, ParseError> {
                 code_commit: options.required("code-commit", usage)?.to_owned(),
                 seed,
                 analytics,
+                confirm_holdout: options.flag("confirm-holdout"),
+            })
+        }
+        "validate" => {
+            let line = usage("research validate");
+            let usage = line.as_str();
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("research validate"),
+                generated::flag_names("research validate"),
+            )?;
+            options.expect_positionals(0, usage)?;
+            let tier = parse_tier(options.required("tier", usage)?, usage)?;
+            let partition = parse_partition(options.required("partition", usage)?, usage)?;
+            let green_criteria =
+                parse_green_criteria(options.required("green-criteria", usage)?, usage)?;
+            let seed = options
+                .value("seed")
+                .map(|value| parse_seed(value, usage))
+                .transpose()?
+                .unwrap_or(0);
+            let analytics = options
+                .value("analytics")
+                .map(|value| parse_bool(value, usage))
+                .transpose()?;
+            Ok(Command::ResearchValidate {
+                tier,
+                hypothesis: options.required("hypothesis", usage)?.to_owned(),
+                partition,
+                data_version: options.required("data-version", usage)?.to_owned(),
+                config_id: options.required("config", usage)?.to_owned(),
+                criteria_id: options.value("criteria").map(str::to_owned),
+                green_criteria,
+                baseline: options.value("baseline").map(str::to_owned),
+                code_commit: options.required("code-commit", usage)?.to_owned(),
+                seed,
+                analytics,
+                confirm_holdout: options.flag("confirm-holdout"),
             })
         }
         "submit" => {
@@ -119,6 +158,7 @@ pub(super) fn parse_research(args: &[String]) -> Result<Command, ParseError> {
                     .to_owned(),
                 decision: parse_decision(options.required("decision", usage)?, usage)?,
                 note: options.required("note", usage)?.to_owned(),
+                confirm_consequence: options.flag("confirm-consequence"),
             })
         }
         other => Err(ParseError::Usage(format!(

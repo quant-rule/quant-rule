@@ -29,15 +29,22 @@ run still freezes strategy and portfolio. Stages are never research inputs.
 
 | # | Shell | Browser | Expect |
 |---:|---|---|---|
-| 1 | `quantrule research create --tier model --hypothesis "a retest holds" --partition model_dev --data-version <data_version> --config <config_id> --green-criteria '{"criteria":[{"metric":"1m.coverage_share","operator":"gte","target":0.9,"unit":"ratio"}]}' --code-commit <commit>` | **Research** → Create pre-registration | A server-assigned `improvement_id` and `state: created` |
-| 2 | `quantrule research submit <improvement_id>` | Research → open the record → Submit pipeline run | `pipeline_run_id`, `state: submitted` |
-| 3 | `quantrule research list --tier model` | Research → improvement table | One row per pre-registration |
-| 4 | `quantrule research show <improvement_id>` | Research → record detail | State, manifest, run link, lazy digest, timestamps |
-| 5 | `quantrule research compare <improvement_id> --baseline <baseline_id>` | Research → Compare with baseline | Candidate, baseline, delta, and an availability note |
-| 6 | `quantrule research decide <improvement_id> --decision accepted --note "criteria passed"` | Research → Human decision → Record decision | One decision and, when accepted, one baseline row |
-| 7 | `quantrule baseline list` | Research → Accepted baselines | Append-only baseline rows |
-| 8 | `quantrule baseline show model` | Research → Baseline detail | The current model baseline, or `research.not_found` |
-| 9 | `quantrule invalidation list` | Research → Invalidation tombstones | Append-only tombstones |
+| 1 | `quantrule research validate --tier model --hypothesis "a retest holds" --partition model_dev --data-version <data_version> --config <config_id> --green-criteria '{"criteria":[{"metric":"1m.coverage_share","operator":"gte","target":0.9,"unit":"ratio"}]}' --code-commit <commit>` | **Research** → Validate preflight | Four checks pass; config/dataset windows and costs match; no record is written |
+| 2 | `quantrule research create --tier model --hypothesis "a retest holds" --partition model_dev --data-version <data_version> --config <config_id> --green-criteria '{"criteria":[{"metric":"1m.coverage_share","operator":"gte","target":0.9,"unit":"ratio"}]}' --code-commit <commit>` | Research → Create pre-registration | A server-assigned `improvement_id` and `state: created` |
+| 3 | `quantrule research submit <improvement_id>` | Research → open the record → Submit pipeline run | `pipeline_run_id`, `state: submitted` |
+| 4 | `quantrule research list --tier model` | Research → improvement table | One row per pre-registration |
+| 5 | `quantrule research show <improvement_id>` | Research → record detail | State, manifest, run link, lazy digest, timestamps |
+| 6 | `quantrule research compare <improvement_id> --baseline <baseline_id>` | Research → Compare with baseline | Candidate, baseline, delta, and an availability note |
+| 7 | `quantrule research decide <improvement_id> --decision accepted --note "criteria passed" --confirm-consequence` | Research → Human decision → select, note, confirm → Record decision | One decision and, when accepted, one baseline row |
+| 8 | `quantrule baseline list` | Research → Accepted baselines | Append-only baseline rows |
+| 9 | `quantrule baseline show model` | Research → Baseline detail | The current model baseline, or `research.not_found` |
+| 10 | `quantrule invalidation list` | Research → Invalidation tombstones | Append-only tombstones |
+
+`research validate` is the read-only preflight. It applies the same config,
+partition-window, manifest, and green-criteria rules as create, but allocates no
+id and writes no record. The browser blocks create until the preflight passes
+for the exact inputs. A `portfolio_holdout` partition needs `--confirm-holdout`
+in the shell and the holdout checkbox in the browser.
 
 `research create` always assigns a new id. A repeated public create is a new
 pre-registration; only an internal same-id create is idempotent. The manifest is
@@ -67,7 +74,7 @@ decision row, or an artifact.
 |---|---|
 | Submit | Links one pipeline run and refuses a second submit |
 | Digest | Linked when the run succeeds, not at submission; `research show` can refresh it |
-| Accepted decision | Requires a succeeded run and canonical digest |
+| Accepted decision | Requires a succeeded run, canonical digest, and `--confirm-consequence`; the browser form starts empty and asks for the confirmation |
 | Rejected, no-edge, new-hypothesis, invalidated | May be recorded without a digest |
 | Second decision | Refused with `research.conflict` |
 | Accepted | Appends one baseline row in the decision transaction |

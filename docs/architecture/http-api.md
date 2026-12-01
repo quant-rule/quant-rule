@@ -48,8 +48,8 @@ never renders a label, and never returns a raw engine type.
 | GET | `/signals` | `limit` | signal metadata only |
 | POST | `/signals` | frozen model artifact, data version, config, strategy pack | `201`/`200` signal record; `503` without the strategy service |
 | GET | `/signals/{id}`, `/signals/{id}/bytes` | — | one signal record; document bytes with an ETag and a verified hash |
-| GET | `/inspect/candles`, `/inspect/timeframes`, `/inspect/events` | `data_version`, `timeframe` | counts and coverage; ladder; event batch |
-| `GET/POST` | `/research/runs`, `/research/runs/{id}`, `/research/runs/{id}/submit`, `/research/runs/{id}/compare`, `/research/runs/{id}/decision`, `/research/baselines`, `/research/baselines/{tier}`, `/research/invalidations` | v3 pre-registration, coupled submit, compare, decision, registries | records; `accepted` requires a succeeded run and digest |
+| GET | `/inspect/candles`, `/inspect/timeframes`, `/inspect/coverage`, `/inspect/events` | `data_version`, `timeframe` | counts and coverage; ladder; partition overlap; event batch |
+| `GET/POST` | `/research/runs`, `/research/validate`, `/research/runs/{id}`, `/research/runs/{id}/submit`, `/research/runs/{id}/compare`, `/research/runs/{id}/decision`, `/research/baselines`, `/research/baselines/{tier}`, `/research/invalidations` | v3 pre-registration, read-only preflight, coupled submit, compare, decision, registries | records; the dry-run writes nothing; `accepted` requires a succeeded run and digest |
 
 ### 2.1 Diagnostic stage extension
 

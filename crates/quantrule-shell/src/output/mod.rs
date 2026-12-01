@@ -110,7 +110,7 @@ pub(crate) use self::pack::{pack_fetched, pack_list, pack_record};
 pub(crate) use self::profile::{active_profile, profile, profiles};
 pub(crate) use self::research::{
     baseline_detail, baseline_list, improvement_comparison, improvement_detail, improvement_list,
-    invalidation_list,
+    invalidation_list, research_validation,
 };
 pub(crate) use self::run::{
     fetched, run_compare, run_detail, run_equity, run_lineage, run_list, run_report, run_submit,

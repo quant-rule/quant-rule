@@ -24,6 +24,7 @@ pub mod improvement;
 pub mod model;
 pub mod operations;
 pub mod pack;
+mod preflight;
 pub mod profile;
 pub mod report;
 pub mod research;
@@ -65,6 +66,7 @@ pub use pack::{
     PackKind, PackLifecycleEvent, PackRecord, PackRecordView, PackState, PackSummary,
     PackSummaryView, PackValidationRecord,
 };
+pub use preflight::{ResearchCheck, ResearchValidation};
 pub use profile::{
     CreateProfileRequest, DEFAULT_PROFILE, PROFILE_HEADER, ProfileId, ProfileSummary,
 };
