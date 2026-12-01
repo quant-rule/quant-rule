@@ -43,9 +43,21 @@ mod tests {
     }
 
     #[test]
-    fn an_empty_client_contract_prints_none() {
-        let text = render(&VersionInfo::current("1.7.0", None));
+    fn an_unreported_client_contract_prints_none() {
+        let mut info = VersionInfo::current("1.7.0", None);
+        info.client_contract.clear();
+        let text = render(&info);
         assert!(text.contains("client_contract: none"), "{text}");
+    }
+
+    #[test]
+    fn the_generated_client_contract_is_printed() {
+        let text = render(&VersionInfo::current("1.7.0", None));
+        let expected = format!(
+            "client_contract: {}",
+            quantrule_api::client_contract_hash::CLIENT_CONTRACT_HASH
+        );
+        assert!(text.contains(&expected), "{text}");
     }
 
     #[test]
