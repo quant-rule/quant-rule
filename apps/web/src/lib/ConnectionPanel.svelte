@@ -1,5 +1,8 @@
 <script lang="ts">
   import { connection, forgetToken, refresh, useToken } from "./connection.svelte";
+  import { CONTRACT_HASH } from "./generated/contract";
+  import { jsonValue } from "./recordView";
+  import RawJson from "./RawJson.svelte";
 
   const view = $derived(connection());
 
@@ -13,11 +16,13 @@
         ? "degraded"
         : view.state === "mismatch"
           ? "version mismatch"
-          : view.state === "unreachable"
-            ? "unreachable"
-            : view.state === "unauthorized"
-              ? "token required"
-              : "unknown",
+          : view.state === "contract_mismatch"
+            ? "contract mismatch"
+            : view.state === "unreachable"
+              ? "unreachable"
+              : view.state === "unauthorized"
+                ? "token required"
+                : "unknown",
   );
 
   const klass = $derived(
@@ -26,6 +31,7 @@
       : view.state === "degraded"
         ? "warn"
         : view.state === "mismatch" ||
+            view.state === "contract_mismatch" ||
             view.state === "unreachable" ||
             view.state === "unauthorized"
           ? "error"
@@ -55,7 +61,7 @@
 <section class="stack">
   <div class="row">
     <h2>Connection</h2>
-    <span class="badge {klass}">{label}</span>
+    <span class="badge {klass}" data-testid="connection-state" data-field="state" data-value={jsonValue(view.state)}>{label}</span>
     <button onclick={refresh} disabled={saving}>Refresh</button>
   </div>
 
@@ -88,15 +94,34 @@
   {#if view.version}
     <table data-testid="version-report">
       <tbody>
-        <tr><th>Product</th><td class="mono">{view.version.product}</td></tr>
-        <tr><th>API</th><td class="mono">{view.version.api}</td></tr>
-        <tr><th>Image digest</th><td class="mono">{view.version.image_digest ?? "unknown"}</td></tr>
+        <tr>
+          <th>Product</th>
+          <td class="mono" data-field="product" data-value={jsonValue(view.version.product)}>{view.version.product}</td>
+        </tr>
+        <tr>
+          <th>API</th>
+          <td class="mono" data-field="api" data-value={jsonValue(view.version.api)}>{view.version.api}</td>
+        </tr>
+        <tr>
+          <th>Image digest</th>
+          <td class="mono" data-field="image_digest" data-value={jsonValue(view.version.image_digest ?? null)}>{view.version.image_digest ?? "unknown"}</td>
+        </tr>
+        <tr>
+          <th>Client contract</th>
+          <td class="mono" data-field="client_contract" data-value={jsonValue(view.version.client_contract ?? null)}>
+            {view.version.client_contract ?? "none"}
+          </td>
+        </tr>
+        <tr>
+          <th>Client contract expected</th>
+          <td class="mono" data-field="client_contract_expected" data-value={jsonValue(CONTRACT_HASH)}>{CONTRACT_HASH}</td>
+        </tr>
       </tbody>
     </table>
     <table
       data-testid="contract-table"
       data-field="contracts"
-      data-value={JSON.stringify(view.version.contracts)}
+      data-value={jsonValue(view.version.contracts)}
     >
       <thead>
         <tr><th>Contract</th><th>Version</th></tr>
@@ -104,14 +129,15 @@
       <tbody>
         {#each view.version.contracts as [name, version] (name)}
           <tr>
-            <td class="mono" data-field="contracts.name" data-value={JSON.stringify(name)}>{name}</td>
-            <td class="mono" data-field="contracts.version" data-value={JSON.stringify(version)}>{version}</td>
+            <td class="mono" data-field="contracts.name" data-value={jsonValue(name)}>{name}</td>
+            <td class="mono" data-field="contracts.version" data-value={jsonValue(version)}>{version}</td>
           </tr>
         {:else}
           <tr><td colspan="2" class="muted">No contracts reported.</td></tr>
         {/each}
       </tbody>
     </table>
+    <RawJson value={view.version} label="Raw version report" testId="version-raw" />
   {/if}
 
   {#if view.health}
@@ -122,9 +148,9 @@
       <tbody>
         {#each view.health.services as service (service.name)}
           <tr>
-            <td class="mono">{service.name}</td>
-            <td>{service.state}</td>
-            <td class="muted">{service.detail ?? ""}</td>
+            <td class="mono" data-field="services.name" data-value={jsonValue(service.name)}>{service.name}</td>
+            <td data-field="services.state" data-value={jsonValue(service.state)}>{service.state}</td>
+            <td class="muted" data-field="services.detail" data-value={jsonValue(service.detail)}>{service.detail ?? ""}</td>
           </tr>
         {/each}
       </tbody>
@@ -132,6 +158,7 @@
     <p class="muted small">
       Queue depth {view.health.queue_depth}, workers {view.health.workers}.
     </p>
+    <RawJson value={view.health} label="Raw health report" testId="health-raw" />
   {/if}
 </section>
 

@@ -1,4 +1,5 @@
 import type { Page, Route } from "@playwright/test";
+import { CONTRACT_HASH } from "../src/lib/generated/contract";
 
 /** The API contract the client expects; keep in step with connection.ts. */
 export const API = "quantrule.api/v1";
@@ -9,6 +10,7 @@ export interface VersionFixture {
   api: string;
   image_digest: string | null;
   contracts: [string, string][];
+  client_contract: string;
 }
 
 export interface ServiceFixture {
@@ -74,6 +76,7 @@ export async function installFixture(page: Page, fixture: Fixture = {}): Promise
           api: API,
           image_digest: DIGEST,
           contracts: [],
+          client_contract: CONTRACT_HASH,
           ...fixture.version,
         },
       });

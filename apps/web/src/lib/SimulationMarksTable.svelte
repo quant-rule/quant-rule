@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { actionState, type ActionRecord } from "./actions";
   import { markClassLabel } from "./chart/markClasses";
   import type { ChartMark } from "./chart/types";
   import { sortMarks } from "./simulationReview";
@@ -7,19 +8,20 @@
     marks,
     loading,
     error,
-    locked = false,
+    record = null,
     deleting = null,
     onDelete,
   }: {
     marks: ChartMark[];
     loading: boolean;
     error: string | null;
-    locked?: boolean;
+    record?: ActionRecord | null;
     deleting?: string | null;
     onDelete?: (mark: ChartMark) => void;
   } = $props();
 
   const ordered = $derived(sortMarks(marks));
+  const canUnmark = $derived(actionState(record, "unmark") === "enabled");
 
   function utc(iso: string | undefined): string {
     if (iso === undefined) {
@@ -75,18 +77,28 @@
               {mark.origin}
             </span>
           </td>
-          <td>{mark.chart}</td>
-          <td>{mark.bar}</td>
+          <td data-field="chart" data-value={JSON.stringify(mark.chart)}>{mark.chart}</td>
+          <td data-field="bar" data-value={JSON.stringify(mark.bar)}>{mark.bar}</td>
           <td data-field="class" data-value={JSON.stringify(`${mark.action}/${mark.quality}/${mark.side}`)}>
-            {markClassLabel(mark)}
+            <span data-field="action" data-value={JSON.stringify(mark.action)}>{mark.action}</span>
+            ·
+            <span data-field="quality" data-value={JSON.stringify(mark.quality)}>{mark.quality}</span>
+            ·
+            <span data-field="side" data-value={JSON.stringify(mark.side)}>{mark.side}</span>
+            <div class="muted small">{markClassLabel(mark)}</div>
           </td>
-          <td class="note">{mark.note === "" ? "—" : mark.note}</td>
-          <td class="mono">{utc(mark.marked_time_utc)}</td>
+          <td class="note" data-field="note" data-value={JSON.stringify(mark.note)}>
+            {mark.note === "" ? "—" : mark.note}
+          </td>
+          <td class="mono" data-field="marked_time_utc" data-value={JSON.stringify(mark.marked_time_utc ?? null)}>
+            {utc(mark.marked_time_utc)}
+          </td>
           <td>
-            {#if mark.origin === "human" && !locked}
+            {#if mark.origin === "human" && canUnmark}
               <button
                 data-testid={`sim-mark-delete-${mark.mark_id}`}
                 data-action="unmark"
+                data-allowed={canUnmark}
                 onclick={() => onDelete?.(mark)}
                 disabled={deleting === mark.mark_id}
                 aria-label={`Delete mark ${mark.mark_id}`}

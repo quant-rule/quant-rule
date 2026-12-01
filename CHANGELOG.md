@@ -36,6 +36,13 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The research, simulation, history, help, connection, operations, profiles, and
+  inspect screens render the generated views and server-owned action lists.
+  Research and simulation actions use `ActionButton`/`actionState`, the
+  simulation chart exposes every generated series field, history previews
+  archive and erase without a server call, Help renders the generated glossary
+  and workflow topics, and Connection compares the gateway `client_contract`
+  with the embedded contract hash.
 - The browser renders datasets and configs from the generated client contract:
   `OptionForm`, `RecordTable`, `RecordDetail`, and `RawJson` read the generated
   `CommandSpec`/`ViewSpec` fields, every cell and value carries `data-field` and
@@ -65,6 +72,8 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The browser blocks a stale client bundle with `client.contract_mismatch`
+  instead of presenting a connected gateway it was not built against.
 - The evidence service's in-memory run history list now returns the archive
   marker on an archived row, so a published action list and the history table
   agree on whether a run can be erased.

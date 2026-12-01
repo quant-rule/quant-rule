@@ -1,7 +1,15 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 
-import { archive, canArchive, erase, HISTORY_KINDS, list } from "./history";
+import {
+  archive,
+  canArchive,
+  erase,
+  HISTORY_KINDS,
+  list,
+  previewAction,
+  previewText,
+} from "./history";
 
 const originalFetch = globalThis.fetch;
 
@@ -52,7 +60,9 @@ describe("history list", () => {
         id: "sha256:" + "a".repeat(64),
         state: "failed",
         timestamp: "2026-11-20T00:00:00Z",
-        archivedAt: "2026-11-20T01:00:00Z",
+        archived_at: "2026-11-20T01:00:00Z",
+        bytes: null,
+        allowed_actions: [],
       },
     ]);
   });
@@ -78,8 +88,8 @@ describe("history list", () => {
     }) as unknown as typeof fetch;
     const rows = await list("dataset", true);
     expect(requested).toContain("/api/v1/catalog/datasets?include_archived=true");
+    expect(rows[0]?.archived_at).toBe("2026-11-20T00:00:00Z");
     expect(rows[0]?.bytes).toBe(128);
-    expect(rows[0]?.archivedAt).toBe("2026-11-20T00:00:00Z");
   });
 });
 
@@ -110,6 +120,31 @@ describe("history actions", () => {
   });
 });
 
+
+describe("history preview", () => {
+  it("describes the dry-run intent without calling the server", () => {
+    let called = false;
+    globalThis.fetch = (async () => {
+      called = true;
+      return new Response("{}", { status: 200 });
+    }) as unknown as typeof fetch;
+
+    const result = previewAction("archive", "run", "sha256:" + "a".repeat(64));
+    expect(result).toEqual({
+      kind: "run",
+      id: "sha256:" + "a".repeat(64),
+      dry_run: true,
+      bytes: null,
+    });
+    expect(previewText("archive", "run", result.id)).toBe(
+      `would archive run ${result.id}`,
+    );
+    expect(previewText("erase", "dataset", "sha256:" + "b".repeat(64))).toContain(
+      "would erase dataset",
+    );
+    expect(called).toBe(false);
+  });
+});
 
 describe("history parity fixture", () => {
   it("names the same five kinds the browser renders", () => {

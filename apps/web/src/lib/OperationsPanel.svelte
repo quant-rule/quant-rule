@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import { connection } from "./connection.svelte";
+  import { VIEWS } from "./generated/contract";
   import { verifyRun } from "./inspect";
   import {
     cleanupCounts,
@@ -10,7 +11,11 @@
   } from "./operations";
   import { load, operations, reset } from "./operations.svelte";
   import { profiles } from "./profiles.svelte";
-  import type { RunDigest } from "./types";
+  import type { CleanupReport, RunDigest } from "./types";
+  import { jsonValue } from "./recordView";
+  import type { Formatters, Labels } from "./recordView";
+  import RawJson from "./RawJson.svelte";
+  import RecordDetail from "./RecordDetail.svelte";
 
   const link = $derived(connection());
   const profile = $derived(profiles());
@@ -21,6 +26,21 @@
   let verified = $state<RunDigest | null>(null);
   let verifyError = $state<string | null>(null);
 
+  const labels: Labels = {
+    stage_retention_days: "Retention window",
+    stage_store: "Stage store",
+    last_cleanup: "Last startup cleanup",
+    "last_cleanup.completed_utc": "Completed",
+    "last_cleanup.stages_removed": "Stages removed",
+    "last_cleanup.objects_removed": "Objects removed",
+    "last_cleanup.error": "Error",
+  };
+
+  const formatters: Formatters = {
+    stage_retention_days: (value) => retentionWindow(Number(value)),
+    last_cleanup: (value) => cleanupCounts(value as CleanupReport | null),
+  };
+
   const label = $derived(
     link.state === "connected"
       ? "connected"
@@ -28,11 +48,13 @@
         ? "degraded"
         : link.state === "mismatch"
           ? "version mismatch"
-          : link.state === "unreachable"
-            ? "unreachable"
-            : link.state === "unauthorized"
-              ? "token required"
-              : "unknown",
+          : link.state === "contract_mismatch"
+            ? "contract mismatch"
+            : link.state === "unreachable"
+              ? "unreachable"
+              : link.state === "unauthorized"
+                ? "token required"
+                : "unknown",
   );
 
   onMount(() => {
@@ -75,16 +97,22 @@
     <h3>Gateway and image</h3>
     <table>
       <tbody>
-        <tr><th>Connection</th><td>{label}</td></tr>
-        <tr><th>Product</th><td class="mono">{link.version?.product ?? "unknown"}</td></tr>
-        <tr><th>API</th><td class="mono">{link.version?.api ?? "unknown"}</td></tr>
+        <tr><th>Connection</th><td data-field="connection" data-value={jsonValue(label)}>{label}</td></tr>
+        <tr><th>Product</th><td class="mono" data-field="product" data-value={jsonValue(link.version?.product ?? null)}>{link.version?.product ?? "unknown"}</td></tr>
+        <tr><th>API</th><td class="mono" data-field="api" data-value={jsonValue(link.version?.api ?? null)}>{link.version?.api ?? "unknown"}</td></tr>
+        <tr>
+          <th>Client contract</th>
+          <td class="mono" data-field="client_contract" data-value={jsonValue(link.version?.client_contract ?? null)}>
+            {link.version?.client_contract ?? "unknown"}
+          </td>
+        </tr>
         <tr>
           <th>Image digest</th>
-          <td class="mono">{link.version?.image_digest ?? "unknown"}</td>
+          <td class="mono" data-field="image_digest" data-value={jsonValue(link.version?.image_digest ?? null)}>{link.version?.image_digest ?? "unknown"}</td>
         </tr>
         <tr>
           <th>Health</th>
-          <td>{link.health?.state ?? "unknown"}</td>
+          <td data-field="health" data-value={jsonValue(link.health?.state ?? null)}>{link.health?.state ?? "unknown"}</td>
         </tr>
       </tbody>
     </table>
@@ -92,16 +120,19 @@
       The image digest identifies the build that executed a run. A different
       digest is a different execution.
     </p>
+    {#if link.version}
+      <RawJson value={link.version} label="Raw version report" />
+    {/if}
   </section>
 
   <section data-testid="operations-profile">
     <h3>Active profile</h3>
     <table>
       <tbody>
-        <tr><th>Profile</th><td class="mono">{profile.active}</td></tr>
+        <tr><th>Profile</th><td class="mono" data-field="profile" data-value={jsonValue(profile.active)}>{profile.active}</td></tr>
         <tr>
           <th>Bearer token</th>
-          <td>{link.tokenStored ? "Stored in this browser" : "Not stored"}</td>
+          <td data-field="token_stored" data-value={jsonValue(link.tokenStored)}>{link.tokenStored ? "Stored in this browser" : "Not stored"}</td>
         </tr>
       </tbody>
     </table>
@@ -114,27 +145,21 @@
   <section data-testid="operations-retention">
     <h3>Diagnostic stage retention</h3>
     {#if view.report}
-      <table>
-        <tbody>
-          <tr>
-            <th>Retention window</th>
-            <td>{retentionWindow(view.report.stage_retention_days)}</td>
-          </tr>
-          <tr>
-            <th>Last startup cleanup</th>
-            <td class="mono">{cleanupTime(view.report)}</td>
-          </tr>
-          <tr>
-            <th>Removed</th>
-            <td>{cleanupCounts(view.report.last_cleanup)}</td>
-          </tr>
-        </tbody>
-      </table>
+      <RecordDetail
+        view={VIEWS.OperationsReport}
+        value={view.report}
+        labels={labels}
+        formatters={formatters}
+      />
+      <p class="muted small">
+        Last cleanup: {cleanupTime(view.report)}.
+      </p>
       {#if !view.report.stage_store}
         <p class="muted small">
           No stage store is configured, so no startup cleanup runs.
         </p>
       {/if}
+      <RawJson value={view.report} label="Raw operations report" />
     {:else if view.loading}
       <p class="muted">Reading retention status…</p>
     {:else}
@@ -160,6 +185,8 @@
           placeholder="sha256:…"
           aria-label="Run id to verify"
           spellcheck="false"
+          data-field="run_id"
+          data-value={jsonValue(runId)}
         />
       </label>
       <button type="submit" disabled={runId.trim() === "" || verifying}>
@@ -169,7 +196,7 @@
     {#if verified}
       <p>
         Recorded canonical digest:
-        <span class="mono" data-testid="operations-verify-digest">{verified.digest}</span>
+        <span class="mono" data-testid="operations-verify-digest" data-field="digest" data-value={jsonValue(verified.digest)}>{verified.digest}</span>
       </p>
     {/if}
     {#if verifyError}

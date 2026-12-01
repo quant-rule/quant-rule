@@ -1,5 +1,6 @@
 <script lang="ts">
   import { errorText } from "./api";
+  import { actionState, type ActionRecord } from "./actions";
   import { indicatorName } from "./chart/labels";
   import {
     markClassForKey,
@@ -25,15 +26,17 @@
     MarkQuality,
     Side,
   } from "./chart/types";
+  import { VIEWS } from "./generated/contract";
+  import { defaultDisplay, getPath, jsonValue, labelFor } from "./recordView";
   import { deleteMark, postMark } from "./simulation";
 
   interface Props {
     series: ChartSeries;
     simulationId: string;
+    /** The run record, so mark and unmark are gated by the server's list. */
+    record?: ActionRecord | null;
     /** The parent owns the list; acknowledged marks are appended in place. */
     marks?: ChartMark[];
-    /** A decided run refuses every mark and undo. */
-    locked?: boolean;
     /** The list changed; the parent writes it back to its own state. */
     onMarksChanged?: (marks: ChartMark[]) => void;
     /** The server accepted a mark change; the parent may re-read the run. */
@@ -43,8 +46,8 @@
   let {
     series,
     simulationId,
+    record = null,
     marks = $bindable([]),
-    locked = false,
     onMarksChanged,
     onMarkPosted,
   }: Props = $props();
@@ -53,6 +56,8 @@
     marks.filter((mark) => mark.chart === series.chart),
   );
   const scene = $derived(buildChartScene(series, visibleMarks));
+  const canMark = $derived(actionState(record, "mark") === "enabled");
+  const canUnmark = $derived(actionState(record, "unmark") === "enabled");
   const area = $derived(scene.regions);
   let hoverBar = $state<number | null>(null);
   let activeBar = $state<number | null>(null);
@@ -146,7 +151,7 @@
   }
 
   function onWindowKeyDown(event: KeyboardEvent): void {
-    if (locked) {
+    if (!canMark) {
       return;
     }
     if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) {
@@ -169,8 +174,8 @@
     key: MarkClassKey | null,
     label: string,
   ): Promise<void> {
-    if (locked) {
-      error = "This run has a decision; marking is closed.";
+    if (!canMark) {
+      error = "This run is not accepting marks.";
       status = null;
       return;
     }
@@ -227,7 +232,7 @@
   }
 
   async function undo(): Promise<void> {
-    if (locked || busy) {
+    if (!canUnmark || busy) {
       return;
     }
     const last = lastSessionMark(marks, postedIds);
@@ -273,18 +278,44 @@
     </button>
     <button
       onclick={() => void undo()}
-      disabled={busy || locked || undoable === null}
+      disabled={busy || !canUnmark || undoable === null}
       data-testid="mark-undo"
     >
       Undo (Z)
     </button>
   </div>
 
-  {#if locked}
+  {#if !canMark}
     <div class="notice lock" role="status" data-testid="chart-locked">
       Marking is closed. This run has a decision.
     </div>
   {/if}
+
+  <details class="series-fields" data-testid="sim-series-fields">
+    <summary>Series fields</summary>
+    <table>
+      <tbody>
+        {#each VIEWS.SimulationSeries.fields as field (field.name)}
+          {@const value = getPath(series, field.name)}
+          <tr>
+            <th>{labelFor(field.name)}</th>
+            <td data-field={field.name} data-value={jsonValue(value)}>
+              {defaultDisplay(value)}
+            </td>
+          </tr>
+        {/each}
+        {#each VIEWS.PanelView.fields as field (field.name)}
+          {@const value = getPath(series.panel, field.name)}
+          <tr>
+            <th>Panel · {labelFor(field.name)}</th>
+            <td data-field={`panel.${field.name}`} data-value={jsonValue(value)}>
+              {defaultDisplay(value)}
+            </td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </details>
 
   <div class="toolbar" data-testid="sim-mark" aria-label="Mark classes">
     {#each MARK_CLASSES as markClass (markClass.key)}
@@ -292,7 +323,7 @@
         class:selected={selectedKey === markClass.key}
         aria-pressed={selectedKey === markClass.key}
         onclick={() => void capture(markClass.key)}
-        disabled={busy || locked}
+        disabled={busy || !canMark}
         data-testid={`mark-class-${markClass.key}`}
       >
         <span class="key">{markClass.key}</span>
@@ -307,7 +338,7 @@
       <span class="muted small">Action</span>
       <select
         bind:value={manualAction}
-        disabled={locked}
+        disabled={!canMark}
         data-testid="mark-action"
         data-field="action"
         data-value={JSON.stringify(manualAction)}
@@ -320,7 +351,7 @@
       <span class="muted small">Quality</span>
       <select
         bind:value={manualQuality}
-        disabled={locked}
+        disabled={!canMark}
         data-testid="mark-quality"
         data-field="quality"
         data-value={JSON.stringify(manualQuality)}
@@ -334,7 +365,7 @@
       <span class="muted small">Side</span>
       <select
         bind:value={manualSide}
-        disabled={locked}
+        disabled={!canMark}
         data-testid="mark-side"
         data-field="side"
         data-value={JSON.stringify(manualSide)}
@@ -343,7 +374,7 @@
         <option value="short">short</option>
       </select>
     </label>
-    <button type="submit" disabled={busy || locked} data-testid="mark-submit">
+    <button type="submit" disabled={busy || !canMark} data-testid="mark-submit">
       Record mark
     </button>
   </form>
@@ -355,7 +386,7 @@
       maxlength="500"
       rows="2"
       placeholder="Why this bar: the visual reason and the event or indicator reason."
-      disabled={locked}
+      disabled={!canMark}
       data-testid="mark-note"
       data-field="note"
       data-value={JSON.stringify(note)}
@@ -538,7 +569,7 @@
       </svg>
     </div>
     <p class="muted small">
-      {#if locked}
+      {#if !canMark}
         This run is decided; the chart is read-only.
       {:else}
         Point at a bar and press 1–8 to capture a quick mark, or use the form for
@@ -670,6 +701,33 @@
     border-radius: 10px;
     background: #0b0e13;
     overflow: hidden;
+  }
+
+  .series-fields {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.4rem 0.6rem;
+    background: var(--panel);
+  }
+
+  .series-fields summary {
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .series-fields table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+  }
+
+  .series-fields th,
+  .series-fields td {
+    text-align: left;
+    padding: 0.2rem 0.4rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
   }
 
   .chart-frame:focus-visible {

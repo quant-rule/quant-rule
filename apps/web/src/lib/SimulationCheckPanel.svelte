@@ -1,40 +1,66 @@
 <script lang="ts">
+  import { actionState } from "./actions";
+  import { VIEWS } from "./generated/contract";
+  import RawJson from "./RawJson.svelte";
+  import RecordDetail from "./RecordDetail.svelte";
+  import type { Formatters, Labels } from "./recordView";
   import { runCheck, simulationRun } from "./simulationRun.svelte";
 
   let { simId }: { simId: string } = $props();
 
   const view = $derived(simulationRun());
-  const FAILURE_TEXT: Readonly<Record<string, string>> = {
-    too_few_events: "too few filtered events",
-    mean_not_positive: "the filtered mean is not positive",
-    hit_rate_low: "the filtered hit rate is too low",
-    control_mean_not_beaten: "the control mean is not beaten",
-    control_hit_rate_not_beaten: "the control hit rate is not beaten",
-    unstable: "the direction does not hold across sub-periods",
+  const canCheck = $derived(actionState(view.run, "check") === "enabled");
+
+  const labels: Labels = {
+    inputs_digest: "Inputs digest",
+    event: "Event",
+    event_code: "Event code",
+    from: "From",
+    to: "To",
+    cost_bps: "Cost (bps)",
+    control_mode: "Control mode",
+    events: "Filtered events",
+    mean_net: "Mean net (R)",
+    hit_rate: "Hit rate",
+    control: "Control events",
+    control_mean_net: "Control mean (R)",
+    control_hit_rate: "Control hit rate",
+    positive_half_years: "Positive half-years",
+    passed: "Passed",
+    failures: "Failures",
+    verdict: "Verdict",
+    thresholds: "Thresholds",
+    "thresholds.min_events": "Minimum events",
+    "thresholds.min_positive_half_years": "Minimum positive half-years",
+    sides: "Sides",
+    "sides.side": "Side",
+    "sides.filter": "Filter",
+    "sides.filtered": "Filtered",
+    "sides.control": "Control",
+    "sides.underpowered": "Underpowered",
+    "sides.verdict": "Verdict",
   };
 
-  function percent(value: number | null): string {
-    return value == null ? "none" : `${(value * 100).toFixed(2)}%`;
+  function percent(value: unknown): string {
+    return typeof value === "number" ? `${(value * 100).toFixed(2)}%` : "none";
   }
 
-  function decimal(value: number | null): string {
-    return value == null ? "none" : value.toFixed(4);
+  function decimal(value: unknown): string {
+    return typeof value === "number" ? value.toFixed(4) : "none";
   }
 
-  function filterText(filter: Record<string, unknown> | undefined): string {
-    return filter == null || Object.keys(filter).length === 0
-      ? "none"
-      : JSON.stringify(filter);
-  }
+  const formatters: Formatters = {
+    mean_net: decimal,
+    hit_rate: percent,
+    control_mean_net: decimal,
+    control_hit_rate: percent,
+    "sides.filtered.mean_net": decimal,
+    "sides.filtered.hit_rate": percent,
+    "sides.control.mean_net": decimal,
+    "sides.control.hit_rate": percent,
+    "sides.filter": (value) => JSON.stringify(value),
+  };
 
-  function failureText(code: string): string {
-    return FAILURE_TEXT[code] ?? code;
-  }
-
-  /**
-   * An underpowered check is a warning, not a failure: the server has not yet
-   * collected enough events to judge the pattern. Only `no_pattern` is red.
-   */
   function verdictBadge(verdict: string): string {
     switch (verdict) {
       case "survives":
@@ -52,11 +78,17 @@
     <h3>Check</h3>
     <button
       onclick={() => void runCheck(simId)}
-      disabled={view.checkBusy}
+      disabled={view.checkBusy || !canCheck}
+      data-action="check"
+      data-allowed={canCheck}
       data-testid="sim-check-run"
     >
       {view.checkBusy ? "Checking…" : "Run check"}
     </button>
+    <span class="muted small">
+      The check is available before and after a decision; a decided run reads
+      the stored verdict.
+    </span>
   </div>
 
   {#if view.checkError}
@@ -71,72 +103,42 @@
         <span
           class="badge {verdictBadge(view.checkResult.verdict)}"
           data-testid="sim-check-verdict"
-          data-field="verdict"
-          data-value={JSON.stringify(view.checkResult.verdict)}
         >
           {view.checkResult.verdict}
         </span>
         <span
           class="muted small"
           data-testid="sim-check-passed"
-          data-field="passed"
-          data-value={JSON.stringify(view.checkResult.passed)}
         >
           passed: {view.checkResult.passed ? "true" : "false"}
         </span>
       </div>
-    </div>
-    <table data-testid="sim-check-table">
-      <tbody>
-        <tr><th>Event</th><td>{view.checkResult.event} ({view.checkResult.event_code})</td></tr>
-        <tr><th>Window</th><td>{view.checkResult.from} → {view.checkResult.to}</td></tr>
-        <tr><th>Cost (bps)</th><td>{view.checkResult.cost_bps}</td></tr>
-        <tr><th>Control mode</th><td>{view.checkResult.control_mode}</td></tr>
-        <tr><th>Filtered events</th><td>{view.checkResult.events}</td></tr>
-        <tr><th>Mean net (R)</th><td>{decimal(view.checkResult.mean_net)}</td></tr>
-        <tr><th>Hit rate</th><td>{percent(view.checkResult.hit_rate)}</td></tr>
-        <tr><th>Control events</th><td>{view.checkResult.control}</td></tr>
-        <tr>
-          <th>Control mean (R)</th>
-          <td>{decimal(view.checkResult.control_mean_net)}</td>
-        </tr>
-        <tr>
-          <th>Control hit rate</th>
-          <td>{percent(view.checkResult.control_hit_rate)}</td>
-        </tr>
-        <tr>
-          <th>Positive half-years</th>
-          <td>{view.checkResult.positive_half_years ?? "none"}</td>
-        </tr>
-      </tbody>
-    </table>
-    {#if view.checkResult.sides?.length}
-      <table data-testid="sim-check-sides">
-        <thead>
-          <tr><th>Side</th><th>Verdict</th><th>Filter</th></tr>
-        </thead>
-        <tbody>
-          {#each view.checkResult.sides as side (side.side)}
-            <tr>
-              <td>{side.side}</td>
-              <td>{side.verdict}</td>
-              <td class="mono">{filterText(side.filter)}</td>
-            </tr>
+
+      <div data-testid="sim-check-table">
+        <RecordDetail
+          view={VIEWS.SimulationCheck}
+          value={view.checkResult}
+          labels={labels}
+          formatters={formatters}
+        />
+      </div>
+
+      <div data-testid="sim-check-sides">
+        {#if (view.checkResult.sides ?? []).length === 0}
+          <p class="muted small">No side verdicts.</p>
+        {/if}
+      </div>
+
+      {#if view.checkResult.failures.length > 0}
+        <ul data-testid="sim-check-failures">
+          {#each view.checkResult.failures as failure (failure)}
+            <li>{failure}</li>
           {/each}
-        </tbody>
-      </table>
-    {/if}
-    {#if view.checkResult.failures.length > 0}
-      <ul
-        data-testid="sim-check-failures"
-        data-field="failures"
-        data-value={JSON.stringify(view.checkResult.failures)}
-      >
-        {#each view.checkResult.failures as failure (failure)}
-          <li>{failureText(failure)}</li>
-        {/each}
-      </ul>
-    {/if}
+        </ul>
+      {/if}
+
+      <RawJson value={view.checkResult} label="Raw check" testId="sim-check-raw" />
+    </div>
   {:else}
     <div class="notice" data-testid="sim-check-empty">
       No check yet. The check runs on a later, unmarked window.
@@ -148,5 +150,9 @@
   .check {
     border-top: 1px solid var(--line);
     padding-top: 0.8rem;
+  }
+
+  .verdict {
+    align-items: center;
   }
 </style>

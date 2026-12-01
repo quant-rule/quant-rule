@@ -16,3 +16,19 @@ test("a section link is addressable", async ({ page }) => {
   await page.goto("/#/operations");
   await expect(page.getByRole("heading", { name: "Operations", level: 1 })).toBeVisible();
 });
+
+test("renders the generated glossary and workflow topics", async ({ page }) => {
+  await installFixture(page);
+  await page.goto("/#/help");
+
+  const glossary = page.getByTestId("help-glossary");
+  await expect(glossary).toContainText("Glossary");
+  await expect(glossary).toContainText("data_version");
+  await expect(glossary).toContainText("Content identity of the normalized candles");
+
+  const workflows = page.getByTestId("help-workflows");
+  await expect(workflows).toContainText("Workflow selection");
+  await expect(workflows).toContainText("Test a strategy hypothesis");
+  await expect(workflows).toContainText("Strategy Research");
+  await expect(workflows).toContainText("run submit");
+});

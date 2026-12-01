@@ -1,6 +1,13 @@
-/** Runtime history over the shared client API. */
+/**
+ * Runtime history over the shared client API.
+ *
+ * The row shape is the generated `HistoryRow` view. The server also publishes
+ * `allowed_actions` on each summary, so the browser enables archive and erase
+ * from the same list the gateway enforces instead of re-deriving a predicate.
+ */
 
 import { call, callVoid } from "./api";
+import { commandById } from "./generated/contract";
 import type { DatasetSummary, RunSummary, StageRunSummary } from "./types";
 import type { ImprovementRunSummary } from "./research";
 import type { SimulationSummary } from "./simulation";
@@ -8,14 +15,27 @@ import type { SimulationSummary } from "./simulation";
 /** The runtime kinds the History screen lists. */
 export type HistoryKind = "run" | "stage" | "research" | "simulation" | "dataset";
 
-/** One normalized history row. */
+/** The action a history preview describes. */
+export type HistoryAction = "archive" | "erase";
+
+/** One normalized history row, shaped like the generated `HistoryRow`. */
 export interface HistoryEntry {
   kind: HistoryKind;
   id: string;
   state: string;
-  timestamp: string;
-  archivedAt: string | null;
-  bytes?: number;
+  timestamp: string | null;
+  archived_at: string | null;
+  bytes: number | null;
+  /** The server-owned actions this record allows. */
+  allowed_actions: string[];
+}
+
+/** The dry-run result the generated `HistoryActionResult` view describes. */
+export interface HistoryActionResult {
+  kind: HistoryKind;
+  id: string;
+  dry_run: boolean;
+  bytes: number | null;
 }
 
 /** The label shown on a tab. */
@@ -27,16 +47,53 @@ export const HISTORY_KINDS: { id: HistoryKind; label: string }[] = [
   { id: "dataset", label: "Datasets" },
 ];
 
+/**
+ * The list limit the generated `history list` command declares.
+ *
+ * The browser therefore omits `--limit` with the same value the shell uses
+ * when the option is absent.
+ */
+export const HISTORY_LIST_LIMIT = Number(
+  commandById("history.list")?.options.find((option) => option.name === "limit")
+    ?.default ?? "50",
+);
+
 /** Whether a kind can be archived. */
 export function canArchive(kind: HistoryKind): boolean {
   return kind !== "stage";
+}
+
+/**
+ * The intent of one archive or erase, without calling the server.
+ *
+ * The shell's `--dry-run` prints the same sentence and returns a record with
+ * `dry_run: true`, so the browser reaches that behavior from the same row.
+ */
+export function previewAction(
+  action: HistoryAction,
+  kind: HistoryKind,
+  id: string,
+): HistoryActionResult {
+  // The action is part of the printed sentence, not the result view; the
+  // signature keeps both call sites explicit about which intent they preview.
+  void action;
+  return { kind, id, dry_run: true, bytes: null };
+}
+
+/** The sentence a dry run prints; it names the action, kind, and record. */
+export function previewText(
+  action: HistoryAction,
+  kind: HistoryKind,
+  id: string,
+): string {
+  return `would ${action} ${kind} ${id}`;
 }
 
 /** Read one kind. */
 export async function list(
   kind: HistoryKind,
   includeArchived: boolean,
-  limit = 50,
+  limit = HISTORY_LIST_LIMIT,
 ): Promise<HistoryEntry[]> {
   switch (kind) {
     case "run": {
@@ -48,7 +105,9 @@ export async function list(
         id: row.run_id,
         state: row.status,
         timestamp: row.submitted_at,
-        archivedAt: row.archived_at ?? null,
+        archived_at: row.archived_at ?? null,
+        bytes: null,
+        allowed_actions: row.allowed_actions ?? [],
       }));
     }
     case "stage": {
@@ -58,7 +117,9 @@ export async function list(
         id: row.stage_run_id,
         state: row.state,
         timestamp: row.submitted_at,
-        archivedAt: null,
+        archived_at: null,
+        bytes: null,
+        allowed_actions: row.allowed_actions ?? [],
       }));
     }
     case "research": {
@@ -70,7 +131,9 @@ export async function list(
         id: row.improvement_id,
         state: row.state,
         timestamp: row.created_at,
-        archivedAt: row.archived_at ?? null,
+        archived_at: row.archived_at ?? null,
+        bytes: null,
+        allowed_actions: row.allowed_actions ?? [],
       }));
     }
     case "simulation": {
@@ -81,8 +144,10 @@ export async function list(
         kind,
         id: row.sim_id,
         state: row.status,
-        timestamp: "",
-        archivedAt: row.archived_at ?? null,
+        timestamp: null,
+        archived_at: row.archived_at ?? null,
+        bytes: null,
+        allowed_actions: row.allowed_actions ?? [],
       }));
     }
     case "dataset": {
@@ -93,9 +158,10 @@ export async function list(
         kind,
         id: row.data_version,
         state: row.name,
-        timestamp: "",
-        archivedAt: row.archived_at ?? null,
+        timestamp: null,
+        archived_at: row.archived_at ?? null,
         bytes: row.bytes,
+        allowed_actions: row.allowed_actions ?? [],
       }));
     }
   }

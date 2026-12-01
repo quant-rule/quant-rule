@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { CONTRACT_HASH } from "../src/lib/generated/contract";
 import { API, DIGEST, installFixture } from "./fixtures";
 
 test("shows the gateway identity when connected", async ({ page }) => {
@@ -32,6 +33,31 @@ test("renders every contract version as a table row", async ({ page }) => {
     "data-value",
     JSON.stringify("quantrule.api/v1"),
   );
+});
+
+test("renders the client contract the gateway reports", async ({ page }) => {
+  await installFixture(page);
+  await page.goto("/");
+
+  const report = page.getByTestId("version-report");
+  await expect(report.locator('[data-field="client_contract"]')).toHaveText(
+    CONTRACT_HASH,
+  );
+  await expect(report.locator('[data-field="client_contract"]')).toHaveAttribute(
+    "data-value",
+    JSON.stringify(CONTRACT_HASH),
+  );
+});
+
+test("blocks a stale client contract instead of showing connected", async ({ page }) => {
+  const stale = "sha256:" + "f".repeat(64);
+  await installFixture(page, { version: { client_contract: stale } });
+  await page.goto("/");
+
+  await expect(page.getByText("contract mismatch", { exact: true })).toBeVisible();
+  await expect(page.locator(".notice.error")).toContainText("client.contract_mismatch");
+  await expect(page.locator(".notice.error")).toContainText(stale);
+  await expect(page.getByText("connected", { exact: true })).toHaveCount(0);
 });
 
 test("shows a version mismatch instead of connected", async ({ page }) => {

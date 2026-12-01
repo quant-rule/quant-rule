@@ -9,14 +9,17 @@
 import { errorText } from "./api";
 import { createIsCurrent, selectionIsCurrent } from "./selection";
 import {
+  archiveRun,
   compareRun,
   createRun,
   decideRun,
+  eraseRun,
   fetchBaseline,
   fetchRun,
   listBaselines,
   listInvalidations,
   listRuns,
+  RESEARCH_LIST_LIMIT,
   submitRun,
   type BaselineRecord,
   type CreateImprovement,
@@ -42,6 +45,8 @@ export interface ResearchState {
   creating: boolean;
   submitting: boolean;
   deciding: boolean;
+  archiving: boolean;
+  erasing: boolean;
 }
 
 const initial = (): ResearchState => ({
@@ -57,6 +62,8 @@ const initial = (): ResearchState => ({
   creating: false,
   submitting: false,
   deciding: false,
+  archiving: false,
+  erasing: false,
 });
 
 let current = $state<ResearchState>(initial());
@@ -83,7 +90,7 @@ export async function load(options: {
   current = { ...current, loading: current.items.length === 0, error: null };
   try {
     const [items, baselines, invalidations] = await Promise.all([
-      listRuns({ limit: options.limit ?? 50, ...(options.tier === undefined ? {} : { tier: options.tier }), ...(options.state === undefined ? {} : { state: options.state }) }),
+      listRuns({ limit: options.limit ?? RESEARCH_LIST_LIMIT, ...(options.tier === undefined ? {} : { tier: options.tier }), ...(options.state === undefined ? {} : { state: options.state }) }),
       listBaselines(),
       listInvalidations(),
     ]);
@@ -225,6 +232,54 @@ export async function decide(
       return false;
     }
     current = { ...current, deciding: false, error: errorText(error) };
+    return false;
+  }
+}
+
+/** Archive one improvement run and re-read the list. */
+export async function archive(improvementId: string): Promise<boolean> {
+  const at = generation;
+  current = { ...current, archiving: true, error: null };
+  try {
+    await archiveRun(improvementId);
+    if (at !== generation) {
+      return false;
+    }
+    current = { ...current, archiving: false };
+    await load();
+    return true;
+  } catch (error) {
+    if (at !== generation) {
+      return false;
+    }
+    current = { ...current, archiving: false, error: errorText(error) };
+    return false;
+  }
+}
+
+/** Erase one archived improvement run and drop its stale detail. */
+export async function erase(improvementId: string): Promise<boolean> {
+  const at = generation;
+  current = { ...current, erasing: true, error: null };
+  try {
+    await eraseRun(improvementId, improvementId);
+    if (at !== generation) {
+      return false;
+    }
+    current = {
+      ...current,
+      erasing: false,
+      selected: current.selected === improvementId ? null : current.selected,
+      detail: current.selected === improvementId ? null : current.detail,
+      comparison: current.selected === improvementId ? null : current.comparison,
+    };
+    await load();
+    return true;
+  } catch (error) {
+    if (at !== generation) {
+      return false;
+    }
+    current = { ...current, erasing: false, error: errorText(error) };
     return false;
   }
 }

@@ -4,20 +4,44 @@
     connection,
     refresh as refreshConnection,
   } from "./connection.svelte";
+  import { VIEWS } from "./generated/contract";
   import { shortId } from "./runs";
   import {
     canCreate,
+    SIMULATION_LIST_LIMIT,
+    SIMULATION_STATUSES,
     type SimulationCreate,
     type SimulationStatus,
+    type SimulationSummary,
   } from "./simulation";
   import { recordId } from "./router.svelte";
   import { create, load, setFilters, simulations } from "./simulation.svelte";
   import { profiles } from "./profiles.svelte";
+  import RecordTable from "./RecordTable.svelte";
+  import type { Formatters, Labels } from "./recordView";
   import SimulationRunDetail from "./SimulationRunDetail.svelte";
 
   const view = $derived(simulations());
   const link = $derived(connection());
   const active = $derived(profiles().active);
+  const states = SIMULATION_STATUSES;
+
+  const labels: Labels = {
+    sim_id: "Simulation",
+    premise: "Premise",
+    status: "Status",
+    windows: "Windows",
+    marks: "Marks",
+    bundle: "Bundle",
+    marked_windows: "Marked windows",
+    archived_at: "Archived",
+    allowed_actions: "Allowed actions",
+  };
+
+  const formatters: Formatters = {
+    sim_id: (value) => shortId(String(value)),
+    bundle: (value) => shortId(String(value)),
+  };
 
   let selected = $state<string | null>(null);
   let premise = $state("");
@@ -27,9 +51,8 @@
   let criteria = $state("");
   let formError = $state<string | null>(null);
   let scope = <string | null>(null);
-  let status = $state<"" | import("./simulation").SimulationStatus>("");
-  let limit = $state(50);
-  const states: import("./simulation").SimulationStatus[] = ["draft", "marking", "reviewed", "checked", "decided"];
+  let status = $state<"" | SimulationStatus>("");
+  let limit = $state(SIMULATION_LIST_LIMIT);
 
   function applyFilters(): void {
     setFilters({ ...(status === "" ? {} : { status }), limit });
@@ -52,19 +75,6 @@
     if (id !== null) selected = id;
     void load();
   });
-
-  function statusBadge(status: SimulationStatus): string {
-    switch (status) {
-      case "draft":
-        return "";
-      case "marking":
-        return "warn";
-      case "reviewed":
-      case "checked":
-      case "decided":
-        return "ok";
-    }
-  }
 
   async function refreshAll(): Promise<void> {
     await refreshConnection();
@@ -165,45 +175,25 @@
       {:else if view.error === null && view.items.length === 0}
         <div class="notice" data-testid="simulation-empty">No simulation runs.</div>
       {:else if view.items.length > 0}
-        <table data-testid="simulation-table" aria-busy={view.loading}>
-          <thead>
-            <tr>
-              <th>Simulation</th>
-              <th>Premise</th>
-              <th>Status</th>
-              <th>Windows</th>
-              <th>Marked</th>
-              <th>Marks</th>
-              <th>Bundle</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each view.items as item (item.sim_id)}
-              <tr>
-                <td class="mono" title={item.sim_id}>{shortId(item.sim_id)}</td>
-                <td class="premise">{item.premise}</td>
-                <td>
-                  <span class="badge {statusBadge(item.status)}">{item.status}</span>
-                </td>
-                <td>{item.windows}</td>
-                <td>{item.marked_windows}</td>
-                <td>{item.marks}</td>
-                <td class="mono" title={item.bundle}>
-                  {shortId(item.bundle)}
-                </td>
-                <td>
-                  <button
-                    aria-label={`Open ${item.sim_id}`}
-                    onclick={() => (selected = item.sim_id)}
-                  >
-                    Open
-                  </button>
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
+        <div data-testid="simulation-table" aria-busy={view.loading}>
+          <RecordTable
+            view={VIEWS.SimulationSummary}
+            rows={view.items}
+            labels={labels}
+            formatters={formatters}
+            rowKey={(row) => (row as SimulationSummary).sim_id}
+          >
+            {#snippet actions(row)}
+              {@const item = row as SimulationSummary}
+              <button
+                aria-label={`Open ${item.sim_id}`}
+                onclick={() => (selected = item.sim_id)}
+              >
+                Open
+              </button>
+            {/snippet}
+          </RecordTable>
+        </div>
       {/if}
 
       <form
@@ -226,6 +216,8 @@
               bind:value={premise}
               placeholder="What pattern are we looking for?"
               data-testid="sim-create-premise"
+              data-field="premise"
+              data-value={JSON.stringify(premise)}
             />
           </label>
           <label>
@@ -235,6 +227,8 @@
               placeholder="sha256:…"
               spellcheck="false"
               data-testid="sim-create-bundle"
+              data-field="bundle"
+              data-value={JSON.stringify(bundle)}
             />
           </label>
           <label>
@@ -243,6 +237,8 @@
               bind:value={inputs}
               placeholder="One or two registered events or readings"
               data-testid="sim-create-inputs"
+              data-field="inputs"
+              data-value={JSON.stringify(inputs)}
             />
           </label>
           <label>
@@ -253,6 +249,8 @@
               step="1"
               bind:value={seed}
               data-testid="sim-create-seed"
+              data-field="seed"
+              data-value={JSON.stringify(seed)}
             />
           </label>
         </div>
@@ -264,6 +262,8 @@
             rows="2"
             placeholder="Mark criterion and check thresholds, recorded before the first mark."
             data-testid="sim-create-criteria"
+            data-field="criteria"
+            data-value={JSON.stringify(criteria)}
           ></textarea>
         </label>
 
@@ -292,10 +292,6 @@
   section {
     max-width: 84rem;
     gap: 0.8rem;
-  }
-
-  .premise {
-    max-width: 32rem;
   }
 
   .filters {

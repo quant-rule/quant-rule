@@ -255,3 +255,34 @@ test("renders identical path data after a reload", async ({ page }) => {
   const after = await candles.evaluateAll((paths) => paths.map((path) => path.getAttribute("d")));
   expect(after).toEqual(before);
 });
+
+test("exposes every generated series field", async ({ page }) => {
+  await installSimulation(page);
+  await openHarness(page);
+
+  const fields = page.getByTestId("sim-series-fields");
+  await expect(fields.locator('[data-field="sim_id"]')).toHaveAttribute(
+    "data-value",
+    JSON.stringify(RUN),
+  );
+  await expect(fields.locator('[data-field="chart"]')).toHaveAttribute(
+    "data-value",
+    JSON.stringify(CHART),
+  );
+  await expect(fields.locator('[data-field="candles"]')).toHaveAttribute(
+    "data-value",
+    JSON.stringify(SERIES.candles),
+  );
+  await expect(fields.locator('[data-field="ema_mid"]')).toHaveAttribute(
+    "data-value",
+    JSON.stringify(SERIES.ema_mid),
+  );
+  await expect(fields.locator('[data-field="panel.indicator_code"]')).toHaveAttribute(
+    "data-value",
+    JSON.stringify(SERIES.panel.indicator_code),
+  );
+  await expect(fields.locator('[data-field="levels"]')).toHaveAttribute(
+    "data-value",
+    JSON.stringify(SERIES.levels),
+  );
+});

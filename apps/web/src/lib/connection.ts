@@ -1,8 +1,12 @@
 import { ApiError } from "./api";
+import { CONTRACT_HASH } from "./generated/contract";
 import type { HealthReport, VersionInfo } from "./types";
 
 /** The API contract this client was built against. */
 export const EXPECTED_API = "quantrule.api/v1";
+
+/** The stable code both clients report for a stale generated surface. */
+export const CONTRACT_MISMATCH = "client.contract_mismatch";
 
 /** What the client knows about the gateway. */
 export type ConnectionState =
@@ -10,6 +14,7 @@ export type ConnectionState =
   | "connected"
   | "degraded"
   | "mismatch"
+  | "contract_mismatch"
   | "unreachable"
   /** The gateway refused the call for want of a bearer token. */
   | "unauthorized";
@@ -43,6 +48,19 @@ export function classify(version: VersionInfo, health: HealthReport): Classifica
     return {
       state: "mismatch",
       error: `The gateway speaks ${version.api}; this client expects ${EXPECTED_API}.`,
+    };
+  }
+  // A reported client-contract hash is the generated surface the bundle was
+  // built from. A mismatch is a blocking error, never a connected state; a
+  // gateway that reports no hash is governed by the API-version check above.
+  if (
+    version.client_contract !== undefined &&
+    version.client_contract !== "" &&
+    version.client_contract !== CONTRACT_HASH
+  ) {
+    return {
+      state: "contract_mismatch",
+      error: `${CONTRACT_MISMATCH}: the gateway reports client contract ${version.client_contract}; this client was built against ${CONTRACT_HASH}.`,
     };
   }
   if (health.state !== "healthy") {

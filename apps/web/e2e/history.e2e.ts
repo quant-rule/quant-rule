@@ -25,7 +25,8 @@ async function openHistory(
                   data_version: DATA,
                   submitted_at: "2026-11-20T00:00:00Z",
                   elapsed_ms: null,
-                  ...(archived ? { archived_at: "2026-11-20T01:00:00Z" } : {}),
+                  archived_at: archived ? "2026-11-20T01:00:00Z" : null,
+                  allowed_actions: archived ? ["erase"] : ["archive"],
                 },
               ],
         });
@@ -42,6 +43,7 @@ async function openHistory(
             submitted_at: "2026-11-20T00:00:00Z",
             elapsed_ms: null,
             archived_at: "2026-11-20T01:00:00Z",
+            allowed_actions: ["erase"],
           },
         });
         return true;
@@ -76,6 +78,47 @@ test("archives and erases a run with typed confirmation", async ({ page }) => {
   await page.getByTestId("history-confirm-erase").click();
   await expect(page.getByTestId("history-table")).toHaveCount(0);
   await expect(page.getByText("No run records.")).toBeVisible();
+});
+
+test("previews archive and erase without calling the server", async ({ page }) => {
+  const mutations: string[] = [];
+  await installFixture(page, {
+    routes: async (path: string, route: Route) => {
+      const decoded = decodeURIComponent(path);
+      if (decoded === "/runs") {
+        await route.fulfill({
+          json: [
+            {
+              run_id: RUN,
+              status: "failed",
+              config_id: "cfg_abc",
+              data_version: DATA,
+              submitted_at: "2026-11-20T00:00:00Z",
+              elapsed_ms: null,
+              archived_at: null,
+              allowed_actions: ["archive", "erase"],
+            },
+          ],
+        });
+        return true;
+      }
+      if (route.request().method() !== "GET") {
+        mutations.push(`${route.request().method()} ${decoded}`);
+      }
+      return false;
+    },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^History/ }).click();
+
+  await page.getByTestId("history-preview-archive").click();
+  const preview = page.getByTestId("history-preview");
+  await expect(preview).toContainText(`would archive run ${RUN}`);
+  await expect(preview.locator('[data-field="dry_run"]')).toHaveText("true");
+
+  await page.getByTestId("history-preview-erase").click();
+  await expect(preview).toContainText(`would erase run ${RUN}`);
+  expect(mutations).toEqual([]);
 });
 
 test("defaults to the shell limit and excludes archived records", async ({ page }) => {
@@ -116,6 +159,7 @@ test("the stage tab has no archive and no archive filter", async ({ page }) => {
               submitted_at: "2026-11-20T00:00:00Z",
               artifact_id: null,
               evidence: false,
+              allowed_actions: ["delete"],
             },
           ],
         });
@@ -149,6 +193,7 @@ test("shows a protected refusal instead of hiding it", async ({ page }) => {
               submitted_at: "2026-11-20T00:00:00Z",
               elapsed_ms: null,
               archived_at: "2026-11-20T01:00:00Z",
+              allowed_actions: ["erase"],
             },
           ],
         });

@@ -41,6 +41,12 @@ function detail(state: "created" | "submitted" | "decided", decision: string | n
     created_at: "2026-11-17T00:00:00Z",
     submitted_at: state === "created" ? null : "2026-11-17T00:05:00Z",
     decided_at: state === "decided" ? "2026-11-17T00:10:00Z" : null,
+    allowed_actions:
+      state === "created"
+        ? ["submit", "compare"]
+        : state === "submitted"
+          ? ["decide", "compare"]
+          : ["compare"],
   };
 }
 
@@ -115,6 +121,8 @@ async function mockResearch(page: Page): Promise<void> {
             created_at: "2026-11-17T00:00:00Z",
             submitted_at: state === "created" ? null : "2026-11-17T00:05:00Z",
             decided_at: state === "decided" ? "2026-11-17T00:10:00Z" : null,
+            archived_at: null,
+            allowed_actions: ["submit", "compare", "archive"],
           },
         ],
       });
@@ -173,6 +181,7 @@ test("pre-registers, submits, compares, and decides explicitly", async ({ page }
   await page.getByLabel("Data version").fill(DATA);
   await page.getByLabel("Config id").fill("cfg_abc");
   await page.getByLabel("Code commit").fill("c236539f");
+  await page.getByLabel("Green criteria (JSON)").fill('{"return_target":0.1}');
   await page.getByRole("button", { name: "Create pre-registration" }).click();
 
   await expect(page.getByTestId("research-table")).toContainText(ID);
@@ -232,4 +241,68 @@ test("reads the seeded baseline limitation and the invalidation tombstone", asyn
   await page.getByRole("button", { name: "Show model" }).first().click();
   await expect(page.getByTestId("baseline-detail")).toContainText("1m, 4 ATR");
   await expect(page.getByTestId("invalidation-list")).toContainText("INVALIDATION-2026-11-10-01");
+});
+
+test("archives and erases from the server-owned action list", async ({ page }) => {
+  let archived = false;
+  let erased = false;
+  const mutations: string[] = [];
+  await installFixture(page, {
+    routes: async (rawPath, route) => {
+      const path = decodeURIComponent(rawPath);
+      const method = route.request().method();
+      if (path === "/research/runs" && method === "GET") {
+        await route.fulfill({
+          json: erased
+            ? []
+            : [
+                {
+                  improvement_id: ID,
+                  tier: "model",
+                  state: "submitted",
+                  decision: null,
+                  created_at: "2026-11-17T00:00:00Z",
+                  submitted_at: "2026-11-17T00:05:00Z",
+                  decided_at: null,
+                  archived_at: archived ? "2026-11-17T00:20:00Z" : null,
+                  allowed_actions: archived ? ["erase"] : ["archive", "compare"],
+                },
+              ],
+        });
+        return true;
+      }
+      if (path === "/research/baselines" || path === "/research/invalidations") {
+        await route.fulfill({ json: [] });
+        return true;
+      }
+      if (path === `/research/runs/${ID}` && method === "GET") {
+        await route.fulfill({ json: detail("submitted") });
+        return true;
+      }
+      if (path === `/research/runs/${ID}/archive` && method === "POST") {
+        mutations.push("archive");
+        archived = true;
+        await route.fulfill({ json: { improvement_id: ID } });
+        return true;
+      }
+      if (path === `/research/runs/${ID}` && method === "DELETE") {
+        mutations.push("erase");
+        erased = true;
+        await route.fulfill({ json: { improvement_id: ID } });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Research/ }).click();
+  await page.getByTestId("research-table").getByRole("button", { name: "Open" }).click();
+
+  await expect(page.getByTestId("research-detail")).toBeVisible();
+  await page.getByTestId("research-archive").click();
+  await expect.poll(() => archived).toBe(true);
+  await expect(page.getByTestId("research-erase")).toBeVisible();
+  await page.getByTestId("research-erase").click();
+  await expect.poll(() => erased).toBe(true);
+  expect(mutations).toEqual(["archive", "erase"]);
 });

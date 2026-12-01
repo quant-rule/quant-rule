@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import { datasets, load as loadDatasets } from "./datasets.svelte";
+  import { VIEWS } from "./generated/contract";
   import { inspectCandles, inspectEvents, inspectTimeframes } from "./inspect";
   import { profiles } from "./profiles.svelte";
   import type {
@@ -9,6 +10,8 @@
     InspectEvents,
     TimeframeInspection,
   } from "./types";
+  import RawJson from "./RawJson.svelte";
+  import RecordDetail from "./RecordDetail.svelte";
 
   type Mode = "candles" | "timeframes" | "events";
 
@@ -51,11 +54,6 @@
       error = null;
     }
   });
-
-  function eventNumber(event: Record<string, unknown>, first: string, second: string): string {
-    const value = event[first] ?? event[second];
-    return typeof value === "number" ? String(value) : "—";
-  }
 
   async function run(): Promise<void> {
     loading = true;
@@ -103,11 +101,13 @@
         placeholder="sha256:…"
         spellcheck="false"
         aria-label="Data version"
+        data-field="data_version"
+        data-value={JSON.stringify(dataVersion)}
       />
     </label>
     <label>
       <span class="muted small">Inspection</span>
-      <select bind:value={mode} aria-label="Inspection">
+      <select bind:value={mode} aria-label="Inspection" data-field="mode" data-value={JSON.stringify(mode)}>
         <option value="candles">Candles</option>
         <option value="timeframes">Timeframes</option>
         <option value="events">Events</option>
@@ -116,7 +116,7 @@
     {#if mode === "events"}
       <label>
         <span class="muted small">Timeframe</span>
-        <input bind:value={timeframe} aria-label="Timeframe" />
+        <input bind:value={timeframe} aria-label="Timeframe" data-field="timeframe" data-value={JSON.stringify(timeframe)} />
       </label>
     {/if}
     <button type="submit" disabled={loading || dataVersion === ""}>
@@ -130,69 +130,25 @@
 
   {#if candles}
     <h3>Candles</h3>
-    <table data-testid="inspect-candles">
-      <tbody>
-        <tr><th>Data version</th><td class="mono">{candles.data_version}</td></tr>
-        <tr><th>Name</th><td>{candles.name}</td></tr>
-        <tr><th>Candles</th><td>{candles.candles}</td></tr>
-        <tr><th>First bar</th><td class="mono">{candles.first_bar}</td></tr>
-        <tr><th>Last bar</th><td class="mono">{candles.last_bar}</td></tr>
-        <tr><th>Bytes</th><td>{candles.bytes}</td></tr>
-      </tbody>
-    </table>
+    <div data-testid="inspect-candles">
+      <RecordDetail view={VIEWS.DatasetSummary} value={candles} />
+      <RawJson value={candles} label="Raw candle inspection" />
+    </div>
   {:else if ladder}
     <h3>Timeframes</h3>
-    <table data-testid="inspect-timeframes">
-      <thead>
-        <tr>
-          <th>Timeframe</th>
-          <th>Bars</th>
-          <th>Partial buckets</th>
-          <th>Gaps</th>
-          <th>Missing buckets</th>
-          <th>First bar</th>
-          <th>Last bar</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each ladder.timeframes as row (row.timeframe)}
-          <tr>
-            <td class="mono">{row.timeframe}</td>
-            <td>{row.bars}</td>
-            <td>{row.partial_buckets}</td>
-            <td>{row.gaps}</td>
-            <td>{row.missing}</td>
-            <td class="mono">{row.first_bar ?? "—"}</td>
-            <td class="mono">{row.last_bar ?? "—"}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+    <div data-testid="inspect-timeframes">
+      <RecordDetail view={VIEWS.TimeframeInspection} value={ladder} />
+      <RawJson value={ladder} label="Raw timeframe ladder" />
+    </div>
   {:else if events}
     <h3>Events — {events.timeframe}</h3>
     {#if events.events.length === 0}
       <div class="notice">No events were published for this timeframe.</div>
     {:else}
-      <table data-testid="inspect-events">
-        <thead>
-          <tr>
-            <th>Type</th>
-            <th>Source</th>
-            <th>Occurred bar</th>
-            <th>Available bar</th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each events.events as event, index (index)}
-            <tr>
-              <td>{eventNumber(event, "event_type", "type")}</td>
-              <td>{eventNumber(event, "source", "source")}</td>
-              <td>{eventNumber(event, "occurred_bar", "bar")}</td>
-              <td>{eventNumber(event, "available_bar", "available_bar")}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
+      <div data-testid="inspect-events">
+        <RecordDetail view={VIEWS.InspectEvents} value={events} />
+        <RawJson value={events} label="Raw event batch" />
+      </div>
     {/if}
   {/if}
 </section>

@@ -311,6 +311,9 @@ export async function submitDecision(
       run: run === null ? null : { ...run, status: "decided", decision: record },
       actionStatus: "Decision recorded. Marking is closed.",
     };
+    // The server owns the action list: a decision removes mark/unmark/oracle
+    // and decide while keeping check readable, so re-read the record.
+    await refreshRun(simId);
     return true;
   } catch (error) {
     current = { ...current, decisionError: errorText(error) };
