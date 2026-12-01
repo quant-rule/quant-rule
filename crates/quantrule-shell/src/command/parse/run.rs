@@ -7,7 +7,7 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: run submit <data_version> <config_id> [--model-artifact <id>]|status <run_id>|report <run_id>|list|cancel <run_id>|fetch <run_id> <directory>|lineage <run_id>";
+    const FAMILY: &str = "usage: run submit <data_version> <config_id> [--model-artifact <id>]|status <run_id>|report <run_id>|trades <run_id> [--limit <n>]|equity <run_id>|list|cancel <run_id>|fetch <run_id> <directory>|lineage <run_id>";
     let (name, rest) = args
         .split_first()
         .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
@@ -37,6 +37,30 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
             let line = usage("run report");
             let usage = line.as_str();
             single(rest, usage).map(|run_id| Command::RunReport { run_id })
+        }
+        "trades" => {
+            let line = usage("run trades");
+            let usage = line.as_str();
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("run trades"),
+                generated::flag_names("run trades"),
+            )?;
+            options.expect_positionals(1, usage)?;
+            let limit = options
+                .value("limit")
+                .map(|value| parse_limit(value, usage))
+                .transpose()?;
+            Ok(Command::RunTrades {
+                run_id: options.positional(0, "the run_id", usage)?.to_owned(),
+                limit,
+            })
+        }
+        "equity" => {
+            let line = usage("run equity");
+            let usage = line.as_str();
+            single(rest, usage).map(|run_id| Command::RunEquity { run_id })
         }
         "list" => {
             let line = usage("run list");

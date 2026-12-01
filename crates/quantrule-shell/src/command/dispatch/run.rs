@@ -5,7 +5,8 @@ use std::io::Write;
 use std::path::Path;
 
 use quantrule_api::{
-    Digest, RunDetail, RunReport, RunState, RunSummary, SubmitRunRequest, SubmitRunResponse,
+    Digest, RunDetail, RunEquity, RunReport, RunState, RunSummary, RunTrades, SubmitRunRequest,
+    SubmitRunResponse,
 };
 use serde_json::json;
 
@@ -73,6 +74,39 @@ pub(super) fn run_report(
     let report: RunReport = decode_json!(RunReport, response, &path);
     output::emit(globals.json, json_view!(&report), stdout, |writer| {
         output::run_report(writer, &report)
+    })
+}
+
+pub(super) fn run_trades(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    run_id: &str,
+    limit: Option<usize>,
+) -> Result<(), RunError> {
+    let mut query = Vec::new();
+    if let Some(limit) = limit {
+        query.push(format!("limit={limit}"));
+    }
+    let path = with_query(&format!("/runs/{}/trades", encode(run_id)), &query);
+    let response = client.get(&path)?;
+    let trades: RunTrades = decode_json!(RunTrades, response, &path);
+    output::emit(globals.json, json_view!(&trades), stdout, |writer| {
+        output::run_trades(writer, &trades)
+    })
+}
+
+pub(super) fn run_equity(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    run_id: &str,
+) -> Result<(), RunError> {
+    let path = format!("/runs/{}/equity", encode(run_id));
+    let response = client.get(&path)?;
+    let equity: RunEquity = decode_json!(RunEquity, response, &path);
+    output::emit(globals.json, json_view!(&equity), stdout, |writer| {
+        output::run_equity(writer, &equity)
     })
 }
 

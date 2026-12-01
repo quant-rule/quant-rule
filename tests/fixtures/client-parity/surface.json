@@ -152,6 +152,40 @@
     },
     {
       "browser": {
+        "component": "RunTrades.svelte",
+        "control": "Run trades",
+        "section": "runs",
+        "test_id": "run-trades"
+      },
+      "exceptions": [],
+      "name": "run trades",
+      "options": [
+        "limit"
+      ],
+      "output": "run identity, availability, note, total trade count, limit, and trade rows",
+      "routes": [
+        "GET /runs/{run_id}/trades"
+      ],
+      "usage": "run trades <run_id> [--limit <n>]"
+    },
+    {
+      "browser": {
+        "component": "RunEquity.svelte",
+        "control": "Run equity",
+        "section": "runs",
+        "test_id": "run-equity"
+      },
+      "exceptions": [],
+      "name": "run equity",
+      "options": [],
+      "output": "run identity, availability, note, and equity points",
+      "routes": [
+        "GET /runs/{run_id}/equity"
+      ],
+      "usage": "run equity <run_id>"
+    },
+    {
+      "browser": {
         "component": "RunsPanel.svelte",
         "control": "Runs table",
         "section": "runs",

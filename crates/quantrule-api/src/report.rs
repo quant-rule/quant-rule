@@ -243,3 +243,170 @@ mod tests {
         assert_eq!(parsed.monthly_returns[0].return_fraction, None);
     }
 }
+
+/// One published closed trade.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RunTrade {
+    /// The one-based trade identifier.
+    pub trade_id: u64,
+    /// `long` or `short`.
+    pub side: String,
+    /// The traded quantity.
+    pub quantity: f64,
+    /// The zero-based entry bar.
+    pub entry_bar: usize,
+    /// The entry fill time, RFC 3339 UTC.
+    pub entry_time: String,
+    /// The entry fill price.
+    pub entry_price: f64,
+    /// The zero-based exit bar.
+    pub exit_bar: usize,
+    /// The exit fill time, RFC 3339 UTC.
+    pub exit_time: String,
+    /// The exit fill price.
+    pub exit_price: f64,
+    /// Gross P&L before costs.
+    pub gross_pnl: f64,
+    /// Execution fees on both fills.
+    pub execution_fees: f64,
+    /// Commission on both fills.
+    pub commission: f64,
+    /// Funding paid minus funding received.
+    pub funding: f64,
+    /// Gross P&L minus fees, commission, and funding.
+    pub net_pnl: f64,
+    /// Net P&L divided by entry equity, or `None` when undefined.
+    pub return_fraction: Option<f64>,
+    /// Strategy bars held.
+    pub hold_bars: usize,
+    /// `strategy`, `stop`, or `target`.
+    pub exit_reason: String,
+}
+
+/// One run's published trades, capped by the requested limit.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RunTrades {
+    /// The run id.
+    pub run_id: RunId,
+    /// The run state at read time.
+    pub status: RunState,
+    /// Whether the report carries published trades.
+    pub available: bool,
+    /// Why trades are unavailable, or `None` when present.
+    pub note: Option<String>,
+    /// The total number of published trades before the limit.
+    pub total: usize,
+    /// The requested row limit.
+    pub limit: usize,
+    /// The trade rows, in artifact order.
+    pub trades: Vec<RunTrade>,
+}
+
+/// One equity point published by the portfolio ledger.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RunEquityPoint {
+    /// The UTC date of the point.
+    pub date: String,
+    /// Cash at the point.
+    pub cash: f64,
+    /// Position value at the point.
+    pub position_value: f64,
+    /// Cash plus position value.
+    pub equity: f64,
+    /// The highest equity seen so far.
+    pub peak_equity: f64,
+    /// `1 - equity / peak_equity`.
+    pub drawdown: f64,
+}
+
+/// One run's published equity and drawdown series.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RunEquity {
+    /// The run id.
+    pub run_id: RunId,
+    /// The run state at read time.
+    pub status: RunState,
+    /// Whether the report carries published equity points.
+    pub available: bool,
+    /// Why equity is unavailable, or `None` when present.
+    pub note: Option<String>,
+    /// The equity points, in artifact order.
+    pub points: Vec<RunEquityPoint>,
+}
+
+#[cfg(test)]
+mod result_tests {
+    use super::*;
+
+    fn digest(byte: u8) -> Digest {
+        Digest::sha256(&[byte])
+    }
+
+    #[test]
+    fn trades_and_equity_round_trip() {
+        let trades = RunTrades {
+            run_id: RunId(digest(1)),
+            status: RunState::Succeeded,
+            available: true,
+            note: None,
+            total: 1,
+            limit: 100,
+            trades: vec![RunTrade {
+                trade_id: 1,
+                side: "long".to_owned(),
+                quantity: 2.0,
+                entry_bar: 10,
+                entry_time: "2023-11-14T22:13:20Z".to_owned(),
+                entry_price: 100.0,
+                exit_bar: 20,
+                exit_time: "2023-11-14T22:28:20Z".to_owned(),
+                exit_price: 110.0,
+                gross_pnl: 20.0,
+                execution_fees: 1.0,
+                commission: 2.0,
+                funding: 0.5,
+                net_pnl: 16.5,
+                return_fraction: Some(0.00165),
+                hold_bars: 10,
+                exit_reason: "target".to_owned(),
+            }],
+        };
+        let text = serde_json::to_string(&trades).expect("encode trades");
+        let back: RunTrades = serde_json::from_str(&text).expect("decode trades");
+        assert_eq!(back, trades);
+
+        let equity = RunEquity {
+            run_id: RunId(digest(2)),
+            status: RunState::Succeeded,
+            available: true,
+            note: None,
+            points: vec![RunEquityPoint {
+                date: "2023-11-15T22:13:20Z".to_owned(),
+                cash: 9_200.0,
+                position_value: 1_100.0,
+                equity: 10_300.0,
+                peak_equity: 10_300.0,
+                drawdown: 0.0,
+            }],
+        };
+        let text = serde_json::to_string(&equity).expect("encode equity");
+        let back: RunEquity = serde_json::from_str(&text).expect("decode equity");
+        assert_eq!(back, equity);
+    }
+
+    #[test]
+    fn an_unavailable_trade_report_carries_a_note() {
+        let trades = RunTrades {
+            run_id: RunId(digest(3)),
+            status: RunState::Queued,
+            available: false,
+            note: Some("the run is queued".to_owned()),
+            total: 0,
+            limit: 100,
+            trades: Vec::new(),
+        };
+        let text = serde_json::to_string(&trades).expect("encode");
+        assert!(text.contains("\"available\":false"));
+        assert!(text.contains("the run is queued"));
+    }
+}

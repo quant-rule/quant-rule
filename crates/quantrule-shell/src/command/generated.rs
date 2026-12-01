@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:239fd2bf8947ec6aa6ccfbb2d80cb7a7906e20d8d4b68eb5b47943a119c3962a";
+pub const CONTRACT_HASH: &str = "sha256:a38ad302bb9a6d9661a2e92680a1ab1885ecd3541f2ac6d367866206a825c594";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -568,6 +568,103 @@ pub const COMMANDS: &[CommandSpec] = &[
             component: "RunReport.svelte",
             control: "Run report",
             test_id: "run-report",
+        },
+    },
+    CommandSpec {
+        id: "run.trades",
+        name: "run trades",
+        usage: "run trades <run_id> [--limit <n>]",
+        summary: "Read one run's published closed trades.",
+        output: "run identity, availability, note, total trade count, limit, and trade rows",
+        notes: &["Reads the recorded portfolio/trades.csv; it never recomputes a trade statistic.", "A queued, running, failed, or cancelled run returns available=false and a note.", "--limit defaults to 100 and caps the returned rows; total is the published count."],
+        family: "Runs",
+        options: &[
+            OptionSpec {
+                name: "limit",
+                kind: "value",
+                value_type: "integer",
+                required: false,
+                default: Some("100"),
+                values: &[],
+                min: Some(1),
+                max: Some(1000),
+            },
+        ],
+        positionals: &[
+            PositionalSpec {
+                name: "run_id",
+                value_type: "digest",
+                required: true,
+                values: &[],
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "trades",
+                method: "GET",
+                path: "/runs/{run_id}/trades",
+                query: &[
+                    BindingSpec { name: "limit", source: "option:limit" },
+                ],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "RunTrades",
+        view: "RunTrades",
+        actions: &[],
+        errors: &["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "runs",
+            component: "RunTrades.svelte",
+            control: "Run trades",
+            test_id: "run-trades",
+        },
+    },
+    CommandSpec {
+        id: "run.equity",
+        name: "run equity",
+        usage: "run equity <run_id>",
+        summary: "Read one run's published equity and drawdown series.",
+        output: "run identity, availability, note, and equity points",
+        notes: &["Reads the recorded portfolio/equity.csv; it never recomputes a return or a drawdown.", "A queued, running, failed, or cancelled run returns available=false and a note."],
+        family: "Runs",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "run_id",
+                value_type: "digest",
+                required: true,
+                values: &[],
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "equity",
+                method: "GET",
+                path: "/runs/{run_id}/equity",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "RunEquity",
+        view: "RunEquity",
+        actions: &[],
+        errors: &["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "runs",
+            component: "RunEquity.svelte",
+            control: "Run equity",
+            test_id: "run-equity",
         },
     },
     CommandSpec {
@@ -3973,6 +4070,8 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "run submit" => &["model-artifact"],
         "run status" => &[],
         "run report" => &[],
+        "run trades" => &["limit"],
+        "run equity" => &[],
         "run list" => &["status", "limit"],
         "run fetch" => &[],
         "run cancel" => &[],
@@ -4050,6 +4149,8 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "run submit" => &[],
         "run status" => &[],
         "run report" => &[],
+        "run trades" => &[],
+        "run equity" => &[],
         "run list" => &[],
         "run fetch" => &[],
         "run cancel" => &[],

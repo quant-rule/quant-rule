@@ -29,6 +29,8 @@ A coupled run is the only evidence path. A stage is never a substitute for it.
 | 3 | `quantrule run list --status succeeded --limit 20` | **Runs** → table | One row per run, with status and config |
 | 4 | `quantrule run status <run_id>` | **Runs** → open the run | Stages, provenance, artifacts, digest |
 | 4b | `quantrule run report <run_id>` | **Runs** → open the run → **Report** | Published return, P&L, costs, drawdown, trade statistics, exposure, and monthly returns |
+| 4c | `quantrule run trades <run_id>` | **Runs** → open the run → **Trades** | Published closed trades, costs, net P&L, return, hold, and exit reason |
+| 4d | `quantrule run equity <run_id>` | **Runs** → open the run → **Equity** | Published cash, position value, equity, peak, and drawdown points |
 | 5 | `quantrule run fetch <run_id> ./backtest-bundle` | **Run detail** → Download | Every file checked against its size and SHA-256 |
 | 6 | `quantrule verify <run_id>` | **Run detail** → Verify | The recorded canonical digest |
 | 7 | `quantrule run cancel <run_id>` only while active | **Runs** → Cancel | `cancelled`, or `run.conflict` after completion |
@@ -111,6 +113,8 @@ other JSON reports are not canonical because they record identity or context.
 | Artifacts | Relative name, bytes, SHA-256 |
 | `digest` | The canonical digest, or `none` on a failed run |
 | Report | The published portfolio metrics and monthly returns, or a note that the run is not finished or publishes no metrics |
+| Trades | Published closed trades, costs, net P&L, return, hold, and exit reason |
+| Equity | Published cash, position value, equity, peak, and drawdown points |
 | `error` | The stage or service failure on a failed run |
 
 The browser marks a frozen model artifact as `diagnostic input`. That badge is a

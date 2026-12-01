@@ -112,7 +112,9 @@ pub(crate) use self::research::{
     baseline_detail, baseline_list, improvement_comparison, improvement_detail, improvement_list,
     invalidation_list,
 };
-pub(crate) use self::run::{fetched, run_detail, run_lineage, run_list, run_report, run_submit};
+pub(crate) use self::run::{
+    fetched, run_detail, run_equity, run_lineage, run_list, run_report, run_submit, run_trades,
+};
 pub(crate) use self::signal::{signal_created, signal_fetched, signal_list, signal_record};
 pub(crate) use self::simulation::{simulation_check, simulation_list, simulation_show};
 pub(crate) use self::stage::{

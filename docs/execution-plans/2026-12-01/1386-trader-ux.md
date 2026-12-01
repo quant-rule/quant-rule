@@ -31,7 +31,7 @@ evidence visible on the evidence path.
 
 | Area | State |
 |---|---|
-| Contract | 68 commands, 81 views, 37 errors; generated shell/browser hosts; conformance gate |
+| Contract | 70 commands, 85 views, 37 errors after #1387; generated shell/browser hosts; conformance gate |
 | Run report | Metrics and monthly returns are readable in both clients; trades, equity, and comparison are not |
 | Configs | List/show only; `ConfigSummary` has id/name/origin/valid/message/hash; `POST /catalog/configs` exists but no client command |
 | Research | Pre-registration is raw IDs and JSON; no preflight, partition guard, holdout warning, or criteria scorecard |
@@ -488,9 +488,9 @@ Stop and ask the human when:
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| P01 | Campaign intake | Parent #1386 and leaves #1387–#1399 created; board items with claim types; parent container status | Issue list; board | 14 items; claim types set |  | Pending | Planner |  |  |
-| P02 | Plan committed | This plan is committed and linked from the parent | `git log`; plan file | Merged |  | Pending | Planner |  |  |
-| L01 | #1387 trades and equity | `run.trades`, `run.equity`; both clients; tests; full gate | Plan row; PR | Pass |  | Pending | Implementation |  |  |
+| P01 | Campaign intake | Parent #1386 and leaves #1387–#1399 created; board items with claim types; parent container status | Issue list; board | 14 items; claim types set | 14 issues; 13 sub-issues; board fields set | Pass | Planner | 2026-12-01 | Implementer self-check |
+| P02 | Plan committed | This plan is committed and linked from the parent | `git log`; plan file | Merged | Merged in #1400 | Pass | Planner | 2026-12-01 | Implementer self-check |
+| L01 | #1387 trades and equity | `run.trades`, `run.equity`; both clients; tests; full gate | Plan row; PR | Pass | 70/85 contract; 8 evidence + 11 gateway + 3 shell + 2 API tests; 246 web; 91 Chromium; 91 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
 | L02 | #1388 run comparison | `run.compare`; deltas; both clients; tests | Plan row; PR | Pass |  | Pending | Implementation |  |  |
 | L03 | #1389 config upload/inspection | `config.upload`; full config; security review; tests | Plan row; PR | Pass |  | Pending | Implementation |  |  |
 | L04 | #1390 green criteria | Schema; server scorecard; both clients; Quant Validator | Plan row; PR | Pass |  | Pending | Quant Validator |  |  |

@@ -11,6 +11,8 @@ export type CommandId =
   | "run.submit"
   | "run.status"
   | "run.report"
+  | "run.trades"
+  | "run.equity"
   | "run.list"
   | "run.fetch"
   | "run.cancel"
@@ -490,6 +492,74 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
     browser: { section: "runs", component: "RunReport.svelte", control: "Run report", test_id: "run-report" },
+  },
+  {
+    id: "run.trades",
+    name: "run trades",
+    usage: "run trades <run_id> [--limit <n>]",
+    summary: "Read one run's published closed trades.",
+    output: "run identity, availability, note, total trade count, limit, and trade rows",
+    notes: ["Reads the recorded portfolio/trades.csv; it never recomputes a trade statistic.", "A queued, running, failed, or cancelled run returns available=false and a note.", "--limit defaults to 100 and caps the returned rows; total is the published count."],
+    family: "Runs",
+    options: [
+            { name: "limit", kind: "value", type: "integer", required: false, default: "100", values: [], min: 1, max: 1000 },
+    ],
+    positionals: [
+            { name: "run_id", type: "digest", required: true, values: [] },
+    ],
+    ops: [
+            {
+        id: "trades",
+        method: "GET",
+        path: "/runs/{run_id}/trades",
+        query: [
+      { name: "limit", source: "option:limit" },
+    ],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "RunTrades",
+    view: "RunTrades",
+    actions: [],
+    errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+    browser: { section: "runs", component: "RunTrades.svelte", control: "Run trades", test_id: "run-trades" },
+  },
+  {
+    id: "run.equity",
+    name: "run equity",
+    usage: "run equity <run_id>",
+    summary: "Read one run's published equity and drawdown series.",
+    output: "run identity, availability, note, and equity points",
+    notes: ["Reads the recorded portfolio/equity.csv; it never recomputes a return or a drawdown.", "A queued, running, failed, or cancelled run returns available=false and a note."],
+    family: "Runs",
+    options: [],
+    positionals: [
+            { name: "run_id", type: "digest", required: true, values: [] },
+    ],
+    ops: [
+            {
+        id: "equity",
+        method: "GET",
+        path: "/runs/{run_id}/equity",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "RunEquity",
+    view: "RunEquity",
+    actions: [],
+    errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+    browser: { section: "runs", component: "RunEquity.svelte", control: "Run equity", test_id: "run-equity" },
   },
   {
     id: "run.list",
@@ -3276,6 +3346,27 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "digest", type: "digest", nullable: true, values: [], format: null, item_view: null, view: null },
     ],
   },
+  "RunEquity": {
+    name: "RunEquity",
+    fields: [
+      { name: "run_id", type: "digest", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "status", type: "enum", nullable: false, values: ["queued", "running", "succeeded", "failed", "cancelled"], format: null, item_view: null, view: null },
+      { name: "available", type: "boolean", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "note", type: "string", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "points", type: "array", nullable: false, values: [], format: null, item_view: "RunEquityPoint", view: null },
+    ],
+  },
+  "RunEquityPoint": {
+    name: "RunEquityPoint",
+    fields: [
+      { name: "date", type: "string", nullable: false, values: [], format: "rfc3339", item_view: null, view: null },
+      { name: "cash", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "position_value", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "equity", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "peak_equity", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "drawdown", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+    ],
+  },
   "RunFetchResult": {
     name: "RunFetchResult",
     fields: [
@@ -3345,6 +3436,40 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "elapsed_ms", type: "integer", nullable: true, values: [], format: null, item_view: null, view: null },
       { name: "archived_at", type: "string", nullable: true, values: [], format: "rfc3339", item_view: null, view: null },
       { name: "allowed_actions", type: "array", nullable: false, values: [], format: null, item_view: null, view: null },
+    ],
+  },
+  "RunTrade": {
+    name: "RunTrade",
+    fields: [
+      { name: "trade_id", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "side", type: "enum", nullable: false, values: ["long", "short"], format: null, item_view: null, view: null },
+      { name: "quantity", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "entry_bar", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "entry_time", type: "string", nullable: false, values: [], format: "rfc3339", item_view: null, view: null },
+      { name: "entry_price", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "exit_bar", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "exit_time", type: "string", nullable: false, values: [], format: "rfc3339", item_view: null, view: null },
+      { name: "exit_price", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "gross_pnl", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "execution_fees", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "commission", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "funding", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "net_pnl", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "return_fraction", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "hold_bars", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "exit_reason", type: "enum", nullable: false, values: ["strategy", "stop", "target"], format: null, item_view: null, view: null },
+    ],
+  },
+  "RunTrades": {
+    name: "RunTrades",
+    fields: [
+      { name: "run_id", type: "digest", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "status", type: "enum", nullable: false, values: ["queued", "running", "succeeded", "failed", "cancelled"], format: null, item_view: null, view: null },
+      { name: "available", type: "boolean", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "note", type: "string", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "total", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "limit", type: "integer", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "trades", type: "array", nullable: false, values: [], format: null, item_view: "RunTrade", view: null },
     ],
   },
   "ServiceHealth": {
@@ -3760,7 +3885,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:239fd2bf8947ec6aa6ccfbb2d80cb7a7906e20d8d4b68eb5b47943a119c3962a";
+export const CONTRACT_HASH = "sha256:a38ad302bb9a6d9661a2e92680a1ab1885ecd3541f2ac6d367866206a825c594";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

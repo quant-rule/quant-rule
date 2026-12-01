@@ -165,5 +165,79 @@ async fn a_changed_metrics_blob_is_refused() {
     let response = get_report(state, &id).await;
     assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
     let text = String::from_utf8(body_bytes(response).await).expect("utf8");
-    assert!(text.contains("do not match the run record"), "{text}");
+    assert!(text.contains("does not match the run record"), "{text}");
+}
+
+const TRADES: &str = "trade_id,side,quantity,entry_bar,entry_time,entry_price,exit_bar,exit_time,exit_price,gross_pnl,execution_fees,commission,funding,net_pnl,return_fraction,hold_bars,exit_reason\n1,long,2,10,1700000000,100,20,1700000900,110,20,1,2,0.5,16.5,0.00165,10,target\n";
+const EQUITY: &str = "date,cash,position_value,equity,peak_equity,drawdown\n1700000000,9000,1000,10000,10000,0\n1700086400,9200,1100,10300,10300,0\n";
+
+#[tokio::test]
+async fn a_finished_run_publishes_its_trades_and_equity() {
+    use quantrule_api::{RunEquity, RunTrades};
+    let runs = MemoryRuns::default();
+    let objects = common::MemoryObjects::default();
+    let (trade_run, _, _) =
+        finished_run_named(&runs, &objects, "portfolio/trades.csv", TRADES.as_bytes()).await;
+    let (equity_run, _, _) =
+        finished_run_named(&runs, &objects, "portfolio/equity.csv", EQUITY.as_bytes()).await;
+    let state = state_with(runs, objects);
+
+    let response = get_json(state.clone(), &format!("/runs/{trade_run}/trades?limit=50")).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let trades: RunTrades = serde_json::from_slice(&body_bytes(response).await).expect("trades");
+    assert!(trades.available);
+    assert_eq!(trades.total, 1);
+    assert_eq!(trades.limit, 50);
+    assert_eq!(trades.trades[0].side, "long");
+    assert_eq!(trades.trades[0].exit_reason, "target");
+    assert!(trades.trades[0].entry_time.contains('T'));
+
+    let response = get_json(state, &format!("/runs/{equity_run}/equity")).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let equity: RunEquity = serde_json::from_slice(&body_bytes(response).await).expect("equity");
+    assert!(equity.available);
+    assert_eq!(equity.points.len(), 2);
+    assert_eq!(equity.points[1].equity, 10300.0);
+}
+
+#[tokio::test]
+async fn trades_limit_and_missing_artifacts_are_explicit() {
+    use quantrule_api::RunTrades;
+    let runs = MemoryRuns::default();
+    let objects = common::MemoryObjects::default();
+    let (id, _, _) =
+        finished_run_named(&runs, &objects, "portfolio/trades.csv", TRADES.as_bytes()).await;
+    let (no_metrics, _, _) = finished_run_named(&runs, &objects, "results.json", b"{}").await;
+    let state = state_with(runs, objects);
+
+    let response = get_json(state.clone(), &format!("/runs/{id}/trades?limit=0")).await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let text = String::from_utf8(body_bytes(response).await).expect("utf8");
+    assert!(text.contains("run.invalid"), "{text}");
+
+    let response = get_json(state, &format!("/runs/{no_metrics}/trades")).await;
+    let trades: RunTrades = serde_json::from_slice(&body_bytes(response).await).expect("trades");
+    assert!(!trades.available);
+    assert!(
+        trades
+            .note
+            .as_deref()
+            .unwrap_or_default()
+            .contains("no trades")
+    );
+}
+
+async fn get_json(
+    state: Arc<quantrule_evidence_service::EvidenceState>,
+    path: &str,
+) -> axum::response::Response {
+    router(state)
+        .oneshot(
+            Request::get(path)
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response")
 }

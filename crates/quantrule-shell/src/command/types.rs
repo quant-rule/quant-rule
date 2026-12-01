@@ -130,6 +130,18 @@ pub(crate) enum Command {
         /// The run id.
         run_id: String,
     },
+    /// Read one run's published closed trades.
+    RunTrades {
+        /// The run id.
+        run_id: String,
+        /// At most this many rows.
+        limit: Option<usize>,
+    },
+    /// Read one run's published equity series.
+    RunEquity {
+        /// The run id.
+        run_id: String,
+    },
     /// List runs.
     RunList {
         /// Only this state.
