@@ -20,6 +20,7 @@
 
 #![forbid(unsafe_code)]
 
+mod actions;
 pub mod evidence;
 pub mod leader;
 pub mod lineage;

@@ -396,11 +396,7 @@ impl RunStore for MemoryRuns {
                 .take(limit)
                 .map(|(key, record)| {
                     let mut summary = record.summary();
-                    summary.archived_at = state
-                        .submissions
-                        .get(&(profile.to_owned(), key.0))
-                        .cloned()
-                        .flatten();
+                    summary.archived_at = state.submissions.get(&key).cloned().flatten();
                     summary
                 })
                 .collect())

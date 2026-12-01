@@ -15,11 +15,15 @@ use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
-use quantrule_api::{Digest, ErrorCode, PackKind, PackRecord, PackState, PackSummary};
+use quantrule_api::{
+    Digest, ErrorCode, PackKind, PackRecord, PackRecordView, PackState, PackSummary,
+    PackSummaryView,
+};
 use quantrule_runtime::adapters::put_if_absent;
 use quantrule_runtime::clock;
 use serde::Deserialize;
 
+use crate::actions::pack_actions;
 use crate::packs::store::{PackFilter, PackRegistryError};
 use crate::packs::{NewPack, parse_pack};
 use crate::routes::{ApiFailure, failure, request_profile};
@@ -45,7 +49,7 @@ pub fn routes() -> Router<Arc<DataState>> {
         .route("/catalog/packs/{id}/validate", post(validate_pack))
         .route("/catalog/packs/{id}/freeze", post(freeze_pack))
         .route("/catalog/packs/{id}/retire", post(retire_pack))
-        .route("/internal/v1/packs/{id}", get(get_pack))
+        .route("/internal/v1/packs/{id}", get(get_internal_pack))
         .route("/internal/v1/packs/{id}/bytes", get(get_pack_bytes))
 }
 
@@ -129,12 +133,30 @@ async fn verified_pack(
     Ok((record, bytes))
 }
 
+/// Build the record view with the actions its state allows.
+fn record_view(record: PackRecord) -> PackRecordView {
+    let allowed_actions = pack_actions(record.summary.state);
+    PackRecordView {
+        pack: record,
+        allowed_actions,
+    }
+}
+
+/// Build the summary view with the actions its state allows.
+fn summary_view(summary: PackSummary) -> PackSummaryView {
+    let allowed_actions = pack_actions(summary.state);
+    PackSummaryView {
+        pack: summary,
+        allowed_actions,
+    }
+}
+
 /// Register one uploaded pack document.
 async fn create_pack(
     State(state): State<Arc<DataState>>,
     headers: HeaderMap,
     request: Request,
-) -> Result<(StatusCode, Json<PackRecord>), ApiFailure> {
+) -> Result<(StatusCode, Json<PackRecordView>), ApiFailure> {
     let profile = request_profile(&headers)?;
     let body = axum::body::to_bytes(request.into_body(), MAX_PACK_BYTES)
         .await
@@ -175,7 +197,7 @@ async fn create_pack(
     } else {
         StatusCode::OK
     };
-    Ok((status, Json(outcome.record)))
+    Ok((status, Json(record_view(outcome.record))))
 }
 
 /// The optional filters on a pack list.
@@ -189,7 +211,7 @@ async fn list_packs(
     State(state): State<Arc<DataState>>,
     headers: HeaderMap,
     query: Result<Query<PackListQuery>, QueryRejection>,
-) -> Result<Json<Vec<PackSummary>>, ApiFailure> {
+) -> Result<Json<Vec<PackSummaryView>>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let Query(query) =
         query.map_err(|_| failure(ErrorCode::PackInvalid, "the pack filter is invalid"))?;
@@ -224,10 +246,23 @@ async fn list_packs(
         )
         .await
         .map_err(store_failure)?;
-    Ok(Json(packs))
+    Ok(Json(packs.into_iter().map(summary_view).collect()))
 }
 
 async fn get_pack(
+    State(state): State<Arc<DataState>>,
+    headers: HeaderMap,
+    Path(id): Path<String>,
+) -> Result<Json<PackRecordView>, ApiFailure> {
+    let profile = request_profile(&headers)?;
+    let id = parse_id(&id)?;
+    let (record, _bytes) = verified_pack(&state, profile, &id).await?;
+    Ok(Json(record_view(record)))
+}
+
+/// The internal read keeps the base record: a service holding the content id
+/// needs no client action list.
+async fn get_internal_pack(
     State(state): State<Arc<DataState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
@@ -278,7 +313,7 @@ async fn validate_pack(
     State(state): State<Arc<DataState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-) -> Result<Json<PackRecord>, ApiFailure> {
+) -> Result<Json<PackRecordView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let id = parse_id(&id)?;
     let registry = registry(&state)?;
@@ -315,14 +350,14 @@ async fn validate_pack(
         )
         .await
         .map_err(store_failure)?;
-    Ok(Json(record))
+    Ok(Json(record_view(record)))
 }
 
 async fn freeze_pack(
     State(state): State<Arc<DataState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-) -> Result<Json<PackRecord>, ApiFailure> {
+) -> Result<Json<PackRecordView>, ApiFailure> {
     transition(state, headers, id, Transition::Freeze).await
 }
 
@@ -330,7 +365,7 @@ async fn retire_pack(
     State(state): State<Arc<DataState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-) -> Result<Json<PackRecord>, ApiFailure> {
+) -> Result<Json<PackRecordView>, ApiFailure> {
     transition(state, headers, id, Transition::Retire).await
 }
 
@@ -345,7 +380,7 @@ async fn transition(
     headers: HeaderMap,
     id: String,
     transition: Transition,
-) -> Result<Json<PackRecord>, ApiFailure> {
+) -> Result<Json<PackRecordView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let id = parse_id(&id)?;
     let (_verified, _bytes) = verified_pack(&state, profile.clone(), &id).await?;
@@ -359,5 +394,5 @@ async fn transition(
         }
         .map_err(store_failure)?
     };
-    Ok(Json(record))
+    Ok(Json(record_view(record)))
 }
