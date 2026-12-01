@@ -37,6 +37,7 @@ pub mod terms;
 pub mod validation;
 pub mod verification;
 pub mod verification_matrix;
+pub mod version;
 pub mod workflows;
 
 use std::path::Path;
@@ -84,6 +85,10 @@ pub const CHECKERS: &[Checker] = &[
     Checker {
         name: "contract",
         run: contract::check,
+    },
+    Checker {
+        name: "version",
+        run: version::check,
     },
     Checker {
         name: "doc-length",
@@ -226,7 +231,7 @@ mod tests {
 
     #[test]
     fn the_registry_has_one_unique_name_per_checker() {
-        assert_eq!(CHECKERS.len(), 32);
+        assert_eq!(CHECKERS.len(), 33);
         let names: BTreeSet<_> = CHECKERS.iter().map(|checker| checker.name).collect();
         assert_eq!(names.len(), CHECKERS.len());
     }
