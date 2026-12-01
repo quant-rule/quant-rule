@@ -709,6 +709,8 @@
         "delta": null
       }
     ],
+    "criteria_note": "the manifest has no structured green criteria",
+    "criteria": [],
     "note": "the baseline has no pipeline run; baseline metrics are unavailable"
   },
   "research_decision": {

@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::action::ActionId;
+use crate::criteria::{CriteriaResult, validate_green_criteria};
 use crate::digest::Digest;
 
 /// The current improvement-run manifest schema.
@@ -358,6 +359,7 @@ impl ImprovementManifest {
                 "green_criteria must be a non-empty object".to_owned(),
             ));
         }
+        validate_green_criteria(&self.green_criteria)?;
         if let Some(command) = &self.command
             && command != "run submit"
         {
@@ -601,6 +603,12 @@ pub struct ImprovementComparison {
     pub baseline_digest: Option<Digest>,
     /// The published-number rows.
     pub rows: Vec<ComparisonRow>,
+    /// A note about the criteria schema or evaluation.
+    #[serde(default)]
+    pub criteria_note: Option<String>,
+    /// The green-criteria scorecard.
+    #[serde(default)]
+    pub criteria: Vec<CriteriaResult>,
     /// A note when the baseline metrics are unavailable.
     pub note: Option<String>,
 }

@@ -3116,6 +3116,18 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "config_hash", type: "digest", nullable: true, values: [], format: null, item_view: null, view: null },
     ],
   },
+  "CriteriaResult": {
+    name: "CriteriaResult",
+    fields: [
+      { name: "metric", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "operator", type: "enum", nullable: false, values: ["gte", "lte", "gt", "lt", "eq"], format: null, item_view: null, view: null },
+      { name: "target", type: "number", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "observed", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "passed", type: "boolean", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "reason", type: "string", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "unit", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
+    ],
+  },
   "DatasetRecord": {
     name: "DatasetRecord",
     fields: [
@@ -3206,6 +3218,8 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "baseline_digest", type: "digest", nullable: true, values: [], format: null, item_view: null, view: null },
       { name: "rows", type: "array", nullable: false, values: [], format: null, item_view: "ComparisonRow", view: null },
       { name: "note", type: "string", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "criteria_note", type: "string", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "criteria", type: "array", nullable: false, values: [], format: null, item_view: "CriteriaResult", view: null },
     ],
   },
   "ImprovementManifest": {
@@ -4027,7 +4041,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:3bb7a3a032ec236685a050a1c5836f1ff7cc7d9d282d4665dd08333f455cde3b";
+export const CONTRACT_HASH = "sha256:1549f01fe789fe9ddc74c4d7e537fb46baa42a1774cf54c7748f9b51329c8710";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

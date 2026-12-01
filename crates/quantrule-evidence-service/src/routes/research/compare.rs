@@ -6,7 +6,9 @@ use std::sync::Arc;
 use axum::extract::rejection::QueryRejection;
 use axum::extract::{Path, Query, State};
 use axum::http::HeaderMap;
-use quantrule_api::{ComparisonRow, ErrorCode, ImprovementComparison, ImprovementTier, RunState};
+use quantrule_api::{
+    ComparisonRow, CriteriaResult, ErrorCode, ImprovementComparison, ImprovementTier, RunState,
+};
 use quantrule_service_api::RunRecord;
 use serde::Deserialize;
 use serde_json::Value;
@@ -130,6 +132,11 @@ pub(crate) async fn compare(
         ImprovementTier::Model => model_rows(&candidate_json, baseline_json.as_ref())?,
         _ => portfolio_rows(&candidate_json, baseline_json.as_ref()),
     };
+    let (criteria, criteria_note) = criteria_results(
+        &detail.manifest.green_criteria,
+        &candidate_json,
+        detail.manifest.tier,
+    );
 
     Ok(axum::Json(ImprovementComparison {
         improvement_id: detail.improvement_id,
@@ -139,8 +146,116 @@ pub(crate) async fn compare(
         candidate_digest: Some(candidate_digest),
         baseline_digest,
         rows,
+        criteria_note,
+        criteria,
         note,
     }))
+}
+
+fn criteria_results(
+    green: &serde_json::Map<String, Value>,
+    candidate: &Value,
+    tier: ImprovementTier,
+) -> (Vec<CriteriaResult>, Option<String>) {
+    let Some(specs) = green.get("criteria") else {
+        return (
+            Vec::new(),
+            Some("the manifest has no structured green criteria".to_owned()),
+        );
+    };
+    let Some(specs) = specs.as_array() else {
+        return (
+            Vec::new(),
+            Some("green_criteria.criteria is not an array".to_owned()),
+        );
+    };
+    let mut results = Vec::new();
+    for (index, spec) in specs.iter().enumerate() {
+        let Some(spec) = spec.as_object() else {
+            return (
+                Vec::new(),
+                Some(format!("green_criteria.criteria[{index}] is not an object")),
+            );
+        };
+        let metric = spec
+            .get("metric")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let operator = spec
+            .get("operator")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let target = spec.get("target").and_then(Value::as_f64);
+        let unit = spec.get("unit").and_then(Value::as_str).unwrap_or_default();
+        let Some(target) = target else {
+            return (
+                Vec::new(),
+                Some(format!(
+                    "green_criteria.criteria[{index}] has no numeric target"
+                )),
+            );
+        };
+        if !matches!(operator, "gte" | "lte" | "gt" | "lt" | "eq") {
+            return (
+                Vec::new(),
+                Some(format!(
+                    "green_criteria.criteria[{index}] has an invalid operator"
+                )),
+            );
+        }
+        let observed = metric_value(candidate, tier, metric);
+        let (passed, reason) = match observed {
+            None => (
+                false,
+                Some(format!("the candidate does not publish {metric}")),
+            ),
+            Some(value) => {
+                let passed = match operator {
+                    "gte" => value >= target,
+                    "lte" => value <= target,
+                    "gt" => value > target,
+                    "lt" => value < target,
+                    _ => value == target,
+                };
+                (
+                    passed,
+                    (!passed).then(|| format!("observed {value} did not meet {operator} {target}")),
+                )
+            }
+        };
+        results.push(CriteriaResult {
+            metric: metric.to_owned(),
+            operator: operator.to_owned(),
+            target,
+            observed,
+            passed,
+            reason,
+            unit: unit.to_owned(),
+        });
+    }
+    (results, None)
+}
+
+fn metric_value(candidate: &Value, tier: ImprovementTier, metric: &str) -> Option<f64> {
+    if let Some(value) = candidate.get(metric).and_then(Value::as_f64) {
+        return Some(value);
+    }
+    if tier != ImprovementTier::Model {
+        return None;
+    }
+    let (label, field) = metric.rsplit_once('.')?;
+    let frames = candidate
+        .pointer("/flat_report/timeframes")
+        .and_then(Value::as_array)?;
+    let frame = frames.iter().find(|frame| {
+        frame
+            .get("timeframe_secs")
+            .and_then(Value::as_u64)
+            .map(timeframe_label)
+            .as_deref()
+            == Some(label)
+    })?;
+    number(frame, field)
 }
 
 async fn baseline_run(
@@ -332,5 +447,97 @@ fn timeframe_label(seconds: u64) -> String {
         14_400 => "4h".to_owned(),
         86_400 => "1d".to_owned(),
         other => format!("{other}s"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn green(criteria: Value) -> serde_json::Map<String, Value> {
+        let mut map = serde_json::Map::new();
+        map.insert("criteria".to_owned(), criteria);
+        map
+    }
+
+    #[test]
+    fn a_structured_criterion_passes_and_fails_against_published_numbers() {
+        let candidate = serde_json::json!({"profit_factor": 2.0, "max_drawdown": 0.3});
+        let (results, note) = criteria_results(
+            &green(serde_json::json!([
+                {"metric": "profit_factor", "operator": "gte", "target": 1.2, "unit": "ratio"},
+                {"metric": "max_drawdown", "operator": "lte", "target": 0.2, "unit": "fraction"}
+            ])),
+            &candidate,
+            ImprovementTier::Strategy,
+        );
+        assert_eq!(note, None);
+        assert_eq!(results.len(), 2);
+        assert!(results[0].passed);
+        assert!(!results[1].passed);
+        assert!(
+            results[1]
+                .reason
+                .as_deref()
+                .unwrap_or_default()
+                .contains("did not meet")
+        );
+    }
+
+    #[test]
+    fn a_missing_metric_fails_with_a_reason() {
+        let (results, note) = criteria_results(
+            &green(serde_json::json!([
+                {"metric": "profit_factor", "operator": "gte", "target": 1.2}
+            ])),
+            &serde_json::json!({}),
+            ImprovementTier::Portfolio,
+        );
+        assert_eq!(note, None);
+        assert!(!results[0].passed);
+        assert_eq!(results[0].observed, None);
+        assert!(
+            results[0]
+                .reason
+                .as_deref()
+                .unwrap_or_default()
+                .contains("does not publish")
+        );
+    }
+
+    #[test]
+    fn a_model_metric_resolves_by_timeframe_label() {
+        let candidate = serde_json::json!({
+            "flat_report": {
+                "timeframes": [
+                    {"timeframe_secs": 60, "coverage_share": 0.98},
+                    {"timeframe_secs": 300, "coverage_share": 0.95}
+                ]
+            }
+        });
+        let (results, note) = criteria_results(
+            &green(serde_json::json!([
+                {"metric": "1m.coverage_share", "operator": "gte", "target": 0.97}
+            ])),
+            &candidate,
+            ImprovementTier::Model,
+        );
+        assert_eq!(note, None);
+        assert_eq!(results[0].observed, Some(0.98));
+        assert!(results[0].passed);
+    }
+
+    #[test]
+    fn a_legacy_manifest_is_not_scored() {
+        let mut map = serde_json::Map::new();
+        map.insert("return_target".to_owned(), serde_json::json!(0.1));
+        let (results, note) =
+            criteria_results(&map, &serde_json::json!({}), ImprovementTier::Strategy);
+        assert!(results.is_empty());
+        assert!(
+            note.as_deref()
+                .unwrap_or_default()
+                .contains("no structured")
+        );
     }
 }

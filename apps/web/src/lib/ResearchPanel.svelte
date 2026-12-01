@@ -133,6 +133,8 @@
     candidate_digest: "Candidate digest",
     baseline_digest: "Baseline digest",
     rows: "Metric rows",
+    criteria_note: "Criteria note",
+    criteria: "Green criteria",
     note: "Note",
   };
 
@@ -337,6 +339,9 @@
       {#if formError}
         <p class="error" role="alert">{formError}</p>
       {/if}
+      <p class="muted small">
+        Structured <code>green_criteria</code>: <code>{"{"}"criteria":[{"{"}"metric":"profit_factor","operator":"gte","target":1.2,"unit":"ratio"{"}"}]{"}"}</code>.
+      </p>
     </div>
 
     <div class="list">
@@ -460,6 +465,29 @@
             />
           </div>
           <RawJson value={view.comparison} label="Raw comparison" />
+          {#if view.comparison.criteria_note}
+            <p class="muted small" data-testid="research-criteria-note">{view.comparison.criteria_note}</p>
+          {/if}
+          {#if view.comparison.criteria.length > 0}
+            <h4>Green criteria</h4>
+            <table data-testid="research-criteria">
+              <thead>
+                <tr><th>Metric</th><th>Rule</th><th>Target</th><th>Observed</th><th>Passed</th><th>Reason</th></tr>
+              </thead>
+              <tbody>
+                {#each view.comparison.criteria as criterion (criterion.metric + criterion.operator + criterion.target)}
+                  <tr>
+                    <td>{criterion.metric}</td>
+                    <td>{criterion.operator}</td>
+                    <td class="mono">{criterion.target}{criterion.unit ? ` ${criterion.unit}` : ""}</td>
+                    <td class="mono">{criterion.observed === null ? "—" : criterion.observed}</td>
+                    <td><span class="badge {criterion.passed ? "ok" : "error"}">{criterion.passed ? "pass" : "fail"}</span></td>
+                    <td>{criterion.reason ?? "—"}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+          {/if}
         </div>
       {/if}
 

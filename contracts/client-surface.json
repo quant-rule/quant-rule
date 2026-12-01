@@ -8750,6 +8750,24 @@
           "format": null,
           "item_view": null,
           "view": null
+        },
+        {
+          "name": "criteria_note",
+          "type": "string",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "criteria",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": "CriteriaResult",
+          "view": null
         }
       ]
     },
@@ -10667,6 +10685,80 @@
         {
           "name": "notes",
           "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "CriteriaResult": {
+      "name": "CriteriaResult",
+      "fields": [
+        {
+          "name": "metric",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "operator",
+          "type": "enum",
+          "nullable": false,
+          "values": [
+            "gte",
+            "lte",
+            "gt",
+            "lt",
+            "eq"
+          ],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "target",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "observed",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "passed",
+          "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "unit",
+          "type": "string",
           "nullable": false,
           "values": [],
           "format": null,

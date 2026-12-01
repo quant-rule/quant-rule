@@ -147,6 +147,10 @@ async function mockResearch(page: Page): Promise<void> {
           candidate_digest: DIGEST,
           baseline_digest: null,
           rows: [{ metric: "1m.coverage_share", candidate: 1, baseline: null, delta: null }],
+          criteria_note: null,
+          criteria: [
+            { metric: "1m.coverage_share", operator: "gte", target: 0.9, observed: 1, passed: true, reason: null, unit: "ratio" },
+          ],
           note: "the baseline has no pipeline run; baseline metrics are unavailable",
         },
       });
@@ -181,7 +185,7 @@ test("pre-registers, submits, compares, and decides explicitly", async ({ page }
   await page.getByLabel("Data version").fill(DATA);
   await page.getByLabel("Config id").fill("cfg_abc");
   await page.getByLabel("Code commit").fill("c236539f");
-  await page.getByLabel("Green criteria (JSON)").fill('{"return_target":0.1}');
+  await page.getByLabel("Green criteria (JSON)").fill('{"criteria":[{"metric":"1m.coverage_share","operator":"gte","target":0.9,"unit":"ratio"}]}');
   await page.getByRole("button", { name: "Create pre-registration" }).click();
 
   await expect(page.getByTestId("research-table")).toContainText(ID);
@@ -191,6 +195,8 @@ test("pre-registers, submits, compares, and decides explicitly", async ({ page }
 
   await page.getByRole("button", { name: "Compare with baseline" }).click();
   await expect(page.getByTestId("research-compare")).toContainText("1m.coverage_share");
+  await expect(page.getByTestId("research-criteria")).toContainText("1m.coverage_share");
+  await expect(page.getByTestId("research-criteria")).toContainText("pass");
   const compareMeta = page.getByTestId("research-compare-meta");
   await expect(compareMeta).toContainText(RUN);
   await expect(compareMeta).toContainText(BASELINE.baseline_id);
