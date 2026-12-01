@@ -41,11 +41,8 @@ fn assert_rejected(value: &Value, needle: &str) {
 
 fn temp_root(name: &str) -> PathBuf {
     let id = TEMP.fetch_add(1, Ordering::Relaxed);
-    let path = std::env::temp_dir().join(format!(
-        "qr-contract-{}-{}-{name}",
-        std::process::id(),
-        id
-    ));
+    let path =
+        std::env::temp_dir().join(format!("qr-contract-{}-{}-{name}", std::process::id(), id));
     let _ = fs::remove_dir_all(&path);
     fs::create_dir_all(&path).expect("temp root");
     path
@@ -242,9 +239,7 @@ fn a_stale_generated_artifact_is_rejected() {
         }
         fs::write(
             &path,
-            format!(
-                "# Document\n\n<!-- BEGIN GENERATED COMMAND TABLE -->\n<!-- END GENERATED COMMAND TABLE -->\n"
-            ),
+            "# Document\n\n<!-- BEGIN GENERATED COMMAND TABLE -->\n<!-- END GENERATED COMMAND TABLE -->\n",
         )
         .expect("document");
     }
@@ -316,7 +311,10 @@ fn the_generated_typescript_exports_the_contract() {
         assert!(source.contains(item), "missing {item}");
     }
     assert!(!source.contains(": any"), "the generated types use any");
-    assert!(!source.contains(" as any"), "the generated types cast to any");
+    assert!(
+        !source.contains(" as any"),
+        "the generated types cast to any"
+    );
 }
 
 #[test]

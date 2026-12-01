@@ -123,11 +123,13 @@ fn check_command(root: &Path) -> Result<u8, String> {
         );
         Ok(0)
     } else {
-        let mut report = crate::report::Report::default();
-        report.diagnostics = diagnostics;
+        let mut report = crate::report::Report { diagnostics };
         report.sort();
         eprint!("{}", report.render());
-        eprintln!("contract check failed: {} finding(s)", report.diagnostics.len());
+        eprintln!(
+            "contract check failed: {} finding(s)",
+            report.diagnostics.len()
+        );
         Ok(1)
     }
 }
@@ -237,9 +239,8 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                     &artifact_path,
                     root,
                     line,
-                    format!(
-                        "the generated artifact is stale; run `qr-governance contract generate --write`"
-                    ),
+                    "the generated artifact is stale; run `qr-governance contract generate --write`"
+                        .to_owned(),
                 ));
             }
             Err(_) => diagnostics.push(Diagnostic::path(

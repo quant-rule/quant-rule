@@ -227,73 +227,73 @@ browser control for every command; the table below is the command index.
 <!-- BEGIN GENERATED COMMAND TABLE -->
 | Command | Family | Purpose |
 |---|---|---|
-| `health` | Gateway | Read the service states, queue depth, and worker count |
-| `version` | Gateway | Read product, API, image digest, and contract versions |
-| `operations` | Gateway | Read stage retention and the last cleanup |
-| `dataset list` | Catalog | List datasets with coverage |
-| `dataset show` | Catalog | Read one dataset record |
-| `dataset upload` | Catalog | Upload a CSV and print its `data_version` |
-| `config list` | Catalog | List run configurations and validity |
-| `config show` | Catalog | Read one configuration summary |
-| `run submit` | Runs | Submit a run over a dataset and config, optionally reusing a frozen model artifact |
-| `run status` | Runs | Read stages, provenance, artifacts, and digest |
-| `run list` | Runs | List runs with an optional state filter |
-| `run fetch` | Runs | Download a run's artifacts into a directory |
-| `run cancel` | Runs | Cancel a queued or running run |
-| `stage run model` | Stages | Submit a diagnostic model stage |
-| `stage run strategy` | Stages | Submit a strategy stage over a frozen model artifact |
-| `stage run portfolio` | Stages | Submit a portfolio stage over a frozen decisions artifact |
-| `stage explain` | Stages | Read one published strategy decision |
-| `stage list` | Stages | List diagnostic stage runs |
-| `stage show` | Stages | Read one stage detail and artifact files |
-| `stage events` | Stages | Read the model event batch and coverage |
-| `stage fetch` | Stages | Download a stage's verified artifacts |
-| `stage cancel` | Stages | Cancel a queued or running stage |
-| `stage delete` | Stages | Delete one diagnostic stage |
-| `research create` | Research | Pre-register a v3 improvement run |
-| `research submit` | Research | Submit the coupled pipeline run |
-| `research list` | Research | List improvement runs |
-| `research show` | Research | Read one improvement run and lazy digest |
-| `research compare` | Research | Compare published numbers with a baseline |
-| `research decide` | Research | Record one human decision and registry row |
-| `baseline list` | Research | List accepted baselines |
-| `baseline show` | Research | Show the current tier baseline |
-| `invalidation list` | Research | List invalidation tombstones |
-| `inspect candles` | Inspection | Read candle counts and coverage |
-| `inspect timeframes` | Inspection | Read bars and partial buckets per timeframe |
-| `inspect events` | Inspection | Read the event batch for one timeframe |
-| `verify` | Evidence | Print the recorded canonical digest |
-| `profile list` | Profiles | List profiles with their record counts |
-| `profile create` | Profiles | Create a profile, or return the existing one |
-| `profile use` | Profiles | Store the local default profile |
-| `simulation list` | Research | List simulation runs |
-| `simulation create` | Research | Create a simulation run from a bundle |
-| `simulation show` | Research | Show a simulation run's recorded detail |
-| `simulation windows` | Research | Select the simulation windows |
-| `simulation series` | Research | Read one chart window series |
-| `simulation unmark` | Research | Delete one human mark |
-| `simulation check show` | Research | Read the stored check and verdict |
-| `simulation mark` | Research | Add one human mark |
-| `simulation marks` | Research | List human and oracle marks |
-| `simulation oracle` | Research | Read the deterministic oracle marks |
-| `simulation check` | Research | Run the event study and read its verdict |
-| `simulation decide` | Research | Record test, refine, or stop |
-| `history list` | History | List one runtime kind, active or including archived |
-| `history archive` | History | Archive one run, research record, simulation, or dataset |
-| `history erase` | History | Erase one archived record after typed confirmation |
-| `help` | Shell | Show the command map and contracts |
-| `pack create` | Research artifacts | Register a local pack document and print its record |
-| `pack list` | Research artifacts | List packs with an optional kind and lifecycle filter |
-| `pack show` | Research artifacts | Read one pack record and its lifecycle history |
-| `pack validate` | Research artifacts | Re-validate one draft pack |
-| `pack freeze` | Research artifacts | Freeze one validated pack |
-| `pack retire` | Research artifacts | Retire one frozen pack |
-| `pack fetch` | Research artifacts | Download one pack's verified bytes |
-| `signal create` | Research artifacts | Compute a signal from a frozen model artifact and strategy pack |
-| `signal list` | Research artifacts | List signal metadata in the active profile |
-| `signal show` | Research artifacts | Read one signal artifact record |
-| `signal fetch` | Research artifacts | Download one signal's verified document |
-| `run lineage` | Research artifacts | Read the references a run recorded |
+| `health` | Gateway | Read the gateway's health report. |
+| `dataset list` | Catalog | List the datasets in the active profile. |
+| `dataset show` | Catalog | Read one dataset record, including its stored object identity. |
+| `dataset upload` | Catalog | Upload one CSV and print the record the gateway created or reused. |
+| `config list` | Catalog | List the run configurations in the active profile. |
+| `config show` | Catalog | Read one configuration summary and its validation state. |
+| `run submit` | Runs | Submit a run and print its id and initial state. |
+| `run status` | Runs | Read one run's stages, provenance, artifacts, and digest. |
+| `run list` | Runs | List runs in the active profile. |
+| `run fetch` | Runs | Download every artifact of a run into a local directory. |
+| `run cancel` | Runs | Cancel a queued or running run and print its new state. |
+| `stage run model` | Stages | Submit a diagnostic model stage run. |
+| `stage run strategy` | Stages | Submit a diagnostic strategy stage over a frozen model artifact. |
+| `stage run portfolio` | Stages | Submit a diagnostic portfolio stage over a frozen decisions artifact. |
+| `stage explain` | Stages | Read one published strategy decision record. |
+| `stage list` | Stages | List diagnostic stage runs in the active profile. |
+| `stage show` | Stages | Read one diagnostic stage run and its artifact files. |
+| `stage events` | Stages | Read the model event batch for one timeframe. |
+| `stage fetch` | Stages | Download every artifact of a stage into a local directory. |
+| `stage cancel` | Stages | Cancel a queued or running stage and print its new state. |
+| `stage delete` | Stages | Delete one diagnostic stage run and its artifact objects. |
+| `research create` | Research | Create one v3 improvement-run pre-registration. |
+| `research submit` | Research | Submit the coupled pipeline run for a created pre-registration. |
+| `research list` | Research | List improvement runs in the active profile. |
+| `research show` | Research | Read one improvement run and lazily link a successful digest. |
+| `research compare` | Research | Compare the candidate's published numbers with a baseline. |
+| `research decide` | Research | Record exactly one human decision and its registry row. |
+| `baseline list` | Research | List accepted baselines in the active profile. |
+| `baseline show` | Research | Show the current accepted baseline for one tier. |
+| `invalidation list` | Research | List append-only invalidation tombstones. |
+| `inspect candles` | Inspection | Read a dataset's candle count and coverage. |
+| `inspect timeframes` | Inspection | Read a dataset's complete bars, gaps, and partial buckets per timeframe. |
+| `inspect events` | Inspection | Read a dataset's event batch for one timeframe. |
+| `verify` | Evidence | Print the canonical digest the gateway recorded for a completed run. |
+| `profile list` | Profiles | List the profiles the gateway knows, with their record counts. |
+| `profile create` | Profiles | Create a profile, or return the existing one. |
+| `profile use` | Profiles | Store the local default profile after the gateway confirms it exists. |
+| `simulation list` | Research | List the research-plane simulation runs in the active profile. |
+| `simulation create` | Research | Create a simulation run over a recorded model bundle. |
+| `simulation windows` | Research | Select the simulation windows deterministically from its seed. |
+| `simulation mark` | Research | Add one human mark to a simulation window. |
+| `simulation marks` | Research | List a simulation's human and oracle marks. |
+| `simulation oracle` | Research | Ask the gateway for the deterministic oracle marks. |
+| `simulation check` | Research | Run the event study over the unmarked window. |
+| `simulation decide` | Research | Record the research decision and close marking. |
+| `history list` | History | List one runtime-history kind in the active profile. |
+| `history archive` | History | Archive one runtime record without deleting its bytes. |
+| `history erase` | History | Erase one archived runtime record after typed confirmation. |
+| `help` | Shell | Print the command map, one command contract, or a reference topic. |
+| `pack create` | Research artifacts | Register one local pack document. |
+| `pack list` | Research artifacts | List the packs in the active profile. |
+| `pack show` | Research artifacts | Read one pack record and its lifecycle history. |
+| `pack validate` | Research artifacts | Re-validate one draft pack. |
+| `pack freeze` | Research artifacts | Freeze one validated pack. |
+| `pack retire` | Research artifacts | Retire one frozen pack for new runs. |
+| `pack fetch` | Research artifacts | Download one pack's canonical bytes into a local file. |
+| `signal create` | Research artifacts | Compute one signal artifact from a frozen model artifact and strategy pack. |
+| `signal list` | Research artifacts | List signal artifact metadata in the active profile. |
+| `signal show` | Research artifacts | Read one signal artifact record. |
+| `signal fetch` | Research artifacts | Download one signal document into a local file. |
+| `run lineage` | Research artifacts | Read the research artifact references a run recorded. |
+| `simulation show` | Research | Show one simulation run's recorded identity, criteria, and decision. |
+| `version` | Gateway | Read what the gateway is and which contracts it speaks. |
+| `operations` | Gateway | Read the evidence service's retention and startup cleanup snapshot. |
+| `simulation series` | Research | Read one chart window's published series. |
+| `simulation unmark` | Research | Delete one human mark from a simulation run. |
+| `simulation check show` | Research | Read the stored event-study check for a simulation run. |
 <!-- END GENERATED COMMAND TABLE -->
 
 ### Stage, research, and operations surface

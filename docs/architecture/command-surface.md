@@ -70,73 +70,73 @@ enforces the distinction.
 <!-- BEGIN GENERATED COMMAND TABLE -->
 | Command | Status | Input | Output |
 |---|---|---|---|
-| `health` | Implemented | — | service states, queue depth, worker count |
-| `dataset list` | Implemented | — | datasets with `data_version`, candles, coverage |
-| `dataset show` | Implemented | `data_version` | one dataset record |
-| `dataset upload` | Implemented | CSV file, optional name | `data_version` and quality |
-| `config list` | Implemented | — | configs with validity |
-| `config show` | Implemented | `config_id` | one configuration summary |
-| `run submit` | Implemented | `data_version`, `config_id`, optional `model_artifact_id` | `run_id`, state |
-| `run status` | Implemented | `run_id` | state, stages, provenance, digest |
-| `run list` | Implemented | `status`, `limit` | run summaries |
-| `run fetch` | Implemented | `run_id`, directory | artifact set |
-| `run cancel` | Implemented | `run_id` | new state |
-| `inspect candles` | Implemented | `data_version` | counts and coverage |
-| `inspect timeframes` | Implemented | `data_version` | bars and partial buckets |
-| `inspect events` | Implemented | `data_version`, `timeframe` | event batch |
-| `verify` | Implemented | `run_id` | recorded canonical digest |
-| `profile list` | Implemented | — | profiles with counts |
-| `profile create` | Implemented | `name`, optional id | `profile_id` |
-| `profile use` | Implemented | `profile_id` | active profile |
-| `simulation list` | Implemented | `status`, `limit` | simulation run summaries |
-| `simulation create` | Implemented | premise, bundle, inputs, seed, criteria | `sim_id` |
-| `simulation show` | Implemented | `sim_id` | recorded detail |
-| `simulation windows` | Implemented | `sim_id` | deterministic window selection |
-| `simulation mark` | Implemented | `sim_id`, chart, bar, action, quality, side, note | mark id |
-| `simulation marks` | Implemented | `sim_id`, origin | human and oracle marks |
-| `simulation oracle` | Implemented | `sim_id` | deterministic oracle marks |
-| `simulation check` | Implemented | `sim_id` | event-study table and verdict |
-| `simulation decide` | Implemented | `sim_id`, test/refine/stop, note | decision record |
-| `history list` | Implemented | kind, include-archived, limit | one runtime-history kind |
-| `history archive` | Implemented | kind, id, dry-run | archived record |
-| `history erase` | Implemented | kind, id, confirmation, dry-run | erase receipt |
-| `help` | Implemented | topic | the command map |
-| `stage run model` | Implemented | `data_version`, `config_id` | `stage_run_id`, model artifact |
-| `stage run strategy` | Implemented | `model_artifact_id`, `config_id` | `stage_run_id`, decisions artifact |
-| `stage run portfolio` | Implemented | `decisions_artifact_id`, `config_id` | `stage_run_id`, execution and portfolio artifacts |
-| `stage list` | Implemented | kind, status, limit | stage summaries |
-| `stage show` | Implemented | `stage_run_id` | stage detail and provenance |
-| `stage events` | Implemented | `stage_run_id`, timeframe | model event batch |
-| `stage explain` | Implemented | `stage_run_id`, bar | one decision explanation |
-| `stage fetch` | Implemented | `stage_run_id`, directory | verified artifact set |
-| `stage cancel` | Implemented | `stage_run_id` | new stage state |
-| `stage delete` | Implemented | `stage_run_id` | deleted stage artifact |
-| `research create` | Implemented | tier, hypothesis, partition, `data_version`, `config_id`, criteria for strategy/portfolio (optional model), green criteria | v3 pre-registration |
-| `research submit` | Implemented | improvement run id | linked pipeline run |
-| `research list` | Implemented | tier, state, limit | improvement records |
-| `research show` | Implemented | improvement run id | one improvement record and lazy digest |
-| `research compare` | Implemented | improvement run id, optional baseline | published-number comparison |
-| `research decide` | Implemented | improvement run id, decision, note | decision and registry row |
-| `baseline list` | Implemented | — | accepted baselines |
-| `baseline show` | Implemented | tier | one baseline |
-| `invalidation list` | Implemented | — | invalidation tombstones |
-| `pack create` | Implemented | local pack JSON | pack record |
-| `pack list` | Implemented | `kind`, `state` | pack summaries |
-| `pack show` | Implemented | `pack_id` | one pack record and lifecycle |
-| `pack validate` | Implemented | `pack_id` | updated pack record |
-| `pack freeze` | Implemented | `pack_id` | updated pack record |
-| `pack retire` | Implemented | `pack_id` | updated pack record |
-| `pack fetch` | Implemented | `pack_id`, file | verified pack bytes |
-| `signal create` | Implemented | model artifact, data version, config, strategy pack | signal record and `created` |
-| `signal list` | Implemented | `limit` | signal metadata |
-| `signal show` | Implemented | `signal_id` | one signal record |
-| `signal fetch` | Implemented | `signal_id`, file | verified signal document |
-| `run lineage` | Implemented | `run_id` | recorded reference set |
-| `version` | Implemented | — | product, API, image digest, and contract versions |
-| `operations` | Implemented | — | stage retention and last cleanup |
-| `simulation series` | Implemented | `sim_id`, `--chart` | chart series |
-| `simulation unmark` | Implemented | `sim_id`, `mark_id` | deleted mark |
-| `simulation check show` | Implemented | `sim_id` | stored check table and verdict |
+| `health` | Implemented | — | api version, aggregate state, queue depth, worker count, image digest, and one line per service |
+| `dataset list` | Implemented | — | one line per dataset: data_version, name, candles, first_bar, last_bar, bytes |
+| `dataset show` | Implemented | `data_version` | data_version, name, coverage, bytes, object_key, sha256, quality, created_at |
+| `dataset upload` | Implemented | `csv-path`; optional `--name <text>`, `--tolerant` | the dataset record, with data_version, coverage, and quality |
+| `config list` | Implemented | — | one line per config: config_id, name, origin, validity, hash |
+| `config show` | Implemented | `config_id` | config_id, name, origin, valid, message, config_hash |
+| `run submit` | Implemented | `data_version`, `config_id`; optional `--model-artifact <digest>` | run_id, status, created |
+| `run status` | Implemented | `run_id` | run identity, optional frozen model artifact reference, stage lines, artifact lines, canonical digest, error |
+| `run list` | Implemented | `--status <enum>`, `--limit <integer>` | one line per run: run_id, status, config, data_version, submitted_at, elapsed |
+| `run fetch` | Implemented | `run_id`, `directory` | the run id, the target directory, and one line per artifact |
+| `run cancel` | Implemented | `run_id` | the run detail after the transition |
+| `stage run model` | Implemented | `data_version`, `config_id` | stage_run_id, state, created |
+| `stage run strategy` | Implemented | `model_artifact_id`, `config_id` | stage_run_id, state, created |
+| `stage run portfolio` | Implemented | `decisions_artifact_id`, `config_id` | stage_run_id, state, created |
+| `stage explain` | Implemented | `stage_run_id`, `--bar <integer>` | decision, side, reason, position before/after, and the published evidence fields |
+| `stage list` | Implemented | `--kind <enum>`, `--status <enum>`, `--limit <integer>` | one line per stage: stage_run_id, kind, state, config, submitted_at, artifact |
+| `stage show` | Implemented | `stage_run_id` | identity, state, owner, config, input, provenance, attempts, error, artifact files |
+| `stage events` | Implemented | `stage_run_id`, `--timeframe <text>` | the event table for the timeframe and one coverage line per report timeframe |
+| `stage fetch` | Implemented | `stage_run_id`, `directory` | the stage id, the target directory, and one line per artifact |
+| `stage cancel` | Implemented | `stage_run_id` | the stage detail after the transition |
+| `stage delete` | Implemented | `stage_run_id` | the deleted stage_run_id |
+| `research create` | Implemented | `--tier <enum>`, `--hypothesis <text>`, `--partition <enum>`, `--data-version <digest>`, `--config <text>`, `--green-criteria <json>`, `--code-commit <text>`; optional `--criteria <text>`, `--baseline <text>`, `--seed <integer>`, `--analytics <boolean>` | improvement_id, tier, state, manifest fields, and timestamps |
+| `research submit` | Implemented | `improvement_id` | the improvement detail with pipeline_run_id and state=submitted |
+| `research list` | Implemented | `--tier <enum>`, `--state <enum>`, `--limit <integer>` | one line per run: improvement_id, tier, state, decision, created_at, submitted_at, decided_at |
+| `research show` | Implemented | `improvement_id` | state, decision, note, manifest, pipeline run, canonical digest, and timestamps |
+| `research compare` | Implemented | `improvement_id`; optional `--baseline <text>` | candidate and baseline ids and digests, metric rows, and an unavailability note |
+| `research decide` | Implemented | `improvement_id`, `--decision <enum>`, `--note <text>` | the decided improvement detail |
+| `baseline list` | Implemented | — | one line per baseline: baseline_id, tier, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes |
+| `baseline show` | Implemented | `tier` | the baseline row |
+| `invalidation list` | Implemented | — | one line per tombstone: invalidation_id, date, commit, removed, reason, superseded_by |
+| `inspect candles` | Implemented | `data_version` | data_version, name, candles, first_bar, last_bar, bytes |
+| `inspect timeframes` | Implemented | `data_version` | one line per timeframe: code, bars, partial_buckets, gaps, missing, first_bar, last_bar |
+| `inspect events` | Implemented | `data_version`, `--timeframe <text>` | one JSON event record per line, in the gateway's availability order |
+| `verify` | Implemented | `run_id` | run_id and digest |
+| `profile list` | Implemented | — | the active profile and one line per profile: id, name, datasets, runs, simulations |
+| `profile create` | Implemented | `name`; optional `--id <text>` | profile_id, name, datasets, runs, simulations |
+| `profile use` | Implemented | `profile_id` | the active profile |
+| `simulation list` | Implemented | `--status <enum>`, `--limit <integer>` | one line per simulation: sim_id, status, windows, marks, premise |
+| `simulation create` | Implemented | `--premise <text>`, `--bundle <digest>`, `--seed <integer>`, `--criteria <text>`; optional `--inputs <text>` | the server-assigned sim_id |
+| `simulation windows` | Implemented | `sim_id` | the window selection the gateway returns |
+| `simulation mark` | Implemented | `sim_id`, `--chart <text>`, `--bar <integer>`, `--action <enum>`, `--quality <enum>`, `--side <enum>`; optional `--note <text>` | the server-assigned mark identity |
+| `simulation marks` | Implemented | `sim_id`; optional `--origin <enum>` | one JSON mark record per line |
+| `simulation oracle` | Implemented | `sim_id` | one JSON mark record per line |
+| `simulation check` | Implemented | `sim_id` | the check table and verdict |
+| `simulation decide` | Implemented | `sim_id`, `decision`; optional `--note <text>` | the decision record |
+| `history list` | Implemented | `--kind <enum>`; optional `--include-archived`, `--limit <integer>` | one header and one deterministic line per record, including its archived state |
+| `history archive` | Implemented | `--kind <enum>`, `--id <text>`; optional `--dry-run` | archived <kind> <id> |
+| `history erase` | Implemented | `--kind <enum>`, `--id <text>`, `--confirm <text>`; optional `--dry-run` | erased <kind> <id> bytes=<n> |
+| `help` | Implemented | `topic` | plain text |
+| `pack create` | Implemented | `pack.json` | the pack record with its content id, lifecycle state, object key, and hash |
+| `pack list` | Implemented | `--kind <enum>`, `--state <enum>` | one line per pack: pack_id, kind, state, name, version, owner, bytes, created_at |
+| `pack show` | Implemented | `pack_id` | pack identity, object key, hash, validation attempts, lifecycle events |
+| `pack validate` | Implemented | `pack_id` | the updated pack record |
+| `pack freeze` | Implemented | `pack_id` | the updated pack record |
+| `pack retire` | Implemented | `pack_id` | the updated pack record |
+| `pack fetch` | Implemented | `pack_id`, `file` | the pack id, target file, byte count, and verified hash |
+| `signal create` | Implemented | `--model-artifact <digest>`, `--data-version <digest>`, `--config <text>`, `--strategy-pack <digest>` | the response schema, signal_id, artifact metadata, and created |
+| `signal list` | Implemented | `--limit <integer>` | one line per signal: signal_id, bytes, created_at |
+| `signal show` | Implemented | `signal_id` | signal_id, kind, bytes, created_at, object_key, sha256 |
+| `signal fetch` | Implemented | `signal_id`, `file` | the signal id, target file, byte count, and verified hash |
+| `run lineage` | Implemented | `run_id` | run_id, recorded_at, and one line per reference with kind, id, hash, and pack provenance |
+| `simulation show` | Implemented | `sim_id` | sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, created_at, counts, decision |
+| `version` | Implemented | — | product, api, image_digest, and one line per contract |
+| `operations` | Implemented | — | stage_retention_days, stage_store, and the last cleanup or none |
+| `simulation series` | Implemented | `sim_id`, `--chart <integer>` | the series object: candles, moving averages, panel, events, and levels |
+| `simulation unmark` | Implemented | `sim_id`, `mark_id` | the simulation id and the deleted mark id |
+| `simulation check show` | Implemented | `sim_id` | the stored check table and verdict |
 <!-- END GENERATED COMMAND TABLE -->
 
 The research commands are the governed improvement surface. An improvement run is a

@@ -2635,58 +2635,6 @@
       }
     },
     {
-      "id": "simulation.show",
-      "name": "simulation show",
-      "usage": "simulation show <sim_id>",
-      "summary": "Show one simulation run's recorded identity, criteria, and decision.",
-      "output": "sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, created_at, counts, decision",
-      "notes": [
-        "The same detail the browser shows; it is read-only."
-      ],
-      "family": "Research",
-      "options": [],
-      "positionals": [
-        {
-          "name": "sim_id",
-          "type": "id",
-          "required": true
-        }
-      ],
-      "ops": [
-        {
-          "id": "show",
-          "method": "GET",
-          "path": "/simulation/runs/{sim_id}",
-          "query": [],
-          "body": [],
-          "local": [],
-          "path_bindings": [],
-          "when": [],
-          "select": null
-        }
-      ],
-      "response_kind": "object",
-      "response": "SimulationDetail",
-      "view": "SimulationDetail",
-      "actions": [
-        "mark",
-        "unmark",
-        "oracle",
-        "check",
-        "decide"
-      ],
-      "errors": [
-        "simulation.not_found",
-        "service.unavailable"
-      ],
-      "browser": {
-        "section": "simulation",
-        "control": "Simulation detail",
-        "component": "SimulationRunDetail.svelte",
-        "test_id": "simulation-run"
-      }
-    },
-    {
       "id": "simulation.windows",
       "name": "simulation windows",
       "usage": "simulation windows <sim_id>",
@@ -4474,6 +4422,58 @@
       }
     },
     {
+      "id": "simulation.show",
+      "name": "simulation show",
+      "usage": "simulation show <sim_id>",
+      "summary": "Show one simulation run's recorded identity, criteria, and decision.",
+      "output": "sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, created_at, counts, decision",
+      "notes": [
+        "The same detail the browser shows; it is read-only."
+      ],
+      "family": "Research",
+      "options": [],
+      "positionals": [
+        {
+          "name": "sim_id",
+          "type": "id",
+          "required": true
+        }
+      ],
+      "ops": [
+        {
+          "id": "show",
+          "method": "GET",
+          "path": "/simulation/runs/{sim_id}",
+          "query": [],
+          "body": [],
+          "local": [],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "SimulationDetail",
+      "view": "SimulationDetail",
+      "actions": [
+        "mark",
+        "unmark",
+        "oracle",
+        "check",
+        "decide"
+      ],
+      "errors": [
+        "simulation.not_found",
+        "service.unavailable"
+      ],
+      "browser": {
+        "section": "simulation",
+        "control": "Simulation detail",
+        "component": "SimulationRunDetail.svelte",
+        "test_id": "simulation-run"
+      }
+    },
+    {
       "id": "version",
       "name": "version",
       "usage": "version",
@@ -4710,7 +4710,7 @@
         "section": "simulation",
         "control": "Stored check display",
         "component": "SimulationCheckPanel.svelte",
-        "test_id": "sim-check"
+        "test_id": "sim-check-stored"
       }
     }
   ],
@@ -4883,6 +4883,15 @@
           "values": [],
           "format": null,
           "item_view": "ContractEntry",
+          "view": null
+        },
+        {
+          "name": "client_contract",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
           "view": null
         }
       ]
@@ -5122,6 +5131,15 @@
           "format": "rfc3339",
           "item_view": null,
           "view": null
+        },
+        {
+          "name": "allowed_actions",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
         }
       ]
     },
@@ -5170,6 +5188,15 @@
           "nullable": false,
           "values": [],
           "format": "rfc3339",
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "allowed_actions",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
           "item_view": null,
           "view": null
         }
@@ -5344,6 +5371,15 @@
           "nullable": true,
           "values": [],
           "format": "rfc3339",
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "allowed_actions",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
           "item_view": null,
           "view": null
         }
@@ -5568,6 +5604,15 @@
           "name": "error",
           "type": "string",
           "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "allowed_actions",
+          "type": "array",
+          "nullable": false,
           "values": [],
           "format": null,
           "item_view": null,
@@ -6325,6 +6370,15 @@
           "format": null,
           "item_view": null,
           "view": null
+        },
+        {
+          "name": "allowed_actions",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
         }
       ]
     },
@@ -6443,6 +6497,15 @@
         {
           "name": "evidence",
           "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "allowed_actions",
+          "type": "array",
           "nullable": false,
           "values": [],
           "format": null,
@@ -7127,6 +7190,15 @@
           "format": "rfc3339",
           "item_view": null,
           "view": null
+        },
+        {
+          "name": "allowed_actions",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
         }
       ]
     },
@@ -7243,6 +7315,15 @@
           "nullable": true,
           "values": [],
           "format": "rfc3339",
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "allowed_actions",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
           "item_view": null,
           "view": null
         }
@@ -7638,6 +7719,15 @@
           "format": "rfc3339",
           "item_view": null,
           "view": null
+        },
+        {
+          "name": "allowed_actions",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
         }
       ]
     },
@@ -7788,6 +7878,15 @@
           "values": [],
           "format": null,
           "item_view": "PackLifecycleEvent",
+          "view": null
+        },
+        {
+          "name": "allowed_actions",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
           "view": null
         }
       ]
@@ -8041,6 +8140,15 @@
           "nullable": true,
           "values": [],
           "format": "rfc3339",
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "allowed_actions",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
           "item_view": null,
           "view": null
         }
@@ -8446,6 +8554,15 @@
           "nullable": false,
           "values": [],
           "format": "rfc3339",
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "allowed_actions",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
           "item_view": null,
           "view": null
         }
