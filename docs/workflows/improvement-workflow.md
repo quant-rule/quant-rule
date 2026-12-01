@@ -154,6 +154,21 @@ section 9.
 A run declares its green criteria in the manifest **before** it executes. The
 criteria are part of the run identity; a post-hoc change makes the run invalid.
 
+A new manifest uses the structured scorecard object:
+
+```json
+{"criteria": [
+  {"metric": "profit_factor", "operator": "gte", "target": 1.2, "unit": "ratio"},
+  {"metric": "max_drawdown", "operator": "lte", "target": 0.2, "unit": "fraction"}
+]}
+```
+
+`metric` is a published portfolio metric, or a model metric such as
+`1m.coverage_share`; `operator` is `gte`, `lte`, `gt`, `lt`, or `eq`; `target`
+is a finite number; `unit` is a label. A historical free-form object is still
+accepted for reproduction, but it is not scored.
+
+
 Every tier requires:
 
 - a pre-registered hypothesis, tier, partition, costs, and pass/fail rule;

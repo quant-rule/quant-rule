@@ -95,6 +95,16 @@ export interface ComparisonRow {
   delta: number | null;
 }
 
+export interface CriteriaResult {
+  metric: string;
+  operator: "gte" | "lte" | "gt" | "lt" | "eq";
+  target: number;
+  observed: number | null;
+  passed: boolean;
+  reason: string | null;
+  unit: string;
+}
+
 export interface ImprovementComparison {
   improvement_id: string;
   tier: ImprovementTier;
@@ -103,6 +113,8 @@ export interface ImprovementComparison {
   candidate_digest: string | null;
   baseline_digest: string | null;
   rows: ComparisonRow[];
+  criteria_note: string | null;
+  criteria: CriteriaResult[];
   note: string | null;
 }
 

@@ -18,7 +18,7 @@ decision.
 | Partition | A partition valid for the tier |
 | Dataset and config | Both already exist in the profile |
 | Criteria | Required for strategy and portfolio; optional for model |
-| Green criteria | A JSON object recorded in the manifest |
+| Green criteria | A structured JSON scorecard recorded in the manifest; legacy free-form objects are accepted but not scored |
 | Code commit | The commit that will execute the run |
 | Human | The person who owns the decision |
 
@@ -29,7 +29,7 @@ run still freezes strategy and portfolio. Stages are never research inputs.
 
 | # | Shell | Browser | Expect |
 |---:|---|---|---|
-| 1 | `quantrule research create --tier model --hypothesis "a retest holds" --partition model_dev --data-version <data_version> --config <config_id> --green-criteria '{"return_target":0.1}' --code-commit <commit>` | **Research** → Create pre-registration | A server-assigned `improvement_id` and `state: created` |
+| 1 | `quantrule research create --tier model --hypothesis "a retest holds" --partition model_dev --data-version <data_version> --config <config_id> --green-criteria '{"criteria":[{"metric":"1m.coverage_share","operator":"gte","target":0.9,"unit":"ratio"}]}' --code-commit <commit>` | **Research** → Create pre-registration | A server-assigned `improvement_id` and `state: created` |
 | 2 | `quantrule research submit <improvement_id>` | Research → open the record → Submit pipeline run | `pipeline_run_id`, `state: submitted` |
 | 3 | `quantrule research list --tier model` | Research → improvement table | One row per pre-registration |
 | 4 | `quantrule research show <improvement_id>` | Research → record detail | State, manifest, run link, lazy digest, timestamps |

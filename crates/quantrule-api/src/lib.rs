@@ -15,6 +15,7 @@ pub mod action;
 pub mod artifact;
 pub mod catalog;
 pub mod client_contract_hash;
+pub mod criteria;
 pub mod digest;
 pub mod error;
 pub mod health;
@@ -45,6 +46,7 @@ pub use catalog::{
     DatasetSummaryView, EraseDatasetResponse, QualityReport, ReleaseDatasetReferenceRequest,
     SkippedRow, TimeframeBars, TimeframeInspection, UploadConfigRequest,
 };
+pub use criteria::CriteriaResult;
 pub use digest::{Digest, DigestError, model_input_hash};
 pub use error::{ApiError, ErrorCode, ErrorEnvelope};
 pub use health::{HealthReport, ServiceHealth, ServiceState, VersionInfo};

@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `research compare` now carries a structured green-criteria scorecard: metric, operator, target, observed, pass/fail, reason, and unit. New manifests use `{"criteria":[...]}`; legacy free-form criteria remain accepted for reproduction but are not scored. The Research screen renders the scorecard.
+
 - `run compare <candidate> <baseline>` and the browser Compare view present candidate, baseline, delta, and direction for the published portfolio metrics. A non-succeeded or metrics-less run returns `available: false` with a note; no client recomputes a metric.
 
 - `run trades` and `run equity`, with browser Run detail Trades and Equity views, present the published `portfolio/trades.csv` and `portfolio/equity.csv`. A queued, running, failed, or artifact-less run returns `available: false` with a note; no client recomputes a trade statistic, return, or drawdown.

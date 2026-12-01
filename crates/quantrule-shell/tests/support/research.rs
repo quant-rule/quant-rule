@@ -105,6 +105,8 @@ pub(super) fn route(request: &Request, segments: &[&str]) -> Option<Response> {
                 "rows": [
                     {"metric": "1m.coverage_share", "candidate": 1.0, "baseline": null, "delta": null}
                 ],
+                "criteria_note": "the manifest has no structured green criteria",
+                "criteria": [],
                 "note": "the baseline has no pipeline run; baseline metrics are unavailable"
             }),
         )),

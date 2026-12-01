@@ -167,6 +167,25 @@ pub(crate) fn improvement_comparison(
         "note: {}",
         comparison.note.as_deref().unwrap_or("none")
     )?;
+    writeln!(
+        writer,
+        "criteria_note: {}",
+        comparison.criteria_note.as_deref().unwrap_or("none")
+    )?;
+    writeln!(writer, "criteria: {}", comparison.criteria.len())?;
+    for criterion in &comparison.criteria {
+        writeln!(
+            writer,
+            "criterion {} {} {} unit={} observed={} passed={} reason={}",
+            criterion.metric,
+            criterion.operator,
+            criterion.target,
+            criterion.unit,
+            number_text(criterion.observed),
+            criterion.passed,
+            criterion.reason.as_deref().unwrap_or("none")
+        )?;
+    }
     writeln!(writer, "metric candidate baseline delta")?;
     for row in &comparison.rows {
         writeln!(
@@ -266,4 +285,40 @@ fn number_text(value: Option<f64>) -> String {
             }
         },
     )
+}
+
+#[cfg(test)]
+mod criteria_tests {
+    use super::*;
+    use quantrule_api::{CriteriaResult, Digest, ImprovementComparison, ImprovementTier, RunId};
+
+    #[test]
+    fn a_comparison_prints_the_green_criteria_scorecard() {
+        let comparison = ImprovementComparison {
+            improvement_id: "MODEL-TEST".to_owned(),
+            tier: ImprovementTier::Portfolio,
+            candidate_run_id: RunId(Digest::sha256(b"candidate")),
+            baseline_id: None,
+            candidate_digest: None,
+            baseline_digest: None,
+            rows: Vec::new(),
+            criteria_note: None,
+            criteria: vec![CriteriaResult {
+                metric: "profit_factor".to_owned(),
+                operator: "gte".to_owned(),
+                target: 1.2,
+                observed: Some(2.0),
+                passed: true,
+                reason: None,
+                unit: "ratio".to_owned(),
+            }],
+            note: None,
+        };
+        let mut output = Vec::new();
+        improvement_comparison(&mut output, &comparison).expect("render");
+        let text = String::from_utf8(output).expect("utf8");
+        assert!(text.contains("criteria: 1"), "{text}");
+        assert!(text.contains("criterion profit_factor gte 1.2"), "{text}");
+        assert!(text.contains("passed=true"), "{text}");
+    }
 }
