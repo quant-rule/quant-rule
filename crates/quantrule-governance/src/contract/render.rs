@@ -670,13 +670,7 @@ pub fn legacy_surface(value: &Value) -> Result<String, String> {
             .collect::<Result<Vec<_>, _>>()?;
         let browser = object(command, "browser", "a command")?;
         let browser = Value::Object(browser.clone());
-        // The legacy fixture keeps the old shared control id for the stored
-        // check until F replaces the fixture. The contract itself carries the
-        // unique id the generated client will use.
-        let legacy_test_id = match name {
-            "simulation check show" => "sim-check",
-            _ => text(&browser, "test_id", "a browser binding")?,
-        };
+        let test_id = text(&browser, "test_id", "a browser binding")?;
         commands.push(json!({
             "name": name,
             "usage": text(command, "usage", "a command")?,
@@ -687,7 +681,7 @@ pub fn legacy_surface(value: &Value) -> Result<String, String> {
                 "section": text(&browser, "section", "a browser binding")?,
                 "control": text(&browser, "control", "a browser binding")?,
                 "component": text(&browser, "component", "a browser binding")?,
-                "test_id": legacy_test_id,
+                "test_id": test_id,
             },
             "exceptions": [],
         }));

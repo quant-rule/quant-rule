@@ -36,6 +36,11 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The client surface keeps no hand-written command table: the old
+  `capabilities.COMMANDS` and the unused Help projection are removed, and a
+  conformance test walks every generated command, view, option, positional,
+  error, action, and screen binding. The legacy `view-49.json` snapshot is gone;
+  the full normalized view and browser journeys remain.
 - The research, simulation, history, help, connection, operations, profiles, and
   inspect screens render the generated views and server-owned action lists.
   Research and simulation actions use `ActionButton`/`actionState`, the

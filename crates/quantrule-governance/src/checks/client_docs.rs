@@ -101,61 +101,8 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 ));
             }
         }
-        let entries = command_entries(&text);
-        if entries.is_empty() {
-            diagnostics.push(Diagnostic::path(
-                "client-docs",
-                &capabilities_path,
-                root,
-                "the COMMANDS table is missing",
-            ));
-        }
-        for entry in entries {
-            let missing: Vec<_> = ["command", "section", "control", "component", "testId"]
-                .into_iter()
-                .filter(|field| entry.get(*field).is_none_or(String::is_empty))
-                .collect();
-            if !missing.is_empty() {
-                diagnostics.push(Diagnostic::path(
-                    "client-docs",
-                    &capabilities_path,
-                    root,
-                    format!(
-                        "{} is missing {}",
-                        entry.get("command").map_or("?", String::as_str),
-                        missing.join(", ")
-                    ),
-                ));
-                continue;
-            }
-            let component = entry.get("component").cloned().unwrap_or_default();
-            let path = library.join(&component);
-            if !path.is_file() {
-                diagnostics.push(Diagnostic::path(
-                    "client-docs",
-                    &capabilities_path,
-                    root,
-                    format!(
-                        "{} names missing component {component}",
-                        entry.get("command").map_or("?", String::as_str)
-                    ),
-                ));
-                continue;
-            }
-            let test_id = entry.get("testId").cloned().unwrap_or_default();
-            let source = fs::read_to_string(&path).unwrap_or_default();
-            if !source.contains(&format!("data-testid=\"{test_id}\"")) {
-                diagnostics.push(Diagnostic::path(
-                    "client-docs",
-                    &path,
-                    root,
-                    format!(
-                        "{} control {test_id:?} has no data-testid",
-                        entry.get("command").map_or("?", String::as_str)
-                    ),
-                ));
-            }
-        }
+        // The command entries are generated; contractBinding.test.ts checks
+        // every command's component and test id against the contract.
     }
     let registry_path = root.join("docs/registry/indicators.json");
     let readme_path = root.join("docs/model/README.md");
@@ -239,33 +186,6 @@ fn labels(text: &str) -> Vec<String> {
         rest = &after[1..];
     }
     found
-}
-
-fn command_entries(text: &str) -> Vec<std::collections::BTreeMap<String, String>> {
-    let Some(start) = text.find("export const COMMANDS") else {
-        return Vec::new();
-    };
-    let end = text[start..]
-        .find("];")
-        .map_or(text.len(), |offset| start + offset);
-    let mut entries = Vec::new();
-    for line in text[start..end].lines() {
-        if !line.contains("command:") {
-            continue;
-        }
-        let mut entry = std::collections::BTreeMap::new();
-        for field in ["command", "section", "control", "component", "testId"] {
-            if let Some(index) = line.find(&format!("{field}:"))
-                && let Some(value) = quoted(&line[index + field.len() + 1..])
-            {
-                entry.insert(field.to_owned(), value);
-            }
-        }
-        if !entry.is_empty() {
-            entries.push(entry);
-        }
-    }
-    entries
 }
 
 fn quoted(text: &str) -> Option<String> {

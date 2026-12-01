@@ -76,6 +76,7 @@ repeating a status.
 | [`cross-database-consistency.md`](cross-database-consistency.md) | Current for the outbox, reference and evidence-leader slice (HA-004, HA-006); quorum queues and simulation concurrency are current | How four databases stay consistent without a distributed transaction |
 | [`multi-host.md`](multi-host.md) | Current in v1.6.3; lab/reference only; released as v1.4.2; hardening #980; the v2 profile places six services and leaves `strategy` to v3 | How the six services run in the lab/reference shape |
 | [`client.md`](client.md) | Current; product 1.6.3, current tag v1.6.3 | The browser client |
+| [`client-conformance.md`](client-conformance.md) | Current | The generated contract and the evidence that both clients cover it |
 | [`user-journey.md`](user-journey.md) | Current; released as v1.0.0 (prepared as v1.1.0); current in v1.6.3 | How it is used and what it returns |
 | [`security.md`](security.md) | Current; released as v0.9.0 (prepared as v1.0.0); current in v1.6.3 | The trust boundary |
 | [`operations.md`](operations.md) | Current; released as v0.9.0 (prepared as v1.0.0); current in v1.6.3 | Running, backing up, recovering |

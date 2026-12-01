@@ -88,10 +88,10 @@ export function formFields(
       label: labelFor(positional.name),
       kind: "positional",
       type: positional.type,
-      control: controlFor(positional.type, "value", []),
+      control: controlFor(positional.type, "value", positional.values),
       required: positional.required,
       defaultValue: null,
-      values: [],
+      values: positional.values,
       min: null,
       max: null,
     });

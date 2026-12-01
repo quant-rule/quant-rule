@@ -1,0 +1,160 @@
+/**
+ * The conformance gate over the one generated client contract.
+ *
+ * This suite does not keep a second command or field list. It walks the
+ * generated `COMMANDS`/`VIEWS` and proves that the shell table, the browser
+ * bindings, the generic form, the generic record renderer, the error catalog,
+ * and the action catalog all cover every declared item.
+ */
+import { describe, expect, it } from "bun:test";
+
+import { SECTIONS } from "./capabilities";
+import {
+  ACTIONS,
+  COMMANDS,
+  CONTRACT_HASH,
+  ERRORS,
+  VIEWS,
+  type FieldSpec,
+  type ViewSpec,
+} from "./generated/contract";
+import { formFields } from "./optionForm";
+import { detailRows, tableCells, tableColumns } from "./recordView";
+import { SCREEN_BINDINGS } from "./screens";
+
+function sampleField(field: FieldSpec, seen: Set<string>): unknown {
+  switch (field.type) {
+    case "boolean":
+      return true;
+    case "integer":
+    case "number":
+      return 1;
+    case "enum":
+      return field.values[0] ?? "value";
+    case "array":
+      return field.item_view === null ? [] : [sampleView(field.item_view, seen)];
+    case "object":
+      return field.view === null ? {} : sampleView(field.view, seen);
+    case "json":
+      return {};
+    default:
+      return "value";
+  }
+}
+
+function sampleView(name: string, seen: Set<string> = new Set()): Record<string, unknown> {
+  if (seen.has(name)) {
+    return {};
+  }
+  const view = VIEWS[name];
+  if (view === undefined) {
+    throw new Error(`no view ${name}`);
+  }
+  seen.add(name);
+  const value: Record<string, unknown> = {};
+  for (const field of view.fields) {
+    value[field.name] = sampleField(field, seen);
+  }
+  seen.delete(name);
+  return value;
+}
+
+function nestedPaths(view: ViewSpec, prefix = ""): string[] {
+  const paths: string[] = [];
+  for (const field of view.fields) {
+    const path = prefix === "" ? field.name : `${prefix}.${field.name}`;
+    paths.push(path);
+    if (field.type === "object" && field.view !== null) {
+      paths.push(...nestedPaths(VIEWS[field.view]!, path));
+    }
+    if (field.type === "array" && field.item_view !== null) {
+      paths.push(...nestedPaths(VIEWS[field.item_view]!, `${path}[0]`));
+    }
+  }
+  return paths;
+}
+
+describe("client conformance", () => {
+  it("binds every generated command once and names a real screen", () => {
+    expect(COMMANDS.length).toBe(67);
+    expect(new Set(COMMANDS.map((command) => command.name)).size).toBe(COMMANDS.length);
+    expect(new Set(COMMANDS.map((command) => command.id)).size).toBe(COMMANDS.length);
+    expect(new Set(COMMANDS.map((command) => command.browser.test_id)).size).toBe(
+      COMMANDS.length,
+    );
+    expect(Object.keys(SCREEN_BINDINGS).sort()).toEqual(
+      COMMANDS.map((command) => command.id).sort(),
+    );
+    const sections = new Set(SECTIONS.map((section) => section.id));
+    for (const command of COMMANDS) {
+      expect(command.usage.length, command.name).toBeGreaterThan(0);
+      expect(command.output.length, command.name).toBeGreaterThan(0);
+      const binding = SCREEN_BINDINGS[command.id];
+      expect(binding.component).toBe(command.browser.component);
+      expect(binding.testId).toBe(command.browser.test_id);
+      expect(sections.has(binding.section), command.name).toBe(true);
+    }
+  });
+
+  it("renders every declared view field and every nested field", () => {
+    expect(Object.keys(VIEWS).length).toBe(78);
+    for (const [name, view] of Object.entries(VIEWS)) {
+      const value = sampleView(name);
+      const rows = detailRows(view, value);
+      const paths = new Set(rows.map((row) => row.path));
+      for (const path of nestedPaths(view)) {
+        expect(paths.has(path), `${name} ${path}`).toBe(true);
+      }
+      expect(tableColumns(view).map((column) => column.field.name)).toEqual(
+        view.fields.map((field) => field.name),
+      );
+      expect(tableCells(view, value).map((cell) => cell.field)).toEqual(
+        view.fields.map((field) => field.name),
+      );
+    }
+  });
+
+  it("generates every option and positional, including positional enums", () => {
+    for (const command of COMMANDS) {
+      const fields = formFields(command);
+      expect(fields.map((field) => field.name), command.name).toEqual([
+        ...command.positionals.map((positional) => positional.name),
+        ...command.options.map((option) => option.name),
+      ]);
+      for (const positional of command.positionals) {
+        const field = fields.find((candidate) => candidate.name === positional.name);
+        expect(field, `${command.name} ${positional.name}`).toBeDefined();
+        expect(field?.kind).toBe("positional");
+        if (positional.values.length > 0) {
+          expect(field?.control, `${command.name} ${positional.name}`).toBe("enum");
+          expect(field?.values).toEqual(positional.values);
+        }
+      }
+      for (const option of command.options) {
+        const field = fields.find((candidate) => candidate.name === option.name);
+        expect(field, `${command.name} ${option.name}`).toBeDefined();
+        expect(field?.kind).toBe("option");
+        expect(field?.values).toEqual(option.values);
+        expect(field?.required).toBe(option.required);
+      }
+    }
+  });
+
+  it("resolves every command error and action through the catalogs", () => {
+    const actionSet = new Set(ACTIONS);
+    for (const command of COMMANDS) {
+      for (const code of command.errors) {
+        expect(ERRORS[code], `${command.name} ${code}`).toBeDefined();
+      }
+      for (const action of command.actions) {
+        expect(actionSet.has(action), `${command.name} ${action}`).toBe(true);
+      }
+    }
+    expect(Object.keys(ERRORS).length).toBe(37);
+    expect(ACTIONS.length).toBe(15);
+  });
+
+  it("carries one stable contract hash", () => {
+    expect(CONTRACT_HASH).toMatch(/^sha256:[0-9a-f]{64}$/);
+  });
+});

@@ -15,7 +15,6 @@ use serde_json::Value;
 use crate::report::Diagnostic;
 
 const SURFACE: &str = "tests/fixtures/client-parity/surface.json";
-const CAPABILITIES: &str = "apps/web/src/lib/capabilities.ts";
 
 /// Check the strict client-surface contract.
 #[must_use]
@@ -45,27 +44,9 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     };
     let mut diagnostics = Vec::new();
     validate(root, &value, &mut diagnostics);
-    let capabilities_path = root.join(CAPABILITIES);
-    match fs::read_to_string(&capabilities_path) {
-        Ok(capabilities) => {
-            let commands = surface_commands(&value);
-            let browser = browser_commands(&capabilities);
-            if commands != browser {
-                diagnostics.push(Diagnostic::path(
-                    "client-parity",
-                    &path,
-                    root,
-                    "the surface commands and the browser command map differ",
-                ));
-            }
-        }
-        Err(_) => diagnostics.push(Diagnostic::path(
-            "client-parity",
-            &capabilities_path,
-            root,
-            "the browser command map is missing",
-        )),
-    }
+    // The browser binding is generated; contractBinding.test.ts checks the
+    // screen mapping and component test ids. This checker validates the legacy
+    // projection only.
     diagnostics
 }
 
@@ -341,43 +322,6 @@ fn check_waivers(root: &Path, path: &Path, value: &Value, diagnostics: &mut Vec<
             ));
         }
     }
-}
-
-fn surface_commands(value: &Value) -> Vec<String> {
-    value
-        .get("commands")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(|command| command.get("name")?.as_str().map(str::to_owned))
-        .collect()
-}
-
-fn browser_commands(text: &str) -> Vec<String> {
-    let Some(start) = text.find("export const COMMANDS") else {
-        return Vec::new();
-    };
-    let end = text[start..]
-        .find("];")
-        .map_or(text.len(), |offset| start + offset);
-    let mut commands = Vec::new();
-    for line in text[start..end].lines() {
-        if !line.contains("command:") {
-            continue;
-        }
-        if let Some(index) = line.find("command:")
-            && let Some(value) = quoted(&line[index + "command:".len()..])
-        {
-            commands.push(value);
-        }
-    }
-    commands
-}
-
-fn quoted(text: &str) -> Option<String> {
-    let start = text.find('"')? + 1;
-    let end = text[start..].find('"')? + start;
-    Some(text[start..end].to_owned())
 }
 
 #[cfg(test)]

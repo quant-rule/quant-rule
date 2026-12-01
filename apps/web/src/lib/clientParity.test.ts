@@ -11,8 +11,8 @@ import { readFileSync } from "node:fs";
 
 import { ApiError, DEFAULT_PROFILE, call, callVoid, currentProfile, errorText, setProfile, uploadDataset } from "./api";
 import { downloadArtifact, sha256Hex } from "./artifacts";
-import { COMMANDS, SECTIONS, missingCommands, type Section } from "./capabilities";
-import { COMMAND_HELP } from "./commandHelp.generated";
+import type { Section } from "./capabilities";
+import { COMMANDS as GENERATED_COMMANDS } from "./generated/contract";
 import { fetchRunLineage } from "./lineage";
 import {
   createPack,
@@ -516,7 +516,7 @@ function install(fixture: ApiFixture): Seen[] {
 async function browserView(fixture: ApiFixture): Promise<View> {
   setProfile(fixture.profile);
 
-  const commands = COMMANDS.map((item) => item.command);
+  const commands = GENERATED_COMMANDS.map((item) => item.name);
   const health = await call<HealthReport>("/health");
   const datasets = await call<DatasetSummary[]>("/catalog/datasets");
   const dataset = await call<DatasetRecord>(`/catalog/datasets/${fixture.dataset_id}`);
@@ -833,53 +833,6 @@ describe("client parity", () => {
     }
   });
 
-  it("every shell command has exactly one browser control", () => {
-    const commands = COMMANDS.map((item) => item.command);
-    expect(commands).toEqual(API.commands);
-    expect(missingCommands(commands, API.commands)).toEqual([]);
-    expect(new Set(commands).size).toBe(commands.length);
-  });
-
-  it("the generated Help contract matches the client surface", () => {
-    expect(Object.keys(COMMAND_HELP)).toEqual(SURFACE.commands.map((item) => item.name));
-    for (const entry of SURFACE.commands) {
-      expect(COMMAND_HELP[entry.name]).toEqual({
-        usage: entry.usage,
-        options: entry.options,
-        output: entry.output,
-      });
-    }
-  });
-
-  it("the browser mapping matches the client-surface contract", () => {
-    expect(SURFACE.commands.map((item) => item.name)).toEqual(
-      COMMANDS.map((item) => item.command),
-    );
-    for (const entry of SURFACE.commands) {
-      const capability = COMMANDS.find((item) => item.command === entry.name);
-      expect(capability, entry.name).toBeDefined();
-      expect(capability?.section).toBe(entry.browser.section);
-      expect(capability?.component).toBe(entry.browser.component);
-      expect(capability?.testId).toBe(entry.browser.test_id);
-    }
-  });
-
-  it("every command names a screen that exists", () => {
-    const sections = new Set(SECTIONS.map((section) => section.id));
-    for (const command of COMMANDS) {
-      expect(sections.has(command.section)).toBe(true);
-    }
-  });
-
-  it("every control has a stable test id in its component", () => {
-    for (const command of COMMANDS) {
-      const source = readFileSync(new URL(`./${command.component}`, import.meta.url), "utf8");
-      expect(source, `${command.command} → ${command.component}`).toContain(
-        `data-testid="${command.testId}"`,
-      );
-    }
-  });
-
   it("exercises every command at the browser boundary", async () => {
     const seen = install(API);
     const upload = new File(["1704067200,1,2,0.5,1.5,10\n"], "upload.csv");
@@ -920,7 +873,7 @@ describe("client parity", () => {
     await eraseHistory("run", API.run_id, API.run_id);
 
     expect(currentProfile()).toBe("parity");
-    expect(COMMANDS.length).toBe(67);
+    expect(GENERATED_COMMANDS.length).toBe(67);
     expect(seen.map((request) => request.path)).toEqual(
       expect.arrayContaining([
         "/catalog/datasets",
@@ -935,13 +888,6 @@ describe("client parity", () => {
         "/simulation/runs/sim-1/decision",
       ]),
     );
-  });
-
-  it("a missing browser control is reported as a command gap", () => {
-    const browser = COMMANDS.map((item) => item.command).filter(
-      (name) => name !== "verify",
-    );
-    expect(missingCommands(browser, API.commands)).toEqual(["verify"]);
   });
 
   it("the fixture artifact matches its recorded size and digest", async () => {
