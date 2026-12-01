@@ -11,6 +11,7 @@
  */
 
 import { call, callVoid } from "./api";
+import { commandById } from "./generated/contract";
 import type {
   ChartMark,
   ChartSeries,
@@ -40,7 +41,9 @@ export interface SimulationSummary {
   bundle: string;
   /** Windows carrying at least one mark. */
   marked_windows: number;
-  archived_at?: string;
+  archived_at?: string | null;
+  /** The server-owned actions this record allows. */
+  allowed_actions?: string[];
 }
 
 /** The fields a researcher supplies to create a run. */
@@ -95,6 +98,8 @@ export interface SimulationRun {
   counts?: SimulationCounts;
   decision?: SimulationDecision | null;
   created_at?: string;
+  /** The server-owned actions this record allows. */
+  allowed_actions?: string[];
 }
 
 /** The server's top-level check verdict; `underpowered` is not a failure. */
@@ -141,6 +146,21 @@ export function canCreate(input: SimulationCreate): boolean {
     input.seed >= 0
   );
 }
+
+/**
+ * The list limit the generated `simulation list` command declares.
+ *
+ * Reading it from the contract keeps the browser and the shell on one default.
+ */
+export const SIMULATION_LIST_LIMIT = Number(
+  commandById("simulation.list")?.options.find((option) => option.name === "limit")
+    ?.default ?? "50",
+);
+
+/** The status values the generated `simulation list` command declares. */
+export const SIMULATION_STATUSES: readonly SimulationStatus[] =
+  (commandById("simulation.list")?.options.find((option) => option.name === "status")
+    ?.values ?? []) as readonly SimulationStatus[];
 
 function base(simulationId: string): string {
   return `/simulation/runs/${encodeURIComponent(simulationId)}`;

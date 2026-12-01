@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "bun:test";
 
 import {
+  archivePath,
+  archiveRun,
   baselinePath,
   baselinesPath,
   canCreate,
@@ -8,7 +10,10 @@ import {
   compareRun,
   createRun,
   decideRun,
+  eraseRun,
+  eraseRunPath,
   invalidationsPath,
+  RESEARCH_LIST_LIMIT,
   runsPath,
   submitRun,
   type CreateImprovement,
@@ -73,6 +78,13 @@ describe("research API paths", () => {
     expect(baselinesPath()).toBe("/research/baselines");
     expect(baselinePath("model")).toBe("/research/baselines/model");
     expect(invalidationsPath()).toBe("/research/invalidations");
+    expect(RESEARCH_LIST_LIMIT).toBe(50);
+    expect(archivePath("MODEL-2026-11-17-01")).toBe(
+      "/research/runs/MODEL-2026-11-17-01/archive",
+    );
+    expect(eraseRunPath("MODEL-2026-11-17-01")).toBe(
+      "/research/runs/MODEL-2026-11-17-01?confirm=MODEL-2026-11-17-01",
+    );
   });
 
   it("requires the pre-registration fields before enabling create", () => {
@@ -187,5 +199,29 @@ describe("research API paths", () => {
       decision: "rejected",
       note: "the fixture failed",
     });
+  });
+
+  it("archives and erases only through their generated paths", async () => {
+    let seen = install({});
+    await archiveRun("MODEL-2026-11-17-01");
+    expect(seen[0]!.url).toBe(
+      "/api/v1/research/runs/MODEL-2026-11-17-01/archive",
+    );
+    expect(seen[0]!.method).toBe("POST");
+
+    seen = install({});
+    await eraseRun("MODEL-2026-11-17-01", "MODEL-2026-11-17-01");
+    expect(seen[0]!.url).toBe(
+      "/api/v1/research/runs/MODEL-2026-11-17-01?confirm=MODEL-2026-11-17-01",
+    );
+    expect(seen[0]!.method).toBe("DELETE");
+  });
+
+  it("refuses an erase whose confirmation differs", async () => {
+    const seen = install({});
+    await expect(
+      eraseRun("MODEL-2026-11-17-01", "MODEL-2026-11-17-02"),
+    ).rejects.toThrow("confirmation");
+    expect(seen).toHaveLength(0);
   });
 });

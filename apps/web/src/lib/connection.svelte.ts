@@ -107,7 +107,7 @@ export async function refresh(): Promise<void> {
     // required, so only a gated route proves the bearer token was accepted.
     await provesAuthorization();
     const verdict = classify(version, health);
-    if (verdict.state === "mismatch") {
+    if (verdict.state === "mismatch" || verdict.state === "contract_mismatch") {
       // A contract the client was not built against is not trusted data.
       clearProfileScope();
     }

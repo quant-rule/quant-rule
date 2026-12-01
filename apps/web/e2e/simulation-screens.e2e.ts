@@ -114,7 +114,15 @@ function summary(run: RunRow): Record<string, unknown> {
     marks: run.marks.filter((mark) => mark.origin === "human").length,
     bundle: run.bundle,
     marked_windows: new Set(run.marks.map((mark) => mark.chart)).size,
+    archived_at: null,
+    allowed_actions: actions(run),
   };
+}
+
+function actions(run: RunRow): string[] {
+  return run.status === "decided"
+    ? ["check"]
+    : ["mark", "unmark", "oracle", "check", "decide"];
 }
 
 function detail(run: RunRow): Record<string, unknown> {
@@ -135,6 +143,7 @@ function detail(run: RunRow): Record<string, unknown> {
     },
     decision: run.decision,
     created_at: STAMP,
+    allowed_actions: actions(run),
   };
 }
 
@@ -468,7 +477,8 @@ test("creates a run and walks premise, mark, oracle, review, check, decision", a
 
   await page.getByTestId("sim-decision-test").check();
   await page
-    .getByTestId("sim-decision-note")
+    .getByTestId("sim-decision")
+    .getByLabel("Note")
     .fill("The boundary holds; send it to Strategy Research.");
   await page.getByTestId("sim-decision-submit").click();
 
@@ -537,7 +547,7 @@ test("an underpowered check is not rendered as failed", async ({ page }) => {
 
   await expect(page.getByTestId("sim-check-verdict")).toHaveText("underpowered");
   await expect(page.getByTestId("sim-check-passed")).toHaveText("passed: false");
-  await expect(page.getByTestId("sim-check-failures")).toContainText("too few filtered events");
+  await expect(page.getByTestId("sim-check-failures")).toContainText("too_few_events");
   await expect(page.getByTestId("sim-check-verdict")).not.toHaveText("failed");
   expect(server.checkCalls).toBe(0);
 });

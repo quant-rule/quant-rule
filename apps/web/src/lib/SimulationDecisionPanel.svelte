@@ -1,25 +1,37 @@
 <script lang="ts">
+  import { actionState } from "./actions";
+  import { VIEWS } from "./generated/contract";
+  import ActionButton from "./ActionButton.svelte";
+  import OptionForm from "./OptionForm.svelte";
+  import RecordDetail from "./RecordDetail.svelte";
+  import type { FormValues } from "./optionForm";
+  import { requireCommand } from "./screens";
   import type { SimulationDecisionKind } from "./simulation";
   import { simulationRun, submitDecision } from "./simulationRun.svelte";
 
-  let {
-    simId,
-    decidedAt,
-  }: { simId: string; decidedAt: string | undefined } = $props();
+  let { simId }: { simId: string } = $props();
 
   const view = $derived(simulationRun());
+  const decideSpec = requireCommand("simulation.decide");
   const decision = $derived(view.run?.decision ?? null);
-  const locked = $derived(
-    view.run?.status === "decided" || decision !== null,
-  );
+  const canDecide = $derived(actionState(view.run, "decide") === "enabled");
+  const locked = $derived(view.run?.status === "decided" || decision !== null);
 
   let decisionKind = $state<SimulationDecisionKind>("test");
-  let decisionNote = $state("");
+  let noteValues = $state<FormValues>({ note: "" });
+  let noteReset = $state(0);
+  let noteError = $state<string | null>(null);
 
-  async function submit(event: SubmitEvent): Promise<void> {
-    event.preventDefault();
-    if (await submitDecision(simId, decisionKind, decisionNote)) {
-      decisionNote = "";
+  async function submit(): Promise<void> {
+    const note = String(noteValues.note ?? "");
+    if (note.trim() === "") {
+      noteError = "A decision note is required.";
+      return;
+    }
+    noteError = null;
+    if (await submitDecision(simId, decisionKind, note)) {
+      noteValues = { note: "" };
+      noteReset += 1;
     }
   }
 </script>
@@ -29,24 +41,18 @@
 
   {#if decision}
     <div class="notice" data-testid="sim-decision-record">
-      <div class="row">
-        <strong>{decision.decision}</strong>
-        {#if decidedAt}
-          <span class="muted small">{decidedAt}</span>
-        {/if}
-      </div>
-      <p>{decision.note}</p>
+      <RecordDetail view={VIEWS.SimulationDecision} value={decision} />
       <p class="muted small">Marking is closed for this run.</p>
     </div>
   {:else if locked}
     <div class="notice" data-testid="sim-decision-record">
       This run is decided; marking is closed.
     </div>
-  {:else}
-    <form class="stack" onsubmit={(event) => void submit(event)}>
+  {:else if canDecide}
+    <div class="stack">
       <fieldset>
         <legend class="muted small">Outcome</legend>
-        <div class="row options">
+        <div class="row options" data-field="decision" data-value={JSON.stringify(decisionKind)}>
           <label class="row">
             <input
               type="radio"
@@ -77,15 +83,22 @@
         </div>
       </fieldset>
 
-      <label>
-        <span class="muted small">Note</span>
-        <textarea
-          bind:value={decisionNote}
-          rows="2"
-          placeholder="Why this outcome; the candidate rule, if any."
-          data-testid="sim-decision-note"
-        ></textarea>
-      </label>
+      <OptionForm
+        command={decideSpec}
+        only={["note"]}
+        bind:value={noteValues}
+        labels={{ note: "Note" }}
+        placeholders={{ note: "Why this outcome; the candidate rule, if any." }}
+        submitLabel={null}
+        disabled={view.decisionBusy}
+        resetKey={noteReset}
+      />
+
+      {#if noteError}
+        <div class="notice error" role="alert" data-testid="sim-decision-note-error">
+          {noteError}
+        </div>
+      {/if}
 
       {#if view.decisionError}
         <div class="notice error" role="alert" data-testid="sim-decision-error">
@@ -94,16 +107,21 @@
       {/if}
 
       <div class="row">
-        <button
-          type="submit"
+        <ActionButton
+          record={view.run}
+          action="decide"
+          label={view.decisionBusy ? "Recording…" : "Record decision"}
+          testId="sim-decision-submit"
+          onAction={() => void submit()}
           disabled={view.decisionBusy}
-          data-testid="sim-decision-submit"
-        >
-          {view.decisionBusy ? "Recording…" : "Record decision"}
-        </button>
+        />
         <span class="muted small">Recording a decision locks marking.</span>
       </div>
-    </form>
+    </div>
+  {:else}
+    <div class="notice" data-testid="sim-decision-record">
+      This run is decided; marking is closed.
+    </div>
   {/if}
 </section>
 
@@ -129,8 +147,7 @@
     padding: 0;
   }
 
-  input,
-  textarea {
+  input {
     font: inherit;
     color: inherit;
     background: var(--panel);
@@ -142,10 +159,5 @@
   input[type="radio"] {
     width: auto;
     accent-color: var(--accent);
-  }
-
-  textarea {
-    resize: vertical;
-    width: 100%;
   }
 </style>

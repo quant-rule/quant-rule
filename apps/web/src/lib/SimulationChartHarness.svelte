@@ -14,6 +14,9 @@
 
   const RUN_ID = "sim_fixture";
   const CHART = 1;
+  const HARNESS_RECORD = {
+    allowed_actions: ["mark", "unmark"],
+  };
 
   let series = $state<ChartSeries | null>(null);
   let marks = $state<ChartMark[]>([]);
@@ -38,7 +41,7 @@
   {#if error}
     <div class="notice error" role="alert">{error}</div>
   {:else if series}
-    <SimulationChart {series} simulationId={RUN_ID} bind:marks />
+    <SimulationChart {series} simulationId={RUN_ID} record={HARNESS_RECORD} bind:marks />
   {:else}
     <div class="notice">Loading series…</div>
   {/if}

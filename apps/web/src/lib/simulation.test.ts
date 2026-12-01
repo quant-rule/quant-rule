@@ -21,6 +21,8 @@ import {
   runsPath,
   selectWindows,
   seriesPath,
+  SIMULATION_LIST_LIMIT,
+  SIMULATION_STATUSES,
   windowsPath,
   type SimulationCheck,
   type SimulationCreate,
@@ -135,6 +137,14 @@ describe("simulation paths", () => {
     expect(runsPath({ status: "marking", limit: 5 })).toBe(
       "/simulation/runs?status=marking&limit=5",
     );
+    expect(SIMULATION_LIST_LIMIT).toBe(50);
+    expect(SIMULATION_STATUSES).toEqual([
+      "draft",
+      "marking",
+      "reviewed",
+      "checked",
+      "decided",
+    ]);
     expect(runPath("sim/one")).toBe("/simulation/runs/sim%2Fone");
     expect(windowsPath("sim/one")).toBe("/simulation/runs/sim%2Fone/windows");
     expect(oraclePath("sim/one")).toBe("/simulation/runs/sim%2Fone/oracle");

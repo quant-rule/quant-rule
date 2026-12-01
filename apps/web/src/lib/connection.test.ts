@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { ApiError } from "./api";
-import { classify, classifyFailure, EXPECTED_API } from "./connection";
+import { classify, classifyFailure, CONTRACT_MISMATCH, EXPECTED_API } from "./connection";
+import { CONTRACT_HASH } from "./generated/contract";
 import type { HealthReport, VersionInfo } from "./types";
 
 function version(api = EXPECTED_API): VersionInfo {
@@ -9,6 +10,7 @@ function version(api = EXPECTED_API): VersionInfo {
     api,
     image_digest: "sha256:" + "a".repeat(64),
     contracts: [],
+    client_contract: CONTRACT_HASH,
   };
 }
 
@@ -50,6 +52,28 @@ describe("classify", () => {
     expect(classify(version("quantrule.api/v2"), health("degraded")).state).toBe(
       "mismatch",
     );
+  });
+
+  it("blocks a stale client contract with the stable code and both hashes", () => {
+    const stale = {
+      ...version(),
+      client_contract: "sha256:" + "f".repeat(64),
+    };
+    const verdict = classify(stale, health());
+    expect(verdict.state).toBe("contract_mismatch");
+    expect(verdict.error).toContain(CONTRACT_MISMATCH);
+    expect(verdict.error).toContain(stale.client_contract);
+    expect(verdict.error).toContain(CONTRACT_HASH);
+  });
+
+  it("treats an unreported client contract as governed by the API version", () => {
+    const older: VersionInfo = {
+      product: "1.0.0",
+      api: EXPECTED_API,
+      image_digest: "sha256:" + "a".repeat(64),
+      contracts: [],
+    };
+    expect(classify(older, health()).state).toBe("connected");
   });
 });
 

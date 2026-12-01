@@ -36,6 +36,13 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The research, simulation, history, help, connection, operations, profiles, and
+  inspect screens render the generated views and server-owned action lists.
+  Research and simulation actions use `ActionButton`/`actionState`, the
+  simulation chart exposes every generated series field, history previews
+  archive and erase without a server call, Help renders the generated glossary
+  and workflow topics, and Connection compares the gateway `client_contract`
+  with the embedded contract hash.
 - The product version is 1.7.0 across the Rust workspace, the browser package,
   and the client contract; a version-consistency checker fails when they drift.
   The model object's embedded version string is 1.7.0; its key, byte length, and
@@ -80,6 +87,8 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The browser blocks a stale client bundle with `client.contract_mismatch`
+  instead of presenting a connected gateway it was not built against.
 - The client contract exposes positional enum values, describes the
   `VersionInfo.contracts` tuple array as JSON, and the shell `version` command
   refuses a gateway contract hash mismatch with `client.contract_mismatch`.

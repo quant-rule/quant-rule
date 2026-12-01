@@ -10,6 +10,7 @@ import { errorText } from "./api";
 import {
   createRun,
   listRuns,
+  SIMULATION_LIST_LIMIT,
   type SimulationCreate,
   type SimulationSummary,
 } from "./simulation";
@@ -32,12 +33,12 @@ let current = $state<Simulations>({
 /** A counter that makes an in-flight read from a previous profile stale. */
 let generation = 0;
 
-let filters: { status?: import("./simulation").SimulationStatus; limit: number } = { limit: 50 };
+let filters: { status?: import("./simulation").SimulationStatus; limit: number } = { limit: SIMULATION_LIST_LIMIT };
 
 /** Drop every row; the next read belongs to the active profile. */
 export function reset(): void {
   generation += 1;
-  filters = { limit: 50 };
+  filters = { limit: SIMULATION_LIST_LIMIT };
   current = { items: [], loading: false, error: null, creating: false };
 }
 

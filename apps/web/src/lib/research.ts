@@ -7,6 +7,7 @@
  */
 
 import { call } from "./api";
+import { commandById } from "./generated/contract";
 
 export type ImprovementTier = "model" | "strategy" | "portfolio";
 export type ImprovementPartition =
@@ -53,7 +54,9 @@ export interface ImprovementRunSummary {
   created_at: string;
   submitted_at: string | null;
   decided_at: string | null;
-  archived_at?: string;
+  archived_at?: string | null;
+  /** The server-owned actions this record allows. */
+  allowed_actions?: string[];
 }
 
 export interface ImprovementRunDetail extends ImprovementRunSummary {
@@ -179,6 +182,27 @@ export function decisionPath(improvementId: string): string {
   return `${runPath(improvementId)}/decision`;
 }
 
+/** The archive path for one improvement run. */
+export function archivePath(improvementId: string): string {
+  return `${runPath(improvementId)}/archive`;
+}
+
+/**
+ * The list limit the generated `research list` command declares.
+ *
+ * The browser and the shell therefore agree on the default without a second
+ * hand-maintained constant.
+ */
+export const RESEARCH_LIST_LIMIT = Number(
+  commandById("research.list")?.options.find((option) => option.name === "limit")
+    ?.default ?? "50",
+);
+
+/** The erase path for one improvement run, including its typed confirmation. */
+export function eraseRunPath(improvementId: string): string {
+  return `${runPath(improvementId)}?confirm=${encodeURIComponent(improvementId)}`;
+}
+
 /** The baseline list path. */
 export function baselinesPath(): string {
   return "/research/baselines";
@@ -249,6 +273,22 @@ export async function decideRun(
     method: "POST",
     body: JSON.stringify({ decision, note }),
   });
+}
+
+/** Archive one improvement run without deleting its bytes. */
+export async function archiveRun(improvementId: string): Promise<void> {
+  await call<unknown>(archivePath(improvementId), { method: "POST" });
+}
+
+/** Erase one archived, undecided improvement run after the typed confirmation. */
+export async function eraseRun(
+  improvementId: string,
+  confirmation: string,
+): Promise<void> {
+  if (confirmation !== improvementId) {
+    throw new Error("the confirmation must equal the improvement id");
+  }
+  await call<unknown>(eraseRunPath(improvementId), { method: "DELETE" });
 }
 
 /** Read the accepted baselines. */

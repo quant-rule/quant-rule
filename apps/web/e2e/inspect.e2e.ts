@@ -17,8 +17,8 @@ const DATASETS = [
 const TIMEFRAMES = {
   data_version: DATA,
   timeframes: [
-    { timeframe: "1m", bars: 3, partial_buckets: 0, first_bar: 1_704_067_200, last_bar: 1_704_067_320 },
-    { timeframe: "5m", bars: 1, partial_buckets: 1, first_bar: 1_704_067_200, last_bar: 1_704_067_200 },
+    { timeframe: "1m", bars: 3, partial_buckets: 0, gaps: 0, missing: 0, first_bar: 1_704_067_200, last_bar: 1_704_067_320 },
+    { timeframe: "5m", bars: 1, partial_buckets: 1, gaps: 0, missing: 0, first_bar: 1_704_067_200, last_bar: 1_704_067_200 },
   ],
 };
 
@@ -26,8 +26,30 @@ const EVENTS = {
   data_version: DATA,
   timeframe: "5m",
   events: [
-    { type: 1, source: 2, bar: 10 },
-    { type: 2, source: 3, bar: 11 },
+    {
+      event_code: 1,
+      event_type: 2,
+      event_subtype: 0,
+      source: 2,
+      occurred_bar: 10,
+      available_bar: 11,
+      direction: 1,
+      reference_code: null,
+      primary_value: null,
+      reference_value: null,
+    },
+    {
+      event_code: 2,
+      event_type: 3,
+      event_subtype: 1,
+      source: 3,
+      occurred_bar: 11,
+      available_bar: 12,
+      direction: -1,
+      reference_code: null,
+      primary_value: null,
+      reference_value: null,
+    },
   ],
 };
 
@@ -60,18 +82,30 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
 
   await page.getByRole("button", { name: "Inspect", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Candles" })).toBeVisible();
-  await expect(page.getByRole("row", { name: /Candles 3/ })).toBeVisible();
-  await expect(page.getByRole("row", { name: /First bar 1704067200/ })).toBeVisible();
+  const candles = page.getByTestId("inspect-candles");
+  await expect(candles.locator('[data-field="candles"]')).toHaveText("3");
+  await expect(candles.locator('[data-field="first_bar"]')).toHaveText("1704067200");
+  await expect(candles.locator('[data-field="first_bar"]')).toHaveAttribute(
+    "data-value",
+    "1704067200",
+  );
 
   await page.getByLabel("Inspection").selectOption("timeframes");
   await page.getByRole("button", { name: "Inspect", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Timeframes" })).toBeVisible();
-  await expect(page.getByRole("row", { name: /1m 3 0/ })).toBeVisible();
-  await expect(page.getByRole("row", { name: /5m 1 1/ })).toBeVisible();
+  const ladder = page.getByTestId("inspect-timeframes");
+  await expect(ladder.locator('[data-field="timeframes[0].timeframe"]')).toHaveText("1m");
+  await expect(ladder.locator('[data-field="timeframes[0].bars"]')).toHaveText("3");
+  await expect(ladder.locator('[data-field="timeframes[0].partial_buckets"]')).toHaveText("0");
+  await expect(ladder.locator('[data-field="timeframes[1].timeframe"]')).toHaveText("5m");
+  await expect(ladder.locator('[data-field="timeframes[1].partial_buckets"]')).toHaveText("1");
 
   await page.getByLabel("Inspection").selectOption("events");
   await page.getByRole("button", { name: "Inspect", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Events — 5m" })).toBeVisible();
-  await expect(page.getByRole("row", { name: /1 2 10/ })).toBeVisible();
-  await expect(page.getByRole("row", { name: /2 3 11/ })).toBeVisible();
+  const events = page.getByTestId("inspect-events");
+  await expect(events.locator('[data-field="events[0].event_type"]')).toHaveText("2");
+  await expect(events.locator('[data-field="events[0].occurred_bar"]')).toHaveText("10");
+  await expect(events.locator('[data-field="events[1].event_type"]')).toHaveText("3");
+  await expect(events.locator('[data-field="events[1].available_bar"]')).toHaveText("12");
 });

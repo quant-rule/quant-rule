@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { actionState } from "./actions";
   import { connection } from "./connection.svelte";
+  import { VIEWS } from "./generated/contract";
   import { shortId } from "./runs";
   import type {
     SimulationRun,
@@ -9,10 +11,13 @@
   } from "./simulation";
   import type { MarkOrigin } from "./chart/types";
   import { countMarks, sortMarks } from "./simulationReview";
+  import RawJson from "./RawJson.svelte";
+  import RecordDetail from "./RecordDetail.svelte";
   import SimulationMarksTable from "./SimulationMarksTable.svelte";
   import SimulationCheckPanel from "./SimulationCheckPanel.svelte";
   import SimulationChart from "./SimulationChart.svelte";
   import SimulationDecisionPanel from "./SimulationDecisionPanel.svelte";
+  import type { Formatters, Labels } from "./recordView";
   import {
     openRun,
     openWindow,
@@ -46,11 +51,43 @@
 
   const link = $derived(connection());
   const locked = $derived(run?.status === "decided" || run?.decision != null);
+  const canOracle = $derived(actionState(run, "oracle") === "enabled");
   const ordered = $derived(sortMarks(marks));
   const human = $derived(countMarks(marks, "human"));
   const oracle = $derived(countMarks(marks, "oracle"));
   let origin = $state<"" | MarkOrigin>("");
   let deleting = $state<string | null>(null);
+
+  const labels: Labels = {
+    sim_id: "Simulation",
+    premise: "Premise",
+    status: "Status",
+    bundle: "Bundle",
+    inputs: "Inputs",
+    inputs_digest: "Inputs digest",
+    seed: "Seed",
+    criteria: "Criteria",
+    data_version: "Data version",
+    model_version: "Model version",
+    registry_version: "Registry version",
+    partition: "Partition",
+    counts: "Counts",
+    "counts.windows": "Windows",
+    "counts.marked_windows": "Marked windows",
+    "counts.human_marks": "Human marks",
+    "counts.oracle_marks": "Oracle marks",
+    decision: "Decision",
+    "decision.decision": "Decision",
+    "decision.note": "Decision note",
+    "decision.decided_at_utc": "Decided",
+    created_at: "Created (UTC)",
+    allowed_actions: "Allowed actions",
+  };
+
+  const formatters: Formatters = {
+    created_at: (value) => utc(String(value)),
+    "decision.decided_at_utc": (value) => utc(String(value)),
+  };
 
   function applyOrigin(): void {
     void loadMarks(simId, origin === "" ? undefined : origin);
@@ -119,74 +156,15 @@
   {:else if run === null}
     <div class="notice">The simulation run is unavailable.</div>
   {:else}
-    <table class="meta" data-testid="sim-run-meta">
-      <tbody>
-        <tr><th>Premise</th><td>{run.premise}</td></tr>
-        {#if run.bundle}
-          <tr><th>Bundle</th><td class="mono wrap">{run.bundle}</td></tr>
-        {/if}
-        {#if run.inputs}
-          <tr><th>Inputs</th><td>{run.inputs}</td></tr>
-        {/if}
-        {#if run.inputs_digest}
-          <tr><th>Inputs digest</th><td class="mono wrap">{run.inputs_digest}</td></tr>
-        {/if}
-        {#if run.seed !== undefined}
-          <tr><th>Seed</th><td>{run.seed}</td></tr>
-        {/if}
-        {#if run.criteria}
-          <tr><th>Criteria</th><td class="wrap">{run.criteria}</td></tr>
-        {/if}
-        {#if run.data_version}
-          <tr><th>Data version</th><td class="mono wrap">{run.data_version}</td></tr>
-        {/if}
-        {#if run.model_version}
-          <tr><th>Model</th><td class="mono">{run.model_version}</td></tr>
-        {/if}
-        {#if run.registry_version}
-          <tr><th>Registry</th><td class="mono">{run.registry_version}</td></tr>
-        {/if}
-        {#if run.partition}
-          <tr><th>Partition</th><td class="mono">{run.partition}</td></tr>
-        {/if}
-        {#if run.created_at}
-          <tr>
-            <th>Created (UTC)</th>
-            <td
-              class="mono"
-              data-field="created_at"
-              data-value={JSON.stringify(run.created_at)}
-            >{utc(run.created_at)}</td>
-          </tr>
-        {/if}
-        {#if run.counts}
-          <tr data-field="counts" data-value={JSON.stringify(run.counts)}>
-            <th>Windows</th>
-            <td data-field="counts.windows" data-value={JSON.stringify(run.counts.windows ?? null)}>
-              {run.counts.windows ?? "—"}
-            </td>
-          </tr>
-          <tr>
-            <th>Marked windows</th>
-            <td data-field="counts.marked_windows" data-value={JSON.stringify(run.counts.marked_windows ?? null)}>
-              {run.counts.marked_windows ?? "—"}
-            </td>
-          </tr>
-          <tr>
-            <th>Human marks</th>
-            <td data-field="counts.human_marks" data-value={JSON.stringify(run.counts.human_marks ?? null)}>
-              {run.counts.human_marks ?? "—"}
-            </td>
-          </tr>
-          <tr>
-            <th>Oracle marks</th>
-            <td data-field="counts.oracle_marks" data-value={JSON.stringify(run.counts.oracle_marks ?? null)}>
-              {run.counts.oracle_marks ?? "—"}
-            </td>
-          </tr>
-        {/if}
-      </tbody>
-    </table>
+    <div data-testid="sim-run-meta">
+      <RecordDetail
+        view={VIEWS.SimulationDetail}
+        value={run}
+        labels={labels}
+        formatters={formatters}
+      />
+      <RawJson value={run} label="Raw simulation run" testId="sim-run-raw" />
+    </div>
 
     {#if locked}
       <div class="notice lock" role="status" data-testid="sim-lock">
@@ -233,6 +211,8 @@
             aria-pressed={chart === window.index}
             onclick={() => void openWindow(simId, window.index)}
             data-testid={`sim-window-${window.index}`}
+            data-field={`windows[${window.index}]`}
+            data-value={JSON.stringify(window)}
           >
             W{window.index} · {window.start}–{window.end}
             <span class="muted small">{windowMarkCount(window.index)} marks</span>
@@ -244,8 +224,8 @@
         <SimulationChart
           {series}
           simulationId={simId}
+          record={run}
           {marks}
-          {locked}
           onMarksChanged={(next) => setMarks(next)}
           onMarkPosted={() => void refreshRun(simId)}
         />
@@ -275,7 +255,7 @@
       marks={marks}
       loading={marksLoading}
       error={marksError}
-      {locked}
+      record={run}
       {deleting}
       onDelete={(mark) => void deleteHumanMark(mark.mark_id, mark.origin)}
     />
@@ -285,7 +265,9 @@
         <h3>Review</h3>
         <button
           onclick={() => void runOracle(simId)}
-          disabled={oracleBusy || locked}
+          disabled={oracleBusy || !canOracle}
+          data-action="oracle"
+          data-allowed={canOracle}
           data-testid="sim-oracle"
         >
           {oracleBusy ? "Running oracle…" : "Run oracle"}
@@ -351,12 +333,7 @@
 
     <SimulationCheckPanel {simId} />
 
-    <SimulationDecisionPanel
-      {simId}
-      decidedAt={run.decision?.decided_at_utc
-        ? utc(run.decision.decided_at_utc)
-        : undefined}
-    />
+    <SimulationDecisionPanel {simId} />
   {/if}
 </section>
 
@@ -364,10 +341,6 @@
   section {
     max-width: 84rem;
     gap: 0.8rem;
-  }
-
-  .meta {
-    max-width: 84rem;
   }
 
   .wrap {

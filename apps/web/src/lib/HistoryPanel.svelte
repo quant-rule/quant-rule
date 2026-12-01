@@ -1,19 +1,43 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { currentProfile, errorText } from "./api";
+  import { VIEWS } from "./generated/contract";
   import {
     HISTORY_KINDS,
+    HISTORY_LIST_LIMIT,
     archive,
-    canArchive,
     erase,
     list,
+    previewAction,
+    previewText,
+    type HistoryAction,
+    type HistoryActionResult,
     type HistoryEntry,
     type HistoryKind,
   } from "./history";
+  import RawJson from "./RawJson.svelte";
+  import RecordDetail from "./RecordDetail.svelte";
+  import RecordTable from "./RecordTable.svelte";
+  import type { Formatters, Labels } from "./recordView";
+
+  const labels: Labels = {
+    kind: "Kind",
+    id: "Record",
+    state: "State",
+    timestamp: "Timestamp (UTC)",
+    archived_at: "Archived",
+    bytes: "Bytes",
+    allowed_actions: "Allowed actions",
+  };
+
+  const formatters: Formatters = {
+    timestamp: (value) =>
+      typeof value === "string" ? value.replace("T", " ") : "—",
+  };
 
   let kind = $state<HistoryKind>("run");
   let includeArchived = $state(false);
-  let limit = $state(50);
+  let limit = $state(HISTORY_LIST_LIMIT);
   let entries = $state<HistoryEntry[]>([]);
   let loading = $state(false);
   let error = $state<string | null>(null);
@@ -21,6 +45,10 @@
   let erasing = $state<HistoryEntry | null>(null);
   let confirmation = $state("");
   let profile = $state(currentProfile());
+  let preview = $state<{
+    action: HistoryAction;
+    result: HistoryActionResult;
+  } | null>(null);
 
   $effect(() => {
     const next = currentProfile();
@@ -29,6 +57,7 @@
       entries = [];
       erasing = null;
       confirmation = "";
+      preview = null;
       void load();
     }
   });
@@ -60,6 +89,7 @@
     kind = next;
     erasing = null;
     confirmation = "";
+    preview = null;
     entries = [];
     await load();
   }
@@ -98,6 +128,20 @@
     } finally {
       pending = null;
     }
+  }
+
+  function showPreview(action: HistoryAction, row: HistoryEntry): void {
+    preview = {
+      action,
+      result: previewAction(action, row.kind, row.id),
+    };
+  }
+
+  function canErase(row: HistoryEntry): boolean {
+    return (
+      row.allowed_actions.includes("erase") ||
+      (row.kind === "stage" && row.allowed_actions.includes("delete"))
+    );
   }
 
   function short(value: string): string {
@@ -162,6 +206,23 @@
     <div class="notice error" role="alert">{error}</div>
   {/if}
 
+  {#if preview}
+    <div class="notice" data-testid="history-preview">
+      <p>{previewText(preview.action, preview.result.kind, preview.result.id)}</p>
+      <RecordDetail
+        view={VIEWS.HistoryActionResult}
+        value={preview.result}
+        labels={{
+          kind: "Kind",
+          id: "Record",
+          dry_run: "Dry run",
+          bytes: "Bytes",
+        }}
+      />
+      <p class="muted small">The preview calls nothing; the server is unchanged.</p>
+    </div>
+  {/if}
+
   {#if erasing}
     <div class="notice" role="dialog" aria-label="Confirm erase">
       <p>
@@ -194,48 +255,70 @@
   {:else if entries.length === 0}
     <div class="notice">No {kind} records.</div>
   {:else}
-    <table data-testid="history-table" aria-busy={loading}>
-      <thead>
-        <tr>
-          <th>Record</th>
-          <th>State</th>
-          <th>Timestamp (UTC)</th>
-          <th>Archived</th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each entries as row (row.kind + row.id)}
-          <tr>
-            <td class="mono" title={row.id}>{short(row.id)}</td>
-            <td>{row.state}</td>
-            <td class="mono">{row.timestamp.replace("T", " ")}</td>
-            <td>{row.archivedAt ?? "no"}</td>
-            <td>
-              {#if row.archivedAt === null && canArchive(row.kind)}
-                <button
-                  data-testid="history-archive"
-                  onclick={() => void archiveRow(row)}
-                  disabled={pending !== null}
-                  aria-label={`Archive ${row.id}`}
-                >
-                  Archive
-                </button>
-              {:else if row.archivedAt !== null}
-                <button
-                  data-testid="history-erase"
-                  onclick={() => askErase(row)}
-                  disabled={pending !== null}
-                  aria-label={`Erase ${row.id}`}
-                >
-                  Erase
-                </button>
-              {/if}
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+    <div data-testid="history-table" aria-busy={loading}>
+      <RecordTable
+        view={VIEWS.HistoryRow}
+        rows={entries}
+        labels={labels}
+        formatters={formatters}
+        rowKey={(row) => {
+          const entry = row as HistoryEntry;
+          return entry.kind + entry.id;
+        }}
+      >
+        {#snippet actions(row)}
+          {@const entry = row as HistoryEntry}
+          <div class="row actions">
+            {#if entry.allowed_actions.includes("archive")}
+              <button
+                data-testid="history-archive"
+                data-action="archive"
+                data-allowed="true"
+                onclick={() => void archiveRow(entry)}
+                disabled={pending !== null}
+                aria-label={`Archive ${entry.id}`}
+              >
+                Archive
+              </button>
+              <button
+                class="ghost"
+                data-testid="history-preview-archive"
+                data-action="archive"
+                onclick={() => showPreview("archive", entry)}
+                disabled={pending !== null}
+                aria-label={`Preview archive ${entry.id}`}
+              >
+                Preview
+              </button>
+            {/if}
+            {#if canErase(entry)}
+              <button
+                data-testid="history-erase"
+                data-action="erase"
+                data-allowed="true"
+                onclick={() => askErase(entry)}
+                disabled={pending !== null}
+                aria-label={`Erase ${entry.id}`}
+              >
+                Erase
+              </button>
+              <button
+                class="ghost"
+                data-testid="history-preview-erase"
+                data-action="erase"
+                onclick={() => showPreview("erase", entry)}
+                disabled={pending !== null}
+                aria-label={`Preview erase ${entry.id}`}
+              >
+                Preview
+              </button>
+            {/if}
+            <span class="muted small" title={entry.id}>{short(entry.id)}</span>
+          </div>
+        {/snippet}
+      </RecordTable>
+    </div>
+    <RawJson value={entries} label="Raw history rows" />
   {/if}
 </section>
 
@@ -248,5 +331,20 @@
   .active {
     background: var(--panel);
     border-color: var(--accent);
+  }
+
+  .actions {
+    justify-content: flex-end;
+    gap: 0.3rem;
+  }
+
+  .actions button {
+    font-size: 0.78rem;
+    padding: 0.25rem 0.45rem;
+  }
+
+  .ghost {
+    background: transparent;
+    border-color: var(--line);
   }
 </style>

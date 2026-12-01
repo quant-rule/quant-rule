@@ -7,12 +7,15 @@
     type CreateImprovement,
     type ImprovementDecision,
     type ImprovementPartition,
+    type ImprovementRunSummary,
     type ImprovementTier,
   } from "./research";
   import {
+    archive,
     compare,
     create,
     decide,
+    erase,
     load,
     research,
     reset,
@@ -20,49 +23,150 @@
     showBaseline,
     submit,
   } from "./research.svelte";
+  import { VIEWS } from "./generated/contract";
+  import OptionForm from "./OptionForm.svelte";
+  import ActionButton from "./ActionButton.svelte";
+  import RawJson from "./RawJson.svelte";
+  import RecordDetail from "./RecordDetail.svelte";
+  import RecordTable from "./RecordTable.svelte";
+  import type { FormPayload, FormValues } from "./optionForm";
+  import type { Formatters, Labels } from "./recordView";
+  import { requireCommand } from "./screens";
 
   const view = $derived(research());
+  const createSpec = requireCommand("research.create");
+  const decideSpec = requireCommand("research.decide");
+  const listSpec = requireCommand("research.list");
+  const tierValues =
+    listSpec.options.find((option) => option.name === "tier")?.values ?? [];
+  const stateValues =
+    listSpec.options.find((option) => option.name === "state")?.values ?? [];
+  const defaultLimit = Number(
+    listSpec.options.find((option) => option.name === "limit")?.default ?? "50",
+  );
 
-  let tier = $state<ImprovementTier>("model");
-  let hypothesis = $state("");
-  let partition = $state<ImprovementPartition>("model_dev");
-  let dataVersion = $state("");
-  let configId = $state("");
-  let criteriaId = $state("");
-  let greenCriteria = $state('{"return_target":0.1}');
-  let baseline = $state("");
-  let codeCommit = $state("");
-  let seed = $state(0);
-  let analytics = $state(true);
-  let decision = $state<ImprovementDecision>("rejected");
-  let note = $state("");
+  let createValues = $state<FormValues>({
+    tier: "model",
+    partition: "model_dev",
+    seed: "0",
+    analytics: true,
+  });
+  let createReset = $state(0);
+  let decideValues = $state<FormValues>({ decision: "rejected", note: "" });
+  let decideReset = $state(0);
+  let formError = $state<string | null>(null);
+  let decideError = $state<string | null>(null);
   let baselineTier = $state<ImprovementTier>("model");
   let tierFilter = $state<"" | ImprovementTier>("");
   let stateFilter = $state<"" | "created" | "submitted" | "decided">("");
-  let listLimit = $state(50);
+  let listLimit = $state(defaultLimit);
   let compareBaseline = $state("");
 
-  function applyFilters(): void {
-    void load({
-      ...(tierFilter === "" ? {} : { tier: tierFilter }),
-      ...(stateFilter === "" ? {} : { state: stateFilter }),
-      limit: listLimit,
-    });
-  }
+  const selectedSummary = $derived(
+    view.items.find((item) => item.improvement_id === view.selected) ?? null,
+  );
 
-  const partitions: Record<ImprovementTier, ImprovementPartition[]> = {
-    model: ["model_dev", "model_validation"],
-    strategy: ["strategy_dev", "strategy_validation"],
-    portfolio: ["portfolio_dev", "portfolio_holdout"],
+  const createLabels = {
+    tier: "Tier",
+    hypothesis: "Hypothesis",
+    partition: "Partition",
+    "data-version": "Data version",
+    config: "Config id",
+    criteria: "Criteria id",
+    "green-criteria": "Green criteria (JSON)",
+    "code-commit": "Code commit",
+    baseline: "Baseline",
+    seed: "Seed",
+    analytics: "Analytics",
   };
-  const tiers: ImprovementTier[] = ["model", "strategy", "portfolio"];
-  const decisions: ImprovementDecision[] = [
-    "accepted",
-    "rejected",
-    "no-edge",
-    "invalidated",
-    "new-hypothesis",
-  ];
+
+  const summaryLabels: Labels = {
+    improvement_id: "Improvement",
+    tier: "Tier",
+    state: "State",
+    decision: "Decision",
+    created_at: "Created",
+    submitted_at: "Submitted",
+    decided_at: "Decided",
+    archived_at: "Archived",
+    allowed_actions: "Allowed actions",
+  };
+
+  const detailLabels: Labels = {
+    improvement_id: "Improvement",
+    tier: "Tier",
+    state: "State",
+    decision: "Decision",
+    decision_note: "Decision note",
+    manifest: "Manifest",
+    "manifest.schema": "Schema",
+    "manifest.improvement_id": "Manifest improvement",
+    "manifest.tier": "Manifest tier",
+    "manifest.hypothesis": "Hypothesis",
+    "manifest.created_utc": "Manifest created",
+    "manifest.changed": "Changed",
+    "manifest.frozen": "Frozen",
+    "manifest.partition": "Partition",
+    "manifest.data_version": "Data version",
+    "manifest.config_id": "Config id",
+    "manifest.criteria_id": "Criteria id",
+    "manifest.green_criteria": "Green criteria",
+    "manifest.holdout_access": "Holdout access",
+    "manifest.baseline": "Baseline",
+    "manifest.code_commit": "Code commit",
+    "manifest.seed": "Seed",
+    "manifest.command": "Command",
+    "manifest.analytics": "Analytics",
+    pipeline_run_id: "Pipeline run",
+    canonical_digest: "Canonical digest",
+    created_at: "Created",
+    submitted_at: "Submitted",
+    decided_at: "Decided",
+    allowed_actions: "Allowed actions",
+  };
+
+  const comparisonLabels: Labels = {
+    improvement_id: "Improvement",
+    tier: "Tier",
+    candidate_run_id: "Candidate run",
+    baseline_id: "Baseline id",
+    candidate_digest: "Candidate digest",
+    baseline_digest: "Baseline digest",
+    rows: "Metric rows",
+    note: "Note",
+  };
+
+  const baselineLabels: Labels = {
+    baseline_id: "Baseline",
+    tier: "Tier",
+    run_id: "Run",
+    improvement_id: "Improvement",
+    accepted_by: "Accepted by",
+    accepted_on: "Accepted on",
+    scope: "Scope",
+    supersedes: "Supersedes",
+    created_at: "Created",
+  };
+
+  const invalidationLabels: Labels = {
+    invalidation_id: "Invalidation",
+    date: "Date",
+    commit: "Commit",
+    removed: "Removed",
+    reason: "Reason",
+    superseded_by: "Superseded by",
+    created_at: "Created",
+  };
+
+  const dateFormatters: Formatters = {
+    created_at: (value) => utc(String(value)),
+    submitted_at: (value) => utc(String(value)),
+    decided_at: (value) => utc(String(value)),
+    "manifest.created_utc": (value) => utc(String(value)),
+    "manifest.green_criteria": (value) => JSON.stringify(value),
+    "manifest.frozen": (value) =>
+      Array.isArray(value) ? value.join(", ") : String(value),
+  };
 
   onMount(() => {
     // The profile scope also resets and reloads this store. Its generation
@@ -74,9 +178,21 @@
     return () => reset();
   });
 
-  function parsedGreenCriteria(): Record<string, unknown> | null {
+  function utc(value: string): string {
+    return value.replace("T", " ").replace(".000Z", "Z");
+  }
+
+  function applyFilters(): void {
+    void load({
+      ...(tierFilter === "" ? {} : { tier: tierFilter }),
+      ...(stateFilter === "" ? {} : { state: stateFilter }),
+      limit: listLimit,
+    });
+  }
+
+  function parsedGreenCriteria(raw: string): Record<string, unknown> | null {
     try {
-      const value = JSON.parse(greenCriteria) as unknown;
+      const value = JSON.parse(raw) as unknown;
       return value !== null && typeof value === "object" && !Array.isArray(value)
         ? (value as Record<string, unknown>)
         : null;
@@ -85,55 +201,93 @@
     }
   }
 
-  function draft(): CreateImprovement | null {
-    const criteria = parsedGreenCriteria();
-    if (criteria === null) {
-      return null;
-    }
-    return {
-      tier,
-      hypothesis,
-      partition,
-      data_version: dataVersion,
-      config_id: configId,
-      criteria_id: criteriaId.trim() === "" ? null : criteriaId.trim(),
-      green_criteria: criteria,
-      baseline: baseline.trim() === "" ? null : baseline.trim(),
-      code_commit: codeCommit,
-      seed,
-      analytics,
-    };
-  }
-
-  const validDraft = $derived.by(() => {
-    const value = draft();
-    return value !== null && canCreate(value);
-  });
-
-  async function createRun(event: SubmitEvent) {
-    event.preventDefault();
-    const value = draft();
-    if (value === null || !canCreate(value)) {
+  async function createImprovement(payload: FormPayload): Promise<void> {
+    const options = payload.options;
+    const greenCriteria = parsedGreenCriteria(
+      String(options["green-criteria"] ?? ""),
+    );
+    if (greenCriteria === null) {
+      formError = "Green criteria must be a JSON object.";
       return;
     }
-    const created = await create(value);
-    if (created) {
-      hypothesis = "";
-      dataVersion = "";
-      configId = "";
-      criteriaId = "";
-      baseline = "";
-      codeCommit = "";
+    const input: CreateImprovement = {
+      tier: String(options.tier ?? "") as ImprovementTier,
+      hypothesis: String(options.hypothesis ?? "").trim(),
+      partition: String(options.partition ?? "") as ImprovementPartition,
+      data_version: String(options["data-version"] ?? "").trim(),
+      config_id: String(options.config ?? "").trim(),
+      criteria_id:
+        String(options.criteria ?? "").trim() === ""
+          ? null
+          : String(options.criteria).trim(),
+      green_criteria: greenCriteria,
+      baseline:
+        String(options.baseline ?? "").trim() === ""
+          ? null
+          : String(options.baseline).trim(),
+      code_commit: String(options["code-commit"] ?? "").trim(),
+      seed: Number(options.seed),
+      analytics:
+        typeof options.analytics === "boolean" ? options.analytics : null,
+    };
+    if (!canCreate(input)) {
+      formError =
+        "A hypothesis, data version, config, code commit, non-negative seed, green criteria, and (for strategy or portfolio) criteria id are required.";
+      return;
+    }
+    formError = null;
+    if (await create(input)) {
+      createValues = {
+        tier: input.tier,
+        partition: input.partition,
+        seed: "0",
+        analytics: true,
+      };
+      createReset += 1;
     }
   }
 
-  function open(id: string) {
+  function open(id: string): void {
     void select(id);
   }
 
-  function chooseTier(next: ImprovementTier) {
-    tier = next;
-    partition = partitions[next][0]!;
+  async function decideSelected(): Promise<void> {
+    if (view.detail === null) {
+      return;
+    }
+    const decision = String(decideValues.decision ?? "") as ImprovementDecision;
+    const note = String(decideValues.note ?? "");
+    if (note.trim() === "") {
+      decideError = "A non-empty decision note is required.";
+      return;
+    }
+    decideError = null;
+    if (await decide(view.detail.improvement_id, decision, note)) {
+      decideValues = { decision: "rejected", note: "" };
+      decideReset += 1;
+    }
+  }
+
+  async function compareSelected(): Promise<void> {
+    if (view.detail === null) {
+      return;
+    }
+    await compare(
+      view.detail.improvement_id,
+      compareBaseline.trim() === "" ? undefined : compareBaseline.trim(),
+    );
+  }
+
+  async function archiveSelected(): Promise<void> {
+    if (selectedSummary !== null) {
+      await archive(selectedSummary.improvement_id);
+    }
+  }
+
+  async function eraseSelected(): Promise<void> {
+    if (selectedSummary !== null) {
+      await erase(selectedSummary.improvement_id);
+    }
   }
 </script>
 
@@ -168,71 +322,22 @@
   </p>
 
   <div class="grid">
-    <form data-testid="research-create" onsubmit={createRun}>
+    <div class="card" data-testid="research-create">
       <h3>Create pre-registration</h3>
-      <label>
-        Tier
-        <select bind:value={tier} onchange={() => chooseTier(tier)}>
-          {#each tiers as item (item)}
-            <option value={item}>{item}</option>
-          {/each}
-        </select>
-      </label>
-      <label>
-        Hypothesis
-        <textarea bind:value={hypothesis} rows="3" placeholder="One falsifiable sentence"></textarea>
-      </label>
-      <label>
-        Partition
-        <select bind:value={partition}>
-          {#each partitions[tier] as item (item)}
-            <option value={item}>{item}</option>
-          {/each}
-        </select>
-      </label>
-      <label>
-        Data version
-        <input bind:value={dataVersion} placeholder="sha256:…" />
-      </label>
-      <label>
-        Config id
-        <input bind:value={configId} placeholder="cfg_…" />
-      </label>
-      <label>
-        Criteria id (required for strategy/portfolio)
-        <input
-          bind:value={criteriaId}
-          placeholder="criteria_…"
-          required={tier !== "model"}
-          aria-required={tier !== "model"}
-        />
-      </label>
-      <label>
-        Green criteria
-        <textarea bind:value={greenCriteria} rows="3"></textarea>
-      </label>
-      <label>
-        Baseline
-        <input bind:value={baseline} placeholder="optional" />
-      </label>
-      <label>
-        Code commit
-        <input bind:value={codeCommit} placeholder="commit" />
-      </label>
-      <div class="row">
-        <label>
-          Seed
-          <input bind:value={seed} type="number" min="0" step="1" />
-        </label>
-        <label class="check">
-          <input bind:checked={analytics} type="checkbox" />
-          Analytics
-        </label>
-      </div>
-      <button type="submit" disabled={!validDraft || view.creating}>
-        {view.creating ? "Creating…" : "Create pre-registration"}
-      </button>
-    </form>
+      <OptionForm
+        command={createSpec}
+        bind:value={createValues}
+        labels={createLabels}
+        placeholders={{ hypothesis: "One falsifiable sentence" }}
+        submitLabel={view.creating ? "Creating…" : "Create pre-registration"}
+        disabled={view.creating}
+        resetKey={createReset}
+        onSubmit={(payload) => void createImprovement(payload)}
+      />
+      {#if formError}
+        <p class="error" role="alert">{formError}</p>
+      {/if}
+    </div>
 
     <div class="list">
       <h3>Improvement runs</h3>
@@ -241,16 +346,14 @@
           <span class="muted small">Tier</span>
           <select bind:value={tierFilter} onchange={applyFilters} aria-label="Research tier filter">
             <option value="">all</option>
-            {#each tiers as item (item)}<option value={item}>{item}</option>{/each}
+            {#each tierValues as item (item)}<option value={item}>{item}</option>{/each}
           </select>
         </label>
         <label>
           <span class="muted small">State</span>
           <select bind:value={stateFilter} onchange={applyFilters} aria-label="Research state filter">
             <option value="">all</option>
-            <option value="created">created</option>
-            <option value="submitted">submitted</option>
-            <option value="decided">decided</option>
+            {#each stateValues as item (item)}<option value={item}>{item}</option>{/each}
           </select>
         </label>
         <label>
@@ -268,36 +371,21 @@
           />
         </label>
       </div>
-      <table data-testid="research-table">
-        <thead>
-          <tr>
-            <th>improvement_id</th>
-            <th>tier</th>
-            <th>state</th>
-            <th>decision</th>
-            <th>created</th>
-            <th>submitted</th>
-            <th>decided</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each view.items as item (item.improvement_id)}
-            <tr>
-              <td class="mono">{item.improvement_id}</td>
-              <td>{item.tier}</td>
-              <td>{item.state}</td>
-              <td>{item.decision ?? "—"}</td>
-              <td class="mono">{item.created_at}</td>
-              <td class="mono">{item.submitted_at ?? "—"}</td>
-              <td class="mono">{item.decided_at ?? "—"}</td>
-              <td><button class="ghost" onclick={() => open(item.improvement_id)}>Open</button></td>
-            </tr>
-          {:else}
-            <tr><td colspan="8" class="muted">No improvement runs.</td></tr>
-          {/each}
-        </tbody>
-      </table>
+      <div class="table-scroll" data-testid="research-table">
+        <RecordTable
+          view={VIEWS.ImprovementRunSummary}
+          rows={view.items}
+          labels={summaryLabels}
+          formatters={dateFormatters}
+          rowKey={(row) => (row as ImprovementRunSummary).improvement_id}
+        >
+          {#snippet actions(row)}
+            {@const item = row as ImprovementRunSummary}
+            <button class="ghost" onclick={() => open(item.improvement_id)}>Open</button>
+          {/snippet}
+        </RecordTable>
+      </div>
+      <RawJson value={view.items} label="Raw improvement-run rows" />
     </div>
   </div>
 
@@ -308,97 +396,71 @@
           <h3>{view.detail.improvement_id}</h3>
           <p class="muted">{view.detail.manifest.hypothesis}</p>
         </div>
-        <button
-          data-testid="research-submit"
-          disabled={view.detail.state !== "created" || view.submitting}
-          onclick={() => void submit(view.detail!.improvement_id)}
-        >
-          {view.submitting ? "Submitting…" : "Submit pipeline run"}
-        </button>
+        <div class="row">
+          <span data-testid="research-submit">
+            <ActionButton
+              record={view.detail}
+              action="submit"
+              label={view.submitting ? "Submitting…" : "Submit pipeline run"}
+              onAction={() => void submit(view.detail!.improvement_id)}
+              disabled={view.submitting}
+            />
+          </span>
+          {#if selectedSummary}
+            <ActionButton
+              record={selectedSummary}
+              action="archive"
+              label={view.archiving ? "Archiving…" : "Archive"}
+              testId="research-archive"
+              onAction={() => void archiveSelected()}
+              disabled={view.archiving || view.erasing}
+            />
+            <ActionButton
+              record={selectedSummary}
+              action="erase"
+              label={view.erasing ? "Erasing…" : "Erase"}
+              testId="research-erase"
+              onAction={() => void eraseSelected()}
+              disabled={view.archiving || view.erasing}
+            />
+          {/if}
+        </div>
       </header>
-      <dl>
-        <dt>state</dt><dd>{view.detail.state}</dd>
-        <dt>decision</dt><dd>{view.detail.decision ?? "—"}</dd>
-        <dt>pipeline_run_id</dt><dd class="mono">{view.detail.pipeline_run_id ?? "—"}</dd>
-        <dt>canonical_digest</dt><dd class="mono">{view.detail.canonical_digest ?? "—"}</dd>
-        <dt>created_at</dt><dd>{view.detail.created_at}</dd>
-        <dt>submitted_at</dt><dd>{view.detail.submitted_at ?? "—"}</dd>
-        <dt>decided_at</dt><dd>{view.detail.decided_at ?? "—"}</dd>
-        <dt>partition</dt><dd>{view.detail.manifest.partition}</dd>
-        <dt>changed</dt><dd>{view.detail.manifest.changed}</dd>
-        <dt>frozen</dt><dd>{view.detail.manifest.frozen.join(", ")}</dd>
-        <dt>data_version</dt><dd class="mono">{view.detail.manifest.data_version}</dd>
-        <dt>config_id</dt><dd>{view.detail.manifest.config_id}</dd>
-        <dt>criteria_id</dt><dd>{view.detail.manifest.criteria_id ?? "—"}</dd>
-        <dt>baseline</dt><dd>{view.detail.manifest.baseline ?? "—"}</dd>
-        <dt>green_criteria</dt>
-        <dd><pre class="mono wrap">{JSON.stringify(view.detail.manifest.green_criteria, null, 2)}</pre></dd>
-        <dt>seed</dt><dd>{view.detail.manifest.seed}</dd>
-        <dt>analytics</dt><dd>{view.detail.manifest.analytics ?? "—"}</dd>
-        <dt>holdout_access</dt><dd>{view.detail.manifest.holdout_access}</dd>
-        <dt>command</dt><dd class="mono">{view.detail.manifest.command ?? "—"}</dd>
-        <dt>decision_note</dt><dd>{view.detail.decision_note ?? "—"}</dd>
-      </dl>
+
+      <div data-testid="research-detail-fields">
+        <RecordDetail
+          view={VIEWS.ImprovementRunDetail}
+          value={view.detail}
+          labels={detailLabels}
+          formatters={dateFormatters}
+        />
+      </div>
+      <RawJson value={view.detail} label="Raw improvement run" testId="research-raw" />
 
       <div class="row">
         <label>
           Baseline override
           <input bind:value={compareBaseline} placeholder="optional baseline id" aria-label="Comparison baseline" />
         </label>
-        <button
-          class="ghost"
-          onclick={() => void compare(view.detail!.improvement_id, compareBaseline.trim() === "" ? undefined : compareBaseline.trim())}
-        >
-          Compare with baseline
-        </button>
+        <ActionButton
+          record={view.detail}
+          action="compare"
+          label="Compare with baseline"
+          testId="research-compare-action"
+          onAction={() => void compareSelected()}
+        />
       </div>
       {#if view.comparison}
-        <dl class="compare-meta" data-testid="research-compare-meta">
-          <dt>candidate_run_id</dt>
-          <dd
-            class="mono"
-            data-field="candidate_run_id"
-            data-value={JSON.stringify(view.comparison.candidate_run_id)}
-          >{view.comparison.candidate_run_id}</dd>
-          <dt>baseline_id</dt>
-          <dd
-            class="mono"
-            data-field="baseline_id"
-            data-value={JSON.stringify(view.comparison.baseline_id)}
-          >{view.comparison.baseline_id ?? "—"}</dd>
-          <dt>candidate_digest</dt>
-          <dd
-            class="mono"
-            data-field="candidate_digest"
-            data-value={JSON.stringify(view.comparison.candidate_digest)}
-          >{view.comparison.candidate_digest ?? "—"}</dd>
-          <dt>baseline_digest</dt>
-          <dd
-            class="mono"
-            data-field="baseline_digest"
-            data-value={JSON.stringify(view.comparison.baseline_digest)}
-          >{view.comparison.baseline_digest ?? "—"}</dd>
-        </dl>
-      {/if}
-      <table data-testid="research-compare">
-        <thead>
-          <tr><th>metric</th><th>candidate</th><th>baseline</th><th>delta</th></tr>
-        </thead>
-        <tbody>
-          {#each view.comparison?.rows ?? [] as row (row.metric)}
-            <tr>
-              <td>{row.metric}</td>
-              <td>{row.candidate ?? "—"}</td>
-              <td>{row.baseline ?? "—"}</td>
-              <td>{row.delta ?? "—"}</td>
-            </tr>
-          {:else}
-            <tr><td colspan="4" class="muted">No comparison loaded.</td></tr>
-          {/each}
-        </tbody>
-      </table>
-      {#if view.comparison?.note}
-        <p class="muted">{view.comparison.note}</p>
+        <div data-testid="research-compare">
+          <div data-testid="research-compare-meta">
+            <RecordDetail
+              view={VIEWS.ImprovementComparison}
+              value={view.comparison}
+              labels={comparisonLabels}
+            />
+          </div>
+          <RawJson value={view.comparison} label="Raw comparison" />
+        </div>
       {/if}
 
       <div data-testid="research-decide" class="decision">
@@ -407,24 +469,27 @@
           This is an explicit human action. It is never submitted or accepted
           automatically.
         </p>
-        <label>
-          Decision
-          <select bind:value={decision}>
-            {#each decisions as item (item)}
-              <option value={item}>{item}</option>
-            {/each}
-          </select>
-        </label>
-        <label>
-          Note
-          <input bind:value={note} placeholder="required by the server" />
-        </label>
-        <button
-          disabled={view.deciding || note.trim() === ""}
-          onclick={() => void decide(view.detail!.improvement_id, decision, note)}
-        >
-          {view.deciding ? "Recording…" : "Record decision"}
-        </button>
+        <OptionForm
+          command={decideSpec}
+          only={["decision", "note"]}
+          bind:value={decideValues}
+          labels={{ decision: "Decision", note: "Note" }}
+          placeholders={{ note: "required by the server" }}
+          submitLabel={null}
+          disabled={view.deciding}
+          resetKey={decideReset}
+        />
+        {#if decideError}
+          <p class="error" role="alert">{decideError}</p>
+        {/if}
+        <ActionButton
+          record={view.detail}
+          action="decide"
+          label={view.deciding ? "Recording…" : "Record decision"}
+          testId="research-decide-submit"
+          onAction={() => void decideSelected()}
+          disabled={view.deciding}
+        />
       </div>
     </article>
   {/if}
@@ -432,37 +497,27 @@
   <div class="grid">
     <section>
       <h3>Accepted baselines</h3>
-      <table data-testid="baseline-table">
-        <thead>
-          <tr><th>baseline_id</th><th>tier</th><th>accepted_on</th><th>accepted_by</th><th>run</th><th>improvement</th><th>scope</th><th>supersedes</th><th></th></tr>
-        </thead>
-        <tbody>
-          {#each view.baselines as row (row.baseline_id)}
-            <tr>
-              <td class="mono">{row.baseline_id}</td>
-              <td>{row.tier}</td>
-              <td>{row.accepted_on}</td>
-              <td>{row.accepted_by}</td>
-              <td class="mono">{row.run_id ?? "—"}</td>
-              <td class="mono">{row.improvement_id ?? "—"}</td>
-              <td>{row.scope}</td>
-              <td class="mono">{row.supersedes ?? "—"}</td>
-              <td>
-                <button class="ghost" onclick={() => { baselineTier = row.tier; void showBaseline(row.tier); }}>
-                  Show {row.tier}
-                </button>
-              </td>
-            </tr>
-          {:else}
-            <tr><td colspan="9" class="muted">No accepted baselines.</td></tr>
-          {/each}
-        </tbody>
-      </table>
+      <div class="table-scroll" data-testid="baseline-table">
+        <RecordTable
+          view={VIEWS.BaselineRecord}
+          rows={view.baselines}
+          labels={baselineLabels}
+          formatters={dateFormatters}
+          rowKey={(row) => (row as { baseline_id: string }).baseline_id}
+        >
+          {#snippet actions(row)}
+            {@const item = row as { tier: ImprovementTier }}
+            <button class="ghost" onclick={() => { baselineTier = item.tier; void showBaseline(item.tier); }}>
+              Show {item.tier}
+            </button>
+          {/snippet}
+        </RecordTable>
+      </div>
       <div class="row">
         <label>
           Baseline tier
           <select bind:value={baselineTier}>
-            {#each tiers as item (item)}
+            {#each tierValues as item (item)}
               <option value={item}>{item}</option>
             {/each}
           </select>
@@ -471,30 +526,29 @@
       </div>
       {#if view.baseline}
         <div data-testid="baseline-detail" class="card small">
-          <strong>{view.baseline.baseline_id}</strong>
-          <p>{view.baseline.scope}</p>
-          <p class="muted">
-            {view.baseline.accepted_by} · {view.baseline.accepted_on} · run
-            {view.baseline.run_id ?? "—"}
-          </p>
+          <RecordDetail
+            view={VIEWS.BaselineRecord}
+            value={view.baseline}
+            labels={baselineLabels}
+            formatters={dateFormatters}
+          />
+          <RawJson value={view.baseline} label="Raw baseline" />
         </div>
       {/if}
     </section>
 
     <section>
       <h3>Invalidation tombstones</h3>
-      <ul data-testid="invalidation-list" class="invalidation">
-        {#each view.invalidations as row (row.invalidation_id)}
-          <li>
-            <strong>{row.invalidation_id}</strong>
-            <div class="muted">{row.date} · {row.removed}</div>
-            <div>{row.reason}</div>
-            <div class="mono small">commit {row.commit} · superseded by {row.superseded_by ?? "—"}</div>
-          </li>
-        {:else}
-          <li class="muted">No invalidation tombstones.</li>
-        {/each}
-      </ul>
+      <div class="table-scroll" data-testid="invalidation-list">
+        <RecordTable
+          view={VIEWS.InvalidationRecord}
+          rows={view.invalidations}
+          labels={invalidationLabels}
+          formatters={dateFormatters}
+          rowKey={(row) => (row as { invalidation_id: string }).invalidation_id}
+        />
+      </div>
+      <RawJson value={view.invalidations} label="Raw invalidation rows" />
     </section>
   </div>
 </section>
@@ -505,28 +559,21 @@
   h2, h3, h4 { margin: 0; }
   .grid { display: grid; grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr); gap: 1rem; }
   .grid > section { min-width: 0; }
-  table { table-layout: fixed; }
   .row { display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; }
   .card.small { margin-top: 0.75rem; }
-  form, .list, section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; }
+  .card { display: grid; gap: 0.75rem; }
+  .list, section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; }
+  .list { display: grid; gap: 0.6rem; }
   label { display: grid; gap: 0.25rem; margin-bottom: 0.6rem; color: var(--muted); font-size: 0.9rem; }
-  label.check { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0; }
-  input, select, textarea { background: #0d1219; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.55rem; font: inherit; }
-  textarea { resize: vertical; }
-  pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 0.4rem; vertical-align: top; }
-  dt { color: var(--muted); font-size: 0.85rem; }
-  dd { margin: 0 0 0.35rem; }
-  dl { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 0.1rem 0.75rem; }
+  input, select { background: #0d1219; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.55rem; font: inherit; }
   .mono { font-family: ui-monospace, SFMono-Regular, monospace; overflow-wrap: anywhere; }
   .muted { color: var(--muted); }
   .error { color: #ff8a80; }
   .rule { margin: 0; padding: 0.6rem 0.8rem; background: #0d1219; border-left: 3px solid var(--accent); border-radius: 6px; }
-  .decision { margin-top: 0.75rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
-  .invalidation { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-  .invalidation li { border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; }
+  .decision { margin-top: 0.75rem; border-top: 1px solid var(--line); padding-top: 0.75rem; display: grid; gap: 0.5rem; }
   .ghost { background: transparent; border-color: var(--line); }
+  .table-scroll { overflow-x: auto; min-width: 0; }
+  .list { min-width: 0; overflow-x: auto; }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
 </style>

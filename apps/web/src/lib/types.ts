@@ -23,6 +23,8 @@ export interface VersionInfo {
   api: string;
   image_digest: Digest | null;
   contracts: [string, string][];
+  /** The generated client-contract hash; absent from an older gateway. */
+  client_contract?: string;
 }
 
 /** One completed startup retention cleanup. */
@@ -49,6 +51,8 @@ export interface DatasetSummary {
   last_bar: number;
   bytes: number;
   archived_at?: string;
+  /** The server-owned actions this record allows. */
+  allowed_actions?: string[];
 }
 
 /** One row skipped by a tolerant ingest. */
@@ -98,6 +102,8 @@ export interface RunSummary {
   submitted_at: string;
   elapsed_ms: number | null;
   archived_at?: string;
+  /** The server-owned actions this record allows. */
+  allowed_actions?: string[];
 }
 
 /** Where a configuration came from. */
@@ -271,6 +277,8 @@ export interface StageRunSummary {
   submitted_at: string;
   artifact_id: Digest | null;
   evidence: false;
+  /** The server-owned actions this record allows. */
+  allowed_actions?: string[];
 }
 
 /** One diagnostic stage in detail. */
