@@ -12,6 +12,7 @@
     "config upload",
     "run submit",
     "run status",
+    "run watch",
     "run report",
     "run trades",
     "run equity",

@@ -42,6 +42,7 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "config.upload": { command: "config.upload", section: "configs", component: "ConfigsPanel.svelte", control: "Config upload", testId: "config-upload" },
   "run.submit": { command: "run.submit", section: "configs", component: "ConfigsPanel.svelte", control: "Submit action", testId: "run-submit" },
   "run.status": { command: "run.status", section: "runs", component: "RunDetail.svelte", control: "Run detail view", testId: "run-status" },
+  "run.watch": { command: "run.watch", section: "runs", component: "RunTimeline.svelte", control: "Stage timeline", testId: "run-timeline" },
   "run.report": { command: "run.report", section: "runs", component: "RunReport.svelte", control: "Run report", testId: "run-report" },
   "run.trades": { command: "run.trades", section: "runs", component: "RunTrades.svelte", control: "Run trades", testId: "run-trades" },
   "run.equity": { command: "run.equity", section: "runs", component: "RunEquity.svelte", control: "Run equity", testId: "run-equity" },

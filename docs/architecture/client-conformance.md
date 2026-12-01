@@ -6,7 +6,7 @@
 - Contract: [`contracts/client-surface.json`](../../contracts/client-surface.json)
 
 The contract is the matrix. This page names the evidence that proves both
-clients cover it; it does not restate the 76 commands, options, fields, errors,
+clients cover it; it does not restate the 77 commands, options, fields, errors,
 or actions.
 
 ## Coverage
@@ -14,7 +14,7 @@ or actions.
 | Layer | Evidence |
 |---|---|
 | Command set, usage, output, notes | `qr-governance contract check`; `crates/quantrule-shell/src/command/generated.rs`; `apps/web/src/lib/generated/contract.ts` |
-| Shell parser and help | `cargo test -p quantrule-shell`; `crates/quantrule-shell/tests/client_parity.rs`; `help all` is 76 commands |
+| Shell parser and help | `cargo test -p quantrule-shell`; `crates/quantrule-shell/tests/client_parity.rs`; `help all` is 77 commands |
 | Browser screen binding | `apps/web/src/lib/screens.ts` is `Record<CommandId, ScreenBinding>`; `contractBinding.test.ts` proves every command id, section, component, and test id matches the generated `browser` block |
 | Forms and options | `optionForm.test.ts`; `conformance.test.ts` loops every command and positional/option, including positional enum values |
 | Record fields | `recordView.test.ts`; `conformance.test.ts` loops all 78 `ViewSpec` entries and every scalar, nested, and array field path through `detailRows`/`tableCells` |

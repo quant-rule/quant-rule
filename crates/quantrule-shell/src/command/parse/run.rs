@@ -2,7 +2,7 @@
 
 use quantrule_api::RunState;
 
-use super::{pair, parse_limit, parse_options, single, usage};
+use super::{pair, parse_limit, parse_options, parse_u64, single, usage};
 use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
@@ -32,6 +32,42 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
             let line = usage("run status");
             let usage = line.as_str();
             single(rest, usage).map(|run_id| Command::RunStatus { run_id })
+        }
+        "watch" => {
+            let line = usage("run watch");
+            let usage = line.as_str();
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("run watch"),
+                generated::flag_names("run watch"),
+            )?;
+            options.expect_positionals(1, usage)?;
+            let interval = options
+                .value("interval")
+                .map(|value| parse_u64(value, "--interval", usage))
+                .transpose()?
+                .unwrap_or(2);
+            let timeout = options
+                .value("timeout")
+                .map(|value| parse_u64(value, "--timeout", usage))
+                .transpose()?
+                .unwrap_or(300);
+            if !(1..=60).contains(&interval) {
+                return Err(ParseError::Usage(format!(
+                    "--interval must be between 1 and 60 seconds\n{usage}"
+                )));
+            }
+            if !(1..=3600).contains(&timeout) {
+                return Err(ParseError::Usage(format!(
+                    "--timeout must be between 1 and 3600 seconds\n{usage}"
+                )));
+            }
+            Ok(Command::RunWatch {
+                run_id: options.positional(0, "the run_id", usage)?.to_owned(),
+                interval,
+                timeout,
+            })
         }
         "report" => {
             let line = usage("run report");

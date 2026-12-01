@@ -139,6 +139,15 @@ pub(crate) enum Command {
         /// The run id.
         run_id: String,
     },
+    /// Watch one run until it is terminal.
+    RunWatch {
+        /// The run id.
+        run_id: String,
+        /// Seconds between polls.
+        interval: u64,
+        /// Seconds before the client gives up.
+        timeout: u64,
+    },
     /// Read one run's published portfolio report.
     RunReport {
         /// The run id.

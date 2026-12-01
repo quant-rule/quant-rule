@@ -11,6 +11,7 @@
   import RunTradesView from "./RunTrades.svelte";
   import RunEquityView from "./RunEquity.svelte";
   import RunCompareView from "./RunCompare.svelte";
+  import RunTimeline from "./RunTimeline.svelte";
   import RecordDetail from "./RecordDetail.svelte";
   import type { Formatters, Labels } from "./recordView";
   import { bytes, elapsed, shortId } from "./runs";
@@ -274,6 +275,8 @@
       labels={detailLabels}
       formatters={detailFormatters}
     />
+
+    <RunTimeline status={detail.status} stages={detail.stages} />
 
     {#if detail.model_artifact_id != null}
       <div class="row">

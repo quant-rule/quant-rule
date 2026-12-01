@@ -78,6 +78,7 @@ quantrule config inspect <config_id>
 quantrule config upload ./config-bundle --name my-config
 quantrule run submit <data_version> <config_id>
 quantrule run status <run_id>
+quantrule run watch <run_id>
 quantrule run report <run_id>
 quantrule run trades <run_id>
 quantrule run equity <run_id>
@@ -86,7 +87,8 @@ quantrule run fetch <run_id> ./bundle
 quantrule verify <run_id>
 ```
 
-`run submit` returns immediately. `run status` reads the server state; closing
+`run submit` returns immediately. `run status` reads the server state; `run watch`
+polls until the run is terminal and prints only observed stage transitions.
 the shell does not stop the run. `run fetch` writes the artifact set and checks
 each file against the record's size and SHA-256.
 

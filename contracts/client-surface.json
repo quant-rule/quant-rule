@@ -646,6 +646,81 @@
       }
     },
     {
+      "id": "run.watch",
+      "name": "run watch",
+      "usage": "run watch <run_id> [--interval <seconds>] [--timeout <seconds>]",
+      "summary": "Poll one run until a terminal state and print stage transitions.",
+      "output": "run id, status changes, and stage state/elapsed changes; --json prints one RunDetail snapshot per change",
+      "notes": [
+        "Only observed state changes are printed; the shell invents no percentage.",
+        "The timeout is a client bound; a timed-out watch exits non-zero after printing the last observed state.",
+        "A terminal run returns after the first read."
+      ],
+      "family": "Runs",
+      "options": [
+        {
+          "name": "interval",
+          "kind": "value",
+          "type": "integer",
+          "required": false,
+          "default": "2",
+          "values": [],
+          "min": 1,
+          "max": 60
+        },
+        {
+          "name": "timeout",
+          "kind": "value",
+          "type": "integer",
+          "required": false,
+          "default": "300",
+          "values": [],
+          "min": 1,
+          "max": 3600
+        }
+      ],
+      "positionals": [
+        {
+          "name": "run_id",
+          "type": "digest",
+          "required": true,
+          "values": [],
+          "lookup": "run"
+        }
+      ],
+      "ops": [
+        {
+          "id": "watch",
+          "method": "GET",
+          "path": "/runs/{run_id}",
+          "query": [],
+          "body": [],
+          "local": [
+            "interval",
+            "timeout"
+          ],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "RunDetail",
+      "view": "RunDetail",
+      "actions": [],
+      "errors": [
+        "run.not_found",
+        "profile.not_found",
+        "service.unavailable"
+      ],
+      "browser": {
+        "section": "runs",
+        "control": "Stage timeline",
+        "component": "RunTimeline.svelte",
+        "test_id": "run-timeline"
+      }
+    },
+    {
       "id": "run.report",
       "name": "run report",
       "usage": "run report <run_id>",

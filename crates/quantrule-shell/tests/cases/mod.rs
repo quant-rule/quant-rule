@@ -10,6 +10,7 @@ mod overview;
 mod pack;
 mod profile;
 mod run;
+mod run_watch;
 mod shell;
 mod signal;
 mod simulation;

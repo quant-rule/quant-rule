@@ -395,7 +395,7 @@ fn parse_help(args: &[String]) -> Result<HelpTopic, ParseError> {
     }
 }
 
-fn parse_u64(value: &str, name: &str, usage: &str) -> Result<u64, ParseError> {
+pub(super) fn parse_u64(value: &str, name: &str, usage: &str) -> Result<u64, ParseError> {
     value
         .parse::<u64>()
         .map_err(|_| ParseError::Usage(format!("{name} expects a non-negative integer\n{usage}")))

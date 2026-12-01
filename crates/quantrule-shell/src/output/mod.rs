@@ -99,6 +99,7 @@ mod simulation;
 mod stage;
 mod verify;
 mod version;
+mod watch;
 
 pub(crate) use self::config::{config_detail, config_list, config_record};
 pub(crate) use self::dataset::{dataset_list, dataset_record, dataset_summary};
@@ -126,3 +127,4 @@ pub(crate) use self::stage::{
 };
 pub(crate) use self::verify::digest;
 pub(crate) use self::version::version;
+pub(crate) use self::watch::run_watch_lines;

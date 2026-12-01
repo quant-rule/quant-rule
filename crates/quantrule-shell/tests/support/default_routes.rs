@@ -277,7 +277,14 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
         ("GET", ["runs", id]) if id.starts_with("sha256:9") => {
             Response::error(404, "run.not_found", "run is unknown")
         }
-        ("GET", ["runs", _]) => Response::json(200, &state.run_detail),
+        ("GET", ["runs", _]) => {
+            if state.watch_states.is_empty() {
+                Response::json(200, &state.run_detail)
+            } else {
+                let next = state.watch_states.remove(0);
+                Response::json(200, &next)
+            }
+        }
         ("POST", ["runs", _, "cancel"]) => {
             let mut detail = state.run_detail.clone();
             detail["status"] = json!("cancelled");
