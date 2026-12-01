@@ -12,12 +12,15 @@ help table and every per-command option/flag array in the parser are replaced by
 the generated `COMMANDS`, `command`, `option_names`, and `flag_names` tables.
 The `version` output gains `client_contract`, which #1364 now populates from
 the generated API constant; an unreported hash still prints `none`. Help
-rendering, the glossary and workflow topics, parse behavior, positionals,
+rendering, the glossary and workflow topic content, parse behavior, positionals,
 validation, and usage text are unchanged.
 
-No browser, service, contract, or generator file changed; documentation changes
-are this log and one `CHANGELOG.md` Unreleased bullet. No dependency was added.
-No command name, usage, output, or behavior changed.
+This session changed no browser, service, contract, or generator file.
+Documentation changes are this log and one `CHANGELOG.md` Unreleased bullet. The
+branch also carries two follow-up commits: `baa62ad2` points the governance
+readers at the generated table, and `9826681e` generates the glossary and
+workflow topics. No dependency was added. No command name, usage, output, or
+behavior changed.
 
 ## Verification and evidence
 
@@ -31,12 +34,14 @@ No command name, usage, output, or behavior changed.
   the generated hash, a reported hash, or `none`.
 - `cargo clippy -p quantrule-shell --all-targets -- -D warnings` — clean.
 - `cargo test -p quantrule-governance` — 211 passed, 0 failed.
-- `qr-governance check --all` — `governance check ok`; the readers on `main`
-  (`baa62ad2`) now parse the generated command table, so the shell registry and
+- `qr-governance check --all` — `governance check ok`; the branch's reader fix
+  (`baa62ad2`) now parses the generated command table, so the shell registry and
   the README, contract, and manual checkers share one source.
 - Help parity: extracted name, usage, summary, output, and notes for all 67
   entries from the pre-change `help.rs` and from the generated table; the
-  serialized entries are identical.
+  serialized entries are identical. `help glossary` is byte-identical; the
+  generated workflow topic keeps the same content, with its two-sentence intro
+  now rendered as one paragraph line.
 - `git merge origin/main` (merge commit `0a7c5ec5` at `8e465c36`, no rebase, no
   conflicts) and every command above were rerun on the merged tree with the
   results recorded here.
