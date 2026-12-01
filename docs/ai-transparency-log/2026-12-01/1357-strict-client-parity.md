@@ -45,3 +45,12 @@ At `main` `4718cc64`, clean working tree:
   a Quant Validator record proving the object diff is metadata-only.
 - The model-service oracle is pinned to 1.6.3; the release plan regenerates it and verifies that
   no reading, event, or report value changes.
+
+## Closure verification (2026-12-01)
+
+- The 62-row verification table is Pass with closure evidence CE-01–CE-14.
+- Final local Rust run: `cargo fmt --all -- --check` clean; clippy 0 warnings; workspace tests 0 failed; rustdoc 0 warnings.
+- Final web/conformance run: `bun test` 246 passed; Chromium 88, Firefox 88; `bun run check` 0 errors/0 warnings; build passed. The earlier 199/70 counts in this log are the pre-conformance baseline and are superseded.
+- `qr-governance check --all`: `governance check ok`; contract 67 commands, 78 views, 37 errors.
+- Tag `v1.7.0` at `3345c28b` (object `2d99a0ad`); Release workflow 46577585705 passed; image, SBOM, and CVE evidence is in the release note.
+- Board: #1357 and #1367 are Done with Closed date 2026-12-01; all 26 parity issue/PR items carry a Claim Type. All task worktrees and local/remote branches are removed; the plan-record branch is removed after its merge.
