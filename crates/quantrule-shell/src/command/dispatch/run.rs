@@ -4,7 +4,9 @@ use std::fs;
 use std::io::Write;
 use std::path::Path;
 
-use quantrule_api::{Digest, RunDetail, RunState, RunSummary, SubmitRunRequest, SubmitRunResponse};
+use quantrule_api::{
+    Digest, RunDetail, RunReport, RunState, RunSummary, SubmitRunRequest, SubmitRunResponse,
+};
 use serde_json::json;
 
 use super::path::{safe_segments, with_query};
@@ -57,6 +59,20 @@ pub(super) fn run_status(
     let detail: RunDetail = decode_json!(RunDetail, response, &path);
     output::emit(globals.json, json_view!(&detail), stdout, |writer| {
         output::run_detail(writer, &detail)
+    })
+}
+
+pub(super) fn run_report(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    run_id: &str,
+) -> Result<(), RunError> {
+    let path = format!("/runs/{}/report", encode(run_id));
+    let response = client.get(&path)?;
+    let report: RunReport = decode_json!(RunReport, response, &path);
+    output::emit(globals.json, json_view!(&report), stdout, |writer| {
+        output::run_report(writer, &report)
     })
 }
 

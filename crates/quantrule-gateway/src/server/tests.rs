@@ -22,6 +22,10 @@ fn long_routes_get_the_transfer_deadline() {
         LONG_REQUEST_TIMEOUT
     );
     assert_eq!(
+        proxy_deadline(&Method::GET, "/runs/sha256:abc/report"),
+        REQUEST_TIMEOUT
+    );
+    assert_eq!(
         proxy_deadline(&Method::GET, "/stages/runs/abc/artifacts/results.json"),
         LONG_REQUEST_TIMEOUT
     );

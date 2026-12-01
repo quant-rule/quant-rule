@@ -2,7 +2,7 @@
 
 use std::io::{self, Write};
 
-use quantrule_api::{RunDetail, RunLineage, RunState, RunSummary};
+use quantrule_api::{RunDetail, RunLineage, RunReport, RunState, RunSummary};
 
 use super::stage::stage_status;
 
@@ -17,6 +17,88 @@ pub(crate) fn run_submit(
     writeln!(writer, "status: {}", status.as_str())?;
     writeln!(writer, "created: {created}")
 }
+/// Render a run report over published portfolio metrics.
+pub(crate) fn run_report(writer: &mut dyn Write, report: &RunReport) -> io::Result<()> {
+    writeln!(writer, "run_id: {}", report.run_id)?;
+    writeln!(writer, "status: {}", report.status.as_str())?;
+    writeln!(writer, "data_version: {}", report.data_version)?;
+    writeln!(
+        writer,
+        "config_hash: {}",
+        report
+            .config_hash
+            .as_ref()
+            .map_or_else(|| "unavailable".to_owned(), ToString::to_string)
+    )?;
+    writeln!(
+        writer,
+        "model_artifact_id: {}",
+        report
+            .model_artifact_id
+            .as_ref()
+            .map_or_else(|| String::from("none"), ToString::to_string)
+    )?;
+    writeln!(
+        writer,
+        "digest: {}",
+        report
+            .digest
+            .as_ref()
+            .map_or_else(|| String::from("none"), ToString::to_string)
+    )?;
+    writeln!(writer, "available: {}", report.available)?;
+    writeln!(writer, "note: {}", report.note.as_deref().unwrap_or("none"))?;
+    let Some(metrics) = &report.metrics else {
+        writeln!(writer, "metrics: unavailable")?;
+        return Ok(());
+    };
+    writeln!(writer, "initial_cash: {}", metrics.initial_cash)?;
+    writeln!(writer, "final_equity: {}", metrics.final_equity)?;
+    writeln!(writer, "total_return: {}", metrics.total_return)?;
+    writeln!(writer, "realized_pnl: {}", metrics.realized_pnl)?;
+    writeln!(writer, "unrealized_pnl: {}", metrics.unrealized_pnl)?;
+    writeln!(writer, "gross_pnl: {}", metrics.gross_pnl)?;
+    writeln!(writer, "net_pnl: {}", metrics.net_pnl)?;
+    writeln!(writer, "execution_fees: {}", metrics.execution_fees)?;
+    writeln!(writer, "commission: {}", metrics.commission)?;
+    writeln!(writer, "funding_paid: {}", metrics.funding_paid)?;
+    writeln!(writer, "funding_received: {}", metrics.funding_received)?;
+    writeln!(writer, "max_drawdown: {}", metrics.max_drawdown)?;
+    writeln!(
+        writer,
+        "max_drawdown_duration_bars: {}",
+        metrics.max_drawdown_duration_bars
+    )?;
+    writeln!(writer, "trades: {}", metrics.trades)?;
+    writeln!(writer, "wins: {}", metrics.wins)?;
+    writeln!(writer, "losses: {}", metrics.losses)?;
+    writeln!(writer, "win_rate: {}", option(metrics.win_rate))?;
+    writeln!(writer, "profit_factor: {}", option(metrics.profit_factor))?;
+    writeln!(writer, "average_trade: {}", option(metrics.average_trade))?;
+    writeln!(
+        writer,
+        "average_hold_bars: {}",
+        option(metrics.average_hold_bars)
+    )?;
+    writeln!(writer, "exposure: {}", option(metrics.exposure))?;
+    writeln!(writer, "halted: {}", metrics.halted)?;
+    writeln!(writer, "monthly_returns: {}", metrics.monthly_returns.len())?;
+    for month in &metrics.monthly_returns {
+        writeln!(
+            writer,
+            "monthly {}-{:02}: {}",
+            month.year,
+            month.month,
+            option(month.return_fraction)
+        )?;
+    }
+    Ok(())
+}
+
+fn option(value: Option<f64>) -> String {
+    value.map_or_else(|| String::from("none"), |value| value.to_string())
+}
+
 /// Render a run detail.
 pub(crate) fn run_detail(writer: &mut dyn Write, detail: &RunDetail) -> io::Result<()> {
     writeln!(writer, "run_id: {}", detail.run_id)?;
@@ -149,4 +231,81 @@ pub(crate) fn fetched(
 }
 fn elapsed(value: Option<u64>) -> String {
     value.map_or_else(|| String::from("-"), |value| format!("{value}ms"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use quantrule_api::{Digest, MonthlyReturn, RunId, RunMetrics};
+
+    fn report() -> RunReport {
+        RunReport {
+            run_id: RunId(Digest::sha256(b"run")),
+            status: RunState::Succeeded,
+            data_version: Digest::sha256(b"data"),
+            config_hash: Some(Digest::sha256(b"config")),
+            model_artifact_id: None,
+            digest: Some(Digest::sha256(b"digest")),
+            available: true,
+            note: None,
+            metrics: Some(RunMetrics {
+                initial_cash: 10_000.0,
+                final_equity: 10_200.0,
+                total_return: 0.02,
+                realized_pnl: 200.0,
+                unrealized_pnl: 0.0,
+                gross_pnl: 210.0,
+                net_pnl: 200.0,
+                execution_fees: 5.0,
+                commission: 5.0,
+                funding_paid: 0.0,
+                funding_received: 0.0,
+                max_drawdown: 0.01,
+                max_drawdown_duration_bars: 3,
+                trades: 2,
+                wins: 1,
+                losses: 1,
+                win_rate: Some(0.5),
+                profit_factor: Some(2.0),
+                average_trade: Some(100.0),
+                average_hold_bars: Some(4.0),
+                exposure: None,
+                halted: false,
+                monthly_returns: vec![MonthlyReturn {
+                    year: 2026,
+                    month: 12,
+                    return_fraction: Some(0.02),
+                }],
+            }),
+        }
+    }
+
+    fn text(report: &RunReport) -> String {
+        let mut out = Vec::new();
+        run_report(&mut out, report).expect("render");
+        String::from_utf8(out).expect("utf8")
+    }
+
+    #[test]
+    fn a_report_prints_the_published_metrics_and_months() {
+        let text = text(&report());
+        assert!(text.contains("available: true"));
+        assert!(text.contains("total_return: 0.02"));
+        assert!(text.contains("profit_factor: 2"));
+        assert!(text.contains("monthly 2026-12: 0.02"));
+        assert!(text.contains("exposure: none"));
+    }
+
+    #[test]
+    fn an_unavailable_report_prints_the_note_and_no_metrics() {
+        let mut value = report();
+        value.available = false;
+        value.note = Some("the run is queued".to_owned());
+        value.metrics = None;
+        let text = text(&value);
+        assert!(text.contains("available: false"));
+        assert!(text.contains("note: the run is queued"));
+        assert!(text.contains("metrics: unavailable"));
+        assert!(!text.contains("total_return"));
+    }
 }

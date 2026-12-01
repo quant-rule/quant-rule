@@ -22,6 +22,7 @@ returns 404, and an `/api/*` path never falls back to the client.
 | Configs | `ConfigsPanel.svelte` | Name, origin (repo or uploaded), validity, parser message, optional frozen model artifact, submit, record detail with config id and hash | "No configs on the server." |
 | Runs | `RunsPanel.svelte` | Status, id, config, data version, submitted, duration, cancel | "No runs. Submit one from Configs." |
 | Run detail | `RunDetail.svelte` | Stages, provenance, lineage references, the frozen model artifact input, canonical digest with Verify, artifacts with verified download | Only for a known run |
+| Run report | `RunReport.svelte` | Published portfolio metrics, monthly returns, and an availability note; a succeeded run with `portfolio/metrics.json` is readable without a download | Only for a known run |
 | Packs | `PacksPanel.svelte` | Packs and Signals tabs: pack list/filter/create/validate/freeze/retire/download, signal metadata/create/download, and the v2 create gap | "No packs. Register one above." / "No signals. Create one above." |
 | Research | `ResearchPanel.svelte` | Improvement-run table, v3 create form, detail, submit, comparison, explicit decision, baseline table/detail, and invalidation list | "No improvement runs." |
 | Operations | `OperationsPanel.svelte` | Connection, product, API, health, image digest, active profile, token presence, retention days, last cleanup counts and error, and the run verification form | "Retention status is unavailable." |
@@ -29,7 +30,7 @@ returns 404, and an `/api/*` path never falls back to the client.
 | Simulation | `SimulationRunsPanel.svelte` | `sim_id`, premise, bundle, windows, marked/unmarked, status | "No simulation runs." |
 | Simulation run | `SimulationRunDetail.svelte` | Run state and requests from `simulationRun.svelte.ts`; window navigator, chart, review, and the marks, check, and decision panels | Only for a known run |
 | History | `HistoryPanel.svelte` | Kind tabs, archived filter, archive, and typed-confirmation erase | "No run records." |
-| Help | `HelpPanel.svelte` | The 67 registered commands and the screen that reaches each use case | — |
+| Help | `HelpPanel.svelte` | The 68 registered commands and the screen that reaches each use case | — |
 
 Every screen is owned by one component. The browser and the command shell reach one HTTP contract; the generated contract, the explicit screen binding, and the conformance tests enforce one command source and one browser control per command.
 ## 2. Stores

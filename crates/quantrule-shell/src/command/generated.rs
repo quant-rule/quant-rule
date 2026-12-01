@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:d324b33d40cbb6e2ea2d636bd1ae09a115049f0a73dbbfa1bb089bb4e83ae9d7";
+pub const CONTRACT_HASH: &str = "sha256:239fd2bf8947ec6aa6ccfbb2d80cb7a7906e20d8d4b68eb5b47943a119c3962a";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -526,6 +526,48 @@ pub const COMMANDS: &[CommandSpec] = &[
             component: "RunDetail.svelte",
             control: "Run detail view",
             test_id: "run-status",
+        },
+    },
+    CommandSpec {
+        id: "run.report",
+        name: "run report",
+        usage: "run report <run_id>",
+        summary: "Read one run's published portfolio report.",
+        output: "run identity, availability, note, portfolio metrics, and monthly returns",
+        notes: &["Reads the recorded portfolio/metrics.json; it never recomputes a metric.", "A queued, running, failed, or cancelled run returns available=false and a note.", "A succeeded run without the metrics artifact returns available=false and a note."],
+        family: "Runs",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "run_id",
+                value_type: "digest",
+                required: true,
+                values: &[],
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "report",
+                method: "GET",
+                path: "/runs/{run_id}/report",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "RunReport",
+        view: "RunReport",
+        actions: &[],
+        errors: &["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "runs",
+            component: "RunReport.svelte",
+            control: "Run report",
+            test_id: "run-report",
         },
     },
     CommandSpec {
@@ -3930,6 +3972,7 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "config show" => &[],
         "run submit" => &["model-artifact"],
         "run status" => &[],
+        "run report" => &[],
         "run list" => &["status", "limit"],
         "run fetch" => &[],
         "run cancel" => &[],
@@ -4006,6 +4049,7 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "config show" => &[],
         "run submit" => &[],
         "run status" => &[],
+        "run report" => &[],
         "run list" => &[],
         "run fetch" => &[],
         "run cancel" => &[],

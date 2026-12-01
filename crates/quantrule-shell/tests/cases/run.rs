@@ -2,7 +2,7 @@
 
 use std::fs;
 
-use serde_json::json;
+use serde_json::{Value, json};
 
 use crate::cases::assertions::{assert_success, stdout};
 use crate::support::{Fixture, canonical_digest, data_version, digest, run_id};
@@ -153,4 +153,31 @@ fn run_lineage_prints_the_recorded_reference_set() {
         fixture.last_request().path,
         format!("/runs/{}/lineage", run_id())
     );
+}
+
+#[test]
+fn run_report_prints_the_published_metrics_and_months() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["run", "report", &run_id()]);
+    assert_success(&output);
+    let text = stdout(&output);
+    assert!(text.contains("available: true"), "{text}");
+    assert!(text.contains("total_return: 0.02"), "{text}");
+    assert!(text.contains("profit_factor: 2"), "{text}");
+    assert!(text.contains("monthly 2026-12: 0.02"), "{text}");
+    assert_eq!(
+        fixture.last_request().path,
+        format!("/runs/{}/report", run_id())
+    );
+}
+
+#[test]
+fn run_report_json_prints_the_report_object() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["--json", "run", "report", &run_id()]);
+    assert_success(&output);
+    let value: Value = serde_json::from_str(&stdout(&output)).expect("report JSON");
+    assert_eq!(value["available"], json!(true));
+    assert_eq!(value["metrics"]["total_return"], json!(0.02));
+    assert_eq!(value["metrics"]["monthly_returns"][0]["month"], json!(12));
 }

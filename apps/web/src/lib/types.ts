@@ -166,6 +166,53 @@ export interface RunDetail {
   error: string | null;
 }
 
+/** One monthly return published by the portfolio ledger. */
+export interface MonthlyReturn {
+  year: number;
+  month: number;
+  return_fraction: number | null;
+}
+
+/** The published portfolio metrics a run report presents. */
+export interface RunMetrics {
+  initial_cash: number;
+  final_equity: number;
+  total_return: number;
+  realized_pnl: number;
+  unrealized_pnl: number;
+  gross_pnl: number;
+  net_pnl: number;
+  execution_fees: number;
+  commission: number;
+  funding_paid: number;
+  funding_received: number;
+  max_drawdown: number;
+  max_drawdown_duration_bars: number;
+  trades: number;
+  wins: number;
+  losses: number;
+  win_rate: number | null;
+  profit_factor: number | null;
+  average_trade: number | null;
+  average_hold_bars: number | null;
+  exposure: number | null;
+  halted: boolean;
+  monthly_returns: MonthlyReturn[];
+}
+
+/** One run's report over its published portfolio metrics. */
+export interface RunReport {
+  run_id: Digest;
+  status: RunState;
+  data_version: Digest;
+  config_hash: Digest | null;
+  model_artifact_id: Digest | null;
+  digest: Digest | null;
+  available: boolean;
+  note: string | null;
+  metrics: RunMetrics | null;
+}
+
 /** The role one cited object plays in a run. */
 export type ReferenceKind =
   | "model_artifact"

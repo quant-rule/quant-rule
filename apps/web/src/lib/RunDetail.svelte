@@ -7,6 +7,7 @@
   import { verifyRun } from "./inspect";
   import { fetchRunLineage } from "./lineage";
   import RawJson from "./RawJson.svelte";
+  import RunReportView from "./RunReport.svelte";
   import RecordDetail from "./RecordDetail.svelte";
   import type { Formatters, Labels } from "./recordView";
   import { bytes, elapsed, shortId } from "./runs";
@@ -32,6 +33,8 @@
   } = $props();
 
   const record = $derived(detail as RunDetailRow | null);
+  let tab = $state<"record" | "report">("record");
+  let shownRun: string | null = null;
   let copied = $state(false);
   let copyError = $state<string | null>(null);
   let verifying = $state(false);
@@ -101,6 +104,15 @@
     hash: (value) => shortId(String(value)),
     run_id: (value) => shortId(String(value)),
   };
+
+  // A different run starts on the record view, not on the previous report.
+  $effect(() => {
+    const runId = detail?.run_id ?? null;
+    if (runId !== shownRun) {
+      shownRun = runId;
+      tab = "record";
+    }
+  });
 
   // A run record is the run; its lineage is a separate read. A recorded absence
   // is an empty state, so it must not turn the run into an error.
@@ -219,6 +231,13 @@
     {#if record}
       <span class="mono" title={record.run_id}>{shortId(record.run_id)}</span>
       <span class="badge">{record.status}</span>
+      <button
+        data-testid="run-report-open"
+        aria-pressed={tab === "report"}
+        onclick={() => (tab = tab === "report" ? "record" : "report")}
+      >
+        {tab === "report" ? "Record" : "Report"}
+      </button>
       {#if actionState(record, "cancel") === "enabled"}
         <ActionButton
           record={record}
@@ -235,6 +254,8 @@
     <div class="notice">Loading run…</div>
   {:else if !detail}
     <div class="notice">The run is unavailable.</div>
+  {:else if tab === "report"}
+    <RunReportView runId={detail.run_id} />
   {:else}
     <RecordDetail
       view={VIEWS.RunDetail}

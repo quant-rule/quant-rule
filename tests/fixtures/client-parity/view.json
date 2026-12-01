@@ -9,6 +9,7 @@
     "config show",
     "run submit",
     "run status",
+    "run report",
     "run list",
     "run fetch",
     "run cancel",

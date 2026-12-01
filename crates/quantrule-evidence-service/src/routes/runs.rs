@@ -7,6 +7,8 @@
 //! message instead of losing the run. Artifact bytes are read by the content
 //! key the run recorded; a name never selects a file.
 
+pub(crate) mod report;
+
 use std::sync::Arc;
 
 use axum::extract::rejection::{JsonRejection, QueryRejection};

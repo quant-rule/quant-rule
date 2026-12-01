@@ -24,6 +24,7 @@ pub mod model;
 pub mod operations;
 pub mod pack;
 pub mod profile;
+pub mod report;
 pub mod research;
 pub mod run;
 pub mod sha256;
@@ -64,6 +65,7 @@ pub use pack::{
 pub use profile::{
     CreateProfileRequest, DEFAULT_PROFILE, PROFILE_HEADER, ProfileId, ProfileSummary,
 };
+pub use report::{MonthlyReturn, RunMetrics, RunReport};
 pub use research::{
     ContentReference, PackProvenance, RecordRunLineageRequest, ReferenceKind, RunArtifactReference,
     RunLineage,

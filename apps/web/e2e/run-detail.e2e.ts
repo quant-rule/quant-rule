@@ -60,6 +60,47 @@ function detail(status: string) {
   };
 }
 
+function report(status: string) {
+  const succeeded = status === "succeeded";
+  return {
+    run_id: RUN,
+    status,
+    data_version: DATA,
+    config_hash: CONFIG,
+    model_artifact_id: FROZEN,
+    digest: succeeded ? DIGEST : null,
+    available: succeeded,
+    note: succeeded ? null : `the run is ${status}`,
+    metrics: succeeded
+      ? {
+          initial_cash: 10_000,
+          final_equity: 10_200,
+          total_return: 0.02,
+          realized_pnl: 200,
+          unrealized_pnl: 0,
+          gross_pnl: 210,
+          net_pnl: 200,
+          execution_fees: 5,
+          commission: 5,
+          funding_paid: 0,
+          funding_received: 0,
+          max_drawdown: 0.01,
+          max_drawdown_duration_bars: 3,
+          trades: 2,
+          wins: 1,
+          losses: 1,
+          win_rate: 0.5,
+          profit_factor: 2,
+          average_trade: 100,
+          average_hold_bars: 4,
+          exposure: null,
+          halted: false,
+          monthly_returns: [{ year: 2026, month: 12, return_fraction: 0.02 }],
+        }
+      : null,
+  };
+}
+
 async function shell(route: Route): Promise<boolean> {
   const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
   if (path === "/version") {
@@ -144,6 +185,9 @@ async function mockDetail(
     }
     if (path === `/runs/${RUN}/digest`) {
       return route.fulfill({ json: { run_id: RUN, digest: DIGEST } });
+    }
+    if (path === `/runs/${RUN}/report`) {
+      return route.fulfill({ json: report(status) });
     }
     if (path === `/runs/${RUN}/artifacts/results.json`) {
       return route.fulfill({
@@ -276,4 +320,21 @@ test("opens a run from a direct hash link", async ({ page }) => {
   await page.goto(`/#/runs/${encodeURIComponent(RUN)}`);
   await expect(page.getByRole("heading", { name: "Run detail" })).toBeVisible();
   await expect(page.locator('[data-field="digest"]')).toHaveText(DIGEST);
+});
+
+
+test("renders the published portfolio report without downloading", async ({ page }) => {
+  await openDetail(page, "succeeded");
+  await page.getByTestId("run-report-open").click();
+  await expect(page.getByTestId("run-report")).toBeVisible();
+  await expect(page.locator('[data-field="metrics.total_return"]')).toHaveText("0.020000");
+  await expect(page.locator('[data-field="metrics.profit_factor"]')).toHaveText("2.000000");
+  await expect(page.getByTestId("run-report-monthly")).toContainText("2026-12");
+});
+
+test("a non-succeeded run report is unavailable with a note", async ({ page }) => {
+  await openDetail(page, "running");
+  await page.getByTestId("run-report-open").click();
+  await expect(page.getByTestId("run-report-note")).toContainText("the run is running");
+  await expect(page.getByTestId("run-report-metrics")).toHaveCount(0);
 });

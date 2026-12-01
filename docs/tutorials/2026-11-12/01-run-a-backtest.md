@@ -75,6 +75,7 @@ quantrule dataset list
 quantrule config list
 quantrule run submit <data_version> <config_id>
 quantrule run status <run_id>
+quantrule run report <run_id>
 quantrule run fetch <run_id> ./bundle
 quantrule verify <run_id>
 ```

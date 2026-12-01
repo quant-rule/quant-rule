@@ -1,8 +1,9 @@
 # Execution Plan — Run Report Summary
 
-- Status: **In Progress**
+- Status: **Verified**
 - Proposed: 2026-12-01 (UTC)
 - Approved: 2026-12-01 (UTC); the human approved the Run Report slice and asked to proceed
+- Verified: 2026-12-01 (UTC); every verification row is Pass; implementer self-check
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Requirements & Design](../../workflows/requirements-design.md), [Execution Plan](../../workflows/execution-plan.md)
@@ -24,7 +25,7 @@ This slice makes a succeeded run's published portfolio metrics readable in both 
 | Browser portfolio stage | `PortfolioStagePanel.svelte` parses `portfolio/metrics.json` and the published CSVs for a **diagnostic** stage only |
 | Evidence artifacts | `get_run_artifact` reads the object by the hash the run recorded and verifies size and SHA-256 |
 | Gateway | `/runs/{id}`, `/runs/{id}/cancel`, `/runs/{id}/digest`, `/runs/{id}/lineage`, and `/runs/{id}/artifacts/{*name}` are proxied; `/report` is not |
-| Contract | 67 commands, 78 views, 37 errors; the generated shell table, browser bindings, docs, and conformance gate are current |
+| Contract | Before this slice: 67 commands, 78 views, 37 errors; the generated shell table, browser bindings, docs, and conformance gate are current |
 
 The portfolio artifact already contains every field this slice presents: return, P&L, costs, drawdown, trade counts, win rate, profit factor, average trade, average hold, exposure, halt flag, and monthly returns. The missing piece is a read model and two renderers.
 
@@ -135,25 +136,25 @@ Errors: `run.not_found`, `run.invalid`, `profile.not_found`, `service.unavailabl
 - The contract generator or conformance gate cannot express the view without a new exception; stop and request a decision.
 - A test requires weakening an existing guarantee; stop.
 
-## 11. Verification table
+## Verification table
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| R01 | Contract command | `run report` is declared with a route, response, errors, and browser binding | `contracts/client-surface.json`; `qr-governance contract check` | Present; no duplicate |  | Pending | Architect |  |  |
-| R02 | Contract views | `RunReport`, `RunMetrics`, `MonthlyReturn` resolve and every field is typed | Contract check; conformance | All fields resolve |  | Pending | Architect |  |  |
-| R03 | Generation | Generated Rust, TypeScript, hash, surface, and docs are current | `qr-governance contract generate --write`; second `check` | No stale artifact |  | Pending | Architect |  |  |
-| R04 | API | Report types serialize and deserialize nullable metrics and monthly returns | `cargo test -p quantrule-api` | Pass |  | Pending | Implementation |  |  |
-| R05 | Evidence success | A succeeded run with the metrics artifact returns the published fields | `cargo test -p quantrule-evidence-service` | `available=true`; values match |  | Pending | Implementation |  |  |
-| R06 | Evidence unavailable | A queued/running/failed run and a metrics-less run return a note | Evidence tests | `available=false`; no error |  | Pending | Implementation |  |  |
-| R07 | Evidence integrity | A blob that does not match the run record is refused | Evidence test | `internal`; no fields |  | Pending | Implementation |  |  |
-| R08 | Gateway | `/runs/{id}/report` proxies with the normal deadline | Gateway tests | 200 route; timeout rule |  | Pending | Implementation |  |  |
-| R09 | Shell parser | `run report <id>` parses; a missing id is usage | Shell tests | Same as contract |  | Pending | Test Engineer |  |  |
-| R10 | Shell text | Text prints identity, availability, metrics, monthly returns | Shell test | Same values as JSON |  | Pending | Code Reviewer |  |  |
-| R11 | Shell JSON | `--json` prints the `RunReport` object | Shell test | Contract shape |  | Pending | Code Reviewer |  |  |
-| R12 | Browser binding | Every command still has one screen binding | `bun run check`; conformance | 68/68 |  | Pending | Code Reviewer |  |  |
-| R13 | Browser report | Run detail shows the Report control and the published metrics | Playwright | Same values as shell |  | Pending | Test Engineer |  |  |
-| R14 | Browser unavailable | A non-succeeded run shows the note, not zeros | Playwright | No fabricated metric |  | Pending | Test Engineer |  |  |
-| R15 | Parity fixture | The client parity command list includes `run report` | Shell and browser parity tests | Equal |  | Pending | Test Engineer |  |  |
-| R16 | Governance | `qr-governance check --all` | Command | `governance check ok` |  | Pending | Release Verifier |  |  |
-| R17 | Full gate | `tools/gate.sh` | Command | `gate passed: full` |  | Pending | Release Verifier |  |  |
-| R18 | Docs | README, command surface, manual, client reference, changelog, AI log | Doc review; generated check | Current; no stale count |  | Pending | Code Reviewer |  |  |
+| R01 | Contract command | `run report` is declared with a route, response, errors, and browser binding | `contracts/client-surface.json`; `qr-governance contract check` | Present; no duplicate | contract ok: 68 commands, 81 views, 37 errors | Pass | Architect | 2026-12-01 | Implementer self-check  |
+| R02 | Contract views | `RunReport`, `RunMetrics`, `MonthlyReturn` resolve and every field is typed | Contract check; conformance | All fields resolve | views resolve; 81 views pass conformance | Pass | Architect | 2026-12-01 | Implementer self-check  |
+| R03 | Generation | Generated Rust, TypeScript, hash, surface, and docs are current | `qr-governance contract generate --write`; second `check` | No stale artifact | generated artifacts current; second check clean | Pass | Architect | 2026-12-01 | Implementer self-check  |
+| R04 | API | Report types serialize and deserialize nullable metrics and monthly returns | `cargo test -p quantrule-api` | Pass | 9 API tests pass | Pass | Implementation | 2026-12-01 | Implementer self-check  |
+| R05 | Evidence success | A succeeded run with the metrics artifact returns the published fields | `cargo test -p quantrule-evidence-service` | `available=true`; values match | 6 evidence report tests pass | Pass | Implementation | 2026-12-01 | Implementer self-check  |
+| R06 | Evidence unavailable | A queued/running/failed run and a metrics-less run return a note | Evidence tests | `available=false`; no error | queued and metrics-less runs return available=false | Pass | Implementation | 2026-12-01 | Implementer self-check  |
+| R07 | Evidence integrity | A blob that does not match the run record is refused | Evidence test | `internal`; no fields | changed blob refused with internal | Pass | Implementation | 2026-12-01 | Implementer self-check  |
+| R08 | Gateway | `/runs/{id}/report` proxies with the normal deadline | Gateway tests | 200 route; timeout rule | 11 gateway surface tests pass | Pass | Implementation | 2026-12-01 | Implementer self-check  |
+| R09 | Shell parser | `run report <id>` parses; a missing id is usage | Shell tests | Same as contract | run report parses; all contract options accepted | Pass | Test Engineer | 2026-12-01 | Implementer self-check  |
+| R10 | Shell text | Text prints identity, availability, metrics, monthly returns | Shell test | Same values as JSON | shell text test passes | Pass | Code Reviewer | 2026-12-01 | Implementer self-check  |
+| R11 | Shell JSON | `--json` prints the `RunReport` object | Shell test | Contract shape | shell --json test passes | Pass | Code Reviewer | 2026-12-01 | Implementer self-check  |
+| R12 | Browser binding | Every command still has one screen binding | `bun run check`; conformance | 68/68 | bun run check 0/0; 68 bindings | Pass | Code Reviewer | 2026-12-01 | Implementer self-check  |
+| R13 | Browser report | Run detail shows the Report control and the published metrics | Playwright | Same values as shell | 90 Chromium E2E pass, including report | Pass | Test Engineer | 2026-12-01 | Implementer self-check  |
+| R14 | Browser unavailable | A non-succeeded run shows the note, not zeros | Playwright | No fabricated metric | non-succeeded note E2E passes | Pass | Test Engineer | 2026-12-01 | Implementer self-check  |
+| R15 | Parity fixture | The client parity command list includes `run report` | Shell and browser parity tests | Equal | shell and browser parity tests pass | Pass | Test Engineer | 2026-12-01 | Implementer self-check  |
+| R16 | Governance | `qr-governance check --all` | Command | `governance check ok` | governance check ok | Pass | Release Verifier | 2026-12-01 | Implementer self-check  |
+| R17 | Full gate | `tools/gate.sh` | Command | `gate passed: full` | gate passed: full | Pass | Release Verifier | 2026-12-01 | Implementer self-check |
+| R18 | Docs | README, command surface, manual, client reference, changelog, AI log | Doc review; generated check | Current; no stale count | docs/changelog/AI log updated; governance ok | Pass | Code Reviewer | 2026-12-01 | Implementer self-check  |

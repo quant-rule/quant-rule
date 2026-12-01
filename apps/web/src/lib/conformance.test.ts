@@ -76,7 +76,7 @@ function nestedPaths(view: ViewSpec, prefix = ""): string[] {
 
 describe("client conformance", () => {
   it("binds every generated command once and names a real screen", () => {
-    expect(COMMANDS.length).toBe(67);
+    expect(COMMANDS.length).toBe(68);
     expect(new Set(COMMANDS.map((command) => command.name)).size).toBe(COMMANDS.length);
     expect(new Set(COMMANDS.map((command) => command.id)).size).toBe(COMMANDS.length);
     expect(new Set(COMMANDS.map((command) => command.browser.test_id)).size).toBe(
@@ -97,7 +97,7 @@ describe("client conformance", () => {
   });
 
   it("renders every declared view field and every nested field", () => {
-    expect(Object.keys(VIEWS).length).toBe(78);
+    expect(Object.keys(VIEWS).length).toBe(81);
     for (const [name, view] of Object.entries(VIEWS)) {
       const value = sampleView(name);
       const rows = detailRows(view, value);

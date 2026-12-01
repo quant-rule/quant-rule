@@ -28,6 +28,7 @@ A coupled run is the only evidence path. A stage is never a substitute for it.
 | 2 | `quantrule run submit <data_version> <config_id> --model-artifact <model_artifact_id>` | **Configs** → Frozen model artifact → Submit | A run with `model_artifact_id` recorded |
 | 3 | `quantrule run list --status succeeded --limit 20` | **Runs** → table | One row per run, with status and config |
 | 4 | `quantrule run status <run_id>` | **Runs** → open the run | Stages, provenance, artifacts, digest |
+| 4b | `quantrule run report <run_id>` | **Runs** → open the run → **Report** | Published return, P&L, costs, drawdown, trade statistics, exposure, and monthly returns |
 | 5 | `quantrule run fetch <run_id> ./backtest-bundle` | **Run detail** → Download | Every file checked against its size and SHA-256 |
 | 6 | `quantrule verify <run_id>` | **Run detail** → Verify | The recorded canonical digest |
 | 7 | `quantrule run cancel <run_id>` only while active | **Runs** → Cancel | `cancelled`, or `run.conflict` after completion |
@@ -109,6 +110,7 @@ other JSON reports are not canonical because they record identity or context.
 | Provenance | Data version, config hash, model version, image digest |
 | Artifacts | Relative name, bytes, SHA-256 |
 | `digest` | The canonical digest, or `none` on a failed run |
+| Report | The published portfolio metrics and monthly returns, or a note that the run is not finished or publishes no metrics |
 | `error` | The stage or service failure on a failed run |
 
 The browser marks a frozen model artifact as `diagnostic input`. That badge is a

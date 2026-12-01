@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.7.0; 67 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.7.0; 68 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -78,6 +78,7 @@ enforces the distinction.
 | `config show` | Implemented | `config_id` | config_id, name, origin, valid, message, config_hash |
 | `run submit` | Implemented | `data_version`, `config_id`; optional `--model-artifact <digest>` | run_id, status, created |
 | `run status` | Implemented | `run_id` | run identity, optional frozen model artifact reference, stage lines, artifact lines, canonical digest, error |
+| `run report` | Implemented | `run_id` | run identity, availability, note, portfolio metrics, and monthly returns |
 | `run list` | Implemented | `--status <enum>`, `--limit <integer>` | one line per run: run_id, status, config, data_version, submitted_at, elapsed |
 | `run fetch` | Implemented | `run_id`, `directory` | the run id, the target directory, and one line per artifact |
 | `run cancel` | Implemented | `run_id` | the run detail after the transition |
