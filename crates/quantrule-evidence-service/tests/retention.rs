@@ -106,6 +106,15 @@ async fn a_failed_run_is_archived_and_erased_with_its_unshared_blob() {
             .len(),
         1
     );
+    let history = runs
+        .list_including_archived(owner.clone(), None, 50)
+        .await
+        .expect("history list");
+    assert_eq!(
+        history[0].archived_at.as_deref(),
+        Some("2026-11-20T00:00:00Z"),
+        "the history row carries the archive marker"
+    );
     let RunEraseOutcome::Erased(receipt) =
         runs.erase(owner.clone(), id.clone()).await.expect("erase")
     else {

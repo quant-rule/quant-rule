@@ -12,6 +12,7 @@
 
 #![forbid(unsafe_code)]
 
+mod actions;
 pub mod artifacts;
 pub mod catalog;
 pub mod configs;

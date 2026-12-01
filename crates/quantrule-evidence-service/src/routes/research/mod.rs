@@ -16,13 +16,14 @@ use axum::Router;
 use axum::routing::{get, post};
 use quantrule_api::{
     BaselineRecord, Digest, ErrorCode, ImprovementManifest, ImprovementPartition,
-    ImprovementRunDetail, ImprovementRunState, ImprovementTier, ProfileId, RunId, RunState,
-    date_to_epoch,
+    ImprovementRunDetail, ImprovementRunDetailView, ImprovementRunState, ImprovementRunSummary,
+    ImprovementRunSummaryView, ImprovementTier, ProfileId, RunId, RunState, date_to_epoch,
 };
 use quantrule_runtime::clock;
 use quantrule_service_api::{ConfigBundle, DatasetObject, RunRecord};
 use serde_json::Value;
 
+use crate::actions::{improvement_detail_actions, improvement_summary_actions};
 use crate::research::{ImprovementStore, ImprovementStoreError};
 use crate::routes::{ApiFailure, failure};
 use crate::state::EvidenceState;
@@ -50,6 +51,24 @@ pub(super) fn store(state: &EvidenceState) -> Result<&Arc<dyn ImprovementStore>,
         .improvements
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no improvement store is configured"))
+}
+
+/// Build the detail view with the actions its state allows.
+pub(super) fn detail_view(detail: ImprovementRunDetail) -> ImprovementRunDetailView {
+    let allowed_actions = improvement_detail_actions(detail.state);
+    ImprovementRunDetailView {
+        improvement: detail,
+        allowed_actions,
+    }
+}
+
+/// Build the summary view with the actions its state and archive marker allow.
+pub(super) fn summary_view(summary: ImprovementRunSummary) -> ImprovementRunSummaryView {
+    let allowed_actions = improvement_summary_actions(summary.state, summary.archived_at.is_some());
+    ImprovementRunSummaryView {
+        improvement: summary,
+        allowed_actions,
+    }
 }
 
 /// Read one record or return the stable not-found error.

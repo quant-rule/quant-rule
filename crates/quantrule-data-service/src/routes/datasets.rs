@@ -13,8 +13,8 @@ use axum::extract::{Json, Path, Query, Request, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
 use quantrule_api::{
-    DatasetRecord, DatasetSummary, Digest, EraseDatasetResponse, ErrorCode, ProfileId,
-    QualityReport,
+    DatasetRecord, DatasetRecordView, DatasetSummary, DatasetSummaryView, Digest,
+    EraseDatasetResponse, ErrorCode, ProfileId, QualityReport,
 };
 use quantrule_runtime::adapters::put_if_absent;
 use quantrule_runtime::clock;
@@ -25,6 +25,7 @@ use super::{
     ApiFailure, catalog_failure, csv_with_etag, erase_object, failure, load_dataset_object,
     parse_dataset_version, request_profile,
 };
+use crate::actions::dataset_actions;
 use crate::ingest::{Ingested, ingest_file};
 use crate::state::DataState;
 use crate::tolerant::{TolerantIngested, ingest_tolerant};
@@ -41,7 +42,7 @@ pub(super) async fn create_dataset(
     headers: HeaderMap,
     query: Result<Query<DatasetUpload>, QueryRejection>,
     request: Request,
-) -> Result<(StatusCode, Json<DatasetRecord>), ApiFailure> {
+) -> Result<(StatusCode, Json<DatasetRecordView>), ApiFailure> {
     let (profile, name) = upload_parts(&headers, query)?;
     let body = spool_upload(&state, request.into_body()).await?;
     let path = body.path().to_path_buf();
@@ -57,7 +58,7 @@ pub(super) async fn create_dataset_tolerant(
     headers: HeaderMap,
     query: Result<Query<DatasetUpload>, QueryRejection>,
     request: Request,
-) -> Result<(StatusCode, Json<DatasetRecord>), ApiFailure> {
+) -> Result<(StatusCode, Json<DatasetRecordView>), ApiFailure> {
     let (profile, name) = upload_parts(&headers, query)?;
     let body = spool_upload(&state, request.into_body()).await?;
     let path = body.path().to_path_buf();
@@ -107,7 +108,7 @@ async fn store_dataset(
     profile: ProfileId,
     ingested: Ingested,
     quality: Option<QualityReport>,
-) -> Result<(StatusCode, Json<DatasetRecord>), ApiFailure> {
+) -> Result<(StatusCode, Json<DatasetRecordView>), ApiFailure> {
     let _gate = state.dataset_gate.lock().await;
     let catalog = state
         .catalog
@@ -163,7 +164,25 @@ async fn store_dataset(
     } else {
         StatusCode::OK
     };
-    Ok((status, Json(inserted.record)))
+    Ok((status, Json(record_view(inserted.record))))
+}
+
+/// Build the record view with the actions its state allows.
+fn record_view(record: DatasetRecord) -> DatasetRecordView {
+    let allowed_actions = dataset_actions(record.summary.archived_at.is_some());
+    DatasetRecordView {
+        dataset: record,
+        allowed_actions,
+    }
+}
+
+/// Build the summary view with the actions its state allows.
+fn summary_view(summary: DatasetSummary) -> DatasetSummaryView {
+    let allowed_actions = dataset_actions(summary.archived_at.is_some());
+    DatasetSummaryView {
+        dataset: summary,
+        allowed_actions,
+    }
 }
 
 /// One dataset as another service consumes it.
@@ -238,7 +257,7 @@ pub(super) async fn list_datasets(
     State(state): State<Arc<DataState>>,
     headers: HeaderMap,
     query: Result<Query<DatasetListQuery>, QueryRejection>,
-) -> Result<Json<Vec<DatasetSummary>>, ApiFailure> {
+) -> Result<Json<Vec<DatasetSummaryView>>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let Query(query) = query.map_err(|_| {
         failure(
@@ -257,7 +276,10 @@ pub(super) async fn list_datasets(
     }
     .map_err(catalog_failure)?;
     Ok(Json(
-        records.into_iter().map(|record| record.summary).collect(),
+        records
+            .into_iter()
+            .map(|record| summary_view(record.summary))
+            .collect(),
     ))
 }
 
@@ -265,7 +287,7 @@ pub(super) async fn get_dataset(
     State(state): State<Arc<DataState>>,
     headers: HeaderMap,
     Path(version): Path<String>,
-) -> Result<Json<DatasetRecord>, ApiFailure> {
+) -> Result<Json<DatasetRecordView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let catalog = state
         .catalog
@@ -275,7 +297,7 @@ pub(super) async fn get_dataset(
         .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?
         .to_string();
     match catalog.get(profile, version.clone()).await {
-        Ok(Some(record)) => Ok(Json(record)),
+        Ok(Some(record)) => Ok(Json(record_view(record))),
         Ok(None) => Err(failure(
             ErrorCode::DatasetNotFound,
             format!("dataset {version} is unknown"),
@@ -294,7 +316,7 @@ pub(super) async fn archive_dataset(
     State(state): State<Arc<DataState>>,
     headers: HeaderMap,
     Path(version): Path<String>,
-) -> Result<Json<DatasetRecord>, ApiFailure> {
+) -> Result<Json<DatasetRecordView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let catalog = state
         .catalog
@@ -307,6 +329,7 @@ pub(super) async fn archive_dataset(
     catalog
         .archive(profile, version, archived_at)
         .await
+        .map(record_view)
         .map(Json)
         .map_err(catalog_failure)
 }

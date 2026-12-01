@@ -19,7 +19,8 @@ use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::IntoResponse;
 use quantrule_api::{
     DatasetReferenceKind, Digest, ErrorCode, ProfileId, StageArtifact, StageInput, StageKind,
-    StageProvenance, StageRunDetail, StageRunSummary, StageState, StageSubmitResponse,
+    StageProvenance, StageRunDetail, StageRunDetailView, StageRunSummaryView, StageState,
+    StageSubmitResponse,
 };
 use quantrule_runtime::client::DataClient;
 use quantrule_runtime::clock;
@@ -27,6 +28,7 @@ use quantrule_runtime::queue::ROUTING_STAGE_CANCELLED;
 use quantrule_service_api::{NewStageRun, StageManifest};
 use serde::Deserialize;
 
+use crate::actions::stage_actions;
 use crate::releases::ReferenceReleaseLog;
 use crate::routes::runs::{artifact_content_type, check_artifact_name, model_version};
 use crate::routes::{ApiFailure, data_failure, failure, request_profile};
@@ -506,7 +508,7 @@ pub(crate) async fn list_stages(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     query: Result<Query<StageListQuery>, QueryRejection>,
-) -> Result<Json<Vec<StageRunSummary>>, ApiFailure> {
+) -> Result<Json<Vec<StageRunSummaryView>>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let Query(query) =
         query.map_err(|_| failure(ErrorCode::StageInvalid, "the query is not a stage filter"))?;
@@ -532,14 +534,22 @@ pub(crate) async fn list_stages(
         .list(profile, kind, status, limit)
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    Ok(Json(summaries))
+    Ok(Json(
+        summaries
+            .into_iter()
+            .map(|summary| StageRunSummaryView {
+                allowed_actions: stage_actions(summary.state, summary.artifact_id.is_some()),
+                stage: summary,
+            })
+            .collect(),
+    ))
 }
 
 pub(crate) async fn get_stage(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-) -> Result<Json<StageRunDetail>, ApiFailure> {
+) -> Result<Json<StageRunDetailView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let id = parse_stage_id(&id)?;
     let stages = state
@@ -547,12 +557,21 @@ pub(crate) async fn get_stage(
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no stage store is configured"))?;
     match stages.get(profile, id.clone()).await {
-        Ok(Some(record)) => Ok(Json(record.detail())),
+        Ok(Some(record)) => Ok(Json(stage_detail_view(record.detail()))),
         Ok(None) => Err(failure(
             ErrorCode::StageNotFound,
             format!("stage {id} is unknown"),
         )),
         Err(error) => Err(failure(ErrorCode::Internal, error.to_string())),
+    }
+}
+
+/// Build the detail view with the actions its state allows.
+fn stage_detail_view(detail: StageRunDetail) -> StageRunDetailView {
+    let allowed_actions = stage_actions(detail.state, detail.artifact.is_some());
+    StageRunDetailView {
+        stage: detail,
+        allowed_actions,
     }
 }
 
@@ -652,7 +671,7 @@ pub(crate) async fn cancel_stage(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-) -> Result<(StatusCode, Json<StageRunDetail>), ApiFailure> {
+) -> Result<(StatusCode, Json<StageRunDetailView>), ApiFailure> {
     let profile = request_profile(&headers)?;
     let id = parse_stage_id(&id)?;
     let stages = state
@@ -672,7 +691,10 @@ pub(crate) async fn cancel_stage(
                     tracing::warn!(stage_run_id = %record.stage_run_id, %error, "stage cancel message was not published");
                 }
             }
-            Ok((StatusCode::ACCEPTED, Json(record.detail())))
+            Ok((
+                StatusCode::ACCEPTED,
+                Json(stage_detail_view(record.detail())),
+            ))
         }
         Ok(StageCancelOutcome::Conflict(record)) => Err(failure(
             ErrorCode::StageConflict,

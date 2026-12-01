@@ -535,3 +535,91 @@ async fn an_invalid_pack_and_an_unknown_id_are_refused() {
         ErrorCode::PackInvalid
     );
 }
+
+#[tokio::test]
+async fn allowed_actions_follow_the_pack_state() {
+    let (state, _objects, _packs, _artifacts) = state_with_research_artifacts().await;
+    let response = router(std::sync::Arc::clone(&state))
+        .oneshot(create(&strategy("1.0.0", 1.5)))
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let draft: Value = serde_json::from_slice(&body_bytes(response).await).expect("record");
+    let id = draft["summary"]["pack_id"]
+        .as_str()
+        .expect("the pack id")
+        .to_owned();
+    assert_eq!(
+        draft["allowed_actions"],
+        json!(["validate", "fetch"]),
+        "a draft publishes validate and fetch"
+    );
+
+    let response = router(std::sync::Arc::clone(&state))
+        .oneshot(
+            Request::get("/catalog/packs")
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    let rows: Vec<Value> = serde_json::from_slice(&body_bytes(response).await).expect("list");
+    assert_eq!(rows[0]["allowed_actions"], json!(["validate", "fetch"]));
+
+    let response = router(std::sync::Arc::clone(&state))
+        .oneshot(
+            Request::post(format!("/catalog/packs/{id}/validate"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let validated: Value = serde_json::from_slice(&body_bytes(response).await).expect("record");
+    assert_eq!(validated["allowed_actions"], json!(["freeze", "fetch"]));
+
+    let response = router(std::sync::Arc::clone(&state))
+        .oneshot(
+            Request::post(format!("/catalog/packs/{id}/freeze"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let frozen: Value = serde_json::from_slice(&body_bytes(response).await).expect("record");
+    assert_eq!(frozen["allowed_actions"], json!(["retire", "fetch"]));
+
+    let response = router(std::sync::Arc::clone(&state))
+        .oneshot(
+            Request::post(format!("/catalog/packs/{id}/retire"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let retired: Value = serde_json::from_slice(&body_bytes(response).await).expect("record");
+    assert_eq!(
+        retired["allowed_actions"],
+        json!(["fetch"]),
+        "a retired pack stays fetchable for existing runs"
+    );
+
+    let response = router(state)
+        .oneshot(
+            Request::get(format!("/catalog/packs/{id}"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let shown: Value = serde_json::from_slice(&body_bytes(response).await).expect("record");
+    assert_eq!(shown["allowed_actions"], json!(["fetch"]));
+}
