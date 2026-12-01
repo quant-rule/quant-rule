@@ -15,7 +15,8 @@ use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::IntoResponse;
 use quantrule_api::{
     ArtifactKind, DatasetReferenceKind, Digest, EraseReceipt, ErrorCode, ProfileId, ReferenceKind,
-    RunDetail, RunDigest, RunState, RunSummary, StageKind, SubmitRunRequest, SubmitRunResponse,
+    RunDetail, RunDetailView, RunDigest, RunState, RunSummaryView, StageKind, SubmitRunRequest,
+    SubmitRunResponse,
 };
 use quantrule_runtime::client::DataClient;
 use quantrule_runtime::clock;
@@ -23,6 +24,7 @@ use quantrule_runtime::queue::ROUTING_CANCELLED;
 use quantrule_service_api::{ConfigBundle, RunManifest, StageArtifactReferenceKind};
 use serde::Deserialize;
 
+use crate::actions::{run_detail_actions, run_summary_actions};
 use crate::lineage::normalize;
 use crate::releases::ReferenceReleaseLog;
 use crate::routes::{ApiFailure, data_failure, failure, request_profile};
@@ -538,7 +540,7 @@ pub(crate) async fn list_runs(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     query: Result<Query<RunListQuery>, QueryRejection>,
-) -> Result<Json<Vec<RunSummary>>, ApiFailure> {
+) -> Result<Json<Vec<RunSummaryView>>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let Query(query) =
         query.map_err(|_| failure(ErrorCode::RunInvalid, "the query is not a run filter"))?;
@@ -559,7 +561,19 @@ pub(crate) async fn list_runs(
         runs.list(profile, status, limit).await
     }
     .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    Ok(Json(summaries))
+    Ok(Json(
+        summaries
+            .into_iter()
+            .map(|summary| {
+                let allowed_actions =
+                    run_summary_actions(summary.status, summary.archived_at.is_some());
+                RunSummaryView {
+                    run: summary,
+                    allowed_actions,
+                }
+            })
+            .collect(),
+    ))
 }
 
 /// The typed confirmation required by a run erase.
@@ -572,7 +586,7 @@ pub(crate) async fn archive_run(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-) -> Result<Json<RunSummary>, ApiFailure> {
+) -> Result<Json<RunSummaryView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let id = parse_run_id(&id)?;
     let runs = state
@@ -587,7 +601,14 @@ pub(crate) async fn archive_run(
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
     {
-        RunArchiveOutcome::Archived(summary) => Ok(Json(summary)),
+        RunArchiveOutcome::Archived(summary) => {
+            let allowed_actions =
+                run_summary_actions(summary.status, summary.archived_at.is_some());
+            Ok(Json(RunSummaryView {
+                run: summary,
+                allowed_actions,
+            }))
+        }
         RunArchiveOutcome::Missing => Err(failure(
             ErrorCode::RunNotFound,
             "the run is unknown in this profile",
@@ -749,6 +770,15 @@ pub(crate) async fn erase_run(
     }))
 }
 
+/// Build the detail view with the actions its state allows.
+fn run_detail_view(detail: RunDetail) -> RunDetailView {
+    let allowed_actions = run_detail_actions(detail.status, !detail.artifacts.is_empty());
+    RunDetailView {
+        run: detail,
+        allowed_actions,
+    }
+}
+
 pub(crate) fn parse_run_id(id: &str) -> Result<String, ApiFailure> {
     Digest::parse(id)
         .map(|digest| digest.to_string())
@@ -759,7 +789,7 @@ pub(crate) async fn get_run(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-) -> Result<Json<RunDetail>, ApiFailure> {
+) -> Result<Json<RunDetailView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let id = parse_run_id(&id)?;
     let runs = state
@@ -767,7 +797,7 @@ pub(crate) async fn get_run(
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no run store is configured"))?;
     match runs.get(profile, id.clone()).await {
-        Ok(Some(record)) => Ok(Json(record.detail())),
+        Ok(Some(record)) => Ok(Json(run_detail_view(record.detail()))),
         Ok(None) => Err(failure(
             ErrorCode::RunNotFound,
             format!("run {id} is unknown"),
@@ -780,7 +810,7 @@ pub(crate) async fn cancel_run(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-) -> Result<(StatusCode, Json<RunDetail>), ApiFailure> {
+) -> Result<(StatusCode, Json<RunDetailView>), ApiFailure> {
     let profile = request_profile(&headers)?;
     let id = parse_run_id(&id)?;
     let runs = state
@@ -800,7 +830,7 @@ pub(crate) async fn cancel_run(
                     tracing::warn!(run_id = %record.run_id, %error, "cancel message was not published");
                 }
             }
-            Ok((StatusCode::ACCEPTED, Json(record.detail())))
+            Ok((StatusCode::ACCEPTED, Json(run_detail_view(record.detail()))))
         }
         Ok(CancelOutcome::Conflict(record)) => Err(failure(
             ErrorCode::RunConflict,

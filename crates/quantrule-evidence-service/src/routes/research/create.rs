@@ -7,14 +7,16 @@ use axum::extract::{Json, Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use quantrule_api::{
     CreateImprovementRequest, DatasetReferenceKind, Digest, EraseReceipt, ErrorCode,
-    ImprovementRunDetail, ImprovementRunState, ImprovementRunSummary, ProfileId, SubmitRunRequest,
+    ImprovementRunDetailView, ImprovementRunState, ImprovementRunSummaryView, ProfileId,
+    SubmitRunRequest,
 };
 use quantrule_runtime::client::DataClient;
 use serde::Deserialize;
 
 use super::{
-    date_of, ensure_partition_window, load, manifest, next_id, now, parse_state, parse_tier,
-    refresh_digest, require_coupled, store, store_failure, validation_failure,
+    date_of, detail_view, ensure_partition_window, load, manifest, next_id, now, parse_state,
+    parse_tier, refresh_digest, require_coupled, store, store_failure, summary_view,
+    validation_failure,
 };
 use crate::research::{ImprovementStore, ResearchArchiveOutcome, ResearchEraseOutcome};
 use crate::routes::runs::{submit_validated_pipeline, validated_config};
@@ -36,7 +38,7 @@ pub(crate) async fn create(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     payload: Result<Json<CreateImprovementRequest>, JsonRejection>,
-) -> Result<(StatusCode, Json<ImprovementRunDetail>), ApiFailure> {
+) -> Result<(StatusCode, Json<ImprovementRunDetailView>), ApiFailure> {
     let profile = request_profile(&headers)?;
     let Json(request) = payload.map_err(|_| {
         failure(
@@ -83,7 +85,7 @@ pub(crate) async fn create(
             .await
             .map_err(store_failure)?
         {
-            return Ok((StatusCode::OK, Json(existing)));
+            return Ok((StatusCode::OK, Json(detail_view(existing))));
         }
         let reference_id = format!("research:{improvement_id}");
         let _gate = state.history_gate.lock().await;
@@ -105,7 +107,7 @@ pub(crate) async fn create(
                 } else {
                     StatusCode::OK
                 };
-                return Ok((status, Json(outcome.record().clone())));
+                return Ok((status, Json(detail_view(outcome.record().clone()))));
             }
             Err(error) => {
                 release_unowned_reference(
@@ -136,7 +138,7 @@ pub(crate) async fn list(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     query: Result<Query<ResearchListQuery>, QueryRejection>,
-) -> Result<Json<Vec<ImprovementRunSummary>>, ApiFailure> {
+) -> Result<Json<Vec<ImprovementRunSummaryView>>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let Query(query) = query.map_err(|_| {
         failure(
@@ -159,6 +161,7 @@ pub(crate) async fn list(
         .filter(|row| tier.is_none_or(|wanted| wanted == row.tier))
         .filter(|row| state_filter.is_none_or(|wanted| wanted == row.state))
         .take(limit)
+        .map(summary_view)
         .collect();
     Ok(Json(rows))
 }
@@ -168,12 +171,12 @@ pub(crate) async fn show(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-) -> Result<Json<ImprovementRunDetail>, ApiFailure> {
+) -> Result<Json<ImprovementRunDetailView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let store = store(&state)?;
     let detail = load(store.as_ref(), &profile, &id).await?;
     let detail = refresh_digest(&state, store.as_ref(), &profile, detail).await?;
-    Ok(Json(detail))
+    Ok(Json(detail_view(detail)))
 }
 
 /// Submit the coupled pipeline run for a created research record.
@@ -181,7 +184,7 @@ pub(crate) async fn submit(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-) -> Result<(StatusCode, Json<ImprovementRunDetail>), ApiFailure> {
+) -> Result<(StatusCode, Json<ImprovementRunDetailView>), ApiFailure> {
     let profile = request_profile(&headers)?;
     let store = store(&state)?;
     let detail = load(store.as_ref(), &profile, &id).await?;
@@ -242,7 +245,7 @@ pub(crate) async fn submit(
     } else {
         detail
     };
-    Ok((StatusCode::ACCEPTED, Json(detail)))
+    Ok((StatusCode::ACCEPTED, Json(detail_view(detail))))
 }
 
 /// The typed confirmation required by a research erase.
@@ -255,7 +258,7 @@ pub(crate) async fn archive(
     State(state): State<Arc<EvidenceState>>,
     headers: HeaderMap,
     Path(id): Path<String>,
-) -> Result<Json<ImprovementRunSummary>, ApiFailure> {
+) -> Result<Json<ImprovementRunSummaryView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let store = store(&state)?;
     let archived_at = now()?;
@@ -265,7 +268,7 @@ pub(crate) async fn archive(
         .await
         .map_err(store_failure)?
     {
-        ResearchArchiveOutcome::Archived(summary) => Ok(Json(summary)),
+        ResearchArchiveOutcome::Archived(summary) => Ok(Json(summary_view(summary))),
         ResearchArchiveOutcome::Missing => Err(failure(
             ErrorCode::ResearchNotFound,
             "the research record is unknown",

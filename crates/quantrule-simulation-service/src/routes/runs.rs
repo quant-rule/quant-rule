@@ -7,16 +7,18 @@ use axum::extract::rejection::{JsonRejection, QueryRejection};
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use quantrule_api::{
-    CreateSimulationRequest, Digest, ErrorCode, SimulationEraseResponse, SimulationId,
+    CreateSimulationRequest, Digest, ErrorCode, SimulationDecisionKind, SimulationDecisionView,
+    SimulationDetailView, SimulationEraseResponse, SimulationId, SimulationSummaryView,
 };
 use quantrule_runtime::clock;
 use serde::{Deserialize, Serialize};
 
+use crate::actions::simulation_actions;
 use crate::bundle::{self, LoadedBundle};
 use crate::criteria::Criteria;
 use crate::records::{
-    NewSimulation, RunRecord, SimulationDetail, SimulationSummary, WindowView, parse_status,
-    status_text,
+    DecisionKind, DecisionRecord, NewSimulation, RunRecord, SimulationSummary, WindowView,
+    parse_status, status_text,
 };
 use crate::research::{self, SeriesView};
 use crate::routes::{
@@ -44,7 +46,7 @@ pub(crate) async fn list_runs(
     State(state): State<Arc<SimulationState>>,
     headers: HeaderMap,
     query: Result<Query<RunListQuery>, QueryRejection>,
-) -> Result<Json<Vec<SimulationSummary>>, ApiFailure> {
+) -> Result<Json<Vec<SimulationSummaryView>>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let Query(query) = query.map_err(|_| {
         failure(
@@ -73,7 +75,7 @@ pub(crate) async fn list_runs(
         store(&state)?.list(profile, status, limit).await
     }
     .map_err(store_failure)?;
-    Ok(Json(runs))
+    Ok(Json(runs.into_iter().map(summary_view).collect()))
 }
 
 /// The typed confirmation required by a simulation erase.
@@ -86,7 +88,7 @@ pub(crate) async fn archive_run(
     State(state): State<Arc<SimulationState>>,
     headers: HeaderMap,
     Path(sim_id): Path<String>,
-) -> Result<Json<SimulationSummary>, ApiFailure> {
+) -> Result<Json<SimulationSummaryView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let archived_at =
         clock::now_utc().map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
@@ -95,7 +97,7 @@ pub(crate) async fn archive_run(
         .await
         .map_err(store_failure)?
     {
-        ArchiveOutcome::Archived(summary) => Ok(Json(summary)),
+        ArchiveOutcome::Archived(summary) => Ok(Json(summary_view(summary))),
         ArchiveOutcome::NotFound => Err(failure(
             ErrorCode::SimulationNotFound,
             "the simulation run is unknown",
@@ -270,10 +272,10 @@ pub(crate) async fn get_run(
     State(state): State<Arc<SimulationState>>,
     headers: HeaderMap,
     Path(sim_id): Path<String>,
-) -> Result<Json<SimulationDetail>, ApiFailure> {
+) -> Result<Json<SimulationDetailView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let run = load_run(&state, &profile, &sim_id).await?;
-    Ok(Json(run.detail()))
+    Ok(Json(detail_view(&run)))
 }
 
 pub(crate) async fn select_windows(
@@ -342,6 +344,57 @@ pub(crate) async fn load_bundle(
     bundle::load(objects, &run.bundle)
         .await
         .map_err(bundle_failure)
+}
+
+/// Build the summary view with the actions its state allows.
+fn summary_view(summary: SimulationSummary) -> SimulationSummaryView {
+    let allowed_actions = simulation_actions(summary.status);
+    SimulationSummaryView {
+        simulation: summary,
+        allowed_actions,
+    }
+}
+
+/// Map one recorded decision onto the shared API view.
+fn decision_view(decision: DecisionRecord) -> SimulationDecisionView {
+    SimulationDecisionView {
+        decision: match decision.decision {
+            DecisionKind::Test => SimulationDecisionKind::Test,
+            DecisionKind::Refine => SimulationDecisionKind::Refine,
+            DecisionKind::Stop => SimulationDecisionKind::Stop,
+        },
+        note: decision.note,
+        decided_at_utc: decision.decided_at_utc,
+    }
+}
+
+/// Build the detail view with the actions its state allows.
+fn detail_view(run: &RunRecord) -> SimulationDetailView {
+    let detail = run.detail();
+    let allowed_actions = simulation_actions(detail.status);
+    SimulationDetailView {
+        sim_id: SimulationId(detail.sim_id),
+        premise: detail.premise,
+        status: detail.status,
+        bundle: detail.bundle,
+        inputs: detail.inputs,
+        inputs_digest: detail.inputs_digest,
+        seed: detail.seed,
+        criteria: detail.criteria,
+        data_version: detail.data_version,
+        model_version: detail.model_version,
+        registry_version: detail.registry_version,
+        partition: detail.partition,
+        counts: quantrule_api::SimulationCounts {
+            windows: detail.counts.windows,
+            marked_windows: detail.counts.marked_windows,
+            human_marks: detail.counts.human_marks,
+            oracle_marks: detail.counts.oracle_marks,
+        },
+        decision: detail.decision.map(decision_view),
+        created_at: detail.created_at,
+        allowed_actions,
+    }
 }
 
 fn window_views(selection: &quantrule_simulation::Selection) -> Vec<WindowView> {

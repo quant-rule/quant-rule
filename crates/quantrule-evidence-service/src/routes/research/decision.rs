@@ -7,11 +7,11 @@ use axum::extract::rejection::JsonRejection;
 use axum::extract::{Json, Path, State};
 use axum::http::HeaderMap;
 use quantrule_api::{
-    BaselineRecord, DecideImprovementRequest, ErrorCode, ImprovementDecision, ImprovementRunDetail,
-    ImprovementRunState, InvalidationRecord, RunState,
+    BaselineRecord, DecideImprovementRequest, ErrorCode, ImprovementDecision,
+    ImprovementRunDetailView, ImprovementRunState, InvalidationRecord, RunState,
 };
 
-use super::{date_of, decision_failure, linked_run, load, now, refresh_digest, store};
+use super::{date_of, decision_failure, detail_view, linked_run, load, now, refresh_digest, store};
 use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
 
@@ -21,7 +21,7 @@ pub(crate) async fn decide(
     headers: HeaderMap,
     Path(id): Path<String>,
     payload: Result<Json<DecideImprovementRequest>, JsonRejection>,
-) -> Result<Json<ImprovementRunDetail>, ApiFailure> {
+) -> Result<Json<ImprovementRunDetailView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let Json(request) = payload.map_err(|_| {
         failure(
@@ -129,5 +129,5 @@ pub(crate) async fn decide(
         )
         .await
         .map_err(decision_failure)?;
-    Ok(Json(updated))
+    Ok(Json(detail_view(updated)))
 }

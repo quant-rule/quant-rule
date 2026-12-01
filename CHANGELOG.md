@@ -20,6 +20,11 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Run, stage, research, pack, dataset, and simulation record responses carry a
+  server-owned `allowed_actions` list computed from the state each route
+  enforces. Both clients enable a control only from that list; no predicate is
+  duplicated in a client. The simulation detail keeps its existing field names
+  and status and decision tokens.
 - The shell exposes `version`, `operations`, `simulation series`,
   `simulation unmark`, and `simulation check show`; the shared parity view and
   Help screen reach 67 commands. The simulation service publishes the stored
@@ -46,6 +51,9 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The evidence service's in-memory run history list now returns the archive
+  marker on an archived row, so a published action list and the history table
+  agree on whether a run can be erased.
 - The 2026-11-30 audit remediation batch fixes submission-reference ownership,
   stage-citation serialization and run-citation backfill, shared-run erase
   release, erased-object tombstones and sweeps, simulation mark mirrors, and
