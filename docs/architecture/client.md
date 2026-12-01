@@ -30,7 +30,7 @@ returns 404, and an `/api/*` path never falls back to the client.
 | Simulation | `SimulationRunsPanel.svelte` | `sim_id`, premise, bundle, windows, marked/unmarked, status | "No simulation runs." |
 | Simulation run | `SimulationRunDetail.svelte` | Run state and requests from `simulationRun.svelte.ts`; window navigator, chart, review, and the marks, check, and decision panels | Only for a known run |
 | History | `HistoryPanel.svelte` | Kind tabs, archived filter, archive, and typed-confirmation erase | "No run records." |
-| Help | `HelpPanel.svelte` | The 70 registered commands and the screen that reaches each use case | — |
+| Help | `HelpPanel.svelte` | The 71 registered commands and the screen that reaches each use case | — |
 
 Every screen is owned by one component. The browser and the command shell reach one HTTP contract; the generated contract, the explicit screen binding, and the conformance tests enforce one command source and one browser control per command.
 ## 2. Stores

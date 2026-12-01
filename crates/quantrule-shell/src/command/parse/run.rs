@@ -7,7 +7,7 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: run submit <data_version> <config_id> [--model-artifact <id>]|status <run_id>|report <run_id>|trades <run_id> [--limit <n>]|equity <run_id>|list|cancel <run_id>|fetch <run_id> <directory>|lineage <run_id>";
+    const FAMILY: &str = "usage: run submit <data_version> <config_id> [--model-artifact <id>]|status <run_id>|report <run_id>|trades <run_id> [--limit <n>]|equity <run_id>|compare <candidate_run_id> <baseline_run_id>|list|cancel <run_id>|fetch <run_id> <directory>|lineage <run_id>";
     let (name, rest) = args
         .split_first()
         .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
@@ -61,6 +61,14 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
             let line = usage("run equity");
             let usage = line.as_str();
             single(rest, usage).map(|run_id| Command::RunEquity { run_id })
+        }
+        "compare" => {
+            let line = usage("run compare");
+            let usage = line.as_str();
+            pair(rest, usage).map(|(candidate_run_id, baseline_run_id)| Command::RunCompare {
+                candidate_run_id,
+                baseline_run_id,
+            })
         }
         "list" => {
             let line = usage("run list");

@@ -239,6 +239,7 @@ browser control for every command; the table below is the command index.
 | `run report` | Runs | Read one run's published portfolio report. |
 | `run trades` | Runs | Read one run's published closed trades. |
 | `run equity` | Runs | Read one run's published equity and drawdown series. |
+| `run compare` | Runs | Compare two runs' published portfolio metrics. |
 | `run list` | Runs | List runs in the active profile. |
 | `run fetch` | Runs | Download every artifact of a run into a local directory. |
 | `run cancel` | Runs | Cancel a queued or running run and print its new state. |

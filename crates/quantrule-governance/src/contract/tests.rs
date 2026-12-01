@@ -61,9 +61,9 @@ fn two_generations_are_byte_identical() {
 }
 
 #[test]
-fn the_contract_covers_70_commands_and_every_command_has_a_browser_binding() {
+fn the_contract_covers_71_commands_and_every_command_has_a_browser_binding() {
     let value = contract();
-    assert_eq!(command_count(&value).expect("commands"), 70);
+    assert_eq!(command_count(&value).expect("commands"), 71);
     for command in value["commands"].as_array().expect("commands") {
         for field in ["section", "component", "control", "test_id"] {
             assert!(
@@ -342,7 +342,7 @@ fn the_legacy_surface_projects_every_command() {
     assert_eq!(surface["schema"], json!("quantrule.client-surface/v1"));
     assert_eq!(
         surface["commands"].as_array().map(Vec::len),
-        Some(70),
+        Some(71),
         "surface command count"
     );
     assert_eq!(surface["exceptions"], json!([]));

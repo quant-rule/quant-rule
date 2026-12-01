@@ -94,6 +94,16 @@ fn run(
             run_trades(&client, globals, stdout, &run_id, limit)
         }
         Command::RunEquity { run_id } => run_equity(&client, globals, stdout, &run_id),
+        Command::RunCompare {
+            candidate_run_id,
+            baseline_run_id,
+        } => run_compare(
+            &client,
+            globals,
+            stdout,
+            &candidate_run_id,
+            &baseline_run_id,
+        ),
         Command::RunList { status, limit } => run_list(&client, globals, stdout, status, limit),
         Command::RunFetch { run_id, directory } => {
             run_fetch(&client, globals, stdout, &run_id, &directory)
@@ -364,7 +374,8 @@ use self::health::health;
 use self::inspect::{inspect_candles, inspect_events, inspect_timeframes};
 use self::profile::{profile_create, profile_list, profile_use};
 use self::run::{
-    run_cancel, run_equity, run_fetch, run_list, run_report, run_status, run_submit, run_trades,
+    run_cancel, run_compare, run_equity, run_fetch, run_list, run_report, run_status, run_submit,
+    run_trades,
 };
 use self::simulation::{
     MarkInput, SimulationInput, simulation_check, simulation_check_show, simulation_create,

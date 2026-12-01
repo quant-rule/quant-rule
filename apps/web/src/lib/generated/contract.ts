@@ -13,6 +13,7 @@ export type CommandId =
   | "run.report"
   | "run.trades"
   | "run.equity"
+  | "run.compare"
   | "run.list"
   | "run.fetch"
   | "run.cancel"
@@ -560,6 +561,41 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
     browser: { section: "runs", component: "RunEquity.svelte", control: "Run equity", test_id: "run-equity" },
+  },
+  {
+    id: "run.compare",
+    name: "run compare",
+    usage: "run compare <candidate_run_id> <baseline_run_id>",
+    summary: "Compare two runs' published portfolio metrics.",
+    output: "candidate and baseline ids and statuses, availability, note, and metric rows",
+    notes: ["Reads each run's portfolio/metrics.json; it never recomputes a metric.", "A non-succeeded or metrics-less run returns available=false and a note.", "delta is candidate minus baseline; direction is the metric's better direction."],
+    family: "Runs",
+    options: [],
+    positionals: [
+            { name: "candidate_run_id", type: "digest", required: true, values: [] },
+            { name: "baseline_run_id", type: "digest", required: true, values: [] },
+    ],
+    ops: [
+            {
+        id: "compare",
+        method: "GET",
+        path: "/runs/{candidate_run_id}/compare",
+        query: [
+      { name: "baseline", source: "positional:baseline_run_id" },
+    ],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "RunComparison",
+    view: "RunComparison",
+    actions: [],
+    errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+    browser: { section: "runs", component: "RunCompare.svelte", control: "Run comparison", test_id: "run-compare" },
   },
   {
     id: "run.list",
@@ -3324,6 +3360,28 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "pack", type: "object", nullable: true, values: [], format: null, item_view: null, view: "PackProvenance" },
     ],
   },
+  "RunComparison": {
+    name: "RunComparison",
+    fields: [
+      { name: "candidate_run_id", type: "digest", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "baseline_run_id", type: "digest", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "candidate_status", type: "enum", nullable: false, values: ["queued", "running", "succeeded", "failed", "cancelled"], format: null, item_view: null, view: null },
+      { name: "baseline_status", type: "enum", nullable: false, values: ["queued", "running", "succeeded", "failed", "cancelled"], format: null, item_view: null, view: null },
+      { name: "available", type: "boolean", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "note", type: "string", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "rows", type: "array", nullable: false, values: [], format: null, item_view: "RunComparisonRow", view: null },
+    ],
+  },
+  "RunComparisonRow": {
+    name: "RunComparisonRow",
+    fields: [
+      { name: "metric", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
+      { name: "candidate", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "baseline", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "delta", type: "number", nullable: true, values: [], format: null, item_view: null, view: null },
+      { name: "direction", type: "enum", nullable: false, values: ["higher", "lower", "neutral"], format: null, item_view: null, view: null },
+    ],
+  },
   "RunDetail": {
     name: "RunDetail",
     fields: [
@@ -3885,7 +3943,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:a38ad302bb9a6d9661a2e92680a1ab1885ecd3541f2ac6d367866206a825c594";
+export const CONTRACT_HASH = "sha256:4b45e91de9a47ec2189409446a56930bcf0fc426aa5f722a94cc5b13d91f6eda";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

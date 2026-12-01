@@ -186,6 +186,22 @@
     },
     {
       "browser": {
+        "component": "RunCompare.svelte",
+        "control": "Run comparison",
+        "section": "runs",
+        "test_id": "run-compare"
+      },
+      "exceptions": [],
+      "name": "run compare",
+      "options": [],
+      "output": "candidate and baseline ids and statuses, availability, note, and metric rows",
+      "routes": [
+        "GET /runs/{candidate_run_id}/compare"
+      ],
+      "usage": "run compare <candidate_run_id> <baseline_run_id>"
+    },
+    {
+      "browser": {
         "component": "RunsPanel.svelte",
         "control": "Runs table",
         "section": "runs",

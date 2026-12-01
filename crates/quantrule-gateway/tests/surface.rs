@@ -27,7 +27,7 @@ use quantrule_service_api::DatasetObject;
 use tower::ServiceExt;
 
 /// Every endpoint the HTTP contract documents, with its success status.
-const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 47] = [
+const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 48] = [
     ("GET", "/health", 200),
     ("GET", "/version", 200),
     ("GET", "/operations", 200),
@@ -50,6 +50,7 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 47] = [
     ("GET", "/runs/{id}/report", 200),
     ("GET", "/runs/{id}/trades", 200),
     ("GET", "/runs/{id}/equity", 200),
+    ("GET", "/runs/{id}/compare", 200),
     ("GET", "/inspect/candles?data_version={version}", 200),
     ("GET", "/inspect/timeframes?data_version={version}", 200),
     (
@@ -82,7 +83,7 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 47] = [
 ];
 
 /// The record routes, which require a known profile.
-const RECORD_ENDPOINTS: [(&str, &str, u16); 43] = [
+const RECORD_ENDPOINTS: [(&str, &str, u16); 44] = [
     ("GET", "/operations", 200),
     ("GET", "/hypotheses/{fingerprint}", 200),
     ("POST", "/hypotheses", 201),
@@ -101,6 +102,7 @@ const RECORD_ENDPOINTS: [(&str, &str, u16); 43] = [
     ("GET", "/runs/{id}/report", 200),
     ("GET", "/runs/{id}/trades", 200),
     ("GET", "/runs/{id}/equity", 200),
+    ("GET", "/runs/{id}/compare", 200),
     ("GET", "/inspect/candles?data_version={version}", 200),
     ("GET", "/inspect/timeframes?data_version={version}", 200),
     (
@@ -187,6 +189,7 @@ fn documented_status(method: &Method, path: &str) -> Option<StatusCode> {
         ("GET", ["runs", _, "report"]) => StatusCode::OK,
         ("GET", ["runs", _, "trades"]) => StatusCode::OK,
         ("GET", ["runs", _, "equity"]) => StatusCode::OK,
+        ("GET", ["runs", _, "compare"]) => StatusCode::OK,
         ("GET", ["runs", _, "artifacts", ..]) => StatusCode::OK,
         ("POST", ["hypotheses"]) => StatusCode::CREATED,
         ("GET", ["hypotheses", _]) => StatusCode::OK,

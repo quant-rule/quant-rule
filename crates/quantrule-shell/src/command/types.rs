@@ -142,6 +142,13 @@ pub(crate) enum Command {
         /// The run id.
         run_id: String,
     },
+    /// Compare two runs' published portfolio metrics.
+    RunCompare {
+        /// The candidate run id.
+        candidate_run_id: String,
+        /// The baseline run id.
+        baseline_run_id: String,
+    },
     /// List runs.
     RunList {
         /// Only this state.

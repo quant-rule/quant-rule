@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `run compare <candidate> <baseline>` and the browser Compare view present candidate, baseline, delta, and direction for the published portfolio metrics. A non-succeeded or metrics-less run returns `available: false` with a note; no client recomputes a metric.
+
 - `run trades` and `run equity`, with browser Run detail Trades and Equity views, present the published `portfolio/trades.csv` and `portfolio/equity.csv`. A queued, running, failed, or artifact-less run returns `available: false` with a note; no client recomputes a trade statistic, return, or drawdown.
 
 - `run report <run_id>` and the browser Run detail **Report** view present a

@@ -78,6 +78,7 @@ quantrule run status <run_id>
 quantrule run report <run_id>
 quantrule run trades <run_id>
 quantrule run equity <run_id>
+quantrule run compare <candidate_run_id> <baseline_run_id>
 quantrule run fetch <run_id> ./bundle
 quantrule verify <run_id>
 ```

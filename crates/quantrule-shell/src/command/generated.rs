@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:a38ad302bb9a6d9661a2e92680a1ab1885ecd3541f2ac6d367866206a825c594";
+pub const CONTRACT_HASH: &str = "sha256:4b45e91de9a47ec2189409446a56930bcf0fc426aa5f722a94cc5b13d91f6eda";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -665,6 +665,56 @@ pub const COMMANDS: &[CommandSpec] = &[
             component: "RunEquity.svelte",
             control: "Run equity",
             test_id: "run-equity",
+        },
+    },
+    CommandSpec {
+        id: "run.compare",
+        name: "run compare",
+        usage: "run compare <candidate_run_id> <baseline_run_id>",
+        summary: "Compare two runs' published portfolio metrics.",
+        output: "candidate and baseline ids and statuses, availability, note, and metric rows",
+        notes: &["Reads each run's portfolio/metrics.json; it never recomputes a metric.", "A non-succeeded or metrics-less run returns available=false and a note.", "delta is candidate minus baseline; direction is the metric's better direction."],
+        family: "Runs",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "candidate_run_id",
+                value_type: "digest",
+                required: true,
+                values: &[],
+            },
+            PositionalSpec {
+                name: "baseline_run_id",
+                value_type: "digest",
+                required: true,
+                values: &[],
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "compare",
+                method: "GET",
+                path: "/runs/{candidate_run_id}/compare",
+                query: &[
+                    BindingSpec { name: "baseline", source: "positional:baseline_run_id" },
+                ],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "RunComparison",
+        view: "RunComparison",
+        actions: &[],
+        errors: &["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "runs",
+            component: "RunCompare.svelte",
+            control: "Run comparison",
+            test_id: "run-compare",
         },
     },
     CommandSpec {
@@ -4072,6 +4122,7 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "run report" => &[],
         "run trades" => &["limit"],
         "run equity" => &[],
+        "run compare" => &[],
         "run list" => &["status", "limit"],
         "run fetch" => &[],
         "run cancel" => &[],
@@ -4151,6 +4202,7 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "run report" => &[],
         "run trades" => &[],
         "run equity" => &[],
+        "run compare" => &[],
         "run list" => &[],
         "run fetch" => &[],
         "run cancel" => &[],

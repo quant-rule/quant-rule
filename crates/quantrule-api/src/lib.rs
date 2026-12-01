@@ -66,7 +66,8 @@ pub use profile::{
     CreateProfileRequest, DEFAULT_PROFILE, PROFILE_HEADER, ProfileId, ProfileSummary,
 };
 pub use report::{
-    MonthlyReturn, RunEquity, RunEquityPoint, RunMetrics, RunReport, RunTrade, RunTrades,
+    MonthlyReturn, RunComparison, RunComparisonRow, RunEquity, RunEquityPoint, RunMetrics,
+    RunReport, RunTrade, RunTrades,
 };
 pub use research::{
     ContentReference, PackProvenance, RecordRunLineageRequest, ReferenceKind, RunArtifactReference,

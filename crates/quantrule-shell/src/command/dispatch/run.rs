@@ -5,8 +5,8 @@ use std::io::Write;
 use std::path::Path;
 
 use quantrule_api::{
-    Digest, RunDetail, RunEquity, RunReport, RunState, RunSummary, RunTrades, SubmitRunRequest,
-    SubmitRunResponse,
+    Digest, RunComparison, RunDetail, RunEquity, RunReport, RunState, RunSummary, RunTrades,
+    SubmitRunRequest, SubmitRunResponse,
 };
 use serde_json::json;
 
@@ -107,6 +107,25 @@ pub(super) fn run_equity(
     let equity: RunEquity = decode_json!(RunEquity, response, &path);
     output::emit(globals.json, json_view!(&equity), stdout, |writer| {
         output::run_equity(writer, &equity)
+    })
+}
+
+pub(super) fn run_compare(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    candidate_run_id: &str,
+    baseline_run_id: &str,
+) -> Result<(), RunError> {
+    let path = format!(
+        "/runs/{}/compare?baseline={}",
+        encode(candidate_run_id),
+        encode(baseline_run_id)
+    );
+    let response = client.get(&path)?;
+    let comparison: RunComparison = decode_json!(RunComparison, response, &path);
+    output::emit(globals.json, json_view!(&comparison), stdout, |writer| {
+        output::run_compare(writer, &comparison)
     })
 }
 
