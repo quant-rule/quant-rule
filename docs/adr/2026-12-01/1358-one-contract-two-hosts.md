@@ -36,13 +36,11 @@ source of truth.
    declaration of every command, option, positional, default, route, response
    field, error, action, browser binding, test id, help topic, and approved
    presentation-only entry. No client keeps a second hand-written surface.
-2. A Rust generator in `qr-governance` emits both hosts from that contract: the
-   shell's command enum, parser tables, help, labels, and view renderers, and the
-   browser's types, route builders, `COMMANDS`, forms, tables, detail views,
-   action buttons, and label table. The contract's explicit field specs are the
-   single declaration; a fixture-based coverage check proves every serialized
-   field is declared and every declared field is present. `schemars` remains an
-   approved option for the API graph but is not required for the first cut.
+2. A Rust generator in `qr-governance` emits both hosts from the contract: the
+   shell's enum, parser, help, labels, and renderers; the browser's types,
+   routes, `COMMANDS`, forms, tables, details, actions, and labels. The explicit
+   field specs are the single declaration; fixture coverage proves every
+   serialized field is declared and present; `schemars` stays an approved option.
 3. Action availability is server-owned. Conditional record responses carry
    `allowed_actions`, and both clients enable controls only from that list. The
    server remains authoritative; neither client duplicates the predicate.
