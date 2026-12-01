@@ -5,8 +5,8 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 account, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v1.6.3** (2026-11-29), the programme
-> closure. The final boundary is research-only: the image is published by
+> **Status.** The current release tag is **v1.7.0** (2026-12-01), strict client
+> parity. The final boundary is research-only: the image is published by
 > digest and unsigned, HA evidence stops at `Simulated HA` on the single-host
 > lab, the soak is 48 hours, and the supported client is single-host.
 > Permanent non-goals: signed image; Real HA; second-machine client; 72-hour soak; v3 production deployment; v3 rolling update; service-to-service HTTP mTLS. The desktop distribution is retired, Python is
@@ -14,11 +14,12 @@ account, no cloud provider, and no live trading.
 > clients. One image and seven services serve the server profile. Windows and
 > Linux are the supported browser and CLI platforms; macOS is unsupported. The
 > browser client and command shell share one `quantrule.api/v1` contract.
-> **v1.6.2** is the previous release, the signal replay and portfolio policy
-> patch; **v1.6.1** is the remediation release; **v1.6.0** is the RA + HA edge
-> research platform; **v1.5.2** is the release before that; **v1.5.0** and
-> **v1.5.1** are withdrawn because their Windows CLI gate failed. Current note:
-> [`docs/releases/2026-11-29/v1.6.3.md`](docs/releases/2026-11-29/v1.6.3.md);
+> **v1.6.3** is the previous release, the programme closure; **v1.6.2** is the
+> signal replay and portfolio policy patch; **v1.6.1** is the remediation release;
+> **v1.6.0** is the RA + HA edge research platform; **v1.5.2** is the release
+> before that; **v1.5.0** and **v1.5.1** are withdrawn because their Windows CLI
+> gate failed. Current note:
+> [`docs/releases/2026-12-01/v1.7.0.md`](docs/releases/2026-12-01/v1.7.0.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
 > architecture is specified in

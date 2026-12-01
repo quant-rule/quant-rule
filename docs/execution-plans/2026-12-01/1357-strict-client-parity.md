@@ -1,8 +1,9 @@
 # Execution Plan — Strict Client Parity v2 and Release v1.7.0
 
-- Status: **Approved**
+- Status: **In Review**
 - Proposed: 2026-12-01 (UTC)
 - Approved: 2026-12-01 (UTC); human approved the plan and the five decisions
+- In Review: 2026-12-01 (UTC); implementation and conformance merged; release note and tag preparation in review
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Requirements & Design](../../workflows/requirements-design.md), [Execution Plan](../../workflows/execution-plan.md), [Release & Operations](../../workflows/release-operations.md)
