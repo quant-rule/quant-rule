@@ -85,6 +85,7 @@ export interface PositionalSpec {
   readonly name: string;
   readonly type: string;
   readonly required: boolean;
+  readonly values: readonly string[];
 }
 
 export interface BindingSpec {
@@ -244,7 +245,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Catalog",
     options: [],
     positionals: [
-            { name: "data_version", type: "digest", required: true },
+            { name: "data_version", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -279,7 +280,7 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "tolerant", kind: "flag", type: "boolean", required: false, default: null, values: [], min: null, max: null },
     ],
     positionals: [
-            { name: "csv-path", type: "file", required: true },
+            { name: "csv-path", type: "file", required: true, values: [] },
     ],
     ops: [
             {
@@ -364,7 +365,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Catalog",
     options: [],
     positionals: [
-            { name: "config_id", type: "text", required: true },
+            { name: "config_id", type: "text", required: true, values: [] },
     ],
     ops: [
             {
@@ -398,8 +399,8 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "model-artifact", kind: "value", type: "digest", required: false, default: null, values: [], min: null, max: null },
     ],
     positionals: [
-            { name: "data_version", type: "digest", required: true },
-            { name: "config_id", type: "text", required: true },
+            { name: "data_version", type: "digest", required: true, values: [] },
+            { name: "config_id", type: "text", required: true, values: [] },
     ],
     ops: [
             {
@@ -435,7 +436,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Runs",
     options: [],
     positionals: [
-            { name: "run_id", type: "digest", required: true },
+            { name: "run_id", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -503,8 +504,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Runs",
     options: [],
     positionals: [
-            { name: "run_id", type: "digest", required: true },
-            { name: "directory", type: "directory", required: true },
+            { name: "run_id", type: "digest", required: true, values: [] },
+            { name: "directory", type: "directory", required: true, values: [] },
     ],
     ops: [
             {
@@ -549,7 +550,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Runs",
     options: [],
     positionals: [
-            { name: "run_id", type: "digest", required: true },
+            { name: "run_id", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -581,8 +582,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "data_version", type: "digest", required: true },
-            { name: "config_id", type: "text", required: true },
+            { name: "data_version", type: "digest", required: true, values: [] },
+            { name: "config_id", type: "text", required: true, values: [] },
     ],
     ops: [
             {
@@ -619,8 +620,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "model_artifact_id", type: "digest", required: true },
-            { name: "config_id", type: "text", required: true },
+            { name: "model_artifact_id", type: "digest", required: true, values: [] },
+            { name: "config_id", type: "text", required: true, values: [] },
     ],
     ops: [
             {
@@ -657,8 +658,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "decisions_artifact_id", type: "digest", required: true },
-            { name: "config_id", type: "text", required: true },
+            { name: "decisions_artifact_id", type: "digest", required: true, values: [] },
+            { name: "config_id", type: "text", required: true, values: [] },
     ],
     ops: [
             {
@@ -697,7 +698,7 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "bar", kind: "value", type: "integer", required: true, default: null, values: [], min: 0, max: null },
     ],
     positionals: [
-            { name: "stage_run_id", type: "id", required: true },
+            { name: "stage_run_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -778,7 +779,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "stage_run_id", type: "id", required: true },
+            { name: "stage_run_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -812,7 +813,7 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "timeframe", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
     ],
     positionals: [
-            { name: "stage_run_id", type: "id", required: true },
+            { name: "stage_run_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -866,8 +867,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "stage_run_id", type: "id", required: true },
-            { name: "directory", type: "directory", required: true },
+            { name: "stage_run_id", type: "id", required: true, values: [] },
+            { name: "directory", type: "directory", required: true, values: [] },
     ],
     ops: [
             {
@@ -912,7 +913,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "stage_run_id", type: "id", required: true },
+            { name: "stage_run_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -944,7 +945,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Stages",
     options: [],
     positionals: [
-            { name: "stage_run_id", type: "id", required: true },
+            { name: "stage_run_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -1030,7 +1031,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "improvement_id", type: "id", required: true },
+            { name: "improvement_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -1100,7 +1101,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "improvement_id", type: "id", required: true },
+            { name: "improvement_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -1134,7 +1135,7 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "baseline", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null },
     ],
     positionals: [
-            { name: "improvement_id", type: "id", required: true },
+            { name: "improvement_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -1171,7 +1172,7 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "note", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
     ],
     positionals: [
-            { name: "improvement_id", type: "id", required: true },
+            { name: "improvement_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -1236,7 +1237,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "tier", type: "enum", required: true },
+            { name: "tier", type: "enum", required: true, values: [] },
     ],
     ops: [
             {
@@ -1298,7 +1299,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Inspection",
     options: [],
     positionals: [
-            { name: "data_version", type: "digest", required: true },
+            { name: "data_version", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -1332,7 +1333,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Inspection",
     options: [],
     positionals: [
-            { name: "data_version", type: "digest", required: true },
+            { name: "data_version", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -1368,7 +1369,7 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "timeframe", kind: "value", type: "text", required: true, default: null, values: [], min: null, max: null },
     ],
     positionals: [
-            { name: "data_version", type: "digest", required: true },
+            { name: "data_version", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -1403,7 +1404,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Evidence",
     options: [],
     positionals: [
-            { name: "run_id", type: "digest", required: true },
+            { name: "run_id", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -1467,7 +1468,7 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "id", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null },
     ],
     positionals: [
-            { name: "name", type: "text", required: true },
+            { name: "name", type: "text", required: true, values: [] },
     ],
     ops: [
             {
@@ -1502,7 +1503,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Profiles",
     options: [],
     positionals: [
-            { name: "profile_id", type: "id", required: true },
+            { name: "profile_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -1612,7 +1613,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "sim_id", type: "id", required: true },
+            { name: "sim_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -1651,7 +1652,7 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "note", kind: "value", type: "text", required: false, default: "", values: [], min: null, max: null },
     ],
     positionals: [
-            { name: "sim_id", type: "id", required: true },
+            { name: "sim_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -1692,7 +1693,7 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "origin", kind: "value", type: "enum", required: false, default: null, values: ["human", "oracle"], min: null, max: null },
     ],
     positionals: [
-            { name: "sim_id", type: "id", required: true },
+            { name: "sim_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -1726,7 +1727,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "sim_id", type: "id", required: true },
+            { name: "sim_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -1758,7 +1759,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "sim_id", type: "id", required: true },
+            { name: "sim_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -1792,8 +1793,8 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "note", kind: "value", type: "text", required: false, default: "", values: [], min: null, max: null },
     ],
     positionals: [
-            { name: "sim_id", type: "id", required: true },
-            { name: "decision", type: "enum", required: true },
+            { name: "sim_id", type: "id", required: true, values: [] },
+            { name: "decision", type: "enum", required: true, values: ["test", "refine", "stop"] },
     ],
     ops: [
             {
@@ -2154,7 +2155,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Shell",
     options: [],
     positionals: [
-            { name: "topic", type: "text", required: false },
+            { name: "topic", type: "text", required: false, values: [] },
     ],
     ops: [],
     response_kind: "array",
@@ -2174,7 +2175,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "pack.json", type: "file", required: true },
+            { name: "pack.json", type: "file", required: true, values: [] },
     ],
     ops: [
             {
@@ -2244,7 +2245,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "pack_id", type: "digest", required: true },
+            { name: "pack_id", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -2276,7 +2277,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "pack_id", type: "digest", required: true },
+            { name: "pack_id", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -2308,7 +2309,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "pack_id", type: "digest", required: true },
+            { name: "pack_id", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -2340,7 +2341,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "pack_id", type: "digest", required: true },
+            { name: "pack_id", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -2372,8 +2373,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "pack_id", type: "digest", required: true },
-            { name: "file", type: "file", required: true },
+            { name: "pack_id", type: "digest", required: true, values: [] },
+            { name: "file", type: "file", required: true, values: [] },
     ],
     ops: [
             {
@@ -2479,7 +2480,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "signal_id", type: "digest", required: true },
+            { name: "signal_id", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -2511,8 +2512,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "signal_id", type: "digest", required: true },
-            { name: "file", type: "file", required: true },
+            { name: "signal_id", type: "digest", required: true, values: [] },
+            { name: "file", type: "file", required: true, values: [] },
     ],
     ops: [
             {
@@ -2544,7 +2545,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research artifacts",
     options: [],
     positionals: [
-            { name: "run_id", type: "digest", required: true },
+            { name: "run_id", type: "digest", required: true, values: [] },
     ],
     ops: [
             {
@@ -2576,7 +2577,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "sim_id", type: "id", required: true },
+            { name: "sim_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -2670,7 +2671,7 @@ export const COMMANDS: readonly CommandSpec[] = [
             { name: "chart", kind: "value", type: "integer", required: true, default: null, values: [], min: 0, max: null },
     ],
     positionals: [
-            { name: "sim_id", type: "id", required: true },
+            { name: "sim_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -2702,8 +2703,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "sim_id", type: "id", required: true },
-            { name: "mark_id", type: "id", required: true },
+            { name: "sim_id", type: "id", required: true, values: [] },
+            { name: "mark_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -2735,7 +2736,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     family: "Research",
     options: [],
     positionals: [
-            { name: "sim_id", type: "id", required: true },
+            { name: "sim_id", type: "id", required: true, values: [] },
     ],
     ops: [
             {
@@ -2890,13 +2891,6 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "valid", type: "boolean", nullable: false, values: [], format: null, item_view: null, view: null },
       { name: "message", type: "string", nullable: true, values: [], format: null, item_view: null, view: null },
       { name: "config_hash", type: "digest", nullable: true, values: [], format: null, item_view: null, view: null },
-    ],
-  },
-  "ContractEntry": {
-    name: "ContractEntry",
-    fields: [
-      { name: "name", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
-      { name: "version", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
     ],
   },
   "DatasetRecord": {
@@ -3591,7 +3585,7 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "product", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
       { name: "api", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
       { name: "image_digest", type: "digest", nullable: true, values: [], format: null, item_view: null, view: null },
-      { name: "contracts", type: "array", nullable: false, values: [], format: null, item_view: "ContractEntry", view: null },
+      { name: "contracts", type: "json", nullable: false, values: [], format: null, item_view: null, view: null },
       { name: "client_contract", type: "string", nullable: false, values: [], format: null, item_view: null, view: null },
     ],
   },
@@ -3683,7 +3677,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:0aef40d433bc565308731548c5a2573e1d793fe619e5d67cfdfb6714b7c1cabd";
+export const CONTRACT_HASH = "sha256:d324b33d40cbb6e2ea2d636bd1ae09a115049f0a73dbbfa1bb089bb4e83ae9d7";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

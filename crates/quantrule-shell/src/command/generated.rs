@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:0aef40d433bc565308731548c5a2573e1d793fe619e5d67cfdfb6714b7c1cabd";
+pub const CONTRACT_HASH: &str = "sha256:d324b33d40cbb6e2ea2d636bd1ae09a115049f0a73dbbfa1bb089bb4e83ae9d7";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -35,6 +35,8 @@ pub struct PositionalSpec {
     pub value_type: &'static str,
     /// Whether the positional must be supplied.
     pub required: bool,
+    /// The accepted enum values, empty for a free value.
+    pub values: &'static [&'static str],
 }
 
 /// One request field bound to an option, positional, constant, or response value.
@@ -230,6 +232,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "data_version",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -292,6 +295,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "csv-path",
                 value_type: "file",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -391,6 +395,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "config_id",
                 value_type: "text",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -443,11 +448,13 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "data_version",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
             PositionalSpec {
                 name: "config_id",
                 value_type: "text",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -493,6 +500,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "run_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -593,11 +601,13 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "run_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
             PositionalSpec {
                 name: "directory",
                 value_type: "directory",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -652,6 +662,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "run_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -693,11 +704,13 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "data_version",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
             PositionalSpec {
                 name: "config_id",
                 value_type: "text",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -744,11 +757,13 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "model_artifact_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
             PositionalSpec {
                 name: "config_id",
                 value_type: "text",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -795,11 +810,13 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "decisions_artifact_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
             PositionalSpec {
                 name: "config_id",
                 value_type: "text",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -857,6 +874,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "stage_run_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -979,6 +997,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "stage_run_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1031,6 +1050,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "stage_run_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1094,11 +1114,13 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "stage_run_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
             PositionalSpec {
                 name: "directory",
                 value_type: "directory",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1153,6 +1175,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "stage_run_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1194,6 +1217,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "stage_run_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1393,6 +1417,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "improvement_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1504,6 +1529,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "improvement_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1556,6 +1582,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "improvement_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1620,6 +1647,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "improvement_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1699,6 +1727,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "tier",
                 value_type: "enum",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1775,6 +1804,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "data_version",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1818,6 +1848,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "data_version",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1872,6 +1903,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "data_version",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -1916,6 +1948,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "run_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -2003,6 +2036,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "name",
                 value_type: "text",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -2047,6 +2081,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "profile_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -2239,6 +2274,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "sim_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -2341,6 +2377,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "sim_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -2400,6 +2437,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "sim_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -2443,6 +2481,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "sim_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -2484,6 +2523,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "sim_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -2536,11 +2576,13 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "sim_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
             PositionalSpec {
                 name: "decision",
                 value_type: "enum",
                 required: true,
+                values: &["test", "refine", "stop"],
             },
         ],
         ops: &[
@@ -3016,6 +3058,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "topic",
                 value_type: "text",
                 required: false,
+                values: &[],
             },
         ],
         ops: &[],
@@ -3045,6 +3088,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "pack.json",
                 value_type: "file",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -3147,6 +3191,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "pack_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -3188,6 +3233,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "pack_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -3229,6 +3275,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "pack_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -3270,6 +3317,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "pack_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -3311,11 +3359,13 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "pack_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
             PositionalSpec {
                 name: "file",
                 value_type: "file",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -3486,6 +3536,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "signal_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -3527,11 +3578,13 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "signal_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
             PositionalSpec {
                 name: "file",
                 value_type: "file",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -3573,6 +3626,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "run_id",
                 value_type: "digest",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -3614,6 +3668,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "sim_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -3736,6 +3791,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "sim_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -3777,11 +3833,13 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "sim_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
             PositionalSpec {
                 name: "mark_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
@@ -3823,6 +3881,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 name: "sim_id",
                 value_type: "id",
                 required: true,
+                values: &[],
             },
         ],
         ops: &[
