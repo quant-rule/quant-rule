@@ -10,56 +10,11 @@ mod common;
 use std::sync::Arc;
 
 use axum::http::StatusCode;
-use common::{Fixture, MemoryObjects, MemoryStore, json, request, state, store_bundle};
+use common::{MemoryObjects, MemoryStore, json, request, state, store_bundle};
 use serde_json::json;
 
-fn create_body(fixture: &Fixture) -> serde_json::Value {
-    json!({
-        "premise": "A fib level test needs a close back on the entry side",
-        "bundle": fixture.digest.to_string(),
-        "inputs": "EMA stack and RSI zone",
-        "seed": 0,
-        "criteria": "min_events=30; mean net > 0; hit rate > 0.5"
-    })
-}
-
-async fn create(
-    state: Arc<quantrule_simulation_service::SimulationState>,
-    profile: &str,
-    fixture: &Fixture,
-) -> String {
-    let (status, body) = request(
-        state,
-        "POST",
-        "/simulation/runs",
-        profile,
-        Some(create_body(fixture)),
-    )
-    .await;
-    assert_eq!(
-        status,
-        StatusCode::CREATED,
-        "{}",
-        String::from_utf8_lossy(&body)
-    );
-    json(&body)["sim_id"].as_str().expect("sim_id").to_owned()
-}
-
-async fn windows(
-    state: Arc<quantrule_simulation_service::SimulationState>,
-    profile: &str,
-    id: &str,
-) {
-    let (status, body) = request(
-        state,
-        "POST",
-        &format!("/simulation/runs/{id}/windows"),
-        profile,
-        None,
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK, "{}", String::from_utf8_lossy(&body));
-}
+mod simulation_support;
+use simulation_support::{create, windows};
 
 #[tokio::test]
 async fn a_non_numeric_chart_returns_the_error_envelope() {
@@ -997,79 +952,4 @@ async fn archive_hides_a_run_and_erase_removes_it_after_confirmation() {
 
     let (status, _body) = request(Arc::clone(&service), "GET", &path, "default", None).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
-}
-
-#[tokio::test]
-async fn allowed_actions_follow_the_simulation_state() {
-    let store = Arc::new(MemoryStore::default());
-    let objects = Arc::new(MemoryObjects::default());
-    let fixture = store_bundle(&objects, 40).await;
-    let service = state(store, objects);
-    let id = create(Arc::clone(&service), "default", &fixture).await;
-
-    let (status, body) = request(
-        Arc::clone(&service),
-        "GET",
-        &format!("/simulation/runs/{id}"),
-        "default",
-        None,
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK);
-    assert_eq!(
-        json(&body)["allowed_actions"],
-        json!(["mark", "unmark", "oracle", "check", "decide"]),
-        "an undecided detail keeps marking, the oracle, the check, and the decision"
-    );
-
-    let (status, body) = request(
-        Arc::clone(&service),
-        "GET",
-        "/simulation/runs",
-        "default",
-        None,
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK);
-    let rows = json(&body);
-    assert_eq!(
-        rows[0]["allowed_actions"],
-        json!(["mark", "unmark", "oracle", "check", "decide"])
-    );
-
-    let (status, _) = request(
-        Arc::clone(&service),
-        "POST",
-        &format!("/simulation/runs/{id}/decision"),
-        "default",
-        Some(json!({"decision": "stop", "note": "no edge"})),
-    )
-    .await;
-    assert_eq!(status, StatusCode::CREATED);
-
-    let (status, body) = request(
-        Arc::clone(&service),
-        "GET",
-        &format!("/simulation/runs/{id}"),
-        "default",
-        None,
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK);
-    assert_eq!(
-        json(&body)["allowed_actions"],
-        json!(["check"]),
-        "a decided detail keeps the stored check readable"
-    );
-
-    let (status, body) = request(
-        Arc::clone(&service),
-        "POST",
-        &format!("/simulation/runs/{id}/archive"),
-        "default",
-        None,
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK);
-    assert_eq!(json(&body)["allowed_actions"], json!(["check"]));
 }
