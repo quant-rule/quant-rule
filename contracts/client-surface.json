@@ -100,7 +100,8 @@
         {
           "name": "data_version",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -174,7 +175,8 @@
         {
           "name": "csv-path",
           "type": "file",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -305,7 +307,8 @@
         {
           "name": "config_id",
           "type": "text",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -366,12 +369,14 @@
         {
           "name": "data_version",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         },
         {
           "name": "config_id",
           "type": "text",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -434,7 +439,8 @@
         {
           "name": "run_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -564,12 +570,14 @@
         {
           "name": "run_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         },
         {
           "name": "directory",
           "type": "directory",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -638,7 +646,8 @@
         {
           "name": "run_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -689,12 +698,14 @@
         {
           "name": "data_version",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         },
         {
           "name": "config_id",
           "type": "text",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -762,12 +773,14 @@
         {
           "name": "model_artifact_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         },
         {
           "name": "config_id",
           "type": "text",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -837,12 +850,14 @@
         {
           "name": "decisions_artifact_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         },
         {
           "name": "config_id",
           "type": "text",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -921,7 +936,8 @@
         {
           "name": "stage_run_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -1076,7 +1092,8 @@
         {
           "name": "stage_run_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -1139,7 +1156,8 @@
         {
           "name": "stage_run_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -1213,12 +1231,14 @@
         {
           "name": "stage_run_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         },
         {
           "name": "directory",
           "type": "directory",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -1285,7 +1305,8 @@
         {
           "name": "stage_run_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -1335,7 +1356,8 @@
         {
           "name": "stage_run_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -1602,7 +1624,8 @@
         {
           "name": "improvement_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -1744,7 +1767,8 @@
         {
           "name": "improvement_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -1808,7 +1832,8 @@
         {
           "name": "improvement_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -1891,7 +1916,8 @@
         {
           "name": "improvement_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -1990,7 +2016,8 @@
         {
           "name": "tier",
           "type": "enum",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -2077,7 +2104,8 @@
         {
           "name": "data_version",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -2130,7 +2158,8 @@
         {
           "name": "data_version",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -2194,7 +2223,8 @@
         {
           "name": "data_version",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -2252,7 +2282,8 @@
         {
           "name": "run_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -2352,7 +2383,8 @@
         {
           "name": "name",
           "type": "text",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -2409,7 +2441,8 @@
         {
           "name": "profile_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -2649,7 +2682,8 @@
         {
           "name": "sim_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -2767,7 +2801,8 @@
         {
           "name": "sim_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -2856,7 +2891,8 @@
         {
           "name": "sim_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -2907,7 +2943,8 @@
         {
           "name": "sim_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -2956,7 +2993,8 @@
         {
           "name": "sim_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -3016,12 +3054,18 @@
         {
           "name": "sim_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         },
         {
           "name": "decision",
           "type": "enum",
-          "required": true
+          "required": true,
+          "values": [
+            "test",
+            "refine",
+            "stop"
+          ]
         }
       ],
       "ops": [
@@ -3700,7 +3744,8 @@
         {
           "name": "topic",
           "type": "text",
-          "required": false
+          "required": false,
+          "values": []
         }
       ],
       "ops": [],
@@ -3732,7 +3777,8 @@
         {
           "name": "pack.json",
           "type": "file",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -3865,7 +3911,8 @@
         {
           "name": "pack_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -3919,7 +3966,8 @@
         {
           "name": "pack_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -3970,7 +4018,8 @@
         {
           "name": "pack_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -4020,7 +4069,8 @@
         {
           "name": "pack_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -4070,12 +4120,14 @@
         {
           "name": "pack_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         },
         {
           "name": "file",
           "type": "file",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -4283,7 +4335,8 @@
         {
           "name": "signal_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -4332,12 +4385,14 @@
         {
           "name": "signal_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         },
         {
           "name": "file",
           "type": "file",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -4388,7 +4443,8 @@
         {
           "name": "run_id",
           "type": "digest",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -4436,7 +4492,8 @@
         {
           "name": "sim_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -4579,7 +4636,8 @@
         {
           "name": "sim_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -4625,12 +4683,14 @@
         {
           "name": "sim_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         },
         {
           "name": "mark_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -4679,7 +4739,8 @@
         {
           "name": "sim_id",
           "type": "id",
-          "required": true
+          "required": true,
+          "values": []
         }
       ],
       "ops": [
@@ -4823,29 +4884,6 @@
         }
       ]
     },
-    "ContractEntry": {
-      "name": "ContractEntry",
-      "fields": [
-        {
-          "name": "name",
-          "type": "string",
-          "nullable": false,
-          "values": [],
-          "format": null,
-          "item_view": null,
-          "view": null
-        },
-        {
-          "name": "version",
-          "type": "string",
-          "nullable": false,
-          "values": [],
-          "format": null,
-          "item_view": null,
-          "view": null
-        }
-      ]
-    },
     "VersionInfo": {
       "name": "VersionInfo",
       "fields": [
@@ -4878,11 +4916,11 @@
         },
         {
           "name": "contracts",
-          "type": "array",
+          "type": "json",
           "nullable": false,
           "values": [],
           "format": null,
-          "item_view": "ContractEntry",
+          "item_view": null,
           "view": null
         },
         {

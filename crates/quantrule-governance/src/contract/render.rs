@@ -170,10 +170,11 @@ fn rust_option(option: &Value, context: &str) -> Result<String, String> {
 
 fn rust_positional(positional: &Value, context: &str) -> Result<String, String> {
     Ok(format!(
-        "PositionalSpec {{\n    name: {},\n    value_type: {},\n    required: {},\n}},",
+        "PositionalSpec {{\n    name: {},\n    value_type: {},\n    required: {},\n    values: {},\n}},",
         rust_string(text(positional, "name", context)?),
         rust_string(text(positional, "type", context)?),
         boolean(positional, "required", context)?,
+        rust_slice(&strings(positional, "values", context)?),
     ))
 }
 
@@ -241,7 +242,7 @@ pub fn generated_rust(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str(&rust_string(hash));
     out.push_str(";\n\n");
     out.push_str("/// One command option.\n#[derive(Debug, Clone, Copy)]\npub struct OptionSpec {\n    /// The option name without the leading `--`.\n    pub name: &'static str,\n    /// `value` or `flag`.\n    pub kind: &'static str,\n    /// The value type the parser and form share.\n    pub value_type: &'static str,\n    /// Whether the option must be supplied.\n    pub required: bool,\n    /// The effective default, when one exists.\n    pub default: Option<&'static str>,\n    /// The accepted enum values, empty for a free value.\n    pub values: &'static [&'static str],\n    /// The inclusive minimum for an integer option.\n    pub min: Option<i64>,\n    /// The inclusive maximum for an integer option.\n    pub max: Option<i64>,\n}\n\n");
-    out.push_str("/// One positional argument.\n#[derive(Debug, Clone, Copy)]\npub struct PositionalSpec {\n    /// The positional name shown in usage.\n    pub name: &'static str,\n    /// The value type the parser and form share.\n    pub value_type: &'static str,\n    /// Whether the positional must be supplied.\n    pub required: bool,\n}\n\n");
+    out.push_str("/// One positional argument.\n#[derive(Debug, Clone, Copy)]\npub struct PositionalSpec {\n    /// The positional name shown in usage.\n    pub name: &'static str,\n    /// The value type the parser and form share.\n    pub value_type: &'static str,\n    /// Whether the positional must be supplied.\n    pub required: bool,\n    /// The accepted enum values, empty for a free value.\n    pub values: &'static [&'static str],\n}\n\n");
     out.push_str("/// One request field bound to an option, positional, constant, or response value.\n#[derive(Debug, Clone, Copy)]\npub struct BindingSpec {\n    /// The wire field or path placeholder name.\n    pub name: &'static str,\n    /// The source, such as `option:status` or `positional:run_id`.\n    pub source: &'static str,\n}\n\n");
     out.push_str("/// One route-selection or request condition.\n#[derive(Debug, Clone, Copy)]\npub struct WhenSpec {\n    /// The option or positional the condition reads.\n    pub name: &'static str,\n    /// The value the condition requires.\n    pub equals: &'static str,\n}\n\n");
     out.push_str("/// One gateway operation a command reaches.\n#[derive(Debug, Clone, Copy)]\npub struct OpSpec {\n    /// The operation id within the command.\n    pub id: &'static str,\n    /// The HTTP method, or `LOCAL` for a client-only step.\n    pub method: &'static str,\n    /// The path template, empty for a local step.\n    pub path: &'static str,\n    /// The query bindings.\n    pub query: &'static [BindingSpec],\n    /// The body bindings.\n    pub body: &'static [BindingSpec],\n    /// The values bound on the client side.\n    pub local: &'static [&'static str],\n    /// The path placeholder bindings that are not same-named positionals.\n    pub path_bindings: &'static [BindingSpec],\n    /// The conditions that select this operation.\n    pub when: &'static [WhenSpec],\n    /// A response field the operation selects on the client, when any.\n    pub select: Option<&'static str>,\n}\n\n");
@@ -462,10 +463,11 @@ fn ts_command(command: &Value, context: &str) -> Result<String, String> {
         .iter()
         .map(|positional| {
             Ok(format!(
-                "      {{ name: {}, type: {}, required: {} }},",
+                "      {{ name: {}, type: {}, required: {}, values: {} }},",
                 ts_string(text(positional, "name", context)?),
                 ts_string(text(positional, "type", context)?),
                 boolean(positional, "required", context)?,
+                ts_array(&strings(positional, "values", context)?),
             ))
         })
         .collect::<Result<Vec<_>, String>>()?;
@@ -552,7 +554,7 @@ pub fn generated_ts(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str(&ids.join("\n  | "));
     out.push_str(";\n\n");
     out.push_str("export interface OptionSpec {\n  readonly name: string;\n  readonly kind: \"value\" | \"flag\";\n  readonly type: string;\n  readonly required: boolean;\n  readonly default: string | null;\n  readonly values: readonly string[];\n  readonly min: number | null;\n  readonly max: number | null;\n}\n\n");
-    out.push_str("export interface PositionalSpec {\n  readonly name: string;\n  readonly type: string;\n  readonly required: boolean;\n}\n\n");
+    out.push_str("export interface PositionalSpec {\n  readonly name: string;\n  readonly type: string;\n  readonly required: boolean;\n  readonly values: readonly string[];\n}\n\n");
     out.push_str("export interface BindingSpec {\n  readonly name: string;\n  readonly source: string;\n}\n\n");
     out.push_str(
         "export interface WhenSpec {\n  readonly name: string;\n  readonly equals: string;\n}\n\n",

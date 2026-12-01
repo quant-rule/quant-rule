@@ -16,6 +16,7 @@ pub(super) fn version(
     let response = client.get(path)?;
     let value: quantrule_api::VersionInfo =
         decode_json!(quantrule_api::VersionInfo, response, path);
+    check_client_contract(&value)?;
     output::emit(globals.json, json_view!(&value), stdout, |writer| {
         output::version(writer, &value)
     })
@@ -35,6 +36,25 @@ pub(super) fn operations(
     })
 }
 
+/// Refuse a gateway whose generated client contract is not this build's.
+///
+/// The browser blocks the whole screen on a mismatch; the shell's `version`
+/// command is the operator's check. The stable code and the two hashes are
+/// printed so the mismatch is actionable.
+fn check_client_contract(value: &quantrule_api::VersionInfo) -> Result<(), RunError> {
+    let embedded = quantrule_api::client_contract_hash::CLIENT_CONTRACT_HASH;
+    if value.client_contract != embedded {
+        return Err(RunError::api(
+            "client.contract_mismatch",
+            &format!(
+                "the client contract {embedded} does not match the gateway contract {}",
+                value.client_contract
+            ),
+        ));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use quantrule_api::{CleanupReport, OperationsReport, VersionInfo};
@@ -48,6 +68,15 @@ mod tests {
         assert!(text.contains("product: 1.7.0"));
         assert!(text.contains("api: quantrule.api/v1"));
         assert!(text.contains("contract api: quantrule.api/v1"));
+    }
+
+    #[test]
+    fn a_version_report_refuses_a_contract_mismatch() {
+        let matching = VersionInfo::current("1.7.0", None);
+        assert!(super::check_client_contract(&matching).is_ok());
+        let stale = matching.with_client_contract("sha256:stale");
+        let error = super::check_client_contract(&stale).expect_err("mismatch");
+        assert!(error.to_string().starts_with("client.contract_mismatch:"));
     }
 
     #[test]
