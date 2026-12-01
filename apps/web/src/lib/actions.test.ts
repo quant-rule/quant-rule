@@ -18,6 +18,15 @@ describe("action availability", () => {
     );
   });
 
+  it("reads the list from a dataset record without a client predicate", () => {
+    const record = {
+      summary: { data_version: "sha256:" + "a".repeat(64) },
+      allowed_actions: ["archive"],
+    };
+    expect(actionState(record, "archive")).toBe("enabled");
+    expect(actionState(record, "erase")).toBe("disabled");
+  });
+
   it("labels an action id without inventing a second name", () => {
     expect(actionLabel("archive")).toBe("Archive");
     expect(actionLabel("no-edge")).toBe("No edge");

@@ -4,7 +4,8 @@
    *
    * A record without `allowed_actions` renders nothing; a record with the list
    * renders the control enabled only when the list names the action. The
-   * predicate is never duplicated in the client.
+   * predicate is never duplicated in the client. Record responses from #1364
+   * carry the list; D2 wires the remaining action controls to this component.
    */
   import { actionLabel, actionState, type ActionRecord } from "./actions";
 
