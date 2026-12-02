@@ -1,0 +1,51 @@
+{
+  "schema": "quantrule.programme/v1",
+  "programme_id": "PROGRAM-2026-11-04-04",
+  "title": "V5 Model Program",
+  "status": "closed",
+  "premise": "The v4 event layer has no directional edge at a 20-bar horizon on 5m/15m/1h with a 1 ATR target against a 1 ATR stop, because cost is a large fraction of the expected move. The same directional information may persist at a multi-day horizon, where a 4 ATR target has room to absorb cost.",
+  "economic_rationale": "Commission and slippage are per trade, not per bar; a 4 ATR 1h move is several times the round-trip cost. Slow information diffusion in order flow, positioning, and risk transfer can persist over days.",
+  "tier": "model",
+  "frozen": ["data", "strategy", "execution", "portfolio", "analytics"],
+  "partitions": [
+    {
+      "name": "model_dev",
+      "from": "2018-01-01",
+      "to": "2020-12-31",
+      "use": "Phase 1 gate and selection"
+    },
+    {
+      "name": "model_validation",
+      "from": "2021-01-01",
+      "to": "2022-12-31",
+      "use": "One-shot confirmation"
+    }
+  ],
+  "budget": {
+    "max_parallel_cells": 1,
+    "iteration_cap": 1,
+    "holdout": "closed"
+  },
+  "cells": [
+    {
+      "cell_id": "CELL-01",
+      "hypothesis": "A 1h trend-continuation trigger predicts a 4 ATR move before a 2 ATR stop.",
+      "family": "type 3 / subtype 6 / source 16, state trend",
+      "primary": true
+    },
+    {
+      "cell_id": "CELL-02",
+      "hypothesis": "A 1h major-pivot break predicts continuation.",
+      "family": "type 1 / subtype 3 / source 8, state none",
+      "primary": true
+    },
+    {
+      "cell_id": "CELL-03",
+      "hypothesis": "A 1h EMA50 test predicts continuation.",
+      "family": "type 1 / subtype 1 / source 2, state ema_side",
+      "primary": true
+    }
+  ],
+  "charter": "docs/governance/2026-11-04/v5-program-charter.md",
+  "adr": "docs/adr/2026-12-02/1415-programme-view.md"
+}
