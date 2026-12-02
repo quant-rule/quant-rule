@@ -11,6 +11,7 @@
   import OverviewPanel from "./lib/OverviewPanel.svelte";
   import PacksPanel from "./lib/PacksPanel.svelte";
   import ProfilesPanel from "./lib/ProfilesPanel.svelte";
+  import ProgrammePanel from "./lib/ProgrammePanel.svelte";
   import ResearchPanel from "./lib/ResearchPanel.svelte";
   import RunsPanel from "./lib/RunsPanel.svelte";
   import ProfileSwitcher from "./lib/ProfileSwitcher.svelte";
@@ -134,6 +135,8 @@
         <RunsPanel />
       {:else if section === "packs"}
         <PacksPanel />
+      {:else if section === "programme"}
+        <ProgrammePanel />
       {:else if section === "research"}
         <ResearchPanel />
       {:else if section === "operations"}

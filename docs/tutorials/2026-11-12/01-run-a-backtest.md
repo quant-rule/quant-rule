@@ -89,6 +89,7 @@ quantrule run compare <candidate_run_id> <baseline_run_id>
 quantrule run fetch <run_id> ./bundle
 quantrule verify <run_id>
 quantrule completion bash
+quantrule programme
 ```
 
 `run submit` returns immediately. `run status` reads the server state; `run watch`

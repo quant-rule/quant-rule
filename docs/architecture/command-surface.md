@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.7.0; 81 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.7.0; 82 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -71,6 +71,7 @@ enforces the distinction.
 | Command | Status | Input | Output |
 |---|---|---|---|
 | `overview` | Implemented | — | counts and the latest rows for each section |
+| `programme` | Implemented | — | programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, and profile-scoped links |
 | `health` | Implemented | — | api version, aggregate state, queue depth, worker count, image digest, and one line per service |
 | `dataset list` | Implemented | — | one line per dataset: data_version, name, candles, first_bar, last_bar, bytes |
 | `dataset show` | Implemented | `data_version` | data_version, name, coverage, bytes, object_key, sha256, quality, created_at |

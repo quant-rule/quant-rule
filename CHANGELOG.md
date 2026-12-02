@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `programme` and the browser Programme screen show the read-only programme context: premise, rationale, tier, frozen inputs, partitions, budget/holdout, pre-registered cells, and profile-scoped runs/baselines. The Markdown charter remains a reference path.
+
 - Run notes and tags: `run annotate` appends a profile-owned note/tag version, `run annotations` reads the append-only history, and the browser run detail adds a notes/tags panel. The shared run row and canonical digest are unchanged.
 
 - The run Report tab draws a deterministic SVG equity/drawdown chart from the published series, with entry/exit trade markers that open the published bars and evidence. The chart has a keyboard path and an SVG export; the shell keeps the same series through `run equity` and `run trades`.

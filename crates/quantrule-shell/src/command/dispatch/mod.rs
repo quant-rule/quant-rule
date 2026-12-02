@@ -15,6 +15,7 @@ use super::artifact_commands::{
 use super::completion::run_completion;
 use super::help::run_help;
 use super::overview_commands::overview;
+use super::programme_commands::programme;
 use super::research_commands::{
     baseline_list, baseline_show, invalidation_list, research_compare, research_create,
     research_decide, research_list, research_show, research_submit, research_validate,
@@ -67,6 +68,7 @@ fn run(
 ) -> Result<(), RunError> {
     let client = session.client()?;
     match command {
+        Command::Programme => programme(&client, globals, stdout),
         Command::Overview => overview(&client, globals, stdout),
         Command::Health => health(&client, globals, stdout),
         Command::Version => version(&client, globals, stdout),

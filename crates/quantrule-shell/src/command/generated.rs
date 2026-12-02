@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:67e4280e32b7e9ef6090f0867e3767a827387b74aae0beba8645acc529873929";
+pub const CONTRACT_HASH: &str = "sha256:8fd1e0594e1732b329ee7eb4f5fae75488d45ce7972982d9c2d6a2376cc6cbeb";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -185,6 +185,41 @@ pub const COMMANDS: &[CommandSpec] = &[
             component: "OverviewPanel.svelte",
             control: "Trader overview",
             test_id: "overview",
+        },
+    },
+    CommandSpec {
+        id: "programme",
+        name: "programme",
+        usage: "programme",
+        summary: "Read the current research programme and charter context.",
+        output: "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, and profile-scoped links",
+        notes: &["The read model is read-only; it never changes a model or strategy value.", "The programme record is embedded from `contracts/programme.json`; links are composed from the research ledger.", "The Markdown charter is a reference path; clients never parse it."],
+        family: "Programme",
+        options: &[],
+        positionals: &[],
+        ops: &[
+            OpSpec {
+                id: "programme",
+                method: "GET",
+                path: "/programme",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "Programme",
+        view: "Programme",
+        actions: &[],
+        errors: &["profile.not_found", "service.unavailable"],
+        browser: BrowserSpec {
+            section: "programme",
+            component: "ProgrammePanel.svelte",
+            control: "Programme and charter context",
+            test_id: "programme",
         },
     },
     CommandSpec {
@@ -4899,6 +4934,7 @@ pub fn command(name: &str) -> Option<&'static CommandSpec> {
 pub fn option_names(name: &str) -> &'static [&'static str] {
     match name {
         "overview" => &[],
+        "programme" => &[],
         "health" => &[],
         "dataset list" => &[],
         "dataset show" => &[],
@@ -4989,6 +5025,7 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
 pub fn flag_names(name: &str) -> &'static [&'static str] {
     match name {
         "overview" => &[],
+        "programme" => &[],
         "health" => &[],
         "dataset list" => &[],
         "dataset show" => &[],

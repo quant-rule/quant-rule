@@ -2,6 +2,7 @@
   "profile": "default",
   "commands": [
     "overview",
+    "programme",
     "health",
     "dataset list",
     "dataset show",

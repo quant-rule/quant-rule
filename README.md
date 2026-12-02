@@ -229,6 +229,7 @@ browser control for every command; the table below is the command index.
 | Command | Family | Purpose |
 |---|---|---|
 | `overview` | Overview | Read the trader overview: active runs, recent results, pending decisions, baselines, and data freshness. |
+| `programme` | Programme | Read the current research programme and charter context. |
 | `health` | Gateway | Read the gateway's health report. |
 | `dataset list` | Catalog | List the datasets in the active profile. |
 | `dataset show` | Catalog | Read one dataset record, including its stored object identity. |

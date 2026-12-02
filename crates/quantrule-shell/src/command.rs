@@ -15,6 +15,7 @@ mod generated;
 pub(crate) mod help;
 mod overview_commands;
 mod parse;
+mod programme_commands;
 mod research_commands;
 mod run_export;
 mod run_watch;

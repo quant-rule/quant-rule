@@ -35,6 +35,7 @@ never renders a label, and never returns a raw engine type.
 | POST | `/profiles` | `profile_id`, `name` | `201` new, `200` existing, with the summary |
 | GET | `/operations` | profile and token | diagnostic stage retention, store presence, last cleanup; bearer gate |
 | GET | `/overview` | profile | counts and the latest active runs, recent results, pending decisions, baselines, and datasets |
+| GET | `/programme` | profile | the embedded programme record and profile-scoped research links |
 | GET, POST | `/hypotheses`, `/hypotheses/{fingerprint}` | hypothesis JSON | one sealed hypothesis in the profile |
 | GET, POST | `/catalog/datasets` | `name` query; CSV bytes | list, or `201` new / `200` existing |
 | POST | `/catalog/datasets/tolerant` | CSV bytes, `name` query | the record plus the quality report |
@@ -194,7 +195,6 @@ A run summary carries `sim_id`, `premise`, `status`, `windows`, `marks`,
 `bundle`, and `marked_windows`. A create body carries `premise`, `bundle`,
 `inputs` (optional; absent records `unspecified`), `seed`, and `criteria`. The
 shared types live in `quantrule-api`; the service re-exports them.
-
 Rules:
 
 - Create refuses a bundle that is not `M1.3`/`2026-11-10.2` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.

@@ -50,6 +50,57 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
         );
     }
 
+    if path == "/programme" && request.method == "GET" {
+        return Response::json(
+            200,
+            &json!({
+                "schema": "quantrule.programme/v1",
+                "programme_id": "PROGRAM-2026-11-04-04",
+                "title": "V5 Model Program",
+                "status": "closed",
+                "premise": "a multi-day horizon may absorb cost",
+                "economic_rationale": "cost is per trade",
+                "tier": "model",
+                "frozen": ["data", "strategy", "execution", "portfolio", "analytics"],
+                "partitions": [
+                    { "name": "model_dev", "from": "2018-01-01", "to": "2020-12-31", "use": "development" }
+                ],
+                "budget": { "max_parallel_cells": 1, "iteration_cap": 1, "holdout": "closed" },
+                "cells": [
+                    { "cell_id": "CELL-01", "hypothesis": "a trend continues", "family": "type 3", "primary": true }
+                ],
+                "charter": "docs/governance/2026-11-04/v5-program-charter.md",
+                "adr": "docs/adr/2026-12-02/1415-programme-view.md",
+                "links": {
+                    "runs": [
+                        {
+                            "improvement_id": "MODEL-2026-11-17-01",
+                            "tier": "model",
+                            "state": "submitted",
+                            "decision": null,
+                            "created_at": "2026-11-17T00:00:00Z",
+                            "submitted_at": "2026-11-17T00:05:00Z",
+                            "decided_at": null
+                        }
+                    ],
+                    "baselines": [
+                        {
+                            "baseline_id": "MODEL-2026-11-04-04..05",
+                            "tier": "model",
+                            "run_id": "MODEL-2026-11-04-04..05",
+                            "improvement_id": null,
+                            "accepted_by": "Human",
+                            "accepted_on": "2026-11-04",
+                            "scope": "1m, 4 ATR over 20 bars",
+                            "supersedes": null,
+                            "created_at": "2026-11-04T00:00:00Z"
+                        }
+                    ]
+                }
+            }),
+        );
+    }
+
     if path == "/overview" && request.method == "GET" {
         return Response::json(
             200,

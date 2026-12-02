@@ -87,6 +87,8 @@ pub(crate) enum Command {
         /// `bash`, `zsh`, `fish`, or `powershell`.
         shell: String,
     },
+    /// Read the research programme context.
+    Programme,
     /// Read the trader overview.
     Overview,
     /// Read the gateway's health report.
