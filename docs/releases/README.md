@@ -89,7 +89,7 @@ historical heading and records the prepared version in a tag note.
 | `v1.6.2` | `24f0e065` | new 2026-11-29 (signal replay and portfolio policy closure) |
 | `v1.6.3` | release merge | new 2026-11-29 (programme closure) |
 | `v1.7.0` | release merge | new 2026-12-01 (strict client parity) |
-| `v1.8.0` | pending | new 2026-12-02 (full audit closure) |
+| `v1.8.0` | `780cfe07` | new 2026-12-02 (full audit closure) |
 
 The GitHub release pages follow the current tag names; published asset and image
 names keep their original build versions. The `v1.0.0` desktop release was built
@@ -97,8 +97,9 @@ as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was
 reassigned to the 2026-11-16 release, and its digest is the stable reference.
 
 The current release tag is `v1.8.0` (2026-12-02), full audit closure; its note
-is [`v1.8.0`](2026-12-02/v1.8.0.md) and is prepared until the release checks and
-tag complete. The previous release is `v1.7.0` (2026-12-01), strict client
+is [`v1.8.0`](2026-12-02/v1.8.0.md) and the release workflow passed the tag,
+image, composed, SBOM, and CVE gates. The image digest is
+`sha256:5d756898…`. The previous release is `v1.7.0` (2026-12-01), strict client
 parity; its note is [`v1.7.0`](2026-12-01/v1.7.0.md). The release before that is
 `v1.6.3` (2026-11-29), the programme closure; its note is
 [`v1.6.3`](2026-11-29/v1.6.3.md). The release before that is `v1.6.2`
