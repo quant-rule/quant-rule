@@ -176,8 +176,10 @@ pub struct FlatSubtypeCounts {
     pub level: [usize; 3],
     /// Divergence subtypes 1..4.
     pub divergence: [usize; 4],
-    /// Signal subtypes 1..5: threshold, series, state, histogram flip, zero cross.
-    pub signal: [usize; 5],
+    /// Signal subtype counts, indexed by `subtype_code - 1`. The known v4
+    /// subtypes 1..=9 and 24 have their own bins; codes 10..=23 are reserved for
+    /// the extended families and remain zero in the v4 report domain.
+    pub signal: [usize; 24],
     /// A record with an unknown subtype.
     pub other: usize,
 }
@@ -468,7 +470,7 @@ impl FlatEventSeries {
         let mut by_subtype = FlatSubtypeCounts {
             level: [0; 3],
             divergence: [0; 4],
-            signal: [0; 5],
+            signal: [0; 24],
             other: 0,
         };
         let mut latest: std::collections::BTreeMap<(u8, u8), FlatEvent> =
@@ -530,7 +532,7 @@ impl FlatEventSeries {
             by_subtype: FlatSubtypeCounts {
                 level: [0; 3],
                 divergence: [0; 4],
-                signal: [0; 5],
+                signal: [0; 24],
                 other: 0,
             },
             latest: Vec::new(),
@@ -698,8 +700,45 @@ fn rsi_zone(rsi: f64) -> i8 {
 
 #[cfg(test)]
 mod tests {
-    use super::{coverage, session_coverage};
+    use super::{FlatEventSeries, coverage, session_coverage};
     use crate::calendar::TradingCalendar;
+    use crate::events::{EventRecord, EventType};
+
+    fn signal_event(subtype: u8) -> EventRecord {
+        EventRecord {
+            event_code: u16::from(subtype),
+            event_type: EventType::Signal,
+            event_subtype_code: subtype,
+            source_code: 5,
+            timeframe_secs: 300,
+            occurred_bar_index: usize::from(subtype),
+            available_bar_index: usize::from(subtype),
+            direction_code: 0,
+            reference_code: None,
+            primary_value: Some(1.0),
+            reference_value: None,
+        }
+    }
+
+    #[test]
+    fn known_v4_signal_subtypes_have_their_own_counts() {
+        let events: Vec<EventRecord> = [6_u8, 7, 8, 9, 24].into_iter().map(signal_event).collect();
+        let counts = FlatEventSeries::compute(&events);
+        assert_eq!(counts.total, 5);
+        assert_eq!(counts.by_type, [0, 0, 5]);
+        assert_eq!(counts.by_subtype.signal[5], 1, "subtype 6");
+        assert_eq!(counts.by_subtype.signal[6], 1, "subtype 7");
+        assert_eq!(counts.by_subtype.signal[7], 1, "subtype 8");
+        assert_eq!(counts.by_subtype.signal[8], 1, "subtype 9");
+        assert_eq!(counts.by_subtype.signal[23], 1, "subtype 24");
+        assert_eq!(counts.by_subtype.other, 0);
+
+        let mut with_unknown = events;
+        with_unknown.push(signal_event(25));
+        let counts = FlatEventSeries::compute(&with_unknown);
+        assert_eq!(counts.by_subtype.other, 1);
+        assert_eq!(counts.by_subtype.signal[5], 1);
+    }
 
     #[test]
     fn span_coverage_is_inclusive() {

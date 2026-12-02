@@ -60,7 +60,7 @@ const STAGE = {
   provenance: {
     data_version: DIGEST,
     config_hash: DIGEST,
-    model_version: "1.7.0",
+    model_version: "1.8.0",
     image_digest: DIGEST,
   },
   artifact: {

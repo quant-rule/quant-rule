@@ -70,7 +70,8 @@ async fn main() -> Result<(), RuntimeError> {
     std::mem::drop(drain.spawn_watch());
     metrics.set_workers(u64::from(config.backtest_concurrency));
 
-    let objects: Arc<dyn ObjectStore> = Arc::new(Objects::open(&config).await?);
+    let objects_backend = Objects::open(&config).await?;
+    let objects: Arc<dyn ObjectStore> = Arc::new(objects_backend.clone());
     let queue = Arc::new(ControlQueue::open(&config).await?);
     let names = queue.names().clone();
 
@@ -87,27 +88,26 @@ async fn main() -> Result<(), RuntimeError> {
     let mut health = HealthRegistry::named("backtest")
         .with_metrics(metrics.clone())
         .with_shutdown(shutdown.clone());
-    health.register("data", {
-        let client = data_http.clone();
+    health.register("object-store", {
+        let backend = objects_backend;
         move || {
-            let client = client.clone();
-            async move { probe_ready(&client, Service::Data).await }
+            let backend = backend.clone();
+            async move { backend.check().await.map_err(|error| error.to_string()) }
         }
     });
-    health.register("model", {
-        let client = model_http.clone();
+    health.register("queue", {
+        let queue = Arc::clone(&queue);
         move || {
-            let client = client.clone();
-            async move { probe_ready(&client, Service::Model).await }
+            let queue = Arc::clone(&queue);
+            async move { queue.check().await.map_err(|error| error.to_string()) }
         }
     });
-    health.register("evidence", {
-        let client = evidence_http.clone();
-        move || {
-            let client = client.clone();
-            async move { probe_ready(&client, Service::Evidence).await }
-        }
-    });
+    register_health(
+        &mut health,
+        data_http.clone(),
+        model_http.clone(),
+        evidence_http.clone(),
+    );
     let internal = metrics::router(metrics.clone()).merge(
         axum::Router::new()
             .route("/health", get(internal_health))
@@ -287,17 +287,20 @@ async fn internal_ready(State(state): State<InternalHealth>) -> (StatusCode, Jso
     (status, Json(report))
 }
 
-/// A worker dependency is available only when its own readiness probe agrees.
-async fn probe_ready(client: &HttpServiceClient, service: Service) -> Result<(), String> {
-    match client.ready(service).await {
-        Ok((200, report)) if report.state.is_available() => Ok(()),
-        Ok((status, report)) => Err(format!(
-            "{} answered {status} with state {:?}",
-            service.name(),
-            report.state
-        )),
-        Err(error) => Err(error.to_string()),
-    }
+/// Register the request-time upstream probes.
+///
+/// The worker loads data, obtains a model bundle, and records the digest
+/// through evidence; all three belong in the readiness registry with the object
+/// store and the queue.
+fn register_health(
+    health: &mut HealthRegistry,
+    data: HttpServiceClient,
+    model: HttpServiceClient,
+    evidence: HttpServiceClient,
+) {
+    quantrule_runtime::health::register_upstream(health, "data", data, Service::Data);
+    quantrule_runtime::health::register_upstream(health, "model", model, Service::Model);
+    quantrule_runtime::health::register_upstream(health, "evidence", evidence, Service::Evidence);
 }
 
 /// Poll the run and stage queue depths for the internal gauges.
@@ -494,4 +497,41 @@ fn service_config_error(service: Service, error: ClientError) -> RuntimeError {
             reason: "must be an absolute HTTP URL",
         },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_down_worker_dependency_makes_ready_return_503() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("listener");
+        let address = listener.local_addr().expect("address");
+        drop(listener);
+        let base = format!("http://{address}");
+        let client = |service: Service| HttpServiceClient::new(service, &base).expect("client");
+
+        let mut health = HealthRegistry::named("backtest");
+        register_health(
+            &mut health,
+            client(Service::Data),
+            client(Service::Model),
+            client(Service::Evidence),
+        );
+        let (status, Json(report)) = internal_ready(State(InternalHealth {
+            health,
+            digest: None,
+        }))
+        .await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(report.state, quantrule_api::ServiceState::Down);
+        assert_eq!(
+            report
+                .services
+                .iter()
+                .map(|service| service.name.as_str())
+                .collect::<Vec<_>>(),
+            ["data", "model", "evidence"]
+        );
+    }
 }

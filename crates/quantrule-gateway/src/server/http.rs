@@ -67,11 +67,16 @@ pub(crate) async fn request_profile(
 /// The request headers the gateway forwards. Everything else, including a
 /// client-set profile, host, authorization, and internal headers, is dropped.
 ///
+/// Request framing belongs to the gateway: `content-length` and
+/// `transfer-encoding` are dropped so hyper sets the framing from the body it
+/// actually forwards. A client length cannot then describe a body the gateway
+/// rewrote or discarded.
+///
 /// The two observability headers are re-validated here even though the gateway
 /// middleware has already normalized them: a handler that builds a request
 /// without the middleware must not be able to forward an unchecked value.
 pub(crate) fn proxy_request_headers(source: &HeaderMap, profile: &ProfileId) -> HeaderMap {
-    const ALLOWED: [&str; 4] = ["content-type", "accept", "if-none-match", "content-length"];
+    const ALLOWED: [&str; 3] = ["content-type", "accept", "if-none-match"];
     let mut headers = HeaderMap::new();
     for name in ALLOWED {
         if let Some(value) = source.get(name) {

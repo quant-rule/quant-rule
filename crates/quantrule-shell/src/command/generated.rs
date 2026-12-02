@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:8fd1e0594e1732b329ee7eb4f5fae75488d45ce7972982d9c2d6a2376cc6cbeb";
+pub const CONTRACT_HASH: &str = "sha256:0ba969d18c90151ad99e477587859bcb393b38ab8d180dcbe409d7c51777d6dc";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -340,7 +340,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         name: "dataset upload",
         usage: "dataset upload <csv-path> [--name <name>] [--tolerant]",
         summary: "Upload one CSV and print the record the gateway created or reused.",
-        output: "the dataset record, with data_version, coverage, and quality",
+        output: "created flag, then the dataset record with data_version, coverage, quality, and created_at",
         notes: &["The file body is the request; the gateway owns the limit and the hash.", "--tolerant uses the tolerant ingest and prints the quality report.", "An identical upload returns the existing record."],
         family: "Catalog",
         options: &[
@@ -2924,7 +2924,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         name: "profile create",
         usage: "profile create <name> [--id <profile_id>]",
         summary: "Create a profile, or return the existing one.",
-        output: "profile_id, name, datasets, runs, simulations",
+        output: "created flag, then profile_id, name, datasets, runs, simulations",
         notes: &["Without --id the id is a slug of the name: lowercase, digits, and hyphens.", "The command does not change the local default; profile use does."],
         family: "Profiles",
         options: &[
@@ -3087,7 +3087,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         usage: "simulation create --premise <text> --bundle <digest> [--inputs <text>] --seed <n> --criteria <text>",
         summary: "Create a simulation run over a recorded model bundle.",
         output: "the server-assigned sim_id",
-        notes: &["The bundle is a simulation-<timeframe>.json digest from a model stage artifact.", "The default window is 400 bars; a shorter bundle selects no windows.", "The premise and criteria are recorded before the first mark.", "Both clients send the context inputs; the same text produces the same inputs digest."],
+        notes: &["The bundle is a simulation-<timeframe>.json digest from a model stage artifact.", "The default window is 400 bars; a shorter bundle selects no windows.", "The premise and criteria are recorded before the first mark.", "Inputs are optional; an absent or empty value records as unspecified, and both clients produce the same sim_id for the same text."],
         family: "Research",
         options: &[
             OptionSpec {
@@ -3822,7 +3822,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         name: "history erase",
         usage: "history erase --kind <run|stage|research|simulation|dataset> --id <id> --confirm <id> [--dry-run]",
         summary: "Erase one archived runtime record after typed confirmation.",
-        output: "erased <kind> <id> bytes=<n>",
+        output: "erased <kind> <id> bytes=<n|none>",
         notes: &["--confirm must equal --id.", "Succeeded runs, decided research records, checked or decided simulation runs, and referenced datasets refuse erase.", "A stage erase uses the existing stage delete path."],
         family: "History",
         options: &[
@@ -4479,7 +4479,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         name: "signal list",
         usage: "signal list [--limit <n>]",
         summary: "List signal artifact metadata in the active profile.",
-        output: "one line per signal: signal_id, bytes, created_at",
+        output: "one line per signal: signal_id kind=... bytes=... created=...",
         notes: &["The list carries metadata only; signal fetch reads the document."],
         family: "Research artifacts",
         options: &[
@@ -5133,7 +5133,7 @@ pub const GLOSSARY_TITLE: &str = "Glossary";
 pub const GLOSSARY: &[(&str, &str)] = &[
     ("data_version", "Content identity of the normalized candles; the only name a dataset has."),
     ("run", "The full pipeline over one dataset and one config, with a content-derived id."),
-    ("stage", "One data-plane step: data, model, backtest, or evidence."),
+    ("stage", "One diagnostic data-plane step: model, strategy, or portfolio."),
     ("artifact", "A file the run produced, named by its hash and size."),
     ("digest", "SHA-256 over the run's data artifacts; it excludes provenance and logs."),
     ("profile", "An organisational scope for datasets, runs, and simulations."),

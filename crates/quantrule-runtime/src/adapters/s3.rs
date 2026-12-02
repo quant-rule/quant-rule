@@ -129,13 +129,23 @@ impl ObjectStore for S3Store {
         let bucket = self.bucket.clone();
         let key = key.to_owned();
         Box::pin(async move {
-            let response = client
+            let response = match client
                 .get_object()
                 .bucket(bucket)
-                .key(key)
+                .key(key.clone())
                 .send()
                 .await
-                .map_err(|error| StoreError(error.to_string()))?;
+            {
+                Ok(response) => response,
+                Err(error)
+                    if error
+                        .as_service_error()
+                        .is_some_and(|error| error.is_no_such_key()) =>
+                {
+                    return Err(StoreError::missing(&key));
+                }
+                Err(error) => return Err(StoreError(error.to_string())),
+            };
             let body = response
                 .body
                 .collect()

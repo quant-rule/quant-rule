@@ -90,6 +90,10 @@ pub async fn finalize(
     .await
     {
         Ok(digest) => digest,
+        // A transient object-store read failure is not a missing artifact.
+        // Return it to the leader so the delivery retries and the run stays
+        // Running; only a definite verification failure is terminal.
+        Err(EvidenceError::Store(message)) => return Err(EvidenceError::Store(message)),
         Err(error) => {
             return fail(services, &run_id, leader_term, &error.to_string(), &record).await;
         }

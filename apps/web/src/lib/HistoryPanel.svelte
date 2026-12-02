@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { currentProfile, errorText } from "./api";
+  import { errorText } from "./api";
   import { VIEWS } from "./generated/contract";
+  import { profiles } from "./profiles.svelte";
   import {
     HISTORY_KINDS,
     HISTORY_LIST_LIMIT,
@@ -44,45 +45,72 @@
   let pending = $state<string | null>(null);
   let erasing = $state<HistoryEntry | null>(null);
   let confirmation = $state("");
-  let profile = $state(currentProfile());
   let preview = $state<{
     action: HistoryAction;
     result: HistoryActionResult;
   } | null>(null);
+  const active = $derived(profiles().active);
+  let scope = $state<string | null>(null);
+  // Every read carries the profile it started under. A profile switch bumps the
+  // generation, so a slow response for the previous profile cannot restore its
+  // rows under the new header.
+  let generation = 0;
 
   $effect(() => {
-    const next = currentProfile();
-    if (next !== profile) {
-      profile = next;
+    const next = active;
+    if (scope === null) {
+      scope = next;
+      return;
+    }
+    if (scope !== next) {
+      scope = next;
+      generation += 1;
       entries = [];
       erasing = null;
       confirmation = "";
       preview = null;
+      pending = null;
+      error = null;
+      loading = false;
       void load();
     }
   });
 
   async function load(): Promise<void> {
     const requested = kind;
+    const requestedProfile = active;
+    const request = (generation += 1);
     loading = true;
     error = null;
     try {
       const rows = await list(requested, includeArchived, limit);
-      if (requested !== kind) {
+      if (isStale(request, requested, requestedProfile)) {
         return;
       }
       entries = rows;
     } catch (cause) {
-      if (requested !== kind) {
+      if (isStale(request, requested, requestedProfile)) {
         return;
       }
       entries = [];
       error = errorText(cause);
     } finally {
-      if (requested === kind) {
+      if (!isStale(request, requested, requestedProfile)) {
         loading = false;
       }
     }
+  }
+
+  function isStale(
+    request: number,
+    requestedKind: HistoryKind,
+    requestedProfile: string,
+  ): boolean {
+    return (
+      request !== generation ||
+      requestedKind !== kind ||
+      requestedProfile !== active
+    );
   }
 
   async function selectKind(next: HistoryKind): Promise<void> {
@@ -95,15 +123,22 @@
   }
 
   async function archiveRow(row: HistoryEntry): Promise<void> {
+    const requestedProfile = active;
     pending = `archive:${row.id}`;
     error = null;
     try {
       await archive(row.kind, row.id);
-      await load();
+      if (requestedProfile === active) {
+        await load();
+      }
     } catch (cause) {
-      error = errorText(cause);
+      if (requestedProfile === active) {
+        error = errorText(cause);
+      }
     } finally {
-      pending = null;
+      if (requestedProfile === active) {
+        pending = null;
+      }
     }
   }
 
@@ -116,17 +151,25 @@
     if (erasing === null) {
       return;
     }
+    const requestedProfile = active;
     pending = `erase:${erasing.id}`;
     error = null;
     try {
       await erase(erasing.kind, erasing.id, confirmation);
+      if (requestedProfile !== active) {
+        return;
+      }
       erasing = null;
       confirmation = "";
       await load();
     } catch (cause) {
-      error = errorText(cause);
+      if (requestedProfile === active) {
+        error = errorText(cause);
+      }
     } finally {
-      pending = null;
+      if (requestedProfile === active) {
+        pending = null;
+      }
     }
   }
 

@@ -78,6 +78,12 @@ function initial(): SimulationRunView {
 
 let current = $state<SimulationRunView>(initial());
 
+/** The simulation id the current detail belongs to. */
+let requestedSimId: string | null = null;
+
+/** A counter that makes an in-flight detail, window, or marks read stale. */
+let runRequest = 0;
+
 /** A counter that makes an in-flight window read stale. */
 let windowRequest = 0;
 
@@ -89,8 +95,15 @@ export function simulationRun(): SimulationRunView {
   return current;
 }
 
+/** Whether a read still belongs to the selected run generation. */
+function isCurrent(simId: string, request: number): boolean {
+  return request === runRequest && requestedSimId === simId;
+}
+
 /** Drop every row; the next read belongs to the open run. */
 export function reset(): void {
+  runRequest += 1;
+  requestedSimId = null;
   windowRequest += 1;
   marksRequest += 1;
   current = initial();
@@ -109,11 +122,21 @@ export function setMarks(marks: ChartMark[]): void {
 /** Read the run, then its windows and marks. */
 export async function openRun(simId: string): Promise<void> {
   reset();
+  const request = runRequest;
+  requestedSimId = simId;
   try {
     const run = await fetchRun(simId);
+    if (!isCurrent(simId, request)) {
+      return;
+    }
     current = { ...current, run };
   } catch (error) {
-    current = { ...current, runLoading: false, runError: errorText(error) };
+    if (isCurrent(simId, request)) {
+      current = { ...current, runLoading: false, runError: errorText(error) };
+    }
+    return;
+  }
+  if (!isCurrent(simId, request)) {
     return;
   }
   current = { ...current, runLoading: false };
@@ -122,9 +145,13 @@ export async function openRun(simId: string): Promise<void> {
 
 /** Read the selected windows and draw the preferred one. */
 export async function loadWindows(simId: string): Promise<void> {
+  const request = runRequest;
   current = { ...current, windowsLoading: true, windowsError: null };
   try {
     const found = await selectWindows(simId);
+    if (!isCurrent(simId, request)) {
+      return;
+    }
     current = { ...current, windows: found };
     if (found.length === 0) {
       current = { ...current, chart: null, series: null };
@@ -137,15 +164,23 @@ export async function loadWindows(simId: string): Promise<void> {
         : found[0].index;
     await openWindow(simId, preferred);
   } catch (error) {
-    current = { ...current, windowsError: errorText(error) };
+    if (isCurrent(simId, request)) {
+      current = { ...current, windowsError: errorText(error) };
+    }
   } finally {
-    current = { ...current, windowsLoading: false };
+    if (isCurrent(simId, request)) {
+      current = { ...current, windowsLoading: false };
+    }
   }
 }
 
 /** Draw one window; a slower earlier request cannot overwrite it. */
 export async function openWindow(simId: string, index: number): Promise<void> {
   const request = (windowRequest += 1);
+  const run = runRequest;
+  if (!isCurrent(simId, run)) {
+    return;
+  }
   current = {
     ...current,
     chart: index,
@@ -155,15 +190,15 @@ export async function openWindow(simId: string, index: number): Promise<void> {
   };
   try {
     const next = await fetchSeries(simId, index);
-    if (request === windowRequest) {
+    if (request === windowRequest && isCurrent(simId, run)) {
       current = { ...current, series: next };
     }
   } catch (error) {
-    if (request === windowRequest) {
+    if (request === windowRequest && isCurrent(simId, run)) {
       current = { ...current, seriesError: errorText(error) };
     }
   } finally {
-    if (request === windowRequest) {
+    if (request === windowRequest && isCurrent(simId, run)) {
       current = { ...current, seriesLoading: false };
     }
   }
@@ -171,10 +206,17 @@ export async function openWindow(simId: string, index: number): Promise<void> {
 
 /** Read the stored check; an absent check is an empty state, not an error. */
 export async function loadCheck(simId: string): Promise<void> {
+  const request = runRequest;
   try {
     const result = await fetchCheck(simId);
+    if (!isCurrent(simId, request)) {
+      return;
+    }
     current = { ...current, checkResult: result, checkError: null };
   } catch (error) {
+    if (!isCurrent(simId, request)) {
+      return;
+    }
     if (error instanceof ApiError && error.code === "simulation.check_absent") {
       current = { ...current, checkResult: null, checkError: null };
       return;
@@ -186,18 +228,22 @@ export async function loadCheck(simId: string): Promise<void> {
 /** Read the marks; a slower earlier request cannot overwrite them. */
 export async function loadMarks(simId: string, origin?: MarkOrigin): Promise<void> {
   const request = (marksRequest += 1);
+  const run = runRequest;
+  if (!isCurrent(simId, run)) {
+    return;
+  }
   current = { ...current, marksLoading: true, marksError: null };
   try {
     const next = await fetchMarks(simId, origin);
-    if (request === marksRequest) {
+    if (request === marksRequest && isCurrent(simId, run)) {
       current = { ...current, marks: next };
     }
   } catch (error) {
-    if (request === marksRequest) {
+    if (request === marksRequest && isCurrent(simId, run)) {
       current = { ...current, marks: [], marksError: errorText(error) };
     }
   } finally {
-    if (request === marksRequest) {
+    if (request === marksRequest && isCurrent(simId, run)) {
       current = { ...current, marksLoading: false };
     }
   }
@@ -214,23 +260,34 @@ export async function removeMark(simId: string, markId: string): Promise<boolean
   if (locked()) {
     return false;
   }
+  const request = runRequest;
   current = { ...current, actionError: null, actionStatus: null };
   try {
     await deleteMark(simId, markId);
+    if (!isCurrent(simId, request)) {
+      return false;
+    }
     await Promise.all([loadMarks(simId), refreshRun(simId)]);
-    current = { ...current, actionStatus: `Removed ${markId}.` };
+    if (isCurrent(simId, request)) {
+      current = { ...current, actionStatus: `Removed ${markId}.` };
+    }
     return true;
   } catch (error) {
-    current = { ...current, actionError: errorText(error) };
+    if (isCurrent(simId, request)) {
+      current = { ...current, actionError: errorText(error) };
+    }
     return false;
   }
 }
 
 /** Re-read the run after an action, keeping the confirmed state on a failure. */
 export async function refreshRun(simId: string): Promise<void> {
+  const request = runRequest;
   try {
     const run = await fetchRun(simId);
-    current = { ...current, run };
+    if (isCurrent(simId, request)) {
+      current = { ...current, run };
+    }
   } catch {
     // The action already succeeded against the server; keep the confirmed run.
   }
@@ -241,6 +298,7 @@ export async function runOracle(simId: string): Promise<void> {
   if (current.oracleBusy || locked()) {
     return;
   }
+  const request = runRequest;
   current = {
     ...current,
     oracleBusy: true,
@@ -249,12 +307,21 @@ export async function runOracle(simId: string): Promise<void> {
   };
   try {
     await postOracle(simId);
+    if (!isCurrent(simId, request)) {
+      return;
+    }
     await Promise.all([loadMarks(simId), refreshRun(simId)]);
-    current = { ...current, actionStatus: "Oracle marks recorded." };
+    if (isCurrent(simId, request)) {
+      current = { ...current, actionStatus: "Oracle marks recorded." };
+    }
   } catch (error) {
-    current = { ...current, actionError: errorText(error) };
+    if (isCurrent(simId, request)) {
+      current = { ...current, actionError: errorText(error) };
+    }
   } finally {
-    current = { ...current, oracleBusy: false };
+    if (isCurrent(simId, request)) {
+      current = { ...current, oracleBusy: false };
+    }
   }
 }
 
@@ -263,6 +330,7 @@ export async function runCheck(simId: string): Promise<void> {
   if (current.checkBusy) {
     return;
   }
+  const request = runRequest;
   current = {
     ...current,
     checkBusy: true,
@@ -273,16 +341,26 @@ export async function runCheck(simId: string): Promise<void> {
   };
   try {
     const result = await postCheck(simId);
+    if (!isCurrent(simId, request)) {
+      return;
+    }
     current = { ...current, checkResult: result };
     await refreshRun(simId);
+    if (!isCurrent(simId, request)) {
+      return;
+    }
     current = {
       ...current,
-      actionStatus: result.passed ? "The check passed." : "The check failed.",
+      actionStatus: result.verdict === "survives" ? "The check survived." : `The check is ${result.verdict.replaceAll("_", " ")}.`,
     };
   } catch (error) {
-    current = { ...current, checkError: errorText(error) };
+    if (isCurrent(simId, request)) {
+      current = { ...current, checkError: errorText(error) };
+    }
   } finally {
-    current = { ...current, checkBusy: false };
+    if (isCurrent(simId, request)) {
+      current = { ...current, checkBusy: false };
+    }
   }
 }
 
@@ -295,6 +373,7 @@ export async function submitDecision(
   if (current.decisionBusy || locked()) {
     return false;
   }
+  const request = runRequest;
   const text = note.trim();
   current = {
     ...current,
@@ -305,6 +384,9 @@ export async function submitDecision(
   };
   try {
     const record = await postDecision(simId, kind, text);
+    if (!isCurrent(simId, request)) {
+      return false;
+    }
     const run = current.run;
     current = {
       ...current,
@@ -316,9 +398,13 @@ export async function submitDecision(
     await refreshRun(simId);
     return true;
   } catch (error) {
-    current = { ...current, decisionError: errorText(error) };
+    if (isCurrent(simId, request)) {
+      current = { ...current, decisionError: errorText(error) };
+    }
     return false;
   } finally {
-    current = { ...current, decisionBusy: false };
+    if (isCurrent(simId, request)) {
+      current = { ...current, decisionBusy: false };
+    }
   }
 }

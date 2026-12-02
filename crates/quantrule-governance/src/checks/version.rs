@@ -118,7 +118,7 @@ mod tests {
         fs::create_dir_all(root.join("apps/web")).expect("tree");
         fs::write(
             root.join("Cargo.toml"),
-            "[workspace]\nmembers = []\n\n[workspace.package]\nversion = \"1.7.0\"\n",
+            "[workspace]\nmembers = []\n\n[workspace.package]\nversion = \"1.8.0\"\n",
         )
         .expect("cargo");
         fs::write(
@@ -129,7 +129,7 @@ mod tests {
         fs::create_dir_all(root.join("contracts")).expect("contracts");
         fs::write(
             root.join("contracts/client-surface.json"),
-            "{\"contract_version\":\"1.7.0\"}\n",
+            "{\"contract_version\":\"1.8.0\"}\n",
         )
         .expect("contract");
     }
@@ -137,7 +137,7 @@ mod tests {
     #[test]
     fn matching_versions_pass() {
         let root = root("match");
-        write(&root, "1.7.0");
+        write(&root, "1.8.0");
         assert!(check(&root).is_empty());
         let _ = fs::remove_dir_all(root);
     }

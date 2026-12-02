@@ -39,7 +39,23 @@
     "sides.control": "Control",
     "sides.underpowered": "Underpowered",
     "sides.verdict": "Verdict",
+    side: "Side",
+    filter: "Filter",
+    filtered: "Filtered",
+    "filtered.n": "Filtered events",
+    "filtered.mean_net": "Filtered mean (R)",
+    "filtered.hit_rate": "Filtered hit rate",
+    "filtered.positive_half_years": "Filtered positive half-years",
+    "control.n": "Control events",
+    "control.mean_net": "Control mean (R)",
+    "control.hit_rate": "Control hit rate",
+    "control.positive_half_years": "Control positive half-years",
+    underpowered: "Underpowered",
   };
+
+  // The top-level `control` field is a count; the side view's `control` is a
+  // nested stats object, so the side detail overrides that one label.
+  const sideLabels: Labels = { ...labels, control: "Control" };
 
   function percent(value: unknown): string {
     return typeof value === "number" ? `${(value * 100).toFixed(2)}%` : "none";
@@ -59,6 +75,11 @@
     "sides.control.mean_net": decimal,
     "sides.control.hit_rate": percent,
     "sides.filter": (value) => JSON.stringify(value),
+    "filtered.mean_net": decimal,
+    "filtered.hit_rate": percent,
+    "control.mean_net": decimal,
+    "control.hit_rate": percent,
+    filter: (value) => JSON.stringify(value),
   };
 
   function verdictBadge(verdict: string): string {
@@ -126,6 +147,23 @@
       <div data-testid="sim-check-sides">
         {#if (view.checkResult.sides ?? []).length === 0}
           <p class="muted small">No side verdicts.</p>
+        {:else}
+          {#each view.checkResult.sides ?? [] as side (side.side)}
+            <div class="side" data-testid={`sim-check-side-${side.side}`}>
+              <div class="row">
+                <strong>{side.side}</strong>
+                <span class="badge {verdictBadge(side.verdict)}" data-testid={`sim-check-side-verdict-${side.side}`}>
+                  {side.verdict}
+                </span>
+              </div>
+              <RecordDetail
+                view={VIEWS.CheckSide}
+                value={side}
+                labels={sideLabels}
+                formatters={formatters}
+              />
+            </div>
+          {/each}
         {/if}
       </div>
 
@@ -154,5 +192,12 @@
 
   .verdict {
     align-items: center;
+  }
+
+  .side {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.5rem 0.65rem;
+    margin-top: 0.5rem;
   }
 </style>

@@ -102,6 +102,7 @@ the research process is
 | `funding` | `rate` finite, `interval_hours` in the supported set |
 | `max_drawdown` | Optional `(0, 1]` limit; action `halt`; checked after an entry, an exit, a funding charge, and a mark |
 | `mark_to_market` | `bar_close` |
+| Cash invariant | Entry sizing reserves commission and execution fees. A movement that would make cash negative is a typed margin breach (`entry`, `exit`, or `funding`) and halts the run; there is no liquidation policy. |
 
 ## Execution
 

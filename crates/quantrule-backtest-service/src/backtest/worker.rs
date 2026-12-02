@@ -15,18 +15,17 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use quantrule_api::{
-    ArtifactRef, Digest, ProfileId, RunState, StageKind, StageName, StageProgress, StageState,
-    StageStatus,
+    ArtifactRef, Digest, ProfileId, RunState, StageName, StageProgress, StageStatus,
 };
 use quantrule_app::config::RunConfig;
 use quantrule_app::service::AppService;
 use quantrule_app::stages::backtest_from_model::BacktestFromModelRequest;
-use quantrule_service_api::{
-    MODEL_BUNDLE_SCHEMA, ModelBundleManifest, RunClaimOutcome, RunManifest, RunRecord,
-    StageManifest,
-};
+use quantrule_service_api::{RunClaimOutcome, RunManifest};
 
 use crate::backtest::Workspace;
+use crate::backtest::model_input::{
+    ModelRead, load_model_artifacts, load_promoted_model, verify_manifest,
+};
 use crate::backtest::resolve::{ReferenceRead, resolve_v5_references};
 use crate::backtest::retry::{self, RetryDecision};
 use quantrule_runtime::adapters::{ObjectStore, Queue};
@@ -130,6 +129,7 @@ pub async fn process(
                 record.lease_term,
                 "the retry budget was exhausted",
                 record.attempts,
+                StageName::Backtest,
             )
             .await;
         }
@@ -168,8 +168,20 @@ pub async fn process(
         .await
     {
         Ok(Some(config)) => config,
-        Ok(None) => return fail(services, &run_id, term, "the config is unknown").await,
-        Err(error) => return client_failure(services, &run_id, term, &error, attempts).await,
+        Ok(None) => {
+            return fail(
+                services,
+                &run_id,
+                term,
+                "the config is unknown",
+                StageName::Data,
+            )
+            .await;
+        }
+        Err(error) => {
+            return client_failure(services, &run_id, term, &error, attempts, StageName::Data)
+                .await;
+        }
     };
     if !config.valid {
         return fail(
@@ -177,6 +189,7 @@ pub async fn process(
             &run_id,
             term,
             config.message.as_deref().unwrap_or("the config is invalid"),
+            StageName::Data,
         )
         .await;
     }
@@ -186,12 +199,13 @@ pub async fn process(
             &run_id,
             term,
             "the config hash changed after submission",
+            StageName::Data,
         )
         .await;
     }
     let expected_model_input = match config.model_input_hash() {
         Ok(hash) => hash,
-        Err(message) => return fail(services, &run_id, term, &message).await,
+        Err(message) => return fail(services, &run_id, term, &message, StageName::Data).await,
     };
     let dataset = match services
         .data
@@ -199,39 +213,104 @@ pub async fn process(
         .await
     {
         Ok(Some(dataset)) => dataset,
-        Ok(None) => return fail(services, &run_id, term, "the dataset is unknown").await,
-        Err(error) => return client_failure(services, &run_id, term, &error, attempts).await,
+        Ok(None) => {
+            return fail(
+                services,
+                &run_id,
+                term,
+                "the dataset is unknown",
+                StageName::Data,
+            )
+            .await;
+        }
+        Err(error) => {
+            return client_failure(services, &run_id, term, &error, attempts, StageName::Data)
+                .await;
+        }
     };
     let bytes = match services.objects.get(&dataset.object_key).await {
         Ok(bytes) => bytes,
         Err(error) => {
-            return retry_or_exhaust(services, &run_id, term, &error.to_string(), attempts).await;
+            return retry_or_exhaust(
+                services,
+                &run_id,
+                term,
+                &error.to_string(),
+                attempts,
+                StageName::Data,
+            )
+            .await;
         }
     };
     if Digest::sha256(&bytes) != record.data_version {
-        return fail(services, &run_id, term, "the dataset bytes do not match").await;
+        return fail(
+            services,
+            &run_id,
+            term,
+            "the dataset bytes do not match",
+            StageName::Data,
+        )
+        .await;
     }
 
+    let workspace_config = config.clone();
+    let workspace =
+        match tokio::task::spawn_blocking(move || Workspace::create(&workspace_config, &bytes))
+            .await
+        {
+            Ok(Ok(workspace)) => workspace,
+            Ok(Err(error)) => {
+                return retry_or_exhaust(
+                    services,
+                    &run_id,
+                    term,
+                    &error.to_string(),
+                    attempts,
+                    StageName::Backtest,
+                )
+                .await;
+            }
+            Err(error) => {
+                return retry_or_exhaust(
+                    services,
+                    &run_id,
+                    term,
+                    &error.to_string(),
+                    attempts,
+                    StageName::Backtest,
+                )
+                .await;
+            }
+        };
     // The row is authoritative; a cancel before the model call writes nothing.
     if stopped(&lease, services, &run_id).await? {
         return Ok(ProcessOutcome::Skipped);
     }
-    let model_files = if let Some(artifact_id) = record.model_artifact_id.as_ref() {
+    let material = if let Some(artifact_id) = record.model_artifact_id.as_ref() {
         match load_promoted_model(
             profile.clone(),
             artifact_id.clone(),
             &record,
             services,
+            &workspace,
             &expected_model_input,
         )
         .await
         {
-            Ok(files) => files,
+            Ok(material) => material,
             Err(ModelRead::Store(message)) => {
-                return retry_or_exhaust(services, &run_id, term, &message, attempts).await;
+                return retry_or_exhaust(
+                    services,
+                    &run_id,
+                    term,
+                    &message,
+                    attempts,
+                    StageName::Model,
+                )
+                .await;
             }
             Err(ModelRead::Mismatch(message)) => {
-                return fail(services, &run_id, term, &message).await;
+                return fail(services, &run_id, term, &message, StageName::Model).await;
             }
         }
     } else {
@@ -245,62 +324,62 @@ pub async fn process(
             .await
         {
             Ok(manifest) => manifest,
-            Err(error) => return client_failure(services, &run_id, term, &error, attempts).await,
+            Err(error) => {
+                return client_failure(services, &run_id, term, &error, attempts, StageName::Model)
+                    .await;
+            }
         };
         if let Err(message) = verify_manifest(&manifest, &record) {
-            return fail(services, &run_id, term, &message).await;
+            return fail(services, &run_id, term, &message, StageName::Model).await;
         }
-        match load_model_artifacts(&services.objects, &manifest).await {
-            Ok(files) => {
-                if let Err(message) = verify_model_input(&files, &expected_model_input) {
-                    return fail(services, &run_id, term, &message).await;
-                }
-                files
-            }
+        match load_model_artifacts(
+            &services.objects,
+            &manifest,
+            &workspace,
+            &expected_model_input,
+        )
+        .await
+        {
+            Ok(material) => material,
             Err(ModelRead::Store(message)) => {
-                return retry_or_exhaust(services, &run_id, term, &message, attempts).await;
+                return retry_or_exhaust(
+                    services,
+                    &run_id,
+                    term,
+                    &message,
+                    attempts,
+                    StageName::Model,
+                )
+                .await;
             }
             Err(ModelRead::Mismatch(message)) => {
-                return fail(services, &run_id, term, &message).await;
+                return fail(services, &run_id, term, &message, StageName::Model).await;
             }
         }
     };
+    let model_provenance = material.provenance;
+    let model_artifacts = material.artifacts;
 
     let v5_references = match resolve_v5_references(
         &profile,
         &record,
         &config,
-        &model_files,
+        &model_provenance,
+        &model_artifacts,
         services.data.as_ref(),
     )
     .await
     {
         Ok(references) => references,
         Err(ReferenceRead::Store(message)) => {
-            return retry_or_exhaust(services, &run_id, term, &message, attempts).await;
+            return retry_or_exhaust(services, &run_id, term, &message, attempts, StageName::Data)
+                .await;
         }
         Err(ReferenceRead::Mismatch(message)) => {
-            return fail(services, &run_id, term, &message).await;
+            return fail(services, &run_id, term, &message, StageName::Data).await;
         }
     };
 
-    let workspace = match tokio::task::spawn_blocking(move || {
-        let workspace = Workspace::create(&config, &bytes)?;
-        for (name, bytes) in model_files {
-            workspace.write_model_artifact(&name, &bytes)?;
-        }
-        Ok::<Workspace, WorkerError>(workspace)
-    })
-    .await
-    {
-        Ok(Ok(workspace)) => workspace,
-        Ok(Err(error)) => {
-            return retry_or_exhaust(services, &run_id, term, &error.to_string(), attempts).await;
-        }
-        Err(error) => {
-            return retry_or_exhaust(services, &run_id, term, &error.to_string(), attempts).await;
-        }
-    };
     // A cancel before the backtest must leave the materialized workspace unread.
     if stopped(&lease, services, &run_id).await? {
         return Ok(ProcessOutcome::Skipped);
@@ -309,18 +388,32 @@ pub async fn process(
     let model_path = workspace.model();
     let out = workspace.out();
     let outcome = if let Some(references) = v5_references {
-        let resolved = match RunConfig::load_with(&run_path, &references) {
+        let mut resolved = match RunConfig::load_with(&run_path, &references) {
             Ok(config) => config,
-            Err(error) => return fail(services, &run_id, term, &error.to_string()).await,
+            Err(error) => {
+                return fail(services, &run_id, term, &error.to_string(), StageName::Data).await;
+            }
         };
+        // The materialized data.json points at candles.csv, so its fingerprint
+        // is not the catalog identity the run row recorded. Preserve the
+        // catalog hash through every artifact and fail on a mismatch.
+        resolved.config_hash = record.config_hash.to_string();
         let Some(strategy) = resolved.strategy.clone() else {
-            return fail(services, &run_id, term, "the v5 run has no strategy").await;
+            return fail(
+                services,
+                &run_id,
+                term,
+                "the v5 run has no strategy",
+                StageName::Data,
+            )
+            .await;
         };
         let strategy_id = resolved
             .v5
             .as_ref()
             .map(|v5| v5.references.strategy_pack.hash.to_string())
             .unwrap_or_else(|| "strategy".to_owned());
+        let data_version_digest = record.data_version.to_string();
         tokio::task::spawn_blocking(move || {
             AppService::run_backtest_from_model_resolved(
                 &resolved,
@@ -328,17 +421,24 @@ pub async fn process(
                 &strategy_id,
                 &model_path,
                 Some(&out),
+                Some(&data_version_digest),
+                Some(model_provenance.as_slice()),
             )
         })
         .await
     } else {
         let strategy_path = workspace.strategy();
+        let config_hash = record.config_hash.to_string();
+        let data_version_digest = record.data_version.to_string();
         tokio::task::spawn_blocking(move || {
             AppService::run_backtest_from_model(&BacktestFromModelRequest {
                 config: &run_path,
                 strategy: &strategy_path,
                 model: &model_path,
                 out: Some(&out),
+                config_hash: Some(&config_hash),
+                data_version_digest: Some(&data_version_digest),
+                model_reference: Some(model_provenance.as_slice()),
             })
         })
         .await
@@ -346,21 +446,57 @@ pub async fn process(
     let outcome = match outcome {
         Ok(Ok(outcome)) => outcome,
         Ok(Err(error)) => {
-            return retry_or_exhaust(services, &run_id, term, &error.to_string(), attempts).await;
+            return retry_or_exhaust(
+                services,
+                &run_id,
+                term,
+                &error.to_string(),
+                attempts,
+                StageName::Backtest,
+            )
+            .await;
         }
         Err(error) => {
-            return retry_or_exhaust(services, &run_id, term, &error.to_string(), attempts).await;
+            return retry_or_exhaust(
+                services,
+                &run_id,
+                term,
+                &error.to_string(),
+                attempts,
+                StageName::Backtest,
+            )
+            .await;
         }
     };
+    // The run row's catalog hash is the artifact identity. A rewrite that
+    // changes the workspace data source must not leak a different hash into a
+    // stage provenance, or a verifier compares two configurations the catalog
+    // never recorded.
+    if let Err(message) = verify_artifact_identity(&outcome.root, &record.config_hash) {
+        return fail(services, &run_id, term, &message, StageName::Backtest).await;
+    }
     // A cancel after the backtest must leave no bundle. Check before the first
     // CAS write, not after the upload.
     if stopped(&lease, services, &run_id).await? {
         return Ok(ProcessOutcome::Skipped);
     }
     let artifacts = match publish_artifacts(&services.objects, &outcome.root).await {
-        Ok(artifacts) => artifacts,
+        Ok(artifacts) => match merge_model_artifacts(artifacts, model_artifacts) {
+            Ok(artifacts) => artifacts,
+            Err(message) => {
+                return fail(services, &run_id, term, &message, StageName::Backtest).await;
+            }
+        },
         Err(error) => {
-            return retry_or_exhaust(services, &run_id, term, &error.to_string(), attempts).await;
+            return retry_or_exhaust(
+                services,
+                &run_id,
+                term,
+                &error.to_string(),
+                attempts,
+                StageName::Backtest,
+            )
+            .await;
         }
     };
     // The upload may outlast the lease. Check once more before the shared
@@ -378,9 +514,23 @@ pub async fn process(
         .put(&RunManifest::term_key(&run_id, term), manifest_bytes)
         .await
     {
-        return retry_or_exhaust(services, &run_id, term, &error.to_string(), attempts).await;
+        return retry_or_exhaust(
+            services,
+            &run_id,
+            term,
+            &error.to_string(),
+            attempts,
+            StageName::Backtest,
+        )
+        .await;
     }
-    let record = services
+    // The manifest is the visible publish point. A cancel, a missing row, or a
+    // lost lease after this write must not leave it behind.
+    if stopped(&lease, services, &run_id).await? {
+        remove_run_manifest(&services.objects, &run_id, term).await;
+        return Ok(ProcessOutcome::Skipped);
+    }
+    let record = match services
         .evidence
         .computed(
             run_id.clone(),
@@ -390,8 +540,38 @@ pub async fn process(
             computed_stages(),
         )
         .await
-        .map_err(|error| WorkerError(error.to_string()))?;
+    {
+        Ok(record) => record,
+        Err(error) => match services.evidence.get_run(run_id.clone()).await {
+            Ok(Some(current))
+                if current.status == RunState::Running
+                    && current.digest.as_ref() == Some(&run_manifest.digest) =>
+            {
+                // The write landed and only the response was lost. Keep the
+                // manifest and publish the notification.
+                current
+            }
+            Ok(Some(current))
+                if current.status == RunState::Running && current.lease_term == term =>
+            {
+                // A transient evidence failure. Keep the manifest; the retry
+                // rewrites the same term key and calls computed again.
+                return Err(WorkerError(error.to_string()));
+            }
+            _ => {
+                // Cancelled, failed, erased, or fenced: no succeeded row owns
+                // this manifest.
+                remove_run_manifest(&services.objects, &run_id, term).await;
+                return Ok(ProcessOutcome::Skipped);
+            }
+        },
+    };
     if record.status != RunState::Running || record.lease_term != term {
+        // A run that already succeeded keeps its manifest for readers. Every
+        // other terminal state must not expose a publish edge we own.
+        if record.status != RunState::Succeeded {
+            remove_run_manifest(&services.objects, &run_id, term).await;
+        }
         return Ok(ProcessOutcome::Skipped);
     }
     publish(&services.queue, ROUTING_COMPUTED, &run_id).await?;
@@ -461,7 +641,7 @@ async fn stopped(
         .get_run(run_id.to_owned())
         .await
         .map_err(|error| WorkerError(error.to_string()))?
-        .is_some_and(|record| record.status == RunState::Cancelled))
+        .is_none_or(|record| record.status == RunState::Cancelled))
 }
 
 /// Whether a client failure will not improve with a retry.
@@ -469,7 +649,7 @@ async fn stopped(
 /// The failure map makes a missing or invalid input terminal and an unreachable
 /// or overloaded service retryable. A malformed internal response is a contract
 /// defect, so retrying it cannot succeed either.
-fn terminal(error: &ClientError) -> bool {
+pub(super) fn terminal(error: &ClientError) -> bool {
     match error {
         ClientError::Status { status, .. } => {
             (400..500).contains(status) && *status != 408 && *status != 429
@@ -488,184 +668,66 @@ async fn client_failure(
     term: u64,
     error: &ClientError,
     attempts: u32,
+    stage: StageName,
 ) -> Result<ProcessOutcome, WorkerError> {
     if terminal(error) {
-        fail(services, run_id, term, &error.to_string()).await
+        fail(services, run_id, term, &error.to_string(), stage).await
     } else {
-        retry_or_exhaust(services, run_id, term, &error.to_string(), attempts).await
+        retry_or_exhaust(services, run_id, term, &error.to_string(), attempts, stage).await
     }
 }
 
-/// Read the frozen model stage a promoted run names.
-async fn load_promoted_model(
-    profile: ProfileId,
-    artifact_id: Digest,
-    record: &RunRecord,
-    services: &WorkerServices,
-    expected_model_input: &Digest,
-) -> Result<Vec<(String, Vec<u8>)>, ModelRead> {
-    let stage = services
-        .stages
-        .get_stage_by_artifact(profile, StageKind::Model, artifact_id.clone())
-        .await
-        .map_err(|error| {
-            if terminal(&error) {
-                ModelRead::Mismatch(error.to_string())
-            } else {
-                ModelRead::Store(error.to_string())
-            }
-        })?
-        .ok_or_else(|| {
-            ModelRead::Mismatch(format!(
-                "no succeeded model stage publishes artifact {artifact_id}"
-            ))
-        })?;
-    if stage.kind != StageKind::Model || stage.state != StageState::Succeeded {
-        return Err(ModelRead::Mismatch(
-            "the model artifact is not a succeeded model stage".to_owned(),
-        ));
-    }
-    let artifact = stage
-        .artifact
-        .as_ref()
-        .ok_or_else(|| ModelRead::Mismatch("the model stage carries no artifact".to_owned()))?;
-    if artifact.artifact_id != artifact_id {
-        return Err(ModelRead::Mismatch(
-            "the model stage publishes another artifact".to_owned(),
-        ));
-    }
-    if stage.provenance.data_version != record.data_version {
-        return Err(ModelRead::Mismatch(
-            "the model artifact belongs to another dataset".to_owned(),
-        ));
-    }
-    // The artifact id is the content address of the model bundle. A
-    // strategy-only change keeps the same model bytes, so the full config hash
-    // must not invalidate the stage; the dataset and model version checks bind
-    // the bytes, and the artifact id binds the model content.
-    if stage.provenance.model_version != record.model_version {
-        return Err(ModelRead::Mismatch(
-            "the model artifact belongs to another model version".to_owned(),
-        ));
-    }
-    let manifest_bytes = services
-        .objects
-        .get(&StageManifest::key(&stage.stage_run_id))
-        .await
-        .map_err(|error| ModelRead::Store(error.to_string()))?;
-    let manifest = StageManifest::from_bytes(&manifest_bytes)
-        .map_err(|error| ModelRead::Mismatch(error.to_string()))?;
-    if manifest.stage_run_id != stage.stage_run_id
-        || manifest.kind != StageKind::Model
-        || manifest.data_version != record.data_version
-        || manifest.model_version != record.model_version
-        || manifest.artifacts != artifact.files
-    {
-        return Err(ModelRead::Mismatch(
-            "the model stage manifest disagrees with the run record".to_owned(),
-        ));
-    }
-    let mut files = Vec::with_capacity(manifest.artifacts.len());
-    for file in &manifest.artifacts {
-        let bytes = services
-            .objects
-            .get(&StageManifest::blob_key(&file.sha256))
-            .await
-            .map_err(|error| ModelRead::Store(error.to_string()))?;
-        if bytes.len() as u64 != file.bytes || Digest::sha256(&bytes) != file.sha256 {
-            return Err(ModelRead::Mismatch(format!(
-                "the model stage artifact {} does not match its manifest",
-                file.name
-            )));
-        }
-        files.push((file.name.clone(), bytes));
-    }
-    files.sort_by(|left, right| left.0.cmp(&right.0));
-    verify_model_input(&files, expected_model_input).map_err(ModelRead::Mismatch)?;
-    Ok(files)
-}
-
-/// Why a v5 reference could not be materialized.
-/// Verify that a model bundle's provenance names the expected model input.
-fn verify_model_input(files: &[(String, Vec<u8>)], expected: &Digest) -> Result<(), String> {
-    let (_, bytes) = files
-        .iter()
-        .find(|(name, _)| name == "provenance.json")
-        .ok_or_else(|| "the model bundle has no provenance".to_owned())?;
-    let value: serde_json::Value = serde_json::from_slice(bytes)
-        .map_err(|error| format!("the model provenance is not JSON: {error}"))?;
-    let frozen = value
-        .get("config_hash")
-        .and_then(serde_json::Value::as_str)
-        .ok_or_else(|| "the model provenance has no model-input hash".to_owned())?;
-    if frozen != expected.to_string() {
-        return Err("the model artifact belongs to another model input".to_owned());
-    }
-    Ok(())
-}
-
-/// Verify that the model bundle is the one the run was submitted for.
-fn verify_manifest(manifest: &ModelBundleManifest, record: &RunRecord) -> Result<(), String> {
-    if manifest.schema != MODEL_BUNDLE_SCHEMA {
-        return Err(format!(
-            "the model bundle schema is {}, not {MODEL_BUNDLE_SCHEMA}",
-            manifest.schema
-        ));
-    }
-    if manifest.data_version != record.data_version {
-        return Err("the model bundle belongs to another dataset".to_owned());
-    }
-    if manifest.config_id != record.config_id {
-        return Err("the model bundle belongs to another config".to_owned());
-    }
-    if manifest.config_hash != record.config_hash {
-        return Err("the model bundle names a different config hash".to_owned());
-    }
-    Ok(())
-}
-
-/// Why a model artifact could not be materialized.
-enum ModelRead {
-    /// The object store could not be read; retry it.
-    Store(String),
-    /// The bytes do not match the manifest; stop the run.
-    Mismatch(String),
-}
-
-/// Read and verify every artifact the model manifest lists.
-async fn load_model_artifacts(
-    objects: &Arc<dyn ObjectStore>,
-    manifest: &ModelBundleManifest,
-) -> Result<Vec<(String, Vec<u8>)>, ModelRead> {
-    let prefix = manifest
-        .manifest_key
-        .strip_suffix("/manifest.json")
-        .ok_or_else(|| {
-            ModelRead::Mismatch(format!(
-                "the model manifest key {} is not a bundle manifest",
-                manifest.manifest_key
-            ))
-        })?;
-    let mut files = Vec::with_capacity(manifest.artifacts.len());
-    for artifact in &manifest.artifacts {
-        let key = if prefix.is_empty() {
-            artifact.name.clone()
-        } else {
-            format!("{prefix}/{}", artifact.name)
+/// Verify every stage provenance names the run's catalog configuration hash.
+///
+/// The materialized workspace rewrites the data source path, so the hash of
+/// the bytes on disk differs from the catalog hash. The worker overrides the
+/// loaded identity; this guard fails the run if any artifact still carries the
+/// rewritten hash.
+fn verify_artifact_identity(root: &Path, expected: &Digest) -> Result<(), String> {
+    let expected = expected.to_string();
+    for relative in [
+        "provenance.json",
+        "strategy/provenance.json",
+        "execution/provenance.json",
+        "portfolio/provenance.json",
+    ] {
+        let path = root.join(relative);
+        let Ok(text) = std::fs::read_to_string(&path) else {
+            // A staged model bundle may not carry the model provenance in the
+            // local run root; the run and the three downstream stages do.
+            continue;
         };
-        let bytes = objects
-            .get(&key)
-            .await
-            .map_err(|error| ModelRead::Store(error.to_string()))?;
-        if bytes.len() as u64 != artifact.bytes || Digest::sha256(&bytes) != artifact.sha256 {
-            return Err(ModelRead::Mismatch(format!(
-                "the model bundle artifact {} does not match its manifest",
-                artifact.name
-            )));
+        let value: serde_json::Value = serde_json::from_str(&text)
+            .map_err(|error| format!("{relative} is not JSON: {error}"))?;
+        if relative == "strategy/provenance.json" {
+            // The strategy's own config id is the strategy file identity; the
+            // run configuration is named by its model source artifact.
+            let source = value
+                .get("source_artifacts")
+                .and_then(serde_json::Value::as_array)
+                .and_then(|sources| sources.first())
+                .and_then(|source| source.get("config_id"))
+                .and_then(serde_json::Value::as_str);
+            if source != Some(expected.as_str()) {
+                return Err(format!(
+                    "{relative} names the model config {} not the run record's {expected}",
+                    source.unwrap_or("<missing>")
+                ));
+            }
+            continue;
         }
-        files.push((artifact.name.clone(), bytes));
+        let config_id = value
+            .get("config_id")
+            .or_else(|| value.get("config_hash"))
+            .and_then(serde_json::Value::as_str)
+            .ok_or_else(|| format!("{relative} has no config identity"))?;
+        if config_id != expected {
+            return Err(format!(
+                "{relative} names config {config_id}, not the run record's {expected}"
+            ));
+        }
     }
-    Ok(files)
+    Ok(())
 }
 
 async fn retry_or_exhaust(
@@ -674,10 +736,13 @@ async fn retry_or_exhaust(
     term: u64,
     message: &str,
     attempts: u32,
+    stage: StageName,
 ) -> Result<ProcessOutcome, WorkerError> {
     match retry::decide(attempts) {
         RetryDecision::Retry(delay) => Ok(ProcessOutcome::Retry { delay, term }),
-        RetryDecision::DeadLetter => exhaust(services, run_id, term, message, attempts).await,
+        RetryDecision::DeadLetter => {
+            exhaust(services, run_id, term, message, attempts, stage).await
+        }
     }
 }
 
@@ -687,15 +752,22 @@ async fn exhaust(
     term: u64,
     message: &str,
     _attempts: u32,
+    stage: StageName,
 ) -> Result<ProcessOutcome, WorkerError> {
     let record = services
         .evidence
-        .failed(run_id.to_owned(), term, message.to_owned(), failed_stages())
+        .failed(
+            run_id.to_owned(),
+            term,
+            message.to_owned(),
+            failed_stages(stage),
+        )
         .await
         .map_err(|error| WorkerError(error.to_string()))?;
     if record.status != RunState::Failed || record.lease_term != term {
         return Ok(ProcessOutcome::Skipped);
     }
+    remove_run_manifest(&services.objects, run_id, term).await;
     publish(&services.queue, ROUTING_DEAD, run_id).await?;
     Ok(ProcessOutcome::Exhausted)
 }
@@ -705,17 +777,35 @@ async fn fail(
     run_id: &str,
     term: u64,
     message: &str,
+    stage: StageName,
 ) -> Result<ProcessOutcome, WorkerError> {
     let record = services
         .evidence
-        .failed(run_id.to_owned(), term, message.to_owned(), failed_stages())
+        .failed(
+            run_id.to_owned(),
+            term,
+            message.to_owned(),
+            failed_stages(stage),
+        )
         .await
         .map_err(|error| WorkerError(error.to_string()))?;
     if record.status != RunState::Failed || record.lease_term != term {
         return Ok(ProcessOutcome::Skipped);
     }
+    remove_run_manifest(&services.objects, run_id, term).await;
     publish(&services.queue, ROUTING_FAILED, run_id).await?;
     Ok(ProcessOutcome::Failed)
+}
+
+/// Remove the manifest a non-succeeded attempt published.
+///
+/// The blobs are content-addressed and may remain; the manifest is the visible
+/// publish point, so no non-succeeded run may leave one behind. Only this
+/// attempt's term key is removed: a later attempt owns its own key.
+async fn remove_run_manifest(objects: &Arc<dyn ObjectStore>, run_id: &str, term: u64) {
+    if let Err(error) = objects.delete(&RunManifest::term_key(run_id, term)).await {
+        tracing::warn!(%run_id, %error, "the run manifest was not removed");
+    }
 }
 
 async fn publish(
@@ -733,15 +823,54 @@ async fn publish(
         .map_err(|error| WorkerError(error.to_string()))
 }
 
-async fn publish_artifacts(
+/// Merge the pre-uploaded model references with the local stage artifacts.
+///
+/// The run directory carries only the model provenance; the rest of the model
+/// bundle is referenced by its content address. A name present in both sets
+/// must name the same bytes.
+fn merge_model_artifacts(
+    mut local: Vec<ArtifactRef>,
+    model: Vec<ArtifactRef>,
+) -> Result<Vec<ArtifactRef>, String> {
+    for reference in model {
+        let name = format!("model/{}", reference.name);
+        match local.iter().find(|artifact| artifact.name == name) {
+            Some(existing) if existing.sha256 != reference.sha256 => {
+                return Err(format!(
+                    "the run artifact {name} disagrees with the model bundle"
+                ));
+            }
+            Some(_) => {}
+            None => local.push(ArtifactRef {
+                name,
+                bytes: reference.bytes,
+                sha256: reference.sha256,
+            }),
+        }
+    }
+    local.sort_by(|left, right| left.name.cmp(&right.name));
+    Ok(local)
+}
+
+/// Publish one run bundle without holding it in memory.
+///
+/// The walk collects names and paths only, then reads, hashes, and uploads one
+/// file at a time. The blob key is content-addressed, so a retry reuses a blob
+/// that is already present. Uploads are sequential by construction, which is
+/// the interim memory guard: peak publishing memory is one file, not the whole
+/// bundle, until the object-store adapter supports multipart streaming.
+pub async fn publish_artifacts(
     objects: &Arc<dyn ObjectStore>,
     root: &Path,
 ) -> Result<Vec<ArtifactRef>, WorkerError> {
     let mut files = Vec::new();
-    walk(root, root, &mut files)?;
+    walk_paths(root, root, &mut files)?;
     files.sort_by(|left, right| left.0.cmp(&right.0));
     let mut artifacts = Vec::with_capacity(files.len());
-    for (name, bytes) in files {
+    for (name, path) in files {
+        let bytes =
+            std::fs::read(&path).map_err(|error| WorkerError(format!("read {name}: {error}")))?;
+        let size = bytes.len() as u64;
         let sha256 = Digest::sha256(&bytes);
         let key = RunManifest::blob_key(&sha256);
         let present = objects
@@ -750,23 +879,23 @@ async fn publish_artifacts(
             .map_err(|error| WorkerError(error.to_string()))?;
         if !present {
             objects
-                .put(&key, bytes.clone())
+                .put(&key, bytes)
                 .await
                 .map_err(|error| WorkerError(error.to_string()))?;
         }
         artifacts.push(ArtifactRef {
             name,
-            bytes: bytes.len() as u64,
+            bytes: size,
             sha256,
         });
     }
     Ok(artifacts)
 }
 
-fn walk(
+fn walk_paths(
     root: &Path,
     directory: &Path,
-    files: &mut Vec<(String, Vec<u8>)>,
+    files: &mut Vec<(String, PathBuf)>,
 ) -> Result<(), WorkerError> {
     let mut entries: Vec<PathBuf> = std::fs::read_dir(directory)
         .map_err(|error| WorkerError(format!("read the artifact bundle: {error}")))?
@@ -776,16 +905,14 @@ fn walk(
     entries.sort();
     for path in entries {
         if path.is_dir() {
-            walk(root, &path, files)?;
+            walk_paths(root, &path, files)?;
         } else if path.is_file() {
             let name = path
                 .strip_prefix(root)
                 .unwrap_or(&path)
                 .to_string_lossy()
                 .replace('\\', "/");
-            let bytes = std::fs::read(&path)
-                .map_err(|error| WorkerError(format!("read {name}: {error}")))?;
-            files.push((name, bytes));
+            files.push((name, path));
         }
     }
     Ok(())
@@ -811,7 +938,7 @@ fn computed_stages() -> Vec<StageProgress> {
     .collect()
 }
 
-fn failed_stages() -> Vec<StageProgress> {
+fn failed_stages(failed: StageName) -> Vec<StageProgress> {
     [
         StageName::Data,
         StageName::Model,
@@ -821,7 +948,7 @@ fn failed_stages() -> Vec<StageProgress> {
     .into_iter()
     .map(|name| StageProgress {
         name,
-        state: if name == StageName::Backtest {
+        state: if name == failed {
             StageStatus::Failed
         } else {
             StageStatus::Pending

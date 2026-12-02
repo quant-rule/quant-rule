@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.client-contract/v2",
-  "contract_version": "1.7.0",
+  "contract_version": "1.8.0",
   "commands": [
     {
       "id": "overview",
@@ -226,7 +226,7 @@
       "name": "dataset upload",
       "usage": "dataset upload <csv-path> [--name <name>] [--tolerant]",
       "summary": "Upload one CSV and print the record the gateway created or reused.",
-      "output": "the dataset record, with data_version, coverage, and quality",
+      "output": "created flag, then the dataset record with data_version, coverage, quality, and created_at",
       "notes": [
         "The file body is the request; the gateway owns the limit and the hash.",
         "--tolerant uses the tolerant ingest and prints the quality report.",
@@ -3416,7 +3416,7 @@
       "name": "profile create",
       "usage": "profile create <name> [--id <profile_id>]",
       "summary": "Create a profile, or return the existing one.",
-      "output": "profile_id, name, datasets, runs, simulations",
+      "output": "created flag, then profile_id, name, datasets, runs, simulations",
       "notes": [
         "Without --id the id is a slug of the name: lowercase, digits, and hyphens.",
         "The command does not change the local default; profile use does."
@@ -3615,7 +3615,7 @@
         "The bundle is a simulation-<timeframe>.json digest from a model stage artifact.",
         "The default window is 400 bars; a shorter bundle selects no windows.",
         "The premise and criteria are recorded before the first mark.",
-        "Both clients send the context inputs; the same text produces the same inputs digest."
+        "Inputs are optional; an absent or empty value records as unspecified, and both clients produce the same sim_id for the same text."
       ],
       "family": "Research",
       "options": [
@@ -4546,7 +4546,7 @@
       "name": "history erase",
       "usage": "history erase --kind <run|stage|research|simulation|dataset> --id <id> --confirm <id> [--dry-run]",
       "summary": "Erase one archived runtime record after typed confirmation.",
-      "output": "erased <kind> <id> bytes=<n>",
+      "output": "erased <kind> <id> bytes=<n|none>",
       "notes": [
         "--confirm must equal --id.",
         "Succeeded runs, decided research records, checked or decided simulation runs, and referenced datasets refuse erase.",
@@ -5385,7 +5385,7 @@
       "name": "signal list",
       "usage": "signal list [--limit <n>]",
       "summary": "List signal artifact metadata in the active profile.",
-      "output": "one line per signal: signal_id, bytes, created_at",
+      "output": "one line per signal: signal_id kind=... bytes=... created=...",
       "notes": [
         "The list carries metadata only; signal fetch reads the document."
       ],
@@ -12872,7 +12872,7 @@
         },
         {
           "term": "stage",
-          "definition": "One data-plane step: data, model, backtest, or evidence."
+          "definition": "One diagnostic data-plane step: model, strategy, or portfolio."
         },
         {
           "term": "artifact",

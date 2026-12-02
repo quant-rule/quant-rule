@@ -11,7 +11,10 @@ use common::{
     CSV, body_bytes, minutes, read_dataset, state_with_catalog, state_with_catalog_and_objects,
     state_with_small_upload, upload,
 };
-use quantrule_api::{CoverageReport, DatasetSummary, Digest, PROFILE_HEADER, TimeframeInspection};
+use quantrule_api::{
+    CoverageReport, DatasetRecord, DatasetSummary, Digest, PROFILE_HEADER, ProfileId,
+    TimeframeInspection,
+};
 use quantrule_data_service::router;
 use quantrule_runtime::adapters::ObjectStore;
 use std::sync::Arc;
@@ -733,6 +736,129 @@ async fn a_tolerant_upload_keeps_the_good_rows_and_reports_the_bad() {
     assert_eq!(response.status(), StatusCode::OK);
     let stored = read_dataset(&body_bytes(response).await);
     assert_eq!(stored.quality, record.quality);
+}
+
+/// The tolerant fixture's accepted rows, written as a strict upload.
+const TOLERANT_ACCEPTED: &str = "date,open,high,low,close,volume\n\
+2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n\
+2024-01-01 00:01:00+00:00,100,101,99,100.5,10\n\
+2024-01-01 00:02:00+00:00,100,101,99,100.5,10\n\
+2024-01-01 00:04:00+00:00,100,101,99,100.5,10\n";
+
+#[tokio::test]
+async fn a_tolerant_upload_keeps_its_report_on_an_existing_strict_record() {
+    let state = state_with_catalog().await;
+    let response = router(Arc::clone(&state))
+        .oneshot(
+            Request::post("/catalog/datasets?name=strict.csv")
+                .header(PROFILE_HEADER, "default")
+                .body(Body::from(TOLERANT_ACCEPTED))
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let strict = read_dataset(&body_bytes(response).await);
+    assert!(strict.quality.is_none());
+
+    let response = router(Arc::clone(&state))
+        .oneshot(
+            Request::post("/catalog/datasets/tolerant?name=tolerant.csv")
+                .header(PROFILE_HEADER, "default")
+                .body(Body::from(TOLERANT_CSV))
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let tolerant = read_dataset(&body_bytes(response).await);
+    assert_eq!(
+        tolerant.summary.data_version, strict.summary.data_version,
+        "the accepted candles must share the strict identity"
+    );
+    let quality = tolerant
+        .quality
+        .clone()
+        .expect("the tolerant report is returned");
+    assert_eq!(quality.accepted, 4);
+    assert_eq!(quality.rejected, 4);
+
+    let version = tolerant.summary.data_version.to_string();
+    let response = router(state)
+        .oneshot(
+            Request::get(format!("/catalog/datasets/{version}"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let stored = read_dataset(&body_bytes(response).await);
+    assert_eq!(
+        stored.quality,
+        Some(quality),
+        "the stored record must keep the tolerant report"
+    );
+}
+
+#[tokio::test]
+async fn the_dataset_list_is_newest_first() {
+    let state = state_with_catalog().await;
+    let old_version = Digest::sha256(b"older-dataset");
+    let old = DatasetRecord {
+        summary: DatasetSummary {
+            data_version: old_version.clone(),
+            name: "older.csv".to_owned(),
+            candles: 1,
+            first_bar: 1,
+            last_bar: 1,
+            bytes: 1,
+            archived_at: None,
+        },
+        object_key: format!("datasets/{}", old_version.as_hex()),
+        sha256: old_version.clone(),
+        quality: None,
+        created_at: "2000-01-01T00:00:00Z".to_owned(),
+    };
+    state
+        .catalog
+        .as_ref()
+        .expect("catalog")
+        .insert(ProfileId::parse("default").expect("profile"), old)
+        .await
+        .expect("the older row");
+
+    let response = router(Arc::clone(&state))
+        .oneshot(upload("newer.csv"))
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let newer = read_dataset(&body_bytes(response).await);
+
+    for path in [
+        "/catalog/datasets",
+        "/catalog/datasets?include_archived=true",
+    ] {
+        let response = router(Arc::clone(&state))
+            .oneshot(
+                Request::get(path)
+                    .header(PROFILE_HEADER, "default")
+                    .body(Body::empty())
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+        assert_eq!(response.status(), StatusCode::OK);
+        let listed: Vec<DatasetSummary> =
+            serde_json::from_slice(&body_bytes(response).await).expect("dataset list");
+        assert_eq!(listed.len(), 2, "{path}");
+        assert_eq!(
+            listed[0].data_version, newer.summary.data_version,
+            "{path} did not put the newest record first"
+        );
+        assert_eq!(listed[1].data_version, old_version, "{path}");
+    }
 }
 
 #[tokio::test]

@@ -124,6 +124,7 @@ async fn execute(
 
     let staging = Staging::new();
     let out = staging.path().join("out");
+    let data_version = record.provenance.data_version.to_string();
     let result = tokio::task::spawn_blocking(move || {
         write_files(&staging.path().join("model"), &model_files)?;
         write_files(&staging.path().join("config"), &config_files)?;
@@ -134,10 +135,12 @@ async fn execute(
                 strategy_relative.display()
             )));
         }
+        let data_version_digest = data_version.to_string();
         let outcome = run(&StrategyRunRequest {
             model: &staging.path().join("model"),
             strategy: &strategy,
             out: Some(&out),
+            data_version_digest: Some(&data_version_digest),
         })
         .map_err(strategy_error)?;
         let mut files = Vec::with_capacity(3);

@@ -176,6 +176,8 @@ pub enum RejectReason {
     SlippageLimit,
     /// An entry decision carried no quantity, because sizing produced none.
     MissingQuantity,
+    /// Sizing rejected the entry with this typed reason code.
+    Sizing(&'static str),
     /// An entry decision carried a quantity that is zero, negative, or not
     /// finite.
     NonPositiveQuantity,

@@ -22,7 +22,10 @@ use quantrule_api::{
 };
 use quantrule_gateway::server::router;
 use quantrule_gateway::server::{AppState, Services};
-use quantrule_runtime::client::{HttpServiceClient, MemoryDataClient, Service};
+use quantrule_runtime::adapters::BoxFuture;
+use quantrule_runtime::client::{
+    ClientError, HttpServiceClient, MemoryDataClient, RunCounter, Service,
+};
 use quantrule_runtime::{Config, HealthRegistry};
 use quantrule_service_api::DatasetObject;
 use tower::ServiceExt;
@@ -72,7 +75,6 @@ async fn fake_ready(State(identity): State<Identity>) -> (StatusCode, Json<serde
 
 #[derive(Clone)]
 struct Draining(&'static str);
-
 async fn draining_ready(State(identity): State<Draining>) -> (StatusCode, Json<serde_json::Value>) {
     (
         StatusCode::SERVICE_UNAVAILABLE,
@@ -113,6 +115,39 @@ async fn fake_draining_service(service: &'static str) -> (SocketAddr, tokio::tas
     let address = listener.local_addr().expect("address");
     let handle = tokio::spawn(async move {
         axum::serve(listener, app).await.expect("draining upstream");
+    });
+    (address, handle)
+}
+
+async fn dependency_down_ready(
+    State(identity): State<Identity>,
+) -> (StatusCode, Json<serde_json::Value>) {
+    (
+        StatusCode::SERVICE_UNAVAILABLE,
+        Json(serde_json::json!({
+            "v": "quantrule.api/v1",
+            "service": identity.0,
+            "state": "down",
+            "services": [{"name": "data", "state": "down", "detail": "connection refused"}],
+            "queue_depth": 0,
+            "workers": 0,
+            "image_digest": null
+        })),
+    )
+}
+
+async fn fake_dependency_down_service(
+    service: &'static str,
+) -> (SocketAddr, tokio::task::JoinHandle<()>) {
+    let app = Router::new()
+        .route("/ready", get(dependency_down_ready))
+        .with_state(Identity(service));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("listener");
+    let address = listener.local_addr().expect("address");
+    let handle = tokio::spawn(async move {
+        axum::serve(listener, app).await.expect("down upstream");
     });
     (address, handle)
 }
@@ -188,6 +223,34 @@ async fn a_draining_upstream_is_down_for_routing_but_the_gateway_health_stays_up
         .await
         .expect("response");
     assert_eq!(response.status(), StatusCode::OK);
+
+    data_handle.abort();
+    model_handle.abort();
+    evidence_handle.abort();
+    simulation_handle.abort();
+}
+
+#[tokio::test]
+async fn an_upstream_dependency_down_makes_gateway_ready_503() {
+    let (data, data_handle) = fake_service("data").await;
+    let (model, model_handle) = fake_dependency_down_service("model").await;
+    let (evidence, evidence_handle) = fake_service("evidence").await;
+    let (simulation, simulation_handle) = fake_service("simulation").await;
+    let response = router(ready_state([data, model, evidence, simulation]))
+        .oneshot(Request::get("/ready").body(Body::empty()).expect("request"))
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+    let report: HealthReport =
+        serde_json::from_slice(&body_bytes(response).await).expect("health report");
+    assert_eq!(report.state, ServiceState::Down);
+    let entry = report
+        .services
+        .iter()
+        .find(|entry| entry.name == "model")
+        .expect("model entry");
+    assert_eq!(entry.state, ServiceState::Down);
+    assert_eq!(entry.detail.as_deref(), Some("connection refused"));
 
     data_handle.abort();
     model_handle.abort();
@@ -472,6 +535,45 @@ async fn an_unknown_profile_is_not_found_before_the_upstream() {
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
     let text = String::from_utf8(body_bytes(response).await).expect("utf8");
     assert!(text.contains("profile.not_found"), "{text}");
+}
+
+#[tokio::test]
+async fn a_missing_profile_count_route_fails_the_list_visibly() {
+    struct MissingRuns;
+
+    impl RunCounter for MissingRuns {
+        fn run_count(&self, _profile: ProfileId) -> BoxFuture<Result<u64, ClientError>> {
+            Box::pin(async {
+                Err(ClientError::Status {
+                    service: Service::Evidence,
+                    status: 404,
+                    message: "the run count route is absent".to_owned(),
+                })
+            })
+        }
+    }
+
+    let state = Arc::new(AppState::with_services(
+        &Config::default(),
+        HealthRegistry::new(),
+        Services {
+            profiles: Some(common::memory_profiles(&["default"]).await),
+            runs: Some(Arc::new(MissingRuns)),
+            ..Services::default()
+        },
+    ));
+    let response = router(state)
+        .oneshot(
+            Request::get("/profiles")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+    let text = String::from_utf8(body_bytes(response).await).expect("utf8");
+    assert!(text.contains("service.unavailable"), "{text}");
+    assert!(text.contains("run count route"), "{text}");
 }
 
 #[tokio::test]

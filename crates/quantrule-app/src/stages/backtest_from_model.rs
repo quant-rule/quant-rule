@@ -23,6 +23,14 @@ pub struct BacktestFromModelRequest<'a> {
     pub model: &'a Path,
     /// The output root; the run configuration's root when `None`.
     pub out: Option<&'a Path>,
+    /// The catalog configuration hash, when the materialized config rewrote a
+    /// data source path.
+    pub config_hash: Option<&'a str>,
+    /// The content identity of the input candles, when the caller knows it.
+    pub data_version_digest: Option<&'a str>,
+    /// The model bundle's provenance bytes, when the caller already holds the
+    /// verified bundle and does not want it copied into the run directory.
+    pub model_reference: Option<&'a [u8]>,
 }
 
 /// Runs strategy, execution, and portfolio from a published model bundle.
@@ -36,7 +44,10 @@ pub struct BacktestFromModelRequest<'a> {
 /// Returns [`BacktestRunError`] when the config, strategy, model bundle, stage
 /// bundle, manifest, or writer fails.
 pub fn run(request: &BacktestFromModelRequest<'_>) -> Result<BacktestOutcome, BacktestRunError> {
-    let config = RunConfig::load(request.config).map_err(BacktestRunError::Config)?;
+    let mut config = RunConfig::load(request.config).map_err(BacktestRunError::Config)?;
+    if let Some(hash) = request.config_hash {
+        config.config_hash = hash.to_owned();
+    }
     let (strategy_config, strategy_config_id) =
         crate::config::load_strategy(request.strategy).map_err(BacktestRunError::StrategyConfig)?;
     run_resolved(
@@ -45,6 +56,8 @@ pub fn run(request: &BacktestFromModelRequest<'_>) -> Result<BacktestOutcome, Ba
         &strategy_config_id,
         request.model,
         request.out,
+        request.data_version_digest,
+        request.model_reference,
     )
 }
 
@@ -64,6 +77,8 @@ pub fn run_resolved(
     strategy_config_id: &str,
     model: &Path,
     out: Option<&Path>,
+    data_version_digest: Option<&str>,
+    model_reference: Option<&[u8]>,
 ) -> Result<BacktestOutcome, BacktestRunError> {
     let out = out.map_or_else(|| config.output_root.clone(), Path::to_path_buf);
     let root = out.join("backtest");
@@ -81,7 +96,27 @@ pub fn run_resolved(
             timeframe_secs: execution,
         });
     }
-    copy_bundle(model, &root.join("model"))?;
+    match model_reference {
+        // The worker already verified and uploaded every model artifact. The
+        // run records the bundle's provenance and content identity instead of
+        // copying the whole bundle into each run directory.
+        Some(provenance) => {
+            let model_dir = root.join("model");
+            std::fs::create_dir_all(&model_dir).map_err(|error| {
+                BacktestRunError::Model(format!(
+                    "cannot create the model reference directory {}: {error}",
+                    model_dir.display()
+                ))
+            })?;
+            std::fs::write(model_dir.join("provenance.json"), provenance).map_err(|error| {
+                BacktestRunError::Model(format!(
+                    "cannot write the model reference {}: {error}",
+                    model_dir.join("provenance.json").display()
+                ))
+            })?;
+        }
+        None => copy_bundle(model, &root.join("model"))?,
+    }
     let feed = BundleFeed::new(&bundle, execution);
     let signal_rows = config
         .v5
@@ -93,6 +128,7 @@ pub fn run_resolved(
         strategy_config,
         strategy_config_id,
         signal_rows,
+        data_version_digest,
         &feed,
         &root,
     )

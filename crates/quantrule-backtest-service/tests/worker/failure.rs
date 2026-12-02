@@ -48,6 +48,7 @@ async fn a_data_outage_retries_then_dead_letters() {
         .expect("record");
     assert_eq!(record.status, RunState::Failed);
     assert!(record.artifacts.is_empty());
+    assert_eq!(stage(&record, StageName::Data), StageStatus::Failed);
     assert!(
         record
             .error
@@ -55,6 +56,44 @@ async fn a_data_outage_retries_then_dead_letters() {
             .is_some_and(|error| error.contains("data is unreachable"))
     );
     assert!(fixture.queue.keys().contains(&"run.dead".to_owned()));
+}
+
+#[tokio::test]
+async fn an_unknown_config_fails_the_data_stage() {
+    let fixture = fixture().await;
+    let run_id = submit_with(
+        &fixture.runs,
+        fixture.data_version.clone(),
+        "cfg_missing".to_owned(),
+        Digest::sha256(b"missing"),
+        "missing-config",
+    )
+    .await;
+    assert_eq!(
+        process(run_id.clone(), None, &fixture.services)
+            .await
+            .expect("process"),
+        ProcessOutcome::Failed
+    );
+    let record = fixture
+        .runs
+        .get_any(run_id)
+        .await
+        .expect("get")
+        .expect("record");
+    assert_eq!(record.status, RunState::Failed);
+    assert_eq!(stage(&record, StageName::Data), StageStatus::Failed);
+    assert_eq!(stage(&record, StageName::Model), StageStatus::Pending);
+    assert_eq!(stage(&record, StageName::Backtest), StageStatus::Pending);
+}
+
+fn stage(record: &RunRecord, name: StageName) -> StageStatus {
+    record
+        .stages
+        .iter()
+        .find(|stage| stage.name == name)
+        .expect("stage")
+        .state
 }
 
 #[tokio::test]
@@ -103,6 +142,7 @@ async fn a_model_outage_retries_then_dead_letters() {
         .expect("record");
     assert_eq!(record.status, RunState::Failed);
     assert!(record.artifacts.is_empty());
+    assert_eq!(stage(&record, StageName::Model), StageStatus::Failed);
     assert!(
         record
             .error
@@ -177,6 +217,8 @@ async fn a_model_bundle_for_another_dataset_fails_the_run() {
         .expect("record");
     assert_eq!(record.status, RunState::Failed);
     assert!(record.artifacts.is_empty());
+    assert_eq!(stage(&record, StageName::Model), StageStatus::Failed);
+    assert_eq!(stage(&record, StageName::Backtest), StageStatus::Pending);
     assert!(
         record
             .error
@@ -299,6 +341,8 @@ async fn a_staged_backtest_failure_retries_then_dead_letters() {
         .expect("record");
     assert_eq!(record.status, RunState::Failed);
     assert!(record.artifacts.is_empty());
+    assert_eq!(stage(&record, StageName::Backtest), StageStatus::Failed);
+    assert_eq!(stage(&record, StageName::Model), StageStatus::Pending);
     assert!(
         record
             .error

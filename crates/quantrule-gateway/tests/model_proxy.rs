@@ -193,6 +193,33 @@ async fn a_closed_upstream_is_service_unavailable() {
 }
 
 #[tokio::test]
+async fn a_rejected_model_path_carries_a_404_route_code() {
+    let fake = Fake::default();
+    let hits = Arc::clone(&fake.hits);
+    let (address, handle) = start(fake).await;
+    let response = router(gateway(address).await)
+        .oneshot(
+            Request::post("/api/v1/model/%2e%2e/internal/v1/model/bundle")
+                .header(PROFILE_HEADER, "default")
+                .header("content-type", "application/json")
+                .body(Body::from("{}"))
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    let envelope: quantrule_api::ErrorEnvelope =
+        serde_json::from_slice(&body_bytes(response).await).expect("error envelope");
+    assert_eq!(
+        envelope.error.code,
+        quantrule_api::ErrorCode::RouteNotFound,
+        "{envelope:?}"
+    );
+    assert_eq!(hits.load(Ordering::SeqCst), 0);
+    handle.abort();
+}
+
+#[tokio::test]
 async fn the_internal_model_routes_are_not_proxied() {
     let fake = Fake::default();
     let hits = Arc::clone(&fake.hits);

@@ -630,3 +630,50 @@ fn a_manually_built_config_cannot_bypass_the_metrics_bind_guard() {
         .expect_err("public metrics bind");
     assert!(error.to_string().contains("QR_METRICS_BIND"), "{error}");
 }
+
+#[cfg(unix)]
+#[test]
+fn a_non_utf8_qr_value_is_a_typed_error_instead_of_a_panic() {
+    use std::os::unix::ffi::OsStringExt;
+
+    let pairs = [
+        (OsString::from("QR_BIND"), OsString::from("127.0.0.1:8080")),
+        (
+            OsString::from("QR_STATIC_DIR"),
+            OsString::from_vec(vec![b'/', 0xff]),
+        ),
+    ];
+    let error = Config::from_env_pairs(pairs).expect_err("a non-UTF-8 value");
+    assert!(
+        matches!(error, ConfigError::NotUnicode { ref name } if name == "QR_STATIC_DIR"),
+        "{error:?}"
+    );
+    assert!(error.to_string().contains("QR_STATIC_DIR"), "{error}");
+    assert!(error.to_string().contains("UTF-8"), "{error}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_non_utf8_name_and_an_unrelated_non_utf8_value_are_handled() {
+    use std::os::unix::ffi::OsStringExt;
+
+    let pairs = [
+        (
+            OsString::from_vec(vec![b'Q', b'R', b'_', 0xff]),
+            OsString::from("value"),
+        ),
+        (OsString::from("UNRELATED"), OsString::from_vec(vec![0xff])),
+    ];
+    let error = Config::from_env_pairs(pairs).expect_err("a non-UTF-8 QR name");
+    assert!(
+        matches!(error, ConfigError::NotUnicode { ref name } if name.starts_with("QR_")),
+        "{error:?}"
+    );
+
+    let pairs = [
+        (OsString::from("QR_BIND"), OsString::from("127.0.0.1:8080")),
+        (OsString::from("UNRELATED"), OsString::from_vec(vec![0xff])),
+    ];
+    let config = Config::from_env_pairs(pairs).expect("an unrelated value is ignored");
+    assert_eq!(config.bind, "127.0.0.1:8080");
+}

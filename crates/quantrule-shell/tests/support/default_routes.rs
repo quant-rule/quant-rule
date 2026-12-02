@@ -476,6 +476,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
         ("DELETE", ["simulation", "runs", _, "marks", _]) => {
             Response::bytes(204, "application/json", Vec::new())
         }
+        ("DELETE", ["simulation", "runs", id]) => Response::json(200, &json!({ "sim_id": id })),
         ("POST", ["simulation", "runs", _, "marks"]) => {
             let body = request.json();
             let mark_id = format!("mark-{}", state.marks.len() + 1);
@@ -536,7 +537,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                 "positive_half_years": 3,
                 "passed": true,
                 "failures": [],
-                "verdict": "pass",
+                "verdict": "survives",
                 "sides": [{ "side": "long", "verdict": "survives", "filter": { "atr_bucket": "ge1" } }],
             }),
         ),
@@ -559,7 +560,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                 "positive_half_years": 3,
                 "passed": true,
                 "failures": [],
-                "verdict": "pass",
+                "verdict": "survives",
                 "sides": [{ "side": "long", "verdict": "survives", "filter": { "atr_bucket": "ge1" } }],
             }),
         ),

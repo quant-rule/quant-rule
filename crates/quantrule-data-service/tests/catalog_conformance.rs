@@ -39,13 +39,22 @@ fn summary(seed: &[u8], name: &str) -> DatasetSummary {
 }
 
 fn dataset(seed: &[u8], name: &str, quality: Option<QualityReport>) -> DatasetRecord {
+    dataset_at(seed, name, quality, "2026-11-15T09:00:00Z")
+}
+
+fn dataset_at(
+    seed: &[u8],
+    name: &str,
+    quality: Option<QualityReport>,
+    created_at: &str,
+) -> DatasetRecord {
     let summary = summary(seed, name);
     DatasetRecord {
         object_key: format!("datasets/{}", summary.data_version.as_hex()),
         sha256: summary.data_version.clone(),
         summary,
         quality,
-        created_at: "2026-11-15T09:00:00Z".to_owned(),
+        created_at: created_at.to_owned(),
     }
 }
 
@@ -109,16 +118,23 @@ async fn dataset_conformance(catalog: &dyn DatasetCatalog, replica: &dyn Dataset
     assert_eq!(catalog.count(other.clone()).await.expect("the count"), 1);
     assert_eq!(catalog.count(owner.clone()).await.expect("the count"), 1);
 
-    let second = dataset(b"conformance-catalog-b", "b.csv", Some(quality()));
+    let second = dataset_at(
+        b"conformance-catalog-b",
+        "b.csv",
+        Some(quality()),
+        "2026-11-16T09:00:00Z",
+    );
     catalog
         .insert(owner.clone(), second.clone())
         .await
         .expect("the second insert");
 
-    let mut ordered = vec![first.clone(), second];
-    ordered.sort_by_key(|record| record.summary.data_version.clone());
     let listed = catalog.list(owner.clone()).await.expect("the ordered list");
-    assert_eq!(listed, ordered, "the list is not ordered by version");
+    assert_eq!(
+        listed,
+        vec![second, first.clone()],
+        "the list is not newest first"
+    );
     assert_eq!(
         listed
             .iter()
@@ -414,6 +430,83 @@ async fn dataset_conformance(catalog: &dyn DatasetCatalog, replica: &dyn Dataset
             .expect("the erased object reference")
     );
 
+    // A strict insert has no quality report; a later tolerant upload of the
+    // same accepted candles fills the stored report instead of dropping it.
+    let quality_owner = profile("conformance-catalog-quality");
+    let strict = dataset(b"conformance-catalog-quality", "strict.csv", None);
+    let strict_version = strict.summary.data_version.to_string();
+    let inserted = catalog
+        .insert_or_get(quality_owner.clone(), strict)
+        .await
+        .expect("the strict insert");
+    assert!(inserted.created);
+    assert!(inserted.record.quality.is_none());
+    let tolerant = dataset(
+        b"conformance-catalog-quality",
+        "tolerant.csv",
+        Some(quality()),
+    );
+    let merged = catalog
+        .insert_or_get(quality_owner.clone(), tolerant)
+        .await
+        .expect("the tolerant insert");
+    assert!(!merged.created);
+    assert_eq!(
+        merged.record.quality,
+        Some(quality()),
+        "the tolerant report was discarded on the existing row"
+    );
+    assert_eq!(
+        catalog
+            .get(quality_owner, strict_version)
+            .await
+            .expect("the stored row")
+            .and_then(|record| record.quality),
+        Some(quality())
+    );
+
+    // The list and the history list are newest first; a tie on the second is
+    // broken by the content version, not by insertion order.
+    let order_owner = profile("conformance-catalog-order");
+    let older = dataset_at(
+        b"conformance-catalog-order-old",
+        "old.csv",
+        None,
+        "2026-11-14T09:00:00Z",
+    );
+    let newer_left = dataset_at(
+        b"conformance-catalog-order-left",
+        "left.csv",
+        None,
+        "2026-11-16T09:00:00Z",
+    );
+    let newer_right = dataset_at(
+        b"conformance-catalog-order-right",
+        "right.csv",
+        None,
+        "2026-11-16T09:00:00Z",
+    );
+    for record in [&newer_left, &older, &newer_right] {
+        catalog
+            .insert(order_owner.clone(), record.clone())
+            .await
+            .expect("the order insert");
+    }
+    let mut tied = [newer_left, newer_right];
+    tied.sort_by(|left, right| left.summary.data_version.cmp(&right.summary.data_version));
+    let expected = vec![tied[0].clone(), tied[1].clone(), older];
+    assert_eq!(
+        catalog.list(order_owner.clone()).await.expect("the list"),
+        expected
+    );
+    assert_eq!(
+        catalog
+            .list_including_archived(order_owner)
+            .await
+            .expect("the history list"),
+        expected
+    );
+
     assert_eq!(
         catalog
             .archive(
@@ -586,12 +679,15 @@ async fn the_postgres_stores_conform() {
 
     for statement in [
         "DELETE FROM catalog.dataset_references
-          WHERE profile_id IN ('conformance-catalog', 'conformance-catalog-other')",
+          WHERE profile_id IN ('conformance-catalog', 'conformance-catalog-other',
+                               'conformance-catalog-quality', 'conformance-catalog-order')",
         "DELETE FROM catalog.datasets
-          WHERE profile_id IN ('conformance-catalog', 'conformance-catalog-other')",
+          WHERE profile_id IN ('conformance-catalog', 'conformance-catalog-other',
+                               'conformance-catalog-quality', 'conformance-catalog-order')",
         "DELETE FROM catalog.retention_events
           WHERE kind = 'dataset'
-            AND profile_id IN ('conformance-catalog', 'conformance-catalog-other')",
+            AND profile_id IN ('conformance-catalog', 'conformance-catalog-other',
+                               'conformance-catalog-quality', 'conformance-catalog-order')",
         "DELETE FROM catalog.configs
           WHERE profile_id IN ('conformance-config', 'conformance-config-other')",
         "DELETE FROM catalog.config_bundles

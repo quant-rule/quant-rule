@@ -163,6 +163,22 @@ fn a_malformed_or_plaintext_url_is_refused() {
 }
 
 #[test]
+fn a_duplicate_sslmode_is_refused() {
+    let (descriptor, directory) = stage(&mut sample());
+    write_mode_600(
+        &directory.join("gateway_database_url"),
+        "postgres://qr_gateway_app:gateway-app-4f8c2a1e6d9b7c30@postgres:5432/qr_gateway?sslmode=verify-full&sslmode=disable",
+    );
+    let error = validate_files(&descriptor).expect_err("a duplicate sslmode");
+    assert!(
+        error.to_string().contains("deploy.secret.sslmode"),
+        "{error}"
+    );
+    assert!(error.to_string().contains("exactly one sslmode"), "{error}");
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
 fn the_queue_url_must_name_the_shared_alias_user_and_vhost() {
     for (url, expected) in [
         (

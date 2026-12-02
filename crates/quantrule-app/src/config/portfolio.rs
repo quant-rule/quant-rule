@@ -39,6 +39,9 @@ pub fn parse(value: &Value, file: &str) -> Result<PortfolioConfig, ConfigError> 
             "funding",
             "max_drawdown",
             "mark_to_market",
+            "max_exposure",
+            "per_trade_risk",
+            "min_holding_bars",
         ],
     )?;
     read::schema(file, object, "quantrule.portfolio/v2")?;
@@ -135,15 +138,18 @@ pub fn parse(value: &Value, file: &str) -> Result<PortfolioConfig, ConfigError> 
         ));
     }
 
+    let max_exposure = optional_number(file, "$.max_exposure", object, 1.0)?;
+    let per_trade_risk = optional_number(file, "$.per_trade_risk", object, 1.0)?;
+    let min_holding_bars = optional_u32(file, "$.min_holding_bars", object, 0)?;
     let config = PortfolioConfig {
         initial_cash,
         currency: Currency::Usd,
         sizing,
         leverage,
         max_open_positions,
-        max_exposure: 1.0,
-        per_trade_risk: 1.0,
-        min_holding_bars: 0,
+        max_exposure,
+        per_trade_risk,
+        min_holding_bars,
         commission,
         funding,
         max_drawdown,
@@ -309,4 +315,40 @@ fn max_drawdown(file: &str, value: &Value) -> Result<MaxDrawdownConfig, ConfigEr
             &error.to_string(),
         )
     })
+}
+
+/// An optional numeric policy field, defaulting when it is absent.
+fn optional_number(
+    file: &str,
+    path: &str,
+    object: &serde_json::Map<String, Value>,
+    default: f64,
+) -> Result<f64, ConfigError> {
+    match object.get(path.trim_start_matches("$.")) {
+        Some(value) => read::number(file, path, value),
+        None => Ok(default),
+    }
+}
+
+/// An optional bar count, defaulting when it is absent.
+fn optional_u32(
+    file: &str,
+    path: &str,
+    object: &serde_json::Map<String, Value>,
+    default: u32,
+) -> Result<u32, ConfigError> {
+    match object.get(path.trim_start_matches("$.")) {
+        Some(value) => {
+            let count = read::u64(file, path, value)?;
+            u32::try_from(count).map_err(|_| {
+                ConfigError::range(
+                    file,
+                    path,
+                    "a non-negative 32-bit bar count",
+                    &count.to_string(),
+                )
+            })
+        }
+        None => Ok(default),
+    }
 }

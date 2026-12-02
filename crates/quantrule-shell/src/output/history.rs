@@ -132,6 +132,15 @@ pub(crate) fn erased(writer: &mut dyn Write, kind: &str, id: &str, bytes: u64) -
     writeln!(writer, "erased {kind} {id} bytes={bytes}")
 }
 
+/// Render an erase receipt when the server did not report a byte count.
+///
+/// A missing count is not a valid zero. The stage and simulation delete routes
+/// answer with no payload, so the client prints `none` instead of inventing a
+/// number.
+pub(crate) fn erased_unknown(writer: &mut dyn Write, kind: &str, id: &str) -> io::Result<()> {
+    writeln!(writer, "erased {kind} {id} bytes=none")
+}
+
 /// Render a dry-run intent.
 pub(crate) fn dry_run(
     writer: &mut dyn Write,

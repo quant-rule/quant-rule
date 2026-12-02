@@ -382,10 +382,13 @@ fn safe_segments(name: &str) -> Result<Vec<&str>, RunError> {
         return Err(unsafe_name(name));
     }
     let segments: Vec<&str> = name.split('/').collect();
-    if segments
-        .iter()
-        .any(|segment| segment.is_empty() || *segment == "." || *segment == "..")
-    {
+    if segments.iter().any(|segment| {
+        segment.is_empty()
+            || *segment == "."
+            || *segment == ".."
+            // A drive or alternate-data-stream prefix is absolute on Windows.
+            || segment.contains(':')
+    }) {
         return Err(unsafe_name(name));
     }
     Ok(segments)
@@ -395,5 +398,27 @@ fn unsafe_name(name: &str) -> RunError {
     RunError::Decode {
         path: String::from("a stage artifact"),
         message: format!("the artifact name '{name}' is not a safe relative path"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::safe_segments;
+
+    #[test]
+    fn a_stage_path_cannot_escape_with_a_windows_prefix() {
+        for name in [
+            "../etc/passwd",
+            "/etc/passwd",
+            "a//b",
+            "a/./b",
+            "a\\b",
+            "C:/Windows/system.ini",
+            "C:",
+            "file.txt:stream",
+            "",
+        ] {
+            assert!(safe_segments(name).is_err(), "{name}");
+        }
     }
 }

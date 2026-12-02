@@ -16,6 +16,7 @@ use quantrule_backtest::execution::{
     ExecutionBatch, ExecutionEngine, ExecutionError, Fill, FillReason, OrderIntent, OrderRecord,
     OrderSide, OrderState, RejectReason, Rejection, Trigger,
 };
+use quantrule_backtest::portfolio::PortfolioLedger;
 use quantrule_data::Candle;
 use serde_json::{Value, json};
 
@@ -36,6 +37,8 @@ pub enum ExecutionRunError {
     Source(SourceError),
     /// The execution engine rejected a caller invariant.
     Execution(ExecutionError),
+    /// The interleaved portfolio ledger rejected a movement.
+    Ledger(quantrule_backtest::portfolio::PortfolioLedgerError),
     /// The execution timeframe has no candles.
     EmptySeries {
         /// The timeframe code.
@@ -97,6 +100,7 @@ impl fmt::Display for ExecutionRunError {
             Self::Decisions(error) => error.fmt(formatter),
             Self::Source(error) => error.fmt(formatter),
             Self::Execution(error) => error.fmt(formatter),
+            Self::Ledger(error) => error.fmt(formatter),
             Self::EmptySeries { timeframe } => {
                 write!(
                     formatter,
@@ -149,6 +153,7 @@ impl std::error::Error for ExecutionRunError {
             Self::Decisions(error) => Some(error),
             Self::Source(error) => Some(error),
             Self::Execution(error) => Some(error),
+            Self::Ledger(error) => Some(error),
             Self::Bundle(error) => Some(error),
             Self::Json(error) => Some(error),
             Self::Output(error) => Some(error),
@@ -170,6 +175,11 @@ pub struct ExecutionRequest<'a> {
     pub decisions: &'a Path,
     /// The output root; the decisions bundle's parent when `None`.
     pub out: Option<&'a Path>,
+    /// The catalog configuration hash, when the materialized config rewrote a
+    /// data source path.
+    pub config_hash: Option<&'a str>,
+    /// The content identity of the input candles, when the caller knows it.
+    pub data_version_digest: Option<&'a str>,
 }
 
 /// The written execution bundle.
@@ -189,7 +199,42 @@ pub struct ExecutionOutcome {
 /// Returns [`ExecutionRunError`] when a config, decision artifact, candle
 /// series, execution invariant, or output target fails.
 pub fn run(request: &ExecutionRequest<'_>) -> Result<ExecutionOutcome, ExecutionRunError> {
-    let config = RunConfig::load(request.config).map_err(ExecutionRunError::Config)?;
+    run_with(request, SizingBasis::InitialCash)
+}
+
+/// Runs the execution stage with entries sized from the interleaved ledger's
+/// current equity.
+///
+/// The diagnostic portfolio stage uses this seam so its fills match the
+/// coupled fold: sizing, the exposure and risk caps, and the minimum holding
+/// all see the same cash and equity the coupled loop sees. The ledger is
+/// orchestration here, not execution: the fill engine still receives an
+/// explicit quantity and never reads cash.
+///
+/// # Errors
+///
+/// Returns [`ExecutionRunError`] when a config, decision artifact, candle
+/// series, execution invariant, ledger rule, or output target fails.
+pub fn run_ledger_sized(
+    request: &ExecutionRequest<'_>,
+) -> Result<ExecutionOutcome, ExecutionRunError> {
+    run_with(request, SizingBasis::LedgerCurrent)
+}
+
+#[derive(Clone, Copy)]
+enum SizingBasis {
+    InitialCash,
+    LedgerCurrent,
+}
+
+fn run_with(
+    request: &ExecutionRequest<'_>,
+    basis: SizingBasis,
+) -> Result<ExecutionOutcome, ExecutionRunError> {
+    let mut config = RunConfig::load(request.config).map_err(ExecutionRunError::Config)?;
+    if let Some(hash) = request.config_hash {
+        config.config_hash = hash.to_owned();
+    }
     let decisions =
         DecisionsBundle::load(request.decisions).map_err(ExecutionRunError::Decisions)?;
     if decisions.data_version != config.data.data_version {
@@ -244,7 +289,14 @@ pub fn run(request: &ExecutionRequest<'_>) -> Result<ExecutionOutcome, Execution
     let initial_cash = config.portfolio.initial_cash;
     let sizing = config.portfolio.sizing;
     let quantity_step = sizing.quantity_step();
-    let max_notional = sizing.max_notional(initial_cash, config.portfolio.leverage);
+    let commission_rate = config.portfolio.commission.rate();
+    let fee_rate = config.execution.engine.fee_rate();
+    let mut ledger = match basis {
+        SizingBasis::InitialCash => None,
+        SizingBasis::LedgerCurrent => {
+            Some(PortfolioLedger::new(config.portfolio).map_err(ExecutionRunError::Ledger)?)
+        }
+    };
     let mut orders = Vec::new();
     let mut fills = Vec::new();
     let mut rejections = Vec::new();
@@ -252,15 +304,69 @@ pub fn run(request: &ExecutionRequest<'_>) -> Result<ExecutionOutcome, Execution
     for (index, (decision, candle)) in decisions.decisions.iter().zip(candles.iter()).enumerate() {
         let contiguous =
             index > 0 && candle.timestamp() - candles[index - 1].timestamp() == fill_secs as i64;
+        if let Some(ledger) = &mut ledger {
+            ledger
+                .apply_funding(index, candle.timestamp(), candle.open(), candle.volume())
+                .map_err(ExecutionRunError::Ledger)?;
+        }
         let batch = engine
             .advance(candle, contiguous)
             .map_err(ExecutionRunError::Execution)?;
+        if let Some(ledger) = &mut ledger {
+            for fill in &batch.fills {
+                ledger.apply_fill(fill).map_err(ExecutionRunError::Ledger)?;
+            }
+        }
         collect(batch, &mut orders, &mut fills, &mut rejections);
 
-        let (intent, quantity, step) = match decision.kind {
-            DecisionKind::Hold => (OrderIntent::Hold, None, None),
+        // The ledger marks after the bar's fills, so an entry decision sizes
+        // from the same equity the coupled fold uses.
+        let equity = match &mut ledger {
+            Some(ledger) => {
+                ledger
+                    .mark(index, candle.timestamp(), candle.close())
+                    .map_err(ExecutionRunError::Ledger)?;
+                ledger.state().equity
+            }
+            None => initial_cash,
+        };
+        let cash = ledger
+            .as_ref()
+            .map_or(initial_cash, |ledger| ledger.state().cash);
+        let sizing_cap = super::policy::entry_notional_cap(
+            sizing.max_notional(equity, config.portfolio.leverage),
+            equity,
+            config.portfolio.max_exposure,
+        );
+        let position = engine.position_view();
+        let kind = if position.bars_held < u64::from(config.portfolio.min_holding_bars) {
+            match decision.kind {
+                DecisionKind::Exit(_) => DecisionKind::Hold,
+                other => other,
+            }
+        } else {
+            decision.kind
+        };
+        let (intent, quantity, rejection, step) = match kind {
+            DecisionKind::Hold => (OrderIntent::Hold, None, None, None),
             DecisionKind::Enter(intent) => {
-                let quantity = sizing.size(initial_cash, candle.close()).ok();
+                let sized = super::policy::cap_entry_quantity(
+                    ledger.as_ref().map_or_else(
+                        || sizing.size(initial_cash, candle.close()),
+                        |ledger| ledger.size_entry(candle.close()),
+                    ),
+                    equity,
+                    candle.close(),
+                    decision.atr14,
+                    intent.stop,
+                    config.portfolio.per_trade_risk,
+                    quantity_step,
+                );
+                let max_notional = if intent.side == quantrule_backtest::side::Side::Long {
+                    super::policy::reserve_entry_costs(sizing_cap, cash, commission_rate, fee_rate)
+                } else {
+                    sizing_cap
+                };
                 (
                     OrderIntent::Enter {
                         intent,
@@ -268,7 +374,8 @@ pub fn run(request: &ExecutionRequest<'_>) -> Result<ExecutionOutcome, Execution
                         open_time: decision.open_time,
                         max_notional: Some(max_notional),
                     },
-                    quantity,
+                    sized.quantity,
+                    sized.rejection,
                     Some(quantity_step),
                 )
             }
@@ -278,6 +385,7 @@ pub fn run(request: &ExecutionRequest<'_>) -> Result<ExecutionOutcome, Execution
                     bar_index: decision.bar_index,
                     open_time: decision.open_time,
                 },
+                None,
                 None,
                 None,
             ),
@@ -290,8 +398,13 @@ pub fn run(request: &ExecutionRequest<'_>) -> Result<ExecutionOutcome, Execution
             }
         };
         let batch = engine
-            .submit_with_step(intent, quantity, decision.atr14, step)
+            .submit_with_step_reason(intent, quantity, rejection, decision.atr14, step)
             .map_err(ExecutionRunError::Execution)?;
+        if let Some(ledger) = &mut ledger {
+            for fill in &batch.fills {
+                ledger.apply_fill(fill).map_err(ExecutionRunError::Ledger)?;
+            }
+        }
         collect(batch, &mut orders, &mut fills, &mut rejections);
     }
     let batch = engine.finish();
@@ -316,8 +429,20 @@ pub fn run(request: &ExecutionRequest<'_>) -> Result<ExecutionOutcome, Execution
             Path::to_path_buf,
         )
         .join("execution");
+    let (sizing_basis, sizing_equity, max_notional) = match basis {
+        SizingBasis::InitialCash => {
+            let cap = super::policy::entry_notional_cap(
+                sizing.max_notional(initial_cash, config.portfolio.leverage),
+                initial_cash,
+                config.portfolio.max_exposure,
+            );
+            ("initial_cash", Some(initial_cash), Some(cap))
+        }
+        SizingBasis::LedgerCurrent => ("ledger_current", None, None),
+    };
     let meta = ExecutionArtifactMeta {
         data_version: &decisions.data_version,
+        data_version_digest: request.data_version_digest,
         config_id: &config.config_hash,
         strategy_config_id: &decisions.config_id,
         period_from: decisions.period_from.as_deref(),
@@ -326,11 +451,14 @@ pub fn run(request: &ExecutionRequest<'_>) -> Result<ExecutionOutcome, Execution
         decision_bars: decisions.decisions.len(),
         bars: candles.len(),
         sizing,
-        sizing_basis: "initial_cash",
-        sizing_equity: Some(initial_cash),
-        max_notional: Some(max_notional),
+        sizing_basis,
+        sizing_equity,
+        max_notional,
         fee_rate: config.execution.engine.fee_rate(),
         slippage_bps: config.execution.engine.slippage_bps(),
+        max_exposure: config.portfolio.max_exposure,
+        per_trade_risk: config.portfolio.per_trade_risk,
+        min_holding_bars: config.portfolio.min_holding_bars,
     };
     write_bundle(&root, &final_orders, &fills, &rejections, &meta)?;
 
@@ -434,8 +562,10 @@ fn rejections_csv(rejections: &[Rejection]) -> String {
 
 /// The identity and configuration an execution bundle records.
 pub struct ExecutionArtifactMeta<'a> {
-    /// The input candle identity.
+    /// The input candle identity, as the config labels it.
     pub data_version: &'a str,
+    /// The content identity of the input candles, when the caller knows it.
+    pub data_version_digest: Option<&'a str>,
     /// The run configuration identity.
     pub config_id: &'a str,
     /// The strategy configuration identity.
@@ -462,6 +592,12 @@ pub struct ExecutionArtifactMeta<'a> {
     pub fee_rate: f64,
     /// The execution slippage in basis points.
     pub slippage_bps: f64,
+    /// The portfolio's maximum exposure per entry.
+    pub max_exposure: f64,
+    /// The portfolio's per-trade risk budget.
+    pub per_trade_risk: f64,
+    /// The minimum bars an exit is delayed.
+    pub min_holding_bars: u32,
 }
 
 /// Writes the execution bundle from the collected records.
@@ -571,6 +707,7 @@ fn provenance_bytes(meta: &ExecutionArtifactMeta<'_>) -> Result<Vec<u8>, Executi
         "stage": "execution",
         "artifact": "fills",
         "data_version": meta.data_version,
+        "data_version_digest": meta.data_version_digest,
         "config_id": meta.config_id,
         "code_commit": "unknown",
         "source_artifacts": [{
@@ -594,6 +731,10 @@ fn provenance_bytes(meta: &ExecutionArtifactMeta<'_>) -> Result<Vec<u8>, Executi
             "sizing_basis": meta.sizing_basis,
             "sizing_equity": meta.sizing_equity,
             "max_notional": meta.max_notional,
+            "max_exposure": meta.max_exposure,
+            "per_trade_risk": meta.per_trade_risk,
+            "min_holding_bars": meta.min_holding_bars,
+            "policy_applied": true,
         },
     });
     let mut bytes = serde_json::to_vec(&value).map_err(ExecutionRunError::Json)?;
@@ -643,6 +784,7 @@ fn reject_reason(reason: RejectReason) -> &'static str {
         RejectReason::ExpiredIntent => "expired_intent",
         RejectReason::SlippageLimit => "slippage_limit",
         RejectReason::MissingQuantity => "missing_quantity",
+        RejectReason::Sizing(code) => code,
         RejectReason::NonPositiveQuantity => "non_positive_quantity",
         RejectReason::RiskLimit => "risk_limit",
         RejectReason::OcoCancelled => "oco_cancelled",

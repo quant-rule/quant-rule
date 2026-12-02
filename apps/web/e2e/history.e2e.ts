@@ -177,6 +177,108 @@ test("the stage tab has no archive and no archive filter", async ({ page }) => {
 });
 
 
+test("a profile switch clears and reloads history without Refresh", async ({ page }) => {
+  const defaultRun = "sha256:" + "1".repeat(64);
+  const alphaRun = "sha256:" + "2".repeat(64);
+  let releaseAlpha!: () => void;
+  const alphaGate = new Promise<void>((resolve) => {
+    releaseAlpha = resolve;
+  });
+  await installFixture(page, {
+    profiles: [
+      { profile_id: "default", name: "Default", datasets: 0, runs: 1, simulations: 0 },
+      { profile_id: "alpha", name: "Alpha", datasets: 0, runs: 1, simulations: 0 },
+    ],
+    routes: async (path: string, route: Route) => {
+      if (decodeURIComponent(path) !== "/runs") {
+        return false;
+      }
+      const profile = route.request().headers()["x-quantrule-profile"] ?? "default";
+      if (profile === "alpha") {
+        await alphaGate;
+      }
+      const runId = profile === "alpha" ? alphaRun : defaultRun;
+      await route.fulfill({
+        json: [
+          {
+            run_id: runId,
+            status: "succeeded",
+            config_id: profile === "alpha" ? "cfg_alpha" : "cfg_default",
+            data_version: DATA,
+            submitted_at: "2026-11-20T00:00:00Z",
+            elapsed_ms: null,
+            archived_at: null,
+            allowed_actions: ["archive"],
+          },
+        ],
+      });
+      return true;
+    },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^History/ }).click();
+  await expect(page.getByTestId("history-table")).toContainText("11111111");
+
+  await page.getByLabel("Active profile").selectOption("alpha");
+  // The alpha response is held open; a row still on screen would be stale.
+  await expect(page.getByTestId("history-table")).toHaveCount(0);
+  await expect(page.getByText("Loading history…")).toBeVisible();
+
+  releaseAlpha();
+  await expect(page.getByTestId("history-table")).toContainText("22222222");
+  await expect(page.getByTestId("history-table")).not.toContainText("11111111");
+});
+
+test("erases a stage after typed confirmation", async ({ page }) => {
+  const stageId = "sha256:" + "d".repeat(64);
+  let deleted = false;
+  const deletes: string[] = [];
+  await installFixture(page, {
+    routes: async (path: string, route: Route) => {
+      const decoded = decodeURIComponent(path);
+      if (decoded === "/stages/runs") {
+        await route.fulfill({
+          json: deleted
+            ? []
+            : [
+                {
+                  stage_run_id: stageId,
+                  kind: "model",
+                  state: "succeeded",
+                  config_id: "cfg_abc",
+                  submitted_at: "2026-11-20T00:00:00Z",
+                  artifact_id: null,
+                  evidence: false,
+                  allowed_actions: ["delete"],
+                },
+              ],
+        });
+        return true;
+      }
+      if (decoded === `/stages/runs/${stageId}` && route.request().method() === "DELETE") {
+        deleted = true;
+        deletes.push(decoded);
+        await route.fulfill({ status: 204, body: "" });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^History/ }).click();
+  await page.getByTestId("history-tab-stage").click();
+  await expect(page.getByTestId("history-archive")).toHaveCount(0);
+
+  await page.getByTestId("history-erase").click();
+  await page.getByTestId("history-confirm-input").fill("wrong");
+  await expect(page.getByTestId("history-confirm-erase")).toBeDisabled();
+  await page.getByTestId("history-confirm-input").fill(stageId);
+  await page.getByTestId("history-confirm-erase").click();
+
+  await expect(page.getByText("No stage records.")).toBeVisible();
+  expect(deletes).toEqual([`/stages/runs/${stageId}`]);
+});
+
 test("shows a protected refusal instead of hiding it", async ({ page }) => {
   const protectedId = "sha256:" + "f".repeat(64);
   await installFixture(page, {

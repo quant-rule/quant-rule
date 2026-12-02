@@ -5,10 +5,11 @@
 //! It holds no profile store and no run store, so the data service cannot read
 //! another service's schema.
 
+use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use quantrule_api::VersionInfo;
+use quantrule_api::{ProfileId, VersionInfo};
 use quantrule_runtime::Config;
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::health::HealthRegistry;
@@ -17,6 +18,29 @@ use crate::artifacts::{ArtifactCatalog, ArtifactObjectGate, MemoryArtifactGate};
 use crate::catalog::DatasetCatalog;
 use crate::configs::ConfigCatalog;
 use crate::packs::PackRegistry;
+
+/// The profiles whose read-only config mount has been scanned in this process.
+///
+/// The mount is read-only and does not change under a running service, so a
+/// profile is scanned once and later reads come from the catalog. This is a
+/// process-local fast path, not a catalog authority: a second replica scans its
+/// own mount and upserts the same content by id.
+#[derive(Debug, Default)]
+pub(crate) struct ConfigScanCache {
+    warm: BTreeSet<String>,
+}
+
+impl ConfigScanCache {
+    /// Whether this process already scanned the mount for a profile.
+    pub(crate) fn is_warm(&self, profile: &ProfileId) -> bool {
+        self.warm.contains(profile.as_str())
+    }
+
+    /// Record that the mount was scanned for a profile.
+    pub(crate) fn mark_warm(&mut self, profile: &ProfileId) {
+        self.warm.insert(profile.as_str().to_owned());
+    }
+}
 
 /// The backing services the data routes call.
 #[derive(Default)]
@@ -54,6 +78,11 @@ pub struct DataState {
     pub objects: Option<Arc<dyn ObjectStore>>,
     /// Where the read-only run-config mount lives.
     pub config_root: PathBuf,
+    /// Which profiles have had the mount scanned in this process.
+    ///
+    /// The scan is the expensive part of a config read, so it runs once per
+    /// profile. The catalog rows remain the authority for every later read.
+    pub(crate) config_scans: tokio::sync::Mutex<ConfigScanCache>,
     /// The largest upload the service accepts, in bytes.
     pub max_upload: u64,
     /// Serialises dataset insert, archive, and erase inside this process.
@@ -87,6 +116,7 @@ impl std::fmt::Debug for DataState {
             .field("artifacts", &self.artifacts.is_some())
             .field("objects", &self.objects.is_some())
             .field("config_root", &self.config_root)
+            .field("config_scans", &"process-local")
             .field("max_upload", &self.max_upload)
             .field("dataset_gate", &Arc::strong_count(&self.dataset_gate))
             .field("pack_gate", &Arc::strong_count(&self.pack_gate))
@@ -109,6 +139,7 @@ impl DataState {
             artifacts: services.artifacts,
             objects: services.objects,
             config_root: config.config_root.clone(),
+            config_scans: tokio::sync::Mutex::new(ConfigScanCache::default()),
             max_upload: config.upload_limit_bytes,
             dataset_gate: Arc::new(tokio::sync::Mutex::new(())),
             pack_gate: Arc::new(tokio::sync::Mutex::new(())),

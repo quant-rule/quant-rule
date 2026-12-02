@@ -212,15 +212,16 @@ fn indicator_entry(indicator: &Value, claims: &BTreeMap<String, Value>, events: 
     map.set("determinism", family_tests[1].clone());
     map.set("golden", family_tests[2].clone());
     map.set("edge", family_tests[3].clone());
+    // Arithmetic evidence is the numeric row contract or golden fixture, not a
+    // governance gate. A checker proves the registry parses; it does not prove
+    // that the implemented arithmetic is right.
     map.set(
         "math",
-        slot(
-            "tool",
-            tests_of(&[
-                "qr-governance check --checker registry",
-                "qr-governance check --checker validation",
-            ]),
-        ),
+        if tests.is_empty() {
+            slot("n/a", Vec::new())
+        } else {
+            slot(formula_scope, tests.clone())
+        },
     );
     map.set(
         "spec",
@@ -269,6 +270,12 @@ fn indicator_entry(indicator: &Value, claims: &BTreeMap<String, Value>, events: 
     }
     if let Some(tests) = evidence::indicator_availability(&ident) {
         map.set("availability", slot("row", tests_of(tests)));
+    } else if let Some(row_test) = &row_test {
+        map.set("availability", slot("row", row_test.clone()));
+    } else if !tests.is_empty() {
+        // Context and progression have family-level golden tests rather than a
+        // per-row contract; the golden fixture still pins the first valid bar.
+        map.set("availability", slot(formula_scope, tests.clone()));
     }
     Entry {
         id: ident,

@@ -13,7 +13,7 @@ use quantrule_model::report::{
 };
 use serde_json::{Value, json};
 
-use super::VIEW_CONTRACT;
+use super::{MODEL_OBJECT_VERSION, VIEW_CONTRACT};
 
 /// Renders the report envelope as compact JSON bytes with a trailing newline.
 ///
@@ -27,7 +27,7 @@ pub fn json_bytes(
     to: Option<&str>,
 ) -> io::Result<Vec<u8>> {
     let value = json!({
-        "model_version": env!("CARGO_PKG_VERSION"),
+        "model_version": MODEL_OBJECT_VERSION,
         "view_contract": VIEW_CONTRACT,
         "data_version": data_version,
         "requested_period": {
@@ -60,7 +60,7 @@ pub fn model_result_bytes(
     let value = json!({
         "schema": "quantrule.model-result/v4",
         "data_version": data_version,
-        "model_version": env!("CARGO_PKG_VERSION"),
+        "model_version": MODEL_OBJECT_VERSION,
         "registry_version": quantrule_model::REGISTRY_VERSION,
         "requested_period": {
             "from": from,

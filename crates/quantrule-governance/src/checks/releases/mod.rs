@@ -126,6 +126,10 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 ),
             ));
         }
+        let final_note = text
+            .lines()
+            .find_map(|line| line.strip_prefix("- Status:").map(str::trim))
+            .is_none_or(|status| status.to_ascii_lowercase().contains("released"));
         let commit = text
             .lines()
             .find_map(|line| line.strip_prefix("- Commit:").map(str::trim));
@@ -143,7 +147,10 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                         .next()
                         .unwrap_or_default()
                         .trim_matches('`');
-                    if !is_commit(value) {
+                    if value == "pending" && !final_note {
+                        // A prepared note names the commit when the release
+                        // branch is cut; it is not a release yet.
+                    } else if !is_commit(value) {
                         diagnostics.push(Diagnostic::path(
                             "releases",
                             &path,

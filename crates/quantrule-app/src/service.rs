@@ -1,14 +1,15 @@
 //! The shared application service.
 //!
-//! One [`AppService`] binds a local workspace to the use cases every adapter
+//! One [`AppService`] binds a workspace to the use cases every service adapter
 //! needs: list datasets, load and validate a run, compute the model over the
-//! configured ladder, and export a deterministic run summary. The command shell
-//! and the desktop UI call these methods instead of reaching into the engine
-//! crates or repeating path resolution.
+//! configured ladder, and export a deterministic run summary. The service
+//! adapters call these methods instead of reaching into the engine crates or
+//! repeating path resolution.
 //!
 //! The service owns file access. The engines remain pure: the service passes
 //! validated configuration and loaded candles into them and returns their
-//! values unchanged.
+//! values unchanged. The browser and command shell reach these use cases only
+//! through the gateway and the services.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -130,8 +131,8 @@ impl AppService {
     /// Loads one run configuration, resolving v5 pack and artifact references.
     ///
     /// This is the use-case seam for a caller that holds the referenced bytes,
-    /// such as a config bundle or a test. The persistent registry that supplies
-    /// them in production is a later work item.
+    /// such as a config bundle or a test. The data service owns the persistent
+    /// pack and artifact catalog that supplies them in production.
     ///
     /// # Errors
     ///
@@ -341,8 +342,18 @@ impl AppService {
         strategy_id: &str,
         model: &std::path::Path,
         out: Option<&std::path::Path>,
+        data_version_digest: Option<&str>,
+        model_reference: Option<&[u8]>,
     ) -> Result<BacktestOutcome, BacktestRunError> {
-        backtest_from_model::run_resolved(config, strategy, strategy_id, model, out)
+        backtest_from_model::run_resolved(
+            config,
+            strategy,
+            strategy_id,
+            model,
+            out,
+            data_version_digest,
+            model_reference,
+        )
     }
 
     /// Evaluates a backtest bundle against human-owned qualification criteria.

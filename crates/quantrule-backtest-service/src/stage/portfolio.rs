@@ -15,7 +15,9 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use quantrule_api::{Digest, ProfileId, StageKind, StageState};
-use quantrule_app::stages::execution::{ExecutionRequest, ExecutionRunError, run as run_execution};
+use quantrule_app::stages::execution::{
+    ExecutionRequest, ExecutionRunError, run_ledger_sized as run_execution,
+};
 use quantrule_app::stages::portfolio::{
     PortfolioRequest, PortfolioRunError, replay as run_portfolio,
 };
@@ -155,18 +157,24 @@ async fn execute(
         .map(|(name, text)| (name.clone(), text.as_bytes().to_vec()))
         .collect();
 
+    let config_hash = record.provenance.config_hash.to_string();
+    let data_version_digest = record.provenance.data_version.to_string();
     let result = tokio::task::spawn_blocking(move || {
         let workspace = Workspace::create(&config_files, &dataset_bytes, &decisions_files)?;
         let execution = run_execution(&ExecutionRequest {
             config: &workspace.run,
             decisions: &workspace.decisions,
             out: Some(&workspace.out),
+            config_hash: Some(&config_hash),
+            data_version_digest: Some(&data_version_digest),
         })
         .map_err(execution_error)?;
         let portfolio = run_portfolio(&PortfolioRequest {
             config: &workspace.run,
             fills: &execution.root,
             out: Some(&workspace.out),
+            config_hash: Some(&config_hash),
+            data_version_digest: Some(&data_version_digest),
         })
         .map_err(portfolio_error)?;
         let mut files = Vec::with_capacity(execution.artifacts.len() + portfolio.artifacts.len());

@@ -21,32 +21,67 @@ impl std::fmt::Display for ScanError {
 
 impl std::error::Error for ScanError {}
 
-/// Read every `run.json` under the root and validate it.
+/// Read every readable `run.json` under the root and validate it.
 ///
 /// The order is sorted by path, so the same mount always produces the same
 /// records. A valid config is hashed over its five files; an invalid one is
-/// hashed over its run file so it can still be listed and fixed.
+/// hashed over its run file so it can still be listed and fixed. A file that
+/// cannot be read is skipped with a warning, so one broken config does not hide
+/// every config that is still readable.
 ///
 /// # Errors
 ///
-/// Returns [`ScanError`] when the root cannot be read or a file cannot be read.
+/// Returns [`ScanError`] only when the root directory itself cannot be read.
 pub fn scan(root: &Path, now: &str) -> Result<Vec<ConfigRecord>, ScanError> {
     let mut paths = find_runs(root)?;
     paths.sort();
-    paths
-        .iter()
-        .map(|path| record(root, path, now, ConfigOrigin::Repository))
-        .collect()
+    let mut records = Vec::with_capacity(paths.len());
+    for path in &paths {
+        match record(root, path, now, ConfigOrigin::Repository) {
+            Ok(record) => records.push(record),
+            Err(error) => {
+                tracing::warn!(
+                    path = %path.display(),
+                    %error,
+                    "skipping an unreadable run config"
+                );
+            }
+        }
+    }
+    Ok(records)
 }
 
 fn find_runs(root: &Path) -> Result<Vec<PathBuf>, ScanError> {
     let mut found = Vec::new();
     let mut stack = vec![root.to_path_buf()];
     while let Some(directory) = stack.pop() {
-        let entries = std::fs::read_dir(&directory)
-            .map_err(|error| ScanError(format!("read {}: {error}", directory.display())))?;
+        let entries = match std::fs::read_dir(&directory) {
+            Ok(entries) => entries,
+            Err(error) if directory == root => {
+                return Err(ScanError(format!("read {}: {error}", directory.display())));
+            }
+            Err(error) => {
+                tracing::warn!(
+                    path = %directory.display(),
+                    %error,
+                    "skipping an unreadable config directory"
+                );
+                continue;
+            }
+        };
         for entry in entries {
-            let entry = entry.map_err(|error| ScanError(error.to_string()))?;
+            let entry = match entry {
+                Ok(entry) => entry,
+                Err(error) if directory == root => return Err(ScanError(error.to_string())),
+                Err(error) => {
+                    tracing::warn!(
+                        path = %directory.display(),
+                        %error,
+                        "skipping an unreadable config directory entry"
+                    );
+                    continue;
+                }
+            };
             let path = entry.path();
             if path.is_dir() {
                 stack.push(path);
@@ -344,5 +379,40 @@ mod tests {
             scan(&root(), "2026-11-13T00:00:00Z").expect("first"),
             scan(&root(), "2026-11-13T00:00:00Z").expect("second")
         );
+    }
+
+    fn temp_target(label: &str) -> PathBuf {
+        std::env::temp_dir().join(format!(
+            "quantrule-scan-{label}-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("the clock")
+                .as_nanos()
+        ))
+    }
+
+    #[test]
+    fn an_unreadable_config_does_not_hide_the_readable_ones() {
+        let target = temp_target("unreadable");
+        copy_tree(&root(), &target);
+        std::fs::create_dir_all(target.join("unreadable")).expect("the broken directory");
+        // Invalid UTF-8 makes `read_to_string` fail without depending on file
+        // permissions, which a root-owned test process would bypass.
+        std::fs::write(target.join("unreadable/run.json"), [0xff, 0xfe])
+            .expect("the broken run file");
+
+        let records = scan(&target, "2026-11-13T00:00:00Z").expect("scan");
+        let names: Vec<&str> = records.iter().map(|record| record.name.as_str()).collect();
+        assert_eq!(
+            names,
+            vec![
+                "invalid/run.json",
+                "valid/run.json",
+                "valid-v4/run.json",
+                "valid-v5/run.json"
+            ]
+        );
+        std::fs::remove_dir_all(&target).expect("remove the copy");
     }
 }

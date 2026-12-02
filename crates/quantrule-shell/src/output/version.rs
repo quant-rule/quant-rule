@@ -44,7 +44,7 @@ mod tests {
 
     #[test]
     fn an_unreported_client_contract_prints_none() {
-        let mut info = VersionInfo::current("1.7.0", None);
+        let mut info = VersionInfo::current("1.8.0", None);
         info.client_contract.clear();
         let text = render(&info);
         assert!(text.contains("client_contract: none"), "{text}");
@@ -52,7 +52,7 @@ mod tests {
 
     #[test]
     fn the_generated_client_contract_is_printed() {
-        let text = render(&VersionInfo::current("1.7.0", None));
+        let text = render(&VersionInfo::current("1.8.0", None));
         let expected = format!(
             "client_contract: {}",
             quantrule_api::client_contract_hash::CLIENT_CONTRACT_HASH
@@ -62,7 +62,7 @@ mod tests {
 
     #[test]
     fn a_reported_client_contract_prints_its_hash() {
-        let info = VersionInfo::current("1.7.0", None).with_client_contract("sha256:abc");
+        let info = VersionInfo::current("1.8.0", None).with_client_contract("sha256:abc");
         let text = render(&info);
         assert!(text.contains("client_contract: sha256:abc"), "{text}");
     }

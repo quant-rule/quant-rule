@@ -13,10 +13,14 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v1.7.0`. See
+> and records the version it was prepared as. The current tag is `v1.8.0`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+No unreleased changes.
+
+## [1.8.0] - 2026-12-02
 
 ### Added
 
@@ -53,6 +57,32 @@ history is in Git and the pull requests.
   drawdown, trade statistics, exposure, and monthly returns. A queued, running,
   failed, or metrics-less run returns `available: false` with a note; no client
   recomputes a metric.
+
+### Changed
+
+- The release is v1.8.0 and the client surface is 82 commands and 107 views.
+  The model object changes only its embedded package version; readings, events,
+  and reports are unchanged.
+- The release records and all living architecture, manual, config, registry, and
+  data documents name v1.8.0; historical records are unchanged.
+
+### Fixed
+
+- A clean image build copies `contracts/` into the Docker context, so the
+  evidence service compiles and `make up` can build the current tree.
+- Signal-mode v5 runs read the model ladder from `config.ladder`, so a frozen
+  model stage can execute a signal artifact.
+- `make remote` records the built image digest, so run and stage submissions are
+  accepted.
+- `history erase --kind stage` accepts the `204` response and prints a receipt;
+  a missing byte count is `bytes=none`, never a synthetic zero.
+- The browser History screen resets across a profile switch; simulation
+  selection is generation-guarded; check verdicts render verbatim; simulation
+  inputs are optional; stages can be erased from History; and Inspect renders
+  generated event labels.
+- The 2026-11-29 whole-project audit findings in build, deployment, data,
+  gateway, runtime, evidence, model, backtest, portfolio, client, and
+  documentation are closed with their regression guards and audit records.
 
 ## [1.7.0] - 2026-12-01
 

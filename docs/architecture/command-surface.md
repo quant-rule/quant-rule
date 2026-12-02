@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.7.0; 82 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.8.0; 82 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -75,7 +75,7 @@ enforces the distinction.
 | `health` | Implemented | — | api version, aggregate state, queue depth, worker count, image digest, and one line per service |
 | `dataset list` | Implemented | — | one line per dataset: data_version, name, candles, first_bar, last_bar, bytes |
 | `dataset show` | Implemented | `data_version` | data_version, name, coverage, bytes, object_key, sha256, quality, created_at |
-| `dataset upload` | Implemented | `csv-path`; optional `--name <text>`, `--tolerant` | the dataset record, with data_version, coverage, and quality |
+| `dataset upload` | Implemented | `csv-path`; optional `--name <text>`, `--tolerant` | created flag, then the dataset record with data_version, coverage, quality, and created_at |
 | `config list` | Implemented | — | one line per config: config_id, name, origin, validity, hash |
 | `config show` | Implemented | `config_id` | config_id, name, origin, valid, message, config_hash |
 | `config inspect` | Implemented | `config_id` | config identity, validity, created time, run/data/model/execution/portfolio/strategy sections, and references |
@@ -119,7 +119,7 @@ enforces the distinction.
 | `inspect events` | Implemented | `data_version`, `--timeframe <text>` | one JSON event record per line, in the gateway's availability order |
 | `verify` | Implemented | `run_id` | run_id and digest |
 | `profile list` | Implemented | — | the active profile and one line per profile: id, name, datasets, runs, simulations |
-| `profile create` | Implemented | `name`; optional `--id <text>` | profile_id, name, datasets, runs, simulations |
+| `profile create` | Implemented | `name`; optional `--id <text>` | created flag, then profile_id, name, datasets, runs, simulations |
 | `profile use` | Implemented | `profile_id` | the active profile |
 | `simulation list` | Implemented | `--status <enum>`, `--limit <integer>` | one line per simulation: sim_id, status, windows, marks, premise |
 | `simulation create` | Implemented | `--premise <text>`, `--bundle <digest>`, `--seed <integer>`, `--criteria <text>`; optional `--inputs <text>` | the server-assigned sim_id |
@@ -131,7 +131,7 @@ enforces the distinction.
 | `simulation decide` | Implemented | `sim_id`, `decision`; optional `--note <text>` | the decision record |
 | `history list` | Implemented | `--kind <enum>`; optional `--include-archived`, `--limit <integer>` | one header and one deterministic line per record, including its archived state |
 | `history archive` | Implemented | `--kind <enum>`, `--id <text>`; optional `--dry-run` | archived <kind> <id> |
-| `history erase` | Implemented | `--kind <enum>`, `--id <text>`, `--confirm <text>`; optional `--dry-run` | erased <kind> <id> bytes=<n> |
+| `history erase` | Implemented | `--kind <enum>`, `--id <text>`, `--confirm <text>`; optional `--dry-run` | erased <kind> <id> bytes=<n\|none> |
 | `help` | Implemented | `topic` | plain text |
 | `completion` | Implemented | `shell` | a completion script for the selected shell |
 | `pack create` | Implemented | `pack.json` | the pack record with its content id, lifecycle state, object key, and hash |
@@ -142,7 +142,7 @@ enforces the distinction.
 | `pack retire` | Implemented | `pack_id` | the updated pack record |
 | `pack fetch` | Implemented | `pack_id`, `file` | the pack id, target file, byte count, and verified hash |
 | `signal create` | Implemented | `--model-artifact <digest>`, `--data-version <digest>`, `--config <text>`, `--strategy-pack <digest>` | the response schema, signal_id, artifact metadata, and created |
-| `signal list` | Implemented | `--limit <integer>` | one line per signal: signal_id, bytes, created_at |
+| `signal list` | Implemented | `--limit <integer>` | one line per signal: signal_id kind=... bytes=... created=... |
 | `signal show` | Implemented | `signal_id` | signal_id, kind, bytes, created_at, object_key, sha256 |
 | `signal fetch` | Implemented | `signal_id`, `file` | the signal id, target file, byte count, and verified hash |
 | `run lineage` | Implemented | `run_id` | run_id, recorded_at, and one line per reference with kind, id, hash, and pack provenance |
@@ -253,7 +253,7 @@ contract change reserved to the human.
 | 7 | Analytics evaluation command | Merged |
 | 8 | Independent stage verification and closure | Merged and verified locally; human acceptance pending |
 | 9 | Gateway client released as v1.4.2; the gateway-client surface was first released as v0.9.0 (prepared as v1.0.0) | Implemented; parity and server dependencies tracked |
-| 10 | Research artifact pack, signal and lineage surface (RA-009) | Implemented; additive to the 49-command contract |
+| 10 | Research artifact pack, signal and lineage surface (RA-009) | Implemented; additive to the v1.6.0 contract |
 
 ## 9. Removed in the distributed release (v0.9.0, prepared as v1.0.0)
 

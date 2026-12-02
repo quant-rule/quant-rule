@@ -7,7 +7,7 @@
 use crate::bucket::Bucket;
 use crate::time::{TimestampError, is_supported_timestamp};
 use crate::timeframe_set::{check_m1_alignment, series_position};
-use crate::{CandleError, CandleValues, Timeframe, TimeframeError, WindowError};
+use crate::{Candle, CandleError, CandleValues, Timeframe, TimeframeError, WindowError};
 
 /// One event from a ladder fold.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -123,6 +123,18 @@ impl LadderWriter {
                 .into());
             }
         }
+        // The streaming ladder must enforce the same OHLC invariants as the
+        // retained timeframe set; a raw source value can otherwise bypass them.
+        Candle::new(
+            0,
+            values.timestamp,
+            values.open,
+            values.high,
+            values.low,
+            values.close,
+            values.volume,
+        )
+        .map_err(|error| TimeframeError::from(WindowError::Candle(error)))?;
         Ok(())
     }
 
@@ -325,6 +337,21 @@ mod tests {
         }
         writer.finish(&mut |emission| emissions.push(emission));
         emissions
+    }
+
+    #[test]
+    fn a_high_below_the_low_is_refused() {
+        let mut writer = LadderWriter::new();
+        let mut bad = values(0);
+        bad.high = 98.0;
+        bad.low = 99.0;
+        let error = writer
+            .push(bad, &mut |_| {})
+            .expect_err("the ladder must validate OHLC");
+        assert!(matches!(
+            error,
+            TimeframeError::Window(WindowError::Candle(_))
+        ));
     }
 
     #[test]

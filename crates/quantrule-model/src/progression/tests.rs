@@ -369,6 +369,49 @@ fn a_forming_leg_that_breaches_and_fails_is_invalidated() {
 }
 
 #[test]
+fn an_unconfirmed_origin_never_publishes_a_stage_on_any_bar() {
+    let series = series(&[
+        (0, 100.0),
+        (4, 110.0),
+        (8, 90.0),
+        (12, 110.0),
+        (16, 90.0),
+        (20, 110.0),
+        (24, 90.0),
+        (28, 110.0),
+    ]);
+
+    let mut checked = 0_usize;
+    for bar in 0..series.len() {
+        let Some(values) = series.get(bar) else {
+            continue;
+        };
+        for leg in [values.published_leg, values.minor_leg, values.major_leg]
+            .into_iter()
+            .flatten()
+        {
+            checked += 1;
+            assert!(
+                !(leg.origin_confirmed_code == 0 && leg.stage_code.is_some()),
+                "bar {bar} published stage {:?} for an unconfirmed origin {}",
+                leg.stage_code,
+                leg.leg_id
+            );
+        }
+    }
+    for leg in series.legs() {
+        checked += 1;
+        assert!(
+            !(leg.origin_confirmed_code == 0 && leg.stage_code.is_some()),
+            "the ledger retained stage {:?} for an unconfirmed origin {}",
+            leg.stage_code,
+            leg.leg_id
+        );
+    }
+    assert!(checked > 0, "the fixture published no leg to check");
+}
+
+#[test]
 fn a_same_kind_confirmation_supersedes_the_active_leg() {
     // The high at 6 confirms at 8 and opens a downward leg. The two low
     // candidates at 9 and 10 fail without becoming active: bar 11 repeats

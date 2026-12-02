@@ -60,8 +60,10 @@ impl std::error::Error for FillsError {
 /// A complete fills bundle.
 #[derive(Debug, Clone)]
 pub struct FillsBundle {
-    /// The execution output's data version.
+    /// The execution output's data version, as the config labels it.
     pub data_version: String,
+    /// The content identity of the input candles, when execution knew it.
+    pub data_version_digest: Option<String>,
     /// The execution configuration identity.
     pub config_id: String,
     /// The requested period start, as written.
@@ -84,6 +86,7 @@ impl FillsBundle {
         let fills = parse_fills(&path.join("fills.csv"))?;
         Ok(Self {
             data_version: provenance.data_version,
+            data_version_digest: provenance.data_version_digest,
             config_id: provenance.config_id,
             period_from: provenance.period_from,
             period_to: provenance.period_to,

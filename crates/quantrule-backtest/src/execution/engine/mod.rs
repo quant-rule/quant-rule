@@ -341,6 +341,27 @@ impl ExecutionEngine {
         atr14: Option<f64>,
         quantity_step: Option<f64>,
     ) -> Result<ExecutionBatch, ExecutionError> {
+        self.submit_with_step_reason(intent, quantity, None, atr14, quantity_step)
+    }
+
+    /// Submits an entry with the sizing rejection code that produced no
+    /// quantity.
+    ///
+    /// The engine never sizes a position; it only carries the caller's typed
+    /// reason into the rejection record, so a no-trade run names the actual
+    /// sizing failure instead of a generic `missing_quantity`.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same errors as [`Self::submit_with_step`].
+    pub fn submit_with_step_reason(
+        &mut self,
+        intent: OrderIntent,
+        quantity: Option<f64>,
+        quantity_rejection: Option<&'static str>,
+        atr14: Option<f64>,
+        quantity_step: Option<f64>,
+    ) -> Result<ExecutionBatch, ExecutionError> {
         let Some((index, time)) = self.last_bar else {
             return Err(ExecutionError::SubmitBeforeAdvance);
         };
@@ -386,17 +407,21 @@ impl ExecutionEngine {
                     );
                 } else {
                     match usable_quantity(quantity) {
-                        Err(reject_reason) => self.reject_decision(
-                            &mut batch,
-                            RejectedDecision {
-                                side,
-                                quantity,
-                                reason: FillReason::Entry,
-                                submitted_bar: index,
-                                submitted_time: time,
-                                reject_reason,
-                            },
-                        ),
+                        Err(reject_reason) => {
+                            let reject_reason =
+                                sizing_reject_reason(reject_reason, quantity_rejection);
+                            self.reject_decision(
+                                &mut batch,
+                                RejectedDecision {
+                                    side,
+                                    quantity,
+                                    reason: FillReason::Entry,
+                                    submitted_bar: index,
+                                    submitted_time: time,
+                                    reject_reason,
+                                },
+                            );
+                        }
                         Ok(quantity) => {
                             let order = Order::new(
                                 side,
@@ -446,14 +471,18 @@ impl ExecutionEngine {
                     );
                 } else {
                     match usable_quantity(quantity) {
-                        Err(reject_reason) => self.reject_bracket_decision(
-                            &mut batch,
-                            &intent,
-                            quantity,
-                            index,
-                            time,
-                            reject_reason,
-                        ),
+                        Err(reject_reason) => {
+                            let reject_reason =
+                                sizing_reject_reason(reject_reason, quantity_rejection);
+                            self.reject_bracket_decision(
+                                &mut batch,
+                                &intent,
+                                quantity,
+                                index,
+                                time,
+                                reject_reason,
+                            );
+                        }
                         Ok(quantity) => {
                             let upper = Order::new(
                                 OrderSide::Buy,
@@ -627,6 +656,20 @@ impl ExecutionEngine {
         let fill_id = self.next_fill_id;
         self.next_fill_id += 1;
         fill_id
+    }
+}
+
+/// Replaces the generic missing-quantity reason with the caller's sizing code.
+///
+/// The engine still owns the decision to reject; it only preserves the typed
+/// reason the sizing rule already produced.
+fn sizing_reject_reason(
+    fallback: RejectReason,
+    quantity_rejection: Option<&'static str>,
+) -> RejectReason {
+    match (fallback, quantity_rejection) {
+        (RejectReason::MissingQuantity, Some(code)) => RejectReason::Sizing(code),
+        (fallback, _) => fallback,
     }
 }
 

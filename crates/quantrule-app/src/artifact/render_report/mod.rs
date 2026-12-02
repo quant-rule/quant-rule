@@ -22,6 +22,12 @@ use crate::artifact::labels;
 /// The report view-contract version carried by the JSON envelope.
 pub const VIEW_CONTRACT: &str = "2026-11-05";
 
+/// The package identity embedded in the model-object bytes.
+///
+/// The model-service cache key includes this value, so an upgrade that changes
+/// the compiled version cannot reuse an object written by an older build.
+pub const MODEL_OBJECT_VERSION: &str = env!("CARGO_PKG_VERSION");
+
 /// Renders `summary.txt`.
 ///
 /// The sections and their order are fixed. Every value comes from

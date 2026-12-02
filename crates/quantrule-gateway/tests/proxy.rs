@@ -287,6 +287,13 @@ async fn an_encoded_parent_path_never_reaches_the_upstream() {
         .await
         .expect("response");
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    let body = body_bytes(response).await;
+    let envelope: ErrorEnvelope = serde_json::from_slice(&body).expect("error envelope");
+    assert_eq!(
+        envelope.error.code,
+        ErrorCode::RouteNotFound,
+        "{envelope:?}"
+    );
     assert_eq!(hits.load(Ordering::SeqCst), 0);
     handle.abort();
 }

@@ -93,7 +93,7 @@
         "name",
         "tolerant"
       ],
-      "output": "the dataset record, with data_version, coverage, and quality",
+      "output": "created flag, then the dataset record with data_version, coverage, quality, and created_at",
       "routes": [
         "POST /catalog/datasets",
         "POST /catalog/datasets/tolerant"
@@ -868,7 +868,7 @@
       "options": [
         "id"
       ],
-      "output": "profile_id, name, datasets, runs, simulations",
+      "output": "created flag, then profile_id, name, datasets, runs, simulations",
       "routes": [
         "POST /profiles"
       ],
@@ -1100,7 +1100,7 @@
         "confirm",
         "dry-run"
       ],
-      "output": "erased <kind> <id> bytes=<n>",
+      "output": "erased <kind> <id> bytes=<n|none>",
       "routes": [
         "DELETE /runs/{run_id}",
         "DELETE /stages/runs/{stage_run_id}",
@@ -1290,7 +1290,7 @@
       "options": [
         "limit"
       ],
-      "output": "one line per signal: signal_id, bytes, created_at",
+      "output": "one line per signal: signal_id kind=... bytes=... created=...",
       "routes": [
         "GET /signals"
       ],

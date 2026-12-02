@@ -28,24 +28,30 @@ Bun runtime exists in the image.
 | Path | Role |
 |---|---|
 | `src/App.svelte` | Shell, navigation, and the open-by-id control |
-| `src/lib/router.ts` | Pure hash parser |
-| `src/lib/router.svelte.ts` | Browser hash route state |
-| `src/lib/api.ts` | The only transport seam |
-| `src/lib/types.ts` | Contract types |
-| `src/lib/capabilities.ts` | The browser command map |
-| `src/lib/commandHelp.generated.ts` | Generated usage, options, and output for Help |
-| `src/lib/ConnectionPanel.svelte` | Connection screen |
+| `src/lib/router.ts`, `src/lib/router.svelte.ts` | Pure hash parser and browser route state |
+| `src/lib/api.ts`, `src/lib/transport.ts`, `src/lib/token.ts` | The only transport seam and bearer-token handling |
+| `src/lib/types.ts`, `src/lib/generated/*` | Contract types and the generated command contract |
+| `src/lib/capabilities.ts`, `src/lib/screens.ts` | The browser command map and the screen binding for every command |
+| `src/lib/generated/contract.ts`, `src/lib/labels.generated.ts` | Generated Help output, views, and the numeric-code label table |
+| `src/lib/ConnectionPanel.svelte` | Connection, health, and version reports |
+| `src/lib/OverviewPanel.svelte` | Trader overview |
+| `src/lib/ProgrammePanel.svelte` | Programme and charter context |
 | `src/lib/ProfilesPanel.svelte`, `ProfileSwitcher.svelte` | Profiles |
 | `src/lib/DatasetsPanel.svelte` | Datasets and CSV upload |
 | `src/lib/ConfigsPanel.svelte` | Configs and run submission |
-| `src/lib/RunsPanel.svelte`, `RunDetail.svelte` | Runs, artifacts, digest, lineage |
-| `src/lib/WorkbenchPanel.svelte`, stage panels | Data, model, strategy, portfolio |
+| `src/lib/RunsPanel.svelte`, `RunDetail.svelte`, `RunTimeline.svelte`, `RunAnnotations.svelte` | Runs, artifacts, digest, lineage, stage timeline, notes and tags |
+| `src/lib/RunReport.svelte`, `RunTrades.svelte`, `RunEquity.svelte`, `RunCompare.svelte`, `RunChart.svelte` | Published report, trades, equity, comparison, and charts |
+| `src/lib/WorkbenchPanel.svelte`, `ModelStagePanel.svelte`, `StrategyStagePanel.svelte`, `PortfolioStagePanel.svelte`, `StageFilters.svelte` | Data, model, strategy, and portfolio stages |
 | `src/lib/PacksPanel.svelte` | Packs and signals |
 | `src/lib/ResearchPanel.svelte` | Improvement runs, baselines, decisions |
-| `src/lib/Simulation*` | Research-plane marking and checks |
-| `src/lib/InspectPanel.svelte` | Read-only candles, ladder, events |
-| `src/lib/HistoryPanel.svelte` | Archive and typed-confirmation erase |
-| `src/lib/HelpPanel.svelte` | The 82-command contract |
+| `src/lib/SimulationRunsPanel.svelte`, `SimulationRunDetail.svelte`, `SimulationChart.svelte`, `SimulationChartHarness.svelte`, `SimulationMarksTable.svelte`, `SimulationCheckPanel.svelte`, `SimulationDecisionPanel.svelte` | Research-plane selection, marking, series, exact verdicts, side checks, and decisions |
+| `src/lib/InspectPanel.svelte` | Read-only candles, ladder, coverage, and events labeled from the generated table |
+| `src/lib/HistoryPanel.svelte` | Profile-scoped archive and typed-confirmation erase for runs, stages, research, simulations, and datasets |
+| `src/lib/OperationsPanel.svelte` | Retention and startup cleanup |
+| `src/lib/HelpPanel.svelte`, `CommandPalette.svelte` | The 82-command contract and the command palette |
+| `src/lib/ActionButton.svelte`, `OptionsBar.svelte`, `OptionForm.svelte`, `RawJson.svelte`, `RecordDetail.svelte`, `RecordPicker.svelte`, `RecordTable.svelte`, `CriteriaEditor.svelte` | Shared record and form primitives |
+| `src/lib/*.svelte.ts` | Per-screen reactive state: connection, profiles, datasets, configs, runs, stages, research, packs, signals, simulation, simulation run, operations, and profile scope |
+| `src/lib/*.ts` (excluding the modules above) | Pure view, filter, chart, table, and review helpers |
 
 The browser and shell share one client-surface fixture; the parity tests fail
 when a command, route, option, output, or browser control drifts.

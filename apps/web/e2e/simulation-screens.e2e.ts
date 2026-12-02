@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page, Route } from "@playwright/test";
+import { installFixture } from "./fixtures";
 
 type Status = "draft" | "marking" | "reviewed" | "checked" | "decided";
 type Origin = "human" | "oracle";
@@ -59,7 +60,7 @@ interface RunRow {
 interface CreateBody {
   premise: string;
   bundle: string;
-  inputs: string;
+  inputs?: string;
   seed: number;
   criteria: string;
 }
@@ -78,6 +79,13 @@ interface Server {
 }
 
 const CHECK = {
+  inputs_digest: DATA,
+  event: "signal.ema_pair_cross",
+  event_code: 149,
+  from: "2018-01-01",
+  to: "2022-12-31",
+  cost_bps: 6,
+  control_mode: "event",
   events: 42,
   mean_net: 0.12,
   hit_rate: 0.57,
@@ -88,6 +96,29 @@ const CHECK = {
   passed: true,
   failures: [] as string[],
   verdict: "survives",
+  thresholds: { min_events: 30, min_positive_half_years: 3 },
+  sides: [
+    {
+      side: "long",
+      verdict: "survives",
+      underpowered: false,
+      filter: { atr_bucket: "ge1" },
+      filtered: {
+        n: 42,
+        mean_net: 0.12,
+        hit_rate: 0.57,
+        half_years: [],
+        positive_half_years: 4,
+      },
+      control: {
+        n: 80,
+        mean_net: 0.05,
+        hit_rate: 0.51,
+        half_years: [],
+        positive_half_years: 2,
+      },
+    },
+  ],
 };
 
 function seededRun(status: Status): RunRow {
@@ -274,6 +305,7 @@ async function installServer(
       server.run = {
         sim_id: CREATED_ID,
         ...body,
+        inputs: body.inputs ?? "unspecified",
         status: "draft",
         windows: WINDOWS.map((window) => ({ ...window })),
         marks: [],
@@ -473,6 +505,9 @@ test("creates a run and walks premise, mark, oracle, review, check, decision", a
   await expect(page.getByTestId("sim-check-verdict")).toHaveText("survives");
   await expect(page.getByTestId("sim-check-passed")).toHaveText("passed: true");
   await expect(page.getByTestId("sim-check-table")).toContainText("42");
+  await expect(page.getByTestId("sim-check-table")).toContainText("Minimum events");
+  await expect(page.getByTestId("sim-check-side-long")).toContainText("survives");
+  await expect(page.getByTestId("sim-check-side-verdict-long")).toHaveText("survives");
   expect(server.checkCalls).toBe(1);
 
   await page.getByTestId("sim-decision-test").check();
@@ -497,6 +532,27 @@ test("creates a run and walks premise, mark, oracle, review, check, decision", a
   await page.keyboard.press("1");
   await expect(page.getByTestId("sim-marks").locator("tbody tr")).toHaveCount(3);
   expect(server.markPosts).toBe(posts);
+});
+
+test("creates a run without optional inputs and sends the shell body", async ({ page }) => {
+  const server = await installServer(page, null);
+  await openSimulation(page);
+  const bundle = "sha256:" + "d".repeat(64);
+  await page.getByTestId("sim-create-premise").fill("a premise without inputs");
+  await page.getByTestId("sim-create-bundle").fill(bundle);
+  await page.getByTestId("sim-create-seed").fill("7");
+  await page.getByTestId("sim-create-criteria").fill("min_events=30");
+  await page.getByTestId("sim-create-submit").click();
+
+  await expect(page.getByTestId("sim-status")).toHaveText("draft");
+  expect(server.created).toEqual({
+    premise: "a premise without inputs",
+    bundle,
+    seed: 7,
+    criteria: "min_events=30",
+  });
+  expect(server.created).not.toHaveProperty("inputs");
+  await expect(page.getByTestId("sim-run-meta")).toContainText("unspecified");
 });
 
 test("a decided run opens locked and refuses every mark", async ({ page }) => {
@@ -542,6 +598,13 @@ test("an underpowered check is not rendered as failed", async ({ page }) => {
     verdict: "underpowered",
     passed: false,
     failures: ["too_few_events"],
+    sides: [
+      {
+        ...CHECK.sides[0],
+        verdict: "underpowered",
+        underpowered: true,
+      },
+    ],
   };
   await openRun(page, run);
 
@@ -549,6 +612,34 @@ test("an underpowered check is not rendered as failed", async ({ page }) => {
   await expect(page.getByTestId("sim-check-passed")).toHaveText("passed: false");
   await expect(page.getByTestId("sim-check-failures")).toContainText("too_few_events");
   await expect(page.getByTestId("sim-check-verdict")).not.toHaveText("failed");
+  await expect(page.getByTestId("sim-check-side-verdict-long")).toHaveText("underpowered");
+  expect(server.checkCalls).toBe(0);
+});
+
+test("a no_pattern check keeps the exact verdict", async ({ page }) => {
+  const run = seededRun("checked");
+  const server = await installServer(page, run);
+  server.check = {
+    ...CHECK,
+    verdict: "no_pattern",
+    passed: false,
+    failures: ["long: mean net is not positive"],
+    sides: [
+      {
+        ...CHECK.sides[0],
+        verdict: "no_pattern",
+        underpowered: false,
+      },
+    ],
+  };
+  await openRun(page, run);
+
+  await expect(page.getByTestId("sim-check-verdict")).toHaveText("no_pattern");
+  await expect(page.getByTestId("sim-check-verdict")).not.toHaveText("failed");
+  await expect(page.getByTestId("sim-check-side-verdict-long")).toHaveText("no_pattern");
+  await expect(page.getByTestId("sim-check-failures")).toContainText(
+    "long: mean net is not positive",
+  );
   expect(server.checkCalls).toBe(0);
 });
 
@@ -673,6 +764,83 @@ test("shows empty states for no windows, marks, and check", async ({ page }) => 
   await expect(page.getByTestId("sim-check-empty")).toBeVisible();
   await expect(page.getByTestId("sim-review-empty")).toBeVisible();
   await expect(page.getByTestId("simulation-chart")).toHaveCount(0);
+});
+
+test("a deferred first detail cannot replace the selected second run", async ({ page }) => {
+  const first = seededRun("draft");
+  first.sim_id = "sim_a";
+  first.premise = "premise A";
+  const second = seededRun("draft");
+  second.sim_id = "sim_b";
+  second.premise = "premise B";
+  let releaseFirst!: () => void;
+  const firstGate = new Promise<void>((resolve) => {
+    releaseFirst = resolve;
+  });
+
+  await installFixture(page, {
+    routes: async (path: string, route: Route) => {
+      const decoded = decodeURIComponent(path);
+      const method = route.request().method();
+      if (decoded === "/simulation/runs" && method === "GET") {
+        await route.fulfill({ json: [summary(first), summary(second)] });
+        return true;
+      }
+      if (decoded === `/simulation/runs/${first.sim_id}` && method === "GET") {
+        await firstGate;
+        await route.fulfill({ json: detail(first) });
+        return true;
+      }
+      if (decoded === `/simulation/runs/${second.sim_id}` && method === "GET") {
+        await route.fulfill({ json: detail(second) });
+        return true;
+      }
+      const run = decoded.startsWith(`/simulation/runs/${first.sim_id}/`)
+        ? first
+        : decoded.startsWith(`/simulation/runs/${second.sim_id}/`)
+          ? second
+          : null;
+      if (run !== null && decoded.endsWith("/windows") && method === "POST") {
+        await route.fulfill({ json: { windows: run.windows } });
+        return true;
+      }
+      if (run !== null && decoded.includes("/windows/") && decoded.endsWith("/series")) {
+        const chart = Number(decoded.split("/").at(-2));
+        await route.fulfill({ json: series(run, chart) });
+        return true;
+      }
+      if (run !== null && decoded.endsWith("/marks") && method === "GET") {
+        await route.fulfill({ json: { marks: run.marks } });
+        return true;
+      }
+      if (run !== null && decoded.endsWith("/check") && method === "GET") {
+        await route.fulfill({
+          status: 404,
+          json: {
+            error: { code: "simulation.check_absent", message: "the run has no stored check" },
+          },
+        });
+        return true;
+      }
+      return false;
+    },
+  });
+
+  await openSimulation(page);
+  await page.getByRole("button", { name: `Open ${first.sim_id}` }).click();
+  await expect(page.getByTestId("simulation-run")).toBeVisible();
+  await page.getByTestId("sim-back").click();
+  await page.getByRole("button", { name: `Open ${second.sim_id}` }).click();
+
+  await expect(page.getByTestId("sim-status")).toHaveText("draft");
+  await expect(page.getByTestId("sim-run-meta")).toContainText("premise B");
+  await expect(page.getByTestId("sim-windows")).toContainText("W0");
+
+  releaseFirst();
+  await page.waitForTimeout(100);
+  await expect(page.getByTestId("sim-run-meta")).toContainText("premise B");
+  await expect(page.getByTestId("sim-run-meta")).not.toContainText("premise A");
+  await expect(page.getByTestId("sim-windows")).toContainText("W0");
 });
 
 test("a disconnected gateway clears the simulation rows", async ({ page }) => {

@@ -85,7 +85,7 @@ impl ObjectStore for MemoryObjects {
                 .map_err(|_| StoreError("the object lock is poisoned".to_owned()))?
                 .get(&key)
                 .cloned()
-                .ok_or_else(|| StoreError(format!("{key} is absent")))
+                .ok_or_else(|| StoreError::missing(&key))
         })
     }
 

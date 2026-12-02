@@ -267,16 +267,30 @@ pub fn validate_values(
                     "must use the TLS port 5432",
                 ));
             }
-            if !parsed
-                .query
-                .split('&')
-                .any(|pair| pair == "sslmode=verify-full")
-            {
-                return Err(rule(
-                    "deploy.secret.sslmode",
-                    &field,
-                    "must carry sslmode=verify-full",
-                ));
+            // The runtime reads one `sslmode`; a duplicate is ambiguous because
+            // sqlx applies the last pair. Require exactly one, and require it to
+            // be `verify-full`, so validation and the driver agree.
+            let mut modes = parsed.query.split('&').filter_map(|pair| {
+                pair.split_once('=')
+                    .filter(|(key, _)| *key == "sslmode")
+                    .map(|(_, value)| value)
+            });
+            match (modes.next(), modes.next()) {
+                (Some("verify-full"), None) => {}
+                (Some(_), Some(_)) => {
+                    return Err(rule(
+                        "deploy.secret.sslmode",
+                        &field,
+                        "must carry exactly one sslmode parameter",
+                    ));
+                }
+                _ => {
+                    return Err(rule(
+                        "deploy.secret.sslmode",
+                        &field,
+                        "must carry sslmode=verify-full",
+                    ));
+                }
             }
             check_password(&field, parsed.password)?;
             check_duplicate(&mut credentials, parsed.password, &field)?;

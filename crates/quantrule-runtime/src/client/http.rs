@@ -317,7 +317,7 @@ impl HttpServiceClient {
     }
 
     /// Send an audited idempotent call under the configured policy.
-    async fn send_retryable(
+    pub(crate) async fn send_retryable(
         &self,
         service: Service,
         request: ServiceRequest,

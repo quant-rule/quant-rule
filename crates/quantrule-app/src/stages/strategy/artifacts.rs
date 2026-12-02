@@ -14,8 +14,10 @@ use super::StrategyRunError;
 
 /// The identity and configuration a decisions bundle records.
 pub struct StrategyArtifactMeta<'a> {
-    /// The input candle identity.
+    /// The input candle identity, as the config labels it.
     pub data_version: &'a str,
+    /// The content identity of the input candles, when the caller knows it.
+    pub data_version_digest: Option<&'a str>,
     /// The model configuration identity.
     pub model_config_id: &'a str,
     /// The strategy configuration identity.
@@ -166,6 +168,7 @@ pub fn provenance_bytes(meta: &StrategyArtifactMeta<'_>) -> Result<Vec<u8>, Stra
         "stage": "strategy",
         "artifact": "decisions",
         "data_version": meta.data_version,
+        "data_version_digest": meta.data_version_digest,
         "config_id": meta.strategy_config_id,
         "code_commit": "unknown",
         "source_artifacts": [{

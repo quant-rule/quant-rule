@@ -107,7 +107,19 @@ printf '%s\n' "$token" > "$secrets_dir/bearer_token"
 chmod 600 "$secrets_dir/bearer_token"
 
 printf 'remote: starting the stack with the token enforced\n'
-compose up -d --build --wait || die 'the stack did not start healthy'
+# A run or stage submission records the image digest. Build and create the
+# gateway first, then pass the real image id into the stack; a healthy process
+# without a digest refuses every submission.
+compose build || die 'the image did not build'
+compose create gateway || die 'the gateway container was not created'
+digest="$(compose images -q gateway | head -n1)"
+[ -n "$digest" ] || die 'the built gateway image has no id; cannot record the run identity'
+case "$digest" in
+  sha256:*) ;;
+  *) digest="sha256:$digest" ;;
+esac
+export QR_IMAGE_DIGEST="$digest"
+compose up -d --wait || die 'the stack did not start healthy'
 
 # The entrypoint stages the mounted file for UID 10001 at startup. Install the
 # current value into that staged path as well, so a second `make remote` with a
@@ -144,6 +156,8 @@ done
 [ "$gateway_found" -eq 1 ] || die 'the gateway has no published :8080 port'
 
 curl -fsS --max-time 10 "$url/health" >/dev/null || die "the gateway is not healthy at $url/health"
+curl -fsS --max-time 10 "$url/version" | grep -q "\"image_digest\":\"$digest\"" \
+  || die "the gateway /version does not report the built image digest $digest"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

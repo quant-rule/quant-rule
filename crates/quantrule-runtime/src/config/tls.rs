@@ -67,7 +67,15 @@ pub(super) fn validate_database_named(
     url: &str,
     ca: Option<&Path>,
 ) -> Result<(), ConfigError> {
-    let mode = ssl_mode(url);
+    let mode = match ssl_mode(url) {
+        Ok(mode) => mode,
+        Err(()) => {
+            return Err(ConfigError::Secret {
+                name,
+                reason: "must carry exactly one sslmode parameter",
+            });
+        }
+    };
     match (ca, mode.as_deref()) {
         (Some(_), Some("verify-full")) => Ok(()),
         (Some(_), Some(mode)) => Err(ConfigError::Secret {
@@ -152,16 +160,31 @@ pub(super) fn validate_object_store(url: &str, ca: Option<&Path>) -> Result<(), 
     }
 }
 
-/// Read `sslmode` from a URL query without decoding or re-serialising it.
+/// Read the single `sslmode` from a URL query without decoding or re-serialising
+/// it.
 ///
-/// A duplicate mode is ambiguous and refused by the caller as an unknown value;
-/// this helper returns the first one so the error stays stable.
-fn ssl_mode(url: &str) -> Option<String> {
-    let (_, query) = url.split_once('?')?;
-    query.split('&').find_map(|pair| {
-        let (key, value) = pair.split_once('=')?;
-        (key == "sslmode").then(|| value.to_owned())
-    })
+/// A duplicate mode is ambiguous: this validator used to read the first pair
+/// while the driver applies the last, so `verify-full&sslmode=disable` could
+/// pass one check and connect with another. Both keys are counted here and any
+/// repeat is refused before a mode is returned.
+fn ssl_mode(url: &str) -> Result<Option<String>, ()> {
+    let Some((_, query)) = url.split_once('?') else {
+        return Ok(None);
+    };
+    let mut mode = None;
+    for pair in query.split('&') {
+        let Some((key, value)) = pair.split_once('=') else {
+            continue;
+        };
+        if key != "sslmode" {
+            continue;
+        }
+        if mode.is_some() {
+            return Err(());
+        }
+        mode = Some(value.to_owned());
+    }
+    Ok(mode)
 }
 
 #[cfg(test)]
@@ -202,6 +225,26 @@ mod tests {
             .is_err(),
             "a TLS mode without a CA must fail closed"
         );
+    }
+
+    #[test]
+    fn a_duplicate_sslmode_is_refused_before_the_driver_sees_it() {
+        for url in [
+            "postgres://quantrule@postgres:5432/qr_gateway?sslmode=verify-full&sslmode=disable",
+            "postgres://quantrule@postgres:5432/qr_gateway?sslmode=disable&sslmode=verify-full",
+            "postgres://quantrule@postgres:5432/qr_gateway?sslmode=verify-full&sslmode=verify-full",
+        ] {
+            let error = validate_database(url, ca()).expect_err(url);
+            assert!(
+                error.to_string().contains("exactly one sslmode"),
+                "{url}: {error}"
+            );
+        }
+        validate_database(
+            "postgres://quantrule@postgres:5432/qr_gateway?sslmode=verify-full",
+            ca(),
+        )
+        .expect("a single verify-full passes");
     }
 
     #[test]

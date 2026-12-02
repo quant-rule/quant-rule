@@ -27,9 +27,9 @@ $QUANTRULE_DATA_ROOT        (default: $HOME/quant-rule-data)
 
 The simulation tools resolve `--data-root`, then `QUANTRULE_DATA_ROOT`, then
 `$HOME/quant-rule-data`. A task worktree must not keep the only copy of
-persistent local data; the cleanup guard
-[`tools/worktree_cleanup.py`](../tools/worktree_cleanup.py) checks and archives
-`data/` before `git worktree remove`.
+persistent local data; the Rust cleanup guard
+[`qr-governance worktree`](../tools/README.md) checks and archives `data/`
+before `git worktree remove`.
 
 ## Historical local directories
 
@@ -76,16 +76,18 @@ the full payload. The cleanup record is
 
 ## Rules
 
-1. Nothing sits at the root except this file and `partitions.json`.
+1. No file sits at the root except this README and `partitions.json`; the
+   directories above are allowed.
 2. A source is `<SYMBOL>_<TF>_<start>_<end>.csv`.
 3. A source candle file is immutable. Everything regenerable is disposable;
    `scratch/` may be emptied at any time.
-4. `fetch` writes to `sources/`. `run_current.py` writes to
-   `data/improvement/<date>/<run-id>/`.
+4. `fetch` writes to `sources/`. `qr-governance improvement run-current` writes
+   to `data/improvement/<date>/<run-id>/`.
 5. Keep a run only while it is cited or still reproducible. Delete it otherwise.
 6. A run may cite only a partition and instrument declared in `partitions.json`.
 7. A data defect is fixed through the Audit Workflow and gets a new data version;
    see [`docs/workflows/data-lifecycle.md`](../docs/workflows/data-lifecycle.md).
 8. Persistent local data lives in the external data root. A task worktree's
-   `data/` is a working copy; `tools/worktree_cleanup.py` checks and archives it
-   before the worktree is removed.
+   `data/` is a working copy; `qr-governance worktree check` and
+   `qr-governance worktree archive` classify and archive it before the worktree
+   is removed.

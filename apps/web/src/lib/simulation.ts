@@ -11,7 +11,7 @@
  */
 
 import { call, callVoid } from "./api";
-import { commandById } from "./generated/contract";
+import { commandById, VIEWS } from "./generated/contract";
 import type {
   ChartMark,
   ChartSeries,
@@ -50,7 +50,8 @@ export interface SimulationSummary {
 export interface SimulationCreate {
   premise: string;
   bundle: string;
-  inputs: string;
+  /** Optional context; an absent or empty value records as unspecified. */
+  inputs?: string;
   seed: number;
   criteria: string;
 }
@@ -105,8 +106,43 @@ export interface SimulationRun {
 /** The server's top-level check verdict; `underpowered` is not a failure. */
 export type SimulationVerdict = "underpowered" | "no_pattern" | "survives";
 
+/** The verdict values the generated public contract declares. */
+export const SIMULATION_VERDICTS: readonly SimulationVerdict[] = (
+  VIEWS.SimulationCheck.fields.find((field) => field.name === "verdict")?.values ?? []
+) as readonly SimulationVerdict[];
+
+/** One side's measured statistics. */
+export interface SimulationStats {
+  n: number;
+  mean_net: number | null;
+  hit_rate: number | null;
+  half_years?: {
+    bucket: string;
+    n: number;
+    mean_net: number;
+  }[];
+  positive_half_years?: number | null;
+}
+
+/** One side result, including its own verdict. */
+export interface SimulationSide {
+  side: string;
+  filter?: Record<string, unknown>;
+  filtered?: SimulationStats;
+  control?: SimulationStats;
+  underpowered?: boolean;
+  verdict: SimulationVerdict;
+}
+
+/** The thresholds the check was registered with. */
+export interface SimulationThresholds {
+  min_events: number;
+  min_positive_half_years: number;
+}
+
 /** The event study and its verdict; the field names match the check table. */
 export interface SimulationCheck {
+  inputs_digest?: string;
   event: string;
   event_code: number;
   from: string;
@@ -124,11 +160,8 @@ export interface SimulationCheck {
   failures: string[];
   /** The exact word the shell prints: `underpowered`, `no_pattern`, or `survives`. */
   verdict: SimulationVerdict;
-  sides?: {
-    side: string;
-    verdict: string;
-    filter?: Record<string, unknown>;
-  }[];
+  thresholds?: SimulationThresholds;
+  sides?: SimulationSide[];
 }
 
 /** The response to a stored mark. */
@@ -224,11 +257,29 @@ export async function listRuns(
   return call<SimulationSummary[]>(runsPath(options));
 }
 
+/**
+ * The wire body for one create request.
+ *
+ * The shell omits an absent `--inputs`, and the server records an empty value
+ * as `unspecified`; omitting a blank browser value therefore produces the same
+ * request and the same `sim_id` as the shell command.
+ */
+export function createBody(input: SimulationCreate): Record<string, unknown> {
+  const text = input.inputs?.trim() ?? "";
+  return {
+    premise: input.premise,
+    bundle: input.bundle,
+    ...(text === "" ? {} : { inputs: text }),
+    seed: input.seed,
+    criteria: input.criteria,
+  };
+}
+
 /** Create one simulation run and return its server-assigned id. */
 export async function createRun(input: SimulationCreate): Promise<string> {
   const ack = await call<{ sim_id?: unknown }>("/simulation/runs", {
     method: "POST",
-    body: JSON.stringify(input),
+    body: JSON.stringify(createBody(input)),
   });
   if (typeof ack.sim_id !== "string" || ack.sim_id.length === 0) {
     throw new Error("the server accepted the simulation without a sim_id");

@@ -217,6 +217,30 @@ async fn archive_then_reference_then_erase_is_enforced() {
 }
 
 #[tokio::test]
+async fn a_bare_hex_confirmation_erases() {
+    let (state, objects) = state_with_catalog_and_objects().await;
+    let record = upload_for(Arc::clone(&state), "default").await;
+    let hex = record.summary.data_version.as_hex().to_owned();
+
+    // The CLI accepts a bare hex id for both `--id` and `--confirm`; the
+    // service must compare the parsed digests, not the raw strings.
+    let archived = archive(Arc::clone(&state), "default", &hex).await;
+    assert_eq!(archived.status(), StatusCode::OK);
+
+    let erased = erase(Arc::clone(&state), "default", &hex, Some(&hex)).await;
+    assert_eq!(erased.status(), StatusCode::OK);
+    let receipt: EraseDatasetResponse =
+        serde_json::from_slice(&body_bytes(erased).await).expect("the receipt");
+    assert_eq!(receipt.data_version, record.summary.data_version);
+    assert!(
+        !objects
+            .exists(&record.object_key)
+            .await
+            .expect("the object")
+    );
+}
+
+#[tokio::test]
 async fn erase_requires_archive_first() {
     let (state, _objects) = state_with_catalog_and_objects().await;
     let record = upload_for(Arc::clone(&state), "default").await;

@@ -205,6 +205,17 @@ impl PortfolioLedger {
             Side::Long => amount,
             Side::Short => -amount,
         };
+        // A charge is a movement like any other: it may not drive the cash
+        // account below zero. The configuration accepts any finite rate, so a
+        // large positive rate on a long position can otherwise publish a
+        // negative cash balance that no later fill can repair.
+        if self.state.cash - signed < 0.0 {
+            return Err(PortfolioLedgerError::MarginBreach {
+                movement: CashMovement::Funding,
+                required: signed,
+                available: self.state.cash,
+            });
+        }
         self.state.cash -= signed;
         // The charge is taken at the boundary price. Mark the position at that
         // price as well, so the drawdown check does not use the previous
@@ -337,7 +348,8 @@ impl PortfolioLedger {
         };
         let cash = moved - fill.fee - commission;
         if cash < 0.0 {
-            return Err(PortfolioLedgerError::InsufficientCash {
+            return Err(PortfolioLedgerError::MarginBreach {
+                movement: CashMovement::Entry,
                 required: notional + fill.fee + commission,
                 available: self.state.cash,
             });
@@ -396,6 +408,17 @@ impl PortfolioLedger {
             OrderSide::Sell => self.state.cash + notional,
         };
         let cash = moved - fill.fee - commission;
+        // Closing a short at a loss spends more cash than the entry credited.
+        // The account may not publish a negative balance; the caller records
+        // the typed breach and the run stops instead of continuing with an
+        // impossible cash account.
+        if cash < 0.0 {
+            return Err(PortfolioLedgerError::MarginBreach {
+                movement: CashMovement::Exit,
+                required: notional + fill.fee + commission,
+                available: self.state.cash,
+            });
+        }
 
         let gross = (fill.price - position.entry_price)
             * position.quantity
@@ -658,13 +681,41 @@ pub enum PortfolioLedgerError {
     NonFinitePrice,
     /// The account is halted and cannot open a position.
     Halted,
-    /// The entry would make cash negative.
-    InsufficientCash {
-        /// The cash the entry requires.
+    /// A cash movement would make the account balance negative.
+    ///
+    /// This is the typed margin breach the caller records instead of
+    /// continuing with a negative cash balance.
+    MarginBreach {
+        /// The movement that would breach the cash account.
+        movement: CashMovement,
+        /// The cash the movement requires.
         required: f64,
         /// The cash available.
         available: f64,
     },
+}
+
+/// One movement that spends cash.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CashMovement {
+    /// An entry fill and its costs.
+    Entry,
+    /// An exit fill and its costs.
+    Exit,
+    /// A funding charge on a long position.
+    Funding,
+}
+
+impl CashMovement {
+    /// The stable report code for the movement.
+    #[must_use]
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::Entry => "entry",
+            Self::Exit => "exit",
+            Self::Funding => "funding",
+        }
+    }
 }
 
 impl fmt::Display for PortfolioLedgerError {
@@ -688,12 +739,14 @@ impl fmt::Display for PortfolioLedgerError {
             }
             Self::NonFinitePrice => formatter.write_str("the price must be finite and positive"),
             Self::Halted => formatter.write_str("the account is halted"),
-            Self::InsufficientCash {
+            Self::MarginBreach {
+                movement,
                 required,
                 available,
             } => write!(
                 formatter,
-                "the entry requires {required} but only {available} cash is available"
+                "the {} movement requires {required} but only {available} cash is available",
+                movement.code()
             ),
         }
     }

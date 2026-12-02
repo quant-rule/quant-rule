@@ -42,26 +42,26 @@ const EVENTS = {
   events: [
     {
       event_code: 1,
-      event_type: 2,
-      event_subtype: 0,
+      event_type: 1,
+      event_subtype: 2,
       source: 2,
       occurred_bar: 10,
       available_bar: 11,
       direction: 1,
-      reference_code: null,
-      primary_value: null,
-      reference_value: null,
+      reference_code: 7,
+      primary_value: 101.5,
+      reference_value: 100,
     },
     {
-      event_code: 2,
+      event_code: 8,
       event_type: 3,
       event_subtype: 1,
-      source: 3,
+      source: 4,
       occurred_bar: 11,
       available_bar: 12,
       direction: -1,
       reference_code: null,
-      primary_value: null,
+      primary_value: 48.25,
       reference_value: null,
     },
   ],
@@ -130,8 +130,23 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
   await page.getByRole("button", { name: "Inspect", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Events — 5m" })).toBeVisible();
   const events = page.getByTestId("inspect-events");
-  await expect(events.locator('[data-field="events[0].event_type"]')).toHaveText("2");
+  const table = page.getByTestId("inspect-event-table");
+  await expect(table).toContainText("level.test");
+  await expect(table).toContainText("Level");
+  await expect(table).toContainText("cross");
+  await expect(table).toContainText("EMA mid");
+  await expect(table).toContainText("up");
+  await expect(table).toContainText("signal.rsi_threshold");
+  await expect(table).toContainText("Signal");
+  await expect(table).toContainText("threshold crossing");
+  await expect(table).toContainText("RSI");
+  await expect(table).toContainText("down");
+  await expect(events.locator('[data-field="events[0].event_type"]')).toHaveText("Level");
   await expect(events.locator('[data-field="events[0].occurred_bar"]')).toHaveText("10");
-  await expect(events.locator('[data-field="events[1].event_type"]')).toHaveText("3");
+  await expect(events.locator('[data-field="events[0].reference_code"]')).toHaveText("7");
+  await expect(events.locator('[data-field="events[0].primary_value"]')).toHaveText("101.5");
+  await expect(events.locator('[data-field="events[0].reference_value"]')).toHaveText("100");
+  await expect(events.locator('[data-field="events[1].event_type"]')).toHaveText("Signal");
   await expect(events.locator('[data-field="events[1].available_bar"]')).toHaveText("12");
+  await expect(events.locator('[data-field="events[1].direction"]')).toHaveText("down");
 });

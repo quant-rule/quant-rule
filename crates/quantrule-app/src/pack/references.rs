@@ -6,7 +6,7 @@
 //! the deterministic SHA-256 check, the narrow upstream-artifact headers, and
 //! the in-memory resolver used by tests and by a caller that already holds the
 //! bytes. It does not store objects, expose a command, or decide lifecycle; the
-//! persistent registry is a later work item.
+//! data service owns the persistent registry.
 //!
 //! Every reference carries both `id` and `hash`. They are the same content
 //! address in v5, so a document that names two different values for one object
@@ -210,8 +210,8 @@ impl RunReferences {
 /// The identity fields a run v5 reads from a computed signal artifact.
 ///
 /// The artifact owns its rows; this header is only what the run must agree with
-/// before it can cite the artifact. The signal artifact writer is a later work
-/// item, so the reader deliberately does not interpret a row.
+/// before it can cite the artifact. The strategy service owns the signal
+/// artifact writer, so this reader deliberately does not interpret a row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SignalArtifactHeader {
     /// The strategy pack the artifact was computed from.

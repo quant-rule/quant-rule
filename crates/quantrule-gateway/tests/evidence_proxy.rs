@@ -274,6 +274,32 @@ async fn an_artifact_traversal_never_reaches_the_upstream() {
 }
 
 #[tokio::test]
+async fn a_rejected_evidence_path_carries_a_404_route_code() {
+    let fake = Fake::default();
+    let hits = Arc::clone(&fake.hits);
+    let (address, handle) = start(fake).await;
+    let response = router(gateway(address).await)
+        .oneshot(
+            Request::get("/api/v1/research/%2e%2e/internal")
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    let envelope: quantrule_api::ErrorEnvelope =
+        serde_json::from_slice(&body_bytes(response).await).expect("error envelope");
+    assert_eq!(
+        envelope.error.code,
+        quantrule_api::ErrorCode::RouteNotFound,
+        "{envelope:?}"
+    );
+    assert_eq!(hits.load(Ordering::SeqCst), 0);
+    handle.abort();
+}
+
+#[tokio::test]
 async fn a_client_cannot_supply_a_second_profile_value() {
     let (address, handle) = start(Fake::default()).await;
     let mut request = Request::post("/runs")

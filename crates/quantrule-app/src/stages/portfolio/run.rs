@@ -140,6 +140,11 @@ pub struct PortfolioRequest<'a> {
     pub fills: &'a Path,
     /// The output root; the fills bundle's parent when `None`.
     pub out: Option<&'a Path>,
+    /// The catalog configuration hash, when the materialized config rewrote a
+    /// data source path.
+    pub config_hash: Option<&'a str>,
+    /// The content identity of the input candles, when the caller knows it.
+    pub data_version_digest: Option<&'a str>,
 }
 
 /// The written portfolio bundle.
@@ -157,8 +162,16 @@ pub struct PortfolioOutcome {
 /// Returns [`PortfolioRunError`] when a config, fill artifact, candle series,
 /// ledger rule, or output target fails.
 pub fn replay(request: &PortfolioRequest<'_>) -> Result<PortfolioOutcome, PortfolioRunError> {
-    let config = RunConfig::load(request.config).map_err(PortfolioRunError::Config)?;
-    replay_resolved(&config, request.fills, request.out)
+    let mut config = RunConfig::load(request.config).map_err(PortfolioRunError::Config)?;
+    if let Some(hash) = request.config_hash {
+        config.config_hash = hash.to_owned();
+    }
+    replay_resolved_with(
+        &config,
+        request.fills,
+        request.out,
+        request.data_version_digest,
+    )
 }
 
 /// Replays one fills bundle through an already-resolved run configuration.
@@ -175,6 +188,16 @@ pub fn replay_resolved(
     config: &RunConfig,
     fills_path: &Path,
     out: Option<&Path>,
+) -> Result<PortfolioOutcome, PortfolioRunError> {
+    replay_resolved_with(config, fills_path, out, None)
+}
+
+/// Replays with an explicit candle-content identity for the provenance.
+pub fn replay_resolved_with(
+    config: &RunConfig,
+    fills_path: &Path,
+    out: Option<&Path>,
+    data_version_digest: Option<&str>,
 ) -> Result<PortfolioOutcome, PortfolioRunError> {
     let fills = FillsBundle::load(fills_path).map_err(PortfolioRunError::Fills)?;
     if fills.data_version != config.data.data_version {
@@ -257,7 +280,7 @@ pub fn replay_resolved(
         candles.len(),
         &metrics,
     );
-    let provenance = provenance_bytes(config, &fills, fill_timeframe.code())?;
+    let provenance = provenance_bytes(config, &fills, fill_timeframe.code(), data_version_digest)?;
     let artifacts = [
         ("trades.csv", trades_csv(ledger.trades()).into_bytes()),
         (
@@ -472,12 +495,18 @@ fn provenance_bytes(
     config: &RunConfig,
     fills: &FillsBundle,
     timeframe: &str,
+    data_version_digest: Option<&str>,
 ) -> Result<Vec<u8>, PortfolioRunError> {
+    // The execution bundle already carries the content digest when its caller
+    // knew it; prefer it over the passed override so the two stages cannot
+    // disagree about the same run.
+    let data_version_digest = fills.data_version_digest.as_deref().or(data_version_digest);
     let value = json!({
         "schema": "quantrule.stage-provenance/v1",
         "stage": "portfolio",
         "artifact": "portfolio",
         "data_version": fills.data_version.as_str(),
+        "data_version_digest": data_version_digest,
         "config_id": config.config_hash.as_str(),
         "code_commit": "unknown",
         "source_artifacts": [{

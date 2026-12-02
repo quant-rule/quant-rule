@@ -363,7 +363,7 @@
         "di_minus",
         "di_state"
       ],
-      "availability": "n closed bars",
+      "availability": "n+1 closed bars",
       "events": [
         "signal.di_cross"
       ],
@@ -912,21 +912,22 @@
       "name": "Swing structure",
       "taxonomy": "structure",
       "role": "context",
-      "claim": "Consecutive confirmed major pivots describe the structural state.",
-      "formula": "HH=H[p]>H[p-1]; HL=L[p]>L[p-1]; SS=+1 if HH&&HL, -1 if LH&&LL, 0 otherwise",
+      "claim": "Consecutive confirmed pivots at the configured structure scale (default major) describe the structural state.",
+      "formula": "HH=H[p]>H[p-1]; HL=L[p]>L[p-1]; SS=+1 if HH&&HL, -1 if LH&&LL, 0 otherwise; p runs over confirmed pivots at the configured structure scale (default major)",
       "inputs": [
         "high",
         "low"
       ],
       "parameters": [
-        "model.level.lookback"
+        "model.level.lookback",
+        "model.structure.scale"
       ],
       "outputs": [
         "structure_state",
         "last_pivot_high",
         "last_pivot_low"
       ],
-      "availability": "two confirmed major pivots of each kind",
+      "availability": "two confirmed pivots of each kind at the configured structure scale (default major)",
       "events": [
         "level.structure_break",
         "signal.structure_change"
@@ -946,7 +947,7 @@
       "taxonomy": "structure",
       "role": "context",
       "claim": "The number of touches of a confirmed level describes its strength.",
-      "formula": "T=count(confirmed major levels within 0.2ATR of H or L, lookback); age=bars since the youngest such level",
+      "formula": "T=count(confirmed levels at the configured structure scale (default major) within 0.2ATR of H or L, lookback); age=bars since the youngest such level",
       "inputs": [
         "high",
         "low",
@@ -954,13 +955,14 @@
       ],
       "parameters": [
         "model.level.lookback",
-        "model.level.atr"
+        "model.level.atr",
+        "model.structure.scale"
       ],
       "outputs": [
         "level_touches",
         "level_age"
       ],
-      "availability": "confirmed major levels and ATR",
+      "availability": "confirmed levels at the configured structure scale (default major) and ATR",
       "events": [
         "level.strength_test",
         "signal.strength_change"
@@ -1012,20 +1014,21 @@
       "name": "Break of structure / change of character",
       "taxonomy": "structure",
       "role": "context",
-      "claim": "A close beyond the last confirmed pivot is a break of structure or a change of character.",
-      "formula": "BOS: C>last_pivot_high in an up state; CHOCH: C>last_pivot_high in a down state; mirrors below",
+      "claim": "A close beyond the last confirmed pivot at the configured structure scale (default major) is a break of structure or a change of character.",
+      "formula": "BOS: C>last_pivot_high in an up state; CHOCH: C>last_pivot_high in a down state; mirrors below; last_pivot_* use the configured structure scale (default major)",
       "inputs": [
         "close"
       ],
       "parameters": [
-        "model.level.lookback"
+        "model.level.lookback",
+        "model.structure.scale"
       ],
       "outputs": [
         "structure_state",
         "last_pivot_high",
         "last_pivot_low"
       ],
-      "availability": "confirmed major pivots",
+      "availability": "confirmed pivots at the configured structure scale (default major)",
       "events": [
         "level.bos",
         "level.choch",
@@ -1640,14 +1643,15 @@
       "name": "Confirmed pivot sequence",
       "taxonomy": "structure",
       "role": "signal",
-      "claim": "A sequence of two or more consecutive confirmed major lower highs or lower lows is followed by a directional continuation more often than the base rate.",
-      "formula": "LH[n]=H[p]<H[p-1]; count consecutive LH or LL confirmed major pivots; event at count>=2",
+      "claim": "A sequence of two or more consecutive confirmed lower highs or lower lows at the configured structure scale (default major) is followed by a directional continuation more often than the base rate.",
+      "formula": "LH[n]=H[p]<H[p-1]; count consecutive LH or LL confirmed pivots at the configured structure scale (default major); event at count>=2",
       "inputs": [
         "high",
         "low"
       ],
       "parameters": [
-        "model.pivots.major"
+        "model.pivots.major",
+        "model.structure.scale"
       ],
       "outputs": [
         "lower_high_count",
@@ -1779,7 +1783,7 @@
         7,
         8
       ],
-      "formula": "abs(C - L) <= test_atr * ATR, where L is the referenced EMA or confirmed pivot price"
+      "formula": "Low <= level + test_atr * ATR and High >= level - test_atr * ATR, where level is the current-bar referenced EMA or confirmed pivot price; evaluated after break and cross"
     },
     {
       "id": "level.cross",
@@ -1807,7 +1811,7 @@
         7,
         8
       ],
-      "formula": "(C[t] - L[t]) * (C[t-1] - L[t-1]) <= 0 and sign(C-L) changes"
+      "formula": "(C[t-1] < L[t] and C[t] > L[t]) or (C[t-1] > L[t] and C[t] < L[t]), where L[t] is the current-bar reference; a dynamic EMA level is not lagged"
     },
     {
       "id": "level.break",
@@ -1835,7 +1839,7 @@
         7,
         8
       ],
-      "formula": "(C[t] - L[t]) >= break_atr * ATR and (C[t-1] - L[t-1]) >= break_atr * ATR, or the mirror below"
+      "formula": "(C[t-1] < L[t] and C[t] > L[t] and C[t] >= L[t] + break_atr * ATR) or (C[t-1] > L[t] and C[t] < L[t] and C[t] <= L[t] - break_atr * ATR); break takes precedence over cross and test"
     },
     {
       "id": "divergence.rsi_regular_bullish",
@@ -2156,7 +2160,7 @@
         "edge_cases"
       ],
       "status": "active",
-      "formula": "range <= coiling_atr*ATR for N bars and C beyond the range by break_atr*ATR and RVOL >= min"
+      "formula": "the previous N bars carry context_code=2 (coiling: ATR14 < SMA20(ATR14) and RVOL20 < 1); the trigger bar closes beyond that window's High/Low by break_atr*ATR with RVOL20 >= rvol_min; the trigger bar's own context code is not required"
     },
     {
       "id": "signal.compression_range",
@@ -2739,7 +2743,7 @@
       "indicator": "volume_climax",
       "role": "signal",
       "claim": "A climax bar that closes at its extreme continues.",
-      "formula": "CL and CP >= 0.8 or CP <= 0.2; direction sign(C-O)",
+      "formula": "climax_flag and CP >= 0.8 -> direction +1, or CP <= 0.2 -> direction -1, where CP = (C - Low) / (High - Low); direction follows CP, not sign(C - O); primary_value is climax_strength",
       "parameters": [],
       "tests": [
         "event",
@@ -4520,9 +4524,10 @@
       "indicator": "pivot_sequence",
       "role": "signal",
       "claim": "A second or later consecutive confirmed lower high is followed by a bearish continuation more often than the base rate.",
-      "formula": "confirmed major high at bar AND lower_high_count>=2",
+      "formula": "confirmed high at bar (configured structure scale, default major) AND lower_high_count>=2",
       "parameters": [
-        "model.pivots.major"
+        "model.pivots.major",
+        "model.structure.scale"
       ],
       "tests": [
         "event",
@@ -4543,9 +4548,10 @@
       "indicator": "pivot_sequence",
       "role": "signal",
       "claim": "A second or later consecutive confirmed lower low is followed by a bearish continuation more often than the base rate.",
-      "formula": "confirmed major low at bar AND lower_low_count>=2",
+      "formula": "confirmed low at bar (configured structure scale, default major) AND lower_low_count>=2",
       "parameters": [
-        "model.pivots.major"
+        "model.pivots.major",
+        "model.structure.scale"
       ],
       "tests": [
         "event",

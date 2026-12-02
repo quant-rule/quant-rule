@@ -176,6 +176,48 @@ fn a_retired_stage_command_is_unknown() {
 }
 
 #[test]
+fn help_descriptions_match_the_rendered_fields() {
+    let fixture = Fixture::start();
+    let signal = fixture.run(&["help", "signal", "list"]);
+    assert_success(&signal);
+    assert!(
+        stdout(&signal).contains("signal_id kind=... bytes=... created=..."),
+        "{}",
+        stdout(&signal)
+    );
+
+    for command in [["dataset", "upload"], ["profile", "create"]] {
+        let output = fixture.run(&["help", command[0], command[1]]);
+        assert_success(&output);
+        assert!(
+            stdout(&output).contains("created flag"),
+            "{}",
+            stdout(&output)
+        );
+    }
+
+    let history = fixture.run(&["help", "history", "erase"]);
+    assert_success(&history);
+    assert!(
+        stdout(&history).contains("bytes=<n|none>"),
+        "{}",
+        stdout(&history)
+    );
+
+    let glossary = fixture.run(&["help", "glossary"]);
+    assert_success(&glossary);
+    let text = stdout(&glossary);
+    assert!(
+        text.contains("diagnostic data-plane step: model, strategy, or portfolio"),
+        "{text}"
+    );
+    assert!(
+        !text.contains("data, model, backtest, or evidence"),
+        "{text}"
+    );
+}
+
+#[test]
 fn help_groups_lists_the_trader_first_navigation() {
     let fixture = Fixture::start();
     let output = fixture.run(&["help", "groups"]);

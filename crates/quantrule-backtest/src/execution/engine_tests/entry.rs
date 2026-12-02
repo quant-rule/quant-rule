@@ -193,6 +193,24 @@ fn an_entry_while_open_is_rejected() {
 }
 
 #[test]
+fn a_sizing_rejection_keeps_its_typed_code() {
+    let mut engine = test_engine();
+    let first = candle(0, 0, 100.0, 101.0, 99.0, 100.0, Some(10.0));
+    engine.advance(&first, true).expect("the bar is valid");
+    let batch = engine
+        .submit_with_step_reason(
+            enter(0, 0, Side::Long),
+            None,
+            Some("halted"),
+            Some(1.0),
+            Some(0.0001),
+        )
+        .expect("the intent is valid");
+    assert_eq!(batch.rejections.len(), 1);
+    assert_eq!(batch.rejections[0].reason, RejectReason::Sizing("halted"));
+}
+
+#[test]
 fn an_exit_while_flat_is_rejected() {
     let mut engine = test_engine();
     let first = candle(0, 0, 100.0, 101.0, 99.0, 100.0, Some(10.0));
