@@ -69,6 +69,44 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
                 timeout,
             })
         }
+        "annotate" => {
+            let line = usage("run annotate");
+            let usage = line.as_str();
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("run annotate"),
+                generated::flag_names("run annotate"),
+            )?;
+            options.expect_positionals(1, usage)?;
+            let note = options.value("note").map(str::to_owned);
+            let tags: Vec<String> = options
+                .value("tags")
+                .map(|value| {
+                    value
+                        .split(',')
+                        .map(str::trim)
+                        .filter(|tag| !tag.is_empty())
+                        .map(str::to_owned)
+                        .collect()
+                })
+                .unwrap_or_default();
+            if note.as_deref().is_none_or(|value| value.trim().is_empty()) && tags.is_empty() {
+                return Err(ParseError::Usage(format!(
+                    "run annotate needs --note or --tags\n{usage}"
+                )));
+            }
+            Ok(Command::RunAnnotate {
+                run_id: options.positional(0, "the run_id", usage)?.to_owned(),
+                note,
+                tags,
+            })
+        }
+        "annotations" => {
+            let line = usage("run annotations");
+            let usage = line.as_str();
+            single(rest, usage).map(|run_id| Command::RunAnnotations { run_id })
+        }
         "report" => {
             let line = usage("run report");
             let usage = line.as_str();

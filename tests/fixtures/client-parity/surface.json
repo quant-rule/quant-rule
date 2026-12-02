@@ -289,6 +289,41 @@
     },
     {
       "browser": {
+        "component": "RunAnnotations.svelte",
+        "control": "Run notes and tags form",
+        "section": "runs",
+        "test_id": "run-annotations"
+      },
+      "exceptions": [],
+      "name": "run annotate",
+      "options": [
+        "note",
+        "tags"
+      ],
+      "output": "the new version, owner, note, tags, and creation time",
+      "routes": [
+        "POST /runs/{run_id}/annotations"
+      ],
+      "usage": "run annotate <run_id> [--note <text>] [--tags <tag,...>]"
+    },
+    {
+      "browser": {
+        "component": "RunAnnotations.svelte",
+        "control": "Run annotation history",
+        "section": "runs",
+        "test_id": "run-annotation-history"
+      },
+      "exceptions": [],
+      "name": "run annotations",
+      "options": [],
+      "output": "one line per version, newest first",
+      "routes": [
+        "GET /runs/{run_id}/annotations"
+      ],
+      "usage": "run annotations <run_id>"
+    },
+    {
+      "browser": {
         "component": "RunsPanel.svelte",
         "control": "Runs table",
         "section": "runs",

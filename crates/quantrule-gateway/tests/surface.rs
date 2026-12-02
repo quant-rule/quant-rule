@@ -27,7 +27,7 @@ use quantrule_service_api::DatasetObject;
 use tower::ServiceExt;
 
 /// Every endpoint the HTTP contract documents, with its success status.
-const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 52] = [
+const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 54] = [
     ("GET", "/health", 200),
     ("GET", "/version", 200),
     ("GET", "/operations", 200),
@@ -47,6 +47,8 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 52] = [
     ("POST", "/runs", 202),
     ("GET", "/runs/{id}", 200),
     ("POST", "/runs/{id}/cancel", 202),
+    ("GET", "/runs/{id}/annotations", 200),
+    ("POST", "/runs/{id}/annotations", 201),
     ("GET", "/runs/{id}/artifacts/{name}", 200),
     ("GET", "/runs/{id}/digest", 200),
     ("GET", "/runs/{id}/report", 200),
@@ -87,7 +89,7 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 52] = [
 ];
 
 /// The record routes, which require a known profile.
-const RECORD_ENDPOINTS: [(&str, &str, u16); 48] = [
+const RECORD_ENDPOINTS: [(&str, &str, u16); 50] = [
     ("GET", "/operations", 200),
     ("GET", "/overview", 200),
     ("GET", "/hypotheses/{fingerprint}", 200),
@@ -103,6 +105,8 @@ const RECORD_ENDPOINTS: [(&str, &str, u16); 48] = [
     ("POST", "/runs", 202),
     ("GET", "/runs/{id}", 200),
     ("POST", "/runs/{id}/cancel", 202),
+    ("GET", "/runs/{id}/annotations", 200),
+    ("POST", "/runs/{id}/annotations", 201),
     ("GET", "/runs/{id}/artifacts/{name}", 200),
     ("GET", "/runs/{id}/digest", 200),
     ("GET", "/runs/{id}/report", 200),
@@ -195,6 +199,8 @@ fn documented_status(method: &Method, path: &str) -> Option<StatusCode> {
         ("POST", ["runs"]) => StatusCode::ACCEPTED,
         ("GET", ["runs", _]) => StatusCode::OK,
         ("POST", ["runs", _, "cancel"]) => StatusCode::ACCEPTED,
+        ("GET", ["runs", _, "annotations"]) => StatusCode::OK,
+        ("POST", ["runs", _, "annotations"]) => StatusCode::CREATED,
         ("GET", ["runs", _, "digest"]) => StatusCode::OK,
         ("GET", ["runs", _, "report"]) => StatusCode::OK,
         ("GET", ["runs", _, "trades"]) => StatusCode::OK,

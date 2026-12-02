@@ -12,7 +12,8 @@
 #![forbid(unsafe_code)]
 
 pub mod action;
-pub mod artifact;
+pub mod annotation;
+mod artifact;
 pub mod catalog;
 pub mod client_contract_hash;
 pub mod criteria;
@@ -37,6 +38,10 @@ pub mod stage;
 pub mod version;
 
 pub use action::ActionId;
+pub use annotation::{
+    ANNOTATION_NOTE_MAX, ANNOTATION_TAG_MAX, ANNOTATION_TAGS_MAX, AnnotateRunRequest,
+    RunAnnotation, RunAnnotations,
+};
 pub use artifact::{
     ArtifactKind, ArtifactRecord, ArtifactReference, ArtifactReferenceCount, ArtifactReferenceKind,
     ArtifactReferenceRequest, ArtifactSummary, CollectArtifactsResponse, CollectedArtifact,

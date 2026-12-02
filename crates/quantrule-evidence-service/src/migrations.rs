@@ -115,6 +115,11 @@ pub fn available() -> Vec<Migration> {
             name: "research-partition-access",
             sql: include_str!("../migrations/0027_research_partition_access.sql"),
         },
+        Migration {
+            version: 28,
+            name: "run_annotations",
+            sql: include_str!("../migrations/0028_run_annotations.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -158,7 +163,7 @@ mod tests {
         assert_eq!(
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
-                4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
+                4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28
             ]
         );
     }
@@ -183,7 +188,7 @@ mod tests {
         assert_eq!(
             versions,
             vec![
-                2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27
+                2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28
             ]
         );
     }

@@ -291,3 +291,50 @@ fn run_export_requires_a_format() {
     assert!(String::from_utf8_lossy(&output.stderr).contains("--format is required"));
     assert!(fixture.requests().is_empty());
 }
+
+#[test]
+fn run_annotate_and_annotations_print_the_append_only_history() {
+    let fixture = Fixture::start();
+    let first = fixture.run(&[
+        "run",
+        "annotate",
+        &run_id(),
+        "--note",
+        "  the retest held  ",
+        "--tags",
+        "high-vol, retest, high-vol",
+    ]);
+    assert_success(&first);
+    let text = stdout(&first);
+    assert!(text.contains("version: 1"), "{text}");
+    assert!(text.contains("note:   the retest held  "), "{text}");
+    let request = fixture.last_request();
+    assert_eq!(request.path, format!("/runs/{}/annotations", run_id()));
+    assert_eq!(request.json()["note"], "  the retest held  ");
+    assert_eq!(
+        request.json()["tags"],
+        json!(["high-vol", "retest", "high-vol"])
+    );
+
+    let second = fixture.run(&["run", "annotate", &run_id(), "--tags", "reviewed"]);
+    assert_success(&second);
+    let listed = fixture.run(&["run", "annotations", &run_id()]);
+    assert_success(&listed);
+    let text = stdout(&listed);
+    assert!(text.contains("versions: 2"), "{text}");
+    assert!(text.contains("version 2: owner=default"), "{text}");
+    assert!(text.contains("version 1: owner=default"), "{text}");
+}
+
+#[test]
+fn run_annotate_requires_a_note_or_tags() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["run", "annotate", &run_id()]);
+    assert!(!output.status.success());
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("--note or --tags"),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(fixture.requests().is_empty());
+}
