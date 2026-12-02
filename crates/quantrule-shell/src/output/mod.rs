@@ -84,6 +84,7 @@ pub(crate) fn emit_raw(
 
 mod config;
 mod dataset;
+mod export;
 mod health;
 mod history;
 mod inspect;
@@ -103,6 +104,7 @@ mod watch;
 
 pub(crate) use self::config::{config_detail, config_list, config_record};
 pub(crate) use self::dataset::{dataset_list, dataset_record, dataset_summary};
+pub(crate) use self::export::report_export;
 pub(crate) use self::health::health;
 pub(crate) use self::history::{archived, dry_run, erased, history};
 pub(crate) use self::inspect::{coverage, timeframes};

@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `run export <run_id> --format markdown|csv` prints a report document from the published metrics; the browser report offers Markdown and CSV downloads. The run detail adds Run again prefill (dataset, config, optional frozen model artifact) and Compare to previous using `run.compare`.
+
 - Numeric fields carry a contract `format` (`percent`, `currency`, `bps`, `R`, `duration`, `signed`) and `direction` metadata; one browser formatter renders the report, trades, equity, tables, and details. Backtest tables gain URL-backed filters, sorting, offset paging, column selection, and explicit bulk compare/archive.
 
 - `run watch` polls one run until a terminal state and prints only observed status and stage transitions; `--json` prints one snapshot per change. The run detail adds a stage timeline with the same states and elapsed values, never an estimated percentage.

@@ -221,6 +221,24 @@
     },
     {
       "browser": {
+        "component": "RunReport.svelte",
+        "control": "Report export",
+        "section": "runs",
+        "test_id": "run-report-export"
+      },
+      "exceptions": [],
+      "name": "run export",
+      "options": [
+        "format"
+      ],
+      "output": "the report document on stdout; --json prints the raw RunReport",
+      "routes": [
+        "GET /runs/{run_id}/report"
+      ],
+      "usage": "run export <run_id> --format <markdown|csv>"
+    },
+    {
+      "browser": {
         "component": "RunTrades.svelte",
         "control": "Run trades",
         "section": "runs",

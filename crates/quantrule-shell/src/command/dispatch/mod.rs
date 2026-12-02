@@ -18,6 +18,7 @@ use super::research_commands::{
     baseline_list, baseline_show, invalidation_list, research_compare, research_create,
     research_decide, research_list, research_show, research_submit, research_validate,
 };
+use super::run_export::run_export;
 use super::run_watch::run_watch;
 use super::stage_commands::{
     stage_cancel, stage_delete, stage_events_command, stage_explain, stage_fetch, stage_list,
@@ -103,6 +104,9 @@ fn run(
             interval,
             timeout,
         } => run_watch(&client, globals, stdout, &run_id, interval, timeout),
+        Command::RunExport { run_id, format } => {
+            run_export(&client, globals, stdout, &run_id, &format)
+        }
         Command::RunReport { run_id } => run_report(&client, globals, stdout, &run_id),
         Command::RunTrades { run_id, limit } => {
             run_trades(&client, globals, stdout, &run_id, limit)

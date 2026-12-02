@@ -3,6 +3,7 @@
   import RawJson from "./RawJson.svelte";
   import { VIEWS } from "./generated/contract";
   import { formatNumber } from "./recordView";
+  import { downloadReport } from "./reportExport";
   import { shortId } from "./runs";
   import type { RunReport } from "./types";
 
@@ -12,6 +13,7 @@
   let loading = $state(true);
   let error = $state<string | null>(null);
   let loadedId: string | null = null;
+  let exportError = $state<string | null>(null);
 
   const metricRows: [keyof NonNullable<RunReport["metrics"]>, string][] = [
     ["initial_cash", "Initial cash"],
@@ -74,6 +76,18 @@
     return formatNumber(field?.format ?? null, value) ?? number(value);
   }
 
+  function exportReport(format: "markdown" | "csv"): void {
+    if (report === null) {
+      return;
+    }
+    exportError = null;
+    try {
+      downloadReport(report, format);
+    } catch (failure) {
+      exportError = failure instanceof Error ? failure.message : String(failure);
+    }
+  }
+
   function monthly(value: unknown): string {
     const field = VIEWS.MonthlyReturn.fields.find((item) => item.name === "return_fraction");
     return formatNumber(field?.format ?? null, value) ?? number(value);
@@ -91,8 +105,15 @@
       <span class="badge {report.available ? "ok" : "warn"}" data-testid="run-report-available">
         {report.available ? "published metrics" : "unavailable"}
       </span>
+      <span class="row" data-testid="run-report-export">
+        <button type="button" onclick={() => exportReport("markdown")} disabled={!report.available}>Markdown</button>
+        <button type="button" onclick={() => exportReport("csv")} disabled={!report.available}>CSV</button>
+      </span>
     {/if}
   </div>
+  {#if exportError}
+    <div class="notice error" role="alert">{exportError}</div>
+  {/if}
 
   {#if error}
     <div class="notice error" role="alert" data-testid="run-report-error">{error}</div>

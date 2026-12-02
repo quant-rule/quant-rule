@@ -32,13 +32,17 @@ A coupled run is the only evidence path. A stage is never a substitute for it.
 | 4b | `quantrule run report <run_id>` | **Backtests** → open the run → **Report** | Published return, P&L, costs, drawdown, trade statistics, exposure, and monthly returns |
 | 4c | `quantrule run trades <run_id>` | **Backtests** → open the run → **Trades** | Published closed trades, costs, net P&L, return, hold, and exit reason |
 | 4d | `quantrule run equity <run_id>` | **Backtests** → open the run → **Equity** | Published cash, position value, equity, peak, and drawdown points |
+| 4f | `quantrule run export <run_id> --format markdown|csv` | **Run report** → Markdown or CSV | A readable report document from the published numbers |
 | 4e | `quantrule run compare <candidate_run_id> <baseline_run_id>` | **Backtests** → open the candidate → **Compare** → baseline id | Candidate, baseline, delta, and direction for published metrics |
 | 5 | `quantrule run fetch <run_id> ./backtest-bundle` | **Run detail** → Download | Every file checked against its size and SHA-256 |
 | 6 | `quantrule verify <run_id>` | **Run detail** → Verify | The recorded canonical digest |
 | 7 | `quantrule run cancel <run_id>` only while active | **Backtests** → Cancel | `cancelled`, or `run.conflict` after completion |
 
 A duplicate submission returns the existing run with `created: false`. Closing
-the shell or the browser does not stop the run.
+the shell or the browser does not stop the run. The browser run detail offers
+**Run again**, which prefills the dataset, config, and frozen model artifact,
+and **Compare to previous**, which uses `run.compare` against the previous
+succeeded run.
 
 ## Reused versus recomputed
 
