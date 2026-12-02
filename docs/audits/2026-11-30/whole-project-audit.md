@@ -2,8 +2,9 @@
 
 - Date: 2026-11-30 (UTC)
 - Audit ID: `AUDIT-2026-11-30-whole-project`
-- Status: Published; 1 Critical, 28 Major, and 14 Minor findings `Triaged`
-  under the approved remediation plan; 0 `Open`; no finding is `Verified`
+- Status: Published; 1 Critical, 28 Major, and 14 Minor findings `Fixed`
+  under the approved remediation plan; 0 `Open`; the plan's V22 was
+  human-accepted. No finding is claimed independently `Verified`.
 - Baseline: `main` at `81c9d366b3f196c4cb204618cc1e96d5b43179b1` (clean
   working tree)
 - Scope: the whole repository — data engine and data service, model engine
@@ -970,3 +971,11 @@ on 2026-11-30. The Planner re-read all 43 findings at `81c9d366`; none is
 `Stale` or `Duplicate`; all 43 are `Triaged` and mapped in the plan's
 work breakdown and traceability table. Fix issues are assigned after the
 plan commit. No finding is `Verified`; this audit remains the status record.
+
+## Closure note (2026-12-02)
+
+The 43 findings are `Fixed` and mapped in the 2026-11-30 remediation plan; the
+human accepted V22 on 2026-11-30, including the HA lab residual. No finding is
+`Open`. This audit makes no independent `Verified` claim: the Improvement
+Verifier pass remains the only route to `Verified`, and the plan's V22 records
+the human acceptance that closed the remediation.
