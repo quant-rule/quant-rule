@@ -52,39 +52,107 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             check_finding_claims(&other, &other_text, root, &statuses_by_id, &mut diagnostics);
         }
     }
+    let findings = audit_findings(root);
     for status in statuses {
-        if audit_id(status).is_none() {
+        let ids = audit_ids(status);
+        if ids.is_empty() {
             diagnostics.push(Diagnostic::path(
                 "release-audit",
                 &note,
                 root,
                 "the audit status names no audit ID",
             ));
+            continue;
         }
-        let lower = status.to_ascii_lowercase();
-        let closed = lower.contains("verified")
-            || lower.contains("won't fix")
-            || lower.contains("residual risk accepted");
-        if !closed {
-            diagnostics.push(Diagnostic::path(
-                "release-audit",
-                &note,
-                root,
-                "the audit status is not Verified, Won't fix, or an accepted risk",
-            ));
-        }
-        let severe = lower.contains("critical") || lower.contains("major");
-        let open = lower.contains("fixed") || lower.contains("open");
-        if severe && open && !residual && !prepared {
-            diagnostics.push(Diagnostic::path(
-                "release-audit",
-                &note,
-                root,
-                "a Critical/Major finding is Fixed or Open without a residual-risk acceptance",
-            ));
+        for id in ids {
+            let Some(prefix) = finding_prefix(&id) else {
+                diagnostics.push(Diagnostic::path(
+                    "release-audit",
+                    &note,
+                    root,
+                    format!("{id} does not name an audit date"),
+                ));
+                continue;
+            };
+            let scoped: Vec<_> = findings
+                .iter()
+                .filter(|(finding, _)| finding.starts_with(&prefix))
+                .collect();
+            if scoped.is_empty() {
+                diagnostics.push(Diagnostic::path(
+                    "release-audit",
+                    &note,
+                    root,
+                    format!("{id} has no findings in docs/audits"),
+                ));
+                continue;
+            }
+            let severe_open = scoped.iter().any(|(_, (severity, state))| {
+                (severity.eq_ignore_ascii_case("critical")
+                    || severity.eq_ignore_ascii_case("major"))
+                    && is_open(state)
+            });
+            if severe_open && !residual && !prepared {
+                diagnostics.push(Diagnostic::path(
+                    "release-audit",
+                    &note,
+                    root,
+                    format!(
+                        "{id} has a Critical/Major finding that is Open, Triaged, Planned, or In progress without a residual-risk acceptance"
+                    ),
+                ));
+            }
         }
     }
     diagnostics
+}
+
+fn is_open(status: &str) -> bool {
+    matches!(
+        status.to_ascii_lowercase().as_str(),
+        "open" | "triaged" | "planned" | "in progress"
+    )
+}
+
+fn finding_prefix(audit: &str) -> Option<String> {
+    let rest = audit.strip_prefix("AUDIT-")?;
+    let date = rest.get(..10)?;
+    let bytes = date.as_bytes();
+    if bytes.get(4) != Some(&b'-')
+        || bytes.get(7) != Some(&b'-')
+        || !(0..4)
+            .chain(5..7)
+            .chain(8..10)
+            .all(|index| bytes[index].is_ascii_digit())
+    {
+        return None;
+    }
+    Some(format!("AUD-{date}-"))
+}
+
+fn audit_ids(text: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut rest = text;
+    while let Some(index) = rest.find("AUDIT-") {
+        let after = &rest[index..];
+        let end = after
+            .char_indices()
+            .find(|(_, ch)| {
+                !(ch.is_ascii_digit()
+                    || *ch == '-'
+                    || *ch == '_'
+                    || ch.is_ascii_lowercase()
+                    || ch.is_ascii_uppercase())
+            })
+            .map_or(after.len(), |(index, _)| index)
+            .max(1);
+        let candidate = &after[..end];
+        if candidate.matches('-').count() >= 4 {
+            found.push(candidate.to_owned());
+        }
+        rest = &after[end..];
+    }
+    found
 }
 
 fn latest_note(root: &Path) -> Option<PathBuf> {
@@ -261,33 +329,60 @@ fn collect_audit_statuses(
     }
 }
 
-fn audit_id(text: &str) -> Option<&str> {
-    let start = text.find("AUDIT-")?;
-    let rest = &text[start..];
-    let bytes = rest.as_bytes();
-    if bytes.get(5) != Some(&b'-')
-        || bytes.get(10) != Some(&b'-')
-        || bytes.get(13) != Some(&b'-')
-        || bytes.get(16) != Some(&b'-')
-    {
-        return None;
+fn audit_findings(root: &Path) -> std::collections::BTreeMap<String, (String, String)> {
+    let mut findings = std::collections::BTreeMap::new();
+    let audits = root.join("docs/audits");
+    let Ok(entries) = fs::read_dir(&audits) else {
+        return findings;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            collect_audit_findings(&path, &mut findings);
+        }
     }
-    if !(6..10)
-        .chain(11..13)
-        .chain(14..16)
-        .all(|index| bytes.get(index).is_some_and(u8::is_ascii_digit))
-    {
-        return None;
+    findings
+}
+
+fn collect_audit_findings(
+    directory: &Path,
+    findings: &mut std::collections::BTreeMap<String, (String, String)>,
+) {
+    let Ok(entries) = fs::read_dir(directory) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            collect_audit_findings(&path, findings);
+            continue;
+        }
+        if path.extension().is_none_or(|extension| extension != "md") {
+            continue;
+        }
+        let Ok(text) = fs::read_to_string(&path) else {
+            continue;
+        };
+        for line in text.lines() {
+            let cells: Vec<_> = line
+                .trim()
+                .trim_matches('|')
+                .split('|')
+                .map(str::trim)
+                .collect();
+            if cells.len() >= 3 && cells[0].starts_with("AUD-") {
+                let severity = cells.get(1).copied().unwrap_or("");
+                let status = cells
+                    .get(cells.len().saturating_sub(2))
+                    .copied()
+                    .unwrap_or("");
+                findings.insert(
+                    cells[0].to_owned(),
+                    (severity.to_owned(), status.to_owned()),
+                );
+            }
+        }
     }
-    let slug = rest.get(17..)?;
-    let end = slug
-        .char_indices()
-        .find(|(_, ch)| !(ch.is_ascii_lowercase() || ch.is_ascii_digit() || *ch == '-'))
-        .map_or(slug.len(), |(index, _)| index);
-    if end == 0 {
-        return None;
-    }
-    Some(&rest[..17 + end])
 }
 
 #[cfg(test)]
@@ -348,6 +443,66 @@ mod tests {
         .expect("fixture");
         let diagnostics = check(&root);
         assert!(diagnostics.iter().any(|d| d.message.contains("audit ID")));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    fn audit_fixture(name: &str, severity: &str, status: &str, note: &str) -> std::path::PathBuf {
+        let root = std::env::temp_dir().join(format!("qr-audit-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/releases/2026-12-02")).expect("tree");
+        fs::create_dir_all(root.join("docs/audits/2026-11-30")).expect("audit tree");
+        fs::write(root.join("docs/releases/2026-12-02/v1.8.0.md"), note).expect("note");
+        fs::write(
+            root.join("docs/audits/2026-11-30/whole-project-audit.md"),
+            format!(
+                "| ID | Severity | Area | Finding | Evidence | Impact | Options | Recommended | Verification | Status | Links |\n|---|---|---|---|---|---|---|---|---|---|---|\n| AUD-2026-11-30-01 | {severity} | area | finding | e | i | o | r | v | {status} | - |\n"
+            ),
+        )
+        .expect("audit");
+        root
+    }
+
+    #[test]
+    fn a_fixed_critical_finding_is_accepted_in_a_released_note() {
+        let root = audit_fixture(
+            "fixed",
+            "Critical",
+            "Fixed",
+            "- Status: Released (2026-12-02)\n- Audit status: AUDIT-2026-11-30-whole-project; 43 Fixed, 0 Open.\n",
+        );
+        let diagnostics = check(&root);
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_triaged_major_finding_is_rejected_in_a_released_note() {
+        let root = audit_fixture(
+            "triaged",
+            "Major",
+            "Triaged",
+            "- Status: Released (2026-12-02)\n- Audit status: AUDIT-2026-11-30-whole-project; 1 Triaged.\n",
+        );
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("Critical/Major")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_prepared_note_may_defer_a_triaged_major_finding() {
+        let root = audit_fixture(
+            "prepared",
+            "Major",
+            "Triaged",
+            "- Status: Prepared; fix pending\n- Audit status: AUDIT-2026-11-30-whole-project; 1 Triaged.\n",
+        );
+        let diagnostics = check(&root);
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }
