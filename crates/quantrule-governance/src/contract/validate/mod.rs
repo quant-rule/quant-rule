@@ -19,9 +19,13 @@ use reference::{
 /// The only accepted contract schema.
 pub const SCHEMA: &str = "quantrule.client-contract/v2";
 
-/// The two approved presentation-only identifiers.
-pub const PRESENTATION_ONLY: [&str; 2] =
-    ["simulation.chart.svg_export", "simulation.chart.gestures"];
+/// The approved presentation-only identifiers and the date each was approved.
+pub const PRESENTATION_ONLY: [(&str, &str); 4] = [
+    ("simulation.chart.svg_export", "2026-12-01"),
+    ("simulation.chart.gestures", "2026-12-01"),
+    ("backtest.chart.svg_export", "2026-12-02"),
+    ("backtest.chart.gestures", "2026-12-02"),
+];
 
 const TOP_LEVEL: [&str; 8] = [
     "schema",

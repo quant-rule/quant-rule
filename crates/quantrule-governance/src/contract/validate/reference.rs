@@ -77,7 +77,10 @@ pub(super) fn check_presentation_only(value: Option<&Value>, errors: &mut Vec<St
     let mut ids = BTreeSet::new();
     for entry in entries {
         let id = entry.get("id").and_then(Value::as_str).unwrap_or("");
-        if !PRESENTATION_ONLY.contains(&id) {
+        let approved = PRESENTATION_ONLY
+            .iter()
+            .find(|(approved, _)| *approved == id);
+        if approved.is_none() {
             errors.push(format!(
                 "the presentation-only entry {id:?} is not approved"
             ));
@@ -96,7 +99,9 @@ pub(super) fn check_presentation_only(value: Option<&Value>, errors: &mut Vec<St
                 errors.push(format!("the presentation-only entry {id:?} has no {field}"));
             }
         }
-        if entry.get("date").and_then(Value::as_str) != Some("2026-12-01") {
+        if let Some((_, date)) = approved
+            && entry.get("date").and_then(Value::as_str) != Some(*date)
+        {
             errors.push(format!(
                 "the presentation-only entry {id:?} does not carry the approved date"
             ));
@@ -107,7 +112,7 @@ pub(super) fn check_presentation_only(value: Option<&Value>, errors: &mut Vec<St
             ));
         }
     }
-    for approved in PRESENTATION_ONLY {
+    for (approved, _) in PRESENTATION_ONLY {
         if !ids.contains(approved) {
             errors.push(format!(
                 "the approved presentation-only entry {approved:?} is missing"

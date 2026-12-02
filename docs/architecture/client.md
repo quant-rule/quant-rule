@@ -23,6 +23,7 @@ returns 404, and an `/api/*` path never falls back to the client.
 | Backtests | `RunsPanel.svelte` | Backtest status, id, config, data version, submitted, duration, cancel | "No runs. Submit one from Configs." |
 | Run detail | `RunDetail.svelte` | Stages, provenance, lineage references, the frozen model artifact input, canonical digest with Verify, artifacts with verified download | Only for a known run |
 | Run report | `RunReport.svelte` | Published portfolio metrics and monthly returns; the run detail also owns the Trades and Equity tabs (`RunTrades.svelte`, `RunEquity.svelte`), and a succeeded run is readable without a download | Only for a known run |
+| Run chart | `RunChart.svelte` | Deterministic equity/drawdown SVG from the published series, with entry/exit trade markers and a selected-trade evidence card | Only for a known run with an equity series |
 | Packs | `PacksPanel.svelte` | Packs and Signals tabs: pack list/filter/create/validate/freeze/retire/download, signal metadata/create/download, and the v2 create gap | "No packs. Register one above." / "No signals. Create one above." |
 | Research | `ResearchPanel.svelte` | Improvement-run table, v3 create form, structured criteria editor, read-only preflight with coverage/costs, detail, submit, comparison, explicit decision with confirmation, baseline table/detail, and invalidation list | "No improvement runs." |
 | Operations | `OperationsPanel.svelte` | Connection, product, API, health, image digest, active profile, token presence, retention days, last cleanup counts and error, and the run verification form | "Retention status is unavailable." |
@@ -166,5 +167,4 @@ gated route ([reference topologies](../config/2026-11-24/reference-topologies.md
 
 Bun is the client toolchain only. The built assets are static and served by the gateway; no Bun runtime exists in the image.
 ## 12. Out of scope
-
 No offline mode, no native shell, no local file access beyond upload, no charting library, and no client-side model value or check arithmetic.

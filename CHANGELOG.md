@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- The run Report tab draws a deterministic SVG equity/drawdown chart from the published series, with entry/exit trade markers that open the published bars and evidence. The chart has a keyboard path and an SVG export; the shell keeps the same series through `run equity` and `run trades`.
+
 - `completion bash|zsh|fish|powershell` prints a shell completion script generated from the command table. The browser command palette (`Ctrl+K`/`Cmd+K`) searches the same commands and recent records; raw JSON remains behind a closed disclosure.
 
 - `run export <run_id> --format markdown|csv` prints a report document from the published metrics; the browser report offers Markdown and CSV downloads. The run detail adds Run again prefill (dataset, config, optional frozen model artifact) and Compare to previous using `run.compare`.

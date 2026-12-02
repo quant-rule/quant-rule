@@ -39,7 +39,10 @@ A coupled run is the only evidence path. A stage is never a substitute for it.
 | 7 | `quantrule run cancel <run_id>` only while active | **Backtests** → Cancel | `cancelled`, or `run.conflict` after completion |
 
 A duplicate submission returns the existing run with `created: false`. Closing
-the shell or the browser does not stop the run. The browser run detail offers
+the shell or the browser does not stop the run. The browser Report tab draws a
+deterministic equity/drawdown chart from the published series; a trade marker
+opens its published entry/exit bars and evidence. The shell prints the same
+series through `run equity` and `run trades`. The browser run detail offers
 **Run again**, which prefills the dataset, config, and frozen model artifact,
 and **Compare to previous**, which uses `run.compare` against the previous
 succeeded run.
