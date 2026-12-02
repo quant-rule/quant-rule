@@ -12,6 +12,7 @@ use super::artifact_commands::{
     pack_create, pack_fetch, pack_freeze, pack_list, pack_retire, pack_show, pack_validate,
     run_lineage, signal_create, signal_fetch, signal_list, signal_show,
 };
+use super::completion::run_completion;
 use super::help::run_help;
 use super::overview_commands::overview;
 use super::research_commands::{
@@ -42,6 +43,7 @@ pub(crate) fn execute(
     // the operator from reading the command map.
     let result = match &command {
         Command::Help(topic) => run_help(topic, stdout),
+        Command::Completion { shell } => run_completion(shell, globals.json, stdout),
         Command::Quit => Ok(()),
         _ => match Session::new(&globals) {
             Ok(session) => run(&session, &globals, command, stdout),
@@ -395,7 +397,7 @@ fn run(
         Command::SignalFetch { signal_id, file } => {
             signal_fetch(&client, globals, stdout, &signal_id, &file)
         }
-        Command::Help(_) | Command::Quit => Ok(()),
+        Command::Completion { .. } | Command::Help(_) | Command::Quit => Ok(()),
     }
 }
 

@@ -4645,6 +4645,58 @@
       }
     },
     {
+      "id": "completion",
+      "name": "completion",
+      "usage": "completion <bash|zsh|fish|powershell>",
+      "summary": "Print a shell completion script generated from the command table.",
+      "output": "a completion script for the selected shell",
+      "notes": [
+        "The script lists every command and option from the same table as help.",
+        "The command palette is the browser equivalent; it is presentation only."
+      ],
+      "family": "Shell",
+      "options": [],
+      "positionals": [
+        {
+          "name": "shell",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "bash",
+            "zsh",
+            "fish",
+            "powershell"
+          ]
+        }
+      ],
+      "ops": [
+        {
+          "id": "completion",
+          "method": "LOCAL",
+          "path": "",
+          "query": [],
+          "body": [],
+          "local": [
+            "shell"
+          ],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "CompletionScript",
+      "view": "CompletionScript",
+      "actions": [],
+      "errors": [],
+      "browser": {
+        "section": "help",
+        "control": "Command palette",
+        "component": "CommandPalette.svelte",
+        "test_id": "command-palette"
+      }
+    },
+    {
       "id": "pack.create",
       "name": "pack create",
       "usage": "pack create <pack.json>",
@@ -11972,6 +12024,29 @@
           "values": [],
           "format": null,
           "item_view": "OverviewDataset",
+          "view": null
+        }
+      ]
+    },
+    "CompletionScript": {
+      "name": "CompletionScript",
+      "fields": [
+        {
+          "name": "shell",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "script",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
           "view": null
         }
       ]

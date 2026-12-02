@@ -1077,6 +1077,22 @@
     },
     {
       "browser": {
+        "component": "CommandPalette.svelte",
+        "control": "Command palette",
+        "section": "help",
+        "test_id": "command-palette"
+      },
+      "exceptions": [],
+      "name": "completion",
+      "options": [],
+      "output": "a completion script for the selected shell",
+      "routes": [
+        "local"
+      ],
+      "usage": "completion <bash|zsh|fish|powershell>"
+    },
+    {
+      "browser": {
         "component": "PacksPanel.svelte",
         "control": "Register pack file",
         "section": "packs",

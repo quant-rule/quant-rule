@@ -14,6 +14,56 @@ export { parseHash, type Route } from "./router";
 
 const initialHash = typeof window === "undefined" ? "" : window.location.hash;
 let current = $state<Route>(parseHash(initialHash));
+const RECENT_KEY = "quantrule.recent";
+const RECENT_LIMIT = 10;
+
+/** One recently opened record. */
+export interface RecentRecord {
+  section: Section;
+  id: string;
+}
+
+function readRecent(): RecentRecord[] {
+  if (typeof window === "undefined") {
+    return [];
+  }
+  try {
+    const raw = window.localStorage.getItem(RECENT_KEY);
+    if (raw === null) {
+      return [];
+    }
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+    return parsed.filter(
+      (item): item is RecentRecord =>
+        typeof item === "object" &&
+        item !== null &&
+        typeof (item as RecentRecord).section === "string" &&
+        typeof (item as RecentRecord).id === "string",
+    );
+  } catch {
+    return [];
+  }
+}
+
+function recordRecent(section: Section, id: string): void {
+  const next = [
+    { section, id },
+    ...readRecent().filter((item) => item.section !== section || item.id !== id),
+  ].slice(0, RECENT_LIMIT);
+  try {
+    window.localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {
+    // A private or full store simply loses the convenience list.
+  }
+}
+
+/** The recently opened records, newest first. */
+export function recentRecords(): RecentRecord[] {
+  return readRecent();
+}
 
 /** Read the current route. */
 export function route(): Route {
@@ -33,6 +83,9 @@ export function navigate(
 ): void {
   const suffix = query === undefined || query.toString() === "" ? "" : `?${query.toString()}`;
   const next = `#/${section}${id === undefined || id === "" ? "" : `/${encodeURIComponent(id)}`}${suffix}`;
+  if (id !== undefined && id !== "") {
+    recordRecent(section, id);
+  }
   if (window.location.hash === next) {
     current = parseHash(next);
     return;

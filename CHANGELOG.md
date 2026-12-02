@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `completion bash|zsh|fish|powershell` prints a shell completion script generated from the command table. The browser command palette (`Ctrl+K`/`Cmd+K`) searches the same commands and recent records; raw JSON remains behind a closed disclosure.
+
 - `run export <run_id> --format markdown|csv` prints a report document from the published metrics; the browser report offers Markdown and CSV downloads. The run detail adds Run again prefill (dataset, config, optional frozen model artifact) and Compare to previous using `run.compare`.
 
 - Numeric fields carry a contract `format` (`percent`, `currency`, `bps`, `R`, `duration`, `signed`) and `direction` metadata; one browser formatter renders the report, trades, equity, tables, and details. Backtest tables gain URL-backed filters, sorting, offset paging, column selection, and explicit bulk compare/archive.

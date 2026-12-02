@@ -82,6 +82,11 @@ impl HistoryKind {
 /// A parsed shell command.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum Command {
+    /// Print a shell completion script.
+    Completion {
+        /// `bash`, `zsh`, `fish`, or `powershell`.
+        shell: String,
+    },
     /// Read the trader overview.
     Overview,
     /// Read the gateway's health report.

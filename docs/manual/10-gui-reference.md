@@ -23,6 +23,13 @@ a defect.
 `overview` is the default landing screen. `help groups` prints the same grouping
 in the shell; every command remains reachable from its screen.
 
+## Command palette
+
+`Ctrl+K` or `Cmd+K` opens the palette. It searches the generated command table
+and the recent records; a selection navigates to the screen that owns the use
+case. `quantrule completion bash|zsh|fish|powershell` prints the equivalent
+command and option names for a shell. Raw JSON stays behind a closed disclosure.
+
 ## Number formats
 
 The contract names the presentation for numeric fields; one formatter renders
@@ -67,7 +74,8 @@ them in tables, details, the report, trades, and equity. Raw values stay in
 | Simulation | `SimulationRunsPanel.svelte` | Simulation rows, status/limit filters, create form, retry | `simulation-table`; `simulation-create`; `simulation-refresh`; `simulation-retry`; `simulation-empty` | Simulation status badge; research plane, never evidence | `simulation list`, `simulation create` |
 | Simulation run | `SimulationRunDetail.svelte` | Meta, windows, chart, marks with origin filter, oracle, stored check, decision | `simulation-run`; `sim-back`; `sim-status`; `sim-run-meta`; `sim-windows`; `sim-window-<n>`; `sim-mark`; `sim-marks`; `sim-oracle`; `sim-review`; `sim-check`; `sim-decision`; `sim-lock` | Status badge; locking notice after a decision; never evidence | `simulation show`, `simulation windows`, `simulation mark`, `simulation marks`, `simulation oracle`, `simulation check`, `simulation decide`, `simulation series`, `simulation unmark`, `simulation check show` |
 | History | `HistoryPanel.svelte` | Five kind tabs, archived filter, archive, typed-confirmation erase | `history-table`; `history-tab-<kind>`; `history-include-archived`; `history-archive`; `history-erase`; `history-confirm-input`; `history-confirm-erase` | Active or archived state; a protected record refuses erase | `history list`, `history archive`, `history erase` |
-| Help | `HelpPanel.svelte` | Every command with usage, options, output, and the screen that reaches it | `help-table`; open-by-id | `78 commands` badge; no evidence badge | `help` |
+| Help | `HelpPanel.svelte` | Every command with usage, options, output, and the screen that reaches it | `help-table`; open-by-id | `79 commands` badge; no evidence badge | `help` |
+| Command palette | `CommandPalette.svelte` | Search every command and the recent records; arrow keys and Enter | `command-palette`; `command-palette-open`; `command-palette-search`; `command-palette-item` | Presentation only; no local command execution | `completion` (shell script), and the screen that owns each command |
 
 ## Reference lookups
 

@@ -5,6 +5,7 @@
 //! no local database, and computes no measurement.
 
 mod artifact_commands;
+mod completion;
 mod dispatch;
 // The generated contract is wired in stages: this work item consumes the help
 // and parser tables; the route, response, and hash tables are consumed by the
