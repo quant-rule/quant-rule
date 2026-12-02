@@ -61,18 +61,18 @@ mod tests {
 
     #[test]
     fn a_version_report_names_every_contract() {
-        let version = VersionInfo::current("1.7.0", None);
+        let version = VersionInfo::current("1.8.0", None);
         let mut output = Vec::new();
         crate::output::version(&mut output, &version).expect("render");
         let text = String::from_utf8(output).expect("utf8");
-        assert!(text.contains("product: 1.7.0"));
+        assert!(text.contains("product: 1.8.0"));
         assert!(text.contains("api: quantrule.api/v1"));
         assert!(text.contains("contract api: quantrule.api/v1"));
     }
 
     #[test]
     fn a_version_report_refuses_a_contract_mismatch() {
-        let matching = VersionInfo::current("1.7.0", None);
+        let matching = VersionInfo::current("1.8.0", None);
         assert!(super::check_client_contract(&matching).is_ok());
         let stale = matching.with_client_contract("sha256:stale");
         let error = super::check_client_contract(&stale).expect_err("mismatch");

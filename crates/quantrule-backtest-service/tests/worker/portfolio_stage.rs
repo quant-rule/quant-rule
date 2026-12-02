@@ -226,6 +226,60 @@ async fn portfolio_record(
     record
 }
 
+/// Rewrite one portfolio field on an otherwise valid config bundle.
+fn with_portfolio(
+    mut config: ConfigBundle,
+    edit: impl FnOnce(&mut serde_json::Value),
+) -> ConfigBundle {
+    let mut portfolio: serde_json::Value =
+        serde_json::from_str(config.files.get("portfolio.json").expect("portfolio.json"))
+            .expect("portfolio JSON");
+    edit(&mut portfolio);
+    config
+        .files
+        .insert("portfolio.json".to_owned(), portfolio.to_string());
+    config
+}
+
+/// Decisions with an entry at bar 0 and exits at the named bars.
+fn decisions_with_exits(fixture: &Fixture, exits: &[usize]) -> Vec<u8> {
+    let mut text = String::new();
+    for bar in 0..250 {
+        let open_time = 1_704_067_200 + bar * 60;
+        let decision = if bar == 0 {
+            let intent = "{\"kind\":\"market_next_open\",\"entry\":{\"kind\":\"market_next_open\"},\"stop\":{\"kind\":\"atr_multiple\",\"multiple\":4.0},\"target\":{\"kind\":\"reward_to_risk\",\"multiple\":0.25},\"valid_until\":null,\"max_slippage_bps\":null}";
+            format!(
+                "{{\"schema\":\"quantrule.strategy-decision/v1\",\"timeframe_secs\":60,\"bar_index\":{bar},\"open_time\":{open_time},\"available_bar_index\":{bar},\"position_before\":\"flat\",\"position_after\":\"long\",\"decision\":\"enter\",\"side\":\"long\",\"reason\":\"entry\",\"intent\":{intent},\"atr14\":1.0,\"evidence\":[]}}\n"
+            )
+        } else if exits.contains(&bar) {
+            format!(
+                "{{\"schema\":\"quantrule.strategy-decision/v1\",\"timeframe_secs\":60,\"bar_index\":{bar},\"open_time\":{open_time},\"available_bar_index\":{bar},\"position_before\":\"long\",\"position_after\":\"flat\",\"decision\":\"exit\",\"side\":\"long\",\"reason\":\"event_condition\",\"intent\":{{\"kind\":\"exit\",\"reason\":\"event_condition\"}},\"atr14\":1.0,\"evidence\":[]}}\n"
+            )
+        } else {
+            format!(
+                "{{\"schema\":\"quantrule.strategy-decision/v1\",\"timeframe_secs\":60,\"bar_index\":{bar},\"open_time\":{open_time},\"available_bar_index\":{bar},\"position_before\":\"flat\",\"position_after\":\"flat\",\"decision\":\"hold\",\"side\":null,\"reason\":null,\"intent\":null,\"atr14\":1.0,\"evidence\":[]}}\n"
+            )
+        };
+        text.push_str(&decision);
+    }
+    let _ = fixture;
+    text.into_bytes()
+}
+
+fn fills(output: &quantrule_backtest_service::stage::StageOutput) -> Vec<Vec<String>> {
+    let csv = output
+        .files
+        .iter()
+        .find(|file| file.name == "execution/fills.csv")
+        .expect("fills.csv");
+    String::from_utf8_lossy(&csv.bytes)
+        .lines()
+        .skip(1)
+        .filter(|line| !line.is_empty())
+        .map(|line| line.split(',').map(str::to_owned).collect())
+        .collect()
+}
+
 fn executor(evidence: MemoryStageClient, fixture: &Fixture) -> PortfolioStageExecutor {
     PortfolioStageExecutor::new(
         Arc::new(evidence),
@@ -286,6 +340,26 @@ async fn the_portfolio_stage_publishes_execution_and_portfolio_bundles() {
     assert!(metrics["funding_paid"].as_f64().is_some());
     assert!(metrics["funding_received"].as_f64().is_some());
 
+    for name in ["execution/provenance.json", "portfolio/provenance.json"] {
+        let provenance = first
+            .files
+            .iter()
+            .find(|file| file.name == name)
+            .unwrap_or_else(|| panic!("missing {name}"));
+        let provenance: serde_json::Value =
+            serde_json::from_slice(&provenance.bytes).expect("provenance JSON");
+        assert_eq!(
+            provenance["config_id"].as_str(),
+            Some(config_hash.to_string().as_str()),
+            "{name} names another config"
+        );
+        assert_eq!(
+            provenance["data_version_digest"].as_str(),
+            Some(fixture.data_version.to_string().as_str()),
+            "{name} has no candle digest"
+        );
+    }
+
     let execution_summary = first
         .files
         .iter()
@@ -300,6 +374,313 @@ async fn the_portfolio_stage_publishes_execution_and_portfolio_bundles() {
         .await
         .expect("second portfolio stage");
     assert_eq!(first, second, "the portfolio stage is deterministic");
+}
+
+#[tokio::test]
+async fn the_portfolio_stage_applies_the_exposure_cap_and_records_it() {
+    let fixture = fixture().await;
+    let (evidence, upstream) = strategy_stage(&fixture, decisions(&fixture, "long", false)).await;
+    let config = with_portfolio(
+        config_bundle(&fixture, "cfg_exposure", b"exposure", true, false),
+        |portfolio| {
+            portfolio["sizing"] = serde_json::json!({"mode":"fixed_notional","notional":10_000.0,"quantity_step":0.0001});
+            portfolio["max_exposure"] = serde_json::json!(0.5);
+            portfolio["commission"] =
+                serde_json::json!({"rate":0.0,"base":"equity","per":"operation"});
+        },
+    );
+    let config_hash = config.config_hash.clone().expect("hash");
+    fixture.data.add_config(&profile(), config);
+    let record = portfolio_record(&upstream, "cfg_exposure", &config_hash).await;
+    let output = executor(evidence, &fixture)
+        .execute(&record)
+        .await
+        .expect("portfolio stage");
+
+    let rows = fills(&output);
+    assert!(!rows.is_empty(), "the stage must enter");
+    // fills.csv: fill_id,side,quantity,reference_price,price,slippage,fee,bar,time,reason
+    let price: f64 = rows[0][4].parse().expect("fill price");
+    let quantity: f64 = rows[0][2].parse().expect("fill quantity");
+    assert!(
+        price * quantity <= 0.5 * 10_000.0 + 1e-9,
+        "notional {} exceeds half the account",
+        price * quantity
+    );
+
+    let provenance = output
+        .files
+        .iter()
+        .find(|file| file.name == "execution/provenance.json")
+        .expect("execution provenance");
+    let provenance: serde_json::Value =
+        serde_json::from_slice(&provenance.bytes).expect("provenance JSON");
+    assert_eq!(provenance["execution"]["max_exposure"], 0.5);
+    assert_eq!(provenance["execution"]["policy_applied"], true);
+    assert_eq!(provenance["execution"]["min_holding_bars"], 0);
+}
+
+/// A temporary directory that removes itself.
+struct Scratch(std::path::PathBuf);
+
+impl Scratch {
+    fn new(label: &str) -> Self {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        Self(std::env::temp_dir().join(format!(
+            "quantrule-portfolio-parity-{label}-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        )))
+    }
+}
+
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+#[tokio::test]
+async fn the_stage_and_the_coupled_fold_use_the_same_entry_policy() {
+    use quantrule_app::service::AppService;
+    use quantrule_app::stages::backtest_from_model::BacktestFromModelRequest;
+
+    let fixture = fixture().await;
+    let config = with_portfolio(
+        config_bundle(&fixture, "cfg_parity", b"parity", true, false),
+        |portfolio| {
+            portfolio["sizing"] = serde_json::json!({
+                "mode":"fixed_notional","notional":10_000.0,"quantity_step":0.0001
+            });
+            portfolio["max_exposure"] = serde_json::json!(0.5);
+            portfolio["per_trade_risk"] = serde_json::json!(0.01);
+            portfolio["min_holding_bars"] = serde_json::json!(5);
+            portfolio["commission"] = serde_json::json!({
+                "rate":0.0,"base":"equity","per":"operation"
+            });
+        },
+    );
+    let mut strategy: serde_json::Value =
+        serde_json::from_str(config.files.get("strategy.json").expect("strategy.json"))
+            .expect("strategy JSON");
+    // The fixture model publishes event type 3/subtype 10/source 38 in the
+    // entering direction from bar 1, so this configuration actually trades.
+    strategy["entry"][0] = serde_json::json!({
+        "kind": "event",
+        "timeframe": "1m",
+        "event_type": 3,
+        "subtype": 10,
+        "source": 38,
+        "direction": 1,
+        "contrarian": false
+    });
+    let mut config = config;
+    config
+        .files
+        .insert("strategy.json".to_owned(), strategy.to_string());
+    let config_hash = config.config_hash.clone().expect("hash");
+    let config_hash_text = config_hash.to_string();
+    let data_version_text = fixture.data_version.to_string();
+    fixture.data.add_config(&profile(), config.clone());
+    let dataset = crate::support::csv();
+    let workspace = quantrule_backtest_service::backtest::Workspace::create(&config, &dataset)
+        .expect("the config workspace");
+    let scratch = Scratch::new("parity");
+    let model = scratch.0.join("model");
+    std::fs::create_dir_all(&model).expect("the model directory");
+    for artifact in &fixture.manifest.artifacts {
+        let bytes = fixture
+            .objects
+            .get(&format!("model/bundle/{}", artifact.name))
+            .await
+            .expect("the model artifact");
+        std::fs::write(model.join(&artifact.name), bytes).expect("the model artifact");
+    }
+    let coupled_out = scratch.0.join("coupled");
+    let coupled = AppService::run_backtest_from_model(&BacktestFromModelRequest {
+        config: &workspace.run_config(),
+        strategy: &workspace.strategy(),
+        model: &model,
+        out: Some(&coupled_out),
+        config_hash: Some(&config_hash_text),
+        data_version_digest: Some(&data_version_text),
+        model_reference: None,
+    })
+    .expect("the coupled fold");
+    let decisions = std::fs::read(coupled.root.join("strategy/decisions.ndjson"))
+        .expect("the coupled decisions");
+    let (evidence, upstream) = strategy_stage(&fixture, decisions).await;
+    let record = portfolio_record(&upstream, "cfg_parity", &config_hash).await;
+    let stage = executor(evidence, &fixture)
+        .execute(&record)
+        .await
+        .expect("the portfolio stage");
+
+    let read = |output: &quantrule_backtest_service::stage::StageOutput, name: &str| {
+        output
+            .files
+            .iter()
+            .find(|file| file.name == name)
+            .map(|file| file.bytes.clone())
+            .expect(name)
+    };
+    let coupled_fills =
+        std::fs::read(coupled.root.join("execution/fills.csv")).expect("coupled fills");
+    let stage_fills = read(&stage, "execution/fills.csv");
+    assert!(
+        String::from_utf8_lossy(&stage_fills).lines().count() > 1,
+        "the comparison exercised no fill"
+    );
+    assert_eq!(
+        coupled_fills, stage_fills,
+        "the stage and coupled execution fills differ"
+    );
+    let coupled_metrics =
+        std::fs::read(coupled.root.join("portfolio/metrics.json")).expect("coupled metrics");
+    let stage_metrics = read(&stage, "portfolio/metrics.json");
+    assert_eq!(
+        coupled_metrics, stage_metrics,
+        "the stage and coupled portfolio metrics differ"
+    );
+}
+
+#[tokio::test]
+async fn the_portfolio_stage_applies_the_per_trade_risk_cap() {
+    let fixture = fixture().await;
+    let (evidence, upstream) = strategy_stage(&fixture, decisions(&fixture, "long", false)).await;
+    let config = with_portfolio(
+        config_bundle(&fixture, "cfg_risk", b"risk", true, false),
+        |portfolio| {
+            portfolio["sizing"] = serde_json::json!({
+                "mode":"fixed_notional","notional":10_000.0,"quantity_step":0.0001
+            });
+            portfolio["per_trade_risk"] = serde_json::json!(0.01);
+            portfolio["commission"] = serde_json::json!({
+                "rate":0.0,"base":"equity","per":"operation"
+            });
+        },
+    );
+    let config_hash = config.config_hash.clone().expect("hash");
+    fixture.data.add_config(&profile(), config);
+    let record = portfolio_record(&upstream, "cfg_risk", &config_hash).await;
+    let output = executor(evidence, &fixture)
+        .execute(&record)
+        .await
+        .expect("portfolio stage");
+    let rows = fills(&output);
+    let quantity: f64 = rows[0][2].parse().expect("fill quantity");
+    // The entry's stop is 4 x ATR(1.0); a 1% risk budget caps it near 25 units.
+    assert!(
+        quantity <= 25.0 + 1e-9,
+        "the per-trade risk cap did not apply: {quantity}"
+    );
+}
+
+#[tokio::test]
+async fn the_portfolio_stage_waits_for_the_minimum_holding() {
+    let fixture = fixture().await;
+    let (evidence, upstream) =
+        strategy_stage(&fixture, decisions_with_exits(&fixture, &[1, 6])).await;
+    let config = with_portfolio(
+        config_bundle(&fixture, "cfg_hold", b"hold", true, false),
+        |portfolio| {
+            portfolio["commission"] =
+                serde_json::json!({"rate":0.0,"base":"equity","per":"operation"});
+            portfolio["min_holding_bars"] = serde_json::json!(5);
+        },
+    );
+    let config_hash = config.config_hash.clone().expect("hash");
+    fixture.data.add_config(&profile(), config);
+    let record = portfolio_record(&upstream, "cfg_hold", &config_hash).await;
+    let output = executor(evidence, &fixture)
+        .execute(&record)
+        .await
+        .expect("portfolio stage");
+
+    // The bar-1 exit is inside the five-bar window and becomes a hold; the
+    // bar-6 exit fills at the bar-7 open.
+    let trades = output
+        .files
+        .iter()
+        .find(|file| file.name == "portfolio/trades.csv")
+        .expect("trades.csv");
+    let trades = String::from_utf8_lossy(&trades.bytes);
+    assert_eq!(trades.lines().count(), 2, "one trade expected: {trades}");
+    let row: Vec<&str> = trades
+        .lines()
+        .nth(1)
+        .expect("trade row")
+        .split(',')
+        .collect();
+    assert_eq!(row[3], "1", "entry bar");
+    assert_eq!(row[6], "7", "exit bar");
+}
+
+#[tokio::test]
+async fn a_full_notional_entry_reserves_its_costs_and_does_not_exhaust() {
+    let fixture = fixture().await;
+    let (evidence, upstream) = strategy_stage(&fixture, decisions(&fixture, "long", false)).await;
+    let config = config_bundle(&fixture, "cfg_all_in", b"all-in", true, false);
+    let config_hash = config.config_hash.clone().expect("hash");
+    fixture.data.add_config(&profile(), config);
+    let record = portfolio_record(&upstream, "cfg_all_in", &config_hash).await;
+    let output = executor(evidence, &fixture)
+        .execute(&record)
+        .await
+        .expect("a full-notional entry must not exhaust the account");
+
+    let rows = fills(&output);
+    let price: f64 = rows[0][4].parse().expect("fill price");
+    let quantity: f64 = rows[0][2].parse().expect("fill quantity");
+    let notional = price * quantity;
+    assert!(
+        notional < 10_000.0,
+        "the entry reserved no room for its costs: {notional}"
+    );
+    let equity = output
+        .files
+        .iter()
+        .find(|file| file.name == "portfolio/equity.csv")
+        .expect("equity.csv");
+    let equity = String::from_utf8_lossy(&equity.bytes);
+    let row: Vec<&str> = equity
+        .lines()
+        .nth(1)
+        .expect("equity row")
+        .split(',')
+        .collect();
+    let cash: f64 = row[1].parse().expect("cash");
+    assert!(cash >= 0.0, "cash went negative: {cash}");
+}
+
+#[tokio::test]
+async fn a_below_one_step_sizing_rejection_keeps_its_code() {
+    let fixture = fixture().await;
+    let (evidence, upstream) = strategy_stage(&fixture, decisions(&fixture, "long", false)).await;
+    let config = with_portfolio(
+        config_bundle(&fixture, "cfg_step", b"step", true, false),
+        |portfolio| {
+            portfolio["sizing"] =
+                serde_json::json!({"mode":"fixed_notional","notional":0.001,"quantity_step":1.0});
+        },
+    );
+    let config_hash = config.config_hash.clone().expect("hash");
+    fixture.data.add_config(&profile(), config);
+    let record = portfolio_record(&upstream, "cfg_step", &config_hash).await;
+    let output = executor(evidence, &fixture)
+        .execute(&record)
+        .await
+        .expect("portfolio stage");
+    let rejections = output
+        .files
+        .iter()
+        .find(|file| file.name == "execution/rejections.csv")
+        .expect("rejections.csv");
+    let rejections = String::from_utf8_lossy(&rejections.bytes);
+    assert!(
+        rejections.contains("below_one_step"),
+        "the typed sizing reason is missing: {rejections}"
+    );
 }
 
 #[tokio::test]

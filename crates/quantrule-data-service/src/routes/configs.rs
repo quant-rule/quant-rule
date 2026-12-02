@@ -79,12 +79,21 @@ pub(super) async fn upload_config(
     Ok((StatusCode::CREATED, Json(record.summary())))
 }
 
-/// Scan the read-only mount into a profile's config rows.
+/// Scan the read-only mount into a profile's config rows once per process.
+///
+/// The mount does not change under a running service, so the first read for a
+/// profile scans and upserts every record, and later reads use the catalog.
+/// Holding the scan gate across the scan keeps two first requests from doing
+/// the same work. A failed scan does not mark the profile warm.
 async fn sync_configs(state: &DataState, profile: &ProfileId) -> Result<(), ApiFailure> {
     let store = state
         .configs
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no config catalog is configured"))?;
+    let mut scans = state.config_scans.lock().await;
+    if scans.is_warm(profile) {
+        return Ok(());
+    }
     let root = state.config_root.clone();
     let now = clock::now_utc().map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let records = tokio::task::spawn_blocking(move || scan(&root, &now))
@@ -104,6 +113,7 @@ async fn sync_configs(state: &DataState, profile: &ProfileId) -> Result<(), ApiF
             .await
             .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     }
+    scans.mark_warm(profile);
     Ok(())
 }
 

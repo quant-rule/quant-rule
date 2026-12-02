@@ -43,6 +43,8 @@ pub struct StrategyRunRequest<'a> {
     pub strategy: &'a Path,
     /// The output root; the model bundle's parent when `None`.
     pub out: Option<&'a Path>,
+    /// The content identity of the input candles, when the caller knows it.
+    pub data_version_digest: Option<&'a str>,
 }
 
 /// The written decisions bundle.
@@ -282,6 +284,7 @@ pub fn run(request: &StrategyRunRequest<'_>) -> Result<StrategyOutcome, Strategy
 
     let meta = StrategyArtifactMeta {
         data_version: &bundle.data_version,
+        data_version_digest: request.data_version_digest,
         model_config_id: &bundle.config_id,
         strategy_config_id: &config_id,
         period_from: bundle.period_from.as_deref(),
@@ -563,6 +566,7 @@ mod tests {
             model: &fixture(),
             strategy: &strategy,
             out: Some(&root),
+            data_version_digest: None,
         })
         .expect("the strategy runs");
         let records = decisions(&root);
@@ -588,6 +592,7 @@ mod tests {
             model: &fixture(),
             strategy: &strategy,
             out: Some(&root),
+            data_version_digest: None,
         });
         let Err(error) = result else {
             panic!("the stage cannot supply the excursion fields");

@@ -38,10 +38,14 @@ pub(super) fn safe_segments(name: &str) -> Result<Vec<&str>, RunError> {
         return Err(unsafe_name(name));
     }
     let segments: Vec<&str> = name.split('/').collect();
-    if segments
-        .iter()
-        .any(|segment| segment.is_empty() || *segment == "." || *segment == "..")
-    {
+    if segments.iter().any(|segment| {
+        segment.is_empty()
+            || *segment == "."
+            || *segment == ".."
+            // A Windows drive or alternate-data-stream prefix is absolute on
+            // that platform even though it has no leading slash.
+            || segment.contains(':')
+    }) {
         return Err(unsafe_name(name));
     }
     Ok(segments)
@@ -81,7 +85,17 @@ mod tests {
 
     #[test]
     fn a_traversal_artifact_path_is_refused() {
-        for name in ["../etc/passwd", "/etc/passwd", "a//b", "a/./b", "a\\b", ""] {
+        for name in [
+            "../etc/passwd",
+            "/etc/passwd",
+            "a//b",
+            "a/./b",
+            "a\\b",
+            "C:/Windows/system.ini",
+            "C:",
+            "file.txt:stream",
+            "",
+        ] {
             assert!(safe_segments(name).is_err(), "{name}");
         }
     }

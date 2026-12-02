@@ -206,25 +206,26 @@ pub(super) fn flow_divergences(
         (MFI_SOURCE_CODE, &extended.mfi, true),
         (AD_SOURCE_CODE, &extended.ad_line, false),
     ] {
-        let mut previous_high: Option<(f64, f64, usize, usize)> = None;
-        let mut previous_low: Option<(f64, f64, usize, usize)> = None;
+        let mut previous_high: Option<(f64, Option<f64>, usize, usize)> = None;
+        let mut previous_low: Option<(f64, Option<f64>, usize, usize)> = None;
         for pivot in readings.pivots.all_confirmed(PivotScale::Major) {
-            let Some(value) = series.get(pivot.occurred_at) else {
-                continue;
-            };
+            let value = series.get(pivot.occurred_at);
             let state = (pivot.price, value, pivot.occurred_at, pivot.available_at);
             let previous = match pivot.kind {
                 PivotKind::High => previous_high.replace(state),
                 PivotKind::Low => previous_low.replace(state),
             };
             let Some(previous) = previous else { continue };
+            let (Some(value), Some(previous_value)) = (value, previous.1) else {
+                continue;
+            };
             let (subtype, direction) = match pivot.kind {
-                PivotKind::Low if pivot.price < previous.0 && value > previous.1 => (1, 1),
-                PivotKind::High if pivot.price > previous.0 && value < previous.1 => (2, -1),
-                PivotKind::Low if hidden && pivot.price > previous.0 && value < previous.1 => {
+                PivotKind::Low if pivot.price < previous.0 && value > previous_value => (1, 1),
+                PivotKind::High if pivot.price > previous.0 && value < previous_value => (2, -1),
+                PivotKind::Low if hidden && pivot.price > previous.0 && value < previous_value => {
                     (3, 1)
                 }
-                PivotKind::High if hidden && pivot.price < previous.0 && value > previous.1 => {
+                PivotKind::High if hidden && pivot.price < previous.0 && value > previous_value => {
                     (4, -1)
                 }
                 _ => continue,

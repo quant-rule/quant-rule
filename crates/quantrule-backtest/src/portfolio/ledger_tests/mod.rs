@@ -14,7 +14,7 @@ use super::config::{
     CommissionBase, CommissionConfig, CommissionPer, Currency, DrawdownAction, FundingConfig,
     FundingInterval, MarkToMarket, MaxDrawdownConfig, PortfolioConfig,
 };
-use super::ledger::{PortfolioLedger, PortfolioLedgerError};
+use super::ledger::{CashMovement, PortfolioLedger, PortfolioLedgerError};
 use super::sizing::{SizingMode, SizingRejection};
 
 const TRADES: &str = include_str!("../../../tests/fixtures/portfolio_trades_golden.csv");

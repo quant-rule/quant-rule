@@ -40,7 +40,13 @@ pub fn model_bundle_from(
     out: &Path,
     model_run: &ModelRun,
 ) -> Result<BundleOutput, ModelBundleError> {
-    let ladder = pipeline::ladder_secs_for(&config.data.available_timeframes);
+    // A run may narrow the model to `model_timeframes`; the bundle then describes
+    // exactly the frames the model computed. Using the data ladder here would
+    // publish absent `bars: 0` frames and contradict the model run and manifest.
+    let ladder: Vec<u64> = match &config.model_ladder {
+        Some(ladder) => pipeline::ladder_secs_for(ladder),
+        None => pipeline::ladder_secs_for(&config.data.available_timeframes),
+    };
     model_bundle_with(config, out, model_run, &ladder, &config.model, None)
 }
 

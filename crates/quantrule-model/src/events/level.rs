@@ -544,6 +544,70 @@ mod tests {
     }
 
     #[test]
+    fn a_test_is_a_bar_range_intersection_not_a_close_distance() {
+        // The bar trades through the level but closes five ATR-fractions away.
+        // The registry formula measures the bar range: low <= level + band and
+        // high >= level - band, so this is a test. A formula that measured
+        // abs(close - level) would publish nothing.
+        let candles = candles_from(&[(100.5, 99.5, 100.0), (106.0, 98.0, 105.0)]);
+        let readings = readings_with(
+            &candles,
+            |_| Some(100.0),
+            |_| None,
+            |_| None,
+            |_| Some(10.0),
+        );
+        let events = LevelEventSeries::compute(&candles, &readings, &config());
+        let event = event_for(&events, 1, EMA20_REFERENCE_CODE).expect("a test event");
+        assert_eq!(event.event_subtype_code, LevelSubtype::Test.code());
+        assert_eq!(event.direction_code, 1);
+    }
+
+    #[test]
+    fn a_cross_compares_the_previous_close_with_the_current_level() {
+        // The level moves from 100 to 99 while the previous close is 100 and the
+        // current close is 99.5. The implemented predicate uses the current
+        // level, so there is no cross. Comparing the previous close with the
+        // previous level would emit one.
+        let candles = candles_from(&[(100.5, 99.5, 100.0), (99.6, 99.4, 99.5)]);
+        let readings = readings_with(
+            &candles,
+            |bar| (bar == 0).then_some(100.0).or((bar == 1).then_some(99.0)),
+            |_| None,
+            |_| None,
+            |_| Some(0.1),
+        );
+        let events = LevelEventSeries::compute(&candles, &readings, &config());
+        assert!(
+            event_for(&events, 1, EMA20_REFERENCE_CODE).is_none(),
+            "a cross was emitted without a previous-close crossing"
+        );
+    }
+
+    #[test]
+    fn a_break_requires_the_previous_close_to_cross_the_level() {
+        // Two closes are beyond the level, but the previous close was already
+        // beyond it. The implemented break predicate requires a cross and then
+        // the current close beyond the break distance; a two-bar-beyond formula
+        // would emit a break here.
+        let candles = candles_from(&[(101.5, 100.5, 101.0), (102.5, 101.5, 102.0)]);
+        let readings = readings_with(&candles, |_| Some(100.0), |_| None, |_| None, |_| Some(1.0));
+        let settings = LevelEventSettings {
+            break_atr: 0.5,
+            ..LevelEventSettings::DEFAULT
+        };
+        let config = LevelEventConfig::with_settings(
+            NonZeroU64::new(300).expect("a non-zero timeframe"),
+            settings,
+        );
+        let events = LevelEventSeries::compute(&candles, &readings, &config);
+        assert!(
+            event_for(&events, 1, EMA20_REFERENCE_CODE).is_none(),
+            "a break was emitted without a previous-close crossing"
+        );
+    }
+
+    #[test]
     fn disabling_ema_references_suppresses_ema_events() {
         let candles = monotonic_candles();
         let mut readings = flat_readings(&candles, Some(100.0), Some(10.0));

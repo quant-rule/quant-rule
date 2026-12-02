@@ -188,4 +188,28 @@ mod tests {
         assert!(text.contains("positive_half_years: none"), "{text}");
         assert!(text.contains("control_mode: \"event\""), "{text}");
     }
+
+    #[test]
+    fn every_public_check_verdict_prints_exactly() {
+        let fixture: Value = serde_json::from_str(include_str!(
+            "../../../../tests/fixtures/client-parity/simulation-check.json"
+        ))
+        .expect("the shared verdict fixture is JSON");
+        let payloads = fixture["payloads"].as_array().expect("payloads");
+        assert_eq!(payloads.len(), 3);
+        for payload in payloads {
+            let mut out = Vec::new();
+            simulation_check(&mut out, payload).expect("render");
+            let text = String::from_utf8(out).expect("utf8");
+            let verdict = payload["verdict"].as_str().expect("verdict");
+            assert!(
+                text.starts_with(&format!("check: {verdict}\n")),
+                "{verdict} was not printed exactly: {text}"
+            );
+            assert!(
+                text.lines().any(|line| line.starts_with("side ")),
+                "a side verdict is missing: {text}"
+            );
+        }
+    }
 }

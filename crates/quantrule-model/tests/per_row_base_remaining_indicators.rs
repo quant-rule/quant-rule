@@ -192,6 +192,29 @@ fn dmi_row_contract() {
 }
 
 #[test]
+fn dmi_availability_starts_at_period_plus_one() {
+    let candles = load_candles();
+    let period = ReadingsConfig::DEFAULT.adx;
+    let series = adx(&candles);
+    assert!(
+        series.di_plus.get(period - 1).is_none(),
+        "+DI must be null on the period bar"
+    );
+    assert!(
+        series.di_minus.get(period - 1).is_none(),
+        "-DI must be null on the period bar"
+    );
+    assert!(
+        series.di_plus.get(period).is_some(),
+        "+DI must publish on the period+1 bar"
+    );
+    assert!(
+        series.di_minus.get(period).is_some(),
+        "-DI must publish on the period+1 bar"
+    );
+}
+
+#[test]
 #[ignore = "regenerates the base flow fixture deliberately"]
 fn regenerate_base_flow_fixture() {
     let candles = load_candles();

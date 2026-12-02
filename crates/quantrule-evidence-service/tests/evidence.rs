@@ -15,7 +15,7 @@ use quantrule_evidence_service::runs::{
     CancelOutcome, ClaimOutcome, MemoryRuns, NewRun, RunArchiveOutcome, RunDatasetReference,
     RunEraseOutcome, RunRecord, RunStageCitation, RunStore, RunStoreError, SubmitOutcome, derive,
 };
-use quantrule_runtime::adapters::{BoxFuture, ObjectStore};
+use quantrule_runtime::adapters::{Backend, BoxFuture, ObjectStore, StoreError};
 
 fn profile(name: &str) -> ProfileId {
     ProfileId::parse(name).expect("profile")
@@ -221,6 +221,54 @@ impl RunStore for CompleteFails {
     }
 }
 
+/// An object store whose next read fails, as a transient network error.
+#[derive(Clone)]
+struct StoreFailsOnce {
+    inner: common::MemoryObjects,
+    fail_next: Arc<Mutex<bool>>,
+}
+
+impl ObjectStore for StoreFailsOnce {
+    fn backend(&self) -> Backend {
+        Backend::Filesystem
+    }
+
+    fn put(&self, key: &str, bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>> {
+        self.inner.put(key, bytes)
+    }
+
+    fn get(&self, key: &str) -> BoxFuture<Result<Vec<u8>, StoreError>> {
+        let inner = self.inner.clone();
+        let key = key.to_owned();
+        let fail_next = Arc::clone(&self.fail_next);
+        Box::pin(async move {
+            let fail = {
+                let mut fail = fail_next
+                    .lock()
+                    .map_err(|_| StoreError("the fail flag is poisoned".to_owned()))?;
+                if *fail {
+                    *fail = false;
+                    true
+                } else {
+                    false
+                }
+            };
+            if fail {
+                return Err(StoreError("the object store timed out".to_owned()));
+            }
+            inner.get(&key).await
+        })
+    }
+
+    fn exists(&self, key: &str) -> BoxFuture<Result<bool, StoreError>> {
+        self.inner.exists(key)
+    }
+
+    fn delete(&self, key: &str) -> BoxFuture<Result<(), StoreError>> {
+        self.inner.delete(key)
+    }
+}
+
 struct Fixture {
     runs: MemoryRuns,
     objects: common::MemoryObjects,
@@ -415,6 +463,44 @@ async fn a_finalize_crash_leaves_the_run_running() {
     // Restart: the manifest and blobs are complete, so a second pass finishes.
     assert_eq!(
         fixture.finalize().await.expect("restart"),
+        FinalizeOutcome::Succeeded
+    );
+    assert_eq!(fixture.record().await.status, RunState::Succeeded);
+}
+
+#[tokio::test]
+async fn a_transient_store_failure_keeps_the_run_running_and_retries() {
+    let fixture = fixture("store-once").await;
+    let results = fixture.put("results.json", b"{\"profit\":1}").await;
+    fixture
+        .publish(std::slice::from_ref(&results), None, computed_stages())
+        .await;
+    let services = EvidenceServices {
+        runs: Arc::new(fixture.runs.clone()),
+        objects: Arc::new(StoreFailsOnce {
+            inner: fixture.objects.clone(),
+            fail_next: Arc::new(Mutex::new(true)),
+        }),
+    };
+    let error = finalize(fixture.run_id.clone(), &services, fixture.leader_term)
+        .await
+        .expect_err("the transient store error must surface");
+    assert!(matches!(error, EvidenceError::Store(_)), "{error:?}");
+
+    let record = fixture.record().await;
+    assert_eq!(record.status, RunState::Running);
+    assert_eq!(record.error, None);
+    assert_eq!(record.artifacts.len(), 1);
+    let evidence_stage = record
+        .stages
+        .iter()
+        .find(|stage| stage.name == StageName::Evidence)
+        .expect("evidence stage");
+    assert_eq!(evidence_stage.state, StageStatus::Pending);
+
+    // The retry reads the same manifest and finishes the run.
+    assert_eq!(
+        fixture.finalize().await.expect("retry"),
         FinalizeOutcome::Succeeded
     );
     assert_eq!(fixture.record().await.status, RunState::Succeeded);

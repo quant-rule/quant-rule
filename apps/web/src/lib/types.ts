@@ -392,6 +392,9 @@ export interface InspectEvent {
   available_bar?: number;
   bar?: number;
   direction?: number;
+  reference_code?: number | null;
+  primary_value?: number | null;
+  reference_value?: number | null;
   [key: string]: unknown;
 }
 

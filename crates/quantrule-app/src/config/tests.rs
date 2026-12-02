@@ -259,6 +259,23 @@ fn portfolio_matches_the_contract() {
 }
 
 #[test]
+fn portfolio_reads_the_optional_policy_fields() {
+    let mut value = portfolio_object();
+    value["max_exposure"] = json!(0.5);
+    value["per_trade_risk"] = json!(0.01);
+    value["min_holding_bars"] = json!(5);
+    let config = portfolio::parse(&value, "portfolio.json").expect("the policy fields load");
+    assert_eq!(config.max_exposure, 0.5);
+    assert_eq!(config.per_trade_risk, 0.01);
+    assert_eq!(config.min_holding_bars, 5);
+
+    let default = portfolio::parse(&portfolio_object(), "portfolio.json").expect("defaults");
+    assert_eq!(default.max_exposure, 1.0);
+    assert_eq!(default.per_trade_risk, 1.0);
+    assert_eq!(default.min_holding_bars, 0);
+}
+
+#[test]
 fn portfolio_rejects_the_removed_allow_short_field() {
     let mut value = portfolio_object();
     value["allow_short"] = json!(true);

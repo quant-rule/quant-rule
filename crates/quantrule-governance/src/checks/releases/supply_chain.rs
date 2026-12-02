@@ -26,6 +26,7 @@ pub(super) fn check_supply_chain(
             root,
             "missing '- Image:' line for a release at or after v1.5.10",
         )),
+        Some(value) if value == "pending" && !final_note => {}
         Some(value) if !value.contains('/') || !(value.contains(':') || value.contains('@')) => {
             diagnostics.push(Diagnostic::path(
                 "releases",
@@ -44,6 +45,7 @@ pub(super) fn check_supply_chain(
             root,
             "missing '- Image digest: sha256:<64 lowercase hex>' line",
         )),
+        Some(value) if value == "pending" && !final_note => {}
         Some(value) if !is_digest(value) => diagnostics.push(Diagnostic::path(
             "releases",
             path,

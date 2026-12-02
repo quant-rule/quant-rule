@@ -51,7 +51,7 @@ The remaining workflows keep their stages and gates.
 | [`backtest.md`](backtest.md) | What did the frozen full configuration do, and can it be reproduced? | Execution evidence | Current | Yes |
 | [`end-to-end-verification.md`](end-to-end-verification.md) | Does a clean deployment reproduce a verified digest? | Operations verification | Current | Yes |
 | [`improvement-workflow.md`](improvement-workflow.md) | Does a change improve the trading system? | Quant spine | Current | Yes; no tiered run yet |
-| [`run-contract.md`](run-contract.md) | What makes a run valid evidence? | Quant record | Current | Yes; v2 current |
+| [`run-contract.md`](run-contract.md) | What makes a run valid evidence? | Quant record | Current | Yes; v3 current |
 | [`research-swarm.md`](research-swarm.md) | How do pre-registered cells run concurrently? | Quant execution | Current | Yes; no active campaign |
 | [`model-research.md`](model-research.md) | Which model measurement deserves promotion? | Quant tier | Current | Yes |
 | [`model-change.md`](model-change.md) | How is an indicator or event implemented and registered? | Quant implementation | Current | Yes |

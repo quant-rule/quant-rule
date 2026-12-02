@@ -1,4 +1,4 @@
-//! Stage artifact contracts shared by the shell and the desktop.
+//! Stage artifact contracts shared by the service adapters.
 //!
 //! This module owns the provenance reader and the common artifact error. Stage
 //! readers consume it instead of reimplementing the schema checks. The model

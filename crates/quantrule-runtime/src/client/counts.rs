@@ -3,11 +3,12 @@
 //! The gateway summarises a profile with counts read from the service that
 //! owns the records. The dataset count is already on [`DataClient`]; this module
 //! adds the run count from evidence and the simulation count from simulation.
-//! Each service exposes its records only through its list route, so a count is
-//! the first page of that list: at most [`COUNT_PAGE`] records, the largest page
-//! the run and simulation routes accept. A profile with more records reports the
-//! page, not an invented total; an exact count needs a dedicated route the
-//! services do not expose yet.
+//!
+//! The run and simulation list routes have no exact-count route, so a count is
+//! one list page at [`COUNT_PAGE`] rows. A full page cannot prove an exact total,
+//! and a missing route cannot prove zero: both are returned as typed errors
+//! rather than a fabricated count. The read uses the audited retry path because
+//! it is an idempotent GET.
 //!
 //! [`DataClient`]: crate::client::DataClient
 
@@ -16,9 +17,7 @@ use std::collections::BTreeMap;
 use quantrule_api::{PROFILE_HEADER, ProfileId, RunSummary, SimulationSummary};
 
 use crate::adapters::BoxFuture;
-use crate::client::{
-    ClientError, HttpServiceClient, Service, ServiceClient, ServiceRequest, upstream_message,
-};
+use crate::client::{ClientError, HttpServiceClient, Service, ServiceRequest, upstream_message};
 
 /// The largest page a run or simulation list route returns.
 pub const COUNT_PAGE: usize = 200;
@@ -38,8 +37,9 @@ pub trait SimulationCounter: Send + Sync {
 /// Read one list page and report how many rows it held.
 ///
 /// The profile is always the one the gateway validated; the service scopes the
-/// list. A 404 means the profile holds no visible record, which is zero rather
-/// than a failure: the gateway and the service can race a profile deletion.
+/// list. A full page means the count is truncated, and a missing route means the
+/// service cannot answer. Neither is reported as a smaller number: a silent cap
+/// or a silent zero makes the profile summary lie about its records.
 async fn page_count<T>(
     client: &HttpServiceClient,
     service: Service,
@@ -49,8 +49,8 @@ async fn page_count<T>(
 where
     T: serde::de::DeserializeOwned,
 {
-    let request = ServiceRequest::get(path).with_header(PROFILE_HEADER, profile.as_str());
-    let response = <HttpServiceClient as ServiceClient>::send(client, service, request).await?;
+    let request = ServiceRequest::get(path.clone()).with_header(PROFILE_HEADER, profile.as_str());
+    let response = client.send_retryable(service, request).await?;
     match response.status {
         200 => {
             let rows: Vec<T> = serde_json::from_slice(&response.body).map_err(|error| {
@@ -59,9 +59,23 @@ where
                     message: error.to_string(),
                 }
             })?;
+            if rows.len() >= COUNT_PAGE {
+                return Err(ClientError::InvalidResponse {
+                    service,
+                    message: format!(
+                        "the profile count is truncated at {COUNT_PAGE} rows; the list route exposes no exact count"
+                    ),
+                });
+            }
             Ok(rows.len() as u64)
         }
-        404 => Ok(0),
+        404 => Err(ClientError::Status {
+            service,
+            status: 404,
+            message: format!(
+                "the profile count route {path} is absent; a missing route is not a zero count"
+            ),
+        }),
         status => Err(ClientError::Status {
             service,
             status,
@@ -278,5 +292,126 @@ mod tests {
             RunCounter::run_count(&counts, beta).await.expect("empty"),
             0
         );
+    }
+
+    #[derive(Clone)]
+    struct Reply {
+        rows: usize,
+        status: u16,
+        fail_first: bool,
+        hits: Arc<std::sync::atomic::AtomicUsize>,
+    }
+
+    impl Reply {
+        fn new(rows: usize, status: u16) -> Self {
+            Self {
+                rows,
+                status,
+                fail_first: false,
+                hits: Arc::new(std::sync::atomic::AtomicUsize::new(0)),
+            }
+        }
+    }
+
+    async fn reply_runs(
+        State(reply): State<Reply>,
+        _headers: axum::http::HeaderMap,
+    ) -> axum::response::Response {
+        use axum::response::IntoResponse;
+
+        let hit = reply.hits.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        if reply.fail_first && hit == 0 {
+            return axum::http::StatusCode::SERVICE_UNAVAILABLE.into_response();
+        }
+        let status = axum::http::StatusCode::from_u16(reply.status).expect("a test status");
+        if status != axum::http::StatusCode::OK {
+            return status.into_response();
+        }
+        let row = serde_json::json!({
+            "run_id": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "status": "queued",
+            "config_id": "cfg",
+            "data_version": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "submitted_at": "2026-11-15T00:00:00Z",
+        });
+        let rows: Vec<_> = (0..reply.rows).map(|_| row.clone()).collect();
+        axum::Json(rows).into_response()
+    }
+
+    async fn start_reply(reply: Reply) -> (std::net::SocketAddr, tokio::task::JoinHandle<()>) {
+        let app = Router::new()
+            .route("/runs", get(reply_runs))
+            .with_state(reply);
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("listener");
+        let address = listener.local_addr().expect("address");
+        let handle = tokio::spawn(async move {
+            axum::serve(listener, app).await.expect("upstream");
+        });
+        (address, handle)
+    }
+
+    #[tokio::test]
+    async fn a_full_page_is_reported_as_truncated_not_capped() {
+        let (address, handle) = start_reply(Reply::new(COUNT_PAGE, 200)).await;
+        let evidence = HttpServiceClient::new(Service::Evidence, &format!("http://{address}"))
+            .expect("evidence client");
+        let profile = ProfileId::parse("alpha").expect("profile");
+        let error = RunCounter::run_count(&evidence, profile)
+            .await
+            .expect_err("a full page cannot be an exact count");
+        match error {
+            ClientError::InvalidResponse { message, .. } => {
+                assert!(message.contains("truncated"), "{message}");
+                assert!(message.contains(&COUNT_PAGE.to_string()), "{message}");
+            }
+            other => panic!("unexpected error: {other:?}"),
+        }
+        handle.abort();
+    }
+
+    #[tokio::test]
+    async fn a_missing_count_route_fails_visibly() {
+        let (address, handle) = start_reply(Reply::new(0, 404)).await;
+        let evidence = HttpServiceClient::new(Service::Evidence, &format!("http://{address}"))
+            .expect("evidence client");
+        let profile = ProfileId::parse("alpha").expect("profile");
+        let error = RunCounter::run_count(&evidence, profile)
+            .await
+            .expect_err("404 is not zero");
+        match error {
+            ClientError::Status {
+                status: 404,
+                message,
+                ..
+            } => assert!(message.contains("not a zero count"), "{message}"),
+            other => panic!("unexpected error: {other:?}"),
+        }
+        handle.abort();
+    }
+
+    #[tokio::test]
+    async fn a_transient_count_failure_is_retried() {
+        let reply = Reply {
+            fail_first: true,
+            ..Reply::new(1, 200)
+        };
+        let hits = Arc::clone(&reply.hits);
+        let (address, handle) = start_reply(reply).await;
+        let metrics = crate::metrics::Metrics::new("gateway", "1.8.0", None);
+        let (_, shutdown) = crate::shutdown::Shutdown::channel();
+        let evidence = HttpServiceClient::new(Service::Evidence, &format!("http://{address}"))
+            .expect("evidence client")
+            .with_retry(metrics, shutdown);
+        let profile = ProfileId::parse("alpha").expect("profile");
+        assert_eq!(
+            RunCounter::run_count(&evidence, profile)
+                .await
+                .expect("the second attempt answers"),
+            1
+        );
+        assert_eq!(hits.load(std::sync::atomic::Ordering::SeqCst), 2);
+        handle.abort();
     }
 }

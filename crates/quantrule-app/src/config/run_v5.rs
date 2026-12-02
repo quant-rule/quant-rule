@@ -11,8 +11,8 @@
 //! materializes the pipeline's strategy and engine configurations from the
 //! validated payloads. The resolved payloads are retained in [`RunV5`] so a
 //! later stage can use the full policy instead of a lossy projection. The
-//! persistent registry, signal computation and strategy service are later work
-//! items.
+//! persistent pack registry, signal computation, and strategy service are
+//! implemented in the data and strategy services.
 
 use quantrule_backtest::portfolio::{
     Currency, MarkToMarket, PortfolioConfig, PortfolioConfigError,

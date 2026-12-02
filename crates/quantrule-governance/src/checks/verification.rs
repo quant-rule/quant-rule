@@ -28,7 +28,14 @@ const CLASSES: [&str; 11] = [
     "emitter",
 ];
 const SCOPES: [&str; 4] = ["row", "family", "tool", "n/a"];
-const REQUIRED: [&str; 4] = ["causality", "determinism", "golden", "edge"];
+const REQUIRED: [&str; 6] = [
+    "causality",
+    "determinism",
+    "golden",
+    "edge",
+    "availability",
+    "math",
+];
 
 /// Check the verification manifest against the active registry and Rust tests.
 #[must_use]
@@ -303,6 +310,49 @@ mod tests {
         .expect("fixture");
         let diagnostics = check(&root);
         assert!(diagnostics.iter().any(|d| d.message.contains("schema")));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn an_indicator_without_availability_or_math_evidence_is_reported() {
+        let root =
+            std::env::temp_dir().join(format!("qr-verification-required-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/registry")).expect("tree");
+        fs::write(
+            root.join("docs/registry/indicators.json"),
+            r#"{"indicators":[{"id":"ema","status":"active"}],"events":[]}"#,
+        )
+        .expect("registry fixture");
+        fs::write(
+            root.join("docs/registry/verification.json"),
+            r#"{
+                "schema": "quantrule.verification/v1",
+                "indicators": [{
+                    "id": "ema",
+                    "kind": "indicator",
+                    "evidence": {
+                        "availability": {"scope": "n/a", "tests": []},
+                        "math": {"scope": "n/a", "tests": []}
+                    }
+                }],
+                "events": []
+            }"#,
+        )
+        .expect("manifest fixture");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("availability") && d.message.contains("cannot be n/a")),
+            "{diagnostics:?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("math") && d.message.contains("cannot be n/a")),
+            "{diagnostics:?}"
+        );
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }

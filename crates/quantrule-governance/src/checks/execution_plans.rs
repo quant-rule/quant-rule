@@ -195,6 +195,11 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             ));
             continue;
         }
+        let attribution_exception = text.contains("Attribution correction");
+        let plan_date = line_value(&text, "- Date:")
+            .and_then(|value| value.split_whitespace().next())
+            .unwrap_or("");
+        let enforce_attribution = plan_date >= "2026-12-02";
         let mut ids = BTreeSet::new();
         for row in rows.iter().skip(1) {
             let cells = row_cells(row);
@@ -270,6 +275,21 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                         }
                     ),
                 ));
+            }
+            if plan_status.as_deref() == Some("Verified")
+                && !attribution_exception
+                && enforce_attribution
+            {
+                for (index, label) in [(7, "Reviewer"), (8, "Date")] {
+                    if cells.get(index).is_none_or(String::is_empty) {
+                        diagnostics.push(Diagnostic::path(
+                            "execution-plans",
+                            &path,
+                            root,
+                            format!("Verified plan row {row_id} has an empty {label}"),
+                        ));
+                    }
+                }
             }
         }
     }

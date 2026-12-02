@@ -119,6 +119,9 @@ pub enum ErrorCode {
     /// The bearer token is absent or does not match the configured one.
     #[serde(rename = "auth.unauthorized")]
     Unauthorized,
+    /// The path is not a route this surface serves.
+    #[serde(rename = "route.not_found")]
+    RouteNotFound,
     /// Anything not classified above.
     #[serde(rename = "internal")]
     Internal,
@@ -165,6 +168,7 @@ impl ErrorCode {
             Self::HistoryProtected => "history.protected",
             Self::HistoryState => "history.state",
             Self::Unauthorized => "auth.unauthorized",
+            Self::RouteNotFound => "route.not_found",
             Self::Internal => "internal",
         }
     }
@@ -197,7 +201,8 @@ impl ErrorCode {
             | Self::StageNotFound
             | Self::ResearchNotFound
             | Self::SimulationNotFound
-            | Self::SimulationCheckAbsent => 404,
+            | Self::SimulationCheckAbsent
+            | Self::RouteNotFound => 404,
             Self::RunConflict
             | Self::StageConflict
             | Self::ResearchConflict
@@ -265,44 +270,93 @@ impl ErrorEnvelope {
 mod tests {
     use super::*;
 
-    const ALL: [ErrorCode; 36] = [
-        ErrorCode::ProfileNotFound,
-        ErrorCode::ProfileInvalid,
-        ErrorCode::HypothesisNotFound,
-        ErrorCode::HypothesisInvalid,
-        ErrorCode::DatasetNotFound,
-        ErrorCode::DatasetInvalid,
-        ErrorCode::ConfigInvalid,
-        ErrorCode::PackNotFound,
-        ErrorCode::PackInvalid,
-        ErrorCode::PackConflict,
-        ErrorCode::ArtifactNotFound,
-        ErrorCode::ArtifactInvalid,
-        ErrorCode::ArtifactConflict,
-        ErrorCode::SignalInvalid,
-        ErrorCode::RunNotFound,
-        ErrorCode::LineageNotFound,
-        ErrorCode::RunInvalid,
-        ErrorCode::RunConflict,
-        ErrorCode::StageNotFound,
-        ErrorCode::StageInvalid,
-        ErrorCode::StageConflict,
-        ErrorCode::ResearchNotFound,
-        ErrorCode::ResearchInvalid,
-        ErrorCode::ResearchConflict,
-        ErrorCode::UploadTooLarge,
-        ErrorCode::QueueUnavailable,
-        ErrorCode::ServiceUnavailable,
-        ErrorCode::SimulationNotFound,
-        ErrorCode::SimulationMarkInvalid,
-        ErrorCode::SimulationCheckIncomplete,
-        ErrorCode::SimulationCheckAbsent,
-        ErrorCode::SimulationLocked,
-        ErrorCode::HistoryProtected,
-        ErrorCode::HistoryState,
-        ErrorCode::Unauthorized,
-        ErrorCode::Internal,
-    ];
+    /// The one list every completeness check is generated from.
+    ///
+    /// `code_fixture!` turns it into `ALL`; `code_names!` turns it into an
+    /// exhaustive `match`, so a new enum variant that is not added here does
+    /// not compile instead of passing the fixture check silently.
+    macro_rules! every_error_code {
+        ($action:ident) => {
+            $action! {
+                ProfileNotFound,
+                ProfileInvalid,
+                DatasetNotFound,
+                DatasetInvalid,
+                ConfigInvalid,
+                PackNotFound,
+                PackInvalid,
+                PackConflict,
+                ArtifactNotFound,
+                ArtifactInvalid,
+                ArtifactConflict,
+                SignalInvalid,
+                HypothesisNotFound,
+                HypothesisInvalid,
+                RunNotFound,
+                LineageNotFound,
+                RunInvalid,
+                RunModelArtifactInvalid,
+                RunConflict,
+                StageNotFound,
+                StageInvalid,
+                StageConflict,
+                ResearchNotFound,
+                ResearchInvalid,
+                ResearchConflict,
+                UploadTooLarge,
+                QueueUnavailable,
+                ServiceUnavailable,
+                SimulationNotFound,
+                SimulationMarkInvalid,
+                SimulationCheckIncomplete,
+                SimulationCheckAbsent,
+                SimulationLocked,
+                HistoryProtected,
+                HistoryState,
+                Unauthorized,
+                RouteNotFound,
+                Internal,
+            }
+        };
+    }
+
+    macro_rules! code_fixture {
+        ($($variant:ident),+ $(,)?) => {
+            const ALL: [ErrorCode; <[()]>::len(&[$(code_fixture!(@unit $variant)),+])] =
+                [$(ErrorCode::$variant),+];
+        };
+        (@unit $variant:ident) => {
+            ()
+        };
+    }
+
+    macro_rules! code_names {
+        ($($variant:ident),+ $(,)?) => {
+            fn variant_name(code: ErrorCode) -> &'static str {
+                match code {
+                    $(ErrorCode::$variant => stringify!($variant)),+
+                }
+            }
+        };
+    }
+
+    every_error_code!(code_fixture);
+    every_error_code!(code_names);
+
+    #[test]
+    fn the_fixture_lists_every_variant() {
+        // `variant_name` is an exhaustive match over the same list as `ALL`, so
+        // an enum variant missing from the list fails compilation. This test
+        // then proves the fixture holds each named variant exactly once.
+        let mut seen = std::collections::BTreeSet::new();
+        for code in ALL {
+            assert!(
+                seen.insert(variant_name(code)),
+                "{code:?} appears twice in ALL"
+            );
+        }
+        assert_eq!(seen.len(), ALL.len(), "ALL holds a duplicate variant");
+    }
 
     #[test]
     fn every_code_has_a_dotted_token_and_a_status() {
@@ -317,6 +371,22 @@ mod tests {
                 "{code:?} has no 4xx/5xx"
             );
         }
+    }
+
+    #[test]
+    fn run_model_artifact_invalid_is_coded_and_mapped() {
+        assert_eq!(
+            ErrorCode::RunModelArtifactInvalid.as_str(),
+            "run.model_artifact_invalid"
+        );
+        assert_eq!(ErrorCode::RunModelArtifactInvalid.status(), 400);
+        assert!(ALL.contains(&ErrorCode::RunModelArtifactInvalid));
+    }
+
+    #[test]
+    fn a_rejected_route_is_a_404_code() {
+        assert_eq!(ErrorCode::RouteNotFound.as_str(), "route.not_found");
+        assert_eq!(ErrorCode::RouteNotFound.status(), 404);
     }
 
     #[test]

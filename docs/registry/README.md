@@ -42,14 +42,16 @@ and is never edited by hand. `apps/web/src/lib/labels.generated.ts` is generated
 from the same file by `qr-governance labels generate`; `qr-governance check
 --checker labels` fails the gate when the checked-in client table drifts.
 
-## 3. Entry types### 3.1 Indicator
+## 3. Entry types
+
+### 3.1 Indicator
 
 | Field | Meaning |
 |---|---|
 | `id` | Stable snake_case identifier, e.g. `ema` |
 | `code` | Stable numeric indicator code |
 | `name` | Human name |
-| `taxonomy` | Reporting label: `trend`, `momentum`, `structure`, `progression`, `volatility` |
+| `taxonomy` | Reporting label: `trend`, `momentum`, `structure`, `progression`, `volatility`, `volume`, `participation`, `flow`, `price_action`, `path`, `cross_asset`, `session`, or `calendar` |
 | `role` | `signal`, `context`, or `diagnostic` |
 | `claim` | One falsifiable sentence the validation harness tests |
 | `formula` | The exact formula or a reference to the contract section |
@@ -95,7 +97,7 @@ by it.
 | `min`, `max`, `enum` | Allowed range or set, when applicable |
 | `unit` | `bars`, `records`, `fraction`, `atr`, `seconds`, `bps`, `currency`, `period`, or `none` |
 | `configurable` | `true` when a run config may change it; `false` for a fixed formula constant |
-| `affects` | `model`, `execution`, `portfolio`, or `benchmark` |
+| `affects` | `model`, `policy`, `execution`, `portfolio`, or `benchmark`; the registry currently uses `model`, `execution`, `portfolio`, and `benchmark` |
 | `status` | `active`, `planned`, `retired`, or `experimental` |
 
 A fixed formula constant is listed with `configurable: false`. It is documented
@@ -108,7 +110,8 @@ provenance.
 `codes` records the stable numeric registries: event types, event subtypes,
 sources, roles, scales, target bases, lifecycle, stages, and unavailable reasons.
 A code is never reused after retirement. The 2026-11-05 extension reserves source
-codes 19–57 and signal subtypes 10–23 for the indicator-completeness programme.
+codes 19–57; signal subtypes now run 1–24 for the indicator-completeness
+programme.
 
 ## 4. Role and claim rules
 

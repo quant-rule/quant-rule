@@ -1,9 +1,9 @@
 //! Extended event tests.
 
 use super::{
-    ExtendedEventConfig, ExtendedEventSeries, atr_divergences, deduplicate_occurrences,
-    divergence_events, flow_divergences, level_extended_events, participation_divergences,
-    participation_events, profile_events, push, vwap_events,
+    ExtendedEventConfig, ExtendedEventSeries, VWAP_SOURCE_CODE, atr_divergences,
+    deduplicate_occurrences, divergence_events, flow_divergences, level_extended_events,
+    participation_divergences, participation_events, profile_events, push, vwap_events,
 };
 use crate::events::{EventRecord, EventType, codes};
 use crate::readings::{
@@ -218,6 +218,38 @@ fn an_absorption_break_is_a_participation_event() {
     assert!(events.events().iter().any(|event| {
         event.source_code == 22 && event.event_subtype_code == 12 && event.direction_code == 1
     }));
+}
+
+#[test]
+fn a_climax_continuation_direction_follows_the_close_position() {
+    // The bar is bearish (close < open) but closes at 95% of its range. The
+    // implemented predicate publishes +1 from the close position; sign(close -
+    // open) would publish -1.
+    let candles = [
+        candle(0, 100.0, 101.0, 99.0, 100.0, 10.0),
+        candle(1, 108.0, 110.0, 90.0, 109.0, 10.0),
+    ];
+    let readings = Readings::compute(&candles);
+    let mut extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
+    extended.climax_flag = series_at(candles.len(), &[(1, 1.0)]);
+    extended.climax_direction = series_at(candles.len(), &[(1, -1.0)]);
+    extended.climax_strength = series_at(candles.len(), &[(1, 2.0)]);
+
+    let mut events = Vec::new();
+    participation_events(
+        &candles,
+        &readings,
+        &extended,
+        &event_config(),
+        1,
+        &mut events,
+    );
+    let event = events
+        .iter()
+        .find(|event| event.event_code == codes::SIGNAL_CLIMAX_CONTINUATION)
+        .expect("a climax continuation");
+    assert_eq!(event.direction_code, 1);
+    assert_eq!(event.reference_value, Some(0.95));
 }
 
 #[test]
@@ -441,6 +473,34 @@ fn pivot_candles(kind: PivotKind, first: f64, second: f64) -> Vec<Candle> {
         .collect()
 }
 
+fn three_pivot_candles(kind: PivotKind, first: f64, second: f64, third: f64) -> Vec<Candle> {
+    (0..40)
+        .map(|index| {
+            let index = index as u64;
+            match kind {
+                PivotKind::Low => {
+                    let low = match index {
+                        5 => first,
+                        15 => second,
+                        25 => third,
+                        _ => 101.0,
+                    };
+                    candle(index, 101.0, 101.5, low, 101.0, 10.0)
+                }
+                PivotKind::High => {
+                    let high = match index {
+                        5 => first,
+                        15 => second,
+                        25 => third,
+                        _ => 100.0,
+                    };
+                    candle(index, 100.0, high, 99.5, 100.0, 10.0)
+                }
+            }
+        })
+        .collect()
+}
+
 fn two_pivot_values(len: usize, first: f64, second: f64) -> ReadingSeries {
     let mut values = vec![None; len];
     values[5] = Some(first);
@@ -615,6 +675,27 @@ fn divergence_sources_cover_their_events() {
     assert_eq!(
         atr_codes(PivotKind::High, 101.0, 102.0, 1.5, 0.5),
         vec![codes::DIVERGENCE_ATR_BEARISH]
+    );
+}
+
+#[test]
+fn a_missing_middle_vwap_reading_does_not_compare_non_consecutive_pivots() {
+    let candles = three_pivot_candles(PivotKind::Low, 99.0, 98.5, 98.0);
+    let readings = Readings::compute(&candles);
+    let mut extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
+    let mut vwap = vec![None; candles.len()];
+    vwap[5] = Some(0.5);
+    vwap[25] = Some(1.5);
+    extended.vwap_distance_atr = ReadingSeries::new(vwap);
+    extended.poc = ReadingSeries::new(vec![None; candles.len()]);
+
+    let mut events = Vec::new();
+    divergence_events(&readings, &extended, &event_config(), &mut events);
+    assert!(
+        events.iter().all(|event| {
+            event.event_type != EventType::Divergence || event.source_code != VWAP_SOURCE_CODE
+        }),
+        "the missing middle pivot produced a VWAP divergence: {events:?}"
     );
 }
 

@@ -58,6 +58,34 @@ fn simulation_create_sends_the_contract_body() {
 }
 
 #[test]
+fn simulation_create_omits_optional_inputs_like_the_browser() {
+    let fixture = Fixture::start();
+    let expected: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../tests/fixtures/client-parity/simulation-create-minimal.json"
+    ))
+    .expect("the shared minimal create fixture is JSON");
+    let bundle = expected["bundle"].as_str().expect("bundle");
+    let output = fixture.run(&[
+        "simulation",
+        "create",
+        "--premise",
+        expected["premise"].as_str().expect("premise"),
+        "--bundle",
+        bundle,
+        "--seed",
+        "7",
+        "--criteria",
+        expected["criteria"].as_str().expect("criteria"),
+    ]);
+    assert_success(&output);
+    assert_eq!(fixture.last_request().json(), expected);
+    assert!(
+        !String::from_utf8_lossy(&fixture.last_request().body).contains("inputs"),
+        "the shell must omit an optional input"
+    );
+}
+
+#[test]
 fn simulation_windows_prints_the_gateway_selection() {
     let fixture = Fixture::start();
     let output = fixture.run(&["simulation", "windows", "sim-1"]);
@@ -179,7 +207,7 @@ fn simulation_check_and_decide_print_the_gateway_result() {
     assert_success(&check);
     assert_eq!(
         stdout(&check),
-        "check: pass\nevent: signal.ema_pair_cross (149)\nfrom: \"2018-01-01\"\nto: \"2022-12-31\"\ncost_bps: 6.0\ncontrol_mode: \"event\"\nevents: 31\nmean_net: 0.01\nhit_rate: 0.6\ncontrol: 60\ncontrol_mean_net: 0.0\ncontrol_hit_rate: 0.5\npositive_half_years: 3\npassed: true\nside long: survives filter={\"atr_bucket\":\"ge1\"}\n"
+        "check: survives\nevent: signal.ema_pair_cross (149)\nfrom: \"2018-01-01\"\nto: \"2022-12-31\"\ncost_bps: 6.0\ncontrol_mode: \"event\"\nevents: 31\nmean_net: 0.01\nhit_rate: 0.6\ncontrol: 60\ncontrol_mean_net: 0.0\ncontrol_hit_rate: 0.5\npositive_half_years: 3\npassed: true\nside long: survives filter={\"atr_bucket\":\"ge1\"}\n"
     );
 
     let decide = fixture.run(&[

@@ -78,6 +78,25 @@ impl std::error::Error for DatabaseError {}
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StoreError(pub String);
 
+impl StoreError {
+    /// Marks an object that the store reports as absent.
+    ///
+    /// A caller that finalizes a run must distinguish a missing manifest from
+    /// a transient read failure: only the first is terminal. The adapters mark
+    /// absence through this constructor, and every other message remains a
+    /// retryable store failure.
+    #[must_use]
+    pub fn missing(key: &str) -> Self {
+        Self(format!("missing object: {key}"))
+    }
+
+    /// Whether the store reported the object as absent.
+    #[must_use]
+    pub fn is_missing(&self) -> bool {
+        self.0.starts_with("missing object: ")
+    }
+}
+
 impl std::fmt::Display for StoreError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter.write_str(&self.0)

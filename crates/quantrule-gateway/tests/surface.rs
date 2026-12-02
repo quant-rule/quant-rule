@@ -166,6 +166,8 @@ struct Seen {
     path: String,
     query: Option<String>,
     profile: Option<String>,
+    content_length: Option<String>,
+    body_len: usize,
 }
 
 #[derive(Clone, Default)]
@@ -247,11 +249,17 @@ async fn answer(State(fake): State<Fake>, request: Request<Body>) -> Response {
     let relative = path.strip_prefix("/api/v1").unwrap_or(&path).to_owned();
     let query = request.uri().query().map(str::to_owned);
     let profile = header(request.headers(), PROFILE_HEADER);
+    let content_length = header(request.headers(), "content-length");
+    let body = axum::body::to_bytes(request.into_body(), 65_536)
+        .await
+        .expect("the fake upstream body");
     fake.seen.lock().expect("the seen lock").push(Seen {
         method: method.to_string(),
         path: relative.clone(),
         query: query.clone(),
         profile: profile.clone(),
+        content_length,
+        body_len: body.len(),
     });
     let Some(status) = documented_status(&method, &relative) else {
         return (
@@ -523,6 +531,52 @@ async fn the_inspection_reaches_the_model_service_not_the_data_service() {
         assert_eq!(call.profile.as_deref(), Some("alpha"));
     }
     data_handle.abort();
+    model_handle.abort();
+}
+
+#[tokio::test]
+async fn an_event_inspection_drops_the_client_content_length() {
+    let (model_address, model_handle, model_fake) = start().await;
+    let config = Config {
+        static_dir: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/static")),
+        ..Config::default()
+    };
+    let state = Arc::new(AppState::with_services(
+        &config,
+        HealthRegistry::new(),
+        Services {
+            profiles: Some(memory_profiles(&["default"]).await),
+            model_upstream: Some(client(Service::Model, model_address)),
+            ..Services::default()
+        },
+    ));
+    let version = Digest::sha256(b"events");
+    let response = router(state)
+        .oneshot(
+            Request::get(format!(
+                "/inspect/events?data_version={version}&timeframe=5m"
+            ))
+            .header(PROFILE_HEADER, "default")
+            .header("content-length", "100")
+            .body(Body::empty())
+            .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let calls = model_fake.calls();
+    assert_eq!(calls.len(), 1, "{calls:#?}");
+    assert_eq!(calls[0].path, "/internal/v1/events");
+    assert!(
+        calls[0].content_length.as_deref() != Some("100"),
+        "the client length reached the upstream: {:?}",
+        calls[0].content_length
+    );
+    assert_eq!(
+        calls[0].body_len, 0,
+        "the synthesized GET carried a body of {} bytes",
+        calls[0].body_len
+    );
     model_handle.abort();
 }
 

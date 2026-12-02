@@ -78,6 +78,20 @@ impl Fixture {
         RunConfig::load(&self.root.join("run.json")).expect("the fixture run is valid")
     }
 
+    fn set_model_timeframes(&self, timeframes: &[&str]) {
+        let run_path = self.root.join("run.json");
+        let mut run: Value = serde_json::from_str(
+            &fs::read_to_string(&run_path).expect("the run fixture is readable"),
+        )
+        .expect("the run fixture is JSON");
+        run["model_timeframes"] = serde_json::json!(timeframes);
+        fs::write(
+            &run_path,
+            serde_json::to_vec_pretty(&run).expect("the run fixture is JSON"),
+        )
+        .expect("the run fixture is written");
+    }
+
     fn rename_strategy(&self, name: &str) {
         fs::rename(self.root.join("strategy.json"), self.root.join(name))
             .expect("the strategy file is renamed");
@@ -137,6 +151,84 @@ fn a_v4_model_bundle_lists_no_strategy_file() {
             "portfolio.json".to_owned(),
         ]
     );
+}
+
+#[test]
+fn a_subset_model_ladder_bundle_describes_only_the_computed_frames() {
+    let fixture = Fixture::new("subset");
+    fixture.set_model_timeframes(&["1m", "1h"]);
+    let config = fixture.load();
+    assert_eq!(
+        config.model_ladder,
+        Some(vec![
+            quantrule_data::Timeframe::M1,
+            quantrule_data::Timeframe::H1
+        ])
+    );
+    let model = pipeline::run_model(&config).expect("the subset model runs");
+    let bundle = model_bundle_from(&config, &fixture.root.join("out-subset"), &model)
+        .expect("the subset bundle is written");
+
+    let report: Value = serde_json::from_slice(
+        &fs::read(bundle.path.join("report.json")).expect("the report is readable"),
+    )
+    .expect("the report is JSON");
+    let frames = report["flat_report"]["timeframes"]
+        .as_array()
+        .expect("the report frames");
+    assert_eq!(frames.len(), 2);
+    assert_eq!(frames[0]["timeframe_secs"], 60);
+    assert_eq!(frames[1]["timeframe_secs"], 3_600);
+    for frame in frames {
+        assert!(
+            frame["bars"].as_u64().expect("a bar count") > 0,
+            "a computed frame has no bars: {frame}"
+        );
+    }
+
+    let result: Value = serde_json::from_slice(
+        &fs::read(bundle.path.join("result.json")).expect("the result is readable"),
+    )
+    .expect("the result is JSON");
+    assert_eq!(result["ladder"], serde_json::json!([60, 3_600]));
+    let result_frames = result["timeframes"].as_array().expect("the result frames");
+    assert_eq!(result_frames.len(), 2);
+
+    let provenance: Value = serde_json::from_slice(
+        &fs::read(bundle.path.join("provenance.json")).expect("the provenance is readable"),
+    )
+    .expect("the provenance is JSON");
+    assert_eq!(
+        provenance["config"]["ladder"],
+        serde_json::json!(["1m", "1h"])
+    );
+
+    let summary = fs::read_to_string(bundle.path.join("summary.txt")).expect("the summary");
+    assert!(summary.contains("ladder: 1m 1h"), "{summary}");
+
+    let readings = fs::read_to_string(bundle.path.join("readings.csv")).expect("the readings");
+    let mut csv_frames: Vec<u64> = readings
+        .lines()
+        .skip(1)
+        .filter_map(|line| line.split(',').next())
+        .filter_map(|value| value.parse().ok())
+        .collect();
+    csv_frames.sort_unstable();
+    csv_frames.dedup();
+    assert_eq!(csv_frames, vec![60, 3_600]);
+
+    for name in ["events.csv", "levels.csv", "legs.csv"] {
+        let rows = fs::read_to_string(bundle.path.join(name)).expect("the csv");
+        assert!(
+            rows.lines().skip(1).all(|line| {
+                line.split(',')
+                    .next()
+                    .and_then(|value| value.parse::<u64>().ok())
+                    .is_some_and(|frame| frame == 60 || frame == 3_600)
+            }),
+            "{name} names a frame outside the model ladder"
+        );
+    }
 }
 
 #[test]

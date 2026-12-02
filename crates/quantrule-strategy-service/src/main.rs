@@ -59,6 +59,7 @@ async fn main() -> Result<(), RuntimeError> {
     let evidence = HttpServiceClient::from_env(Service::Evidence)
         .map_err(data_config_error)?
         .with_retry(metrics.clone(), shutdown);
+    register_health(&mut health, data.clone(), model.clone(), evidence.clone());
     let packs: Arc<dyn PackClient> = Arc::new(data.clone());
     let artifacts: Arc<dyn ArtifactClient> = Arc::new(data);
     let model: Arc<dyn ModelClient> = Arc::new(model);
@@ -101,6 +102,22 @@ async fn main() -> Result<(), RuntimeError> {
     .await
 }
 
+/// Register every request-time upstream probe.
+///
+/// A signal create resolves packs through data, the frozen bundle through model,
+/// and the artifact reference through evidence. All three belong in the
+/// readiness registry with the object store.
+fn register_health(
+    health: &mut HealthRegistry,
+    data: HttpServiceClient,
+    model: HttpServiceClient,
+    evidence: HttpServiceClient,
+) {
+    quantrule_runtime::health::register_upstream(health, "data", data, Service::Data);
+    quantrule_runtime::health::register_upstream(health, "model", model, Service::Model);
+    quantrule_runtime::health::register_upstream(health, "evidence", evidence, Service::Evidence);
+}
+
 /// Name the missing or invalid service URL at startup.
 fn data_config_error(error: ClientError) -> RuntimeError {
     let service = match &error {
@@ -121,4 +138,57 @@ fn data_config_error(error: ClientError) -> RuntimeError {
             reason: "must be an absolute HTTP URL",
         },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::Body;
+    use axum::http::{Request, StatusCode};
+    use quantrule_strategy_service::router;
+    use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn a_down_signal_dependency_makes_ready_return_503() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("listener");
+        let address = listener.local_addr().expect("address");
+        drop(listener);
+        let base = format!("http://{address}");
+        let client = |service: Service| HttpServiceClient::new(service, &base).expect("client");
+
+        let mut health = HealthRegistry::named("strategy");
+        register_health(
+            &mut health,
+            client(Service::Data),
+            client(Service::Model),
+            client(Service::Evidence),
+        );
+        let state = Arc::new(StrategyState::with_services(
+            &Config::default(),
+            health,
+            StrategyServices::default(),
+        ));
+        let response = router(state)
+            .oneshot(Request::get("/ready").body(Body::empty()).expect("request"))
+            .await
+            .expect("response");
+        assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+        let report: quantrule_api::HealthReport = serde_json::from_slice(
+            &axum::body::to_bytes(response.into_body(), 65_536)
+                .await
+                .expect("body"),
+        )
+        .expect("report");
+        assert_eq!(
+            report.state,
+            quantrule_api::ServiceState::Down,
+            "{report:?}"
+        );
+        let names: Vec<&str> = report
+            .services
+            .iter()
+            .map(|service| service.name.as_str())
+            .collect();
+        assert_eq!(names, ["data", "model", "evidence"]);
+    }
 }

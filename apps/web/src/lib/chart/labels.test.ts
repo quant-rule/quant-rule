@@ -1,8 +1,10 @@
 import { describe, expect, it } from "bun:test";
 import {
+  directionName,
   eventDetail,
   eventName,
   eventSubtype,
+  eventSubtypeWord,
   eventType,
   indicatorName,
   scaleName,
@@ -36,6 +38,14 @@ describe("chart labels", () => {
     expect(eventSubtype(event({ event_type: 2, event_subtype_code: 3 }))).toBe(
       "hidden bullish",
     );
+    expect(eventSubtypeWord(3, 1)).toBe("threshold crossing");
+  });
+
+  it("names the published direction without inventing a trade side", () => {
+    expect(directionName(-1)).toBe("down");
+    expect(directionName(0)).toBe("neutral");
+    expect(directionName(1)).toBe("up");
+    expect(directionName(2)).toBe("unknown(2)");
   });
 
   it("names the one indicator panel", () => {

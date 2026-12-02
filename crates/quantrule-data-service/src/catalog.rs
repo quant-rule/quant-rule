@@ -95,6 +95,9 @@ pub trait DatasetCatalog: Send + Sync {
     /// The unique `(profile_id, data_version)` key is the authority. A
     /// concurrent duplicate returns the winner's row with `created == false`;
     /// it is never an error, so two replicas can answer a retry identically.
+    /// When the stored row has no quality report and the incoming record has
+    /// one, the stored row's report is filled in: a tolerant upload of accepted
+    /// candles that a strict upload already catalogued keeps its evidence.
     fn insert_or_get(
         &self,
         profile: ProfileId,
@@ -122,10 +125,16 @@ pub trait DatasetCatalog: Send + Sync {
         version: String,
     ) -> BoxFuture<Result<Option<DatasetRecord>, CatalogError>>;
 
-    /// List a profile's active datasets, ordered by version.
+    /// List a profile's active datasets, newest first by creation time.
+    ///
+    /// Records created in the same second are ordered by content version, so
+    /// the result is stable for a given set of rows.
     fn list(&self, profile: ProfileId) -> BoxFuture<Result<Vec<DatasetRecord>, CatalogError>>;
 
-    /// List active and archived datasets, ordered by version.
+    /// List active and archived datasets, newest first by creation time.
+    ///
+    /// This is the history order: a limited list sees the newest records first
+    /// and ties are broken by content version.
     fn list_including_archived(
         &self,
         profile: ProfileId,
@@ -232,6 +241,19 @@ impl MemoryCatalog {
     }
 }
 
+/// Order dataset records newest first, with the content version as a stable
+/// tie-break for two records created in the same second.
+fn newest_first(records: impl IntoIterator<Item = DatasetRecord>) -> Vec<DatasetRecord> {
+    let mut records: Vec<DatasetRecord> = records.into_iter().collect();
+    records.sort_by(|left, right| {
+        right
+            .created_at
+            .cmp(&left.created_at)
+            .then_with(|| left.summary.data_version.cmp(&right.summary.data_version))
+    });
+    records
+}
+
 fn reference_count(
     references: &BTreeMap<(String, String), BTreeMap<String, DatasetReference>>,
     profile: &str,
@@ -279,7 +301,10 @@ impl DatasetCatalog for MemoryCatalog {
                 profile.as_str().to_owned(),
                 record.summary.data_version.to_string(),
             );
-            if let Some(existing) = map.datasets.get(&key) {
+            if let Some(existing) = map.datasets.get_mut(&key) {
+                if existing.quality.is_none() && record.quality.is_some() {
+                    existing.quality = record.quality;
+                }
                 return Ok(DatasetInsert {
                     record: existing.clone(),
                     created: false,
@@ -338,14 +363,14 @@ impl DatasetCatalog for MemoryCatalog {
             let map = inner
                 .lock()
                 .map_err(|_| CatalogError::Store("the catalog lock is poisoned".to_owned()))?;
-            Ok(map
-                .datasets
-                .iter()
-                .filter(|((owner, _), record)| {
-                    owner == profile.as_str() && record.summary.archived_at.is_none()
-                })
-                .map(|(_, record)| record.clone())
-                .collect())
+            Ok(newest_first(
+                map.datasets
+                    .iter()
+                    .filter(|((owner, _), record)| {
+                        owner == profile.as_str() && record.summary.archived_at.is_none()
+                    })
+                    .map(|(_, record)| record.clone()),
+            ))
         })
     }
 
@@ -358,12 +383,12 @@ impl DatasetCatalog for MemoryCatalog {
             let map = inner
                 .lock()
                 .map_err(|_| CatalogError::Store("the catalog lock is poisoned".to_owned()))?;
-            Ok(map
-                .datasets
-                .iter()
-                .filter(|((owner, _), _)| owner == profile.as_str())
-                .map(|(_, record)| record.clone())
-                .collect())
+            Ok(newest_first(
+                map.datasets
+                    .iter()
+                    .filter(|((owner, _), _)| owner == profile.as_str())
+                    .map(|(_, record)| record.clone()),
+            ))
         })
     }
 
@@ -532,6 +557,10 @@ mod tests {
     }
 
     fn record(seed: &[u8]) -> DatasetRecord {
+        record_at(seed, "2026-11-13T00:00:00Z")
+    }
+
+    fn record_at(seed: &[u8], created_at: &str) -> DatasetRecord {
         let version = Digest::sha256(seed);
         DatasetRecord {
             summary: DatasetSummary {
@@ -546,7 +575,7 @@ mod tests {
             object_key: format!("datasets/{}", version.as_hex()),
             sha256: version,
             quality: None,
-            created_at: "2026-11-13T00:00:00Z".to_owned(),
+            created_at: created_at.to_owned(),
         }
     }
 
@@ -587,25 +616,78 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_list_is_ordered_by_version() {
+    async fn the_list_is_newest_first() {
         let catalog = MemoryCatalog::default();
-        let first = record(b"a");
-        let second = record(b"b");
-        let (low, high) = if first.summary.data_version < second.summary.data_version {
-            (first, second)
-        } else {
-            (second, first)
-        };
+        // The seeds are chosen so ascending content-hash order is the opposite
+        // of creation order; a hash-ordered list would fail this assertion.
+        let older = record_at(b"order-old", "2026-11-12T00:00:00Z");
+        let newer = record_at(b"order-new", "2026-11-13T00:00:00Z");
         catalog
-            .insert(profile("default"), high.clone())
+            .insert(profile("default"), older.clone())
             .await
-            .expect("high");
+            .expect("older");
         catalog
-            .insert(profile("default"), low.clone())
+            .insert(profile("default"), newer.clone())
             .await
-            .expect("low");
+            .expect("newer");
         let listed = catalog.list(profile("default")).await.expect("list");
-        assert_eq!(listed, vec![low, high]);
+        assert_eq!(listed, vec![newer, older]);
+    }
+
+    #[tokio::test]
+    async fn a_creation_time_tie_is_broken_by_version() {
+        let catalog = MemoryCatalog::default();
+        let mut tied = vec![
+            record_at(b"tie-a", "2026-11-13T00:00:00Z"),
+            record_at(b"tie-b", "2026-11-13T00:00:00Z"),
+        ];
+        tied.sort_by(|left, right| left.summary.data_version.cmp(&right.summary.data_version));
+        catalog
+            .insert(profile("default"), tied[1].clone())
+            .await
+            .expect("second");
+        catalog
+            .insert(profile("default"), tied[0].clone())
+            .await
+            .expect("first");
+        assert_eq!(
+            catalog.list(profile("default")).await.expect("list"),
+            tied,
+            "a tie must fall back to the content version"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_stored_quality_report_is_filled_by_a_later_upload() {
+        let catalog = MemoryCatalog::default();
+        let strict = record(b"quality");
+        let version = strict.summary.data_version.to_string();
+        let inserted = catalog
+            .insert_or_get(profile("default"), strict)
+            .await
+            .expect("strict");
+        assert!(inserted.created);
+        assert!(inserted.record.quality.is_none());
+
+        let mut tolerant = record(b"quality");
+        tolerant.quality = Some(quantrule_api::QualityReport {
+            accepted: 1,
+            ..quantrule_api::QualityReport::default()
+        });
+        let merged = catalog
+            .insert_or_get(profile("default"), tolerant.clone())
+            .await
+            .expect("tolerant");
+        assert!(!merged.created);
+        assert_eq!(merged.record.quality, tolerant.quality);
+        assert_eq!(
+            catalog
+                .get(profile("default"), version)
+                .await
+                .expect("get")
+                .map(|record| record.quality),
+            Some(tolerant.quality)
+        );
     }
 
     #[tokio::test]

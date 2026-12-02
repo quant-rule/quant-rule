@@ -457,6 +457,64 @@ async fn an_invalid_config_fails_the_run() {
 }
 
 #[tokio::test]
+async fn every_artifact_names_the_catalog_config_and_both_data_versions() {
+    let fixture = fixture().await;
+    assert_eq!(
+        process(fixture.run_id.clone(), None, &fixture.services)
+            .await
+            .expect("process"),
+        ProcessOutcome::Computed
+    );
+    let record = fixture
+        .runs
+        .get_any(fixture.run_id.clone())
+        .await
+        .expect("get")
+        .expect("record");
+    let expected = fixture.config_hash.to_string();
+    for name in [
+        "provenance.json",
+        "manifest.json",
+        "strategy/provenance.json",
+        "execution/provenance.json",
+        "portfolio/provenance.json",
+    ] {
+        let artifact = record
+            .artifacts
+            .iter()
+            .find(|artifact| artifact.name == name)
+            .unwrap_or_else(|| panic!("the worker has no {name}"));
+        let bytes = fixture
+            .objects
+            .get(&RunManifest::blob_key(&artifact.sha256))
+            .await
+            .expect("stored artifact");
+        let value: serde_json::Value = serde_json::from_slice(&bytes).expect("provenance JSON");
+        if name == "strategy/provenance.json" {
+            assert_eq!(
+                value["source_artifacts"][0]["config_id"].as_str(),
+                Some(expected.as_str()),
+                "the strategy names another model config"
+            );
+        } else {
+            let config_id = value
+                .get("config_id")
+                .or_else(|| value.get("config_hash"))
+                .and_then(serde_json::Value::as_str)
+                .expect("config identity");
+            assert_eq!(config_id, expected, "{name} names another config");
+        }
+        assert_eq!(
+            value
+                .get("data_version_digest")
+                .and_then(serde_json::Value::as_str),
+            Some(fixture.data_version.to_string().as_str()),
+            "{name} has no candle digest"
+        );
+    }
+}
+
+#[tokio::test]
 async fn a_queued_run_matches_the_coupled_baseline() {
     let fixture = fixture().await;
     // The coupled `backtest run` digest for the 250-minute fixture. It is the

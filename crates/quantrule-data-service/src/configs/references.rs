@@ -49,6 +49,19 @@ pub(crate) async fn config_references(
                         format!("pack {} is unknown", reference.id),
                     )
                 })?;
+            // The registry row and the config must agree on the content hash.
+            // The run loader compares the config's hash to the object bytes, so
+            // accepting a mismatched pair here would catalogue a config that is
+            // reported valid and then fails when a run tries to load it.
+            if reference.hash != record.sha256 {
+                return Err(failure(
+                    ErrorCode::ConfigInvalid,
+                    format!(
+                        "the {kind} reference {} claims {}, but the catalog holds {}",
+                        reference.id, reference.hash, record.sha256
+                    ),
+                ));
+            }
             let bytes = objects.get(&record.object_key).await.map_err(|error| {
                 failure(
                     ErrorCode::Internal,
@@ -94,6 +107,15 @@ pub(crate) async fn config_references(
                         format!("signal artifact {} is unknown", reference.id),
                     )
                 })?;
+            if reference.hash != record.sha256 {
+                return Err(failure(
+                    ErrorCode::ConfigInvalid,
+                    format!(
+                        "the {kind} reference {} claims {}, but the catalog holds {}",
+                        reference.id, reference.hash, record.sha256
+                    ),
+                ));
+            }
             let bytes = objects.get(&record.object_key).await.map_err(|error| {
                 failure(
                     ErrorCode::Internal,

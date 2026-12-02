@@ -1,7 +1,7 @@
 //! History command output tests.
 
 use crate::cases::assertions::{assert_success, stdout};
-use crate::support::{Fixture, run_id};
+use crate::support::{Fixture, run_id, stage_id};
 
 #[test]
 fn history_list_prints_the_run_kind() {
@@ -62,6 +62,47 @@ fn history_erase_requires_confirmation_and_prints_bytes() {
     let request = fixture.last_request();
     assert_eq!(request.method, "DELETE");
     assert_eq!(request.path, format!("/runs/{}", run_id()));
+}
+
+#[test]
+fn history_erase_of_a_stage_prints_a_receipt_after_no_content() {
+    let fixture = Fixture::start();
+    let id = stage_id();
+    let output = fixture.run(&[
+        "history",
+        "erase",
+        "--kind",
+        "stage",
+        "--id",
+        &id,
+        "--confirm",
+        &id,
+    ]);
+    assert_success(&output);
+    assert_eq!(stdout(&output), format!("erased stage {id} bytes=none\n"));
+    let request = fixture.last_request();
+    assert_eq!(request.method, "DELETE");
+    assert_eq!(request.path, format!("/stages/runs/{id}"));
+}
+
+#[test]
+fn history_erase_of_a_simulation_prints_bytes_none() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&[
+        "history",
+        "erase",
+        "--kind",
+        "simulation",
+        "--id",
+        "sim-1",
+        "--confirm",
+        "sim-1",
+    ]);
+    assert_success(&output);
+    assert_eq!(stdout(&output), "erased simulation sim-1 bytes=none\n");
+    let request = fixture.last_request();
+    assert_eq!(request.method, "DELETE");
+    assert_eq!(request.path, "/simulation/runs/sim-1");
 }
 
 #[test]

@@ -132,9 +132,12 @@ pub const ROW_SESSION_CONTRACTS: &[&str] = &[
 pub fn row_base_contract(ident: &str) -> Option<&'static str> {
     match ident {
         "adx" => Some("per_row_base_remaining_indicators::adx_row_contract"),
+        "atr" => Some("per_row_base::atr_row_contract"),
         "dmi" => Some("per_row_base_remaining_indicators::dmi_row_contract"),
+        "ema" => Some("per_row_base::ema_row_contract"),
         "macd" => Some("per_row_base_remaining_indicators::macd_row_contract"),
         "pivots" => Some("per_row_base::pivots_row_contract"),
+        "rsi" => Some("per_row_base::rsi_row_contract"),
         _ => None,
     }
 }
@@ -577,9 +580,25 @@ pub fn indicator_availability(ident: &str) -> Option<&'static [&'static str]> {
 
 pub fn event_formula_extra(ident: &str) -> Option<&'static [&'static str]> {
     match ident {
+        "level.break" => {
+            Some(&["events::level::tests::a_break_requires_the_previous_close_to_cross_the_level"])
+        }
+        "level.cross" => Some(&[
+            "events::level::tests::a_cross_compares_the_previous_close_with_the_current_level",
+        ]),
         "level.fib_test" => Some(&[
             "events::extended::tests::a_fibonacci_level_inside_the_bar_range_is_tested",
             "events::extended::tests::every_tested_fibonacci_level_emits_an_event",
+        ]),
+        "level.test" => {
+            Some(&["events::level::tests::a_test_is_a_bar_range_intersection_not_a_close_distance"])
+        }
+        "signal.climax_continuation" => Some(&[
+            "events::extended::tests::a_climax_continuation_direction_follows_the_close_position",
+        ]),
+        "signal.compression_breakout" => Some(&[
+            "events::compression::tests::the_trigger_bar_does_not_have_to_carry_the_coiling_code",
+            "events::compression::tests::a_coiling_window_followed_by_a_breakout_emits_one_event",
         ]),
         _ => None,
     }

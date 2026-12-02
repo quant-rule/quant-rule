@@ -29,12 +29,22 @@ pub async fn verify(
     let term_key = RunManifest::term_key(run_id, term);
     let bytes = match objects.get(&term_key).await {
         Ok(bytes) => bytes,
-        // A run computed before the term-scoped key still has the shared key.
-        // The finalizer reads it as the documented compatibility fallback.
-        Err(_) => objects
-            .get(&RunManifest::key(run_id))
-            .await
-            .map_err(|_| EvidenceError::MissingManifest)?,
+        Err(error) if error.is_missing() => {
+            // A run computed before the term-scoped key still has the shared
+            // key. The finalizer reads it as the documented compatibility
+            // fallback.
+            match objects.get(&RunManifest::key(run_id)).await {
+                Ok(bytes) => bytes,
+                Err(fallback) if fallback.is_missing() => {
+                    return Err(EvidenceError::MissingManifest);
+                }
+                // A transient object-store failure is not a missing manifest.
+                // Propagate it as a store error so the delivery retries and
+                // the run stays Running.
+                Err(fallback) => return Err(EvidenceError::Store(fallback.to_string())),
+            }
+        }
+        Err(error) => return Err(EvidenceError::Store(error.to_string())),
     };
     let manifest =
         RunManifest::from_bytes(&bytes).map_err(|error| EvidenceError::Manifest(error.0))?;
@@ -56,10 +66,13 @@ pub async fn verify(
         ));
     }
     for artifact in &manifest.artifacts {
-        let blob = objects
-            .get(&RunManifest::blob_key(&artifact.sha256))
-            .await
-            .map_err(|_| EvidenceError::Missing(artifact.name.clone()))?;
+        let blob = match objects.get(&RunManifest::blob_key(&artifact.sha256)).await {
+            Ok(blob) => blob,
+            Err(error) if error.is_missing() => {
+                return Err(EvidenceError::Missing(artifact.name.clone()));
+            }
+            Err(error) => return Err(EvidenceError::Store(error.to_string())),
+        };
         if blob.len() as u64 != artifact.bytes || Digest::sha256(&blob) != artifact.sha256 {
             return Err(EvidenceError::Changed(artifact.name.clone()));
         }

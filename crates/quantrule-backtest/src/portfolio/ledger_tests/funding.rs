@@ -255,11 +255,99 @@ fn an_all_in_entry_is_refused() {
 
     assert_eq!(
         error,
-        PortfolioLedgerError::InsufficientCash {
+        PortfolioLedgerError::MarginBreach {
+            movement: CashMovement::Entry,
             required: 10_010.0,
             available: 10_000.0,
         }
     );
     assert_eq!(ledger.state(), before);
+    assert!(ledger.trades().is_empty());
+}
+
+#[test]
+fn a_funding_charge_that_would_overdraw_cash_is_a_typed_breach() {
+    let mut config = config();
+    config.initial_cash = 1_000.0;
+    config.funding = FundingConfig::new(10.0, FundingInterval::H8).expect("the funding is valid");
+    let mut ledger = PortfolioLedger::new(config).expect("the ledger is valid");
+    ledger
+        .apply_fill(&fill(
+            OrderSide::Buy,
+            1.0,
+            100.0,
+            0.0,
+            0,
+            0,
+            FillReason::Entry,
+        ))
+        .expect("the entry is valid");
+    let before = ledger.state();
+    assert!(before.cash >= 0.0);
+
+    let error = ledger
+        .apply_funding(1, 28_800, 100.0, Some(10.0))
+        .expect_err("a 1000.0 funding charge on 900 cash must breach");
+    assert_eq!(
+        error,
+        PortfolioLedgerError::MarginBreach {
+            movement: CashMovement::Funding,
+            required: 1_000.0,
+            available: before.cash,
+        }
+    );
+    assert_eq!(ledger.state(), before);
+    assert!(ledger.state().cash >= 0.0);
+    assert!(ledger.funding_charges().is_empty());
+}
+
+#[test]
+fn a_short_exit_loss_that_would_overdraw_cash_is_a_typed_breach() {
+    let mut config = config();
+    config.initial_cash = 1_000.0;
+    config.sizing = SizingMode::FixedNotional {
+        notional: 500.0,
+        quantity_step: 0.0001,
+    };
+    config.commission =
+        CommissionConfig::new(0.0, CommissionBase::Equity, CommissionPer::Operation)
+            .expect("the commission is valid");
+    let mut ledger = PortfolioLedger::new(config).expect("the ledger is valid");
+    ledger
+        .apply_fill(&fill(
+            OrderSide::Sell,
+            5.0,
+            100.0,
+            0.0,
+            0,
+            0,
+            FillReason::Entry,
+        ))
+        .expect("the short entry is valid");
+    let before = ledger.state();
+
+    // A short at 5 x 100 with 1,500 cash pays 1,200 to close at 340, which is
+    // more than the account holds.
+    let error = ledger
+        .apply_fill(&fill(
+            OrderSide::Buy,
+            5.0,
+            340.0,
+            0.0,
+            1,
+            900,
+            FillReason::Exit,
+        ))
+        .expect_err("the short loss must not overdraw cash");
+    assert_eq!(
+        error,
+        PortfolioLedgerError::MarginBreach {
+            movement: CashMovement::Exit,
+            required: 1_700.0,
+            available: before.cash,
+        }
+    );
+    assert_eq!(ledger.state(), before);
+    assert!(ledger.state().cash >= 0.0);
     assert!(ledger.trades().is_empty());
 }

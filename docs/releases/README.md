@@ -89,15 +89,18 @@ historical heading and records the prepared version in a tag note.
 | `v1.6.2` | `24f0e065` | new 2026-11-29 (signal replay and portfolio policy closure) |
 | `v1.6.3` | release merge | new 2026-11-29 (programme closure) |
 | `v1.7.0` | release merge | new 2026-12-01 (strict client parity) |
+| `v1.8.0` | pending | new 2026-12-02 (full audit closure) |
 
 The GitHub release pages follow the current tag names; published asset and image
 names keep their original build versions. The `v1.0.0` desktop release was built
 as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was
 reassigned to the 2026-11-16 release, and its digest is the stable reference.
 
-The current release tag is `v1.7.0` (2026-12-01), strict client parity; its
-note is [`v1.7.0`](2026-12-01/v1.7.0.md). The previous release is `v1.6.3`
-(2026-11-29), the programme closure; its note is
+The current release tag is `v1.8.0` (2026-12-02), full audit closure; its note
+is [`v1.8.0`](2026-12-02/v1.8.0.md) and is prepared until the release checks and
+tag complete. The previous release is `v1.7.0` (2026-12-01), strict client
+parity; its note is [`v1.7.0`](2026-12-01/v1.7.0.md). The release before that is
+`v1.6.3` (2026-11-29), the programme closure; its note is
 [`v1.6.3`](2026-11-29/v1.6.3.md). The release before that is `v1.6.2`
 (2026-11-29), the signal replay and portfolio policy patch; its note is
 [`v1.6.2`](2026-11-29/v1.6.2.md). The release before that is `v1.6.1`
@@ -145,7 +148,8 @@ above; the checker fails when the two drift.
   "v1.6.1": "2026-11-28/v1.6.1.md",
   "v1.6.2": "2026-11-29/v1.6.2.md",
   "v1.6.3": "2026-11-29/v1.6.3.md",
-  "v1.7.0": "2026-12-01/v1.7.0.md"
+  "v1.7.0": "2026-12-01/v1.7.0.md",
+  "v1.8.0": "2026-12-02/v1.8.0.md"
 }
 ```
 <!-- current-tags:end -->
@@ -156,27 +160,7 @@ date. `v0.3.0` is the release commit itself and resolves to the same note.
 
 ### Release notes
 
-| Release | Tag | Notes |
-|---|---|---|
-| Strict client parity | `v1.7.0` | [`docs/releases/2026-12-01/v1.7.0.md`](2026-12-01/v1.7.0.md) |
-| Stage execution surface | `v1.3.0` | [`docs/releases/2026-11-17/v1.3.0.md`](2026-11-17/v1.3.0.md) |
-| Version alignment | `v1.2.0` | [`docs/releases/2026-11-16/v1.2.0.md`](2026-11-16/v1.2.0.md) |
-| 1.1.0 alignment | `v1.1.0` | [`docs/releases/2026-11-16/v1.1.0.md`](2026-11-16/v1.1.0.md) |
-| Desktop profile | `v1.0.0` | [`docs/releases/2026-11-15/v1.0.0.md`](2026-11-15/v1.0.0.md) |
-| Distributed platform | `v0.9.0` | [`docs/releases/2026-11-15/v0.9.0.md`](2026-11-15/v0.9.0.md) |
-| Tauri Platform | `v0.8.0` | [`docs/releases/2026-11-11/v0.8.0.md`](2026-11-11/v0.8.0.md) |
-| Last pre-Tauri release | `v0.7.0` | [`docs/releases/2026-11-11/v0.7.0.md`](2026-11-11/v0.7.0.md) |
-| Model states, session coverage, and SR9 | `v0.6.0` | [`docs/releases/2026-11-09/v0.6.0.md`](2026-11-09/v0.6.0.md) |
-| Workflow documentation reset | `v0.5.0` | [`docs/releases/2026-11-07/v0.5.0.md`](2026-11-07/v0.5.0.md) |
-| Workflow reset baseline | `v0.4.0` | [`docs/releases/2026-11-01/v0.4.0.md`](2026-11-01/v0.4.0.md) |
-| Lab Summary and Help | `v0.3.0` | [`docs/releases/2026-10-30/v0.3.0.md`](2026-10-30/v0.3.0.md) |
-| MVP v1 | `v0.1.0` | [`docs/releases/2026-10-28/v0.1.0.md`](2026-10-28/v0.1.0.md) |
-
-These releases describe surfaces that the P3 cutover later removed. They remain the
-record of what was released. The historical markers `v0.4.0-exp-baseline` and
-`audit-closure-2026-10-30` were renumbered to `v0.4.0` and `v0.2.0`; the latter
-shares the `v0.3.0` note, which records that date. The authoritative
-current-tag map is in section 3.
+See the [release notes index](notes.md).
 
 ## 4. Historical tags
 
@@ -201,12 +185,14 @@ keeps its historical heading and states the prepared version in a tag note.
   backfilled.
 - A correction to a released section is a new release or a dated addendum in the
   next release.
-- The current release section is `1.6.2`; `1.6.1` is the remediation and
-  evidence closure, `1.6.0` is the RA + HA edge research platform, `1.5.2` is
-  the Windows fixture recovery, and `1.5.0`/`1.5.1` are withdrawn. `1.4.2` is
-  the second release recovery, `1.4.0` and `1.4.1` are withdrawn, `1.3.0` is
-  the stage execution surface, `1.1.0` is the 1.1.0 alignment, `1.0.0` is the
-  desktop release, and `0.9.0` is the distributed platform.
+- The current release section is `1.8.0`; `1.7.0` is strict client parity,
+  `1.6.3` is the programme closure, `1.6.2` is the signal replay and portfolio
+  policy patch, `1.6.1` is the remediation and evidence closure, `1.6.0` is the
+  RA + HA edge research platform, `1.5.2` is the Windows fixture recovery, and
+  `1.5.0`/`1.5.1` are withdrawn. `1.4.2` is the second release recovery,
+  `1.4.0` and `1.4.1` are withdrawn, `1.3.0` is the stage execution surface,
+  `1.1.0` is the 1.1.0 alignment, `1.0.0` is the desktop release, and `0.9.0`
+  is the distributed platform.
 
 ## 6. Release note template
 ```markdown
@@ -215,11 +201,11 @@ keeps its historical heading and states the prepared version in a tag note.
 - Date: <YYYY-MM-DD> (UTC)
 - Tag: `<Tag>`
 - Commit: `<commit>`
-- Status: Prepared (change to Released only after the tag, assets, and signature are final)
+- Status: Prepared (change to Released only after the tag and assets are final)
 - Previous release: [`<previous tag>`](<relative path>)
 - Image: `<registry>/<image>:<Tag>`, assembled from `release-binaries-<sha>`
 - Image digest: `sha256:<64 lowercase hex>`
-- Image signature: `cosign bundle sha256:<64 lowercase hex>` or `pending`
+- Image signature: none (ADR-PC-001; unsigned by design)
 - SBOM: `sbom-<Tag>.spdx.json sha256:<64 lowercase hex>` or `pending`
 - CVE scan: `cve-report-<Tag>.json sha256:<64 lowercase hex> (<counts>)` or `pending`
 - Changelog: [`CHANGELOG.md`](../../CHANGELOG.md#<version>)
@@ -250,9 +236,10 @@ keeps its historical heading and states the prepared version in a tag note.
 
 The five supply-chain fields are required for every release at or after
 `v1.5.10`. `pending` is allowed only while `- Status:` is not `Released`; a
-released note carries the signature-bundle, SBOM, and scan hashes. Historical
-notes are unchanged; the digest is the exact manifest digest, and the other
-values hash the attached evidence.
+released note carries the SBOM and scan hashes. Releases at or after `v1.6.3`
+write `none (ADR-PC-001; unsigned by design)` for the image signature.
+Historical notes are unchanged; the digest is the exact manifest digest, and
+the other values hash the attached evidence.
 
 ## 7. Release pipeline
 
@@ -273,16 +260,17 @@ note is missing. The tag check runs `git fetch --tags --force origin` before
 `+<commit>:refs/tags/<tag>` with `--no-tags`, which leaves a lightweight local
 ref and made a valid annotated tag look lightweight. The explicit tag fetch
 restores the tag object, and a genuinely lightweight tag still fails. Before it
-publishes, the workflow runs `tools/gate.sh`, the image contract checks
-(`--version` against `Cargo.toml`, no Python, no Bun), the composed tier, the
-SBOM, and the CVE gate.
+publishes, the workflow reuses a successful CI run for the release commit
+(including the workspace gate), then runs the image contract checks (`--version`
+against `Cargo.toml`, no Python, no Bun), the composed tier, the SBOM, and the
+CVE gate.
 
 The image is built once for `linux/amd64`. A staging tag is pushed first; syft
 writes the SBOM from that exact digest and Grype plus `cargo audit` gate it.
 Only then is the version image tag pushed, and its digest must equal the staging
 digest. A failed gate pushes no version tag and creates no release. The workflow
-does not sign; the operator signs the pushed digest locally after CI, records
-the signature-bundle SHA-256 in the release note, and verifies the saved image.
+does not sign; the image is unsigned by design under ADR-PC-001, and the release
+note records `none (ADR-PC-001; unsigned by design)`.
 
 The default registry is GHCR, so a tag run needs no repository value: it pushes
 `ghcr.io/<owner>/quantrule-platform` and logs in with `GITHUB_TOKEN` under the
@@ -300,11 +288,11 @@ The image job uses `GITHUB_TOKEN`; the release job gets `contents: write` and
 `actions: read` to create the release and read the uploaded evidence. Every
 other job is read-only.
 
-The workflow appends the image reference, digest, `pending` signature step,
+The workflow appends the image reference, digest, the unsigned-boundary line,
 SBOM hash, scan hash/counts, and the PLAT-008 fixture-pin blocker to the GitHub
 release body, and attaches `sbom-<tag>.spdx.json` and `cve-report-<tag>.json`.
-Copy the final hashes, including the signature-bundle SHA-256, into the five
-supply-chain fields after signing; a published tag is never moved.
+Copy the final hashes into the five supply-chain fields; the signature field is
+`none (ADR-PC-001; unsigned by design)`. A published tag is never moved.
 
 The pre-tag proof is `gh workflow run release.yml --ref main -f
 publish_snapshot=true`, or **Release** from the Actions tab with the input
@@ -319,7 +307,7 @@ A published tag is never moved, deleted, or recreated, so a failed tag run is
 recovered from the existing tag:
 
 ```bash
-gh workflow run release.yml --ref main -f release_tag=v1.5.10
+gh workflow run release.yml --ref main -f release_tag=v1.8.0
 ```
 
 Every job checks out that tag, the gate repeats the tag check, and the image job
@@ -331,19 +319,7 @@ a second one. `release_tag` and `publish_snapshot` are mutually exclusive.
 
 ## 8. Checker
 
-`qr-governance check --checker releases` checks:
-
-- release note file names and dates;
-- the `- Tag:` line;
-- changelog alignment for releases at or after the 2026-11-07 baseline;
-- the five supply-chain fields for releases at or after `v1.5.10`, with
-  `pending` allowed only before `Status: Released`;
-- duplicate release notes and duplicate changelog versions.
-
-Historical releases before the baseline are exempt from the changelog
-requirement; releases before `v1.5.10` are exempt from the supply-chain fields.
-The checker does not create or move a Git tag; tag creation remains a
-human-authorized Git operation.
+The release checker contract is in [checker.md](checker.md).
 
 ## 9. Related documents
 

@@ -9,7 +9,7 @@
 use std::sync::Arc;
 
 use axum::extract::{Request, State};
-use axum::http::Method;
+use axum::http::{Method, header};
 use axum::response::{IntoResponse, Response};
 use quantrule_api::ErrorCode;
 use quantrule_runtime::client::Service;
@@ -56,6 +56,11 @@ async fn forward_events(
         .body(axum::body::Body::empty())
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     *forwarded.headers_mut() = headers;
+    // The synthesized body is empty regardless of what the client sent. Strip
+    // every framing header so the upstream cannot wait for a body the gateway
+    // discarded.
+    forwarded.headers_mut().remove(header::CONTENT_LENGTH);
+    forwarded.headers_mut().remove(header::TRANSFER_ENCODING);
     let response = forward_upstream(upstream.as_ref(), Service::Model, forwarded)
         .await
         .map_err(|error| {

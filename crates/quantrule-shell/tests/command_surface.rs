@@ -1,8 +1,10 @@
-//! The pre-change command contracts, checked byte for byte.
+//! The command contracts, checked byte for byte.
 //!
-//! RA-009 appends pack, signal, and lineage commands. The fixture holds the exact
-//! `help <command>` text for the 49 commands that existed before the change, so a
-//! drift in an existing usage line, summary, output, or note fails here.
+//! RA-009 appends pack, signal, and lineage commands. The first fixture holds
+//! the exact `help <command>` text for the 49 commands that existed before the
+//! change, with the AUD-52 description corrections; the second pins the 33
+//! commands added since. Together they cover the 82-command surface, so a drift
+//! in a usage line, summary, output, or note fails here.
 
 mod support;
 
@@ -10,18 +12,16 @@ use std::collections::BTreeMap;
 
 use support::Fixture;
 
-fn expected() -> BTreeMap<String, String> {
-    serde_json::from_str(include_str!(
-        "../../../tests/fixtures/command-surface/help-49.json"
-    ))
-    .expect("the pre-change help fixture is JSON")
+fn load_fixture(name: &str) -> BTreeMap<String, String> {
+    let text = match name {
+        "help-49" => include_str!("../../../tests/fixtures/command-surface/help-49.json"),
+        "help-new" => include_str!("../../../tests/fixtures/command-surface/help-new.json"),
+        other => panic!("unknown command-surface fixture {other}"),
+    };
+    serde_json::from_str(text).expect("the command-surface fixture is JSON")
 }
 
-#[test]
-fn the_49_existing_help_contracts_are_byte_identical() {
-    let fixture = Fixture::start();
-    let expected = expected();
-    assert_eq!(expected.len(), 49);
+fn check(fixture: &Fixture, expected: BTreeMap<String, String>) {
     for (name, text) in expected {
         let output = fixture.run(&["help", &name]);
         assert!(
@@ -32,4 +32,31 @@ fn the_49_existing_help_contracts_are_byte_identical() {
         let observed = String::from_utf8(output.stdout).expect("help is UTF-8");
         assert_eq!(observed, text, "the contract for '{name}' changed");
     }
+}
+
+#[test]
+fn the_49_pre_change_help_contracts_are_byte_identical() {
+    let fixture = Fixture::start();
+    let expected = load_fixture("help-49");
+    assert_eq!(expected.len(), 49);
+    check(&fixture, expected);
+}
+
+#[test]
+fn the_33_new_help_contracts_are_byte_identical() {
+    let fixture = Fixture::start();
+    let expected = load_fixture("help-new");
+    assert_eq!(expected.len(), 33);
+    check(&fixture, expected);
+}
+
+#[test]
+fn the_two_help_fixtures_cover_the_82_command_surface() {
+    let old = load_fixture("help-49");
+    let new = load_fixture("help-new");
+    assert_eq!(old.len() + new.len(), 82);
+    assert!(
+        old.keys().all(|name| !new.contains_key(name)),
+        "a command is pinned in both fixtures"
+    );
 }

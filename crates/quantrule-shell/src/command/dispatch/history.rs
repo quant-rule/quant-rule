@@ -196,7 +196,7 @@ pub(super) fn history_erase(
             let receipt: SimulationEraseResponse =
                 decode_json!(SimulationEraseResponse, response, &path);
             output::emit(globals.json, json_view!(&receipt), stdout, |writer| {
-                output::erased(writer, kind.as_str(), &receipt.sim_id.0, 0)
+                output::erased_unknown(writer, kind.as_str(), &receipt.sim_id.0)
             })
         }
         HistoryKind::Dataset => {
@@ -214,10 +214,12 @@ pub(super) fn history_erase(
         }
         HistoryKind::Stage => {
             let path = format!("/stages/runs/{encoded}");
-            let response = client.delete_empty(&path)?;
-            let row: StageRunSummary = decode_json!(StageRunSummary, response, &path);
-            output::emit(globals.json, json_view!(&row), stdout, |writer| {
-                output::erased(writer, kind.as_str(), id, 0)
+            // The stage delete route answers 204 with no body. Decoding it as a
+            // StageRunSummary reports failure after a successful delete.
+            let _ = client.delete_empty(&path)?;
+            let receipt = serde_json::json!({"stage_run_id": id, "bytes": null});
+            output::emit(globals.json, json_view!(&receipt), stdout, |writer| {
+                output::erased_unknown(writer, kind.as_str(), id)
             })
         }
     }

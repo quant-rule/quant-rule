@@ -4,6 +4,7 @@ import { ApiError } from "./api";
 import {
   canCreate,
   checkPath,
+  createBody,
   createRun,
   decisionPath,
   deleteMark,
@@ -23,6 +24,7 @@ import {
   seriesPath,
   SIMULATION_LIST_LIMIT,
   SIMULATION_STATUSES,
+  SIMULATION_VERDICTS,
   windowsPath,
   type SimulationCheck,
   type SimulationCreate,
@@ -78,6 +80,25 @@ const BROWSER_CREATE = JSON.parse(
     "utf8",
   ),
 ) as SimulationCreate;
+
+/** The same run with no optional inputs; the shell omits the field too. */
+const MINIMAL_CREATE = JSON.parse(
+  readFileSync(
+    new URL(
+      "../../../../tests/fixtures/client-parity/simulation-create-minimal.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+) as SimulationCreate;
+
+/** The verdict vocabulary the shell and the public contract share. */
+const VERDICT_FIXTURE = JSON.parse(
+  readFileSync(
+    new URL("../../../../tests/fixtures/client-parity/simulation-check.json", import.meta.url),
+    "utf8",
+  ),
+) as { payloads: SimulationCheck[] };
 
 const RAW_MARK = {
   mark_id: "m1",
@@ -162,9 +183,23 @@ describe("canCreate", () => {
     expect(canCreate({ ...CREATE, premise: "  " })).toBe(false);
     expect(canCreate({ ...CREATE, bundle: "" })).toBe(false);
     expect(canCreate({ ...CREATE, inputs: "" })).toBe(true);
+    expect(canCreate({ ...CREATE, inputs: undefined })).toBe(true);
     expect(canCreate({ ...CREATE, criteria: "" })).toBe(false);
     expect(canCreate({ ...CREATE, seed: -1 })).toBe(false);
     expect(canCreate({ ...CREATE, seed: 1.5 })).toBe(false);
+  });
+
+  it("omits optional inputs exactly as the shell does", () => {
+    expect(createBody(MINIMAL_CREATE)).toEqual(
+      MINIMAL_CREATE as unknown as Record<string, unknown>,
+    );
+    expect(createBody({ ...MINIMAL_CREATE, inputs: "  " })).toEqual(
+      MINIMAL_CREATE as unknown as Record<string, unknown>,
+    );
+    expect(createBody(CREATE)).toEqual({
+      ...CREATE,
+      inputs: "EMA stack and RSI zone",
+    });
   });
 });
 
@@ -203,6 +238,13 @@ describe("createRun", () => {
     expect(seen[0]?.url).toBe("/api/v1/simulation/runs");
     expect(seen[0]?.init.method).toBe("POST");
     expect(JSON.parse(String(seen[0]?.init.body))).toEqual(BROWSER_CREATE);
+  });
+
+  it("posts the shell's minimal body when inputs are absent", async () => {
+    const seen = capture(201, { sim_id: "sim_1" });
+    await createRun(MINIMAL_CREATE);
+    expect(JSON.parse(String(seen[0]?.init.body))).toEqual(MINIMAL_CREATE);
+    expect(seen[0]?.init.body).not.toContain("inputs");
   });
 
   it("rejects an acknowledgement without a sim id", async () => {
@@ -375,6 +417,12 @@ describe("postOracle", () => {
 });
 
 describe("postCheck", () => {
+  it("shares the shell's verdict vocabulary", () => {
+    const fixtureVerdicts = VERDICT_FIXTURE.payloads.map((payload) => payload.verdict);
+    expect([...SIMULATION_VERDICTS].sort()).toEqual([...fixtureVerdicts].sort());
+    expect(new Set(fixtureVerdicts).size).toBe(3);
+  });
+
   it("reads a direct check and its exact verdict word", async () => {
     const seen = capture(200, CHECK);
     const check = await postCheck("sim");

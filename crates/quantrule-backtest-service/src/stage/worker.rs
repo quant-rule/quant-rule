@@ -195,6 +195,20 @@ pub async fn process_stage(
                 .await;
         }
     };
+    // A cancel or erase after the last pre-CAS check but before the lifecycle
+    // write must remove the manifest this attempt just wrote.
+    match stopped(services, &lease, &stage_run_id).await? {
+        Cancellation::Gone | Cancellation::Cancelled => {
+            remove_manifest(&services.objects, &record).await;
+            return Ok(StageProcessOutcome::Skipped);
+        }
+        Cancellation::LeaseLost => {
+            // Another attempt owns the row and its own manifest. This attempt
+            // must not retry or touch the new owner's key.
+            return Ok(StageProcessOutcome::Skipped);
+        }
+        Cancellation::Live => {}
+    }
     let stored = match services
         .evidence
         .stage_computed(stage_run_id.clone(), term, artifact)
@@ -202,6 +216,13 @@ pub async fn process_stage(
     {
         Ok(record) => record,
         Err(error) => {
+            if terminal(&error) {
+                // A 4xx means the stage is stale, cancelled, erased, or its
+                // artifact failed verification. Retrying cannot fix any of
+                // those, and the manifest must not stay visible.
+                remove_manifest(&services.objects, &record).await;
+                return Ok(StageProcessOutcome::Skipped);
+            }
             return retry_or_exhaust(services, &stage_run_id, term, &error.to_string(), attempts)
                 .await;
         }
@@ -463,4 +484,22 @@ async fn publish(
 
 fn stage_error(error: ClientError) -> StageWorkerError {
     StageWorkerError(error.to_string())
+}
+
+/// Whether a stage lifecycle failure will not improve with a retry.
+///
+/// A stale term, a cancelled or erased stage, and an artifact that fails
+/// verification all answer 4xx; a retry only burns a consumer and rewrites the
+/// manifest. An unreachable or overloaded evidence service stays retryable.
+fn terminal(error: &ClientError) -> bool {
+    match error {
+        ClientError::Status { status, .. } => {
+            (400..500).contains(status) && *status != 408 && *status != 429
+        }
+        ClientError::InvalidResponse { .. }
+        | ClientError::InvalidBase { .. }
+        | ClientError::Unconfigured { .. }
+        | ClientError::Interrupted { .. } => true,
+        ClientError::Unreachable { .. } | ClientError::Timeout { .. } => false,
+    }
 }

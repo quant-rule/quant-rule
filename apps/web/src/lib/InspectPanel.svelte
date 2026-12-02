@@ -1,6 +1,13 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { errorText } from "./api";
+  import {
+    directionName,
+    eventName,
+    eventSubtypeWord,
+    eventType,
+    sourceName,
+  } from "./chart/labels";
   import { datasets, load as loadDatasets } from "./datasets.svelte";
   import { VIEWS } from "./generated/contract";
   import { inspectCandles, inspectCoverage, inspectEvents, inspectTimeframes } from "./inspect";
@@ -8,6 +15,7 @@
   import type {
     DatasetSummary,
     CoverageReport,
+    InspectEvent,
     InspectEvents,
     TimeframeInspection,
   } from "./types";
@@ -57,6 +65,34 @@
       error = null;
     }
   });
+
+  function eventCode(event: InspectEvent): number {
+    return event.event_code ?? event.type ?? -1;
+  }
+
+  function eventKind(event: InspectEvent): number {
+    return event.event_type ?? event.type ?? -1;
+  }
+
+  function eventSource(event: InspectEvent): number {
+    return event.source ?? -1;
+  }
+
+  function eventSubtypeCode(event: InspectEvent): number {
+    return event.event_subtype ?? -1;
+  }
+
+  function eventDirection(event: InspectEvent): number {
+    return event.direction ?? 0;
+  }
+
+  function bar(event: InspectEvent): number | null {
+    return event.occurred_bar ?? event.bar ?? null;
+  }
+
+  function text(value: number | null | undefined): string {
+    return value === null || value === undefined ? "none" : String(value);
+  }
 
   async function run(): Promise<void> {
     loading = true;
@@ -191,7 +227,84 @@
       <div class="notice">No events were published for this timeframe.</div>
     {:else}
       <div data-testid="inspect-events">
-        <RecordDetail view={VIEWS.InspectEvents} value={events} />
+        <table data-testid="inspect-event-table">
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Type</th>
+              <th>Subtype</th>
+              <th>Source</th>
+              <th>Direction</th>
+              <th>Occurred</th>
+              <th>Available</th>
+              <th>Reference</th>
+              <th>Primary value</th>
+              <th>Reference value</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each events.events as event, index (index)}
+              <tr>
+                <td
+                  class="mono"
+                  data-field={`events[${index}].event_code`}
+                  data-value={eventCode(event)}
+                >
+                  {eventName(eventCode(event))}
+                </td>
+                <td data-field={`events[${index}].event_type`} data-value={eventKind(event)}>
+                  {eventType(eventKind(event))}
+                </td>
+                <td
+                  data-field={`events[${index}].event_subtype`}
+                  data-value={eventSubtypeCode(event)}
+                >
+                  {eventSubtypeWord(eventKind(event), eventSubtypeCode(event))}
+                </td>
+                <td data-field={`events[${index}].source`} data-value={eventSource(event)}>
+                  {sourceName(eventSource(event))}
+                </td>
+                <td
+                  data-field={`events[${index}].direction`}
+                  data-value={eventDirection(event)}
+                >
+                  {directionName(eventDirection(event))}
+                </td>
+                <td class="mono" data-field={`events[${index}].occurred_bar`} data-value={bar(event)}>
+                  {text(bar(event))}
+                </td>
+                <td
+                  class="mono"
+                  data-field={`events[${index}].available_bar`}
+                  data-value={event.available_bar}
+                >
+                  {text(event.available_bar)}
+                </td>
+                <td
+                  class="mono"
+                  data-field={`events[${index}].reference_code`}
+                  data-value={event.reference_code ?? null}
+                >
+                  {text(event.reference_code)}
+                </td>
+                <td
+                  class="mono"
+                  data-field={`events[${index}].primary_value`}
+                  data-value={event.primary_value ?? null}
+                >
+                  {text(event.primary_value)}
+                </td>
+                <td
+                  class="mono"
+                  data-field={`events[${index}].reference_value`}
+                  data-value={event.reference_value ?? null}
+                >
+                  {text(event.reference_value)}
+                </td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
         <RawJson value={events} label="Raw event batch" />
       </div>
     {/if}

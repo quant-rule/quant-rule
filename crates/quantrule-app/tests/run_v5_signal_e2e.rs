@@ -24,6 +24,14 @@ const START: i64 = 1_704_067_200;
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SignalMode {
+    Hold,
+    Entry,
+    Exit,
+    Bracket,
+}
+
 struct Fixture {
     root: PathBuf,
     run: PathBuf,
@@ -31,7 +39,7 @@ struct Fixture {
 }
 
 impl Fixture {
-    fn new(label: &str, entry: bool) -> Self {
+    fn new(label: &str, mode: SignalMode) -> Self {
         let root = std::env::temp_dir().join(format!(
             "quantrule-run-v5-signal-{}-{label}-{}",
             std::process::id(),
@@ -141,7 +149,7 @@ impl Fixture {
 
         let signal = references.insert(
             ReferenceKind::SignalArtifact,
-            canonical_json(&signal_artifact(&strategy.hash, &model_artifact, entry)).into_bytes(),
+            canonical_json(&signal_artifact(&strategy.hash, &model_artifact, mode)).into_bytes(),
         );
 
         let run = root.join("run.json");
@@ -206,10 +214,10 @@ fn candles() -> String {
     csv
 }
 
-fn signal_artifact(strategy: &Digest, model: &Digest, entry: bool) -> Value {
+fn signal_artifact(strategy: &Digest, model: &Digest, mode: SignalMode) -> Value {
     let rows: Vec<Value> = (0..BARS)
         .map(|bar| {
-            if bar == 20 && entry {
+            if bar == 20 && matches!(mode, SignalMode::Entry | SignalMode::Exit) {
                 json!({
                     "bar_index": bar,
                     "open_time": START + (bar as i64) * 300,
@@ -224,6 +232,36 @@ fn signal_artifact(strategy: &Digest, model: &Digest, entry: bool) -> Value {
                         "max_slippage_bps": null
                     },
                     "reason": "entry",
+                    "evidence": []
+                })
+            } else if bar == 20 && mode == SignalMode::Bracket {
+                json!({
+                    "bar_index": bar,
+                    "open_time": START + (bar as i64) * 300,
+                    "available_bar_index": bar,
+                    "action": "bracket",
+                    "side": null,
+                    "intent": {
+                        "kind": "bracket",
+                        "upper_price": 100.5,
+                        "lower_price": 99.5,
+                        "stop": {"kind": "atr_multiple", "multiple": 2.0},
+                        "target": {"kind": "reward_to_risk", "multiple": 1.5},
+                        "valid_for_bars": 3,
+                        "max_slippage_bps": null
+                    },
+                    "reason": "bracket_entry",
+                    "evidence": []
+                })
+            } else if bar == 24 && mode == SignalMode::Exit {
+                json!({
+                    "bar_index": bar,
+                    "open_time": START + (bar as i64) * 300,
+                    "available_bar_index": bar,
+                    "action": "exit",
+                    "side": "long",
+                    "intent": {"kind": "exit"},
+                    "reason": "event_condition",
                     "evidence": []
                 })
             } else {
@@ -279,6 +317,8 @@ fn run(fixture: &Fixture, label: &str) -> usize {
         &strategy_id,
         &model,
         Some(&out),
+        None,
+        None,
     )
     .expect("the signal fold");
     fill_rows(&outcome.root)
@@ -286,10 +326,30 @@ fn run(fixture: &Fixture, label: &str) -> usize {
 
 #[test]
 fn a_signal_row_enters_the_fold() {
-    let entry = Fixture::new("entry", true);
+    let entry = Fixture::new("entry", SignalMode::Entry);
     let entry_fills = run(&entry, "entry-out");
-    let hold = Fixture::new("hold", false);
+    let hold = Fixture::new("hold", SignalMode::Hold);
     let hold_fills = run(&hold, "hold-out");
     assert!(entry_fills > 0, "the cited entry did not reach execution");
     assert_eq!(hold_fills, 0, "an all-hold artifact produced a fill");
+}
+
+#[test]
+fn a_signal_bracket_row_reaches_execution() {
+    let bracket = Fixture::new("bracket", SignalMode::Bracket);
+    let bracket_fills = run(&bracket, "bracket-out");
+    assert!(
+        bracket_fills > 0,
+        "the cited bracket did not reach execution"
+    );
+}
+
+#[test]
+fn a_signal_exit_row_closes_the_fold_position() {
+    let exit = Fixture::new("exit", SignalMode::Exit);
+    let exit_fills = run(&exit, "exit-out");
+    assert!(
+        exit_fills >= 2,
+        "the cited entry and exit should both reach execution; got {exit_fills} fills"
+    );
 }

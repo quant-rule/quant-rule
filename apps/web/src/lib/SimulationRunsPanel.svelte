@@ -95,7 +95,7 @@
     };
     if (!canCreate(input)) {
       formError =
-        "A premise, bundle ref, inputs, non-negative seed, and criteria are required.";
+        "A premise, bundle ref, non-negative seed, and criteria are required; inputs are optional.";
       return;
     }
     formError = null;
@@ -204,8 +204,8 @@
         <div class="row">
           <h3>New simulation</h3>
           <span class="muted small">
-            Premise, bundle, inputs, seed, and criteria are recorded before the
-            first mark.
+            Premise, bundle, seed, and criteria are required; inputs are optional.
+            Every value is recorded before the first mark.
           </span>
         </div>
 
@@ -232,10 +232,10 @@
             />
           </label>
           <label>
-            <span class="muted small">Inputs</span>
+            <span class="muted small">Inputs (optional)</span>
             <input
               bind:value={inputs}
-              placeholder="One or two registered events or readings"
+              placeholder="Optional: one or two registered events or readings"
               data-testid="sim-create-inputs"
               data-field="inputs"
               data-value={JSON.stringify(inputs)}

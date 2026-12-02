@@ -239,12 +239,74 @@ impl ObjectStore for ManifestFails {
     }
 }
 
+/// An object store that cancels the stage as the manifest is published.
+#[derive(Clone)]
+pub struct CancelOnManifest {
+    pub inner: MemoryObjects,
+    pub evidence: MemoryStageClient,
+    pub stage_run_id: String,
+}
+
+impl ObjectStore for CancelOnManifest {
+    fn backend(&self) -> Backend {
+        Backend::Filesystem
+    }
+
+    fn put(&self, key: &str, bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>> {
+        let marker = StageManifest::key(&quantrule_api::StageRunId(
+            Digest::parse(&self.stage_run_id).expect("the fixture stage id"),
+        ));
+        if key == marker {
+            let evidence = self.evidence.clone();
+            let stage_run_id = self.stage_run_id.clone();
+            let inner = self.inner.clone();
+            let key = key.to_owned();
+            return Box::pin(async move {
+                let profile = ProfileId::parse("default").expect("profile");
+                evidence
+                    .cancel(&profile, stage_run_id)
+                    .await
+                    .map_err(|error| StoreError(error.to_string()))?;
+                inner.put(&key, bytes).await
+            });
+        }
+        self.inner.put(key, bytes)
+    }
+
+    fn get(&self, key: &str) -> BoxFuture<Result<Vec<u8>, StoreError>> {
+        self.inner.get(key)
+    }
+
+    fn exists(&self, key: &str) -> BoxFuture<Result<bool, StoreError>> {
+        self.inner.exists(key)
+    }
+
+    fn delete(&self, key: &str) -> BoxFuture<Result<(), StoreError>> {
+        self.inner.delete(key)
+    }
+}
+
 /// The services whose object store refuses the manifest.
 pub fn services_with_manifest_failure(fixture: &Fixture) -> StageWorkerServices {
     StageWorkerServices {
         evidence: Arc::clone(&fixture.services.evidence),
         objects: Arc::new(ManifestFails {
             inner: fixture.objects.clone(),
+        }),
+        queue: Arc::clone(&fixture.services.queue),
+        holder: "stage-worker-test".to_owned(),
+        image_digest: None,
+    }
+}
+
+/// The services whose object store cancels the stage at manifest publish.
+pub fn services_with_cancel_on_manifest(fixture: &Fixture) -> StageWorkerServices {
+    StageWorkerServices {
+        evidence: Arc::clone(&fixture.services.evidence),
+        objects: Arc::new(CancelOnManifest {
+            inner: fixture.objects.clone(),
+            evidence: fixture.evidence.clone(),
+            stage_run_id: fixture.stage_run_id.clone(),
         }),
         queue: Arc::clone(&fixture.services.queue),
         holder: "stage-worker-test".to_owned(),

@@ -10,25 +10,26 @@ pub(super) fn divergence_events(
     config: &ExtendedEventConfig,
     events: &mut Vec<EventRecord>,
 ) {
-    let mut previous_high: Option<(f64, f64, usize, usize)> = None;
-    let mut previous_low: Option<(f64, f64, usize, usize)> = None;
+    let mut previous_high: Option<(f64, Option<f64>, usize, usize)> = None;
+    let mut previous_low: Option<(f64, Option<f64>, usize, usize)> = None;
     for pivot in readings.pivots.all_confirmed(PivotScale::Major) {
-        let value = match pivot.kind {
-            PivotKind::High => extended.vwap_distance_atr.get(pivot.occurred_at),
-            PivotKind::Low => extended.vwap_distance_atr.get(pivot.occurred_at),
-        };
-        let Some(value) = value else { continue };
+        // Remember the pivot even when its reading is missing, so the next
+        // comparison is always between consecutive confirmed pivots.
+        let value = extended.vwap_distance_atr.get(pivot.occurred_at);
         let state = (pivot.price, value, pivot.occurred_at, pivot.available_at);
         let previous = match pivot.kind {
             PivotKind::High => previous_high.replace(state),
             PivotKind::Low => previous_low.replace(state),
         };
         let Some(previous) = previous else { continue };
+        let (Some(value), Some(previous_value)) = (value, previous.1) else {
+            continue;
+        };
         let (subtype, direction) = match pivot.kind {
-            PivotKind::Low if pivot.price < previous.0 && value > previous.1 => (1, 1),
-            PivotKind::Low if pivot.price > previous.0 && value < previous.1 => (3, 1),
-            PivotKind::High if pivot.price > previous.0 && value < previous.1 => (2, -1),
-            PivotKind::High if pivot.price < previous.0 && value > previous.1 => (4, -1),
+            PivotKind::Low if pivot.price < previous.0 && value > previous_value => (1, 1),
+            PivotKind::Low if pivot.price > previous.0 && value < previous_value => (3, 1),
+            PivotKind::High if pivot.price > previous.0 && value < previous_value => (2, -1),
+            PivotKind::High if pivot.price < previous.0 && value > previous_value => (4, -1),
             _ => continue,
         };
         let event_code = match subtype {
@@ -52,21 +53,22 @@ pub(super) fn divergence_events(
         });
     }
 
-    let mut previous_high: Option<(f64, f64, usize, usize)> = None;
-    let mut previous_low: Option<(f64, f64, usize, usize)> = None;
+    let mut previous_high: Option<(f64, Option<f64>, usize, usize)> = None;
+    let mut previous_low: Option<(f64, Option<f64>, usize, usize)> = None;
     for pivot in readings.pivots.all_confirmed(PivotScale::Major) {
-        let Some(value) = extended.poc.get(pivot.occurred_at) else {
-            continue;
-        };
+        let value = extended.poc.get(pivot.occurred_at);
         let state = (pivot.price, value, pivot.occurred_at, pivot.available_at);
         let previous = match pivot.kind {
             PivotKind::High => previous_high.replace(state),
             PivotKind::Low => previous_low.replace(state),
         };
         let Some(previous) = previous else { continue };
+        let (Some(value), Some(previous_value)) = (value, previous.1) else {
+            continue;
+        };
         let (subtype, direction) = match pivot.kind {
-            PivotKind::Low if pivot.price < previous.0 && value > previous.1 => (1, 1),
-            PivotKind::High if pivot.price > previous.0 && value < previous.1 => (2, -1),
+            PivotKind::Low if pivot.price < previous.0 && value > previous_value => (1, 1),
+            PivotKind::High if pivot.price > previous.0 && value < previous_value => (2, -1),
             _ => continue,
         };
         let event_code = if subtype == 1 {
@@ -108,20 +110,21 @@ pub(super) fn atr_divergences(
     config: &ExtendedEventConfig,
     events: &mut Vec<EventRecord>,
 ) {
-    let mut previous_high: Option<(f64, f64, usize, usize)> = None;
-    let mut previous_low: Option<(f64, f64, usize, usize)> = None;
+    let mut previous_high: Option<(f64, Option<f64>, usize, usize)> = None;
+    let mut previous_low: Option<(f64, Option<f64>, usize, usize)> = None;
     for pivot in readings.pivots.all_confirmed(PivotScale::Major) {
-        let Some(value) = extended.atr_ratio.get(pivot.occurred_at) else {
-            continue;
-        };
+        let value = extended.atr_ratio.get(pivot.occurred_at);
         let state = (pivot.price, value, pivot.occurred_at, pivot.available_at);
         let previous = match pivot.kind {
             PivotKind::High => previous_high.replace(state),
             PivotKind::Low => previous_low.replace(state),
         };
         let Some(previous) = previous else { continue };
+        let (Some(value), Some(previous_value)) = (value, previous.1) else {
+            continue;
+        };
         let Some((subtype, direction)) =
-            divergence_subtype(pivot.kind, pivot.price - previous.0, value - previous.1)
+            divergence_subtype(pivot.kind, pivot.price - previous.0, value - previous_value)
         else {
             continue;
         };

@@ -7,7 +7,7 @@ use common::canonical;
 
 // A single shared vocabulary for every worker test module.
 #[allow(unused_imports)]
-pub use quantrule_api::{ArtifactRef, Digest, ProfileId, RunState};
+pub use quantrule_api::{ArtifactRef, Digest, ProfileId, RunState, StageName, StageStatus};
 #[allow(unused_imports)]
 pub use quantrule_backtest_service::backtest::{ProcessOutcome, WorkerServices, process};
 #[allow(unused_imports)]
@@ -206,11 +206,15 @@ pub fn coupled_baseline(config: &ConfigBundle, dataset: &[u8]) -> (Vec<(String, 
     let workspace = quantrule_backtest_service::backtest::Workspace::create(config, dataset)
         .expect("the baseline workspace");
     let out = TempDir::new("baseline");
+    let config_hash = config.config_hash.as_ref().map(ToString::to_string);
+    let data_version_digest = Digest::sha256(dataset).to_string();
     let outcome = quantrule_app::service::AppService::run_backtest(
         &quantrule_app::stages::backtest::BacktestRequest {
             config: &workspace.run_config(),
             strategy: &workspace.strategy(),
             out: Some(out.path()),
+            config_hash: config_hash.as_deref(),
+            data_version_digest: Some(&data_version_digest),
         },
     )
     .expect("the coupled baseline");

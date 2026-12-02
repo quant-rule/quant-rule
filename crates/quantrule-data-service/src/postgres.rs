@@ -37,6 +37,11 @@ const SELECT_DATASET_SQL: &str = "SELECT data_version, name, candles, first_bar,
        FROM catalog.datasets
       WHERE profile_id = $1 AND data_version = $2";
 
+/// Fill a stored row's absent quality report; the first report wins.
+const UPDATE_DATASET_QUALITY_SQL: &str = "UPDATE catalog.datasets
+        SET quality = $3::jsonb
+      WHERE profile_id = $1 AND data_version = $2 AND quality IS NULL";
+
 /// A dataset catalog backed by Postgres.
 #[derive(Debug, Clone)]
 pub struct PgDatasetCatalog {
@@ -150,6 +155,12 @@ impl crate::catalog::DatasetCatalog for PgDatasetCatalog {
         let pool = self.pool.clone();
         Box::pin(async move {
             let version = record.summary.data_version.to_string();
+            let quality = record
+                .quality
+                .as_ref()
+                .map(serde_json::to_string)
+                .transpose()
+                .map_err(|error| CatalogError::Store(error.to_string()))?;
             // The conflict branch waits for the winning transaction to commit,
             // so the follow-up read sees it. One retry covers an erase that
             // removed the row in that instant.
@@ -160,12 +171,33 @@ impl crate::catalog::DatasetCatalog for PgDatasetCatalog {
                         created: true,
                     });
                 }
-                if let Some(row) = load_dataset_row(&pool, &profile, &version).await? {
-                    return Ok(DatasetInsert {
-                        record: dataset_record(row)?,
-                        created: false,
-                    });
+                let Some(row) = load_dataset_row(&pool, &profile, &version).await? else {
+                    continue;
+                };
+                let existing = dataset_record(row)?;
+                if existing.quality.is_none() && quality.is_some() {
+                    // A strict upload created the row without a report; a later
+                    // tolerant upload of the same accepted candles supplies one.
+                    // The `quality IS NULL` guard makes the first report win.
+                    sqlx::query(UPDATE_DATASET_QUALITY_SQL)
+                        .bind(profile.as_str())
+                        .bind(&version)
+                        .bind(quality.as_deref())
+                        .execute(&pool)
+                        .await
+                        .map_err(|error| CatalogError::Store(error.to_string()))?;
+                    if let Some(row) = load_dataset_row(&pool, &profile, &version).await? {
+                        return Ok(DatasetInsert {
+                            record: dataset_record(row)?,
+                            created: false,
+                        });
+                    }
+                    continue;
                 }
+                return Ok(DatasetInsert {
+                    record: existing,
+                    created: false,
+                });
             }
             Err(CatalogError::Store(
                 "the catalog refused a duplicate but holds no record".to_owned(),
@@ -237,7 +269,8 @@ impl crate::catalog::DatasetCatalog for PgDatasetCatalog {
                         quality::text,
                         to_char(archived_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')
                  FROM catalog.datasets
-                 WHERE profile_id = $1 AND archived_at IS NULL ORDER BY data_version",
+                 WHERE profile_id = $1 AND archived_at IS NULL
+                 ORDER BY created_at DESC, data_version ASC",
             )
             .bind(profile.as_str())
             .fetch_all(&pool)
@@ -275,7 +308,8 @@ impl crate::catalog::DatasetCatalog for PgDatasetCatalog {
                         quality::text,
                         to_char(archived_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')
                  FROM catalog.datasets
-                 WHERE profile_id = $1 ORDER BY data_version",
+                 WHERE profile_id = $1
+                 ORDER BY created_at DESC, data_version ASC",
             )
             .bind(profile.as_str())
             .fetch_all(&pool)

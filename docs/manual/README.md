@@ -1,7 +1,7 @@
 # QuantRule User Manual
 
 - Date: 2026-11-23 (UTC)
-- Status: Current; 16 chapters
+- Status: Current in v1.8.0; 16 chapters
 - Audience: operator, quant researcher, reviewer
 - Scope: the end-to-end use of the product through the CLI and the browser
 - Claim type: Behaviour Claim
@@ -37,7 +37,10 @@ authoritative.
 
 ## 3. How the chapters are written
 
-Chapters 1–8 and 13–16 are runnable procedures, not a reference dump:
+Chapters 1–8 are runnable procedures with six sections. Chapters 14–16 are
+operational procedures with the same shape; chapter 13 is a client-access
+procedure with Goal, supported clients, browser and CLI steps, proof, and
+failure. Chapters 9–12 are reference tables.
 
 - **Goal:** the trader's question in one sentence.
 - **Before you start:** the profile, data, config, or artifact you need.
@@ -46,9 +49,10 @@ Chapters 1–8 and 13–16 are runnable procedures, not a reference dump:
 - **What it proves:** diagnostic, evidence, governed evidence, or verification.
 - **Failure:** the stable error and what to do next.
 
-Chapters 9–12 are reference tables. A table carries the same information more
-clearly than prose, and `qr-governance check --checker manual` enforces the chapter table, the
-62 command rows, the screen and tab rows, and the six-section shape.
+A table carries the same information more clearly than prose, and
+`qr-governance check --checker manual` enforces the chapter table, the
+82 command rows, the screen and tab rows, and the six-section shape for chapters
+1–8.
 
 ## 4. Evidence labels
 

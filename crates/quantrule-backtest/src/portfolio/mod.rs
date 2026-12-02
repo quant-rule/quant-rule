@@ -24,7 +24,7 @@ pub use config::{
     FundingInterval, MarkToMarket, MaxDrawdownConfig, PortfolioConfig, PortfolioConfigError,
     SUPPORTED_LEVERAGE, SUPPORTED_MAX_OPEN_POSITIONS,
 };
-pub use ledger::{PortfolioLedger, PortfolioLedgerError};
+pub use ledger::{CashMovement, PortfolioLedger, PortfolioLedgerError};
 pub use records::{
     EquityPoint, ExitReason, FundingCharge, MonthlyReturn, PortfolioMetrics, RiskEvent, TradeRecord,
 };

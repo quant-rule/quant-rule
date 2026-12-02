@@ -255,6 +255,39 @@ async fn a_killed_worker_leaves_no_visible_artifact_and_may_retry() {
 }
 
 #[tokio::test]
+async fn a_cancel_after_the_last_check_leaves_no_manifest_and_does_not_retry() {
+    let fixture = Fixture::new(b"cancel-last").await;
+    let services = crate::support::services_with_cancel_on_manifest(&fixture);
+    let outcome = process_stage(
+        fixture.stage_run_id.clone(),
+        None,
+        false,
+        &services,
+        &dispatch(Arc::new(Success(output().files))),
+    )
+    .await
+    .expect("process");
+    assert_eq!(outcome, StageProcessOutcome::Skipped);
+    let record = fixture
+        .evidence
+        .get_stage(fixture.stage_run_id.clone())
+        .await
+        .expect("get")
+        .expect("record");
+    assert_eq!(record.state, StageState::Cancelled);
+    assert!(record.artifact.is_none());
+    assert!(
+        !fixture
+            .objects
+            .exists(&manifest_key(&record))
+            .await
+            .expect("manifest"),
+        "a cancelled stage exposed a manifest"
+    );
+    assert!(fixture.queue.keys().is_empty());
+}
+
+#[tokio::test]
 async fn a_kind_without_an_executor_fails_instead_of_succeeding() {
     let fixture = Fixture::new(b"no-executor").await;
     let outcome = process_stage(

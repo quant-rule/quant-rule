@@ -102,8 +102,8 @@ impl RunConfig {
     /// Loads and validates a run from its `run.json`.
     ///
     /// This is the v3/v4 path. A v5 run needs [`RunConfig::load_with`] and a
-    /// reference resolver, because the registry that would hold the pack bytes
-    /// is a later work item.
+    /// reference resolver supplied by the caller's config bundle; the data
+    /// service owns the persistent pack and artifact catalog.
     ///
     /// # Errors
     ///

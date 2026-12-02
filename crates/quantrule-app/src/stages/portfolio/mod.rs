@@ -7,4 +7,7 @@
 mod fills;
 mod run;
 
-pub use run::{PortfolioOutcome, PortfolioRequest, PortfolioRunError, replay, replay_resolved};
+pub use run::{
+    PortfolioOutcome, PortfolioRequest, PortfolioRunError, replay, replay_resolved,
+    replay_resolved_with,
+};

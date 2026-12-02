@@ -21,7 +21,7 @@ pub struct Computed {
 pub enum ModelError {
     /// The requested ladder is empty.
     EmptyLadder,
-    /// The requested timeframe is not in the data ladder.
+    /// The requested timeframe is not in the effective model ladder.
     UnsupportedTimeframe(String),
     /// The config could not be materialized or loaded.
     Config(String),
@@ -34,7 +34,7 @@ impl std::fmt::Display for ModelError {
         match self {
             Self::EmptyLadder => formatter.write_str("the model ladder is empty"),
             Self::UnsupportedTimeframe(code) => {
-                write!(formatter, "timeframe {code} is not in the data ladder")
+                write!(formatter, "timeframe {code} is not in the model ladder")
             }
             Self::Config(message) => formatter.write_str(message),
             Self::Output(message) => formatter.write_str(message),
@@ -107,7 +107,13 @@ fn resolve_ladder(
         return Err(ModelError::EmptyLadder);
     }
     for timeframe in &ladder {
-        if !config.data.available_timeframes.contains(timeframe) {
+        // `model_timeframes` narrows the computed ladder. A request may select a
+        // subset of that ladder, but never a data frame the run excludes. The
+        // data-ladder membership is a second guard: the parsed model ladder is
+        // validated as a subset at config load, and a hand-built config may not be.
+        if !config.ladder.contains(timeframe)
+            || !config.data.available_timeframes.contains(timeframe)
+        {
             return Err(ModelError::UnsupportedTimeframe(
                 timeframe.code().to_owned(),
             ));
@@ -301,5 +307,24 @@ mod tests {
             compute_sharded(&set, &config, Some(&[Timeframe::H4]), "sha256:test"),
             Err(ModelError::UnsupportedTimeframe("4h".to_owned()))
         );
+    }
+
+    #[test]
+    fn an_explicit_timeframe_outside_model_timeframes_is_refused() {
+        let config = ModelConfig {
+            ladder: vec![Timeframe::M5],
+            ..config()
+        };
+        let set = fixture_set();
+        assert_eq!(
+            compute_sharded(&set, &config, Some(&[Timeframe::H1]), "sha256:test"),
+            Err(ModelError::UnsupportedTimeframe("1h".to_owned()))
+        );
+        let computed =
+            compute_sharded(&set, &config, Some(&[Timeframe::M5]), "sha256:test").expect("m5");
+        assert_eq!(computed.timeframes, vec![Timeframe::M5]);
+
+        let default = compute_sharded(&set, &config, None, "sha256:test").expect("default ladder");
+        assert_eq!(default.timeframes, vec![Timeframe::M5]);
     }
 }

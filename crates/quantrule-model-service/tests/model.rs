@@ -7,26 +7,24 @@ use axum::http::{Request, StatusCode};
 use common::{body_bytes, seed, state};
 use quantrule_api::{Digest, ModelObject, PROFILE_HEADER};
 use quantrule_model_service::router;
+use quantrule_runtime::adapters::ObjectStore;
 use std::sync::Arc;
 use tower::ServiceExt;
 
 /// The coupled gateway route at `fffb33c3` produced this object for the same
-/// fixture. It is the regression oracle for the move: the public model object
-/// must stay byte-identical.
+/// fixture. It is the regression oracle for the move: every reading and event
+/// value must stay byte-identical.
 ///
-/// The oracle was regenerated for `1.7.0`. The object carries the compiled
-/// package version. The `1.6.0` object is 66,022 bytes and hashes to
-/// `sha256:684760a01fce09f3c458ff7dbdfb3090b5d2a5fb06de2e375e850c543d93aae2`;
-/// `1.6.1` hashes to
-/// `sha256:ead976e866f9bd32ae85c5a5c71ca4fc81a54c4a0240a5d78544c24aa63c8061`;
-/// `1.6.2` hashes to
-/// `sha256:538ef7deb714447f69e403aeac927338de0649a53b403d3e466b77d8550c0b4a`;
-/// `1.6.3` hash is recorded in Git history; `1.7.0` changes only the version
-/// string. The object key's model-registry component (`2026-11-10.2`) is
-/// unchanged, and no reading, event, or report value changed.
+/// The oracle was regenerated for the audit closure: `by_subtype.signal` now
+/// carries the 24 registry bins so subtypes 6–9 and 24 are no longer counted as
+/// `other` (`AUD-2026-11-29-45`). That deliberate schema change moves the object
+/// from 66,022 to 66,174 bytes; every other field is unchanged. The `1.8.0`
+/// version string moves the hash again without changing the bytes or any
+/// reading/event/report value. The earlier `1.6.0`–`1.7.0` oracle hashes are
+/// recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:fbc424102857e917d8c943a2d0133552ea0c55ee24e87b963e281d55bea7ba4a";
-const BASELINE_BYTES: u64 = 66_022;
+    "sha256:24221fa5dd17d9fd6147f9eefb28a477306d616d312f8c113cfcee34c43ad293";
+const BASELINE_BYTES: u64 = 66_174;
 
 async fn compute(
     state: Arc<quantrule_model_service::ModelState>,
@@ -68,9 +66,12 @@ async fn the_full_ladder_is_stored_and_reused() {
     assert_eq!(object.data_version, seed.data_version);
     assert_eq!(
         object.object_key,
-        "model/c39ffbe3a18015ef81c33173615167b1ca7d8aeddf31df589f670868ac496d71/\
-         ec654fac9599f62e79e2706abef23dfb7c07c08185aa86db4d8695f0b718d1b3/\
-         2026-11-10.2/1m-5m-15m-1h.json"
+        format!(
+            "model/c39ffbe3a18015ef81c33173615167b1ca7d8aeddf31df589f670868ac496d71/\
+             ec654fac9599f62e79e2706abef23dfb7c07c08185aa86db4d8695f0b718d1b3/\
+             2026-11-10.2/{}/no-image/1m-5m-15m-1h.json",
+            env!("CARGO_PKG_VERSION")
+        )
     );
     assert_eq!(object.sha256.to_string(), BASELINE_SHA256);
     assert_eq!(object.bytes, BASELINE_BYTES);
@@ -92,6 +93,39 @@ async fn the_full_ladder_is_stored_and_reused() {
     let again: ModelObject = serde_json::from_slice(&body_bytes(again).await).expect("again");
     assert_eq!(again.object_key, object.object_key);
     assert_eq!(again.sha256, object.sha256);
+}
+
+#[tokio::test]
+async fn a_preseeded_key_with_older_bytes_is_repaired_to_the_response_hash() {
+    let seed = seed().await;
+    let state = state(&seed);
+    let payload = serde_json::json!({
+        "data_version": seed.data_version,
+        "config_id": "cfg_valid",
+    });
+    let first = compute(Arc::clone(&state), payload.clone()).await;
+    assert_eq!(first.status(), StatusCode::OK);
+    let first: ModelObject =
+        serde_json::from_slice(&body_bytes(first).await).expect("first model object");
+    let objects = seed.objects.clone();
+    objects
+        .put(&first.object_key, b"older engine bytes".to_vec())
+        .await
+        .expect("preseeded object");
+
+    let second = compute(state, payload).await;
+    assert_eq!(second.status(), StatusCode::OK);
+    let second: ModelObject =
+        serde_json::from_slice(&body_bytes(second).await).expect("second model object");
+    assert_eq!(second.object_key, first.object_key);
+    assert_eq!(second.sha256, first.sha256);
+    let stored = objects
+        .get(&second.object_key)
+        .await
+        .expect("repaired object");
+    assert_eq!(Digest::sha256(&stored), second.sha256);
+    assert_eq!(stored.len() as u64, second.bytes);
+    assert_ne!(stored.as_slice(), b"older engine bytes");
 }
 
 #[tokio::test]

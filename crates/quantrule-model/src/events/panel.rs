@@ -60,8 +60,8 @@ impl PanelEventSeries {
                 (LEAD_LAG_SOURCE_CODE, &series.lead_lag),
                 (BREADTH_SOURCE_CODE, &series.breadth),
             ] {
-                let mut previous_high: Option<(f64, f64, usize, usize)> = None;
-                let mut previous_low: Option<(f64, f64, usize, usize)> = None;
+                let mut previous_high: Option<(f64, Option<f64>, usize, usize)> = None;
+                let mut previous_low: Option<(f64, Option<f64>, usize, usize)> = None;
                 for pivot in pivots.all_confirmed(PivotScale::Major) {
                     let Some(timestamp) = instrument
                         .candles
@@ -73,19 +73,24 @@ impl PanelEventSeries {
                     let Some(&position) = positions.get(&timestamp) else {
                         continue;
                     };
-                    let Some(value) = metric.get(position).copied().flatten() else {
-                        continue;
-                    };
+                    // Remember every confirmed pivot, including one whose
+                    // reading is missing. A missing middle pivot must break the
+                    // comparison; otherwise the outer pivots are compared as if
+                    // they were consecutive.
+                    let value = metric.get(position).copied().flatten();
                     let state = (pivot.price, value, pivot.occurred_at, pivot.available_at);
                     let previous = match pivot.kind {
                         PivotKind::High => previous_high.replace(state),
                         PivotKind::Low => previous_low.replace(state),
                     };
                     let Some(previous) = previous else { continue };
+                    let (Some(value), Some(previous_value)) = (value, previous.1) else {
+                        continue;
+                    };
                     let Some((subtype, direction)) = divergence_subtype(
                         pivot.kind,
                         pivot.price - previous.0,
-                        value - previous.1,
+                        value - previous_value,
                     ) else {
                         continue;
                     };
@@ -683,6 +688,73 @@ mod tests {
                 "cross {code} did not emit"
             );
         }
+    }
+
+    #[test]
+    fn a_missing_middle_panel_reading_does_not_compare_non_consecutive_pivots() {
+        use crate::panel::PanelInstrumentReadings;
+        use std::collections::BTreeMap;
+
+        // Three confirmed major lows: 99, then 98.5, then 98. The relative
+        // strength exists only at the first and third pivot, so a detector that
+        // forgot the middle pivot would compare them directly and emit a bullish
+        // divergence. The middle pivot must break the comparison instead.
+        let btc: Vec<Candle> = (0..40)
+            .map(|index| {
+                let low = match index {
+                    5 => 99.0,
+                    15 => 98.5,
+                    25 => 98.0,
+                    _ => 101.0,
+                };
+                Candle::new(
+                    index as u64,
+                    1_700_000_000 + index as i64 * 3_600,
+                    101.0,
+                    101.5,
+                    low,
+                    101.0,
+                    Some(10.0),
+                )
+                .expect("valid candle")
+            })
+            .collect();
+        let timestamps: Vec<i64> = btc.iter().map(Candle::timestamp).collect();
+        let mut instruments = BTreeMap::new();
+        let mut relative_strength = vec![None; btc.len()];
+        relative_strength[5] = Some(0.5);
+        relative_strength[25] = Some(1.5);
+        instruments.insert(
+            "BTC".to_string(),
+            PanelInstrumentReadings {
+                relative_strength,
+                leader_return: vec![None; btc.len()],
+                lead_lag: vec![None; btc.len()],
+                breadth: vec![None; btc.len()],
+                co_movement: vec![None; btc.len()],
+                dispersion: vec![None; btc.len()],
+            },
+        );
+        let readings = crate::panel::PanelReadings {
+            timestamps,
+            instruments,
+        };
+        let series = PanelEventSeries::compute(
+            &[PanelInstrument {
+                name: "BTC",
+                candles: &btc,
+            }],
+            &readings,
+            3_600,
+        );
+        assert!(
+            series
+                .events("BTC")
+                .iter()
+                .all(|event| event.event_type != EventType::Divergence),
+            "the missing middle pivot produced a divergence: {:?}",
+            series.events("BTC")
+        );
     }
 
     #[test]

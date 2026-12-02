@@ -410,6 +410,7 @@ fn a_rejected_coupled_entry_changes_later_decisions_but_the_stage_cannot_see_it(
         model: &model,
         strategy: &strategy_config,
         out: Some(&stage_out),
+        data_version_digest: None,
     })
     .expect("the standalone strategy stage");
     assert_eq!(stage.root, stage_out.join("strategy"));
@@ -421,6 +422,9 @@ fn a_rejected_coupled_entry_changes_later_decisions_but_the_stage_cannot_see_it(
         strategy: &strategy_config,
         model: &model,
         out: Some(&coupled_out),
+        config_hash: None,
+        data_version_digest: None,
+        model_reference: None,
     })
     .expect("the coupled backtest");
     assert_eq!(coupled.root, coupled_out.join("backtest"));

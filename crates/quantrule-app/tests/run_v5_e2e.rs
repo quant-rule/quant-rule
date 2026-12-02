@@ -243,6 +243,8 @@ fn run(fixture: &Fixture, model: &Path, out: &Path) -> Digest {
         &strategy_id,
         model,
         Some(out),
+        None,
+        None,
     )
     .expect("the v5 fold");
     canonical_digest(&read_bundle(&outcome.root))

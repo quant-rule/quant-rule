@@ -23,7 +23,8 @@ pub(crate) async fn resolve_v5_references(
     profile: &ProfileId,
     record: &RunRecord,
     config: &ConfigBundle,
-    model_files: &[(String, Vec<u8>)],
+    model_provenance: &[u8],
+    model_artifacts: &[ArtifactRef],
     data: &dyn DataClient,
 ) -> Result<Option<MemoryReferences>, ReferenceRead> {
     if config.references.is_empty() {
@@ -38,7 +39,7 @@ pub(crate) async fn resolve_v5_references(
                         "the v5 model artifact is not the submitted model stage".to_owned(),
                     ));
                 }
-                let manifest = model_manifest(record, model_files)?;
+                let manifest = model_manifest(record, model_provenance, model_artifacts)?;
                 let bytes = serde_json::to_vec(&manifest).map_err(|error| {
                     ReferenceRead::Mismatch(format!("the model manifest is not JSON: {error}"))
                 })?;
@@ -107,16 +108,18 @@ pub(crate) async fn resolve_v5_references(
 
 fn model_manifest(
     record: &RunRecord,
-    model_files: &[(String, Vec<u8>)],
+    provenance: &[u8],
+    model_artifacts: &[ArtifactRef],
 ) -> Result<ModelBundleManifest, ReferenceRead> {
-    let (_, provenance) = model_files
-        .iter()
-        .find(|(name, _)| name == "provenance.json")
-        .ok_or_else(|| ReferenceRead::Mismatch("the model bundle has no provenance".to_owned()))?;
     let value: serde_json::Value = serde_json::from_slice(provenance)
         .map_err(|error| ReferenceRead::Mismatch(format!("model provenance: {error}")))?;
+    // The config-only model bundle writes the ladder under `config.ladder`.
+    // Older/spec provenance records wrote it at the top level, so keep that as
+    // a compatibility fallback while preferring the current shape.
     let ladder: Vec<String> = value
-        .get("ladder")
+        .get("config")
+        .and_then(|config| config.get("ladder"))
+        .or_else(|| value.get("ladder"))
         .and_then(serde_json::Value::as_array)
         .ok_or_else(|| ReferenceRead::Mismatch("model provenance has no ladder".to_owned()))?
         .iter()
@@ -131,14 +134,7 @@ fn model_manifest(
             "the model ladder is empty".to_owned(),
         ));
     }
-    let artifacts = model_files
-        .iter()
-        .map(|(name, bytes)| ArtifactRef {
-            name: name.clone(),
-            bytes: bytes.len() as u64,
-            sha256: Digest::sha256(bytes),
-        })
-        .collect();
+    let artifacts = model_artifacts.to_vec();
     Ok(ModelBundleManifest {
         schema: MODEL_BUNDLE_SCHEMA.to_owned(),
         data_version: record.data_version.clone(),
@@ -208,10 +204,16 @@ mod tests {
     #[tokio::test]
     async fn a_missing_pack_fails_closed() {
         let data = MemoryDataClient::default();
-        let error =
-            resolve_v5_references(&profile(), &record(None), &bundle(strategy()), &[], &data)
-                .await
-                .expect_err("missing pack");
+        let error = resolve_v5_references(
+            &profile(),
+            &record(None),
+            &bundle(strategy()),
+            &[],
+            &[],
+            &data,
+        )
+        .await
+        .expect_err("missing pack");
         assert!(matches!(error, ReferenceRead::Mismatch(_)));
     }
 
@@ -224,6 +226,7 @@ mod tests {
             &profile(),
             &record(None),
             &bundle(reference.clone()),
+            &[],
             &[],
             &data,
         )
@@ -248,28 +251,49 @@ mod tests {
             id: Digest::sha256(b"model"),
             hash: Digest::sha256(b"model"),
         };
-        let model_files = vec![
-            (
-                "provenance.json".to_owned(),
-                serde_json::to_vec(&json!({"ladder": ["5m"]})).expect("json"),
-            ),
-            ("readings.csv".to_owned(), b"rows".to_vec()),
+        let provenance = serde_json::to_vec(&json!({"config": {"ladder": ["5m"]}})).expect("json");
+        let artifacts = vec![
+            ArtifactRef {
+                name: "provenance.json".to_owned(),
+                bytes: provenance.len() as u64,
+                sha256: Digest::sha256(&provenance),
+            },
+            ArtifactRef {
+                name: "readings.csv".to_owned(),
+                bytes: 4,
+                sha256: Digest::sha256(b"rows"),
+            },
         ];
         let record = record(Some(reference.hash.clone()));
-        let manifest = model_manifest(&record, &model_files).expect("manifest");
-        let expected = quantrule_api::StageArtifact::from_files(
-            model_files
-                .iter()
-                .map(|(name, bytes)| ArtifactRef {
-                    name: name.clone(),
-                    bytes: bytes.len() as u64,
-                    sha256: Digest::sha256(bytes),
-                })
-                .collect(),
-        )
-        .expect("artifact")
-        .artifact_id;
+        let manifest = model_manifest(&record, &provenance, &artifacts).expect("manifest");
+        let expected = quantrule_api::StageArtifact::from_files(artifacts)
+            .expect("artifact")
+            .artifact_id;
         assert_eq!(manifest.artifact_id(), expected);
         assert_eq!(manifest.ladder, vec!["5m"]);
+    }
+
+    #[test]
+    fn a_legacy_top_level_ladder_is_still_read() {
+        let reference = ContentReference {
+            id: Digest::sha256(b"model"),
+            hash: Digest::sha256(b"model"),
+        };
+        let provenance = serde_json::to_vec(&json!({"ladder": ["1h"]})).expect("json");
+        let artifacts = vec![
+            ArtifactRef {
+                name: "provenance.json".to_owned(),
+                bytes: provenance.len() as u64,
+                sha256: Digest::sha256(&provenance),
+            },
+            ArtifactRef {
+                name: "readings.csv".to_owned(),
+                bytes: 4,
+                sha256: Digest::sha256(b"rows"),
+            },
+        ];
+        let record = record(Some(reference.hash.clone()));
+        let manifest = model_manifest(&record, &provenance, &artifacts).expect("manifest");
+        assert_eq!(manifest.ladder, vec!["1h"]);
     }
 }

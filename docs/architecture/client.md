@@ -1,6 +1,6 @@
 # Web Client
 
-- Status: Current; product 1.7.0, current tag `v1.7.0`; approved 2026-11-12
+- Status: Current; product 1.8.0, current tag `v1.8.0`; approved 2026-11-12
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-11-12-05`](../adr/2026-11-12/05-svelte-only-web-client.md)
 - Claim type: Behaviour Claim
@@ -82,7 +82,7 @@ transport message, and `App.svelte` shows one banner until a read succeeds.
 
 Selecting a profile, or losing the gateway, clears every profile-scoped row
 before the next read: datasets, configs, runs, simulations, stages, research,
-packs, and signal artifacts.
+packs, signal artifacts, and the history table.
 
 - The connection pill turns red on `unreachable`, `unauthorized`, or `mismatch`.
 - The runs list shows `disconnected`, not stale rows.
@@ -142,7 +142,7 @@ client never constructs a `data_version`.
 
 The browser is the only GUI; the CLI is the agent and automation client. There
 is no Tauri shell, desktop app, installer, or browser console. macOS is
-unsupported in v1.6.3. The supported client runs on the gateway host; the v3
+unsupported in v1.8.0. The supported client runs on the gateway host; the v3
 reference topologies show an ingress name and the lab exercises a remote-style
 path, but there is no second-machine client. The shell reads `QUANTRULE_API_URL`,
 `QUANTRULE_CA_CERT`, and `QUANTRULE_TOKEN`/`--token` and has no `--remote`,

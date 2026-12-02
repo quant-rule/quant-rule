@@ -8,11 +8,9 @@
 
 use std::sync::Arc;
 
-use axum::Json;
 use axum::extract::{Request, State};
-use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
-use quantrule_api::{ErrorCode, ErrorEnvelope};
+use quantrule_api::ErrorCode;
 use quantrule_runtime::client::Service;
 
 use super::super::http::artifact_name;
@@ -47,12 +45,9 @@ async fn forward_evidence(
         ));
     };
     if !evidence_path_allowed(request.uri().path()) {
-        return Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorEnvelope::of(
-                ErrorCode::Internal,
-                "the path is not an evidence route",
-            )),
+        return Err(failure(
+            ErrorCode::RouteNotFound,
+            "the path is not an evidence route",
         ));
     }
 

@@ -99,6 +99,14 @@ pub enum ConfigError {
         /// Why it was rejected.
         reason: &'static str,
     },
+    /// A `QR_*` variable's name or value is not valid UTF-8.
+    ///
+    /// The name is lossy because the original bytes cannot be represented in a
+    /// log line. The value is never included: it may be a secret.
+    NotUnicode {
+        /// The variable name, decoded lossily for the message.
+        name: String,
+    },
 }
 
 impl std::fmt::Display for ConfigError {
@@ -116,6 +124,9 @@ impl std::fmt::Display for ConfigError {
                     formatter,
                     "{name} is not a recognized configuration variable: {reason}"
                 )
+            }
+            Self::NotUnicode { name } => {
+                write!(formatter, "{name} is not valid UTF-8")
             }
         }
     }
@@ -557,9 +568,37 @@ impl Config {
     /// file contract, when a plain secret variable is set, or when a value is
     /// present but unparseable.
     pub fn from_env() -> Result<Self, ConfigError> {
-        let values: BTreeMap<String, String> = std::env::vars()
-            .filter(|(name, _)| name.starts_with("QR_"))
-            .collect();
+        Self::from_env_pairs(std::env::vars_os())
+    }
+
+    /// Read the process environment without panicking on a non-UTF-8 entry.
+    ///
+    /// An unrelated non-UTF-8 variable is ignored. A `QR_*` variable whose
+    /// name or value is not UTF-8 is a typed error: skipping it would silently
+    /// substitute a default for a value the operator did try to set.
+    fn from_env_pairs<I>(pairs: I) -> Result<Self, ConfigError>
+    where
+        I: IntoIterator<Item = (OsString, OsString)>,
+    {
+        let mut values = BTreeMap::new();
+        for (name, value) in pairs {
+            let Some(name) = name.to_str() else {
+                let lossy = name.to_string_lossy();
+                if lossy.starts_with("QR_") {
+                    return Err(ConfigError::NotUnicode {
+                        name: lossy.into_owned(),
+                    });
+                }
+                continue;
+            };
+            if !name.starts_with("QR_") {
+                continue;
+            }
+            let value = value.into_string().map_err(|_| ConfigError::NotUnicode {
+                name: name.to_owned(),
+            })?;
+            values.insert(name.to_owned(), value);
+        }
         Self::from_values_with_reader(&values, &FileSecretReader)
     }
 

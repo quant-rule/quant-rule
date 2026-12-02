@@ -9,7 +9,8 @@
 //! Lifecycle is metadata outside the content hash: `draft`, `validated`,
 //! `frozen`, `retired`. Freeze and retire are explicit operations. A retired
 //! pack is never deleted; it stays readable for runs that already cite it.
-//! The signal artifact writer and the client commands are later work items.
+//! The strategy service owns signal-artifact computation; both clients reach
+//! the pack and signal commands through the gateway.
 
 pub mod memory;
 mod parse;

@@ -20,8 +20,10 @@ pub const STAGE_PROVENANCE_SCHEMA: &str = "quantrule.stage-provenance/v1";
 /// The identity fields a downstream stage reads from a provenance file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StageProvenance {
-    /// The identity of the input candle series.
+    /// The identity of the input candle series, as the config labels it.
     pub data_version: String,
+    /// The content identity of the input candle series, when the writer knew it.
+    pub data_version_digest: Option<String>,
     /// The stable configuration identity.
     pub config_id: String,
     /// The requested period start, as written.
@@ -119,6 +121,7 @@ pub fn load_model_bytes(bytes: &[u8], path: &Path) -> Result<StageProvenance, Pr
     let (period_from, period_to) = period(path, object.get("requested_period"))?;
     Ok(StageProvenance {
         data_version,
+        data_version_digest: optional_string(&object, "data_version_digest"),
         config_id,
         period_from,
         period_to,
@@ -164,10 +167,19 @@ pub fn load_stage(
     let (period_from, period_to) = period(path, object.get("period"))?;
     Ok(StageProvenance {
         data_version,
+        data_version_digest: optional_string(&object, "data_version_digest"),
         config_id,
         period_from,
         period_to,
     })
+}
+
+fn optional_string(object: &serde_json::Map<String, Value>, field: &str) -> Option<String> {
+    object
+        .get(field)
+        .and_then(Value::as_str)
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned)
 }
 
 /// Reads one UTF-8 JSON artifact.

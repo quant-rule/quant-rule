@@ -424,7 +424,7 @@ mod tests {
         CompressionBreakoutConfig, CompressionBreakoutSeries, CompressionRangeConfig,
         CompressionRangeOnsetSeries, CompressionRangeSeries,
     };
-    use crate::context::ContextSeries;
+    use crate::context::{COILING_CODE, ContextSeries};
     use crate::events::EventType;
     use crate::readings::{PivotSeries, ReadingSeries, Readings};
     use quantrule_data::Candle;
@@ -484,6 +484,23 @@ mod tests {
         assert_eq!(event.available_bar_index, 25);
         assert_eq!(event.primary_value, Some(101.0));
         assert_eq!(event.reference_value, Some(100.5));
+    }
+
+    #[test]
+    fn the_trigger_bar_does_not_have_to_carry_the_coiling_code() {
+        // The registry formula requires the previous N bars to be coiling (the
+        // published context code) and the trigger bar to break with RVOL. The
+        // trigger bar itself is settling in this fixture, so a formula that
+        // required range <= coiling_atr * ATR on the trigger bar would publish
+        // no event.
+        let (candles, readings, context) = fixture();
+        assert_ne!(
+            context.get(25).and_then(|value| value.context_code),
+            Some(COILING_CODE)
+        );
+        let series = CompressionBreakoutSeries::compute(&candles, &readings, &context, &config());
+        assert_eq!(series.events().len(), 1);
+        assert_eq!(series.events()[0].occurred_bar_index, 25);
     }
 
     #[test]

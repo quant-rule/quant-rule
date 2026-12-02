@@ -1,12 +1,11 @@
 # HTTP API — `quantrule.api/v1`
 
-- Status: Current; released as v1.3.0 on 2026-11-17; current in v1.7.0; the stage routes are part of this contract
+- Status: Current; released as v1.3.0 on 2026-11-17; current in v1.8.0; the stage routes are part of this contract
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 
 The gateway is the only surface a client sees. The same routes also answer at
-`/` for probes and a same-origin operator; clients use the base. It never accepts a filesystem path,
-never renders a label, and never returns a raw engine type.
+`/` for probes and a same-origin operator; clients use the base. It never accepts a filesystem path, renders a label, or returns a raw engine type.
 
 ## 1. Conventions
 
@@ -34,23 +33,22 @@ never renders a label, and never returns a raw engine type.
 | GET | `/profiles`, `/version` | — | profiles with counts; product and contract versions |
 | POST | `/profiles` | `profile_id`, `name` | `201` new, `200` existing, with the summary |
 | GET | `/operations` | profile and token | diagnostic stage retention, store presence, last cleanup; bearer gate |
-| GET | `/overview` | profile | counts and the latest active runs, recent results, pending decisions, baselines, and datasets |
-| GET | `/programme` | profile | the embedded programme record and profile-scoped research links |
+| GET | `/overview`, `/programme` | profile | the trader overview; the embedded programme record and profile-scoped research links |
 | GET, POST | `/hypotheses`, `/hypotheses/{fingerprint}` | hypothesis JSON | one sealed hypothesis in the profile |
-| GET, POST | `/catalog/datasets` | `name` query; CSV bytes | list, or `201` new / `200` existing |
-| POST | `/catalog/datasets/tolerant` | CSV bytes, `name` query | the record plus the quality report |
-| GET | `/catalog/datasets/{version}` | — | one dataset record |
-| GET | `/datasets/{version}/candles`, `/datasets/{version}/ladder/{timeframe}` | — | canonical CSV bytes with an ETag; `304` on `If-None-Match` |
+| GET, POST | `/catalog/datasets`, `/catalog/datasets/tolerant` | `name` query; CSV bytes | list, or `201` new / `200` existing; the tolerant variant adds a quality report |
+| GET | `/catalog/datasets/{version}`, `/datasets/{version}/candles`, `/datasets/{version}/ladder/{timeframe}` | — | one dataset record; canonical CSV bytes with an ETag and `304` on `If-None-Match` |
 | GET, POST | `/catalog/configs`, `/catalog/configs/{id}` | run-config bundle | summary list or one detail with path-redacted sections; `201` new or `200` existing |
+| GET, POST | `/catalog/packs` | pack document; `kind` and `state` filters | pack list, or `201` new / `200` existing |
+| GET | `/catalog/packs/{id}`, `/catalog/packs/{id}/bytes` | — | one record with lifecycle history; canonical bytes with an ETag and a verified hash |
+| POST | `/catalog/packs/{id}/validate`, `/catalog/packs/{id}/freeze`, `/catalog/packs/{id}/retire` | — | one lifecycle transition; `409` on a refused state |
 | POST | `/model/compute` | `{data_version, config_id, timeframes?}` | model object with registry version, CAS key, hash, and bytes |
 | GET, POST | `/runs` | `status`, `limit`; submission | run summaries; `202`/`200` with `run_id` |
 | GET | `/runs/{id}`, `/runs/{id}/digest`, `/runs/{id}/artifacts/{*name}`, `/runs/{id}/report`, `/runs/{id}/trades`, `/runs/{id}/equity` | — | run detail; canonical digest; artifact bytes; published metrics, trades, and equity, or `available: false` with a note |
 | GET | `/runs/{id}/lineage` | — | recorded references; `404 run.lineage_not_found` |
+| POST, DELETE | `/runs/{id}/archive`, `/runs/{id}`; `/research/runs/{id}/archive`, `/research/runs/{id}`; `/simulation/runs/{id}/archive`, `/simulation/runs/{id}`; `/catalog/datasets/{version}/archive`, `/catalog/datasets/{version}` | `confirm` on erase | archive one runtime record; erase after typed confirmation, returning a receipt; see [history-retention.md](history-retention.md) |
 | GET/POST | `/runs/{id}/annotations` | profile | append-only note/tag versions; the shared run row and digest are unchanged |
 | POST | `/runs/{id}/cancel` | — | `202` or `409` |
-| GET | `/signals` | `limit` | signal metadata only |
-| POST | `/signals` | frozen model artifact, data version, config, strategy pack | `201`/`200` signal record; `503` without the strategy service |
-| GET | `/signals/{id}`, `/signals/{id}/bytes` | — | one signal record; document bytes with an ETag and a verified hash |
+| GET, POST | `/signals`, `/signals/{id}`, `/signals/{id}/bytes` | `limit`; frozen model artifact, data version, config, strategy pack | signal metadata, or `201`/`200` signal record; document bytes with an ETag and a verified hash; create is `503` without the strategy service |
 | GET | `/inspect/candles`, `/inspect/timeframes`, `/inspect/coverage`, `/inspect/events` | `data_version`, `timeframe` | counts and coverage; ladder; partition overlap; event batch |
 | `GET/POST` | `/research/runs`, `/research/validate`, `/research/runs/{id}`, `/research/runs/{id}/submit`, `/research/runs/{id}/compare`, `/research/runs/{id}/decision`, `/research/baselines`, `/research/baselines/{tier}`, `/research/invalidations` | v3 pre-registration, read-only preflight, coupled submit, compare, decision, registries | records; the dry-run writes nothing; `accepted` requires a succeeded run and digest |
 
@@ -125,7 +123,7 @@ the retry is client-local: it does not change server idempotency or run identity
   "provenance": {
     "data_version": "sha256:…",
     "config_hash": "sha256:…",
-    "model_version": "M1.3",
+    "model_version": "1.8.0",
     "image_digest": "sha256:…"
   },
   "artifacts": [{ "name": "results.json", "bytes": 18233, "sha256": "…" }],
@@ -135,9 +133,10 @@ the retry is client-local: it does not change server idempotency or run identity
 
 `elapsed_ms` is control-plane metadata and never appears inside an artifact.
 
-`provenance.model_version` is the run config's `model_id` (such as `M1.3`); the
-bundle manifest records the registry version (`2026-11-10.2`). A legacy row
-omits `config_hash`/`image_digest` and adds their `*_unavailable` reason.
+`provenance.model_version` is the package version (`CARGO_PKG_VERSION`, currently
+`1.8.0`); the run record carries the config's `model_id` (`M1.3`) and the bundle
+manifest carries the registry version (`2026-11-10.2`). A legacy row omits
+`config_hash`/`image_digest` with a `*_unavailable` reason.
 
 ## 5. Error codes
 
@@ -162,6 +161,7 @@ omits `config_hash`/`image_digest` and adds their `*_unavailable` reason.
 | `upload.too_large` | 413 | Over the configured limit |
 | `queue.unavailable` | 503 | No queue is configured; a run submission still commits its outbox intent |
 | `service.unavailable` | 503 | A downstream service is unreachable or refused the proxied call |
+| `route.not_found` | 404 | A proxy path guard refused an unknown route |
 | `internal` | 500 | Unclassified; the message is returned without a stack trace |
 | `simulation.not_found` | 404 | Unknown simulation run |
 | `simulation.mark_invalid` | 400 | Bar outside the window, or a schema violation |

@@ -222,6 +222,32 @@ async fn a_closed_upstream_is_service_unavailable() {
 }
 
 #[tokio::test]
+async fn a_rejected_simulation_path_carries_a_404_route_code() {
+    let fake = Fake::default();
+    let hits = Arc::clone(&fake.hits);
+    let (address, handle) = start(fake).await;
+    let response = router(gateway(address).await)
+        .oneshot(
+            Request::get("/api/v1/simulation/%2e%2e/internal/v1/simulation/runs")
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    let envelope: quantrule_api::ErrorEnvelope =
+        serde_json::from_slice(&body_bytes(response).await).expect("error envelope");
+    assert_eq!(
+        envelope.error.code,
+        quantrule_api::ErrorCode::RouteNotFound,
+        "{envelope:?}"
+    );
+    assert_eq!(hits.load(Ordering::SeqCst), 0);
+    handle.abort();
+}
+
+#[tokio::test]
 async fn the_internal_simulation_route_is_not_proxied() {
     let fake = Fake::default();
     let hits = Arc::clone(&fake.hits);

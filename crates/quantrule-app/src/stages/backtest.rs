@@ -13,7 +13,6 @@ use std::path::{Path, PathBuf};
 use quantrule_backtest::execution::{
     ExecutionEngine, ExecutionError, Fill, OrderIntent, OrderRecord, Rejection,
 };
-use quantrule_backtest::intent::StopSpec;
 use quantrule_backtest::portfolio::{PortfolioLedger, PortfolioLedgerError};
 use quantrule_backtest::strategy::{Decision, EventStrategyInput};
 use quantrule_data::Candle;
@@ -26,6 +25,9 @@ use crate::artifact::write::{AtomicWriteError, write_atomic};
 use crate::config::{ConfigError, RunConfig, StrategyConfig};
 use crate::pipeline::{self, PipelineError};
 use crate::signal::artifact::SignalRow;
+use crate::stages::execution::policy::{
+    cap_entry_quantity, enforce_min_holding, entry_notional_cap, reserve_entry_costs,
+};
 use crate::stages::execution::{
     ExecutionArtifactMeta, ExecutionRunError, write_bundle as write_execution,
 };
@@ -146,6 +148,11 @@ pub struct BacktestRequest<'a> {
     pub strategy: &'a Path,
     /// The output root; the run configuration's root when `None`.
     pub out: Option<&'a Path>,
+    /// The catalog configuration hash, when the materialized config rewrote a
+    /// data source path.
+    pub config_hash: Option<&'a str>,
+    /// The content identity of the input candles, when the caller knows it.
+    pub data_version_digest: Option<&'a str>,
 }
 
 /// The written backtest bundle.
@@ -167,7 +174,10 @@ pub struct BacktestOutcome {
 /// Returns [`BacktestRunError`] when a config, model, execution, ledger, stage
 /// bundle, manifest, or writer fails.
 pub fn run(request: &BacktestRequest<'_>) -> Result<BacktestOutcome, BacktestRunError> {
-    let config = RunConfig::load(request.config).map_err(BacktestRunError::Config)?;
+    let mut config = RunConfig::load(request.config).map_err(BacktestRunError::Config)?;
+    if let Some(hash) = request.config_hash {
+        config.config_hash = hash.to_owned();
+    }
     let (strategy_config, strategy_config_id) =
         crate::config::load_strategy(request.strategy).map_err(BacktestRunError::StrategyConfig)?;
     let out = request
@@ -201,6 +211,7 @@ pub fn run(request: &BacktestRequest<'_>) -> Result<BacktestOutcome, BacktestRun
         &strategy_config,
         &strategy_config_id,
         None,
+        request.data_version_digest,
         &feed,
         &root,
     )
@@ -335,6 +346,7 @@ pub(super) fn run_stages(
     strategy_config: &StrategyConfig,
     strategy_config_id: &str,
     signal_rows: Option<&[SignalRow]>,
+    data_version_digest: Option<&str>,
     feed: &dyn BacktestFeed,
     root: &Path,
 ) -> Result<BacktestOutcome, BacktestRunError> {
@@ -418,17 +430,22 @@ pub(super) fn run_stages(
         records.push(record);
 
         let equity = ledger.state().equity;
-        let max_notional = entry_notional_cap(
+        let cash = ledger.state().cash;
+        let sizing_cap = entry_notional_cap(
             sizing.max_notional(equity, leverage),
             equity,
             config.portfolio.max_exposure,
         );
+        let entry_costs = (
+            config.portfolio.commission.rate(),
+            config.execution.engine.fee_rate(),
+        );
         let step = ledger.quantity_step();
-        let (intent, quantity, quantity_step) = match decision {
-            Decision::Hold => (OrderIntent::Hold, None, None),
+        let (intent, quantity, rejection, quantity_step) = match decision {
+            Decision::Hold => (OrderIntent::Hold, None, None, None),
             Decision::Enter(entry) => {
                 let quantity = cap_entry_quantity(
-                    ledger.size_entry(candle.close()).ok(),
+                    ledger.size_entry(candle.close()),
                     equity,
                     candle.close(),
                     atr14,
@@ -436,6 +453,11 @@ pub(super) fn run_stages(
                     config.portfolio.per_trade_risk,
                     step,
                 );
+                let max_notional = if entry.intent.side == quantrule_backtest::side::Side::Long {
+                    reserve_entry_costs(sizing_cap, cash, entry_costs.0, entry_costs.1)
+                } else {
+                    sizing_cap
+                };
                 (
                     OrderIntent::Enter {
                         intent: entry.intent,
@@ -443,15 +465,17 @@ pub(super) fn run_stages(
                         open_time: candle.timestamp(),
                         max_notional: Some(max_notional),
                     },
-                    quantity,
+                    quantity.quantity,
+                    quantity.rejection,
                     Some(step),
                 )
             }
             Decision::EnterBracket(entry) => {
                 // Sizing is side-independent; execution applies the same
-                // quantity to either boundary.
+                // quantity to either boundary. Either boundary may open a long
+                // position, so the cost reserve uses the worst case.
                 let quantity = cap_entry_quantity(
-                    ledger.size_entry(candle.close()).ok(),
+                    ledger.size_entry(candle.close()),
                     equity,
                     candle.close(),
                     atr14,
@@ -459,6 +483,8 @@ pub(super) fn run_stages(
                     config.portfolio.per_trade_risk,
                     step,
                 );
+                let max_notional =
+                    reserve_entry_costs(sizing_cap, cash, entry_costs.0, entry_costs.1);
                 (
                     OrderIntent::EnterBracket {
                         intent: entry.intent,
@@ -466,7 +492,8 @@ pub(super) fn run_stages(
                         open_time: candle.timestamp(),
                         max_notional: Some(max_notional),
                     },
-                    quantity,
+                    quantity.quantity,
+                    quantity.rejection,
                     Some(step),
                 )
             }
@@ -478,10 +505,11 @@ pub(super) fn run_stages(
                 },
                 None,
                 None,
+                None,
             ),
         };
         let batch = engine
-            .submit_with_step(intent, quantity, atr14, quantity_step)
+            .submit_with_step_reason(intent, quantity, rejection, atr14, quantity_step)
             .map_err(BacktestRunError::Execution)?;
         collect(batch, &mut orders, &mut fills, &mut rejections);
     }
@@ -496,6 +524,7 @@ pub(super) fn run_stages(
 
     let strategy_meta = StrategyArtifactMeta {
         data_version: &config.data.data_version,
+        data_version_digest,
         model_config_id: &config.config_hash,
         strategy_config_id,
         period_from: config.data.from.as_deref(),
@@ -534,6 +563,7 @@ pub(super) fn run_stages(
 
     let execution_meta = ExecutionArtifactMeta {
         data_version: &config.data.data_version,
+        data_version_digest,
         config_id: &config.config_hash,
         strategy_config_id,
         period_from: config.data.from.as_deref(),
@@ -547,6 +577,9 @@ pub(super) fn run_stages(
         max_notional: None,
         fee_rate: config.execution.engine.fee_rate(),
         slippage_bps: config.execution.engine.slippage_bps(),
+        max_exposure: config.portfolio.max_exposure,
+        per_trade_risk: config.portfolio.per_trade_risk,
+        min_holding_bars: config.portfolio.min_holding_bars,
     };
     write_execution(
         &root.join("execution"),
@@ -558,7 +591,7 @@ pub(super) fn run_stages(
     .map_err(BacktestRunError::ExecutionBundle)?;
 
     let execution_root = root.join("execution");
-    portfolio::replay_resolved(config, &execution_root, Some(root))
+    portfolio::replay_resolved_with(config, &execution_root, Some(root), data_version_digest)
         .map_err(BacktestRunError::Portfolio)?;
 
     let stages = [
@@ -567,8 +600,8 @@ pub(super) fn run_stages(
         stage_info(root, "execution", "fills")?,
         stage_info(root, "portfolio", "portfolio")?,
     ];
-    let manifest = manifest_bytes(config, strategy_config_id, &stages)?;
-    let provenance = backtest_provenance_bytes(config, &stages)?;
+    let manifest = manifest_bytes(config, strategy_config_id, data_version_digest, &stages)?;
+    let provenance = backtest_provenance_bytes(config, data_version_digest, &stages)?;
     write_atomic(&root.join("provenance.json"), &provenance).map_err(BacktestRunError::Export)?;
     write_atomic(&root.join("manifest.json"), &manifest).map_err(BacktestRunError::Export)?;
 
@@ -672,12 +705,14 @@ fn stage_info(
 fn manifest_bytes(
     config: &RunConfig,
     strategy_config_id: &str,
+    data_version_digest: Option<&str>,
     stages: &[StageInfo],
 ) -> Result<Vec<u8>, BacktestRunError> {
     let mut value = json!({
         "schema": "quantrule.backtest-manifest/v1",
         "run": config.name,
         "data_version": config.data.data_version,
+        "data_version_digest": data_version_digest,
         "config_id": config.config_hash,
         "strategy_config_id": strategy_config_id,
         "code_commit": "unknown",
@@ -704,6 +739,7 @@ fn manifest_bytes(
 
 fn backtest_provenance_bytes(
     config: &RunConfig,
+    data_version_digest: Option<&str>,
     stages: &[StageInfo],
 ) -> Result<Vec<u8>, BacktestRunError> {
     let mut value = json!({
@@ -711,6 +747,7 @@ fn backtest_provenance_bytes(
         "stage": "backtest",
         "artifact": "backtest",
         "data_version": config.data.data_version,
+        "data_version_digest": data_version_digest,
         "config_id": config.config_hash,
         "code_commit": "unknown",
         "source_artifacts": stages.iter().map(|stage| json!({
@@ -735,66 +772,6 @@ fn backtest_provenance_bytes(
     Ok(bytes)
 }
 
-/// Delays a strategy exit until the pack's minimum holding has elapsed.
-///
-/// A protective stop or target is execution-owned and is not in `Decision`.
-/// This only affects the strategy's event/time exit, which is a policy decision.
-fn enforce_min_holding(decision: Decision, bars_held: u64, minimum: u32) -> Decision {
-    if matches!(decision, Decision::Exit(_)) && bars_held < u64::from(minimum) {
-        Decision::Hold
-    } else {
-        decision
-    }
-}
-
-/// Caps an entry notional at the portfolio's maximum exposure.
-///
-/// The sizing rule is the primary cap. A non-finite or out-of-range exposure
-/// leaves that cap untouched; the configuration validator rejects such a value
-/// before the fold starts.
-fn entry_notional_cap(sizing_cap: f64, equity: f64, max_exposure: f64) -> f64 {
-    if !equity.is_finite() || equity < 0.0 || !max_exposure.is_finite() || max_exposure <= 0.0 {
-        return sizing_cap;
-    }
-    sizing_cap.min(equity * max_exposure)
-}
-
-/// Caps an entry quantity at the portfolio's per-trade risk budget.
-///
-/// The stop distance is the initial risk per unit. A wider stop therefore
-/// produces a smaller quantity; a missing or invalid stop distance returns
-/// `None`, so the engine rejects the entry rather than inventing a risk cap. A
-/// cap below one step also returns `None` instead of silently rounding up.
-/// Execution still owns the fill and the notional caps.
-fn cap_entry_quantity(
-    quantity: Option<f64>,
-    equity: f64,
-    close: f64,
-    atr: Option<f64>,
-    stop: StopSpec,
-    per_trade_risk: f64,
-    step: f64,
-) -> Option<f64> {
-    let quantity = quantity?;
-    if per_trade_risk >= 1.0 {
-        return Some(quantity);
-    }
-    let distance = match stop {
-        StopSpec::AtrMultiple { multiple } => atr.map(|atr| multiple * atr),
-        StopSpec::Price { price } => Some((close - price).abs()),
-    };
-    let distance = distance.filter(|distance| distance.is_finite() && *distance > 0.0)?;
-    if !equity.is_finite() || equity <= 0.0 || !step.is_finite() || step <= 0.0 {
-        return None;
-    }
-    let risk_quantity = equity * per_trade_risk / distance;
-    let capped = (risk_quantity / step).floor() * step;
-    if !capped.is_finite() || capped <= 0.0 {
-        return None;
-    }
-    Some(quantity.min(capped))
-}
-
 #[cfg(test)]
 mod tests {
     use crate::fingerprint::fnv1a;
@@ -803,70 +780,5 @@ mod tests {
     fn the_provenance_fingerprint_is_stable() {
         assert_eq!(fnv1a(b"abc"), fnv1a(b"abc"));
         assert_ne!(fnv1a(b"abc"), fnv1a(b"abd"));
-    }
-
-    #[test]
-    fn exposure_caps_the_entry_notional() {
-        assert_eq!(super::entry_notional_cap(10_000.0, 10_000.0, 0.5), 5_000.0);
-        assert_eq!(super::entry_notional_cap(5_000.0, 10_000.0, 1.0), 5_000.0);
-    }
-
-    #[test]
-    fn a_wide_stop_reduces_the_risk_quantity() {
-        let cap = super::cap_entry_quantity(
-            Some(10.0),
-            10_000.0,
-            100.0,
-            Some(10.0),
-            quantrule_backtest::intent::StopSpec::AtrMultiple { multiple: 2.0 },
-            0.01,
-            0.0001,
-        );
-        assert_eq!(cap, Some(5.0));
-    }
-
-    #[test]
-    fn minimum_holding_delays_a_strategy_exit() {
-        let exit = quantrule_backtest::strategy::Exit {
-            side: quantrule_backtest::side::Side::Long,
-            bar: quantrule_backtest::strategy::StrategyInput::new(300, 2, 1_700_000_600),
-            reason: quantrule_backtest::strategy::ExitReason::EventCondition,
-        };
-        assert_eq!(
-            super::enforce_min_holding(quantrule_backtest::strategy::Decision::Exit(exit), 1, 3),
-            quantrule_backtest::strategy::Decision::Hold
-        );
-        assert_eq!(
-            super::enforce_min_holding(quantrule_backtest::strategy::Decision::Exit(exit), 3, 3),
-            quantrule_backtest::strategy::Decision::Exit(exit)
-        );
-    }
-
-    #[test]
-    fn a_missing_stop_distance_rejects_the_entry() {
-        let cap = super::cap_entry_quantity(
-            Some(10.0),
-            10_000.0,
-            100.0,
-            None,
-            quantrule_backtest::intent::StopSpec::AtrMultiple { multiple: 2.0 },
-            0.01,
-            0.0001,
-        );
-        assert_eq!(cap, None);
-    }
-
-    #[test]
-    fn a_risk_cap_below_one_step_rejects_the_entry() {
-        let cap = super::cap_entry_quantity(
-            Some(10.0),
-            10_000.0,
-            100.0,
-            Some(1_000.0),
-            quantrule_backtest::intent::StopSpec::AtrMultiple { multiple: 2.0 },
-            0.01,
-            1.0,
-        );
-        assert_eq!(cap, None);
     }
 }

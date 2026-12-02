@@ -1,0 +1,104 @@
+{
+  "schema": "quantrule.simulation-check-fixture/v1",
+  "payloads": [
+    {
+      "verdict": "survives",
+      "passed": true,
+      "failures": [],
+      "thresholds": {
+        "min_events": 30,
+        "min_positive_half_years": 3
+      },
+      "sides": [
+        {
+          "side": "long",
+          "verdict": "survives",
+          "underpowered": false,
+          "filter": {
+            "atr_bucket": "ge1"
+          },
+          "filtered": {
+            "n": 42,
+            "mean_net": 0.12,
+            "hit_rate": 0.57,
+            "half_years": [],
+            "positive_half_years": 4
+          },
+          "control": {
+            "n": 80,
+            "mean_net": 0.05,
+            "hit_rate": 0.51,
+            "half_years": [],
+            "positive_half_years": 2
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "no_pattern",
+      "passed": false,
+      "failures": [
+        "long: mean net is not positive"
+      ],
+      "thresholds": {
+        "min_events": 30,
+        "min_positive_half_years": 3
+      },
+      "sides": [
+        {
+          "side": "long",
+          "verdict": "no_pattern",
+          "underpowered": false,
+          "filter": {},
+          "filtered": {
+            "n": 34,
+            "mean_net": -0.02,
+            "hit_rate": 0.46,
+            "half_years": [],
+            "positive_half_years": 1
+          },
+          "control": {
+            "n": 60,
+            "mean_net": 0.01,
+            "hit_rate": 0.5,
+            "half_years": [],
+            "positive_half_years": 2
+          }
+        }
+      ]
+    },
+    {
+      "verdict": "underpowered",
+      "passed": false,
+      "failures": [
+        "too_few_events"
+      ],
+      "thresholds": {
+        "min_events": 30,
+        "min_positive_half_years": 3
+      },
+      "sides": [
+        {
+          "side": "long",
+          "verdict": "underpowered",
+          "underpowered": true,
+          "filter": {},
+          "filtered": {
+            "n": 12,
+            "mean_net": 0.04,
+            "hit_rate": 0.58,
+            "half_years": [],
+            "positive_half_years": null
+          },
+          "control": {
+            "n": 20,
+            "mean_net": 0.01,
+            "hit_rate": 0.5,
+            "half_years": [],
+            "positive_half_years": null
+          }
+        }
+      ]
+    }
+  ]
+}

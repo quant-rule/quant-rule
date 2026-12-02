@@ -215,21 +215,22 @@ pub(super) fn participation_divergences(
         (RVOL_SOURCE_CODE, &extended.rvol_slow),
         (CLIMAX_SOURCE_CODE, &extended.rvol_fast),
     ] {
-        let mut previous_high: Option<(f64, f64, usize, usize)> = None;
-        let mut previous_low: Option<(f64, f64, usize, usize)> = None;
+        let mut previous_high: Option<(f64, Option<f64>, usize, usize)> = None;
+        let mut previous_low: Option<(f64, Option<f64>, usize, usize)> = None;
         for pivot in readings.pivots.all_confirmed(PivotScale::Major) {
-            let Some(value) = series.get(pivot.occurred_at) else {
-                continue;
-            };
+            let value = series.get(pivot.occurred_at);
             let state = (pivot.price, value, pivot.occurred_at, pivot.available_at);
             let previous = match pivot.kind {
                 PivotKind::High => previous_high.replace(state),
                 PivotKind::Low => previous_low.replace(state),
             };
             let Some(previous) = previous else { continue };
+            let (Some(value), Some(previous_value)) = (value, previous.1) else {
+                continue;
+            };
             let (subtype, direction) = match pivot.kind {
-                PivotKind::Low if pivot.price < previous.0 && value > previous.1 => (1, 1),
-                PivotKind::High if pivot.price > previous.0 && value < previous.1 => (2, -1),
+                PivotKind::Low if pivot.price < previous.0 && value > previous_value => (1, 1),
+                PivotKind::High if pivot.price > previous.0 && value < previous_value => (2, -1),
                 _ => continue,
             };
             let event_code = match (source, subtype) {

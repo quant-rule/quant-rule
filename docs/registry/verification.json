@@ -37,8 +37,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_base::ema_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -49,10 +51,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "readings_golden::every_scalar_reading_matches_the_golden_values"
           ]
         },
         "spec": {
@@ -102,8 +103,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_base::rsi_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -114,10 +117,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "readings_golden::every_scalar_reading_matches_the_golden_values"
           ]
         },
         "spec": {
@@ -167,8 +169,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_base::atr_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -179,10 +183,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "readings_golden::every_scalar_reading_matches_the_golden_values"
           ]
         },
         "spec": {
@@ -234,8 +237,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::rvol_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -246,10 +251,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "rvol_reads_the_volume_ratio"
           ]
         },
         "spec": {
@@ -299,8 +303,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_base_remaining_indicators::macd_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -311,10 +317,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "readings_golden::every_scalar_reading_matches_the_golden_values"
           ]
         },
         "spec": {
@@ -364,8 +369,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_base::pivots_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -376,10 +383,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "readings_golden::the_fixture_covers_every_reading_and_both_pivot_scales"
           ]
         },
         "spec": {
@@ -429,8 +435,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "context_golden::the_context_matches_the_golden_fixture"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -441,10 +449,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "context_golden::the_context_matches_the_golden_fixture"
           ]
         },
         "spec": {
@@ -494,8 +501,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "progression_golden::the_per_bar_fixture_matches_the_computed_series"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -506,10 +515,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "progression_golden::the_per_bar_fixture_matches_the_computed_series"
           ]
         },
         "spec": {
@@ -557,8 +565,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_base_remaining_indicators::adx_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -569,10 +579,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "readings_golden::every_scalar_reading_matches_the_golden_values"
           ]
         },
         "spec": {
@@ -622,8 +631,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_base_remaining_indicators::dmi_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -634,10 +645,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "readings_golden::every_scalar_reading_matches_the_golden_values"
           ]
         },
         "spec": {
@@ -691,8 +701,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::vwap_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -703,10 +715,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "vwap_is_the_volume_weighted_typical_price"
           ]
         },
         "spec": {
@@ -760,8 +771,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::volume_profile_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -772,10 +785,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "profile_poc_is_the_highest_volume_bin"
           ]
         },
         "spec": {
@@ -829,8 +841,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::volume_climax_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -841,10 +855,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "climax_flags_a_high_volume_wide_bar"
           ]
         },
         "spec": {
@@ -898,8 +911,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::absorption_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -910,10 +925,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "absorption_flags_a_small_range_near_vwap"
           ]
         },
         "spec": {
@@ -967,8 +981,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::volume_oscillator_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -979,10 +995,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "volume_oscillator_reads_the_fast_slow_gap"
           ]
         },
         "spec": {
@@ -1036,8 +1051,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::obv_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1048,10 +1065,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "obv_accumulates_signed_volume"
           ]
         },
         "spec": {
@@ -1105,8 +1121,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::cmf_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1117,10 +1135,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "cmf_is_one_when_every_close_is_the_high"
           ]
         },
         "spec": {
@@ -1174,8 +1191,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::mfi_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1186,10 +1205,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "mfi_is_one_hundred_when_every_bar_rises"
           ]
         },
         "spec": {
@@ -1243,8 +1261,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::ad_line_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1255,10 +1275,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "ad_line_accumulates_money_flow"
           ]
         },
         "spec": {
@@ -1312,8 +1331,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::atr_term_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1324,10 +1345,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "atr_term_is_available_after_the_slow_window"
           ]
         },
         "spec": {
@@ -1381,8 +1401,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::range_expansion_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1393,10 +1415,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "range_and_mar_read_the_window"
           ]
         },
         "spec": {
@@ -1450,8 +1471,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::mar_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1462,10 +1485,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "range_and_mar_read_the_window"
           ]
         },
         "spec": {
@@ -1519,8 +1541,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::keltner_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1531,10 +1555,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "keltner_and_donchian_publish_bands"
           ]
         },
         "spec": {
@@ -1588,8 +1611,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::donchian_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1600,10 +1625,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "keltner_and_donchian_publish_bands"
           ]
         },
         "spec": {
@@ -1657,8 +1681,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::swing_structure_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1669,10 +1695,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "structure_and_levels_publish_when_history_exists"
           ]
         },
         "spec": {
@@ -1726,8 +1751,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::level_strength_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1738,10 +1765,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "structure_and_levels_publish_when_history_exists"
           ]
         },
         "spec": {
@@ -1795,8 +1821,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::aroon_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1807,10 +1835,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "aroon_reads_a_rising_series"
           ]
         },
         "spec": {
@@ -1864,8 +1891,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::bos_choch_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1876,10 +1905,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "event_validation::bos_and_choch_are_classified"
           ]
         },
         "spec": {
@@ -1933,8 +1961,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::candle_anatomy_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -1945,10 +1975,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "candle_anatomy_reads_the_bar"
           ]
         },
         "spec": {
@@ -2002,8 +2031,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::candle_pattern_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2014,10 +2045,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "candle_pattern_flags_an_engulfing_bar"
           ]
         },
         "spec": {
@@ -2071,8 +2101,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::gap_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2083,10 +2115,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "gap_reads_the_open_jump"
           ]
         },
         "spec": {
@@ -2140,8 +2171,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::path_efficiency_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2152,10 +2185,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "path_reads_efficiency_and_extremes"
           ]
         },
         "spec": {
@@ -2209,8 +2241,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::direction_changes_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2221,10 +2255,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "direction_changes_counts_sign_flips"
           ]
         },
         "spec": {
@@ -2278,8 +2311,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::bars_since_extreme_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2290,10 +2325,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "path_reads_efficiency_and_extremes"
           ]
         },
         "spec": {
@@ -2347,8 +2381,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::drawdown_atr_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2359,10 +2395,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "path_reads_efficiency_and_extremes"
           ]
         },
         "spec": {
@@ -2416,8 +2451,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_extended_indicators::range_position_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2428,10 +2465,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "path_reads_efficiency_and_extremes"
           ]
         },
         "spec": {
@@ -2481,8 +2517,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_panel_indicators::relative_strength_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2493,10 +2531,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "relative_strength_ranks_the_faster_instrument"
           ]
         },
         "spec": {
@@ -2546,8 +2583,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_panel_indicators::lead_lag_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2558,10 +2597,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "lead_lag_reads_the_leader"
           ]
         },
         "spec": {
@@ -2611,8 +2649,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_panel_indicators::breadth_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2623,10 +2663,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "breadth_and_dispersion_are_common"
           ]
         },
         "spec": {
@@ -2676,8 +2715,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_panel_indicators::co_movement_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2688,10 +2729,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "co_movement_is_high_for_aligned_series"
           ]
         },
         "spec": {
@@ -2741,8 +2781,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_panel_indicators::dispersion_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2753,10 +2795,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "breadth_and_dispersion_are_common"
           ]
         },
         "spec": {
@@ -2806,8 +2847,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_session_indicators::session_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2818,10 +2861,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "london_session_and_opening_range"
           ]
         },
         "spec": {
@@ -2871,8 +2913,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_session_indicators::opening_range_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2883,10 +2927,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "london_session_and_opening_range"
           ]
         },
         "spec": {
@@ -2936,8 +2979,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_session_indicators::overnight_intraday_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -2948,10 +2993,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "overnight_and_intraday_returns_read_the_session"
           ]
         },
         "spec": {
@@ -3001,8 +3045,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_session_indicators::session_range_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -3013,10 +3059,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "session_range_reads_the_session_high_low"
           ]
         },
         "spec": {
@@ -3066,8 +3111,10 @@
           ]
         },
         "availability": {
-          "scope": "n/a",
-          "tests": []
+          "scope": "row",
+          "tests": [
+            "per_row_session_indicators::calendar_bucket_row_contract"
+          ]
         },
         "no_double_count": {
           "scope": "n/a",
@@ -3078,10 +3125,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "family",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "london_session_and_opening_range"
           ]
         },
         "spec": {
@@ -3147,10 +3193,9 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "per_row_extended_indicators::pivot_sequence_row_contract"
           ]
         },
         "spec": {
@@ -3221,10 +3266,10 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "per_row_extended_indicators::fibonacci_row_contract",
+            "readings::extended::tests::fibonacci_reads_the_confirmed_major_leg"
           ]
         },
         "spec": {
@@ -3299,10 +3344,13 @@
           "tests": []
         },
         "math": {
-          "scope": "tool",
+          "scope": "row",
           "tests": [
-            "qr-governance check --checker registry",
-            "qr-governance check --checker validation"
+            "per_row_extended_indicators::horizontal_band_row_contract",
+            "readings::extended::tests::horizontal_band_selects_the_largest_nearest_cluster",
+            "readings::extended::band::tests::horizontal_band_largest_cluster_wins",
+            "readings::extended::band::tests::horizontal_band_ties_go_to_nearest_close",
+            "readings::extended::band::tests::horizontal_band_equal_centers_go_to_lower"
           ]
         },
         "spec": {
@@ -3326,7 +3374,8 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_base_events::level_test_row_contract"
+            "per_row_base_events::level_test_row_contract",
+            "events::level::tests::a_test_is_a_bar_range_intersection_not_a_close_distance"
           ]
         },
         "causality": {
@@ -3398,7 +3447,8 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_base_events::level_cross_row_contract"
+            "per_row_base_events::level_cross_row_contract",
+            "events::level::tests::a_cross_compares_the_previous_close_with_the_current_level"
           ]
         },
         "causality": {
@@ -3470,7 +3520,8 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_base_events::level_break_row_contract"
+            "per_row_base_events::level_break_row_contract",
+            "events::level::tests::a_break_requires_the_previous_close_to_cross_the_level"
           ]
         },
         "causality": {
@@ -4452,7 +4503,9 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "per_row_event_compression::signal_compression_breakout_row_contract"
+            "per_row_event_compression::signal_compression_breakout_row_contract",
+            "events::compression::tests::the_trigger_bar_does_not_have_to_carry_the_coiling_code",
+            "events::compression::tests::a_coiling_window_followed_by_a_breakout_emits_one_event"
           ]
         },
         "causality": {
@@ -6692,7 +6745,8 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "events::extended::row_tests::signal_climax_continuation_row_contract"
+            "events::extended::row_tests::signal_climax_continuation_row_contract",
+            "events::extended::tests::a_climax_continuation_direction_follows_the_close_position"
           ]
         },
         "causality": {

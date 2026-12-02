@@ -1,5 +1,5 @@
 # 15. HA Deployment
-- Status: Current; v1.6.3; lab/reference profile, not a production deployment
+- Status: Current; v1.8.0; lab/reference profile, not a production deployment
 - Audience: operator rendering, bootstrapping, and checking the v3 lab/reference profile
 - Boundary: HA-012 owns the descriptor, render, check, jobs, and static tests.
   PLAT-001 owns bootstrap, labels, drift refusal, the drain order, the
@@ -143,7 +143,7 @@ or `--url` flag. The browser suite is `apps/web/playwright.remote.config.ts`
 (`QR_REMOTE_BROWSER=1`, `QR_REMOTE_URL`). Evidence is value-free JSON under
 `QR_LAB_EVIDENCE`; three VMs on one computer are `Simulated HA`, not host/AZ
 loss; the `swarm-ha`/`single-az` descriptors remain designs; the 2026-11-25 lab is `Simulated HA`.
-HA-013 phase 1a configures pgBackRest, the derived Patroni image, the Compose four-database archive, and the backup-age signal; phase 2 adds the stage lease/outbox and `tools/queue-rebuild.sh`; phase 3 adds the one-way `tools/object-archive.sh` and `deploy/v3/dr.sh`, and `--dr` runs the in-place lab drill after the failure phase while `--skip-dr` leaves it `Unverified`. The 2026-11-25 in-place drill is `Measured`; the empty-broker drill remains a plan. Object lock is not in v1.5.10.
+HA-013 phase 1a configures pgBackRest, the derived Patroni image, the Compose four-database archive, and the backup-age signal; phase 2 adds the stage lease/outbox and `tools/queue-rebuild.sh`; phase 3 adds the one-way `tools/object-archive.sh` and `deploy/v3/dr.sh`, and `--dr` runs the in-place lab drill after the failure phase while `--skip-dr` leaves it `Unverified`. The 2026-11-25 in-place drill is `Measured`; the empty-broker drill remains a plan. Object lock is not implemented.
 HA-014 adds `deploy/v3/chaos.sh`: `--chaos` requires `--confirm` and runs the HA-18..HA-21 worker/leader kills, the non-VIP gateway kill, and the etcd member stop/start; `--skip-chaos` is the default and leaves every chaos row `Unverified`. Evidence is one value-free `quantrule.ha-evidence/v1` JSON per row under `QR_HA_EVIDENCE`; `Simulated HA` is the maximum. HA-22/HA-23 are `Permanent non-goal`; no operator gate exists. The 23 rows are in the [failure and chaos matrix](../config/2026-11-24/chaos-matrix.md).
 ## What you see
 

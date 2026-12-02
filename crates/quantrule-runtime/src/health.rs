@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use quantrule_api::{API_VERSION, HealthReport, ServiceHealth, ServiceState};
 
+use crate::client::{HttpServiceClient, Service};
 use crate::shutdown::Shutdown;
 
 /// A dependency check.
@@ -175,6 +176,45 @@ impl HealthRegistry {
     }
 }
 
+/// Register one upstream service's `/ready` as a local dependency probe.
+///
+/// A service's request-time upstreams belong in the same registry as its
+/// database, object store, and queue. The registry then makes the local
+/// `/ready` answer `503` when the upstream cannot serve, so the gateway cannot
+/// route to a process whose dependency is down.
+pub fn register_upstream(
+    registry: &mut HealthRegistry,
+    name: impl Into<String>,
+    client: HttpServiceClient,
+    service: Service,
+) {
+    registry.register(name, move || {
+        let client = client.clone();
+        async move { probe_upstream(&client, service).await }
+    });
+}
+
+/// Probe one upstream's `/ready`.
+///
+/// A dependency is available only when the upstream answers `200` and reports
+/// an available state. `503`, an unreachable service, a timeout, and a body
+/// that does not decode are all failures: there is no healthy default.
+///
+/// # Errors
+///
+/// Returns the upstream's status and state, or its transport error, as text.
+pub async fn probe_upstream(client: &HttpServiceClient, service: Service) -> Result<(), String> {
+    match client.ready(service).await {
+        Ok((200, report)) if report.state.is_available() => Ok(()),
+        Ok((status, report)) => Err(format!(
+            "{} answered {status} with state {:?}",
+            service.name(),
+            report.state
+        )),
+        Err(error) => Err(error.to_string()),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -264,5 +304,97 @@ mod tests {
             text.contains("quantrule_dependency_up{name=\"queue\"} 0"),
             "{text}"
         );
+    }
+
+    fn fake_ready(
+        status: axum::http::StatusCode,
+        service: &'static str,
+        state: &'static str,
+    ) -> axum::Router {
+        use axum::routing::get;
+
+        let configured = RegistryAnswer {
+            status,
+            service,
+            state,
+        };
+        async fn answer(
+            axum::extract::State(answer): axum::extract::State<RegistryAnswer>,
+        ) -> (axum::http::StatusCode, axum::Json<serde_json::Value>) {
+            (
+                answer.status,
+                axum::Json(serde_json::json!({
+                    "v": API_VERSION,
+                    "service": answer.service,
+                    "state": answer.state,
+                    "services": [],
+                    "queue_depth": 0,
+                    "workers": 0,
+                    "image_digest": null
+                })),
+            )
+        }
+        #[derive(Clone)]
+        struct RegistryAnswer {
+            status: axum::http::StatusCode,
+            service: &'static str,
+            state: &'static str,
+        }
+        axum::Router::new()
+            .route("/ready", get(answer))
+            .with_state(configured)
+    }
+
+    async fn serve(app: axum::Router) -> (std::net::SocketAddr, tokio::task::JoinHandle<()>) {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("listener");
+        let address = listener.local_addr().expect("address");
+        let handle = tokio::spawn(async move {
+            axum::serve(listener, app).await.expect("health upstream");
+        });
+        (address, handle)
+    }
+
+    #[tokio::test]
+    async fn a_down_upstream_makes_readiness_unavailable() {
+        let (address, handle) = serve(fake_ready(
+            axum::http::StatusCode::SERVICE_UNAVAILABLE,
+            "data",
+            "down",
+        ))
+        .await;
+        let client =
+            HttpServiceClient::new(Service::Data, &format!("http://{address}")).expect("client");
+        let mut registry = HealthRegistry::named("model");
+        register_upstream(&mut registry, "data", client, Service::Data);
+        let (ready, report) = registry.readiness(None).await;
+        assert!(!ready);
+        assert_eq!(report.state, ServiceState::Down);
+        assert_eq!(report.services[0].name, "data");
+        assert!(
+            report.services[0]
+                .detail
+                .as_deref()
+                .unwrap_or_default()
+                .contains("503"),
+            "{:?}",
+            report.services[0].detail
+        );
+        handle.abort();
+    }
+
+    #[tokio::test]
+    async fn an_available_upstream_keeps_readiness_up() {
+        let (address, handle) =
+            serve(fake_ready(axum::http::StatusCode::OK, "data", "healthy")).await;
+        let client =
+            HttpServiceClient::new(Service::Data, &format!("http://{address}")).expect("client");
+        let mut registry = HealthRegistry::named("model");
+        register_upstream(&mut registry, "data", client, Service::Data);
+        let (ready, report) = registry.readiness(None).await;
+        assert!(ready);
+        assert_eq!(report.services[0].state, ServiceState::Healthy);
+        handle.abort();
     }
 }

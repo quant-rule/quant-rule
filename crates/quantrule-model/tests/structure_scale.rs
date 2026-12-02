@@ -73,6 +73,45 @@ fn a_minor_scale_changes_the_structure_reading_and_the_sequence_event() {
 }
 
 #[test]
+fn structure_state_follows_the_configured_scale() {
+    // A smooth oscillation gives the minor scale its local pivots while the
+    // major scale sees a different (or no) sequence. The chosen contract is the
+    // configured scale, not a silently major-only output.
+    let candles: Vec<Candle> = (0..80)
+        .map(|index| {
+            let mid = 100.0 + 8.0 * ((index as f64) * 0.55).sin();
+            Candle::new(
+                index as u64,
+                index as i64,
+                mid,
+                mid + 1.0,
+                mid - 1.0,
+                mid,
+                Some(1.0),
+            )
+            .expect("the test candle is valid")
+        })
+        .collect();
+    let major = TimeframeModel::compute(
+        &TimeframeInput::new(3_600, &candles),
+        &MarketStateConfig::new(PivotScale::Major),
+    )
+    .expect("the major model computes");
+    let minor = TimeframeModel::compute(
+        &TimeframeInput::new(3_600, &candles),
+        &MarketStateConfig::new(PivotScale::Minor),
+    )
+    .expect("the minor model computes");
+    let state_differs = (0..major.len()).any(|bar| {
+        major.extended().structure_state.get(bar) != minor.extended().structure_state.get(bar)
+    });
+    assert!(
+        state_differs,
+        "structure_state ignored the configured structure scale"
+    );
+}
+
+#[test]
 fn the_model_default_scale_is_major() {
     let default = model(PivotScale::Major);
     assert_eq!(default.extended().last_pivot_high.get(11), Some(10.0));

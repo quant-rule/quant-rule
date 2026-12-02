@@ -361,7 +361,7 @@ fn difference(left: &Value, right: &Value) -> Option<String> {
 #[test]
 fn every_command_is_exercised() {
     // The view covers the shared normalized fields; these commands only need
-    // to reach the gateway once, so the union is the full 64-command surface.
+    // to reach the gateway once, so the union is the full 82-command surface.
     let fixture = Fixture::start();
     command(&fixture, &["version"]);
     command(&fixture, &["operations"]);

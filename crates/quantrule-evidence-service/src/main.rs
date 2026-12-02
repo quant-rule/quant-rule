@@ -154,11 +154,11 @@ async fn main() -> Result<(), RuntimeError> {
         }
     });
 
-    let data: Arc<dyn DataClient> = Arc::new(
-        HttpServiceClient::from_env(Service::Data)
-            .map_err(data_config_error)?
-            .with_retry(metrics.clone(), shutdown.clone()),
-    );
+    let data_client = HttpServiceClient::from_env(Service::Data)
+        .map_err(data_config_error)?
+        .with_retry(metrics.clone(), shutdown.clone());
+    register_health(&mut health, data_client.clone());
+    let data: Arc<dyn DataClient> = Arc::new(data_client);
 
     let publish: Arc<dyn Queue> = queue.clone();
     let reconcile_runs = runs.as_ref().map(Arc::clone);
@@ -556,6 +556,15 @@ fn leader_holder() -> String {
         )
 }
 
+/// Register the request-time data probe.
+///
+/// Evidence validates a submitted config and dataset reference through the data
+/// service, so a data outage makes the run surface unready even when Postgres,
+/// the object store, and the broker answer.
+fn register_health(health: &mut HealthRegistry, data: HttpServiceClient) {
+    quantrule_runtime::health::register_upstream(health, "data", data, Service::Data);
+}
+
 /// Name the missing or invalid `QR_DATA_URL` at startup.
 fn data_config_error(error: ClientError) -> RuntimeError {
     let name = Service::Data.url_variable();
@@ -567,4 +576,48 @@ fn data_config_error(error: ClientError) -> RuntimeError {
             reason: "must be an absolute HTTP URL",
         },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::Body;
+    use axum::http::{Request, StatusCode};
+    use quantrule_evidence_service::{EvidenceServices, EvidenceState, router};
+    use tower::ServiceExt;
+
+    #[tokio::test]
+    async fn a_down_data_dependency_makes_ready_return_503() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("listener");
+        let address = listener.local_addr().expect("address");
+        drop(listener);
+
+        let mut health = HealthRegistry::named("evidence");
+        register_health(
+            &mut health,
+            HttpServiceClient::new(Service::Data, &format!("http://{address}")).expect("client"),
+        );
+        let state = Arc::new(EvidenceState::with_services(
+            &Config::default(),
+            health,
+            EvidenceServices::default(),
+        ));
+        let response = router(state)
+            .oneshot(Request::get("/ready").body(Body::empty()).expect("request"))
+            .await
+            .expect("response");
+        assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+        let report: quantrule_api::HealthReport = serde_json::from_slice(
+            &axum::body::to_bytes(response.into_body(), 65_536)
+                .await
+                .expect("body"),
+        )
+        .expect("report");
+        assert_eq!(
+            report.state,
+            quantrule_api::ServiceState::Down,
+            "{report:?}"
+        );
+        assert_eq!(report.services[0].name, "data");
+    }
 }

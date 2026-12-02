@@ -375,9 +375,13 @@ pub(super) async fn erase_dataset(
             "the query is not a dataset erase confirmation",
         )
     })?;
-    let confirmed = query.confirm.as_deref().is_some_and(|confirm| {
-        confirm == version || confirm.strip_prefix("sha256:") == version.strip_prefix("sha256:")
-    });
+    // A digest is compared by value, not by string form: the CLI accepts a bare
+    // hex id, and the service must accept that same confirmation.
+    let confirmed = query
+        .confirm
+        .as_deref()
+        .and_then(|confirm| Digest::parse(confirm).ok())
+        .is_some_and(|confirm| confirm.to_string() == version);
     if !confirmed {
         return Err(failure(
             ErrorCode::HistoryState,

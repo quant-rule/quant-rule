@@ -20,6 +20,7 @@ use quantrule_api::{
     Digest, ErrorCode, EventBatch, EventRecord, HealthReport, ModelComputeRequest, ModelObject,
     ProfileId, VersionInfo,
 };
+use quantrule_app::artifact::render_report::MODEL_OBJECT_VERSION;
 use quantrule_app::config::RunConfig;
 use quantrule_app::pack::{ContentReference, MemoryReferences, ReferenceKind};
 use quantrule_data::Timeframe;
@@ -323,18 +324,43 @@ async fn compute_model(
         .objects
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
+    // The object bytes carry the compiled package version. The key therefore
+    // includes that package identity and the image digest, so an upgrade cannot
+    // resolve to bytes written by an older build. The registry version alone is
+    // not enough: it changes only when a reading changes.
+    let image = state
+        .version
+        .image_digest
+        .as_ref()
+        .map_or("no-image", quantrule_api::Digest::as_hex);
     let key = format!(
-        "model/{}/{}/{}/{}.json",
+        "model/{}/{}/{}/{}/{}/{}.json",
         data_version.as_hex(),
         config_hash.as_hex(),
         model_version,
+        MODEL_OBJECT_VERSION,
+        image,
         ladder
     );
     let present = objects
         .exists(&key)
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if !present {
+    if present {
+        // A content-addressed reference must resolve to the bytes the response
+        // names. The key is fully derived from the inputs, so a mismatch means a
+        // corrupted or collision-stale object; replace it with the computed one.
+        let stored = objects
+            .get(&key)
+            .await
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        if Digest::sha256(&stored) != Digest::sha256(&computed.bytes) {
+            objects
+                .put(&key, computed.bytes.clone())
+                .await
+                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        }
+    } else {
         objects
             .put(&key, computed.bytes.clone())
             .await

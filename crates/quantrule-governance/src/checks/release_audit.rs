@@ -38,6 +38,20 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     }
     let mut diagnostics = Vec::new();
     let residual = text.to_ascii_lowercase().contains("residual risk accepted");
+    let prepared = text
+        .lines()
+        .find_map(|line| line.strip_prefix("- Status:").map(str::trim))
+        .is_some_and(|status| !status.to_ascii_lowercase().contains("released"));
+    let statuses_by_id = audit_statuses(root);
+    check_finding_claims(&note, &text, root, &statuses_by_id, &mut diagnostics);
+    for other in release_notes(root) {
+        if other == note {
+            continue;
+        }
+        if let Ok(other_text) = fs::read_to_string(&other) {
+            check_finding_claims(&other, &other_text, root, &statuses_by_id, &mut diagnostics);
+        }
+    }
     for status in statuses {
         if audit_id(status).is_none() {
             diagnostics.push(Diagnostic::path(
@@ -61,7 +75,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         }
         let severe = lower.contains("critical") || lower.contains("major");
         let open = lower.contains("fixed") || lower.contains("open");
-        if severe && open && !residual {
+        if severe && open && !residual && !prepared {
             diagnostics.push(Diagnostic::path(
                 "release-audit",
                 &note,
@@ -74,23 +88,35 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
 }
 
 fn latest_note(root: &Path) -> Option<PathBuf> {
+    release_notes(root).pop()
+}
+
+fn release_notes(root: &Path) -> Vec<PathBuf> {
     let releases = root.join("docs/releases");
+    let Ok(entries) = fs::read_dir(&releases) else {
+        return Vec::new();
+    };
     let mut notes = Vec::new();
-    for entry in fs::read_dir(&releases).ok()?.flatten() {
+    for entry in entries.flatten() {
         let directory = entry.path();
         if !directory.is_dir() {
             continue;
         }
-        for file in fs::read_dir(directory).ok()?.flatten() {
+        let Ok(files) = fs::read_dir(directory) else {
+            continue;
+        };
+        for file in files.flatten() {
             let path = file.path();
-            let name = path.file_name()?.to_string_lossy();
+            let Some(name) = path.file_name().map(|name| name.to_string_lossy()) else {
+                continue;
+            };
             if name.starts_with('v') && name.ends_with(".md") {
                 notes.push(path);
             }
         }
     }
     notes.sort_by_key(|left| note_key(left));
-    notes.pop()
+    notes
 }
 
 fn note_key(path: &Path) -> (String, (u64, u64, u64)) {
@@ -117,6 +143,122 @@ fn parse_version(stem: &str) -> Option<(u64, u64, u64)> {
         return None;
     }
     Some((major, minor, patch))
+}
+
+fn check_finding_claims(
+    note: &Path,
+    text: &str,
+    root: &Path,
+    statuses_by_id: &std::collections::BTreeMap<String, String>,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    for finding in finding_ids(text) {
+        let Some(after) = text
+            .find(&finding)
+            .map(|start| &text[start + finding.len()..])
+        else {
+            continue;
+        };
+        let line = after.lines().next().unwrap_or(after);
+        if !line.to_ascii_lowercase().contains("is verified") {
+            continue;
+        }
+        if statuses_by_id
+            .get(&finding)
+            .is_some_and(|status| status != "Verified")
+        {
+            diagnostics.push(Diagnostic::path(
+                "release-audit",
+                note,
+                root,
+                format!(
+                    "{finding} is claimed Verified, but the audit status is {}",
+                    statuses_by_id
+                        .get(&finding)
+                        .map(String::as_str)
+                        .unwrap_or("missing")
+                ),
+            ));
+        }
+    }
+}
+
+fn finding_ids(text: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut rest = text;
+    while let Some(index) = rest.find("AUD-") {
+        let start = index;
+        let after = &rest[start..];
+        let end = after
+            .char_indices()
+            .find(|(_, ch)| {
+                !(ch.is_ascii_digit()
+                    || *ch == '-'
+                    || *ch == '_'
+                    || ch.is_ascii_lowercase()
+                    || ch.is_ascii_uppercase())
+            })
+            .map_or(after.len(), |(index, _)| index)
+            .max(1);
+        let candidate = &after[..end];
+        if candidate.matches('-').count() >= 4 {
+            found.push(candidate.to_owned());
+        }
+        rest = &after[end..];
+    }
+    found
+}
+
+fn audit_statuses(root: &Path) -> std::collections::BTreeMap<String, String> {
+    let mut statuses = std::collections::BTreeMap::new();
+    let audits = root.join("docs/audits");
+    let Ok(entries) = fs::read_dir(&audits) else {
+        return statuses;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            collect_audit_statuses(&path, &mut statuses);
+        }
+    }
+    statuses
+}
+
+fn collect_audit_statuses(
+    directory: &Path,
+    statuses: &mut std::collections::BTreeMap<String, String>,
+) {
+    let Ok(entries) = fs::read_dir(directory) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            collect_audit_statuses(&path, statuses);
+            continue;
+        }
+        if path.extension().is_none_or(|extension| extension != "md") {
+            continue;
+        }
+        let Ok(text) = fs::read_to_string(&path) else {
+            continue;
+        };
+        for line in text.lines() {
+            let cells: Vec<_> = line
+                .trim()
+                .trim_matches('|')
+                .split('|')
+                .map(str::trim)
+                .collect();
+            if cells.len() >= 3 && cells[0].starts_with("AUD-") {
+                let status = cells
+                    .get(cells.len().saturating_sub(2))
+                    .copied()
+                    .unwrap_or("");
+                statuses.insert(cells[0].to_owned(), status.to_owned());
+            }
+        }
+    }
 }
 
 fn audit_id(text: &str) -> Option<&str> {
@@ -164,6 +306,32 @@ mod tests {
         assert_eq!(
             latest.file_name().and_then(|name| name.to_str()),
             Some("v1.10.0.md")
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_historical_note_cannot_claim_an_unverified_finding() {
+        let root = std::env::temp_dir().join(format!("qr-audit-claim-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/releases/2026-12-01")).expect("tree");
+        fs::create_dir_all(root.join("docs/audits/2026-11-29")).expect("audit tree");
+        fs::write(
+            root.join("docs/releases/2026-12-01/v1.7.0.md"),
+            "- Audit status: AUDIT-2026-11-29-whole-project; AUD-2026-11-29-48 is Verified by the suite.\n",
+        )
+        .expect("note");
+        fs::write(
+            root.join("docs/audits/2026-11-29/whole-project-audit.md"),
+            "| ID | Severity | Area | Finding | Evidence | Impact | Options | Recommended | Verification | Status | Links |\n|---|---|---|---|---|---|---|---|---|---|---|\n| AUD-2026-11-29-48 | Major | browser | finding | e | i | o | r | v | Triaged | - |\n",
+        )
+        .expect("audit");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("claimed Verified")),
+            "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");
     }

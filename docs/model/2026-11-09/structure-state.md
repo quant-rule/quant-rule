@@ -8,17 +8,18 @@
 
 ## Definition
 
-`structure_state` publishes the confirmed major swing structure:
+`structure_state` publishes the confirmed swing structure at the configured
+`structure.scale` (default `major`):
 
 | Code | Condition | Meaning |
 |---:|---|---|
-| `+1` | last two confirmed major highs higher and last two confirmed major lows higher | higher highs and higher lows |
-| `-1` | last two confirmed major highs lower and last two confirmed major lows lower | lower highs and lower lows |
+| `+1` | last two confirmed highs of the configured scale higher and last two confirmed lows higher | higher highs and higher lows |
+| `-1` | last two confirmed highs of the configured scale lower and last two confirmed lows lower | lower highs and lower lows |
 | `0` | mixed, equal, or not enough confirmed pivots | no directional structure |
 
-The state uses only confirmed major pivots. A pivot becomes usable on its
-availability bar; the state never reads a candidate or a future pivot. The
-confirmation delay is part of the definition.
+The state uses only confirmed pivots of the configured scale. A pivot becomes
+usable on its availability bar; the state never reads a candidate or a future
+pivot. The confirmation delay is part of the definition.
 
 The state is **context**. It does not claim direction and does not alter any
 event. It exists so a strategy can condition on the confirmed structure without
@@ -30,11 +31,12 @@ reading raw pivot values.
 |---|---|
 | Role | context |
 | Codes | -1, 0, +1 |
-| Inputs | confirmed major pivot highs and lows |
+| Scale | `structure.scale`, default `major`; `minor` selects minor pivots |
+| Inputs | confirmed pivot highs and lows of the configured scale |
 | Availability | the bar on which the second pivot pair is confirmed |
 | Causality | only confirmed pivots available at or before the bar |
 | Output | `states.structure_state` and the existing `structure_state` readings column |
-| Event changes | none |
+| Event changes | structure events use the same configured scale; none outside that contract |
 
 ## Verification
 

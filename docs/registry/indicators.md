@@ -32,10 +32,10 @@
 | `mar` | 22 | volatility | diagnostic | active | The mean absolute return describes realized volatility. |
 | `keltner` | 23 | volatility | context | active | The EMA plus/minus ATR band describes the volatility envelope. |
 | `donchian` | 24 | structure | context | active | The N-bar high/low channel describes range position and breakout state. |
-| `swing_structure` | 25 | structure | context | active | Consecutive confirmed major pivots describe the structural state. |
+| `swing_structure` | 25 | structure | context | active | Consecutive confirmed pivots at the configured structure scale (default major) describe the structural state. |
 | `level_strength` | 26 | structure | context | active | The number of touches of a confirmed level describes its strength. |
 | `aroon` | 27 | structure | context | active | The time since the N-bar high and low describes trend freshness. |
-| `bos_choch` | 28 | structure | context | active | A close beyond the last confirmed pivot is a break of structure or a change of character. |
+| `bos_choch` | 28 | structure | context | active | A close beyond the last confirmed pivot at the configured structure scale (default major) is a break of structure or a change of character. |
 | `candle_anatomy` | 29 | price_action | context | active | Body, wick, and close-position ratios describe the bar's internal structure. |
 | `candle_pattern` | 30 | price_action | context | active | Engulfing, inside, outside, hammer, star, and three-bar patterns describe bar sequences. |
 | `gap` | 31 | price_action | context | active | The open versus the prior close describes a gap and whether it filled. |
@@ -54,7 +54,7 @@
 | `overnight_intraday` | 44 | session | context | active | The overnight return and the intraday return decompose the session move. |
 | `session_range` | 45 | session | context | active | The running session high-low in ATR describes the session range. |
 | `calendar_bucket` | 46 | calendar | diagnostic | active | The local day-of-week and month code describes the calendar bucket. |
-| `pivot_sequence` | 47 | structure | signal | active | A sequence of two or more consecutive confirmed major lower highs or lower lows is followed by a directional continuation more often than the base rate. |
+| `pivot_sequence` | 47 | structure | signal | active | A sequence of two or more consecutive confirmed lower highs or lower lows at the configured structure scale (default major) is followed by a directional continuation more often than the base rate. |
 | `fibonacci` | 48 | structure | signal | active | A test of a Fibonacci retracement level of the last confirmed major swing leg is followed by a reaction in the leg direction more often than the base rate. |
 | `horizontal_band` | 49 | structure | signal | active | A test of a multi-touch horizontal band is followed by a reaction away from the band more often than a single-level baseline. |
 

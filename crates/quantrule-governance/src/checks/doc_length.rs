@@ -19,6 +19,12 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     if index.is_file() {
         targets.push((index, INDEX_CAP));
     }
+    for reference in ["docs/releases/README.md", "docs/workflows/run-contract.md"] {
+        let path = root.join(reference);
+        if path.is_file() {
+            targets.push((path, INDEX_CAP));
+        }
+    }
     let architecture = root.join("docs/architecture");
     if let Ok(entries) = fs::read_dir(&architecture) {
         let mut paths: Vec<_> = entries
