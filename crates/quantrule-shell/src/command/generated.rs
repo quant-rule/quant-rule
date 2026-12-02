@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:34e1dd62a7e5ce66f799c1a43624bbf35452a356aec917e76f85f86ef1bc0eac";
+pub const CONTRACT_HASH: &str = "sha256:ce811cf20c8f5961578ec7aead130df8f6378e6707cf33eca13040d808024695";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -783,6 +783,61 @@ pub const COMMANDS: &[CommandSpec] = &[
             component: "RunReport.svelte",
             control: "Run report",
             test_id: "run-report",
+        },
+    },
+    CommandSpec {
+        id: "run.export",
+        name: "run export",
+        usage: "run export <run_id> --format <markdown|csv>",
+        summary: "Export one run's published portfolio report as Markdown or CSV.",
+        output: "the report document on stdout; --json prints the raw RunReport",
+        notes: &["Reads the published report and never recomputes a metric.", "A non-succeeded or metrics-less run prints the report note and no table."],
+        family: "Runs",
+        options: &[
+            OptionSpec {
+                name: "format",
+                kind: "value",
+                value_type: "enum",
+                required: true,
+                default: None,
+                values: &["markdown", "csv"],
+                min: None,
+                max: None,
+                lookup: None,
+            },
+        ],
+        positionals: &[
+            PositionalSpec {
+                name: "run_id",
+                value_type: "digest",
+                required: true,
+                values: &[],
+                lookup: Some("run"),
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "export",
+                method: "GET",
+                path: "/runs/{run_id}/report",
+                query: &[],
+                body: &[],
+                local: &["format"],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "RunReport",
+        view: "RunReport",
+        actions: &[],
+        errors: &["run.not_found", "profile.not_found", "service.unavailable"],
+        browser: BrowserSpec {
+            section: "runs",
+            component: "RunReport.svelte",
+            control: "Report export",
+            test_id: "run-report-export",
         },
     },
     CommandSpec {
@@ -4701,6 +4756,7 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "run status" => &[],
         "run watch" => &["interval", "timeout"],
         "run report" => &[],
+        "run export" => &["format"],
         "run trades" => &["limit"],
         "run equity" => &[],
         "run compare" => &[],
@@ -4787,6 +4843,7 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "run status" => &[],
         "run watch" => &[],
         "run report" => &[],
+        "run export" => &[],
         "run trades" => &[],
         "run equity" => &[],
         "run compare" => &[],

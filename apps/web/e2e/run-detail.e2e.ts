@@ -8,6 +8,7 @@ const RUN = "sha256:" + "b".repeat(64);
 const DATA = "sha256:" + "c".repeat(64);
 const CONFIG = "sha256:" + "d".repeat(64);
 const IMAGE = "sha256:" + "e".repeat(64);
+const PREVIOUS = "sha256:" + "9".repeat(64);
 const ARTIFACT_BODY = "{\"ok\":true}\n";
 const ARTIFACT = "sha256:" + createHash("sha256").update(ARTIFACT_BODY).digest("hex");
 const ARTIFACT_BYTES = Buffer.byteLength(ARTIFACT_BODY);
@@ -203,7 +204,44 @@ async function mockDetail(
     const request = route.request();
     const path = decodeURIComponent(new URL(request.url()).pathname).replace("/api/v1", "");
     if (path === "/runs") {
+      const url = new URL(request.url());
+      if (url.searchParams.get("status") === "succeeded") {
+        return route.fulfill({
+          json: [
+            ...list(status),
+            {
+              ...list(status)[0],
+              run_id: PREVIOUS,
+              submitted_at: "2026-11-12T12:00:00Z",
+            },
+          ],
+        });
+      }
       return route.fulfill({ json: list(status) });
+    }
+    if (path === "/catalog/datasets") {
+      return route.fulfill({
+        json: [{
+          data_version: DATA,
+          name: "candles.csv",
+          candles: 3,
+          first_bar: 1_704_067_200,
+          last_bar: 1_704_067_320,
+          bytes: 96,
+        }],
+      });
+    }
+    if (path === "/catalog/configs") {
+      return route.fulfill({
+        json: [{
+          config_id: "cfg_abc",
+          name: "run",
+          origin: "repository",
+          valid: true,
+          message: null,
+          config_hash: CONFIG,
+        }],
+      });
     }
     if (path === `/runs/${RUN}/lineage`) {
       if (!lineage) {
@@ -434,4 +472,34 @@ test("compares the candidate with a baseline run", async ({ page }) => {
   await expect(page.getByTestId("run-compare-table")).toContainText("total_return");
   await expect(page.locator('[data-field="rows.total_return.candidate"]')).toHaveText("0.020000");
   await expect(page.getByTestId("run-compare-table")).toContainText("higher");
+});
+
+test("exports the published report as Markdown and CSV", async ({ page }) => {
+  await openDetail(page, "succeeded");
+  await page.getByTestId("run-report-open").click();
+  const markdown = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Markdown", exact: true }).click();
+  expect((await markdown).suggestedFilename()).toContain("report.md");
+  const csv = page.waitForEvent("download");
+  await page.getByRole("button", { name: "CSV", exact: true }).click();
+  expect((await csv).suggestedFilename()).toContain("report.csv");
+});
+
+test("prefills a new run from the current run", async ({ page }) => {
+  await openDetail(page, "succeeded");
+  await page.getByTestId("run-rerun").click();
+  await expect.poll(() => new URL(page.url()).hash).toContain("#/configs?");
+  const query = new URLSearchParams(new URL(page.url()).hash.split("?")[1] ?? "");
+  expect(query.get("data_version")).toBe(DATA);
+  expect(query.get("config_id")).toBe("cfg_abc");
+  expect(query.get("model_artifact")).toBe(FROZEN);
+  await expect(page.getByTestId("rerun-prefill")).toContainText("cfg_abc");
+  await expect(page.getByTestId("rerun-prefill")).toContainText("Prefilled from");
+});
+
+test("compares the current run to the previous succeeded run", async ({ page }) => {
+  await openDetail(page, "succeeded");
+  await page.getByTestId("run-compare-open").click();
+  await page.getByTestId("run-compare-previous").click();
+  await expect(page.getByTestId("run-compare-table")).toContainText("total_return");
 });

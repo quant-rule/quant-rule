@@ -251,3 +251,43 @@ fn run_compare_prints_the_candidate_baseline_and_delta() {
         Some(digest('e').as_str())
     );
 }
+
+#[test]
+fn run_export_prints_markdown_and_csv_from_the_published_report() {
+    let fixture = Fixture::start();
+    let markdown = fixture.run(&["run", "export", &run_id(), "--format", "markdown"]);
+    assert_success(&markdown);
+    let text = stdout(&markdown);
+    assert!(text.contains("# Run report"), "{text}");
+    assert!(text.contains("| total_return | 0.02 |"), "{text}");
+    assert!(text.contains("| 2026-12 | 0.02 |"), "{text}");
+    assert_eq!(
+        fixture.last_request().path,
+        format!("/runs/{}/report", run_id())
+    );
+
+    let csv = fixture.run(&["run", "export", &run_id(), "--format", "csv"]);
+    assert_success(&csv);
+    let text = stdout(&csv);
+    assert!(text.contains("field,value"), "{text}");
+    assert!(text.contains("metric.total_return,0.02"), "{text}");
+    assert!(text.contains("monthly.2026-12,0.02"), "{text}");
+}
+
+#[test]
+fn run_export_json_prints_the_raw_report() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["--json", "run", "export", &run_id(), "--format", "markdown"]);
+    assert_success(&output);
+    let value: Value = serde_json::from_str(&stdout(&output)).expect("report JSON");
+    assert_eq!(value["metrics"]["total_return"], json!(0.02));
+}
+
+#[test]
+fn run_export_requires_a_format() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["run", "export", &run_id()]);
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("--format is required"));
+    assert!(fixture.requests().is_empty());
+}

@@ -44,6 +44,7 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "run.status": { command: "run.status", section: "runs", component: "RunDetail.svelte", control: "Run detail view", testId: "run-status" },
   "run.watch": { command: "run.watch", section: "runs", component: "RunTimeline.svelte", control: "Stage timeline", testId: "run-timeline" },
   "run.report": { command: "run.report", section: "runs", component: "RunReport.svelte", control: "Run report", testId: "run-report" },
+  "run.export": { command: "run.export", section: "runs", component: "RunReport.svelte", control: "Report export", testId: "run-report-export" },
   "run.trades": { command: "run.trades", section: "runs", component: "RunTrades.svelte", control: "Run trades", testId: "run-trades" },
   "run.equity": { command: "run.equity", section: "runs", component: "RunEquity.svelte", control: "Run equity", testId: "run-equity" },
   "run.compare": { command: "run.compare", section: "runs", component: "RunCompare.svelte", control: "Run comparison", testId: "run-compare" },

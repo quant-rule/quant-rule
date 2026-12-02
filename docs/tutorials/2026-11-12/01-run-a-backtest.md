@@ -80,6 +80,7 @@ quantrule run submit <data_version> <config_id>
 quantrule run status <run_id>
 quantrule run watch <run_id>
 quantrule run report <run_id>
+quantrule run export <run_id> --format markdown
 quantrule run trades <run_id>
 quantrule run equity <run_id>
 quantrule run compare <candidate_run_id> <baseline_run_id>

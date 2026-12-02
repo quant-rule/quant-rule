@@ -14,6 +14,7 @@
     "run status",
     "run watch",
     "run report",
+    "run export",
     "run trades",
     "run equity",
     "run compare",

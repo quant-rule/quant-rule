@@ -148,6 +148,13 @@ pub(crate) enum Command {
         /// Seconds before the client gives up.
         timeout: u64,
     },
+    /// Export one run's published report as Markdown or CSV.
+    RunExport {
+        /// The run id.
+        run_id: String,
+        /// `markdown` or `csv`.
+        format: String,
+    },
     /// Read one run's published portfolio report.
     RunReport {
         /// The run id.

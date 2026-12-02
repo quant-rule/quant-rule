@@ -13,8 +13,9 @@
   import RunCompareView from "./RunCompare.svelte";
   import RunTimeline from "./RunTimeline.svelte";
   import RecordDetail from "./RecordDetail.svelte";
+  import { navigate } from "./router.svelte";
   import type { Formatters, Labels } from "./recordView";
-  import { bytes, elapsed, shortId } from "./runs";
+  import { bytes, elapsed, findRunSummary, shortId } from "./runs";
   import type {
     ArtifactRef,
     RunDetail,
@@ -52,6 +53,8 @@
   let lineageLoaded = $state(false);
   let lineageError = $state<string | null>(null);
   let lineageRunId: string | null = null;
+  let rerunBusy = $state(false);
+  let rerunError = $state<string | null>(null);
 
   const detailLabels: Labels = {
     run_id: "Run",
@@ -151,6 +154,33 @@
       }
     })();
   });
+
+  async function rerun(): Promise<void> {
+    if (!detail) {
+      return;
+    }
+    rerunBusy = true;
+    rerunError = null;
+    try {
+      const summary = await findRunSummary(detail.run_id);
+      if (summary === null) {
+        throw new Error("The run is not in the recent run list.");
+      }
+      const query = new URLSearchParams({
+        data_version: detail.provenance.data_version,
+        config_id: summary.config_id,
+        from: detail.run_id,
+      });
+      if (detail.model_artifact_id !== null) {
+        query.set("model_artifact", detail.model_artifact_id);
+      }
+      navigate("configs", undefined, query);
+    } catch (failure) {
+      rerunError = errorText(failure);
+    } finally {
+      rerunBusy = false;
+    }
+  }
 
   async function copy(): Promise<void> {
     if (!detail?.digest) {
@@ -253,9 +283,15 @@
           onAction={() => onCancel(record.run_id)}
         />
       {/if}
+      <button type="button" data-testid="run-rerun" onclick={() => void rerun()} disabled={rerunBusy}>
+        {rerunBusy ? "Prefilling…" : "Run again"}
+      </button>
     {/if}
   </div>
 
+  {#if rerunError}
+    <div class="notice error" role="alert">{rerunError}</div>
+  {/if}
   {#if loading && !detail}
     <div class="notice">Loading run…</div>
   {:else if !detail}

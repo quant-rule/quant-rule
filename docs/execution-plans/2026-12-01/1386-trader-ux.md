@@ -31,7 +31,7 @@ evidence visible on the evidence path.
 
 | Area | State |
 |---|---|
-| Contract | 77 commands, 99 views, 37 errors after #1395; generated shell/browser hosts; conformance gate |
+| Contract | 78 commands, 99 views, 37 errors after #1398; generated shell/browser hosts; conformance gate |
 | Run report | Metrics and monthly returns are readable in both clients; trades, equity, and comparison are not |
 | Configs | List/show only; `ConfigSummary` has id/name/origin/valid/message/hash; `POST /catalog/configs` exists but no client command |
 | Research | Pre-registration is raw IDs and JSON; no preflight, partition guard, holdout warning, or criteria scorecard |
@@ -502,7 +502,7 @@ Stop and ask the human when:
 | L09 | #1395 watch/timeline | `run.watch`; browser timeline; parity | Plan row; PR | Pass | 77/99 contract; `run watch` transitions/timeout/JSON; browser stage timeline; shell + E2E tests; 97 Chromium; 97 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-01 | Implementer self-check |
 | L10 | #1396 chart/attribution | Deterministic chart; trade link; typed presentation-only | Plan row; PR | Pass |  | Pending | Implementation |  |  |
 | L11 | #1397 tables/formats | Sorting, filters, pagination, formats, direction | Plan row; PR | Pass | 77/99 contract; format/direction metadata; one formatter; URL sort/page/columns; bulk compare/archive; 262 web; 98 Chromium; 98 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-02 | Implementer self-check |
-| L12 | #1398 export/rerun | Markdown/CSV; run again; compare previous | Plan row; PR | Pass |  | Pending | Implementation |  |  |
+| L12 | #1398 export/rerun | Markdown/CSV; run again; compare previous | Plan row; PR | Pass | 78/99 contract; `run export`; browser Markdown/CSV; rerun prefill; compare previous; 265 web; 101 Chromium; 101 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-02 | Implementer self-check |
 | L13 | #1399 CLI/palette | Completion; palette; raw JSON disclosure | Plan row; PR | Pass |  | Pending | Implementation |  |  |
 | F01 | Trader walkthrough | Data → config → run → report → compare → preflight → decision in both clients | E2E; shell transcript | Equal values |  | Pending | Release Verifier |  |  |
 | F02 | Full gate | `tools/gate.sh`; governance; Chromium; Firefox | Commands | Pass |  | Pending | Release Verifier |  |  |

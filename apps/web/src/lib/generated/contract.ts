@@ -15,6 +15,7 @@ export type CommandId =
   | "run.status"
   | "run.watch"
   | "run.report"
+  | "run.export"
   | "run.trades"
   | "run.equity"
   | "run.compare"
@@ -635,6 +636,40 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
     browser: { section: "runs", component: "RunReport.svelte", control: "Run report", test_id: "run-report" },
+  },
+  {
+    id: "run.export",
+    name: "run export",
+    usage: "run export <run_id> --format <markdown|csv>",
+    summary: "Export one run's published portfolio report as Markdown or CSV.",
+    output: "the report document on stdout; --json prints the raw RunReport",
+    notes: ["Reads the published report and never recomputes a metric.", "A non-succeeded or metrics-less run prints the report note and no table."],
+    family: "Runs",
+    options: [
+            { name: "format", kind: "value", type: "enum", required: true, default: null, values: ["markdown", "csv"], min: null, max: null, lookup: null },
+    ],
+    positionals: [
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
+    ],
+    ops: [
+            {
+        id: "export",
+        method: "GET",
+        path: "/runs/{run_id}/report",
+        query: [],
+        body: [],
+        local: ["format"],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "RunReport",
+    view: "RunReport",
+    actions: [],
+    errors: ["run.not_found", "profile.not_found", "service.unavailable"],
+    browser: { section: "runs", component: "RunReport.svelte", control: "Report export", test_id: "run-report-export" },
   },
   {
     id: "run.trades",
@@ -4317,7 +4352,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:34e1dd62a7e5ce66f799c1a43624bbf35452a356aec917e76f85f86ef1bc0eac";
+export const CONTRACT_HASH = "sha256:ce811cf20c8f5961578ec7aead130df8f6378e6707cf33eca13040d808024695";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

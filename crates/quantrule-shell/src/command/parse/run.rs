@@ -74,6 +74,27 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
             let usage = line.as_str();
             single(rest, usage).map(|run_id| Command::RunReport { run_id })
         }
+        "export" => {
+            let line = usage("run export");
+            let usage = line.as_str();
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("run export"),
+                generated::flag_names("run export"),
+            )?;
+            options.expect_positionals(1, usage)?;
+            let format = options.required("format", usage)?;
+            if !matches!(format, "markdown" | "csv") {
+                return Err(ParseError::Usage(format!(
+                    "--format expects markdown or csv\n{usage}"
+                )));
+            }
+            Ok(Command::RunExport {
+                run_id: options.positional(0, "the run_id", usage)?.to_owned(),
+                format: format.to_owned(),
+            })
+        }
         "trades" => {
             let line = usage("run trades");
             let usage = line.as_str();

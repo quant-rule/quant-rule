@@ -11,7 +11,7 @@
   import RecordTable from "./RecordTable.svelte";
   import type { FormValues } from "./optionForm";
   import type { Formatters, Labels } from "./recordView";
-  import { recordId } from "./router.svelte";
+  import { recordId, route } from "./router.svelte";
   import { shortId } from "./runs";
   import { requireCommand } from "./screens";
   import type { ConfigDetail, ConfigSummary } from "./types";
@@ -31,6 +31,8 @@
   let uploadFiles = $state<FileList | null>(null);
   let uploading = $state(false);
   let uploadError = $state<string | null>(null);
+  let rerunConfigId = $state<string | null>(null);
+  let rerunFrom = $state<string | null>(null);
 
   const configTableLabels: Labels = {
     config_id: "Config id",
@@ -69,6 +71,25 @@
       const id = recordId();
       if (id !== null) {
         const found = findConfig(view.items, id);
+        if (found !== null) selected = found;
+      }
+      const query = route().query;
+      const prefillData = query.get("data_version");
+      if (
+        prefillData !== null &&
+        data.items.some((item) => item.data_version === prefillData)
+      ) {
+        dataVersion = prefillData;
+      }
+      const model = query.get("model_artifact");
+      if (model !== null) {
+        runValues = { ...runValues, "model-artifact": model };
+      }
+      const configId = query.get("config_id");
+      if (configId !== null) {
+        rerunConfigId = configId;
+        rerunFrom = query.get("from");
+        const found = findConfig(view.items, configId);
         if (found !== null) selected = found;
       }
     })();
@@ -222,6 +243,16 @@
       ? "A full run computes the model, strategy, execution, and portfolio."
       : "The frozen model is reused; strategy, execution, and portfolio are recomputed."}
   </p>
+
+  {#if rerunConfigId !== null && findConfig(view.items, rerunConfigId) !== null}
+    {@const rerunConfig = findConfig(view.items, rerunConfigId)!}
+    <div class="notice row" data-testid="rerun-prefill">
+      <span>Prefilled from <span class="mono">{rerunFrom ?? "a previous run"}</span>: {rerunConfig.name} ({rerunConfig.config_id})</span>
+      <button type="button" onclick={() => submitConfig(rerunConfig)} disabled={!canSubmit(rerunConfig, dataVersion, view.submitting)}>
+        Submit prefill
+      </button>
+    </div>
+  {/if}
 
   {#if data.items.length === 0}
     <div class="notice">Upload a dataset before submitting.</div>

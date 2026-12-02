@@ -1,7 +1,7 @@
 <script lang="ts">
   import { call, errorText } from "./api";
   import RawJson from "./RawJson.svelte";
-  import type { RunComparison } from "./types";
+  import type { RunComparison, RunSummary } from "./types";
 
   let { runId }: { runId: string } = $props();
 
@@ -24,6 +24,26 @@
       );
     } catch (failure) {
       comparison = null;
+      error = errorText(failure);
+    } finally {
+      loading = false;
+    }
+  }
+
+  async function previous(): Promise<void> {
+    loading = true;
+    error = null;
+    try {
+      const rows = await call<RunSummary[]>("/runs?status=succeeded&limit=20");
+      const index = rows.findIndex((row) => row.run_id === runId);
+      const previous = index >= 0 ? rows[index + 1] : undefined;
+      if (previous === undefined) {
+        error = "No previous succeeded run is available.";
+        return;
+      }
+      baseline = previous.run_id;
+      await compare();
+    } catch (failure) {
       error = errorText(failure);
     } finally {
       loading = false;
@@ -57,6 +77,9 @@
     </label>
     <button type="submit" disabled={loading} data-testid="run-compare-submit">
       {loading ? "Comparing…" : "Compare"}
+    </button>
+    <button type="button" disabled={loading} data-testid="run-compare-previous" onclick={() => void previous()}>
+      Compare to previous
     </button>
   </form>
 
