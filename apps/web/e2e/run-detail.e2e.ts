@@ -197,6 +197,7 @@ async function mockDetail(
   lineage = true,
   recordActions?: string[],
 ): Promise<void> {
+  const annotations: Array<Record<string, unknown>> = [];
   await page.route("**/api/v1/**", async (route) => {
     if (await shell(route)) {
       return;
@@ -242,6 +243,22 @@ async function mockDetail(
           config_hash: CONFIG,
         }],
       });
+    }
+    if (path === `/runs/${RUN}/annotations`) {
+      if (request.method() === "POST") {
+        const body = request.postDataJSON() as { note?: string; tags?: string[] };
+        const row = {
+          run_id: RUN,
+          version: annotations.length + 1,
+          owner: "default",
+          note: body.note ?? "",
+          tags: body.tags ?? [],
+          created_at: "2026-12-02T00:00:00Z",
+        };
+        annotations.unshift(row);
+        return route.fulfill({ status: 201, json: row });
+      }
+      return route.fulfill({ json: { run_id: RUN, versions: annotations } });
     }
     if (path === `/runs/${RUN}/lineage`) {
       if (!lineage) {
@@ -575,4 +592,18 @@ test("compares the current run to the previous succeeded run", async ({ page }) 
   await page.getByTestId("run-compare-open").click();
   await page.getByTestId("run-compare-previous").click();
   await expect(page.getByTestId("run-compare-table")).toContainText("total_return");
+});
+
+test("saves a run note and tags and lists the history", async ({ page }) => {
+  await openDetail(page, "succeeded");
+  const panel = page.getByTestId("run-annotations");
+  await expect(panel).toContainText("No note or tag yet");
+  await expect(page.getByTestId("run-annotation-save")).toBeDisabled();
+  await page.getByTestId("run-annotation-note").fill("  the retest held  ");
+  await page.getByTestId("run-annotation-tags").fill(" high-vol, retest, high-vol ");
+  await page.getByTestId("run-annotation-save").click();
+  await expect(page.getByTestId("run-annotation-latest")).toContainText("the retest held");
+  await expect(page.getByTestId("run-annotation-latest")).toContainText("high-vol");
+  await expect(page.getByTestId("run-annotation-history")).toContainText("1");
+  await expect(page.getByTestId("run-annotation-history")).toContainText("default");
 });

@@ -59,6 +59,10 @@ fn routes() -> Router<Arc<EvidenceState>> {
         .route("/overview", get(overview::get_overview))
         .route("/runs", get(runs::list_runs).post(runs::submit_run))
         .route("/runs/{id}", get(runs::get_run).delete(runs::erase_run))
+        .route(
+            "/runs/{id}/annotations",
+            get(runs::list_annotations).post(runs::append_annotation),
+        )
         .route("/runs/{id}/archive", post(runs::archive_run))
         .route("/runs/{id}/cancel", post(runs::cancel_run))
         .route("/runs/{id}/artifacts/{*name}", get(runs::get_run_artifact))

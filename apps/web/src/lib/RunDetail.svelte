@@ -7,6 +7,7 @@
   import { verifyRun } from "./inspect";
   import { fetchRunLineage } from "./lineage";
   import RawJson from "./RawJson.svelte";
+  import RunAnnotations from "./RunAnnotations.svelte";
   import RunChart from "./RunChart.svelte";
   import RunReportView from "./RunReport.svelte";
   import RunTradesView from "./RunTrades.svelte";
@@ -317,6 +318,8 @@
     />
 
     <RunTimeline status={detail.status} stages={detail.stages} />
+
+    <RunAnnotations runId={detail.run_id} />
 
     {#if detail.model_artifact_id != null}
       <div class="row">

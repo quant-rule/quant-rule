@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:f3fe2f8be6082755eb7299af339d895c44a256bfa192d920d3f65d75c02ad6ad";
+pub const CONTRACT_HASH: &str = "sha256:67e4280e32b7e9ef6090f0867e3767a827387b74aae0beba8645acc529873929";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -990,6 +990,118 @@ pub const COMMANDS: &[CommandSpec] = &[
             component: "RunCompare.svelte",
             control: "Run comparison",
             test_id: "run-compare",
+        },
+    },
+    CommandSpec {
+        id: "run.annotate",
+        name: "run annotate",
+        usage: "run annotate <run_id> [--note <text>] [--tags <tag,...>]",
+        summary: "Append a note and tags to a run.",
+        output: "the new version, owner, note, tags, and creation time",
+        notes: &["The history is append-only; a new annotation is a new version.", "A note or at least one tag is required; tags are comma-separated, trimmed, deduplicated, and sorted.", "The shared run row and canonical digest are unchanged."],
+        family: "Runs",
+        options: &[
+            OptionSpec {
+                name: "note",
+                kind: "value",
+                value_type: "text",
+                required: false,
+                default: None,
+                values: &[],
+                min: None,
+                max: None,
+                lookup: None,
+            },
+            OptionSpec {
+                name: "tags",
+                kind: "value",
+                value_type: "text",
+                required: false,
+                default: None,
+                values: &[],
+                min: None,
+                max: None,
+                lookup: None,
+            },
+        ],
+        positionals: &[
+            PositionalSpec {
+                name: "run_id",
+                value_type: "digest",
+                required: true,
+                values: &[],
+                lookup: Some("run"),
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "annotate",
+                method: "POST",
+                path: "/runs/{run_id}/annotations",
+                query: &[],
+                body: &[
+                    BindingSpec { name: "note", source: "option:note" },
+                    BindingSpec { name: "tags", source: "option:tags" },
+                ],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "RunAnnotation",
+        view: "RunAnnotation",
+        actions: &[],
+        errors: &["run.not_found", "run.invalid", "profile.not_found", "service.unavailable"],
+        browser: BrowserSpec {
+            section: "runs",
+            component: "RunAnnotations.svelte",
+            control: "Run notes and tags form",
+            test_id: "run-annotations",
+        },
+    },
+    CommandSpec {
+        id: "run.annotations",
+        name: "run annotations",
+        usage: "run annotations <run_id>",
+        summary: "Read a run annotation history.",
+        output: "one line per version, newest first",
+        notes: &["The list is profile-scoped and append-only."],
+        family: "Runs",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "run_id",
+                value_type: "digest",
+                required: true,
+                values: &[],
+                lookup: Some("run"),
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "annotations",
+                method: "GET",
+                path: "/runs/{run_id}/annotations",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "RunAnnotations",
+        view: "RunAnnotations",
+        actions: &[],
+        errors: &["run.not_found", "profile.not_found", "service.unavailable"],
+        browser: BrowserSpec {
+            section: "runs",
+            component: "RunAnnotations.svelte",
+            control: "Run annotation history",
+            test_id: "run-annotation-history",
         },
     },
     CommandSpec {
@@ -4803,6 +4915,8 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "run trades" => &["limit"],
         "run equity" => &[],
         "run compare" => &[],
+        "run annotate" => &["note", "tags"],
+        "run annotations" => &[],
         "run list" => &["status", "limit"],
         "run fetch" => &[],
         "run cancel" => &[],
@@ -4891,6 +5005,8 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "run trades" => &[],
         "run equity" => &[],
         "run compare" => &[],
+        "run annotate" => &[],
+        "run annotations" => &[],
         "run list" => &[],
         "run fetch" => &[],
         "run cancel" => &[],

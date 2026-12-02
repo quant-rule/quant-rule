@@ -28,6 +28,7 @@ use quantrule_runtime::{
 };
 use quantrule_service_api::INTERNAL_API_VERSION;
 
+use quantrule_evidence_service::annotations::{AnnotationStore, PgAnnotations};
 use quantrule_evidence_service::evidence::EvidenceServices;
 use quantrule_evidence_service::leader::{
     LEADER_LEASE_SECONDS, LeaderConsumer, LeaderLease, Leadership, release_leadership,
@@ -109,6 +110,9 @@ async fn main() -> Result<(), RuntimeError> {
     let releases: Option<Arc<dyn ReferenceReleaseLog>> = run_store
         .as_ref()
         .map(|store| Arc::clone(store) as Arc<dyn ReferenceReleaseLog>);
+    let annotations: Option<Arc<dyn AnnotationStore>> = pool
+        .as_ref()
+        .map(|pool| Arc::new(PgAnnotations::new(pool.clone())) as Arc<dyn AnnotationStore>);
     let stage_store: Option<Arc<PgStageStore>> = pool
         .as_ref()
         .map(|pool| Arc::new(PgStageStore::new(pool.clone())));
@@ -172,6 +176,7 @@ async fn main() -> Result<(), RuntimeError> {
             hypotheses,
             improvements,
             lineage,
+            annotations: annotations.as_ref().map(Arc::clone),
             objects: Some(Arc::clone(&objects)),
             queue: Some(publish),
             data: Some(data),

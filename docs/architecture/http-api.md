@@ -45,6 +45,7 @@ never renders a label, and never returns a raw engine type.
 | GET, POST | `/runs` | `status`, `limit`; submission | run summaries; `202`/`200` with `run_id` |
 | GET | `/runs/{id}`, `/runs/{id}/digest`, `/runs/{id}/artifacts/{*name}`, `/runs/{id}/report`, `/runs/{id}/trades`, `/runs/{id}/equity` | — | run detail; canonical digest; artifact bytes; published metrics, trades, and equity, or `available: false` with a note |
 | GET | `/runs/{id}/lineage` | — | recorded references; `404 run.lineage_not_found` |
+| GET/POST | `/runs/{id}/annotations` | profile | append-only note/tag versions; the shared run row and digest are unchanged |
 | POST | `/runs/{id}/cancel` | — | `202` or `409` |
 | GET | `/signals` | `limit` | signal metadata only |
 | POST | `/signals` | frozen model artifact, data version, config, strategy pack | `201`/`200` signal record; `503` without the strategy service |
@@ -206,7 +207,6 @@ Rules:
   yields the same output. A decision is terminal: the first wins and a later one is `simulation.locked`.
 - No simulation endpoint can write into a run artifact or read a strategy.
 ## 7. Profiles
-
 | Rule | Value |
 |---|---|
 | Header | `X-QuantRule-Profile`, required on every request except `/health`, `/ready`, `/version`, and `/profiles` |

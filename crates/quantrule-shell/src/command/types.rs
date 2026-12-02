@@ -160,6 +160,20 @@ pub(crate) enum Command {
         /// `markdown` or `csv`.
         format: String,
     },
+    /// Append a note and tags to a run.
+    RunAnnotate {
+        /// The run id.
+        run_id: String,
+        /// The note text.
+        note: Option<String>,
+        /// The comma-separated tags, already split.
+        tags: Vec<String>,
+    },
+    /// Read a run's annotation history.
+    RunAnnotations {
+        /// The run id.
+        run_id: String,
+    },
     /// Read one run's published portfolio report.
     RunReport {
         /// The run id.

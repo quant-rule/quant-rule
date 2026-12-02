@@ -277,6 +277,26 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
         ("GET", ["runs", id]) if id.starts_with("sha256:9") => {
             Response::error(404, "run.not_found", "run is unknown")
         }
+        ("GET", ["runs", _, "annotations"]) => Response::json(
+            200,
+            &json!({
+                "run_id": run_id(),
+                "versions": state.annotations,
+            }),
+        ),
+        ("POST", ["runs", _, "annotations"]) => {
+            let body = request.json();
+            let row = json!({
+                "run_id": run_id(),
+                "version": state.annotations.len() + 1,
+                "owner": "default",
+                "note": body["note"],
+                "tags": body["tags"],
+                "created_at": "2026-12-02T00:00:00Z",
+            });
+            state.annotations.insert(0, row.clone());
+            Response::json(201, &row)
+        }
         ("GET", ["runs", _]) => {
             if state.watch_states.is_empty() {
                 Response::json(200, &state.run_detail)

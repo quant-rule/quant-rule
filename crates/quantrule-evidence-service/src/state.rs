@@ -13,6 +13,7 @@ use quantrule_runtime::adapters::{ObjectStore, Queue};
 use quantrule_runtime::client::DataClient;
 use quantrule_runtime::health::HealthRegistry;
 
+use crate::annotations::AnnotationStore;
 use crate::lineage::RunLineageStore;
 use crate::operations::OperationsStatus;
 use crate::outbox::RunOutbox;
@@ -40,6 +41,8 @@ pub struct EvidenceServices {
     pub improvements: Option<Arc<dyn ImprovementStore>>,
     /// Where a run's research artifact lineage lives.
     pub lineage: Option<Arc<dyn RunLineageStore>>,
+    /// Where run notes and tags live.
+    pub annotations: Option<Arc<dyn AnnotationStore>>,
     /// Where artifact bytes live.
     pub objects: Option<Arc<dyn ObjectStore>>,
     /// The control-plane queue; evidence publishes every run message.
@@ -78,6 +81,8 @@ pub struct EvidenceState {
     /// Where a run's research artifact lineage lives; absent when no database
     /// is configured.
     pub lineage: Option<Arc<dyn RunLineageStore>>,
+    /// Where run notes and tags live; absent when no database is configured.
+    pub annotations: Option<Arc<dyn AnnotationStore>>,
     /// Where artifact bytes live; absent when no object store is configured.
     pub objects: Option<Arc<dyn ObjectStore>>,
     /// The control-plane queue; absent when the broker is unreachable.
@@ -116,6 +121,7 @@ impl std::fmt::Debug for EvidenceState {
             .field("hypotheses", &self.hypotheses.is_some())
             .field("improvements", &self.improvements.is_some())
             .field("lineage", &self.lineage.is_some())
+            .field("annotations", &self.annotations.is_some())
             .field("objects", &self.objects.is_some())
             .field("queue", &self.queue.is_some())
             .field("data", &self.data.is_some())
@@ -143,6 +149,7 @@ impl EvidenceState {
             hypotheses: services.hypotheses,
             improvements: services.improvements,
             lineage: services.lineage,
+            annotations: services.annotations,
             objects: services.objects,
             queue: services.queue,
             data: services.data,

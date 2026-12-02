@@ -19,6 +19,8 @@ export type CommandId =
   | "run.trades"
   | "run.equity"
   | "run.compare"
+  | "run.annotate"
+  | "run.annotations"
   | "run.list"
   | "run.fetch"
   | "run.cancel"
@@ -774,6 +776,76 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
     browser: { section: "runs", component: "RunCompare.svelte", control: "Run comparison", test_id: "run-compare" },
+  },
+  {
+    id: "run.annotate",
+    name: "run annotate",
+    usage: "run annotate <run_id> [--note <text>] [--tags <tag,...>]",
+    summary: "Append a note and tags to a run.",
+    output: "the new version, owner, note, tags, and creation time",
+    notes: ["The history is append-only; a new annotation is a new version.", "A note or at least one tag is required; tags are comma-separated, trimmed, deduplicated, and sorted.", "The shared run row and canonical digest are unchanged."],
+    family: "Runs",
+    options: [
+            { name: "note", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "tags", kind: "value", type: "text", required: false, default: null, values: [], min: null, max: null, lookup: null },
+    ],
+    positionals: [
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
+    ],
+    ops: [
+            {
+        id: "annotate",
+        method: "POST",
+        path: "/runs/{run_id}/annotations",
+        query: [],
+        body: [
+      { name: "note", source: "option:note" },
+      { name: "tags", source: "option:tags" },
+    ],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "RunAnnotation",
+    view: "RunAnnotation",
+    actions: [],
+    errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable"],
+    browser: { section: "runs", component: "RunAnnotations.svelte", control: "Run notes and tags form", test_id: "run-annotations" },
+  },
+  {
+    id: "run.annotations",
+    name: "run annotations",
+    usage: "run annotations <run_id>",
+    summary: "Read a run annotation history.",
+    output: "one line per version, newest first",
+    notes: ["The list is profile-scoped and append-only."],
+    family: "Runs",
+    options: [],
+    positionals: [
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
+    ],
+    ops: [
+            {
+        id: "annotations",
+        method: "GET",
+        path: "/runs/{run_id}/annotations",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "RunAnnotations",
+    view: "RunAnnotations",
+    actions: [],
+    errors: ["run.not_found", "profile.not_found", "service.unavailable"],
+    browser: { section: "runs", component: "RunAnnotations.svelte", control: "Run annotation history", test_id: "run-annotation-history" },
   },
   {
     id: "run.list",
@@ -3787,6 +3859,24 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "checks", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ResearchCheck", view: null },
     ],
   },
+  "RunAnnotation": {
+    name: "RunAnnotation",
+    fields: [
+      { name: "run_id", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "version", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "owner", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "note", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "tags", type: "array", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "created_at", type: "string", nullable: false, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
+    ],
+  },
+  "RunAnnotations": {
+    name: "RunAnnotations",
+    fields: [
+      { name: "run_id", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "versions", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "RunAnnotation", view: null },
+    ],
+  },
   "RunArtifactReference": {
     name: "RunArtifactReference",
     fields: [
@@ -4392,7 +4482,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:f3fe2f8be6082755eb7299af339d895c44a256bfa192d920d3f65d75c02ad6ad";
+export const CONTRACT_HASH = "sha256:67e4280e32b7e9ef6090f0867e3767a827387b74aae0beba8645acc529873929";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

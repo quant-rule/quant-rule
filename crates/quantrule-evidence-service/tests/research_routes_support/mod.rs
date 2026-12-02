@@ -15,6 +15,7 @@ use quantrule_api::{
     ArtifactRef, Digest, ImprovementPartition, ImprovementRunDetail, ImprovementTier,
     PROFILE_HEADER,
 };
+use quantrule_evidence_service::annotations::{AnnotationStore, MemoryAnnotations};
 use quantrule_evidence_service::leader::LeaderLease;
 use quantrule_evidence_service::research::{ImprovementStore, MemoryImprovementStore};
 use quantrule_evidence_service::runs::{MemoryRuns, NewRun, RunStore, derive};
@@ -137,6 +138,7 @@ pub fn harness() -> Harness {
         data.add_config(&owner, config("cfg_model_only", b"model only", false));
     }
     let improvements = Arc::new(MemoryImprovementStore::default());
+    let annotations = Arc::new(MemoryAnnotations::default());
     let runs = Arc::new(MemoryRuns::default());
     let objects = MemoryObjects::default();
     let queue = MemoryQueue::default();
@@ -150,6 +152,7 @@ pub fn harness() -> Harness {
         HealthRegistry::new(),
         EvidenceServices {
             improvements: Some(improvements.clone()),
+            annotations: Some(annotations.clone() as Arc<dyn AnnotationStore>),
             runs: Some(runs.clone()),
             outbox: Some(runs.clone()),
             releases: Some(runs.clone()),

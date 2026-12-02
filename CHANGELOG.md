@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Run notes and tags: `run annotate` appends a profile-owned note/tag version, `run annotations` reads the append-only history, and the browser run detail adds a notes/tags panel. The shared run row and canonical digest are unchanged.
+
 - The run Report tab draws a deterministic SVG equity/drawdown chart from the published series, with entry/exit trade markers that open the published bars and evidence. The chart has a keyboard path and an SVG export; the shell keeps the same series through `run equity` and `run trades`.
 
 - `completion bash|zsh|fish|powershell` prints a shell completion script generated from the command table. The browser command palette (`Ctrl+K`/`Cmd+K`) searches the same commands and recent records; raw JSON remains behind a closed disclosure.

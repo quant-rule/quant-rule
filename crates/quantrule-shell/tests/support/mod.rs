@@ -120,6 +120,8 @@ struct FixtureState {
     failures: Vec<Failure>,
     /// Scripted run-detail states for `run watch`, consumed in order.
     watch_states: Vec<Value>,
+    /// Appended run annotations, newest first.
+    annotations: Vec<Value>,
 }
 
 /// The response a handler builds.
@@ -254,6 +256,7 @@ impl Fixture {
             token: None,
             failures: Vec::new(),
             watch_states: Vec::new(),
+            annotations: Vec::new(),
         }));
         let stop = Arc::new(AtomicBool::new(false));
         let handle = {

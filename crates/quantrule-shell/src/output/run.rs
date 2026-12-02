@@ -17,6 +17,40 @@ pub(crate) fn run_submit(
     writeln!(writer, "status: {}", status.as_str())?;
     writeln!(writer, "created: {created}")
 }
+/// Render one appended run annotation.
+pub(crate) fn run_annotation(
+    writer: &mut dyn Write,
+    annotation: &quantrule_api::RunAnnotation,
+) -> io::Result<()> {
+    writeln!(writer, "run_id: {}", annotation.run_id)?;
+    writeln!(writer, "version: {}", annotation.version)?;
+    writeln!(writer, "owner: {}", annotation.owner)?;
+    writeln!(writer, "note: {}", annotation.note)?;
+    writeln!(writer, "tags: {}", annotation.tags.join(","))?;
+    writeln!(writer, "created_at: {}", annotation.created_at)
+}
+
+/// Render one run's annotation history, newest first.
+pub(crate) fn run_annotations(
+    writer: &mut dyn Write,
+    annotations: &quantrule_api::RunAnnotations,
+) -> io::Result<()> {
+    writeln!(writer, "run_id: {}", annotations.run_id)?;
+    writeln!(writer, "versions: {}", annotations.versions.len())?;
+    for version in &annotations.versions {
+        writeln!(
+            writer,
+            "version {}: owner={} note={} tags={} created_at={}",
+            version.version,
+            version.owner,
+            version.note,
+            version.tags.join(","),
+            version.created_at
+        )?;
+    }
+    Ok(())
+}
+
 /// Render a run report over published portfolio metrics.
 pub(crate) fn run_report(writer: &mut dyn Write, report: &RunReport) -> io::Result<()> {
     writeln!(writer, "run_id: {}", report.run_id)?;

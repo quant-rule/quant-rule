@@ -7,11 +7,14 @@
 //! message instead of losing the run. Artifact bytes are read by the content
 //! key the run recorded; a name never selects a file.
 
+mod annotations;
 mod artifact;
 pub(crate) mod compare;
 pub(crate) mod equity;
 pub(crate) mod report;
 pub(crate) mod trades;
+
+pub(crate) use self::annotations::{append as append_annotation, list as list_annotations};
 
 use std::sync::Arc;
 
