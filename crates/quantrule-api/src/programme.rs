@@ -1,6 +1,6 @@
 //! The read-only research programme and charter context.
 //!
-//! The record is embedded from `data/programme/programme.json`. The route adds
+//! The record is embedded from `contracts/programme.json`. The route adds
 //! profile-scoped links to research rows; nothing here is a model reading or a
 //! strategy decision.
 
@@ -132,7 +132,7 @@ mod tests {
     use super::*;
 
     fn record() -> Programme {
-        serde_json::from_str(include_str!("../../../data/programme/programme.json"))
+        serde_json::from_str(include_str!("../../../contracts/programme.json"))
             .expect("the programme record")
     }
 

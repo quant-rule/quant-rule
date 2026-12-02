@@ -229,7 +229,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     usage: "programme",
     summary: "Read the current research programme and charter context.",
     output: "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, and profile-scoped links",
-    notes: ["The read model is read-only; it never changes a model or strategy value.", "The programme record is embedded from `data/programme/programme.json`; links are composed from the research ledger.", "The Markdown charter is a reference path; clients never parse it."],
+    notes: ["The read model is read-only; it never changes a model or strategy value.", "The programme record is embedded from `contracts/programme.json`; links are composed from the research ledger.", "The Markdown charter is a reference path; clients never parse it."],
     family: "Programme",
     options: [],
     positionals: [],
@@ -4565,7 +4565,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:feaf807daa8205b14e5e4deab4c6ac7ec2aafdba46ba0a72b722b3d055dbaf98";
+export const CONTRACT_HASH = "sha256:8fd1e0594e1732b329ee7eb4f5fae75488d45ce7972982d9c2d6a2376cc6cbeb";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

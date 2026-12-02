@@ -51,7 +51,7 @@
       "output": "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, and profile-scoped links",
       "notes": [
         "The read model is read-only; it never changes a model or strategy value.",
-        "The programme record is embedded from `data/programme/programme.json`; links are composed from the research ledger.",
+        "The programme record is embedded from `contracts/programme.json`; links are composed from the research ledger.",
         "The Markdown charter is a reference path; clients never parse it."
       ],
       "family": "Programme",

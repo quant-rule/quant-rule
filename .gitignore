@@ -39,7 +39,6 @@ Thumbs.db
 !/data/**/
 !/data/*/README.md
 !/data/partitions.json
-!/data/programme/programme.json
 !/data/improvement/index.md
 !/data/improvement/index.json
 

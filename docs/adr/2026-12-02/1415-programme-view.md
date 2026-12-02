@@ -15,7 +15,7 @@ human-owned document.
 
 ## Decision
 
-Add `data/programme/programme.json` as the machine-readable programme record and
+Add `contracts/programme.json` as the machine-readable programme record and
 serve it read-only through the evidence service at `GET /programme`. The
 evidence service embeds the record in its binary, so a service never reads a
 filesystem path and a release carries the exact context it serves. The route

@@ -14,7 +14,7 @@ use super::research::store as research_store;
 use super::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
 
-const PROGRAMME: &str = include_str!("../../../../data/programme/programme.json");
+const PROGRAMME: &str = include_str!("../../../../contracts/programme.json");
 
 /// Read the current programme and its profile-scoped links.
 pub(crate) async fn get_programme(

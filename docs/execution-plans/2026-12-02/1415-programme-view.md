@@ -14,7 +14,7 @@ pre-registered cells, and links to the profile's runs and baselines.
 
 ## Scope
 
-- `data/programme/programme.json` as the machine-readable record, embedded in the
+- `contracts/programme.json` as the machine-readable record, embedded in the
   evidence service.
 - `GET /programme` and the contract `programme` command/view.
 - `ProgrammePanel.svelte` under the Research group.
@@ -28,7 +28,7 @@ and any model/strategy/execution/portfolio value change.
 
 | Decision | Choice | Consequence |
 |---|---|---|
-| Source | Embedded `data/programme/programme.json` | No filesystem path in a service; a release carries the record. |
+| Source | Embedded `contracts/programme.json` | No filesystem path in a service; a release carries the record. |
 | Markdown charter | Reference path only | The human-owned document stays authoritative; clients do not parse it. |
 | Links | Research ledger query by tier | Profile-scoped and live; empty when no rows exist. |
 | Holdout | Recorded string `closed`/`final` | The view shows state, not a permission. |

@@ -41,6 +41,7 @@ human-owned; no service parses it and no signal-path value changes.
   the screen still shows each run's state.
 - The Markdown charter stays human-owned; the screen shows the JSON record and
   the charter path, not a parsed copy.
-- CI caught that `/data/**` ignored the programme record, so the first push built
-  without it. The record is now explicitly un-ignored and tracked, and the
+- CI caught two layers around the record location: `/data/**` dropped it from the
+  first push, and the structure check refused a committed `data/` file. It now
+  lives in `contracts/programme.json`, the tracked contract location, and the
   embedded `include_str!` proves it is in the tree.
