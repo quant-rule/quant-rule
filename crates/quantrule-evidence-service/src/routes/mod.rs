@@ -10,6 +10,7 @@ pub mod internal;
 pub mod lineage;
 mod operations;
 mod overview;
+mod programme;
 mod research;
 pub mod runs;
 pub mod stage_internal;
@@ -57,6 +58,7 @@ fn routes() -> Router<Arc<EvidenceState>> {
         .route("/version", get(version))
         .route("/operations", get(operations::get_operations))
         .route("/overview", get(overview::get_overview))
+        .route("/programme", get(programme::get_programme))
         .route("/runs", get(runs::list_runs).post(runs::submit_run))
         .route("/runs/{id}", get(runs::get_run).delete(runs::erase_run))
         .route(

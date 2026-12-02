@@ -31,6 +31,7 @@ export const SECTIONS = [
   { id: "workbench", label: "Diagnostics", hint: "Model, strategy, and portfolio stages", group: "Backtest" },
   { id: "runs", label: "Backtests", hint: "Queued and finished results", group: "Results" },
   { id: "simulation", label: "Simulation", hint: "Chart-first research", group: "Results" },
+  { id: "programme", label: "Programme", hint: "Premise, cells, budget, holdout", group: "Research" },
   { id: "research", label: "Research", hint: "Pre-registration and decisions", group: "Research" },
   { id: "connection", label: "Connection", hint: "Gateway and services", group: "System" },
   { id: "profiles", label: "Profiles", hint: "Research lines", group: "System" },

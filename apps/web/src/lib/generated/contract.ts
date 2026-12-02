@@ -3,6 +3,7 @@
 
 export type CommandId =
   "overview"
+  | "programme"
   | "health"
   | "dataset.list"
   | "dataset.show"
@@ -221,6 +222,36 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["profile.not_found", "service.unavailable"],
     browser: { section: "overview", component: "OverviewPanel.svelte", control: "Trader overview", test_id: "overview" },
+  },
+  {
+    id: "programme",
+    name: "programme",
+    usage: "programme",
+    summary: "Read the current research programme and charter context.",
+    output: "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, and profile-scoped links",
+    notes: ["The read model is read-only; it never changes a model or strategy value.", "The programme record is embedded from `data/programme/programme.json`; links are composed from the research ledger.", "The Markdown charter is a reference path; clients never parse it."],
+    family: "Programme",
+    options: [],
+    positionals: [],
+    ops: [
+            {
+        id: "programme",
+        method: "GET",
+        path: "/programme",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "Programme",
+    view: "Programme",
+    actions: [],
+    errors: ["profile.not_found", "service.unavailable"],
+    browser: { section: "programme", component: "ProgrammePanel.svelte", control: "Programme and charter context", test_id: "programme" },
   },
   {
     id: "health",
@@ -3812,6 +3843,58 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "simulations", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
+  "Programme": {
+    name: "Programme",
+    fields: [
+      { name: "schema", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "programme_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "title", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "status", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "premise", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "economic_rationale", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "tier", type: "enum", nullable: false, values: ["model", "strategy", "portfolio"], format: null, direction: null, item_view: null, view: null },
+      { name: "frozen", type: "array", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "partitions", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ProgrammePartition", view: null },
+      { name: "budget", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "ProgrammeBudget" },
+      { name: "cells", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ProgrammeCell", view: null },
+      { name: "charter", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "adr", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "links", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "ProgrammeLinks" },
+    ],
+  },
+  "ProgrammeBudget": {
+    name: "ProgrammeBudget",
+    fields: [
+      { name: "max_parallel_cells", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "iteration_cap", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "holdout", type: "enum", nullable: false, values: ["closed", "final"], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "ProgrammeCell": {
+    name: "ProgrammeCell",
+    fields: [
+      { name: "cell_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "hypothesis", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "family", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "primary", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "ProgrammeLinks": {
+    name: "ProgrammeLinks",
+    fields: [
+      { name: "runs", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ImprovementRunSummary", view: null },
+      { name: "baselines", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "BaselineRecord", view: null },
+    ],
+  },
+  "ProgrammePartition": {
+    name: "ProgrammePartition",
+    fields: [
+      { name: "name", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "from", type: "string", nullable: false, values: [], format: "date", direction: null, item_view: null, view: null },
+      { name: "to", type: "string", nullable: false, values: [], format: "date", direction: null, item_view: null, view: null },
+      { name: "use", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
   "Provenance": {
     name: "Provenance",
     fields: [
@@ -4482,7 +4565,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:67e4280e32b7e9ef6090f0867e3767a827387b74aae0beba8645acc529873929";
+export const CONTRACT_HASH = "sha256:feaf807daa8205b14e5e4deab4c6ac7ec2aafdba46ba0a72b722b3d055dbaf98";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

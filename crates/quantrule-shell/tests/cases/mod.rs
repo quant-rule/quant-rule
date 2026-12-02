@@ -9,6 +9,7 @@ mod inspect;
 mod overview;
 mod pack;
 mod profile;
+mod programme;
 mod run;
 mod run_watch;
 mod shell;

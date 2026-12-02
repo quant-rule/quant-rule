@@ -14,6 +14,7 @@ usage drifts from the registry.
 | Command | Usage | Required | Optional | Output | Stable errors | Browser | Example |
 |---|---|---|---|---|---|---|---|
 | `overview` | `overview` | — | — | counts and the latest rows for each section | `profile.not_found`, `service.unavailable` | overview → Trader overview | `quantrule overview` |
+| `programme` | `programme` | — | — | programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, and profile-scoped links | `profile.not_found`, `service.unavailable` | programme → Programme and charter context | `quantrule programme` |
 | `health` | `health` | — | — | api version, aggregate state, queue depth, worker count, image digest, and one line per service | `auth.unauthorized`, `service.unavailable`, `internal` | connection → Health report and service table | `quantrule health` |
 | `dataset list` | `dataset list` | — | — | one line per dataset: data_version, name, candles, first_bar, last_bar, bytes | `profile.not_found`, `service.unavailable`, `internal` | datasets → Dataset table | `quantrule dataset list` |
 | `dataset show` | `dataset show <data_version>` | `data_version` | — | data_version, name, coverage, bytes, object_key, sha256, quality, created_at | `dataset.not_found`, `profile.not_found`, `service.unavailable`, `internal` | datasets → Dataset record detail | `quantrule dataset show <data_version>` |

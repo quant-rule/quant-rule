@@ -32,6 +32,7 @@ type ScreenBindingMap = { readonly [K in CommandId]: ScreenBinding<K> };
 /** Every command id mapped to the browser screen that reaches it. */
 export const SCREEN_BINDINGS: ScreenBindingMap = {
   "overview": { command: "overview", section: "overview", component: "OverviewPanel.svelte", control: "Trader overview", testId: "overview" },
+  "programme": { command: "programme", section: "programme", component: "ProgrammePanel.svelte", control: "Programme and charter context", testId: "programme" },
   "health": { command: "health", section: "connection", component: "ConnectionPanel.svelte", control: "Health report and service table", testId: "health-report" },
   "dataset.list": { command: "dataset.list", section: "datasets", component: "DatasetsPanel.svelte", control: "Dataset table", testId: "dataset-table" },
   "dataset.show": { command: "dataset.show", section: "datasets", component: "DatasetsPanel.svelte", control: "Dataset record detail", testId: "dataset-detail" },

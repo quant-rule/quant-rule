@@ -18,6 +18,22 @@
     },
     {
       "browser": {
+        "component": "ProgrammePanel.svelte",
+        "control": "Programme and charter context",
+        "section": "programme",
+        "test_id": "programme"
+      },
+      "exceptions": [],
+      "name": "programme",
+      "options": [],
+      "output": "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, and profile-scoped links",
+      "routes": [
+        "GET /programme"
+      ],
+      "usage": "programme"
+    },
+    {
+      "browser": {
         "component": "ConnectionPanel.svelte",
         "control": "Health report and service table",
         "section": "connection",

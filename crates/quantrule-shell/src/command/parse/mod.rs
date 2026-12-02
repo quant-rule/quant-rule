@@ -285,6 +285,10 @@ fn parse_command(rest: &[String]) -> Result<Command, ParseError> {
             let line = usage("completion");
             single(args, line.as_str()).map(|shell| Command::Completion { shell })
         }
+        "programme" => {
+            let line = usage("programme");
+            no_arguments(args, line.as_str()).map(|()| Command::Programme)
+        }
         "overview" => {
             let line = usage("overview");
             no_arguments(args, line.as_str()).map(|()| Command::Overview)

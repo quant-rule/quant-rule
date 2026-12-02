@@ -28,6 +28,7 @@ mod overview;
 pub mod pack;
 mod preflight;
 pub mod profile;
+mod programme;
 pub mod report;
 pub mod research;
 pub mod run;
@@ -76,6 +77,9 @@ pub use pack::{
 pub use preflight::{ResearchCheck, ResearchValidation};
 pub use profile::{
     CreateProfileRequest, DEFAULT_PROFILE, PROFILE_HEADER, ProfileId, ProfileSummary,
+};
+pub use programme::{
+    Programme, ProgrammeBudget, ProgrammeCell, ProgrammeLinks, ProgrammePartition,
 };
 pub use report::{
     MonthlyReturn, RunComparison, RunComparisonRow, RunEquity, RunEquityPoint, RunMetrics,

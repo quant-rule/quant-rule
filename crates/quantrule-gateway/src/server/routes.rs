@@ -40,6 +40,7 @@ fn routes() -> Router<Arc<AppState>> {
         .route("/hypotheses", any(proxy_evidence))
         .route("/hypotheses/{*rest}", any(proxy_evidence))
         .route("/overview", any(proxy_evidence))
+        .route("/programme", any(proxy_evidence))
         .route("/research", any(proxy_evidence))
         .route("/research/{*rest}", any(proxy_evidence))
         .route("/operations", any(proxy_evidence))

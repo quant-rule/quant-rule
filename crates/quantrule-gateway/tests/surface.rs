@@ -27,11 +27,12 @@ use quantrule_service_api::DatasetObject;
 use tower::ServiceExt;
 
 /// Every endpoint the HTTP contract documents, with its success status.
-const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 54] = [
+const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 55] = [
     ("GET", "/health", 200),
     ("GET", "/version", 200),
     ("GET", "/operations", 200),
     ("GET", "/overview", 200),
+    ("GET", "/programme", 200),
     ("GET", "/profiles", 200),
     ("POST", "/profiles", 201),
     ("GET", "/hypotheses/{fingerprint}", 200),
@@ -89,9 +90,10 @@ const DOCUMENTED_ENDPOINTS: [(&str, &str, u16); 54] = [
 ];
 
 /// The record routes, which require a known profile.
-const RECORD_ENDPOINTS: [(&str, &str, u16); 50] = [
+const RECORD_ENDPOINTS: [(&str, &str, u16); 51] = [
     ("GET", "/operations", 200),
     ("GET", "/overview", 200),
+    ("GET", "/programme", 200),
     ("GET", "/hypotheses/{fingerprint}", 200),
     ("POST", "/hypotheses", 201),
     ("GET", "/catalog/datasets", 200),
@@ -232,6 +234,7 @@ fn documented_status(method: &Method, path: &str) -> Option<StatusCode> {
         ("GET", ["research", "invalidations"]) => StatusCode::OK,
         ("GET", ["operations"]) => StatusCode::OK,
         ("GET", ["overview"]) => StatusCode::OK,
+        ("GET", ["programme"]) => StatusCode::OK,
         ("GET", ["operations", _]) => StatusCode::OK,
         _ => return None,
     };
