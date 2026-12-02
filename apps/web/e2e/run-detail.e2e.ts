@@ -452,6 +452,70 @@ test("renders the published portfolio report without downloading", async ({ page
   await expect(page.getByTestId("run-report-monthly")).toContainText("2026-12");
 });
 
+test("renders a deterministic chart and opens a trade's evidence", async ({ page }) => {
+  await openDetail(page, "succeeded");
+  await page.getByTestId("run-report-open").click();
+  const chart = page.getByTestId("run-chart");
+  await expect(chart).toBeVisible();
+  const equity = page.getByTestId("run-chart-equity");
+  const first = await equity.getAttribute("d");
+  expect(first?.startsWith("M")).toBe(true);
+  expect(first).not.toContain("NaN");
+
+  await page.getByTestId("run-record-open").click();
+  await page.getByTestId("run-report-open").click();
+  expect(await page.getByTestId("run-chart-equity").getAttribute("d")).toBe(first);
+
+  await page.getByTestId("run-chart-marker-1-entry").click({ force: true });
+  const detail = page.getByTestId("run-chart-trade-detail");
+  await expect(detail).toContainText("Trade 1");
+  await expect(detail).toContainText("entry bar 10");
+  await expect(detail).toContainText("target");
+  await page.getByTestId("run-chart-marker-1-exit").focus();
+  await page.keyboard.press("Enter");
+  await expect(detail).toContainText("exit bar 20");
+
+  const download = page.waitForEvent("download");
+  await page.getByTestId("run-chart-export").click();
+  expect((await download).suggestedFilename()).toContain(".svg");
+});
+
+test("shows an empty chart when the equity series is unavailable", async ({ page }) => {
+  await page.route("**/api/v1/**", async (route) => {
+    if (await shell(route)) {
+      return;
+    }
+    const path = decodeURIComponent(new URL(route.request().url()).pathname).replace("/api/v1", "");
+    if (path === "/runs") {
+      return route.fulfill({ json: list("succeeded") });
+    }
+    if (path === `/runs/${RUN}`) {
+      return route.fulfill({ json: detail("succeeded") });
+    }
+    if (path === `/runs/${RUN}/equity`) {
+      return route.fulfill({
+        json: {
+          run_id: RUN,
+          status: "succeeded",
+          available: false,
+          note: "the run publishes no equity",
+          points: [],
+        },
+      });
+    }
+    if (path === `/runs/${RUN}/trades`) {
+      return route.fulfill({ json: trades() });
+    }
+    return route.fulfill({ status: 500, json: {} });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Backtests/ }).click();
+  await page.getByRole("button", { name: `Open ${RUN}` }).click();
+  await page.getByTestId("run-report-open").click();
+  await expect(page.getByTestId("run-chart-note")).toContainText("no equity");
+  await expect(page.getByTestId("run-chart-svg")).toHaveCount(0);
+});
+
 test("a non-succeeded run report is unavailable with a note", async ({ page }) => {
   await openDetail(page, "running");
   await page.getByTestId("run-report-open").click();

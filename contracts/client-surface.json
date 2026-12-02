@@ -12417,6 +12417,18 @@
       "reason": "Pointer/keyboard affordance for the contracted chart and bar options; the form still exposes the options",
       "approver": "Human",
       "date": "2026-12-01"
+    },
+    {
+      "id": "backtest.chart.svg_export",
+      "reason": "Renders the published equity and trades series the client already has; no server capability",
+      "approver": "Human",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "backtest.chart.gestures",
+      "reason": "Pointer and keyboard affordance for the contracted equity chart and trade markers; the series stays available through run.equity and run.trades",
+      "approver": "Human",
+      "date": "2026-12-02"
     }
   ]
 }

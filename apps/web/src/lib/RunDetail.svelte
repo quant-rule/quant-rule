@@ -7,6 +7,7 @@
   import { verifyRun } from "./inspect";
   import { fetchRunLineage } from "./lineage";
   import RawJson from "./RawJson.svelte";
+  import RunChart from "./RunChart.svelte";
   import RunReportView from "./RunReport.svelte";
   import RunTradesView from "./RunTrades.svelte";
   import RunEquityView from "./RunEquity.svelte";
@@ -297,7 +298,10 @@
   {:else if !detail}
     <div class="notice">The run is unavailable.</div>
   {:else if tab === "report"}
-    <RunReportView runId={detail.run_id} />
+    <div class="stack">
+      <RunReportView runId={detail.run_id} />
+      <RunChart runId={detail.run_id} />
+    </div>
   {:else if tab === "trades"}
     <RunTradesView runId={detail.run_id} />
   {:else if tab === "equity"}
