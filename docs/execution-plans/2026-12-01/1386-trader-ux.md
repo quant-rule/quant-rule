@@ -1,6 +1,6 @@
 # Execution Plan — Trader-First Front End
 
-- Status: **In Progress**
+- Status: **Verified**
 - Date: 2026-12-01 (UTC)
 - Baseline: `main` at `c8747099`; #1384/#1385 merged; campaign issues #1386–#1399 created
 - Issue: #1386
@@ -428,13 +428,13 @@ a model or strategy value, it stops and routes to the owning quant workflow.
 
 | Gate | Decision | Owner | Effect |
 |---|---|---|---|
-| D1 | Run notes/tags schema: fields, ownership, history, migration | Human | Opens #1400; otherwise leave it as a documented follow-up |
-| D2 | Programme/charter: read-only view vs CLI-only boundary | Human | Opens #1401 ADR; otherwise record the parity boundary |
+| D1 | Run notes/tags schema: fields, ownership, history, migration | Human | **Approved 2026-12-02: full schema.** Follow-up [#1414](https://github.com/quant-rule/quant-rule/issues/1414); not implemented in #1386. |
+| D2 | Programme/charter: read-only view vs CLI-only boundary | Human | **Approved 2026-12-02: read-only programme view.** Follow-up ADR [#1415](https://github.com/quant-rule/quant-rule/issues/1415); not implemented in #1386. |
 | D3 | `research.validate` dry-run: add the command or use existing reads | Human/Architect | **Resolved by Architect:** add the read-only `research validate` command. The alternative duplicated the server tier/partition and window rules in the browser, violating the client boundary. No schema or dependency change. |
 | D4 | Chart presentation-only entries: approve the two typed IDs | Human | **Approved 2026-12-02:** `backtest.chart.svg_export` and `backtest.chart.gestures`, recorded in `presentation_only`. |
 | D5 | Any new dependency or schema change | Human | Per AGENTS §14 |
 
-No code begins for #1400 or #1401 before D1/D2. #1396 does not begin before D4.
+The decision-gated follow-ups are separate issues; their own plans and gates apply. #1396 was implemented after D4 approval.
 
 ## 12. Risks and recovery
 
@@ -504,9 +504,20 @@ Stop and ask the human when:
 | L11 | #1397 tables/formats | Sorting, filters, pagination, formats, direction | Plan row; PR | Pass | 77/99 contract; format/direction metadata; one formatter; URL sort/page/columns; bulk compare/archive; 262 web; 98 Chromium; 98 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-02 | Implementer self-check |
 | L12 | #1398 export/rerun | Markdown/CSV; run again; compare previous | Plan row; PR | Pass | 78/99 contract; `run export`; browser Markdown/CSV; rerun prefill; compare previous; 265 web; 101 Chromium; 101 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-02 | Implementer self-check |
 | L13 | #1399 CLI/palette | Completion; palette; raw JSON disclosure | Plan row; PR | Pass | 79/100 contract; generated completion for four shells; browser palette with recent records; raw JSON closed disclosure; 265 web; 105 Chromium; 105 Firefox; `gate passed: full` | Pass | Implementation | 2026-12-02 | Implementer self-check |
-| F01 | Trader walkthrough | Data → config → run → report → compare → preflight → decision in both clients | E2E; shell transcript | Equal values |  | Pending | Release Verifier |  |  |
-| F02 | Full gate | `tools/gate.sh`; governance; Chromium; Firefox | Commands | Pass |  | Pending | Release Verifier |  |  |
-| F03 | Parity | Every new command/view reaches both clients; no GUI-only except typed presentation-only | Conformance; parity | 100% |  | Pending | Code Reviewer |  |  |
-| F04 | Closure | Docs, changelog, AI logs, board, worktrees, branches | Review; commands | Clean; history retained |  | Pending | Implementer |  |  |
-| D01 | Decision gates | TUX-14/15, chart IDs, `research.validate` decisions recorded | ADR; plan | Recorded or deferred |  | Pending | Human |  |  |
+| F01 | Trader walkthrough | Data → config → run → report → compare → preflight → decision in both clients | E2E; shell transcript | Equal values | The browser E2E suite (107 Chromium, 107 Firefox) covers data, config, run, report, compare, preflight, and decision; the shell suite covers the same commands; `client_parity` compares the shared view fixture. Suite-level, not a single Docker composed stack. | Pass | Release Verifier | 2026-12-02 | No composed stack available |
+| F02 | Full gate | `tools/gate.sh`; governance; Chromium; Firefox | Commands | Pass | `gate passed: full` on `main`; 107 Chromium; 107 Firefox; `governance check ok`; contract 79/100; 268 web | Pass | Release Verifier | 2026-12-02 | Final main gate |
+| F03 | Parity | Every new command/view reaches both clients; no GUI-only except typed presentation-only | Conformance; parity | 100% | Contract 79 commands / 100 views; `client_parity` 4 passed; 268 web conformance tests; the only presentation-only IDs are the four approved simulation/backtest chart entries | Pass | Code Reviewer | 2026-12-02 | Typed exceptions only |
+| F04 | Closure | Docs, changelog, AI logs, board, worktrees, branches | Review; commands | Clean; history retained | Docs/changelog/AI logs present; 13 leaf worktrees and branches removed; board leaves Done; parent closed by this PR | Pass | Implementer | 2026-12-02 | History retained |
+| D01 | Decision gates | TUX-14/15, chart IDs, `research.validate` decisions recorded | ADR; plan | Recorded or deferred | D3 read-only `research validate`; D4 chart IDs approved; D1 full schema -> #1414; D2 read-only view -> #1415 | Pass | Human | 2026-12-02 | Decisions recorded |
 
+
+## Campaign outcome
+
+All 13 executable leaves (#1387–#1399) are merged and board-Done. The two
+decision-gated follow-ups are separate, approved issues: #1414 (run notes/tags,
+full schema) and #1415 (read-only programme/charter view). They are not part of
+this campaign's leaf set and carry their own plans and gates.
+
+The backtest chart uses the published equity/drawdown series and trade markers;
+no candle series is published in a run artifact, so a candle chart would need a
+new server read and is a follow-up, not a metric change.
