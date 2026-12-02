@@ -288,6 +288,7 @@ browser control for every command; the table below is the command index.
 | `history archive` | History | Archive one runtime record without deleting its bytes. |
 | `history erase` | History | Erase one archived runtime record after typed confirmation. |
 | `help` | Shell | Print the command map, one command contract, or a reference topic. |
+| `completion` | Shell | Print a shell completion script generated from the command table. |
 | `pack create` | Research artifacts | Register one local pack document. |
 | `pack list` | Research artifacts | List the packs in the active profile. |
 | `pack show` | Research artifacts | Read one pack record and its lifecycle history. |

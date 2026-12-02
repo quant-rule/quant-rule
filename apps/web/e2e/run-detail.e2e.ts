@@ -363,6 +363,15 @@ test("renders stages, provenance, artifacts, and copies the digest", async ({ pa
   ).toBe(DIGEST);
 });
 
+test("keeps raw JSON behind a closed disclosure", async ({ page }) => {
+  await openDetail(page, "succeeded");
+  const raw = page.locator("details.raw-json").first();
+  await expect(raw).toBeVisible();
+  expect(await raw.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(false);
+  await raw.locator("summary").click();
+  expect(await raw.evaluate((element) => (element as HTMLDetailsElement).open)).toBe(true);
+});
+
 test("a failed run shows its recorded artifacts but offers no downloads", async ({ page }) => {
   await openDetail(page, "failed");
 

@@ -45,7 +45,7 @@ Bun runtime exists in the image.
 | `src/lib/Simulation*` | Research-plane marking and checks |
 | `src/lib/InspectPanel.svelte` | Read-only candles, ladder, events |
 | `src/lib/HistoryPanel.svelte` | Archive and typed-confirmation erase |
-| `src/lib/HelpPanel.svelte` | The 78-command contract |
+| `src/lib/HelpPanel.svelte` | The 79-command contract |
 
 The browser and shell share one client-surface fixture; the parity tests fail
 when a command, route, option, output, or browser control drifts.

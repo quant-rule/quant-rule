@@ -61,6 +61,7 @@
     "history archive",
     "history erase",
     "help",
+    "completion",
     "pack create",
     "pack list",
     "pack show",

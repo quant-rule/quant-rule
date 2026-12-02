@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.7.0; 78 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.7.0; 79 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -130,6 +130,7 @@ enforces the distinction.
 | `history archive` | Implemented | `--kind <enum>`, `--id <text>`; optional `--dry-run` | archived <kind> <id> |
 | `history erase` | Implemented | `--kind <enum>`, `--id <text>`, `--confirm <text>`; optional `--dry-run` | erased <kind> <id> bytes=<n> |
 | `help` | Implemented | `topic` | plain text |
+| `completion` | Implemented | `shell` | a completion script for the selected shell |
 | `pack create` | Implemented | `pack.json` | the pack record with its content id, lifecycle state, object key, and hash |
 | `pack list` | Implemented | `--kind <enum>`, `--state <enum>` | one line per pack: pack_id, kind, state, name, version, owner, bytes, created_at |
 | `pack show` | Implemented | `pack_id` | pack identity, object key, hash, validation attempts, lifecycle events |

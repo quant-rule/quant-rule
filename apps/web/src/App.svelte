@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import CommandPalette from "./lib/CommandPalette.svelte";
   import ConfigsPanel from "./lib/ConfigsPanel.svelte";
   import ConnectionPanel from "./lib/ConnectionPanel.svelte";
   import DatasetsPanel from "./lib/DatasetsPanel.svelte";
@@ -30,7 +31,15 @@
 
   const section = $derived(route().section);
   let openId = $state("");
+  let paletteOpen = $state(false);
   const fixture = new URLSearchParams(window.location.search).get("fixture");
+
+  function shortcut(event: KeyboardEvent): void {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      paletteOpen = !paletteOpen;
+    }
+  }
 
   onMount(() => {
     if (fixture === "simulation-chart") {
@@ -43,6 +52,8 @@
     })();
   });
 </script>
+
+<svelte:window onkeydown={shortcut} />
 
 {#if fixture === "simulation-chart"}
   <SimulationChartHarness />
@@ -100,6 +111,9 @@
         <input bind:value={openId} placeholder="Open record by id" aria-label="Open record by id" spellcheck="false" class="mono" />
         <button type="submit" disabled={openId.trim() === ""}>Open</button>
       </form>
+      <button type="button" data-testid="command-palette-open" aria-keyshortcuts="Control+K Meta+K" onclick={() => (paletteOpen = true)}>
+        Commands
+      </button>
       <ProfileSwitcher />
     </header>
 
@@ -136,6 +150,7 @@
     </section>
   </main>
 </div>
+<CommandPalette open={paletteOpen} onClose={() => (paletteOpen = false)} />
 {/if}
 
 <style>

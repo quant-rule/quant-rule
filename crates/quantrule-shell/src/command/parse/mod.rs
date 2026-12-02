@@ -281,6 +281,10 @@ fn parse_command(rest: &[String]) -> Result<Command, ParseError> {
         .split_first()
         .ok_or_else(|| ParseError::Usage(String::from("no command; type help")))?;
     match name.as_str() {
+        "completion" => {
+            let line = usage("completion");
+            single(args, line.as_str()).map(|shell| Command::Completion { shell })
+        }
         "overview" => {
             let line = usage("overview");
             no_arguments(args, line.as_str()).map(|()| Command::Overview)

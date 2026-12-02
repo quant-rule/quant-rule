@@ -681,7 +681,7 @@ pub fn legacy_surface(value: &Value) -> Result<String, String> {
                 routes.push(Value::String(route));
             }
         }
-        if name == "help" && routes.is_empty() {
+        if matches!(name, "help" | "completion") && routes.is_empty() {
             routes.push(Value::String(String::from("local")));
         }
         let options = array(command, "options", "a command")?

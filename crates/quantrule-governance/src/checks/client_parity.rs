@@ -181,7 +181,7 @@ fn check_routes(
             continue;
         };
         if route == "local" {
-            if name != "help" {
+            if !matches!(name, "help" | "completion") {
                 diagnostics.push(Diagnostic::path(
                     "client-parity",
                     path,

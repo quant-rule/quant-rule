@@ -188,3 +188,31 @@ fn help_groups_lists_the_trader_first_navigation() {
     }
     assert!(text.contains("overview"), "{text}");
 }
+
+#[test]
+fn completion_prints_a_script_for_each_shell() {
+    let fixture = Fixture::start();
+    for shell in ["bash", "zsh", "fish", "powershell"] {
+        let output = fixture.run(&["completion", shell]);
+        assert_success(&output);
+        let text = stdout(&output);
+        assert!(text.contains("run submit"), "{shell}: {text}");
+        assert!(text.contains("research validate"), "{shell}: {text}");
+    }
+    assert!(fixture.requests().is_empty());
+}
+
+#[test]
+fn completion_json_wraps_the_script() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["--json", "completion", "bash"]);
+    assert_success(&output);
+    let value: serde_json::Value = serde_json::from_str(&stdout(&output)).expect("completion JSON");
+    assert_eq!(value["shell"], "bash");
+    assert!(
+        value["script"]
+            .as_str()
+            .expect("script")
+            .contains("complete -F _quantrule")
+    );
+}

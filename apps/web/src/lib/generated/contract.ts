@@ -62,6 +62,7 @@ export type CommandId =
   | "history.archive"
   | "history.erase"
   | "help"
+  | "completion"
   | "pack.create"
   | "pack.list"
   | "pack.show"
@@ -2573,6 +2574,38 @@ export const COMMANDS: readonly CommandSpec[] = [
     browser: { section: "help", component: "HelpPanel.svelte", control: "Command reference table", test_id: "help-table" },
   },
   {
+    id: "completion",
+    name: "completion",
+    usage: "completion <bash|zsh|fish|powershell>",
+    summary: "Print a shell completion script generated from the command table.",
+    output: "a completion script for the selected shell",
+    notes: ["The script lists every command and option from the same table as help.", "The command palette is the browser equivalent; it is presentation only."],
+    family: "Shell",
+    options: [],
+    positionals: [
+            { name: "shell", type: "enum", required: true, values: ["bash", "zsh", "fish", "powershell"], lookup: null },
+    ],
+    ops: [
+            {
+        id: "completion",
+        method: "LOCAL",
+        path: "",
+        query: [],
+        body: [],
+        local: ["shell"],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "CompletionScript",
+    view: "CompletionScript",
+    actions: [],
+    errors: [],
+    browser: { section: "help", component: "CommandPalette.svelte", control: "Command palette", test_id: "command-palette" },
+  },
+  {
     id: "pack.create",
     name: "pack create",
     usage: "pack create <pack.json>",
@@ -3287,6 +3320,13 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "candidate", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "baseline", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "delta", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "CompletionScript": {
+    name: "CompletionScript",
+    fields: [
+      { name: "shell", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "script", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "ConfigDetail": {
@@ -4352,7 +4392,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:ce811cf20c8f5961578ec7aead130df8f6378e6707cf33eca13040d808024695";
+export const CONTRACT_HASH = "sha256:4d60e4663177892c2988bf5385dbd46281e460dcb45166948dbb60c6971fac8f";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

@@ -91,6 +91,7 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "history.archive": { command: "history.archive", section: "history", component: "HistoryPanel.svelte", control: "Archive action", testId: "history-archive" },
   "history.erase": { command: "history.erase", section: "history", component: "HistoryPanel.svelte", control: "Typed-confirmation erase action", testId: "history-erase" },
   "help": { command: "help", section: "help", component: "HelpPanel.svelte", control: "Command reference table", testId: "help-table" },
+  "completion": { command: "completion", section: "help", component: "CommandPalette.svelte", control: "Command palette", testId: "command-palette" },
   "pack.create": { command: "pack.create", section: "packs", component: "PacksPanel.svelte", control: "Register pack file", testId: "pack-create" },
   "pack.list": { command: "pack.list", section: "packs", component: "PacksPanel.svelte", control: "Pack table with filters", testId: "packs-table" },
   "pack.show": { command: "pack.show", section: "packs", component: "PacksPanel.svelte", control: "Pack record detail", testId: "pack-detail" },

@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:ce811cf20c8f5961578ec7aead130df8f6378e6707cf33eca13040d808024695";
+pub const CONTRACT_HASH: &str = "sha256:4d60e4663177892c2988bf5385dbd46281e460dcb45166948dbb60c6971fac8f";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -3872,6 +3872,49 @@ pub const COMMANDS: &[CommandSpec] = &[
         },
     },
     CommandSpec {
+        id: "completion",
+        name: "completion",
+        usage: "completion <bash|zsh|fish|powershell>",
+        summary: "Print a shell completion script generated from the command table.",
+        output: "a completion script for the selected shell",
+        notes: &["The script lists every command and option from the same table as help.", "The command palette is the browser equivalent; it is presentation only."],
+        family: "Shell",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "shell",
+                value_type: "enum",
+                required: true,
+                values: &["bash", "zsh", "fish", "powershell"],
+                lookup: None,
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "completion",
+                method: "LOCAL",
+                path: "",
+                query: &[],
+                body: &[],
+                local: &["shell"],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "CompletionScript",
+        view: "CompletionScript",
+        actions: &[],
+        errors: &[],
+        browser: BrowserSpec {
+            section: "help",
+            component: "CommandPalette.svelte",
+            control: "Command palette",
+            test_id: "command-palette",
+        },
+    },
+    CommandSpec {
         id: "pack.create",
         name: "pack create",
         usage: "pack create <pack.json>",
@@ -4803,6 +4846,7 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "history archive" => &["kind", "id"],
         "history erase" => &["kind", "id", "confirm"],
         "help" => &[],
+        "completion" => &[],
         "pack create" => &[],
         "pack list" => &["kind", "state"],
         "pack show" => &[],
@@ -4890,6 +4934,7 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "history archive" => &["dry-run"],
         "history erase" => &["dry-run"],
         "help" => &[],
+        "completion" => &[],
         "pack create" => &[],
         "pack list" => &[],
         "pack show" => &[],
