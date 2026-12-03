@@ -21,6 +21,7 @@ pub mod outbox;
 pub mod postgres;
 mod postgres_artifact_refs;
 pub mod postgres_outbox;
+mod postgres_retention;
 pub mod retention;
 pub mod store;
 pub mod verify;

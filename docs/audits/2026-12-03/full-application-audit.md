@@ -4,7 +4,7 @@
 - Audit ID: `AUDIT-2026-12-03-full-application`
 - Status: Published; 1 Critical, 16 Major, and 14 Minor findings were
   `Triaged` by the Planner on 2026-12-03 under the approved remediation plan;
-  0 `Open`; no implementation has begun. The Stage 1 gate conflict is recorded
+  `AUD-2026-12-03-01` is now `In progress`; 0 `Open`. The Stage 1 gate conflict is recorded
   as finding `AUD-2026-12-03-10`.
 - Baseline: `main` at `2a43a789ff0d5a3892338d1cf31b041b1d15ee93` (clean
   working tree; `v1.8.0` plus seven commits, including the v1.8.1 DinD lab
@@ -136,7 +136,7 @@ record defects are consolidated in `AUD-2026-12-03-10`.
 
 | ID | Severity | Area | Finding | Evidence | Impact | Options | Recommended | Verification | Status | Links |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AUD-2026-12-03-01 | Critical | evidence/retention | The deferred object-deletion sweep deletes every key recorded by an erase event without rechecking live references; stage TTL deletes rows without a retention event | `crates/quantrule-evidence-service/src/stage/postgres.rs:752-772`; `stage/retention.rs:257-268`; `object_deletions.rs:50-64`; `postgres_runs.rs:465-519`; `stage/postgres.rs:822-934` | A live shared stage/run or a recreated run can lose its bytes; a failed TTL object delete is unrecoverable | A / B / C | A + B | A two-stage shared-blob erase followed by `sweep_once` keeps the second stage readable; a recreated run keeps its manifest; a failed TTL delete leaves a pending event | Triaged | — |
+| AUD-2026-12-03-01 | Critical | evidence/retention | The deferred object-deletion sweep deletes every key recorded by an erase event without rechecking live references; stage TTL deletes rows without a retention event | `crates/quantrule-evidence-service/src/stage/postgres.rs:752-772`; `stage/retention.rs:257-268`; `object_deletions.rs:50-64`; `postgres_runs.rs:465-519`; `stage/postgres.rs:822-934` | A live shared stage/run or a recreated run can lose its bytes; a failed TTL object delete is unrecoverable | A / B / C | A + B | A two-stage shared-blob erase followed by `sweep_once` keeps the second stage readable; a recreated run keeps its manifest; a failed TTL delete leaves a pending event | In progress | — |
 | AUD-2026-12-03-02 | Major | evidence/retention | A stage artifact citation can be inserted after the stage is deleted because the insert never checks that the artifact exists | `crates/quantrule-evidence-service/src/stage/postgres_artifact_refs.rs:15-42`; `stage/postgres.rs:981-989`; `migrations/0025_stage_artifact_references.sql:8-18`; `routes/runs.rs:423-442`; `routes/stage_internal.rs:194-205` | A live run or signal can cite a deleted model stage; the run's provenance dangles and a later signal-mode run fails | A / B / C | A + B | An interleaving test pauses the citation insert, deletes the stage, resumes the insert, and asserts either `stage.not_found` or the stage survives | Triaged | [AUD-2026-11-30-02](../2026-11-30/whole-project-audit.md) |
 | AUD-2026-12-03-03 | Major | evidence/retention | Stage and signal citation releases are best-effort; a failed release is logged but has no tombstone or reconciler | `crates/quantrule-evidence-service/src/routes/runs.rs:208-268,747-769`; `postgres_runs.rs:438-452`; `reconcile.rs:29-164`; `releases.rs:1-40` | A transient stage/data failure leaves a citation forever, blocking stage delete/TTL and signal-artifact collection | A / B / C | A + B | A failing release during erase is retried by the sweep and the citation row is gone; a stage then deletes | Triaged | [AUD-2026-11-30-04](../2026-11-30/whole-project-audit.md) |
 | AUD-2026-12-03-04 | Major | stage/fencing | The stage manifest key is not lease-term scoped, so a stale attempt can overwrite or delete the live attempt's manifest | `crates/quantrule-service-api/src/stage.rs:519-523`; `crates/quantrule-backtest-service/src/stage/worker.rs:198-224,360-374`; `crates/quantrule-service-api/src/manifest.rs:118-126` | A stale cleanup can remove the live manifest; `stage fetch` and `stage_computed` fail for a succeeded stage | A / B / C | A | A two-attempt lease-steal test writes term 1, claims term 2, and proves term 1's cleanup cannot remove term 2's manifest | Triaged | — |
@@ -705,7 +705,7 @@ record defects are consolidated in `AUD-2026-12-03-10`.
 The Planner re-read all 31 findings at `2a43a789`. None is `Stale` or
 `Duplicate`. The findings are mapped in
 [`docs/execution-plans/2026-12-03/full-application-audit-remediation.md`](../../execution-plans/2026-12-03/full-application-audit-remediation.md),
-which is `Approved` and has not been implemented. The model and strategy
+which is `In Progress`; P1 is implemented in the task worktree and the remaining findings are `Triaged`. The model and strategy
 findings `AUD-2026-12-03-05`, `-06`, and `-12` through `-15` require the Quant
 Researcher, Quant Developer, and Quant Validator before implementation. No
 finding is `Verified`; the Improvement Verifier pass remains the only route to

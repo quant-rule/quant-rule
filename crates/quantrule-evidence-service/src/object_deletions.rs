@@ -5,8 +5,15 @@
 //! every pending key until the object store confirms it. A missing object is a
 //! success, because the store's delete is idempotent.
 //!
+//! A key is deleted only when no live record still owns the content. The event
+//! is the deletion intent, not proof that every key was unshared when it was
+//! written: a shared blob, a recreated run, or a stage resubmitted before the
+//! sweep must survive. The sweep therefore rechecks the owning relation before
+//! each delete and marks the event complete when every remaining key is either
+//! gone or still owned.
+//!
 //! The sweep reads only the evidence-owned `runs` and `stage` schemas. It never
-//! reads a run artifact, a research row, or another service's schema.
+//! reads a research row or another service's schema.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -18,22 +25,140 @@ use sqlx::PgPool;
 /// How many pending events one pass drains before it re-queries.
 const BATCH: i64 = 32;
 
-/// Delete every object named by a pending retention event.
+/// The live relation that owns one object key.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ObjectOwner<'a> {
+    /// A run manifest key; the run row must still exist.
+    RunManifest(&'a str),
+    /// A run artifact blob; any live `runs.artifacts` row owns it.
+    RunBlob(&'a str),
+    /// A stage manifest key; the stage row must still exist.
+    StageManifest(&'a str),
+    /// A stage artifact blob; any live `stage.artifacts` row owns it.
+    StageBlob(&'a str),
+}
+
+/// Classify one object key without reading the database.
+///
+/// The run and stage key builders are the single source of the prefixes; this
+/// parser mirrors them so a future key change fails the parser test rather than
+/// deleting the wrong object.
+fn object_owner(key: &str) -> Option<ObjectOwner<'_>> {
+    if let Some(rest) = key.strip_prefix("runs/") {
+        if let Some(run_id) = rest.strip_suffix("/manifest.json") {
+            return Some(ObjectOwner::RunManifest(run_id));
+        }
+        if let Some((run_id, term)) = rest.rsplit_once("/manifest-")
+            && !run_id.is_empty()
+            && term.ends_with(".json")
+        {
+            return Some(ObjectOwner::RunManifest(run_id));
+        }
+    }
+    if let Some(sha256) = key.strip_prefix("artifacts/")
+        && !sha256.is_empty()
+    {
+        return Some(ObjectOwner::RunBlob(sha256));
+    }
+    if let Some(rest) = key.strip_prefix("stages/") {
+        if let Some(stage_run_id) = rest.strip_suffix("/manifest.json") {
+            return Some(ObjectOwner::StageManifest(stage_run_id));
+        }
+        if let Some(sha256) = rest.strip_prefix("blobs/")
+            && !sha256.is_empty()
+        {
+            return Some(ObjectOwner::StageBlob(sha256));
+        }
+    }
+    None
+}
+
+/// Whether a live record still owns one object key.
+async fn object_owned(pool: &PgPool, owner: ObjectOwner<'_>) -> Result<bool, String> {
+    let (statement, value) = match owner {
+        ObjectOwner::RunManifest(run_id) => (
+            "SELECT EXISTS(SELECT 1 FROM runs.runs WHERE run_id = $1)",
+            run_id,
+        ),
+        ObjectOwner::RunBlob(sha256) => (
+            "SELECT EXISTS(SELECT 1 FROM runs.artifacts WHERE sha256 = $1)",
+            sha256,
+        ),
+        ObjectOwner::StageManifest(stage_run_id) => (
+            "SELECT EXISTS(SELECT 1 FROM stage.runs WHERE stage_run_id = $1)",
+            stage_run_id,
+        ),
+        ObjectOwner::StageBlob(sha256) => (
+            "SELECT EXISTS(SELECT 1 FROM stage.artifacts WHERE sha256 = $1)",
+            sha256,
+        ),
+    };
+    sqlx::query_scalar::<_, bool>(statement)
+        .bind(value)
+        .fetch_one(pool)
+        .await
+        .map_err(|error| format!("the object-owner check failed: {error}"))
+}
+
+/// Whether a run row still exists for a recreated content-addressed run.
+async fn run_exists(pool: &PgPool, run_id: &str) -> Result<bool, String> {
+    sqlx::query_scalar::<_, bool>("SELECT EXISTS(SELECT 1 FROM runs.runs WHERE run_id = $1)")
+        .bind(run_id)
+        .fetch_one(pool)
+        .await
+        .map_err(|error| format!("the run-owner check failed: {error}"))
+}
+
+/// Whether a stage row still exists for a resubmitted content-addressed stage.
+async fn stage_exists(pool: &PgPool, stage_run_id: &str) -> Result<bool, String> {
+    sqlx::query_scalar::<_, bool>("SELECT EXISTS(SELECT 1 FROM stage.runs WHERE stage_run_id = $1)")
+        .bind(stage_run_id)
+        .fetch_one(pool)
+        .await
+        .map_err(|error| format!("the stage-owner check failed: {error}"))
+}
+
+/// Mark one retention event's object deletion complete.
+async fn complete_event(pool: &PgPool, source: &str, event_id: i64) -> Result<(), String> {
+    let statement = match source {
+        "runs" => sqlx::query(
+            "UPDATE runs.retention_events
+                SET objects_deleted_at = now()
+              WHERE event_id = $1",
+        ),
+        "stage" => sqlx::query(
+            "UPDATE stage.retention_events
+                SET objects_deleted_at = now()
+              WHERE event_id = $1",
+        ),
+        other => return Err(format!("an unknown retention source was stored: {other}")),
+    };
+    statement
+        .bind(event_id)
+        .execute(pool)
+        .await
+        .map_err(|error| format!("the object-deletion confirmation failed: {error}"))?;
+    Ok(())
+}
+
+/// Delete every unreferenced object named by a pending retention event.
 ///
 /// # Errors
 ///
 /// Returns a store failure when the pending set cannot be read or updated. An
 /// object-store failure leaves that event pending for the next pass; it is
-/// logged and does not stop the other deletions.
+/// logged and does not stop the other deletions. A key that a live run or stage
+/// still owns is skipped, and the event is completed so it is not retried
+/// forever; the later erase of the owner writes its own event.
 pub async fn sweep_once(pool: &PgPool, objects: &dyn ObjectStore) -> Result<usize, String> {
     let mut deleted = 0;
     loop {
-        let rows: Vec<(String, i64, Vec<String>)> = sqlx::query_as(
-            "SELECT 'runs' AS source, event_id, object_keys
+        let rows: Vec<(String, i64, String, Vec<String>)> = sqlx::query_as(
+            "SELECT 'runs' AS source, event_id, record_id, object_keys
                FROM runs.retention_events
               WHERE object_keys IS NOT NULL AND objects_deleted_at IS NULL
              UNION ALL
-             SELECT 'stage' AS source, event_id, object_keys
+             SELECT 'stage' AS source, event_id, record_id, object_keys
                FROM stage.retention_events
               WHERE object_keys IS NOT NULL AND objects_deleted_at IS NULL
               ORDER BY 1, 2
@@ -47,9 +172,60 @@ pub async fn sweep_once(pool: &PgPool, objects: &dyn ObjectStore) -> Result<usiz
             break;
         }
         let mut progressed = false;
-        for (source, event_id, keys) in rows {
+        for (source, event_id, record_id, keys) in rows {
+            let record_still_exists = match source.as_str() {
+                "runs" => run_exists(pool, &record_id).await,
+                "stage" => stage_exists(pool, &record_id).await,
+                other => return Err(format!("an unknown retention source was stored: {other}")),
+            }
+            .map_err(|error| format!("the retention owner check failed: {error}"))?;
+            if record_still_exists {
+                tracing::debug!(
+                    %source,
+                    event_id,
+                    %record_id,
+                    "object deletion skipped: the record was recreated"
+                );
+                complete_event(pool, &source, event_id).await?;
+                deleted += 1;
+                progressed = true;
+                continue;
+            }
             let mut failed = false;
             for key in &keys {
+                let Some(owner) = object_owner(key) else {
+                    tracing::warn!(
+                        %source,
+                        event_id,
+                        %key,
+                        "object deletion will be retried: unknown object key"
+                    );
+                    failed = true;
+                    continue;
+                };
+                match object_owned(pool, owner).await {
+                    Ok(true) => {
+                        tracing::debug!(
+                            %source,
+                            event_id,
+                            %key,
+                            "object deletion skipped: a live record owns the object"
+                        );
+                        continue;
+                    }
+                    Ok(false) => {}
+                    Err(error) => {
+                        tracing::warn!(
+                            %source,
+                            event_id,
+                            %key,
+                            %error,
+                            "object deletion will be retried: owner check failed"
+                        );
+                        failed = true;
+                        continue;
+                    }
+                }
                 if let Err(error) = objects.delete(key).await {
                     tracing::warn!(
                         %source,
@@ -64,26 +240,7 @@ pub async fn sweep_once(pool: &PgPool, objects: &dyn ObjectStore) -> Result<usiz
             if failed {
                 continue;
             }
-            let statement = match source.as_str() {
-                "runs" => sqlx::query(
-                    "UPDATE runs.retention_events
-                        SET objects_deleted_at = now()
-                      WHERE event_id = $1",
-                ),
-                "stage" => sqlx::query(
-                    "UPDATE stage.retention_events
-                        SET objects_deleted_at = now()
-                      WHERE event_id = $1",
-                ),
-                other => {
-                    return Err(format!("an unknown retention source was stored: {other}"));
-                }
-            };
-            statement
-                .bind(event_id)
-                .execute(pool)
-                .await
-                .map_err(|error| format!("the object-deletion confirmation failed: {error}"))?;
+            complete_event(pool, &source, event_id).await?;
             deleted += 1;
             progressed = true;
         }
@@ -202,5 +359,32 @@ mod tests {
             objects.deleted.lock().expect("deleted").as_slice(),
             ["runs/x/manifest.json"]
         );
+    }
+
+    #[test]
+    fn every_owned_key_shape_is_classified() {
+        assert_eq!(
+            object_owner("runs/sha256:abc/manifest.json"),
+            Some(ObjectOwner::RunManifest("sha256:abc"))
+        );
+        assert_eq!(
+            object_owner("runs/sha256:abc/manifest-7.json"),
+            Some(ObjectOwner::RunManifest("sha256:abc"))
+        );
+        assert_eq!(
+            object_owner("artifacts/abcdef"),
+            Some(ObjectOwner::RunBlob("abcdef"))
+        );
+        assert_eq!(
+            object_owner("stages/sha256:abc/manifest.json"),
+            Some(ObjectOwner::StageManifest("sha256:abc"))
+        );
+        assert_eq!(
+            object_owner("stages/blobs/abcdef"),
+            Some(ObjectOwner::StageBlob("abcdef"))
+        );
+        assert_eq!(object_owner("runs/sha256:abc/other.json"), None);
+        assert_eq!(object_owner("stages/sha256:abc/other.json"), None);
+        assert_eq!(object_owner("unknown/key"), None);
     }
 }

@@ -84,3 +84,34 @@
 - Approve or reject this plan and decisions D1–D10.
 - Approve the Quant protocol for P6 and P7.1–P7.3 before implementation.
 - Accept or reject any residual risk that cannot reach `Pass`.
+
+## P1 execution note (2026-12-03)
+
+- P1 is implemented in `fix/full-application-audit-retention`:
+  - `crates/quantrule-evidence-service/src/object_deletions.rs` rechecks the
+    live run/stage owner before deleting a key, skips a whole event when its
+    record id was recreated, and marks a pending event complete when every
+    remaining key is owned;
+  - `crates/quantrule-evidence-service/src/stage/postgres_retention.rs` carries
+    the TTL transaction and writes a `stage.retention_events` row with the
+    manifest and blob keys; the extraction keeps `postgres.rs` under the
+    1,000-line limit;
+  - `crates/quantrule-evidence-service/tests/stage_conformance.rs` adds the
+    shared-blob sweep and TTL-event Postgres regressions; the new
+    `retention_objects.rs` adds the recreated-run regression;
+  - `CHANGELOG.md` records the fix.
+- Verified locally: `cargo check -p quantrule-evidence-service --all-targets`,
+  `cargo clippy -p quantrule-evidence-service --all-targets -- -D warnings`,
+  `cargo test -p quantrule-evidence-service --lib` (98 passed), and
+  `cargo test -p quantrule-evidence-service --test stage_conformance` (1 passed,
+  3 ignored). The final isolated `tools/gate.sh` printed `gate passed: full`;
+  201 `test result:` lines reported 3,788 passed, 0 failed, and 42 ignored.
+- The Postgres regressions were executed against a disposable local
+  `postgres:17` container: `stage_conformance` 3 passed (store conformance,
+  shared-blob sweep, TTL event/failed-store/retry) and `retention_objects`
+  1 passed (recreated run). V01 and V02 are `Pass`; the independent
+  Improvement Verifier pass is still pending.
+- One earlier gate run failed with seven missing test binaries because two
+  gate processes shared the same `target/gate` directory; the final isolated
+  run passed. This is a harness/process observation, not a code failure.
+- No commit, push, PR, or merge was made for P1.

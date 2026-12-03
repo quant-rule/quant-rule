@@ -24,6 +24,8 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The deferred object-deletion sweep rechecks the live stage/run owner before deleting a content-addressed key, and stage TTL writes a durable object-deletion event. A shared stage blob, a resubmitted run, or a failed TTL object delete no longer loses bytes or leaves an unrecoverable orphan.
+
 - The v3 lab's RabbitMQ host config is copied to the Compose source path, HAProxy uses valid 3.2 check/default-server syntax, resolves stateful backends through Docker DNS, and Patroni receives etcd hosts without a duplicated scheme. Patroni data lives under `/var/lib/postgresql/data/pgdata`, and the migration job starts psql through the `postgres` host with a mode-600 pgpass file. The keepalived config is copied by the stateful manifest at mode 600, and `object-bootstrap` creates the application user before attaching its policy. The bootstrap accepts Docker 27's empty encrypted-overlay value, counts node labels through `docker node inspect`, and accepts the tag-only image row that Docker 27 prints. `tools/verify.sh` sends the bearer token on the raw config upload. The ingress retries a transient 5xx during a forced drain (`retry` middleware, `status: 500-599`). The evidence owner's default privileges now cover sequences and functions, so a fresh install's outbox sequence is usable by the application role. The disposable DinD lab has an explicit permission-relax mode; production file modes are unchanged.
 
 ## [1.8.0] - 2026-12-02

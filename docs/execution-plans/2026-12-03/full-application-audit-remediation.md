@@ -1,8 +1,9 @@
 # Execution Plan — Full-Application Audit Remediation
 
 - Date: 2026-12-03 (UTC)
-- Status: Approved
+- Status: In Progress
 - Approved: 2026-12-03 (UTC); human approval of this plan
+- In Progress: 2026-12-03 (UTC); P1 implemented in the task worktree, pending review
 - Work item: no GitHub issue number assigned; slug `full-application-audit-remediation`
 - Claim type: Behaviour Claim
 - Workflow: Audit Workflow stage 2 (Remediation Plan) and
@@ -269,8 +270,8 @@ The verification table below is the reviewer checklist. Every row starts
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | P1 object deletion | A live shared stage/run survives one consumer's erase and the sweep | Postgres retention test: shared blob, erase one stage, `sweep_once` | Second stage readable; blob present | | Pending | | | Critical |
-| V02 | P1 TTL | A failed stage TTL object delete leaves a retryable event | Postgres test: failing `ObjectStore`, `run_cleanup`, inspect `stage.retention_events` | Pending event with keys; second sweep removes | | Pending | | | Critical |
+| V01 | P1 object deletion | A live shared stage/run survives one consumer's erase and the sweep | Postgres retention test: shared blob, erase one stage, `sweep_once`; recreated run | Second stage readable; blob present; recreated run keeps its bytes | Postgres `stage_conformance` and `retention_objects` passed against a disposable `postgres:17` | Pass | Implementer (self-check) | 2026-12-03 | Postgres 17 local container |
+| V02 | P1 TTL | A failed stage TTL object delete leaves a retryable event | Postgres test: failing `ObjectStore`, `run_cleanup`, inspect `stage.retention_events` | Pending event with keys; second sweep removes | TTL event written; failing-store sweep left the event pending; retry sweep completed it | Pass | Implementer (self-check) | 2026-12-03 | Postgres 17 local container |
 | V03 | P2 citation existence | A citation insert after delete fails or the stage survives | Deferred insert/delete interleaving test | `stage.not_found` or protected stage | | Pending | | | |
 | V04 | P2 release retry | A failed stage/signal release is retried and the citation is gone | Failing release client, erase, reconciler sweep | Citation gone; stage deletes | | Pending | | | |
 | V05 | P3 stage fence | A stale attempt cannot overwrite or remove the live manifest | Two-attempt lease-steal test | Live term manifest intact | | Pending | | | |
