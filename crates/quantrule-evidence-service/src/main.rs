@@ -255,6 +255,21 @@ async fn main() -> Result<(), RuntimeError> {
         ));
     }
 
+    // The citation sweep retries the stage/signal release tombstones written by
+    // the run erase transaction. A stage release is idempotent; a signal `404`
+    // means the artifact is already gone.
+    if let Some(releases) = state.releases.as_ref().map(Arc::clone) {
+        background.push(
+            quantrule_evidence_service::reconcile::spawn_citation_release(
+                releases,
+                state.stages.as_ref().map(Arc::clone),
+                state.data.as_ref().map(Arc::clone),
+                Duration::from_secs(30),
+                shutdown.clone(),
+            ),
+        );
+    }
+
     // Object deletion retries the keys named by an erased run or stage. The
     // first pass is immediate, so a restart drains the pending set before it
     // serves new work; the erase route still attempts the delete inline.

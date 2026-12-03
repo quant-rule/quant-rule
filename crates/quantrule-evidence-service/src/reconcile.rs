@@ -16,11 +16,11 @@
 
 use std::sync::Arc;
 
-use quantrule_api::{DatasetReferenceKind, StageKind};
+use quantrule_api::{ArtifactKind, DatasetReferenceKind, StageKind};
 use quantrule_runtime::client::{ClientError, DataClient};
 use quantrule_service_api::StageArtifactReferenceKind;
 
-use crate::releases::ReferenceReleaseLog;
+use crate::releases::{CitationKind, ReferenceReleaseLog};
 use crate::research::ImprovementStore;
 use crate::runs::RunStore;
 use crate::stage::StageStore;
@@ -70,7 +70,7 @@ pub async fn register_all(
         if !exists {
             continue;
         }
-        stages
+        let references = stages
             .add_artifact_reference(
                 row.profile,
                 row.artifact_id,
@@ -79,6 +79,9 @@ pub async fn register_all(
             )
             .await
             .map_err(|error| format!("the run stage-citation registration failed: {error}"))?;
+        if references == 0 {
+            continue;
+        }
         registered += 1;
     }
     for row in improvements
@@ -162,6 +165,114 @@ pub async fn release_all(
         released += 1;
     }
     Ok(released)
+}
+
+/// Retry every stage/signal citation release the tombstone still holds.
+///
+/// A `404` means the signal artifact is already gone; a stage release is
+/// idempotent. Any other failure leaves the tombstone pending and stops the
+/// pass, because the owning service is the shared dependency.
+///
+/// # Errors
+///
+/// Returns a human-readable store, transport, or missing-service failure. A
+/// later sweep retries.
+pub async fn release_citations_all(
+    releases: &dyn ReferenceReleaseLog,
+    stages: Option<&dyn StageStore>,
+    data: Option<&dyn DataClient>,
+) -> Result<usize, String> {
+    let mut released = 0;
+    for release in releases
+        .pending_citations()
+        .await
+        .map_err(|error| format!("the citation release scan failed: {error}"))?
+    {
+        let result = match release.kind {
+            CitationKind::Stage => {
+                let Some(stages) = stages else {
+                    return Err("a stage citation release has no stage store".to_owned());
+                };
+                stages
+                    .release_artifact_reference(
+                        release.profile.clone(),
+                        release.artifact_id.clone(),
+                        release.reference_id.clone(),
+                    )
+                    .await
+                    .map(|_| ())
+                    .map_err(|error| error.to_string())
+            }
+            CitationKind::Signal => {
+                let Some(data) = data else {
+                    return Err("a signal citation release has no data client".to_owned());
+                };
+                match data
+                    .release_artifact_reference(
+                        release.profile.clone(),
+                        ArtifactKind::Signal,
+                        release.artifact_id.clone(),
+                        release.reference_id.clone(),
+                    )
+                    .await
+                {
+                    Ok(_) => Ok(()),
+                    Err(error) if dataset_gone(&error) => Ok(()),
+                    Err(error) => Err(error.to_string()),
+                }
+            }
+        };
+        match result {
+            Ok(()) => {}
+            Err(message) => {
+                releases
+                    .recorded_citation(&release, Some(&message))
+                    .await
+                    .map_err(|error| format!("the citation release record failed: {error}"))?;
+                return Err(format!(
+                    "the citation {} was not released: {message}",
+                    release.reference_id
+                ));
+            }
+        }
+        releases
+            .recorded_citation(&release, None)
+            .await
+            .map_err(|error| format!("the citation release record failed: {error}"))?;
+        released += 1;
+    }
+    Ok(released)
+}
+
+/// Retry every citation-release tombstone until the owner answers or the
+/// process drains.
+pub fn spawn_citation_release(
+    releases: Arc<dyn ReferenceReleaseLog>,
+    stages: Option<Arc<dyn StageStore>>,
+    data: Option<Arc<dyn DataClient>>,
+    period: std::time::Duration,
+    mut shutdown: quantrule_runtime::shutdown::Shutdown,
+) -> tokio::task::JoinHandle<()> {
+    tokio::spawn(async move {
+        loop {
+            if shutdown.is_requested() {
+                return;
+            }
+            match release_citations_all(releases.as_ref(), stages.as_deref(), data.as_deref()).await
+            {
+                Ok(0) => {}
+                Ok(count) => tracing::info!(count, "citation references released"),
+                Err(error) => {
+                    tracing::warn!(%error, "citation-reference release will retry");
+                }
+            }
+            tokio::select! {
+                biased;
+                () = shutdown.wait() => return,
+                () = tokio::time::sleep(period) => {}
+            }
+        }
+    })
 }
 
 /// Register every current dataset reference, retrying until the data service

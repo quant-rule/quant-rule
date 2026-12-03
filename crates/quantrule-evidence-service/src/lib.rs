@@ -30,6 +30,7 @@ pub mod object_deletions;
 pub mod operations;
 pub mod outbox;
 pub mod postgres;
+mod postgres_erase;
 pub mod postgres_finalize;
 pub mod postgres_leader;
 pub mod postgres_outbox;

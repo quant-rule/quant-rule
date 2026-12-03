@@ -10,9 +10,53 @@
 //! This is not a general saga: the record names one reference, one dataset, and
 //! one action. There is no compensation step and no cross-database write.
 
+use quantrule_api::{Digest, ProfileId};
 use quantrule_runtime::adapters::BoxFuture;
 
 use crate::runs::DatasetReferenceRelease;
+
+/// The service that owns one citation release.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum CitationKind {
+    /// The stage store owns `stage.artifact_references`.
+    Stage,
+    /// The data service owns `catalog.artifact_references`.
+    Signal,
+}
+
+impl CitationKind {
+    /// The stable database spelling.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Stage => "stage",
+            Self::Signal => "signal",
+        }
+    }
+
+    /// Parse a stored spelling.
+    #[must_use]
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "stage" => Some(Self::Stage),
+            "signal" => Some(Self::Signal),
+            _ => None,
+        }
+    }
+}
+
+/// One stage or signal citation whose release must be retried.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CitationRelease {
+    /// The profile whose citation is released.
+    pub profile: ProfileId,
+    /// The owning service.
+    pub kind: CitationKind,
+    /// The stage or signal artifact.
+    pub artifact_id: Digest,
+    /// The consumer identity, such as `run:<id>`.
+    pub reference_id: String,
+}
 
 /// Why a release tombstone could not be read or written.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -42,6 +86,19 @@ pub trait ReferenceReleaseLog: Send + Sync {
     fn recorded(
         &self,
         release: &DatasetReferenceRelease,
+        error: Option<&str>,
+    ) -> BoxFuture<Result<(), ReleaseLogError>>;
+
+    /// Record one stage/signal citation release intent.
+    fn record_citation(&self, release: CitationRelease) -> BoxFuture<Result<(), ReleaseLogError>>;
+
+    /// The citation releases the reconciler has not confirmed.
+    fn pending_citations(&self) -> BoxFuture<Result<Vec<CitationRelease>, ReleaseLogError>>;
+
+    /// Record one citation release attempt. `None` means the owner confirmed it.
+    fn recorded_citation(
+        &self,
+        release: &CitationRelease,
         error: Option<&str>,
     ) -> BoxFuture<Result<(), ReleaseLogError>>;
 }

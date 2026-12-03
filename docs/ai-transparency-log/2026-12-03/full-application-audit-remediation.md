@@ -115,3 +115,36 @@
   gate processes shared the same `target/gate` directory; the final isolated
   run passed. This is a harness/process observation, not a code failure.
 - No commit, push, PR, or merge was made for P1.
+
+
+## P2.1 execution note (2026-12-03)
+
+- `pg_add_artifact_reference` now checks the profile-scoped
+  `stage.runs.artifact_id` under a row lock before inserting; a missing stage
+  returns 0 instead of creating a dangling citation.
+- The stage internal add route returns `stage.not_found` on 0; run submission
+  fails with `stage.not_found` and releases the unowned references; the startup
+  reconciler skips a 0.
+- The memory store applies the same ownership check.
+- `stage_conformance` covers the missing artifact, the present citation, and the
+  post-delete citation; memory and Postgres tests pass.
+- P2.2 (durable stage/signal citation release tombstones and reconciler) is not
+  implemented.
+
+
+## P2.2 execution note (2026-12-03)
+
+- Migration 29 adds `runs.artifact_reference_releases`.
+- The run erase transaction writes stage/signal citation tombstones and re-arms
+  an existing tombstone, so a repeated erase is not mistaken for a release.
+- `release_citations_all` releases stage citations through the stage store and
+  signal citations through the data client; a `404` confirms the signal is gone.
+  A missing owner leaves the tombstone pending.
+- The reconciler is spawned in the evidence service.
+- `retention_objects` covers the tombstone, the stage sweep, the missing data
+  client failure, and the signal retry; Postgres tests pass.
+- Migration 29 is pinned in `deploy/postgres/migration-ledger.json`; the
+  migration contract test passes.
+- The final isolated `tools/gate.sh` printed `gate passed: full`; 202
+  `test result:` lines reported 3,789 passed, 0 failed, and 44 ignored.
+- P2.1/P2.2 are implemented; the code is not committed.

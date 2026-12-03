@@ -1,8 +1,8 @@
 use super::*;
-use crate::runs::MemoryRuns;
+use crate::runs::{MemoryRuns, RunStore};
 use crate::stage::MemoryStages;
 use quantrule_api::RunId;
-use quantrule_runtime::client::MemoryDataClient;
+use quantrule_runtime::client::{DataClient, MemoryDataClient};
 
 fn profile() -> ProfileId {
     ProfileId::parse("test").expect("the test profile")

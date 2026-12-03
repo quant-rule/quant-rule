@@ -631,6 +631,17 @@ impl StageStore for MemoryStages {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let mut state = lock(&inner)?;
+            let owns_artifact = state.submissions.iter().any(|(owner, stage_run_id)| {
+                owner == profile.as_str()
+                    && state
+                        .runs
+                        .get(stage_run_id)
+                        .and_then(|record| record.artifact.as_ref())
+                        .is_some_and(|artifact| artifact.artifact_id == artifact_id)
+            });
+            if !owns_artifact {
+                return Ok(0);
+            }
             let key = (
                 profile.as_str().to_owned(),
                 artifact_id.to_string(),

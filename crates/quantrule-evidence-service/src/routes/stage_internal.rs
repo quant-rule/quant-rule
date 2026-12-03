@@ -200,9 +200,15 @@ pub(crate) async fn add_stage_artifact_reference(
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let references = stages
-        .add_artifact_reference(profile, artifact_id, reference_id, request.kind)
+        .add_artifact_reference(profile, artifact_id.clone(), reference_id, request.kind)
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if references == 0 {
+        return Err(failure(
+            ErrorCode::StageNotFound,
+            format!("stage artifact {artifact_id} is unknown"),
+        ));
+    }
     Ok(Json(StageArtifactReferenceCount { references }))
 }
 
