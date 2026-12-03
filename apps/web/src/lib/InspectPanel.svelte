@@ -12,6 +12,7 @@
   import { VIEWS } from "./generated/contract";
   import { inspectCandles, inspectCoverage, inspectEvents, inspectTimeframes } from "./inspect";
   import { profiles } from "./profiles.svelte";
+  import { scopeRevision } from "./profileScope.svelte";
   import type {
     DatasetSummary,
     CoverageReport,
@@ -25,7 +26,6 @@
   type Mode = "candles" | "timeframes" | "coverage" | "events";
 
   const data = $derived(datasets());
-  const first = $derived(data.items[0]?.data_version ?? "");
   const active = $derived(profiles().active);
   let dataVersion = $state("");
   let mode = $state<Mode>("candles");
@@ -37,33 +37,41 @@
   let events = $state<InspectEvents | null>(null);
   let coverage = $state<CoverageReport | null>(null);
   let scope = $state<string | null>(null);
+  let seenRevision = $state(scopeRevision());
+  let readGeneration = 0;
 
   onMount(() => {
     void loadDatasets();
   });
 
   $effect(() => {
-    if (dataVersion === "" && first !== "") {
-      dataVersion = first;
+    if (!data.items.some((item) => item.data_version === dataVersion)) {
+      dataVersion = data.items[0]?.data_version ?? "";
     }
   });
 
-  // Inspection reads a profile-scoped dataset; a profile switch drops the
-  // previous result instead of presenting it under the new profile.
+  // Inspection reads a profile-scoped dataset; a profile switch or a lost
+  // gateway drops the previous result instead of presenting it under the new
+  // scope, and an older response may not overwrite the newer one.
   $effect(() => {
-    if (scope === null) {
-      scope = active;
+    const profile = active;
+    const revision = scopeRevision();
+    if (profile === scope && revision === seenRevision) {
       return;
     }
-    if (scope !== active) {
-      scope = active;
+    const profileChanged = profile !== scope;
+    scope = profile;
+    seenRevision = revision;
+    readGeneration += 1;
+    if (profileChanged) {
       dataVersion = "";
-      candles = null;
-      ladder = null;
-      events = null;
-      coverage = null;
-      error = null;
     }
+    candles = null;
+    ladder = null;
+    events = null;
+    coverage = null;
+    loading = false;
+    error = null;
   });
 
   function eventCode(event: InspectEvent): number {
@@ -95,6 +103,7 @@
   }
 
   async function run(): Promise<void> {
+    const at = ++readGeneration;
     loading = true;
     error = null;
     candles = null;
@@ -103,18 +112,22 @@
     coverage = null;
     try {
       if (mode === "candles") {
-        candles = await inspectCandles(dataVersion);
+        const next = await inspectCandles(dataVersion);
+        if (at === readGeneration) candles = next;
       } else if (mode === "timeframes") {
-        ladder = await inspectTimeframes(dataVersion);
+        const next = await inspectTimeframes(dataVersion);
+        if (at === readGeneration) ladder = next;
       } else if (mode === "coverage") {
-        coverage = await inspectCoverage(dataVersion);
+        const next = await inspectCoverage(dataVersion);
+        if (at === readGeneration) coverage = next;
       } else {
-        events = await inspectEvents(dataVersion, timeframe);
+        const next = await inspectEvents(dataVersion, timeframe);
+        if (at === readGeneration) events = next;
       }
     } catch (failure) {
-      error = errorText(failure);
+      if (at === readGeneration) error = errorText(failure);
     } finally {
-      loading = false;
+      if (at === readGeneration) loading = false;
     }
   }
 </script>

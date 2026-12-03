@@ -54,8 +54,12 @@ Onboard -> Validate -> Version -> Partition -> Admit -> Consume -> Refresh/Retir
 ## 4. Source and version identity
 
 - A source is a provider, instrument, timeframe, and coverage window.
-- A data version is the identity of the input series: source, timeframe, and
-  coverage. It is set by the caller, not inferred from the filesystem.
+- A data version is the catalog identity of the stored series: the SHA-256 of
+  the normalized candle bytes, assigned by the data service. `run submit` and
+  every manifest/provenance record it.
+- A config's `data_version` string is a caller-set source and coverage label.
+  A distributed run records it beside `data_version_digest`; the label is not
+  the catalog identity and is never substituted for it.
 - A source candle file is immutable. A correction is a new data version.
 - A data version is never reused for a different series.
 - The data version is recorded in every run manifest and stage provenance.
@@ -201,7 +205,11 @@ boundary; no other service reads a source file.
 | Duplicate | Identical bytes return the existing `data_version` with `200`; the upload is idempotent |
 | Storage | Objects under `datasets/{data_version-hex}` and ladders under `ladder/{data_version-hex}/full/{timeframe}` in the operator's object store |
 | Retention | A dataset is never mutated; a correction is a new `data_version` |
-| Provenance | Every run records the `data_version` it consumed |
+| Provenance | Every run records the catalog `data_version` digest and the config's `data_version` label |
+
+The catalog `data_version` is the digest. A config's `data_version` string is
+the source/coverage label; the run records the digest as `data_version_digest`
+and keeps the label in the config-derived provenance.
 
 Candle data stays on the operator's network. A backup archive contains candle
 data and is handled as sensitive.

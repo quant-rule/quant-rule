@@ -11,6 +11,7 @@
 //! executor dispatch; a stage never writes a run row or a canonical digest.
 
 pub mod executor;
+pub(crate) mod manifest;
 pub mod model;
 pub mod portfolio;
 pub mod strategy;

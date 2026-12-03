@@ -1,7 +1,7 @@
 //! Check the client document and model index against the tree.
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
@@ -18,6 +18,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     let client = fs::read_to_string(&client_path).unwrap_or_default();
     let library = root.join("apps/web/src/lib");
     let mut diagnostics = Vec::new();
+    check_view_count(root, &mut diagnostics);
     let screens = markdown::rows(&client, SCREEN_HEADER);
     if screens.is_empty() {
         diagnostics.push(Diagnostic::path(
@@ -165,6 +166,60 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     diagnostics
 }
 
+fn check_view_count(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
+    let contract_path = root.join("contracts/client-surface.json");
+    let Ok(contract) = fs::read_to_string(&contract_path) else {
+        diagnostics.push(Diagnostic::path(
+            "client-docs",
+            &contract_path,
+            root,
+            "the client contract is missing",
+        ));
+        return;
+    };
+    let Ok(value) = serde_json::from_str::<Value>(&contract) else {
+        diagnostics.push(Diagnostic::path(
+            "client-docs",
+            &contract_path,
+            root,
+            "the client contract is not JSON",
+        ));
+        return;
+    };
+    let Some(views) = value.get("views").and_then(Value::as_object) else {
+        diagnostics.push(Diagnostic::path(
+            "client-docs",
+            &contract_path,
+            root,
+            "the client contract has no views array",
+        ));
+        return;
+    };
+    let doc_path = PathBuf::from("docs/architecture/client-conformance.md");
+    let full = root.join(&doc_path);
+    let Ok(doc) = fs::read_to_string(&full) else {
+        diagnostics.push(Diagnostic::path(
+            "client-docs",
+            &full,
+            root,
+            "the client conformance page is missing",
+        ));
+        return;
+    };
+    let needle = format!("{} `ViewSpec` entries", views.len());
+    if !doc.contains(&needle) {
+        diagnostics.push(Diagnostic::path(
+            "client-docs",
+            &full,
+            root,
+            format!(
+                "the conformance page does not name {needle}; the contract has {}",
+                views.len()
+            ),
+        ));
+    }
+}
+
 fn section_labels(text: &str) -> Vec<String> {
     let Some(start) = text.find("export const SECTIONS = [") else {
         return Vec::new();
@@ -205,6 +260,44 @@ fn title_case(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_normative_run_record_is_v3() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let text = fs::read_to_string(root.join("AGENTS.md")).expect("AGENTS.md");
+        assert!(text.contains("research.improvement_runs"));
+        assert!(text.contains("historical v2"));
+        assert!(!text.contains("An improvement run is one dated folder under"));
+        assert!(!text.contains("the run store records under `data/improvement/"));
+    }
+
+    #[test]
+    fn a_stale_view_count_is_reported() {
+        let root =
+            std::env::temp_dir().join(format!("qr-client-docs-views-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("contracts")).expect("contract tree");
+        fs::create_dir_all(root.join("docs/architecture")).expect("docs tree");
+        fs::write(
+            root.join("contracts/client-surface.json"),
+            r#"{"views":{"a":{},"b":{}}}"#,
+        )
+        .expect("contract");
+        let doc = root.join("docs/architecture/client-conformance.md");
+        fs::write(&doc, "1 `ViewSpec` entries\n").expect("doc");
+        let mut diagnostics = Vec::new();
+        check_view_count(&root, &mut diagnostics);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("2 `ViewSpec` entries"))
+        );
+        fs::write(&doc, "2 `ViewSpec` entries\n").expect("doc");
+        let mut diagnostics = Vec::new();
+        check_view_count(&root, &mut diagnostics);
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
 
     #[test]
     fn a_missing_screen_component_is_reported() {

@@ -472,7 +472,9 @@ pub async fn process(
     // changes the workspace data source must not leak a different hash into a
     // stage provenance, or a verifier compares two configurations the catalog
     // never recorded.
-    if let Err(message) = verify_artifact_identity(&outcome.root, &record.config_hash) {
+    if let Err(message) =
+        verify_artifact_identity(&outcome.root, &record.config_hash, &expected_model_input)
+    {
         return fail(services, &run_id, term, &message, StageName::Backtest).await;
     }
     // A cancel after the backtest must leave no bundle. Check before the first
@@ -677,14 +679,20 @@ async fn client_failure(
     }
 }
 
-/// Verify every stage provenance names the run's catalog configuration hash.
+/// Verify every stage provenance names its owning configuration identity.
 ///
 /// The materialized workspace rewrites the data source path, so the hash of
 /// the bytes on disk differs from the catalog hash. The worker overrides the
 /// loaded identity; this guard fails the run if any artifact still carries the
-/// rewritten hash.
-fn verify_artifact_identity(root: &Path, expected: &Digest) -> Result<(), String> {
-    let expected = expected.to_string();
+/// rewritten hash. The strategy provenance names the model input, not the run
+/// configuration, because the strategy reads the model artifact.
+fn verify_artifact_identity(
+    root: &Path,
+    expected_run: &Digest,
+    expected_model: &Digest,
+) -> Result<(), String> {
+    let expected_run = expected_run.to_string();
+    let expected_model = expected_model.to_string();
     for relative in [
         "provenance.json",
         "strategy/provenance.json",
@@ -701,16 +709,16 @@ fn verify_artifact_identity(root: &Path, expected: &Digest) -> Result<(), String
             .map_err(|error| format!("{relative} is not JSON: {error}"))?;
         if relative == "strategy/provenance.json" {
             // The strategy's own config id is the strategy file identity; the
-            // run configuration is named by its model source artifact.
+            // source model artifact is named by the model-input identity.
             let source = value
                 .get("source_artifacts")
                 .and_then(serde_json::Value::as_array)
                 .and_then(|sources| sources.first())
                 .and_then(|source| source.get("config_id"))
                 .and_then(serde_json::Value::as_str);
-            if source != Some(expected.as_str()) {
+            if source != Some(expected_model.as_str()) {
                 return Err(format!(
-                    "{relative} names the model config {} not the run record's {expected}",
+                    "{relative} names the model config {} not the model artifact's {expected_model}",
                     source.unwrap_or("<missing>")
                 ));
             }
@@ -721,9 +729,9 @@ fn verify_artifact_identity(root: &Path, expected: &Digest) -> Result<(), String
             .or_else(|| value.get("config_hash"))
             .and_then(serde_json::Value::as_str)
             .ok_or_else(|| format!("{relative} has no config identity"))?;
-        if config_id != expected {
+        if config_id != expected_run {
             return Err(format!(
-                "{relative} names config {config_id}, not the run record's {expected}"
+                "{relative} names config {config_id}, not the run record's {expected_run}"
             ));
         }
     }

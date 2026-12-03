@@ -358,6 +358,66 @@ fn a_new_session_does_not_compare_the_prior_range() {
 }
 
 #[test]
+fn a_contiguous_session_boundary_closes_and_opens_without_comparing_ranges() {
+    use crate::readings::ReadingSeries;
+
+    let candles = (0..3)
+        .map(|index| {
+            Candle::new(
+                index,
+                index as i64 * 3_600,
+                100.0,
+                101.0,
+                99.0,
+                100.0,
+                Some(1.0),
+            )
+            .expect("valid candle")
+        })
+        .collect::<Vec<_>>();
+    let readings = Readings::compute(&candles);
+    let series = |values: Vec<Option<f64>>| ReadingSeries::new(values);
+    let sessions = SessionReadings {
+        session_code: series(vec![Some(1.0); 3]),
+        session_age: series(vec![Some(2.0), Some(3.0), Some(0.0)]),
+        opening_range_high: series(vec![None; 3]),
+        opening_range_low: series(vec![None; 3]),
+        opening_range_atr: series(vec![None; 3]),
+        session_range_atr: series(vec![Some(1.0), Some(1.0), Some(1.6)]),
+        session_vwap: series(vec![None; 3]),
+        overnight_return: series(vec![None; 3]),
+        intraday_return: series(vec![None; 3]),
+        calendar_bucket: series(vec![None; 3]),
+    };
+    let events =
+        SessionEventSeries::compute(&candles, &readings, &sessions, &SessionConfig::utc(), 3_600);
+
+    assert!(
+        !events
+            .events()
+            .iter()
+            .any(|event| event.event_code == codes::SIGNAL_SESSION_RANGE_EXPANSION),
+        "a contiguous new session compared the prior range"
+    );
+    assert!(
+        events.events().iter().any(|event| {
+            event.event_code == codes::SIGNAL_SESSION_CLOSE
+                && event.occurred_bar_index == 1
+                && event.available_bar_index == 2
+        }),
+        "the contiguous boundary did not close the prior session"
+    );
+    assert!(
+        events.events().iter().any(|event| {
+            event.event_code == codes::SIGNAL_SESSION_OPEN
+                && event.occurred_bar_index == 2
+                && event.available_bar_index == 2
+        }),
+        "the contiguous boundary did not open the new session"
+    );
+}
+
+#[test]
 fn a_within_session_range_expansion_still_emits() {
     use crate::readings::ReadingSeries;
 
@@ -397,5 +457,36 @@ fn a_within_session_range_expansion_still_emits() {
             .iter()
             .any(|event| event.event_code == codes::SIGNAL_SESSION_RANGE_EXPANSION),
         "a within-session range expansion must still emit"
+    );
+}
+
+#[test]
+fn a_two_day_utc_session_boundary_emits_open_and_close() {
+    let candles = series(2);
+    let readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+    let sessions = SessionReadings::compute(&candles, &readings, &SessionConfig::utc());
+    let events =
+        SessionEventSeries::compute(&candles, &readings, &sessions, &SessionConfig::utc(), 3_600);
+
+    assert!(
+        events.events().iter().any(|event| {
+            event.event_code == codes::SIGNAL_SESSION_CLOSE
+                && event.occurred_bar_index == 23
+                && event.available_bar_index == 24
+        }),
+        "the two-day fixture did not close the first UTC session"
+    );
+    assert!(
+        events.events().iter().any(|event| {
+            event.event_code == codes::SIGNAL_SESSION_OPEN && event.occurred_bar_index == 24
+        }),
+        "the two-day fixture did not open the second UTC session"
+    );
+    assert!(
+        !events.events().iter().any(|event| {
+            event.event_code == codes::SIGNAL_SESSION_RANGE_EXPANSION
+                && event.occurred_bar_index == 24
+        }),
+        "the contiguous UTC boundary compared the prior session range"
     );
 }

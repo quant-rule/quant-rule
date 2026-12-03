@@ -721,6 +721,16 @@ pub fn effective_json(config: &MarketStateConfig) -> Value {
         if events.level.pivots {
             level_references.push("pivots");
         }
+        let mut macd_signals = Vec::new();
+        if events.signal.macd_line_signal_cross {
+            macd_signals.push("line_signal_cross");
+        }
+        if events.signal.macd_histogram_slope_flip {
+            macd_signals.push("histogram_slope_flip");
+        }
+        if events.signal.macd_zero_cross {
+            macd_signals.push("zero_cross");
+        }
         timeframes.insert(
             timeframe.code().to_owned(),
             serde_json::json!({
@@ -754,9 +764,7 @@ pub fn effective_json(config: &MarketStateConfig) -> Value {
                     "signal": {
                         "rsi_levels": events.signal.rsi_levels,
                         "ema_pairs": events.signal.ema_pairs,
-                        "macd_line_signal_cross": events.signal.macd_line_signal_cross,
-                        "macd_histogram_slope_flip": events.signal.macd_histogram_slope_flip,
-                        "macd_zero_cross": events.signal.macd_zero_cross,
+                        "macd": macd_signals,
                         "di_cross": events.signal.di_cross,
                         "trend_continuation": {
                             "enabled": events.signal.trend_continuation,
@@ -790,7 +798,49 @@ pub fn effective_json(config: &MarketStateConfig) -> Value {
     }
     serde_json::json!({
         "schema": "quantrule.model/v4",
-        "structure_scale": match config.structure_scale { PivotScale::Minor => "minor", PivotScale::Major => "major" },
+        "defaults": {},
+        "structure": {
+            "scale": match config.structure_scale { PivotScale::Minor => "minor", PivotScale::Major => "major" }
+        },
         "timeframes": timeframes
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_effective_config_round_trips_through_parse_v4() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/run-v5/model.json");
+        let text = std::fs::read_to_string(path).expect("the model fixture");
+        let value: Value = serde_json::from_str(&text).expect("the model json");
+        let object = value.as_object().expect("the model object");
+        let config = parse_v4("model.json", object).expect("the fixture parses");
+        let effective = effective_json(&config);
+        let parsed = parse_v4(
+            "effective.json",
+            effective.as_object().expect("the effective object"),
+        )
+        .expect("the effective config parses");
+        assert_eq!(parsed.structure_scale, config.structure_scale);
+        for timeframe in Timeframe::ALL {
+            let seconds = u64::from(timeframe.seconds());
+            if seconds > 3_600 {
+                continue;
+            }
+            assert_eq!(parsed.readings_for(seconds), config.readings_for(seconds));
+            assert_eq!(parsed.events_for(seconds), config.events_for(seconds));
+            assert_eq!(
+                parsed.progression_for(seconds),
+                config.progression_for(seconds)
+            );
+            assert_eq!(
+                parsed.macd_enabled_for(seconds),
+                config.macd_enabled_for(seconds)
+            );
+        }
+        assert_eq!(effective_json(&parsed), effective);
+    }
 }

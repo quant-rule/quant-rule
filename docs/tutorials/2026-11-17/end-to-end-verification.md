@@ -114,7 +114,7 @@ stack so the tier cannot pass against a stale second project.
 | Data identity | The uploaded `data_version` is content-derived; identical bytes return the existing version |
 | Config identity | Each config has its own `config_id` and `config_hash`; the two configs are equivalent |
 | Run identity | `run_id = sha256(data_version ‖ config_hash ‖ model_version ‖ image_digest)` |
-| Canonical digest | SHA-256 over the sorted `(path, sha256)` for `results.json`, `*.csv`, and `*.ndjson` |
+| Canonical digest | SHA-256 over the sorted `(path, sha256)` for `results.json`, `*.csv`, every `metrics.json`, and `*.ndjson` |
 | Excluded | `provenance.json`, manifests, logs, timestamps, and the image digest |
 | Artifact check | Every downloaded artifact matches its recorded size and SHA-256 |
 

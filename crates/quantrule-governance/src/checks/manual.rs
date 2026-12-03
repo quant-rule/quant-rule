@@ -18,6 +18,8 @@ const SECTIONS: [&str; 6] = [
 /// Check chapters, command rows, GUI rows, journey sections, and evidence labels.
 #[must_use]
 pub fn check(root: &Path) -> Vec<Diagnostic> {
+    let mut diagnostics = Vec::new();
+    check_canonical_digest(root, &mut diagnostics);
     let manual = root.join("docs/manual");
     let readme_path = manual.join("README.md");
     let Ok(readme) = fs::read_to_string(&readme_path) else {
@@ -28,7 +30,6 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             "the manual index is missing",
         )];
     };
-    let mut diagnostics = Vec::new();
     let rows = chapter_rows(&readme);
     if rows.is_empty() {
         diagnostics.push(Diagnostic::path(
@@ -325,6 +326,29 @@ fn heading_body(text: &str, title: &str) -> Option<String> {
     Some(lines[start..end].join("\n"))
 }
 
+fn check_canonical_digest(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
+    for path in ["docs/workflows/backtest.md", "docs/manual/06-backtest.md"] {
+        let full = root.join(path);
+        let Ok(text) = fs::read_to_string(&full) else {
+            diagnostics.push(Diagnostic::path(
+                "manual",
+                &full,
+                root,
+                "the canonical-digest document is missing",
+            ));
+            continue;
+        };
+        if !text.contains("metrics.json") {
+            diagnostics.push(Diagnostic::path(
+                "manual",
+                &full,
+                root,
+                "the canonical digest omits metrics.json",
+            ));
+        }
+    }
+}
+
 fn quoted(text: &str) -> Option<String> {
     let start = text.find('"')? + 1;
     let end = text[start..].find('"')? + start;
@@ -334,6 +358,29 @@ fn quoted(text: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_canonical_digest_without_metrics_is_reported() {
+        let root = std::env::temp_dir().join(format!("qr-manual-digest-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/workflows")).expect("workflow tree");
+        fs::create_dir_all(root.join("docs/manual")).expect("manual tree");
+        fs::write(root.join("docs/workflows/backtest.md"), "metrics.json\n").expect("workflow");
+        let report = root.join("docs/manual/06-backtest.md");
+        fs::write(&report, "*.csv\n").expect("manual");
+        let mut diagnostics = Vec::new();
+        check_canonical_digest(&root, &mut diagnostics);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("omits metrics.json"))
+        );
+        fs::write(&report, "metrics.json\n").expect("manual");
+        let mut diagnostics = Vec::new();
+        check_canonical_digest(&root, &mut diagnostics);
+        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
 
     #[test]
     fn a_missing_chapter_file_is_reported() {

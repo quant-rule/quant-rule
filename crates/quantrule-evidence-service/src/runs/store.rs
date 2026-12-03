@@ -7,6 +7,8 @@ use quantrule_api::{
 
 use quantrule_runtime::adapters::BoxFuture;
 
+use crate::releases::CitationRelease;
+
 pub use quantrule_service_api::{MAX_ATTEMPTS, NewRun, RunRecord};
 pub use quantrule_service_api::{
     RunCancelOutcome as CancelOutcome, RunClaimOutcome as ClaimOutcome,
@@ -228,6 +230,20 @@ pub trait RunStore: Send + Sync {
         profile: ProfileId,
         run_id: String,
     ) -> BoxFuture<Result<RunEraseOutcome, RunStoreError>>;
+
+    /// Erase one submission and write its citation-release tombstones.
+    ///
+    /// The default is the no-citation erase, so a store that has no citation
+    /// log keeps the existing behavior; the production stores override it.
+    fn erase_with_citations(
+        &self,
+        profile: ProfileId,
+        run_id: String,
+        citations: Vec<CitationRelease>,
+    ) -> BoxFuture<Result<RunEraseOutcome, RunStoreError>> {
+        let _ = citations;
+        self.erase(profile, run_id)
+    }
 
     /// Every run a profile sees, for dataset-reference reconciliation.
     fn submitted_datasets(&self) -> BoxFuture<Result<Vec<RunDatasetReference>, RunStoreError>>;

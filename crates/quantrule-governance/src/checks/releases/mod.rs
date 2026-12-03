@@ -20,7 +20,7 @@ use self::tags::{find_tag, is_date, is_tag, living_tag_claims, relative, release
 
 const BASELINE: &str = "2026-11-07";
 const COMMIT_BASELINE: &str = "2026-11-26";
-const SUPPLY_CHAIN_BASELINE: &str = "1.5.10";
+const SUPPLY_CHAIN_BASELINE: &str = "1.6.0";
 
 /// Check release notes, the current-tag map, and changelog alignment.
 #[must_use]

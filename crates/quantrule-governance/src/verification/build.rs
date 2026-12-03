@@ -31,7 +31,7 @@ static EMPTY_SLOT: Slot = Slot {
 };
 
 /// One evidence slot.
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub(super) struct Slot {
     /// `row`, `family`, `tool`, or `n/a`.
     pub scope: &'static str,
@@ -388,7 +388,9 @@ fn event_entry(
             map.set("golden", slot("row", tests_of(rows)));
         }
     }
-    if let Some(tests) = fixtures.get(&ident) {
+    if evidence::row_event_tests(&ident).is_none()
+        && let Some(tests) = fixtures.get(&ident)
+    {
         for name in [
             "formula",
             "causality",
@@ -613,4 +615,41 @@ fn load(path: &Path) -> Result<Value, String> {
     let text = fs::read_to_string(path)
         .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
     serde_json::from_str(&text).map_err(|error| format!("cannot parse {}: {error}", path.display()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fixture_does_not_override_a_row_contract() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let registry = load(&root.join("docs/registry/indicators.json")).expect("registry");
+        let events = registry
+            .get("events")
+            .and_then(Value::as_array)
+            .expect("events");
+        let fixtures = fixture_event_tests(&root, events).expect("fixtures");
+        let event = events
+            .iter()
+            .find(|event| event.get("id").and_then(Value::as_str) == Some("signal.gap_fade"))
+            .expect("signal.gap_fade");
+        let entry = event_entry(event, &BTreeMap::new(), &fixtures);
+        let formula = entry.evidence.get("formula");
+        assert!(
+            formula
+                .tests
+                .iter()
+                .any(|test| test
+                    == "events::extended::row_signal_tests::signal_gap_fade_row_contract"),
+            "{formula:?}"
+        );
+        assert!(
+            !formula
+                .tests
+                .iter()
+                .any(|test| test.starts_with("per_row_extended_session_events::signal_gap_fade")),
+            "{formula:?}"
+        );
+    }
 }

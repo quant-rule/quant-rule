@@ -333,12 +333,12 @@ fn signal_gap_fade_row_contract() {
             direction: -1,
             occurred: 29,
             available: 29,
-            primary: -0.6,
-            reference: -0.5,
+            primary: 0.6,
+            reference: 0.5,
         },
         |len| {
             signal_events(len, gap_series(len, 101.5), |extended, len| {
-                extended.gap_atr = series_at(len, &[(29, -0.6)]);
+                extended.gap_atr = series_at(len, &[(29, 0.6)]);
             })
         },
     );

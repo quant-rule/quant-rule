@@ -57,7 +57,8 @@ Critical or fixable High vulnerability is present.
    transient local `registry:2@sha256:a3d8…` serves a `reference@digest` pull. No
    permanent registry, HA registry, or backup unit is introduced.
 9. Add `Image`, `Image digest`, `Image signature`, `SBOM`, and `CVE scan` to
-   release notes at or after `v1.5.10`. The signature-bundle, SBOM, and scan
+   release notes at or after `v1.6.0` (corrected 2026-12-03; the original
+   sentinel `v1.5.10` was never released). The signature-bundle, SBOM, and scan
    values may start as `pending`; a `Status: Released` note must carry the hashes.
 
 ## Alternatives considered

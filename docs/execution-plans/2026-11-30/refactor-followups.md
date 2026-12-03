@@ -1,7 +1,7 @@
 # Refactor Follow-Up Plan
 
 - Date: 2026-11-30 (UTC)
-- Status: In Review
+- Status: Verified
 - Workflow: [Refactor Workflow](../../workflows/refactor-workflow.md)
 - Assessment: [`docs/refactors/2026-11-29/whole-project-refactor.md`](../../refactors/2026-11-29/whole-project-refactor.md)
 - Baseline commit: `6a5998035bf736a8fc04a7f64db395d57b56bf8f`
@@ -82,7 +82,7 @@ route, command, status code, message, dependency, schema, or numeric output.
 - One `failure` and one synchronous `request_profile` implementation; every
   service uses it; all service tests and the full gate pass.
 - `AGENTS.md` lists 19 crates, including `quantrule-governance`.
-- REF-04, REF-05, and REF-07 are `Verified` by human acceptance after merge;
+- REF-04, REF-05, and REF-07 are `Verified` by the Refactor Verifier after merge;
   REF-06 is `Won't refactor`; REF-08 is closed as Info/no action. No finding is
   left `Open`.
 - The full gate passes on `main` after the merges; the worktree and branches are
@@ -149,17 +149,17 @@ benchmark is proposed.
 | V06 | C2 contract | Status, code, message, and header behavior unchanged | Service tests; diff review | No semantic diff | The service tests pass; the helper bodies are identical | Pass | Implementer (self-check) | 2026-11-30 | |
 | V07 | C2 gate | Full gate passes | `tools/gate.sh` | PASS | PASS, exit 0 | Pass | Implementer (self-check) | 2026-11-30 | |
 | V08 | C3 docs | `AGENTS.md` lists 19 crates | `ls crates`; `AGENTS.md` | 19 listed | 19 listed | Pass | Implementer (self-check) | 2026-11-30 | |
-| V09 | C3 records | REF-04/05/07 Verified; REF-06 `Won't refactor`; REF-08 Info closed; no `Open` | Assessment table | No `Open` | REF-04/05/07 Verified; REF-06/08 `Won't refactor`; no `Open` | Pass | Implementer (self-check) | 2026-11-30 | |
+| V09 | C3 records | REF-04/05/07 Verified; REF-06 `Won't refactor`; REF-08 Info closed; no `Open` | Assessment table | No `Open` | REF-04/05/07 Verified after V15; REF-06/08 `Won't refactor`; no `Open` | Pass | Implementer (self-check) | 2026-11-30 | V15 passed 2026-12-03 |
 | V10 | All tests | Test inventory unchanged | `cargo test --workspace -- --list` | 3,544 | 3,544 | Pass | Implementer (self-check) | 2026-11-30 | |
 | V11 | All output | Help and fixtures unchanged | `help` hash; fixture hash | `d9834155...`; `b246aaef...` | `d9834155...`; `b246aaef...` | Pass | Implementer (self-check) | 2026-11-30 | |
 | V12 | All deps | No dependency or lockfile change | `git diff -- Cargo.toml Cargo.lock` | Empty | Empty | Pass | Implementer (self-check) | 2026-11-30 | |
 | V13 | All diff | Only the three seams | `git diff --stat`; review | No unrelated change | Release checker, runtime helper, records only | Pass | Implementer (self-check) | 2026-11-30 | |
 | V14 | V closure | Human acceptance, merge, cleanup | Board; `git worktree list`; `git branch -a` | Done, cleaned | Merged `886c9e4f`, `27393db3`, `3e7e7810`; post-merge full gate PASS; worktree and branches removed; board Done/Closed 2026-11-30 | Pass | Human | 2026-11-30 | |
-| V15 | V verification | Independent Refactor Verifier pass | Refactor Workflow review | A Verifier row, not an implementer self-check | Pending; this row is the only open item | Pending | Refactor Verifier | 2026-11-30 | V01–V14 are implementer self-checks; the plan stays `In Review` until this row passes |
+| V15 | V verification | Independent Refactor Verifier pass | Refactor Workflow review | A Verifier row, not an implementer self-check | Pass 2026-12-03: REF-04/05/07 behavior-neutral; scoped tests and checkers reproduced | Pass | Refactor Verifier (fresh subagent, same model family) | 2026-12-03 | V01–V13 are implementer self-checks; V14 is human acceptance |
 
-The plan is `In Review`: V01–V14 are implementer self-checks, and the
-independent Refactor Verifier pass (V15) is pending. The follow-up closure is
-not `Verified` until that row passes.
+The plan is `Verified`: V01–V13 are implementer self-checks, V14 is human
+acceptance, and the independent Refactor Verifier pass (V15) passed on
+2026-12-03.
 
 ## Commit and pull request
 
@@ -167,7 +167,7 @@ not `Verified` until that row passes.
 |---|---|---|---|---|
 | 1 | `c24dc8fd` | `refactor/2026-11-30-release-checker` | #1304 | `main` |
 | 2 | `e3710a8c` | `refactor/2026-11-30-http-bootstrap` | #1305 | `refactor/2026-11-30-release-checker` |
-| 3 | `19aefda7` | `docs/2026-11-30-refactor-records` | #1306 | `refactor/2026-11-30-http-bootstrap` |
+| 3 | `19aefda7` + `a047019f` | `docs/2026-11-30-refactor-records` | #1306 | `refactor/2026-11-30-http-bootstrap` |
 
 The three pull requests merged into `main` as `886c9e4f`, `27393db3`, and `3e7e7810`. The post-merge full gate passed; the task worktree and branches were removed. No tag or deployment was performed.
 

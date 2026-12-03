@@ -449,6 +449,10 @@ async fn a_standby_still_serves_reads() {
 const PG_MIGRATION_ERROR: &str =
     "QR_TEST_DATABASE_URL must name a disposable Postgres database; this test is ignored";
 
+/// The Postgres leader tests truncate the shared evidence tables; serialize
+/// them so one test cannot reset another's rows mid-flight.
+static POSTGRES: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 async fn postgres() -> sqlx::PgPool {
     let url = std::env::var("QR_TEST_DATABASE_URL").expect(PG_MIGRATION_ERROR);
     let database = quantrule_runtime::adapters::postgres::PgDatabase::connect(&url)
@@ -486,6 +490,7 @@ async fn reset_postgres(pool: &sqlx::PgPool) {
 #[tokio::test]
 #[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
 async fn postgres_acquisition_renewal_and_takeover() {
+    let _serial = POSTGRES.lock().await;
     let pool = postgres().await;
     let lease = PgLeaderLease::with_lease_seconds(pool.clone(), 60);
     let first = lease
@@ -542,6 +547,7 @@ async fn postgres_acquisition_renewal_and_takeover() {
 #[tokio::test]
 #[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
 async fn postgres_a_stale_leader_cannot_finish_a_run() {
+    let _serial = POSTGRES.lock().await;
     let pool = postgres().await;
     let store = PgRunStore::new(pool.clone());
     let lease = PgLeaderLease::with_lease_seconds(pool.clone(), 60);
@@ -638,6 +644,7 @@ async fn postgres_a_stale_leader_cannot_finish_a_run() {
 #[tokio::test]
 #[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
 async fn postgres_a_read_works_while_the_other_replica_is_the_leader() {
+    let _serial = POSTGRES.lock().await;
     let pool = postgres().await;
     let store = PgRunStore::new(pool.clone());
     let lease = PgLeaderLease::with_lease_seconds(pool.clone(), 60);

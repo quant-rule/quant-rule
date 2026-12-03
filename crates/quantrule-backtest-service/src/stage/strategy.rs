@@ -22,6 +22,7 @@ use quantrule_runtime::client::{ClientError, DataClient, StageClient};
 use quantrule_service_api::{StageManifest, StageRecord};
 
 use crate::stage::executor::{StageExecutor, StageExecutorError, StageFile, StageOutput};
+use crate::stage::manifest::{ManifestRead, read_stage_manifest};
 
 /// A counter that keeps two staging directories in one process distinct.
 static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -227,12 +228,17 @@ async fn load_upstream_artifacts(
     objects: &Arc<dyn ObjectStore>,
     upstream: &StageRecord,
 ) -> Result<Vec<(String, Vec<u8>)>, StageExecutorError> {
-    let manifest_key = StageManifest::key(&upstream.stage_run_id);
-    let manifest_bytes = objects.get(&manifest_key).await.map_err(|error| {
-        StageExecutorError(format!("the upstream model manifest is missing: {error}"))
-    })?;
-    let manifest = StageManifest::from_bytes(&manifest_bytes)
-        .map_err(|error| StageExecutorError(error.to_string()))?;
+    let manifest = read_stage_manifest(objects, upstream)
+        .await
+        .map_err(|error| match error {
+            ManifestRead::Missing => {
+                StageExecutorError("the upstream model manifest is missing".to_owned())
+            }
+            ManifestRead::Invalid(message) => StageExecutorError(message),
+            ManifestRead::Store(message) => StageExecutorError(format!(
+                "the upstream model manifest could not be read: {message}"
+            )),
+        })?;
     if manifest.stage_run_id != upstream.stage_run_id || manifest.kind != StageKind::Model {
         return Err(StageExecutorError(
             "the upstream model manifest belongs to another stage".to_owned(),

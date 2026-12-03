@@ -54,6 +54,21 @@ impl LadderWriter {
         F: FnMut(LadderEmission),
     {
         self.validate(values)?;
+        self.push_validated(values, emit)
+    }
+
+    /// Applies one candle that [`LadderWriter::validate`] has accepted.
+    ///
+    /// The validation checks every bucket sum that this call can add, so every
+    /// fallible operation has already been decided before the first mutation.
+    fn push_validated<F>(
+        &mut self,
+        values: CandleValues,
+        emit: &mut F,
+    ) -> Result<(), TimeframeError>
+    where
+        F: FnMut(LadderEmission),
+    {
         self.last_timestamp = Some(values.timestamp);
         emit(LadderEmission::Bar(Timeframe::M1, values));
 
@@ -135,6 +150,21 @@ impl LadderWriter {
             values.volume,
         )
         .map_err(|error| TimeframeError::from(WindowError::Candle(error)))?;
+        // Check every bucket sum this candle can change before the writer
+        // mutates a bucket or emits a bar. A rejected row then leaves both the
+        // writer and the LadderSummary exactly as they were.
+        for (index, timeframe) in Timeframe::DERIVED.iter().enumerate() {
+            if let Some(bucket) = self.buckets[index]
+                && bucket.start() == timeframe.bucket_start(values.timestamp)
+            {
+                let mut candidate = bucket;
+                candidate.push(values).map_err(|error| match error {
+                    crate::bucket::BucketError::VolumeOverflow { bucket_start } => {
+                        TimeframeError::VolumeOverflow { bucket_start }
+                    }
+                })?;
+            }
+        }
         Ok(())
     }
 
@@ -215,6 +245,9 @@ impl LadderSummary {
     ///
     /// Returns the same errors as [`LadderWriter::push`].
     pub fn push(&mut self, values: CandleValues) -> Result<(), TimeframeError> {
+        // Validation is the commit point: a rejected row must not advance the
+        // summary, record a gap, or leave a partial bucket behind.
+        self.writer.validate(values)?;
         if let Some(previous) = self.last_timestamp {
             for timeframe in Timeframe::ALL {
                 let previous_bucket = timeframe.bucket_start(previous);
@@ -234,7 +267,7 @@ impl LadderSummary {
         self.last_timestamp = Some(values.timestamp);
         let writer = &mut self.writer;
         let series = &mut self.series;
-        writer.push(values, &mut |emission| record(series, emission, false))
+        writer.push_validated(values, &mut |emission| record(series, emission, false))
     }
 
     /// Finalizes the trailing buckets. Calling it again is a no-op.
@@ -427,6 +460,51 @@ mod tests {
         assert_eq!(m5.gaps, 1);
         assert_eq!(m5.missing, 0);
         assert_eq!(m5.partial_buckets, 0);
+    }
+
+    #[test]
+    fn a_rejected_row_does_not_advance_the_summary() {
+        let mut summary = LadderSummary::new();
+        summary.push(values(0)).expect("the first candle");
+        let mut bad = values(10);
+        bad.high = bad.low - 1.0;
+        assert!(summary.push(bad).is_err(), "the invalid row was accepted");
+        for offset in 1..5 {
+            summary.push(values(offset)).expect("the next candle");
+        }
+        summary.finish();
+
+        let mut expected = LadderSummary::new();
+        push_minutes(&mut expected, 5);
+        expected.finish();
+        assert_eq!(summary, expected, "a rejected row changed the summary");
+        assert_eq!(summary.coverage(Timeframe::M5).gaps, 0);
+        assert_eq!(summary.coverage(Timeframe::M5).bars, 1);
+    }
+
+    #[test]
+    fn a_volume_overflow_does_not_advance_the_summary() {
+        let mut summary = LadderSummary::new();
+        summary
+            .push(CandleValues {
+                volume: Some(1e308),
+                ..values(0)
+            })
+            .expect("the first candle");
+        let error = summary
+            .push(CandleValues {
+                volume: Some(1e308),
+                ..values(1)
+            })
+            .expect_err("the overflow");
+        assert_eq!(error, TimeframeError::VolumeOverflow { bucket_start: BASE });
+        assert_eq!(summary.candles(), 1, "the overflow emitted a bar");
+        assert_eq!(summary.last_candle(), Some(BASE));
+
+        // The writer still accepts the row after the refused one.
+        summary.push(values(1)).expect("the next candle");
+        summary.finish();
+        assert_eq!(summary.candles(), 2);
     }
 
     #[test]

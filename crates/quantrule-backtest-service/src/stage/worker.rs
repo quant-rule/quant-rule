@@ -16,7 +16,7 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-use quantrule_api::{Digest, StageArtifact, StageRunId, StageState};
+use quantrule_api::{Digest, StageArtifact, StageState};
 use quantrule_runtime::adapters::{ObjectStore, Queue};
 use quantrule_runtime::client::{ClientError, StageClient};
 use quantrule_runtime::queue::{ROUTING_STAGE_COMPUTED, ROUTING_STAGE_FAILED};
@@ -203,8 +203,9 @@ pub async fn process_stage(
             return Ok(StageProcessOutcome::Skipped);
         }
         Cancellation::LeaseLost => {
-            // Another attempt owns the row and its own manifest. This attempt
-            // must not retry or touch the new owner's key.
+            // Another attempt owns the row under a later term. Its manifest
+            // has a different key, so this attempt removes only its own.
+            remove_manifest(&services.objects, &record).await;
             return Ok(StageProcessOutcome::Skipped);
         }
         Cancellation::Live => {}
@@ -232,6 +233,7 @@ pub async fn process_stage(
         // manifest alone. A cancel or competing terminal transition with our
         // own term won the race, so the visible edge is removed.
         if stored.lease_term != term {
+            remove_manifest(&services.objects, &record).await;
             return Ok(StageProcessOutcome::Skipped);
         }
         remove_manifest(&services.objects, &record).await;
@@ -369,7 +371,10 @@ async fn publish_artifact(
         .to_bytes()
         .map_err(|error| StageWorkerError(error.to_string()))?;
     objects
-        .put(&StageManifest::key(&record.stage_run_id), bytes)
+        .put(
+            &StageManifest::term_key(&record.stage_run_id, record.lease_term),
+            bytes,
+        )
         .await
         .map_err(|error| StageWorkerError(error.to_string()))?;
     Ok(artifact)
@@ -398,21 +403,17 @@ fn normalize(files: Vec<StageFile>) -> Result<Vec<StageFile>, StageWorkerError> 
 
 async fn remove_manifest(objects: &Arc<dyn ObjectStore>, record: &StageRecord) {
     // Best effort: the row is the source of truth, and a failed delete only
-    // leaves an unreferenced key that retention cannot expose.
+    // leaves an unreferenced key that retention cannot expose. The key is the
+    // attempt's own term, so a stale cleanup can never remove the live owner's
+    // manifest.
     if let Err(error) = objects
-        .delete(&StageManifest::key(&record.stage_run_id))
+        .delete(&StageManifest::term_key(
+            &record.stage_run_id,
+            record.lease_term,
+        ))
         .await
     {
         tracing::warn!(stage_run_id = %record.stage_run_id, %error, "the stage manifest was not removed");
-    }
-}
-
-async fn remove_manifest_by_id(objects: &Arc<dyn ObjectStore>, stage_run_id: &str) {
-    let Ok(id) = Digest::parse(stage_run_id) else {
-        return;
-    };
-    if let Err(error) = objects.delete(&StageManifest::key(&StageRunId(id))).await {
-        tracing::warn!(%stage_run_id, %error, "the stage manifest was not removed");
     }
 }
 
@@ -444,7 +445,7 @@ async fn exhaust(
     if record.state != StageState::Failed {
         return Ok(StageProcessOutcome::Skipped);
     }
-    remove_manifest_by_id(&services.objects, stage_run_id).await;
+    remove_manifest(&services.objects, &record).await;
     publish(&services.queue, ROUTING_STAGE_FAILED, stage_run_id).await?;
     Ok(StageProcessOutcome::Exhausted)
 }

@@ -238,7 +238,7 @@ reference descriptors use documentation addresses and are not lab hosts. Only
 The sample, lab, and both reference descriptors carry the same 16
 infrastructure keys. Thirteen are resolved deployable pins from registry
 metadata (tag, index digest, and linux/amd64 digest) and are listed in the
-[registry contract](registry.md#11-infrastructure-pins); the Patroni base is
+[registry contract](registry.md#1-reference-and-digest); the Patroni base is
 resolved, but the derived pgBackRest image is not built or pushed yet. The four
 blockers are exact and deliberate:
 

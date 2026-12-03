@@ -58,6 +58,8 @@ pub struct EraseOutcome {
     pub record: DatasetRecord,
     /// Whether another profile still points at the same object key.
     pub object_shared: bool,
+    /// The source object and every derived ladder key the erase owns.
+    pub object_keys: Vec<String>,
 }
 
 /// The outcome of an idempotent dataset insert.
@@ -199,6 +201,7 @@ struct MemoryRetentionEvent {
     record_id: String,
     action: &'static str,
     bytes: u64,
+    object_keys: Option<Vec<String>>,
 }
 
 /// An in-memory catalog, for tests and for a local instance.
@@ -237,6 +240,22 @@ impl MemoryCatalog {
             .iter()
             .filter(|event| event.profile_id == profile.as_str())
             .map(|event| (event.record_id.clone(), event.action, event.bytes))
+            .collect()
+    }
+
+    /// The object keys recorded on one profile's retention events.
+    ///
+    /// The fast tests use this to prove an erase tombstone names every derived
+    /// ladder key without a database.
+    #[must_use]
+    pub fn retention_event_keys(&self, profile: ProfileId) -> Vec<Option<Vec<String>>> {
+        self.inner
+            .lock()
+            .expect("the catalog lock")
+            .events
+            .iter()
+            .filter(|event| event.profile_id == profile.as_str())
+            .map(|event| event.object_keys.clone())
             .collect()
     }
 }
@@ -433,6 +452,7 @@ impl DatasetCatalog for MemoryCatalog {
                 record_id: key.1,
                 action: "archive",
                 bytes: record.summary.bytes,
+                object_keys: None,
             });
             Ok(record)
         })
@@ -465,15 +485,21 @@ impl DatasetCatalog for MemoryCatalog {
                 .datasets
                 .values()
                 .any(|other| other.object_key == record.object_key);
+            let mut object_keys = vec![record.object_key.clone()];
+            object_keys.extend(crate::ladder_cache::object_keys(
+                &record.summary.data_version,
+            ));
             map.events.push(MemoryRetentionEvent {
                 profile_id: key.0,
                 record_id: key.1,
                 action: "erase",
                 bytes: record.summary.bytes,
+                object_keys: Some(object_keys.clone()),
             });
             Ok(EraseOutcome {
                 record,
                 object_shared,
+                object_keys,
             })
         })
     }
@@ -818,6 +844,26 @@ mod tests {
             .await
             .expect("erase");
         assert!(!outcome.object_shared);
+        let hex = quantrule_api::Digest::parse(&version)
+            .expect("the version")
+            .as_hex()
+            .to_owned();
+        assert!(outcome.object_keys.contains(&format!("datasets/{hex}")));
+        assert!(
+            outcome
+                .object_keys
+                .contains(&format!("ladder/v1/{hex}/full/5m/ladder.csv")),
+            "the erase did not name the derived ladder content"
+        );
+        assert_eq!(
+            catalog
+                .retention_event_keys(profile("default"))
+                .last()
+                .cloned()
+                .flatten(),
+            Some(outcome.object_keys.clone()),
+            "the erase tombstone did not record the ladder keys"
+        );
         assert_eq!(
             catalog.get(profile("default"), version).await.expect("get"),
             None

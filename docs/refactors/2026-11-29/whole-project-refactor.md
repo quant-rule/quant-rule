@@ -1,7 +1,7 @@
 # Whole-Project Refactor Assessment
 
 - Date: 2026-11-29 (UTC)
-- Status: Assessment complete; REF-2026-11-29-01 through -05 and -07 are `Verified`; REF-2026-11-29-06 and -08 are `Won't refactor`; no finding is `Open`
+- Status: Assessment complete; REF-2026-11-29-01 through -05 and -07 are `Verified`; REF-2026-11-29-06 and -08 are `Won't refactor`; no finding is `Open`. V15 passed 2026-12-03.
 - Scope: Rust modules, HTTP surfaces, tests, repository layout, documentation, and tooling
 - Workflow: [Refactor Workflow](../../workflows/refactor-workflow.md)
 - Baseline commit: `955927ecc8fe155a8f316da0e3256b41d921b0d5`
@@ -63,6 +63,12 @@ tools/gate.sh
 | REF-2026-11-29-06 | Low | tools | The path-validation model is one 964-line module for loading, evaluation, controls, and grading | `wc -l crates/quantrule-governance/src/improvement/path_validation/model.rs` 964; module doc names all four phases; 1 commit since 2026-09-01 | cohesion | A / B / C | defer | File-size gate; revisit if the file changes twice in one cycle | Won't refactor | [#1303](https://github.com/quant-rule/quant-rule/issues/1303), [#1306](https://github.com/quant-rule/quant-rule/pull/1306), [Plan](../../execution-plans/2026-11-30/refactor-followups.md) |
 | REF-2026-11-29-07 | Low | docs | The normative crate list in `AGENTS.md` omits `quantrule-governance`, which is a workspace crate | `ls crates` lists 19; `AGENTS.md:50`-`:67` lists 18; module map section 4 documents the crate at `docs/architecture/module-map.md:95` | readability, boundary | A / B / C | A | The crate list matches `ls crates`; `check_links` passes | Verified | [#1303](https://github.com/quant-rule/quant-rule/issues/1303), [#1306](https://github.com/quant-rule/quant-rule/pull/1306), [Plan](../../execution-plans/2026-11-30/refactor-followups.md) |
 | REF-2026-11-29-08 | Info | Rust | 26 files exceed 900 lines and 3 exceed 990, but most large files are one cohesive aggregate or implementation | `stage/postgres.rs` 997, `runs/memory.rs` 985, `validate/v3.rs` 963 plus `v3/tests.rs` 985, `render/infra.rs` 967, `service-api/stage.rs` 944, `runtime/config.rs` 941, `app/config/strategy.rs` 935, `api/improvement.rs` 932, `postgres_runs.rs` 923, `checks/registry.rs` 925 | size, cohesion | A / B | A | Review trigger; no file over 1,000 | Won't refactor | [#1303](https://github.com/quant-rule/quant-rule/issues/1303), [#1306](https://github.com/quant-rule/quant-rule/pull/1306), [Plan](../../execution-plans/2026-11-30/refactor-followups.md); supersedes REF-2026-11-20-06 |
+
+2026-12-03 verification note: V15 passed. REF-04, REF-05, and REF-07 are
+`Verified`. The verifier was a fresh subagent session in the same model family,
+not a different-model or human review. The cycle-3 commit listed in the plan is
+`19aefda7`; `a047019f` is the PR head that fixes the V05 table cell, and
+`check --all` passes at the merge `3e7e7810`.
 
 ## Findings in detail
 
@@ -531,7 +537,7 @@ A three-cycle campaign, one seam per cycle and one PR per seam:
 | 2 | REF-2026-11-29-02 | Data service: dataset, config, inspection, and reference route modules with a thin `routes/mod.rs` | 959 lines to no module over 400 |
 | 3 | REF-2026-11-29-03 | Deploy CLI tests: validate, render, and check modules with shared support | 1,000 lines to no module over 500, 22 tests unchanged |
 
-Cycle cap: 3. Stop when the three findings are `Verified`, the budget is
+Cycle cap: 3. Stop when the three findings are `Verified` by the Refactor Verifier, the budget is
 exhausted, a behavior change is required, or the human stops the campaign.
 REF-04, REF-05, REF-06, and REF-07 were closed by the follow-up plan on
 2026-11-30; REF-08 is closed as an Info watch-list.

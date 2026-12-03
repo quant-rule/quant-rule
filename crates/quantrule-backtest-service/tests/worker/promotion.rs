@@ -101,7 +101,7 @@ async fn publish_model_stage_for(
     fixture
         .objects
         .put(
-            &StageManifest::key(&stage_run_id),
+            &StageManifest::term_key(&stage_run_id, lease_term),
             stage_manifest.to_bytes().expect("the manifest bytes"),
         )
         .await

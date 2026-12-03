@@ -104,12 +104,10 @@ the stage provenance, computes `run_id`, writes `queued`, publishes
 and shared: each profile that submits it gets a submission row, and a duplicate
 submission republishes the message so a retry after a lost publish recovers.
 
-A proxied timeout is `503 service.unavailable`; a repeated submission is safe,
-because uploads and run submissions are content-addressed and return the
-existing record. Upload, artifact download, model compute, signal create, and signal
-bytes get 15 minutes; other calls get 30 seconds. Clients retry only GET reads
-(a transport failure or `408`/`429`/`502`/`503`/`504`), never a mutation, and
-the retry is client-local: it does not change server idempotency or run identity.
+A proxied timeout is `503 service.unavailable`; a repeated submission is safe, because uploads and run submissions are content-addressed and return the existing record.
+Upload, artifact download, model compute, signal create, and signal bytes get 15 minutes; other calls get 30 seconds, on both the `/api/v1` base and the root form.
+The internal client caps typed JSON at 8 MiB and raw signal or pack bytes at 64 MiB. Clients retry only GET reads (a transport failure or `408`/`429`/`502`/`503`/`504`).
+A retry is never a mutation and is client-local: it does not change server idempotency or run identity.
 
 ## 4. Run detail
 

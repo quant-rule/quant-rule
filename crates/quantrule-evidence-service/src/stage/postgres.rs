@@ -54,7 +54,7 @@ type StageRow = (
     i64,
 );
 
-fn digest(value: &str, what: &str) -> Result<Digest, StageStoreError> {
+pub(super) fn digest(value: &str, what: &str) -> Result<Digest, StageStoreError> {
     Digest::parse(value)
         .map_err(|error| StageStoreError(format!("a stored stage {what} is malformed: {error}")))
 }
@@ -698,22 +698,39 @@ impl StageStore for PgStageStore {
     ) -> BoxFuture<Result<StageDeleteOutcome, StageStoreError>> {
         let pool = self.pool.clone();
         Box::pin(async move {
-            let exists: bool = sqlx::query_scalar(
-                "SELECT EXISTS(
-                     SELECT 1 FROM stage.submissions
-                      WHERE profile_id = $1 AND stage_run_id = $2
-                 )",
+            // Lock the stage row for the whole check-and-delete. A concurrent
+            // citation insert locks the same row in `pg_add_artifact_reference`,
+            // so the two transactions order: either the citation is visible to
+            // the check or the insert sees the stage is gone.
+            let mut transaction = pool
+                .begin()
+                .await
+                .map_err(|error| StageStoreError(error.to_string()))?;
+            let locked: Option<(String,)> = sqlx::query_as(
+                "SELECT r.stage_run_id
+                   FROM stage.runs r
+                   JOIN stage.submissions s ON s.stage_run_id = r.stage_run_id
+                  WHERE s.profile_id = $1 AND r.stage_run_id = $2
+                  FOR UPDATE OF r",
             )
             .bind(profile.as_str())
             .bind(&stage_run_id)
-            .fetch_one(&pool)
+            .fetch_optional(&mut *transaction)
             .await
             .map_err(|error| StageStoreError(error.to_string()))?;
-            if !exists {
+            if locked.is_none() {
+                transaction
+                    .rollback()
+                    .await
+                    .map_err(|error| StageStoreError(error.to_string()))?;
                 return Ok(StageDeleteOutcome::Missing);
             }
             let Some(record) = load_stage(&pool, Some(profile.as_str()), &stage_run_id).await?
             else {
+                transaction
+                    .rollback()
+                    .await
+                    .map_err(|error| StageStoreError(error.to_string()))?;
                 return Ok(StageDeleteOutcome::Missing);
             };
             if let Some(artifact) = record.artifact.as_ref() {
@@ -728,6 +745,10 @@ impl StageStore for PgStageStore {
                 .await
                 .map_err(|error| StageStoreError(error.to_string()))?;
                 if cited {
+                    transaction
+                        .rollback()
+                        .await
+                        .map_err(|error| StageStoreError(error.to_string()))?;
                     return Ok(StageDeleteOutcome::Protected);
                 }
             }
@@ -749,11 +770,8 @@ impl StageStore for PgStageStore {
             .map_err(|error| StageStoreError(error.to_string()))?;
             let data_version = record.provenance.data_version.clone();
             let reference_id = format!("stage:{stage_run_id}");
-            let object_keys = super::objects::stage_object_keys(&stage_run_id, &hashes);
-            let mut transaction = pool
-                .begin()
-                .await
-                .map_err(|error| StageStoreError(error.to_string()))?;
+            let object_keys =
+                super::objects::stage_object_keys(&record.stage_run_id, record.lease_term, &hashes);
             sqlx::query("DELETE FROM stage.runs WHERE stage_run_id = $1")
                 .bind(&stage_run_id)
                 .execute(&mut *transaction)
@@ -812,6 +830,7 @@ impl StageStore for PgStageStore {
                 })
                 .collect::<Result<Vec<_>, StageStoreError>>()?;
             Ok(StageDeleteOutcome::Deleted(StageDeletion {
+                lease_term: record.lease_term,
                 stage_run_id: record.stage_run_id,
                 artifact_hashes,
                 releases,
@@ -820,117 +839,7 @@ impl StageStore for PgStageStore {
     }
 
     fn purge_expired(&self, cutoff: &str) -> BoxFuture<Result<StageExpiry, StageStoreError>> {
-        let pool = self.pool.clone();
-        let cutoff = cutoff.to_owned();
-        Box::pin(async move {
-            let mut transaction = pool
-                .begin()
-                .await
-                .map_err(|error| StageStoreError(error.to_string()))?;
-            let rows: Vec<(String, String, String)> = sqlx::query_as(
-                "SELECT r.stage_run_id, s.profile_id, r.data_version
-                   FROM stage.runs r
-                   JOIN stage.submissions s ON s.stage_run_id = r.stage_run_id
-                  WHERE r.submitted_at < $1::timestamptz
-                    AND (r.artifact_id IS NULL OR NOT EXISTS (
-                        SELECT 1 FROM stage.artifact_references ref
-                         WHERE ref.artifact_id = r.artifact_id
-                    ))
-                  ORDER BY r.stage_run_id, s.profile_id",
-            )
-            .bind(&cutoff)
-            .fetch_all(&mut *transaction)
-            .await
-            .map_err(|error| StageStoreError(error.to_string()))?;
-            let mut ids: Vec<String> = Vec::new();
-            let mut releases = Vec::with_capacity(rows.len());
-            for (stage_run_id, profile, data_version) in &rows {
-                ids.push(stage_run_id.clone());
-                releases.push(DatasetReferenceRelease {
-                    profile: ProfileId::parse(profile).map_err(|error| {
-                        StageStoreError(format!("a stored stage profile is malformed: {error}"))
-                    })?,
-                    data_version: Digest::parse(data_version).map_err(|error| {
-                        StageStoreError(format!(
-                            "a stored stage data version is malformed: {error}"
-                        ))
-                    })?,
-                    reference_id: format!("stage:{stage_run_id}"),
-                    kind: DatasetReferenceKind::Stage,
-                });
-            }
-            ids.sort();
-            ids.dedup();
-            let hashes: Vec<String> = sqlx::query_scalar(
-                "SELECT DISTINCT a.sha256 FROM stage.artifacts a
-                   JOIN stage.runs r ON r.stage_run_id = a.stage_run_id
-                  WHERE r.submitted_at < $1::timestamptz
-                    AND (r.artifact_id IS NULL OR NOT EXISTS (
-                        SELECT 1 FROM stage.artifact_references ref
-                         WHERE ref.artifact_id = r.artifact_id
-                    ))
-                  ORDER BY a.sha256",
-            )
-            .bind(&cutoff)
-            .fetch_all(&mut *transaction)
-            .await
-            .map_err(|error| StageStoreError(error.to_string()))?;
-            for release in &releases {
-                sqlx::query(
-                    "INSERT INTO runs.dataset_reference_releases
-                         (profile_id, data_version, reference_id, kind)
-                     VALUES ($1, $2, $3, 'stage')
-                     ON CONFLICT (profile_id, data_version, reference_id) DO NOTHING",
-                )
-                .bind(release.profile.as_str())
-                .bind(release.data_version.to_string())
-                .bind(&release.reference_id)
-                .execute(&mut *transaction)
-                .await
-                .map_err(|error| StageStoreError(error.to_string()))?;
-            }
-            sqlx::query(
-                "DELETE FROM stage.runs r
-                  WHERE r.submitted_at < $1::timestamptz
-                    AND (r.artifact_id IS NULL OR NOT EXISTS (
-                        SELECT 1 FROM stage.artifact_references ref
-                         WHERE ref.artifact_id = r.artifact_id
-                    ))",
-            )
-            .bind(&cutoff)
-            .execute(&mut *transaction)
-            .await
-            .map_err(|error| StageStoreError(error.to_string()))?;
-            transaction
-                .commit()
-                .await
-                .map_err(|error| StageStoreError(error.to_string()))?;
-            let stage_run_ids = ids
-                .into_iter()
-                .map(|id| {
-                    Digest::parse(&id)
-                        .map(quantrule_api::StageRunId)
-                        .map_err(|error| {
-                            StageStoreError(format!("a stored stage id is malformed: {error}"))
-                        })
-                })
-                .collect::<Result<Vec<_>, _>>()?;
-            let artifact_hashes = hashes
-                .into_iter()
-                .map(|hash| {
-                    Digest::parse(&hash).map_err(|error| {
-                        StageStoreError(format!(
-                            "a stored stage artifact hash is malformed: {error}"
-                        ))
-                    })
-                })
-                .collect::<Result<Vec<_>, _>>()?;
-            Ok(StageExpiry {
-                stage_run_ids,
-                artifact_hashes,
-                releases,
-            })
-        })
+        self.pg_purge_expired(cutoff.to_owned())
     }
 
     fn artifact_referenced(&self, sha256: Digest) -> BoxFuture<Result<bool, StageStoreError>> {

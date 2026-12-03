@@ -1,6 +1,9 @@
 # Execution Plan — 2026-11-29 Whole-Project Audit Remediation
 
-- Status: **In Progress**
+- Status: **Superseded**
+- Superseded: 2026-12-03 (UTC); the v1.8.0 release published the fixes, but the
+  plan's V rows remain implementer self-checks and are not independently
+  verified. Remaining closure is tracked by the 2026-12-03 audit remediation.
 - Proposed: 2026-11-29 (UTC)
 - Approved: 2026-11-29 (UTC); human approval of this plan
 - In Progress: 2026-11-29 (UTC); P1.1 fixed by #1274 and merged as `560d0827`;

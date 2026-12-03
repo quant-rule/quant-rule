@@ -76,6 +76,12 @@
           "name": "object-indexes",
           "file": "crates/quantrule-data-service/migrations/0009_object_indexes.sql",
           "checksum": "ef04f69c064a8e52"
+        },
+        {
+          "version": 10,
+          "name": "dataset-object-deletions",
+          "file": "crates/quantrule-data-service/migrations/0010_dataset_object_deletions.sql",
+          "checksum": "14fe8de0f9e32631"
         }
       ]
     },
@@ -211,6 +217,12 @@
           "name": "run_annotations",
           "file": "crates/quantrule-evidence-service/migrations/0028_run_annotations.sql",
           "checksum": "4a75e16049dc5b6c"
+        },
+        {
+          "version": 29,
+          "name": "artifact_reference_releases",
+          "file": "crates/quantrule-evidence-service/migrations/0029_artifact_reference_releases.sql",
+          "checksum": "98f64155e3a19994"
         }
       ]
     },

@@ -21,6 +21,32 @@ impl PgStageStore {
     ) -> BoxFuture<Result<u64, StageStoreError>> {
         let pool = self.pool.clone();
         Box::pin(async move {
+            let mut transaction = pool
+                .begin()
+                .await
+                .map_err(|error| StageStoreError(error.to_string()))?;
+            // Lock the stage row while the citation is inserted. A delete/TTL
+            // waits on the same row, so either the citation exists before the
+            // delete checks it or the insert sees that the stage is gone.
+            let exists: Option<(String,)> = sqlx::query_as(
+                "SELECT r.artifact_id
+                   FROM stage.runs r
+                   JOIN stage.submissions s ON s.stage_run_id = r.stage_run_id
+                  WHERE s.profile_id = $1 AND r.artifact_id = $2
+                  FOR UPDATE OF r",
+            )
+            .bind(profile.as_str())
+            .bind(artifact_id.to_string())
+            .fetch_optional(&mut *transaction)
+            .await
+            .map_err(|error| StageStoreError(error.to_string()))?;
+            if exists.is_none() {
+                transaction
+                    .rollback()
+                    .await
+                    .map_err(|error| StageStoreError(error.to_string()))?;
+                return Ok(0);
+            }
             sqlx::query(
                 "INSERT INTO stage.artifact_references
                      (profile_id, artifact_id, reference_id, kind)
@@ -31,7 +57,7 @@ impl PgStageStore {
             .bind(artifact_id.to_string())
             .bind(reference_id)
             .bind(kind.as_str())
-            .execute(&pool)
+            .execute(&mut *transaction)
             .await
             .map_err(|error| StageStoreError(error.to_string()))?;
             let count: i64 = sqlx::query_scalar(
@@ -40,9 +66,13 @@ impl PgStageStore {
             )
             .bind(profile.as_str())
             .bind(artifact_id.to_string())
-            .fetch_one(&pool)
+            .fetch_one(&mut *transaction)
             .await
             .map_err(|error| StageStoreError(error.to_string()))?;
+            transaction
+                .commit()
+                .await
+                .map_err(|error| StageStoreError(error.to_string()))?;
             Ok(u64::try_from(count).unwrap_or(u64::MAX))
         })
     }

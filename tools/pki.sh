@@ -154,7 +154,7 @@ chmod 644 "$out/postgres/ca.crt"
 # alias so the server and peer leaves verify on every host.
 leaf etcd "$out/etcd/server.key" "$out/etcd/server.crt" "serverAuth,clientAuth"
 leaf etcd "$out/etcd/peer.key" "$out/etcd/peer.crt" "serverAuth,clientAuth"
-leaf etcd-client "$out/etcd/client.key" "$out/etcd/client.crt" "serverAuth,clientAuth"
+leaf etcd-client "$out/etcd/client.key" "$out/etcd/client.crt" "clientAuth"
 cp "$out/ca.crt" "$out/etcd/ca.crt"
 chmod 644 "$out/etcd/ca.crt"
 

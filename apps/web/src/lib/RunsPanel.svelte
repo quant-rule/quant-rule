@@ -7,6 +7,8 @@
   import { VIEWS } from "./generated/contract";
   import OptionsBar from "./OptionsBar.svelte";
   import type { FormValues } from "./optionForm";
+  import { profiles } from "./profiles.svelte";
+  import { scopeRevision } from "./profileScope.svelte";
   import RecordTable from "./RecordTable.svelte";
   import type { Formatters, Labels } from "./recordView";
   import RunDetailView from "./RunDetail.svelte";
@@ -61,6 +63,9 @@
   let bulkNote = $state<string | null>(null);
   let baselineId = $state("");
   let comparison = $state<RunComparison | null>(null);
+  let seenProfile = $state<string | null>(profiles().active);
+  let seenRevision = $state(scopeRevision());
+  let scopeGeneration = 0;
   const sortedRows = $derived(
     compareRows(view.items, sort, (row, field) =>
       getPath(row as RunRow, field),
@@ -71,6 +76,29 @@
   const pageCount = $derived(
     sortedRows.length === 0 ? 0 : Math.floor((sortedRows.length - 1) / pageSize) + 1,
   );
+
+  // A bulk action holds ids that belong to the profile it started in; ending
+  // the scope drops them before the next archive call can post A under B.
+  $effect(() => {
+    const profile = profiles().active;
+    const revision = scopeRevision();
+    if (profile === seenProfile && revision === seenRevision) {
+      return;
+    }
+    seenProfile = profile;
+    seenRevision = revision;
+    scopeGeneration += 1;
+    selected = new Set();
+    baselineId = "";
+    comparison = null;
+    bulkBusy = false;
+    bulkError = null;
+    bulkNote = null;
+    cancelling = null;
+    filters = { limit: String(initial.pageSize) };
+    pageSize = initial.pageSize;
+    offset = 0;
+  });
 
   const tableLabels: Labels = {
     run_id: "Run",
@@ -151,7 +179,9 @@
   }
 
   async function archiveSelected(): Promise<void> {
-    if (selected.size === 0) {
+    const at = scopeGeneration;
+    const ids = [...selected];
+    if (ids.length === 0) {
       bulkError = "Select at least one run.";
       return;
     }
@@ -159,20 +189,31 @@
     bulkError = null;
     bulkNote = null;
     try {
-      for (const runId of selected) {
+      for (const runId of ids) {
+        if (at !== scopeGeneration) {
+          return;
+        }
         await archive("run", runId);
       }
-      bulkNote = `Archived ${selected.size} run${selected.size === 1 ? "" : "s"}.`;
+      if (at !== scopeGeneration) {
+        return;
+      }
+      bulkNote = `Archived ${ids.length} run${ids.length === 1 ? "" : "s"}.`;
       selected = new Set();
       await load();
     } catch (error) {
-      bulkError = error instanceof Error ? error.message : String(error);
+      if (at === scopeGeneration) {
+        bulkError = error instanceof Error ? error.message : String(error);
+      }
     } finally {
-      bulkBusy = false;
+      if (at === scopeGeneration) {
+        bulkBusy = false;
+      }
     }
   }
 
   async function compareSelected(): Promise<void> {
+    const at = scopeGeneration;
     const ids = [...selected];
     if (ids.length !== 2) {
       bulkError = "Select exactly two runs to compare.";
@@ -183,12 +224,20 @@
     bulkNote = null;
     try {
       const baseline = baselineId.trim() === "" ? ids[1]! : baselineId.trim();
-      comparison = await compareRun(ids[0]!, baseline);
+      const next = await compareRun(ids[0]!, baseline);
+      if (at !== scopeGeneration) {
+        return;
+      }
+      comparison = next;
     } catch (error) {
-      comparison = null;
-      bulkError = error instanceof Error ? error.message : String(error);
+      if (at === scopeGeneration) {
+        comparison = null;
+        bulkError = error instanceof Error ? error.message : String(error);
+      }
     } finally {
-      bulkBusy = false;
+      if (at === scopeGeneration) {
+        bulkBusy = false;
+      }
     }
   }
 

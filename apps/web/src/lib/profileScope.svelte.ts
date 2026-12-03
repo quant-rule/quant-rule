@@ -10,8 +10,9 @@
  * decides when a scope ends.
  *
  * Panel-local selections (an open run, an open simulation, an inspection
- * result) are cleared by the panel that owns them when the active profile
- * changes.
+ * result) are cleared by the panel that owns them when `scopeRevision`
+ * changes; the revision also changes when the gateway is lost, so a panel
+ * clears even though the active profile id did not move.
  */
 
 import { load as loadConfigs, reset as resetConfigs } from "./configs.svelte";
@@ -24,8 +25,17 @@ import { load as loadSignals, reset as resetSignals } from "./signals.svelte";
 import { load as loadSimulations, reset as resetSimulations } from "./simulation.svelte";
 import { load as loadStages, reset as resetStages } from "./stages.svelte";
 
+/** A counter that changes whenever the active profile scope ends. */
+let revision = $state(0);
+
+/** The current scope revision; panel-local state compares against it. */
+export function scopeRevision(): number {
+  return revision;
+}
+
 /** Drop every profile-scoped row. */
 export function clearProfileScope(): void {
+  revision += 1;
   resetDatasets();
   resetConfigs();
   resetRuns();

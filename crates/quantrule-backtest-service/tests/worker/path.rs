@@ -472,9 +472,15 @@ async fn every_artifact_names_the_catalog_config_and_both_data_versions() {
         .expect("get")
         .expect("record");
     let expected = fixture.config_hash.to_string();
+    let expected_model = fixture
+        .config
+        .model_input_hash()
+        .expect("the model input")
+        .to_string();
     for name in [
         "provenance.json",
         "manifest.json",
+        "model/provenance.json",
         "strategy/provenance.json",
         "execution/provenance.json",
         "portfolio/provenance.json",
@@ -493,8 +499,14 @@ async fn every_artifact_names_the_catalog_config_and_both_data_versions() {
         if name == "strategy/provenance.json" {
             assert_eq!(
                 value["source_artifacts"][0]["config_id"].as_str(),
-                Some(expected.as_str()),
+                Some(expected_model.as_str()),
                 "the strategy names another model config"
+            );
+        } else if name == "model/provenance.json" {
+            assert_eq!(
+                value["config_hash"].as_str(),
+                Some(expected_model.as_str()),
+                "the model provenance names another model input"
             );
         } else {
             let config_id = value
@@ -504,13 +516,15 @@ async fn every_artifact_names_the_catalog_config_and_both_data_versions() {
                 .expect("config identity");
             assert_eq!(config_id, expected, "{name} names another config");
         }
-        assert_eq!(
-            value
-                .get("data_version_digest")
-                .and_then(serde_json::Value::as_str),
-            Some(fixture.data_version.to_string().as_str()),
-            "{name} has no candle digest"
-        );
+        if name != "model/provenance.json" {
+            assert_eq!(
+                value
+                    .get("data_version_digest")
+                    .and_then(serde_json::Value::as_str),
+                Some(fixture.data_version.to_string().as_str()),
+                "{name} has no candle digest"
+            );
+        }
     }
 }
 

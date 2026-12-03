@@ -24,6 +24,44 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- Stage delete and citation insert now serialize on the stage row, so a citation that commits first protects the stage and an insert that follows a delete sees the stage is gone. The Postgres interleaving test covers both orders.
+
+- A coupled strategy decision keeps the original condition bar in `condition_bar_index`/`condition_open_time` while `bar_index` remains the execution bar, so a latched exit is traceable and the portfolio stage still accepts the decisions bundle.
+
+- The session registry formulas use `session_age==0` for the contiguous boundary, with a two-day UTC fixture. The verification matrix names the real gap-fade row test, and the Postgres tier runs the retention and citation suites with one test thread.
+
+- The audit and end-to-end workflow canonical-digest lists include every `metrics.json`.
+
+- The audit state machine is one contract: a draft audit may publish `Open` findings, `audit-backlog` ignores them until the document is published, and a release note dated 2026-12-03 or later requires every Critical/Major finding to be `Verified` or a dated human `Won't fix`. `Fixed` no longer passes `release-audit`; the v1.8.0 note carries a dated correction withdrawing its closure claim, the 2026-11-29 plan is `Superseded`, and the 2026-11-29 refactor findings 04/05/07 are `Refactored` until the verifier passes.
+
+- `AGENTS.md` names the v3 `research.improvement_runs` record as the improvement-run format and defines `data_version` as the data service's catalog digest, with the config's caller-set string named as a source/coverage label.
+
+- The architecture records agree on five test tiers; the new ADR supersedes ADR-13. The client-conformance page names all 107 views, the broken registry anchor is fixed, the links checker validates local fragments, and the Backtest Workflow canonical digest includes every `metrics.json`.
+
+- The etcd client leaf is client-auth only, and the release supply-chain boundary is the released `v1.6.0` tag rather than the unreleased `v1.5.10` label. The change-scope table says the local `full` gate runs the workspace gate and the browser suite runs separately.
+
+- Coupled strategy provenance names the model input identity, matching the model bundle's `config_hash`, so a verifier can tie the decisions to the model artifact.
+
+- Browser reads and panel-local selections share one profile-scope revision: a late response from the previous profile or stage cannot repopulate the active view, and a bulk archive stops before posting the previous profile's run ids.
+
+- `run trades --limit` accepts the contract's 1000-row maximum instead of the 200-row table limit.
+
+- Model event predicates match the registry: compression uses the published context code, VWAP breaks require both closes beyond the band, gap continuation and fade follow the body, profile concentration requires a strict crossing, contiguous sessions publish their boundary, structure breaks use the current pivot, missing panel pivots break the comparison, and the effective v4 config is replayable.
+
+- A strategy exit that arrives before `min_holding_bars` is latched and executed at the first eligible bar instead of being forgotten. `per_trade_risk` sizes ATR stops with slippage, fees, and commission, and an absolute price stop is rejected while the cap is enabled.
+
+- The 15-minute transfer deadline is selected after normalizing the documented `/api/v1` base, and the internal client keeps the 8 MiB typed JSON cap separate from a 64 MiB raw signal and pack body cap.
+
+- The timeframe ladder cache is derivation-versioned and hash-verified. Dataset erase removes and tombstones every derived ladder key, and a ladder read that started before the erase cannot write the cache back.
+
+- Config upload rejects a pack cited under the wrong kind, a rejected ladder row no longer mutates its summary, and upload spool or ingest I/O failures return `500 internal`.
+
+- Stage manifests are scoped to the attempt's lease term, with the legacy shared key kept as a read-only fallback. A stale attempt can no longer overwrite or remove the live attempt's manifest, and stage erase and TTL name every attempt key.
+
+- Stage artifact citations now verify the stage exists under a row lock, and run erasure writes durable stage/signal citation-release tombstones that the reconciler retries. A deleted stage cannot be cited, and a failed signal release cannot leave a citation blocking retention forever.
+
+- The deferred object-deletion sweep rechecks the live stage/run owner before deleting a content-addressed key, and stage TTL writes a durable object-deletion event. A shared stage blob, a resubmitted run, or a failed TTL object delete no longer loses bytes or leaves an unrecoverable orphan.
+
 - The v3 lab's RabbitMQ host config is copied to the Compose source path, HAProxy uses valid 3.2 check/default-server syntax, resolves stateful backends through Docker DNS, and Patroni receives etcd hosts without a duplicated scheme. Patroni data lives under `/var/lib/postgresql/data/pgdata`, and the migration job starts psql through the `postgres` host with a mode-600 pgpass file. The keepalived config is copied by the stateful manifest at mode 600, and `object-bootstrap` creates the application user before attaching its policy. The bootstrap accepts Docker 27's empty encrypted-overlay value, counts node labels through `docker node inspect`, and accepts the tag-only image row that Docker 27 prints. `tools/verify.sh` sends the bearer token on the raw config upload. The ingress retries a transient 5xx during a forced drain (`retry` middleware, `status: 500-599`). The evidence owner's default privileges now cover sequences and functions, so a fresh install's outbox sequence is usable by the application role. The disposable DinD lab has an explicit permission-relax mode; production file modes are unchanged.
 
 ## [1.8.0] - 2026-12-02

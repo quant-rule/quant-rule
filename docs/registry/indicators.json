@@ -2185,7 +2185,7 @@
         "edge_cases"
       ],
       "status": "active",
-      "formula": "the context coiling code (range <= coiling_atr*ATR) holds for N consecutive bars"
+      "formula": "the previous N bars carry context_code=2 (coiling: ATR14 < SMA20(ATR14) and RVOL20 < 1); the event publishes at the last coiling bar"
     },
     {
       "id": "signal.compression_range_onset",
@@ -2257,7 +2257,7 @@
       "indicator": "vwap",
       "role": "context",
       "claim": "A close that clears the VWAP by the break distance marks a break of the volume-weighted price.",
-      "formula": "(C - VWAP)*sign(C[t-1]-VWAP[t-1]) >= 0.2*ATR",
+      "formula": "sign(C - VWAP) == sign(C[t-1] - VWAP[t-1]) != 0 and abs(C - VWAP) >= 0.2*ATR and abs(C[t-1] - VWAP[t-1]) >= 0.2*ATR",
       "parameters": [],
       "tests": [
         "event",
@@ -3967,7 +3967,7 @@
       "indicator": "gap",
       "role": "context",
       "claim": "A gap in the close direction marks gap continuation.",
-      "formula": "gap>=0.5ATR and C>O",
+      "formula": "(gap >= 0.5*ATR and C > O) or (gap <= -0.5*ATR and C < O)",
       "parameters": [],
       "tests": [
         "event",
@@ -3985,7 +3985,7 @@
       "indicator": "gap",
       "role": "context",
       "claim": "A gap against the close direction marks a faded gap.",
-      "formula": "gap<=-0.5ATR and C<O",
+      "formula": "(gap >= 0.5*ATR and C < O) or (gap <= -0.5*ATR and C > O)",
       "parameters": [],
       "tests": [
         "event",
@@ -4221,7 +4221,7 @@
       "indicator": "session",
       "role": "context",
       "claim": "The first bar of a session marks the session open.",
-      "formula": "session_code[t]==1 and session_code[t-1]!=1",
+      "formula": "session_code[t]==1 and session_age[t]==0",
       "parameters": [],
       "tests": [
         "event",
@@ -4239,7 +4239,7 @@
       "indicator": "session",
       "role": "context",
       "claim": "The last bar of a session is known only on the next bar.",
-      "formula": "session_code[t]==0 and session_code[t-1]==1; occurred t-1, available t",
+      "formula": "session_code[t-1]==1 and (session_code[t]==0 or session_age[t]==0); occurred t-1, available t",
       "parameters": [],
       "tests": [
         "event",

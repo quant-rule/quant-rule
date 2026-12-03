@@ -4,6 +4,7 @@
 //! as the run store; the parent keeps the state and the lifecycle rules.
 
 use super::*;
+use crate::releases::CitationRelease;
 impl RunOutbox for MemoryRuns {
     fn wanted_notifications(&self) -> BoxFuture<Result<Vec<RunNotification>, OutboxError>> {
         let inner = Arc::clone(&self.inner);
@@ -221,5 +222,23 @@ impl ReferenceReleaseLog for MemoryRuns {
             }
             Ok(())
         })
+    }
+
+    fn record_citation(&self, release: CitationRelease) -> BoxFuture<Result<(), ReleaseLogError>> {
+        let _ = release;
+        Box::pin(async { Ok(()) })
+    }
+
+    fn pending_citations(&self) -> BoxFuture<Result<Vec<CitationRelease>, ReleaseLogError>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+
+    fn recorded_citation(
+        &self,
+        release: &CitationRelease,
+        error: Option<&str>,
+    ) -> BoxFuture<Result<(), ReleaseLogError>> {
+        let _ = (release, error);
+        Box::pin(async { Ok(()) })
     }
 }

@@ -34,13 +34,15 @@ Every intermediate and final object is stored under the SHA-256 of its bytes.
 | Object | Key |
 |---|---|
 | Candle series | `datasets/{data_version-hex}` |
-| Timeframe ladder | `ladder/{data_version-hex}/full/{timeframe}` |
+| Timeframe ladder cache | `ladder/v1/{data_version-hex}/full/{timeframe}/{manifest.json,ladder.csv}` |
 | Model output | `model/{data_version}/{config_hash}/{model_version}/{ladder}.json` |
 | Artifact blobs | `artifacts/{sha256}` |
 | Run manifest | `runs/{run_id}/manifest.json` |
 
 A repeated computation produces the same key. This is what makes retries safe:
-redelivery recomputes and lands on the same bytes.
+redelivery recomputes and lands on the same bytes. The ladder cache key is fixed
+per dataset and timeframe; its manifest carries the content SHA-256, which the
+reader verifies before serving.
 
 ## 3. Ordering rules
 

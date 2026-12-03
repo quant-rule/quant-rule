@@ -5,14 +5,28 @@
 //! implementation means `backtest run` and `stage run portfolio` cannot publish
 //! different fills for the same configuration.
 
-use quantrule_backtest::intent::StopSpec;
+use quantrule_backtest::intent::{StopSpec, StrategyPosition};
 use quantrule_backtest::portfolio::SizingRejection;
-use quantrule_backtest::strategy::Decision;
+use quantrule_backtest::strategy::{Decision, Exit};
 
 /// A sized entry with the typed reason that produced no quantity.
 pub(crate) struct EntryQuantity {
     pub(crate) quantity: Option<f64>,
     pub(crate) rejection: Option<&'static str>,
+}
+
+/// The inputs to one per-trade risk cap.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct RiskSizing {
+    pub(crate) equity: f64,
+    pub(crate) close: f64,
+    pub(crate) atr: Option<f64>,
+    pub(crate) stop: StopSpec,
+    pub(crate) per_trade_risk: f64,
+    pub(crate) slippage_rate: f64,
+    pub(crate) fee_rate: f64,
+    pub(crate) commission_rate: f64,
+    pub(crate) step: f64,
 }
 
 /// Caps an entry notional at the portfolio's maximum exposure.
@@ -69,13 +83,19 @@ pub(crate) fn reserve_entry_costs(
 /// Execution still owns the fill and the notional caps.
 pub(crate) fn cap_entry_quantity(
     quantity: Result<f64, SizingRejection>,
-    equity: f64,
-    close: f64,
-    atr: Option<f64>,
-    stop: StopSpec,
-    per_trade_risk: f64,
-    step: f64,
+    sizing: RiskSizing,
 ) -> EntryQuantity {
+    let RiskSizing {
+        equity,
+        close,
+        atr,
+        stop,
+        per_trade_risk,
+        slippage_rate,
+        fee_rate,
+        commission_rate,
+        step,
+    } = sizing;
     let quantity = match quantity {
         Ok(quantity) => quantity,
         Err(rejection) => {
@@ -93,7 +113,15 @@ pub(crate) fn cap_entry_quantity(
     }
     let distance = match stop {
         StopSpec::AtrMultiple { multiple } => atr.map(|atr| multiple * atr),
-        StopSpec::Price { price } => Some((close - price).abs()),
+        // The next-open entry gap is unknown before the fill, so an absolute
+        // price stop cannot be bounded against the risk budget. Refuse it
+        // instead of claiming a cap the execution model cannot guarantee.
+        StopSpec::Price { .. } => {
+            return EntryQuantity {
+                quantity: None,
+                rejection: Some("unbounded_price_stop"),
+            };
+        }
     };
     let Some(distance) = distance.filter(|distance| distance.is_finite() && *distance > 0.0) else {
         return EntryQuantity {
@@ -101,13 +129,38 @@ pub(crate) fn cap_entry_quantity(
             rejection: None,
         };
     };
-    if !equity.is_finite() || equity <= 0.0 || !step.is_finite() || step <= 0.0 {
+    if !equity.is_finite()
+        || equity <= 0.0
+        || !close.is_finite()
+        || close <= 0.0
+        || !slippage_rate.is_finite()
+        || slippage_rate < 0.0
+        || !fee_rate.is_finite()
+        || fee_rate < 0.0
+        || !commission_rate.is_finite()
+        || commission_rate < 0.0
+        || !step.is_finite()
+        || step <= 0.0
+    {
         return EntryQuantity {
             quantity: None,
             rejection: None,
         };
     }
-    let risk_quantity = equity * per_trade_risk / distance;
+    // The ATR stop is resolved against the entry fill, so its distance is
+    // fixed. Entry and exit slippage, the execution fee on both fills, and the
+    // two operation commissions are the remaining worst-case loss.
+    let slippage = close * slippage_rate;
+    let per_unit_loss = distance + slippage + 2.0 * fee_rate * (close + distance + slippage);
+    let commission = 2.0 * commission_rate * equity;
+    let risk_budget = equity * per_trade_risk - commission;
+    if !per_unit_loss.is_finite() || per_unit_loss <= 0.0 || risk_budget <= 0.0 {
+        return EntryQuantity {
+            quantity: None,
+            rejection: Some("risk_budget_exhausted"),
+        };
+    }
+    let risk_quantity = risk_budget / per_unit_loss;
     let capped = (risk_quantity / step).floor() * step;
     if !capped.is_finite() || capped <= 0.0 {
         return EntryQuantity {
@@ -121,21 +174,99 @@ pub(crate) fn cap_entry_quantity(
     }
 }
 
-/// Delays a strategy exit until the pack's minimum holding has elapsed.
+/// Whether a strategy exit may execute at this bar.
 ///
-/// A protective stop or target is execution-owned and is not in `Decision`.
-/// This only affects the strategy's event/time exit, which is a policy decision.
-pub(crate) fn enforce_min_holding(decision: Decision, bars_held: u64, minimum: u32) -> Decision {
-    if matches!(decision, Decision::Exit(_)) && bars_held < u64::from(minimum) {
-        Decision::Hold
-    } else {
-        decision
+/// A protective stop or target is execution-owned and is never delayed. The
+/// runner latches a strategy exit that arrives early and emits it here once the
+/// minimum has elapsed; it does not discard the exit.
+pub(crate) fn minimum_holding_elapsed(bars_held: u64, minimum: u32) -> bool {
+    bars_held >= u64::from(minimum)
+}
+
+/// What the minimum-holding gate says about one bar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ExitGate<T> {
+    /// Use the strategy's observed decision.
+    Observed,
+    /// Emit this latched exit.
+    Exit(T),
+    /// Hold; a latched exit is still waiting.
+    Hold,
+}
+
+/// Apply the minimum-holding delay to one strategy exit.
+///
+/// The first early exit is retained until the position is eligible. A flat
+/// position clears the latch, so a protective stop or target ends the pending
+/// exit with the trade. The first exit wins; a later one does not replace it.
+pub(crate) fn gate_exit<T: Copy>(
+    pending: &mut Option<T>,
+    observed_exit: Option<T>,
+    position_open: bool,
+    bars_held: u64,
+    minimum: u32,
+) -> ExitGate<T> {
+    if !position_open {
+        *pending = None;
+        return ExitGate::Observed;
+    }
+    if let Some(exit) = pending.take() {
+        if minimum_holding_elapsed(bars_held, minimum) {
+            return ExitGate::Exit(exit);
+        }
+        *pending = Some(exit);
+        return ExitGate::Hold;
+    }
+    if let Some(exit) = observed_exit
+        && !minimum_holding_elapsed(bars_held, minimum)
+    {
+        *pending = Some(exit);
+        return ExitGate::Hold;
+    }
+    ExitGate::Observed
+}
+
+/// Apply the minimum-holding gate to a coupled strategy decision.
+pub(crate) fn gate_decision(
+    pending: &mut Option<Exit>,
+    observed: Decision,
+    position: StrategyPosition,
+    minimum: u32,
+) -> Decision {
+    let observed_exit = match observed {
+        Decision::Exit(exit) => Some(exit),
+        _ => None,
+    };
+    match gate_exit(
+        pending,
+        observed_exit,
+        position.is_open(),
+        position.bars_held,
+        minimum,
+    ) {
+        ExitGate::Observed => observed,
+        ExitGate::Exit(exit) => Decision::Exit(exit),
+        ExitGate::Hold => Decision::Hold,
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn risk() -> RiskSizing {
+        RiskSizing {
+            equity: 10_000.0,
+            close: 100.0,
+            atr: Some(10.0),
+            stop: StopSpec::AtrMultiple { multiple: 2.0 },
+            per_trade_risk: 0.01,
+            slippage_rate: 0.0,
+            fee_rate: 0.0,
+            commission_rate: 0.0,
+            step: 0.0001,
+        }
+    }
 
     #[test]
     fn exposure_caps_the_entry_notional() {
@@ -145,46 +276,159 @@ mod tests {
 
     #[test]
     fn a_wide_stop_reduces_the_risk_quantity() {
-        let cap = cap_entry_quantity(
-            Ok(10.0),
-            10_000.0,
-            100.0,
-            Some(10.0),
-            StopSpec::AtrMultiple { multiple: 2.0 },
-            0.01,
-            0.0001,
-        );
+        let cap = cap_entry_quantity(Ok(10.0), risk());
         assert_eq!(cap.quantity, Some(5.0));
         assert_eq!(cap.rejection, None);
     }
 
     #[test]
-    fn minimum_holding_delays_a_strategy_exit() {
-        let exit = quantrule_backtest::strategy::Exit {
+    fn minimum_holding_elapsed_is_inclusive() {
+        assert!(!minimum_holding_elapsed(1, 3));
+        assert!(minimum_holding_elapsed(3, 3));
+        assert!(minimum_holding_elapsed(0, 0));
+    }
+
+    #[test]
+    fn an_early_exit_is_latched_until_eligible() {
+        let mut pending = None;
+        assert_eq!(
+            gate_exit(&mut pending, Some(7_u8), true, 1, 3),
+            ExitGate::Hold
+        );
+        assert_eq!(pending, Some(7));
+        assert_eq!(
+            gate_exit(&mut pending, Some(9_u8), true, 2, 3),
+            ExitGate::Hold
+        );
+        assert_eq!(pending, Some(7), "a later exit replaced the first");
+        assert_eq!(gate_exit(&mut pending, None, true, 3, 3), ExitGate::Exit(7));
+        assert_eq!(pending, None);
+    }
+
+    #[test]
+    fn the_coupled_gate_latches_and_then_executes_the_exit() {
+        let exit = Exit {
             side: quantrule_backtest::side::Side::Long,
-            bar: quantrule_backtest::strategy::StrategyInput::new(300, 2, 1_700_000_600),
+            bar: quantrule_backtest::strategy::StrategyInput::new(60, 1, 1_700_000_060),
             reason: quantrule_backtest::strategy::ExitReason::EventCondition,
         };
+        let mut position = StrategyPosition::opened(quantrule_backtest::side::Side::Long, 1);
+        position.bars_held = 1;
+        let mut pending = None;
         assert_eq!(
-            enforce_min_holding(Decision::Exit(exit), 1, 3),
+            gate_decision(&mut pending, Decision::Exit(exit), position, 3),
             Decision::Hold
         );
+        assert_eq!(pending, Some(exit));
+        position.bars_held = 3;
         assert_eq!(
-            enforce_min_holding(Decision::Exit(exit), 3, 3),
+            gate_decision(&mut pending, Decision::Hold, position, 3),
             Decision::Exit(exit)
         );
+        assert_eq!(pending, None);
+    }
+
+    #[test]
+    fn a_flat_position_clears_the_latch() {
+        let mut pending = Some(7_u8);
+        assert_eq!(
+            gate_exit(&mut pending, None, false, 1, 3),
+            ExitGate::Observed
+        );
+        assert_eq!(pending, None);
+    }
+
+    #[test]
+    fn a_price_stop_is_rejected_when_the_risk_cap_is_on() {
+        let cap = cap_entry_quantity(
+            Ok(10.0),
+            RiskSizing {
+                atr: Some(1.0),
+                stop: StopSpec::Price { price: 95.0 },
+                ..risk()
+            },
+        );
+        assert_eq!(cap.quantity, None);
+        assert_eq!(cap.rejection, Some("unbounded_price_stop"));
+    }
+
+    #[test]
+    fn a_disabled_risk_cap_keeps_a_price_stop() {
+        let cap = cap_entry_quantity(
+            Ok(10.0),
+            RiskSizing {
+                atr: Some(1.0),
+                stop: StopSpec::Price { price: 95.0 },
+                per_trade_risk: 1.0,
+                ..risk()
+            },
+        );
+        assert_eq!(cap.quantity, Some(10.0));
+    }
+
+    #[test]
+    fn slippage_fees_and_commission_reduce_the_risk_quantity() {
+        let cap = cap_entry_quantity(
+            Ok(100.0),
+            RiskSizing {
+                atr: Some(1.0),
+                slippage_rate: 0.01,
+                fee_rate: 0.001,
+                commission_rate: 0.001,
+                ..risk()
+            },
+        );
+        let quantity = cap.quantity.expect("a bounded ATR stop is sized");
+        assert!(
+            quantity < 25.0,
+            "the cost-aware cap was ignored: {quantity}"
+        );
+        assert!(quantity > 20.0, "the cap was too small: {quantity}");
+    }
+
+    #[test]
+    fn the_cost_aware_quantity_stays_inside_the_risk_budget() {
+        let sizing = RiskSizing {
+            atr: Some(10.0),
+            slippage_rate: 0.01,
+            fee_rate: 0.001,
+            commission_rate: 0.001,
+            ..risk()
+        };
+        let cap = cap_entry_quantity(Ok(100.0), sizing);
+        let quantity = cap.quantity.expect("a bounded ATR stop is sized");
+        let distance = 20.0;
+        let slippage = 100.0 * 0.01;
+        let per_unit = distance + slippage + 2.0 * 0.001 * (100.0 + distance + slippage);
+        let loss = per_unit * quantity + 2.0 * 0.001 * 10_000.0;
+        assert!(
+            loss <= 10_000.0 * 0.01 + 1e-9,
+            "the sized loss {loss} exceeded the risk budget"
+        );
+    }
+
+    #[test]
+    fn a_commission_larger_than_the_risk_budget_rejects_the_entry() {
+        let cap = cap_entry_quantity(
+            Ok(10.0),
+            RiskSizing {
+                atr: Some(1.0),
+                commission_rate: 0.1,
+                ..risk()
+            },
+        );
+        assert_eq!(cap.quantity, None);
+        assert_eq!(cap.rejection, Some("risk_budget_exhausted"));
     }
 
     #[test]
     fn a_missing_stop_distance_rejects_the_entry() {
         let cap = cap_entry_quantity(
             Ok(10.0),
-            10_000.0,
-            100.0,
-            None,
-            StopSpec::AtrMultiple { multiple: 2.0 },
-            0.01,
-            0.0001,
+            RiskSizing {
+                atr: None,
+                ..risk()
+            },
         );
         assert_eq!(cap.quantity, None);
         assert_eq!(cap.rejection, None);
@@ -194,12 +438,11 @@ mod tests {
     fn a_risk_cap_below_one_step_rejects_the_entry() {
         let cap = cap_entry_quantity(
             Ok(10.0),
-            10_000.0,
-            100.0,
-            Some(1_000.0),
-            StopSpec::AtrMultiple { multiple: 2.0 },
-            0.01,
-            1.0,
+            RiskSizing {
+                atr: Some(1_000.0),
+                step: 1.0,
+                ..risk()
+            },
         );
         assert_eq!(cap.quantity, None);
         assert_eq!(cap.rejection, None);
@@ -228,12 +471,13 @@ mod tests {
         ] {
             let cap = cap_entry_quantity(
                 Err(rejection),
-                10_000.0,
-                100.0,
-                Some(1.0),
-                StopSpec::AtrMultiple { multiple: 1.0 },
-                1.0,
-                1.0,
+                RiskSizing {
+                    atr: Some(1.0),
+                    stop: StopSpec::AtrMultiple { multiple: 1.0 },
+                    per_trade_risk: 1.0,
+                    step: 1.0,
+                    ..risk()
+                },
             );
             assert_eq!(cap.quantity, None);
             assert_eq!(cap.rejection, Some(code));

@@ -27,4 +27,5 @@ workspace = true
 [dev-dependencies]
 futures-util = "0.3"
 quantrule-service-api = { path = "../quantrule-service-api" }
+tokio = { version = "1.54.1", features = ["test-util"] }
 tower = { version = "0.5.3", features = ["util"] }

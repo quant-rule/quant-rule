@@ -2,6 +2,7 @@
   import { errorText } from "./api";
   import { fetchOverview, type Overview, type OverviewRun } from "./overview";
   import { profiles } from "./profiles.svelte";
+  import { scopeRevision } from "./profileScope.svelte";
   import { navigate } from "./router.svelte";
   import { barTime, elapsed, shortId, submitted } from "./runs";
 
@@ -9,28 +10,46 @@
   let loading = $state(true);
   let error = $state<string | null>(null);
   let loadedProfile = $state<string | null>(null);
+  let seenRevision = $state(scopeRevision());
+  let readGeneration = 0;
   const active = $derived(profiles().active);
 
   $effect(() => {
     const profile = active;
-    if (profile === loadedProfile) {
+    const revision = scopeRevision();
+    const profileChanged = profile !== loadedProfile;
+    if (!profileChanged && revision === seenRevision) {
       return;
     }
     loadedProfile = profile;
+    seenRevision = revision;
+    readGeneration += 1;
     data = null;
+    error = null;
+    loading = false;
     void load();
   });
 
   async function load(): Promise<void> {
+    const at = readGeneration;
     loading = true;
     error = null;
     try {
-      data = await fetchOverview();
+      const next = await fetchOverview();
+      if (at !== readGeneration) {
+        return;
+      }
+      data = next;
     } catch (failure) {
+      if (at !== readGeneration) {
+        return;
+      }
       data = null;
       error = errorText(failure);
     } finally {
-      loading = false;
+      if (at === readGeneration) {
+        loading = false;
+      }
     }
   }
 

@@ -20,6 +20,11 @@ describe("selectionIsCurrent", () => {
     // response is dropped and no action replaces B's detail.
     expect(selectionIsCurrent(2, "run-a", 2, "run-b")).toBe(false);
   });
+
+  it("drops a stage event or explanation response for the previous stage", () => {
+    expect(selectionIsCurrent(4, "stage-a", 4, "stage-b")).toBe(false);
+    expect(selectionIsCurrent(4, "stage-a", 4, "stage-a")).toBe(true);
+  });
 });
 
 describe("createIsCurrent", () => {

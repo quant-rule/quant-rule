@@ -410,15 +410,24 @@ pub(super) fn parse_u64(value: &str, name: &str, usage: &str) -> Result<u64, Par
 }
 
 fn parse_limit(value: &str, usage: &str) -> Result<usize, ParseError> {
+    parse_limit_up_to(value, usage, 200)
+}
+
+fn parse_limit_up_to(value: &str, usage: &str, max: usize) -> Result<usize, ParseError> {
     let limit = value
         .parse::<usize>()
         .map_err(|_| ParseError::Usage(format!("--limit expects an integer\n{usage}")))?;
-    if !(1..=200).contains(&limit) {
+    if !(1..=max).contains(&limit) {
         return Err(ParseError::Usage(format!(
-            "--limit must be between 1 and 200\n{usage}"
+            "--limit must be between 1 and {max}\n{usage}"
         )));
     }
     Ok(limit)
+}
+
+/// The `run trades` contract allows more rows than the table commands.
+fn parse_trades_limit(value: &str, usage: &str) -> Result<usize, ParseError> {
+    parse_limit_up_to(value, usage, 1000)
 }
 
 /// Parse one content id before any gateway call.

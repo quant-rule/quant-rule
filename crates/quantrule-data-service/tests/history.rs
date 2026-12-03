@@ -8,7 +8,7 @@ mod common;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use common::{body_bytes, read_dataset, state_with_catalog_and_objects, upload};
+use common::{body_bytes, minutes, read_dataset, state_with_catalog_and_objects, upload};
 use quantrule_api::{
     DatasetRecord, DatasetReferenceCount, DatasetSummary, EraseDatasetResponse, PROFILE_HEADER,
 };
@@ -238,6 +238,53 @@ async fn a_bare_hex_confirmation_erases() {
             .await
             .expect("the object")
     );
+}
+
+#[tokio::test]
+async fn erase_removes_the_derived_ladder_cache() {
+    let (state, objects) = state_with_catalog_and_objects().await;
+    let response = call(
+        Arc::clone(&state),
+        Request::post("/catalog/datasets?name=ladder.csv")
+            .header(PROFILE_HEADER, "default")
+            .body(Body::from(minutes(12)))
+            .expect("the upload request"),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let record = read_dataset(&body_bytes(response).await);
+    let version = record.summary.data_version.to_string();
+    let hex = record.summary.data_version.as_hex().to_owned();
+
+    let response = call(
+        Arc::clone(&state),
+        Request::get(format!("/datasets/{version}/ladder/5m"))
+            .header(PROFILE_HEADER, "default")
+            .body(Body::empty())
+            .expect("the ladder request"),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let _ = body_bytes(response).await;
+    let manifest = format!("ladder/v1/{hex}/full/5m/manifest.json");
+    let content = format!("ladder/v1/{hex}/full/5m/ladder.csv");
+    let legacy = format!("ladder/{hex}/full/5m");
+    assert!(objects.exists(&manifest).await.expect("manifest"));
+    assert!(objects.exists(&content).await.expect("content"));
+
+    assert_eq!(
+        archive(Arc::clone(&state), "default", &version)
+            .await
+            .status(),
+        StatusCode::OK
+    );
+    let erased = erase(Arc::clone(&state), "default", &version, Some(&version)).await;
+    assert_eq!(erased.status(), StatusCode::OK);
+
+    assert!(!objects.exists(&record.object_key).await.expect("source"));
+    assert!(!objects.exists(&manifest).await.expect("manifest"));
+    assert!(!objects.exists(&content).await.expect("content"));
+    assert!(!objects.exists(&legacy).await.expect("legacy"));
 }
 
 #[tokio::test]

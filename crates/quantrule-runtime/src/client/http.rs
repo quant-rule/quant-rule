@@ -23,7 +23,14 @@ use crate::adapters::BoxFuture;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 /// The default deadline for one internal request.
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+/// The cap for one typed internal JSON envelope.
 const MAX_INTERNAL_BODY: usize = 8 * 1024 * 1024;
+/// The cap for one raw content-addressed body, such as a signal or pack.
+///
+/// The raw-byte cap is separate from the typed JSON cap: signal and pack bytes
+/// are stored objects, not request envelopes, and the documented artifact
+/// ceiling is 64 MiB.
+const MAX_INTERNAL_BYTES: usize = 64 * 1024 * 1024;
 
 /// A transport failure before a response status exists.
 type TransportFuture = BoxFuture<Result<Response<Body>, String>>;
@@ -276,6 +283,16 @@ impl HttpServiceClient {
         service: Service,
         request: ServiceRequest,
     ) -> Result<ServiceResponse, ClientError> {
+        self.send_once_limited(service, request, MAX_INTERNAL_BODY)
+            .await
+    }
+
+    async fn send_once_limited(
+        &self,
+        service: Service,
+        request: ServiceRequest,
+        limit: usize,
+    ) -> Result<ServiceResponse, ClientError> {
         let request = self.request(service, request)?;
         // The deadline covers the headers and the body. A service that sends
         // headers and then stalls must not hold a worker lease forever.
@@ -296,7 +313,7 @@ impl HttpServiceClient {
                 .get(header::ETAG)
                 .and_then(|value| value.to_str().ok())
                 .map(str::to_owned);
-            let body = Limited::new(response.into_body(), MAX_INTERNAL_BODY)
+            let body = Limited::new(response.into_body(), limit)
                 .collect()
                 .await
                 .map_err(|error| ClientError::InvalidResponse {
@@ -322,8 +339,18 @@ impl HttpServiceClient {
         service: Service,
         request: ServiceRequest,
     ) -> Result<ServiceResponse, ClientError> {
+        self.send_retryable_limited(service, request, MAX_INTERNAL_BODY)
+            .await
+    }
+
+    async fn send_retryable_limited(
+        &self,
+        service: Service,
+        request: ServiceRequest,
+        limit: usize,
+    ) -> Result<ServiceResponse, ClientError> {
         let Some(context) = self.retry.clone() else {
-            return self.send_once(service, request).await;
+            return self.send_once_limited(service, request, limit).await;
         };
         let client = self.clone();
         let attempt_request = request.clone();
@@ -335,7 +362,7 @@ impl HttpServiceClient {
             move || {
                 let client = client.clone();
                 let request = attempt_request.clone();
-                async move { client.send_once(service, request).await }
+                async move { client.send_once_limited(service, request, limit).await }
             },
         )
         .await
@@ -496,7 +523,9 @@ impl HttpServiceClient {
         if let Some(profile) = profile {
             request = request.with_header(PROFILE_HEADER, profile.as_str());
         }
-        let response = self.send_retryable(service, request).await?;
+        let response = self
+            .send_retryable_limited(service, request, MAX_INTERNAL_BYTES)
+            .await?;
         match response.status {
             200 => Ok(Some(response.body)),
             404 => Ok(None),
@@ -661,6 +690,7 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     use super::*;
+    use crate::client::DataClient;
 
     /// A transport that answers a scripted status sequence and counts calls.
     struct ScriptedTransport {
@@ -777,6 +807,76 @@ mod tests {
             } => assert!(message.starts_with("pack.not_found:"), "{message}"),
             other => panic!("unexpected error: {other:?}"),
         }
+    }
+
+    struct BigBody(usize);
+
+    impl Transport for BigBody {
+        fn send(&self, _request: Request<Body>) -> TransportFuture {
+            let size = self.0;
+            Box::pin(async move {
+                Response::builder()
+                    .status(200)
+                    .header(header::CONTENT_TYPE, "application/octet-stream")
+                    .body(Body::from(vec![b'x'; size]))
+                    .map_err(|error| error.to_string())
+            })
+        }
+    }
+
+    fn body_client(size: usize) -> HttpServiceClient {
+        HttpServiceClient::new(Service::Data, "http://data:8080")
+            .expect("client")
+            .with_transport(std::sync::Arc::new(BigBody(size)))
+    }
+
+    #[tokio::test]
+    async fn a_raw_body_above_eight_mib_is_read() {
+        let size = 8 * 1024 * 1024 + 1;
+        let client = body_client(size);
+        let body = client
+            .get_bytes(Service::Data, None, "/bytes".to_owned())
+            .await
+            .expect("the raw read")
+            .expect("a body");
+        assert_eq!(body.len(), size);
+    }
+
+    #[tokio::test]
+    async fn a_signal_above_eight_mib_resolves() {
+        let size = 8 * 1024 * 1024 + 1;
+        let client = body_client(size);
+        let body = client
+            .signal_bytes(
+                quantrule_api::ProfileId::parse("default").expect("profile"),
+                quantrule_api::Digest::sha256(b"signal"),
+            )
+            .await
+            .expect("the signal read")
+            .expect("bytes");
+        assert_eq!(body.len(), size);
+    }
+
+    #[tokio::test]
+    async fn a_raw_body_over_sixty_four_mib_is_refused() {
+        let size = 64 * 1024 * 1024 + 1;
+        let client = body_client(size);
+        let error = client
+            .get_bytes(Service::Data, None, "/bytes".to_owned())
+            .await
+            .expect_err("the raw cap");
+        assert!(matches!(error, ClientError::InvalidResponse { .. }));
+    }
+
+    #[tokio::test]
+    async fn a_typed_body_over_eight_mib_is_still_refused() {
+        let size = 8 * 1024 * 1024 + 1;
+        let client = body_client(size);
+        let error = client
+            .get_json::<serde_json::Value>(Service::Data, None, "/json".to_owned())
+            .await
+            .expect_err("the typed cap");
+        assert!(matches!(error, ClientError::InvalidResponse { .. }));
     }
 
     #[tokio::test(start_paused = true)]

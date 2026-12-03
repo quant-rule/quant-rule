@@ -12,7 +12,7 @@ use sqlx::PgPool;
 
 use crate::outbox::{EnsureOutcome, OutboxError, OutboxNotification, ReconcileMode, RunOutbox};
 use crate::postgres::PgRunStore;
-use crate::releases::{ReferenceReleaseLog, ReleaseLogError};
+use crate::releases::{CitationKind, CitationRelease, ReferenceReleaseLog, ReleaseLogError};
 use crate::runs::{DatasetReferenceRelease, NotificationKind, RunNotification};
 
 fn run_id(value: &str) -> Result<RunId, OutboxError> {
@@ -295,6 +295,89 @@ impl ReferenceReleaseLog for PgRunStore {
                     release.reference_id
                 )));
             }
+            Ok(())
+        })
+    }
+
+    fn record_citation(&self, release: CitationRelease) -> BoxFuture<Result<(), ReleaseLogError>> {
+        let pool: PgPool = self.pool.clone();
+        Box::pin(async move {
+            sqlx::query(
+                "INSERT INTO runs.artifact_reference_releases
+                     (profile_id, artifact_kind, artifact_id, reference_id)
+                 VALUES ($1, $2, $3, $4)
+                 ON CONFLICT (profile_id, artifact_kind, artifact_id, reference_id)
+                 DO UPDATE SET released_at = NULL, attempts = 0, last_error = NULL",
+            )
+            .bind(release.profile.as_str())
+            .bind(release.kind.as_str())
+            .bind(release.artifact_id.to_string())
+            .bind(&release.reference_id)
+            .execute(&pool)
+            .await
+            .map_err(|error| ReleaseLogError(error.to_string()))?;
+            Ok(())
+        })
+    }
+
+    fn pending_citations(&self) -> BoxFuture<Result<Vec<CitationRelease>, ReleaseLogError>> {
+        let pool: PgPool = self.pool.clone();
+        Box::pin(async move {
+            let rows: Vec<(String, String, String, String)> = sqlx::query_as(
+                "SELECT profile_id, artifact_kind, artifact_id, reference_id
+                   FROM runs.artifact_reference_releases
+                  WHERE released_at IS NULL
+                  ORDER BY created_at, profile_id, artifact_kind, artifact_id,
+                           reference_id",
+            )
+            .fetch_all(&pool)
+            .await
+            .map_err(|error| ReleaseLogError(error.to_string()))?;
+            rows.into_iter()
+                .map(|(profile, kind, artifact_id, reference_id)| {
+                    Ok(CitationRelease {
+                        profile: ProfileId::parse(&profile).map_err(|error| {
+                            ReleaseLogError(format!("a stored profile is malformed: {error}"))
+                        })?,
+                        kind: CitationKind::parse(&kind).ok_or_else(|| {
+                            ReleaseLogError(format!("a stored citation kind is unknown: {kind}"))
+                        })?,
+                        artifact_id: Digest::parse(&artifact_id).map_err(|error| {
+                            ReleaseLogError(format!("a stored artifact id is malformed: {error}"))
+                        })?,
+                        reference_id,
+                    })
+                })
+                .collect()
+        })
+    }
+
+    fn recorded_citation(
+        &self,
+        release: &CitationRelease,
+        error: Option<&str>,
+    ) -> BoxFuture<Result<(), ReleaseLogError>> {
+        let pool: PgPool = self.pool.clone();
+        let release = release.clone();
+        let error = error.map(str::to_owned);
+        Box::pin(async move {
+            sqlx::query(
+                "UPDATE runs.artifact_reference_releases
+                    SET attempts = attempts + 1,
+                        released_at = CASE WHEN $5 THEN now() ELSE released_at END,
+                        last_error = $6
+                  WHERE profile_id = $1 AND artifact_kind = $2
+                    AND artifact_id = $3 AND reference_id = $4",
+            )
+            .bind(release.profile.as_str())
+            .bind(release.kind.as_str())
+            .bind(release.artifact_id.to_string())
+            .bind(&release.reference_id)
+            .bind(error.is_none())
+            .bind(error.as_deref())
+            .execute(&pool)
+            .await
+            .map_err(|error| ReleaseLogError(error.to_string()))?;
             Ok(())
         })
     }

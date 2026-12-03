@@ -1,9 +1,16 @@
 //! Require the latest release note to name a verified audit status.
+//!
+//! The closure rule applies to release notes dated on or after the 2026-12-03
+//! correction. Earlier notes are historical: they are corrected by a dated
+//! addendum rather than made to claim a verification that did not happen.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::report::Diagnostic;
+
+/// The first release-note date that must satisfy the closure rule.
+const CLOSURE_BASELINE: &str = "2026-12-03";
 
 /// Check the latest `docs/releases/*/v*.md` note.
 #[must_use]
@@ -37,7 +44,11 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         )];
     }
     let mut diagnostics = Vec::new();
-    let residual = text.to_ascii_lowercase().contains("residual risk accepted");
+    let closure_required = note
+        .parent()
+        .and_then(|parent| parent.file_name())
+        .and_then(|date| date.to_str())
+        .is_some_and(|date| date >= CLOSURE_BASELINE);
     let prepared = text
         .lines()
         .find_map(|line| line.strip_prefix("- Status:").map(str::trim))
@@ -87,18 +98,18 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 ));
                 continue;
             }
-            let severe_open = scoped.iter().any(|(_, (severity, state))| {
+            let severe_unverified = scoped.iter().any(|(_, (severity, state))| {
                 (severity.eq_ignore_ascii_case("critical")
                     || severity.eq_ignore_ascii_case("major"))
-                    && is_open(state)
+                    && !is_closed(state)
             });
-            if severe_open && !residual && !prepared {
+            if closure_required && !prepared && severe_unverified {
                 diagnostics.push(Diagnostic::path(
                     "release-audit",
                     &note,
                     root,
                     format!(
-                        "{id} has a Critical/Major finding that is Open, Triaged, Planned, or In progress without a residual-risk acceptance"
+                        "{id} has a Critical/Major finding that is not Verified or a dated human Won't fix"
                     ),
                 ));
             }
@@ -107,10 +118,10 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     diagnostics
 }
 
-fn is_open(status: &str) -> bool {
+fn is_closed(status: &str) -> bool {
     matches!(
         status.to_ascii_lowercase().as_str(),
-        "open" | "triaged" | "planned" | "in progress"
+        "verified" | "won't fix" | "wont fix"
     )
 }
 
@@ -446,42 +457,100 @@ mod tests {
         fs::remove_dir_all(&root).expect("cleanup");
     }
 
-    fn audit_fixture(name: &str, severity: &str, status: &str, note: &str) -> std::path::PathBuf {
+    fn audit_fixture(
+        name: &str,
+        date: &str,
+        version: &str,
+        severity: &str,
+        status: &str,
+        note: &str,
+    ) -> std::path::PathBuf {
         let root = std::env::temp_dir().join(format!("qr-audit-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
-        fs::create_dir_all(root.join("docs/releases/2026-12-02")).expect("tree");
+        fs::create_dir_all(root.join(format!("docs/releases/{date}"))).expect("tree");
         fs::create_dir_all(root.join("docs/audits/2026-11-30")).expect("audit tree");
-        fs::write(root.join("docs/releases/2026-12-02/v1.8.0.md"), note).expect("note");
+        fs::write(
+            root.join(format!("docs/releases/{date}/{version}.md")),
+            note,
+        )
+        .expect("note");
         fs::write(
             root.join("docs/audits/2026-11-30/whole-project-audit.md"),
             format!(
-                "| ID | Severity | Area | Finding | Evidence | Impact | Options | Recommended | Verification | Status | Links |\n|---|---|---|---|---|---|---|---|---|---|---|\n| AUD-2026-11-30-01 | {severity} | area | finding | e | i | o | r | v | {status} | - |\n"
+                "# Audit\n\n- Status: Published\n\n| ID | Severity | Area | Finding | Evidence | Impact | Options | Recommended | Verification | Status | Links |\n|---|---|---|---|---|---|---|---|---|---|---|\n| AUD-2026-11-30-01 | {severity} | area | finding | e | i | o | r | v | {status} | - |\n"
             ),
         )
         .expect("audit");
         root
     }
 
+    fn policy_fixture(name: &str, severity: &str, status: &str, note: &str) -> std::path::PathBuf {
+        audit_fixture(name, "2026-12-04", "v1.9.0", severity, status, note)
+    }
+
     #[test]
-    fn a_fixed_critical_finding_is_accepted_in_a_released_note() {
-        let root = audit_fixture(
+    fn a_fixed_critical_finding_is_rejected_in_a_released_note() {
+        let root = policy_fixture(
             "fixed",
             "Critical",
             "Fixed",
-            "- Status: Released (2026-12-02)\n- Audit status: AUDIT-2026-11-30-whole-project; 43 Fixed, 0 Open.\n",
+            "- Status: Released (2026-12-04)\n- Audit status: AUDIT-2026-11-30-whole-project; 43 Fixed, 0 Open.\n",
         );
         let diagnostics = check(&root);
-        assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("not Verified")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_verified_critical_finding_passes_in_a_released_note() {
+        let root = policy_fixture(
+            "verified",
+            "Critical",
+            "Verified",
+            "- Status: Released (2026-12-04)\n- Audit status: AUDIT-2026-11-30-whole-project; 1 Verified.\n",
+        );
+        assert!(check(&root).is_empty(), "{:?}", check(&root));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_wont_fix_critical_finding_passes_in_a_released_note() {
+        let root = policy_fixture(
+            "wont-fix",
+            "Critical",
+            "Won't fix",
+            "- Status: Released (2026-12-04)\n- Audit status: AUDIT-2026-11-30-whole-project; 1 Won't fix.\n",
+        );
+        assert!(check(&root).is_empty(), "{:?}", check(&root));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_historical_release_with_a_fixed_finding_passes() {
+        let root = audit_fixture(
+            "historical-fixed",
+            "2026-12-02",
+            "v1.8.0",
+            "Critical",
+            "Fixed",
+            "- Status: Released (2026-12-02)\n- Audit status: AUDIT-2026-11-30-whole-project; 43 Fixed.\n",
+        );
+        assert!(check(&root).is_empty(), "{:?}", check(&root));
         fs::remove_dir_all(&root).expect("cleanup");
     }
 
     #[test]
     fn a_triaged_major_finding_is_rejected_in_a_released_note() {
-        let root = audit_fixture(
+        let root = policy_fixture(
             "triaged",
             "Major",
             "Triaged",
-            "- Status: Released (2026-12-02)\n- Audit status: AUDIT-2026-11-30-whole-project; 1 Triaged.\n",
+            "- Status: Released (2026-12-04)\n- Audit status: AUDIT-2026-11-30-whole-project; 1 Triaged.\n",
         );
         let diagnostics = check(&root);
         assert!(
@@ -495,7 +564,7 @@ mod tests {
 
     #[test]
     fn a_prepared_note_may_defer_a_triaged_major_finding() {
-        let root = audit_fixture(
+        let root = policy_fixture(
             "prepared",
             "Major",
             "Triaged",

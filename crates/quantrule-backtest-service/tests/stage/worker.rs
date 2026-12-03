@@ -217,7 +217,7 @@ async fn a_cancel_before_the_first_cas_write_leaves_no_manifest() {
             .objects
             .keys()
             .iter()
-            .all(|key| !key.ends_with("/manifest.json")),
+            .all(|key| !key.contains("/manifest")),
         "a cancelled stage exposed an artifact"
     );
 }
@@ -285,6 +285,54 @@ async fn a_cancel_after_the_last_check_leaves_no_manifest_and_does_not_retry() {
         "a cancelled stage exposed a manifest"
     );
     assert!(fixture.queue.keys().is_empty());
+}
+
+#[tokio::test]
+async fn a_stale_attempt_cleanup_keeps_the_live_term_manifest() {
+    let fixture = Fixture::new(b"lease-steal").await;
+    let services = crate::support::services_with_steal_on_manifest(&fixture);
+    let outcome = process_stage(
+        fixture.stage_run_id.clone(),
+        None,
+        false,
+        &services,
+        &dispatch(Arc::new(Success(output().files))),
+    )
+    .await
+    .expect("process");
+    assert_eq!(outcome, StageProcessOutcome::Skipped);
+
+    let record = fixture
+        .evidence
+        .get_stage(fixture.stage_run_id.clone())
+        .await
+        .expect("get")
+        .expect("record");
+    assert_eq!(record.lease_term, 2, "the hook did not steal the lease");
+    assert_eq!(record.state, StageState::Running);
+    assert!(
+        fixture
+            .objects
+            .exists(&StageManifest::term_key(
+                &record.stage_run_id,
+                record.lease_term
+            ))
+            .await
+            .expect("live manifest"),
+        "the stale attempt removed the live term manifest"
+    );
+    assert!(
+        !fixture
+            .objects
+            .exists(&StageManifest::term_key(&record.stage_run_id, 1))
+            .await
+            .expect("stale manifest"),
+        "the stale attempt left its own manifest"
+    );
+    assert!(
+        fixture.queue.keys().is_empty(),
+        "a stale attempt published a terminal event"
+    );
 }
 
 #[tokio::test]

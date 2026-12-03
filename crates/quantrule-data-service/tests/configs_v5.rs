@@ -338,6 +338,25 @@ async fn a_v5_upload_with_a_missing_pack_object_is_refused() {
 }
 
 #[tokio::test]
+async fn a_v5_upload_refuses_a_pack_of_the_wrong_kind() {
+    let (state, _objects, _packs) = state_with_configs_and_artifacts().await;
+    let (strategy, execution, portfolio) = frozen_packs(Arc::clone(&state)).await;
+    // Swap the strategy and portfolio ids: each reference resolves, but to a
+    // pack of the other kind. Upload must reject it before the catalog row.
+    let payload = v5_bundle(
+        &portfolio.summary.pack_id,
+        &execution.summary.pack_id,
+        &strategy.summary.pack_id,
+    );
+    let response = upload(Arc::clone(&state), &payload).await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let error: ErrorEnvelope = decode(response).await;
+    assert_eq!(error.error.code, ErrorCode::ConfigInvalid);
+    assert!(error.error.message.contains("pack"), "{error:?}");
+    assert!(uploads(Arc::clone(&state)).await.is_empty());
+}
+
+#[tokio::test]
 async fn a_v5_upload_with_a_matching_pack_hash_is_accepted() {
     let (state, _objects, _packs) = state_with_configs_and_artifacts().await;
     let (strategy, execution, portfolio) = frozen_packs(Arc::clone(&state)).await;

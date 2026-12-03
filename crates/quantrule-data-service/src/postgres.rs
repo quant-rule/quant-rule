@@ -480,14 +480,20 @@ impl crate::catalog::DatasetCatalog for PgDatasetCatalog {
             .fetch_optional(&mut *transaction)
             .await
             .map_err(|error| CatalogError::Store(error.to_string()))?;
+            let data_version = quantrule_api::Digest::parse(&row.0).map_err(|error| {
+                CatalogError::Store(format!("a stored version is malformed: {error}"))
+            })?;
+            let mut object_keys = vec![row.6.clone()];
+            object_keys.extend(crate::ladder_cache::object_keys(&data_version));
             sqlx::query(
                 "INSERT INTO catalog.retention_events
-                     (profile_id, kind, record_id, action, reason, bytes)
-                 VALUES ($1, 'dataset', $2, 'erase', 'operator.erase', $3)",
+                     (profile_id, kind, record_id, action, reason, bytes, object_keys)
+                 VALUES ($1, 'dataset', $2, 'erase', 'operator.erase', $3, $4)",
             )
             .bind(profile.as_str())
             .bind(&version)
             .bind(row.5)
+            .bind(&object_keys)
             .execute(&mut *transaction)
             .await
             .map_err(|error| CatalogError::Store(error.to_string()))?;
@@ -498,6 +504,7 @@ impl crate::catalog::DatasetCatalog for PgDatasetCatalog {
             Ok(crate::catalog::EraseOutcome {
                 record: dataset_record(row)?,
                 object_shared: shared.is_some(),
+                object_keys,
             })
         })
     }
