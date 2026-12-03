@@ -194,9 +194,9 @@ fn supply_changelog(tag: &str, date: &str) -> String {
 fn a_post_supply_chain_release_with_evidence_passes() {
     let root = fixture("supply-pass");
     write(
-        &root.join("docs/releases/2026-11-24/v1.5.10.md"),
+        &root.join("docs/releases/2026-11-24/v1.6.0.md"),
         &supply_note(
-            "v1.5.10",
+            "v1.6.0",
             "2026-11-24",
             "Released",
             "cosign sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
@@ -204,7 +204,7 @@ fn a_post_supply_chain_release_with_evidence_passes() {
     );
     write(
         &root.join("CHANGELOG.md"),
-        &supply_changelog("v1.5.10", "2026-11-24"),
+        &supply_changelog("v1.6.0", "2026-11-24"),
     );
     assert!(check(&root).is_empty(), "{:?}", check(&root));
     fs::remove_dir_all(&root).expect("cleanup");
@@ -214,12 +214,12 @@ fn a_post_supply_chain_release_with_evidence_passes() {
 fn a_supply_chain_release_may_start_pending() {
     let root = fixture("supply-pending");
     write(
-        &root.join("docs/releases/2026-11-24/v1.5.10.md"),
-        &supply_note("v1.5.10", "2026-11-24", "Prepared", "pending"),
+        &root.join("docs/releases/2026-11-24/v1.6.0.md"),
+        &supply_note("v1.6.0", "2026-11-24", "Prepared", "pending"),
     );
     write(
         &root.join("CHANGELOG.md"),
-        &supply_changelog("v1.5.10", "2026-11-24"),
+        &supply_changelog("v1.6.0", "2026-11-24"),
     );
     assert!(check(&root).is_empty(), "{:?}", check(&root));
     fs::remove_dir_all(&root).expect("cleanup");
@@ -229,12 +229,12 @@ fn a_supply_chain_release_may_start_pending() {
 fn a_pending_signature_in_a_released_note_is_reported() {
     let root = fixture("supply-pending-final");
     write(
-        &root.join("docs/releases/2026-11-24/v1.5.10.md"),
-        &supply_note("v1.5.10", "2026-11-24", "Released", "pending"),
+        &root.join("docs/releases/2026-11-24/v1.6.0.md"),
+        &supply_note("v1.6.0", "2026-11-24", "Released", "pending"),
     );
     write(
         &root.join("CHANGELOG.md"),
-        &supply_changelog("v1.5.10", "2026-11-24"),
+        &supply_changelog("v1.6.0", "2026-11-24"),
     );
     assert!(
         check(&root)
@@ -249,7 +249,7 @@ fn a_missing_supply_chain_field_is_reported() {
     for field in ["- Image signature:", "- SBOM:", "- CVE scan:"] {
         let root = fixture("supply-missing");
         let note = supply_note(
-            "v1.5.10",
+            "v1.6.0",
             "2026-11-24",
             "Released",
             "cosign sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
@@ -259,10 +259,10 @@ fn a_missing_supply_chain_field_is_reported() {
         .collect::<Vec<_>>()
         .join("\n")
             + "\n";
-        write(&root.join("docs/releases/2026-11-24/v1.5.10.md"), &note);
+        write(&root.join("docs/releases/2026-11-24/v1.6.0.md"), &note);
         write(
             &root.join("CHANGELOG.md"),
-            &supply_changelog("v1.5.10", "2026-11-24"),
+            &supply_changelog("v1.6.0", "2026-11-24"),
         );
         assert!(
             check(&root)
@@ -277,11 +277,11 @@ fn a_missing_supply_chain_field_is_reported() {
 #[test]
 fn a_malformed_supply_chain_digest_is_reported() {
     let root = fixture("supply-digest");
-    let note = supply_note("v1.5.10", "2026-11-24", "Released", "cosign sha256:abc");
-    write(&root.join("docs/releases/2026-11-24/v1.5.10.md"), &note);
+    let note = supply_note("v1.6.0", "2026-11-24", "Released", "cosign sha256:abc");
+    write(&root.join("docs/releases/2026-11-24/v1.6.0.md"), &note);
     write(
         &root.join("CHANGELOG.md"),
-        &supply_changelog("v1.5.10", "2026-11-24"),
+        &supply_changelog("v1.6.0", "2026-11-24"),
     );
     assert!(
         check(&root)

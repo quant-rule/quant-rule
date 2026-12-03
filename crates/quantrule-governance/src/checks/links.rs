@@ -1,5 +1,6 @@
 //! Check that every relative Markdown link resolves inside the repository.
 
+use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -30,7 +31,12 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             }
             let line = strip_inline_code(line);
             for target in link_targets(&line) {
-                let Some(resolved) = resolve(root, &path, target) else {
+                let resolved = if target.starts_with('#') {
+                    Some(path.clone())
+                } else {
+                    resolve(root, &path, target)
+                };
+                let Some(resolved) = resolved else {
                     continue;
                 };
                 if !resolved.exists() {
@@ -40,6 +46,33 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                         root,
                         index + 1,
                         format!("broken link {target:?} -> {}", relative(&resolved, root)),
+                    ));
+                    continue;
+                }
+                let Some(fragment) = fragment(target) else {
+                    continue;
+                };
+                if is_placeholder(fragment)
+                    || resolved
+                        .extension()
+                        .is_none_or(|extension| extension != "md")
+                {
+                    continue;
+                }
+                let Ok(text) = fs::read_to_string(&resolved) else {
+                    continue;
+                };
+                let fragment = slug(&percent_decode(fragment));
+                if !heading_slugs(&text).contains(&fragment) {
+                    diagnostics.push(Diagnostic::line(
+                        "links",
+                        &path,
+                        root,
+                        index + 1,
+                        format!(
+                            "broken fragment {target:?} -> {}",
+                            relative(&resolved, root)
+                        ),
                     ));
                 }
             }
@@ -99,6 +132,53 @@ fn link_targets(line: &str) -> Vec<&str> {
     targets
 }
 
+fn fragment(target: &str) -> Option<&str> {
+    let (_, fragment) = target.split_once('#')?;
+    let fragment = fragment.split('?').next().unwrap_or(fragment);
+    (!fragment.is_empty()).then_some(fragment)
+}
+
+fn is_placeholder(fragment: &str) -> bool {
+    fragment.contains('<') || fragment.contains('>')
+}
+
+fn heading_slugs(text: &str) -> BTreeSet<String> {
+    let mut slugs = BTreeSet::new();
+    let mut fenced = false;
+    for line in text.lines() {
+        let trimmed = line.trim_start();
+        if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+            fenced = !fenced;
+            continue;
+        }
+        if fenced {
+            continue;
+        }
+        let hashes = trimmed.chars().take_while(|ch| *ch == '#').count();
+        if !(1..=6).contains(&hashes) {
+            continue;
+        }
+        let Some(heading) = trimmed[hashes..].strip_prefix(' ') else {
+            continue;
+        };
+        slugs.insert(slug(heading));
+    }
+    slugs
+}
+
+fn slug(heading: &str) -> String {
+    let heading = heading.trim().trim_end_matches('#').trim_end();
+    let mut out = String::with_capacity(heading.len());
+    for ch in heading.chars() {
+        if ch.is_alphanumeric() || ch == ' ' || ch == '-' || ch == '_' {
+            for lower in ch.to_lowercase() {
+                out.push(lower);
+            }
+        }
+    }
+    out.replace(' ', "-")
+}
+
 fn resolve(root: &Path, source: &Path, target: &str) -> Option<PathBuf> {
     let target = target.split(['#', '?']).next().unwrap_or("");
     if target.is_empty()
@@ -156,15 +236,61 @@ fn relative(path: &Path, root: &Path) -> String {
 mod tests {
     use super::*;
 
+    fn fixture(name: &str, files: &[(&str, &str)]) -> PathBuf {
+        let root = std::env::temp_dir().join(format!(
+            "qr-links-{name}-{}-{}",
+            std::process::id(),
+            files.len()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        for (path, body) in files {
+            let full = root.join(path);
+            if let Some(parent) = full.parent() {
+                fs::create_dir_all(parent).expect("tree");
+            }
+            fs::write(full, body).expect("fixture");
+        }
+        root
+    }
+
     #[test]
     fn a_broken_relative_link_is_reported() {
-        let root = std::env::temp_dir().join(format!("qr-links-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&root);
-        fs::create_dir_all(&root).expect("tree");
-        fs::write(root.join("a.md"), "[missing](missing.md)\n").expect("fixture");
+        let root = fixture("relative", &[("a.md", "[missing](missing.md)\n")]);
         let diagnostics = check(&root);
         assert_eq!(diagnostics.len(), 1);
         assert!(diagnostics[0].message.contains("missing.md"));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_broken_fragment_is_reported() {
+        let root = fixture(
+            "fragment",
+            &[("a.md", "[bad](b.md#missing)\n"), ("b.md", "# Present\n")],
+        );
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("broken fragment")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_valid_fragment_and_a_placeholder_pass() {
+        let root = fixture(
+            "valid",
+            &[
+                (
+                    "a.md",
+                    "## Local\n\n[ok](b.md#180---2026-12-02) [same](#local) [placeholder](b.md#<version>)\n",
+                ),
+                ("b.md", "# [1.8.0] - 2026-12-02\n"),
+            ],
+        );
+        assert!(check(&root).is_empty(), "{:?}", check(&root));
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }

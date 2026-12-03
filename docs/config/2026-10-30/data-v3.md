@@ -41,7 +41,7 @@ model runs every available timeframe, subject to the model ceiling.
 | `source.kind` | Exactly `csv` |
 | `source.path` | Non-empty; resolves against the file's directory |
 | `instrument` | Non-empty source label; the retired policy universe is not an admission check |
-| `data_version` | Non-empty; caller-supplied identity |
+| `data_version` | Non-empty; caller-supplied source/coverage label, not the catalog digest |
 | `source_timeframe` | Exactly `1m` |
 | `available_timeframes` | Ascending, unique, includes `1m`; members of `1m`, `5m`, `15m`, `1h`, `4h` |
 | `from` | Inclusive UTC date or `null` |

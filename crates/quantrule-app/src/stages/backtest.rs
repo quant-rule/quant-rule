@@ -538,7 +538,7 @@ pub(super) fn run_stages(
     let strategy_meta = StrategyArtifactMeta {
         data_version: &config.data.data_version,
         data_version_digest,
-        model_config_id: &config.config_hash,
+        model_config_id: &config.model_input_hash,
         strategy_config_id,
         period_from: config.data.from.as_deref(),
         period_to: config.data.to.as_deref(),

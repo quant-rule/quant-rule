@@ -42,12 +42,14 @@ work is CPU-bound and batch, not because there are many users.
 
 ## 4. Enabling characteristic: testability
 
-Testability is the instrument that makes the other claims credible. Three tiers,
-recorded in [`ADR-13`](../adr/2026-11-14/13-three-tier-testing.md):
+Testability is the instrument that makes the other claims credible. Five tiers,
+recorded in the [five-tier ADR](../adr/2026-12-03/five-test-tiers.md):
 
 - **Fast — unit and integration** — in-process transport fake; never opens a
   socket; runs in the gate on every change.
 - **Composed** — opt-in, runs under Compose, required before a release.
+- **Multi-host** — opt-in, services on separate container addresses.
+- **HA** — opt-in, the v3 Swarm lab; the maximum is `Simulated HA`.
 - **Port parity** — golden fixtures from the retired implementation, matched to
   `1e-9`; `qr-governance check --checker port-parity` runs in the gate.
 

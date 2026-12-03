@@ -1,7 +1,8 @@
 # ADR — Three Test Tiers: Fast, Composed, and Port Parity
 
 - Date: 2026-11-14 (UTC)
-- Status: Accepted
+- Status: Superseded by [2026-12-03 five test tiers](../2026-12-03/five-test-tiers.md)
+- Superseded: 2026-12-03 (UTC); the five-tier decision names Multi-host and HA separately
 - Owner: Human
 - Claim type: ADR (Architecture Decision)
 - Related: [`07`](../2026-11-12/07-canonical-digest-and-claim-boundary.md), [`10`](../2026-11-12/10-python-boundary.md)

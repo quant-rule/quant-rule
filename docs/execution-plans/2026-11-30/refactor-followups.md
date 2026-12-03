@@ -149,7 +149,7 @@ benchmark is proposed.
 | V06 | C2 contract | Status, code, message, and header behavior unchanged | Service tests; diff review | No semantic diff | The service tests pass; the helper bodies are identical | Pass | Implementer (self-check) | 2026-11-30 | |
 | V07 | C2 gate | Full gate passes | `tools/gate.sh` | PASS | PASS, exit 0 | Pass | Implementer (self-check) | 2026-11-30 | |
 | V08 | C3 docs | `AGENTS.md` lists 19 crates | `ls crates`; `AGENTS.md` | 19 listed | 19 listed | Pass | Implementer (self-check) | 2026-11-30 | |
-| V09 | C3 records | REF-04/05/07 Verified; REF-06 `Won't refactor`; REF-08 Info closed; no `Open` | Assessment table | No `Open` | REF-04/05/07 Verified; REF-06/08 `Won't refactor`; no `Open` | Pass | Implementer (self-check) | 2026-11-30 | |
+| V09 | C3 records | REF-04/05/07 Refactored; REF-06 `Won't refactor`; REF-08 Info closed; no `Open` | Assessment table | No `Open` | REF-04/05/07 Refactored; REF-06/08 `Won't refactor`; no `Open` | Pass | Implementer (self-check) | 2026-11-30 | |
 | V10 | All tests | Test inventory unchanged | `cargo test --workspace -- --list` | 3,544 | 3,544 | Pass | Implementer (self-check) | 2026-11-30 | |
 | V11 | All output | Help and fixtures unchanged | `help` hash; fixture hash | `d9834155...`; `b246aaef...` | `d9834155...`; `b246aaef...` | Pass | Implementer (self-check) | 2026-11-30 | |
 | V12 | All deps | No dependency or lockfile change | `git diff -- Cargo.toml Cargo.lock` | Empty | Empty | Pass | Implementer (self-check) | 2026-11-30 | |

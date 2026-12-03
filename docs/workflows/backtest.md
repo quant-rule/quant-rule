@@ -110,8 +110,9 @@ before writing it. `verify` prints the canonical digest the gateway recorded; it
 does not recompute it.
 
 The canonical digest is SHA-256 over the sorted list of `(path, sha256)` for
-`results.json`, `*.csv`, and `*.ndjson`, excluding `provenance.json`, logs, and
-any file that records where or when the run happened.
+`results.json`, `*.csv`, every `metrics.json`, and `*.ndjson`, excluding
+`provenance.json`, logs, and any file that records where or when the run
+happened.
 
 ## 8. Validate
 

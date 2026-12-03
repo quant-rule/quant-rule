@@ -24,8 +24,8 @@ Audit -> Remediation Plan -> Execution -> Verification
 
 | Stage | Owner | Input | Output | Gate |
 |---|---|---|---|---|
-| 1. Audit | Audit Agent | Fixed baseline commit, contracts, tests, current behavior | `docs/audits/<YYYY-MM-DD>/<scope>-audit.md` with findings in `Open` | Read-only; no code, test, issue, or PR changes |
-| 2. Remediation Plan | Planner | Audit document and current code | Approved execution plan with finding-to-issue-to-verification traceability | Human approves the plan; no implementation before approval |
+| 1. Audit | Audit Agent | Fixed baseline commit, contracts, tests, current behavior | `docs/audits/<YYYY-MM-DD>/<scope>-audit.md` with `Status: Draft` and findings in `Open` | Read-only; no code, test, issue, or PR changes |
+| 2. Remediation Plan | Planner | Audit document and current code | Approved execution plan with finding-to-issue-to-verification traceability; the audit becomes `Status: Published` and findings move to `Triaged`/`Planned` | Human approves the plan; no implementation before approval |
 | 3. Execution | Engineering; Quant roles when behavior changes | Approved plan and fix issues | Branch, implementation, tests, PR; finding moves to `Fixed` after merge | Scope limited to the plan; no test weakening |
 | 4. Verification | Improvement Verifier | Merged fix, regression guard, validation record | Finding moves to `Verified`, or returns to remediation | Read-only; cannot verify its own audit or plan |
 
@@ -42,9 +42,10 @@ does that after the plan is approved.
 ### 2. Remediation Plan
 
 The Planner reproduces or code-reads every finding, marks stale or duplicate
-findings, finds the root cause, and compares remediation options. The result is
-one execution plan at `docs/execution-plans/<YYYY-MM-DD>/<issue>-<slug>.md` with a
-traceability table:
+findings, finds the root cause, and compares remediation options. The audit
+document moves from `Status: Draft` to `Status: Published`, and each finding
+moves from `Open` to `Triaged` or `Planned`. The result is one execution plan at
+`docs/execution-plans/<YYYY-MM-DD>/<issue>-<slug>.md` with a traceability table:
 
 ```text
 finding -> issue/sub-issue -> PR -> verification
@@ -86,7 +87,7 @@ finding alone.
 
 | Status | Meaning | Moved by |
 |---|---|---|
-| `Open` | Recorded, not yet reviewed for action | Audit Agent |
+| `Open` | Recorded in a draft audit; the gate ignores it while the document is `Status: Draft` | Audit Agent |
 | `Triaged` | Verified against the current code; severity and route agreed | Planner |
 | `Planned` | Covered by an approved execution plan and fix issue | Planner after human approval |
 | `In progress` | Implementation is underway | Execution |
@@ -98,6 +99,15 @@ finding alone.
 
 `Fixed` is not `Verified`. A merge is evidence that a change landed; it is not
 evidence that the finding is closed.
+
+The gates split the states on purpose. `audit-backlog` ignores `Open` while the
+audit document is `Status: Draft`; a published audit with an `Open`
+Critical/Major fails. It does not fail `Triaged`, `Planned`, or `In progress`,
+because those are active remediation. `release-audit` requires every
+Critical/Major on a release note dated 2026-12-03 or later to be `Verified` or a
+dated human `Won't fix`; `Fixed` fails that gate. Release notes before that date
+are historical and are corrected by a dated addendum, not by changing the
+published claim.
 
 ## Green criteria
 

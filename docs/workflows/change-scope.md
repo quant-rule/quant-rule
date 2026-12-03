@@ -25,7 +25,7 @@ gate.
 | `docs` | Documentation or metadata only | governance checker only | none |
 | `governance` | `crates/quantrule-governance/**` only (plus docs) | governance crate only | none |
 | `web` | `apps/web/**` only (plus docs) | governance checker only | full web |
-| `full` | Engine/shared, mixed code scopes, or unknown | full workspace | full web |
+| `full` | Engine/shared, mixed code scopes, or unknown | full workspace | separate CI web jobs; run the Bun suite explicitly |
 
 Mixed rules:
 
@@ -41,6 +41,7 @@ Rules are evaluated in this order; the first match wins.
 | Path | Mode | Reason |
 |---|---|---|
 | `docs/port-parity/**` | `full` | Feeds the Rust parity test |
+| `docs/registry/indicators.json` | `full` | Compiled into the Rust and browser registries |
 | `docs/**` | `docs` | Documentation |
 | Root `*.md` (`README.md`, `AGENTS.md`, `CHANGELOG.md`, …) | `docs` | Documentation |
 | `apps/web/**` | `web` | Browser client |
@@ -85,7 +86,7 @@ tools/gate.sh --explain <range>  # print mode and reasons
 | `docs` | `qr-governance check --all` |
 | `governance` | fmt; governance clippy/test/doc; `check --all` |
 | `web` | `check --all`; Bun check/test/build/e2e |
-| `full` | the current workspace gate |
+| `full` | the workspace gate; the web suite is separate (`bun run check`, `bun test`, `bun run build`, `bun run e2e`) |
 
 The checker gate always runs. It catches link, term, manual, client-doc, claim,
 and registry drift without compiling the engines.
@@ -122,6 +123,11 @@ The full gate runs for:
 A skipped job that the mode required is a gate failure. The `gate` aggregator is
 the single status to watch; if branch protection is enabled, require `gate`, not
 the individual conditional jobs.
+
+The local `full` mode runs the workspace gate. The browser suite is the separate
+CI web job and is not part of `tools/gate.sh`; run the Bun commands explicitly
+before a release. The `full` classification still requires the CI web jobs, so a
+full pull request runs both the Rust job and the browser jobs.
 
 ## 8. Related documents
 

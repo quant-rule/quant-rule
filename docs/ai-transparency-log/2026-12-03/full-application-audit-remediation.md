@@ -285,3 +285,39 @@
 - No model, strategy, execution, portfolio, or analytics behavior changed, so no
   Quant Validator record is required for P8.
 - P8 is included in the same change; no push, PR, or merge was made.
+
+
+## P9 execution note (2026-12-03)
+
+- D1 was implemented as approved with the plan: a draft audit may publish
+  `Open` findings and `audit-backlog` ignores them until the document is
+  published; `release-audit` requires a Critical/Major on a release note dated
+  2026-12-03 or later to be `Verified` or a dated human `Won't fix`. The v1.8.0
+  note is historical and carries a dated correction withdrawing its closure
+  claim. The 2026-11-29 plan is `Superseded`; refactor findings 04/05/07 are
+  `Refactored` until the Refactor Verifier passes V15.
+- `AGENTS.md` now names the v3 `research.improvement_runs` record and defines
+  `data_version` as the catalog digest, with the config's caller-set string
+  named as a source/coverage label. `docs/workflows/run-contract.md` and the
+  data contract use the same distinction.
+- The client-conformance page names 107 views and a governance check compares
+  that count to the contract. The links checker validates local fragments. The
+  registry anchor now points to section 1, the Backtest Workflow lists
+  `metrics.json`, and a manual check compares the two digest documents.
+- ADR-13 is superseded by the five-test-tier decision; `characteristics.md` and
+  the ADR index use the new decision. The supply-chain boundary is the released
+  `v1.6.0` tag, and the change-scope table says the local `full` mode runs the
+  workspace gate while the browser suite runs separately.
+- The etcd client leaf is now `clientAuth` only. A regenerated leaf under a
+  temporary directory showed `TLS Web Client Authentication`; the server and
+  peer leaves still show both usages.
+- Coupled strategy provenance records `config.model_input_hash`, and the worker
+  guard compares it with the model bundle's `config_hash`; the worker fixture
+  reads both provenance files and fails on a mismatch.
+- The isolated `tools/gate.sh` printed `gate passed: full`; 204
+  `test result:` lines reported 3,829 passed, 0 failed, and 47 ignored.
+  `qr-governance check --all` printed `governance check ok`.
+- No web code changed in P9, so the browser suite was not rerun. No model,
+  strategy, execution, portfolio, or analytics computation changed; no Quant
+  Validator record is required.
+- P9 is included in the same change; no push, PR, or merge was made.

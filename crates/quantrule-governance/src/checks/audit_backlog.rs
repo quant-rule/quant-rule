@@ -1,4 +1,8 @@
-//! Fail when an audit document leaves a Critical or Major finding Open.
+//! Fail when a published audit leaves a Critical or Major finding Open.
+//!
+//! Stage 1 publishes an audit as `Status: Draft`; its `Open` findings are the
+//! draft the Planner triages, so the gate ignores them. Once the document is
+//! published, an `Open` Critical or Major is a defect.
 
 use std::fs;
 use std::path::Path;
@@ -17,6 +21,14 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         let Ok(text) = fs::read_to_string(&path) else {
             continue;
         };
+        let draft = text.lines().any(|line| {
+            line.strip_prefix("- Status:")
+                .map(str::trim)
+                .is_some_and(|status| status.to_ascii_lowercase().starts_with("draft"))
+        });
+        if draft {
+            continue;
+        }
         for (index, line) in text.lines().enumerate() {
             let cells: Vec<_> = line
                 .trim()
@@ -64,7 +76,7 @@ mod tests {
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    fn fixture(name: &str, status: &str) -> PathBuf {
+    fn fixture(name: &str, status: &str, document_status: &str) -> PathBuf {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let root = std::env::temp_dir().join(format!(
             "qr-audit-backlog-{name}-{}-{}",
@@ -77,7 +89,7 @@ mod tests {
         fs::write(
             directory.join("sample-audit.md"),
             format!(
-                "# Sample\n\n| ID | Severity | Area | Finding | Status | Links |\n|---|---|---|---|---|---|\n| AUD-2026-01-01-01 | Major | test | finding | {status} | - |\n"
+                "# Sample\n\n- Status: {document_status}\n\n| ID | Severity | Area | Finding | Status | Links |\n|---|---|---|---|---|---|\n| AUD-2026-01-01-01 | Major | test | finding | {status} | - |\n"
             ),
         )
         .expect("audit");
@@ -85,15 +97,22 @@ mod tests {
     }
 
     #[test]
-    fn an_open_major_is_reported() {
-        let root = fixture("open", "Open");
+    fn an_open_major_in_a_published_audit_is_reported() {
+        let root = fixture("open", "Open", "Published");
         assert!(check(&root).iter().any(|d| d.message.contains("is Open")));
         fs::remove_dir_all(&root).expect("cleanup");
     }
 
     #[test]
+    fn an_open_major_in_a_draft_passes() {
+        let root = fixture("draft", "Open", "Draft");
+        assert!(check(&root).is_empty());
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
     fn a_fixed_major_passes() {
-        let root = fixture("fixed", "Fixed");
+        let root = fixture("fixed", "Fixed", "Published");
         assert!(check(&root).is_empty());
         fs::remove_dir_all(&root).expect("cleanup");
     }

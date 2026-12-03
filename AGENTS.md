@@ -365,14 +365,12 @@ does not modify code, tests, issues, or PRs. The full template is
 
 ### Improvement run record format
 
-An improvement run is one dated folder under
-`data/improvement/<YYYY-MM-DD>/<run-id>/` with `manifest.json`, `config/`,
-`artifacts/`, `results.json`, `review.md`, and `decision.md`, per
-`docs/workflows/run-contract.md`. The manifest records the hypothesis, tier,
-partition, changed/frozen split, run config, code commit, seed, green criteria,
-and holdout access before the run. `review.md` and `decision.md` record the
-comparison and the human acceptance. Pre-reset experiment records under
-`docs/experiments/` remain historical and are not imported.
+An improvement run is a v3 pre-registration in the evidence service's
+`research.improvement_runs` table, per `docs/workflows/run-contract.md`. It
+records the human-owned protocol, gateway references, the linked pipeline run,
+the canonical digest, the state, the decision, and the note. `data/improvement/`
+and `docs/improvement/` are historical v2 snapshots, not the current write
+target. Pre-reset experiment records under `docs/experiments/` remain historical.
 
 ### Commit format
 
@@ -993,11 +991,14 @@ assessment; the Audit Workflow still closes its own finding.
 ### Improvement run record
 
 1. Pre-register the hypothesis, tier, partition, changed/frozen split, config,
-   costs, green criteria, iteration cap, and stop conditions in a manifest that
-   the run store records under `data/improvement/<date>/<run-id>/`.
-2. Run the development partition, then the one-shot validation or holdout after
-   the candidate is frozen.
-3. Analyze against the accepted baseline; write `review.md` and `decision.md`.
+   costs, green criteria, iteration cap, and stop conditions with `research
+   create`; the evidence service records the v3 manifest in
+   `research.improvement_runs`.
+2. Link the pipeline run with `research submit`, then run the development
+   partition and the one-shot validation or holdout after the candidate is
+   frozen.
+3. Analyze against the accepted baseline; record the human review and decision
+   with `research decide`.
 4. Triage to program, model, strategy, execution, portfolio, analytics, data, or
    no edge.
 5. Update the index, baseline, or invalidation registry; stop or start one new
@@ -1133,7 +1134,7 @@ QuantRule is a deterministic, rule-based system. A backtest that cannot be repro
 - **Numeric stability.** The same computation must not produce a different result merely because it was split differently. Where floating-point accumulation order could matter, the order is fixed and documented.
 - **A fixed numeric contract.** The smoothing seeds, the availability delays, the clamp bounds, and the accumulation order are fixed in the model's contract document and are not re-derived at each call site. Only addition, subtraction, multiplication, division, comparison, and the absolute value appear in the signal path, together with the rounding and sign operations the contract defines, so the same input yields the same values on every conforming platform.
 - **Bounded retention.** A per-timeframe event history is kept in a bounded buffer whose size is recorded in the model contract. The window counts the model publishes are computed from the retained records, and the bound is large enough to cover every published window.
-- **Recorded provenance.** A result that is meant to be reproducible records the data version and the configuration that produced it, so a later run can be shown to have used the same inputs. The data version is the identity of the input series — its source, timeframe, and coverage — and is set by the caller, not inferred from the filesystem.
+- **Recorded provenance.** A result that is meant to be reproducible records the data version and the configuration that produced it, so a later run can be shown to have used the same inputs. The data version is the catalog identity of the input series — the SHA-256 of the normalized candle bytes, assigned by the data service. A config's `data_version` string is a caller-set source and coverage label recorded beside the catalog digest, not the identity itself.
 - **Deterministic output.** What the shell prints is part of the reproducible result. The same command, the same data version, and the same configuration produce the same output in the same order, every time, and a non-interactive invocation prints what the interactive one prints.
 - **Determinism is tested.** These are properties of the code, so they are covered by tests as described in section 4, not merely asserted here.
 

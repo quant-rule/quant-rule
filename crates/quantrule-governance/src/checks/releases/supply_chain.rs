@@ -1,4 +1,4 @@
-//! Supply-chain evidence checks for a release note at or after v1.5.10.
+//! Supply-chain evidence checks for a release note at or after v1.6.0.
 
 use std::path::Path;
 
@@ -24,7 +24,7 @@ pub(super) fn check_supply_chain(
             "releases",
             path,
             root,
-            "missing '- Image:' line for a release at or after v1.5.10",
+            "missing '- Image:' line for a release at or after v1.6.0",
         )),
         Some(value) if value == "pending" && !final_note => {}
         Some(value) if !value.contains('/') || !(value.contains(':') || value.contains('@')) => {
@@ -64,7 +64,7 @@ pub(super) fn check_supply_chain(
                 "releases",
                 path,
                 root,
-                format!("missing '{field}' line for a release at or after v1.5.10"),
+                format!("missing '{field}' line for a release at or after v1.6.0"),
             ));
             continue;
         };

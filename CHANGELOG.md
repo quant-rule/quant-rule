@@ -24,6 +24,16 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The audit state machine is one contract: a draft audit may publish `Open` findings, `audit-backlog` ignores them until the document is published, and a release note dated 2026-12-03 or later requires every Critical/Major finding to be `Verified` or a dated human `Won't fix`. `Fixed` no longer passes `release-audit`; the v1.8.0 note carries a dated correction withdrawing its closure claim, the 2026-11-29 plan is `Superseded`, and the 2026-11-29 refactor findings 04/05/07 are `Refactored` until the verifier passes.
+
+- `AGENTS.md` names the v3 `research.improvement_runs` record as the improvement-run format and defines `data_version` as the data service's catalog digest, with the config's caller-set string named as a source/coverage label.
+
+- The architecture records agree on five test tiers; the new ADR supersedes ADR-13. The client-conformance page names all 107 views, the broken registry anchor is fixed, the links checker validates local fragments, and the Backtest Workflow canonical digest includes every `metrics.json`.
+
+- The etcd client leaf is client-auth only, and the release supply-chain boundary is the released `v1.6.0` tag rather than the unreleased `v1.5.10` label. The change-scope table says the local `full` gate runs the workspace gate and the browser suite runs separately.
+
+- Coupled strategy provenance names the model input identity, matching the model bundle's `config_hash`, so a verifier can tie the decisions to the model artifact.
+
 - Browser reads and panel-local selections share one profile-scope revision: a late response from the previous profile or stage cannot repopulate the active view, and a bulk archive stops before posting the previous profile's run ids.
 
 - `run trades --limit` accepts the contract's 1000-row maximum instead of the 200-row table limit.

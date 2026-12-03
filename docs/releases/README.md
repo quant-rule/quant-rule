@@ -236,7 +236,7 @@ keeps its historical heading and states the prepared version in a tag note.
 ```
 
 The five supply-chain fields are required for every release at or after
-`v1.5.10`. `pending` is allowed only while `- Status:` is not `Released`; a
+`v1.6.0`. `pending` is allowed only while `- Status:` is not `Released`; a
 released note carries the SBOM and scan hashes. Releases at or after `v1.6.3`
 write `none (ADR-PC-001; unsigned by design)` for the image signature.
 Historical notes are unchanged; the digest is the exact manifest digest, and
