@@ -25,7 +25,7 @@
     },
     "haproxy": {
       "reference": "haproxy",
-      "digest": "sha256:8ab12982db911f3f13e53c8e4c11312f65b8367301787acbab86459cddf288ea"
+      "digest": "sha256:5133ba6a26b6369d432cfec2c328022ec4941bb3bc69eede1bd33b48a9413017"
     },
     "keepalived": {
       "reference": "osixia/keepalived",
@@ -162,10 +162,11 @@
   },
   "services": {
     "gateway": {
-      "replicas": 2,
+      "replicas": 3,
       "hosts": [
         "lab-1",
-        "lab-2"
+        "lab-2",
+        "lab-3"
       ],
       "port": 8080
     },

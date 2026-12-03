@@ -140,7 +140,7 @@ pub fn patroni_yaml(descriptor: &Descriptor, host: &str) -> Result<String, Error
     let mut etcd_hosts = Vec::new();
     for etcd_host in &descriptor.stateful.etcd.nodes {
         host_by_name(descriptor, etcd_host, "stateful.etcd.nodes")?;
-        etcd_hosts.push(Yaml::string(format!("https://etcd-{etcd_host}:2379")));
+        etcd_hosts.push(Yaml::string(format!("etcd-{etcd_host}:2379")));
     }
     let parameters = Yaml::map()
         .with("archive_command", Yaml::string(archive_command()))
@@ -208,7 +208,7 @@ pub fn patroni_yaml(descriptor: &Descriptor, host: &str) -> Result<String, Error
             "connect_address",
             Yaml::string(format!("patroni-{host}:5432")),
         )
-        .with("data_dir", Yaml::string("/var/lib/postgresql/data"))
+        .with("data_dir", Yaml::string("/var/lib/postgresql/data/pgdata"))
         .with("listen", Yaml::string("0.0.0.0:5432"))
         .with("parameters", parameters)
         .with("pg_hba", pg_hba)
@@ -236,10 +236,9 @@ pub fn patroni_yaml(descriptor: &Descriptor, host: &str) -> Result<String, Error
         .with("ttl", Yaml::number(30_u64));
     let initdb = Yaml::list([
         Yaml::string("data-checksums"),
-        Yaml::map()
-            .with("auth-host", Yaml::string("scram-sha-256"))
-            .with("auth-local", Yaml::string("peer"))
-            .with("encoding", Yaml::string("UTF8")),
+        Yaml::map().with("auth-host", Yaml::string("scram-sha-256")),
+        Yaml::map().with("auth-local", Yaml::string("peer")),
+        Yaml::map().with("encoding", Yaml::string("UTF8")),
     ]);
     let bootstrap = Yaml::map().with("dcs", dcs).with("initdb", initdb);
 
@@ -349,21 +348,24 @@ pub fn haproxy_cfg(descriptor: &Descriptor, _host: &str) -> Result<String, Error
     for member in &descriptor.stateful.postgres.nodes {
         host_by_name(descriptor, member, "stateful.postgres.nodes")?;
         servers.push_str(&format!(
-            "  server patroni-{member} patroni-{member}:5432 check port 8008\n"
+            "  server patroni-{member} patroni-{member}:5432 check port 8008 \
+             resolvers docker init-addr last,libc,none\n"
         ));
     }
     let mut queue_servers = String::new();
     for broker in &descriptor.stateful.rabbitmq.nodes {
         host_by_name(descriptor, broker, "stateful.rabbitmq.nodes")?;
         queue_servers.push_str(&format!(
-            "  server rabbitmq-{broker} rabbitmq-{broker}:5671 check\n"
+            "  server rabbitmq-{broker} rabbitmq-{broker}:5671 check \
+             resolvers docker init-addr last,libc,none\n"
         ));
     }
     let mut object_servers = String::new();
     for node in &descriptor.stateful.minio.nodes {
         host_by_name(descriptor, node, "stateful.minio.nodes")?;
         object_servers.push_str(&format!(
-            "  server minio-{node} minio-{node}:{} check\n",
+            "  server minio-{node} minio-{node}:{} check \
+             resolvers docker init-addr last,libc,none\n",
             super::minio::MINIO_PORT
         ));
     }
@@ -387,6 +389,16 @@ pub fn haproxy_cfg(descriptor: &Descriptor, _host: &str) -> Result<String, Error
          \x20 timeout check 5s\n\
          \x20 default-server inter 2s fastinter 1s downinter 2s fall 3 rise 2\n\
          \n\
+         # Stateful containers are recreated with new overlay addresses. Resolve\n\
+         # the aliases through Docker's embedded DNS so a restart does not leave\n\
+         # HAProxy dialing the previous address until the next manual restart.\n\
+         resolvers docker\n\
+         \x20 nameserver dns 127.0.0.11:53\n\
+         \x20 resolve_retries 3\n\
+         \x20 timeout resolve 2s\n\
+         \x20 timeout retry 1s\n\
+         \x20 hold valid 10s\n\
+         \n\
          frontend postgres\n\
          \x20 bind *:5432\n\
          \x20 mode tcp\n\
@@ -397,10 +409,11 @@ pub fn haproxy_cfg(descriptor: &Descriptor, _host: &str) -> Result<String, Error
          \x20 mode tcp\n\
          \x20 balance roundrobin\n\
          \x20 option httpchk GET /primary\n\
-         \x20 http-check expect status 200\n\
+         \x20 http-check connect\n\
          \x20 http-check send hdr Authorization \"Basic {REST_AUTH_PLACEHOLDER}\"\n\
+         \x20 http-check expect status 200\n\
+         \x20 default-server on-marked-down shutdown-sessions\n\
          {servers}\
-         \x20 on-marked-down shutdown-sessions\n\
          \n\
          frontend rabbitmq\n\
          \x20 bind *:5671\n\
@@ -413,8 +426,8 @@ pub fn haproxy_cfg(descriptor: &Descriptor, _host: &str) -> Result<String, Error
          \x20 balance roundrobin\n\
          \x20 option tcp-check\n\
          \x20 tcp-check connect\n\
+         \x20 default-server on-marked-down shutdown-sessions\n\
          {queue_servers}\
-         \x20 on-marked-down shutdown-sessions\n\
          \n\
          frontend minio\n\
          \x20 bind *:9000\n\
@@ -427,8 +440,8 @@ pub fn haproxy_cfg(descriptor: &Descriptor, _host: &str) -> Result<String, Error
          \x20 balance roundrobin\n\
          \x20 option tcp-check\n\
          \x20 tcp-check connect\n\
+         \x20 default-server on-marked-down shutdown-sessions\n\
          {object_servers}\
-         \x20 on-marked-down shutdown-sessions\n\
          \n\
          listen stats\n\
          \x20 mode http\n\
@@ -515,10 +528,19 @@ pub fn stateful_manifest(descriptor: &Descriptor) -> Result<String, Error> {
             vec![host.clone()],
         ));
     }
+    for host in &descriptor.ingress.hosts {
+        entries.push(entry(
+            format!("keepalived-{host}.conf"),
+            "/etc/quantrule/keepalived.conf",
+            "600",
+            "config",
+            vec![host.clone()],
+        ));
+    }
     for host in brokers {
         entries.push(entry(
             format!("rabbitmq-{host}.conf"),
-            super::queue::RABBITMQ_CONFIG_TARGET,
+            "/etc/quantrule/rabbitmq/rabbitmq.conf",
             "600",
             "config",
             vec![host.clone()],
@@ -526,7 +548,7 @@ pub fn stateful_manifest(descriptor: &Descriptor) -> Result<String, Error> {
     }
     entries.push(entry(
         "rabbitmq-enabled_plugins",
-        super::queue::RABBITMQ_PLUGINS_TARGET,
+        "/etc/quantrule/rabbitmq/enabled_plugins",
         "600",
         "config",
         brokers.clone(),

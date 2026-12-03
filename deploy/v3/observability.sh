@@ -242,14 +242,21 @@ obs_gateway_replica_loss() {
   local holder host container state old_exit
   holder=$(ingress_holder)
   [ -n "$holder" ] || unverified "observability: no VIP holder for the gateway replica proof"
-  host=$(jq -r '.services.gateway.hosts[]' "$descriptor" | grep -vx "$holder" | head -n 1)
+  host=""
+  container=""
+  for candidate in $(jq -r '.services.gateway.hosts[]' "$descriptor" | grep -vx "$holder"); do
+    container=$($ssh_bin "$(host_address "$candidate")" \
+      "$obs_sudo $docker_bin ps --filter name=${stack}_gateway --format '{{.ID}}' | head -n 1" \
+      2>/dev/null || true)
+    if [ -n "$container" ]; then
+      host=$candidate
+      break
+    fi
+  done
   [ -n "$host" ] \
     || unverified "observability: no non-VIP gateway host for the replica proof"
-  container=$($ssh_bin "$(host_address "$host")" \
-    "$obs_sudo $docker_bin ps --filter name=${stack}_gateway --format '{{.ID}}' | head -n 1" \
-    2>/dev/null || true)
   [ -n "$container" ] \
-    || unverified "observability: no gateway task on $host"
+    || unverified "observability: no gateway task on a non-VIP host"
   say "observability: pause $container on $host; the VIP stays on $holder"
   # shellcheck disable=SC2086
   $ssh_bin "$(host_address "$host")" "$obs_sudo $docker_bin pause $container" \

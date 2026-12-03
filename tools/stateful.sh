@@ -42,6 +42,8 @@
 #   QR_STATEFUL_INTERVAL   seconds between wait attempts (default 2)
 #   QR_STATEFUL_DATA_OWNER optional owner[:group] for the Patroni, etcd, RabbitMQ,
 #                          and MinIO data dirs; empty keeps the image's own ownership
+#   QR_STATEFUL_RELAX_PERMISSIONS  1 makes copied configs/secrets world-readable for
+#                          the disposable Docker-in-Docker lab only; never set in production
 #   QR_STATEFUL_QUEUE_URL  queue_url file for queue-bootstrap (default: the
 #                          descriptor secrets.files.queue_url path)
 #
@@ -211,9 +213,17 @@ copy_one() {
   source=$2
   target=$3
   mode=$4
+  if [ "${QR_STATEFUL_RELAX_PERMISSIONS:-0}" = "1" ]; then
+    case "$target" in
+      *.key) mode=600 ;;
+      *) mode=644 ;;
+    esac
+  fi
   [ -f "$source" ] || die "missing $source"
   directory=$(dirname "$target")
-  remote="umask 077; mkdir -p $directory; cat > $target; chmod $mode $target"
+  # A failed first start can leave a directory where a file belongs because
+  # Docker creates a missing bind source as a directory. Replace it.
+  remote="umask 077; mkdir -p $directory; if [ -d $target ]; then rmdir $target; fi; cat > $target; chmod $mode $target"
   # shellcheck disable=SC2086
   $ssh_bin "$host" "$sudo_bin sh -c '$remote'" < "$source" || \
     die "cannot copy $source to $host:$target"
@@ -266,6 +276,11 @@ copy() {
       # shellcheck disable=SC2086
       $ssh_bin "$host" "$sudo_bin chown $QR_STATEFUL_DATA_OWNER $owned" || \
         die "cannot set the data directory owner on $host"
+    fi
+    if [ "${QR_STATEFUL_RELAX_PERMISSIONS:-0}" = "1" ]; then
+      # shellcheck disable=SC2086
+      $ssh_bin "$host" "$sudo_bin sh -c 'find /etc/quantrule -type d -exec chmod 755 {} +; chown 999:999 /etc/quantrule/pki/postgres/server.key /etc/quantrule/pki/etcd/*.key 2>/dev/null || true'" || \
+        die "cannot relax /etc/quantrule permissions on $host"
     fi
   done
 }
@@ -339,6 +354,7 @@ start() {
   start_phase etcd "$(descriptor_list '.stateful.etcd.nodes')"
   start_phase patroni "$(descriptor_list '.stateful.postgres.nodes')"
   start_phase haproxy "$(descriptor_list '.stateful.haproxy.nodes')"
+  start_phase keepalived "$(descriptor_list '.ingress.hosts')"
   brokers=$(rabbitmq_hosts)
   seed=$(printf '%s\n' "$brokers" | head -n 1)
   [ -n "$seed" ] || die "stateful.rabbitmq.nodes is empty"
@@ -353,7 +369,7 @@ start() {
 etcd_health() {
   host=$1
   # shellcheck disable=SC2086
-  $ssh_bin "$host" "$sudo_bin $docker_bin exec -e ETCDCTL_API=3 quantrule-etcd-$host etcdctl \
+  $ssh_bin "$host" "$sudo_bin $docker_bin exec quantrule-etcd-$host etcdctl \
     --endpoints=https://127.0.0.1:2379 \
     --cacert=/etc/quantrule/pki/ca.crt \
     --cert=/etc/quantrule/pki/etcd/client.crt \
@@ -378,10 +394,18 @@ primary_psql() {
   host=$1
   image=$2
   name=$3
+  haproxy_ip=$($ssh_bin "$host" "$sudo_bin $docker_bin inspect quantrule-haproxy-$host --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'") || \
+    die "cannot resolve the HAProxy alias for $host"
+  [ -n "$haproxy_ip" ] || die "HAProxy has no overlay address on $host"
+  # sudo resets the environment, so `-e PGPASSWORD` would be empty. Read the
+  # password into a mode-600 env file instead; the file never appears in argv
+  # and the trap removes it even when psql fails.
   # shellcheck disable=SC2086
-  $ssh_bin "$host" "PGPASSWORD=\$(cat /etc/quantrule/secrets/postgres_superuser_password); export PGPASSWORD; \
+  $ssh_bin "$host" "set -eu; umask 077; env_file=\$(mktemp); trap 'rm -f \$env_file' EXIT; \
+    printf 'PGPASSWORD=%s\n' \"\$(cat /etc/quantrule/secrets/postgres_superuser_password)\" > \$env_file; \
     $sudo_bin $docker_bin run --rm --network $name \
-    -e PGPASSWORD -e PGSSLMODE=verify-full -e PGSSLROOTCERT=/run/pki/ca.crt \
+    --add-host postgres:$haproxy_ip --env-file \$env_file \
+    -e PGSSLMODE=verify-full -e PGSSLROOTCERT=/run/pki/ca.crt \
     -v /etc/quantrule/pki/ca.crt:/run/pki/ca.crt:ro \
     $image psql -h postgres -U postgres -d postgres -tAc 'SELECT NOT pg_is_in_recovery()'"
 }
@@ -439,8 +463,12 @@ minio_mc() {
   shift 2
   image=$(minio_image)
   overlay=$(overlay)
+  minio_ip=$($ssh_bin "$host" "$sudo_bin $docker_bin inspect quantrule-haproxy-$host --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'") || \
+    die "cannot resolve the HAProxy alias for $host"
+  [ -n "$minio_ip" ] || die "HAProxy has no overlay address on $host"
   # shellcheck disable=SC2086
   $ssh_bin "$host" "$sudo_bin $docker_bin run --rm --network $overlay \
+    --add-host minio:$minio_ip \
     -v $directory:/mc \
     -v /etc/quantrule/pki/minio/CAs/ca.crt:/certs/ca.crt:ro \
     -e SSL_CERT_FILE=/certs/ca.crt \
@@ -457,8 +485,12 @@ minio_mc_shell() {
   script=$4
   image=$(minio_image)
   overlay=$(overlay)
+  minio_ip=$($ssh_bin "$host" "$sudo_bin $docker_bin inspect quantrule-haproxy-$host --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}'") || \
+    die "cannot resolve the HAProxy alias for $host"
+  [ -n "$minio_ip" ] || die "HAProxy has no overlay address on $host"
   # shellcheck disable=SC2086
   $ssh_bin "$host" "$sudo_bin $docker_bin run --rm --network $overlay \
+    --add-host minio:$minio_ip \
     --entrypoint /bin/sh $mounts \
     -v $directory:/mc \
     -v /etc/quantrule/pki/minio/CAs/ca.crt:/certs/ca.crt:ro \
@@ -587,10 +619,10 @@ secret=$(cat /secrets/app_secret)
 mc --config-dir /mc admin policy detach local __POLICY__ --user __USER__ >/dev/null 2>&1 || true
 mc --config-dir /mc admin policy remove local __POLICY__ >/dev/null 2>&1 || true
 mc --config-dir /mc admin policy create local __POLICY__ /policy.json >/dev/null
-mc --config-dir /mc admin policy attach local __POLICY__ --user __USER__ >/dev/null
 if ! printf "%s\n%s\n" __USER__ "$secret" | mc --config-dir /mc admin user add local >/dev/null 2>&1; then
   printf "stateful: %s exists; verifying the pre-provisioned secret\n" __USER__ >&2
 fi
+mc --config-dir /mc admin policy attach local __POLICY__ --user __USER__ >/dev/null
 '
   admin_script=${admin_script//__POLICY__/$minio_app_policy}
   admin_script=${admin_script//__USER__/$minio_app_user}
@@ -623,10 +655,10 @@ secret=$(cat /secrets/archive_secret)
 mc --config-dir /mc admin policy detach local __POLICY__ --user __USER__ >/dev/null 2>&1 || true
 mc --config-dir /mc admin policy remove local __POLICY__ >/dev/null 2>&1 || true
 mc --config-dir /mc admin policy create local __POLICY__ /policy.json >/dev/null
-mc --config-dir /mc admin policy attach local __POLICY__ --user __USER__ >/dev/null
 if ! printf "%s\n%s\n" __USER__ "$secret" | mc --config-dir /mc admin user add local >/dev/null 2>&1; then
   printf "stateful: %s exists; the archive tool verifies its access\n" __USER__ >&2
 fi
+mc --config-dir /mc admin policy attach local __POLICY__ --user __USER__ >/dev/null
 '
     archive_script=${archive_script//__POLICY__/$minio_archive_policy}
     archive_script=${archive_script//__USER__/$minio_archive_user}

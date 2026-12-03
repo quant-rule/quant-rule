@@ -14,7 +14,7 @@ fn patroni_carries_the_sync_tls_archive_and_watchdog_contract() {
         "name: \"patroni-infra-1\"",
         "connect_address: \"patroni-infra-1:5432\"",
         "connect_address: \"patroni-infra-1:8008\"",
-        "https://etcd-infra-1:2379",
+        "etcd-infra-1:2379",
         "synchronous_mode: true",
         "synchronous_mode_strict: true",
         "synchronous_node_count: 1",
@@ -35,7 +35,7 @@ fn patroni_carries_the_sync_tls_archive_and_watchdog_contract() {
         "auth-host: \"scram-sha-256\"",
         "hostssl all all 0.0.0.0/0 scram-sha-256",
         "hostssl replication replicator 0.0.0.0/0 scram-sha-256",
-        "data_dir: \"/var/lib/postgresql/data\"",
+        "data_dir: \"/var/lib/postgresql/data/pgdata\"",
         "device: \"/dev/watchdog\"",
         "mode: \"automatic\"",
     ] {
@@ -113,7 +113,7 @@ fn the_in_cluster_addresses_match_the_documented_pki_sans() {
     assert!(patroni.contains("connect_address: \"patroni-infra-1:8008\""));
     for host in &descriptor.stateful.etcd.nodes {
         assert!(
-            patroni.contains(&format!("https://etcd-{host}:2379")),
+            patroni.contains(&format!("etcd-{host}:2379")),
             "{host}: {patroni}"
         );
     }
@@ -166,6 +166,7 @@ fn haproxy_routes_only_the_primary_over_tcp() {
         "mode tcp",
         "bind *:5432",
         "option httpchk GET /primary",
+        "http-check connect",
         "http-check expect status 200",
         "http-check send hdr Authorization",
         "check port 8008",
@@ -179,10 +180,13 @@ fn haproxy_routes_only_the_primary_over_tcp() {
         "bind *:9000",
         "backend minio_nodes",
         "server minio-infra-1 minio-infra-1:9000 check",
-        "on-marked-down shutdown-sessions",
+        "default-server on-marked-down shutdown-sessions",
         "listen stats",
         "bind 0.0.0.0:8404",
         "stats socket /tmp/haproxy.sock",
+        "resolvers docker",
+        "nameserver dns 127.0.0.11:53",
+        "resolvers docker init-addr last,libc,none",
     ] {
         assert!(text.contains(expected), "{expected}: {text}");
     }
@@ -200,10 +204,12 @@ fn the_stateful_manifest_lists_files_and_no_values() {
         "/etc/quantrule/etcd/etcd.conf.yml",
         "haproxy-edge-1.cfg",
         "/etc/quantrule/haproxy/haproxy.cfg",
+        "keepalived-edge-1.conf",
+        "/etc/quantrule/keepalived.conf",
         "rabbitmq-infra-1.conf",
-        "/etc/rabbitmq/rabbitmq.conf",
+        "/etc/quantrule/rabbitmq/rabbitmq.conf",
         "rabbitmq-enabled_plugins",
-        "/etc/rabbitmq/enabled_plugins",
+        "/etc/quantrule/rabbitmq/enabled_plugins",
         "minio-infra-1.conf",
         "/etc/quantrule/minio/minio.conf",
         "minio-policy.json",

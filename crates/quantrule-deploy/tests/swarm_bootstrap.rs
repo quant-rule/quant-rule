@@ -318,7 +318,13 @@ case "${1:-}" in
                 format=$(format_value "$@")
                 case "$format" in
                     *Driver*) printf 'overlay\n' ;;
-                    *Options*) printf '{"encrypted":"true"}\n' ;;
+                    *Options*)
+                        if [ -n "${QR_FAKE_NETWORK_OPTIONS:-}" ]; then
+                            printf '%s\n' "$QR_FAKE_NETWORK_OPTIONS"
+                        else
+                            printf '{"encrypted":"true"}\n'
+                        fi
+                        ;;
                     *Attachable*) printf 'true\n' ;;
                     *) printf 'overlay\n' ;;
                 esac
@@ -432,6 +438,22 @@ fn fake_state(directory: &Path, nodes: &str) -> PathBuf {
     state
 }
 
+fn tag_stack_rows() -> String {
+    stack_rows()
+        .lines()
+        .map(|line| {
+            let mut columns = line.splitn(3, ' ');
+            let name = columns.next().unwrap_or_default();
+            let replicas = columns.next().unwrap_or_default();
+            let image = columns.next().unwrap_or_default();
+            let tag = image.split('@').next().unwrap_or(image);
+            format!("{name} {replicas} (max 3 per node) {tag}")
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+        + "\n"
+}
+
 fn stack_rows() -> String {
     let digest = "sha256:cdace4a996c06cd6142fb63eb23a52136c071d9450fe0e07f5556fc26b9edabe";
     let image = format!("ghcr.io/quant-rule/quantrule-platform@{digest}");
@@ -459,6 +481,17 @@ fn run_bootstrap(out: &Path, bin: &Path, state: &Path, log: &Path) -> Output {
 }
 
 fn run_bootstrap_with(out: &Path, bin: &Path, state: &Path, log: &Path, args: &[&str]) -> Output {
+    run_bootstrap_with_env(out, bin, state, log, args, &[])
+}
+
+fn run_bootstrap_with_env(
+    out: &Path,
+    bin: &Path,
+    state: &Path,
+    log: &Path,
+    args: &[&str],
+    env: &[(&str, &str)],
+) -> Output {
     Command::new("sh")
         .arg("bootstrap.sh")
         .args(args)
@@ -470,6 +503,7 @@ fn run_bootstrap_with(out: &Path, bin: &Path, state: &Path, log: &Path, args: &[
         .env("FAKE_STATE", state)
         .env("FAKE_LOG", log)
         .env("FAKE_ROWS", stack_rows())
+        .envs(env.iter().copied())
         .output()
         .expect("run bootstrap")
 }
@@ -629,6 +663,58 @@ fn network_only_exits_before_objects_labels_jobs_or_stack() {
         log_text(&log).matches("network create").count(),
         1,
         "a rerun recreated the overlay"
+    );
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn docker_27_empty_encryption_option_is_accepted() {
+    let directory = temp_dir();
+    let out = render(&directory);
+    let bin = fake_docker_bin(&directory);
+    let state = fake_state(&directory, &node_table());
+    std::fs::write(state.join("network"), "").expect("network marker");
+    let log = directory.join("docker.log");
+    let output = run_bootstrap_with_env(
+        &out,
+        bin.parent().expect("bin"),
+        &state,
+        &log,
+        &[],
+        &[("QR_FAKE_NETWORK_OPTIONS", r#"{"encrypted":""}"#)],
+    );
+    assert!(
+        output.status.success(),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let text = log_text(&log);
+    assert!(!text.contains("network create"), "{text}");
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn docker_27_tag_only_stack_rows_are_accepted() {
+    let directory = temp_dir();
+    let out = render(&directory);
+    let bin = fake_docker_bin(&directory);
+    let state = fake_state(&directory, &node_table());
+    let log = directory.join("docker.log");
+    let rows = tag_stack_rows();
+    let output = run_bootstrap_with_env(
+        &out,
+        bin.parent().expect("bin"),
+        &state,
+        &log,
+        &[],
+        &[("FAKE_ROWS", rows.as_str())],
+    );
+    assert!(
+        output.status.success(),
+        "stdout: {}\nstderr: {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
     );
     let _ = std::fs::remove_dir_all(directory);
 }

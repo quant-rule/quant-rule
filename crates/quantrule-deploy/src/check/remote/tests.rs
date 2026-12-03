@@ -332,6 +332,45 @@ fn every_running_task_image_must_equal_the_descriptor() {
 }
 
 #[test]
+fn a_tag_only_task_image_is_accepted_when_the_spec_pins_the_digest() {
+    let descriptor = descriptor();
+    let mut fake = healthy(&descriptor);
+    let full = format!("{}_gateway", stack_name(&descriptor));
+    let mut tasks: Vec<Value> = fake.tasks[&full]
+        .as_ref()
+        .expect("tasks")
+        .lines()
+        .map(|line| serde_json::from_str(line).expect("task"))
+        .collect();
+    let tag = tasks[0]["Image"]
+        .as_str()
+        .expect("image")
+        .split('@')
+        .next()
+        .expect("tag")
+        .to_owned();
+    for task in &mut tasks {
+        task["Image"] = serde_json::json!(tag);
+    }
+    fake.tasks.insert(
+        full,
+        Ok(tasks
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join("\n")),
+    );
+    let rows = rows(&fake);
+    assert!(
+        !failures(&rows)
+            .iter()
+            .any(|row| row.subject == "running task image gateway"),
+        "{}",
+        text(&rows)
+    );
+}
+
+#[test]
 fn a_running_task_with_no_image_fails() {
     let descriptor = descriptor();
     let mut fake = healthy(&descriptor);

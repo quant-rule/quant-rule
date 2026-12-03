@@ -199,8 +199,12 @@ fail() {{
 }}
 
 [ -f "$CA" ] || fail "missing $CA"
+SUPERUSER=secrets/postgres_superuser_password
+[ -f "$SUPERUSER" ] || fail "missing $SUPERUSER"
 
-# psql reads the SQL from stdin; the owner URL is the only credential.
+# psql connects before it reads the script, so the first connection needs a
+# reachable host. The superuser password is a mode-600 file placed in a pgpass
+# file inside the container; each block then \connect's through its owner URL.
 run_with_sql() {{
     service=$1
     file="secrets/${{service}}_owner_database_url"
@@ -209,10 +213,21 @@ run_with_sql() {{
         printf '\\connect %s\n' "$(cat "$file")"
         cat
     }} | docker run --rm -i --network "$OVERLAY" \
+        -e PGHOST=postgres \
+        -e PGPORT=5432 \
+        -e PGUSER=postgres \
+        -e PGDATABASE=postgres \
         -e PGSSLMODE=verify-full \
         -e PGSSLROOTCERT=/run/pki/database-ca.crt \
+        -e QR_SUPERUSER_PASSWORD_FILE=/run/secrets/postgres_superuser_password \
+        -e PGPASSFILE=/tmp/pgpass \
         -v "$PWD/$CA:/run/pki/database-ca.crt:ro" \
-        "$IMAGE" psql -v ON_ERROR_STOP=1 -f -
+        -v "$PWD/$SUPERUSER:/run/secrets/postgres_superuser_password:ro" \
+        "$IMAGE" sh -eu -c '
+            printf "postgres:5432:*:postgres:%s\n" "$(cat "$QR_SUPERUSER_PASSWORD_FILE")" > "$PGPASSFILE"
+            chmod 600 "$PGPASSFILE"
+            exec psql -v ON_ERROR_STOP=1 -f -
+        '
 }}
 {blocks}
 printf 'databases ready: qr_gateway, qr_catalog, qr_evidence, qr_simulation\n'
@@ -323,6 +338,18 @@ ALTER DEFAULT PRIVILEGES FOR ROLE qr_evidence_owner IN SCHEMA research
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO qr_evidence_app;
 ALTER DEFAULT PRIVILEGES FOR ROLE qr_evidence_owner IN SCHEMA stage
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO qr_evidence_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE qr_evidence_owner IN SCHEMA runs
+    GRANT USAGE, SELECT ON SEQUENCES TO qr_evidence_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE qr_evidence_owner IN SCHEMA research
+    GRANT USAGE, SELECT ON SEQUENCES TO qr_evidence_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE qr_evidence_owner IN SCHEMA stage
+    GRANT USAGE, SELECT ON SEQUENCES TO qr_evidence_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE qr_evidence_owner IN SCHEMA runs
+    GRANT EXECUTE ON FUNCTIONS TO qr_evidence_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE qr_evidence_owner IN SCHEMA research
+    GRANT EXECUTE ON FUNCTIONS TO qr_evidence_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE qr_evidence_owner IN SCHEMA stage
+    GRANT EXECUTE ON FUNCTIONS TO qr_evidence_app;
 "#;
 
 const SIMULATION_SQL: &str = r#"
@@ -434,6 +461,22 @@ mod tests {
         }
         assert!(!text.contains("postgres://"));
         assert!(!text.contains("amqps://"));
+        // psql connects before reading `\connect`; a socket-only first
+        // attempt fails even when every owner URL is valid.
+        assert!(text.contains("-e PGHOST=postgres"), "{text}");
+        assert!(text.contains("-e PGPASSFILE=/tmp/pgpass"), "{text}");
+        assert!(
+            text.contains("/run/secrets/postgres_superuser_password"),
+            "{text}"
+        );
+        // A fresh database creates the outbox sequences after the bootstrap;
+        // the owner's default privileges must cover them.
+        assert!(
+            text.contains(
+                "ALTER DEFAULT PRIVILEGES FOR ROLE qr_evidence_owner IN SCHEMA runs\n    GRANT USAGE, SELECT ON SEQUENCES TO qr_evidence_app;"
+            ),
+            "{text}"
+        );
     }
 
     #[test]

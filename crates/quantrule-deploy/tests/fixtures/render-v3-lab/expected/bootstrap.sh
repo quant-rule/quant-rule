@@ -21,8 +21,8 @@ OVERLAY=quantrule
 STACK=quantrule-lab
 PROFILE=lab-single-host
 EXPECTED_IMAGE=ghcr.io/quant-rule/quantrule-platform@sha256:cdace4a996c06cd6142fb63eb23a52136c071d9450fe0e07f5556fc26b9edabe
-REPLICAS="gateway:2 data:2 model:3 strategy:3 backtest:3 evidence:2 simulation:2"
-HOST_COUNTS="gateway:2 data:2 model:3 strategy:3 backtest:3 evidence:2 simulation:2"
+REPLICAS="gateway:3 data:2 model:3 strategy:3 backtest:3 evidence:2 simulation:2"
+HOST_COUNTS="gateway:3 data:2 model:3 strategy:3 backtest:3 evidence:2 simulation:2"
 DOMAIN_MIN=1
 INGRESS_HOSTS=2
 INGRESS_REPLICAS=2
@@ -74,8 +74,11 @@ docker node ls >/dev/null 2>&1 || fail "run this script on a Swarm manager"
 if docker network inspect "$OVERLAY" >/dev/null 2>&1; then
     [ "$(docker network inspect --format '{{.Driver}}' "$OVERLAY")" = "overlay" ] || \
         fail "network $OVERLAY exists but is not an overlay"
+    # Docker 27 reports an encrypted overlay as `"encrypted": ""`; older
+    # releases use `"true"`. Both mean the option was set; an absent key or an
+    # explicit false does not.
     case "$(docker network inspect --format '{{json .Options}}' "$OVERLAY")" in
-        *'"encrypted":"true"'*) ;;
+        *'"encrypted":""'* | *'"encrypted":"true"'*) ;;
         *) fail "network $OVERLAY must be encrypted" ;;
     esac
     [ "$(docker network inspect --format '{{.Attachable}}' "$OVERLAY")" = "true" ] || \
@@ -171,12 +174,22 @@ label_host() {
     fi
 }
 
+# Docker 27's `node ls --filter label=...` returns no matches for ordinary
+# node labels, so count them through inspect. This is also what the remote
+# check does; the two paths must agree.
 count_label() {
-    docker node ls --filter "label=$1=true" -q | wc -l | tr -d ' '
+    count=0
+    for node in $(docker node ls -q); do
+        value=$(docker node inspect --format "{{index .Spec.Labels \"$1\"}}" "$node" 2>/dev/null || true)
+        [ "$value" = "true" ] && count=$((count + 1))
+    done
+    printf '%s' "$count"
 }
 
 domain_count() {
-    for node in $(docker node ls --filter "label=$1=true" -q); do
+    for node in $(docker node ls -q); do
+        value=$(docker node inspect --format "{{index .Spec.Labels \"$1\"}}" "$node" 2>/dev/null || true)
+        [ "$value" = "true" ] || continue
         docker node inspect --format '{{index .Spec.Labels "quantrule.domain"}}' "$node"
     done | sort -u | wc -l | tr -d ' '
 }
@@ -213,6 +226,15 @@ check_placement() {
     fi
 }
 
+# Docker 27's `stack services --format {{.Image}}` prints the tag even when
+# the service spec pins a digest. Accept the tag here; the runtime digest
+# probe and `qr-deploy check --runtime` prove the running digest.
+image_matches() {
+    expected=$1
+    actual=$2
+    [ "$actual" = "$expected" ] || [ "$actual" = "${expected%%@*}" ]
+}
+
 wait_for_stack() {
     attempt=1
     while :; do
@@ -232,8 +254,8 @@ wait_for_stack() {
                 [ "$desired" = "$wanted" ] || \
                     fail "service ${STACK}_${service} has $desired desired replicas; expected $wanted"
                 [ "$running" = "$desired" ] || pending=1
-                image=$(printf '%s\n' "$row" | awk '{print $3}')
-                [ "$image" = "$EXPECTED_IMAGE" ] || \
+                image=$(printf '%s\n' "$row" | awk '{print $NF}')
+                image_matches "$EXPECTED_IMAGE" "$image" || \
                     fail "service ${STACK}_${service} runs $image; expected $EXPECTED_IMAGE"
             done
             row=$(printf '%s\n' "$rows" | awk -v name="${STACK}_ingress" '$1 == name { print; exit }')
@@ -244,8 +266,8 @@ wait_for_stack() {
             [ "$desired" = "$INGRESS_REPLICAS" ] || \
                 fail "service ${STACK}_ingress has $desired desired replicas; expected $INGRESS_REPLICAS"
             [ "$running" = "$desired" ] || pending=1
-            image=$(printf '%s\n' "$row" | awk '{print $3}')
-            [ "$image" = "$EXPECTED_INGRESS_IMAGE" ] || \
+            image=$(printf '%s\n' "$row" | awk '{print $NF}')
+            image_matches "$EXPECTED_INGRESS_IMAGE" "$image" || \
                 fail "service ${STACK}_ingress runs $image; expected $EXPECTED_INGRESS_IMAGE"
         fi
         [ "$pending" -eq 0 ] && break
@@ -301,7 +323,7 @@ label_nodes() {
     done <<'NODES'
 lab-1 10.10.0.11 lab gateway,data,model,strategy,backtest,evidence,simulation 1 1
 lab-2 10.10.0.12 lab gateway,data,model,strategy,backtest,evidence,simulation 1 1
-lab-3 10.10.0.13 lab model,strategy,backtest 0 1
+lab-3 10.10.0.13 lab gateway,model,strategy,backtest 0 1
 NODES
 }
 label_nodes

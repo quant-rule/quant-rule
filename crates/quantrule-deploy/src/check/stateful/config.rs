@@ -240,7 +240,7 @@ pub(super) fn patroni_rows(descriptor: &Descriptor, out: Option<&Path>) -> Vec<C
             }
         }
         for etcd_host in &descriptor.stateful.etcd.nodes {
-            let expected = format!("https://etcd-{etcd_host}:2379");
+            let expected = format!("etcd-{etcd_host}:2379");
             if !text.contains(&expected) {
                 alias_issues.push(format!("{host} lacks {expected}"));
             }

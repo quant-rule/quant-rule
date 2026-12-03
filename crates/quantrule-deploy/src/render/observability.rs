@@ -327,6 +327,9 @@ pub(crate) fn loki_spec() -> UnitSpec {
         ],
         aliases: vec!["loki".to_owned()],
         command: vec![format!("-config.file={LOKI_CONFIG_TARGET}")],
+        // The pinned image is distroless; the Docker healthcheck cannot run a
+        // shell. `tools/observability.sh wait` probes `/ready` over HTTP, so
+        // readiness is still verified; the container status stays informational.
         healthcheck: Some(healthcheck("/-/ready", LOKI_PORT)),
     }
 }
@@ -435,6 +438,8 @@ pub(crate) fn promtail_spec(host: &str) -> UnitSpec {
         ],
         aliases: vec![format!("promtail-{host}")],
         command: vec![format!("-config.file={PROMTAIL_CONFIG_TARGET}")],
+        // The pinned image has no `wget`; the wrapper probes `/ready` over
+        // HTTP, so readiness is still verified.
         healthcheck: Some(healthcheck("/ready", PROMTAIL_PORT)),
     }
 }

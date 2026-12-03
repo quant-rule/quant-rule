@@ -23,18 +23,20 @@ bootstrap:
       "data-checksums"
     -
       auth-host: "scram-sha-256"
+    -
       auth-local: "peer"
+    -
       encoding: "UTF8"
 etcd3:
   cacert: "/etc/quantrule/pki/ca.crt"
   cert: "/etc/quantrule/pki/etcd/client.crt"
   hosts:
     -
-      "https://etcd-lab-1:2379"
+      "etcd-lab-1:2379"
     -
-      "https://etcd-lab-2:2379"
+      "etcd-lab-2:2379"
     -
-      "https://etcd-lab-3:2379"
+      "etcd-lab-3:2379"
   key: "/etc/quantrule/pki/etcd/client.key"
   protocol: "https"
 name: "patroni-lab-1"
@@ -54,7 +56,7 @@ postgresql:
       sslrootcert: "/etc/quantrule/pki/ca.crt"
       username: "postgres"
   connect_address: "patroni-lab-1:5432"
-  data_dir: "/var/lib/postgresql/data"
+  data_dir: "/var/lib/postgresql/data/pgdata"
   listen: "0.0.0.0:5432"
   parameters:
     archive_command: "pgbackrest --stanza=quantrule archive-push %p"

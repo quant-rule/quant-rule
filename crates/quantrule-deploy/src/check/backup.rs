@@ -112,7 +112,7 @@ fn stanza_row(descriptor: &Descriptor, out: Option<&Path>) -> CheckRow {
     for (host, text) in &texts {
         for needle in [
             format!("[{}]", backup::STANZA),
-            "pg1-path=/var/lib/postgresql/data".to_owned(),
+            "pg1-path=/var/lib/postgresql/data/pgdata".to_owned(),
             "pg1-port=5432".to_owned(),
             "pg1-socket-path=/run/postgresql".to_owned(),
         ] {

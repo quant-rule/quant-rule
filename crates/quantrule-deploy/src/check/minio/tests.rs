@@ -288,11 +288,12 @@ fn a_haproxy_without_a_minio_backend_server_or_shutdown_sessions_fails() {
     let path = directory.join("haproxy-edge-1.cfg");
     let text = std::fs::read_to_string(&path).expect("haproxy");
     let mutated = text
-        .replace("  server minio-infra-2 minio-infra-2:9000 check\n", "")
         .replace(
-            "  on-marked-down shutdown-sessions\n\nlisten stats",
-            "\nlisten stats",
-        );
+            "  server minio-infra-2 minio-infra-2:9000 check resolvers docker \
+             init-addr last,libc,none\n",
+            "",
+        )
+        .replace("  default-server on-marked-down shutdown-sessions\n", "");
     std::fs::write(&path, mutated).expect("mutate");
     let rows = rows(&descriptor, Some(&directory), &FakeCertificates::valid());
     let failures = failures(&rows);

@@ -114,10 +114,14 @@ repo1-storage-ca-file=/etc/quantrule/pki/ca.crt
 repo1-storage-verify-tls=y
 
 [quantrule]
-pg1-path=/var/lib/postgresql/data
+pg1-path=/var/lib/postgresql/data/pgdata
 pg1-port=5432
 pg1-socket-path=/run/postgresql
 ```
+
+`pg1-path` is the `pgdata` subdirectory, not the bind-mount point. Patroni
+renames the data directory during bootstrap and rewind; a bind-mounted
+`/var/lib/postgresql/data` cannot be renamed with `Device or resource busy`.
 
 The S3 variant replaces `repo1-path` with the bucket prefix and adds
 `repo1-s3-endpoint`, `-bucket`, `-region=us-east-1`, and `-uri-style=path`.

@@ -871,6 +871,13 @@ fn tasks_rows(descriptor: &Descriptor, docker: &dyn DockerQuery) -> Vec<CheckRow
                 }
                 let mut running = 0_u32;
                 let mut wrong = Vec::new();
+                // Docker 27's task row prints the service's tag even when the
+                // service spec pins a digest. The runtime digest probe below
+                // proves the running digest; this row accepts the tag too.
+                let expected_tag = expected_image
+                    .split('@')
+                    .next()
+                    .unwrap_or(expected_image.as_str());
                 for task in tasks {
                     if task.desired_state != "Running" {
                         issues.push(format!("{kind} desired state {}", task.desired_state));
@@ -885,7 +892,7 @@ fn tasks_rows(descriptor: &Descriptor, docker: &dyn DockerQuery) -> Vec<CheckRow
                         continue;
                     }
                     running += 1;
-                    if task.image != expected_image {
+                    if task.image != expected_image && task.image != expected_tag {
                         wrong.push(task.image);
                     }
                     if !task.error.is_empty() {

@@ -176,8 +176,28 @@
       ]
     },
     {
+      "source": "keepalived-lab-1.conf",
+      "target": "/etc/quantrule/keepalived.conf",
+      "mode": "600",
+      "owner": "root",
+      "scope": "config",
+      "hosts": [
+        "lab-1"
+      ]
+    },
+    {
+      "source": "keepalived-lab-2.conf",
+      "target": "/etc/quantrule/keepalived.conf",
+      "mode": "600",
+      "owner": "root",
+      "scope": "config",
+      "hosts": [
+        "lab-2"
+      ]
+    },
+    {
       "source": "rabbitmq-lab-1.conf",
-      "target": "/etc/rabbitmq/rabbitmq.conf",
+      "target": "/etc/quantrule/rabbitmq/rabbitmq.conf",
       "mode": "600",
       "owner": "root",
       "scope": "config",
@@ -187,7 +207,7 @@
     },
     {
       "source": "rabbitmq-lab-2.conf",
-      "target": "/etc/rabbitmq/rabbitmq.conf",
+      "target": "/etc/quantrule/rabbitmq/rabbitmq.conf",
       "mode": "600",
       "owner": "root",
       "scope": "config",
@@ -197,7 +217,7 @@
     },
     {
       "source": "rabbitmq-lab-3.conf",
-      "target": "/etc/rabbitmq/rabbitmq.conf",
+      "target": "/etc/quantrule/rabbitmq/rabbitmq.conf",
       "mode": "600",
       "owner": "root",
       "scope": "config",
@@ -207,7 +227,7 @@
     },
     {
       "source": "rabbitmq-enabled_plugins",
-      "target": "/etc/rabbitmq/enabled_plugins",
+      "target": "/etc/quantrule/rabbitmq/enabled_plugins",
       "mode": "600",
       "owner": "root",
       "scope": "config",

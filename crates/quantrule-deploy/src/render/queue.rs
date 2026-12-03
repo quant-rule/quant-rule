@@ -30,9 +30,6 @@ pub const RABBITMQ_METRICS_PORT: u16 = 15692;
 /// The in-container configuration path.
 pub const RABBITMQ_CONFIG_TARGET: &str = "/etc/rabbitmq/rabbitmq.conf";
 
-/// The in-container enabled-plugin path.
-pub const RABBITMQ_PLUGINS_TARGET: &str = "/etc/rabbitmq/enabled_plugins";
-
 /// The host path of the installed Erlang cookie.
 pub const RABBITMQ_COOKIE_TARGET: &str = "/etc/quantrule/rabbitmq/erlang.cookie";
 

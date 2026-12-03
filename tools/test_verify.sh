@@ -78,4 +78,12 @@ if PATH="$work/bin:$PATH" QR_FAKE_CURL_LOG="$work/curl.log" QUANTRULE_SHELL=/bin
 fi
 grep -q -- "--cacert $ca" "$work/curl.log" || fail "curl did not receive --cacert"
 
+: > "$work/curl.log"
+if PATH="$work/bin:$PATH" QR_FAKE_CURL_LOG="$work/curl.log" QUANTRULE_SHELL=/bin/true \
+  QUANTRULE_TOKEN=test-token "$verify" --cacert "$ca" --api-url http://127.0.0.1:1 >/dev/null 2>"$work/err"; then
+  fail "the fake curl failure was reported as success"
+fi
+grep -q -- "Authorization: Bearer test-token" "$work/curl.log" \
+  || fail "curl did not receive the bearer token"
+
 printf 'verify self-test ok\n'
