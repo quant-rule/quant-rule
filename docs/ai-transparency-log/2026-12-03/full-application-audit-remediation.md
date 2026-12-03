@@ -234,3 +234,28 @@
   `test result:` lines reported 3,815 passed, 0 failed, and 47 ignored.
 - Existing baselines did not change in the gate; no re-baseline was required.
 - P6 is included in the same change; no push, PR, or merge was made.
+
+
+## P7 execution note (2026-12-03)
+
+- The human approved the P7 protocol before implementation; it is recorded at
+  `docs/governance/2026-12-03/p7-model-event-protocol.md`.
+- The registry formula now names `context_code=2` for compression and the
+  two-close VWAP break predicate. Gap continuation and fade are symmetric
+  body-relative events; concentration requires a strict 0.5 crossing.
+- A contiguous `session_age=0` boundary emits the prior close and new open and
+  never compares the prior session's range.
+- Structure break/BOS/CHOCH compare the previous close with the current pivot.
+  A missing panel timestamp resets the previous pivot, as a missing reading does.
+- `effective_json` writes `defaults`, `structure.scale`, and the MACD predicate
+  list; `parse_v4` reproduces the effective settings.
+- The extended event golden fixture and the generated verification matrix were
+  regenerated deliberately for the changed predicates.
+- Quant Validator pass was run sequentially by the same agent, not independently:
+  the model tests, the named fixtures, including the two-close VWAP fixture, and
+  the full gate passed.
+- The isolated `tools/gate.sh` printed `gate passed: full`; 204
+  `test result:` lines reported 3,820 passed, 0 failed, and 47 ignored.
+- No strategy baseline was re-run; the model event fixture changed, not a
+  strategy backtest result.
+- P7 is included in the same change; no push, PR, or merge was made.

@@ -816,6 +816,96 @@ fn absorption_wick_and_profile_events_are_exercised() {
             .iter()
             .any(|event| event.event_code == codes::SIGNAL_PROFILE_CONCENTRATION)
     );
+
+    let equality = {
+        let candles = flat_candles();
+        let readings = Readings::compute(&candles);
+        let mut extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
+        extended.poc = series_at(len, &[(29, 100.0)]);
+        extended.profile_concentration = series_at(len, &[(28, 0.4), (29, 0.5)]);
+        let mut events = Vec::new();
+        profile_events(
+            &candles,
+            &readings,
+            &extended,
+            &event_config(),
+            29,
+            &mut events,
+        );
+        events
+    };
+    assert!(
+        !equality
+            .iter()
+            .any(|event| event.event_code == codes::SIGNAL_PROFILE_CONCENTRATION),
+        "equality at the threshold is not a cross"
+    );
+}
+
+#[test]
+fn a_vwap_break_requires_both_closes_beyond_the_band() {
+    let config = ExtendedEventConfig::from_secs(3600).expect("timeframe");
+    let candles = flat_candles();
+    let mut extended = ExtendedReadings::empty(candles.len());
+    extended.vwap = series_at(candles.len(), &[(28, 90.0), (29, 90.0)]);
+    let mut events = Vec::new();
+    vwap_events(
+        &candles,
+        &extended,
+        &config,
+        29,
+        candles[29],
+        Some(2.0),
+        &mut events,
+    );
+    assert!(
+        events
+            .iter()
+            .any(|event| event.event_code == codes::LEVEL_VWAP_BREAK),
+        "the two-close VWAP break did not emit"
+    );
+
+    let mut previous_inside = ExtendedReadings::empty(candles.len());
+    previous_inside.vwap = series_at(candles.len(), &[(28, 100.4), (29, 90.0)]);
+    let mut events = Vec::new();
+    vwap_events(
+        &candles,
+        &previous_inside,
+        &config,
+        29,
+        candles[29],
+        Some(2.0),
+        &mut events,
+    );
+    assert!(
+        !events
+            .iter()
+            .any(|event| event.event_code == codes::LEVEL_VWAP_BREAK),
+        "a VWAP break emitted without the previous close beyond the band"
+    );
+}
+
+#[test]
+fn a_confirmed_pivot_breaks_the_current_level() {
+    let mut candles = flat_candles();
+    candles[29] = candle(29, 100.0, 103.0, 99.0, 102.0, 10.0);
+    let events = level_events_with(&candles, 29, |extended| {
+        extended.last_pivot_high = series_at(30, &[(28, 99.0), (29, 101.0)]);
+        extended.last_pivot_low = series_at(30, &[(28, 98.0), (29, 98.0)]);
+        extended.structure_state = series_at(30, &[(28, 1.0)]);
+    });
+    assert!(
+        events
+            .iter()
+            .any(|event| event.event_code == codes::LEVEL_STRUCTURE_BREAK),
+        "the confirmed pivot did not produce a structure break"
+    );
+    assert!(
+        events
+            .iter()
+            .any(|event| event.event_code == codes::LEVEL_BOS),
+        "the confirmed pivot did not produce a break of structure"
+    );
 }
 
 fn fibonacci_candles() -> Vec<Candle> {

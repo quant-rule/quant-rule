@@ -57,13 +57,15 @@ impl SessionEventSeries {
         for bar in 0..candles.len() {
             let inside = in_session(sessions, bar);
             let previous_inside = bar > 0 && in_session(sessions, bar - 1);
-            if sessions.session_age.get(bar) == Some(0.0) {
+            let new_session = sessions.session_age.get(bar) == Some(0.0);
+            if new_session {
                 // A new session never compares its range with the prior
-                // session's last in-session range.
+                // session's last in-session range. This includes a contiguous
+                // session whose first bar directly follows the prior close.
                 last_inside_range = None;
             }
             let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
-            if inside && !previous_inside {
+            if inside && new_session {
                 push(
                     &mut events,
                     codes::SIGNAL_SESSION_OPEN,
@@ -77,7 +79,7 @@ impl SessionEventSeries {
                     None,
                 );
             }
-            if !inside && previous_inside {
+            if bar > 0 && previous_inside && (!inside || new_session) {
                 // The last in-session bar is only identifiable here, so the
                 // record occurs on that bar and becomes available on this one.
                 events.push(EventRecord {
@@ -132,7 +134,9 @@ impl SessionEventSeries {
                 overnight_events(sessions, timeframe_secs, bar, &mut events);
             }
             if inside {
-                let previous_range = if previous_inside {
+                let previous_range = if new_session {
+                    None
+                } else if previous_inside {
                     sessions.session_range_atr.get(bar - 1)
                 } else {
                     last_inside_range

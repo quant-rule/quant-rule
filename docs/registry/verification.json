@@ -11576,25 +11576,25 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "events::extended::row_signal_tests::signal_gap_fade_row_contract"
+            "per_row_extended_session_events::signal_gap_fade_row_contract"
           ]
         },
         "causality": {
           "scope": "row",
           "tests": [
-            "events::extended::row_signal_tests::signal_gap_fade_row_contract"
+            "per_row_extended_session_events::signal_gap_fade_row_contract"
           ]
         },
         "determinism": {
           "scope": "row",
           "tests": [
-            "events::extended::row_signal_tests::signal_gap_fade_row_contract"
+            "per_row_extended_session_events::signal_gap_fade_row_contract"
           ]
         },
         "golden": {
           "scope": "row",
           "tests": [
-            "events::extended::row_signal_tests::signal_gap_fade_row_contract"
+            "per_row_extended_session_events::signal_gap_fade_row_contract"
           ]
         },
         "edge": {
@@ -11606,13 +11606,13 @@
         "availability": {
           "scope": "row",
           "tests": [
-            "events::extended::row_signal_tests::signal_gap_fade_row_contract"
+            "per_row_extended_session_events::signal_gap_fade_row_contract"
           ]
         },
         "no_double_count": {
           "scope": "row",
           "tests": [
-            "events::extended::row_signal_tests::signal_gap_fade_row_contract"
+            "per_row_extended_session_events::signal_gap_fade_row_contract"
           ]
         },
         "precedence": {

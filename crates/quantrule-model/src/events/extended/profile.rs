@@ -189,20 +189,30 @@ pub(super) fn profile_events(
         if let (Some(concentration), Some(previous)) = (
             extended.profile_concentration.get(bar),
             extended.profile_concentration.get(bar - 1),
-        ) && (concentration - 0.5).signum() != (previous - 0.5).signum()
-        {
-            push(
-                events,
-                codes::SIGNAL_PROFILE_CONCENTRATION,
-                EventType::Signal,
-                13,
-                PROFILE_SOURCE_CODE,
-                timeframe,
-                bar,
-                if concentration > 0.5 { 1 } else { -1 },
-                Some(concentration),
-                Some(0.5),
-            );
+        ) {
+            // Equality is not a direction. Only a strict crossing of the
+            // threshold emits the event.
+            let direction = if concentration > 0.5 && previous <= 0.5 {
+                1
+            } else if concentration < 0.5 && previous >= 0.5 {
+                -1
+            } else {
+                0
+            };
+            if direction != 0 {
+                push(
+                    events,
+                    codes::SIGNAL_PROFILE_CONCENTRATION,
+                    EventType::Signal,
+                    13,
+                    PROFILE_SOURCE_CODE,
+                    timeframe,
+                    bar,
+                    direction,
+                    Some(concentration),
+                    Some(0.5),
+                );
+            }
         }
     }
 }

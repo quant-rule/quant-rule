@@ -485,7 +485,22 @@ pub(crate) fn compute(
             );
         }
         if let Some(gap) = extended.gap_atr.get(bar) {
-            if gap >= 0.5 && candle.close() > candle.open() {
+            let (continuation, fade, direction) = if gap >= 0.5 {
+                (
+                    candle.close() > candle.open(),
+                    candle.close() < candle.open(),
+                    1,
+                )
+            } else if gap <= -0.5 {
+                (
+                    candle.close() < candle.open(),
+                    candle.close() > candle.open(),
+                    -1,
+                )
+            } else {
+                (false, false, 0)
+            };
+            if continuation {
                 push(
                     events,
                     codes::SIGNAL_GAP_CONTINUATION,
@@ -494,11 +509,12 @@ pub(crate) fn compute(
                     GAP_SOURCE_CODE,
                     timeframe,
                     bar,
-                    1,
+                    direction,
                     Some(gap),
-                    Some(0.5),
+                    Some(0.5 * f64::from(direction)),
                 );
-            } else if gap <= -0.5 && candle.close() < candle.open() {
+            }
+            if fade {
                 push(
                     events,
                     codes::SIGNAL_GAP_FADE,
@@ -507,9 +523,9 @@ pub(crate) fn compute(
                     GAP_SOURCE_CODE,
                     timeframe,
                     bar,
-                    -1,
+                    -direction,
                     Some(gap),
-                    Some(-0.5),
+                    Some(0.5 * f64::from(direction)),
                 );
             }
         }
@@ -810,8 +826,13 @@ mod tests {
         assert!(has(&continuation, codes::SIGNAL_GAP_CONTINUATION));
 
         let fade = events_with(&gap_series(101.5), |extended| {
-            extended.gap_atr = series_at(len, &[(29, -0.6)]);
+            extended.gap_atr = series_at(len, &[(29, 0.6)]);
         });
         assert!(has(&fade, codes::SIGNAL_GAP_FADE));
+
+        let down_continuation = events_with(&gap_series(101.5), |extended| {
+            extended.gap_atr = series_at(len, &[(29, -0.6)]);
+        });
+        assert!(has(&down_continuation, codes::SIGNAL_GAP_CONTINUATION));
     }
 }

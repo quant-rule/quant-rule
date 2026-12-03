@@ -3,7 +3,7 @@
 - Date: 2026-12-03 (UTC)
 - Status: In Progress
 - Approved: 2026-12-03 (UTC); human approval of this plan
-- In Progress: 2026-12-03 (UTC); P1–P6 committed in the task worktree, pending review
+- In Progress: 2026-12-03 (UTC); P1–P7 committed in the task worktree, pending review
 - Work item: no GitHub issue number assigned; slug `full-application-audit-remediation`
 - Claim type: Behaviour Claim
 - Workflow: Audit Workflow stage 2 (Remediation Plan) and
@@ -281,10 +281,10 @@ The verification table below is the reviewer checklist. Every row starts
 | V09 | P5 byte cap | A >8 MiB signal artifact resolves; typed JSON stays capped | Synthetic artifact through `HttpServiceClient` | Bytes read; JSON cap unchanged | A >8 MiB raw body and `signal_bytes` read; >64 MiB raw is refused; a typed JSON body over 8 MiB is still refused | Pass | Implementer (self-check) | 2026-12-03 | Runtime transport tests |
 | V10 | P6 minimum holding | A one-bar exit executes at the first eligible bar | Coupled and signal-mode fixture, `min_holding_bars = 3` | Exit fill at first eligible bar | The signal-mode one-bar exit fills at bar 5; the coupled decision gate latches and emits the same exit; the coupled/stage parity test passes | Pass | Quant Validator (sequential, same agent; not independent) | 2026-12-03 | Coupled one-bar fixture is covered through the shared gate, not a separate full run |
 | V11 | P6 per-trade risk | Worst-case stop loss does not exceed `per_trade_risk` | Price-stop gap and high-slippage fixture | Loss ≤ `equity * per_trade_risk` | A price stop under the cap is rejected with `unbounded_price_stop`; the ATR path includes slippage, fees, and two commissions and reduces quantity accordingly | Pass | Quant Validator (sequential, same agent; not independent) | 2026-12-03 | No new profitability claim |
-| V12 | P7 model registry/events | Each row matches the chosen predicate | Four value fixtures; registry formula/matrix review | All four match | | Pending | | | Quant |
-| V13 | P7 session | Contiguous session boundary has no cross-session range event | Two-day UTC fixture | Boundary correct; no cross-session event | | Pending | | | Quant |
-| V14 | P7 structure/panel | Structure/BOS/CHOCH use the current pivot; missing timestamp breaks comparison | Pivot-confirmation and non-consecutive fixtures | Correct events; no false divergence | | Pending | | | Quant |
-| V15 | P7 effective config | `parse_v4(effective_json(config))` succeeds | Round-trip unit test | Parses; schema valid | | Pending | | | |
+| V12 | P7 model registry/events | Each row matches the chosen predicate | Four value fixtures; registry formula/matrix review | All four match | Compression context code, two-close VWAP break, symmetric gap continuation/fade, and strict concentration crossing are covered; registry formulas and the generated verification matrix are updated | Pass | Quant Validator (sequential, same agent; not independent) | 2026-12-03 | Golden event fixture regenerated deliberately |
+| V13 | P7 session | Contiguous session boundary has no cross-session range event | Two-day UTC fixture | Boundary correct; no cross-session event | A contiguous UTC fixture emits the prior close and new open at `session_age=0` and emits no cross-session range event | Pass | Quant Validator (sequential, same agent; not independent) | 2026-12-03 | Synthetic row fixture |
+| V14 | P7 structure/panel | Structure/BOS/CHOCH use the current pivot; missing timestamp breaks comparison | Pivot-confirmation and non-consecutive fixtures | Correct events; no false divergence | The confirmation fixture emits structure break and BOS against the current pivot; the missing-timestamp panel fixture emits no divergence | Pass | Quant Validator (sequential, same agent; not independent) | 2026-12-03 | Synthetic unit fixtures |
+| V15 | P7 effective config | `parse_v4(effective_json(config))` succeeds | Round-trip unit test | Parses; schema valid | The effective document parses and reproduces readings, events, progression, and MACD state; the effective JSON is stable on a second pass | Pass | Implementer (self-check) | 2026-12-03 | `run-v5/model.json` fixture |
 | V16 | P8 browser state | A slow A response cannot land under B; stage A cannot land under stage B | Deferred A/B Playwright and store tests | B remains selected; no A content | | Pending | | | |
 | V17 | P8 shell trades | The shell honors the contract's maximum | Parser and HTTP fixture for `--limit 500` | 500 parsed and sent | | Pending | | | |
 | V18 | P9 audit state/gate | One state machine; Open draft passes; Fixed fails release; Verified passes | `/tmp` fixtures for `audit-backlog` and `release-audit`; workflow review | All three hold | | Pending | | | Human decision D1 |

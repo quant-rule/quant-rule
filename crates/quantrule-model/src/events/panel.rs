@@ -68,9 +68,20 @@ impl PanelEventSeries {
                         .get(pivot.occurred_at)
                         .map(|candle| candle.timestamp())
                     else {
+                        match pivot.kind {
+                            PivotKind::High => previous_high = None,
+                            PivotKind::Low => previous_low = None,
+                        }
                         continue;
                     };
                     let Some(&position) = positions.get(&timestamp) else {
+                        // A pivot whose timestamp is absent from the common
+                        // panel breaks the consecutive comparison, just as a
+                        // missing reading does.
+                        match pivot.kind {
+                            PivotKind::High => previous_high = None,
+                            PivotKind::Low => previous_low = None,
+                        }
                         continue;
                     };
                     // Remember every confirmed pivot, including one whose
@@ -753,6 +764,77 @@ mod tests {
                 .iter()
                 .all(|event| event.event_type != EventType::Divergence),
             "the missing middle pivot produced a divergence: {:?}",
+            series.events("BTC")
+        );
+    }
+
+    #[test]
+    fn a_missing_middle_panel_timestamp_does_not_compare_non_consecutive_pivots() {
+        use crate::panel::PanelInstrumentReadings;
+        use std::collections::BTreeMap;
+
+        let btc: Vec<Candle> = (0..40)
+            .map(|index| {
+                let low = match index {
+                    5 => 99.0,
+                    15 => 98.5,
+                    25 => 98.0,
+                    _ => 101.0,
+                };
+                Candle::new(
+                    index as u64,
+                    1_700_000_000 + index as i64 * 3_600,
+                    101.0,
+                    101.5,
+                    low,
+                    101.0,
+                    Some(10.0),
+                )
+                .expect("valid candle")
+            })
+            .collect();
+        // The common panel omits the middle pivot's timestamp. Its reading is
+        // present, but the pivot cannot be compared with the next one.
+        let timestamps: Vec<i64> = btc
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| *index != 15)
+            .map(|(_, candle)| candle.timestamp())
+            .collect();
+        let mut instruments = BTreeMap::new();
+        let mut relative_strength = vec![None; btc.len()];
+        relative_strength[5] = Some(0.5);
+        relative_strength[15] = Some(0.5);
+        relative_strength[25] = Some(1.5);
+        instruments.insert(
+            "BTC".to_string(),
+            PanelInstrumentReadings {
+                relative_strength,
+                leader_return: vec![None; btc.len()],
+                lead_lag: vec![None; btc.len()],
+                breadth: vec![None; btc.len()],
+                co_movement: vec![None; btc.len()],
+                dispersion: vec![None; btc.len()],
+            },
+        );
+        let readings = crate::panel::PanelReadings {
+            timestamps,
+            instruments,
+        };
+        let series = PanelEventSeries::compute(
+            &[PanelInstrument {
+                name: "BTC",
+                candles: &btc,
+            }],
+            &readings,
+            3_600,
+        );
+        assert!(
+            series
+                .events("BTC")
+                .iter()
+                .all(|event| event.event_type != EventType::Divergence),
+            "the missing middle timestamp produced a divergence: {:?}",
             series.events("BTC")
         );
     }

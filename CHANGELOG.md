@@ -24,6 +24,8 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- Model event predicates match the registry: compression uses the published context code, VWAP breaks require both closes beyond the band, gap continuation and fade follow the body, profile concentration requires a strict crossing, contiguous sessions publish their boundary, structure breaks use the current pivot, missing panel pivots break the comparison, and the effective v4 config is replayable.
+
 - A strategy exit that arrives before `min_holding_bars` is latched and executed at the first eligible bar instead of being forgotten. `per_trade_risk` sizes ATR stops with slippage, fees, and commission, and an absolute price stop is rejected while the cap is enabled.
 
 - The 15-minute transfer deadline is selected after normalizing the documented `/api/v1` base, and the internal client keeps the 8 MiB typed JSON cap separate from a 64 MiB raw signal and pack body cap.

@@ -144,13 +144,9 @@ pub(super) fn level_extended_events(
         extended.last_pivot_high.get(bar),
         extended.last_pivot_low.get(bar),
     ) && bar > 0
-        && let (Some(previous_close), Some(previous_high), Some(previous_low)) = (
-            candles.get(bar - 1).map(Candle::close),
-            extended.last_pivot_high.get(bar - 1),
-            extended.last_pivot_low.get(bar - 1),
-        )
+        && let Some(previous_close) = candles.get(bar - 1).map(Candle::close)
     {
-        if close > high && previous_close <= previous_high {
+        if close > high && previous_close <= high {
             push(
                 events,
                 codes::LEVEL_STRUCTURE_BREAK,
@@ -163,7 +159,7 @@ pub(super) fn level_extended_events(
                 Some(close),
                 Some(high),
             );
-        } else if close < low && previous_close >= previous_low {
+        } else if close < low && previous_close >= low {
             push(
                 events,
                 codes::LEVEL_STRUCTURE_BREAK,
@@ -184,16 +180,12 @@ pub(super) fn level_extended_events(
             extended.last_pivot_low.get(bar),
             extended.structure_state.get(bar - 1),
         )
-        && let (Some(previous_close), Some(previous_high), Some(previous_low)) = (
-            candles.get(bar - 1).map(Candle::close),
-            extended.last_pivot_high.get(bar - 1),
-            extended.last_pivot_low.get(bar - 1),
-        )
+        && let Some(previous_close) = candles.get(bar - 1).map(Candle::close)
     {
         // The prior structure state classifies the break: with the trend is a
         // break of structure, against it is a change of character. A neutral
         // prior state is unclassified and emits neither.
-        if close > high && previous_close <= previous_high && previous_state != 0.0 {
+        if close > high && previous_close <= high && previous_state != 0.0 {
             let subtype = if previous_state > 0.0 { 4 } else { 5 };
             let event_code = if subtype == 4 {
                 codes::LEVEL_BOS
@@ -212,7 +204,7 @@ pub(super) fn level_extended_events(
                 Some(close),
                 Some(high),
             );
-        } else if close < low && previous_close >= previous_low && previous_state != 0.0 {
+        } else if close < low && previous_close >= low && previous_state != 0.0 {
             let subtype = if previous_state < 0.0 { 4 } else { 5 };
             let event_code = if subtype == 4 {
                 codes::LEVEL_BOS
