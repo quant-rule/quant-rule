@@ -24,6 +24,10 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- Browser reads and panel-local selections share one profile-scope revision: a late response from the previous profile or stage cannot repopulate the active view, and a bulk archive stops before posting the previous profile's run ids.
+
+- `run trades --limit` accepts the contract's 1000-row maximum instead of the 200-row table limit.
+
 - Model event predicates match the registry: compression uses the published context code, VWAP breaks require both closes beyond the band, gap continuation and fade follow the body, profile concentration requires a strict crossing, contiguous sessions publish their boundary, structure breaks use the current pivot, missing panel pivots break the comparison, and the effective v4 config is replayable.
 
 - A strategy exit that arrives before `min_holding_bars` is latched and executed at the first eligible bar instead of being forgotten. `per_trade_risk` sizes ATR stops with slippage, fees, and commission, and an absolute price stop is rejected while the cap is enabled.

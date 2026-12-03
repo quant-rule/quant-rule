@@ -269,8 +269,10 @@ export async function loadDetail(stageRunId: string): Promise<void> {
       detailLoading: false,
       error: null,
       events: null,
+      eventsLoading: false,
       eventsError: null,
       explain: null,
+      explainLoading: false,
       explainError: null,
       decisions: [],
       decisionsError: null,
@@ -296,14 +298,19 @@ export async function loadDetail(stageRunId: string): Promise<void> {
 
 /** Open one stage. */
 export async function select(stageRunId: string): Promise<void> {
+  // A read started for the previous stage, or for a previous profile, must
+  // not render under this one.
+  generation += 1;
   current = {
     ...current,
     selected: stageRunId,
     detail: null,
     detailLoading: true,
     events: null,
+    eventsLoading: false,
     eventsError: null,
     explain: null,
+    explainLoading: false,
     explainError: null,
     decisions: [],
     decisionsError: null,
@@ -317,14 +324,17 @@ export async function select(stageRunId: string): Promise<void> {
 
 /** Return to the table and drop the open detail. */
 export function clearSelection(): void {
+  generation += 1;
   current = {
     ...current,
     selected: null,
     detail: null,
     detailLoading: false,
     events: null,
+    eventsLoading: false,
     eventsError: null,
     explain: null,
+    explainLoading: false,
     explainError: null,
     decisions: [],
     decisionsError: null,
@@ -363,14 +373,17 @@ export async function remove(stageRunId: string): Promise<void> {
     if (at !== generation) {
       return;
     }
+    generation += 1;
     current = {
       ...current,
       selected: null,
       detail: null,
       detailLoading: false,
       events: null,
+      eventsLoading: false,
       eventsError: null,
       explain: null,
+      explainLoading: false,
       explainError: null,
       decisions: [],
       decisionsError: null,
@@ -392,6 +405,7 @@ export async function remove(stageRunId: string): Promise<void> {
 export async function loadEvents(timeframe: string): Promise<void> {
   const at = generation;
   const detail = current.detail;
+  const stageRunId = detail?.stage_run_id ?? null;
   current = {
     ...current,
     eventsLoading: true,
@@ -422,7 +436,10 @@ export async function loadEvents(timeframe: string): Promise<void> {
       reportFile === undefined
         ? null
         : await downloadStageArtifact(detail.stage_run_id, reportFile);
-    if (at !== generation) {
+    if (
+      stageRunId === null ||
+      !selectionIsCurrent(at, stageRunId, generation, current.selected)
+    ) {
       return;
     }
     const text = new TextDecoder().decode(eventsBytes);
@@ -433,7 +450,10 @@ export async function loadEvents(timeframe: string): Promise<void> {
       eventsLoading: false,
     };
   } catch (error) {
-    if (at !== generation) {
+    if (
+      stageRunId === null ||
+      !selectionIsCurrent(at, stageRunId, generation, current.selected)
+    ) {
       return;
     }
     current = {
@@ -472,13 +492,16 @@ export async function loadPortfolio(): Promise<void> {
       }
       texts[name] = new TextDecoder().decode(bytes);
     }
+    if (!selectionIsCurrent(at, detail.stage_run_id, generation, current.selected)) {
+      return;
+    }
     current = {
       ...current,
       portfolio: portfolioView(texts),
       portfolioLoading: false,
     };
   } catch (error) {
-    if (at !== generation) {
+    if (!selectionIsCurrent(at, detail.stage_run_id, generation, current.selected)) {
       return;
     }
     current = {
@@ -558,14 +581,14 @@ export async function explain(stageRunId: string, bar: number): Promise<void> {
   }
   try {
     const bytes = await downloadStageArtifact(stageRunId, decisionsFile);
-    if (at !== generation) {
+    if (!selectionIsCurrent(at, stageRunId, generation, current.selected)) {
       return;
     }
     const text = new TextDecoder().decode(bytes);
     const decision = explainDecision(stageDecisions(text), bar);
     current = { ...current, explain: decision, explainLoading: false };
   } catch (error) {
-    if (at !== generation) {
+    if (!selectionIsCurrent(at, stageRunId, generation, current.selected)) {
       return;
     }
     current = {

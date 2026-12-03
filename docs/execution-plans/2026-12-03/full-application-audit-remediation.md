@@ -3,7 +3,7 @@
 - Date: 2026-12-03 (UTC)
 - Status: In Progress
 - Approved: 2026-12-03 (UTC); human approval of this plan
-- In Progress: 2026-12-03 (UTC); P1–P7 committed in the task worktree, pending review
+- In Progress: 2026-12-03 (UTC); P1–P8 committed in the task worktree, pending review
 - Work item: no GitHub issue number assigned; slug `full-application-audit-remediation`
 - Claim type: Behaviour Claim
 - Workflow: Audit Workflow stage 2 (Remediation Plan) and
@@ -285,8 +285,8 @@ The verification table below is the reviewer checklist. Every row starts
 | V13 | P7 session | Contiguous session boundary has no cross-session range event | Two-day UTC fixture | Boundary correct; no cross-session event | A contiguous UTC fixture emits the prior close and new open at `session_age=0` and emits no cross-session range event | Pass | Quant Validator (sequential, same agent; not independent) | 2026-12-03 | Synthetic row fixture |
 | V14 | P7 structure/panel | Structure/BOS/CHOCH use the current pivot; missing timestamp breaks comparison | Pivot-confirmation and non-consecutive fixtures | Correct events; no false divergence | The confirmation fixture emits structure break and BOS against the current pivot; the missing-timestamp panel fixture emits no divergence | Pass | Quant Validator (sequential, same agent; not independent) | 2026-12-03 | Synthetic unit fixtures |
 | V15 | P7 effective config | `parse_v4(effective_json(config))` succeeds | Round-trip unit test | Parses; schema valid | The effective document parses and reproduces readings, events, progression, and MACD state; the effective JSON is stable on a second pass | Pass | Implementer (self-check) | 2026-12-03 | `run-v5/model.json` fixture |
-| V16 | P8 browser state | A slow A response cannot land under B; stage A cannot land under stage B | Deferred A/B Playwright and store tests | B remains selected; no A content | | Pending | | | |
-| V17 | P8 shell trades | The shell honors the contract's maximum | Parser and HTTP fixture for `--limit 500` | 500 parsed and sent | | Pending | | | |
+| V16 | P8 browser state | A slow A response cannot land under B; stage A cannot land under stage B | Deferred A/B Playwright and store tests | B remains selected; no A content | Deferred responses for Overview, Programme, Inspect, config inspection, and bulk archive keep B selected and post no A ID; stage event and explanation reads for A are dropped after B is selected | Pass | Implementer (self-check) | 2026-12-03 | Chromium e2e; no independent browser reviewer |
+| V17 | P8 shell trades | The shell honors the contract's maximum | Parser and HTTP fixture for `--limit 500` | 500 parsed and sent | `--limit 500` and `--limit 1000` parse and reach the gateway; `1001` is refused with `1 and 1000` | Pass | Implementer (self-check) | 2026-12-03 | Shell HTTP fixture |
 | V18 | P9 audit state/gate | One state machine; Open draft passes; Fixed fails release; Verified passes | `/tmp` fixtures for `audit-backlog` and `release-audit`; workflow review | All three hold | | Pending | | | Human decision D1 |
 | V19 | P9 docs/records/PKI | AGENTS v2, counts, anchor, digest, data_version, PKI, sentinel, gate table, plan statuses agree | `qr-governance check --all`; `git tag`; `openssl x509`; record review | All agree | | Pending | | | |
 | V20 | P10 closure | Every Critical/Major is `Verified` or dated `Won't fix`; 11-29 plan superseded; refactor V15 closed | Audit table; plan status; refactor V15 row; changelog; AI logs | No unresolved Critical/Major; records agree | | Pending | | | Improvement Verifier |

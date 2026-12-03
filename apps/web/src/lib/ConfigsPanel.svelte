@@ -10,6 +10,8 @@
   import RecordDetail from "./RecordDetail.svelte";
   import RecordTable from "./RecordTable.svelte";
   import type { FormValues } from "./optionForm";
+  import { profiles } from "./profiles.svelte";
+  import { scopeRevision } from "./profileScope.svelte";
   import type { Formatters, Labels } from "./recordView";
   import { recordId, route } from "./router.svelte";
   import { shortId } from "./runs";
@@ -33,6 +35,10 @@
   let uploadError = $state<string | null>(null);
   let rerunConfigId = $state<string | null>(null);
   let rerunFrom = $state<string | null>(null);
+  let seenProfile = $state<string | null>(null);
+  let seenRevision = $state(scopeRevision());
+  let scopeGeneration = 0;
+  let inspectGeneration = 0;
 
   const configTableLabels: Labels = {
     config_id: "Config id",
@@ -65,9 +71,14 @@
   };
 
   onMount(() => {
+    const profile = profiles().active;
+    const revision = scopeRevision();
     void (async () => {
       await loadDatasets();
       await load();
+      if (profiles().active !== profile || scopeRevision() !== revision) {
+        return;
+      }
       const id = recordId();
       if (id !== null) {
         const found = findConfig(view.items, id);
@@ -95,6 +106,35 @@
     })();
   });
 
+  // Selecting a profile or losing the gateway clears every local selection,
+  // including an inspection that is still in flight.
+  $effect(() => {
+    const profile = profiles().active;
+    const revision = scopeRevision();
+    if (profile === seenProfile && revision === seenRevision) {
+      return;
+    }
+    const profileChanged = profile !== seenProfile;
+    seenProfile = profile;
+    seenRevision = revision;
+    scopeGeneration += 1;
+    inspectGeneration += 1;
+    selected = null;
+    inspected = null;
+    inspectLoading = false;
+    inspectError = null;
+    uploadName = "";
+    uploadFiles = null;
+    uploading = false;
+    uploadError = null;
+    if (profileChanged) {
+      dataVersion = "";
+      runValues = {};
+      rerunConfigId = null;
+      rerunFrom = null;
+    }
+  });
+
   // A profile switch replaces the dataset list; the old selection must not
   // survive as the dataset a submitted run would name.
   $effect(() => {
@@ -119,20 +159,33 @@
   }
 
   async function inspect(configId: string): Promise<void> {
+    const at = ++inspectGeneration;
     inspectLoading = true;
     inspectError = null;
     inspected = null;
     try {
-      inspected = await call<ConfigDetail>(`/catalog/configs/${encodeURIComponent(configId)}`);
+      const detail = await call<ConfigDetail>(
+        `/catalog/configs/${encodeURIComponent(configId)}`,
+      );
+      if (at !== inspectGeneration) {
+        return;
+      }
+      inspected = detail;
     } catch (failure) {
+      if (at !== inspectGeneration) {
+        return;
+      }
       inspectError = errorText(failure);
     } finally {
-      inspectLoading = false;
+      if (at === inspectGeneration) {
+        inspectLoading = false;
+      }
     }
   }
 
   async function upload(event: SubmitEvent): Promise<void> {
     event.preventDefault();
+    const at = scopeGeneration;
     const files = uploadFiles === null ? [] : Array.from(uploadFiles);
     if (files.length === 0) {
       uploadError = "Select the config bundle files.";
@@ -143,6 +196,9 @@
     for (const file of files) {
       const relative = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
       map[relative] = await file.text();
+    }
+    if (at !== scopeGeneration) {
+      return;
     }
     if (map["run.json"] === undefined) {
       uploadError = "A bundle must contain run.json.";
@@ -156,21 +212,33 @@
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name, files: map }),
       });
+      if (at !== scopeGeneration) {
+        return;
+      }
       await load();
+      if (at !== scopeGeneration) {
+        return;
+      }
       uploadName = "";
       uploadFiles = null;
       const input = document.getElementById("config-upload-files") as HTMLInputElement | null;
       if (input !== null) input.value = "";
     } catch (failure) {
-      uploadError = errorText(failure);
+      if (at === scopeGeneration) {
+        uploadError = errorText(failure);
+      }
     } finally {
-      uploading = false;
+      if (at === scopeGeneration) {
+        uploading = false;
+      }
     }
   }
 
   function closeDetail(): void {
+    inspectGeneration += 1;
     selected = null;
     inspected = null;
+    inspectLoading = false;
     inspectError = null;
   }
 

@@ -244,3 +244,123 @@ test("withholds the fetch control when allowed_actions does not name it", async 
   await expect(page.getByTestId("stage-cancel")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Download events.csv" })).toHaveCount(0);
 });
+
+const STAGE_A = "sha256:" + "a".repeat(64);
+const STAGE_B = "sha256:" + "b".repeat(64);
+const EVENTS_A = "timeframe_secs,event_index,event_code\n300,0,1\n300,1,2\n";
+const EVENTS_B = "timeframe_secs,event_index,event_code\n300,0,9\n";
+
+function eventDetail(stageRunId: string, events: string) {
+  return {
+    stage_run_id: stageRunId,
+    kind: "model",
+    state: "succeeded",
+    owner: "default",
+    config_id: "cfg_abc",
+    input: { kind: "data_version", data_version: DATA },
+    provenance: {
+      data_version: DATA,
+      config_hash: CONFIG,
+      model_version: "M1.0",
+      image_digest: IMAGE,
+    },
+    artifact: {
+      artifact_id: ARTIFACT,
+      files: [
+        {
+          name: "events.csv",
+          bytes: Buffer.byteLength(events),
+          sha256: "sha256:" + createHash("sha256").update(events).digest("hex"),
+        },
+      ],
+    },
+    submitted_at: "2026-11-17T00:00:00Z",
+    error: null,
+    attempts: 1,
+    evidence: false,
+    allowed_actions: ["delete"],
+  };
+}
+
+async function mockTwoStageEvents(
+  page: Page,
+): Promise<{ release: () => void; eventsRequests: () => number }> {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let requests = 0;
+  await page.route("**/api/v1/**", async (route) => {
+    if (await shell(route)) {
+      return;
+    }
+    const request = route.request();
+    const path = decodeURIComponent(new URL(request.url()).pathname).replace("/api/v1", "");
+    if (path === "/stages/runs" && request.method() === "GET") {
+      return route.fulfill({
+        json: [
+          {
+            stage_run_id: STAGE_A,
+            kind: "model",
+            state: "succeeded",
+            config_id: "cfg_abc",
+            submitted_at: "2026-11-17T00:00:00Z",
+            artifact_id: ARTIFACT,
+            evidence: false,
+            allowed_actions: ["delete"],
+          },
+          {
+            stage_run_id: STAGE_B,
+            kind: "model",
+            state: "succeeded",
+            config_id: "cfg_abc",
+            submitted_at: "2026-11-17T00:00:01Z",
+            artifact_id: ARTIFACT,
+            evidence: false,
+            allowed_actions: ["delete"],
+          },
+        ],
+      });
+    }
+    if (path === `/stages/runs/${STAGE_A}` && request.method() === "GET") {
+      return route.fulfill({ json: eventDetail(STAGE_A, EVENTS_A) });
+    }
+    if (path === `/stages/runs/${STAGE_B}` && request.method() === "GET") {
+      return route.fulfill({ json: eventDetail(STAGE_B, EVENTS_B) });
+    }
+    if (path === `/stages/runs/${STAGE_A}/artifacts/events.csv`) {
+      requests += 1;
+      await gate;
+      return route.fulfill({ status: 200, body: Buffer.from(EVENTS_A) });
+    }
+    if (path === `/stages/runs/${STAGE_B}/artifacts/events.csv`) {
+      return route.fulfill({ status: 200, body: Buffer.from(EVENTS_B) });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+  return { release: () => release(), eventsRequests: () => requests };
+}
+
+test("a late event read for the previous stage is dropped", async ({ page }) => {
+  const server = await mockTwoStageEvents(page);
+  await openWorkbench(page);
+  await page.getByRole("button", { name: `Open ${STAGE_A}` }).click();
+  await expect(page.getByTestId("stage-detail")).toContainText("aaaaaaaa");
+
+  await page.getByRole("button", { name: "Read events" }).click();
+  await expect.poll(() => server.eventsRequests()).toBe(1);
+
+  await page.getByRole("button", { name: "Back to stages" }).click();
+  await page.getByRole("button", { name: `Open ${STAGE_B}` }).click();
+  await expect(page.getByTestId("stage-detail")).toContainText("bbbbbbbb");
+
+  server.release();
+  await page.waitForTimeout(100);
+
+  await expect(page.getByTestId("stage-detail")).not.toContainText("2 event(s) at 5m.");
+  await expect(page.locator('[data-field="event_code"]')).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Read events" }).click();
+  await expect(page.getByText("1 event(s) at 5m.")).toBeVisible();
+  await expect(page.locator('[data-field="event_code"]')).toHaveText(["9"]);
+});

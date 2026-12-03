@@ -4,7 +4,7 @@ use std::fs;
 
 use serde_json::{Value, json};
 
-use crate::cases::assertions::{assert_success, stdout};
+use crate::cases::assertions::{assert_failure, assert_success, stderr, stdout};
 use crate::support::{Fixture, canonical_digest, data_version, digest, run_id};
 
 #[test]
@@ -202,6 +202,40 @@ fn run_trades_prints_the_published_rows_and_passes_the_limit() {
             .get("limit")
             .map(String::as_str),
         Some("5")
+    );
+}
+
+#[test]
+fn run_trades_accepts_the_contract_maximum() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["run", "trades", &run_id(), "--limit", "500"]);
+    assert_success(&output);
+    assert_eq!(
+        fixture
+            .last_request()
+            .query
+            .get("limit")
+            .map(String::as_str),
+        Some("500")
+    );
+
+    let maximum = fixture.run(&["run", "trades", &run_id(), "--limit", "1000"]);
+    assert_success(&maximum);
+    assert_eq!(
+        fixture
+            .last_request()
+            .query
+            .get("limit")
+            .map(String::as_str),
+        Some("1000")
+    );
+
+    let refused = fixture.run(&["run", "trades", &run_id(), "--limit", "1001"]);
+    assert_failure(&refused);
+    assert!(
+        stderr(&refused).contains("1 and 1000"),
+        "{}",
+        stderr(&refused)
     );
 }
 

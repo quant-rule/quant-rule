@@ -230,3 +230,151 @@ test("a model stage does not leak into the strategy tab", async ({ page }) => {
   await expect(page.getByTestId("stage-detail")).toHaveCount(0);
   await expect(page.getByTestId("stage-table")).toBeVisible();
 });
+
+const STAGE_A = "sha256:" + "a".repeat(64);
+const STAGE_B = "sha256:" + "b".repeat(64);
+const DECISIONS_A =
+  '{"schema":"quantrule.strategy-decision/v1","timeframe_secs":60,"bar_index":0,' +
+  '"decision":"enter","side":"long","reason":"entry-a","position_before":"flat",' +
+  '"position_after":"long","atr14":1.5}\n' +
+  '{"schema":"quantrule.strategy-decision/v1","timeframe_secs":60,"bar_index":1,' +
+  '"decision":"hold","side":null,"reason":"hold-a","position_before":"long",' +
+  '"position_after":"long","atr14":1.5}\n';
+const DECISIONS_B =
+  '{"schema":"quantrule.strategy-decision/v1","timeframe_secs":60,"bar_index":0,' +
+  '"decision":"enter","side":"long","reason":"entry-b","position_before":"flat",' +
+  '"position_after":"long","atr14":1.5}\n' +
+  '{"schema":"quantrule.strategy-decision/v1","timeframe_secs":60,"bar_index":1,' +
+  '"decision":"exit","side":null,"reason":"exit-b","position_before":"long",' +
+  '"position_after":"flat","atr14":1.5}\n';
+
+function strategyDetail(stageRunId: string, decisions: string) {
+  return {
+    stage_run_id: stageRunId,
+    kind: "strategy",
+    state: "succeeded",
+    owner: "default",
+    config_id: "cfg_abc",
+    input: { kind: "model_artifact", model_artifact_id: MODEL },
+    provenance: {
+      data_version: DATA,
+      config_hash: CONFIG,
+      model_version: "M1.0",
+      image_digest: IMAGE,
+    },
+    artifact: {
+      artifact_id: DIGEST,
+      files: [
+        {
+          name: "decisions.ndjson",
+          bytes: Buffer.byteLength(decisions),
+          sha256: "sha256:" + createHash("sha256").update(decisions).digest("hex"),
+        },
+      ],
+    },
+    submitted_at: "2026-11-17T00:00:01Z",
+    error: null,
+    attempts: 1,
+    evidence: false,
+    allowed_actions: ["fetch", "delete"],
+  };
+}
+
+async function mockTwoStrategyStages(
+  page: Page,
+): Promise<{ release: () => void; holdNext: () => void; heldRequests: () => number }> {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let hold = false;
+  let held = 0;
+  let aRequests = 0;
+  await page.route("**/api/v1/**", async (route) => {
+    if (await shell(route)) {
+      return;
+    }
+    const request = route.request();
+    const path = decodeURIComponent(new URL(request.url()).pathname).replace("/api/v1", "");
+    if (path === "/stages/runs" && request.method() === "GET") {
+      return route.fulfill({
+        json: [
+          {
+            stage_run_id: STAGE_A,
+            kind: "strategy",
+            state: "succeeded",
+            config_id: "cfg_abc",
+            submitted_at: "2026-11-17T00:00:01Z",
+            artifact_id: DIGEST,
+            evidence: false,
+            allowed_actions: ["fetch", "delete"],
+          },
+          {
+            stage_run_id: STAGE_B,
+            kind: "strategy",
+            state: "succeeded",
+            config_id: "cfg_abc",
+            submitted_at: "2026-11-17T00:00:02Z",
+            artifact_id: DIGEST,
+            evidence: false,
+            allowed_actions: ["fetch", "delete"],
+          },
+        ],
+      });
+    }
+    if (path === `/stages/runs/${STAGE_A}` && request.method() === "GET") {
+      return route.fulfill({ json: strategyDetail(STAGE_A, DECISIONS_A) });
+    }
+    if (path === `/stages/runs/${STAGE_B}` && request.method() === "GET") {
+      return route.fulfill({ json: strategyDetail(STAGE_B, DECISIONS_B) });
+    }
+    if (path === `/stages/runs/${STAGE_A}/artifacts/decisions.ndjson`) {
+      aRequests += 1;
+      if (hold && aRequests > 1) {
+        held += 1;
+        await gate;
+      }
+      return route.fulfill({ status: 200, body: Buffer.from(DECISIONS_A) });
+    }
+    if (path === `/stages/runs/${STAGE_B}/artifacts/decisions.ndjson`) {
+      return route.fulfill({ status: 200, body: Buffer.from(DECISIONS_B) });
+    }
+    return route.fulfill({ status: 404, json: {} });
+  });
+  return {
+    release: () => release(),
+    holdNext: () => {
+      hold = true;
+    },
+    heldRequests: () => held,
+  };
+}
+
+test("a late explanation for the previous stage is dropped", async ({ page }) => {
+  const server = await mockTwoStrategyStages(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: /Diagnostics/ }).click();
+  await page.getByRole("tab", { name: "Strategy" }).click();
+
+  await page.getByRole("button", { name: `Open ${STAGE_A}` }).click();
+  await expect(page.getByTestId("strategy-decisions")).toContainText("hold-a");
+
+  server.holdNext();
+  await page.getByLabel("Decision bar").fill("1");
+  await page.getByTestId("strategy-explain").click();
+  await expect.poll(() => server.heldRequests()).toBe(1);
+
+  await page.getByRole("button", { name: "Back to strategies" }).click();
+  await page.getByRole("button", { name: `Open ${STAGE_B}` }).click();
+  await expect(page.getByTestId("strategy-decisions")).toContainText("exit-b");
+
+  server.release();
+  await page.waitForTimeout(100);
+
+  await expect(page.getByTestId("strategy-explain-raw")).toHaveCount(0);
+  await expect(page.getByTestId("strategy-detail")).not.toContainText("hold-a");
+
+  await page.getByTestId("strategy-explain").click();
+  await expect(page.getByTestId("strategy-explain-raw")).toBeVisible();
+  await expect(page.getByTestId("strategy-explain-raw")).toContainText("exit-b");
+});

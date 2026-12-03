@@ -90,8 +90,8 @@ packs, signal artifacts, and the history table.
 - Submission is disabled.
 - No result is read from local storage.
 
-Each store carries a generation counter, so a read started under the previous
-profile is dropped when it returns; only connection settings persist locally.
+Every store and panel read carries a generation or scope revision, so a read
+under the previous profile or stage is dropped; only connection settings persist.
 
 ## 5. Numbers, not labels
 

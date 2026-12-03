@@ -259,3 +259,29 @@
 - No strategy baseline was re-run; the model event fixture changed, not a
   strategy backtest result.
 - P7 is included in the same change; no push, PR, or merge was made.
+
+
+## P8 execution note (2026-12-03)
+
+- The central profile scope now exposes one revision that changes on a profile
+  switch, a lost gateway, or a contract mismatch. Overview, Programme, Inspect,
+  Configs, and Runs observe it, clear their panel-local selection, and drop a
+  response that started before the revision moved. The stage store also bumps
+  its generation on select, back, and delete, and its event, explanation,
+  decision, and portfolio reads require the selected stage id.
+- The Inspect dataset falls back to the active profile's first dataset when the
+  previous data version leaves the list, closing the second half of the same
+  race.
+- The shell now gives `run trades` the contract's 1000-row maximum while the
+  other table commands keep 200.
+- Deferred-response Playwright cases cover Overview, Programme, Inspect, config
+  inspection, bulk archive, model-stage events, and strategy-stage explanation.
+  Each keeps B selected and asserts that A's content and ids do not land.
+- `bun run check` reported 0 errors and 0 warnings; `bun test` passed 274;
+  `bun run build` completed; Chromium e2e passed 122. The targeted shell HTTP
+  fixture passed 3, including `--limit 500`, `1000`, and the `1001` refusal.
+- The isolated `tools/gate.sh` printed `gate passed: full`; 204
+  `test result:` lines reported 3,821 passed, 0 failed, and 47 ignored.
+- No model, strategy, execution, portfolio, or analytics behavior changed, so no
+  Quant Validator record is required for P8.
+- P8 is included in the same change; no push, PR, or merge was made.

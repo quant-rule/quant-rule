@@ -2,7 +2,7 @@
 
 use quantrule_api::RunState;
 
-use super::{pair, parse_limit, parse_options, parse_u64, single, usage};
+use super::{pair, parse_limit, parse_options, parse_trades_limit, parse_u64, single, usage};
 use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
@@ -145,7 +145,7 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
             options.expect_positionals(1, usage)?;
             let limit = options
                 .value("limit")
-                .map(|value| parse_limit(value, usage))
+                .map(|value| parse_trades_limit(value, usage))
                 .transpose()?;
             Ok(Command::RunTrades {
                 run_id: options.positional(0, "the run_id", usage)?.to_owned(),
