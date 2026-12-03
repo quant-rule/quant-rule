@@ -22,8 +22,8 @@ use super::outbox::{StageOutbox, StageOutboxNotification};
 use super::store::{
     MAX_ATTEMPTS, NewStageRun, StageArtifactReferenceKind, StageCancelOutcome, StageClaimOutcome,
     StageCreateOutcome, StageDatasetReference, StageDeleteOutcome, StageDeletion, StageExpiry,
-    StageHeartbeatOutcome, StageRecord, StageStore, StageStoreError, validate_artifact,
-    validate_new_stage,
+    StageHeartbeatOutcome, StageManifestRef, StageRecord, StageStore, StageStoreError,
+    validate_artifact, validate_new_stage,
 };
 use crate::outbox::{EnsureOutcome, OutboxError, ReconcileMode};
 use crate::runs::DatasetReferenceRelease;
@@ -529,6 +529,7 @@ impl StageStore for MemoryStages {
                 .retain(|(_, stage_run_id)| stage_run_id != &record.stage_run_id.to_string());
             Ok(StageDeleteOutcome::Deleted(StageDeletion {
                 artifact_hashes: artifact_hashes(&record),
+                lease_term: record.lease_term,
                 stage_run_id: record.stage_run_id,
                 releases,
             }))
@@ -546,22 +547,27 @@ impl StageStore for MemoryStages {
                 .filter(|record| record.submitted_at < cutoff && !artifact_cited(&state, record))
                 .cloned()
                 .collect();
-            let mut stage_run_ids = Vec::with_capacity(expired.len());
+            let mut stages = Vec::with_capacity(expired.len());
             let mut artifact_hashes = Vec::new();
             let mut releases = Vec::new();
             for record in &expired {
                 let key = record.stage_run_id.to_string();
-                stage_run_ids.push(record.stage_run_id.clone());
+                stages.push(StageManifestRef {
+                    stage_run_id: record.stage_run_id.clone(),
+                    lease_term: record.lease_term,
+                });
                 artifact_hashes.extend(artifact_hashes_of(record));
                 releases.extend(stage_releases(&state, record)?);
                 state.runs.remove(&key);
                 state.leases.remove(&key);
                 state.notifications.remove(&key);
             }
-            stage_run_ids.sort();
-            stage_run_ids.dedup();
-            let expired_ids: std::collections::BTreeSet<String> =
-                stage_run_ids.iter().map(ToString::to_string).collect();
+            stages.sort();
+            stages.dedup();
+            let expired_ids: std::collections::BTreeSet<String> = stages
+                .iter()
+                .map(|stage| stage.stage_run_id.to_string())
+                .collect();
             state
                 .submissions
                 .retain(|(_, stage_run_id)| !expired_ids.contains(stage_run_id));
@@ -574,7 +580,7 @@ impl StageStore for MemoryStages {
                     .then_with(|| left.reference_id.cmp(&right.reference_id))
             });
             Ok(StageExpiry {
-                stage_run_ids,
+                stages,
                 artifact_hashes,
                 releases,
             })

@@ -37,7 +37,7 @@ pub use quantrule_service_api::{
 pub use retention::{RetentionError, RetentionReport, cutoff, purge_expired, remove_deleted};
 pub use store::{
     StageCreateOutcome, StageDatasetReference, StageDeleteOutcome, StageDeletion, StageExpiry,
-    StageStore, StageStoreError,
+    StageManifestRef, StageStore, StageStoreError,
 };
 pub use verify::{StageVerifyError, record_computed};
 

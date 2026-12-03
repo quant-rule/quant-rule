@@ -114,7 +114,7 @@
 - One earlier gate run failed with seven missing test binaries because two
   gate processes shared the same `target/gate` directory; the final isolated
   run passed. This is a harness/process observation, not a code failure.
-- No commit, push, PR, or merge was made for P1.
+- P1 was committed as `b206cd28`; no push, PR, or merge was made.
 
 
 ## P2.1 execution note (2026-12-03)
@@ -147,4 +147,25 @@
   migration contract test passes.
 - The final isolated `tools/gate.sh` printed `gate passed: full`; 202
   `test result:` lines reported 3,789 passed, 0 failed, and 44 ignored.
-- P2.1/P2.2 are implemented; the code is not committed.
+- P2.1/P2.2 were committed as `c6a1ccc7`; no push, PR, or merge was made.
+
+
+## P3 execution note (2026-12-03)
+
+- `StageManifest::term_key` scopes every attempt's manifest to its lease term;
+  the legacy shared key remains a read-only compatibility fallback.
+- The worker writes and removes only its own term key. A stale attempt's
+  cleanup therefore cannot remove the live attempt's manifest.
+- The verifier and the upstream strategy, portfolio, and promoted-model readers
+  try the live term key first and fall back to the legacy key only when the
+  term key is missing.
+- Stage erase and TTL name every possible attempt manifest plus the legacy key;
+  the object-deletion sweep classifies `stages/{id}/manifest-{term}.json` as a
+  stage manifest.
+- `a_stale_attempt_cleanup_keeps_the_live_term_manifest` claims term 2 while
+  term 1 publishes, then proves term 1 removed only its own key.
+- `stage_conformance` Postgres tests, `stage_citation`, and `retention_objects`
+  pass against a disposable Postgres 17.
+- The isolated `tools/gate.sh` printed `gate passed: full`; 202
+  `test result:` lines reported 3,791 passed, 0 failed, and 44 ignored.
+- P3 is included in the same change; no push, PR, or merge was made.

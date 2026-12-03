@@ -12,10 +12,9 @@ use std::collections::BTreeMap;
 
 use quantrule_api::{DatasetReferenceKind, Digest, ProfileId};
 use quantrule_runtime::adapters::BoxFuture;
-use quantrule_service_api::StageManifest;
 
 use super::postgres::{PgStageStore, digest};
-use super::store::{StageExpiry, StageStoreError};
+use super::store::{StageExpiry, StageManifestRef, StageStoreError};
 use crate::runs::DatasetReferenceRelease;
 
 impl PgStageStore {
@@ -34,8 +33,8 @@ impl PgStageStore {
                 .begin()
                 .await
                 .map_err(|error| StageStoreError(error.to_string()))?;
-            let rows: Vec<(String, String, String)> = sqlx::query_as(
-                "SELECT r.stage_run_id, s.profile_id, r.data_version
+            let rows: Vec<(String, String, String, i64)> = sqlx::query_as(
+                "SELECT r.stage_run_id, s.profile_id, r.data_version, r.lease_term
                    FROM stage.runs r
                    JOIN stage.submissions s ON s.stage_run_id = r.stage_run_id
                   WHERE r.submitted_at < $1::timestamptz
@@ -49,10 +48,15 @@ impl PgStageStore {
             .fetch_all(&mut *transaction)
             .await
             .map_err(|error| StageStoreError(error.to_string()))?;
-            let mut ids: Vec<String> = Vec::new();
+            let mut stage_terms: BTreeMap<String, u64> = BTreeMap::new();
             let mut releases = Vec::with_capacity(rows.len());
-            for (stage_run_id, profile, data_version) in &rows {
-                ids.push(stage_run_id.clone());
+            for (stage_run_id, profile, data_version, lease_term) in &rows {
+                stage_terms.insert(
+                    stage_run_id.clone(),
+                    u64::try_from(*lease_term).map_err(|error| {
+                        StageStoreError(format!("a stored stage lease term is malformed: {error}"))
+                    })?,
+                );
                 releases.push(DatasetReferenceRelease {
                     profile: ProfileId::parse(profile).map_err(|error| {
                         StageStoreError(format!("a stored stage profile is malformed: {error}"))
@@ -66,8 +70,6 @@ impl PgStageStore {
                     kind: DatasetReferenceKind::Stage,
                 });
             }
-            ids.sort();
-            ids.dedup();
             let artifacts: Vec<(String, String, i64)> = sqlx::query_as(
                 "SELECT a.stage_run_id, a.sha256, a.bytes FROM stage.artifacts a
                    JOIN stage.runs r ON r.stage_run_id = a.stage_run_id
@@ -111,16 +113,17 @@ impl PgStageStore {
                 .await
                 .map_err(|error| StageStoreError(error.to_string()))?;
             }
-            for (stage_run_id, profile, _) in &rows {
+            for (stage_run_id, profile, _, lease_term) in &rows {
                 let stage_id = quantrule_api::StageRunId(digest(stage_run_id, "id")?);
                 let (bytes, artifact_hashes) = stage_objects
                     .get(stage_run_id)
                     .cloned()
                     .unwrap_or((0, Vec::new()));
-                let mut object_keys = vec![StageManifest::key(&stage_id)];
-                for sha256 in &artifact_hashes {
-                    object_keys.push(StageManifest::blob_key(&digest(sha256, "artifact hash")?));
-                }
+                let lease_term = u64::try_from(*lease_term).map_err(|error| {
+                    StageStoreError(format!("a stored stage lease term is malformed: {error}"))
+                })?;
+                let object_keys =
+                    super::objects::stage_object_keys(&stage_id, lease_term, &artifact_hashes);
                 sqlx::query(
                     "INSERT INTO stage.retention_events
                          (profile_id, kind, record_id, action, reason, bytes, object_keys)
@@ -150,16 +153,19 @@ impl PgStageStore {
                 .commit()
                 .await
                 .map_err(|error| StageStoreError(error.to_string()))?;
-            let stage_run_ids = ids
+            let stages = stage_terms
                 .into_iter()
-                .map(|id| {
-                    Digest::parse(&id)
-                        .map(quantrule_api::StageRunId)
-                        .map_err(|error| {
-                            StageStoreError(format!("a stored stage id is malformed: {error}"))
-                        })
+                .map(|(id, lease_term)| {
+                    Ok(StageManifestRef {
+                        stage_run_id: quantrule_api::StageRunId(Digest::parse(&id).map_err(
+                            |error| {
+                                StageStoreError(format!("a stored stage id is malformed: {error}"))
+                            },
+                        )?),
+                        lease_term,
+                    })
                 })
-                .collect::<Result<Vec<_>, _>>()?;
+                .collect::<Result<Vec<_>, StageStoreError>>()?;
             let artifact_hashes = hashes
                 .into_iter()
                 .map(|hash| {
@@ -171,7 +177,7 @@ impl PgStageStore {
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             Ok(StageExpiry {
-                stage_run_ids,
+                stages,
                 artifact_hashes,
                 releases,
             })

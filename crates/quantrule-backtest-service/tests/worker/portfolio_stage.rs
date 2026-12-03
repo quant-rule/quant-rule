@@ -132,7 +132,7 @@ async fn strategy_stage(fixture: &Fixture, decisions: Vec<u8>) -> (MemoryStageCl
     fixture
         .objects
         .put(
-            &StageManifest::key(&stage_run_id),
+            &StageManifest::term_key(&stage_run_id, record.lease_term),
             manifest.to_bytes().expect("manifest bytes"),
         )
         .await

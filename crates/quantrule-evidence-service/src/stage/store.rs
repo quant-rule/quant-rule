@@ -61,20 +61,32 @@ impl StageCreateOutcome {
 pub struct StageDeletion {
     /// The stage that was deleted.
     pub stage_run_id: StageRunId,
+    /// The lease term whose manifest was the visible edge.
+    pub lease_term: u64,
     /// The artifact hashes its rows referenced.
     pub artifact_hashes: Vec<Digest>,
     /// Dataset references the delete must release.
     pub releases: Vec<DatasetReferenceRelease>,
 }
 
+/// One expired stage and the lease term whose manifest was visible.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct StageManifestRef {
+    /// The stage run whose manifest is deleted.
+    pub stage_run_id: StageRunId,
+    /// The last lease term; every earlier term is an unreferenced attempt.
+    pub lease_term: u64,
+}
+
 /// What a retention pass removed from the stage tables.
 ///
-/// The ids name the manifests to delete; the hashes are candidates whose blobs
-/// are removed only when no remaining stage artifact references them.
+/// The stage references name every manifest a run may have written; the hashes
+/// are candidates whose blobs are removed only when no remaining stage artifact
+/// references them.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct StageExpiry {
     /// The expired stage runs, in id order.
-    pub stage_run_ids: Vec<StageRunId>,
+    pub stages: Vec<StageManifestRef>,
     /// The artifact hashes the expired rows referenced.
     pub artifact_hashes: Vec<Digest>,
     /// Dataset references the expiry must release.
@@ -85,7 +97,7 @@ impl StageExpiry {
     /// Whether the pass removed nothing.
     #[must_use]
     pub fn is_empty(&self) -> bool {
-        self.stage_run_ids.is_empty()
+        self.stages.is_empty()
     }
 }
 

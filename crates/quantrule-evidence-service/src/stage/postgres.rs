@@ -749,7 +749,8 @@ impl StageStore for PgStageStore {
             .map_err(|error| StageStoreError(error.to_string()))?;
             let data_version = record.provenance.data_version.clone();
             let reference_id = format!("stage:{stage_run_id}");
-            let object_keys = super::objects::stage_object_keys(&stage_run_id, &hashes);
+            let object_keys =
+                super::objects::stage_object_keys(&record.stage_run_id, record.lease_term, &hashes);
             let mut transaction = pool
                 .begin()
                 .await
@@ -812,6 +813,7 @@ impl StageStore for PgStageStore {
                 })
                 .collect::<Result<Vec<_>, StageStoreError>>()?;
             Ok(StageDeleteOutcome::Deleted(StageDeletion {
+                lease_term: record.lease_term,
                 stage_run_id: record.stage_run_id,
                 artifact_hashes,
                 releases,

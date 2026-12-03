@@ -64,6 +64,12 @@ fn object_owner(key: &str) -> Option<ObjectOwner<'_>> {
         if let Some(stage_run_id) = rest.strip_suffix("/manifest.json") {
             return Some(ObjectOwner::StageManifest(stage_run_id));
         }
+        if let Some((stage_run_id, term)) = rest.rsplit_once("/manifest-")
+            && !stage_run_id.is_empty()
+            && term.ends_with(".json")
+        {
+            return Some(ObjectOwner::StageManifest(stage_run_id));
+        }
         if let Some(sha256) = rest.strip_prefix("blobs/")
             && !sha256.is_empty()
         {
@@ -377,6 +383,10 @@ mod tests {
         );
         assert_eq!(
             object_owner("stages/sha256:abc/manifest.json"),
+            Some(ObjectOwner::StageManifest("sha256:abc"))
+        );
+        assert_eq!(
+            object_owner("stages/sha256:abc/manifest-7.json"),
             Some(ObjectOwner::StageManifest("sha256:abc"))
         );
         assert_eq!(

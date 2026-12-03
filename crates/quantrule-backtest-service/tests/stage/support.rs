@@ -10,7 +10,7 @@ use quantrule_backtest_service::stage::{
 };
 use quantrule_runtime::adapters::memory::MemoryObjects;
 use quantrule_runtime::adapters::{Backend, BoxFuture, ObjectStore, Queue, QueueError, StoreError};
-use quantrule_runtime::client::MemoryStageClient;
+use quantrule_runtime::client::{MemoryStageClient, StageClient};
 use quantrule_service_api::{NewStageRun, StageManifest, StageRecord};
 
 #[allow(unused_imports)]
@@ -216,7 +216,7 @@ impl ObjectStore for ManifestFails {
     }
 
     fn put(&self, key: &str, bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>> {
-        if key.ends_with("/manifest.json") {
+        if key.contains("/manifest") {
             return Box::pin(async {
                 Err(StoreError(
                     "the worker was killed before publish".to_owned(),
@@ -253,9 +253,12 @@ impl ObjectStore for CancelOnManifest {
     }
 
     fn put(&self, key: &str, bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>> {
-        let marker = StageManifest::key(&quantrule_api::StageRunId(
-            Digest::parse(&self.stage_run_id).expect("the fixture stage id"),
-        ));
+        let marker = StageManifest::term_key(
+            &quantrule_api::StageRunId(
+                Digest::parse(&self.stage_run_id).expect("the fixture stage id"),
+            ),
+            1,
+        );
         if key == marker {
             let evidence = self.evidence.clone();
             let stage_run_id = self.stage_run_id.clone();
@@ -267,6 +270,66 @@ impl ObjectStore for CancelOnManifest {
                     .cancel(&profile, stage_run_id)
                     .await
                     .map_err(|error| StoreError(error.to_string()))?;
+                inner.put(&key, bytes).await
+            });
+        }
+        self.inner.put(key, bytes)
+    }
+
+    fn get(&self, key: &str) -> BoxFuture<Result<Vec<u8>, StoreError>> {
+        self.inner.get(key)
+    }
+
+    fn exists(&self, key: &str) -> BoxFuture<Result<bool, StoreError>> {
+        self.inner.exists(key)
+    }
+
+    fn delete(&self, key: &str) -> BoxFuture<Result<(), StoreError>> {
+        self.inner.delete(key)
+    }
+}
+
+/// An object store that steals the lease as the first attempt publishes.
+///
+/// The hook is the live second attempt: it claims term 2 and writes its own
+/// term manifest before the stale first attempt records its result.
+#[derive(Clone)]
+pub struct StealOnManifest {
+    pub inner: MemoryObjects,
+    pub evidence: MemoryStageClient,
+    pub stage_run_id: String,
+}
+
+impl ObjectStore for StealOnManifest {
+    fn backend(&self) -> Backend {
+        Backend::Filesystem
+    }
+
+    fn put(&self, key: &str, bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>> {
+        let id = quantrule_api::StageRunId(
+            Digest::parse(&self.stage_run_id).expect("the fixture stage id"),
+        );
+        if key == StageManifest::term_key(&id, 1) {
+            let evidence = self.evidence.clone();
+            let stage_run_id = self.stage_run_id.clone();
+            let inner = self.inner.clone();
+            let key = key.to_owned();
+            return Box::pin(async move {
+                let StageClaimOutcome::Claimed(second) = evidence
+                    .claim_stage(stage_run_id, "stage-worker-test".to_owned(), Some(1), false)
+                    .await
+                    .map_err(|error| StoreError(error.to_string()))?
+                else {
+                    return Err(StoreError(
+                        "the live attempt did not claim term 2".to_owned(),
+                    ));
+                };
+                inner
+                    .put(
+                        &StageManifest::term_key(&second.stage_run_id, second.lease_term),
+                        b"the live term manifest".to_vec(),
+                    )
+                    .await?;
                 inner.put(&key, bytes).await
             });
         }
@@ -314,6 +377,21 @@ pub fn services_with_cancel_on_manifest(fixture: &Fixture) -> StageWorkerService
     }
 }
 
+/// The services whose object store steals the lease at the manifest publish.
+pub fn services_with_steal_on_manifest(fixture: &Fixture) -> StageWorkerServices {
+    StageWorkerServices {
+        evidence: Arc::clone(&fixture.services.evidence),
+        objects: Arc::new(StealOnManifest {
+            inner: fixture.objects.clone(),
+            evidence: fixture.evidence.clone(),
+            stage_run_id: fixture.stage_run_id.clone(),
+        }),
+        queue: Arc::clone(&fixture.services.queue),
+        holder: "stage-worker-test".to_owned(),
+        image_digest: None,
+    }
+}
+
 pub fn manifest_key(record: &StageRecord) -> String {
-    StageManifest::key(&record.stage_run_id)
+    StageManifest::term_key(&record.stage_run_id, record.lease_term)
 }

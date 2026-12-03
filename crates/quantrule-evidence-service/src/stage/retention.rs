@@ -23,7 +23,9 @@ use quantrule_service_api::StageManifest;
 use crate::operations::OperationsStatus;
 use crate::releases::ReferenceReleaseLog;
 use crate::runs::DatasetReferenceRelease;
-use crate::stage::{StageDeletion, StageExpiry, StageGate, StageStore, StageStoreError};
+use crate::stage::{
+    StageDeletion, StageExpiry, StageGate, StageManifestRef, StageStore, StageStoreError,
+};
 
 /// Why stage retention could not finish.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -94,7 +96,7 @@ pub async fn purge_expired(
     let objects = remove_expiry(stages, objects, &expiry).await?;
     release_pending(releases, data, &expiry.releases).await?;
     Ok(RetentionReport {
-        stages: expiry.stage_run_ids.len(),
+        stages: expiry.stages.len(),
         objects,
     })
 }
@@ -232,7 +234,10 @@ pub async fn remove_deleted(
     deletion: &StageDeletion,
 ) -> Result<usize, RetentionError> {
     let expiry = StageExpiry {
-        stage_run_ids: vec![deletion.stage_run_id.clone()],
+        stages: vec![StageManifestRef {
+            stage_run_id: deletion.stage_run_id.clone(),
+            lease_term: deletion.lease_term,
+        }],
         artifact_hashes: deletion.artifact_hashes.clone(),
         releases: deletion.releases.clone(),
     };
@@ -247,11 +252,10 @@ async fn remove_expiry(
     expiry: &StageExpiry,
 ) -> Result<usize, RetentionError> {
     let mut removed = 0;
-    for stage_run_id in &expiry.stage_run_ids {
-        objects
-            .delete(&StageManifest::key(stage_run_id))
-            .await
-            .map_err(object_error)?;
+    for stage in &expiry.stages {
+        for key in StageManifest::keys(&stage.stage_run_id, stage.lease_term) {
+            objects.delete(&key).await.map_err(object_error)?;
+        }
         removed += 1;
     }
     for sha256 in &expiry.artifact_hashes {

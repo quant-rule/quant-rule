@@ -643,7 +643,7 @@ async fn a_cited_stage_survives_retention(store: &dyn StageStore, token: &str) {
         .await
         .expect("the cited retention");
     assert!(
-        !expiry.stage_run_ids.contains(&id),
+        !expiry.stages.iter().any(|stage| stage.stage_run_id == id),
         "retention removed a cited stage"
     );
     assert!(
@@ -668,7 +668,7 @@ async fn a_cited_stage_survives_retention(store: &dyn StageStore, token: &str) {
         .await
         .expect("the uncited retention");
     assert!(
-        expiry.stage_run_ids.contains(&id),
+        expiry.stages.iter().any(|stage| stage.stage_run_id == id),
         "retention kept an uncited stage"
     );
 }
@@ -859,7 +859,7 @@ async fn the_postgres_ttl_writes_an_object_deletion_event() {
         .purge_expired("2026-01-01T00:00:00Z")
         .await
         .expect("the ttl retention");
-    assert!(expiry.stage_run_ids.contains(&id));
+    assert!(expiry.stages.iter().any(|stage| stage.stage_run_id == id));
 
     let keys: Option<(Vec<String>,)> = sqlx::query_as(
         "SELECT object_keys FROM stage.retention_events
@@ -872,7 +872,11 @@ async fn the_postgres_ttl_writes_an_object_deletion_event() {
     let keys = keys.expect("the TTL event was not written").0;
     assert!(
         keys.contains(&StageManifest::key(&id)),
-        "the TTL event does not name the stage manifest"
+        "the TTL event does not name the legacy stage manifest"
+    );
+    assert!(
+        keys.contains(&StageManifest::term_key(&id, claim.lease_term)),
+        "the TTL event does not name the live term manifest"
     );
     assert!(
         keys.iter().any(|key| key.starts_with("stages/blobs/")),

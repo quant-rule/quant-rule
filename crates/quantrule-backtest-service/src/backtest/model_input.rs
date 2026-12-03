@@ -84,13 +84,16 @@ pub(super) async fn load_promoted_model(
             "the model artifact belongs to another model version".to_owned(),
         ));
     }
-    let manifest_bytes = services
-        .objects
-        .get(&StageManifest::key(&stage.stage_run_id))
+    let manifest = crate::stage::manifest::read_stage_manifest(&services.objects, &stage)
         .await
-        .map_err(|error| ModelRead::Store(error.to_string()))?;
-    let manifest = StageManifest::from_bytes(&manifest_bytes)
-        .map_err(|error| ModelRead::Mismatch(error.to_string()))?;
+        .map_err(|error| match error {
+            crate::stage::manifest::ManifestRead::Missing => ModelRead::Mismatch(format!(
+                "the model stage manifest is missing for {}",
+                stage.stage_run_id
+            )),
+            crate::stage::manifest::ManifestRead::Invalid(message) => ModelRead::Mismatch(message),
+            crate::stage::manifest::ManifestRead::Store(message) => ModelRead::Store(message),
+        })?;
     if manifest.stage_run_id != stage.stage_run_id
         || manifest.kind != StageKind::Model
         || manifest.data_version != record.data_version

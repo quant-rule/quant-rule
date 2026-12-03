@@ -534,7 +534,7 @@ async fn the_internal_lifecycle_records_a_verified_artifact() {
     harness
         .objects
         .put(
-            &StageManifest::key(&detail.stage_run_id),
+            &StageManifest::term_key(&detail.stage_run_id, lease_term),
             manifest.to_bytes().expect("bytes"),
         )
         .await

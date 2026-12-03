@@ -91,13 +91,36 @@ async fn read_manifest(
     objects: &dyn ObjectStore,
     record: &StageRecord,
 ) -> Result<StageManifest, StageVerifyError> {
-    let key = StageManifest::key(&record.stage_run_id);
-    let bytes = objects.get(&key).await.map_err(|error| {
-        StageVerifyError::Manifest(format!(
-            "stage {} has no manifest: {error}",
-            record.stage_run_id
-        ))
-    })?;
+    let term_key = StageManifest::term_key(&record.stage_run_id, record.lease_term);
+    let bytes = match objects.get(&term_key).await {
+        Ok(bytes) => bytes,
+        Err(error) if error.is_missing() => {
+            // A stage computed before the key was term-scoped still has the
+            // legacy shared key. Only a missing term key falls back; a
+            // transient store failure must retry, not read the wrong attempt.
+            match objects.get(&StageManifest::key(&record.stage_run_id)).await {
+                Ok(bytes) => bytes,
+                Err(fallback) if fallback.is_missing() => {
+                    return Err(StageVerifyError::Manifest(format!(
+                        "stage {} has no manifest: {fallback}",
+                        record.stage_run_id
+                    )));
+                }
+                Err(fallback) => {
+                    return Err(StageVerifyError::Manifest(format!(
+                        "stage {} manifest could not be read: {fallback}",
+                        record.stage_run_id
+                    )));
+                }
+            }
+        }
+        Err(error) => {
+            return Err(StageVerifyError::Manifest(format!(
+                "stage {} manifest could not be read: {error}",
+                record.stage_run_id
+            )));
+        }
+    };
     StageManifest::from_bytes(&bytes).map_err(|error| StageVerifyError::Manifest(error.to_string()))
 }
 
@@ -222,7 +245,7 @@ mod tests {
             .expect("blob");
         objects
             .put(
-                &StageManifest::key(&record.stage_run_id),
+                &StageManifest::term_key(&record.stage_run_id, record.lease_term),
                 manifest.to_bytes().expect("bytes"),
             )
             .await
@@ -247,9 +270,34 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn a_legacy_shared_manifest_is_still_read() {
+        let (stages, objects, record, artifact) = running_stage().await;
+        let term_key = StageManifest::term_key(&record.stage_run_id, record.lease_term);
+        let bytes = objects.get(&term_key).await.expect("the term manifest");
+        objects
+            .put(&StageManifest::key(&record.stage_run_id), bytes)
+            .await
+            .expect("the legacy manifest");
+        objects.remove(&term_key);
+        let done = record_computed(
+            &stages,
+            &objects,
+            &record.stage_run_id.to_string(),
+            record.lease_term,
+            artifact,
+        )
+        .await
+        .expect("the legacy manifest is a compatibility fallback");
+        assert_eq!(done.state, StageState::Succeeded);
+    }
+
+    #[tokio::test]
     async fn a_missing_manifest_is_refused() {
         let (stages, objects, record, artifact) = running_stage().await;
-        objects.remove(&StageManifest::key(&record.stage_run_id));
+        objects.remove(&StageManifest::term_key(
+            &record.stage_run_id,
+            record.lease_term,
+        ));
         let error = record_computed(
             &stages,
             &objects,

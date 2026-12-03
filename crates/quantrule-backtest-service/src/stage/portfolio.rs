@@ -29,6 +29,7 @@ use serde_json::Value;
 
 use crate::backtest::workspace::{safe_key, source_csv};
 use crate::stage::executor::{StageExecutor, StageExecutorError, StageFile, StageOutput};
+use crate::stage::manifest::{ManifestRead, read_stage_manifest};
 
 /// The decisions files a portfolio stage consumes.
 const DECISIONS_FILES: [&str; 3] = ["decisions.ndjson", "provenance.json", "summary.txt"];
@@ -239,14 +240,17 @@ async fn load_upstream_artifacts(
     objects: &Arc<dyn ObjectStore>,
     upstream: &StageRecord,
 ) -> Result<Vec<(String, Vec<u8>)>, StageExecutorError> {
-    let manifest_key = StageManifest::key(&upstream.stage_run_id);
-    let manifest_bytes = objects.get(&manifest_key).await.map_err(|error| {
-        StageExecutorError(format!(
-            "the upstream strategy manifest is missing: {error}"
-        ))
-    })?;
-    let manifest = StageManifest::from_bytes(&manifest_bytes)
-        .map_err(|error| StageExecutorError(error.to_string()))?;
+    let manifest = read_stage_manifest(objects, upstream)
+        .await
+        .map_err(|error| match error {
+            ManifestRead::Missing => {
+                StageExecutorError("the upstream strategy manifest is missing".to_owned())
+            }
+            ManifestRead::Invalid(message) => StageExecutorError(message),
+            ManifestRead::Store(message) => StageExecutorError(format!(
+                "the upstream strategy manifest could not be read: {message}"
+            )),
+        })?;
     if manifest.stage_run_id != upstream.stage_run_id || manifest.kind != StageKind::Strategy {
         return Err(StageExecutorError(
             "the upstream strategy manifest belongs to another stage".to_owned(),

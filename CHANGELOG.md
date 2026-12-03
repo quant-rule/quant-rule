@@ -24,6 +24,8 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- Stage manifests are scoped to the attempt's lease term, with the legacy shared key kept as a read-only fallback. A stale attempt can no longer overwrite or remove the live attempt's manifest, and stage erase and TTL name every attempt key.
+
 - Stage artifact citations now verify the stage exists under a row lock, and run erasure writes durable stage/signal citation-release tombstones that the reconciler retries. A deleted stage cannot be cited, and a failed signal release cannot leave a citation blocking retention forever.
 
 - The deferred object-deletion sweep rechecks the live stage/run owner before deleting a content-addressed key, and stage TTL writes a durable object-deletion event. A shared stage blob, a resubmitted run, or a failed TTL object delete no longer loses bytes or leaves an unrecoverable orphan.

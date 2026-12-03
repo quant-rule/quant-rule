@@ -516,10 +516,35 @@ impl StageManifest {
         serde_json::to_vec(self).map_err(|error| StageManifestError(error.to_string()))
     }
 
-    /// The object key of the manifest for a stage run.
+    /// The legacy object key of the manifest for a stage run.
+    ///
+    /// A stage computed before the key was term-scoped still has this key, so
+    /// readers use it as the compatibility fallback. New attempts write only
+    /// [`StageManifest::term_key`].
     #[must_use]
     pub fn key(stage_run_id: &StageRunId) -> String {
         format!("stages/{stage_run_id}/manifest.json")
+    }
+
+    /// The object key of one attempt's manifest.
+    ///
+    /// A worker writes only its own lease term's key. The verifier reads the
+    /// term recorded on the stage row, so a stale attempt cannot replace or
+    /// remove the live attempt's manifest.
+    #[must_use]
+    pub fn term_key(stage_run_id: &StageRunId, term: u64) -> String {
+        format!("stages/{stage_run_id}/manifest-{term}.json")
+    }
+
+    /// Every manifest key one stage run may have written.
+    ///
+    /// The legacy shared key is included for a stage computed before term
+    /// scoping. Terms count from one, so term zero names nothing.
+    #[must_use]
+    pub fn keys(stage_run_id: &StageRunId, lease_term: u64) -> Vec<String> {
+        let mut keys = vec![Self::key(stage_run_id)];
+        keys.extend((1..=lease_term).map(|term| Self::term_key(stage_run_id, term)));
+        keys
     }
 
     /// The object key of one content-addressed stage blob.
@@ -754,6 +779,18 @@ mod tests {
         assert!(!decoded.evidence);
         assert_eq!(decoded.schema, STAGE_MANIFEST_SCHEMA);
         assert!(StageManifest::key(&decoded.stage_run_id).starts_with("stages/"));
+        assert_eq!(
+            StageManifest::term_key(&decoded.stage_run_id, 2),
+            format!("stages/{}/manifest-2.json", decoded.stage_run_id)
+        );
+        assert_eq!(
+            StageManifest::keys(&decoded.stage_run_id, 2),
+            vec![
+                StageManifest::key(&decoded.stage_run_id),
+                StageManifest::term_key(&decoded.stage_run_id, 1),
+                StageManifest::term_key(&decoded.stage_run_id, 2),
+            ]
+        );
         assert!(StageManifest::blob_key(&digest(b"bytes")).starts_with("stages/blobs/"));
         assert!(!StageManifest::blob_key(&digest(b"bytes")).starts_with("artifacts/"));
     }

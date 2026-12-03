@@ -89,7 +89,7 @@ async fn upstream_stage(fixture: &Fixture) -> (MemoryStageClient, StageRecord) {
     fixture
         .objects
         .put(
-            &StageManifest::key(&stage_run_id),
+            &StageManifest::term_key(&stage_run_id, record.lease_term),
             manifest.to_bytes().expect("the manifest bytes"),
         )
         .await
