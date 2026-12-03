@@ -1,0 +1,86 @@
+# AI transparency log — Full-application audit remediation plan, 2026-12-03
+
+- Date: 2026-12-03 (UTC)
+- Tool: OpenCode with DeepSeek V4.1 Flash.
+- Workflow: [Audit Workflow](../../workflows/audit-workflow.md), stage 2
+  (Remediation Plan), and [Execution Plan](../../workflows/execution-plan.md).
+  Claim type: `Behaviour Claim`; no model, strategy, edge, or profitability
+  claim.
+- Intent: turn the approved 2026-12-03 audit into one reviewable remediation
+  plan with finding-to-work-item traceability, ordered dependencies, decisions,
+  risks, stop conditions, and a verification table.
+- Boundary: no code, test, configuration, registry, issue, pull request, or
+  board item was changed. The only files added are the plan and this log. No
+  commit, push, merge, release, deployment, or worktree was created. The audit
+  document was moved from `Open` to `Triaged` by the Planner after the human
+  approved the audit and the Planner re-read the findings; no finding is
+  `Verified`.
+
+## What was read
+
+- The full audit document and its 31 findings, the 2026-11-29 and 2026-11-30
+  audit records, the 2026-11-29 remediation plan, the 2026-11-29 refactor
+  assessment and its follow-up plan, the v1.8.0 release/readiness records, and
+  the 2026-12-03 v1.8.1 DinD plan.
+- The Audit Workflow, Execution Plan Workflow, run contract, release/index,
+  change-scope, data-lifecycle, backtest, and recordkeeping documents.
+- The code paths cited in the audit for the Critical object deletion, the
+  reference graph, stage fencing, strategy/risk, model events, gateway/runtime
+  limits, the data ladder, browser state, and the governance checkers.
+
+## Method and evidence
+
+1. Re-read all 31 findings against `2a43a789`. None is `Stale` or `Duplicate`;
+   the four prior `Fixed` findings `AUD-2026-11-30-02`, `-04`, `-36`, and `-38`
+   are treated as incomplete closures, not duplicates.
+2. Grouped the findings into ten work items: P1 retention, P2 reference graph,
+   P3 stage fence, P4 data ladder/ingest, P5 transport, P6 strategy/risk, P7
+   model events, P8 clients, P9 records/docs/gate, and P10 verification.
+3. Recorded the decisions that are not already settled: the audit state model
+   (D1), object-deletion ownership (D2), stage citation transaction (D3), stage
+   manifest fence (D4), minimum holding (D5), per-trade risk (D6), model event
+   semantics (D7), ladder cache (D8), browser state (D9), and closure records
+   (D10). The model/strategy decisions are routed to the Quant roles.
+4. Built the verification table with 21 rows, one or more per work item and
+   closure step. Every row is `Pending`; no observed result is invented.
+5. Updated the audit statuses from `Open` to `Triaged` after the human approved
+   the audit and the Planner review. The audit document now records the Planner
+   note and links this proposed plan.
+6. Ran the governance link, document-length, term, execution-plan, and full
+   `check --all` checkers on the new plan and log. `qr-governance check --all`
+   passes with the audit triaged and the plan `Approved`; the plan rows stay
+   `Pending` because the plan is not implemented.
+
+## Verification
+
+- Plan:
+  [`docs/execution-plans/2026-12-03/full-application-audit-remediation.md`](../../execution-plans/2026-12-03/full-application-audit-remediation.md).
+- AI log: this file.
+- Audit:
+  [`docs/audits/2026-12-03/full-application-audit.md`](../../audits/2026-12-03/full-application-audit.md).
+- The plan is `Approved`; no implementation has started. The
+  verification table has 21 `Pending` rows and no claimed result.
+- The model/strategy work items P6 and P7.1–P7.3 require the Quant Researcher,
+  Quant Developer, and Quant Validator; the plan does not claim independent
+  validation.
+
+## Learning and rejected suggestions
+
+- The Planner did not split the 31 findings into 31 separate fix issues. The
+  ten work items group findings that share a root cause, a schema boundary, or a
+  single verification surface; the traceability table keeps every finding.
+- The Critical object-deletion finding was not re-filed as several findings.
+  The shared-blob path, the recreated-run path, and the missing TTL event are
+  one retention lifecycle with one owner.
+- The audit state model is not silently changed. D1 records the options and
+  recommends one state machine; the human approval gate covers the methodology
+  change, and the audit/release checkers are updated only after that approval.
+- The plan does not propose a new model hypothesis or a strategy threshold
+  change. The model findings are contract/implementation corrections; the Quant
+  roles decide whether a behavior change needs re-baselining.
+
+## Decisions left to the human
+
+- Approve or reject this plan and decisions D1–D10.
+- Approve the Quant protocol for P6 and P7.1–P7.3 before implementation.
+- Accept or reject any residual risk that cannot reach `Pass`.
