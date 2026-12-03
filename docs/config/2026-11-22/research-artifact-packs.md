@@ -123,7 +123,7 @@ diagnostic roles, conflicting entry directions, and fold-only signal fields.
 | `sizing.notional` | Positive finite; required for `fixed_notional` |
 | `sizing.fraction` | `(0, 1]`; required for `equity_fraction` |
 | `sizing.quantity_step` | Positive finite |
-| `risk.per_trade_risk` | `(0, 1]`; `1.0` disables the cap |
+| `risk.per_trade_risk` | `(0, 1]`; `1.0` disables. ATR sizing includes slippage, fees, and commission; an absolute price stop is rejected while capped |
 | `risk.max_exposure` | `(0, 1]` |
 | `risk.max_open_positions` | Positive integer |
 | `drawdown.limit` | `(0, 1]`; `action` is `halt` |
@@ -135,7 +135,7 @@ Constraint kinds in v1:
 | `kind` | Value | Rule |
 |---|---|---|
 | `max_positions_per_instrument` | Positive integer | At most `risk.max_open_positions` |
-| `min_holding_bars` | Positive integer | Minimum execution bars in a position |
+| `min_holding_bars` | Positive integer | Minimum execution bars; an early strategy exit is latched and executes at the first eligible bar |
 
 `rebalance` and `constraints` default to `none` and an empty list; initial cash and currency are account-specific run inputs, not pack fields.
 The closed schema rejects `initial_cash`, `currency`, `leverage`, correlation,

@@ -24,6 +24,8 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- A strategy exit that arrives before `min_holding_bars` is latched and executed at the first eligible bar instead of being forgotten. `per_trade_risk` sizes ATR stops with slippage, fees, and commission, and an absolute price stop is rejected while the cap is enabled.
+
 - The 15-minute transfer deadline is selected after normalizing the documented `/api/v1` base, and the internal client keeps the 8 MiB typed JSON cap separate from a 64 MiB raw signal and pack body cap.
 
 - The timeframe ladder cache is derivation-versioned and hash-verified. Dataset erase removes and tombstones every derived ladder key, and a ladder read that started before the erase cannot write the cache back.

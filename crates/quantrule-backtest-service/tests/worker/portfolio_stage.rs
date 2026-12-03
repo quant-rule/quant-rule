@@ -46,6 +46,26 @@ fn decisions(fixture: &Fixture, side: &str, second_entry: bool) -> Vec<u8> {
     text.into_bytes()
 }
 
+fn decisions_with_price_stop(fixture: &Fixture) -> Vec<u8> {
+    let mut text = String::new();
+    for bar in 0..250 {
+        let open_time = 1_704_067_200 + bar * 60;
+        let decision = if bar == 0 {
+            let intent = "{\"kind\":\"market_next_open\",\"entry\":{\"kind\":\"market_next_open\"},\"stop\":{\"kind\":\"price\",\"price\":95.0},\"target\":{\"kind\":\"reward_to_risk\",\"multiple\":0.25},\"valid_until\":null,\"max_slippage_bps\":null}";
+            format!(
+                "{{\"schema\":\"quantrule.strategy-decision/v1\",\"timeframe_secs\":60,\"bar_index\":{bar},\"open_time\":{open_time},\"available_bar_index\":{bar},\"position_before\":\"flat\",\"position_after\":\"long\",\"decision\":\"enter\",\"side\":\"long\",\"reason\":\"entry\",\"intent\":{intent},\"atr14\":1.0,\"evidence\":[]}}\n"
+            )
+        } else {
+            format!(
+                "{{\"schema\":\"quantrule.strategy-decision/v1\",\"timeframe_secs\":60,\"bar_index\":{bar},\"open_time\":{open_time},\"available_bar_index\":{bar},\"position_before\":\"flat\",\"position_after\":\"flat\",\"decision\":\"hold\",\"side\":null,\"reason\":null,\"intent\":null,\"atr14\":1.0,\"evidence\":[]}}\n"
+            )
+        };
+        text.push_str(&decision);
+    }
+    let _ = fixture;
+    text.into_bytes()
+}
+
 fn strategy_provenance(fixture: &Fixture) -> Vec<u8> {
     format!(
         "{{\"schema\":\"quantrule.stage-provenance/v1\",\"stage\":\"strategy\",\"artifact\":\"decisions\",\"data_version\":\"{}\",\"config_id\":\"{}\"}}\n",
@@ -579,14 +599,13 @@ async fn the_portfolio_stage_applies_the_per_trade_risk_cap() {
 #[tokio::test]
 async fn the_portfolio_stage_waits_for_the_minimum_holding() {
     let fixture = fixture().await;
-    let (evidence, upstream) =
-        strategy_stage(&fixture, decisions_with_exits(&fixture, &[1, 6])).await;
+    let (evidence, upstream) = strategy_stage(&fixture, decisions_with_exits(&fixture, &[1])).await;
     let config = with_portfolio(
         config_bundle(&fixture, "cfg_hold", b"hold", true, false),
         |portfolio| {
             portfolio["commission"] =
                 serde_json::json!({"rate":0.0,"base":"equity","per":"operation"});
-            portfolio["min_holding_bars"] = serde_json::json!(5);
+            portfolio["min_holding_bars"] = serde_json::json!(3);
         },
     );
     let config_hash = config.config_hash.clone().expect("hash");
@@ -597,8 +616,8 @@ async fn the_portfolio_stage_waits_for_the_minimum_holding() {
         .await
         .expect("portfolio stage");
 
-    // The bar-1 exit is inside the five-bar window and becomes a hold; the
-    // bar-6 exit fills at the bar-7 open.
+    // The bar-1 exit is inside the three-bar window and is latched; it fills
+    // at the first eligible bar-5 open.
     let trades = output
         .files
         .iter()
@@ -613,7 +632,7 @@ async fn the_portfolio_stage_waits_for_the_minimum_holding() {
         .split(',')
         .collect();
     assert_eq!(row[3], "1", "entry bar");
-    assert_eq!(row[6], "7", "exit bar");
+    assert_eq!(row[6], "5", "exit bar");
 }
 
 #[tokio::test]
@@ -651,6 +670,49 @@ async fn a_full_notional_entry_reserves_its_costs_and_does_not_exhaust() {
         .collect();
     let cash: f64 = row[1].parse().expect("cash");
     assert!(cash >= 0.0, "cash went negative: {cash}");
+}
+
+#[tokio::test]
+async fn a_price_stop_is_rejected_under_the_per_trade_risk_cap() {
+    let fixture = fixture().await;
+    let (evidence, upstream) = strategy_stage(&fixture, decisions_with_price_stop(&fixture)).await;
+    let config = with_portfolio(
+        config_bundle(&fixture, "cfg_price_risk", b"price-risk", true, false),
+        |portfolio| {
+            portfolio["per_trade_risk"] = serde_json::json!(0.01);
+            portfolio["commission"] = serde_json::json!({
+                "rate":0.0,"base":"equity","per":"operation"
+            });
+        },
+    );
+    let config_hash = config.config_hash.clone().expect("hash");
+    fixture.data.add_config(&profile(), config);
+    let record = portfolio_record(&upstream, "cfg_price_risk", &config_hash).await;
+    let output = executor(evidence, &fixture)
+        .execute(&record)
+        .await
+        .expect("portfolio stage");
+
+    let rejections = output
+        .files
+        .iter()
+        .find(|file| file.name == "execution/rejections.csv")
+        .expect("rejections.csv");
+    let text = String::from_utf8_lossy(&rejections.bytes);
+    assert!(
+        text.contains("unbounded_price_stop"),
+        "the price stop was not rejected: {text}"
+    );
+    let fills = output
+        .files
+        .iter()
+        .find(|file| file.name == "execution/fills.csv")
+        .expect("fills.csv");
+    assert_eq!(
+        String::from_utf8_lossy(&fills.bytes).lines().count(),
+        1,
+        "a rejected price stop opened a position"
+    );
 }
 
 #[tokio::test]

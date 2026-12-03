@@ -3,7 +3,7 @@
 - Date: 2026-12-03 (UTC)
 - Status: In Progress
 - Approved: 2026-12-03 (UTC); human approval of this plan
-- In Progress: 2026-12-03 (UTC); P1–P5 committed in the task worktree, pending review
+- In Progress: 2026-12-03 (UTC); P1–P6 committed in the task worktree, pending review
 - Work item: no GitHub issue number assigned; slug `full-application-audit-remediation`
 - Claim type: Behaviour Claim
 - Workflow: Audit Workflow stage 2 (Remediation Plan) and
@@ -279,8 +279,8 @@ The verification table below is the reviewer checklist. Every row starts
 | V07 | P4 config/ladder/ingest | Wrong-kind pack refused; rejected row does not mutate summary; I/O is 500 | `configs_v5`, `quantrule-data`, route I/O tests | All three hold | Wrong-kind upload returns `config.invalid`; invalid and overflow rows leave `LadderSummary` unchanged; a body read error returns 500 and malformed CSV still 400 | Pass | Implementer (self-check) | 2026-12-03 | Fast tests |
 | V08 | P5 gateway deadline | `/api/v1` large transfers get 15 minutes | Mock upstream sleeps 31 s on `/api/v1/model/compute` and `/api/v1/catalog/datasets` | Success, not 503 | The documented base is normalized before the deadline match; the paused 31 s route test returns 200 on both official-base routes | Pass | Implementer (self-check) | 2026-12-03 | Gateway route test |
 | V09 | P5 byte cap | A >8 MiB signal artifact resolves; typed JSON stays capped | Synthetic artifact through `HttpServiceClient` | Bytes read; JSON cap unchanged | A >8 MiB raw body and `signal_bytes` read; >64 MiB raw is refused; a typed JSON body over 8 MiB is still refused | Pass | Implementer (self-check) | 2026-12-03 | Runtime transport tests |
-| V10 | P6 minimum holding | A one-bar exit executes at the first eligible bar | Coupled and signal-mode fixture, `min_holding_bars = 3` | Exit fill at first eligible bar | | Pending | | | Quant |
-| V11 | P6 per-trade risk | Worst-case stop loss does not exceed `per_trade_risk` | Price-stop gap and high-slippage fixture | Loss ≤ `equity * per_trade_risk` | | Pending | | | Quant |
+| V10 | P6 minimum holding | A one-bar exit executes at the first eligible bar | Coupled and signal-mode fixture, `min_holding_bars = 3` | Exit fill at first eligible bar | The signal-mode one-bar exit fills at bar 5; the coupled decision gate latches and emits the same exit; the coupled/stage parity test passes | Pass | Quant Validator (sequential, same agent; not independent) | 2026-12-03 | Coupled one-bar fixture is covered through the shared gate, not a separate full run |
+| V11 | P6 per-trade risk | Worst-case stop loss does not exceed `per_trade_risk` | Price-stop gap and high-slippage fixture | Loss ≤ `equity * per_trade_risk` | A price stop under the cap is rejected with `unbounded_price_stop`; the ATR path includes slippage, fees, and two commissions and reduces quantity accordingly | Pass | Quant Validator (sequential, same agent; not independent) | 2026-12-03 | No new profitability claim |
 | V12 | P7 model registry/events | Each row matches the chosen predicate | Four value fixtures; registry formula/matrix review | All four match | | Pending | | | Quant |
 | V13 | P7 session | Contiguous session boundary has no cross-session range event | Two-day UTC fixture | Boundary correct; no cross-session event | | Pending | | | Quant |
 | V14 | P7 structure/panel | Structure/BOS/CHOCH use the current pivot; missing timestamp breaks comparison | Pivot-confirmation and non-consecutive fixtures | Correct events; no false divergence | | Pending | | | Quant |

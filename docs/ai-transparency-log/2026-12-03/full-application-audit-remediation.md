@@ -209,3 +209,28 @@
 - The isolated `tools/gate.sh` printed `gate passed: full`; 204
   `test result:` lines reported 3,807 passed, 0 failed, and 47 ignored.
 - P5 is included in the same change; no push, PR, or merge was made.
+
+
+## P6 execution note (2026-12-03)
+
+- The human approved the P6 protocol before implementation; it is recorded at
+  `docs/governance/2026-12-03/p6-strategy-risk-protocol.md`.
+- An early strategy exit is latched in runner state and emitted at the first
+  eligible bar. A flat position clears the latch, so a protective stop or target
+  ends the pending exit with the trade. The coupled and signal-mode runners use
+  the same `gate_exit` decision.
+- ATR risk sizing subtracts two operation commissions from the risk budget and
+  includes entry/exit slippage and execution fees in the per-unit loss. An
+  absolute price stop is rejected with `unbounded_price_stop` while the cap is
+  enabled because the next-open gap cannot be bounded.
+- `the_portfolio_stage_waits_for_the_minimum_holding` now uses one exit at bar 1
+  with `min_holding_bars = 3` and fills at bar 5. A price-stop fixture records
+  `unbounded_price_stop` and opens no position. The coupled/stage parity test
+  passes.
+- Quant Validator pass was run sequentially by the same agent, not by an
+  independent agent: `quantrule-app` policy 14 passed; the two portfolio-stage
+  fixtures and the coupled parity test passed.
+- The isolated `tools/gate.sh` printed `gate passed: full`; 204
+  `test result:` lines reported 3,815 passed, 0 failed, and 47 ignored.
+- Existing baselines did not change in the gate; no re-baseline was required.
+- P6 is included in the same change; no push, PR, or merge was made.

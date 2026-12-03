@@ -17,10 +17,12 @@ use quantrule_backtest::execution::{
     OrderSide, OrderState, RejectReason, Rejection, Trigger,
 };
 use quantrule_backtest::portfolio::PortfolioLedger;
+use quantrule_backtest::side::Side;
 use quantrule_data::Candle;
 use serde_json::{Value, json};
 
 use super::decisions::{DecisionKind, DecisionsBundle, DecisionsError};
+use super::policy::{ExitGate, RiskSizing, gate_exit};
 use crate::artifact::render_report::{self, BundleWriteError};
 use crate::config::{ConfigError, RunConfig};
 use crate::csv::SourceError;
@@ -291,6 +293,7 @@ fn run_with(
     let quantity_step = sizing.quantity_step();
     let commission_rate = config.portfolio.commission.rate();
     let fee_rate = config.execution.engine.fee_rate();
+    let slippage_rate = config.execution.engine.slippage_rate();
     let mut ledger = match basis {
         SizingBasis::InitialCash => None,
         SizingBasis::LedgerCurrent => {
@@ -300,6 +303,7 @@ fn run_with(
     let mut orders = Vec::new();
     let mut fills = Vec::new();
     let mut rejections = Vec::new();
+    let mut pending_exit: Option<Side> = None;
 
     for (index, (decision, candle)) in decisions.decisions.iter().zip(candles.iter()).enumerate() {
         let contiguous =
@@ -339,13 +343,20 @@ fn run_with(
             config.portfolio.max_exposure,
         );
         let position = engine.position_view();
-        let kind = if position.bars_held < u64::from(config.portfolio.min_holding_bars) {
-            match decision.kind {
-                DecisionKind::Exit(_) => DecisionKind::Hold,
-                other => other,
-            }
-        } else {
-            decision.kind
+        let observed_exit = match decision.kind {
+            DecisionKind::Exit(side) => Some(side),
+            _ => None,
+        };
+        let kind = match gate_exit(
+            &mut pending_exit,
+            observed_exit,
+            position.is_open(),
+            position.bars_held,
+            config.portfolio.min_holding_bars,
+        ) {
+            ExitGate::Observed => decision.kind,
+            ExitGate::Exit(side) => DecisionKind::Exit(side),
+            ExitGate::Hold => DecisionKind::Hold,
         };
         let (intent, quantity, rejection, step) = match kind {
             DecisionKind::Hold => (OrderIntent::Hold, None, None, None),
@@ -355,12 +366,17 @@ fn run_with(
                         || sizing.size(initial_cash, candle.close()),
                         |ledger| ledger.size_entry(candle.close()),
                     ),
-                    equity,
-                    candle.close(),
-                    decision.atr14,
-                    intent.stop,
-                    config.portfolio.per_trade_risk,
-                    quantity_step,
+                    RiskSizing {
+                        equity,
+                        close: candle.close(),
+                        atr: decision.atr14,
+                        stop: intent.stop,
+                        per_trade_risk: config.portfolio.per_trade_risk,
+                        slippage_rate,
+                        fee_rate,
+                        commission_rate,
+                        step: quantity_step,
+                    },
                 );
                 let max_notional = if intent.side == quantrule_backtest::side::Side::Long {
                     super::policy::reserve_entry_costs(sizing_cap, cash, commission_rate, fee_rate)

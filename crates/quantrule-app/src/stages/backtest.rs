@@ -26,7 +26,7 @@ use crate::config::{ConfigError, RunConfig, StrategyConfig};
 use crate::pipeline::{self, PipelineError};
 use crate::signal::artifact::SignalRow;
 use crate::stages::execution::policy::{
-    cap_entry_quantity, enforce_min_holding, entry_notional_cap, reserve_entry_costs,
+    RiskSizing, cap_entry_quantity, entry_notional_cap, gate_decision, reserve_entry_costs,
 };
 use crate::stages::execution::{
     ExecutionArtifactMeta, ExecutionRunError, write_bundle as write_execution,
@@ -372,6 +372,7 @@ pub(super) fn run_stages(
     let mut rejections = Vec::new();
     let mut first_open_time = None;
     let mut last_open_time = None;
+    let mut pending_exit = None;
 
     for position in 0..bars {
         let candle = feed
@@ -407,7 +408,7 @@ pub(super) fn run_stages(
             .with_contiguous(contiguous);
 
         let position_state = engine.position_view();
-        let mut decision = match signal_rows {
+        let observed = match signal_rows {
             Some(rows) => signal_replay::decision(
                 rows,
                 position,
@@ -419,9 +420,10 @@ pub(super) fn run_stages(
             .map_err(BacktestRunError::SignalReplay)?,
             None => strategy_config.decide(&input, position_state),
         };
-        decision = enforce_min_holding(
-            decision,
-            position_state.bars_held,
+        let decision = gate_decision(
+            &mut pending_exit,
+            observed,
+            position_state,
             config.portfolio.min_holding_bars,
         );
         let atr14 = feed.atr(position);
@@ -439,6 +441,7 @@ pub(super) fn run_stages(
         let entry_costs = (
             config.portfolio.commission.rate(),
             config.execution.engine.fee_rate(),
+            config.execution.engine.slippage_rate(),
         );
         let step = ledger.quantity_step();
         let (intent, quantity, rejection, quantity_step) = match decision {
@@ -446,12 +449,17 @@ pub(super) fn run_stages(
             Decision::Enter(entry) => {
                 let quantity = cap_entry_quantity(
                     ledger.size_entry(candle.close()),
-                    equity,
-                    candle.close(),
-                    atr14,
-                    entry.intent.stop,
-                    config.portfolio.per_trade_risk,
-                    step,
+                    RiskSizing {
+                        equity,
+                        close: candle.close(),
+                        atr: atr14,
+                        stop: entry.intent.stop,
+                        per_trade_risk: config.portfolio.per_trade_risk,
+                        slippage_rate: entry_costs.2,
+                        fee_rate: entry_costs.1,
+                        commission_rate: entry_costs.0,
+                        step,
+                    },
                 );
                 let max_notional = if entry.intent.side == quantrule_backtest::side::Side::Long {
                     reserve_entry_costs(sizing_cap, cash, entry_costs.0, entry_costs.1)
@@ -476,12 +484,17 @@ pub(super) fn run_stages(
                 // position, so the cost reserve uses the worst case.
                 let quantity = cap_entry_quantity(
                     ledger.size_entry(candle.close()),
-                    equity,
-                    candle.close(),
-                    atr14,
-                    entry.intent.stop,
-                    config.portfolio.per_trade_risk,
-                    step,
+                    RiskSizing {
+                        equity,
+                        close: candle.close(),
+                        atr: atr14,
+                        stop: entry.intent.stop,
+                        per_trade_risk: config.portfolio.per_trade_risk,
+                        slippage_rate: entry_costs.2,
+                        fee_rate: entry_costs.1,
+                        commission_rate: entry_costs.0,
+                        step,
+                    },
                 );
                 let max_notional =
                     reserve_entry_costs(sizing_cap, cash, entry_costs.0, entry_costs.1);

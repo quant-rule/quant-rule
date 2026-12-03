@@ -536,16 +536,19 @@ pub struct PortfolioConfig {
     pub max_exposure: f64,
     /// The maximum equity fraction risked at the initial stop, in `(0, 1]`.
     ///
-    /// The fold computes the stop distance from the entry intent and ATR and
-    /// caps the entry quantity so the stop loss cannot exceed this fraction.
-    /// It is a cap, not a second sizing rule: the configured sizing remains the
-    /// primary quantity unless this cap is smaller. `1.0` disables the cap; a
-    /// missing stop distance rejects the entry when the cap is enabled.
+    /// An ATR stop is sized from its distance plus configured entry and exit
+    /// slippage, execution fees, and two operation commissions. An absolute
+    /// price stop is rejected while the cap is enabled because the next-open
+    /// gap cannot be bounded before the fill. It is a cap, not a second sizing
+    /// rule: the configured sizing remains the primary quantity unless this cap
+    /// is smaller. `1.0` disables the cap; a missing stop distance rejects the
+    /// entry when the cap is enabled.
     pub per_trade_risk: f64,
     /// The minimum number of execution bars a strategy exit must wait.
     ///
-    /// Protective stop and target exits are owned by execution and are never
-    /// delayed by this field. Zero disables the constraint.
+    /// A strategy exit that arrives early is latched and executed at the first
+    /// eligible bar. Protective stop and target exits are owned by execution
+    /// and are never delayed by this field. Zero disables the constraint.
     pub min_holding_bars: u32,
     /// The commission charged on every fill.
     pub commission: CommissionConfig,
