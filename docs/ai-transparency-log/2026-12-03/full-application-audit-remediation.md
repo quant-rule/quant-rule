@@ -321,3 +321,44 @@
   strategy, execution, portfolio, or analytics computation changed; no Quant
   Validator record is required.
 - P9 is included in the same change; no push, PR, or merge was made.
+
+
+## P10 execution note (2026-12-03)
+
+- The verification pass ran the full gate, browser suite, the official
+  disposable Postgres tier, and the composed Compose tier. The full gate
+  printed `gate passed: full`; 204 `test result:` lines reported 3,836 passed,
+  0 failed, and 48 ignored. The browser suite reported `svelte-check` 0 errors
+  and 0 warnings, 274 `bun test` passes, a successful build, and 122 Chromium
+  e2e passes.
+- `tools/postgres_composed.sh` passed 15 targets plus the four-database
+  owner/app role bootstrap. The script now includes the data and evidence
+  retention suites and the stage-citation suite; the shared-table tests are
+  serialized so a global sweep cannot consume another test's event.
+- The composed tier ran against a separate `quantrule-p10` Compose project with
+  fresh volumes; the existing `quantrule` volume was left untouched. It reported
+  queue isolation, the Postgres tier, and v4/v5 canonical-digest parity. The
+  disposable project and its volumes were removed afterward.
+- The independent review sessions found gaps that were fixed before closure:
+  the stage delete now locks the stage row across the citation check and
+  delete; the failed-submission and stage-release tombstones have failure
+  injection tests; the AGENTS run-record check is a governance test; the
+  gap-fade verification path and session formulas were corrected; the coupled
+  decision record keeps the execution bar and adds explicit condition fields;
+  the coupled parity test now exercises a latched early exit. The
+  Improvement Verifier recheck passed; the Quant Validator passed after the
+  golden and clippy regressions were removed; the Refactor Verifier passed V15
+  and REF-04/05/07 are `Verified`.
+- The reviewers were fresh subagent sessions in the same model family
+  (DeepSeek V4.1 Flash), not different-model reviews and not human reviews.
+  The human remains the final acceptance authority. The audit statuses remain
+  `In progress` until the branch is merged; the post-merge Improvement
+  Verifier is the only route to `Verified`.
+- Residual evidence gaps are disclosed rather than hidden: the ATR inequality
+  is a sizing-unit assertion, not an engine-fill fixture; the two-day session
+  test is not cited by the verification matrix and asserts expansion, not
+  contraction; the coupled one-shot case is a time-stop latched exit rather
+  than an event exit; and a next-open gap or funding charge remains outside the
+  ATR cost estimate.
+- P10 is included in the same change; no push, PR, merge, tag, or deployment was
+  made.

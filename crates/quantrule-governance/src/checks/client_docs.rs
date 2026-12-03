@@ -262,6 +262,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_normative_run_record_is_v3() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let text = fs::read_to_string(root.join("AGENTS.md")).expect("AGENTS.md");
+        assert!(text.contains("research.improvement_runs"));
+        assert!(text.contains("historical v2"));
+        assert!(!text.contains("An improvement run is one dated folder under"));
+        assert!(!text.contains("the run store records under `data/improvement/"));
+    }
+
+    #[test]
     fn a_stale_view_count_is_reported() {
         let root =
             std::env::temp_dir().join(format!("qr-client-docs-views-{}", std::process::id()));

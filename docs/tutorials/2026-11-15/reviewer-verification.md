@@ -49,8 +49,9 @@ healthy gateway and exits nonzero with a `make up` reminder when there is none.
    run's artifact list and digest through `/runs/{id}` and
    `/runs/{id}/digest`, and downloads every canonical artifact through
    `/runs/{id}/artifacts/{*name}`.
-4. Computes the canonical digest over `results.json`, `*.csv`, and `*.ndjson`
-   from the downloaded bytes, fails when a byte count or SHA-256 disagrees with
+4. Computes the canonical digest over `results.json`, `*.csv`, every
+   `metrics.json`, and `*.ndjson` from the downloaded bytes, fails when a byte
+   count or SHA-256 disagrees with
    the run record, and fails when the recomputation disagrees with the recorded
    digest.
 5. Prints `canonical digest sha256:…`, or compares `--expected` and prints
@@ -79,10 +80,10 @@ A different line is a failed verification, not a formatting difference.
 
 ## 5. What is compared
 
-The canonical set is `results.json`, `*.csv`, and `*.ndjson` anywhere in the run
-artifact set. In the current backtest bundle that is
-`strategy/decisions.ndjson`, `model/*.csv`, `execution/*.csv`, and
-`portfolio/*.csv`. `provenance.json`, `manifest.json`, `summary.txt`, and the
+The canonical set is `results.json`, `*.csv`, every `metrics.json`, and
+`*.ndjson` anywhere in the run artifact set. In the current backtest bundle that
+is `strategy/decisions.ndjson`, `model/*.csv`, `execution/*.csv`,
+`portfolio/metrics.json`, and `portfolio/*.csv`. `provenance.json`, `manifest.json`, `summary.txt`, and the
 JSON reports are excluded because they record configuration identity, stage
 paths, or where the run happened.
 

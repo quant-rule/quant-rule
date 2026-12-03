@@ -387,6 +387,27 @@ mod tests {
     }
 
     #[test]
+    fn the_cost_aware_quantity_stays_inside_the_risk_budget() {
+        let sizing = RiskSizing {
+            atr: Some(10.0),
+            slippage_rate: 0.01,
+            fee_rate: 0.001,
+            commission_rate: 0.001,
+            ..risk()
+        };
+        let cap = cap_entry_quantity(Ok(100.0), sizing);
+        let quantity = cap.quantity.expect("a bounded ATR stop is sized");
+        let distance = 20.0;
+        let slippage = 100.0 * 0.01;
+        let per_unit = distance + slippage + 2.0 * 0.001 * (100.0 + distance + slippage);
+        let loss = per_unit * quantity + 2.0 * 0.001 * 10_000.0;
+        assert!(
+            loss <= 10_000.0 * 0.01 + 1e-9,
+            "the sized loss {loss} exceeded the risk budget"
+        );
+    }
+
+    #[test]
     fn a_commission_larger_than_the_risk_budget_rejects_the_entry() {
         let cap = cap_entry_quantity(
             Ok(10.0),

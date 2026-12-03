@@ -459,3 +459,34 @@ fn a_within_session_range_expansion_still_emits() {
         "a within-session range expansion must still emit"
     );
 }
+
+#[test]
+fn a_two_day_utc_session_boundary_emits_open_and_close() {
+    let candles = series(2);
+    let readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+    let sessions = SessionReadings::compute(&candles, &readings, &SessionConfig::utc());
+    let events =
+        SessionEventSeries::compute(&candles, &readings, &sessions, &SessionConfig::utc(), 3_600);
+
+    assert!(
+        events.events().iter().any(|event| {
+            event.event_code == codes::SIGNAL_SESSION_CLOSE
+                && event.occurred_bar_index == 23
+                && event.available_bar_index == 24
+        }),
+        "the two-day fixture did not close the first UTC session"
+    );
+    assert!(
+        events.events().iter().any(|event| {
+            event.event_code == codes::SIGNAL_SESSION_OPEN && event.occurred_bar_index == 24
+        }),
+        "the two-day fixture did not open the second UTC session"
+    );
+    assert!(
+        !events.events().iter().any(|event| {
+            event.event_code == codes::SIGNAL_SESSION_RANGE_EXPANSION
+                && event.occurred_bar_index == 24
+        }),
+        "the contiguous UTC boundary compared the prior session range"
+    );
+}

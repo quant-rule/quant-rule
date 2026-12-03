@@ -186,6 +186,26 @@ async fn an_erased_run_writes_a_citation_release_tombstone() {
         pending.iter().any(|row| row == &citation),
         "the erase did not write the citation tombstone"
     );
+    let closed = PgDatabase::connect(&url)
+        .await
+        .expect("the closed Postgres pool");
+    closed.pool().close().await;
+    let failing_stages = PgStageStore::new(closed.pool().clone());
+    assert!(
+        release_citations_all(&store, Some(&failing_stages), None)
+            .await
+            .is_err(),
+        "a stage citation release against a closed pool succeeded"
+    );
+    let pending = store
+        .pending_citations()
+        .await
+        .expect("the failed stage citations");
+    assert!(
+        pending.iter().any(|row| row == &citation),
+        "the failed stage release was confirmed"
+    );
+
     let stages = PgStageStore::new(database.pool().clone());
     let released = release_citations_all(&store, Some(&stages), None)
         .await

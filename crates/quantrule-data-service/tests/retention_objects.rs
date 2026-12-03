@@ -9,6 +9,11 @@ use quantrule_runtime::adapters::memory::MemoryObjects;
 use quantrule_runtime::adapters::postgres::{PgDatabase, apply_migrations_in as apply};
 use quantrule_runtime::adapters::{Backend, BoxFuture, ObjectStore, StoreError};
 
+/// The sweep tests share the catalog's global deletion queue and reset the
+/// same profile prefix; serialize them so one test cannot clear another's
+/// pending event.
+static SWEEP: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 fn profile(name: &str) -> ProfileId {
     ProfileId::parse(name).expect("the profile id")
 }
@@ -121,6 +126,7 @@ async fn the_sweep_removes_the_ladder_cache_and_completes_the_event() {
         "QR_TEST_DATABASE_URL must name an empty, disposable Postgres database; \
          this test is ignored in the fast gate",
     );
+    let _sweep = SWEEP.lock().await;
     let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
     apply(database.pool(), "catalog", &migrations::available())
         .await
@@ -155,6 +161,7 @@ async fn a_failed_sweep_leaves_the_event_pending_for_a_retry() {
         "QR_TEST_DATABASE_URL must name an empty, disposable Postgres database; \
          this test is ignored in the fast gate",
     );
+    let _sweep = SWEEP.lock().await;
     let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
     apply(database.pool(), "catalog", &migrations::available())
         .await
@@ -188,6 +195,7 @@ async fn a_shared_dataset_keeps_its_ladder_cache() {
         "QR_TEST_DATABASE_URL must name an empty, disposable Postgres database; \
          this test is ignored in the fast gate",
     );
+    let _sweep = SWEEP.lock().await;
     let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
     apply(database.pool(), "catalog", &migrations::available())
         .await

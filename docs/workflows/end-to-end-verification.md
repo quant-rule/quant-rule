@@ -91,7 +91,7 @@ the [end-to-end verification tutorial](../tutorials/2026-11-17/end-to-end-verifi
 | Data identity | The uploaded `data_version` is content-derived; identical bytes return the existing version |
 | Config identity | The `config_id` and `config_hash` are content-derived; the reference config is valid |
 | Run identity | `run_id = sha256(data_version ‖ config_hash ‖ model_version ‖ image_digest)` |
-| Canonical digest | SHA-256 over the sorted `(path, sha256)` for `results.json`, `*.csv`, and `*.ndjson`, excluding provenance, logs, and timestamps |
+| Canonical digest | SHA-256 over the sorted `(path, sha256)` for `results.json`, `*.csv`, every `metrics.json`, and `*.ndjson`, excluding provenance, logs, and timestamps |
 | Image digest | The image that executed the run; a different digest is a different execution |
 | Artifacts | Every artifact matches its recorded size and SHA-256 |
 

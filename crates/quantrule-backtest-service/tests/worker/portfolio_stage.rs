@@ -494,6 +494,10 @@ async fn the_stage_and_the_coupled_fold_use_the_same_entry_policy() {
         "direction": 1,
         "contrarian": false
     });
+    // The minimum holding is five bars, while the time stop is two. The
+    // coupled fold must latch the early exit and the stage must execute the
+    // same decision record, including the original condition bar.
+    strategy["time_stop_bars"] = serde_json::json!(2);
     let mut config = config;
     config
         .files
@@ -529,6 +533,23 @@ async fn the_stage_and_the_coupled_fold_use_the_same_entry_policy() {
     .expect("the coupled fold");
     let decisions = std::fs::read(coupled.root.join("strategy/decisions.ndjson"))
         .expect("the coupled decisions");
+    let records: Vec<serde_json::Value> = String::from_utf8_lossy(&decisions)
+        .lines()
+        .map(|line| serde_json::from_str(line).expect("a coupled decision"))
+        .collect();
+    assert!(
+        records.iter().any(|record| {
+            record["decision"] == "exit"
+                && record["condition_bar_index"]
+                    .as_u64()
+                    .is_some_and(|condition| {
+                        record["bar_index"]
+                            .as_u64()
+                            .is_some_and(|execution| condition < execution)
+                    })
+        }),
+        "the coupled fold did not latch an early exit"
+    );
     let (evidence, upstream) = strategy_stage(&fixture, decisions).await;
     let record = portfolio_record(&upstream, "cfg_parity", &config_hash).await;
     let stage = executor(evidence, &fixture)

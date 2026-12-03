@@ -337,7 +337,16 @@ pub fn decision_record(
     atr14: Option<f64>,
 ) -> Value {
     let side = StrategyConfig::decision_side(decision);
-    json!({
+    // A latched exit is emitted at the first eligible bar, but the record keeps
+    // the bar on which the strategy condition first became true. The eligible
+    // bar is the availability bar; the execution order is built from it.
+    let (condition_bar, condition_open_time) = match decision {
+        Decision::Exit(exit) => (exit.bar.bar_index, exit.bar.open_time),
+        Decision::Hold | Decision::Enter(_) | Decision::EnterBracket(_) => {
+            (input.execution_bar_index, input.execution_open_time)
+        }
+    };
+    let mut record = json!({
         "schema": "quantrule.strategy-decision/v1",
         "timeframe_secs": input.execution_timeframe_secs,
         "bar_index": input.execution_bar_index,
@@ -351,7 +360,18 @@ pub fn decision_record(
         "intent": intent_value(decision),
         "atr14": atr14,
         "evidence": super::evidence::decision_evidence(config, input, decision),
-    })
+    });
+    // A latched exit is the only record whose condition bar differs from its
+    // execution bar. Keeping the fields off ordinary records preserves the
+    // decision artifact and its canonical digest.
+    if (condition_bar != input.execution_bar_index
+        || condition_open_time != input.execution_open_time)
+        && let Some(object) = record.as_object_mut()
+    {
+        object.insert("condition_bar_index".to_owned(), json!(condition_bar));
+        object.insert("condition_open_time".to_owned(), json!(condition_open_time));
+    }
+    record
 }
 
 fn position_after(
@@ -493,8 +513,12 @@ mod tests {
 
     use serde_json::{Value, json};
 
-    use super::{StrategyRunError, StrategyRunRequest, position_label, run};
+    use super::{StrategyRunError, StrategyRunRequest, decision_record, position_label, run};
+    use quantrule_backtest::intent::StrategyPosition;
     use quantrule_backtest::side::Side;
+    use quantrule_backtest::strategy::{
+        Decision, EventStrategyInput, Exit, ExitReason, StrategyInput,
+    };
 
     fn fixture() -> PathBuf {
         Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/signal/model")
@@ -580,6 +604,57 @@ mod tests {
         // the bar-2 open, and `time_stop_bars = 1` first exits at bar 3. The
         // pre-fix stage counted the fill bar as held and exited at bar 2.
         assert_eq!(exits[0]["bar_index"], 3);
+    }
+
+    #[test]
+    fn a_latched_exit_keeps_the_condition_and_execution_bars() {
+        let (root, path) = strategy_file("latched-exit", json!({}));
+        let (config, _) = crate::config::load_strategy(&path).expect("the strategy config");
+        let input = EventStrategyInput {
+            execution_timeframe_secs: 300,
+            execution_bar_index: 18,
+            execution_open_time: 1_800,
+            execution_contiguous: true,
+            timeframes: Vec::new(),
+        };
+        let exit = Exit {
+            side: Side::Long,
+            bar: StrategyInput {
+                timeframe_secs: 300,
+                bar_index: 16,
+                open_time: 1_600,
+                progression_leg_direction: None,
+                progression_stage_code: None,
+                execution_contiguous: true,
+            },
+            reason: ExitReason::TimeStop,
+        };
+        let record = decision_record(
+            &config,
+            &input,
+            StrategyPosition::opened(Side::Long, 15),
+            Decision::Exit(exit),
+            None,
+        );
+        assert_eq!(record["bar_index"], 18, "the execution bar was replaced");
+        assert_eq!(
+            record["open_time"], 1_800,
+            "the execution time was replaced"
+        );
+        assert_eq!(
+            record["available_bar_index"], 18,
+            "the eligible bar was not recorded"
+        );
+        assert_eq!(
+            record["condition_bar_index"], 16,
+            "the original condition bar was lost"
+        );
+        assert_eq!(
+            record["condition_open_time"], 1_600,
+            "the original condition time was lost"
+        );
+        assert_eq!(record["reason"], "time_stop");
+        fs::remove_dir_all(&root).expect("cleanup");
     }
 
     #[test]

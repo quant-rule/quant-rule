@@ -698,22 +698,39 @@ impl StageStore for PgStageStore {
     ) -> BoxFuture<Result<StageDeleteOutcome, StageStoreError>> {
         let pool = self.pool.clone();
         Box::pin(async move {
-            let exists: bool = sqlx::query_scalar(
-                "SELECT EXISTS(
-                     SELECT 1 FROM stage.submissions
-                      WHERE profile_id = $1 AND stage_run_id = $2
-                 )",
+            // Lock the stage row for the whole check-and-delete. A concurrent
+            // citation insert locks the same row in `pg_add_artifact_reference`,
+            // so the two transactions order: either the citation is visible to
+            // the check or the insert sees the stage is gone.
+            let mut transaction = pool
+                .begin()
+                .await
+                .map_err(|error| StageStoreError(error.to_string()))?;
+            let locked: Option<(String,)> = sqlx::query_as(
+                "SELECT r.stage_run_id
+                   FROM stage.runs r
+                   JOIN stage.submissions s ON s.stage_run_id = r.stage_run_id
+                  WHERE s.profile_id = $1 AND r.stage_run_id = $2
+                  FOR UPDATE OF r",
             )
             .bind(profile.as_str())
             .bind(&stage_run_id)
-            .fetch_one(&pool)
+            .fetch_optional(&mut *transaction)
             .await
             .map_err(|error| StageStoreError(error.to_string()))?;
-            if !exists {
+            if locked.is_none() {
+                transaction
+                    .rollback()
+                    .await
+                    .map_err(|error| StageStoreError(error.to_string()))?;
                 return Ok(StageDeleteOutcome::Missing);
             }
             let Some(record) = load_stage(&pool, Some(profile.as_str()), &stage_run_id).await?
             else {
+                transaction
+                    .rollback()
+                    .await
+                    .map_err(|error| StageStoreError(error.to_string()))?;
                 return Ok(StageDeleteOutcome::Missing);
             };
             if let Some(artifact) = record.artifact.as_ref() {
@@ -728,6 +745,10 @@ impl StageStore for PgStageStore {
                 .await
                 .map_err(|error| StageStoreError(error.to_string()))?;
                 if cited {
+                    transaction
+                        .rollback()
+                        .await
+                        .map_err(|error| StageStoreError(error.to_string()))?;
                     return Ok(StageDeleteOutcome::Protected);
                 }
             }
@@ -751,10 +772,6 @@ impl StageStore for PgStageStore {
             let reference_id = format!("stage:{stage_run_id}");
             let object_keys =
                 super::objects::stage_object_keys(&record.stage_run_id, record.lease_term, &hashes);
-            let mut transaction = pool
-                .begin()
-                .await
-                .map_err(|error| StageStoreError(error.to_string()))?;
             sqlx::query("DELETE FROM stage.runs WHERE stage_run_id = $1")
                 .bind(&stage_run_id)
                 .execute(&mut *transaction)

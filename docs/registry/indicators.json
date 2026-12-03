@@ -4221,7 +4221,7 @@
       "indicator": "session",
       "role": "context",
       "claim": "The first bar of a session marks the session open.",
-      "formula": "session_code[t]==1 and session_code[t-1]!=1",
+      "formula": "session_code[t]==1 and session_age[t]==0",
       "parameters": [],
       "tests": [
         "event",
@@ -4239,7 +4239,7 @@
       "indicator": "session",
       "role": "context",
       "claim": "The last bar of a session is known only on the next bar.",
-      "formula": "session_code[t]==0 and session_code[t-1]==1; occurred t-1, available t",
+      "formula": "session_code[t-1]==1 and (session_code[t]==0 or session_age[t]==0); occurred t-1, available t",
       "parameters": [],
       "tests": [
         "event",

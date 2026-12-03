@@ -24,6 +24,14 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- Stage delete and citation insert now serialize on the stage row, so a citation that commits first protects the stage and an insert that follows a delete sees the stage is gone. The Postgres interleaving test covers both orders.
+
+- A coupled strategy decision keeps the original condition bar in `condition_bar_index`/`condition_open_time` while `bar_index` remains the execution bar, so a latched exit is traceable and the portfolio stage still accepts the decisions bundle.
+
+- The session registry formulas use `session_age==0` for the contiguous boundary, with a two-day UTC fixture. The verification matrix names the real gap-fade row test, and the Postgres tier runs the retention and citation suites with one test thread.
+
+- The audit and end-to-end workflow canonical-digest lists include every `metrics.json`.
+
 - The audit state machine is one contract: a draft audit may publish `Open` findings, `audit-backlog` ignores them until the document is published, and a release note dated 2026-12-03 or later requires every Critical/Major finding to be `Verified` or a dated human `Won't fix`. `Fixed` no longer passes `release-audit`; the v1.8.0 note carries a dated correction withdrawing its closure claim, the 2026-11-29 plan is `Superseded`, and the 2026-11-29 refactor findings 04/05/07 are `Refactored` until the verifier passes.
 
 - `AGENTS.md` names the v3 `research.improvement_runs` record as the improvement-run format and defines `data_version` as the data service's catalog digest, with the config's caller-set string named as a source/coverage label.

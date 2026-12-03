@@ -68,6 +68,11 @@ pub struct DecisionRecord {
     pub bar_index: usize,
     /// The bar's UTC open time.
     pub open_time: i64,
+    /// The bar on which the strategy condition first became true, when it
+    /// differs from the execution bar (a latched exit), else `None`.
+    pub condition_bar_index: Option<usize>,
+    /// The condition bar's UTC open time, when it differs, else `None`.
+    pub condition_open_time: Option<i64>,
     /// The decision and its request.
     pub kind: DecisionKind,
     /// The decision bar's ATR(14), or `None`.
@@ -129,6 +134,30 @@ impl DecisionsBundle {
                 });
             }
         }
+        for decision in &decisions {
+            match (decision.condition_bar_index, decision.condition_open_time) {
+                (None, None) => {}
+                (Some(condition), Some(_)) if condition <= decision.bar_index => {}
+                (Some(_), Some(_)) => {
+                    return Err(DecisionsError::Invalid {
+                        path: path.join("decisions.ndjson"),
+                        message: format!(
+                            "a condition bar follows the execution bar at bar {}",
+                            decision.bar_index
+                        ),
+                    });
+                }
+                _ => {
+                    return Err(DecisionsError::Invalid {
+                        path: path.join("decisions.ndjson"),
+                        message: format!(
+                            "bar {} records only one of condition_bar_index and condition_open_time",
+                            decision.bar_index
+                        ),
+                    });
+                }
+            }
+        }
         Ok(Self {
             data_version: provenance.data_version,
             config_id: provenance.config_id,
@@ -185,6 +214,8 @@ fn parse_decision(
     let timeframe_secs = u64_field(object, "timeframe_secs", path, line)?;
     let bar_index = usize_field(object, "bar_index", path, line)?;
     let open_time = i64_field(object, "open_time", path, line)?;
+    let condition_bar_index = optional_usize(object, "condition_bar_index", path, line)?;
+    let condition_open_time = optional_i64(object, "condition_open_time", path, line)?;
     let atr14 = optional_number(object, "atr14", path, line)?;
     let decision = string(object, "decision", path, line)?;
     let kind = match decision {
@@ -223,6 +254,8 @@ fn parse_decision(
         timeframe_secs,
         bar_index,
         open_time,
+        condition_bar_index,
+        condition_open_time,
         kind,
         atr14,
     })
@@ -471,14 +504,68 @@ fn optional_usize(
     }
 }
 
+fn optional_i64(
+    object: &serde_json::Map<String, Value>,
+    name: &str,
+    path: &Path,
+    line: usize,
+) -> Result<Option<i64>, DecisionsError> {
+    match object.get(name) {
+        None | Some(Value::Null) => Ok(None),
+        Some(_) => i64_field(object, name, path, line).map(Some),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::DecisionsBundle;
+    use std::fs;
+    use std::path::PathBuf;
+
+    fn bundle(name: &str) -> PathBuf {
+        let root = std::env::temp_dir().join(format!(
+            "qr-decisions-{name}-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |duration| duration.subsec_nanos())
+        ));
+        fs::create_dir_all(&root).expect("the bundle directory");
+        fs::write(
+            root.join("provenance.json"),
+            r#"{"schema":"quantrule.stage-provenance/v1","stage":"strategy","artifact":"decisions","data_version":"fixture","config_id":"cfg_fixture","period":{"from":null,"to":null}}"#,
+        )
+        .expect("provenance");
+        root
+    }
+
+    fn hold(bar: usize) -> String {
+        format!(
+            r#"{{"schema":"quantrule.strategy-decision/v1","timeframe_secs":60,"bar_index":{bar},"open_time":{},"decision":"hold","side":null,"intent":null,"atr14":1.0}}"#,
+            bar * 60
+        )
+    }
 
     #[test]
     fn a_missing_bundle_is_reported() {
         let error = DecisionsBundle::load(std::path::Path::new("target/no-such-decisions"))
             .expect_err("the bundle does not exist");
         assert!(error.to_string().contains("cannot read"));
+    }
+
+    #[test]
+    fn a_latched_exit_keeps_the_execution_bar_and_the_condition_bar() {
+        let root = bundle("latched");
+        let exit = r#"{"schema":"quantrule.strategy-decision/v1","timeframe_secs":60,"bar_index":2,"open_time":120,"available_bar_index":2,"condition_bar_index":1,"condition_open_time":60,"decision":"exit","side":"long","intent":{"kind":"exit","reason":"time_stop"},"atr14":1.0}"#;
+        fs::write(
+            root.join("decisions.ndjson"),
+            format!("{}\n{}\n{exit}\n", hold(0), hold(1)),
+        )
+        .expect("decisions");
+        let loaded = DecisionsBundle::load(&root).expect("the latched bundle loads");
+        assert_eq!(loaded.decisions[2].bar_index, 2);
+        assert_eq!(loaded.decisions[2].condition_bar_index, Some(1));
+        assert_eq!(loaded.decisions[2].condition_open_time, Some(60));
+        fs::remove_dir_all(&root).expect("cleanup");
     }
 }

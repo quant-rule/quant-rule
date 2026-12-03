@@ -19,6 +19,10 @@ use quantrule_evidence_service::stage::{
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::adapters::memory::MemoryObjects;
 
+/// The sweep tests share the global object-deletion table; serialize them so
+/// one test cannot sweep the other's pending event.
+static SWEEP: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 /// A value unique to one invocation within this process.
 fn token() -> String {
     static NEXT: AtomicU64 = AtomicU64::new(0);
@@ -689,6 +693,7 @@ async fn the_postgres_stage_store_conforms() {
         "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
          this test is ignored in the fast gate",
     );
+    let _sweep = SWEEP.lock().await;
     let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
     apply(database.pool(), "runs", &migrations::available())
         .await
@@ -725,6 +730,7 @@ async fn the_postgres_sweep_keeps_a_shared_stage_blob() {
         "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
          this test is ignored in the fast gate",
     );
+    let _sweep = SWEEP.lock().await;
     let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
     apply(database.pool(), "runs", &migrations::available())
         .await
@@ -827,6 +833,7 @@ async fn the_postgres_ttl_writes_an_object_deletion_event() {
         "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
          this test is ignored in the fast gate",
     );
+    let _sweep = SWEEP.lock().await;
     let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
     apply(database.pool(), "runs", &migrations::available())
         .await
