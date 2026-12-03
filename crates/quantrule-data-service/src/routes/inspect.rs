@@ -20,6 +20,7 @@ use serde::Deserialize;
 
 use super::{ApiFailure, csv_response, failure, load_dataset_object};
 use crate::inspect::{Inspection, inspect, ladder};
+use crate::ladder_cache;
 use crate::state::DataState;
 
 /// The dataset an inspection names.
@@ -48,28 +49,47 @@ pub(super) async fn get_ladder(
         .objects
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
-    let key = format!(
-        "ladder/{}/full/{}",
-        record.summary.data_version.as_hex(),
-        timeframe.code()
-    );
-    if objects
-        .exists(&key)
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
-    {
-        let cached = objects
-            .get(&key)
-            .await
-            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let data_version = record.summary.data_version.clone();
+    if let Some(cached) = ladder_cache::load(objects.as_ref(), &data_version, timeframe).await {
         return Ok(csv_response(&headers, cached));
     }
     let object = ladder(&source, timeframe)
         .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
-    objects
-        .put(&key, object.clone())
+
+    // The cache write and the dataset erase share the ladder guard. Under the
+    // guard the source object is rechecked, so a read that loaded the dataset
+    // before an erase cannot recreate a ladder after the row is gone.
+    let catalog = state
+        .catalog
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::Internal, "no dataset catalog is configured"))?;
+    match catalog
+        .object_guard(ladder_cache::guard_key(&data_version))
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    {
+        Ok(guard) => {
+            match catalog.object_referenced(record.object_key.clone()).await {
+                Ok(true) => {
+                    if let Err(error) =
+                        ladder_cache::store(objects.as_ref(), &data_version, timeframe, &object)
+                            .await
+                    {
+                        tracing::warn!(%error, "the derived ladder was not cached");
+                    }
+                }
+                Ok(false) => {}
+                Err(error) => {
+                    tracing::warn!(%error, "the derived ladder ownership check failed");
+                }
+            }
+            if let Err(error) = guard.release().await {
+                tracing::warn!(%error, "the ladder cache guard did not release");
+            }
+        }
+        Err(error) => {
+            tracing::warn!(%error, "the derived ladder was not cached without its guard");
+        }
+    }
     Ok(csv_response(&headers, object))
 }
 

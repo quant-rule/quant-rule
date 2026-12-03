@@ -24,6 +24,10 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The timeframe ladder cache is derivation-versioned and hash-verified. Dataset erase removes and tombstones every derived ladder key, and a ladder read that started before the erase cannot write the cache back.
+
+- Config upload rejects a pack cited under the wrong kind, a rejected ladder row no longer mutates its summary, and upload spool or ingest I/O failures return `500 internal`.
+
 - Stage manifests are scoped to the attempt's lease term, with the legacy shared key kept as a read-only fallback. A stale attempt can no longer overwrite or remove the live attempt's manifest, and stage erase and TTL name every attempt key.
 
 - Stage artifact citations now verify the stage exists under a row lock, and run erasure writes durable stage/signal citation-release tombstones that the reconciler retries. A deleted stage cannot be cited, and a failed signal release cannot leave a citation blocking retention forever.

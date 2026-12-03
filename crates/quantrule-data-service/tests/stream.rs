@@ -37,6 +37,24 @@ async fn the_cap_is_applied_before_the_body_finishes() {
 }
 
 #[tokio::test]
+async fn a_body_read_error_is_a_server_error() {
+    let chunks = stream::iter(vec![Err::<Vec<u8>, std::io::Error>(std::io::Error::other(
+        "the transport failed",
+    ))]);
+    let request = Request::post("/catalog/datasets?name=broken.csv")
+        .header(PROFILE_HEADER, "default")
+        .body(Body::from_stream(chunks))
+        .expect("request");
+    let response = router(common::state_with_catalog().await)
+        .oneshot(request)
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+    let text = String::from_utf8(body_bytes(response).await).expect("utf8");
+    assert!(text.contains("internal"), "{text}");
+}
+
+#[tokio::test]
 async fn a_streamed_upload_without_a_content_length_is_accepted() {
     // Two chunks of canonical rows, no content-length, one stream. The route
     // must spool and ingest the body without a buffered extractor.

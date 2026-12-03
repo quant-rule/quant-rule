@@ -56,6 +56,7 @@ Every service owns an append-only `retention_event` table:
 | `action` | archive or erase |
 | `reason` | stable code |
 | `bytes` | bytes removed or retained |
+| `object_keys` | every object key an erase owns, including derived ladders |
 | `created_at` | UTC timestamp |
 
 The event commits with the state change or delete and survives the record.
@@ -81,11 +82,10 @@ on `(profile_id, artifact_kind, artifact_id, reference_id)` and blocking collect
 artifact. Stage submit registers `stage:<id>` on its dataset; delete/TTL write
 the release tombstone in the same transaction under one advisory lock.
 
-Artifacts are content-addressed and may be shared by several runs. Evidence
-deletes the run row and its `artifacts` rows in one transaction, then counts
-remaining rows with the same `sha256`; the object is deleted only at zero. The
-dataset catalog follows the same rule across profiles. A leaked object is safe;
-a missing shared object is not.
+Artifacts are content-addressed and may be shared by several runs. Evidence deletes
+the run row and its `artifacts` rows in one transaction, then counts remaining rows
+with the same `sha256`; the object is deleted only at zero. The dataset catalog
+follows the same rule across profiles; a leaked object is safe, a missing one is not. A dataset erase also removes and tombstones its derived ladder cache, recomputed when its hash does not match.
 
 ## 5. API
 

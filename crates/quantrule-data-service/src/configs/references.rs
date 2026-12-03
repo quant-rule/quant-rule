@@ -49,6 +49,19 @@ pub(crate) async fn config_references(
                         format!("pack {} is unknown", reference.id),
                     )
                 })?;
+            if let Some(expected) = kind.pack_kind()
+                && record.summary.kind != expected
+            {
+                return Err(failure(
+                    ErrorCode::ConfigInvalid,
+                    format!(
+                        "the {kind} reference {} names a {} pack, not a {} pack",
+                        reference.id,
+                        record.summary.kind.code(),
+                        expected.code()
+                    ),
+                ));
+            }
             // The registry row and the config must agree on the content hash.
             // The run loader compares the config's hash to the object bytes, so
             // accepting a mismatched pair here would catalogue a config that is

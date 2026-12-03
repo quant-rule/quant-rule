@@ -169,3 +169,26 @@
 - The isolated `tools/gate.sh` printed `gate passed: full`; 202
   `test result:` lines reported 3,791 passed, 0 failed, and 44 ignored.
 - P3 is included in the same change; no push, PR, or merge was made.
+
+
+## P4 execution note (2026-12-03)
+
+- Dataset erase writes every source and derived ladder key into the retention
+  tombstone; a new Postgres sweep retries a failed delete under the source and
+  ladder guards. Migration 10 adds `object_keys` and `objects_deleted_at` and is
+  pinned in the migration ledger.
+- The ladder cache is versioned (`ladder/v1`) with a manifest that carries the
+  content hash. A read verifies the hash before serving; a missing or corrupt
+  cache is recomputed. A read that started before an erase rechecks the source
+  under the ladder guard and does not recreate the cache.
+- `LadderSummary::push` validates the whole row, including every bucket volume
+  sum, before it mutates the summary. A rejected row leaves the summary equal to
+  one that never saw it.
+- Config upload rejects a pack cited under the wrong kind. Spool and ingest I/O
+  failures map to `500 internal`; a malformed CSV still maps to
+  `400 dataset.invalid`.
+- Postgres `retention_objects` 3 passed, `catalog_conformance` 1 passed, and the
+  migration contract 5 passed against a disposable Postgres 17.
+- The isolated `tools/gate.sh` printed `gate passed: full`; 204
+  `test result:` lines reported 3,801 passed, 0 failed, and 47 ignored.
+- P4 is included in the same change; no push, PR, or merge was made.

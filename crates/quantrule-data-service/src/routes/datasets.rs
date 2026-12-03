@@ -16,6 +16,7 @@ use quantrule_api::{
     DatasetRecord, DatasetRecordView, DatasetSummary, DatasetSummaryView, Digest,
     EraseDatasetResponse, ErrorCode, ProfileId, QualityReport,
 };
+use quantrule_data::Timeframe;
 use quantrule_runtime::adapters::put_if_absent;
 use quantrule_runtime::clock;
 use quantrule_service_api::DatasetObject;
@@ -27,6 +28,7 @@ use super::{
 };
 use crate::actions::dataset_actions;
 use crate::ingest::{Ingested, ingest_file};
+use crate::ladder_cache;
 use crate::state::DataState;
 use crate::tolerant::{TolerantIngested, ingest_tolerant};
 use crate::upload::{Spool, SpoolError, spool};
@@ -49,7 +51,7 @@ pub(super) async fn create_dataset(
     let ingested = tokio::task::spawn_blocking(move || ingest_file(&name, &path))
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
-        .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
+        .map_err(ingest_failure)?;
     store_dataset(&state, profile, ingested, None).await
 }
 
@@ -65,8 +67,16 @@ pub(super) async fn create_dataset_tolerant(
     let ingested = tokio::task::spawn_blocking(move || ingest_tolerant_file(&name, &path))
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
-        .map_err(|error| failure(ErrorCode::DatasetInvalid, error.to_string()))?;
+        .map_err(ingest_failure)?;
     store_dataset(&state, profile, ingested.dataset, Some(ingested.quality)).await
+}
+
+/// A malformed source is a client error; a spool read is an operational fault.
+fn ingest_failure(error: crate::ingest::IngestError) -> ApiFailure {
+    match error {
+        crate::ingest::IngestError::Io(message) => failure(ErrorCode::Internal, message),
+        other => failure(ErrorCode::DatasetInvalid, other.to_string()),
+    }
 }
 
 fn upload_parts(
@@ -86,11 +96,14 @@ fn upload_parts(
 async fn spool_upload(state: &DataState, body: Body) -> Result<Spool, ApiFailure> {
     spool(body, state.max_upload, &std::env::temp_dir())
         .await
-        .map_err(|error| match error {
-            SpoolError::TooLarge => {
-                failure(ErrorCode::UploadTooLarge, "the upload exceeds the limit")
+        .map_err(|error| {
+            let message = error.to_string();
+            match error {
+                SpoolError::TooLarge => {
+                    failure(ErrorCode::UploadTooLarge, "the upload exceeds the limit")
+                }
+                SpoolError::Read(_) | SpoolError::Write(_) => failure(ErrorCode::Internal, message),
             }
-            other => failure(ErrorCode::DatasetInvalid, other.to_string()),
         })
 }
 
@@ -396,13 +409,43 @@ pub(super) async fn erase_dataset(
     let bytes = if outcome.object_shared {
         0
     } else {
-        erase_object(
+        let bytes = erase_object(
             catalog,
             objects.as_ref(),
             &outcome.record.object_key,
             outcome.record.summary.bytes,
         )
-        .await
+        .await;
+        // The source is unshared, so no profile can still need its derived
+        // cache. The guard is the same one a cache write holds; a stale read
+        // that loaded the dataset before this erase rechecks ownership under it
+        // and refuses to write.
+        let data_version = outcome.record.summary.data_version.clone();
+        match catalog
+            .object_guard(ladder_cache::guard_key(&data_version))
+            .await
+        {
+            Ok(guard) => {
+                for timeframe in Timeframe::DERIVED {
+                    if let Err(error) =
+                        ladder_cache::remove(objects.as_ref(), &data_version, timeframe).await
+                    {
+                        tracing::warn!(
+                            %error,
+                            timeframe = timeframe.code(),
+                            "erased dataset left a derived ladder object"
+                        );
+                    }
+                }
+                if let Err(error) = guard.release().await {
+                    tracing::warn!(%error, "the ladder erase guard did not release");
+                }
+            }
+            Err(error) => {
+                tracing::warn!(%error, "erased dataset left its ladder cache for the sweep");
+            }
+        }
+        bytes
     };
     Ok(Json(EraseDatasetResponse {
         data_version: outcome.record.summary.data_version,

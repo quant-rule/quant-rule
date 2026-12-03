@@ -76,6 +76,12 @@
           "name": "object-indexes",
           "file": "crates/quantrule-data-service/migrations/0009_object_indexes.sql",
           "checksum": "ef04f69c064a8e52"
+        },
+        {
+          "version": 10,
+          "name": "dataset-object-deletions",
+          "file": "crates/quantrule-data-service/migrations/0010_dataset_object_deletions.sql",
+          "checksum": "14fe8de0f9e32631"
         }
       ]
     },

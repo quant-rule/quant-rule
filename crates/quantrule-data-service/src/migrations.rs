@@ -58,6 +58,11 @@ pub fn available() -> Vec<Migration> {
             name: "object-indexes",
             sql: include_str!("../migrations/0009_object_indexes.sql"),
         },
+        Migration {
+            version: 10,
+            name: "dataset-object-deletions",
+            sql: include_str!("../migrations/0010_dataset_object_deletions.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -100,7 +105,7 @@ mod tests {
         let pending = plan(&applied, &available).expect("plan");
         assert_eq!(
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
-            vec![2, 3, 4, 5, 6, 7, 8, 9]
+            vec![2, 3, 4, 5, 6, 7, 8, 9, 10]
         );
     }
 
@@ -119,7 +124,7 @@ mod tests {
             .iter()
             .map(|migration| migration.version)
             .collect();
-        assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     }
 
     #[test]

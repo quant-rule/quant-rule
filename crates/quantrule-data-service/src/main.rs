@@ -40,6 +40,7 @@ type DataServicesBundle = (
     Option<PackHandle>,
     Option<ArtifactHandle>,
     Arc<dyn ArtifactObjectGate>,
+    Option<sqlx::PgPool>,
 );
 
 #[tokio::main]
@@ -73,16 +74,18 @@ async fn main() -> Result<(), RuntimeError> {
         .with_metrics(metrics.clone())
         .with_shutdown(shutdown.clone());
     let opened = open_service_database(&config, &mut health).await?;
-    let (catalog, configs, packs, artifacts, artifact_object_gate): DataServicesBundle =
+    let (catalog, configs, packs, artifacts, artifact_object_gate, sweep_pool): DataServicesBundle =
         match opened {
             Some(database) => {
                 let pool = database.pool().clone();
+                let sweep_pool = pool.clone();
                 (
                     Some(Arc::new(PgDatasetCatalog::new(pool.clone()))),
                     Some(Arc::new(PgConfigStore::new(pool.clone()))),
                     Some(Arc::new(PgPacks::new(pool.clone()))),
                     Some(Arc::new(PgArtifacts::new(pool.clone()))),
                     Arc::new(PgArtifactGate::new(pool)),
+                    Some(sweep_pool),
                 )
             }
             None => (
@@ -91,6 +94,7 @@ async fn main() -> Result<(), RuntimeError> {
                 None,
                 None,
                 Arc::new(MemoryArtifactGate::default()),
+                None,
             ),
         };
 
@@ -119,6 +123,14 @@ async fn main() -> Result<(), RuntimeError> {
             Arc::clone(&objects),
             Arc::clone(&state.artifact_object_gate),
             quantrule_data_service::artifacts::retention::SWEEP_INTERVAL,
+            shutdown.clone(),
+        ));
+    }
+    if let Some(pool) = sweep_pool {
+        tokio::spawn(quantrule_data_service::object_deletions::spawn(
+            pool,
+            Arc::clone(&objects),
+            quantrule_data_service::object_deletions::SWEEP_INTERVAL,
             shutdown.clone(),
         ));
     }
