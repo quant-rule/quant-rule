@@ -24,6 +24,8 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The 15-minute transfer deadline is selected after normalizing the documented `/api/v1` base, and the internal client keeps the 8 MiB typed JSON cap separate from a 64 MiB raw signal and pack body cap.
+
 - The timeframe ladder cache is derivation-versioned and hash-verified. Dataset erase removes and tombstones every derived ladder key, and a ladder read that started before the erase cannot write the cache back.
 
 - Config upload rejects a pack cited under the wrong kind, a rejected ladder row no longer mutates its summary, and upload spool or ingest I/O failures return `500 internal`.

@@ -33,6 +33,7 @@ pub(crate) const LONG_REQUEST_TIMEOUT: Duration = Duration::from_secs(15 * 60);
 /// a signal create, or a signal-byte download can outlive the default read
 /// deadline; every other call keeps it.
 pub(crate) fn proxy_deadline(method: &Method, path: &str) -> Duration {
+    let path = normalize_api_path(path);
     let long = (method == Method::POST
         && matches!(
             path,
@@ -47,6 +48,17 @@ pub(crate) fn proxy_deadline(method: &Method, path: &str) -> Duration {
     } else {
         REQUEST_TIMEOUT
     }
+}
+
+/// Strip the documented client base before matching a route.
+///
+/// The data and model proxies forward the original URI, which carries
+/// `/api/v1`; the root-form routes remain valid for probes and same-origin
+/// callers. Both bases must choose the same deadline.
+fn normalize_api_path(path: &str) -> &str {
+    path.strip_prefix("/api/v1")
+        .filter(|rest: &&str| rest.is_empty() || rest.starts_with('/'))
+        .unwrap_or(path)
 }
 
 /// Forward one proxied request under the deadline its route needs.

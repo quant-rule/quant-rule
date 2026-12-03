@@ -3,7 +3,7 @@
 - Date: 2026-12-03 (UTC)
 - Status: In Progress
 - Approved: 2026-12-03 (UTC); human approval of this plan
-- In Progress: 2026-12-03 (UTC); P1–P4 committed in the task worktree, pending review
+- In Progress: 2026-12-03 (UTC); P1–P5 committed in the task worktree, pending review
 - Work item: no GitHub issue number assigned; slug `full-application-audit-remediation`
 - Claim type: Behaviour Claim
 - Workflow: Audit Workflow stage 2 (Remediation Plan) and
@@ -277,8 +277,8 @@ The verification table below is the reviewer checklist. Every row starts
 | V05 | P3 stage fence | A stale attempt cannot overwrite or remove the live manifest | Two-attempt lease-steal test | Live term manifest intact | The worker writes term-scoped manifests; the lease-steal test claims term 2 while term 1 publishes, and term 1's cleanup leaves the term 2 manifest readable | Pass | Implementer (self-check) | 2026-12-03 | Memory worker test; Postgres retention tests pass |
 | V06 | P4 ladder erase/hash | Erase removes derived ladders; corrupt cache is refused | Upload/read/archive/erase; corrupt cache test | Ladder keys gone; corrupt bytes refused | The cache is versioned and hash-verified; erase removes and tombstones every derived key; a corrupt cache is recomputed and replaced; the Postgres sweep retries a failed delete | Pass | Implementer (self-check) | 2026-12-03 | Memory and Postgres 17 tests |
 | V07 | P4 config/ladder/ingest | Wrong-kind pack refused; rejected row does not mutate summary; I/O is 500 | `configs_v5`, `quantrule-data`, route I/O tests | All three hold | Wrong-kind upload returns `config.invalid`; invalid and overflow rows leave `LadderSummary` unchanged; a body read error returns 500 and malformed CSV still 400 | Pass | Implementer (self-check) | 2026-12-03 | Fast tests |
-| V08 | P5 gateway deadline | `/api/v1` large transfers get 15 minutes | Mock upstream sleeps 31 s on `/api/v1/model/compute` and `/api/v1/catalog/datasets` | Success, not 503 | | Pending | | | |
-| V09 | P5 byte cap | A >8 MiB signal artifact resolves; typed JSON stays capped | Synthetic artifact through `HttpServiceClient` | Bytes read; JSON cap unchanged | | Pending | | | |
+| V08 | P5 gateway deadline | `/api/v1` large transfers get 15 minutes | Mock upstream sleeps 31 s on `/api/v1/model/compute` and `/api/v1/catalog/datasets` | Success, not 503 | The documented base is normalized before the deadline match; the paused 31 s route test returns 200 on both official-base routes | Pass | Implementer (self-check) | 2026-12-03 | Gateway route test |
+| V09 | P5 byte cap | A >8 MiB signal artifact resolves; typed JSON stays capped | Synthetic artifact through `HttpServiceClient` | Bytes read; JSON cap unchanged | A >8 MiB raw body and `signal_bytes` read; >64 MiB raw is refused; a typed JSON body over 8 MiB is still refused | Pass | Implementer (self-check) | 2026-12-03 | Runtime transport tests |
 | V10 | P6 minimum holding | A one-bar exit executes at the first eligible bar | Coupled and signal-mode fixture, `min_holding_bars = 3` | Exit fill at first eligible bar | | Pending | | | Quant |
 | V11 | P6 per-trade risk | Worst-case stop loss does not exceed `per_trade_risk` | Price-stop gap and high-slippage fixture | Loss ≤ `equity * per_trade_risk` | | Pending | | | Quant |
 | V12 | P7 model registry/events | Each row matches the chosen predicate | Four value fixtures; registry formula/matrix review | All four match | | Pending | | | Quant |

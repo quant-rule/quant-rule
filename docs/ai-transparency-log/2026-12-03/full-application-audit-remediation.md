@@ -192,3 +192,20 @@
 - The isolated `tools/gate.sh` printed `gate passed: full`; 204
   `test result:` lines reported 3,801 passed, 0 failed, and 47 ignored.
 - P4 is included in the same change; no push, PR, or merge was made.
+
+
+## P5 execution note (2026-12-03)
+
+- The gateway strips the documented `/api/v1` base before selecting a transfer
+  deadline, so uploads, downloads, model computes, and signal routes get the
+  15-minute bound on both the official and root forms.
+- A paused-time route test sends a 31-second upstream response through
+  `/api/v1/catalog/datasets` and `/api/v1/model/compute` and receives `200`.
+- The internal client keeps the 8 MiB typed JSON cap and gives raw signal and pack
+  reads a separate 64 MiB cap. A >8 MiB raw body and `signal_bytes` resolve; a
+  >64 MiB raw body and a typed JSON body over 8 MiB are still refused.
+- The gateway test target uses Tokio's `test-util` feature for paused time; this
+  is a dev-only feature of the existing dependency.
+- The isolated `tools/gate.sh` printed `gate passed: full`; 204
+  `test result:` lines reported 3,807 passed, 0 failed, and 47 ignored.
+- P5 is included in the same change; no push, PR, or merge was made.

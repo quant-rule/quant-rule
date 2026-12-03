@@ -61,3 +61,31 @@ fn long_routes_get_the_transfer_deadline() {
         REQUEST_TIMEOUT
     );
 }
+
+#[test]
+fn the_documented_api_base_gets_the_same_deadline() {
+    assert_eq!(
+        proxy_deadline(&Method::POST, "/api/v1/catalog/datasets"),
+        LONG_REQUEST_TIMEOUT
+    );
+    assert_eq!(
+        proxy_deadline(&Method::POST, "/api/v1/model/compute"),
+        LONG_REQUEST_TIMEOUT
+    );
+    assert_eq!(
+        proxy_deadline(&Method::GET, "/api/v1/datasets/sha256:abc/candles"),
+        LONG_REQUEST_TIMEOUT
+    );
+    assert_eq!(
+        proxy_deadline(&Method::GET, "/api/v1/signals/sha256:abc/bytes"),
+        LONG_REQUEST_TIMEOUT
+    );
+    assert_eq!(
+        proxy_deadline(&Method::GET, "/api/v1/runs"),
+        REQUEST_TIMEOUT
+    );
+    assert_eq!(
+        proxy_deadline(&Method::GET, "/api/v1api/v1/runs"),
+        REQUEST_TIMEOUT
+    );
+}

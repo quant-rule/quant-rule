@@ -92,9 +92,16 @@ async fn slow() -> &'static str {
     "slow"
 }
 
+async fn slow_transfer() -> &'static str {
+    tokio::time::sleep(Duration::from_secs(31)).await;
+    "transferred"
+}
+
 async fn start(fake: Fake) -> (SocketAddr, tokio::task::JoinHandle<()>) {
     let app = Router::new()
         .route("/api/v1/datasets/{version}/candles", get(candles))
+        .route("/api/v1/catalog/datasets", post(slow_transfer))
+        .route("/api/v1/model/compute", post(slow_transfer))
         .route("/catalog/datasets", post(upload))
         .route("/slow", get(slow))
         .fallback(|State(fake): State<Fake>, uri: Uri| async move {
@@ -115,12 +122,15 @@ async fn start(fake: Fake) -> (SocketAddr, tokio::task::JoinHandle<()>) {
 async fn gateway(address: SocketAddr) -> Arc<AppState> {
     let upstream = HttpServiceClient::new(Service::Data, &format!("http://{address}"))
         .expect("upstream client");
+    let model_upstream = HttpServiceClient::new(Service::Model, &format!("http://{address}"))
+        .expect("model upstream client");
     Arc::new(AppState::with_services(
         &Config::default(),
         HealthRegistry::new(),
         Services {
             profiles: Some(memory_profiles(&["default", "alpha"]).await),
             upstream: Some(Arc::new(upstream)),
+            model_upstream: Some(Arc::new(model_upstream)),
             ..Services::default()
         },
     ))
@@ -151,6 +161,30 @@ async fn a_short_deadline_times_out() {
         .await
         .expect_err("the deadline must expire");
     assert!(matches!(error, ClientError::Timeout { .. }), "{error:?}");
+    handle.abort();
+}
+
+#[tokio::test(start_paused = true)]
+async fn the_official_api_base_gets_the_transfer_deadline() {
+    let (address, handle) = start(Fake::default()).await;
+    let state = gateway(address).await;
+    for path in ["/api/v1/catalog/datasets", "/api/v1/model/compute"] {
+        let response = router(Arc::clone(&state))
+            .oneshot(
+                Request::post(path)
+                    .header(PROFILE_HEADER, "default")
+                    .header("content-type", "application/json")
+                    .body(Body::from("{}"))
+                    .expect("request"),
+            )
+            .await
+            .expect("response");
+        assert_eq!(
+            response.status(),
+            StatusCode::OK,
+            "{path} did not get the transfer deadline"
+        );
+    }
     handle.abort();
 }
 
