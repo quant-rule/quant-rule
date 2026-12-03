@@ -1,0 +1,1172 @@
+ha: preflight: 3 managers, lab-single-host, evidence Simulated HA
+ha: loss targets: worker-capacity lab-2, manager lab-3
+ha: deploy: skipped (--skip-deploy)
+ha: digest gateway sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: digest data sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: digest model sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: digest strategy sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: digest backtest sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: digest evidence sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: digest simulation sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: observability: copy, start, wait, verify, baseline, rule-unit proof
+ha: observability: copy, start, wait, verify
+ok: rendered v3 lab-single-host (all) to /root/quantrule/target/v1.8.1-lab/out
+descriptor	sha256:b30051211bb102cc7067381142e1dac60915f34a0a78e0753de9218462f49e55
+target	all
+image	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+evidence	Simulated HA
+  alert-rules.yml
+  alertmanager.yml
+  blackbox.yml
+  bootstrap.sh
+  etcd-lab-1.conf.yml
+  etcd-lab-2.conf.yml
+  etcd-lab-3.conf.yml
+  grafana/dashboards/capacity.json
+  grafana/dashboards/ha-matrix.json
+  grafana/dashboards/overview.json
+  grafana/dashboards/runs-evidence.json
+  grafana/provisioning/dashboards/dashboards.yml
+  grafana/provisioning/datasources/datasources.yml
+  haproxy-lab-1.cfg
+  haproxy-lab-2.cfg
+  infra/lab-1.yaml
+  infra/lab-2.yaml
+  infra/lab-3.yaml
+  jobs/cluster-bootstrap.sh
+  jobs/db-bootstrap.sh
+  jobs/migrate.sh
+  keepalived-lab-1.conf
+  keepalived-lab-2.conf
+  loki.yml
+  minio-archive-policy.json
+  minio-lab-1.conf
+  minio-lab-2.conf
+  minio-lab-3.conf
+  minio-policy.json
+  observability-manifest.json
+  patroni-lab-1.yml
+  patroni-lab-2.yml
+  patroni-lab-3.yml
+  pgbackrest-backup.sh
+  pgbackrest-lab-1.conf
+  pgbackrest-lab-2.conf
+  pgbackrest-lab-3.conf
+  pki/database-ca.crt
+  pki/etcd/client.crt
+  pki/etcd/client.key
+  pki/etcd/peer.crt
+  pki/etcd/peer.key
+  pki/etcd/server.crt
+  pki/etcd/server.key
+  pki/ingress.crt
+  pki/ingress.key
+  pki/minio/CAs/ca.crt
+  pki/minio/private.key
+  pki/minio/public.crt
+  pki/object-store-ca.crt
+  pki/postgres/server.crt
+  pki/postgres/server.key
+  pki/queue-ca.crt
+  pki/rabbitmq/ca.crt
+  pki/rabbitmq/server.crt
+  pki/rabbitmq/server.key
+  prometheus.yml
+  promtail-lab-1.yml
+  promtail-lab-2.yml
+  promtail-lab-3.yml
+  quantrule_traefik.yml
+  rabbitmq-enabled_plugins
+  rabbitmq-lab-1.conf
+  rabbitmq-lab-2.conf
+  rabbitmq-lab-3.conf
+  render.json
+  secrets/data_database_url
+  secrets/data_owner_database_url
+  secrets/evidence_database_url
+  secrets/evidence_owner_database_url
+  secrets/gateway_database_url
+  secrets/gateway_owner_database_url
+  secrets/gateway_token
+  secrets/manifest.json
+  secrets/minio_root_password
+  secrets/minio_root_user
+  secrets/object_archive_reader_secret_key
+  secrets/object_store_access_key
+  secrets/object_store_secret_key
+  secrets/patroni_replication_password
+  secrets/patroni_rest_password
+  secrets/patroni_rewind_password
+  secrets/pgbackrest_cipher_pass
+  secrets/pgbackrest_s3_access_key
+  secrets/pgbackrest_s3_secret_key
+  secrets/postgres_superuser_password
+  secrets/queue_url
+  secrets/rabbitmq_erlang_cookie
+  secrets/simulation_database_url
+  secrets/simulation_owner_database_url
+  stack.yaml
+  stateful-manifest.json
+  traefik-dynamic.yml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/observability-manifest.json -> lab-1:/etc/quantrule/observability-manifest.json
+observability: copied /root/quantrule/target/v1.8.1-lab/out/infra/lab-1.yaml -> lab-1:/etc/quantrule/infra/lab-1.yaml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/prometheus.yml -> lab-1:/etc/quantrule/prometheus/prometheus.yml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/alert-rules.yml -> lab-1:/etc/quantrule/prometheus/alert-rules.yml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/blackbox.yml -> lab-1:/etc/quantrule/blackbox/blackbox.yml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/grafana/provisioning/datasources/datasources.yml -> lab-1:/etc/quantrule/grafana/provisioning/datasources/datasources.yml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/grafana/provisioning/dashboards/dashboards.yml -> lab-1:/etc/quantrule/grafana/provisioning/dashboards/dashboards.yml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/grafana/dashboards/overview.json -> lab-1:/etc/quantrule/grafana/dashboards/overview.json
+observability: copied /root/quantrule/target/v1.8.1-lab/out/grafana/dashboards/ha-matrix.json -> lab-1:/etc/quantrule/grafana/dashboards/ha-matrix.json
+observability: copied /root/quantrule/target/v1.8.1-lab/out/grafana/dashboards/capacity.json -> lab-1:/etc/quantrule/grafana/dashboards/capacity.json
+observability: copied /root/quantrule/target/v1.8.1-lab/out/grafana/dashboards/runs-evidence.json -> lab-1:/etc/quantrule/grafana/dashboards/runs-evidence.json
+observability: copied /root/quantrule/target/v1.8.1-lab/out/promtail-lab-1.yml -> lab-1:/etc/quantrule/promtail/promtail-lab-1.yml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/pki/database-ca.crt -> lab-1:/etc/quantrule/pki/ca.crt
+observability: copied /root/quantrule/target/v1.8.1-lab/out/observability-manifest.json -> lab-2:/etc/quantrule/observability-manifest.json
+observability: copied /root/quantrule/target/v1.8.1-lab/out/infra/lab-2.yaml -> lab-2:/etc/quantrule/infra/lab-2.yaml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/alertmanager.yml -> lab-2:/etc/quantrule/alertmanager/alertmanager.yml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/loki.yml -> lab-2:/etc/quantrule/loki/loki.yml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/promtail-lab-2.yml -> lab-2:/etc/quantrule/promtail/promtail-lab-2.yml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/observability-manifest.json -> lab-3:/etc/quantrule/observability-manifest.json
+observability: copied /root/quantrule/target/v1.8.1-lab/out/infra/lab-3.yaml -> lab-3:/etc/quantrule/infra/lab-3.yaml
+observability: copied /root/quantrule/target/v1.8.1-lab/out/promtail-lab-3.yml -> lab-3:/etc/quantrule/promtail/promtail-lab-3.yml
+observability: copied the configs, dashboards, CA, and Patroni password to lab-1
+observability: starting alertmanager on lab-2
+ Container quantrule-alertmanager  Recreate
+ Container quantrule-alertmanager  Recreated
+ Container quantrule-alertmanager  Starting
+ Container quantrule-alertmanager  Started
+observability: starting node-exporter-lab-1 on lab-1
+ Container quantrule-node-exporter-lab-1  Recreate
+ Container quantrule-node-exporter-lab-1  Recreated
+ Container quantrule-node-exporter-lab-1  Starting
+ Container quantrule-node-exporter-lab-1  Started
+observability: starting node-exporter-lab-2 on lab-2
+ Container quantrule-node-exporter-lab-2  Recreate
+ Container quantrule-node-exporter-lab-2  Recreated
+ Container quantrule-node-exporter-lab-2  Starting
+ Container quantrule-node-exporter-lab-2  Started
+observability: starting node-exporter-lab-3 on lab-3
+ Container quantrule-node-exporter-lab-3  Recreate
+ Container quantrule-node-exporter-lab-3  Recreated
+ Container quantrule-node-exporter-lab-3  Starting
+ Container quantrule-node-exporter-lab-3  Started
+observability: starting blackbox on lab-1
+ Container quantrule-blackbox  Recreate
+ Container quantrule-blackbox  Recreated
+ Container quantrule-blackbox  Starting
+ Container quantrule-blackbox  Started
+observability: starting prometheus on lab-1
+ Container quantrule-prometheus  Recreate
+ Container quantrule-prometheus  Recreated
+ Container quantrule-prometheus  Starting
+ Container quantrule-prometheus  Started
+observability: starting loki on lab-2
+ Container quantrule-loki  Recreate
+ Container quantrule-loki  Recreated
+ Container quantrule-loki  Starting
+ Container quantrule-loki  Started
+observability: starting promtail-lab-1 on lab-1
+ Container quantrule-promtail-lab-1  Recreate
+ Container quantrule-promtail-lab-1  Recreated
+ Container quantrule-promtail-lab-1  Starting
+ Container quantrule-promtail-lab-1  Started
+observability: starting promtail-lab-2 on lab-2
+ Container quantrule-promtail-lab-2  Recreate
+ Container quantrule-promtail-lab-2  Recreated
+ Container quantrule-promtail-lab-2  Starting
+ Container quantrule-promtail-lab-2  Started
+observability: starting promtail-lab-3 on lab-3
+ Container quantrule-promtail-lab-3  Recreate
+ Container quantrule-promtail-lab-3  Recreated
+ Container quantrule-promtail-lab-3  Starting
+ Container quantrule-promtail-lab-3  Started
+observability: starting grafana on lab-1
+ Container quantrule-grafana  Recreate
+ Container quantrule-grafana  Recreated
+ Container quantrule-grafana  Starting
+ Container quantrule-grafana  Started
+qr-gateway: unexpected HTTP status 503
+observability: waiting for Loki /ready (attempt 1/60)
+qr-gateway: unexpected HTTP status 503
+observability: waiting for Loki /ready (attempt 2/60)
+qr-gateway: unexpected HTTP status 503
+observability: waiting for Loki /ready (attempt 3/60)
+qr-gateway: unexpected HTTP status 503
+observability: waiting for Loki /ready (attempt 4/60)
+qr-gateway: unexpected HTTP status 503
+observability: waiting for Loki /ready (attempt 5/60)
+observability: ready: Prometheus, every target, 17 rule rows, Alertmanager, Loki, promtail, Grafana
+observability: ready: Prometheus, every target, 17 rule rows, Alertmanager, Loki, promtail, Grafana
+observability: promtool accepted the alert rules
+observability: amtool accepted the Alertmanager config
+observability: 10.10.0.11 reports 3 Ready Swarm managers
+observability: wrote quantrule_swarm_managers_ready=3 on 10.10.0.11:/srv/quantrule/node_exporter/textfile/quantrule_swarm_managers_ready.prom
+observability: verify-age textfile not written (set QR_OBSERVABILITY_STAMP=1); the F16 verify-age rule is dormant
+observability: verified
+ha: observability: baseline: health/ready probes 1, every job has a target, no unexpected alert
+ha: observability: rule-unit proof: GatewaySyntheticDown fires for check=ready (not Simulated HA)
+ha: loss: drain worker-capacity node lab-2 (33n3mgn6pbn6wmw1vszvgmr8p)
+ha: recovery: quantrule-lab_data is 0/2 after worker drain; forcing a service update
+ha: recovery: quantrule-lab_evidence is 0/2 after worker drain; forcing a service update
+ha: recovery: quantrule-lab_simulation is 0/2 after worker drain; forcing a service update
+ha: recovery: quantrule-lab_data is 0/2 after worker drain; forcing a service update
+ha: recovery: quantrule-lab_evidence is 0/2 after worker drain; forcing a service update
+ha: recovery: quantrule-lab_simulation is 0/2 after worker drain; forcing a service update
+verify: config config/examples/verify-mini/run.json -> cfg_7c79605e7e62
+verify: config config/examples/verify-mini-replica/run.json -> cfg_160820332774
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e from cfg_7c79605e7e62 (created=false)
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae from cfg_160820332774 (created=false)
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e: 13 canonical artifacts, 3558264 bytes verified
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae: 13 canonical artifacts, 3558264 bytes verified
+ha: after worker drain: verification run digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: restore: activate lab-2
+ha: loss: stop manager lab-3 (10.10.0.13)
+ha: observability: manager lab-3 is down; write the quorum textfile from 10.10.0.11
+ha: observability: waiting for SwarmManagerQuorumAtRisk to fire (up to 780s)
+ha: observability: SwarmManagerQuorumAtRisk is firing
+ha: observability: SwarmManagerQuorumAtRisk is visible in Alertmanager
+verify: config config/examples/verify-mini/run.json -> cfg_7c79605e7e62
+verify: config config/examples/verify-mini-replica/run.json -> cfg_160820332774
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e from cfg_7c79605e7e62 (created=false)
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae from cfg_160820332774 (created=false)
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e: 13 canonical artifacts, 3558264 bytes verified
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae: 13 canonical artifacts, 3558264 bytes verified
+ha: after manager stop: verification run digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: restore: start manager lab-3
+observability: 10.10.0.11 reports 3 Ready Swarm managers
+observability: wrote quantrule_swarm_managers_ready=3 on 10.10.0.11:/srv/quantrule/node_exporter/textfile/quantrule_swarm_managers_ready.prom
+ha: observability: waiting for SwarmManagerQuorumAtRisk to resolve (up to 240s)
+ha: observability: SwarmManagerQuorumAtRisk resolved
+verify: config config/examples/verify-mini/run.json -> cfg_7c79605e7e62
+verify: config config/examples/verify-mini-replica/run.json -> cfg_160820332774
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e from cfg_7c79605e7e62 (created=false)
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae from cfg_160820332774 (created=false)
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e: 13 canonical artifacts, 3558264 bytes verified
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae: 13 canonical artifacts, 3558264 bytes verified
+ha: after manager restore: verification run digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: ingress: preflight
+ha: ingress preflight: VIP 10.10.0.20 on lab-1; ingress 2/2; CA /root/quantrule/target/v1.8.1-lab/out/pki/database-ca.crt
+ha: ingress: VIP loss and negative controls
+verify: config config/examples/verify-mini/run.json -> cfg_7c79605e7e62
+verify: config config/examples/verify-mini-replica/run.json -> cfg_160820332774
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e from cfg_7c79605e7e62 (created=false)
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae from cfg_160820332774 (created=false)
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e: 13 canonical artifacts, 3558264 bytes verified
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae: 13 canonical artifacts, 3558264 bytes verified
+ha: ingress baseline: verification run digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: ingress baseline: VIP 10.10.0.20 on lab-1; digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: ingress loss: drain the VIP holder lab-1 (13xzl1wtuk41txm8tbsef76cq)
+ha: ingress loss: VIP moved from lab-1 to lab-2
+ha: observability: the VIP ready probe stays 1 during the ingress drain
+ha: ingress loss: 3 failed probe(s), outage window 3s, no 5xx
+verify: config config/examples/verify-mini/run.json -> cfg_7c79605e7e62
+verify: config config/examples/verify-mini-replica/run.json -> cfg_160820332774
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e from cfg_7c79605e7e62 (created=false)
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae from cfg_160820332774 (created=false)
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e: 13 canonical artifacts, 3558264 bytes verified
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae: 13 canonical artifacts, 3558264 bytes verified
+ha: after ingress move: verification run digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: negative control: port 80 closed
+ha: negative control: direct edge public lab-1:443 closed
+ha: negative control: direct edge public lab-1:8404 closed
+ha: negative control: direct edge public lab-1:5432 closed
+ha: negative control: direct edge public lab-1:8080 closed
+ha: negative control: direct edge public lab-1:9000 closed
+ha: negative control: direct edge public lab-1:5671 closed
+ha: negative control: direct edge public lab-1:15692 closed
+ha: negative control: direct edge public lab-1:15672 closed
+ha: negative control: direct edge public lab-2:443 closed
+ha: negative control: direct edge public lab-2:8404 closed
+ha: negative control: direct edge public lab-2:5432 closed
+ha: negative control: direct edge public lab-2:8080 closed
+ha: negative control: direct edge public lab-2:9000 closed
+ha: negative control: direct edge public lab-2:5671 closed
+ha: negative control: direct edge public lab-2:15692 closed
+ha: negative control: direct edge public lab-2:15672 closed
+ha: negative control: VIP 10.10.0.20:443 answers
+ha: negative control: VIP 8404 closed
+ha: negative control: VIP 5432 closed
+ha: negative control: VIP 8080 closed
+ha: negative control: VIP 9000 closed
+ha: negative control: VIP 5671 closed
+ha: negative control: VIP 15692 closed
+ha: negative control: VIP 15672 closed
+ha: restore: activate the ingress holder lab-1
+verify: config config/examples/verify-mini/run.json -> cfg_7c79605e7e62
+verify: config config/examples/verify-mini-replica/run.json -> cfg_160820332774
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e from cfg_7c79605e7e62 (created=false)
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae from cfg_160820332774 (created=false)
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e: 13 canonical artifacts, 3558264 bytes verified
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae: 13 canonical artifacts, 3558264 bytes verified
+ha: after ingress restore: verification run digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: observability: pause 8b02ad9d2b2a on lab-3; the VIP stays on lab-2
+8b02ad9d2b2a
+ha: observability: waiting for GatewayReplicaDown to fire (up to 780s)
+ha: observability: GatewayReplicaDown is firing
+ha: observability: GatewayReplicaDown is visible in Alertmanager
+ha: observability: waiting for GatewayReplicaDown to resolve (up to 240s)
+ha: observability: GatewayReplicaDown resolved
+ha: database: preflight, baseline, pause, write, HAProxy control, restore, evidence
+ha: database: preflight: leader patroni-lab-1, sync patroni-lab-2, etcd leader https://etcd-lab-2:2379
+ha: database: HAProxy lab-1 answers psql through postgres
+NOTICE:  relation "qr_ha_marker" already exists, skipping
+verify: config config/examples/verify-mini/run.json -> cfg_7c79605e7e62
+verify: config config/examples/verify-mini-replica/run.json -> cfg_160820332774
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e from cfg_7c79605e7e62 (created=false)
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae from cfg_160820332774 (created=false)
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e: 13 canonical artifacts, 3558264 bytes verified
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae: 13 canonical artifacts, 3558264 bytes verified
+ha: database baseline: verification run digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: database: baseline: marker 1, LSN 1/6B000218, digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: database: paused quantrule-patroni-lab-1 on lab-1
+ha: database: failover: patroni-lab-1 paused; leader patroni-lab-2, sync patroni-lab-3, RTO 32s
+verify: config config/examples/verify-mini/run.json -> cfg_7c79605e7e62
+verify: config config/examples/verify-mini-replica/run.json -> cfg_160820332774
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e from cfg_7c79605e7e62 (created=false)
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae from cfg_160820332774 (created=false)
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e: 13 canonical artifacts, 3558264 bytes verified
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae: 13 canonical artifacts, 3558264 bytes verified
+ha: after database failover: verification run digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: database: failover: marker 1/2, LSN 1/6B02D120, digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: database: paused quantrule-haproxy-lab-1 on lab-1
+ha: database: unpaused quantrule-haproxy-lab-1 on lab-1
+ha: database: HAProxy control: paused quantrule-haproxy-lab-1; quantrule-haproxy-lab-2 answered over TLS; path postgres hostname via PGHOSTADDR=10.0.1.177 (sslmode=verify-full)
+ha: negative control: port 80 closed
+ha: negative control: direct edge public lab-1:443 closed
+ha: negative control: direct edge public lab-1:8404 closed
+ha: negative control: direct edge public lab-1:5432 closed
+ha: negative control: direct edge public lab-1:8080 closed
+ha: negative control: direct edge public lab-1:9000 closed
+ha: negative control: direct edge public lab-1:5671 closed
+ha: negative control: direct edge public lab-1:15692 closed
+ha: negative control: direct edge public lab-1:15672 closed
+ha: negative control: direct edge public lab-2:443 closed
+ha: negative control: direct edge public lab-2:8404 closed
+ha: negative control: direct edge public lab-2:5432 closed
+ha: negative control: direct edge public lab-2:8080 closed
+ha: negative control: direct edge public lab-2:9000 closed
+ha: negative control: direct edge public lab-2:5671 closed
+ha: negative control: direct edge public lab-2:15692 closed
+ha: negative control: direct edge public lab-2:15672 closed
+ha: negative control: VIP 10.10.0.20:443 answers
+ha: negative control: VIP 8404 closed
+ha: negative control: VIP 5432 closed
+ha: negative control: VIP 8080 closed
+ha: negative control: VIP 9000 closed
+ha: negative control: VIP 5671 closed
+ha: negative control: VIP 15692 closed
+ha: negative control: VIP 15672 closed
+ha: database: unpaused quantrule-patroni-lab-1 on lab-1
+profile	lab-single-host
+evidence	Simulated HA
+image	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	descriptor	contract	valid	quantrule.deploy/v3 lab-single-host on 3 hosts and 7 services
+ok	placement	hosts	spread	3 hosts in 1 failure domains
+ok	placement	services	internal-only	7 services; no internal published port
+ok	placement	ingress	single-public-port	2 replicas on 2 hosts; rendered stack publishes only 443 in host mode
+ok	image	application	pinned	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	image	infrastructure	pinned	16 units; alertmanager=prom/alertmanager@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c, blackbox_exporter=prom/blackbox-exporter@sha256:ea1c7aa3ef3f307cd03e85f34abb604478ccb90b567fc690da0cd9776da76b13, etcd=quay.io/coreos/etcd@sha256:316f5d367455f75a327f9dc72f669cbf645651859fa2e272f692a1f2dee6f5c9, grafana=grafana/grafana@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf, haproxy=haproxy@sha256:5133ba6a26b6369d432cfec2c328022ec4941bb3bc69eede1bd33b48a9413017, keepalived=osixia/keepalived@sha256:4bf02d569ed240e6da272242b368ce5a25cf0f7d92114536367ee2c963c318a2, loki=grafana/loki@sha256:b43c257ccfc925d4a50b8717cac61a3b51df8c48d01847936057e5c4075a24a7, minio=10.10.0.2:5000/quantrule/minio:lab@sha256:98ec10c0d63acebf3b02b611e12e8cae0746212ff8256eefdc418ad686620149, minio_client=10.10.0.2:5000/quantrule/minio_client:lab@sha256:b601a311784d1312819a4c0c27c6df849c3fdc2caeb08fba6891db4de2cbbb49, node_exporter=prom/node-exporter@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe, patroni=10.10.0.2:5000/quantrule/patroni:lab@sha256:41a3a4b5fcd7a47fba6250f1ccec9e5c2a42bb46e229e721b99454c567d75610, postgres=postgres@sha256:156d40cfa063d6babb15d329a8e15b26a8d0690ebb6084c956084f3b025c3b30, prometheus=prom/prometheus@sha256:1f0f50f06acaceb0f5670d2c8a658a599affe7b0d8e78b898c1035653849a702, promtail=grafana/promtail@sha256:a761cb834cfaeee29745440d4884d6748f0a08d8f68928db1d707018c1dcfbe9, rabbitmq=rabbitmq@sha256:183272aa2ff82718cabeef343de8d9a900931ea65fda4e563fed2a6d9efde578, traefik=traefik@sha256:8301d6f60957a422f98918aacf2b01482abde3e74ead3719aabdb7c64045fe28
+ok	secret	data_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/data_database_url
+ok	secret	data_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/data_owner_database_url
+ok	secret	evidence_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/evidence_database_url
+ok	secret	evidence_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/evidence_owner_database_url
+ok	secret	gateway_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/gateway_database_url
+ok	secret	gateway_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/gateway_owner_database_url
+ok	secret	gateway_token	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/gateway_token
+ok	secret	minio_root_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/minio_root_password
+ok	secret	minio_root_user	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/minio_root_user
+ok	secret	object_archive_reader_secret_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/object_archive_reader_secret_key
+ok	secret	object_store_access_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/object_store_access_key
+ok	secret	object_store_secret_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/object_store_secret_key
+ok	secret	patroni_replication_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/patroni_replication_password
+ok	secret	patroni_rest_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/patroni_rest_password
+ok	secret	patroni_rewind_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/patroni_rewind_password
+ok	secret	pgbackrest_cipher_pass	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/pgbackrest_cipher_pass
+ok	secret	pgbackrest_s3_access_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/pgbackrest_s3_access_key
+ok	secret	pgbackrest_s3_secret_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/pgbackrest_s3_secret_key
+ok	secret	postgres_superuser_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/postgres_superuser_password
+ok	secret	queue_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/queue_url
+ok	secret	rabbitmq_erlang_cookie	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/rabbitmq_erlang_cookie
+ok	secret	simulation_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/simulation_database_url
+ok	secret	simulation_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/simulation_owner_database_url
+ok	evidence	lab-single-host	Simulated HA	three VMs on one physical host; simulated node failure only
+ok	stateful	render tree	complete	39 files under /root/quantrule/target/v1.8.1-lab/out
+ok	stateful	patroni	synchronous-mode	3 node config(s); synchronous_mode: true
+ok	stateful	patroni	synchronous-mode-strict	3 node config(s); strict mode refuses an asynchronous fallback
+ok	stateful	patroni	synchronous-node-count	3 node config(s); one synchronous standby
+ok	stateful	patroni	synchronous-commit	3 node config(s); synchronous_commit: on
+ok	stateful	patroni	rewind	3 node config(s); pg_rewind and replication slots enabled
+ok	stateful	patroni	wal-log-hints	3 node config(s); wal_log_hints: on
+ok	stateful	patroni	archive	3 node config(s); archive-push and archive-get use the quantrule pgBackRest stanza
+ok	stateful	patroni	tls	3 node config(s); TLS uses the Postgres leaf and the internal CA
+ok	stateful	patroni	pg-hba	3 node config(s); hostssl with scram-sha-256; no plaintext host rule
+ok	stateful	patroni	pg-hba-no-trust	no trust line in any node config
+ok	stateful	patroni	aliases	connect_address and etcd3 use patroni-<host> and etcd-<host>
+ok	stateful	patroni	rest-auth	basic-auth username only; the password stays in the mounted file
+ok	stateful	patroni	watchdog	mode off; the desktop device is gated by the mode
+ok	stateful	patroni	unit	unique alias, no published port, and the watchdog device only for required
+ok	stateful	patroni	overlay-only	no host underlay address in any node config
+ok	stateful	etcd	members	three-member initial cluster with etcd-<host> peer URLs
+ok	stateful	etcd	client-tls	3 node config(s); client listener requires a client certificate
+ok	stateful	etcd	peer-tls	3 node config(s); peer listener requires mTLS
+ok	stateful	etcd	urls	advertised client and peer URLs use etcd-<host>
+ok	stateful	etcd	metrics	3 node config(s); Prometheus metrics on the overlay; the PLAT-006 etcd job scrapes it
+ok	stateful	etcd	overlay-only	no host underlay address in any member config
+ok	stateful	haproxy	health-check	2 node config(s); primary-only /primary check on the Patroni REST port
+ok	stateful	haproxy	servers	every Patroni member is a backend server
+ok	stateful	haproxy	shutdown-sessions	2 node config(s); a failed primary check closes its sessions
+ok	stateful	haproxy	stats-overlay	stats on 0.0.0.0:8404; no 443 bind and no published port
+ok	stateful	haproxy	unit	unique and postgres aliases; no published port
+ok	stateful	manifest	sans	SANs match the config aliases: etcd-lab-1, etcd-lab-2, etcd-lab-3, minio, minio-lab-1, minio-lab-2, minio-lab-3, patroni-lab-1, patroni-lab-2, patroni-lab-3, postgres, rabbitmq, rabbitmq-lab-1, rabbitmq-lab-2, rabbitmq-lab-3
+ok	stateful	manifest	files	51 files list configs, secrets, and PKI sources
+ok	stateful	manifest	modes	configs and secrets 600; the secret-free pgBackRest config 644; the backup script 700; public CA, certificates, and the bucket policy 644
+ok	stateful	manifest	no-values	no secret value, fingerprint, or password is listed
+ok	stateful	postgres certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/postgres/server.crt covers postgres, patroni-lab-1, patroni-lab-2, patroni-lab-3
+ok	stateful	etcd server certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/etcd/server.crt covers etcd-lab-1, etcd-lab-2, etcd-lab-3
+ok	stateful	etcd peer certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/etcd/peer.crt covers etcd-lab-1, etcd-lab-2, etcd-lab-3
+ok	backup	pitr	configured	stanza quantrule covers all four databases; 30 day retention; the live restore/PITR drill is Unverified
+ok	backup	stanza	configured	stanza quantrule; 3 Patroni config(s) with pg1-path, pg1-port 5432, and the socket directory
+ok	backup	archive	configured	archive_mode on, archive_timeout 60, wal_level replica; archive-push and archive-get use the quantrule stanza
+ok	backup	placeholder	removed	no node-local WAL archive remains in the Patroni config or unit
+ok	backup	repository	configured	s3 repository; cipher aes-256-cbc; full retention 30 days; differential retention 7; the S3 endpoint is verified with the configured CA
+ok	backup	host	declared	lab-1; node_exporter present; backup script copied by tools/stateful.sh
+ok	backup	off-host	lab-not-off-host	lab-only in-cluster MinIO repository; the rendered file carries the not-off-host label and no production claim
+ok	backup	object	archive-phase-3	object_replication false; archive target quantrule-archive differs from quantrule; the phase-3 tool is not rendered or run
+ok	backup	image	local-lab	lab uses the locally published derived image 10.10.0.2:5000/quantrule/patroni:lab; the release reference is ghcr.io/quant-rule/patroni-pgbackrest
+ok	backup	secrets	no-values	3 pgBackRest secret file(s) checked; no value appears in a config, the script, or a unit
+ok	backup	script	rendered	full, diff, verify, info, restore; a mode-644 textfile is written atomically only after a real backup; dry-run never stamps
+ok	backup	schedule	utc	full 02:00 UTC and diff 14:00 UTC; the operator installs the host timer or cron, no scheduler runs in a container
+ok	backup	unit	configured	every Patroni unit mounts pgbackrest.conf and the mode-600 backup secrets, exports the passphrase, and has no WAL placeholder or published port
+ok	queue	rabbitmq	tls-only	3 node config(s); TLS 1.2/1.3 on 5671; no plaintext or management listener
+ok	queue	rabbitmq	guest-loopback	3 node config(s); the default guest user stays on loopback
+ok	queue	rabbitmq	no-policy	3 node config(s); no operator policy targets an application queue
+ok	queue	rabbitmq	cluster	3 brokers use classic discovery of 3 short node names
+ok	queue	rabbitmq	partition-handling	3 node config(s); a minority partition pauses
+ok	queue	rabbitmq	queue-default	3 node config(s); the only operator queue default is quorum
+ok	queue	rabbitmq	alarms	3 node config(s); disk and memory alarms match the descriptor
+ok	queue	rabbitmq	metrics	3 node config(s); Prometheus on the overlay; management stays off
+ok	queue	rabbitmq	logging	3 node config(s); one JSON object per line on the console
+ok	queue	rabbitmq	overlay-only	no host underlay address in any broker config
+ok	queue	haproxy	frontend	2 node config(s); TCP passthrough on 5671 only
+ok	queue	haproxy	backend	3 health-checked server(s); a marked-down broker closes its sessions
+ok	queue	haproxy	unit	the shared rabbitmq alias is on the HAProxy pair; no published port
+ok	queue	rabbitmq	unit	3 broker unit(s); short hostname/node name, mounts, cookie/TLS install, no plaintext alias or port
+ok	queue	manifest	hosts	only the 3 broker host(s) receive the cookie, queue key, queue PKI, and broker config
+ok	queue	manifest	broker-modes	broker config/cookie/key are 600; queue CA and certificate are 644
+ok	queue	manifest	sans	the manifest carries every queue alias: rabbitmq, rabbitmq-lab-1, rabbitmq-lab-2, rabbitmq-lab-3
+ok	queue	rabbitmq certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/rabbitmq/server.crt covers rabbitmq, rabbitmq-lab-1, rabbitmq-lab-2, rabbitmq-lab-3
+ok	minio	minio	conf	3 node config(s); explicit volumes, browser off, server URL, EC parity, root _FILE references, region
+ok	minio	minio	no-secret	no root or app secret value and no console port in any node config
+ok	minio	minio	overlay-only	no host underlay address in any node config
+ok	minio	archive-reader	read-only	qr_archive_reader policy allows list/get on the bucket and no write, delete, admin, or wildcard action; the tool mirrors one way and never deletes the source
+ok	minio	minio	quorum	3 nodes / 6 drives; EC:3; one node loss leaves 4 drives and the write quorum 4
+ok	minio	minio	unit	3 node unit(s); unique key/hostname/alias, certs dir, config/PKI/root and drive mounts, wrapper command, no console or published port
+ok	minio	haproxy	frontend	2 node config(s); TCP passthrough on 9000 only
+ok	minio	haproxy	backend	3 health-checked server(s); a marked-down MinIO node closes its sessions
+ok	minio	haproxy	unit	the shared minio alias is on the HAProxy pair; no published port
+ok	minio	manifest	hosts	only the 3 MinIO host(s) receive the config, root files, app bootstrap pair, policy, and PKI
+ok	minio	manifest	minio-modes	config, root files, app bootstrap pair, and private key are 600; policy, public certificate, and CA are 644
+ok	minio	manifest	sans	the manifest carries every MinIO name: minio, minio-lab-1, minio-lab-2, minio-lab-3
+ok	minio	minio certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/minio/public.crt covers minio, minio-lab-1, minio-lab-2, minio-lab-3
+ok	minio	app	object-store	7 services use https://minio:9000 with _FILE credentials and the private CA; no root mount
+ok	minio	app	credentials	the app access key is the dedicated qr_app user
+ok	minio	app	replication	object_replication is false; HA-013 owns off-host/archive and any second-site copy
+ok	ingress	traefik static	443-only	one websecure 443 entrypoint; no port 80; dashboard/API off; internal metrics on 8082; ACME off; TLS 1.2+; 900 s timeouts; Authorization dropped
+ok	ingress	traefik dynamic	router	Host(quantrule.dev) on websecure; tls; gateway http://quantrule-lab_gateway:8080; HSTS; nosniff; no-referrer; Server stripped; 512 MiB body
+ok	ingress	keepalived lab-1	vrrp	VIP/32 on the descriptor interface; unicast peer; priority 101/100; 443 nc check fall 3/rise 2
+ok	ingress	keepalived lab-2	vrrp	VIP/32 on the descriptor interface; unicast peer; priority 101/100; 443 nc check fall 3/rise 2
+ok	ingress	certificate files	mode	certificate readable and not group/world-writable; key mode 600
+ok	ingress	certificate	valid	SAN names quantrule.dev; at least 30 days of validity
+ok	observability	placement	spread	Prometheus lab-1, Alertmanager lab-2, Loki lab-2, Grafana lab-1; Prometheus/Alertmanager distinct; not all four on one host
+ok	observability	prometheus unit	pinned	on lab-1; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	alertmanager unit	pinned	on lab-2; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	loki unit	pinned	on lab-2; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	grafana unit	pinned	on lab-1; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	agents	per-host	node_exporter and promtail on all 3 hosts; blackbox on lab-1; every unit pinned and log-rotated; no published port
+ok	observability	prometheus.yml	scrape	14 jobs: app DNS SD over tasks.<service>:9100, ingress 8082, Patroni 8008, etcd 2381, HAProxy 8404, RabbitMQ 15692, MinIO 9000, node 9100, promtail 9080, blackbox, self, Alertmanager, Loki, Grafana
+ok	observability	prometheus.yml	auth-and-tls	Patroni basic_auth password_file; MinIO HTTPS with the private CA; blackbox health/ready through the CA
+ok	observability	prometheus.yml	overlay-only	every target is an overlay service name or alias; no host underlay address
+ok	observability	alert-rules.yml	coverage	38 rules cover the 38 required alert names; F01..F17 each have a rule
+ok	observability	alert-rules.yml	labels	every rule has severity critical/warning and one bounded F01..F17 row; the 17-row HA matrix has an alert
+ok	observability	alert-rules.yml	metrics	Patroni 4 uses patroni_primary/patroni_sync_standby and received-minus-replayed lag; MinIO v2 uses drive-offline, erasure-set healing, and cluster health; BackupAgeHigh fires when the backup-age textfile is absent
+ok	observability	alert-rules.yml	ha-coverage	gateway replica, etcd node, HAProxy primary backend, MinIO health, and manager quorum have bounded HA rules
+ok	observability	alertmanager.yml	receiver	one quantrule-null receiver; no external receiver configuration
+ok	observability	alertmanager.yml	routing	group_by alertname and failure_row; a critical-over-warning inhibit rule shares both labels
+ok	observability	loki.yml	retention	30-day retention with compactor deletion on the filesystem store
+ok	observability	promtail	whitelist	3 host config(s); Docker JSON with only container, service, host, job, and stream
+ok	observability	blackbox.yml	probes	https_2xx; /health and /ready through the private CA and server name quantrule.dev
+ok	observability	grafana datasources	fixed-uids	two fixed UIDs qr-prometheus and qr-loki; both read-only
+ok	observability	grafana provider	read-only	disableDeletion true; allowUiUpdates false; the dashboard directory is fixed
+ok	observability	grafana dashboards	four	4 JSON dashboards with UIDs qr-overview, qr-ha-matrix, qr-capacity, qr-runs-evidence; every datasource UID exists
+ok	observability	grafana access	anonymous-viewer	anonymous Viewer; basic auth and the login form are disabled; no default admin secret
+ok	observability	manifest	files	16 entries list every config and dashboard, the per-host promtail file, the CA, and the password file with the right mode
+ok	observability	manifest	no-secret	no value, fingerprint, password, public port, or external receiver is listed
+ok	observability	app logging	json-file	7 long-running service(s) carry the docker json-file driver with 50m x 5 rotation
+ok	observability	traefik	metrics	one internal 8082 metrics entrypoint selected by metrics.prometheus.entryPoint; no public metrics port
+ok	observability	haproxy	metrics	2 node(s) serve native Prometheus metrics on 8404; no 443 bind
+ok	observability	docker socket	read-only	only promtail reads the Docker socket, read-only; no other observability unit mounts it
+ok	observability	ports	overlay-only	3 host unit file(s); no observability or infra unit publishes a port
+ok	ingress	https://quantrule.dev/health	health	healthy
+ok	ingress	https://quantrule.dev/ready	ready	healthy
+ok	ingress	https://quantrule.dev/version	version	sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3	digest matches
+ok	ingress	response headers	hardened	HSTS one year with includeSubDomains and no preload; nosniff; no-referrer; Server absent
+ok	ingress	http://quantrule.dev/	port-80	no HTTP response; the transport failed as expected
+ok	remote	swarm local-state	active	control available
+ok	remote	swarm managers	quorum	3 managers (odd)
+ok	remote	node lab-1	manager	manager; active; labels match
+ok	remote	node lab-2	manager	manager; active; labels match
+ok	remote	node lab-3	manager	manager; active; labels match
+ok	remote	network quantrule	overlay	overlay; attachable; encrypted
+ok	remote	service gateway	converged	3/3 replicas; image pinned
+ok	remote	service data	converged	2/2 replicas; image pinned
+ok	remote	service model	converged	3/3 replicas; image pinned
+ok	remote	service strategy	converged	3/3 replicas; image pinned
+ok	remote	service backtest	converged	3/3 replicas; image pinned
+ok	remote	service evidence	converged	2/2 replicas; image pinned
+ok	remote	service simulation	converged	2/2 replicas; image pinned
+ok	remote	service ingress	converged	2/2 replicas; image pinned
+ok	remote	ports	single-public-port	one published port (443/tcp, host mode); no internal published port
+ok	remote	tasks	running	no failed or rejected tasks
+ok	remote	running task image gateway	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image data	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image model	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image strategy	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image backtest	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image evidence	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image simulation	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image ingress	equals	traefik@sha256:8301d6f60957a422f98918aacf2b01482abde3e74ead3719aabdb7c64045fe28
+ok	remote	health	limited	service ps exposes task state, not container health; /health rows and the 180 s update monitor cover it
+ok	ingress	service mounts	mounted	4 objects at the documented config and cert targets
+ok	ingress	vip/firewall	limited	VIP ownership and firewall exposure are lab-only; deploy/v3/test.sh --confirm checks them
+ok	overlay	network quantrule	overlay	overlay; attachable; encrypted
+ok	overlay	dns-route	limited	no read-only DNS or route probe; the ingress /ready row and the ha tier cover service discovery
+verify: config config/examples/verify-mini/run.json -> cfg_7c79605e7e62
+verify: config config/examples/verify-mini-replica/run.json -> cfg_160820332774
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e from cfg_7c79605e7e62 (created=false)
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae from cfg_160820332774 (created=false)
+verify: run sha256:9b43bf1dee41a576f72619d2bd699289f91fad3c53decbc27e76d27b422ce23e: 13 canonical artifacts, 3558264 bytes verified
+verify: run sha256:125943b5ed1d6e0c24f9f688f33c229ce7f7a46cb6b00e0b1436738635dd9cae: 13 canonical artifacts, 3558264 bytes verified
+ha: after database restore: verification run digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: database: restore: patroni-lab-1 rejoined as Replica (pg_rewind); digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: database: evidence: /root/quantrule/deploy/v3/evidence/lab-dind.json (Simulated HA)
+ha: database: result: Simulated HA (database); RTO 32s; leader patroni-lab-2; sync patroni-lab-3; rejoin pg_rewind
+ha: queue: preflight, baseline, leader stop, publish survival, restore, evidence
+queue-definitions: verified /tmp/quantrule-definitions.ObIIMK/definitions.json: runs.backtest.g1, runs.evidence.g1, runs.dead-letter.g1, stages.worker.g1; quorum, delivery limit 3, DLX/DLQ, required bindings, no runs.*/stages.* policy
+ha: queue: preflight: rabbit@rabbitmq-lab-2 leads runs.backtest.g1; 1 definitions verified; HAProxy lab-1 answers rabbitmq:5671
+ha: queue: queue baseline: canonical digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: queue: baseline: leader rabbit@rabbitmq-lab-2; confirmed publish quantrule-lab-queue-probe-before-g1 on qr.lab.queue-probe
+ha: queue: loss: stopped quorum leader rabbit@rabbitmq-lab-2 on lab-2
+ha: queue: loss: two running nodes, new quorum leader rabbit@rabbitmq-lab-3, all queues have quorum, no alarms; measured gap 7s
+ha: queue: loss: the acknowledged publish survived and was consumed through rabbitmq:5671
+ha: queue: restore: starting lab-2
+ha: queue: restore: three running nodes, quorum restored, lab-2 rejoined
+ha: negative control: port 80 closed
+ha: negative control: direct edge public lab-1:443 closed
+ha: negative control: direct edge public lab-1:8404 closed
+ha: negative control: direct edge public lab-1:5432 closed
+ha: negative control: direct edge public lab-1:8080 closed
+ha: negative control: direct edge public lab-1:9000 closed
+ha: negative control: direct edge public lab-1:5671 closed
+ha: negative control: direct edge public lab-1:15692 closed
+ha: negative control: direct edge public lab-1:15672 closed
+ha: negative control: direct edge public lab-2:443 closed
+ha: negative control: direct edge public lab-2:8404 closed
+ha: negative control: direct edge public lab-2:5432 closed
+ha: negative control: direct edge public lab-2:8080 closed
+ha: negative control: direct edge public lab-2:9000 closed
+ha: negative control: direct edge public lab-2:5671 closed
+ha: negative control: direct edge public lab-2:15692 closed
+ha: negative control: direct edge public lab-2:15672 closed
+ha: negative control: VIP 10.10.0.20:443 answers
+ha: negative control: VIP 8404 closed
+ha: negative control: VIP 5432 closed
+ha: negative control: VIP 8080 closed
+ha: negative control: VIP 9000 closed
+ha: negative control: VIP 5671 closed
+ha: negative control: VIP 15692 closed
+ha: negative control: VIP 15672 closed
+ha: queue: restore: the restored cluster accepted and consumed a second acknowledged publish
+ha: queue: after queue restore: canonical digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+profile	lab-single-host
+evidence	Simulated HA
+image	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	descriptor	contract	valid	quantrule.deploy/v3 lab-single-host on 3 hosts and 7 services
+ok	placement	hosts	spread	3 hosts in 1 failure domains
+ok	placement	services	internal-only	7 services; no internal published port
+ok	placement	ingress	single-public-port	2 replicas on 2 hosts; rendered stack publishes only 443 in host mode
+ok	image	application	pinned	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	image	infrastructure	pinned	16 units; alertmanager=prom/alertmanager@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c, blackbox_exporter=prom/blackbox-exporter@sha256:ea1c7aa3ef3f307cd03e85f34abb604478ccb90b567fc690da0cd9776da76b13, etcd=quay.io/coreos/etcd@sha256:316f5d367455f75a327f9dc72f669cbf645651859fa2e272f692a1f2dee6f5c9, grafana=grafana/grafana@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf, haproxy=haproxy@sha256:5133ba6a26b6369d432cfec2c328022ec4941bb3bc69eede1bd33b48a9413017, keepalived=osixia/keepalived@sha256:4bf02d569ed240e6da272242b368ce5a25cf0f7d92114536367ee2c963c318a2, loki=grafana/loki@sha256:b43c257ccfc925d4a50b8717cac61a3b51df8c48d01847936057e5c4075a24a7, minio=10.10.0.2:5000/quantrule/minio:lab@sha256:98ec10c0d63acebf3b02b611e12e8cae0746212ff8256eefdc418ad686620149, minio_client=10.10.0.2:5000/quantrule/minio_client:lab@sha256:b601a311784d1312819a4c0c27c6df849c3fdc2caeb08fba6891db4de2cbbb49, node_exporter=prom/node-exporter@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe, patroni=10.10.0.2:5000/quantrule/patroni:lab@sha256:41a3a4b5fcd7a47fba6250f1ccec9e5c2a42bb46e229e721b99454c567d75610, postgres=postgres@sha256:156d40cfa063d6babb15d329a8e15b26a8d0690ebb6084c956084f3b025c3b30, prometheus=prom/prometheus@sha256:1f0f50f06acaceb0f5670d2c8a658a599affe7b0d8e78b898c1035653849a702, promtail=grafana/promtail@sha256:a761cb834cfaeee29745440d4884d6748f0a08d8f68928db1d707018c1dcfbe9, rabbitmq=rabbitmq@sha256:183272aa2ff82718cabeef343de8d9a900931ea65fda4e563fed2a6d9efde578, traefik=traefik@sha256:8301d6f60957a422f98918aacf2b01482abde3e74ead3719aabdb7c64045fe28
+ok	secret	data_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/data_database_url
+ok	secret	data_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/data_owner_database_url
+ok	secret	evidence_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/evidence_database_url
+ok	secret	evidence_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/evidence_owner_database_url
+ok	secret	gateway_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/gateway_database_url
+ok	secret	gateway_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/gateway_owner_database_url
+ok	secret	gateway_token	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/gateway_token
+ok	secret	minio_root_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/minio_root_password
+ok	secret	minio_root_user	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/minio_root_user
+ok	secret	object_archive_reader_secret_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/object_archive_reader_secret_key
+ok	secret	object_store_access_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/object_store_access_key
+ok	secret	object_store_secret_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/object_store_secret_key
+ok	secret	patroni_replication_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/patroni_replication_password
+ok	secret	patroni_rest_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/patroni_rest_password
+ok	secret	patroni_rewind_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/patroni_rewind_password
+ok	secret	pgbackrest_cipher_pass	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/pgbackrest_cipher_pass
+ok	secret	pgbackrest_s3_access_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/pgbackrest_s3_access_key
+ok	secret	pgbackrest_s3_secret_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/pgbackrest_s3_secret_key
+ok	secret	postgres_superuser_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/postgres_superuser_password
+ok	secret	queue_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/queue_url
+ok	secret	rabbitmq_erlang_cookie	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/rabbitmq_erlang_cookie
+ok	secret	simulation_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/simulation_database_url
+ok	secret	simulation_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/simulation_owner_database_url
+ok	evidence	lab-single-host	Simulated HA	three VMs on one physical host; simulated node failure only
+ok	stateful	render tree	complete	39 files under /root/quantrule/target/v1.8.1-lab/out
+ok	stateful	patroni	synchronous-mode	3 node config(s); synchronous_mode: true
+ok	stateful	patroni	synchronous-mode-strict	3 node config(s); strict mode refuses an asynchronous fallback
+ok	stateful	patroni	synchronous-node-count	3 node config(s); one synchronous standby
+ok	stateful	patroni	synchronous-commit	3 node config(s); synchronous_commit: on
+ok	stateful	patroni	rewind	3 node config(s); pg_rewind and replication slots enabled
+ok	stateful	patroni	wal-log-hints	3 node config(s); wal_log_hints: on
+ok	stateful	patroni	archive	3 node config(s); archive-push and archive-get use the quantrule pgBackRest stanza
+ok	stateful	patroni	tls	3 node config(s); TLS uses the Postgres leaf and the internal CA
+ok	stateful	patroni	pg-hba	3 node config(s); hostssl with scram-sha-256; no plaintext host rule
+ok	stateful	patroni	pg-hba-no-trust	no trust line in any node config
+ok	stateful	patroni	aliases	connect_address and etcd3 use patroni-<host> and etcd-<host>
+ok	stateful	patroni	rest-auth	basic-auth username only; the password stays in the mounted file
+ok	stateful	patroni	watchdog	mode off; the desktop device is gated by the mode
+ok	stateful	patroni	unit	unique alias, no published port, and the watchdog device only for required
+ok	stateful	patroni	overlay-only	no host underlay address in any node config
+ok	stateful	etcd	members	three-member initial cluster with etcd-<host> peer URLs
+ok	stateful	etcd	client-tls	3 node config(s); client listener requires a client certificate
+ok	stateful	etcd	peer-tls	3 node config(s); peer listener requires mTLS
+ok	stateful	etcd	urls	advertised client and peer URLs use etcd-<host>
+ok	stateful	etcd	metrics	3 node config(s); Prometheus metrics on the overlay; the PLAT-006 etcd job scrapes it
+ok	stateful	etcd	overlay-only	no host underlay address in any member config
+ok	stateful	haproxy	health-check	2 node config(s); primary-only /primary check on the Patroni REST port
+ok	stateful	haproxy	servers	every Patroni member is a backend server
+ok	stateful	haproxy	shutdown-sessions	2 node config(s); a failed primary check closes its sessions
+ok	stateful	haproxy	stats-overlay	stats on 0.0.0.0:8404; no 443 bind and no published port
+ok	stateful	haproxy	unit	unique and postgres aliases; no published port
+ok	stateful	manifest	sans	SANs match the config aliases: etcd-lab-1, etcd-lab-2, etcd-lab-3, minio, minio-lab-1, minio-lab-2, minio-lab-3, patroni-lab-1, patroni-lab-2, patroni-lab-3, postgres, rabbitmq, rabbitmq-lab-1, rabbitmq-lab-2, rabbitmq-lab-3
+ok	stateful	manifest	files	51 files list configs, secrets, and PKI sources
+ok	stateful	manifest	modes	configs and secrets 600; the secret-free pgBackRest config 644; the backup script 700; public CA, certificates, and the bucket policy 644
+ok	stateful	manifest	no-values	no secret value, fingerprint, or password is listed
+ok	stateful	postgres certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/postgres/server.crt covers postgres, patroni-lab-1, patroni-lab-2, patroni-lab-3
+ok	stateful	etcd server certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/etcd/server.crt covers etcd-lab-1, etcd-lab-2, etcd-lab-3
+ok	stateful	etcd peer certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/etcd/peer.crt covers etcd-lab-1, etcd-lab-2, etcd-lab-3
+ok	backup	pitr	configured	stanza quantrule covers all four databases; 30 day retention; the live restore/PITR drill is Unverified
+ok	backup	stanza	configured	stanza quantrule; 3 Patroni config(s) with pg1-path, pg1-port 5432, and the socket directory
+ok	backup	archive	configured	archive_mode on, archive_timeout 60, wal_level replica; archive-push and archive-get use the quantrule stanza
+ok	backup	placeholder	removed	no node-local WAL archive remains in the Patroni config or unit
+ok	backup	repository	configured	s3 repository; cipher aes-256-cbc; full retention 30 days; differential retention 7; the S3 endpoint is verified with the configured CA
+ok	backup	host	declared	lab-1; node_exporter present; backup script copied by tools/stateful.sh
+ok	backup	off-host	lab-not-off-host	lab-only in-cluster MinIO repository; the rendered file carries the not-off-host label and no production claim
+ok	backup	object	archive-phase-3	object_replication false; archive target quantrule-archive differs from quantrule; the phase-3 tool is not rendered or run
+ok	backup	image	local-lab	lab uses the locally published derived image 10.10.0.2:5000/quantrule/patroni:lab; the release reference is ghcr.io/quant-rule/patroni-pgbackrest
+ok	backup	secrets	no-values	3 pgBackRest secret file(s) checked; no value appears in a config, the script, or a unit
+ok	backup	script	rendered	full, diff, verify, info, restore; a mode-644 textfile is written atomically only after a real backup; dry-run never stamps
+ok	backup	schedule	utc	full 02:00 UTC and diff 14:00 UTC; the operator installs the host timer or cron, no scheduler runs in a container
+ok	backup	unit	configured	every Patroni unit mounts pgbackrest.conf and the mode-600 backup secrets, exports the passphrase, and has no WAL placeholder or published port
+ok	queue	rabbitmq	tls-only	3 node config(s); TLS 1.2/1.3 on 5671; no plaintext or management listener
+ok	queue	rabbitmq	guest-loopback	3 node config(s); the default guest user stays on loopback
+ok	queue	rabbitmq	no-policy	3 node config(s); no operator policy targets an application queue
+ok	queue	rabbitmq	cluster	3 brokers use classic discovery of 3 short node names
+ok	queue	rabbitmq	partition-handling	3 node config(s); a minority partition pauses
+ok	queue	rabbitmq	queue-default	3 node config(s); the only operator queue default is quorum
+ok	queue	rabbitmq	alarms	3 node config(s); disk and memory alarms match the descriptor
+ok	queue	rabbitmq	metrics	3 node config(s); Prometheus on the overlay; management stays off
+ok	queue	rabbitmq	logging	3 node config(s); one JSON object per line on the console
+ok	queue	rabbitmq	overlay-only	no host underlay address in any broker config
+ok	queue	haproxy	frontend	2 node config(s); TCP passthrough on 5671 only
+ok	queue	haproxy	backend	3 health-checked server(s); a marked-down broker closes its sessions
+ok	queue	haproxy	unit	the shared rabbitmq alias is on the HAProxy pair; no published port
+ok	queue	rabbitmq	unit	3 broker unit(s); short hostname/node name, mounts, cookie/TLS install, no plaintext alias or port
+ok	queue	manifest	hosts	only the 3 broker host(s) receive the cookie, queue key, queue PKI, and broker config
+ok	queue	manifest	broker-modes	broker config/cookie/key are 600; queue CA and certificate are 644
+ok	queue	manifest	sans	the manifest carries every queue alias: rabbitmq, rabbitmq-lab-1, rabbitmq-lab-2, rabbitmq-lab-3
+ok	queue	rabbitmq certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/rabbitmq/server.crt covers rabbitmq, rabbitmq-lab-1, rabbitmq-lab-2, rabbitmq-lab-3
+ok	minio	minio	conf	3 node config(s); explicit volumes, browser off, server URL, EC parity, root _FILE references, region
+ok	minio	minio	no-secret	no root or app secret value and no console port in any node config
+ok	minio	minio	overlay-only	no host underlay address in any node config
+ok	minio	archive-reader	read-only	qr_archive_reader policy allows list/get on the bucket and no write, delete, admin, or wildcard action; the tool mirrors one way and never deletes the source
+ok	minio	minio	quorum	3 nodes / 6 drives; EC:3; one node loss leaves 4 drives and the write quorum 4
+ok	minio	minio	unit	3 node unit(s); unique key/hostname/alias, certs dir, config/PKI/root and drive mounts, wrapper command, no console or published port
+ok	minio	haproxy	frontend	2 node config(s); TCP passthrough on 9000 only
+ok	minio	haproxy	backend	3 health-checked server(s); a marked-down MinIO node closes its sessions
+ok	minio	haproxy	unit	the shared minio alias is on the HAProxy pair; no published port
+ok	minio	manifest	hosts	only the 3 MinIO host(s) receive the config, root files, app bootstrap pair, policy, and PKI
+ok	minio	manifest	minio-modes	config, root files, app bootstrap pair, and private key are 600; policy, public certificate, and CA are 644
+ok	minio	manifest	sans	the manifest carries every MinIO name: minio, minio-lab-1, minio-lab-2, minio-lab-3
+ok	minio	minio certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/minio/public.crt covers minio, minio-lab-1, minio-lab-2, minio-lab-3
+ok	minio	app	object-store	7 services use https://minio:9000 with _FILE credentials and the private CA; no root mount
+ok	minio	app	credentials	the app access key is the dedicated qr_app user
+ok	minio	app	replication	object_replication is false; HA-013 owns off-host/archive and any second-site copy
+ok	ingress	traefik static	443-only	one websecure 443 entrypoint; no port 80; dashboard/API off; internal metrics on 8082; ACME off; TLS 1.2+; 900 s timeouts; Authorization dropped
+ok	ingress	traefik dynamic	router	Host(quantrule.dev) on websecure; tls; gateway http://quantrule-lab_gateway:8080; HSTS; nosniff; no-referrer; Server stripped; 512 MiB body
+ok	ingress	keepalived lab-1	vrrp	VIP/32 on the descriptor interface; unicast peer; priority 101/100; 443 nc check fall 3/rise 2
+ok	ingress	keepalived lab-2	vrrp	VIP/32 on the descriptor interface; unicast peer; priority 101/100; 443 nc check fall 3/rise 2
+ok	ingress	certificate files	mode	certificate readable and not group/world-writable; key mode 600
+ok	ingress	certificate	valid	SAN names quantrule.dev; at least 30 days of validity
+ok	observability	placement	spread	Prometheus lab-1, Alertmanager lab-2, Loki lab-2, Grafana lab-1; Prometheus/Alertmanager distinct; not all four on one host
+ok	observability	prometheus unit	pinned	on lab-1; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	alertmanager unit	pinned	on lab-2; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	loki unit	pinned	on lab-2; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	grafana unit	pinned	on lab-1; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	agents	per-host	node_exporter and promtail on all 3 hosts; blackbox on lab-1; every unit pinned and log-rotated; no published port
+ok	observability	prometheus.yml	scrape	14 jobs: app DNS SD over tasks.<service>:9100, ingress 8082, Patroni 8008, etcd 2381, HAProxy 8404, RabbitMQ 15692, MinIO 9000, node 9100, promtail 9080, blackbox, self, Alertmanager, Loki, Grafana
+ok	observability	prometheus.yml	auth-and-tls	Patroni basic_auth password_file; MinIO HTTPS with the private CA; blackbox health/ready through the CA
+ok	observability	prometheus.yml	overlay-only	every target is an overlay service name or alias; no host underlay address
+ok	observability	alert-rules.yml	coverage	38 rules cover the 38 required alert names; F01..F17 each have a rule
+ok	observability	alert-rules.yml	labels	every rule has severity critical/warning and one bounded F01..F17 row; the 17-row HA matrix has an alert
+ok	observability	alert-rules.yml	metrics	Patroni 4 uses patroni_primary/patroni_sync_standby and received-minus-replayed lag; MinIO v2 uses drive-offline, erasure-set healing, and cluster health; BackupAgeHigh fires when the backup-age textfile is absent
+ok	observability	alert-rules.yml	ha-coverage	gateway replica, etcd node, HAProxy primary backend, MinIO health, and manager quorum have bounded HA rules
+ok	observability	alertmanager.yml	receiver	one quantrule-null receiver; no external receiver configuration
+ok	observability	alertmanager.yml	routing	group_by alertname and failure_row; a critical-over-warning inhibit rule shares both labels
+ok	observability	loki.yml	retention	30-day retention with compactor deletion on the filesystem store
+ok	observability	promtail	whitelist	3 host config(s); Docker JSON with only container, service, host, job, and stream
+ok	observability	blackbox.yml	probes	https_2xx; /health and /ready through the private CA and server name quantrule.dev
+ok	observability	grafana datasources	fixed-uids	two fixed UIDs qr-prometheus and qr-loki; both read-only
+ok	observability	grafana provider	read-only	disableDeletion true; allowUiUpdates false; the dashboard directory is fixed
+ok	observability	grafana dashboards	four	4 JSON dashboards with UIDs qr-overview, qr-ha-matrix, qr-capacity, qr-runs-evidence; every datasource UID exists
+ok	observability	grafana access	anonymous-viewer	anonymous Viewer; basic auth and the login form are disabled; no default admin secret
+ok	observability	manifest	files	16 entries list every config and dashboard, the per-host promtail file, the CA, and the password file with the right mode
+ok	observability	manifest	no-secret	no value, fingerprint, password, public port, or external receiver is listed
+ok	observability	app logging	json-file	7 long-running service(s) carry the docker json-file driver with 50m x 5 rotation
+ok	observability	traefik	metrics	one internal 8082 metrics entrypoint selected by metrics.prometheus.entryPoint; no public metrics port
+ok	observability	haproxy	metrics	2 node(s) serve native Prometheus metrics on 8404; no 443 bind
+ok	observability	docker socket	read-only	only promtail reads the Docker socket, read-only; no other observability unit mounts it
+ok	observability	ports	overlay-only	3 host unit file(s); no observability or infra unit publishes a port
+ok	ingress	https://quantrule.dev/health	health	healthy
+ok	ingress	https://quantrule.dev/ready	ready	healthy
+ok	ingress	https://quantrule.dev/version	version	sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3	digest matches
+ok	ingress	response headers	hardened	HSTS one year with includeSubDomains and no preload; nosniff; no-referrer; Server absent
+ok	ingress	http://quantrule.dev/	port-80	no HTTP response; the transport failed as expected
+ok	remote	swarm local-state	active	control available
+ok	remote	swarm managers	quorum	3 managers (odd)
+ok	remote	node lab-1	manager	manager; active; labels match
+ok	remote	node lab-2	manager	manager; active; labels match
+ok	remote	node lab-3	manager	manager; active; labels match
+ok	remote	network quantrule	overlay	overlay; attachable; encrypted
+ok	remote	service gateway	converged	3/3 replicas; image pinned
+ok	remote	service data	converged	2/2 replicas; image pinned
+ok	remote	service model	converged	3/3 replicas; image pinned
+ok	remote	service strategy	converged	3/3 replicas; image pinned
+ok	remote	service backtest	converged	3/3 replicas; image pinned
+ok	remote	service evidence	converged	2/2 replicas; image pinned
+ok	remote	service simulation	converged	2/2 replicas; image pinned
+ok	remote	service ingress	converged	2/2 replicas; image pinned
+ok	remote	ports	single-public-port	one published port (443/tcp, host mode); no internal published port
+ok	remote	tasks	running	no failed or rejected tasks
+ok	remote	running task image gateway	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image data	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image model	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image strategy	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image backtest	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image evidence	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image simulation	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image ingress	equals	traefik@sha256:8301d6f60957a422f98918aacf2b01482abde3e74ead3719aabdb7c64045fe28
+ok	remote	health	limited	service ps exposes task state, not container health; /health rows and the 180 s update monitor cover it
+ok	ingress	service mounts	mounted	4 objects at the documented config and cert targets
+ok	ingress	vip/firewall	limited	VIP ownership and firewall exposure are lab-only; deploy/v3/test.sh --confirm checks them
+ok	overlay	network quantrule	overlay	overlay; attachable; encrypted
+ok	overlay	dns-route	limited	no read-only DNS or route probe; the ingress /ready row and the ha tier cover service discovery
+ha: queue: evidence: /root/quantrule/deploy/v3/evidence/lab-dind.queue.json (Simulated HA at the queue level; end-to-end Measured)
+ha: queue: result: Simulated HA (queue); end-to-end digest Measured; Real HA is a permanent non-goal
+ha: queue rebuild: plan only; see tools/queue-rebuild.sh --plan; the empty-broker drill is operator-run and Unverified
+ha: object: preflight, baseline probe, node stop, probe survival, restore, heal, evidence
+ha: object: layout: 6 drives, EC:3, write quorum 4; loss target lab-1 (2 drives)
+ha: object: preflight: 6 drives online, EC:3, write quorum 4; bucket/versioning and app health verified
+ha: object: baseline: wrote qr/quantrule/lab/minio-node-loss-probe through https://minio:9000; sha256:e6b6c9470aeb53fa9d6560fb489807db34545897105770fc89c9644138493f1d read back
+ha: object: object baseline: canonical digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: object: loss: stopped lab-1 (quantrule-minio-lab-1)
+ha: object: loss: mc admin info reports 4 online, 2 offline, 0 healing; measured gap 31s
+ha: object: loss: probe sha256:e6b6c9470aeb53fa9d6560fb489807db34545897105770fc89c9644138493f1d read through minio:9000 matches the baseline
+ha: object: after object node loss: canonical digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+ha: object: restore: starting lab-1
+ha: object: restore: bounded mc admin heal -r qr/quantrule
+ha: object: restore: 6 drives online, 0 healing; probe sha256:e6b6c9470aeb53fa9d6560fb489807db34545897105770fc89c9644138493f1d matches
+ha: object: after object node restore: canonical digest sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45
+profile	lab-single-host
+evidence	Simulated HA
+image	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	descriptor	contract	valid	quantrule.deploy/v3 lab-single-host on 3 hosts and 7 services
+ok	placement	hosts	spread	3 hosts in 1 failure domains
+ok	placement	services	internal-only	7 services; no internal published port
+ok	placement	ingress	single-public-port	2 replicas on 2 hosts; rendered stack publishes only 443 in host mode
+ok	image	application	pinned	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	image	infrastructure	pinned	16 units; alertmanager=prom/alertmanager@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c, blackbox_exporter=prom/blackbox-exporter@sha256:ea1c7aa3ef3f307cd03e85f34abb604478ccb90b567fc690da0cd9776da76b13, etcd=quay.io/coreos/etcd@sha256:316f5d367455f75a327f9dc72f669cbf645651859fa2e272f692a1f2dee6f5c9, grafana=grafana/grafana@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf, haproxy=haproxy@sha256:5133ba6a26b6369d432cfec2c328022ec4941bb3bc69eede1bd33b48a9413017, keepalived=osixia/keepalived@sha256:4bf02d569ed240e6da272242b368ce5a25cf0f7d92114536367ee2c963c318a2, loki=grafana/loki@sha256:b43c257ccfc925d4a50b8717cac61a3b51df8c48d01847936057e5c4075a24a7, minio=10.10.0.2:5000/quantrule/minio:lab@sha256:98ec10c0d63acebf3b02b611e12e8cae0746212ff8256eefdc418ad686620149, minio_client=10.10.0.2:5000/quantrule/minio_client:lab@sha256:b601a311784d1312819a4c0c27c6df849c3fdc2caeb08fba6891db4de2cbbb49, node_exporter=prom/node-exporter@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe, patroni=10.10.0.2:5000/quantrule/patroni:lab@sha256:41a3a4b5fcd7a47fba6250f1ccec9e5c2a42bb46e229e721b99454c567d75610, postgres=postgres@sha256:156d40cfa063d6babb15d329a8e15b26a8d0690ebb6084c956084f3b025c3b30, prometheus=prom/prometheus@sha256:1f0f50f06acaceb0f5670d2c8a658a599affe7b0d8e78b898c1035653849a702, promtail=grafana/promtail@sha256:a761cb834cfaeee29745440d4884d6748f0a08d8f68928db1d707018c1dcfbe9, rabbitmq=rabbitmq@sha256:183272aa2ff82718cabeef343de8d9a900931ea65fda4e563fed2a6d9efde578, traefik=traefik@sha256:8301d6f60957a422f98918aacf2b01482abde3e74ead3719aabdb7c64045fe28
+ok	secret	data_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/data_database_url
+ok	secret	data_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/data_owner_database_url
+ok	secret	evidence_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/evidence_database_url
+ok	secret	evidence_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/evidence_owner_database_url
+ok	secret	gateway_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/gateway_database_url
+ok	secret	gateway_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/gateway_owner_database_url
+ok	secret	gateway_token	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/gateway_token
+ok	secret	minio_root_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/minio_root_password
+ok	secret	minio_root_user	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/minio_root_user
+ok	secret	object_archive_reader_secret_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/object_archive_reader_secret_key
+ok	secret	object_store_access_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/object_store_access_key
+ok	secret	object_store_secret_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/object_store_secret_key
+ok	secret	patroni_replication_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/patroni_replication_password
+ok	secret	patroni_rest_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/patroni_rest_password
+ok	secret	patroni_rewind_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/patroni_rewind_password
+ok	secret	pgbackrest_cipher_pass	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/pgbackrest_cipher_pass
+ok	secret	pgbackrest_s3_access_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/pgbackrest_s3_access_key
+ok	secret	pgbackrest_s3_secret_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/pgbackrest_s3_secret_key
+ok	secret	postgres_superuser_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/postgres_superuser_password
+ok	secret	queue_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/queue_url
+ok	secret	rabbitmq_erlang_cookie	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/rabbitmq_erlang_cookie
+ok	secret	simulation_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/simulation_database_url
+ok	secret	simulation_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/simulation_owner_database_url
+ok	evidence	lab-single-host	Simulated HA	three VMs on one physical host; simulated node failure only
+ok	stateful	render tree	complete	39 files under /root/quantrule/target/v1.8.1-lab/out
+ok	stateful	patroni	synchronous-mode	3 node config(s); synchronous_mode: true
+ok	stateful	patroni	synchronous-mode-strict	3 node config(s); strict mode refuses an asynchronous fallback
+ok	stateful	patroni	synchronous-node-count	3 node config(s); one synchronous standby
+ok	stateful	patroni	synchronous-commit	3 node config(s); synchronous_commit: on
+ok	stateful	patroni	rewind	3 node config(s); pg_rewind and replication slots enabled
+ok	stateful	patroni	wal-log-hints	3 node config(s); wal_log_hints: on
+ok	stateful	patroni	archive	3 node config(s); archive-push and archive-get use the quantrule pgBackRest stanza
+ok	stateful	patroni	tls	3 node config(s); TLS uses the Postgres leaf and the internal CA
+ok	stateful	patroni	pg-hba	3 node config(s); hostssl with scram-sha-256; no plaintext host rule
+ok	stateful	patroni	pg-hba-no-trust	no trust line in any node config
+ok	stateful	patroni	aliases	connect_address and etcd3 use patroni-<host> and etcd-<host>
+ok	stateful	patroni	rest-auth	basic-auth username only; the password stays in the mounted file
+ok	stateful	patroni	watchdog	mode off; the desktop device is gated by the mode
+ok	stateful	patroni	unit	unique alias, no published port, and the watchdog device only for required
+ok	stateful	patroni	overlay-only	no host underlay address in any node config
+ok	stateful	etcd	members	three-member initial cluster with etcd-<host> peer URLs
+ok	stateful	etcd	client-tls	3 node config(s); client listener requires a client certificate
+ok	stateful	etcd	peer-tls	3 node config(s); peer listener requires mTLS
+ok	stateful	etcd	urls	advertised client and peer URLs use etcd-<host>
+ok	stateful	etcd	metrics	3 node config(s); Prometheus metrics on the overlay; the PLAT-006 etcd job scrapes it
+ok	stateful	etcd	overlay-only	no host underlay address in any member config
+ok	stateful	haproxy	health-check	2 node config(s); primary-only /primary check on the Patroni REST port
+ok	stateful	haproxy	servers	every Patroni member is a backend server
+ok	stateful	haproxy	shutdown-sessions	2 node config(s); a failed primary check closes its sessions
+ok	stateful	haproxy	stats-overlay	stats on 0.0.0.0:8404; no 443 bind and no published port
+ok	stateful	haproxy	unit	unique and postgres aliases; no published port
+ok	stateful	manifest	sans	SANs match the config aliases: etcd-lab-1, etcd-lab-2, etcd-lab-3, minio, minio-lab-1, minio-lab-2, minio-lab-3, patroni-lab-1, patroni-lab-2, patroni-lab-3, postgres, rabbitmq, rabbitmq-lab-1, rabbitmq-lab-2, rabbitmq-lab-3
+ok	stateful	manifest	files	51 files list configs, secrets, and PKI sources
+ok	stateful	manifest	modes	configs and secrets 600; the secret-free pgBackRest config 644; the backup script 700; public CA, certificates, and the bucket policy 644
+ok	stateful	manifest	no-values	no secret value, fingerprint, or password is listed
+ok	stateful	postgres certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/postgres/server.crt covers postgres, patroni-lab-1, patroni-lab-2, patroni-lab-3
+ok	stateful	etcd server certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/etcd/server.crt covers etcd-lab-1, etcd-lab-2, etcd-lab-3
+ok	stateful	etcd peer certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/etcd/peer.crt covers etcd-lab-1, etcd-lab-2, etcd-lab-3
+ok	backup	pitr	configured	stanza quantrule covers all four databases; 30 day retention; the live restore/PITR drill is Unverified
+ok	backup	stanza	configured	stanza quantrule; 3 Patroni config(s) with pg1-path, pg1-port 5432, and the socket directory
+ok	backup	archive	configured	archive_mode on, archive_timeout 60, wal_level replica; archive-push and archive-get use the quantrule stanza
+ok	backup	placeholder	removed	no node-local WAL archive remains in the Patroni config or unit
+ok	backup	repository	configured	s3 repository; cipher aes-256-cbc; full retention 30 days; differential retention 7; the S3 endpoint is verified with the configured CA
+ok	backup	host	declared	lab-1; node_exporter present; backup script copied by tools/stateful.sh
+ok	backup	off-host	lab-not-off-host	lab-only in-cluster MinIO repository; the rendered file carries the not-off-host label and no production claim
+ok	backup	object	archive-phase-3	object_replication false; archive target quantrule-archive differs from quantrule; the phase-3 tool is not rendered or run
+ok	backup	image	local-lab	lab uses the locally published derived image 10.10.0.2:5000/quantrule/patroni:lab; the release reference is ghcr.io/quant-rule/patroni-pgbackrest
+ok	backup	secrets	no-values	3 pgBackRest secret file(s) checked; no value appears in a config, the script, or a unit
+ok	backup	script	rendered	full, diff, verify, info, restore; a mode-644 textfile is written atomically only after a real backup; dry-run never stamps
+ok	backup	schedule	utc	full 02:00 UTC and diff 14:00 UTC; the operator installs the host timer or cron, no scheduler runs in a container
+ok	backup	unit	configured	every Patroni unit mounts pgbackrest.conf and the mode-600 backup secrets, exports the passphrase, and has no WAL placeholder or published port
+ok	queue	rabbitmq	tls-only	3 node config(s); TLS 1.2/1.3 on 5671; no plaintext or management listener
+ok	queue	rabbitmq	guest-loopback	3 node config(s); the default guest user stays on loopback
+ok	queue	rabbitmq	no-policy	3 node config(s); no operator policy targets an application queue
+ok	queue	rabbitmq	cluster	3 brokers use classic discovery of 3 short node names
+ok	queue	rabbitmq	partition-handling	3 node config(s); a minority partition pauses
+ok	queue	rabbitmq	queue-default	3 node config(s); the only operator queue default is quorum
+ok	queue	rabbitmq	alarms	3 node config(s); disk and memory alarms match the descriptor
+ok	queue	rabbitmq	metrics	3 node config(s); Prometheus on the overlay; management stays off
+ok	queue	rabbitmq	logging	3 node config(s); one JSON object per line on the console
+ok	queue	rabbitmq	overlay-only	no host underlay address in any broker config
+ok	queue	haproxy	frontend	2 node config(s); TCP passthrough on 5671 only
+ok	queue	haproxy	backend	3 health-checked server(s); a marked-down broker closes its sessions
+ok	queue	haproxy	unit	the shared rabbitmq alias is on the HAProxy pair; no published port
+ok	queue	rabbitmq	unit	3 broker unit(s); short hostname/node name, mounts, cookie/TLS install, no plaintext alias or port
+ok	queue	manifest	hosts	only the 3 broker host(s) receive the cookie, queue key, queue PKI, and broker config
+ok	queue	manifest	broker-modes	broker config/cookie/key are 600; queue CA and certificate are 644
+ok	queue	manifest	sans	the manifest carries every queue alias: rabbitmq, rabbitmq-lab-1, rabbitmq-lab-2, rabbitmq-lab-3
+ok	queue	rabbitmq certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/rabbitmq/server.crt covers rabbitmq, rabbitmq-lab-1, rabbitmq-lab-2, rabbitmq-lab-3
+ok	minio	minio	conf	3 node config(s); explicit volumes, browser off, server URL, EC parity, root _FILE references, region
+ok	minio	minio	no-secret	no root or app secret value and no console port in any node config
+ok	minio	minio	overlay-only	no host underlay address in any node config
+ok	minio	archive-reader	read-only	qr_archive_reader policy allows list/get on the bucket and no write, delete, admin, or wildcard action; the tool mirrors one way and never deletes the source
+ok	minio	minio	quorum	3 nodes / 6 drives; EC:3; one node loss leaves 4 drives and the write quorum 4
+ok	minio	minio	unit	3 node unit(s); unique key/hostname/alias, certs dir, config/PKI/root and drive mounts, wrapper command, no console or published port
+ok	minio	haproxy	frontend	2 node config(s); TCP passthrough on 9000 only
+ok	minio	haproxy	backend	3 health-checked server(s); a marked-down MinIO node closes its sessions
+ok	minio	haproxy	unit	the shared minio alias is on the HAProxy pair; no published port
+ok	minio	manifest	hosts	only the 3 MinIO host(s) receive the config, root files, app bootstrap pair, policy, and PKI
+ok	minio	manifest	minio-modes	config, root files, app bootstrap pair, and private key are 600; policy, public certificate, and CA are 644
+ok	minio	manifest	sans	the manifest carries every MinIO name: minio, minio-lab-1, minio-lab-2, minio-lab-3
+ok	minio	minio certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/minio/public.crt covers minio, minio-lab-1, minio-lab-2, minio-lab-3
+ok	minio	app	object-store	7 services use https://minio:9000 with _FILE credentials and the private CA; no root mount
+ok	minio	app	credentials	the app access key is the dedicated qr_app user
+ok	minio	app	replication	object_replication is false; HA-013 owns off-host/archive and any second-site copy
+ok	ingress	traefik static	443-only	one websecure 443 entrypoint; no port 80; dashboard/API off; internal metrics on 8082; ACME off; TLS 1.2+; 900 s timeouts; Authorization dropped
+ok	ingress	traefik dynamic	router	Host(quantrule.dev) on websecure; tls; gateway http://quantrule-lab_gateway:8080; HSTS; nosniff; no-referrer; Server stripped; 512 MiB body
+ok	ingress	keepalived lab-1	vrrp	VIP/32 on the descriptor interface; unicast peer; priority 101/100; 443 nc check fall 3/rise 2
+ok	ingress	keepalived lab-2	vrrp	VIP/32 on the descriptor interface; unicast peer; priority 101/100; 443 nc check fall 3/rise 2
+ok	ingress	certificate files	mode	certificate readable and not group/world-writable; key mode 600
+ok	ingress	certificate	valid	SAN names quantrule.dev; at least 30 days of validity
+ok	observability	placement	spread	Prometheus lab-1, Alertmanager lab-2, Loki lab-2, Grafana lab-1; Prometheus/Alertmanager distinct; not all four on one host
+ok	observability	prometheus unit	pinned	on lab-1; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	alertmanager unit	pinned	on lab-2; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	loki unit	pinned	on lab-2; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	grafana unit	pinned	on lab-1; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	agents	per-host	node_exporter and promtail on all 3 hosts; blackbox on lab-1; every unit pinned and log-rotated; no published port
+ok	observability	prometheus.yml	scrape	14 jobs: app DNS SD over tasks.<service>:9100, ingress 8082, Patroni 8008, etcd 2381, HAProxy 8404, RabbitMQ 15692, MinIO 9000, node 9100, promtail 9080, blackbox, self, Alertmanager, Loki, Grafana
+ok	observability	prometheus.yml	auth-and-tls	Patroni basic_auth password_file; MinIO HTTPS with the private CA; blackbox health/ready through the CA
+ok	observability	prometheus.yml	overlay-only	every target is an overlay service name or alias; no host underlay address
+ok	observability	alert-rules.yml	coverage	38 rules cover the 38 required alert names; F01..F17 each have a rule
+ok	observability	alert-rules.yml	labels	every rule has severity critical/warning and one bounded F01..F17 row; the 17-row HA matrix has an alert
+ok	observability	alert-rules.yml	metrics	Patroni 4 uses patroni_primary/patroni_sync_standby and received-minus-replayed lag; MinIO v2 uses drive-offline, erasure-set healing, and cluster health; BackupAgeHigh fires when the backup-age textfile is absent
+ok	observability	alert-rules.yml	ha-coverage	gateway replica, etcd node, HAProxy primary backend, MinIO health, and manager quorum have bounded HA rules
+ok	observability	alertmanager.yml	receiver	one quantrule-null receiver; no external receiver configuration
+ok	observability	alertmanager.yml	routing	group_by alertname and failure_row; a critical-over-warning inhibit rule shares both labels
+ok	observability	loki.yml	retention	30-day retention with compactor deletion on the filesystem store
+ok	observability	promtail	whitelist	3 host config(s); Docker JSON with only container, service, host, job, and stream
+ok	observability	blackbox.yml	probes	https_2xx; /health and /ready through the private CA and server name quantrule.dev
+ok	observability	grafana datasources	fixed-uids	two fixed UIDs qr-prometheus and qr-loki; both read-only
+ok	observability	grafana provider	read-only	disableDeletion true; allowUiUpdates false; the dashboard directory is fixed
+ok	observability	grafana dashboards	four	4 JSON dashboards with UIDs qr-overview, qr-ha-matrix, qr-capacity, qr-runs-evidence; every datasource UID exists
+ok	observability	grafana access	anonymous-viewer	anonymous Viewer; basic auth and the login form are disabled; no default admin secret
+ok	observability	manifest	files	16 entries list every config and dashboard, the per-host promtail file, the CA, and the password file with the right mode
+ok	observability	manifest	no-secret	no value, fingerprint, password, public port, or external receiver is listed
+ok	observability	app logging	json-file	7 long-running service(s) carry the docker json-file driver with 50m x 5 rotation
+ok	observability	traefik	metrics	one internal 8082 metrics entrypoint selected by metrics.prometheus.entryPoint; no public metrics port
+ok	observability	haproxy	metrics	2 node(s) serve native Prometheus metrics on 8404; no 443 bind
+ok	observability	docker socket	read-only	only promtail reads the Docker socket, read-only; no other observability unit mounts it
+ok	observability	ports	overlay-only	3 host unit file(s); no observability or infra unit publishes a port
+ok	ingress	https://quantrule.dev/health	health	healthy
+ok	ingress	https://quantrule.dev/ready	ready	healthy
+ok	ingress	https://quantrule.dev/version	version	sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3	digest matches
+ok	ingress	response headers	hardened	HSTS one year with includeSubDomains and no preload; nosniff; no-referrer; Server absent
+ok	ingress	http://quantrule.dev/	port-80	no HTTP response; the transport failed as expected
+ok	remote	swarm local-state	active	control available
+ok	remote	swarm managers	quorum	3 managers (odd)
+ok	remote	node lab-1	manager	manager; active; labels match
+ok	remote	node lab-2	manager	manager; active; labels match
+ok	remote	node lab-3	manager	manager; active; labels match
+ok	remote	network quantrule	overlay	overlay; attachable; encrypted
+ok	remote	service gateway	converged	3/3 replicas; image pinned
+ok	remote	service data	converged	2/2 replicas; image pinned
+ok	remote	service model	converged	3/3 replicas; image pinned
+ok	remote	service strategy	converged	3/3 replicas; image pinned
+ok	remote	service backtest	converged	3/3 replicas; image pinned
+ok	remote	service evidence	converged	2/2 replicas; image pinned
+ok	remote	service simulation	converged	2/2 replicas; image pinned
+ok	remote	service ingress	converged	2/2 replicas; image pinned
+ok	remote	ports	single-public-port	one published port (443/tcp, host mode); no internal published port
+ok	remote	tasks	running	no failed or rejected tasks
+ok	remote	running task image gateway	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image data	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image model	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image strategy	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image backtest	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image evidence	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image simulation	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image ingress	equals	traefik@sha256:8301d6f60957a422f98918aacf2b01482abde3e74ead3719aabdb7c64045fe28
+ok	remote	health	limited	service ps exposes task state, not container health; /health rows and the 180 s update monitor cover it
+ok	ingress	service mounts	mounted	4 objects at the documented config and cert targets
+ok	ingress	vip/firewall	limited	VIP ownership and firewall exposure are lab-only; deploy/v3/test.sh --confirm checks them
+ok	overlay	network quantrule	overlay	overlay; attachable; encrypted
+ok	overlay	dns-route	limited	no read-only DNS or route probe; the ingress /ready row and the ha tier cover service discovery
+ha: object: evidence: /root/quantrule/deploy/v3/evidence/lab-dind.minio.json (object store Simulated HA; end-to-end Measured)
+ha: object: result: Simulated HA (object store); end-to-end digest Measured; Real HA is a permanent non-goal
+ha: check: full remote/overlay after restore
+profile	lab-single-host
+evidence	Simulated HA
+image	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	descriptor	contract	valid	quantrule.deploy/v3 lab-single-host on 3 hosts and 7 services
+ok	placement	hosts	spread	3 hosts in 1 failure domains
+ok	placement	services	internal-only	7 services; no internal published port
+ok	placement	ingress	single-public-port	2 replicas on 2 hosts; rendered stack publishes only 443 in host mode
+ok	image	application	pinned	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	image	infrastructure	pinned	16 units; alertmanager=prom/alertmanager@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c, blackbox_exporter=prom/blackbox-exporter@sha256:ea1c7aa3ef3f307cd03e85f34abb604478ccb90b567fc690da0cd9776da76b13, etcd=quay.io/coreos/etcd@sha256:316f5d367455f75a327f9dc72f669cbf645651859fa2e272f692a1f2dee6f5c9, grafana=grafana/grafana@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf, haproxy=haproxy@sha256:5133ba6a26b6369d432cfec2c328022ec4941bb3bc69eede1bd33b48a9413017, keepalived=osixia/keepalived@sha256:4bf02d569ed240e6da272242b368ce5a25cf0f7d92114536367ee2c963c318a2, loki=grafana/loki@sha256:b43c257ccfc925d4a50b8717cac61a3b51df8c48d01847936057e5c4075a24a7, minio=10.10.0.2:5000/quantrule/minio:lab@sha256:98ec10c0d63acebf3b02b611e12e8cae0746212ff8256eefdc418ad686620149, minio_client=10.10.0.2:5000/quantrule/minio_client:lab@sha256:b601a311784d1312819a4c0c27c6df849c3fdc2caeb08fba6891db4de2cbbb49, node_exporter=prom/node-exporter@sha256:7296504d4ada44b7d7ab4431e27e9f9900d8488f8d55842f4b12ae2704e16dfe, patroni=10.10.0.2:5000/quantrule/patroni:lab@sha256:41a3a4b5fcd7a47fba6250f1ccec9e5c2a42bb46e229e721b99454c567d75610, postgres=postgres@sha256:156d40cfa063d6babb15d329a8e15b26a8d0690ebb6084c956084f3b025c3b30, prometheus=prom/prometheus@sha256:1f0f50f06acaceb0f5670d2c8a658a599affe7b0d8e78b898c1035653849a702, promtail=grafana/promtail@sha256:a761cb834cfaeee29745440d4884d6748f0a08d8f68928db1d707018c1dcfbe9, rabbitmq=rabbitmq@sha256:183272aa2ff82718cabeef343de8d9a900931ea65fda4e563fed2a6d9efde578, traefik=traefik@sha256:8301d6f60957a422f98918aacf2b01482abde3e74ead3719aabdb7c64045fe28
+ok	secret	data_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/data_database_url
+ok	secret	data_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/data_owner_database_url
+ok	secret	evidence_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/evidence_database_url
+ok	secret	evidence_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/evidence_owner_database_url
+ok	secret	gateway_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/gateway_database_url
+ok	secret	gateway_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/gateway_owner_database_url
+ok	secret	gateway_token	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/gateway_token
+ok	secret	minio_root_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/minio_root_password
+ok	secret	minio_root_user	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/minio_root_user
+ok	secret	object_archive_reader_secret_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/object_archive_reader_secret_key
+ok	secret	object_store_access_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/object_store_access_key
+ok	secret	object_store_secret_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/object_store_secret_key
+ok	secret	patroni_replication_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/patroni_replication_password
+ok	secret	patroni_rest_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/patroni_rest_password
+ok	secret	patroni_rewind_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/patroni_rewind_password
+ok	secret	pgbackrest_cipher_pass	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/pgbackrest_cipher_pass
+ok	secret	pgbackrest_s3_access_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/pgbackrest_s3_access_key
+ok	secret	pgbackrest_s3_secret_key	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/pgbackrest_s3_secret_key
+ok	secret	postgres_superuser_password	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/postgres_superuser_password
+ok	secret	queue_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/queue_url
+ok	secret	rabbitmq_erlang_cookie	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/rabbitmq_erlang_cookie
+ok	secret	simulation_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/simulation_database_url
+ok	secret	simulation_owner_database_url	checked	/root/quantrule/target/v1.8.1-lab/etc/quantrule/secrets/simulation_owner_database_url
+ok	evidence	lab-single-host	Simulated HA	three VMs on one physical host; simulated node failure only
+ok	stateful	render tree	complete	39 files under /root/quantrule/target/v1.8.1-lab/out
+ok	stateful	patroni	synchronous-mode	3 node config(s); synchronous_mode: true
+ok	stateful	patroni	synchronous-mode-strict	3 node config(s); strict mode refuses an asynchronous fallback
+ok	stateful	patroni	synchronous-node-count	3 node config(s); one synchronous standby
+ok	stateful	patroni	synchronous-commit	3 node config(s); synchronous_commit: on
+ok	stateful	patroni	rewind	3 node config(s); pg_rewind and replication slots enabled
+ok	stateful	patroni	wal-log-hints	3 node config(s); wal_log_hints: on
+ok	stateful	patroni	archive	3 node config(s); archive-push and archive-get use the quantrule pgBackRest stanza
+ok	stateful	patroni	tls	3 node config(s); TLS uses the Postgres leaf and the internal CA
+ok	stateful	patroni	pg-hba	3 node config(s); hostssl with scram-sha-256; no plaintext host rule
+ok	stateful	patroni	pg-hba-no-trust	no trust line in any node config
+ok	stateful	patroni	aliases	connect_address and etcd3 use patroni-<host> and etcd-<host>
+ok	stateful	patroni	rest-auth	basic-auth username only; the password stays in the mounted file
+ok	stateful	patroni	watchdog	mode off; the desktop device is gated by the mode
+ok	stateful	patroni	unit	unique alias, no published port, and the watchdog device only for required
+ok	stateful	patroni	overlay-only	no host underlay address in any node config
+ok	stateful	etcd	members	three-member initial cluster with etcd-<host> peer URLs
+ok	stateful	etcd	client-tls	3 node config(s); client listener requires a client certificate
+ok	stateful	etcd	peer-tls	3 node config(s); peer listener requires mTLS
+ok	stateful	etcd	urls	advertised client and peer URLs use etcd-<host>
+ok	stateful	etcd	metrics	3 node config(s); Prometheus metrics on the overlay; the PLAT-006 etcd job scrapes it
+ok	stateful	etcd	overlay-only	no host underlay address in any member config
+ok	stateful	haproxy	health-check	2 node config(s); primary-only /primary check on the Patroni REST port
+ok	stateful	haproxy	servers	every Patroni member is a backend server
+ok	stateful	haproxy	shutdown-sessions	2 node config(s); a failed primary check closes its sessions
+ok	stateful	haproxy	stats-overlay	stats on 0.0.0.0:8404; no 443 bind and no published port
+ok	stateful	haproxy	unit	unique and postgres aliases; no published port
+ok	stateful	manifest	sans	SANs match the config aliases: etcd-lab-1, etcd-lab-2, etcd-lab-3, minio, minio-lab-1, minio-lab-2, minio-lab-3, patroni-lab-1, patroni-lab-2, patroni-lab-3, postgres, rabbitmq, rabbitmq-lab-1, rabbitmq-lab-2, rabbitmq-lab-3
+ok	stateful	manifest	files	51 files list configs, secrets, and PKI sources
+ok	stateful	manifest	modes	configs and secrets 600; the secret-free pgBackRest config 644; the backup script 700; public CA, certificates, and the bucket policy 644
+ok	stateful	manifest	no-values	no secret value, fingerprint, or password is listed
+ok	stateful	postgres certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/postgres/server.crt covers postgres, patroni-lab-1, patroni-lab-2, patroni-lab-3
+ok	stateful	etcd server certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/etcd/server.crt covers etcd-lab-1, etcd-lab-2, etcd-lab-3
+ok	stateful	etcd peer certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/etcd/peer.crt covers etcd-lab-1, etcd-lab-2, etcd-lab-3
+ok	backup	pitr	configured	stanza quantrule covers all four databases; 30 day retention; the live restore/PITR drill is Unverified
+ok	backup	stanza	configured	stanza quantrule; 3 Patroni config(s) with pg1-path, pg1-port 5432, and the socket directory
+ok	backup	archive	configured	archive_mode on, archive_timeout 60, wal_level replica; archive-push and archive-get use the quantrule stanza
+ok	backup	placeholder	removed	no node-local WAL archive remains in the Patroni config or unit
+ok	backup	repository	configured	s3 repository; cipher aes-256-cbc; full retention 30 days; differential retention 7; the S3 endpoint is verified with the configured CA
+ok	backup	host	declared	lab-1; node_exporter present; backup script copied by tools/stateful.sh
+ok	backup	off-host	lab-not-off-host	lab-only in-cluster MinIO repository; the rendered file carries the not-off-host label and no production claim
+ok	backup	object	archive-phase-3	object_replication false; archive target quantrule-archive differs from quantrule; the phase-3 tool is not rendered or run
+ok	backup	image	local-lab	lab uses the locally published derived image 10.10.0.2:5000/quantrule/patroni:lab; the release reference is ghcr.io/quant-rule/patroni-pgbackrest
+ok	backup	secrets	no-values	3 pgBackRest secret file(s) checked; no value appears in a config, the script, or a unit
+ok	backup	script	rendered	full, diff, verify, info, restore; a mode-644 textfile is written atomically only after a real backup; dry-run never stamps
+ok	backup	schedule	utc	full 02:00 UTC and diff 14:00 UTC; the operator installs the host timer or cron, no scheduler runs in a container
+ok	backup	unit	configured	every Patroni unit mounts pgbackrest.conf and the mode-600 backup secrets, exports the passphrase, and has no WAL placeholder or published port
+ok	queue	rabbitmq	tls-only	3 node config(s); TLS 1.2/1.3 on 5671; no plaintext or management listener
+ok	queue	rabbitmq	guest-loopback	3 node config(s); the default guest user stays on loopback
+ok	queue	rabbitmq	no-policy	3 node config(s); no operator policy targets an application queue
+ok	queue	rabbitmq	cluster	3 brokers use classic discovery of 3 short node names
+ok	queue	rabbitmq	partition-handling	3 node config(s); a minority partition pauses
+ok	queue	rabbitmq	queue-default	3 node config(s); the only operator queue default is quorum
+ok	queue	rabbitmq	alarms	3 node config(s); disk and memory alarms match the descriptor
+ok	queue	rabbitmq	metrics	3 node config(s); Prometheus on the overlay; management stays off
+ok	queue	rabbitmq	logging	3 node config(s); one JSON object per line on the console
+ok	queue	rabbitmq	overlay-only	no host underlay address in any broker config
+ok	queue	haproxy	frontend	2 node config(s); TCP passthrough on 5671 only
+ok	queue	haproxy	backend	3 health-checked server(s); a marked-down broker closes its sessions
+ok	queue	haproxy	unit	the shared rabbitmq alias is on the HAProxy pair; no published port
+ok	queue	rabbitmq	unit	3 broker unit(s); short hostname/node name, mounts, cookie/TLS install, no plaintext alias or port
+ok	queue	manifest	hosts	only the 3 broker host(s) receive the cookie, queue key, queue PKI, and broker config
+ok	queue	manifest	broker-modes	broker config/cookie/key are 600; queue CA and certificate are 644
+ok	queue	manifest	sans	the manifest carries every queue alias: rabbitmq, rabbitmq-lab-1, rabbitmq-lab-2, rabbitmq-lab-3
+ok	queue	rabbitmq certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/rabbitmq/server.crt covers rabbitmq, rabbitmq-lab-1, rabbitmq-lab-2, rabbitmq-lab-3
+ok	minio	minio	conf	3 node config(s); explicit volumes, browser off, server URL, EC parity, root _FILE references, region
+ok	minio	minio	no-secret	no root or app secret value and no console port in any node config
+ok	minio	minio	overlay-only	no host underlay address in any node config
+ok	minio	archive-reader	read-only	qr_archive_reader policy allows list/get on the bucket and no write, delete, admin, or wildcard action; the tool mirrors one way and never deletes the source
+ok	minio	minio	quorum	3 nodes / 6 drives; EC:3; one node loss leaves 4 drives and the write quorum 4
+ok	minio	minio	unit	3 node unit(s); unique key/hostname/alias, certs dir, config/PKI/root and drive mounts, wrapper command, no console or published port
+ok	minio	haproxy	frontend	2 node config(s); TCP passthrough on 9000 only
+ok	minio	haproxy	backend	3 health-checked server(s); a marked-down MinIO node closes its sessions
+ok	minio	haproxy	unit	the shared minio alias is on the HAProxy pair; no published port
+ok	minio	manifest	hosts	only the 3 MinIO host(s) receive the config, root files, app bootstrap pair, policy, and PKI
+ok	minio	manifest	minio-modes	config, root files, app bootstrap pair, and private key are 600; policy, public certificate, and CA are 644
+ok	minio	manifest	sans	the manifest carries every MinIO name: minio, minio-lab-1, minio-lab-2, minio-lab-3
+ok	minio	minio certificate	san	/root/quantrule/target/v1.8.1-lab/out/pki/minio/public.crt covers minio, minio-lab-1, minio-lab-2, minio-lab-3
+ok	minio	app	object-store	7 services use https://minio:9000 with _FILE credentials and the private CA; no root mount
+ok	minio	app	credentials	the app access key is the dedicated qr_app user
+ok	minio	app	replication	object_replication is false; HA-013 owns off-host/archive and any second-site copy
+ok	ingress	traefik static	443-only	one websecure 443 entrypoint; no port 80; dashboard/API off; internal metrics on 8082; ACME off; TLS 1.2+; 900 s timeouts; Authorization dropped
+ok	ingress	traefik dynamic	router	Host(quantrule.dev) on websecure; tls; gateway http://quantrule-lab_gateway:8080; HSTS; nosniff; no-referrer; Server stripped; 512 MiB body
+ok	ingress	keepalived lab-1	vrrp	VIP/32 on the descriptor interface; unicast peer; priority 101/100; 443 nc check fall 3/rise 2
+ok	ingress	keepalived lab-2	vrrp	VIP/32 on the descriptor interface; unicast peer; priority 101/100; 443 nc check fall 3/rise 2
+ok	ingress	certificate files	mode	certificate readable and not group/world-writable; key mode 600
+ok	ingress	certificate	valid	SAN names quantrule.dev; at least 30 days of validity
+ok	observability	placement	spread	Prometheus lab-1, Alertmanager lab-2, Loki lab-2, Grafana lab-1; Prometheus/Alertmanager distinct; not all four on one host
+ok	observability	prometheus unit	pinned	on lab-1; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	alertmanager unit	pinned	on lab-2; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	loki unit	pinned	on lab-2; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	grafana unit	pinned	on lab-1; image pinned by digest; command, config mounts, data volume, 50m x 5 JSON logging, health check; no published port
+ok	observability	agents	per-host	node_exporter and promtail on all 3 hosts; blackbox on lab-1; every unit pinned and log-rotated; no published port
+ok	observability	prometheus.yml	scrape	14 jobs: app DNS SD over tasks.<service>:9100, ingress 8082, Patroni 8008, etcd 2381, HAProxy 8404, RabbitMQ 15692, MinIO 9000, node 9100, promtail 9080, blackbox, self, Alertmanager, Loki, Grafana
+ok	observability	prometheus.yml	auth-and-tls	Patroni basic_auth password_file; MinIO HTTPS with the private CA; blackbox health/ready through the CA
+ok	observability	prometheus.yml	overlay-only	every target is an overlay service name or alias; no host underlay address
+ok	observability	alert-rules.yml	coverage	38 rules cover the 38 required alert names; F01..F17 each have a rule
+ok	observability	alert-rules.yml	labels	every rule has severity critical/warning and one bounded F01..F17 row; the 17-row HA matrix has an alert
+ok	observability	alert-rules.yml	metrics	Patroni 4 uses patroni_primary/patroni_sync_standby and received-minus-replayed lag; MinIO v2 uses drive-offline, erasure-set healing, and cluster health; BackupAgeHigh fires when the backup-age textfile is absent
+ok	observability	alert-rules.yml	ha-coverage	gateway replica, etcd node, HAProxy primary backend, MinIO health, and manager quorum have bounded HA rules
+ok	observability	alertmanager.yml	receiver	one quantrule-null receiver; no external receiver configuration
+ok	observability	alertmanager.yml	routing	group_by alertname and failure_row; a critical-over-warning inhibit rule shares both labels
+ok	observability	loki.yml	retention	30-day retention with compactor deletion on the filesystem store
+ok	observability	promtail	whitelist	3 host config(s); Docker JSON with only container, service, host, job, and stream
+ok	observability	blackbox.yml	probes	https_2xx; /health and /ready through the private CA and server name quantrule.dev
+ok	observability	grafana datasources	fixed-uids	two fixed UIDs qr-prometheus and qr-loki; both read-only
+ok	observability	grafana provider	read-only	disableDeletion true; allowUiUpdates false; the dashboard directory is fixed
+ok	observability	grafana dashboards	four	4 JSON dashboards with UIDs qr-overview, qr-ha-matrix, qr-capacity, qr-runs-evidence; every datasource UID exists
+ok	observability	grafana access	anonymous-viewer	anonymous Viewer; basic auth and the login form are disabled; no default admin secret
+ok	observability	manifest	files	16 entries list every config and dashboard, the per-host promtail file, the CA, and the password file with the right mode
+ok	observability	manifest	no-secret	no value, fingerprint, password, public port, or external receiver is listed
+ok	observability	app logging	json-file	7 long-running service(s) carry the docker json-file driver with 50m x 5 rotation
+ok	observability	traefik	metrics	one internal 8082 metrics entrypoint selected by metrics.prometheus.entryPoint; no public metrics port
+ok	observability	haproxy	metrics	2 node(s) serve native Prometheus metrics on 8404; no 443 bind
+ok	observability	docker socket	read-only	only promtail reads the Docker socket, read-only; no other observability unit mounts it
+ok	observability	ports	overlay-only	3 host unit file(s); no observability or infra unit publishes a port
+ok	ingress	https://quantrule.dev/health	health	healthy
+ok	ingress	https://quantrule.dev/ready	ready	healthy
+ok	ingress	https://quantrule.dev/version	version	sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3	digest matches
+ok	ingress	response headers	hardened	HSTS one year with includeSubDomains and no preload; nosniff; no-referrer; Server absent
+ok	ingress	http://quantrule.dev/	port-80	no HTTP response; the transport failed as expected
+ok	remote	swarm local-state	active	control available
+ok	remote	swarm managers	quorum	3 managers (odd)
+ok	remote	node lab-1	manager	manager; active; labels match
+ok	remote	node lab-2	manager	manager; active; labels match
+ok	remote	node lab-3	manager	manager; active; labels match
+ok	remote	network quantrule	overlay	overlay; attachable; encrypted
+ok	remote	service gateway	converged	3/3 replicas; image pinned
+ok	remote	service data	converged	2/2 replicas; image pinned
+ok	remote	service model	converged	3/3 replicas; image pinned
+ok	remote	service strategy	converged	3/3 replicas; image pinned
+ok	remote	service backtest	converged	3/3 replicas; image pinned
+ok	remote	service evidence	converged	2/2 replicas; image pinned
+ok	remote	service simulation	converged	2/2 replicas; image pinned
+ok	remote	service ingress	converged	2/2 replicas; image pinned
+ok	remote	ports	single-public-port	one published port (443/tcp, host mode); no internal published port
+ok	remote	tasks	running	no failed or rejected tasks
+ok	remote	running task image gateway	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image data	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image model	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image strategy	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image backtest	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image evidence	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image simulation	equals	10.10.0.2:5000/quantrule/app:lab@sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ok	remote	running task image ingress	equals	traefik@sha256:8301d6f60957a422f98918aacf2b01482abde3e74ead3719aabdb7c64045fe28
+ok	remote	health	limited	service ps exposes task state, not container health; /health rows and the 180 s update monitor cover it
+ok	ingress	service mounts	mounted	4 objects at the documented config and cert targets
+ok	ingress	vip/firewall	limited	VIP ownership and firewall exposure are lab-only; deploy/v3/test.sh --confirm checks them
+ok	overlay	network quantrule	overlay	overlay; attachable; encrypted
+ok	overlay	dns-route	limited	no read-only DNS or route probe; the ingress /ready row and the ha tier cover service discovery
+ha: digest gateway sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: digest data sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: digest model sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: digest strategy sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: digest backtest sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: digest evidence sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: digest simulation sha256:a3f51d13bae94ace5dae0ad17ad171954f70cdb5bb81e825518dc3bc088da0e3
+ha: observability: status Simulated HA
+ha: chaos: HA-18..HA-23 and the F-row live mappings; --chaos requires --confirm
+ha: chaos: skipped (--skip-chaos); every chaos row Unverified
+ha: dr: plan only; pass --dr --confirm to run the in-place drill; DR row Unverified
+ha: summary: Simulated HA; worker/manager/ingress; database Simulated HA; queue Simulated HA; object_store Simulated HA; observability Simulated HA; chaos Unverified (HA-18..HA-21; HA-22/HA-23 Unverified); dr Unverified
+ha: all-service image digest: Measured
+ha: end-to-end canonical digest: Measured; Real HA is a permanent non-goal
+exit=0

@@ -85,6 +85,14 @@ fn the_plan_is_docker_free_and_names_the_boot_order() {
 }
 
 #[test]
+fn object_bootstrap_creates_the_user_before_attaching_the_policy() {
+    let text = std::fs::read_to_string(repo("tools/stateful.sh")).expect("stateful script");
+    let user = text.find("admin user add").expect("user add");
+    let attach = text.find("admin policy attach").expect("policy attach");
+    assert!(user < attach, "policy attach precedes user add");
+}
+
+#[test]
 fn the_copy_selector_keeps_broker_material_on_brokers() {
     let manifest =
         repo("crates/quantrule-deploy/tests/fixtures/render-v3/expected/stateful-manifest.json");

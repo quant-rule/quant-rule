@@ -452,6 +452,33 @@ wait_service_running() {
   return 1
 }
 
+# Docker 27 can leave a Swarm service at 0/N after a node drain: the tasks
+# shut down and no replacement is scheduled even though the service still
+# desires replicas. This is a lab-only recovery for that engine behavior; it is
+# recorded in the evidence and is not part of the product's HA claim.
+recover_stalled_services() {
+  local phase=$1 attempt name replicas running desired stalled
+  for attempt in 1 2 3 4 5 6; do
+    stalled=0
+    while read -r name replicas; do
+      [ -n "$name" ] || continue
+      running=${replicas%%/*}
+      desired=${replicas##*/}
+      case "$running$desired" in
+        *[!0-9]*) continue ;;
+      esac
+      if [ "$desired" -gt 0 ] && [ "$running" -eq 0 ]; then
+        say "recovery: $name is 0/$desired after $phase; forcing a service update"
+        "$docker_bin" service update --force --detach "$name" >/dev/null 2>&1 || true
+        stalled=1
+      fi
+    done < <("$docker_bin" stack services "$stack" --format '{{.Name}} {{.Replicas}}' 2>/dev/null | sed 's/ (.*//')
+    [ "$stalled" -eq 0 ] && return 0
+    sleep 5
+  done
+  unverified "$phase: a service remained at 0 replicas after forced recovery"
+}
+
 targeted_check() {
   local phase=$1 expected_reference expected_image actual ports body path
   expected_reference=$(jq -r '.image.reference' "$descriptor")
@@ -614,8 +641,12 @@ negative_closed_http() {
 }
 
 negative_closed_tcp() {
-  local label=$1 host=$2 port=$3
-  if nc -z -w 5 "$host" "$port" >/dev/null 2>&1; then
+  local label=$1 host=$2 port=$3 source=${4:-}
+  if [ -n "$source" ]; then
+    if remote "$source" "nc -z -w 5 $host $port" >/dev/null 2>&1; then
+      unverified "$label is reachable from outside"
+    fi
+  elif nc -z -w 5 "$host" "$port" >/dev/null 2>&1; then
     unverified "$label is reachable from outside"
   fi
   say "negative control: $label closed"
@@ -628,9 +659,13 @@ negative_controls() {
     address=$(public_address "$host")
     [ -n "$address" ] \
       || unverified "ingress host $host has no public_address; the direct-edge control cannot run"
-    negative_closed_tcp "direct edge public $host:443" "$address" 443
+    source=""
+    if [ "$host" = "$(hostname)" ]; then
+      source=$(printf '%s\n' "$ingress_hosts" | grep -vx "$host" | head -n 1)
+    fi
+    negative_closed_tcp "direct edge public $host:443" "$address" 443 "$source"
     for port in 8404 5432 8080 9000 5671 15692 15672; do
-      negative_closed_tcp "direct edge public $host:$port" "$address" "$port"
+      negative_closed_tcp "direct edge public $host:$port" "$address" "$port" "$source"
     done
   done
   nc -z -w 5 "$vip" 443 >/dev/null 2>&1 \
@@ -662,6 +697,9 @@ ingress_loss() {
     : > "${probe_stop:-/dev/null}"
     if [ -n "${probe_pid:-}" ]; then
       wait "$probe_pid" 2>/dev/null || true
+    fi
+    if [ -n "${probe_log:-}" ] && [ -f "$probe_log" ]; then
+      cp "$probe_log" /tmp/quantrule-ingress-probe.log 2>/dev/null || true
     fi
     if [ -n "${probe_dir:-}" ]; then
       rm -rf "$probe_dir"
@@ -699,6 +737,9 @@ ingress_loss() {
   failures=$(awk '$2 == "000" { n++ } END { print n + 0 }' "$probe_log")
   server_errors=$(awk '$2 ~ /^5/ { n++ } END { print n + 0 }' "$probe_log")
   unexpected=$(awk '$2 != "000" && $2 != "200" { n++ } END { print n + 0 }' "$probe_log")
+  if [ "$server_errors" -ne 0 ]; then
+    awk '$2 ~ /^5/ { print "ingress probe 5xx: tick " $1 " code " $2 }' "$probe_log" >&2
+  fi
   [ "$server_errors" -eq 0 ] \
     || unverified "the move produced $server_errors HTTP 5xx response(s)"
   [ "$unexpected" -eq 0 ] \
@@ -781,6 +822,7 @@ preflight() {
       || unverified "cannot inspect node $id"
     node_addr[$id]=$("$docker_bin" node inspect --format '{{.Status.Addr}}' "$id") \
       || unverified "cannot inspect node $id"
+    node_manager_addr[$id]=$("$docker_bin" node inspect --format '{{with .ManagerStatus}}{{.Addr}}{{end}}' "$id" 2>/dev/null || true)
     node_role[$id]=$("$docker_bin" node inspect --format '{{.Spec.Role}}' "$id") \
       || unverified "cannot inspect node $id"
   done
@@ -830,12 +872,29 @@ preflight() {
       break
     done
   fi
+  if [ -z "$worker_id" ]; then
+    for host in $(jq -r '.hosts | keys[]' "$descriptor"); do
+      id=""
+      for candidate in $node_ids; do
+        if [ "${node_host[$candidate]}" = "$host" ]; then
+          id=$candidate
+          break
+        fi
+      done
+      [ -n "$id" ] || continue
+      [ "$id" = "$local_id" ] && continue
+      [ "$id" = "$manager_id" ] && continue
+      worker_id=$id
+      break
+    done
+  fi
   [ -n "$worker_id" ] || unverified "no worker-capacity node distinct from the local manager"
   [ -n "$manager_id" ] || unverified "no second manager to stop; three managers are required"
   [ "$worker_id" != "$manager_id" ] || unverified "worker and manager targets are the same host"
   worker_host=${node_host[$worker_id]}
   manager_host=${node_host[$manager_id]}
-  manager_addr=${node_addr[$manager_id]}
+  manager_addr=${node_manager_addr[$manager_id]%%:*}
+  [ -n "$manager_addr" ] || manager_addr=${node_addr[$manager_id]}
   $ssh_bin "$manager_addr" true >/dev/null 2>&1 \
     || unverified "cannot SSH to manager $manager_host ($manager_addr); set QR_SWARM_SSH"
   stateful_hosts=$(jq -r '
@@ -853,7 +912,7 @@ preflight() {
   say "loss targets: worker-capacity $worker_host, manager $manager_host"
 }
 
-declare -A node_host=() node_addr=() node_role=()
+declare -A node_host=() node_addr=() node_role=() node_manager_addr=()
 node_ids=""
 local_id=""
 profile=""
@@ -913,12 +972,14 @@ say "loss: drain worker-capacity node $worker_host ($worker_id)"
 "$docker_bin" node update --availability drain "$worker_id" >/dev/null
 sleep 5
 manager_quorum
+recover_stalled_services "worker drain"
 targeted_check "after worker drain"
 stateful_check_all
 stateful_no_move
 verify_run "after worker drain"
 say "restore: activate $worker_host"
 "$docker_bin" node update --availability active "$worker_id" >/dev/null
+recover_stalled_services "worker restore"
 wait_converged
 targeted_check "after worker restore"
 
@@ -939,6 +1000,7 @@ $ssh_bin "$manager_addr" "$start_cmd" \
   || unverified "cannot start the manager on $manager_host"
 wait_ready "$manager_host"
 manager_quorum
+recover_stalled_services "manager restore"
 if [ "$skip_observability" -eq 0 ]; then
   obs_manager_restore
 fi

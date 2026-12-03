@@ -395,7 +395,7 @@ fn the_render_matches_its_checked_in_golden_files() {
         std::fs::read_to_string(out.join("pgbackrest-infra-1.conf")).expect("pgbackrest config");
     for expected in [
         "[quantrule]",
-        "pg1-path=/var/lib/postgresql/data",
+        "pg1-path=/var/lib/postgresql/data/pgdata",
         "pg1-port=5432",
         "pg1-socket-path=/run/postgresql",
         "repo1-retention-full=30",

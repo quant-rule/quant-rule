@@ -1,0 +1,44 @@
+{
+  "evidence": "Simulated HA",
+  "profile": "lab-single-host",
+  "recorded_at": "2026-12-03T13:28:56Z",
+  "topology": {
+    "primary_before": "patroni-lab-1",
+    "primary_after": "patroni-lab-2",
+    "sync_before": "patroni-lab-2",
+    "sync_after": "patroni-lab-3",
+    "etcd_leader": "https://etcd-lab-2:2379"
+  },
+  "failover": {
+    "method": "docker pause of the primary Patroni container with the watchdog off",
+    "rto_seconds": 32
+  },
+  "markers": {
+    "baseline": "1",
+    "after": "1",
+    "total": "2"
+  },
+  "wal": {
+    "lsn_before": "1/6B000218",
+    "lsn_after": "1/6B02D120"
+  },
+  "digests": {
+    "before": "sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45",
+    "after_failover": "sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45",
+    "after_restore": "sha256:ab819eac436d0bbebf12088ae40bcea479517bc45359838d723978ef64925a45"
+  },
+  "rejoin": "pg_rewind",
+  "haproxy_control": {
+    "paused": "quantrule-haproxy-lab-1",
+    "survivor": "quantrule-haproxy-lab-2",
+    "path": "postgres hostname via PGHOSTADDR=10.0.1.177 (sslmode=verify-full)",
+    "tls": "sslmode=verify-full",
+    "lab_check": true,
+    "app_path": "postgres alias, sslmode=verify-full",
+    "result": "paused quantrule-haproxy-lab-1; quantrule-haproxy-lab-2 answered over TLS"
+  },
+  "claims": {
+    "rpo": "RPO 0 for acknowledged commits; no disk, power, or AZ claim",
+    "rto": "RTO is measured, not the 15-minute SLO"
+  }
+}

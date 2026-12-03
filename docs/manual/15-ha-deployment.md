@@ -38,6 +38,18 @@ exception, with `Simulated HA` evidence. The template uses `10.10.0.11..13`, VIP
 `/etc/hosts`, the private CA, the operator certificate, and the firewall are
 preconditions. Cert mode is current; `acme` is refused.
 
+When three VMs are not available, `deploy/v3/lab/dind.sh --up` starts the same
+three-node topology as privileged Docker-in-Docker containers on one host. It
+is a reproducibility path, not the supported multi-host topology: the maximum
+claim is still `Simulated HA`, and host power loss remains `Unverified`. The
+script has Docker-free `--plan`, plus `--images`, `--pki`, `--descriptor`,
+`--measure`, `--reset`, `--status`, and `--down`; run `--help` for the current
+list. The node containers are reachable through `target/v1.8.1-lab/ssh/config`.
+Because the disposable nodes have no external firewall, `--up` drops direct
+edge 443 in the raw table on the two edge addresses; the VIP is a separate
+address and keeps answering. This is a lab-only precondition, not a product
+firewall.
+
 ## Steps
 
 | # | Where | Action | Expect |

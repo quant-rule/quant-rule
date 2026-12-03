@@ -336,18 +336,8 @@ services:
         type: "bind"
       -
         read_only: true
-        source: "/etc/quantrule/rabbitmq/rabbitmq.conf"
-        target: "/etc/rabbitmq/rabbitmq.conf"
-        type: "bind"
-      -
-        read_only: true
-        source: "/etc/quantrule/rabbitmq/enabled_plugins"
-        target: "/etc/rabbitmq/enabled_plugins"
-        type: "bind"
-      -
-        read_only: true
-        source: "/etc/quantrule/rabbitmq/erlang.cookie"
-        target: "/etc/quantrule/rabbitmq/erlang.cookie"
+        source: "/etc/quantrule/rabbitmq"
+        target: "/etc/quantrule/rabbitmq"
         type: "bind"
       -
         read_only: true

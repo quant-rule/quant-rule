@@ -146,7 +146,9 @@ copy_one() {
   mode=$4
   [ -f "$source" ] || die "missing $source"
   directory=$(dirname "$target")
-  remote="umask 077; mkdir -p $directory; cat > $target; chmod $mode $target"
+  # A failed first start can leave a directory where a file belongs because
+  # Docker creates a missing bind source as a directory. Replace it.
+  remote="umask 077; mkdir -p $directory; if [ -d $target ]; then rmdir $target; fi; cat > $target; chmod $mode $target"
   # shellcheck disable=SC2086
   $ssh_bin "$host" "$sudo_bin sh -c '$remote'" < "$source" || \
     die "cannot copy $source to $host:$target"

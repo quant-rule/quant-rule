@@ -25,8 +25,8 @@ use super::minio::{
 };
 use super::observability::{HealthcheckSpec, UnitSpec, VolumeSpec};
 use super::queue::{
-    RABBITMQ_CONFIG_TARGET, RABBITMQ_COOKIE_TARGET, RABBITMQ_DATA_PKI, RABBITMQ_DATA_TARGET,
-    RABBITMQ_DEFINITIONS_TARGET, RABBITMQ_PKI_TARGET, RABBITMQ_PLUGINS_TARGET,
+    RABBITMQ_COOKIE_TARGET, RABBITMQ_DATA_PKI, RABBITMQ_DATA_TARGET, RABBITMQ_DEFINITIONS_TARGET,
+    RABBITMQ_PKI_TARGET,
 };
 use super::stateful::{ETCD_CONFIG_TARGET, HAPROXY_CONFIG_TARGET, PATRONI_CONFIG_TARGET};
 use super::yaml::Yaml;
@@ -395,21 +395,7 @@ fn host_units(descriptor: &Descriptor) -> BTreeMap<String, Vec<Unit>> {
                     "/etc/rabbitmq/conf.d",
                     true,
                 ),
-                volume(
-                    "/etc/quantrule/rabbitmq/rabbitmq.conf",
-                    RABBITMQ_CONFIG_TARGET,
-                    true,
-                ),
-                volume(
-                    "/etc/quantrule/rabbitmq/enabled_plugins",
-                    RABBITMQ_PLUGINS_TARGET,
-                    true,
-                ),
-                volume(
-                    "/etc/quantrule/rabbitmq/erlang.cookie",
-                    RABBITMQ_COOKIE_TARGET,
-                    true,
-                ),
+                volume("/etc/quantrule/rabbitmq", "/etc/quantrule/rabbitmq", true),
                 volume("/etc/quantrule/pki/rabbitmq", RABBITMQ_PKI_TARGET, true),
             ],
             vec![format!("rabbitmq-{host}")],

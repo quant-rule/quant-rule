@@ -1,0 +1,8 @@
+{
+  "schema": "quantrule.dind-measure/v1",
+  "recorded_at": "2026-12-03T043300Z",
+  "host_mem_mb": 5728,
+  "host_mem_available_mb": 1520,
+  "host_cpus": 8,
+  "nodes": [{"name":"qr-lab-1","status":"running","mem_usage":"1019MiB / 5.594GiB"},{"name":"qr-lab-2","status":"running","mem_usage":"594.1MiB / 5.594GiB"},{"name":"qr-lab-3","status":"running","mem_usage":"461.2MiB / 5.594GiB"}]
+}

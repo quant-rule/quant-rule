@@ -139,7 +139,7 @@ pub fn config(descriptor: &Descriptor, host: &str) -> Result<String, Error> {
     global.insert("start-fast", "y".to_owned());
 
     let mut stanza: BTreeMap<&str, String> = BTreeMap::new();
-    stanza.insert("pg1-path", "/var/lib/postgresql/data".to_owned());
+    stanza.insert("pg1-path", "/var/lib/postgresql/data/pgdata".to_owned());
     stanza.insert("pg1-port", "5432".to_owned());
     stanza.insert("pg1-socket-path", "/run/postgresql".to_owned());
 

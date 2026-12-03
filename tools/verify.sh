@@ -235,6 +235,17 @@ if [ -n "$cacert" ]; then
   export QUANTRULE_CA_CERT="$cacert"
 fi
 
+# The shell reads the bearer token itself, but the config upload is raw curl.
+# Read the same token for curl and never print it.
+token="${QUANTRULE_TOKEN:-}"
+if [ -z "$token" ] && [ -n "${QUANTRULE_TOKEN_FILE:-}" ]; then
+  [ -r "$QUANTRULE_TOKEN_FILE" ] || fail "QUANTRULE_TOKEN_FILE is not readable"
+  token=$(cat "$QUANTRULE_TOKEN_FILE")
+fi
+if [ -n "$token" ]; then
+  curl_args+=(-H "Authorization: Bearer $token")
+fi
+
 if [ -n "${QUANTRULE_SHELL:-}" ]; then
   shell="$QUANTRULE_SHELL"
 else

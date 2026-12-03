@@ -3,6 +3,13 @@ http:
     request-body:
       buffering:
         maxRequestBodyBytes: 536870912
+    retry:
+      retry:
+        attempts: 3
+        initialInterval: "100ms"
+        status:
+          -
+            "500-599"
     security-headers:
       headers:
         contentTypeNosniff: true
@@ -22,6 +29,8 @@ http:
           "security-headers"
         -
           "request-body"
+        -
+          "retry"
       rule: "Host(`quantrule.dev`)"
       service: "gateway"
       tls: {}

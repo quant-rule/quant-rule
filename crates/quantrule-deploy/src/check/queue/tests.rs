@@ -226,13 +226,18 @@ fn a_missing_peer_and_shutdown_sessions_are_failed_rows() {
     let text = std::fs::read_to_string(&path).expect("haproxy");
     let mutated = text
         .replace(
-            "  server rabbitmq-infra-2 rabbitmq-infra-2:5671 check\n",
+            "  server rabbitmq-infra-2 rabbitmq-infra-2:5671 check resolvers docker \
+             init-addr last,libc,none\n",
             "",
         )
         .replace(
-            "  server rabbitmq-infra-3 rabbitmq-infra-3:5671 check\n  on-marked-down shutdown-sessions\n\nfrontend minio",
-            "  server rabbitmq-infra-3 rabbitmq-infra-3:5671 check\n\nfrontend minio",
+            "  server rabbitmq-infra-3 rabbitmq-infra-3:5671 check resolvers docker \
+             init-addr last,libc,none\n  default-server on-marked-down \
+             shutdown-sessions\n\nfrontend minio",
+            "  server rabbitmq-infra-3 rabbitmq-infra-3:5671 check resolvers docker \
+             init-addr last,libc,none\n\nfrontend minio",
         );
+    let mutated = mutated.replace("  default-server on-marked-down shutdown-sessions\n", "");
     std::fs::write(&path, mutated).expect("mutate");
     let rows = rows(&descriptor, Some(&directory), &FakeCertificates::valid());
     let failures = failures(&rows);

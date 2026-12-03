@@ -414,11 +414,11 @@ services:
             "node.labels.quantrule.profile == lab-single-host"
           -
             "node.labels.quantrule.deploy == quantrule-lab"
-        max_replicas_per_node: 2
+        max_replicas_per_node: 3
         preferences:
           -
             spread: "node.labels.quantrule.domain"
-      replicas: 2
+      replicas: 3
       restart_policy:
         condition: "on-failure"
         delay: "5s"

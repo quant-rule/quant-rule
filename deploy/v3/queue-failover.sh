@@ -120,11 +120,24 @@ q_probe_environment() {
     || q_fail "the queue_url file $q_url_file is not readable; set QR_QUEUE_URL_FILE"
   [ -n "$cacert" ] && [ -r "$cacert" ] \
     || q_fail "the queue CA bundle is not readable; set QR_SWARM_CACERT"
+  q_overlay=$(jq -r '.network.overlay' "$descriptor") \
+    || q_fail "cannot read the overlay name"
+  q_probe_image=$(jq -r '.image.reference + "@" + .image.digest' "$descriptor") \
+    || q_fail "cannot read the app image pin"
+  [ -n "$q_overlay" ] && [ -n "$q_probe_image" ] \
+    || q_fail "the descriptor names no overlay or app image"
 }
 
 q_probe() {
   local action=$1 payload=${2:-}
-  "$q_probe_bin" "$action" "$q_probe_queue" "$payload" "$q_url_file" "$cacert"
+  # The probe runs on the overlay so `rabbitmq` resolves to the HAProxy alias;
+  # the node host cannot resolve an overlay alias or route to its address.
+  "$docker_bin" run --rm --network "$q_overlay" \
+    --entrypoint /probe \
+    -v "$q_probe_bin:/probe:ro" \
+    -v "$q_url_file:/queue_url:ro" \
+    -v "$cacert:/ca.crt:ro" \
+    "$q_probe_image" "$action" "$q_probe_queue" "$payload" /queue_url /ca.crt
 }
 
 q_probe_retry() {
@@ -213,10 +226,12 @@ queue_preflight() {
     || q_fail "HAProxy on $haproxy has no rabbitmq frontend"
   printf '%s\n' "$haproxy_config" | grep -Fq "bind *:5671" \
     || q_fail "HAProxy on $haproxy does not bind 5671"
-  remote "$haproxy" "$docker_bin run --rm --network $(jq -r '.network.overlay' "$descriptor") \
-    --entrypoint sh $(jq -r '.image.reference + "@" + .image.digest' "$descriptor") \
-    -c 'curl -sS --connect-timeout 5 telnet://rabbitmq:5671 </dev/null'" \
-    >/dev/null 2>&1 || q_fail "the HAProxy rabbitmq:5671 front door does not answer"
+  # The runtime image has no curl/wget/nc and the node host cannot route to
+  # the overlay address. The pinned RabbitMQ image has bash, so probe the
+  # HAProxy alias from a broker container on the overlay.
+  remote "$q_first_broker" "$docker_bin exec $(q_container "$q_first_broker") \
+    bash -c 'exec 3<>/dev/tcp/rabbitmq/5671'" >/dev/null 2>&1 \
+    || q_fail "the HAProxy rabbitmq:5671 front door does not answer"
   q_probe_environment
   q_leader=$(q_quorum_status "$q_first_broker" "runs.backtest.g$q_generation" \
     | q_quorum_leader)

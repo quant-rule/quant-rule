@@ -150,7 +150,7 @@ fn v3_render_all_writes_the_stack_infra_jobs_and_manifest() {
             (out.join("stateful-manifest.json"), 0o644),
             (out.join("quantrule_traefik.yml"), 0o644),
             (out.join("traefik-dynamic.yml"), 0o644),
-            (out.join("keepalived-edge-1.conf"), 0o644),
+            (out.join("keepalived-edge-1.conf"), 0o600),
             (out.join("bootstrap.sh"), 0o700),
             (out.join("jobs/migrate.sh"), 0o700),
             (out.join("render.json"), 0o644),

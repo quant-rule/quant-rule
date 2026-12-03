@@ -13,7 +13,7 @@ use crate::descriptor::v3::Descriptor;
 use crate::error::Error;
 
 use super::yaml::Yaml;
-use super::{stack_name, write_public};
+use super::{stack_name, write_private, write_public};
 
 /// The external config that carries the checked-in static Traefik file.
 pub(crate) const TRAEFIK_CONFIG: &str = "quantrule_traefik";
@@ -59,7 +59,7 @@ pub(super) fn render_infra(
 ) -> Result<(), Error> {
     for (index, host) in descriptor.ingress.hosts.iter().enumerate() {
         let path = out.join(format!("keepalived-{host}.conf"));
-        write_public(&path, keepalived_conf(descriptor, host, index)?.as_bytes())?;
+        write_private(&path, keepalived_conf(descriptor, host, index)?.as_bytes())?;
         written.push(path);
     }
     Ok(())
@@ -83,6 +83,16 @@ pub(crate) fn dynamic_yaml(descriptor: &Descriptor) -> String {
         "buffering",
         Yaml::map().with("maxRequestBodyBytes", Yaml::number(536_870_912_u64)),
     );
+    // A forced drain can leave the Swarm service VIP pointing at a stopping
+    // gateway task for one request. Retry the request so a transient 5xx does
+    // not reach the client; the second gateway replica answers it.
+    let retry = Yaml::map().with(
+        "retry",
+        Yaml::map()
+            .with("attempts", Yaml::number(3_u64))
+            .with("initialInterval", Yaml::string("100ms"))
+            .with("status", Yaml::list([Yaml::string("500-599")])),
+    );
     let router = Yaml::map()
         .with("entryPoints", Yaml::list([Yaml::string("websecure")]))
         .with(
@@ -90,6 +100,7 @@ pub(crate) fn dynamic_yaml(descriptor: &Descriptor) -> String {
             Yaml::list([
                 Yaml::string("security-headers"),
                 Yaml::string("request-body"),
+                Yaml::string("retry"),
             ]),
         )
         .with(
@@ -110,6 +121,7 @@ pub(crate) fn dynamic_yaml(descriptor: &Descriptor) -> String {
             "middlewares",
             Yaml::map()
                 .with("request-body", body)
+                .with("retry", retry)
                 .with("security-headers", Yaml::map().with("headers", headers)),
         )
         .with("routers", Yaml::map().with("gateway", router))
@@ -279,6 +291,10 @@ mod tests {
             "http://quantrule-ha_gateway:8080",
             "security-headers",
             "request-body",
+            "retry",
+            "    retry:\n      retry:\n        attempts: 3",
+            "initialInterval: \"100ms\"",
+            "status:\n          -\n            \"500-599\"",
             "minVersion: \"VersionTLS12\"",
             "certFile: \"/etc/traefik/certs/ingress.crt\"",
             "keyFile: \"/etc/traefik/certs/ingress.key\"",

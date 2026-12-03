@@ -180,8 +180,28 @@
       ]
     },
     {
+      "source": "keepalived-edge-1.conf",
+      "target": "/etc/quantrule/keepalived.conf",
+      "mode": "600",
+      "owner": "root",
+      "scope": "config",
+      "hosts": [
+        "edge-1"
+      ]
+    },
+    {
+      "source": "keepalived-edge-2.conf",
+      "target": "/etc/quantrule/keepalived.conf",
+      "mode": "600",
+      "owner": "root",
+      "scope": "config",
+      "hosts": [
+        "edge-2"
+      ]
+    },
+    {
       "source": "rabbitmq-infra-1.conf",
-      "target": "/etc/rabbitmq/rabbitmq.conf",
+      "target": "/etc/quantrule/rabbitmq/rabbitmq.conf",
       "mode": "600",
       "owner": "root",
       "scope": "config",
@@ -191,7 +211,7 @@
     },
     {
       "source": "rabbitmq-infra-2.conf",
-      "target": "/etc/rabbitmq/rabbitmq.conf",
+      "target": "/etc/quantrule/rabbitmq/rabbitmq.conf",
       "mode": "600",
       "owner": "root",
       "scope": "config",
@@ -201,7 +221,7 @@
     },
     {
       "source": "rabbitmq-infra-3.conf",
-      "target": "/etc/rabbitmq/rabbitmq.conf",
+      "target": "/etc/quantrule/rabbitmq/rabbitmq.conf",
       "mode": "600",
       "owner": "root",
       "scope": "config",
@@ -211,7 +231,7 @@
     },
     {
       "source": "rabbitmq-enabled_plugins",
-      "target": "/etc/rabbitmq/enabled_plugins",
+      "target": "/etc/quantrule/rabbitmq/enabled_plugins",
       "mode": "600",
       "owner": "root",
       "scope": "config",
