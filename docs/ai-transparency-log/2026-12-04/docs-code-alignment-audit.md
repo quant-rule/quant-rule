@@ -68,12 +68,28 @@ implementer applied the changes:
   names v1.8.0 as current and the run contract as the current research contract;
   `docs/analytics/` remains history.
 
-The records and fixes are committed on five branches: `15e0951e` (audit, plan,
-AI log), `e0970087` (W1), `f12c193b` (W2), `1d698d9b` (W3), and `a765f99f`
-(W4). The branches are pushed and the PRs are open: #1429 (records), #1431
-(W1), #1432 (W2), #1430 (W3), and #1433 (W4). No PR is merged. The ten findings
-are `In progress`, not `Fixed` or `Verified`. V02 (the Windows live run) is
-`Blocked`; V10 and V13 are `Pass`; V12, V14, and V15 remain `Pending`.
+The records and fixes were committed on five branches and merged as #1429
+(records), #1431 (W1), #1432 (W2), #1430 (W3), and #1433 (W4). The merged tree
+at `1d227d0d` passed `tools/gate.sh` with `gate passed: full` and
+`governance check ok`. Nine findings are `Verified`; `AUD-01` remains
+`In progress` because V02 (the Windows live run) is `Blocked`. V14 (cleanup) and
+V15 (merged-tree gate) are `Pass`; V12 is `Blocked` only by `AUD-01`.
+
+## Post-merge verification and cleanup
+
+- The merged-tree gate passed on `main` at `1d227d0d`; `qr-governance check --all`
+  printed `governance check ok`; `contract check` printed `contract ok: 82
+  commands, 107 views, 37 errors`.
+- The sequential Improvement Verifier pass checked the merged diff, the shell
+  regression test, the gate, the board, and the absence of unrelated changes.
+  It disclosed that it is not an independent model judgment. Nine findings are
+  `Verified`.
+- `AUD-01` remains `In progress`: the doc fix is merged, but the Windows/WSL
+  live run has no host in this session, so V02 is `Blocked`.
+- Cleanup: `qr-governance worktree check` passed for the four fix worktrees and
+  the audit worktree after removing a test-generated
+  `crates/quantrule-app/target/` from W3. The five worktrees were removed; local
+  and remote task branches were deleted; the board issues and PRs remain `Done`.
 
 ## Verification and evidence
 
@@ -96,6 +112,8 @@ Commands actually run and the observed results:
 | W2 governance and contract | `qr-governance check --all --root <W2>`; `contract generate --write`; `contract check` | `governance check ok`; `contract ok: 82 commands, 107 views, 37 errors` |
 | W3 governance and help test | `qr-governance check --all --root <W3>`; `cargo test -p quantrule-shell the_help_names_the_token_file_and_private_ca`; `cargo fmt --all -- --check` | `governance check ok`; 1 test passed; fmt clean; baseline had 0 occurrences of both variables |
 | W4 governance | `qr-governance check --all --root <W4>` | `governance check ok` |
+| Merged-tree gate | `tools/gate.sh` on `main` at `1d227d0d` | `gate passed: full`; `governance check ok` |
+| Worktree cleanup | `qr-governance worktree check` for the five worktrees; `git worktree list`; `git branch -a` | all clean; only `main` remains; local and remote task branches deleted |
 | Shell dependency check | `quantrule-shell` depends on `quantrule-api` plus `serde_json` and `ureq`, no engine |
 | `apps/web/package.json` | Svelte `^5.19.0`, Bun scripts, Vite |
 | `data/partitions.json` | matches the AGENTS partition table; 2023 excluded |
@@ -130,14 +148,14 @@ a dated exception.
   document (it stores no token or URL), so the finding is recorded as a Minor
   documentation defect, not a secret-exposure defect.
 - **Not executed:** Windows, the browser suite, the composed and HA tiers, and
-  the model/strategy research contracts. The full gate on the W3 branch was
-  started; its result is recorded in the plan. The Windows finding is proven from
-  the `pki-init` and Compose dependency paths, which is why its verification step
-  is a clean-host procedure rather than an observed run.
-- **Committed and opened as PRs, not merged:** all ten findings are `In
-  progress`; the four fix worktrees are committed and their PRs are open. No
-  PR is merged, so no finding is `Fixed` or `Verified`. The plan remains
-  `In Progress`.
+  the model/strategy research contracts. The W3 full gate and the merged-tree
+  gate passed; the Windows finding is proven from the `pki-init` and Compose
+  dependency paths, which is why its verification step is a clean-host
+  procedure rather than an observed run.
+- **Merged and verified, one blocked:** the five PRs merged; nine findings are
+  `Verified`; `AUD-01` remains `In progress` because the Windows live run is
+  `Blocked`. The plan is `In Review`; the human remains the final acceptance
+  authority for the blocked row.
 
 ## Limitations
 
@@ -145,14 +163,17 @@ The pass is not an independent human review and is not exhaustive. It focused
 on the living documentation and the machine-enumerable code surfaces in the
 scope above. It did not re-derive every model formula, research result, or
 browser interaction. The governance, contract, command, manual, and client
-checks that cover those surfaces passed on the baseline. The plan is
-`In Progress`; V02 is `Blocked` and V10, V12, V13, V14, and V15 are `Pending`.
-No fix is merged or verified.
+checks that cover those surfaces passed on the baseline. The plan is `In
+Review`; V02 and V12 are `Blocked` by the Windows live run, and the other rows
+are `Pass`. Nine findings are `Verified`; `AUD-01` remains `In progress`. No
+independent human review has accepted the blocked row.
 
 ## Links
 
 - Audit: [`docs/audits/2026-12-04/docs-code-alignment-audit.md`](../../audits/2026-12-04/docs-code-alignment-audit.md)
 - Approved plan: [`docs/execution-plans/2026-12-04/docs-code-alignment-audit.md`](../../execution-plans/2026-12-04/docs-code-alignment-audit.md)
 - Fix issues: [#1426](https://github.com/quant-rule/quant-rule/issues/1426) (W1), [#1425](https://github.com/quant-rule/quant-rule/issues/1425) (W2), [#1427](https://github.com/quant-rule/quant-rule/issues/1427) (W3), [#1428](https://github.com/quant-rule/quant-rule/issues/1428) (W4)
+- Pull requests: [#1429](https://github.com/quant-rule/quant-rule/pull/1429) (records), [#1431](https://github.com/quant-rule/quant-rule/pull/1431) (W1), [#1432](https://github.com/quant-rule/quant-rule/pull/1432) (W2), [#1430](https://github.com/quant-rule/quant-rule/pull/1430) (W3), [#1433](https://github.com/quant-rule/quant-rule/pull/1433) (W4)
+- Merged tree: `1d227d0d`; `tools/gate.sh` printed `gate passed: full`
 - Audit Workflow: [`docs/workflows/audit-workflow.md`](../../workflows/audit-workflow.md)
 - Baseline release: [`docs/releases/2026-12-02/v1.8.0.md`](../../releases/2026-12-02/v1.8.0.md)
