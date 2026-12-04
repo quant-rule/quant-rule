@@ -31,7 +31,7 @@ The deployment splits the system into two planes. The **data plane** is synchron
 
 - **THE RESEARCH PLANE.** `simulation` is a third plane: synchronous, interactive, and hindsight by design. It reads a recorded bundle and never computes a model; it never writes a run artifact; no strategy, execution, or portfolio code may read it; it has no `run_id`, no canonical digest, and no queue message. A simulation run records an inputs digest and no output digest, because human marks are judgment, not computation.
 
-- **BROWSER and SHELL — the clients.** The browser client is a Svelte single-page application served by the gateway. The command shell is an HTTP client with no engine dependency. Both own presentation only. The command set remains the stable agent interface. Windows and Linux are the supported browser and CLI platforms; macOS is unsupported in the next release. A capability that one client cannot reach is a parity gap, not a completed feature.
+- **BROWSER and SHELL — the clients.** The browser client is a Svelte single-page application served by the gateway. The command shell is an HTTP client with no engine dependency. Both own presentation only. The command set remains the stable agent interface. Windows and Linux are the supported browser and CLI platforms; macOS is unsupported. A capability that one client cannot reach is a parity gap, not a completed feature.
 
 Invariants that the pipeline depends on:
 
@@ -69,7 +69,7 @@ The Rust workspace holds one crate per pipeline stage, a shared application serv
 
 The analytics research engine was retired in P3. Historical research output contracts remain under `docs/analytics/` as history; `quantrule-research` is the current research-domain crate, not the retired analytics engine.
 
-The distributed platform's implementation status (prepared as v1.0.0, released as v0.9.0) is tracked by `DIST-000` and specified in `docs/architecture/`. The current tree implements the 82-command gateway surface in `docs/architecture/command-surface.md` section 3, which the shell `help` renders from the same registry. `run submit` also accepts the optional `--model-artifact <id>` flag for a promoted run. The stage contract and the discovery gate are in the same document.
+The distributed platform was first released as v0.9.0 (prepared as v1.0.0) under `DIST-000`; the current release is v1.8.0. The current tree implements the 82-command gateway surface in `docs/architecture/command-surface.md` section 3, which the shell `help` renders from the same registry. `run submit` also accepts the optional `--model-artifact <id>` flag for a promoted run. The stage contract and the discovery gate are in the same document.
 
 The research artifact surface is implemented: `pack create`, `pack list`, `pack show`, `pack validate`, `pack freeze`, `pack retire`, `pack fetch`, `signal create`, `signal list`, `signal show`, `signal fetch`, and `run lineage`. Packs are definitions, signals are computed alpha, and neither is evidence. A deployment without the strategy service answers signal create with `503 service.unavailable`; pack and signal reads still work.
 
@@ -90,7 +90,7 @@ STRATEGY (human) > MODEL (measurement) > EXECUTION (fills) > PORTFOLIO (accounti
 
 Statistics is confined to evaluation and validation. No regression, correlation, p-value, optimization, fitted coefficient, percentile-driven entry/exit, or machine-learning model is part of the signal path. A model diagnostic may remain outside the signal path only if a boundary test proves the strategy cannot read it.
 
-The analytical model's contract — the indicator and event definitions, the numeric output fields, the progression rules, and the validation boundary — is written down in `docs/model/`; the research output contract is in `docs/analytics/`. The system architecture baseline — the product kata, architecture characteristics, and style/quantum — is in `docs/architecture/`. The implementation follows the model and research contracts; the architecture baseline records the drivers behind them.
+The analytical model's contract — the indicator and event definitions, the numeric output fields, the progression rules, and the validation boundary — is written down in `docs/model/`; the current research output contract is in `docs/workflows/run-contract.md`, and the research domain is `quantrule-research`. The system architecture baseline — the product kata, architecture characteristics, and style/quantum — is in `docs/architecture/`. The implementation follows the model and research contracts; the architecture baseline records the drivers behind them.
 
 ## 3. Coding Conventions
 

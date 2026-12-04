@@ -52,8 +52,7 @@ credential, or access to the operator's machine.
 | 4 | Or builds the CLI from source | deterministic agent access |
 
 The browser is the only GUI. The CLI is the headless agent client. Neither holds
-an engine or local data. Windows and Linux are supported; macOS is unsupported
-in the next release.
+an engine or local data. Windows and Linux are supported; macOS is unsupported.
 
 ## 5. The research loop
 
