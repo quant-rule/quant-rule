@@ -1,13 +1,13 @@
-//! The operations surface: stage retention and the last startup cleanup.
+//! The operations surface: stage retention and the last cleanup.
 //!
 //! This is operational metadata. It is not a model measurement, not an
 //! artifact, and not an evidence record. The evidence service reports what its
-//! startup cleanup did and how long a diagnostic stage is kept; the values are
+//! cleanup pass did and how long a diagnostic stage is kept; the values are
 //! shared by every profile and never enter a run or a canonical digest.
 
 use serde::{Deserialize, Serialize};
 
-/// One startup cleanup, successful or failed.
+/// One cleanup pass, successful or failed.
 ///
 /// A failed cleanup still carries the instant the pass ran and the error that
 /// stopped it, so the operations screen can show the failure rather than an
@@ -26,7 +26,7 @@ pub struct CleanupReport {
 
 /// The evidence service's operational snapshot.
 ///
-/// `last_cleanup` is `null` before the first startup cleanup and when no stage
+/// `last_cleanup` is `null` before the first cleanup and when no stage
 /// store is configured. `stage_store` distinguishes the two cases without
 /// inventing a cleanup result.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -35,7 +35,7 @@ pub struct OperationsReport {
     pub stage_retention_days: u64,
     /// Whether the service has a stage store to clean.
     pub stage_store: bool,
-    /// The last startup cleanup, or `null`.
+    /// The last cleanup, or `null`.
     pub last_cleanup: Option<CleanupReport>,
 }
 

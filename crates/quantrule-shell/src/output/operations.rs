@@ -4,7 +4,7 @@ use std::io::{self, Write};
 
 use quantrule_api::OperationsReport;
 
-/// Render the evidence service's retention and startup cleanup snapshot.
+/// Render the evidence service's retention and last cleanup snapshot.
 pub(crate) fn operations(writer: &mut dyn Write, report: &OperationsReport) -> io::Result<()> {
     writeln!(
         writer,

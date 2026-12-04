@@ -5694,7 +5694,7 @@
       "id": "operations",
       "name": "operations",
       "usage": "operations",
-      "summary": "Read the evidence service's retention and startup cleanup snapshot.",
+      "summary": "Read the evidence service's retention and last cleanup snapshot.",
       "output": "stage_retention_days, stage_store, and the last cleanup or none",
       "notes": [
         "Only diagnostic stage artifacts expire; runs and evidence do not."

@@ -44,6 +44,7 @@ The gateway is the only surface a client sees. The same routes also answer at
 | POST | `/model/compute` | `{data_version, config_id, timeframes?}` | model object with registry version, CAS key, hash, and bytes |
 | GET, POST | `/runs` | `status`, `limit`; submission | run summaries; `202`/`200` with `run_id` |
 | GET | `/runs/{id}`, `/runs/{id}/digest`, `/runs/{id}/artifacts/{*name}`, `/runs/{id}/report`, `/runs/{id}/trades`, `/runs/{id}/equity` | — | run detail; canonical digest; artifact bytes; published metrics, trades, and equity, or `available: false` with a note |
+| GET | `/runs/{id}/compare` | `baseline` query | candidate and baseline ids and statuses; availability, note, and metric rows |
 | GET | `/runs/{id}/lineage` | — | recorded references; `404 run.lineage_not_found` |
 | POST, DELETE | `/runs/{id}/archive`, `/runs/{id}`; `/research/runs/{id}/archive`, `/research/runs/{id}`; `/simulation/runs/{id}/archive`, `/simulation/runs/{id}`; `/catalog/datasets/{version}/archive`, `/catalog/datasets/{version}` | `confirm` on erase | archive one runtime record; erase after typed confirmation, returning a receipt; see [history-retention.md](history-retention.md) |
 | GET/POST | `/runs/{id}/annotations` | profile | append-only note/tag versions; the shared run row and digest are unchanged |

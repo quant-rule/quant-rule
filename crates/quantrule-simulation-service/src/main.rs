@@ -1,7 +1,7 @@
 //! The simulation service binary.
 //!
 //! It connects to Postgres and the object store, applies only the `simulation`
-//! migration ledger, and serves the eleven research endpoints. It runs no queue
+//! migration ledger, and serves the ten research routes. It runs no queue
 //! consumer and no worker loop: the research plane is synchronous and
 //! interactive.
 

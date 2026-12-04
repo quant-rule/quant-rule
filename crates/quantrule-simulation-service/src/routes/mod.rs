@@ -1,6 +1,6 @@
 //! The simulation service's HTTP surface.
 //!
-//! The eleven research endpoints live here. The service trusts the profile the
+//! The ten research routes live here. The service trusts the profile the
 //! gateway injects and owns no profile store. It has no queue, no run store, no
 //! model client, and no strategy input; `/internal/v1/*` is not served.
 //!
