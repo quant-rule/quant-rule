@@ -1,7 +1,7 @@
 # Execution Plan — Multi-User Email Accounts, Private Profiles, Agent Tokens, and Result Emails
 
 - Date: 2026-12-04 (UTC)
-- Status: In Progress
+- Status: In Review
 - Owner: Human
 - Claim type: `Behaviour Claim`
 - Workflow: Requirements & Design → Execution Plan → Security Review → Release
@@ -97,7 +97,7 @@ email change in v1, per-profile agent tokens, stage and simulation emails.
 | V-24 | Accounts | Full gate | `tools/gate.sh` | Pass | gate passed | Pass | Human | 2026-12-04 | — |
 | V-25 | Accounts | Composed tier | `tools/test_tiers.sh composed` | Pass | Pending | Pending | Human | 2026-12-04 | — |
 | V-26 | Accounts | Security review | security record | No Critical | Pending | Pending | Human | 2026-12-04 | — |
-| V-27 | Accounts | Changelog and release note | review | Present | Pending | Pending | Human | 2026-12-04 | — |
+| V-27 | Accounts | Changelog and release note | review | Present | changelog present; release note/tag pending | Pending | Human | 2026-12-04 | release is human-gated |
 
 ## Risks
 
