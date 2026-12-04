@@ -163,11 +163,13 @@ run or a baseline.
 
 Every command accepts `--profile <id>`, which sets `X-QuantRule-Profile`,
 `--token <token>`, which sets `Authorization: Bearer` and falls back to
-`QUANTRULE_TOKEN`, and `--json`, which prints the gateway JSON instead of the
-human rendering. `profile use` is the one exception: it refuses an explicit
-`--profile` because the flag is a one-off selection and the command writes the
-local default. With no profile flag, the shell uses the stored default and then
-`default`; with no token, it sends no `Authorization` header.
+`QUANTRULE_TOKEN` or `QUANTRULE_TOKEN_FILE`, and `--json`, which prints the
+gateway JSON instead of the human rendering. `profile use` is the one exception:
+it refuses an explicit `--profile` because the flag is a one-off selection and
+the command writes the local default. With no profile flag, the shell uses the
+stored default and then `default`; with no token, it sends no `Authorization`
+header. `QUANTRULE_CA_CERT` names a private CA bundle for an HTTPS gateway;
+unset keeps the default roots.
 
 ## 4. Output and identity rule
 

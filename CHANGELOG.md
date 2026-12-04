@@ -22,6 +22,10 @@ history is in Git and the pull requests.
 
 - A reproducible single-host Docker-in-Docker lab provisioner for the v3 profile: three Swarm nodes, a local registry, image push, PKI, descriptor, measurement, reset, and evidence. The lab runs three gateway replicas across the three nodes and remains `Simulated HA` at most.
 
+### Changed
+
+- The shell help and generated command reference name `QUANTRULE_TOKEN_FILE` and `QUANTRULE_CA_CERT`, state the token precedence, and call `/operations` the last cleanup. The operator docs correct the Windows quick start and the same-host client boundary.
+
 ### Fixed
 
 - Stage delete and citation insert now serialize on the stage row, so a citation that commits first protects the stage and an insert that follows a delete sees the stage is gone. The Postgres interleaving test covers both orders.
