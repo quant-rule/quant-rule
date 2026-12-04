@@ -167,7 +167,7 @@ cargo build --release -p quantrule-shell
 ```
 
 A local server uses Docker or Podman Compose on Linux, or Docker Desktop on
-Windows. macOS is unsupported in the next release. The step-by-step procedure is
+Windows. macOS is unsupported. The step-by-step procedure is
 [user manual chapter 13](docs/manual/13-client-access.md).
 
 ## The research loop
