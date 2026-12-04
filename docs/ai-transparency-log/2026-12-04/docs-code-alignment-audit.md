@@ -84,12 +84,31 @@ V15 (merged-tree gate) are `Pass`; V12 is `Blocked` only by `AUD-01`.
   regression test, the gate, the board, and the absence of unrelated changes.
   It disclosed that it is not an independent model judgment. Nine findings are
   `Verified`.
-- `AUD-01` remains `In progress`: the doc fix is merged, but the Windows/WSL
-  live run has no host in this session, so V02 is `Blocked`.
+- `AUD-01` remains `In progress`: the original doc fix is merged, and the
+  residual create-gateway step is fixed by #1435/#1436; the Linux Compose live
+  check passed, but the Windows PowerShell/WSL syntax was not executed.
 - Cleanup: `qr-governance worktree check` passed for the four fix worktrees and
   the audit worktree after removing a test-generated
   `crates/quantrule-app/target/` from W3. The five worktrees were removed; local
   and remote task branches were deleted; the board issues and PRs remain `Done`.
+
+## Residual live check
+
+The human requested a live check. This host is Linux Docker 29.10/Compose 5.8,
+with no WSL or PowerShell. The exact corrected Windows sequence was run with
+fresh secrets/PKI and isolated volumes. It failed at the image-id step:
+`docker compose images -q gateway` returned empty before the gateway container
+existed. Issue #1435 / PR #1436 adds `docker compose create gateway` and
+combines the WSL secrets/PKI commands to keep `deployment.md` at 170 lines.
+
+The clean rerun passed: digest
+`sha256:e9446c23011ec2294ac84a2ff44ef49b0e1fa2d47a7a72c5afba07eadcecf9db`;
+10 long-running containers healthy; the one-shot jobs exited; `/health` and
+`/version`; `tools/verify.sh` canonical digest
+`sha256:d15bc64f2c36ad324a7ab861b67ded2e38aaa4e7edb9ddfd4415f50c55486697`.
+The disposable stack, image, and temporary secrets/PKI were removed; port 8080
+is free. The Windows PowerShell/WSL syntax remains unexecuted; `AUD-01` stays
+`In progress` until a Windows run or dated acceptance.
 
 ## Verification and evidence
 
@@ -114,6 +133,9 @@ Commands actually run and the observed results:
 | W4 governance | `qr-governance check --all --root <W4>` | `governance check ok` |
 | Merged-tree gate | `tools/gate.sh` on `main` at `1d227d0d` | `gate passed: full`; `governance check ok` |
 | Worktree cleanup | `qr-governance worktree check` for the five worktrees; `git worktree list`; `git branch -a` | all clean; only `main` remains; local and remote task branches deleted |
+| Residual exact sequence | `docker compose ... images -q gateway` before/after `create`; `up -d --wait` | before: empty; after: `e9446c23…`; 10 long-running healthy |
+| Residual live verify | `tools/verify.sh --api-url http://127.0.0.1:8080/api/v1` | canonical digest `d15bc64f…` |
+| Residual cleanup | `down -v`; image removal; temp removal; port check | stack, image, and temp secrets/PKI gone; 8080 free |
 | Shell dependency check | `quantrule-shell` depends on `quantrule-api` plus `serde_json` and `ureq`, no engine |
 | `apps/web/package.json` | Svelte `^5.19.0`, Bun scripts, Vite |
 | `data/partitions.json` | matches the AGENTS partition table; 2023 excluded |
@@ -149,13 +171,13 @@ a dated exception.
   documentation defect, not a secret-exposure defect.
 - **Not executed:** Windows, the browser suite, the composed and HA tiers, and
   the model/strategy research contracts. The W3 full gate and the merged-tree
-  gate passed; the Windows finding is proven from the `pki-init` and Compose
-  dependency paths, which is why its verification step is a clean-host
-  procedure rather than an observed run.
-- **Merged and verified, one blocked:** the five PRs merged; nine findings are
-  `Verified`; `AUD-01` remains `In progress` because the Windows live run is
-  `Blocked`. The plan is `In Review`; the human remains the final acceptance
-  authority for the blocked row.
+  gate passed. The Linux Compose live check passed and exposed the missing
+  create-gateway step; the Windows PowerShell/WSL syntax was not executed.
+- **Merged and verified, one acceptance pending:** the five PRs merged and the
+  residual fix #1436 is open; nine findings are `Verified`; `AUD-01` remains
+  `In progress` because the Windows PowerShell/WSL syntax is unexecuted. The
+  Linux Compose live check passed. The plan is `In Review`; the human remains
+  the final acceptance authority.
 
 ## Limitations
 
@@ -164,16 +186,18 @@ on the living documentation and the machine-enumerable code surfaces in the
 scope above. It did not re-derive every model formula, research result, or
 browser interaction. The governance, contract, command, manual, and client
 checks that cover those surfaces passed on the baseline. The plan is `In
-Review`; V02 and V12 are `Blocked` by the Windows live run, and the other rows
-are `Pass`. Nine findings are `Verified`; `AUD-01` remains `In progress`. No
-independent human review has accepted the blocked row.
+Review`; V02 is `Pass` on the Linux Compose live check and V12 is `Blocked` by
+the unexecuted Windows PowerShell/WSL syntax; the other rows are `Pass`. Nine
+findings are `Verified`; `AUD-01` remains `In progress`. No Windows run or
+independent human acceptance has closed the syntax gap.
 
 ## Links
 
 - Audit: [`docs/audits/2026-12-04/docs-code-alignment-audit.md`](../../audits/2026-12-04/docs-code-alignment-audit.md)
 - Approved plan: [`docs/execution-plans/2026-12-04/docs-code-alignment-audit.md`](../../execution-plans/2026-12-04/docs-code-alignment-audit.md)
 - Fix issues: [#1426](https://github.com/quant-rule/quant-rule/issues/1426) (W1), [#1425](https://github.com/quant-rule/quant-rule/issues/1425) (W2), [#1427](https://github.com/quant-rule/quant-rule/issues/1427) (W3), [#1428](https://github.com/quant-rule/quant-rule/issues/1428) (W4)
-- Pull requests: [#1429](https://github.com/quant-rule/quant-rule/pull/1429) (records), [#1431](https://github.com/quant-rule/quant-rule/pull/1431) (W1), [#1432](https://github.com/quant-rule/quant-rule/pull/1432) (W2), [#1430](https://github.com/quant-rule/quant-rule/pull/1430) (W3), [#1433](https://github.com/quant-rule/quant-rule/pull/1433) (W4)
+- Pull requests: [#1429](https://github.com/quant-rule/quant-rule/pull/1429) (records), [#1431](https://github.com/quant-rule/quant-rule/pull/1431) (W1), [#1432](https://github.com/quant-rule/quant-rule/pull/1432) (W2), [#1430](https://github.com/quant-rule/quant-rule/pull/1430) (W3), [#1433](https://github.com/quant-rule/quant-rule/pull/1433) (W4), [#1436](https://github.com/quant-rule/quant-rule/pull/1436) (residual create gateway)
+- Residual issue: [#1435](https://github.com/quant-rule/quant-rule/issues/1435)
 - Merged tree: `1d227d0d`; `tools/gate.sh` printed `gate passed: full`
 - Audit Workflow: [`docs/workflows/audit-workflow.md`](../../workflows/audit-workflow.md)
 - Baseline release: [`docs/releases/2026-12-02/v1.8.0.md`](../../releases/2026-12-02/v1.8.0.md)

@@ -2,8 +2,9 @@
 
 - Date: 2026-12-04 (UTC)
 - Audit ID: `AUDIT-2026-12-04-docs-code-alignment`
-- Status: Published; 9 findings `Verified`, 1 `In progress` (`AUD-01`, Windows
-  live verification `Blocked`); 0 `Open`.
+- Status: Published; 9 findings `Verified`, 1 `In progress` (`AUD-01`, the
+  create-gateway residual is fixed and the Linux Compose live check passed; the
+  Windows PowerShell/WSL syntax is unexecuted); 0 `Open`.
 - Baseline: `main` at `dc654fd54245aaf1ebc20e7f1d75e42df4e89bbe` (clean working tree)
 - Scope: the living program documentation against the current code and runtime
   contracts — `README.md`, `AGENTS.md`, `docs/README.md`,
@@ -21,8 +22,9 @@
   claimed as exhaustive coverage.
 - Planner triage: 2026-12-04 (UTC). Each finding was re-read against the
   baseline; none is `Stale` or `Duplicate` of a prior audit. Nine findings are
-  `Verified`; `AUD-01` remains `In progress` because its Windows live run is
-  `Blocked`. The remediation plan is
+  `Verified`; `AUD-01` remains `In progress` because the Windows PowerShell/WSL
+  syntax is unexecuted; the Linux Compose live check passed after the residual
+  create-gateway fix. The remediation plan is
   [`docs-code-alignment-audit.md`](../../execution-plans/2026-12-04/docs-code-alignment-audit.md)
   and is `In Review`.
 
@@ -84,7 +86,7 @@ only alignment defects visible in the current living documentation.
 
 | Finding | Status | Fix | PR | Merge | Verification |
 |---|---|---|---|---|---|
-| `AUD-2026-12-04-01` | In progress | W1 | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | `9235871c` | V02 `Blocked` (Windows live run) |
+| `AUD-2026-12-04-01` | In progress | W1 + #1435 | [#1431](https://github.com/quant-rule/quant-rule/pull/1431); [#1436](https://github.com/quant-rule/quant-rule/pull/1436) | `9235871c`; pending | V02 Linux Compose Pass; Windows syntax unexecuted |
 | `AUD-2026-12-04-02` | Verified | W1 | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | `9235871c` | V03 |
 | `AUD-2026-12-04-03` | Verified | W1 | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | `9235871c` | V03 |
 | `AUD-2026-12-04-04` | Verified | W2 | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | `cb24947b` | V04 |
@@ -103,14 +105,34 @@ The merged tree passed `tools/gate.sh` with `gate passed: full` and
 The Improvement Verifier pass was performed sequentially by the same AI; it is
 not an independent model judgment. It checked the merged diff, the shell help
 regression test, the full gate, the board, and the absence of unrelated
-changes. Nine findings are `Verified`. `AUD-01` remains `In progress`: its
-documentation fix is merged, but the Windows/WSL live run is `Blocked`, so it
-cannot be `Fixed` or `Verified` without that run or a dated human exception.
-The human remains the final acceptance authority.
+changes. Nine findings are `Verified`. `AUD-01` remains `In progress`: the
+documentation fix and the residual create-gateway step are merged, and the Linux
+Compose live check passed, but the Windows PowerShell/WSL syntax was not
+executed. It cannot be `Verified` without a Windows run or a dated human
+acceptance. The human remains the final acceptance authority.
 
 Cleanup is complete: only the `main` worktree remains; the local and remote task
 branches were deleted; the board items #1425–#1428 and PRs #1429–#1433 remain
 `Done` on the board.
+
+### Residual create-gateway fix
+
+The first live check of the corrected Windows sequence ran on this Linux Docker
+host (no WSL/PowerShell) with fresh secrets/PKI and isolated volumes. The exact
+sequence failed because `docker compose images -q gateway` returned empty before
+the gateway container existed; the digest was never set. [#1435](https://github.com/quant-rule/quant-rule/issues/1435) /
+[#1436](https://github.com/quant-rule/quant-rule/pull/1436) adds
+`docker compose create gateway` and combines the WSL secrets/PKI commands to
+keep `deployment.md` at 170 lines.
+
+The clean rerun passed: `create gateway` returned digest
+`sha256:e9446c23011ec2294ac84a2ff44ef49b0e1fa2d47a7a72c5afba07eadcecf9db`;
+10 long-running containers became healthy; the one-shot jobs exited; `/health`
+and `/version` were good; `tools/verify.sh` produced the canonical digest
+`sha256:d15bc64f2c36ad324a7ab861b67ded2e38aaa4e7edb9ddfd4415f50c55486697`.
+The disposable stack, image, and temporary secrets/PKI were removed; port 8080
+is free. The Windows PowerShell/WSL syntax was not executed; that is the
+remaining human acceptance decision for `AUD-01`.
 
 ## Detail
 
@@ -629,13 +651,15 @@ history tables in the registry.
   audits. A finding here is a new alignment defect, not a duplicate of a code
   defect recorded there.
 - The audit is `Published`: nine findings are `Verified`; `AUD-01` remains
-  `In progress` because the Windows/WSL live run is `Blocked`. The Planner
-  re-read each against the baseline and found no stale or duplicate finding.
-  The merged tree passed the full gate; the Improvement Verifier pass was
-  sequential and is disclosed in the Closure section. The human remains the
+  `In progress` because the Windows PowerShell/WSL syntax is unexecuted. The
+  Linux Compose live check passed after the residual create-gateway fix. The
+  Planner re-read each against the baseline and found no stale or duplicate
+  finding. The merged tree passed the full gate; the Improvement Verifier pass
+  was sequential and is disclosed in the Closure section. The human remains the
   final acceptance authority.
-- Cleanup removed the five task worktrees and their local and remote branches;
-  only the `main` worktree remains. The board items remain `Done`.
+- Cleanup removed the five original task worktrees and their local and remote
+  branches; only the `main` worktree remains, plus the residual #1435 worktree
+  until this PR merges. The board items remain `Done`.
 
 ## Related records
 
