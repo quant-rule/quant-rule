@@ -607,6 +607,11 @@ history tables in the registry.
 - [Audit format](../README.md)
 - [AI transparency log](../../ai-transparency-log/2026-12-04/docs-code-alignment-audit.md)
 - [Approved remediation plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md)
+- Pull requests: [#1429](https://github.com/quant-rule/quant-rule/pull/1429)
+  (records), [#1431](https://github.com/quant-rule/quant-rule/pull/1431)
+  (W1), [#1432](https://github.com/quant-rule/quant-rule/pull/1432) (W2),
+  [#1430](https://github.com/quant-rule/quant-rule/pull/1430) (W3), and
+  [#1433](https://github.com/quant-rule/quant-rule/pull/1433) (W4)
 - [`AGENTS.md`](../../../AGENTS.md) sections 2, 4, 5, 6, 8, 11
 - Current release: [`v1.8.0`](../../releases/2026-12-02/v1.8.0.md)
 - Programme boundary: [`ADR-PC-001`](../../adr/2026-11-29/1230-programme-boundary.md)

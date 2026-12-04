@@ -25,6 +25,12 @@
   (W1), [#1425](https://github.com/quant-rule/quant-rule/issues/1425) (W2),
   [#1427](https://github.com/quant-rule/quant-rule/issues/1427) (W3), and
   [#1428](https://github.com/quant-rule/quant-rule/issues/1428) (W4).
+- Pull requests: [#1429](https://github.com/quant-rule/quant-rule/pull/1429)
+  (records), [#1431](https://github.com/quant-rule/quant-rule/pull/1431)
+  (W1), [#1432](https://github.com/quant-rule/quant-rule/pull/1432) (W2),
+  [#1430](https://github.com/quant-rule/quant-rule/pull/1430) (W3), and
+  [#1433](https://github.com/quant-rule/quant-rule/pull/1433) (W4). No PR is
+  merged.
 - AI log: [`docs/ai-transparency-log/2026-12-04/docs-code-alignment-audit.md`](../../ai-transparency-log/2026-12-04/docs-code-alignment-audit.md)
 - Changelog: the docs-only fixes need no entry. The shell-help and contract
   summary changes reach user-visible output, so one `Changed` entry under
@@ -62,9 +68,8 @@ model, strategy, execution, portfolio, edge, profitability, or release claim.
   `In progress`; none is `Open`, `Stale`, or `Duplicate` of a prior audit. The
   Planner re-read each finding against `dc654fd5` and confirmed the evidence.
 - The plan is `In Progress`; fix issues #1425–#1428 exist and the four fix
-  worktrees are committed. The audit and plan are committed as `15e0951e`. No
-  PR, tag, or release has changed; the audit worktree contains the audit, this
-  plan, and the AI log.
+  worktrees are committed. The audit and plan are committed as `15e0951e`.
+  PRs #1429–#1433 are open; no PR is merged, and no tag or release has changed.
 - The baseline checks passed: `qr-governance check --all` printed
   `governance check ok`; `qr-governance contract check` printed
   `contract ok: 82 commands, 107 views, 37 errors`; the README and manual
@@ -333,16 +338,16 @@ them; if it does, they must run. No model or strategy behavior is exercised.
 
 | Finding | Severity | Work item | Fix issue | PR | Verification |
 |---|---|---|---|---|---|
-| `AUD-2026-12-04-01` | Major | W1 operator docs | [#1426](https://github.com/quant-rule/quant-rule/issues/1426) | TBD | V02 |
-| `AUD-2026-12-04-02` | Major | W1 operator docs | [#1426](https://github.com/quant-rule/quant-rule/issues/1426) | TBD | V03 |
-| `AUD-2026-12-04-03` | Minor | W1 operator docs | [#1426](https://github.com/quant-rule/quant-rule/issues/1426) | TBD | V03 |
-| `AUD-2026-12-04-04` | Minor | W2 reference surfaces | [#1425](https://github.com/quant-rule/quant-rule/issues/1425) | TBD | V04 |
-| `AUD-2026-12-04-05` | Minor | W2 reference surfaces | [#1425](https://github.com/quant-rule/quant-rule/issues/1425) | TBD | V05 |
-| `AUD-2026-12-04-06` | Minor | W2 reference surfaces | [#1425](https://github.com/quant-rule/quant-rule/issues/1425) | TBD | V06 |
-| `AUD-2026-12-04-07` | Minor | W3 shell help | [#1427](https://github.com/quant-rule/quant-rule/issues/1427) | TBD | V07 |
-| `AUD-2026-12-04-08` | Minor | W4 status and history | [#1428](https://github.com/quant-rule/quant-rule/issues/1428) | TBD | V09 |
-| `AUD-2026-12-04-09` | Minor | W4 status and history | [#1428](https://github.com/quant-rule/quant-rule/issues/1428) | TBD | V09 |
-| `AUD-2026-12-04-10` | Minor | W2 reference surfaces | [#1425](https://github.com/quant-rule/quant-rule/issues/1425) | TBD | V08 |
+| `AUD-2026-12-04-01` | Major | W1 operator docs | [#1426](https://github.com/quant-rule/quant-rule/issues/1426) | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | V02 |
+| `AUD-2026-12-04-02` | Major | W1 operator docs | [#1426](https://github.com/quant-rule/quant-rule/issues/1426) | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | V03 |
+| `AUD-2026-12-04-03` | Minor | W1 operator docs | [#1426](https://github.com/quant-rule/quant-rule/issues/1426) | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | V03 |
+| `AUD-2026-12-04-04` | Minor | W2 reference surfaces | [#1425](https://github.com/quant-rule/quant-rule/issues/1425) | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | V04 |
+| `AUD-2026-12-04-05` | Minor | W2 reference surfaces | [#1425](https://github.com/quant-rule/quant-rule/issues/1425) | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | V05 |
+| `AUD-2026-12-04-06` | Minor | W2 reference surfaces | [#1425](https://github.com/quant-rule/quant-rule/issues/1425) | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | V06 |
+| `AUD-2026-12-04-07` | Minor | W3 shell help | [#1427](https://github.com/quant-rule/quant-rule/issues/1427) | [#1430](https://github.com/quant-rule/quant-rule/pull/1430) | V07 |
+| `AUD-2026-12-04-08` | Minor | W4 status and history | [#1428](https://github.com/quant-rule/quant-rule/issues/1428) | [#1433](https://github.com/quant-rule/quant-rule/pull/1433) | V09 |
+| `AUD-2026-12-04-09` | Minor | W4 status and history | [#1428](https://github.com/quant-rule/quant-rule/issues/1428) | [#1433](https://github.com/quant-rule/quant-rule/pull/1433) | V09 |
+| `AUD-2026-12-04-10` | Minor | W2 reference surfaces | [#1425](https://github.com/quant-rule/quant-rule/issues/1425) | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | V08 |
 
 ## 11. Risks and recovery
 

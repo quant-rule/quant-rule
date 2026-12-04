@@ -70,9 +70,10 @@ implementer applied the changes:
 
 The records and fixes are committed on five branches: `15e0951e` (audit, plan,
 AI log), `e0970087` (W1), `f12c193b` (W2), `1d698d9b` (W3), and `a765f99f`
-(W4). No push, PR, tag, or release was made. The ten findings are `In progress`,
-not `Fixed` or `Verified`. V02 (the Windows live run) is `Blocked`; V10 and V13
-are `Pass`; V12, V14, and V15 remain `Pending`.
+(W4). The branches are pushed and the PRs are open: #1429 (records), #1431
+(W1), #1432 (W2), #1430 (W3), and #1433 (W4). No PR is merged. The ten findings
+are `In progress`, not `Fixed` or `Verified`. V02 (the Windows live run) is
+`Blocked`; V10 and V13 are `Pass`; V12, V14, and V15 remain `Pending`.
 
 ## Verification and evidence
 
@@ -133,9 +134,10 @@ a dated exception.
   started; its result is recorded in the plan. The Windows finding is proven from
   the `pki-init` and Compose dependency paths, which is why its verification step
   is a clean-host procedure rather than an observed run.
-- **Committed but not merged:** all ten findings are `In progress`; the four
-  fix worktrees are committed. No push, PR, or merge was made, so no finding is
-  `Fixed` or `Verified`. The plan remains `In Progress`.
+- **Committed and opened as PRs, not merged:** all ten findings are `In
+  progress`; the four fix worktrees are committed and their PRs are open. No
+  PR is merged, so no finding is `Fixed` or `Verified`. The plan remains
+  `In Progress`.
 
 ## Limitations
 
