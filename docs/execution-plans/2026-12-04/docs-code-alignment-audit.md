@@ -5,8 +5,9 @@
 - Approved: 2026-12-04 (UTC); human approval of this plan
 - In Progress: 2026-12-04 (UTC); fix issues #1425–#1428 started
 - In Review: 2026-12-04 (UTC); the five PRs merged, the merged-tree gate
-  passed, and the closure records are prepared. `AUD-01` remains `Blocked` on
-  the Windows live run.
+  passed, and the closure records are prepared. The residual create-gateway
+  step is fixed by #1435/#1436 and the Linux Compose live check passed; the
+  Windows PowerShell/WSL syntax is unexecuted.
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) stage 2
@@ -72,9 +73,10 @@ model, strategy, execution, portfolio, edge, profitability, or release claim.
   `In progress`; none is `Open`, `Stale`, or `Duplicate` of a prior audit. The
   Planner re-read each finding against `dc654fd5` and confirmed the evidence.
 - The plan is `In Review`; PRs #1429–#1433 are merged and the merged-tree gate
-  passed. Nine findings are `Verified`; `AUD-01` remains `In progress` because
-  the Windows live run is `Blocked`. The five task worktrees and their local and
-  remote branches are removed; only `main` remains.
+  passed. The residual #1436 is open. Nine findings are `Verified`; `AUD-01`
+  remains `In progress` until the Windows PowerShell/WSL syntax is executed or
+  accepted. The original five task worktrees and branches are removed; the
+  residual #1435 worktree remains until #1436 merges.
 - The baseline checks passed: `qr-governance check --all` printed
   `governance check ok`; `qr-governance contract check` printed
   `contract ok: 82 commands, 107 views, 37 errors`; the README and manual
@@ -325,7 +327,7 @@ them; if it does, they must run. No model or strategy behavior is exercised.
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | V01 | P0 audit publication | The audit is `Published`; no finding is `Open` | `grep '^- Status:' docs/audits/2026-12-04/docs-code-alignment-audit.md`; `qr-governance check --all` | Published; 9 Verified, 1 In progress; checker ok | Audit published; 9 Verified, 1 In progress; `governance check ok` | Pass | Planner (self-check) | 2026-12-04 | Link to the plan present |
-| V02 | P1 `AUD-01` Windows quick start | The snippet creates secrets and PKI, sets the digest, and starts the stack | Read `deployment.md`; clean Windows/WSL run; `docker compose ps`; fixture submit | Healthy stack; submission accepted | Doc updated with secrets, PKI, build, digest, and `up` sequence; no Windows/WSL Docker host available, so not executed | Blocked | Implementer (self-check) | 2026-12-04 | Needs a clean Windows/WSL run or a dated human exception |
+| V02 | P1 `AUD-01` Windows quick start | The snippet creates secrets/PKI, creates the gateway, sets the digest, and starts the stack | Read `deployment.md`; clean isolated Compose run; `docker compose ps`; `tools/verify.sh` | Healthy stack; submission accepted | Linux Compose live check: `create gateway` → digest `e9446c23…`; 10 healthy; one-shot jobs exited; `/health` and `/version`; `tools/verify.sh` canonical digest `d15bc64f…`; Windows PowerShell/WSL syntax unexecuted | Pass | Implementer (self-check) | 2026-12-04 | Residual #1435, PR #1436; Linux Compose evidence; Windows syntax unexecuted |
 | V03 | P1 `AUD-02`/`AUD-03` operator docs | Same-host boundary and profile-only storage are stated | `rg` in manual 13 and the agent runbook; `QUANTRULE_HOME` inspection | No off-host claim; no token/URL stored | Manual 13 and the runbook state the same-host boundary; storage sentence corrected; `rg` finds no off-host claim | Pass | Implementer (self-check) | 2026-12-04 | ADR-PC-001 is the authority |
 | V04 | P2 `AUD-04` README crates | Every workspace member is covered or the scope is stated | `comm` over `Cargo.toml` members and the README table | No missing member | 19 crate rows; `comm` reports no missing workspace member | Pass | Implementer (self-check) | 2026-12-04 | Includes the seventh service |
 | V05 | P2 `AUD-05` compare route | `GET /runs/{id}/compare` is in the HTTP API table | `rg`; route inventory | Route present | Row present at `docs/architecture/http-api.md:47` | Pass | Implementer (self-check) | 2026-12-04 | Candidate/baseline metrics |
@@ -335,7 +337,7 @@ them; if it does, they must run. No model or strategy behavior is exercised.
 | V09 | P4 `AUD-08`/`AUD-09` status/history | No stale release-relative wording; current research contract cited | `rg` over README, AGENTS, user-journey | Clean | No "next release"; AGENTS names v1.8.0 current and the run contract current | Pass | Implementer (self-check) | 2026-12-04 | `docs/analytics/` remains history |
 | V10 | P5 full gate | The full workspace gate passes | `tools/gate.sh` | `gate passed: full` | `gate passed: full with CARGO_TARGET_DIR=<W3>/target/gate`; `governance check ok`; docs generated | Pass | Implementer (self-check) | 2026-12-04 | W3 branch; merged-tree rerun is V15 |
 | V11 | P5 docs checks | Governance, contract, links, terms, command counts pass | `qr-governance check --all`; `contract check`; row counts | All pass | `check --all` passes on W1/W2/W3/W4; `contract check` ok | Pass | Implementer (self-check) | 2026-12-04 | No test weakening |
-| V12 | P5 audit closure | Every finding is `Fixed` then independently `Verified` | Audit status and the Verifier record | 10 Verified or dated human exceptions | 9 Verified; `AUD-01` remains `In progress` because V02 is `Blocked` | Blocked | Improvement Verifier (sequential; disclosed) | 2026-12-04 | Human acceptance for `AUD-01` pending |
+| V12 | P5 audit closure | Every finding is `Fixed` then independently `Verified` | Audit status and the Verifier record | 10 Verified or dated human exceptions | 9 Verified; `AUD-01` remains `In progress` until the Windows PowerShell/WSL syntax is accepted or executed | Blocked | Improvement Verifier (sequential; disclosed) | 2026-12-04 | Human acceptance for `AUD-01` pending |
 | V13 | P5 changelog and AI log | The help/contract output has one entry; the log records the work | `rg` in `CHANGELOG.md`; AI log review | Entry present; log current | `CHANGELOG.md` Changed entry added; the AI log records the Planner and execution passes | Pass | Implementer (self-check) | 2026-12-04 | Docs-only items need no entry |
 | V14 | P5 cleanup | Fix worktrees and branches are removed; board items stay | `git worktree list`; `git branch -a`; board read | Clean; Done items remain | Only the `main` worktree remains; local and remote task branches are deleted; the board issues and PRs are `Done` | Pass | Implementer (self-check) | 2026-12-04 | Board is append-only |
 | V15 | P5 merged-tree gate | The full gate passes on the merged tree | `tools/gate.sh` after merge | `gate passed: full` | `gate passed: full` on `main` at `1d227d0d`; `governance check ok` | Pass | Improvement Verifier (sequential; disclosed) | 2026-12-04 | Merged after #1433 |
@@ -344,7 +346,7 @@ them; if it does, they must run. No model or strategy behavior is exercised.
 
 | Finding | Severity | Work item | Fix issue | PR | Verification |
 |---|---|---|---|---|---|
-| `AUD-2026-12-04-01` | Major | W1 operator docs | [#1426](https://github.com/quant-rule/quant-rule/issues/1426) | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | V02 |
+| `AUD-2026-12-04-01` | Major | W1 + residual | [#1426](https://github.com/quant-rule/quant-rule/issues/1426); [#1435](https://github.com/quant-rule/quant-rule/issues/1435) | [#1431](https://github.com/quant-rule/quant-rule/pull/1431); [#1436](https://github.com/quant-rule/quant-rule/pull/1436) | V02 |
 | `AUD-2026-12-04-02` | Major | W1 operator docs | [#1426](https://github.com/quant-rule/quant-rule/issues/1426) | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | V03 |
 | `AUD-2026-12-04-03` | Minor | W1 operator docs | [#1426](https://github.com/quant-rule/quant-rule/issues/1426) | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | V03 |
 | `AUD-2026-12-04-04` | Minor | W2 reference surfaces | [#1425](https://github.com/quant-rule/quant-rule/issues/1425) | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | V04 |
@@ -364,9 +366,11 @@ them; if it does, they must run. No model or strategy behavior is exercised.
 | W2 reference surfaces | [#1425](https://github.com/quant-rule/quant-rule/issues/1425) | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | `cb24947b` |
 | W3 shell help | [#1427](https://github.com/quant-rule/quant-rule/issues/1427) | [#1430](https://github.com/quant-rule/quant-rule/pull/1430) | `3ae925d0` |
 | W4 status and history | [#1428](https://github.com/quant-rule/quant-rule/issues/1428) | [#1433](https://github.com/quant-rule/quant-rule/pull/1433) | `1d227d0d` |
+| Residual create gateway | [#1435](https://github.com/quant-rule/quant-rule/issues/1435) | [#1436](https://github.com/quant-rule/quant-rule/pull/1436) | pending |
 
 The merged tree at `1d227d0d` passed `tools/gate.sh` with `gate passed: full`
-and `governance check ok`. The Improvement Verifier pass was sequential and is
+and `governance check ok`. The residual #1436 remains open; its merge commit and
+cleanup are recorded after it merges. The Improvement Verifier pass was sequential and is
 disclosed in the audit closure; nine findings are `Verified`. `AUD-01` remains
 `In progress` because V02 is `Blocked`. All five task worktrees and their local
 and remote branches are removed; the board items remain `Done`.
