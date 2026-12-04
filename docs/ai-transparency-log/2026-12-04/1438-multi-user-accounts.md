@@ -20,13 +20,19 @@ passes by the same agent unless a separate reviewer is recorded.
 
 ## Verification and evidence
 
-- `cargo check --workspace`: passed at the time of writing.
-- `cargo test -p quantrule-gateway`: passed, including the new accounts tests.
-- `cargo test -p quantrule-shell`: passed.
-- `cd apps/web && bun test`: passed.
-- `qr-governance contract check`: 92 commands, 118 views, 46 errors.
-- Docker-based composed and Mailpit end-to-end checks were not run in this
-  session; they remain Pending in the plan's verification table.
+- `cargo check --workspace`: passed.
+- `cargo test --workspace`: passed.
+- `cargo fmt --check` and `cargo clippy --all-targets`: passed.
+- `tools/gate.sh`: full gate passed.
+- `qr-governance check --all`: passed; contract has 92 commands, 118 views, 46 errors.
+- `cargo test -p quantrule-gateway --test accounts`: 6 passed, including the 19-path cross-user route matrix.
+- `cargo test -p quantrule-shell --test auth`: passed; session file is mode 600 and logout removes it.
+- `cd apps/web && bun run check && bun test`: 0 errors and 274 tests passed.
+- `bun run e2e`: 124 passed.
+- `make accounts`, `make accounts-seed`, and `make accounts-smoke`: stack healthy; 17/17 isolation, legacy, and agent checks passed.
+- A real run through the accounts stack produced two Mailpit result emails to Alice with config hash, data version, digest, and published metrics; Bob's opted-out run produced no result email.
+- A real browser-cookie curl flow returned `HttpOnly; SameSite=Lax`, and `/profiles` with only the cookie returned `200`.
+- The composed tier against the open `make up` stack could not run because this worktree's existing Compose volume has a different Postgres credential; it remains Pending. The release tag and independent security acceptance also remain human gates.
 
 ## Learning and corrections
 
@@ -42,5 +48,4 @@ passes by the same agent unless a separate reviewer is recorded.
 - Result email delivery is best-effort in this iteration: the terminal event
   carries ids, the gateway fetches the run, and the email log deduplicates. A
   send failure is logged and recorded but not retried.
-- Docker/Mailpit verification remains outstanding; no result is claimed as
-  observed without a command.
+- The accounts stack and Mailpit path were exercised end to end; the open-stack composed tier remains pending because the existing Compose volume uses a different credential.
