@@ -77,7 +77,7 @@ fn run(
         Command::Health => health(&client, globals, stdout),
         Command::Version => version(&client, globals, stdout),
         Command::AuthStatus => auth_status(&client, globals, stdout),
-        Command::AuthLogin { email } => auth_login(&client, globals, stdout, &email),
+        Command::AuthLogin { email } => auth_login(session, &client, globals, stdout, &email),
         Command::AuthVerify { code } => auth_verify(session, &client, globals, stdout, &code),
         Command::AuthLogout => auth_logout(session, &client, globals, stdout),
         Command::AuthWhoami => auth_whoami(session, &client, globals, stdout),

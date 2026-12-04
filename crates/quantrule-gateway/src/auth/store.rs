@@ -51,10 +51,12 @@ pub trait AuthStore: Send + Sync {
     /// Insert one login row.
     fn create_login(&self, login: LoginRecord) -> BoxFuture<Result<(), AuthStoreError>>;
 
-    /// Consume one link or code. A wrong code increments attempts; the fifth
-    /// failed attempt consumes the row so a six-digit probe cannot continue.
+    /// Consume one link or code. A wrong code increments the latest live row
+    /// for `email`; the fifth failed attempt consumes it so a short-code probe
+    /// cannot continue.
     fn consume_login(
         &self,
+        email: Option<&str>,
         link_hash: Option<&str>,
         code_hash: Option<&str>,
         now: &str,
@@ -98,7 +100,8 @@ pub trait AuthStore: Send + Sync {
         user_id: &str,
     ) -> BoxFuture<Result<NotificationPreferences, AuthStoreError>>;
 
-    /// Claim one result-email key. Returns false when it was already claimed.
+    /// Claim one result-email key. A failed row may be claimed again up to the
+    /// fifth send; a sent or in-flight row returns false.
     fn claim_email(
         &self,
         email_id: &str,
@@ -134,7 +137,14 @@ struct MemoryInner {
     sessions: BTreeMap<String, SessionRecord>,
     requests: Vec<(String, String)>,
     preferences: BTreeMap<String, NotificationPreferences>,
-    claimed_emails: BTreeMap<String, String>,
+    claimed_emails: BTreeMap<String, MemoryEmail>,
+}
+
+#[derive(Debug, Clone)]
+struct MemoryEmail {
+    email_id: String,
+    status: String,
+    attempts: u32,
 }
 
 /// An in-memory account store for tests and a local probe.
@@ -218,54 +228,78 @@ impl AuthStore for MemoryAuthStore {
 
     fn consume_login(
         &self,
+        email: Option<&str>,
         link_hash: Option<&str>,
         code_hash: Option<&str>,
         now: &str,
     ) -> BoxFuture<Result<Option<LoginGrant>, AuthStoreError>> {
+        let email = email.map(str::to_owned);
         let link_hash = link_hash.map(str::to_owned);
         let code_hash = code_hash.map(str::to_owned);
         let now = now.to_owned();
         let store = self.clone();
         Box::pin(async move {
             let mut inner = store.lock()?;
-            let Some((login_id, mut login)) = inner
-                .logins
-                .iter()
-                .find(|(_, login)| {
-                    link_hash
-                        .as_deref()
-                        .is_some_and(|hash| login.link_hash == hash)
-                        || code_hash
-                            .as_deref()
-                            .is_some_and(|hash| login.code_hash == hash)
-                })
-                .map(|(id, login)| (id.clone(), login.clone()))
-            else {
+            // A link token is high entropy and identifies one row by itself.
+            // A short code is not, so it is looked up under the address the
+            // request named and every wrong guess is counted.
+            let selected = if let Some(hash) = link_hash.as_deref() {
+                inner
+                    .logins
+                    .iter()
+                    .find(|(_, login)| login.link_hash == hash)
+                    .map(|(id, login)| (id.clone(), login.clone()))
+            } else if let Some(hash) = code_hash.as_deref() {
+                let candidate = match email.as_deref() {
+                    Some(email) => inner
+                        .logins
+                        .iter()
+                        .filter(|(_, login)| login.email == email && login.is_live(&now))
+                        .max_by(|(_, left), (_, right)| left.created_at.cmp(&right.created_at))
+                        .map(|(id, login)| (id.clone(), login.clone())),
+                    None => inner
+                        .logins
+                        .iter()
+                        .find(|(_, login)| login.code_hash == hash && login.is_live(&now))
+                        .map(|(id, login)| (id.clone(), login.clone())),
+                };
+                let Some((id, mut login)) = candidate else {
+                    return Ok(None);
+                };
+                let matches = login.code_hash == hash;
+                login.attempts = login.attempts.saturating_add(1);
+                if matches && login.attempts <= 5 {
+                    login.consumed_at = Some(now.clone());
+                    let grant = LoginGrant {
+                        login_id: id.clone(),
+                        email: login.email.clone(),
+                        user_id: login.user_id.clone(),
+                    };
+                    inner.logins.insert(id, login);
+                    return Ok(Some(grant));
+                }
+                if login.attempts >= 5 {
+                    login.consumed_at = Some(now.clone());
+                }
+                inner.logins.insert(id, login);
+                return Ok(None);
+            } else {
+                None
+            };
+            let Some((login_id, mut login)) = selected else {
                 return Ok(None);
             };
             if !login.is_live(&now) {
                 return Ok(None);
             }
-            let link_presented = link_hash
-                .as_deref()
-                .is_some_and(|hash| login.link_hash == hash);
-            if !link_presented {
-                login.attempts = login.attempts.saturating_add(1);
-                if login.attempts >= 5 {
-                    login.consumed_at = Some(now.clone());
-                }
-            }
-            if login.attempts < 5 {
-                login.consumed_at = Some(now.clone());
-            }
+            login.consumed_at = Some(now.clone());
             let grant = LoginGrant {
                 login_id: login_id.clone(),
                 email: login.email.clone(),
                 user_id: login.user_id.clone(),
             };
-            let consumed = login.consumed_at.is_some() && login.attempts < 5;
             inner.logins.insert(login_id, login);
-            Ok(consumed.then_some(grant))
+            Ok(Some(grant))
         })
     }
 
@@ -421,10 +455,22 @@ impl AuthStore for MemoryAuthStore {
         let store = self.clone();
         Box::pin(async move {
             let mut inner = store.lock()?;
-            if inner.claimed_emails.contains_key(&key) {
+            if let Some(row) = inner.claimed_emails.get_mut(&key) {
+                if row.status == "failed" && row.attempts < 5 {
+                    row.status = "pending".to_owned();
+                    row.attempts = row.attempts.saturating_add(1);
+                    return Ok(true);
+                }
                 return Ok(false);
             }
-            inner.claimed_emails.insert(key, email_id);
+            inner.claimed_emails.insert(
+                key,
+                MemoryEmail {
+                    email_id,
+                    status: "pending".to_owned(),
+                    attempts: 1,
+                },
+            );
             let _ = now;
             Ok(true)
         })
@@ -432,12 +478,25 @@ impl AuthStore for MemoryAuthStore {
 
     fn finish_email(
         &self,
-        _email_id: &str,
-        _status: &str,
+        email_id: &str,
+        status: &str,
         _error: Option<&str>,
         _now: &str,
     ) -> BoxFuture<Result<(), AuthStoreError>> {
-        Box::pin(async { Ok(()) })
+        let email_id = email_id.to_owned();
+        let status = status.to_owned();
+        let store = self.clone();
+        Box::pin(async move {
+            let mut inner = store.lock()?;
+            if let Some(row) = inner
+                .claimed_emails
+                .values_mut()
+                .find(|row| row.email_id == email_id)
+            {
+                row.status = status;
+            }
+            Ok(())
+        })
     }
 
     fn set_preferences(
@@ -517,17 +576,100 @@ mod tests {
             .await
             .expect("login");
         let grant = store
-            .consume_login(None, Some(&hash_secret("CODE")), "2026-12-04T00:01:00Z")
+            .consume_login(
+                Some("a@quantrule.test"),
+                None,
+                Some(&hash_secret("CODE")),
+                "2026-12-04T00:01:00Z",
+            )
             .await
             .expect("consume")
             .expect("grant");
         assert_eq!(grant.email, "a@quantrule.test");
         assert!(
             store
-                .consume_login(None, Some(&hash_secret("CODE")), "2026-12-04T00:02:00Z")
+                .consume_login(
+                    Some("a@quantrule.test"),
+                    None,
+                    Some(&hash_secret("CODE")),
+                    "2026-12-04T00:02:00Z",
+                )
                 .await
                 .expect("second")
                 .is_none()
         );
+    }
+
+    #[tokio::test]
+    async fn a_failed_email_can_be_claimed_again_but_a_sent_one_cannot() {
+        let store = MemoryAuthStore::default();
+        assert!(
+            store
+                .claim_email("e1", "u1", "run_succeeded", "r1", "2026-12-04T00:00:00Z")
+                .await
+                .expect("claim")
+        );
+        store
+            .finish_email("e1", "failed", Some("relay down"), "2026-12-04T00:01:00Z")
+            .await
+            .expect("finish");
+        assert!(
+            store
+                .claim_email("e1", "u1", "run_succeeded", "r1", "2026-12-04T00:02:00Z")
+                .await
+                .expect("retry")
+        );
+        store
+            .finish_email("e1", "sent", None, "2026-12-04T00:03:00Z")
+            .await
+            .expect("finish");
+        assert!(
+            !store
+                .claim_email("e1", "u1", "run_succeeded", "r1", "2026-12-04T00:04:00Z")
+                .await
+                .expect("duplicate")
+        );
+    }
+
+    #[tokio::test]
+    async fn five_wrong_codes_consume_the_row() {
+        let store = MemoryAuthStore::default();
+        store
+            .create_login(LoginRecord {
+                login_id: "l1".to_owned(),
+                email: "a@quantrule.test".to_owned(),
+                user_id: Some("u1".to_owned()),
+                link_hash: hash_secret("link"),
+                code_hash: hash_secret("CODE"),
+                purpose: "login".to_owned(),
+                created_at: "2026-12-04T00:00:00Z".to_owned(),
+                expires_at: "2026-12-04T00:15:00Z".to_owned(),
+                consumed_at: None,
+                attempts: 0,
+            })
+            .await
+            .expect("login");
+        for attempt in 0..5 {
+            let grant = store
+                .consume_login(
+                    Some("a@quantrule.test"),
+                    None,
+                    Some(&hash_secret(&format!("WRONG{attempt}"))),
+                    "2026-12-04T00:01:00Z",
+                )
+                .await
+                .expect("wrong code");
+            assert!(grant.is_none());
+        }
+        let grant = store
+            .consume_login(
+                Some("a@quantrule.test"),
+                None,
+                Some(&hash_secret("CODE")),
+                "2026-12-04T00:02:00Z",
+            )
+            .await
+            .expect("correct code");
+        assert!(grant.is_none(), "the fifth failure consumed the row");
     }
 }

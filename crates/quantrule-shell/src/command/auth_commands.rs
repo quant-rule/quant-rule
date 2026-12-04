@@ -50,6 +50,7 @@ pub(super) fn auth_status(
 }
 
 pub(super) fn auth_login(
+    session: &Session,
     client: &Client,
     globals: &GlobalOptions,
     stdout: &mut impl Write,
@@ -64,6 +65,7 @@ pub(super) fn auth_login(
     let answer: quantrule_api::LoginResponse =
         serde_json::from_slice::<quantrule_api::LoginResponse>(&response.body)
             .map_err(|error| RunError::decode("/auth/request", error))?;
+    session.store_pending_email(&request.email)?;
     output::emit(
         globals.json,
         serde_json::to_value(&answer)
@@ -87,9 +89,16 @@ pub(super) fn auth_verify(
     stdout: &mut impl Write,
     code: &str,
 ) -> Result<(), RunError> {
+    let email = session.pending_email()?.ok_or_else(|| {
+        RunError::Usage(
+            "no sign-in request is pending; run `auth login <email>` before `auth verify <code>`"
+                .to_owned(),
+        )
+    })?;
     let request = VerifyLoginRequest {
         token: None,
         code: Some(code.trim().to_owned()),
+        email: Some(email),
         client: LoginClient::Cli,
     };
     let body = serde_json::to_string(&request)
@@ -111,6 +120,7 @@ pub(super) fn auth_verify(
         user_id: verified.user.user_id.clone(),
         default_profile: verified.default_profile.to_string(),
     })?;
+    session.clear_pending_email()?;
     let view = json!({
         "user": verified.user,
         "profiles": verified.profiles,
@@ -138,6 +148,7 @@ pub(super) fn auth_logout(
         Err(error) => return Err(error),
     }
     session.clear_session()?;
+    session.clear_pending_email()?;
     output::emit(
         globals.json,
         json!({"signed_out": true}),

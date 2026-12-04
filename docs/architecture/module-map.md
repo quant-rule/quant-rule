@@ -38,7 +38,7 @@ quantrule-simulation-service ──> quantrule-simulation
 | `quantrule-research` | Hypothesis evaluation: expectancy, significance, drawdown, comparison | I/O, clock, engine dependency |
 | `quantrule-simulation` | Research plane: deterministic windows, marks, oracle, check, exit lab | I/O, clock, run artifacts |
 | `quantrule-runtime` | Configuration, health, logging, metrics, request ids, shutdown, adapters, migrations, service client | An engine or `quantrule-app` |
-| `quantrule-gateway` | Profiles (`gateway` schema), static client, proxy table, health | Any app, engine, or domain service crate |
+| `quantrule-gateway` | Profiles, accounts, sessions, mail, the result-email consumer (`gateway` schema), static client, proxy table, health | Any app, engine, or domain service crate |
 | `quantrule-data-service` | `catalog` schema, ingest, datasets, configs, pack registry, artifact retention, inspection, ladder | Another schema or a model run |
 | `quantrule-model-service` | Model compute and content-addressed model bundles | A strategy, execution, portfolio, or database schema |
 | `quantrule-backtest-service` | Worker orchestration, strategy, execution, portfolio, stage worker, artifact objects | A catalog, run, or research schema |
@@ -57,7 +57,7 @@ cannot read a strategy, write a run, publish to the queue, or compute a model.
 
 | Crate | Read first |
 |---|---|
-| `quantrule-gateway` | `src/server/routes.rs` for the route table, `src/server/proxy/` for one module per upstream, `src/server/probe.rs` for health; `src/signal_proxy.rs` for the rewritten create; `src/profile/` for `gateway.profiles`; `src/static_files.rs` for the SPA |
+| `quantrule-gateway` | `src/server/routes.rs` for the route table, `src/server/proxy/` for one module per upstream, `src/server/probe.rs` for health; `src/signal_proxy.rs` for the rewritten create; `src/profile/` for `gateway.profiles`; `src/auth/` for accounts, sessions, mail, and ownership; `src/notify.rs` for result-email delivery; `src/static_files.rs` for the SPA |
 | `quantrule-data-service` | `src/routes/` for one module per resource, `src/ingest.rs`, `src/catalog.rs`, `src/packs/`, `src/artifacts/`, `src/postgres.rs` |
 | `quantrule-model-service` | `src/routes.rs`, `src/bundle.rs`, `src/state.rs` |
 | `quantrule-backtest-service` | `src/backtest/worker.rs`, `src/backtest/workspace.rs`, `src/backtest/retry.rs`, `src/stage/` |
@@ -87,7 +87,8 @@ cannot read a strategy, write a run, publish to the queue, or compute a model.
 | Artifact retention | `data-service/src/artifacts/`; migration `0008_artifacts.sql`; internal routes under `/internal/v1/artifacts` | history retention, cross-database consistency, tombstone test |
 | Run lineage | `evidence-service/src/lineage/`; migration `0020_run_lineage.sql`; internal write and public read under `/internal/v1/runs/{id}/lineage` and `/runs/{id}/lineage` | research artifacts, retention, lineage test |
 | Signal service | `strategy-service/src/resolve.rs`, `src/routes.rs`; `app/src/signal/`; data metadata route under `/internal/v1/artifacts/{kind}/{id}`; public reads under `/signals` | signal contract, research artifacts, runtime client, topology tests |
-| Evidence finalisation | `evidence-service/src/leader.rs`, `src/evidence/finalize.rs` and `src/postgres_finalize.rs`; migration `0021_leader_lease.sql` | control plane, cross-database consistency, leader test |
+| Evidence finalisation | `evidence-service/src/leader.rs`, `src/evidence/finalize.rs` and `src/postgres_finalize.rs`; migration `0021_leader_lease.sql`; migration `0030_run_finalized.sql` adds the terminal email intent | control plane, cross-database consistency, leader and outbox test |
+| Auth or result email | `gateway/src/auth/` and `gateway/src/notify.rs`; migrations `0008_accounts.sql` and `0030_run_finalized.sql` on the evidence ledger | `security.md`, `http-api.md`, accounts config, gateway and mail tests |
 | Artifact field | `evidence-service/src/` | artifact contract, golden bundle |
 
 ## 4. Repository tooling

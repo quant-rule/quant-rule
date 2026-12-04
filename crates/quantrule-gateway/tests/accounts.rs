@@ -11,8 +11,10 @@ use axum::http::{Request, StatusCode, header};
 use quantrule_api::{AuthMode, LoginRequest, ProfileId, Registration};
 use quantrule_gateway::auth::AuthState;
 use quantrule_gateway::auth::mailer::MemoryMailer;
+use quantrule_gateway::auth::model::{LoginRecord, UserRecord};
 use quantrule_gateway::auth::store::{AuthStore, MemoryAuthStore};
 use quantrule_gateway::auth::token::TokenFactory;
+use quantrule_gateway::auth::token::hash_secret;
 use quantrule_gateway::config::{AuthConfig, MailConfig};
 use quantrule_gateway::profile::{MemoryProfiles, ProfileRecord, ProfileStore};
 use quantrule_gateway::server::{AppState, Services, router};
@@ -57,18 +59,27 @@ struct Fixture {
     state: Arc<AppState>,
     mailer: Arc<MemoryMailer>,
     profiles: Arc<MemoryProfiles>,
+    store: Arc<MemoryAuthStore>,
 }
 
 async fn fixture(legacy_owner: Option<&str>) -> Fixture {
-    let store: Arc<dyn AuthStore> = Arc::new(MemoryAuthStore::default());
+    fixture_with(legacy_owner, Registration::Open, None).await
+}
+
+async fn fixture_with(
+    legacy_owner: Option<&str>,
+    registration: Registration,
+    static_dir: Option<std::path::PathBuf>,
+) -> Fixture {
+    let store = Arc::new(MemoryAuthStore::default());
     let mailer = Arc::new(MemoryMailer::default());
     let profiles = Arc::new(MemoryProfiles::default());
     let auth = AuthState {
-        store,
+        store: store.clone(),
         mailer: Some(mailer.clone()),
         config: AuthConfig {
             mode: AuthMode::Accounts,
-            registration: Registration::Open,
+            registration,
             public_url: Some("http://localhost:8081".to_owned()),
             mail: MailConfig::File {
                 directory: std::env::temp_dir().join("quantrule-accounts-test-mail"),
@@ -82,8 +93,12 @@ async fn fixture(legacy_owner: Option<&str>) -> Fixture {
         },
         tokens: Arc::new(FixedTokens::default()),
     };
+    let config = Config {
+        static_dir,
+        ..Config::default()
+    };
     let state = Arc::new(AppState::with_services(
-        &Config::default(),
+        &config,
         HealthRegistry::new(),
         Services {
             profiles: Some(profiles.clone()),
@@ -96,6 +111,7 @@ async fn fixture(legacy_owner: Option<&str>) -> Fixture {
         state,
         mailer,
         profiles,
+        store,
     }
 }
 
@@ -115,11 +131,11 @@ async fn post(
         .expect("response")
 }
 
-async fn verify(state: &Arc<AppState>, code: &str) -> (StatusCode, serde_json::Value) {
+async fn verify(state: &Arc<AppState>, email: &str, code: &str) -> (StatusCode, serde_json::Value) {
     let response = post(
         state,
         "/api/v1/auth/verify",
-        serde_json::json!({"code": code, "client": "cli"}),
+        serde_json::json!({"code": code, "email": email, "client": "cli"}),
     )
     .await;
     let status = response.status();
@@ -175,7 +191,7 @@ async fn profiles(
 async fn a_user_can_sign_in_and_only_sees_their_own_profiles() {
     let fixture = fixture(None).await;
     let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
-    let (status, body) = verify(&fixture.state, &code).await;
+    let (status, body) = verify(&fixture.state, "alice@quantrule.test", &code).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     let token = body["session_token"]
         .as_str()
@@ -190,7 +206,7 @@ async fn a_user_can_sign_in_and_only_sees_their_own_profiles() {
     assert_eq!(list.len(), 1);
 
     let bob_code = request_code(&fixture.state, &fixture.mailer, "bob@quantrule.test").await;
-    let (status, bob) = verify(&fixture.state, &bob_code).await;
+    let (status, bob) = verify(&fixture.state, "bob@quantrule.test", &bob_code).await;
     assert_eq!(status, StatusCode::OK, "{bob}");
     let bob_token = bob["session_token"].as_str().expect("bob token");
     assert_ne!(token, bob_token);
@@ -213,7 +229,7 @@ async fn a_user_can_sign_in_and_only_sees_their_own_profiles() {
 async fn every_profile_scoped_route_refuses_another_users_profile() {
     let fixture = fixture(None).await;
     let alice_code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
-    let (_, alice) = verify(&fixture.state, &alice_code).await;
+    let (_, alice) = verify(&fixture.state, "alice@quantrule.test", &alice_code).await;
     let alice_token = alice["session_token"]
         .as_str()
         .expect("alice token")
@@ -225,7 +241,7 @@ async fn every_profile_scoped_route_refuses_another_users_profile() {
         .expect("alice profile")
         .to_owned();
     let bob_code = request_code(&fixture.state, &fixture.mailer, "bob@quantrule.test").await;
-    let (_, bob) = verify(&fixture.state, &bob_code).await;
+    let (_, bob) = verify(&fixture.state, "bob@quantrule.test", &bob_code).await;
     let bob_token = bob["session_token"].as_str().expect("bob token").to_owned();
     assert_ne!(alice_token, bob_token);
 
@@ -273,9 +289,9 @@ async fn every_profile_scoped_route_refuses_another_users_profile() {
 async fn a_link_or_code_is_single_use() {
     let fixture = fixture(None).await;
     let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
-    let (status, _) = verify(&fixture.state, &code).await;
+    let (status, _) = verify(&fixture.state, "alice@quantrule.test", &code).await;
     assert_eq!(status, StatusCode::OK);
-    let (status, body) = verify(&fixture.state, &code).await;
+    let (status, body) = verify(&fixture.state, "alice@quantrule.test", &code).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED, "{body}");
 }
 
@@ -306,7 +322,7 @@ async fn the_configured_legacy_owner_claims_the_unowned_profile() {
         .await
         .expect("create default");
     let code = request_code(&fixture.state, &fixture.mailer, "legacy@quantrule.test").await;
-    let (status, body) = verify(&fixture.state, &code).await;
+    let (status, body) = verify(&fixture.state, "legacy@quantrule.test", &code).await;
     assert_eq!(status, StatusCode::OK, "{body}");
     let response_profiles = body["profiles"].as_array().expect("profiles");
     assert!(
@@ -327,6 +343,161 @@ async fn the_configured_legacy_owner_claims_the_unowned_profile() {
 #[tokio::test]
 async fn an_invalid_code_does_not_create_a_session() {
     let fixture = fixture(None).await;
-    let (status, body) = verify(&fixture.state, "NOPE-NOPE").await;
+    let _ = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
+    let (status, body) = verify(&fixture.state, "alice@quantrule.test", "NOPE-NOPE").await;
     assert_eq!(status, StatusCode::UNAUTHORIZED, "{body}");
+}
+
+#[tokio::test]
+async fn five_wrong_codes_consume_the_sign_in_row() {
+    let fixture = fixture(None).await;
+    let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
+    for attempt in 0..5 {
+        let (status, body) = verify(
+            &fixture.state,
+            "alice@quantrule.test",
+            &format!("WRONG-{attempt}"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED, "{body}");
+    }
+    // The correct code is now unreachable: the fifth failure consumed the row.
+    let (status, body) = verify(&fixture.state, "alice@quantrule.test", &code).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED, "{body}");
+}
+
+#[tokio::test]
+async fn a_code_requires_the_address_it_was_sent_to() {
+    let fixture = fixture(None).await;
+    let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
+    let response = post(
+        &fixture.state,
+        "/api/v1/auth/verify",
+        serde_json::json!({"code": code, "client": "cli"}),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn an_unknown_address_is_answered_but_not_emailed_when_registration_is_closed() {
+    let fixture = fixture_with(None, Registration::Closed, None).await;
+    let response = post(
+        &fixture.state,
+        "/api/v1/auth/request",
+        serde_json::json!({"email": "nobody@quantrule.test"}),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::ACCEPTED);
+    assert!(fixture.mailer.last().is_none());
+}
+
+#[tokio::test]
+async fn an_expired_login_is_refused() {
+    let fixture = fixture(None).await;
+    let user = UserRecord {
+        user_id: "u-expired".to_owned(),
+        email: "alice@quantrule.test".to_owned(),
+        status: "active".to_owned(),
+        created_at: "2026-12-04T00:00:00Z".to_owned(),
+        email_verified_at: Some("2026-12-04T00:00:00Z".to_owned()),
+    };
+    fixture.store.create_user(user.clone()).await.expect("user");
+    fixture
+        .store
+        .create_login(LoginRecord {
+            login_id: "expired".to_owned(),
+            email: user.email.clone(),
+            user_id: Some(user.user_id.clone()),
+            link_hash: hash_secret("expired-link"),
+            code_hash: hash_secret("EXPIRED"),
+            purpose: "login".to_owned(),
+            created_at: "2026-12-04T00:00:00Z".to_owned(),
+            expires_at: "2000-01-01T00:00:00Z".to_owned(),
+            consumed_at: None,
+            attempts: 0,
+        })
+        .await
+        .expect("login");
+    let (status, body) = verify(&fixture.state, "alice@quantrule.test", "EXPIRED").await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED, "{body}");
+}
+
+#[tokio::test]
+async fn a_browser_cookie_is_httponly_and_a_cookie_mutation_needs_origin() {
+    let fixture = fixture(None).await;
+    let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
+    let response = post(
+        &fixture.state,
+        "/api/v1/auth/verify",
+        serde_json::json!({"code": code, "email": "alice@quantrule.test", "client": "browser"}),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let cookie = response
+        .headers()
+        .get(header::SET_COOKIE)
+        .and_then(|value| value.to_str().ok())
+        .expect("cookie")
+        .to_owned();
+    assert!(cookie.contains("HttpOnly"), "{cookie}");
+    assert!(cookie.contains("SameSite=Lax"), "{cookie}");
+    let cookie_pair = cookie.split(';').next().expect("cookie pair").to_owned();
+
+    let without_origin = router(Arc::clone(&fixture.state))
+        .oneshot(
+            Request::post("/api/v1/auth/logout")
+                .header(header::COOKIE, &cookie_pair)
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(without_origin.status(), StatusCode::UNAUTHORIZED);
+
+    let wrong_origin = router(Arc::clone(&fixture.state))
+        .oneshot(
+            Request::post("/api/v1/auth/logout")
+                .header(header::COOKIE, &cookie_pair)
+                .header(header::ORIGIN, "https://evil.example")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(wrong_origin.status(), StatusCode::UNAUTHORIZED);
+
+    let same_origin = router(Arc::clone(&fixture.state))
+        .oneshot(
+            Request::post("/api/v1/auth/logout")
+                .header(header::COOKIE, &cookie_pair)
+                .header(header::ORIGIN, "http://localhost:8081")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(same_origin.status(), StatusCode::NO_CONTENT);
+}
+
+#[tokio::test]
+async fn the_sign_in_page_sends_no_referrer() {
+    let directory =
+        std::env::temp_dir().join(format!("quantrule-auth-page-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&directory);
+    std::fs::create_dir_all(&directory).expect("dir");
+    std::fs::write(directory.join("index.html"), "<html></html>").expect("index");
+    let fixture = fixture_with(None, Registration::Open, Some(directory.clone())).await;
+    let response = router(Arc::clone(&fixture.state))
+        .oneshot(Request::get("/auth").body(Body::empty()).expect("request"))
+        .await
+        .expect("response");
+    assert_eq!(
+        response
+            .headers()
+            .get(header::REFERRER_POLICY)
+            .and_then(|value| value.to_str().ok()),
+        Some("no-referrer")
+    );
+    let _ = std::fs::remove_dir_all(&directory);
 }

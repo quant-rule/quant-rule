@@ -126,6 +126,7 @@ services:
       QR_DATABASE_TLS_CA_PATH: /run/pki/ca.crt
       QR_OBJECT_STORE_TLS_CA_PATH: /run/pki/ca.crt
       QR_MIGRATE: "0"
+      QR_AUTH_PUBLIC_BIND: ${QR_GATEWAY_BIND:-127.0.0.1}
     secrets:
       - qr_gateway_database_url
     volumes:

@@ -99,14 +99,15 @@ Residual risks accepted for v1:
 
 - Each database-owning service has its own owner and application role and
   cannot reach another database; the owner URL is confined to the migration
-  job. v2 still uses one Postgres password for every role and shares the MinIO
-  root credentials and queue user, so a compromised service host can read all
-  four databases and the bucket. v3 separates MinIO root from `qr_app`, but the
-  app object credentials remain shared by six consumers.
+  job. v2 shares one Postgres password and the MinIO root/queue credentials, so
+  a compromised host can read all four databases and the bucket.
 - PostgreSQL and RabbitMQ do not request client certificates, so a peer with a
   credential and the CA bundle can connect; etcd uses mTLS, RabbitMQ's Erlang
   distribution is not TLS, and internal HTTP has no service authentication.
 - The overlay encrypts and authenticates hosts, not services; route a client VPN peer to the gateway only. `/ready` and `/metrics` are unauthenticated, though `/ready` is network-gated and `/metrics` is internal.
+- Email account compromise is account takeover; v1 has no second factor, and
+  SMTP provider trust and deliverability are operational. A retry can duplicate
+  one result email after an accepted send; the unique email log bounds it.
 
 ## 3. Input boundaries
 
@@ -150,8 +151,7 @@ the internal HTTP services stay on the private network. A user who can reach
 
 ## 7. Accounts, sessions, and residual risk
 
-- Email possession is the only factor. A compromised mailbox is account
-  takeover; there is no second factor in v1.
+- Email possession is the only factor; a compromised mailbox is account takeover, and v1 has no second factor.
 - A browser session is an `HttpOnly`, `SameSite=Lax` cookie; it is `Secure` on
   HTTPS. A CLI or agent token is stored at mode 600 or in the process
   environment and is hashed at rest.

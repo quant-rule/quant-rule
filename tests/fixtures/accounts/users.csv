@@ -1,0 +1,6 @@
+email,slug,profile,purpose
+legacy@quantrule.test,legacy,default,legacy owner
+alice@quantrule.test,alice,alice-research,user A
+bob@quantrule.test,bob,bob-research,user B opted out
+carol@quantrule.test,carol,carol-research,outsider
+agent-1@quantrule.test,agent-1,agent-1-lab,agent without email

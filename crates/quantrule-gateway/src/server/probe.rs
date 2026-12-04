@@ -58,6 +58,23 @@ pub(super) async fn ready(State(state): State<Arc<AppState>>) -> (StatusCode, Js
         report.workers += probe.1;
         report.services.push(probe.2);
     }
+    // Accounts mode cannot complete a sign-in without a mail transport. The
+    // configured transport is reported as a dependency so an operator sees a
+    // missing mailer on the same readiness surface as the services.
+    if let Some(auth) = state.auth.as_ref() {
+        report.services.push(ServiceHealth {
+            name: "mail".to_owned(),
+            state: if auth.mailer.is_some() {
+                ServiceState::Healthy
+            } else {
+                ServiceState::Down
+            },
+            detail: auth
+                .mailer
+                .is_none()
+                .then(|| "no mail transport is configured".to_owned()),
+        });
+    }
     report.state = HealthReport::aggregate(report.services.clone());
     for service in &report.services {
         state

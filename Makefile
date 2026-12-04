@@ -54,6 +54,7 @@ up: secrets pki ## Build and start the default stack, wait for health, print the
 accounts: secrets pki ## Start the disposable email-accounts stack and Mailpit
 	@command -v curl >/dev/null || { echo "accounts: curl is required to check /health" >&2; exit 1; }
 	@$(ACCOUNTS_COMPOSE) build
+	@$(ACCOUNTS_COMPOSE) create gateway
 	@digest="$$($(ACCOUNTS_COMPOSE) images -q gateway | head -n1)"; \
 	if [ -z "$$digest" ]; then echo "accounts: the gateway image has no id" >&2; exit 1; fi; \
 	QR_IMAGE_DIGEST="$$digest" $(ACCOUNTS_COMPOSE) up -d --wait
@@ -78,9 +79,10 @@ test-auth: ## Run the fast auth unit and integration tests
 	@cargo test -p quantrule-gateway auth
 	@cargo test -p quantrule-shell auth_store
 
-accounts-e2e: ## Run the real-browser accounts e2e against the accounts stack
+accounts-e2e: ## Run the fixture and real-browser accounts e2e against the accounts stack
 	@command -v bun >/dev/null || { echo "accounts-e2e: Bun is required" >&2; exit 1; }
-	@cd apps/web && QR_E2E_ACCOUNTS=1 QR_ACCOUNTS_PORT="$(ACCOUNTS_PORT)" bun run test:e2e:accounts
+	@cd apps/web && bun run test:e2e:accounts
+	@cd apps/web && QR_E2E_ACCOUNTS=1 QR_ACCOUNTS_PORT="$(ACCOUNTS_PORT)" bunx playwright test --project=chromium e2e/accounts-live.e2e.ts
 
 compose-check: ## Validate the local and remote Compose files with disposable secrets and PKI
 	@tmp="$$(mktemp -d)"; trap 'rm -rf "$$tmp"' EXIT; \

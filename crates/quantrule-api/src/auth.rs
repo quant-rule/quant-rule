@@ -100,6 +100,10 @@ pub struct VerifyLoginRequest {
     pub token: Option<String>,
     /// The short code from the email body.
     pub code: Option<String>,
+    /// The address the code was sent to; required with a code so a wrong
+    /// guess can be counted against that sign-in row.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
     /// Which transport the result should use.
     #[serde(default)]
     pub client: LoginClient,

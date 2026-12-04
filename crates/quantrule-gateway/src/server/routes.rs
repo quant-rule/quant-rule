@@ -8,9 +8,9 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::State;
-use axum::http::Uri;
+use axum::http::{HeaderValue, Uri, header};
 use axum::middleware;
-use axum::response::IntoResponse;
+use axum::response::Response;
 use axum::routing::{any, delete, get, post};
 
 use super::AppState;
@@ -108,6 +108,16 @@ async fn static_client(
     State(state): State<Arc<AppState>>,
     method: axum::http::Method,
     uri: Uri,
-) -> impl IntoResponse {
-    crate::static_files::serve(&state, &uri, &method).await
+) -> Response {
+    let sign_in = uri.path() == "/auth" || uri.path().starts_with("/auth/");
+    let mut response = crate::static_files::serve(&state, &uri, &method).await;
+    if sign_in {
+        // The fragment carries the one-time link token. A referrer would leak
+        // it to any resource the sign-in page loads.
+        response.headers_mut().insert(
+            header::REFERRER_POLICY,
+            HeaderValue::from_static("no-referrer"),
+        );
+    }
+    response
 }

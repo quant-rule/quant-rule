@@ -180,11 +180,32 @@ pub async fn verify_login(
             "provide the link token or the code",
         ));
     }
+    // A short code is looked up under its sign-in request. Without the address
+    // an attacker could try a code across every live row, and a wrong guess
+    // could not decrement the budget on the row it targeted.
+    let email = request
+        .email
+        .as_deref()
+        .map(normalize_email)
+        .transpose()
+        .map_err(|error| failure(ErrorCode::AuthEmailInvalid, error.to_string()))?
+        .map(|email| email.0);
+    if code_hash.is_some() && email.is_none() {
+        return Err(failure(
+            ErrorCode::AuthInvalid,
+            "provide the email that received the code",
+        ));
+    }
     let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
     let now_text = rfc3339(now);
     let grant = auth
         .store
-        .consume_login(link_hash.as_deref(), code_hash.as_deref(), &now_text)
+        .consume_login(
+            email.as_deref(),
+            link_hash.as_deref(),
+            code_hash.as_deref(),
+            &now_text,
+        )
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
         .ok_or_else(|| {

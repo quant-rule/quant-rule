@@ -125,6 +125,16 @@ pub fn available() -> Vec<Migration> {
             name: "artifact_reference_releases",
             sql: include_str!("../migrations/0029_artifact_reference_releases.sql"),
         },
+        Migration {
+            version: 30,
+            name: "run_finalized",
+            sql: include_str!("../migrations/0030_run_finalized.sql"),
+        },
+        Migration {
+            version: 31,
+            name: "outbox_routing_key",
+            sql: include_str!("../migrations/0031_outbox_routing_key.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -168,7 +178,8 @@ mod tests {
         assert_eq!(
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
-                4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29
+                4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
+                31
             ]
         );
     }
@@ -193,7 +204,8 @@ mod tests {
         assert_eq!(
             versions,
             vec![
-                2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29
+                2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
+                30, 31
             ]
         );
     }

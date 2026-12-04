@@ -134,7 +134,18 @@ impl MemoryState {
         true
     }
 
+    /// Drop the worker intents of a terminal run but keep its email intent.
+    /// The terminal write re-inserts the email intent, and a startup reconcile
+    /// must not repeat an already confirmed one.
     fn clear_notifications(&mut self, run_id: &str) {
+        self.notifications.retain(|(candidate, routing_key), _| {
+            candidate != run_id || routing_key == NotificationKind::Finalized.routing_key()
+        });
+    }
+
+    /// Remove every notification, including the email intent. Erasure is the
+    /// only caller: the run row and its outbox rows disappear together.
+    fn erase_notifications(&mut self, run_id: &str) {
         self.notifications
             .retain(|(candidate, _), _| candidate != run_id);
     }
@@ -497,7 +508,7 @@ impl RunStore for MemoryRuns {
             }
             state.clear_lease(&run_id);
             state.runs.remove(&run_id);
-            state.clear_notifications(&run_id);
+            state.erase_notifications(&run_id);
             let mut blobs = Vec::new();
             let mut bytes = 0u64;
             let mut seen = std::collections::BTreeSet::new();
@@ -793,6 +804,7 @@ impl RunStore for MemoryRuns {
             let record = record.clone();
             state.leases.remove(&run_id);
             state.clear_notifications(&run_id);
+            state.ensure_notification(&run_id, NotificationKind::Finalized);
             Ok(record)
         })
     }

@@ -216,7 +216,9 @@ fragment so a mailbox scanner cannot consume it.
 | Profile | `X-QuantRule-Profile` is still required on every record route; in accounts mode it must name a profile owned by the session user. |
 | Anonymous routes | `/health`, `/ready`, `/version`, `/auth/status`, `/auth/request`, `/auth/verify`, and the static client. |
 | Rate limit | A sign-in email is per-address cooldown-limited; a refused request is `429 auth.rate_limited`. |
+| Code attempts | `POST /auth/verify` with a code requires the `email` that received it. A wrong code consumes one of five attempts on that row; a sixth cannot succeed. |
 | Enumeration | A valid format answers `202` whether or not the email is registered. |
+| Cookie mutation | A cookie-authenticated mutation requires an `Origin` equal to `QR_PUBLIC_URL`; an absent or different origin is `401 auth.invalid`. The sign-in page sends `Referrer-Policy: no-referrer`. |
 | Token storage | A link, code, session token, and agent token are hashed at rest; only the explicit create response shows a new agent token. |
 | Legacy claim | `QR_LEGACY_OWNER_EMAIL` claims unowned profiles at its first verified login. |
 

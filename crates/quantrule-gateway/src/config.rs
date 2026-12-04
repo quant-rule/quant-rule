@@ -147,6 +147,36 @@ impl AuthConfig {
     }
 }
 
+/// Refuse an open-mode bind that is reachable off the host.
+///
+/// Open mode has no credential, so it is a loopback-only development surface.
+/// The check lives here, next to the mode parser, rather than in the HTTP
+/// server where a second listener could bypass it.
+///
+/// # Errors
+///
+/// Returns [`ConfigError::Invalid`] when open mode binds a non-loopback host.
+pub fn validate_auth_bind(mode: AuthMode, bind: &str) -> Result<(), ConfigError> {
+    if mode != AuthMode::Open {
+        return Ok(());
+    }
+    let host = bind
+        .rsplit_once(':')
+        .map(|(host, _)| host)
+        .unwrap_or(bind)
+        .trim_matches(['[', ']']);
+    let loopback = matches!(host, "localhost" | "127.0.0.1" | "::1" | "0:0:0:0:0:0:0:1");
+    if loopback {
+        Ok(())
+    } else {
+        Err(ConfigError::Invalid {
+            name: "QR_AUTH_MODE",
+            value: "open".to_owned(),
+            reason: "open mode must bind a loopback host; use token or accounts mode off loopback",
+        })
+    }
+}
+
 fn parse_mode(value: &str) -> Result<AuthMode, ConfigError> {
     match value.trim() {
         "open" => Ok(AuthMode::Open),
@@ -405,5 +435,24 @@ mod tests {
         assert!(normalize_public_url("http://localhost:8081/").is_ok());
         assert!(normalize_public_url("http://localhost:8081?x=1").is_err());
         assert!(normalize_public_url("ftp://localhost").is_err());
+    }
+
+    #[test]
+    fn open_mode_refuses_a_non_loopback_bind() {
+        assert!(validate_auth_bind(AuthMode::Open, "127.0.0.1:8080").is_ok());
+        assert!(validate_auth_bind(AuthMode::Open, "localhost:8080").is_ok());
+        assert!(validate_auth_bind(AuthMode::Open, "[::1]:8080").is_ok());
+        assert!(validate_auth_bind(AuthMode::Open, "0.0.0.0:8080").is_err());
+        assert!(validate_auth_bind(AuthMode::Open, "[::]:8080").is_err());
+        assert!(validate_auth_bind(AuthMode::Token, "0.0.0.0:8080").is_ok());
+        assert!(validate_auth_bind(AuthMode::Accounts, "0.0.0.0:8080").is_ok());
+    }
+
+    #[test]
+    fn accounts_refuses_plain_http_off_loopback() {
+        assert!(validate_accounts_origin("http://localhost:8081").is_ok());
+        assert!(validate_accounts_origin("http://127.0.0.1:8081").is_ok());
+        assert!(validate_accounts_origin("http://quantrule.example").is_err());
+        assert!(validate_accounts_origin("https://quantrule.example").is_ok());
     }
 }

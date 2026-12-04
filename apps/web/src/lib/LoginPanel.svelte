@@ -35,7 +35,7 @@
     }
   }
 
-  async function complete(input: { token?: string; code?: string }): Promise<void> {
+  async function complete(input: { token?: string; code?: string; email?: string }): Promise<void> {
     if (busy) {
       return;
     }
@@ -55,7 +55,7 @@
     if (code.trim() === "" || busy) {
       return;
     }
-    await complete({ code: code.trim() });
+    await complete({ code: code.trim(), email: email.trim() });
     code = "";
   }
 </script>

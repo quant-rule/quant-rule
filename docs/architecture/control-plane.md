@@ -95,7 +95,7 @@ consumers cannot hold each other's delivery; the worker starts
 run consumer and declares RabbitMQ consumer priority `x-priority = -1`; the run
 consumer keeps the default `0`.
 
-The run and stage outboxes are the durable producers; a repeated delivery is a lookup.
+The run and stage outboxes are the durable producers; a repeated delivery is a lookup. A terminal run writes `run.finalized` in the same transaction as its terminal state, and the gateway treats the email log as the dedupe boundary.
 Only the leader consumes `runs.evidence.g<n>` and finalises; a standby serves
 reads and acquires the lease after expiry. The finalisation write carries the
 run-attempt term and the leader term, and the lease-row lock refuses a stale

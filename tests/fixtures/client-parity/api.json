@@ -168,6 +168,7 @@
       "run_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "status": "succeeded",
       "owner": "default",
+      "config_id": "cfg_abc",
       "stages": [
         {
           "name": "data",

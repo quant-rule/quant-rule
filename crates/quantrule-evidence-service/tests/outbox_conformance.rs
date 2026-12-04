@@ -337,7 +337,14 @@ where
             .expect("wanted")
             .is_empty()
     );
-    assert_eq!(store.outstanding().await.expect("outstanding"), 0);
+    assert_eq!(store.outstanding().await.expect("outstanding"), 1);
+    drain(store, &queue, DRAIN_LIMIT)
+        .await
+        .expect("finalized drain");
+    assert_eq!(
+        queue.messages().last().map(|(key, _)| key.as_str()),
+        Some("run.finalized")
+    );
 
     // A running run without a digest is unfinished: a restart re-arms its
     // request exactly once, and a periodic pass inserts but never repeats.
@@ -384,7 +391,15 @@ where
         )
         .await
         .expect("fail");
-    assert_eq!(store.outstanding().await.expect("outstanding"), 0);
+    assert_eq!(store.outstanding().await.expect("outstanding"), 1);
+    drain(store, &queue, DRAIN_LIMIT)
+        .await
+        .expect("finalized drain");
+    assert_eq!(queue.messages().len(), published + 4);
+    assert_eq!(
+        queue.messages().last().map(|(key, _)| key.as_str()),
+        Some("run.finalized")
+    );
     assert!(
         store
             .wanted_notifications()

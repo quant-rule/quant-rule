@@ -93,6 +93,13 @@ previous long-running service without the job. The service opens the expanded
 schema read/write with its application role; the job is a forward step, not a
 reverse one.
 
+The gateway accounts migration (8) is additive: users, sessions, login tokens,
+preferences, and the email log are new tables, and `owner_user_id` is nullable.
+The default profile stays unowned until the configured owner verifies an email.
+The evidence terminal-email migration (30) widens the outbox routing-key check
+to admit `run.finalized`; migration 31 drops the original auto-named check that
+still rejected the new key. Old rows and the previous image remain valid.
+
 ## 5. Operator runbook
 
 Keep the old gateway, old image, old rendered environment, and old volumes until
