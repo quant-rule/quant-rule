@@ -42,15 +42,15 @@ data.
 
 ## 4. CLI client
 
-The CLI is a headless client. Build it from source on the machine where the agent
-runs:
+The CLI is a headless client. The supported client and gateway run on the same
+host. Build it there when the agent runs there:
 
 ```bash
 cargo build --release -p quantrule-shell
 ```
 
 ```bash
-export QUANTRULE_API_URL=https://one-name/api/v1
+export QUANTRULE_API_URL=http://localhost:8080/api/v1
 export QUANTRULE_TOKEN=...
 ./target/release/quantrule health --json
 ```
@@ -58,13 +58,13 @@ export QUANTRULE_TOKEN=...
 Windows PowerShell:
 
 ```powershell
-$env:QUANTRULE_API_URL = "https://one-name/api/v1"
+$env:QUANTRULE_API_URL = "http://localhost:8080/api/v1"
 $env:QUANTRULE_TOKEN = "..."
 .\target\release\quantrule.exe health --json
 ```
 
-Do not install it on the gateway host unless the agent runs there. It is a client,
-not a service.
+Install it on the gateway host when the agent runs there. It is a client, not a
+service, and a second-machine client is not supported.
 
 ## 5. Server
 

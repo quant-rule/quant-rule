@@ -37,15 +37,15 @@ No AppImage, NSIS, EXE, MSI, deb, rpm, or dmg exists. There is no desktop window
 
 ## 4. CLI
 
-The CLI is a headless client. It runs on the machine where the agent or operator
-works, not on the gateway host.
+The CLI is a headless client. The supported client runs on the same host as the
+gateway; a second-machine client is not supported.
 
 ```bash
 cargo build --release -p quantrule-shell
 ```
 
 ```bash
-export QUANTRULE_API_URL=https://one-name/api/v1
+export QUANTRULE_API_URL=http://localhost:8080/api/v1
 export QUANTRULE_TOKEN=...
 ./target/release/quantrule health --json
 ```
@@ -53,13 +53,19 @@ export QUANTRULE_TOKEN=...
 Windows PowerShell:
 
 ```powershell
-$env:QUANTRULE_API_URL = "https://one-name/api/v1"
+$env:QUANTRULE_API_URL = "http://localhost:8080/api/v1"
 $env:QUANTRULE_TOKEN = "..."
 .\target\release\quantrule.exe health --json
 ```
 
-The CLI has no installer. It stores only the API URL, token, and default profile.
-It never opens a local database and never runs a pipeline stage.
+A remote HTTPS URL is a lab/reference path only, for the v3 ingress lab; the
+supported client is single-host, and a second-machine client is not offered
+([ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md)).
+Run the CLI on the gateway host for the supported path.
+
+The CLI has no installer. It stores only the default profile; the API URL and
+token come from the environment or flags, never from the shell's state
+directory. It never opens a local database and never runs a pipeline stage.
 
 ## 5. Server on a local machine
 
@@ -73,7 +79,8 @@ It never opens a local database and never runs a pipeline stage.
 make up
 ```
 
-There is no second-machine client; the supported gateway is on the same host.
+There is no second-machine client; the supported client and gateway run on the
+same host.
 
 ## 6. What this proves
 
