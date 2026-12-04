@@ -1,9 +1,12 @@
 # Execution Plan — 2026-12-04 Docs and Code Alignment Remediation
 
-- Status: In Progress
+- Status: In Review
 - Proposed: 2026-12-04 (UTC)
 - Approved: 2026-12-04 (UTC); human approval of this plan
 - In Progress: 2026-12-04 (UTC); fix issues #1425–#1428 started
+- In Review: 2026-12-04 (UTC); the five PRs merged, the merged-tree gate
+  passed, and the closure records are prepared. `AUD-01` remains `Blocked` on
+  the Windows live run.
 - Claim type: Behaviour Claim
 - Owner: Human
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) stage 2
@@ -13,9 +16,10 @@
 - Audit: [`docs/audits/2026-12-04/docs-code-alignment-audit.md`](../../audits/2026-12-04/docs-code-alignment-audit.md)
 - Baseline: `main` at `dc654fd54245aaf1ebc20e7f1d75e42df4e89bbe` (clean
   working tree)
-- Audit worktree: `docs/docs-code-alignment-audit` in
-  `../quant-rule--docs-code-alignment-audit` holds the audit, this plan, and
-  the AI log.
+- Audit worktree: the audit, plan, and AI log are on `main` from
+  [#1429](https://github.com/quant-rule/quant-rule/pull/1429). The closure
+  records are prepared in `docs/audit-closure-docs-code-alignment` in
+  `../quant-rule--audit-closure-docs-code-alignment`.
 - Fix worktrees: `fix/1426-docs-code-alignment-w1-operator-docs`,
   `fix/1425-docs-code-alignment-w2-reference`,
   `fix/1427-docs-code-alignment-w3-shell-help`, and
@@ -67,9 +71,10 @@ model, strategy, execution, portfolio, edge, profitability, or release claim.
   `docs/audits/2026-12-04/docs-code-alignment-audit.md`; all ten findings are
   `In progress`; none is `Open`, `Stale`, or `Duplicate` of a prior audit. The
   Planner re-read each finding against `dc654fd5` and confirmed the evidence.
-- The plan is `In Progress`; fix issues #1425–#1428 exist and the four fix
-  worktrees are committed. The audit and plan are committed as `15e0951e`.
-  PRs #1429–#1433 are open; no PR is merged, and no tag or release has changed.
+- The plan is `In Review`; PRs #1429–#1433 are merged and the merged-tree gate
+  passed. Nine findings are `Verified`; `AUD-01` remains `In progress` because
+  the Windows live run is `Blocked`. The five task worktrees and their local and
+  remote branches are removed; only `main` remains.
 - The baseline checks passed: `qr-governance check --all` printed
   `governance check ok`; `qr-governance contract check` printed
   `contract ok: 82 commands, 107 views, 37 errors`; the README and manual
@@ -195,11 +200,12 @@ under #1425–#1428.
   [#1428](https://github.com/quant-rule/quant-rule/issues/1428) and created
   one branch/worktree per work item. The board transitions follow the issue
   lifecycle as each branch starts.
-- **P0.4** The audit, plan, and AI log are committed as `15e0951e`; the fix
-  branches are `e0970087` (W1), `f12c193b` (W2), `1d698d9b` (W3), and
+- **P0.4** The audit, plan, and AI log were committed as `15e0951e`; the fix
+  branches were `e0970087` (W1), `f12c193b` (W2), `1d698d9b` (W3), and
   `a765f99f` (W4). The intended order was the plan commit before the first fix
   branch; commit authorization arrived after implementation, so the plan commit
-  follows the fixes. No push or PR has been made.
+  followed the fixes. PRs #1429–#1433 merged; the task worktrees and branches
+  are removed.
 
 ### P1 — W1 operator docs (findings 01–03)
 
@@ -318,7 +324,7 @@ them; if it does, they must run. No model or strategy behavior is exercised.
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | P0 audit publication | The audit is `Published`; all ten findings are `In progress`, none `Open` | `grep '^- Status:' docs/audits/2026-12-04/docs-code-alignment-audit.md`; `qr-governance check --all` | Published; 10 In progress; checker ok | Audit published; all ten `In progress`; `governance check ok` | Pass | Planner (self-check) | 2026-12-04 | Link to the plan present |
+| V01 | P0 audit publication | The audit is `Published`; no finding is `Open` | `grep '^- Status:' docs/audits/2026-12-04/docs-code-alignment-audit.md`; `qr-governance check --all` | Published; 9 Verified, 1 In progress; checker ok | Audit published; 9 Verified, 1 In progress; `governance check ok` | Pass | Planner (self-check) | 2026-12-04 | Link to the plan present |
 | V02 | P1 `AUD-01` Windows quick start | The snippet creates secrets and PKI, sets the digest, and starts the stack | Read `deployment.md`; clean Windows/WSL run; `docker compose ps`; fixture submit | Healthy stack; submission accepted | Doc updated with secrets, PKI, build, digest, and `up` sequence; no Windows/WSL Docker host available, so not executed | Blocked | Implementer (self-check) | 2026-12-04 | Needs a clean Windows/WSL run or a dated human exception |
 | V03 | P1 `AUD-02`/`AUD-03` operator docs | Same-host boundary and profile-only storage are stated | `rg` in manual 13 and the agent runbook; `QUANTRULE_HOME` inspection | No off-host claim; no token/URL stored | Manual 13 and the runbook state the same-host boundary; storage sentence corrected; `rg` finds no off-host claim | Pass | Implementer (self-check) | 2026-12-04 | ADR-PC-001 is the authority |
 | V04 | P2 `AUD-04` README crates | Every workspace member is covered or the scope is stated | `comm` over `Cargo.toml` members and the README table | No missing member | 19 crate rows; `comm` reports no missing workspace member | Pass | Implementer (self-check) | 2026-12-04 | Includes the seventh service |
@@ -329,10 +335,10 @@ them; if it does, they must run. No model or strategy behavior is exercised.
 | V09 | P4 `AUD-08`/`AUD-09` status/history | No stale release-relative wording; current research contract cited | `rg` over README, AGENTS, user-journey | Clean | No "next release"; AGENTS names v1.8.0 current and the run contract current | Pass | Implementer (self-check) | 2026-12-04 | `docs/analytics/` remains history |
 | V10 | P5 full gate | The full workspace gate passes | `tools/gate.sh` | `gate passed: full` | `gate passed: full with CARGO_TARGET_DIR=<W3>/target/gate`; `governance check ok`; docs generated | Pass | Implementer (self-check) | 2026-12-04 | W3 branch; merged-tree rerun is V15 |
 | V11 | P5 docs checks | Governance, contract, links, terms, command counts pass | `qr-governance check --all`; `contract check`; row counts | All pass | `check --all` passes on W1/W2/W3/W4; `contract check` ok | Pass | Implementer (self-check) | 2026-12-04 | No test weakening |
-| V12 | P5 audit closure | Every finding is `Fixed` then independently `Verified` | Audit status and the Verifier record | 10 Verified or dated human exceptions | Not merged; no finding is `Fixed` or `Verified` | Pending | — | — | `Fixed` is not `Verified` |
+| V12 | P5 audit closure | Every finding is `Fixed` then independently `Verified` | Audit status and the Verifier record | 10 Verified or dated human exceptions | 9 Verified; `AUD-01` remains `In progress` because V02 is `Blocked` | Blocked | Improvement Verifier (sequential; disclosed) | 2026-12-04 | Human acceptance for `AUD-01` pending |
 | V13 | P5 changelog and AI log | The help/contract output has one entry; the log records the work | `rg` in `CHANGELOG.md`; AI log review | Entry present; log current | `CHANGELOG.md` Changed entry added; the AI log records the Planner and execution passes | Pass | Implementer (self-check) | 2026-12-04 | Docs-only items need no entry |
-| V14 | P5 cleanup | Fix worktrees and branches are removed; board items stay | `git worktree list`; `git branch -a`; board read | Clean; Done items remain | Fix worktrees and branches remain | Pending | — | — | Board is append-only |
-| V15 | P5 merged-tree gate | The full gate passes on the merged tree | `tools/gate.sh` after merge | `gate passed: full` | Not run; branches are separate | Pending | — | — | The final gate runs after merge |
+| V14 | P5 cleanup | Fix worktrees and branches are removed; board items stay | `git worktree list`; `git branch -a`; board read | Clean; Done items remain | Only the `main` worktree remains; local and remote task branches are deleted; the board issues and PRs are `Done` | Pass | Implementer (self-check) | 2026-12-04 | Board is append-only |
+| V15 | P5 merged-tree gate | The full gate passes on the merged tree | `tools/gate.sh` after merge | `gate passed: full` | `gate passed: full` on `main` at `1d227d0d`; `governance check ok` | Pass | Improvement Verifier (sequential; disclosed) | 2026-12-04 | Merged after #1433 |
 
 ## 10. Traceability
 
@@ -348,6 +354,22 @@ them; if it does, they must run. No model or strategy behavior is exercised.
 | `AUD-2026-12-04-08` | Minor | W4 status and history | [#1428](https://github.com/quant-rule/quant-rule/issues/1428) | [#1433](https://github.com/quant-rule/quant-rule/pull/1433) | V09 |
 | `AUD-2026-12-04-09` | Minor | W4 status and history | [#1428](https://github.com/quant-rule/quant-rule/issues/1428) | [#1433](https://github.com/quant-rule/quant-rule/pull/1433) | V09 |
 | `AUD-2026-12-04-10` | Minor | W2 reference surfaces | [#1425](https://github.com/quant-rule/quant-rule/issues/1425) | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | V08 |
+
+## Merged
+
+| Work item | Issue | PR | Merge commit |
+|---|---|---|---|
+| Records | — | [#1429](https://github.com/quant-rule/quant-rule/pull/1429) | `6b313226` |
+| W1 operator docs | [#1426](https://github.com/quant-rule/quant-rule/issues/1426) | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | `9235871c` |
+| W2 reference surfaces | [#1425](https://github.com/quant-rule/quant-rule/issues/1425) | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | `cb24947b` |
+| W3 shell help | [#1427](https://github.com/quant-rule/quant-rule/issues/1427) | [#1430](https://github.com/quant-rule/quant-rule/pull/1430) | `3ae925d0` |
+| W4 status and history | [#1428](https://github.com/quant-rule/quant-rule/issues/1428) | [#1433](https://github.com/quant-rule/quant-rule/pull/1433) | `1d227d0d` |
+
+The merged tree at `1d227d0d` passed `tools/gate.sh` with `gate passed: full`
+and `governance check ok`. The Improvement Verifier pass was sequential and is
+disclosed in the audit closure; nine findings are `Verified`. `AUD-01` remains
+`In progress` because V02 is `Blocked`. All five task worktrees and their local
+and remote branches are removed; the board items remain `Done`.
 
 ## 11. Risks and recovery
 

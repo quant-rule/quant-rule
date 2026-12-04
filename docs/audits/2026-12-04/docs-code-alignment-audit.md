@@ -2,8 +2,8 @@
 
 - Date: 2026-12-04 (UTC)
 - Audit ID: `AUDIT-2026-12-04-docs-code-alignment`
-- Status: Published; 2 Major and 8 Minor findings `In progress` under the
-  approved remediation plan; 0 `Open`; no finding is `Verified`.
+- Status: Published; 9 findings `Verified`, 1 `In progress` (`AUD-01`, Windows
+  live verification `Blocked`); 0 `Open`.
 - Baseline: `main` at `dc654fd54245aaf1ebc20e7f1d75e42df4e89bbe` (clean working tree)
 - Scope: the living program documentation against the current code and runtime
   contracts — `README.md`, `AGENTS.md`, `docs/README.md`,
@@ -20,10 +20,11 @@
   release change was made. This is not an independent human review and is not
   claimed as exhaustive coverage.
 - Planner triage: 2026-12-04 (UTC). Each finding was re-read against the
-  baseline; none is `Stale` or `Duplicate` of a prior audit. All ten are
-  `In progress` under the approved plan; the remediation plan is
+  baseline; none is `Stale` or `Duplicate` of a prior audit. Nine findings are
+  `Verified`; `AUD-01` remains `In progress` because its Windows live run is
+  `Blocked`. The remediation plan is
   [`docs-code-alignment-audit.md`](../../execution-plans/2026-12-04/docs-code-alignment-audit.md)
-  and is `In Progress`.
+  and is `In Review`.
 
 ## Summary
 
@@ -68,16 +69,48 @@ only alignment defects visible in the current living documentation.
 
 | ID | Severity | Area | Finding | Evidence | Impact | Options | Recommended | Verification | Status | Links |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AUD-2026-12-04-01 | Major | docs / deployment | The Windows quick start cannot start the documented stack: it creates secrets but not PKI, and it never sets `QR_IMAGE_DIGEST`. | `docs/architecture/deployment.md:30`; `deploy/pki/init.sh:34,51`; `Makefile:34`; `compose.yaml:512-514`; `docs/architecture/deployment.md:119`; `README.md:69-73` | `pki-init` exits when the host certificates are absent, and PostgreSQL waits for it, so the documented `up --wait` fails. Even with PKI, run and stage submissions refuse without the digest. | A / B / C | A | Follow the snippet on a clean Windows/WSL host; `pki-init` completes, the stack is healthy, and a submission is accepted. | In progress | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md) |
-| AUD-2026-12-04-02 | Major | docs / product boundary | The client-access chapter says the CLI runs on the operator's machine, "not on the gateway host", and the agent runbook repeats the off-host instruction. | `docs/manual/13-client-access.md:40-41`; `docs/manual/agent-runbook.md:66`; `docs/architecture/deployment.md:147`; `docs/architecture/services.md:78`; `docs/adr/2026-11-29/1230-programme-boundary.md:51`; `docs/manual/13-client-access.md:76` | The documentation presents an unsupported second-machine client as the normal supported path, contradicting ADR-PC-001 and the same chapter's own same-host statement. | A / B / C | A | The two passages describe the same-host client and label a remote URL as lab-only; a docs consistency check finds no off-host claim. | In progress | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md) |
-| AUD-2026-12-04-03 | Minor | docs / security | The client-access chapter says the CLI stores the API URL, the token, and the default profile. | `docs/manual/13-client-access.md:61`; `crates/quantrule-shell/src/profile.rs:3`; `crates/quantrule-shell/src/token.rs:1-9`; `crates/quantrule-shell/src/session.rs:1-6`; `docs/architecture/command-surface.md:183-184` | The claim misstates credential persistence: only the default profile is written; the URL and token are read from the environment or flags and are never stored. | A / B | A | The manual sentence matches the shell storage code; a reviewer can find no token beside the profile. | In progress | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md) |
-| AUD-2026-12-04-04 | Minor | docs / repository map | The README repository table omits five workspace crates, including the seventh service crate. | `README.md:366-384`; `Cargo.toml:2-22`; `README.md:197-200` | A reader cannot map the workspace or the documented seven services from the README table; `quantrule-strategy-service`, `quantrule-research`, `quantrule-simulation`, `quantrule-deploy`, and `quantrule-governance` are absent. | A / B / C | A | Every workspace member in `Cargo.toml` has a row, or the table states the narrower scope it covers. | In progress | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md) |
-| AUD-2026-12-04-05 | Minor | docs / HTTP contract | The HTTP API endpoint table omits the public `GET /runs/{id}/compare` route used by the documented `run compare` command. | `docs/architecture/http-api.md:46`; `crates/quantrule-gateway/src/server/routes.rs:37`; `crates/quantrule-evidence-service/src/routes/mod.rs:74`; `contracts/client-surface.json` (`run.compare`); `README.md:249` | The HTTP contract reference is incomplete for a command both clients expose. | A / B / C | A | The route appears in the HTTP API table and a route inventory matches the gateway. | In progress | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md) |
-| AUD-2026-12-04-06 | Minor | docs / simulation | The module map and the simulation service module doc say "eleven endpoints"; the router has ten simulation paths and the client contract has twelve method-and-path operations. | `docs/architecture/module-map.md:46`; `crates/quantrule-simulation-service/src/routes/mod.rs:3`; `crates/quantrule-simulation-service/src/routes/mod.rs:32-68`; `docs/architecture/http-api.md:177-190` | The count cannot be reconciled with either the path count or the operation count, so a reader cannot tell whether a route is missing. | A / B / C | A | The doc names one counting unit (ten routes, or twelve operations) and the count matches the router and contract. | In progress | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md) |
-| AUD-2026-12-04-07 | Minor | shell / docs | The shell `help` text omits `QUANTRULE_TOKEN_FILE` and `QUANTRULE_CA_CERT`, and says the only token fallback is `QUANTRULE_TOKEN`. | `crates/quantrule-shell/src/command/help.rs:74,84-92`; `crates/quantrule-shell/src/token.rs:18`; `crates/quantrule-shell/src/client.rs:27`; `README.md:111`; `docs/architecture/deployment.md:101` | `help` is the stable agent interface; two supported environment variables are undiscoverable there and the token default is incomplete. | A / B / C | A | `quantrule help` names both variables and the token line matches the resolver. | In progress | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md) |
-| AUD-2026-12-04-08 | Minor | docs / release status | Living docs still use release-relative wording: macOS is "unsupported in the next release" after v1.8.0 shipped, and AGENTS describes the distributed platform status as v0.9.0. | `README.md:170`; `AGENTS.md:34`; `docs/architecture/user-journey.md:56`; `AGENTS.md:72`; `Cargo.toml:26`; `docs/architecture/README.md:44` | The text implies macOS support exists now and ends next release, and makes the current distributed-platform status read as v0.9.0. | A / B / C | A | No living doc says "unsupported in the next release"; AGENTS names the current release v1.8.0. | In progress | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md) |
-| AUD-2026-12-04-09 | Minor | docs / research contract | AGENTS calls `docs/analytics/` historical in one paragraph and the current research output contract in another. | `AGENTS.md:70`; `AGENTS.md:93`; `docs/analytics/2026-11-05/model-prediction.md` (the only file) | The reader is sent to a historical directory for the current contract; the current research domain is `quantrule-research` with the run contract in `docs/workflows/run-contract.md`. | A / B / C | A | The AGENTS sentence points to the current contract and the two statements agree. | In progress | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md) |
-| AUD-2026-12-04-10 | Minor | docs / operations | The README command summary and AGENTS call `/operations` the "startup cleanup" snapshot, but the evidence service performs an immediate sweep and then rewrites the snapshot hourly. | `README.md:310`; `contracts/client-surface.json:5697`; `AGENTS.md:76`; `crates/quantrule-evidence-service/src/stage/retention.rs:54,125-167`; `crates/quantrule-evidence-service/src/operations.rs:13`; `docs/architecture/operations.md:168` | The output is the last cleanup, which may be an hourly pass, not necessarily the startup pass; the summary overstates when the snapshot was taken. | A / B / C | A | The summary says "last cleanup", matching the field and the hourly sweep. | In progress | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md) |
+| AUD-2026-12-04-01 | Major | docs / deployment | The Windows quick start cannot start the documented stack: it creates secrets but not PKI, and it never sets `QR_IMAGE_DIGEST`. | `docs/architecture/deployment.md:30`; `deploy/pki/init.sh:34,51`; `Makefile:34`; `compose.yaml:512-514`; `docs/architecture/deployment.md:119`; `README.md:69-73` | `pki-init` exits when the host certificates are absent, and PostgreSQL waits for it, so the documented `up --wait` fails. Even with PKI, run and stage submissions refuse without the digest. | A / B / C | A | Follow the snippet on a clean Windows/WSL host; `pki-init` completes, the stack is healthy, and a submission is accepted. | In progress | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md); [closure](#closure) |
+| AUD-2026-12-04-02 | Major | docs / product boundary | The client-access chapter says the CLI runs on the operator's machine, "not on the gateway host", and the agent runbook repeats the off-host instruction. | `docs/manual/13-client-access.md:40-41`; `docs/manual/agent-runbook.md:66`; `docs/architecture/deployment.md:147`; `docs/architecture/services.md:78`; `docs/adr/2026-11-29/1230-programme-boundary.md:51`; `docs/manual/13-client-access.md:76` | The documentation presents an unsupported second-machine client as the normal supported path, contradicting ADR-PC-001 and the same chapter's own same-host statement. | A / B / C | A | The two passages describe the same-host client and label a remote URL as lab-only; a docs consistency check finds no off-host claim. | Verified | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md); [closure](#closure) |
+| AUD-2026-12-04-03 | Minor | docs / security | The client-access chapter says the CLI stores the API URL, the token, and the default profile. | `docs/manual/13-client-access.md:61`; `crates/quantrule-shell/src/profile.rs:3`; `crates/quantrule-shell/src/token.rs:1-9`; `crates/quantrule-shell/src/session.rs:1-6`; `docs/architecture/command-surface.md:183-184` | The claim misstates credential persistence: only the default profile is written; the URL and token are read from the environment or flags and are never stored. | A / B | A | The manual sentence matches the shell storage code; a reviewer can find no token beside the profile. | Verified | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md); [closure](#closure) |
+| AUD-2026-12-04-04 | Minor | docs / repository map | The README repository table omits five workspace crates, including the seventh service crate. | `README.md:366-384`; `Cargo.toml:2-22`; `README.md:197-200` | A reader cannot map the workspace or the documented seven services from the README table; `quantrule-strategy-service`, `quantrule-research`, `quantrule-simulation`, `quantrule-deploy`, and `quantrule-governance` are absent. | A / B / C | A | Every workspace member in `Cargo.toml` has a row, or the table states the narrower scope it covers. | Verified | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md); [closure](#closure) |
+| AUD-2026-12-04-05 | Minor | docs / HTTP contract | The HTTP API endpoint table omits the public `GET /runs/{id}/compare` route used by the documented `run compare` command. | `docs/architecture/http-api.md:46`; `crates/quantrule-gateway/src/server/routes.rs:37`; `crates/quantrule-evidence-service/src/routes/mod.rs:74`; `contracts/client-surface.json` (`run.compare`); `README.md:249` | The HTTP contract reference is incomplete for a command both clients expose. | A / B / C | A | The route appears in the HTTP API table and a route inventory matches the gateway. | Verified | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md); [closure](#closure) |
+| AUD-2026-12-04-06 | Minor | docs / simulation | The module map and the simulation service module doc say "eleven endpoints"; the router has ten simulation paths and the client contract has twelve method-and-path operations. | `docs/architecture/module-map.md:46`; `crates/quantrule-simulation-service/src/routes/mod.rs:3`; `crates/quantrule-simulation-service/src/routes/mod.rs:32-68`; `docs/architecture/http-api.md:177-190` | The count cannot be reconciled with either the path count or the operation count, so a reader cannot tell whether a route is missing. | A / B / C | A | The doc names one counting unit (ten routes, or twelve operations) and the count matches the router and contract. | Verified | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md); [closure](#closure) |
+| AUD-2026-12-04-07 | Minor | shell / docs | The shell `help` text omits `QUANTRULE_TOKEN_FILE` and `QUANTRULE_CA_CERT`, and says the only token fallback is `QUANTRULE_TOKEN`. | `crates/quantrule-shell/src/command/help.rs:74,84-92`; `crates/quantrule-shell/src/token.rs:18`; `crates/quantrule-shell/src/client.rs:27`; `README.md:111`; `docs/architecture/deployment.md:101` | `help` is the stable agent interface; two supported environment variables are undiscoverable there and the token default is incomplete. | A / B / C | A | `quantrule help` names both variables and the token line matches the resolver. | Verified | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md); [closure](#closure) |
+| AUD-2026-12-04-08 | Minor | docs / release status | Living docs still use release-relative wording: macOS is "unsupported in the next release" after v1.8.0 shipped, and AGENTS describes the distributed platform status as v0.9.0. | `README.md:170`; `AGENTS.md:34`; `docs/architecture/user-journey.md:56`; `AGENTS.md:72`; `Cargo.toml:26`; `docs/architecture/README.md:44` | The text implies macOS support exists now and ends next release, and makes the current distributed-platform status read as v0.9.0. | A / B / C | A | No living doc says "unsupported in the next release"; AGENTS names the current release v1.8.0. | Verified | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md); [closure](#closure) |
+| AUD-2026-12-04-09 | Minor | docs / research contract | AGENTS calls `docs/analytics/` historical in one paragraph and the current research output contract in another. | `AGENTS.md:70`; `AGENTS.md:93`; `docs/analytics/2026-11-05/model-prediction.md` (the only file) | The reader is sent to a historical directory for the current contract; the current research domain is `quantrule-research` with the run contract in `docs/workflows/run-contract.md`. | A / B / C | A | The AGENTS sentence points to the current contract and the two statements agree. | Verified | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md); [closure](#closure) |
+| AUD-2026-12-04-10 | Minor | docs / operations | The README command summary and AGENTS call `/operations` the "startup cleanup" snapshot, but the evidence service performs an immediate sweep and then rewrites the snapshot hourly. | `README.md:310`; `contracts/client-surface.json:5697`; `AGENTS.md:76`; `crates/quantrule-evidence-service/src/stage/retention.rs:54,125-167`; `crates/quantrule-evidence-service/src/operations.rs:13`; `docs/architecture/operations.md:168` | The output is the last cleanup, which may be an hourly pass, not necessarily the startup pass; the summary overstates when the snapshot was taken. | A / B / C | A | The summary says "last cleanup", matching the field and the hourly sweep. | Verified | [plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md); [closure](#closure) |
+
+## Closure
+
+| Finding | Status | Fix | PR | Merge | Verification |
+|---|---|---|---|---|---|
+| `AUD-2026-12-04-01` | In progress | W1 | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | `9235871c` | V02 `Blocked` (Windows live run) |
+| `AUD-2026-12-04-02` | Verified | W1 | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | `9235871c` | V03 |
+| `AUD-2026-12-04-03` | Verified | W1 | [#1431](https://github.com/quant-rule/quant-rule/pull/1431) | `9235871c` | V03 |
+| `AUD-2026-12-04-04` | Verified | W2 | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | `cb24947b` | V04 |
+| `AUD-2026-12-04-05` | Verified | W2 | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | `cb24947b` | V05 |
+| `AUD-2026-12-04-06` | Verified | W2 | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | `cb24947b` | V06 |
+| `AUD-2026-12-04-07` | Verified | W3 | [#1430](https://github.com/quant-rule/quant-rule/pull/1430) | `3ae925d0` | V07 |
+| `AUD-2026-12-04-08` | Verified | W4 | [#1433](https://github.com/quant-rule/quant-rule/pull/1433) | `1d227d0d` | V09 |
+| `AUD-2026-12-04-09` | Verified | W4 | [#1433](https://github.com/quant-rule/quant-rule/pull/1433) | `1d227d0d` | V09 |
+| `AUD-2026-12-04-10` | Verified | W2 | [#1432](https://github.com/quant-rule/quant-rule/pull/1432) | `cb24947b` | V08 |
+
+The audit and plan records were merged by
+[#1429](https://github.com/quant-rule/quant-rule/pull/1429) in `6b313226`.
+The merged tree passed `tools/gate.sh` with `gate passed: full` and
+`governance check ok`.
+
+The Improvement Verifier pass was performed sequentially by the same AI; it is
+not an independent model judgment. It checked the merged diff, the shell help
+regression test, the full gate, the board, and the absence of unrelated
+changes. Nine findings are `Verified`. `AUD-01` remains `In progress`: its
+documentation fix is merged, but the Windows/WSL live run is `Blocked`, so it
+cannot be `Fixed` or `Verified` without that run or a dated human exception.
+The human remains the final acceptance authority.
+
+Cleanup is complete: only the `main` worktree remains; the local and remote task
+branches were deleted; the board items #1425–#1428 and PRs #1429–#1433 remain
+`Done` on the board.
 
 ## Detail
 
@@ -136,7 +169,7 @@ documentation test can assert that the snippet contains `pki.sh` and
 
 `AUDIT-2026-12-04-docs-code-alignment`;
 [approved remediation plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md);
-no fix issue yet.
+see [Closure](#closure).
 
 ### AUD-2026-12-04-02 — Client-access docs place the CLI off the gateway host
 
@@ -189,7 +222,7 @@ Human review against `ADR-PC-001` closes the finding.
 
 `AUDIT-2026-12-04-docs-code-alignment`;
 [approved remediation plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md);
-no fix issue yet.
+see [Closure](#closure).
 
 ### AUD-2026-12-04-03 — The CLI storage claim does not match the shell
 
@@ -236,7 +269,7 @@ reviewer can confirm that `QUANTRULE_HOME` contains only the `profile` file.
 
 `AUDIT-2026-12-04-docs-code-alignment`;
 [approved remediation plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md);
-no fix issue yet.
+see [Closure](#closure).
 
 ### AUD-2026-12-04-04 — The README repository table omits five workspace crates
 
@@ -279,7 +312,7 @@ the two lists.
 
 `AUDIT-2026-12-04-docs-code-alignment`;
 [approved remediation plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md);
-no fix issue yet.
+see [Closure](#closure).
 
 ### AUD-2026-12-04-05 — The HTTP API table omits `GET /runs/{id}/compare`
 
@@ -323,7 +356,7 @@ The HTTP API endpoint table contains the compare route; a route inventory from
 
 `AUDIT-2026-12-04-docs-code-alignment`;
 [approved remediation plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md);
-no fix issue yet.
+see [Closure](#closure).
 
 ### AUD-2026-12-04-06 — The simulation endpoint count is not reproducible
 
@@ -369,7 +402,7 @@ must match twelve.
 
 `AUDIT-2026-12-04-docs-code-alignment`;
 [approved remediation plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md);
-no fix issue yet.
+see [Closure](#closure).
 
 ### AUD-2026-12-04-07 — The shell help omits two supported environment variables
 
@@ -417,7 +450,7 @@ the two variables are part of the supported client contract.
 
 `AUDIT-2026-12-04-docs-code-alignment`;
 [approved remediation plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md);
-no fix issue yet.
+see [Closure](#closure).
 
 ### AUD-2026-12-04-08 — Release-relative wording is stale in living docs
 
@@ -461,7 +494,7 @@ as the current release and v0.9.0 only as history.
 
 `AUDIT-2026-12-04-docs-code-alignment`;
 [approved remediation plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md);
-no fix issue yet.
+see [Closure](#closure).
 
 ### AUD-2026-12-04-09 — AGENTS cites a historical analytics path as current
 
@@ -507,7 +540,7 @@ historical path is labelled as history.
 
 `AUDIT-2026-12-04-docs-code-alignment`;
 [approved remediation plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md);
-no fix issue yet.
+see [Closure](#closure).
 
 ### AUD-2026-12-04-10 — `/operations` is described as a startup snapshot
 
@@ -551,7 +584,7 @@ cleanup"; `qr-governance contract check` passes after regeneration.
 
 `AUDIT-2026-12-04-docs-code-alignment`;
 [approved remediation plan](../../execution-plans/2026-12-04/docs-code-alignment-audit.md);
-no fix issue yet.
+see [Closure](#closure).
 
 ## What was checked and found aligned
 
@@ -595,11 +628,14 @@ history tables in the registry.
 - The audit does not restate the open findings of the prior whole-project
   audits. A finding here is a new alignment defect, not a duplicate of a code
   defect recorded there.
-- The audit is `Published` with all ten findings `In progress` under the
-  approved plan. The Planner re-read each against the baseline and found no
-  stale or duplicate finding. The fixes are committed on four branches but not
-  merged; no finding is `Fixed` until merge and no finding is `Verified` until
-  the independent pass.
+- The audit is `Published`: nine findings are `Verified`; `AUD-01` remains
+  `In progress` because the Windows/WSL live run is `Blocked`. The Planner
+  re-read each against the baseline and found no stale or duplicate finding.
+  The merged tree passed the full gate; the Improvement Verifier pass was
+  sequential and is disclosed in the Closure section. The human remains the
+  final acceptance authority.
+- Cleanup removed the five task worktrees and their local and remote branches;
+  only the `main` worktree remains. The board items remain `Done`.
 
 ## Related records
 
