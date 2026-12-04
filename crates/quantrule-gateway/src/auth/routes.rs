@@ -457,6 +457,12 @@ pub async fn create_token(
         .auth
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::AuthModeDisabled, "accounts are disabled"))?;
+    if current.session.kind == SessionKind::Api {
+        return Err(failure(
+            ErrorCode::AuthInvalid,
+            "an agent token cannot create another token; sign in with a browser or CLI session",
+        ));
+    }
     let Json(request) =
         payload.map_err(|_| failure(ErrorCode::AuthInvalid, "the body is not a token request"))?;
     let name = request.name.trim();

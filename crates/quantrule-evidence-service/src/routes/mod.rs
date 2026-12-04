@@ -92,6 +92,10 @@ fn routes() -> Router<Arc<EvidenceState>> {
         )
         .route("/stages/runs/{id}/cancel", post(stages::cancel_stage))
         .route("/internal/v1/runs/{id}", get(internal::get_run))
+        .route(
+            "/internal/v1/runs/{id}/submitters",
+            get(internal::get_submitters),
+        )
         .route("/internal/v1/runs/{id}/claim", post(internal::claim_run))
         .route(
             "/internal/v1/runs/{id}/heartbeat",

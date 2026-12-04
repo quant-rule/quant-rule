@@ -1,7 +1,7 @@
 # Client Access
 
 - Date: 2026-11-21 (UTC)
-- Status: Current in v1.8.0
+- Status: Current in v1.9.0
 - Audience: operator, reviewer, agent
 - Related: [Client](../architecture/client.md), [Deployment](../architecture/deployment.md), [Security](../architecture/security.md)
 
@@ -19,7 +19,7 @@ installing a desktop application. A second-machine client is not supported.
 | Desktop app | No | No | No |
 | Installer | No | No | No |
 
-macOS is unsupported in v1.8.0. It can return later as a separate decision.
+macOS is unsupported in v1.9.0. It can return later as a separate decision.
 
 ## 3. Browser
 
@@ -29,9 +29,10 @@ Open the gateway URL:
 https://one-name/
 ```
 
-Enter the bearer token on the Connection screen when the deployment requires
-one. The browser client is the same SPA on Windows and Linux; it holds no engine
-and no local data.
+In accounts mode, enter an email address, then the one-time link or code; the
+gateway sets an HttpOnly session cookie. In token mode, enter the bearer token
+on the Connection screen. The browser client is the same SPA on Windows and
+Linux; it holds no engine and no local data.
 
 No AppImage, NSIS, EXE, MSI, deb, rpm, or dmg exists. There is no desktop window.
 
@@ -46,9 +47,13 @@ cargo build --release -p quantrule-shell
 
 ```bash
 export QUANTRULE_API_URL=http://localhost:8080/api/v1
-export QUANTRULE_TOKEN=...
+./target/release/quantrule auth login alice@quantrule.test
+./target/release/quantrule auth verify <code>
 ./target/release/quantrule health --json
 ```
+
+In legacy token mode, set `QUANTRULE_TOKEN` or `QUANTRULE_TOKEN_FILE` instead of
+the stored session.
 
 Windows PowerShell:
 
@@ -63,9 +68,10 @@ supported client is single-host, and a second-machine client is not offered
 ([ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md)).
 Run the CLI on the gateway host for the supported path.
 
-The CLI has no installer. It stores only the default profile; the API URL and
-token come from the environment or flags, never from the shell's state
-directory. It never opens a local database and never runs a pipeline stage.
+The CLI has no installer. In accounts mode it stores a mode-600 session and the
+default profile under `QUANTRULE_HOME`; in token mode the API URL and token come
+from the environment or flags. It never opens a local database and never runs a
+pipeline stage.
 
 ## 5. Server on a local machine
 
@@ -73,7 +79,7 @@ directory. It never opens a local database and never runs a pipeline stage.
 |---|---|
 | Linux | Docker or Podman Compose |
 | Windows | Docker Desktop with WSL2 |
-| macOS | Unsupported in v1.8.0 |
+| macOS | Unsupported in v1.9.0 |
 
 ```bash
 make up
@@ -98,4 +104,4 @@ same host.
 | Browser shows `unreachable` | Check the gateway URL, token, and TLS |
 | CLI says `QUANTRULE_API_URL` is invalid | Use an absolute HTTP(S) URL ending at `/api/v1` |
 | CLI has no default profile | Pass `--profile` or run `profile use` |
-| macOS client expected | Unsupported in v1.8.0 |
+| macOS client expected | Unsupported in v1.9.0 |

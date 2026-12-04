@@ -528,6 +528,7 @@ impl AuthStore for PgAuthStore {
                  VALUES ($1, $2, $3, $4, 'pending', 1, $5::timestamptz)
                  ON CONFLICT (user_id, kind, subject_id) DO UPDATE
                     SET status = 'pending',
+                        email_id = EXCLUDED.email_id,
                         attempts = gateway.email_log.attempts + 1
                   WHERE gateway.email_log.status = 'failed'
                     AND gateway.email_log.attempts < 5",

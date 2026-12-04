@@ -99,7 +99,7 @@ make verify
 | One dataset crosses the network once | Runs reference a hash |
 | The client never sends a path | The server owns its filesystem |
 | No result is cached in the browser | Stale evidence is worse than none |
-| The token is a network gate, not an account | One principal, by decision |
+| The token is a network gate, not an account | This tutorial predates accounts; token mode is single-principal. Accounts mode uses the user boundary |
 | The token stays out of the URL and the build | A shared secret is not page state |
 | Use TLS or a private network with a token | Plain HTTP exposes the header |
 

@@ -243,6 +243,13 @@ impl SmtpMailer {
             SmtpTransport::relay(host)
                 .map_err(|_| MailError("the SMTP relay is invalid".to_owned()))?
         } else if scheme == "smtp" {
+            let loopback = matches!(host, "localhost" | "127.0.0.1" | "::1");
+            if !loopback && std::env::var("QR_SMTP_ALLOW_PLAINTEXT").ok().as_deref() != Some("1") {
+                return Err(MailError(
+                    "plaintext SMTP is allowed only on loopback unless QR_SMTP_ALLOW_PLAINTEXT=1"
+                        .to_owned(),
+                ));
+            }
             SmtpTransport::builder_dangerous(host)
         } else {
             return Err(MailError("the SMTP scheme is not smtp or smtps".to_owned()));

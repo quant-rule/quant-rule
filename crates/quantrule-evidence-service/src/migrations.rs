@@ -135,6 +135,11 @@ pub fn available() -> Vec<Migration> {
             name: "outbox_routing_key",
             sql: include_str!("../migrations/0031_outbox_routing_key.sql"),
         },
+        Migration {
+            version: 32,
+            name: "research_outbox",
+            sql: include_str!("../migrations/0032_research_outbox.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -179,7 +184,7 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31
+                31, 32
             ]
         );
     }
@@ -205,7 +210,7 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31
+                30, 31, 32
             ]
         );
     }
@@ -289,6 +294,22 @@ mod tests {
             migration.sql.contains("research.retention_events"),
             "migration 23 must seed from erased ids"
         );
+    }
+
+    #[test]
+    fn the_research_outbox_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 32)
+            .expect("migration 32");
+        assert_eq!(migration.name, "research_outbox");
+        for table in ["research.outbox", "published_at"] {
+            assert!(
+                migration.sql.contains(table),
+                "migration 32 must name {table}"
+            );
+        }
     }
 
     #[test]

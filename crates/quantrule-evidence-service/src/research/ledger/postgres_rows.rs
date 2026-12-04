@@ -6,8 +6,31 @@ use quantrule_api::{
 };
 use sqlx::PgPool;
 
-use super::postgres::DetailRow;
 use super::store::ImprovementStoreError;
+
+pub(crate) type DetailRow = (
+    String,
+    String,
+    Option<String>,
+    Option<String>,
+    String,
+    Option<String>,
+    Option<String>,
+    String,
+    Option<String>,
+    Option<String>,
+);
+
+pub(crate) fn baseline_write_error(error: sqlx::Error) -> ImprovementStoreError {
+    let message = error.to_string();
+    if message.contains("baselines_one_root_per_tier")
+        || message.contains("baselines_superseded_once")
+    {
+        ImprovementStoreError("the tier already has a current baseline".to_owned())
+    } else {
+        ImprovementStoreError(message)
+    }
+}
 
 pub(crate) type SummaryRow = (
     String,

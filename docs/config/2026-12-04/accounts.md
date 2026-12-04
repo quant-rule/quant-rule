@@ -27,6 +27,7 @@ bearer token file. Off loopback, accounts requires an `https` `QR_PUBLIC_URL`.
 | `QR_REGISTRATION` | `open` | `open` or `closed` |
 | `QR_MAIL_MODE` | — | `smtp` or `file`; required in accounts |
 | `QR_SMTP_URL_FILE` | — | Absolute secret file with the relay URL |
+| `QR_SMTP_ALLOW_PLAINTEXT` | `0` | Allow plaintext SMTP off loopback (dev only) |
 | `QR_MAIL_FROM` | `no-reply@quantrule.local` | Sender address |
 | `QR_MAIL_DIR` | `target/mail` | File-mailer directory |
 | `QR_LOGIN_TTL_SECONDS` | 900 | Link/code lifetime |

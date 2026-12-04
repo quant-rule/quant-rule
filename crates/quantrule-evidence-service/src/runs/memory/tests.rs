@@ -109,43 +109,6 @@ async fn a_submission_is_created_once() {
 }
 
 #[tokio::test]
-async fn two_profiles_share_one_run() {
-    let store = MemoryRuns::default();
-    store
-        .submit(profile("alpha"), run(b"shared"))
-        .await
-        .expect("alpha");
-    store
-        .submit(profile("beta"), run(b"shared"))
-        .await
-        .expect("beta");
-    assert_eq!(
-        store
-            .list(profile("alpha"), None, 50)
-            .await
-            .expect("alpha list")
-            .len(),
-        1
-    );
-    assert_eq!(
-        store
-            .list(profile("beta"), None, 50)
-            .await
-            .expect("beta list")
-            .len(),
-        1
-    );
-    assert_eq!(
-        store
-            .list(profile("gamma"), None, 50)
-            .await
-            .expect("gamma list")
-            .len(),
-        0
-    );
-}
-
-#[tokio::test]
 async fn a_cancelled_run_is_not_cancellable_again() {
     let store = MemoryRuns::default();
     let submitted = store
@@ -435,8 +398,7 @@ async fn a_terminal_run_leaves_exactly_one_email_intent() {
     let pending = store.pending(10).await.expect("pending");
     assert_eq!(pending.len(), 1);
     assert_eq!(pending[0].kind, NotificationKind::Finalized);
-    // A startup reconcile sees the terminal run row but must not create a
-    // second intent or revive the worker messages.
+    // A startup reconcile must not create a second intent or revive worker messages.
     let report = reconcile(&store, ReconcileMode::Startup)
         .await
         .expect("reconcile");

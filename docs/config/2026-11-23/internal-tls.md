@@ -269,7 +269,7 @@ overlay. The deployment accepts these consequences explicitly:
   inter-service traffic.
 - The profile header (`X-QuantRule-Profile`) remains trusted because the
   network is trusted; a peer that can reach an internal service can set it.
-- The gateway bearer token is the only human authentication. Internal services
+- The gateway accounts session or legacy bearer token is the human authentication. Internal services
   have no application authentication.
 - A database or object-store credential leak is still limited by the
   per-service roles and the file-backed secret contract, not by mTLS.

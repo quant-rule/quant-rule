@@ -4971,7 +4971,7 @@ export const HELP_TOPICS: HelpTopics = {
       { term: "mark", definition: "A human or oracle judgment on one bar of a simulation window." },
       { term: "oracle", definition: "The deterministic hindsight labeler; idempotent for one inputs digest." },
       { term: "check", definition: "The event study over an unmarked window; it reports, it does not decide." },
-      { term: "profile scope", definition: "Not a security boundary. One principal; no isolation promise." },
+      { term: "profile scope", definition: "A user-owned organisational scope. The gateway proves the session user owns it; a profile is not a tenant." },
     ],
   },
   workflows: {
@@ -4993,7 +4993,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:e9e44f374730054b9995dcac92cbd09ef3de31645a075787083b2326e9dd72fa";
+export const CONTRACT_HASH = "sha256:7cf128b1cd72c2a169dd8db4501cdecbdbef63b681ac2284d477c7017670a691";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

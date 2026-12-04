@@ -17,13 +17,13 @@ use sqlx::PgPool;
 
 use super::access::access_key;
 use super::postgres_rows::{
-    BaselineRow, InvalidationRow, SummaryRow, baseline_from_row, invalidation_from_row,
-    load_baseline, load_detail, load_invalidation, summary_from_row,
+    BaselineRow, InvalidationRow, SummaryRow, baseline_from_row, baseline_write_error,
+    invalidation_from_row, load_baseline, load_detail, load_invalidation, summary_from_row,
 };
 use super::store::{
     CreateOutcome, DecisionWrite, ImprovementStore, ImprovementStoreError, ResearchArchiveOutcome,
-    ResearchDatasetReference, ResearchEraseOutcome, ResearchEraseReceipt, validate_baseline,
-    validate_decision_registry, validate_invalidation,
+    ResearchDatasetReference, ResearchEraseOutcome, ResearchEraseReceipt, ResearchNotification,
+    validate_baseline, validate_decision_registry, validate_invalidation,
 };
 
 mod access;
@@ -31,7 +31,7 @@ mod access;
 /// A research ledger backed by Postgres.
 #[derive(Debug, Clone)]
 pub struct PgImprovementStore {
-    pool: PgPool,
+    pub(crate) pool: PgPool,
 }
 
 impl PgImprovementStore {
@@ -41,30 +41,6 @@ impl PgImprovementStore {
         Self { pool }
     }
 }
-
-fn baseline_write_error(error: sqlx::Error) -> ImprovementStoreError {
-    let message = error.to_string();
-    if message.contains("baselines_one_root_per_tier")
-        || message.contains("baselines_superseded_once")
-    {
-        ImprovementStoreError("the tier already has a current baseline".to_owned())
-    } else {
-        ImprovementStoreError(message)
-    }
-}
-
-pub(crate) type DetailRow = (
-    String,
-    String,
-    Option<String>,
-    Option<String>,
-    String,
-    Option<String>,
-    Option<String>,
-    String,
-    Option<String>,
-    Option<String>,
-);
 
 impl ImprovementStore for PgImprovementStore {
     fn create(
@@ -487,6 +463,19 @@ impl ImprovementStore for PgImprovementStore {
                 )
                 .await?;
             }
+            sqlx::query(
+                "INSERT INTO research.outbox
+                     (profile_id, improvement_id, decision, created_at)
+                 VALUES ($1, $2, $3, $4::timestamptz)
+                 ON CONFLICT (profile_id, improvement_id) DO NOTHING",
+            )
+            .bind(&profile_id)
+            .bind(&improvement_id)
+            .bind(decision.as_str())
+            .bind(&decided_at)
+            .execute(&mut *tx)
+            .await
+            .map_err(|error| ImprovementStoreError(error.to_string()))?;
             tx.commit()
                 .await
                 .map_err(|error| ImprovementStoreError(error.to_string()))?;
@@ -536,6 +525,19 @@ impl ImprovementStore for PgImprovementStore {
                     ImprovementStoreError("the improvement record is unknown".to_owned())
                 })?;
             if changed == 1 {
+                sqlx::query(
+                    "INSERT INTO research.outbox
+                         (profile_id, improvement_id, decision, created_at)
+                     VALUES ($1, $2, $3, $4::timestamptz)
+                     ON CONFLICT (profile_id, improvement_id) DO NOTHING",
+                )
+                .bind(&profile_id)
+                .bind(&improvement_id)
+                .bind(decision.as_str())
+                .bind(&decided_at)
+                .execute(&pool)
+                .await
+                .map_err(|error| ImprovementStoreError(error.to_string()))?;
                 return Ok(detail);
             }
             let reason = match detail.state {
@@ -962,5 +964,27 @@ impl ImprovementStore for PgImprovementStore {
             .map_err(|error| ImprovementStoreError(error.to_string()))?;
             rows.into_iter().map(invalidation_from_row).collect()
         })
+    }
+
+    fn pending_research_notifications(
+        &self,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<ResearchNotification>, ImprovementStoreError>> {
+        self.pending_research_notifications_pg(limit)
+    }
+
+    fn research_notification_published(
+        &self,
+        event_id: i64,
+    ) -> BoxFuture<Result<(), ImprovementStoreError>> {
+        self.research_notification_published_pg(event_id)
+    }
+
+    fn research_notification_failed(
+        &self,
+        event_id: i64,
+        error: String,
+    ) -> BoxFuture<Result<(), ImprovementStoreError>> {
+        self.research_notification_failed_pg(event_id, error)
     }
 }

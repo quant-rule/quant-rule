@@ -3,10 +3,11 @@
 QuantRule turns an OHLCV hypothesis into reproducible, portfolio-constrained
 evidence — and keeps that evidence auditable after the client that submitted it
 has closed. It is candles-only, rule-based, and deterministic. There is no
-account, no cloud provider, and no live trading.
+multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v1.8.0** (2026-12-02), the audit
-> closure and 92-command client surface. The final boundary is research-only:
+> **Status.** The current release tag is **v1.9.0** (2026-12-04), multi-user
+> email accounts and private profiles with the 92-command client surface. The
+> final boundary is research-only:
 > the image is published by digest and unsigned, HA evidence stops at
 > `Simulated HA` on the single-host lab, the soak is 48 hours, and the supported
 > client is single-host.
@@ -15,12 +16,13 @@ account, no cloud provider, and no live trading.
 > clients. One image and seven services serve the server profile. Windows and
 > Linux are the supported browser and CLI platforms; macOS is unsupported. The
 > browser client and command shell share one `quantrule.api/v1` contract.
-> **v1.7.0** is the previous release, strict client parity; **v1.6.3** is the
-> programme closure; **v1.6.2** is the signal replay and portfolio policy patch;
-> **v1.6.1** is the remediation release; **v1.6.0** is the RA + HA edge research
-> platform; **v1.5.2** is the release before that; **v1.5.0** and **v1.5.1** are
-> withdrawn because their Windows CLI gate failed. Current note:
-> [`docs/releases/2026-12-02/v1.8.0.md`](docs/releases/2026-12-02/v1.8.0.md);
+> **v1.8.0** is the previous release, audit closure; **v1.7.0** is strict client
+> parity; **v1.6.3** is the programme closure; **v1.6.2** is the signal replay
+> and portfolio policy patch; **v1.6.1** is the remediation release; **v1.6.0**
+> is the RA + HA edge research platform; **v1.5.2** is the release before that;
+> **v1.5.0** and **v1.5.1** are withdrawn because their Windows CLI gate failed.
+> Current note:
+> [`docs/releases/2026-12-04/v1.9.0.md`](docs/releases/2026-12-04/v1.9.0.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
 > architecture is specified in
@@ -53,7 +55,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v1.8.0 ready → http://localhost:8080
+QuantRule v1.9.0 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,

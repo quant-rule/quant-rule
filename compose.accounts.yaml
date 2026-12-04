@@ -30,6 +30,7 @@ services:
       QR_PUBLIC_URL: http://localhost:${QR_ACCOUNTS_PORT:-8081}
       QR_REGISTRATION: open
       QR_MAIL_MODE: smtp
+      QR_SMTP_ALLOW_PLAINTEXT: "1"
       QR_SMTP_URL_FILE: /run/secrets/smtp_url
       QR_MAIL_FROM: no-reply@quantrule.test
       QR_LEGACY_OWNER_EMAIL: legacy@quantrule.test

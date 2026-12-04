@@ -13,8 +13,8 @@ use quantrule_runtime::adapters::BoxFuture;
 use super::access::{access_key, same_identity};
 use super::store::{
     CreateOutcome, DecisionWrite, ImprovementStore, ImprovementStoreError, ResearchArchiveOutcome,
-    ResearchDatasetReference, ResearchEraseOutcome, ResearchEraseReceipt, validate_baseline,
-    validate_decision_registry, validate_invalidation,
+    ResearchDatasetReference, ResearchEraseOutcome, ResearchEraseReceipt, ResearchNotification,
+    validate_baseline, validate_decision_registry, validate_invalidation,
 };
 
 /// An in-memory research ledger.
@@ -33,6 +33,8 @@ struct MemoryState {
     tombstones: BTreeSet<(String, String)>,
     accesses: BTreeMap<(String, String, String), Vec<(u32, String)>>,
     resets: BTreeMap<(String, String, String), BTreeSet<u32>>,
+    research_outbox: BTreeMap<i64, ResearchNotification>,
+    next_research_event_id: i64,
 }
 
 fn lock(
@@ -292,7 +294,7 @@ impl ImprovementStore for MemoryImprovementStore {
                 record.state = ImprovementRunState::Decided;
                 record.decision = Some(decision);
                 record.decision_note = Some(note);
-                record.decided_at = Some(decided_at);
+                record.decided_at = Some(decided_at.clone());
                 record.clone()
             };
             if let Some(baseline) = baseline {
@@ -308,6 +310,23 @@ impl ImprovementStore for MemoryImprovementStore {
                         invalidation.invalidation_id.clone(),
                     ),
                     invalidation,
+                );
+            }
+            if !state
+                .research_outbox
+                .values()
+                .any(|row| row.profile == profile && row.improvement_id == key.1)
+            {
+                let event_id = state.next_research_event_id;
+                state.next_research_event_id = state.next_research_event_id.saturating_add(1);
+                state.research_outbox.insert(
+                    event_id,
+                    ResearchNotification {
+                        event_id,
+                        profile: profile.clone(),
+                        improvement_id: key.1.clone(),
+                        decision: decision.as_str().to_owned(),
+                    },
                 );
             }
             let manifest = state
@@ -381,8 +400,26 @@ impl ImprovementStore for MemoryImprovementStore {
             record.state = ImprovementRunState::Decided;
             record.decision = Some(decision);
             record.decision_note = Some(note);
-            record.decided_at = Some(decided_at);
-            Ok(record.clone())
+            record.decided_at = Some(decided_at.clone());
+            let detail = record.clone();
+            if !state
+                .research_outbox
+                .values()
+                .any(|row| row.profile == profile && row.improvement_id == key.1)
+            {
+                let event_id = state.next_research_event_id;
+                state.next_research_event_id = state.next_research_event_id.saturating_add(1);
+                state.research_outbox.insert(
+                    event_id,
+                    ResearchNotification {
+                        event_id,
+                        profile: profile.clone(),
+                        improvement_id: key.1.clone(),
+                        decision: decision.as_str().to_owned(),
+                    },
+                );
+            }
+            Ok(detail)
         })
     }
 
@@ -620,6 +657,56 @@ impl ImprovementStore for MemoryImprovementStore {
                     .then_with(|| left.invalidation_id.cmp(&right.invalidation_id))
             });
             Ok(rows)
+        })
+    }
+
+    fn pending_research_notifications(
+        &self,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<ResearchNotification>, ImprovementStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            let state = lock(&inner)?;
+            Ok(state
+                .research_outbox
+                .values()
+                .take(limit)
+                .cloned()
+                .collect())
+        })
+    }
+
+    fn research_notification_published(
+        &self,
+        event_id: i64,
+    ) -> BoxFuture<Result<(), ImprovementStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            let mut state = lock(&inner)?;
+            state
+                .research_outbox
+                .remove(&event_id)
+                .map(|_| ())
+                .ok_or_else(|| {
+                    ImprovementStoreError(format!("research outbox event {event_id} is unknown"))
+                })
+        })
+    }
+
+    fn research_notification_failed(
+        &self,
+        event_id: i64,
+        _error: String,
+    ) -> BoxFuture<Result<(), ImprovementStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            if lock(&inner)?.research_outbox.contains_key(&event_id) {
+                Ok(())
+            } else {
+                Err(ImprovementStoreError(format!(
+                    "research outbox event {event_id} is unknown"
+                )))
+            }
         })
     }
 }

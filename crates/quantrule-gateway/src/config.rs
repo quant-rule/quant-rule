@@ -210,15 +210,31 @@ fn normalize_public_url(value: &str) -> Result<String, ConfigError> {
 }
 
 fn validate_accounts_origin(url: &str) -> Result<(), ConfigError> {
-    let host = url
-        .split_once("://")
-        .map(|(_, rest)| rest.split('/').next().unwrap_or(rest))
-        .unwrap_or("");
-    let loopback = host == "localhost"
-        || host.starts_with("localhost:")
-        || host.starts_with("127.0.0.1")
-        || host.starts_with("[::1]");
-    if url.starts_with("http://") && !loopback {
+    let uri: axum::http::Uri = url.parse().map_err(|_| ConfigError::Invalid {
+        name: "QR_PUBLIC_URL",
+        value: url.to_owned(),
+        reason: "must be an http:// or https:// origin",
+    })?;
+    let scheme = uri.scheme_str().unwrap_or_default();
+    if !matches!(scheme, "http" | "https")
+        || uri.query().is_some()
+        || !matches!(uri.path(), "" | "/")
+        || uri
+            .authority()
+            .is_some_and(|authority| authority.as_str().contains('@'))
+    {
+        return Err(ConfigError::Invalid {
+            name: "QR_PUBLIC_URL",
+            value: url.to_owned(),
+            reason: "must be an origin without userinfo, a path, a query, or a fragment",
+        });
+    }
+    let host = uri
+        .authority()
+        .map(axum::http::uri::Authority::host)
+        .unwrap_or_default();
+    let loopback = matches!(host, "localhost" | "127.0.0.1" | "::1");
+    if scheme == "http" && !loopback {
         return Err(ConfigError::Invalid {
             name: "QR_PUBLIC_URL",
             value: url.to_owned(),
@@ -226,6 +242,37 @@ fn validate_accounts_origin(url: &str) -> Result<(), ConfigError> {
         });
     }
     Ok(())
+}
+
+/// Refuse an accounts deployment that publishes plain HTTP on a non-loopback
+/// host even though `QR_PUBLIC_URL` claims loopback.
+///
+/// # Errors
+///
+/// Returns [`ConfigError::Invalid`] when the declared public bind is not
+/// loopback and the public URL is `http://`.
+pub fn validate_accounts_bind(
+    mode: AuthMode,
+    public_url: Option<&str>,
+    public_bind: &str,
+) -> Result<(), ConfigError> {
+    if mode != AuthMode::Accounts || public_url.is_none_or(|url| !url.starts_with("http://")) {
+        return Ok(());
+    }
+    let host = public_bind
+        .rsplit_once(':')
+        .map(|(host, _)| host)
+        .unwrap_or(public_bind)
+        .trim_matches(['[', ']']);
+    if matches!(host, "localhost" | "127.0.0.1" | "::1") {
+        Ok(())
+    } else {
+        Err(ConfigError::Invalid {
+            name: "QR_PUBLIC_URL",
+            value: public_url.unwrap_or_default().to_owned(),
+            reason: "a non-loopback accounts bind requires https",
+        })
+    }
 }
 
 fn mail_config(mode: AuthMode) -> Result<MailConfig, ConfigError> {
@@ -454,5 +501,33 @@ mod tests {
         assert!(validate_accounts_origin("http://127.0.0.1:8081").is_ok());
         assert!(validate_accounts_origin("http://quantrule.example").is_err());
         assert!(validate_accounts_origin("https://quantrule.example").is_ok());
+        assert!(validate_accounts_origin("http://127.0.0.1.evil.example").is_err());
+        assert!(validate_accounts_origin("http://127.0.0.1@evil.example").is_err());
+        assert!(validate_accounts_origin("http://localhost.evil.example").is_err());
+        assert!(validate_accounts_origin("http://localhost:8081/path").is_err());
+    }
+
+    #[test]
+    fn accounts_bind_requires_https_when_it_is_not_loopback() {
+        assert!(
+            validate_accounts_bind(
+                AuthMode::Accounts,
+                Some("http://localhost:8081"),
+                "127.0.0.1"
+            )
+            .is_ok()
+        );
+        assert!(
+            validate_accounts_bind(AuthMode::Accounts, Some("http://localhost:8081"), "0.0.0.0")
+                .is_err()
+        );
+        assert!(
+            validate_accounts_bind(
+                AuthMode::Accounts,
+                Some("https://quantrule.example"),
+                "0.0.0.0"
+            )
+            .is_ok()
+        );
     }
 }

@@ -54,6 +54,11 @@ struct InternalRunView {
     status: String,
 }
 
+#[derive(Debug, Deserialize)]
+struct InternalSubmitters {
+    profiles: Vec<String>,
+}
+
 /// Spawn the notification consumer for one gateway replica.
 pub fn spawn(
     state: Arc<AppState>,
@@ -94,6 +99,32 @@ pub fn spawn(
 async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
     let event: NotifyEvent =
         serde_json::from_slice(payload).map_err(|error| format!("bad notify event: {error}"))?;
+    // A terminal outbox row carries only the run id. A shared run may have
+    // several submitting profiles, so fan out to each profile's owner; the
+    // email log then dedupes a user who submitted through two profiles.
+    if let Some(run_id) = event.run_id.as_deref()
+        && event.profile_id.is_none()
+    {
+        let run: InternalRunView =
+            internal_json(state, &format!("/internal/v1/runs/{run_id}")).await?;
+        let submitters: InternalSubmitters =
+            internal_json(state, &format!("/internal/v1/runs/{run_id}/submitters")).await?;
+        let profiles = if submitters.profiles.is_empty() {
+            vec![run.owner]
+        } else {
+            submitters.profiles
+        };
+        for profile in profiles {
+            let payload = serde_json::json!({
+                "run_id": run_id,
+                "profile_id": profile,
+                "status": run.status,
+            })
+            .to_string();
+            Box::pin(handle(state, payload.as_bytes())).await?;
+        }
+        return Ok(());
+    }
     // A terminal outbox row carries only the run id. The evidence record is
     // authoritative for the owning profile and the terminal state; the gateway
     // resolves them before it touches the user's mailbox.

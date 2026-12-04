@@ -140,7 +140,8 @@ browser trusts the private CA in its OS store, the shell reads
 `deploy/v3/lab.sh --remote-client --confirm` prints only status/digest; the
 browser suite is `apps/web/playwright.remote.config.ts`, and a missing lab does
 not print a pass. The shell default is `http://127.0.0.1:8080/api/v1`. A token is
-a network gate, not an account. There is one principal.
+a network gate, not an account. In accounts mode the user is the principal; open
+and token modes remain single-principal.
 
 ## Metrics and logs
 

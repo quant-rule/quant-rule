@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.client-contract/v2",
-  "contract_version": "1.8.0",
+  "contract_version": "1.9.0",
   "commands": [
     {
       "id": "overview",
@@ -13815,7 +13815,7 @@
         },
         {
           "term": "profile scope",
-          "definition": "Not a security boundary. One principal; no isolation promise."
+          "definition": "A user-owned organisational scope. The gateway proves the session user owns it; a profile is not a tenant."
         }
       ]
     },

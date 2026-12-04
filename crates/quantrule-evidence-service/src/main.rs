@@ -221,6 +221,22 @@ async fn main() -> Result<(), RuntimeError> {
         ));
     }
 
+    // The research publisher drains the decision email intents written in the
+    // decision transaction.
+    if let (Some(outbox), Some(queue)) = (
+        state.improvements.as_ref().map(Arc::clone),
+        state.queue.as_ref().map(Arc::clone),
+    ) {
+        background.push(
+            quantrule_evidence_service::research::outbox::spawn_publisher(
+                outbox,
+                queue,
+                quantrule_evidence_service::research::outbox::PUBLISH_INTERVAL,
+                shutdown.clone(),
+            ),
+        );
+    }
+
     // Rows written before the dataset-reference registry existed are registered
     // once. The sweep is idempotent and retries until the data service answers;
     // a missing reference blocks a dataset erase, which is the safe direction.
