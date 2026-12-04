@@ -43,7 +43,7 @@ quantrule-simulation-service ──> quantrule-simulation
 | `quantrule-model-service` | Model compute and content-addressed model bundles | A strategy, execution, portfolio, or database schema |
 | `quantrule-backtest-service` | Worker orchestration, strategy, execution, portfolio, stage worker, artifact objects | A catalog, run, or research schema |
 | `quantrule-evidence-service` | `runs`, `research`, and `stage` schemas, run records, stage lifecycle, provenance, digest, memory, hypotheses, research ledger, run lineage, leader lease | An engine or `quantrule-app` |
-| `quantrule-simulation-service` | `simulation` schema, research objects, eleven endpoints | A model, run artifact, strategy, or queue message |
+| `quantrule-simulation-service` | `simulation` schema, research objects, ten research routes | A model, run artifact, strategy, or queue message |
 | `quantrule-strategy-service` | Internal signal route, pack/model resolution, object-store write, metadata-only artifact registration | A database, queue, migration, run, research, or fold |
 | `quantrule-shell` | Parsing, terminal rendering, HTTP calls | Domain logic, engine dependency |
 | `apps/web` | Svelte screens, stores, SVG chart, rendering | Domain logic, computation |

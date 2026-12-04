@@ -3176,7 +3176,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     id: "operations",
     name: "operations",
     usage: "operations",
-    summary: "Read the evidence service's retention and startup cleanup snapshot.",
+    summary: "Read the evidence service's retention and last cleanup snapshot.",
     output: "stage_retention_days, stage_store, and the last cleanup or none",
     notes: ["Only diagnostic stage artifacts expire; runs and evidence do not."],
     family: "Gateway",
@@ -4565,7 +4565,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:0ba969d18c90151ad99e477587859bcb393b38ab8d180dcbe409d7c51777d6dc";
+export const CONTRACT_HASH = "sha256:58e4405ca29d6434b03393cf662ff7feab5d7ce4886be0c7668ddcb6cfec1304";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

@@ -307,7 +307,7 @@ browser control for every command; the table below is the command index.
 | `run lineage` | Research artifacts | Read the research artifact references a run recorded. |
 | `simulation show` | Research | Show one simulation run's recorded identity, criteria, and decision. |
 | `version` | Gateway | Read what the gateway is and which contracts it speaks. |
-| `operations` | Gateway | Read the evidence service's retention and startup cleanup snapshot. |
+| `operations` | Gateway | Read the evidence service's retention and last cleanup snapshot. |
 | `simulation series` | Research | Read one chart window's published series. |
 | `simulation unmark` | Research | Delete one human mark from a simulation run. |
 | `simulation check show` | Research | Read the stored event-study check for a simulation run. |
@@ -369,6 +369,8 @@ run detail. The contract is
 | `crates/quantrule-model` | Model engine |
 | `crates/quantrule-backtest` | Strategy, execution, portfolio, benchmark |
 | `crates/quantrule-app` | Shared application service |
+| `crates/quantrule-research` | Research domain: hypothesis evaluation, expectancy, significance, drawdown, comparison |
+| `crates/quantrule-simulation` | Research plane: deterministic windows, marks, oracle, check, exit lab |
 | `crates/quantrule-api` | HTTP contract types |
 | `crates/quantrule-service-api` | Internal service contract types |
 | `crates/quantrule-runtime` | Configuration, logging, metrics, health, storage, queue, migrations |
@@ -378,7 +380,10 @@ run detail. The contract is
 | `crates/quantrule-backtest-service` | Backtest worker (`qr-backtest`) |
 | `crates/quantrule-evidence-service` | Evidence service (`qr-evidence`) |
 | `crates/quantrule-simulation-service` | Simulation service (`qr-simulation`) |
+| `crates/quantrule-strategy-service` | Strategy service (`qr-strategy`) |
 | `crates/quantrule-shell` | Command shell |
+| `crates/quantrule-deploy` | Deployment descriptor validator, environment renderer, and checker (`qr-deploy`) |
+| `crates/quantrule-governance` | Repository governance and historical evidence (`qr-governance`) |
 | `apps/web` | Svelte 5 browser client, built with Bun |
 | `docs/` | Contracts, workflows, plans, releases, course |
 | `tools/` | Data, research, and checker tooling |
