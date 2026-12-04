@@ -120,7 +120,8 @@ login() {
     "$root/tools/accounts/mail.sh" code "$email")
   local body
   body=$(curl -fsS --max-time 10 -H 'content-type: application/json' \
-    -d "$(jq -n --arg code "$code" '{code:$code,client:"cli"}')" \
+    -d "$(jq -n --arg email "$email" --arg code "$code" \
+      '{email:$email,code:$code,client:"cli"}')" \
     "$api_url/auth/verify") || {
       echo "seed: verify for $email failed" >&2
       exit 1
@@ -186,13 +187,18 @@ agent_profile="agent-1-lab"
 agent_data=$(upload_dataset "$agent_token" "$agent_profile" "agent-candles.csv" || true)
 
 # A named agent token is the path an agent uses when it cannot read email.
-agent_api_token=$(curl -fsS --max-time 10 \
-  -H "Authorization: Bearer $agent_token" -H 'content-type: application/json' \
-  -d '{"name":"seed-agent","expires_in_days":90}' \
-  "$api_url/auth/tokens" | jq -r '.token')
+# Reuse the token from a previous seed so a re-run does not grow the token list.
 mkdir -p "$home/agent-1"
-printf '%s\n' "$agent_api_token" > "$home/agent-1/agent.token"
-chmod 600 "$home/agent-1/agent.token"
+if [ -s "$home/agent-1/agent.token" ]; then
+  agent_api_token=$(cat "$home/agent-1/agent.token")
+else
+  agent_api_token=$(curl -fsS --max-time 10 \
+    -H "Authorization: Bearer $agent_token" -H 'content-type: application/json' \
+    -d '{"name":"seed-agent","expires_in_days":90}' \
+    "$api_url/auth/tokens" | jq -r '.token')
+  printf '%s\n' "$agent_api_token" > "$home/agent-1/agent.token"
+  chmod 600 "$home/agent-1/agent.token"
+fi
 
 alice_user=$(jq -r '.user_id' "$home/alice/session.json")
 bob_user=$(jq -r '.user_id' "$home/bob/session.json")
@@ -229,5 +235,8 @@ chmod 600 "$manifest"
 echo "seed: manifest $manifest"
 echo "seed: legacy default claimed; alice/bob/carol/agent profiles and datasets ready"
 if [ "$with_runs" -eq 1 ]; then
-  echo "seed: --with-runs is not wired yet; submit a run with 'quantrule run submit'"
+  echo "seed: submitting the verify-mini pair as alice with --with-runs"
+  alice_token=$(jq -r '.token' "$home/alice/session.json")
+  QUANTRULE_TOKEN="$alice_token" "$root/tools/verify.sh" \
+    --api-url "$api_url" --profile alice-research --timeout 300
 fi

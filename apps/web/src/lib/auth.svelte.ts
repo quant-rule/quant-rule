@@ -75,6 +75,7 @@ export async function request(email: string): Promise<boolean> {
 export async function verify(input: {
   token?: string;
   code?: string;
+  email?: string;
 }): Promise<boolean> {
   current = { ...current, loading: true, error: null };
   try {
@@ -83,6 +84,7 @@ export async function verify(input: {
       body: JSON.stringify({
         token: input.token ?? null,
         code: input.code ?? null,
+        email: input.email ?? null,
         client: "browser",
       }),
     });

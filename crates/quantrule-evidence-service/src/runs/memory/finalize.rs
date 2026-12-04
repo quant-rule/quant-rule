@@ -51,6 +51,7 @@ impl MemoryRuns {
         let record = record.clone();
         state.leases.remove(&run_id);
         state.clear_notifications(&run_id);
+        state.ensure_notification(&run_id, crate::runs::NotificationKind::Finalized);
         Ok(record)
     }
 
@@ -85,6 +86,7 @@ impl MemoryRuns {
         let record = record.clone();
         state.leases.remove(&run_id);
         state.clear_notifications(&run_id);
+        state.ensure_notification(&run_id, crate::runs::NotificationKind::Finalized);
         Ok(record)
     }
 }

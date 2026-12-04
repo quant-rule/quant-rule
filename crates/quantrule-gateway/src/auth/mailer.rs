@@ -10,7 +10,8 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use lettre::message::Mailbox;
+use lettre::message::header::ContentType;
+use lettre::message::{Attachment, Mailbox, MultiPart, SinglePart};
 use lettre::transport::smtp::SmtpTransport;
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{Message, Transport};
@@ -18,6 +19,18 @@ use quantrule_runtime::adapters::BoxFuture;
 
 use super::token::display_code;
 use crate::config::MailConfig;
+
+/// One attached file. The bytes are already the canonical artifact bytes; the
+/// mailer does not render or transform them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MailAttachment {
+    /// File name shown by the mailbox.
+    pub name: String,
+    /// MIME type, such as `application/json`.
+    pub content_type: String,
+    /// File bytes.
+    pub bytes: Vec<u8>,
+}
 
 /// One rendered message.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,6 +41,52 @@ pub struct MailMessage {
     pub subject: String,
     /// Plain-text body.
     pub text: String,
+    /// Optional files. Empty for a sign-in message.
+    pub attachments: Vec<MailAttachment>,
+}
+
+impl MailMessage {
+    /// A text-only message.
+    #[must_use]
+    pub fn text(to: &str, subject: String, text: String) -> Self {
+        Self {
+            to: to.to_owned(),
+            subject,
+            text,
+            attachments: Vec::new(),
+        }
+    }
+}
+
+/// Build the transport message, with one mixed part when files are present.
+fn build_message(from: &str, message: &MailMessage) -> Result<Message, MailError> {
+    let from = from
+        .parse::<Mailbox>()
+        .map_err(|_| MailError("the sender address is invalid".to_owned()))?;
+    let to = message
+        .to
+        .parse::<Mailbox>()
+        .map_err(|_| MailError("the recipient address is invalid".to_owned()))?;
+    let builder = Message::builder()
+        .from(from)
+        .to(to)
+        .subject(message.subject.clone());
+    if message.attachments.is_empty() {
+        return builder
+            .body(message.text.clone())
+            .map_err(|_| MailError("the message cannot be built".to_owned()));
+    }
+    let mut mixed = MultiPart::mixed().singlepart(SinglePart::plain(message.text.clone()));
+    for attachment in &message.attachments {
+        let content_type =
+            ContentType::parse(&attachment.content_type).unwrap_or(ContentType::TEXT_PLAIN);
+        mixed = mixed.singlepart(
+            Attachment::new(attachment.name.clone()).body(attachment.bytes.clone(), content_type),
+        );
+    }
+    builder
+        .multipart(mixed)
+        .map_err(|_| MailError("the message cannot be built".to_owned()))
 }
 
 /// Why a message was not sent.
@@ -120,18 +179,12 @@ impl Mailer for FileMailer {
                 #[cfg(unix)]
                 {
                     use std::os::unix::fs::PermissionsExt;
-                    let _ = fs::set_permissions(
-                        &directory,
-                        fs::Permissions::from_mode(0o700),
-                    );
+                    let _ = fs::set_permissions(&directory, fs::Permissions::from_mode(0o700));
                 }
                 let id = counter.fetch_add(1, Ordering::Relaxed);
                 let path = directory.join(format!("mail-{id:06}.eml"));
-                let body = format!(
-                    "From: {from}\nTo: {}\nSubject: {}\nContent-Type: text/plain; charset=utf-8\n\n{}\n",
-                    message.to, message.subject, message.text
-                );
-                fs::write(&path, body)
+                let body = build_message(&from, &message)?;
+                fs::write(&path, body.formatted())
                     .map_err(|_| MailError("the mail file cannot be written".to_owned()))?;
                 #[cfg(unix)]
                 {
@@ -232,16 +285,7 @@ impl Mailer for SmtpMailer {
             Err(error) => return Box::pin(async move { Err(error) }),
         };
         Box::pin(async move {
-            let to = message
-                .to
-                .parse::<Mailbox>()
-                .map_err(|_| MailError("the recipient address is invalid".to_owned()))?;
-            let email = Message::builder()
-                .from(from)
-                .to(to)
-                .subject(message.subject)
-                .body(message.text)
-                .map_err(|_| MailError("the message cannot be built".to_owned()))?;
+            let email = build_message(from.email.as_ref(), &message)?;
             tokio::task::spawn_blocking(move || {
                 transport
                     .send(&email)
@@ -275,14 +319,14 @@ pub fn from_config(config: &MailConfig) -> Option<Arc<dyn Mailer>> {
 #[must_use]
 pub fn login_message(public_url: &str, to: &str, link_token: &str, code: &str) -> MailMessage {
     let link = format!("{public_url}/auth#token={link_token}");
-    MailMessage {
-        to: to.to_owned(),
-        subject: "Sign in to QuantRule".to_owned(),
-        text: format!(
+    MailMessage::text(
+        to,
+        "Sign in to QuantRule".to_owned(),
+        format!(
             "Open this link to sign in to QuantRule:\n\nLink: {link}\n\nOr enter this code in the terminal:\n\nCode: {}\n\nThis link and code expire shortly and can be used once. If you did not request this email, ignore it.\n",
             display_code(code)
         ),
-    }
+    )
 }
 
 /// Render a result email for one terminal run with its published metrics.
@@ -306,6 +350,10 @@ pub struct RunEmail<'a> {
     pub digest: Option<&'a str>,
     /// Published report, when available.
     pub report: Option<&'a quantrule_api::RunReport>,
+    /// Configuration files and run artifacts, already capped by the caller.
+    pub attachments: &'a [MailAttachment],
+    /// A note when some artifacts were replaced by the manifest.
+    pub attachment_note: Option<&'a str>,
 }
 
 /// Render the result email for one terminal run.
@@ -350,6 +398,10 @@ pub fn run_result_message(email: &RunEmail<'_>) -> MailMessage {
             body.push_str(&format!("Portfolio metrics: unavailable ({note})\n\n"));
         }
     }
+    if let Some(note) = email.attachment_note {
+        body.push_str(note);
+        body.push_str("\n\n");
+    }
     body.push_str(&format!(
         "Open the run:\n{link}\n\nThe run record remains the canonical copy; this email is a convenience copy.\n"
     ));
@@ -357,6 +409,7 @@ pub fn run_result_message(email: &RunEmail<'_>) -> MailMessage {
         to: to.to_owned(),
         subject: format!("QuantRule run {run_id} {status}"),
         text: body,
+        attachments: email.attachments.to_vec(),
     }
 }
 
@@ -370,13 +423,13 @@ pub fn research_message(
     decision: &str,
 ) -> MailMessage {
     let link = format!("{public_url}/#/research/{improvement_id}");
-    MailMessage {
-        to: to.to_owned(),
-        subject: format!("QuantRule research {improvement_id} {decision}"),
-        text: format!(
+    MailMessage::text(
+        to,
+        format!("QuantRule research {improvement_id} {decision}"),
+        format!(
             "QuantRule research decision recorded.\n\nImprovement: {improvement_id}\nProfile: {profile}\nDecision: {decision}\n\nOpen the record:\n{link}\n\nThe research record remains the canonical copy; this email is a convenience copy.\n"
         ),
-    }
+    )
 }
 
 /// Render a result email for one terminal run.
@@ -390,14 +443,14 @@ pub fn run_message(
     digest: Option<&str>,
 ) -> MailMessage {
     let link = format!("{public_url}/runs/{run_id}");
-    MailMessage {
-        to: to.to_owned(),
-        subject: format!("QuantRule run {run_id} {status}"),
-        text: format!(
+    MailMessage::text(
+        to,
+        format!("QuantRule run {run_id} {status}"),
+        format!(
             "QuantRule run {run_id} is {status}.\n\nProfile: {profile}\nDigest: {}\n\nOpen the run:\n{link}\n\nThe run record remains the canonical copy; this email is a convenience copy.\n",
             digest.unwrap_or("unavailable")
         ),
-    }
+    )
 }
 
 #[cfg(test)]
@@ -419,6 +472,38 @@ mod tests {
         );
         assert!(message.text.contains("Code: ABCD-EFGH"));
         assert_eq!(message.subject, "Sign in to QuantRule");
+    }
+
+    #[test]
+    fn a_result_email_carries_the_config_and_artifact_attachments() {
+        let attachments = vec![
+            MailAttachment {
+                name: "config/run.json".to_owned(),
+                content_type: "application/json".to_owned(),
+                bytes: br#"{"model_id":"M1.3"}"#.to_vec(),
+            },
+            MailAttachment {
+                name: "results.json".to_owned(),
+                content_type: "application/json".to_owned(),
+                bytes: br#"{"trades":0}"#.to_vec(),
+            },
+        ];
+        let message = run_result_message(&RunEmail {
+            public_url: "http://localhost:8081",
+            to: "alice@quantrule.test",
+            run_id: "run-1",
+            status: "succeeded",
+            profile: "alice",
+            config_hash: "cfg",
+            data_version: "data",
+            digest: Some("digest"),
+            report: None,
+            attachments: &attachments,
+            attachment_note: Some("1 artifact did not fit"),
+        });
+        assert_eq!(message.attachments, attachments);
+        assert!(message.text.contains("1 artifact did not fit"));
+        assert_eq!(message.to, "alice@quantrule.test");
     }
 
     #[tokio::test]

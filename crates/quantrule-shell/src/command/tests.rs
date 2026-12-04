@@ -79,6 +79,7 @@ fn run_detail_prints_the_frozen_model_artifact_or_none() {
         run_id: RunId(digest.clone()),
         status: RunState::Queued,
         owner: "default".to_owned(),
+        config_id: "cfg".to_owned(),
         stages: Vec::<StageProgress>::new(),
         model_artifact_id: Some(digest.clone()),
         provenance: Provenance {

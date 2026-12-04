@@ -791,6 +791,10 @@ impl crate::runs::RunStore for PgRunStore {
         Box::pin(async move {
             let term = i64::try_from(term)
                 .map_err(|_| crate::runs::RunStoreError("a lease term does not fit".to_owned()))?;
+            let mut transaction = pool
+                .begin()
+                .await
+                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
             let updated = sqlx::query(
                 "UPDATE runs.runs
                     SET status = 'failed', error = $2, finished_at = now(),
@@ -800,19 +804,35 @@ impl crate::runs::RunStore for PgRunStore {
             .bind(&run_id)
             .bind(&error)
             .bind(term)
-            .execute(&pool)
+            .execute(&mut *transaction)
             .await
             .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
             if updated.rows_affected() == 0 {
+                transaction
+                    .rollback()
+                    .await
+                    .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
                 return load_run_rows(&pool, None, &run_id)
                     .await?
                     .ok_or_else(|| crate::runs::RunStoreError(format!("run {run_id} is unknown")));
             }
-            sqlx::query("DELETE FROM runs.outbox WHERE run_id = $1")
-                .bind(&run_id)
-                .execute(&pool)
-                .await
-                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            sqlx::query(
+                "DELETE FROM runs.outbox
+                  WHERE run_id = $1 AND routing_key IN ('run.requested', 'run.computed')",
+            )
+            .bind(&run_id)
+            .execute(&mut *transaction)
+            .await
+            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            sqlx::query(
+                "INSERT INTO runs.outbox (run_id, routing_key)
+                 VALUES ($1, 'run.finalized')
+                 ON CONFLICT (run_id, routing_key) DO NOTHING",
+            )
+            .bind(&run_id)
+            .execute(&mut *transaction)
+            .await
+            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
             for stage in stages {
                 let elapsed = stage
                     .elapsed_ms
@@ -829,10 +849,14 @@ impl crate::runs::RunStore for PgRunStore {
                 .bind(stage.name.as_str())
                 .bind(stage.state.as_str())
                 .bind(elapsed)
-                .execute(&pool)
+                .execute(&mut *transaction)
                 .await
                 .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
             }
+            transaction
+                .commit()
+                .await
+                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
             load_run_rows(&pool, None, &run_id)
                 .await?
                 .ok_or_else(|| crate::runs::RunStoreError(format!("run {run_id} is unknown")))

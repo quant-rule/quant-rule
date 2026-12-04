@@ -229,6 +229,18 @@
           "name": "artifact_reference_releases",
           "file": "crates/quantrule-evidence-service/migrations/0029_artifact_reference_releases.sql",
           "checksum": "98f64155e3a19994"
+        },
+        {
+          "version": 30,
+          "name": "run_finalized",
+          "file": "crates/quantrule-evidence-service/migrations/0030_run_finalized.sql",
+          "checksum": "68f2ac27c71b351b"
+        },
+        {
+          "version": 31,
+          "name": "outbox_routing_key",
+          "file": "crates/quantrule-evidence-service/migrations/0031_outbox_routing_key.sql",
+          "checksum": "05a1198c5fc62547"
         }
       ]
     },

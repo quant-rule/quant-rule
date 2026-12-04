@@ -61,14 +61,26 @@ impl PgRunStore {
                 .await?
                 .ok_or_else(|| RunStoreError(format!("run {run_id} is unknown")));
         }
-        // A terminal run needs no further notification. Deleting the rows keeps
-        // the outbox bounded; a later erase removes any remaining row through
-        // its cascade.
-        sqlx::query("DELETE FROM runs.outbox WHERE run_id = $1")
-            .bind(&run_id)
-            .execute(&mut *transaction)
-            .await
-            .map_err(|error| RunStoreError(error.to_string()))?;
+        // A terminal run needs no worker message, but it does need the one
+        // durable email intent. The same transaction writes the run state and
+        // the intent, so a crash cannot lose the email or email a run twice.
+        sqlx::query(
+            "DELETE FROM runs.outbox
+              WHERE run_id = $1 AND routing_key IN ('run.requested', 'run.computed')",
+        )
+        .bind(&run_id)
+        .execute(&mut *transaction)
+        .await
+        .map_err(|error| RunStoreError(error.to_string()))?;
+        sqlx::query(
+            "INSERT INTO runs.outbox (run_id, routing_key)
+             VALUES ($1, 'run.finalized')
+             ON CONFLICT (run_id, routing_key) DO NOTHING",
+        )
+        .bind(&run_id)
+        .execute(&mut *transaction)
+        .await
+        .map_err(|error| RunStoreError(error.to_string()))?;
         for stage in stages {
             update_stage(&mut transaction, &run_id, &stage).await?;
         }
@@ -132,11 +144,23 @@ impl PgRunStore {
                 .await?
                 .ok_or_else(|| RunStoreError(format!("run {run_id} is unknown")));
         }
-        sqlx::query("DELETE FROM runs.outbox WHERE run_id = $1")
-            .bind(&run_id)
-            .execute(&mut *transaction)
-            .await
-            .map_err(|error| RunStoreError(error.to_string()))?;
+        sqlx::query(
+            "DELETE FROM runs.outbox
+              WHERE run_id = $1 AND routing_key IN ('run.requested', 'run.computed')",
+        )
+        .bind(&run_id)
+        .execute(&mut *transaction)
+        .await
+        .map_err(|error| RunStoreError(error.to_string()))?;
+        sqlx::query(
+            "INSERT INTO runs.outbox (run_id, routing_key)
+             VALUES ($1, 'run.finalized')
+             ON CONFLICT (run_id, routing_key) DO NOTHING",
+        )
+        .bind(&run_id)
+        .execute(&mut *transaction)
+        .await
+        .map_err(|error| RunStoreError(error.to_string()))?;
         for stage in stages {
             update_stage(&mut transaction, &run_id, &stage).await?;
         }

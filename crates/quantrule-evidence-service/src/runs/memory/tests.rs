@@ -1,6 +1,7 @@
 use super::*;
 use crate::leader::LeaderLease;
 use crate::lineage::RunLineageStore;
+use crate::outbox::{ReconcileMode, reconcile};
 use quantrule_api::{
     PackKind, PackProvenance, PackState, ReferenceKind, RunArtifactReference, RunId, StageName,
     StageStatus,
@@ -405,6 +406,45 @@ async fn only_a_running_run_can_be_completed_or_failed() {
 }
 
 #[tokio::test]
+async fn a_terminal_run_leaves_exactly_one_email_intent() {
+    let store = MemoryRuns::default();
+    let leader = leader(&store).await;
+    let run = store
+        .submit(profile("default"), new_run())
+        .await
+        .expect("submit");
+    let id = run.record().run_id.to_string();
+    let ClaimOutcome::Claimed(claimed) = store
+        .claim(id.clone(), HOLDER.to_owned(), None)
+        .await
+        .expect("claim")
+    else {
+        panic!("the run was not claimed");
+    };
+    store
+        .complete(
+            id,
+            claimed.lease_term,
+            leader,
+            Digest::sha256(b"canonical"),
+            Vec::new(),
+            done_stages(),
+        )
+        .await
+        .expect("complete");
+    let pending = store.pending(10).await.expect("pending");
+    assert_eq!(pending.len(), 1);
+    assert_eq!(pending[0].kind, NotificationKind::Finalized);
+    // A startup reconcile sees the terminal run row but must not create a
+    // second intent or revive the worker messages.
+    let report = reconcile(&store, ReconcileMode::Startup)
+        .await
+        .expect("reconcile");
+    assert_eq!(report.inserted, 0);
+    assert_eq!(store.pending(10).await.expect("pending").len(), 1);
+}
+
+#[tokio::test]
 async fn a_completed_run_carries_its_artifacts_and_digest() {
     let store = MemoryRuns::default();
     let leader = leader(&store).await;
@@ -606,9 +646,11 @@ async fn a_computed_run_is_notified_and_a_finished_run_is_silent() {
             .await
             .expect("wanted")
             .is_empty(),
-        "a succeeded run still wants a notification"
+        "a succeeded run wants no worker notification"
     );
-    assert_eq!(store.outstanding().await.expect("outstanding"), 0);
+    let pending = store.pending(10).await.expect("pending");
+    assert_eq!(pending.len(), 1);
+    assert_eq!(pending[0].kind, NotificationKind::Finalized);
 }
 
 #[tokio::test]
@@ -629,7 +671,9 @@ async fn a_failed_run_clears_its_notification() {
         )
         .await
         .expect("fail");
-    assert_eq!(store.outstanding().await.expect("outstanding"), 0);
+    let pending = store.pending(10).await.expect("pending");
+    assert_eq!(pending.len(), 1);
+    assert_eq!(pending[0].kind, NotificationKind::Finalized);
 }
 
 #[tokio::test]

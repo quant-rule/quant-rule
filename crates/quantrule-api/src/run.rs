@@ -256,6 +256,9 @@ pub struct RunDetail {
     pub status: RunState,
     /// The single principal that submitted it.
     pub owner: String,
+    /// The catalog configuration the run consumed. A legacy row may be empty.
+    #[serde(default)]
+    pub config_id: String,
     /// Per-stage progress.
     pub stages: Vec<StageProgress>,
     /// The frozen model artifact the run reused, when it is a promoted run.
@@ -441,6 +444,7 @@ mod tests {
             run_id: RunId(digest()),
             status: RunState::Succeeded,
             owner: "operator".to_owned(),
+            config_id: "cfg".to_owned(),
             stages: vec![StageProgress {
                 name: StageName::Model,
                 state: StageStatus::Done,

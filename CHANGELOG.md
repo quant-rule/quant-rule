@@ -33,7 +33,14 @@ history is in Git and the pull requests.
 ### Security
 
 - Login links and codes are single-use and time-limited; sessions and agent tokens are hashed at rest; the browser cookie is HttpOnly and SameSite=Lax; a profile-scoped request proves the user owns the profile.
+- A wrong sign-in code counts against a five-attempt budget on the address that requested it; a code without its address is refused. The sign-in page sends `Referrer-Policy: no-referrer`, a cookie mutation requires a matching `Origin`, open mode refuses a non-loopback bind, and `/ready` reports the mail transport.
 - Sign-in requests are per-email rate-limited, email enumeration is avoided, and the gateway logs a user id rather than a full address.
+
+### Fixed
+
+- `make accounts` creates the gateway container before it reads the image id, so a clean accounts stack starts.
+- A terminal run writes its `run.finalized` intent in the same transaction as the terminal state; the outbox retries it. A failed result email is re-claimed and retried instead of being recorded and dropped.
+- Result emails carry the run configuration files and run artifacts, with a 10 MiB cap and a manifest fallback for the remainder.
 
 ### Deprecated
 

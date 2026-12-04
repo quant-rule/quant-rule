@@ -516,13 +516,14 @@ mod tests {
             )
             .await
             .expect("fail");
-        assert_eq!(store.outstanding().await.expect("outstanding"), 0);
+        assert_eq!(store.outstanding().await.expect("outstanding"), 1);
         let report = reconcile(&store, ReconcileMode::Periodic)
             .await
             .expect("periodic");
         assert_eq!(report.wanted, 0);
         drain(&store, &queue, DRAIN_LIMIT).await.expect("drain");
-        assert_eq!(queue.messages().len(), 2);
+        assert_eq!(queue.messages().len(), 3);
+        assert_eq!(queue.messages()[2].0, "run.finalized");
         assert_eq!(
             store
                 .list(profile("default"), None, 10)

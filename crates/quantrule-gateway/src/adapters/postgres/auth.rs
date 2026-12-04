@@ -182,16 +182,81 @@ impl AuthStore for PgAuthStore {
 
     fn consume_login(
         &self,
+        email: Option<&str>,
         link_hash: Option<&str>,
         code_hash: Option<&str>,
         now: &str,
     ) -> BoxFuture<Result<Option<LoginGrant>, AuthStoreError>> {
         let pool = self.pool.clone();
+        let email = email.map(str::to_owned);
         let link_hash = link_hash.map(str::to_owned);
         let code_hash = code_hash.map(str::to_owned);
         let now = now.to_owned();
         Box::pin(async move {
             let mut transaction = pool.begin().await.map_err(store_error)?;
+            // A link token identifies one row. A short code is looked up under
+            // the address the request named, and every wrong guess increments
+            // that row; the fifth failure consumes it.
+            if let Some(hash) = code_hash.as_deref()
+                && let Some(address) = email.as_deref()
+            {
+                let row: Option<(String, String, Option<String>, String, i32)> = sqlx::query_as(
+                    "SELECT login_id, email, user_id, code_hash, attempts
+                       FROM gateway.login_tokens
+                      WHERE email = $1
+                        AND consumed_at IS NULL
+                        AND expires_at > $2::timestamptz
+                        AND attempts < 5
+                      ORDER BY created_at DESC
+                      LIMIT 1
+                      FOR UPDATE",
+                )
+                .bind(address)
+                .bind(&now)
+                .fetch_optional(&mut *transaction)
+                .await
+                .map_err(store_error)?;
+                let Some((login_id, email, user_id, stored_hash, attempts)) = row else {
+                    transaction.commit().await.map_err(store_error)?;
+                    return Ok(None);
+                };
+                let attempts = attempts.saturating_add(1);
+                let matches = stored_hash == hash;
+                if matches && attempts <= 5 {
+                    sqlx::query(
+                        "UPDATE gateway.login_tokens
+                            SET consumed_at = $2::timestamptz, attempts = $3
+                          WHERE login_id = $1",
+                    )
+                    .bind(&login_id)
+                    .bind(&now)
+                    .bind(attempts)
+                    .execute(&mut *transaction)
+                    .await
+                    .map_err(store_error)?;
+                    transaction.commit().await.map_err(store_error)?;
+                    return Ok(Some(LoginGrant {
+                        login_id,
+                        email,
+                        user_id,
+                    }));
+                }
+                sqlx::query(
+                    "UPDATE gateway.login_tokens
+                        SET attempts = $2,
+                            consumed_at = CASE WHEN $2 >= 5 THEN $3::timestamptz
+                                               ELSE consumed_at END
+                      WHERE login_id = $1",
+                )
+                .bind(&login_id)
+                .bind(attempts)
+                .bind(&now)
+                .execute(&mut *transaction)
+                .await
+                .map_err(store_error)?;
+                transaction.commit().await.map_err(store_error)?;
+                return Ok(None);
+            }
             let row: Option<LoginRow> = if let Some(hash) = link_hash.as_deref() {
                 sqlx::query_as(
                     "SELECT login_id, email, user_id
@@ -461,7 +526,11 @@ impl AuthStore for PgAuthStore {
                 "INSERT INTO gateway.email_log
                     (email_id, user_id, kind, subject_id, status, attempts, created_at)
                  VALUES ($1, $2, $3, $4, 'pending', 1, $5::timestamptz)
-                 ON CONFLICT (user_id, kind, subject_id) DO NOTHING",
+                 ON CONFLICT (user_id, kind, subject_id) DO UPDATE
+                    SET status = 'pending',
+                        attempts = gateway.email_log.attempts + 1
+                  WHERE gateway.email_log.status = 'failed'
+                    AND gateway.email_log.attempts < 5",
             )
             .bind(email_id)
             .bind(user_id)
@@ -490,7 +559,7 @@ impl AuthStore for PgAuthStore {
         Box::pin(async move {
             sqlx::query(
                 "UPDATE gateway.email_log
-                    SET status = $2, last_error = $3, attempts = attempts + 1,
+                    SET status = $2, last_error = $3,
                         sent_at = CASE WHEN $2 = 'sent' THEN $4::timestamptz ELSE sent_at END
                   WHERE email_id = $1",
             )

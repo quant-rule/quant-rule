@@ -126,10 +126,10 @@ fn origin_matches(state: &AppState, headers: &HeaderMap) -> bool {
         .get(header::ORIGIN)
         .and_then(|value| value.to_str().ok())
     else {
-        // A non-browser client using a cookie is unusual; the cookie is still a
-        // bearer credential and TLS is the transport requirement. The browser
-        // always sends Origin on a state-changing request.
-        return true;
+        // A browser always sends Origin on a state-changing request. Refusing
+        // an absent one keeps a cookie from acting as a bearer credential for
+        // a cross-site form or a script that can suppress the header.
+        return false;
     };
     let Some(public_url) = state
         .auth

@@ -22,6 +22,7 @@ bearer token file. Off loopback, accounts requires an `https` `QR_PUBLIC_URL`.
 | Variable | Default | Meaning |
 |---|---|---|
 | `QR_AUTH_MODE` | inferred | `open`, `token`, or `accounts` |
+| `QR_AUTH_PUBLIC_BIND` | `QR_BIND` | Host bind a container publishes; open mode checks it |
 | `QR_PUBLIC_URL` | — | Origin in links and the cookie policy; required in accounts |
 | `QR_REGISTRATION` | `open` | `open` or `closed` |
 | `QR_MAIL_MODE` | — | `smtp` or `file`; required in accounts |
@@ -33,6 +34,10 @@ bearer token file. Off loopback, accounts requires an `https` `QR_PUBLIC_URL`.
 | `QR_LOGIN_COOLDOWN_SECONDS` | 60 | Per-email request cooldown |
 | `QR_AGENT_TOKEN_TTL_DAYS` | 90 | Cap for a named agent token |
 | `QR_LEGACY_OWNER_EMAIL` | — | Email that claims unowned profiles |
+
+A code is verified with the address that received it; five wrong attempts
+consume the sign-in row. Result email carries the run config and artifacts up to
+a 10 MiB cap, then a manifest and the run link.
 
 The SMTP URL is a secret file, never a plain environment value. It may carry
 credentials. `smtp://` is accepted for a loopback sink; `smtps://` is the

@@ -788,6 +788,7 @@ pub(super) fn run_detail(artifact_digest: &str, artifact_bytes: u64) -> Value {
         "run_id": run_id(),
         "status": "succeeded",
         "owner": "default",
+        "config_id": "cfg_abc",
         "stages": [
             { "name": "data", "state": "done", "elapsed_ms": 1_200 },
             { "name": "model", "state": "done", "elapsed_ms": 2_400 },

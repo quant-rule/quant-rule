@@ -139,6 +139,8 @@ pub enum NotificationKind {
     Requested,
     /// A computed run needs evidence.
     Computed,
+    /// A terminal run may need an owner email.
+    Finalized,
 }
 
 impl NotificationKind {
@@ -148,6 +150,7 @@ impl NotificationKind {
         match self {
             Self::Requested => "run.requested",
             Self::Computed => "run.computed",
+            Self::Finalized => "run.finalized",
         }
     }
 
@@ -157,6 +160,7 @@ impl NotificationKind {
         match value {
             "run.requested" => Some(Self::Requested),
             "run.computed" => Some(Self::Computed),
+            "run.finalized" => Some(Self::Finalized),
             _ => None,
         }
     }

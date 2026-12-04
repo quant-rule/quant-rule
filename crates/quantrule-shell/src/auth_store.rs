@@ -16,6 +16,8 @@ use crate::token::BearerToken;
 
 /// The file name inside the shell's home directory.
 const SESSION_FILE: &str = "session.json";
+/// The address a code was requested for, between `auth login` and `auth verify`.
+const PENDING_FILE: &str = "pending-login.json";
 
 /// One stored CLI session.
 pub(crate) struct StoredSession {
@@ -113,6 +115,65 @@ pub(crate) fn store(home: &Path, session: &StoredSession) -> Result<(), RunError
 /// Returns [`RunError::File`] when the file exists but cannot be removed.
 pub(crate) fn clear(home: &Path) -> Result<(), RunError> {
     let path = home.join(SESSION_FILE);
+    match fs::remove_file(&path) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(RunError::file(path.display(), error)),
+    }
+}
+
+/// Record the address a sign-in code was requested for.
+///
+/// # Errors
+///
+/// Returns [`RunError::File`] when the directory or file cannot be written.
+pub(crate) fn store_pending_email(home: &Path, email: &str) -> Result<(), RunError> {
+    fs::create_dir_all(home).map_err(|error| RunError::file(home.display(), error))?;
+    let target = home.join(PENDING_FILE);
+    let temporary = home.join("pending-login.json.tmp");
+    let body = serde_json::to_vec(&serde_json::json!({ "email": email }))
+        .map_err(|error| RunError::decode("the pending sign-in", error))?;
+    fs::write(&temporary, body).map_err(|error| RunError::file(temporary.display(), error))?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&temporary, fs::Permissions::from_mode(0o600))
+            .map_err(|error| RunError::file(temporary.display(), error))?;
+    }
+    fs::rename(&temporary, &target).map_err(|error| RunError::file(target.display(), error))
+}
+
+/// Read the address a sign-in code was requested for.
+///
+/// # Errors
+///
+/// Returns [`RunError::File`] when the file exists but cannot be read.
+pub(crate) fn load_pending_email(home: &Path) -> Result<Option<String>, RunError> {
+    let path = home.join(PENDING_FILE);
+    let text = match fs::read_to_string(&path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(RunError::file(path.display(), error)),
+    };
+    let value: serde_json::Value = serde_json::from_str(&text).map_err(|_| {
+        RunError::Session(format!(
+            "the pending sign-in in {} is not valid; run auth login again",
+            path.display()
+        ))
+    })?;
+    Ok(value
+        .get("email")
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_owned))
+}
+
+/// Remove the pending sign-in address.
+///
+/// # Errors
+///
+/// Returns [`RunError::File`] when the file exists but cannot be removed.
+pub(crate) fn clear_pending_email(home: &Path) -> Result<(), RunError> {
+    let path = home.join(PENDING_FILE);
     match fs::remove_file(&path) {
         Ok(()) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),

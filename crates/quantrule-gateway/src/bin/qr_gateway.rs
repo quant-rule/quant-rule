@@ -66,6 +66,11 @@ async fn main() -> Result<(), RuntimeError> {
     tracing::info!("starting gateway");
 
     let auth_config = AuthConfig::from_env(config.bearer_token_file.is_some())?;
+    // A container binds 0.0.0.0 and publishes a host loopback port. The
+    // Compose file declares that host bind; a direct binary has no container
+    // mapping and is checked against its real bind.
+    let public_bind = std::env::var("QR_AUTH_PUBLIC_BIND").unwrap_or_else(|_| config.bind.clone());
+    quantrule_gateway::config::validate_auth_bind(auth_config.mode, &public_bind)?;
     let auth_mode = auth_config.mode;
     let token_source = if auth_mode == AuthMode::Token {
         TokenSource::start(&config, metrics.clone())?

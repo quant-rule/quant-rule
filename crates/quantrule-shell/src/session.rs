@@ -147,6 +147,46 @@ impl Session {
         profile::store(home, &profile)
     }
 
+    /// Remember which address a code was requested for.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`RunError::Profile`] when no state directory can be resolved,
+    /// and [`RunError::File`] when the file cannot be written.
+    pub(crate) fn store_pending_email(&self, email: &str) -> Result<(), RunError> {
+        let Some(home) = &self.home else {
+            return Err(RunError::Profile(format!(
+                "set {HOME_ENV} or HOME before requesting a sign-in code"
+            )));
+        };
+        auth_store::store_pending_email(home, email)
+    }
+
+    /// Read the address a code was requested for.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`RunError::File`] when the pending file exists but cannot be
+    /// read.
+    pub(crate) fn pending_email(&self) -> Result<Option<String>, RunError> {
+        match &self.home {
+            Some(home) => auth_store::load_pending_email(home),
+            None => Ok(None),
+        }
+    }
+
+    /// Remove the pending sign-in address.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`RunError::File`] when the file exists but cannot be removed.
+    pub(crate) fn clear_pending_email(&self) -> Result<(), RunError> {
+        match &self.home {
+            Some(home) => auth_store::clear_pending_email(home),
+            None => Ok(()),
+        }
+    }
+
     /// Remove the stored session and default profile.
     ///
     /// # Errors

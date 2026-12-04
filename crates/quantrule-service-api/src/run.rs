@@ -220,6 +220,7 @@ impl RunRecord {
             run_id: self.run_id.clone(),
             status: self.status,
             owner: self.owner.clone(),
+            config_id: self.config_id.clone(),
             stages: self.stages.clone(),
             model_artifact_id: self.model_artifact_id.clone(),
             provenance: Provenance {
