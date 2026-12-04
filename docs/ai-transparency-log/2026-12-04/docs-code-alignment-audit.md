@@ -107,8 +107,16 @@ The clean rerun passed: digest
 `/version`; `tools/verify.sh` canonical digest
 `sha256:d15bc64f2c36ad324a7ab861b67ded2e38aaa4e7edb9ddfd4415f50c55486697`.
 The disposable stack, image, and temporary secrets/PKI were removed; port 8080
-is free. The Windows PowerShell/WSL syntax remains unexecuted; `AUD-01` stays
-`In progress` until a Windows run or dated acceptance.
+is free. The human accepted the Linux Compose live check as the equivalent for
+`AUD-01` on 2026-12-04. The Windows PowerShell/WSL syntax remains unexecuted
+under that acceptance; `AUD-01` is `Verified`.
+
+## Final acceptance
+
+The human accepted the Linux Compose live check as the equivalent for `AUD-01`
+on 2026-12-04. All ten findings are `Verified`; the plan is `Verified`. The
+residual fix #1436 merged as `a5c54e66`. The final records PR is removed after
+it merges, leaving only the `main` worktree.
 
 ## Verification and evidence
 
@@ -173,11 +181,11 @@ a dated exception.
   the model/strategy research contracts. The W3 full gate and the merged-tree
   gate passed. The Linux Compose live check passed and exposed the missing
   create-gateway step; the Windows PowerShell/WSL syntax was not executed.
-- **Merged and verified, one acceptance pending:** the five PRs merged and the
-  residual fix #1436 is open; nine findings are `Verified`; `AUD-01` remains
-  `In progress` because the Windows PowerShell/WSL syntax is unexecuted. The
-  Linux Compose live check passed. The plan is `In Review`; the human remains
-  the final acceptance authority.
+- **Merged and verified; human accepted the Linux equivalent:** the five PRs
+  and the residual #1436 merged; all ten findings are `Verified`. The human
+  accepted the Linux Compose live check as the equivalent for `AUD-01` on
+  2026-12-04; the Windows PowerShell/WSL syntax remains unexecuted under that
+  acceptance. The plan is `Verified`.
 
 ## Limitations
 
@@ -185,11 +193,10 @@ The pass is not an independent human review and is not exhaustive. It focused
 on the living documentation and the machine-enumerable code surfaces in the
 scope above. It did not re-derive every model formula, research result, or
 browser interaction. The governance, contract, command, manual, and client
-checks that cover those surfaces passed on the baseline. The plan is `In
-Review`; V02 is `Pass` on the Linux Compose live check and V12 is `Blocked` by
-the unexecuted Windows PowerShell/WSL syntax; the other rows are `Pass`. Nine
-findings are `Verified`; `AUD-01` remains `In progress`. No Windows run or
-independent human acceptance has closed the syntax gap.
+checks that cover those surfaces passed on the baseline. The plan is
+`Verified`; all ten findings are `Verified`. The human accepted the Linux
+Compose live check as the equivalent for `AUD-01` on 2026-12-04; the Windows
+PowerShell/WSL syntax remains unexecuted under that acceptance.
 
 ## Links
 
