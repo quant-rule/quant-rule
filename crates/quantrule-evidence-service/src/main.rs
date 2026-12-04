@@ -178,7 +178,7 @@ async fn main() -> Result<(), RuntimeError> {
             lineage,
             annotations: annotations.as_ref().map(Arc::clone),
             objects: Some(Arc::clone(&objects)),
-            queue: Some(publish),
+            queue: Some(Arc::clone(&publish)),
             data: Some(data),
             stage_gate: Some(stage_gate),
         },
@@ -312,6 +312,7 @@ async fn main() -> Result<(), RuntimeError> {
         Arc::new(EvidenceServices {
             runs,
             objects: Arc::clone(&objects),
+            queue: Some(Arc::clone(&publish)),
         })
     });
 

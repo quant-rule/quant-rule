@@ -74,6 +74,17 @@ export async function select(profile: string): Promise<void> {
   current = { ...current, active: profile, error: null };
 }
 
+/** Clear every profile row and return to the default id. */
+export function clear(): void {
+  setProfile("default");
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // A restricted browser has no storage to clear.
+  }
+  current = { items: [], active: "default", loading: false, error: null };
+}
+
 /** Create a profile and select it. Returns whether the server accepted it. */
 export async function create(profileId: string, name: string): Promise<boolean> {
   const id = profileId.trim() === "" ? profileIdFromName(name) : profileId.trim();

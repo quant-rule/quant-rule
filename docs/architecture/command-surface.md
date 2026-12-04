@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.8.0; 82 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current for the next release candidate; 92 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -152,6 +152,16 @@ enforces the distinction.
 | `simulation series` | Implemented | `sim_id`, `--chart <integer>` | the series object: candles, moving averages, panel, events, and levels |
 | `simulation unmark` | Implemented | `sim_id`, `mark_id` | the simulation id and the deleted mark id |
 | `simulation check show` | Implemented | `sim_id` | the stored check table and verdict |
+| `auth status` | Implemented | — | mode, registration, and whether mail is configured |
+| `auth login` | Implemented | `email` | requested, then the email to check |
+| `auth verify` | Implemented | `code` | the signed-in user, owned profiles, and default profile |
+| `auth logout` | Implemented | — | signed out |
+| `auth whoami` | Implemented | — | email, user id, active profile, and one line per profile |
+| `auth token create` | Implemented | `name`; optional `--expires-days <integer>` | the one-time token, session id, label, and expiry |
+| `auth token list` | Implemented | — | one line per token: session id, label, expiry, status |
+| `auth token revoke` | Implemented | `session_id` | the revoked session id |
+| `account show` | Implemented | — | email, user id, profiles, and the three notification preferences |
+| `account notify` | Implemented | `--run-succeeded <enum>`, `--run-failed <enum>`, `--research-decided <enum>` | the updated notification preferences |
 <!-- END GENERATED COMMAND TABLE -->
 
 The research commands are the governed improvement surface. An improvement run is a

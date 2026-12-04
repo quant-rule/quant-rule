@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import AccountPanel from "./lib/AccountPanel.svelte";
   import CommandPalette from "./lib/CommandPalette.svelte";
   import ConfigsPanel from "./lib/ConfigsPanel.svelte";
   import ConnectionPanel from "./lib/ConnectionPanel.svelte";
   import DatasetsPanel from "./lib/DatasetsPanel.svelte";
+  import LoginPanel from "./lib/LoginPanel.svelte";
   import HelpPanel from "./lib/HelpPanel.svelte";
   import HistoryPanel from "./lib/HistoryPanel.svelte";
   import InspectPanel from "./lib/InspectPanel.svelte";
@@ -19,9 +21,12 @@
   import SimulationRunsPanel from "./lib/SimulationRunsPanel.svelte";
   import WorkbenchPanel from "./lib/WorkbenchPanel.svelte";
   import { GROUPS, SECTIONS } from "./lib/capabilities";
-  import { navigate, route } from "./lib/router.svelte";
+  import { auth, loadSession, loadStatus } from "./lib/auth.svelte";
+  import { setToken } from "./lib/api";
   import { initialise } from "./lib/connection.svelte";
-  import { load as loadProfiles } from "./lib/profiles.svelte";
+  import { load as loadProfiles, select as selectProfile } from "./lib/profiles.svelte";
+  import { rememberToken } from "./lib/token";
+  import { navigate, route } from "./lib/router.svelte";
   import { transport } from "./lib/transport";
 
   const sections = SECTIONS;
@@ -31,9 +36,21 @@
   }));
 
   const section = $derived(route().section);
+  const authView = $derived(auth());
   let openId = $state("");
   let paletteOpen = $state(false);
+  let authReady = $state(false);
   const fixture = new URLSearchParams(window.location.search).get("fixture");
+
+  async function signedIn(): Promise<void> {
+    const session = auth().session;
+    if (session !== null) {
+      await selectProfile(session.default_profile);
+    }
+    await initialise();
+    await loadProfiles();
+    authReady = true;
+  }
 
   function shortcut(event: KeyboardEvent): void {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -46,10 +63,23 @@
     if (fixture === "simulation-chart") {
       return;
     }
-    // Apply the stored token first, then load the profile list with it.
     void (async () => {
+      const status = await loadStatus();
+      if (status?.mode === "accounts") {
+        // An account session is an HttpOnly cookie. A token left in storage by
+        // an older deployment would take precedence and fail the bearer check.
+        rememberToken(null);
+        setToken(null);
+        if (await loadSession()) {
+          await signedIn();
+        } else {
+          authReady = true;
+        }
+        return;
+      }
       await initialise();
       await loadProfiles();
+      authReady = true;
     })();
   });
 </script>
@@ -58,6 +88,12 @@
 
 {#if fixture === "simulation-chart"}
   <SimulationChartHarness />
+{:else if !authReady}
+  <main class="boot" data-testid="auth-status" data-field="mode" data-value="loading">
+    <div class="notice">Connecting to the gateway…</div>
+  </main>
+{:else if authView.status?.mode === "accounts" && authView.session === null}
+  <LoginPanel onSignedIn={() => void signedIn()} />
 {:else}
 <div class="app">
   <aside class="sidebar">
@@ -86,7 +122,13 @@
     </nav>
 
     <div class="foot">
-      <div class="muted small">No account. One researcher.</div>
+      <div class="muted small">
+        {#if authView.status?.mode === "accounts"}
+          {authView.session?.user.email ?? "signed out"} · private profiles
+        {:else}
+          Single-user deployment · accounts disabled
+        {/if}
+      </div>
     </div>
   </aside>
 
@@ -123,6 +165,8 @@
         <OverviewPanel />
       {:else if section === "connection"}
         <ConnectionPanel />
+      {:else if section === "account"}
+        <AccountPanel />
       {:else if section === "profiles"}
         <ProfilesPanel />
       {:else if section === "workbench"}
@@ -237,6 +281,13 @@
   }
 
   .content { padding: 1.25rem; }
+
+  .boot {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+  }
 
   .open-id { display: flex; gap: 0.35rem; align-items: center; }
   .open-id input { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 0.35rem 0.5rem; width: 16rem; }

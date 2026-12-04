@@ -5,17 +5,17 @@
 - Decision: [`ADR-2026-11-12-01`](../adr/2026-11-12/01-adopt-distributed-service-based-architecture.md)
 - Claim type: Behaviour Claim
 
-Seven services, seven binaries, one image. Each service owns one responsibility
-and one set of data. The catalog is the single authority for "who does what".
+Seven services, seven binaries, one image. Each owns one responsibility and one
+set of data; the catalog is the single authority for "who does what".
 
-Every record is scoped by `profile_id`. Profiles are organisational, not a
-security boundary ([`ADR-11`](../adr/2026-11-12/11-profiles.md)).
-
+Every record is scoped by `profile_id`. In accounts mode the gateway proves the
+profile belongs to the signed-in user; a profile is organisational within a
+user, never a tenant ([`ADR-2026-12-04-01`](../adr/2026-12-04/01-email-accounts-user-owned-profiles.md)).
 ## 1. Boundaries
 
 | Service | Binary | Responsibility | Owns | Must never |
 |---|---|---|---|---|
-| `gateway` | `qr-gateway` | HTTP boundary, static client, upload streaming, health aggregation, principal injection, proxy table | `gateway` schema in `qr_gateway` | compute a model value, read a candle, render a label |
+| `gateway` | `qr-gateway` | HTTP boundary, email accounts and sessions, static client, upload streaming, health aggregation, profile ownership, proxy table, result-email consumer | `gateway` schema in `qr_gateway` | compute a model value, read a candle, render a label |
 | `data` | `qr-data` | Ingestion, `data_version`, timeframe ladder, dataset/config/pack/artifact catalog (including the read-only `config/` mount), read-only inspection | `catalog` schema in `qr_catalog`, `datasets/`, `ladder/`, `packs/` and `artifacts/` objects | run a model, decide a signal |
 | `model` | `qr-model` | Readings, states, events, levels, progression, context, report | model objects | read strategy, execution, or portfolio |
 | `backtest` | `qr-backtest` | Run orchestration, strategy, execution, portfolio, diagnostic stage execution | artifact objects, stage worker, internal `/metrics`, `/health` and `/ready` | own the final provenance, canonical digest, or run record |

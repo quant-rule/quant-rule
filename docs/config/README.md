@@ -27,7 +27,8 @@ document states which schema and run version it applies to.
 | HA failure and chaos matrix | Current for HA-014: the 23-row `quantrule.ha-matrix/v1` record, the `ha-matrix` governance checker, the opt-in `--chaos` lab cases, and the operator Real HA gate; the 2026-11-25 lab records 13 `Simulated HA` rows, HA-22/HA-23 remain `Unverified`, and the AZ1 MinIO/ingress limitation is an accepted risk | `docs/config/2026-11-24/chaos-matrix.md` |
 | Research readiness | Current for HA-015: the eight-row `quantrule.research-readiness/v1` record, the research-only boundary, the accepted single-host lab risk, and the `research-readiness` governance checker | `docs/config/2026-11-25/research-readiness.md` |
 | Support matrix and licence | Current for v1.8.0: supported OS/Docker/Compose, pinned component versions, unsupported list, support window, and the MIT licence; releases up to v1.6.0 retain their published dual grant | `docs/config/2026-11-25/support-and-licence.md` |
-| File-backed secrets | Current; `*_FILE` contract, explicit S3 credentials and gateway token rotation | `docs/config/2026-11-23/secret-files.md` |
+| File-backed secrets | Current; `*_FILE` contract, explicit S3 credentials, gateway token rotation, and the SMTP URL | `docs/config/2026-11-23/secret-files.md` |
+| Email accounts and mail | Current for the next release candidate; modes, sessions, agent tokens, legacy claim, Mailpit dev stack | `docs/config/2026-12-04/accounts.md` |
 | Schema migrations | Current; forward-only ledgers, checksum pin, expand/contract and rollback runbook | `docs/architecture/migrations.md` |
 | Run v3 and portfolio constraints | Accepted for a model-only run; `run v3` must not carry a strategy | `docs/config/2026-11-11/run-v3-and-portfolio-constraints.md` |
 | Local research memory | Historical; the local SQLite module was removed on 2026-11-16; memory lives in the evidence service (#661) | `docs/config/2026-11-11/research-memory-v1.md` |

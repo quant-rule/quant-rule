@@ -12,6 +12,10 @@ use super::artifact_commands::{
     pack_create, pack_fetch, pack_freeze, pack_list, pack_retire, pack_show, pack_validate,
     run_lineage, signal_create, signal_fetch, signal_list, signal_show,
 };
+use super::auth_commands::{
+    account_notify, account_show, auth_login, auth_logout, auth_status, auth_token_create,
+    auth_token_list, auth_token_revoke, auth_verify, auth_whoami,
+};
 use super::completion::run_completion;
 use super::help::run_help;
 use super::overview_commands::overview;
@@ -72,6 +76,32 @@ fn run(
         Command::Overview => overview(&client, globals, stdout),
         Command::Health => health(&client, globals, stdout),
         Command::Version => version(&client, globals, stdout),
+        Command::AuthStatus => auth_status(&client, globals, stdout),
+        Command::AuthLogin { email } => auth_login(&client, globals, stdout, &email),
+        Command::AuthVerify { code } => auth_verify(session, &client, globals, stdout, &code),
+        Command::AuthLogout => auth_logout(session, &client, globals, stdout),
+        Command::AuthWhoami => auth_whoami(session, &client, globals, stdout),
+        Command::AuthTokenCreate {
+            name,
+            expires_in_days,
+        } => auth_token_create(&client, globals, stdout, &name, expires_in_days),
+        Command::AuthTokenList => auth_token_list(&client, globals, stdout),
+        Command::AuthTokenRevoke { session_id } => {
+            auth_token_revoke(&client, globals, stdout, &session_id)
+        }
+        Command::AccountShow => account_show(&client, globals, stdout),
+        Command::AccountNotify {
+            run_succeeded,
+            run_failed,
+            research_decided,
+        } => account_notify(
+            &client,
+            globals,
+            stdout,
+            run_succeeded,
+            run_failed,
+            research_decided,
+        ),
         Command::Operations => operations(&client, globals, stdout),
         Command::DatasetList => dataset_list(&client, globals, stdout),
         Command::DatasetShow { data_version } => {

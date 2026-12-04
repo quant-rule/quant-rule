@@ -82,7 +82,17 @@
     "operations",
     "simulation series",
     "simulation unmark",
-    "simulation check show"
+    "simulation check show",
+    "auth status",
+    "auth login",
+    "auth verify",
+    "auth logout",
+    "auth whoami",
+    "auth token create",
+    "auth token list",
+    "auth token revoke",
+    "account show",
+    "account notify"
   ],
   "health": {
     "v": "quantrule.api/v1",

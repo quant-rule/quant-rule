@@ -313,6 +313,7 @@ impl Fixture {
         EvidenceServices {
             runs: Arc::new(self.runs.clone()) as Arc<dyn RunStore>,
             objects: Arc::new(self.objects.clone()),
+            queue: None,
         }
     }
 
@@ -444,6 +445,7 @@ async fn a_finalize_crash_leaves_the_run_running() {
             fail: Arc::new(Mutex::new(true)),
         }),
         objects: Arc::new(fixture.objects.clone()),
+        queue: None,
     };
     let error = finalize(fixture.run_id.clone(), &services, fixture.leader_term)
         .await
@@ -481,6 +483,7 @@ async fn a_transient_store_failure_keeps_the_run_running_and_retries() {
             inner: fixture.objects.clone(),
             fail_next: Arc::new(Mutex::new(true)),
         }),
+        queue: None,
     };
     let error = finalize(fixture.run_id.clone(), &services, fixture.leader_term)
         .await

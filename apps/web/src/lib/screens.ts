@@ -31,6 +31,16 @@ type ScreenBindingMap = { readonly [K in CommandId]: ScreenBinding<K> };
 
 /** Every command id mapped to the browser screen that reaches it. */
 export const SCREEN_BINDINGS: ScreenBindingMap = {
+  "auth.status": { command: "auth.status", section: "account", component: "AccountPanel.svelte", control: "Account mode and registration", testId: "auth-status" },
+  "auth.login": { command: "auth.login", section: "account", component: "LoginPanel.svelte", control: "Email sign-in form", testId: "auth-login" },
+  "auth.verify": { command: "auth.verify", section: "account", component: "LoginPanel.svelte", control: "Code verification form", testId: "auth-verify" },
+  "auth.logout": { command: "auth.logout", section: "account", component: "AccountPanel.svelte", control: "Sign out", testId: "auth-logout" },
+  "auth.whoami": { command: "auth.whoami", section: "account", component: "AccountPanel.svelte", control: "Signed-in account", testId: "auth-whoami" },
+  "auth.token.create": { command: "auth.token.create", section: "account", component: "AccountPanel.svelte", control: "Create agent token form", testId: "auth-token-create" },
+  "auth.token.list": { command: "auth.token.list", section: "account", component: "AccountPanel.svelte", control: "Agent token list", testId: "auth-token-list" },
+  "auth.token.revoke": { command: "auth.token.revoke", section: "account", component: "AccountPanel.svelte", control: "Revoke agent token", testId: "auth-token-revoke" },
+  "account.show": { command: "account.show", section: "account", component: "AccountPanel.svelte", control: "Account detail", testId: "account-show" },
+  "account.notify": { command: "account.notify", section: "account", component: "AccountPanel.svelte", control: "Result email preferences", testId: "account-notify" },
   "overview": { command: "overview", section: "overview", component: "OverviewPanel.svelte", control: "Trader overview", testId: "overview" },
   "programme": { command: "programme", section: "programme", component: "ProgrammePanel.svelte", control: "Programme and charter context", testId: "programme" },
   "health": { command: "health", section: "connection", component: "ConnectionPanel.svelte", control: "Health report and service table", testId: "health-report" },

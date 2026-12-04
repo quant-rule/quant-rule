@@ -126,6 +126,7 @@ fn finalizer(runs: &Arc<MemoryRuns>, objects: &Arc<MemoryObjects>) -> FinalizerS
     FinalizerServices {
         runs: Arc::clone(runs) as Arc<dyn RunStore>,
         objects: Arc::clone(objects) as Arc<dyn ObjectStore>,
+        queue: None,
     }
 }
 

@@ -43,6 +43,8 @@ pub(crate) enum RunError {
     },
     /// The stored profile or the environment is unusable.
     Profile(String),
+    /// The stored account session is unusable.
+    Session(String),
     /// A client-side wait ended without the expected condition.
     Timeout(String),
     /// A command line is invalid.
@@ -102,7 +104,7 @@ impl fmt::Display for RunError {
                 )
             }
             Self::File { path, message } => write!(formatter, "cannot use {path}: {message}"),
-            Self::Profile(message) => formatter.write_str(message),
+            Self::Profile(message) | Self::Session(message) => formatter.write_str(message),
             Self::Timeout(message) | Self::Usage(message) => formatter.write_str(message),
             Self::Output(error) => write!(formatter, "cannot write output: {error}"),
         }

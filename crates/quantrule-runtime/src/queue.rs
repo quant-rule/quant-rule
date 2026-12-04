@@ -58,6 +58,8 @@ pub const QUEUE_EVIDENCE_BASE: &str = "runs.evidence";
 pub const QUEUE_DEAD_LETTER_BASE: &str = "runs.dead-letter";
 /// The diagnostic stage queue base name.
 pub const QUEUE_STAGE_BASE: &str = "stages.worker";
+/// The gateway notification queue base name.
+pub const QUEUE_NOTIFY_BASE: &str = "notifications.gateway";
 
 /// The generation used when `QR_QUEUE_GENERATION` is unset.
 ///
@@ -89,6 +91,10 @@ pub const ROUTING_STAGE_COMPUTED: &str = "stage.computed";
 pub const ROUTING_STAGE_FAILED: &str = "stage.failed";
 /// A diagnostic stage was cancelled.
 pub const ROUTING_STAGE_CANCELLED: &str = "stage.cancelled";
+/// A run reached a terminal state and may need an owner email.
+pub const ROUTING_FINALIZED: &str = "run.finalized";
+/// A research decision was recorded and may need an owner email.
+pub const ROUTING_RESEARCH_DECIDED: &str = "research.decided";
 
 /// One queue in the control-plane topology.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -101,15 +107,18 @@ pub enum QueueKind {
     DeadLetter,
     /// A diagnostic stage work queue.
     Stage,
+    /// The gateway email notification queue.
+    Notify,
 }
 
 impl QueueKind {
     /// Every queue in declaration order.
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 5] = [
         Self::Backtest,
         Self::Evidence,
         Self::DeadLetter,
         Self::Stage,
+        Self::Notify,
     ];
 
     /// The generation-independent base name.
@@ -120,6 +129,7 @@ impl QueueKind {
             Self::Evidence => QUEUE_EVIDENCE_BASE,
             Self::DeadLetter => QUEUE_DEAD_LETTER_BASE,
             Self::Stage => QUEUE_STAGE_BASE,
+            Self::Notify => QUEUE_NOTIFY_BASE,
         }
     }
 }
@@ -138,6 +148,7 @@ pub struct QueueNames {
     evidence: String,
     dead_letter: String,
     stage: String,
+    notify: String,
 }
 
 impl QueueNames {
@@ -154,6 +165,7 @@ impl QueueNames {
             evidence: generated(QueueKind::Evidence, generation),
             dead_letter: generated(QueueKind::DeadLetter, generation),
             stage: generated(QueueKind::Stage, generation),
+            notify: generated(QueueKind::Notify, generation),
         }
     }
 
@@ -171,6 +183,7 @@ impl QueueNames {
             QueueKind::Evidence => &self.evidence,
             QueueKind::DeadLetter => &self.dead_letter,
             QueueKind::Stage => &self.stage,
+            QueueKind::Notify => &self.notify,
         }
     }
 
@@ -274,6 +287,7 @@ mod tests {
             QUEUE_EVIDENCE_BASE,
             QUEUE_DEAD_LETTER_BASE,
             QUEUE_STAGE_BASE,
+            QUEUE_NOTIFY_BASE,
         ];
         let keys = [
             ROUTING_REQUESTED,
@@ -285,6 +299,8 @@ mod tests {
             ROUTING_STAGE_COMPUTED,
             ROUTING_STAGE_FAILED,
             ROUTING_STAGE_CANCELLED,
+            ROUTING_FINALIZED,
+            ROUTING_RESEARCH_DECIDED,
         ];
         for (index, name) in queues.iter().enumerate() {
             assert!(!name.is_empty());
@@ -307,6 +323,7 @@ mod tests {
         assert_eq!(names.name(QueueKind::Evidence), "runs.evidence.g1");
         assert_eq!(names.name(QueueKind::DeadLetter), "runs.dead-letter.g1");
         assert_eq!(names.name(QueueKind::Stage), "stages.worker.g1");
+        assert_eq!(names.name(QueueKind::Notify), "notifications.gateway.g1");
         for kind in QueueKind::ALL {
             assert!(names.name(kind).ends_with(".g1"), "{}", names.name(kind));
             assert_eq!(names.kind(names.name(kind)), Some(kind));
@@ -341,6 +358,8 @@ mod tests {
             ROUTING_FAILED,
             ROUTING_CANCELLED,
             ROUTING_DEAD,
+            ROUTING_FINALIZED,
+            ROUTING_RESEARCH_DECIDED,
         ] {
             assert!(!is_stage_routing_key(key), "{key}");
         }

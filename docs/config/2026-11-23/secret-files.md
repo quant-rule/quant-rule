@@ -41,7 +41,8 @@ The value is never printed, hashed or fingerprinted by the runtime. A
 | AMQP URL | `QR_QUEUE_URL_FILE` | evidence, backtest |
 | S3 access key | `QR_OBJECT_STORE_ACCESS_KEY_FILE` | data, model, evidence, simulation, strategy, backtest |
 | S3 secret key | `QR_OBJECT_STORE_SECRET_KEY_FILE` | same six services |
-| Gateway bearer token | `QR_BEARER_TOKEN_FILE` | gateway, only when authentication is enabled |
+| Gateway bearer token | `QR_BEARER_TOKEN_FILE` | gateway, only in legacy token mode |
+| SMTP relay URL | `QR_SMTP_URL_FILE` | gateway, only in accounts mode |
 
 `QR_OBJECT_STORE_ACCESS_KEY_FILE` and `QR_OBJECT_STORE_SECRET_KEY_FILE` are a
 pair: setting one without the other is an error. The object-store URL

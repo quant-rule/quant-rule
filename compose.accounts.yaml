@@ -1,0 +1,56 @@
+# The disposable accounts development stack.
+#
+# This overlay is not the product image and not part of the release topology.
+# It adds a loopback Mailpit sink and turns the gateway into accounts mode. The
+# project name, port, and volumes are separate from `make up`, so the operator's
+# single-user stack is never switched underneath them.
+#
+# Usage:
+#   make accounts
+#   make accounts-seed
+#   make accounts-smoke
+
+services:
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    restart: unless-stopped
+    networks:
+      - quantrule
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+    environment:
+      MP_MAX_MESSAGES: "500"
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
+
+  gateway:
+    environment:
+      QR_AUTH_MODE: accounts
+      QR_PUBLIC_URL: http://localhost:${QR_ACCOUNTS_PORT:-8081}
+      QR_REGISTRATION: open
+      QR_MAIL_MODE: smtp
+      QR_SMTP_URL_FILE: /run/secrets/smtp_url
+      QR_MAIL_FROM: no-reply@quantrule.test
+      QR_LEGACY_OWNER_EMAIL: legacy@quantrule.test
+      QR_LOGIN_COOLDOWN_SECONDS: "1"
+      QR_SESSION_TTL_SECONDS: "2592000"
+      QR_AGENT_TOKEN_TTL_DAYS: "90"
+      QR_DATABASE_URL_FILE: /run/secrets/qr_gateway_database_url
+      QR_DATABASE_TLS_CA_PATH: /run/pki/ca.crt
+      QR_QUEUE_URL_FILE: /run/secrets/queue_url
+      QR_QUEUE_TLS_CA_PATH: /run/pki/ca.crt
+      QR_MIGRATE: "0"
+    secrets:
+      - qr_gateway_database_url
+      - queue_url
+      - smtp_url
+    ports: !override
+      - "127.0.0.1:${QR_ACCOUNTS_PORT:-8081}:8080"
+    depends_on:
+      mailpit:
+        condition: service_started
+
+secrets:
+  smtp_url:
+    file: ${QR_SECRETS_DIR:-./secrets}/smtp_url

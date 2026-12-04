@@ -38,6 +38,7 @@ pub async fn memory_profiles(ids: &[&str]) -> Arc<MemoryProfiles> {
                 profile_id: ProfileId::parse(id).expect("profile"),
                 name: (*id).to_owned(),
                 created_at: "2026-11-13T00:00:00Z".to_owned(),
+                owner_user_id: None,
             })
             .await
             .expect("create profile");

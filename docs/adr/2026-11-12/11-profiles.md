@@ -1,7 +1,7 @@
 # ADR — Profiles Are Organisational Scoping, Not a Security Boundary
 
 - Date: 2026-11-12 (UTC)
-- Status: Accepted
+- Status: Amended by [`ADR-2026-12-04-01`](../2026-12-04/01-email-accounts-user-owned-profiles.md)
 - Owner: Human
 - Claim type: ADR (Architecture Decision)
 - Related: [`03`](03-single-principal-no-accounts.md), [`09`](09-add-simulation-service.md)

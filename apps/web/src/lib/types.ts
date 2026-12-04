@@ -550,3 +550,64 @@ export interface StageCoverage {
   expected_bars: number | null;
   coverage_share: number | null;
 }
+
+/** The active gateway authentication mode. */
+export type AuthMode = "open" | "token" | "accounts";
+
+/** The public account-mode report. */
+export interface AuthStatus {
+  mode: AuthMode;
+  registration: "open" | "closed";
+  mail_configured: boolean;
+}
+
+/** The signed-in user. */
+export interface UserSummary {
+  user_id: string;
+  email: string;
+  email_verified_at: string | null;
+}
+
+/** The signed-in session report. */
+export interface SessionView {
+  user: UserSummary;
+  profiles: ProfileSummary[];
+  default_profile: string;
+  session_token: string | null;
+}
+
+/** One browser, CLI, or agent session. */
+export interface SessionSummary {
+  session_id: string;
+  kind: "browser" | "cli" | "api";
+  label: string | null;
+  created_at: string;
+  last_used_at: string | null;
+  expires_at: string;
+  revoked_at: string | null;
+}
+
+/** The session list. */
+export interface SessionList {
+  sessions: SessionSummary[];
+}
+
+/** Notification preferences. */
+export interface NotificationPreferences {
+  run_succeeded: boolean;
+  run_failed: boolean;
+  research_decided: boolean;
+}
+
+/** The signed-in account. */
+export interface AccountView {
+  user: UserSummary;
+  preferences: NotificationPreferences;
+  profiles: ProfileSummary[];
+}
+
+/** The one-time agent token creation response. */
+export interface CreatedToken {
+  token: string;
+  session: SessionSummary;
+}

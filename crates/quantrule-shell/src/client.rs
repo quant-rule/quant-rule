@@ -184,6 +184,22 @@ impl Client {
         checked(response, path)
     }
 
+    /// PATCH a JSON body.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same failures as [`Client::get`], with one attempt.
+    pub(crate) fn patch_json(&self, path: &str, body: &str) -> Result<Response, RunError> {
+        let url = self.url(path);
+        let response = exchange(
+            self.common_headers(self.agent.patch(&url))
+                .header("content-type", "application/json")
+                .send(body),
+        )
+        .map_err(|()| RunError::transport(1))?;
+        checked(response, path)
+    }
+
     /// DELETE one path, accepting a `204` with no body.
     ///
     /// # Errors

@@ -21,6 +21,60 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
         return response;
     }
 
+    if path == "/auth/status" && request.method == "GET" {
+        return Response::json(
+            200,
+            &json!({"mode":"accounts","registration":"open","mail_configured":true}),
+        );
+    }
+    if path == "/auth/request" && request.method == "POST" {
+        return Response::json(202, &json!({"requested": true}));
+    }
+    if path == "/auth/verify" && request.method == "POST" {
+        return Response::json(
+            200,
+            &json!({
+                "user": {
+                    "user_id": "user-alice",
+                    "email": "alice@quantrule.test",
+                    "email_verified_at": "2026-12-04T00:00:00Z"
+                },
+                "profiles": [{
+                    "profile_id": "default",
+                    "name": "Default",
+                    "datasets": 1,
+                    "runs": 1,
+                    "simulations": 1
+                }],
+                "default_profile": "default",
+                "session_token": "qrs_fixture_session_0123456789abcdef"
+            }),
+        );
+    }
+    if path == "/auth/session" && request.method == "GET" {
+        return Response::json(
+            200,
+            &json!({
+                "user": {
+                    "user_id": "user-alice",
+                    "email": "alice@quantrule.test",
+                    "email_verified_at": "2026-12-04T00:00:00Z"
+                },
+                "profiles": [{
+                    "profile_id": "default",
+                    "name": "Default",
+                    "datasets": 1,
+                    "runs": 1,
+                    "simulations": 1
+                }],
+                "default_profile": "default",
+                "session_token": null
+            }),
+        );
+    }
+    if path == "/auth/logout" && request.method == "POST" {
+        return Response::bytes(204, "text/plain", Vec::new());
+    }
     if path == "/health" && request.method == "GET" {
         return Response::json(
             200,

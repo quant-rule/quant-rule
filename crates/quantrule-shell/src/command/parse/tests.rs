@@ -343,7 +343,9 @@ fn sample_option(name: &str, values: &[serde_json::Value]) -> String {
     }
     match name {
         "model-artifact" | "data-version" | "bundle" | "strategy-pack" => digest(),
-        "bar" | "chart" | "limit" | "seed" | "interval" | "timeout" => "1".to_owned(),
+        "bar" | "chart" | "limit" | "seed" | "interval" | "timeout" | "expires-days" => {
+            "1".to_owned()
+        }
         "green-criteria" => "{}".to_owned(),
         "id" | "confirm" => "research".to_owned(),
         _ => "sample".to_owned(),
@@ -411,5 +413,5 @@ fn every_contract_option_is_accepted_by_the_parser() {
             }
         }
     }
-    assert_eq!(covered, 30, "the contract commands with options changed");
+    assert_eq!(covered, 32, "the contract commands with options changed");
 }

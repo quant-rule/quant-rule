@@ -34,6 +34,7 @@ export const SECTIONS = [
   { id: "programme", label: "Programme", hint: "Premise, cells, budget, holdout", group: "Research" },
   { id: "research", label: "Research", hint: "Pre-registration and decisions", group: "Research" },
   { id: "connection", label: "Connection", hint: "Gateway and services", group: "System" },
+  { id: "account", label: "Account", hint: "Email, sessions, result emails", group: "System" },
   { id: "profiles", label: "Profiles", hint: "Research lines", group: "System" },
   { id: "operations", label: "Operations", hint: "Health, retention, verification", group: "System" },
   { id: "history", label: "History", hint: "Archive and erase", group: "System" },

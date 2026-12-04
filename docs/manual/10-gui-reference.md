@@ -18,7 +18,7 @@ a defect.
 | Backtest | Diagnostics |
 | Results | Backtests, Simulation |
 | Research | Research |
-| System | Connection, Profiles, Operations, History, Help |
+| System | Connection, Account, Profiles, Operations, History, Help |
 
 `overview` is the default landing screen. `help groups` prints the same grouping
 in the shell; every command remains reachable from its screen.
@@ -49,7 +49,9 @@ them in tables, details, the report, trades, and equity. Raw values stay in
 
 | Screen / tab | Component | Shows | Controls and test ids | Evidence badge | Commands mirrored |
 |---|---|---|---|---|---|
-| Connection | `ConnectionPanel.svelte` | Gateway state, product, API, image digest, service health, token entry | Refresh; token input; Use token; Forget token; `health-report`; `version-report` | Connection badge: `connected`, `degraded`, `version mismatch`, `unreachable`, or `token required`; no evidence badge | `health`, `version` |
+| Sign in | `LoginPanel.svelte` | Email request, code entry, link exchange, signed-out errors | `auth-login`; `auth-verify`; `auth-status` | No evidence badge; the login screen is the account gate | `auth login`, `auth verify` |
+| Account | `AccountPanel.svelte` | Email, sessions, agent tokens, result-email preferences, sign out | `account-show`; `account-notify`; `auth-whoami`; `auth-token-list`; `auth-token-create`; `auth-token-revoke`; `auth-logout`; `auth-status` | No evidence badge; preferences are convenience settings | `auth status`, `auth whoami`, `auth token create`, `auth token list`, `auth token revoke`, `account show`, `account notify`, `auth logout` |
+| Connection | `ConnectionPanel.svelte` | Gateway state, product, API, image digest, service health, account mode | Refresh; `health-report`; `version-report` | Connection badge: `connected`, `degraded`, `version mismatch`, `unreachable`, or `token required`; no evidence badge | `health`, `version` |
 | Profiles | `ProfilesPanel.svelte` | Profile list, counts, create | Refresh; `profile-table`; `profile-create` | `active` badge on the selected profile; no evidence badge | `profile list`, `profile create` |
 | Overview | `OverviewPanel.svelte` | Counts and the latest active runs, recent results, pending decisions, baselines, and datasets | `overview`; `overview-active`; `overview-results`; `overview-decisions`; `overview-baselines`; `overview-data` | One server read model; no client aggregate | `overview` |
 | Diagnostics | `WorkbenchPanel.svelte` | Diagnostic stage tabs for data, model, strategy, and portfolio | `stage-table`; `stage-submit`; tab controls | `diagnostic · not evidence`; no P&L on the strategy and model stages | `stage run model`, `stage run strategy`, `stage run portfolio`, `stage list` |
@@ -76,7 +78,7 @@ them in tables, details, the report, trades, and equity. Raw values stay in
 | Simulation | `SimulationRunsPanel.svelte` | Simulation rows, status/limit filters, create form, retry | `simulation-table`; `simulation-create`; `simulation-refresh`; `simulation-retry`; `simulation-empty` | Simulation status badge; research plane, never evidence | `simulation list`, `simulation create` |
 | Simulation run | `SimulationRunDetail.svelte` | Meta, windows, chart, marks with origin filter, oracle, stored check, decision | `simulation-run`; `sim-back`; `sim-status`; `sim-run-meta`; `sim-windows`; `sim-window-<n>`; `sim-mark`; `sim-marks`; `sim-oracle`; `sim-review`; `sim-check`; `sim-decision`; `sim-lock` | Status badge; locking notice after a decision; never evidence | `simulation show`, `simulation windows`, `simulation mark`, `simulation marks`, `simulation oracle`, `simulation check`, `simulation decide`, `simulation series`, `simulation unmark`, `simulation check show` |
 | History | `HistoryPanel.svelte` | Five kind tabs, archived filter, archive, typed-confirmation erase including stage delete | `history-table`; `history-tab-<kind>`; `history-include-archived`; `history-archive`; `history-erase`; `history-confirm-input`; `history-confirm-erase` | Active or archived state; a protected record refuses erase; a profile switch reloads the table | `history list`, `history archive`, `history erase` |
-| Help | `HelpPanel.svelte` | Every command with usage, options, output, and the screen that reaches it | `help-table`; open-by-id | `82 commands` badge; no evidence badge | `help` |
+| Help | `HelpPanel.svelte` | Every command with usage, options, output, and the screen that reaches it | `help-table`; open-by-id | `92 commands` badge; no evidence badge | `help` |
 | Command palette | `CommandPalette.svelte` | Search every command and the recent records; arrow keys and Enter | `command-palette`; `command-palette-open`; `command-palette-search`; `command-palette-item` | Presentation only; no local command execution | `completion` (shell script), and the screen that owns each command |
 
 ## Reference lookups

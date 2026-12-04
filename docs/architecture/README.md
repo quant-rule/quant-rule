@@ -12,13 +12,12 @@ report contracts live in their own folders.
 
 ## What QuantRule is
 
-QuantRule is a distributed, single-operator research platform for rule-based
-trading on OHLCV candles. It is not a prediction engine. It is an evidence
+QuantRule is a distributed research platform for multiple individual users
+studying rule-based trading on OHLCV candles. It is not a prediction engine. It is an evidence
 machine: a human can accept or reject a rule-based edge with reproducible,
 causal, cost-inclusive evidence, including the answer "no edge."
 
-Distribution exists because the work outlives the client and can exceed one
-machine — not because there are many users.
+Each user owns private profiles; tenancy and sharing remain out of scope.
 
 ## Pipeline and planes
 
@@ -42,7 +41,7 @@ repeating a status.
 |---|---|
 | Pipeline | Every stage is implemented: data, model, strategy, execution, portfolio, backtest, qualification, analytics. |
 | Surfaces | Product 1.8.0 is the current release; `v1.7.0` is the previous release. It is a distributed platform with two clients: a Svelte browser client and a command shell, both on `quantrule.api/v1`. The command shell is a thin gateway client with no engine dependency; seven services are packaged in one image and the single-host Compose stack runs ten containers. Windows and Linux are supported browser and CLI platforms; macOS is unsupported in v1.8.0. |
-| Command surface | 82 implemented commands on the gateway-client surface in [command-surface.md](command-surface.md), generated from `contracts/client-surface.json`; the surface is current in v1.8.0. The previous 27-command surface was released as v0.9.0 (prepared as v1.0.0). The discovery and conformance gates pass for the implemented set. |
+| Command surface | 92 implemented commands on the gateway-client surface in [command-surface.md](command-surface.md), generated from `contracts/client-surface.json`; the surface is current for the next release candidate. The previous 27-command surface was released as v0.9.0 (prepared as v1.0.0). The discovery and conformance gates pass for the implemented set. |
 | Stage surface | The stage contract, schema, worker, gateway, and the model, strategy, and portfolio slices are implemented (#850–#854); promotion is implemented (#855), the research ledger and manifest v3 are implemented (#856), the research commands and Research screen are implemented (#857), the operations surface and end-to-end verification are implemented (#858), and the 16-chapter user manual and checker are implemented (#859, #965, #970, #1110). [stage-surface.md](stage-surface.md). |
 | Model | `M1.3` current; 49 indicators, 150 active events, 199 validation claims; accepted compression baselines; `M2.x` no edge; `M3.x` underpowered; `M4.x` no edge; `MR5.x` no edge; `MR6.x` no edge; `MR7.x` no edge. |
 | Strategy | No accepted strategy baseline; the tier is gated by an accepted model baseline. |
@@ -52,12 +51,12 @@ repeating a status.
 | Run contract | Current; `quantrule.improvement-run/v3` is current, v2 is historical. |
 | Cross-DB consistency | Current for the run-notification outbox, lease/term fence, dataset-reference release tombstones, artifact references and run lineage, and reconcilers (HA-004, RA-002–RA-006); quorum queues are current (HA-005), the evidence leader is current (HA-006), data active/active is current (HA-007), and simulation concurrency is current (HA-008). [cross-database-consistency.md](cross-database-consistency.md), [data-active-active.md](data-active-active.md), [simulation-concurrency.md](simulation-concurrency.md). |
 | Research swarm | Current contract; no active campaign. |
-| Release tags | `v1.8.0` is the current release (2026-12-02), the audit closure and 82-command client surface; `v1.7.0` is the previous release (2026-12-01), strict client parity; `v1.6.3` is the programme closure (2026-11-29); `v1.6.2` is the signal replay and portfolio policy patch (2026-11-29); `v1.6.1` is the remediation and evidence closure (2026-11-28); `v1.6.0` is the RA + HA edge research platform (2026-11-26). `v1.5.2` is the release before that (2026-11-21), the Windows fixture recovery; `v1.5.0` and `v1.5.1` are withdrawn because their Windows CLI gate failed. `v1.4.2` is the second release recovery for the multi-host deployment; `v1.4.1` and `v1.4.0` are withdrawn because their workflows failed. `v1.3.0` is the stage execution surface (`sha256:d9b8daa1…`). `v1.2.0` is the version-alignment release (`sha256:26350916…`); `v1.1.0` is the 1.1.0 alignment release (`sha256:d5ce83da…`); `v1.0.0` is the desktop release, prepared as `v1.1.0` (`sha256:a133ff14…`); `v0.9.0` is the distributed platform (`sha256:1250438f…`). The tag mapping is in `docs/releases/README.md`. |
+| Release tags | `v1.8.0` is the current release (2026-12-02), the audit closure and 92-command client surface; `v1.7.0` is the previous release (2026-12-01), strict client parity; `v1.6.3` is the programme closure (2026-11-29); `v1.6.2` is the signal replay and portfolio policy patch (2026-11-29); `v1.6.1` is the remediation and evidence closure (2026-11-28); `v1.6.0` is the RA + HA edge research platform (2026-11-26). `v1.5.2` is the release before that (2026-11-21), the Windows fixture recovery; `v1.5.0` and `v1.5.1` are withdrawn because their Windows CLI gate failed. `v1.4.2` is the second release recovery for the multi-host deployment; `v1.4.1` and `v1.4.0` are withdrawn because their workflows failed. `v1.3.0` is the stage execution surface (`sha256:d9b8daa1…`). `v1.2.0` is the version-alignment release (`sha256:26350916…`); `v1.1.0` is the 1.1.0 alignment release (`sha256:d5ce83da…`); `v1.0.0` is the desktop release, prepared as `v1.1.0` (`sha256:a133ff14…`); `v0.9.0` is the distributed platform (`sha256:1250438f…`). The tag mapping is in `docs/releases/README.md`. |
 | Changelog | Grouped release history; `1.8.0` is the current released section, and the historical headings are normalized to the current tags. |
 | Tooling | The shell is the agent command path; it makes one gateway call per command. The improvement run store records evidence; the gateway `run submit` is the current execution path. `tools/gate.sh` runs the workspace gate. The distributed stack adds `make` targets and seven services, specified in [deployment.md](deployment.md). The `simulation` service and the browser client own chart-first research; the Python simulation, chart, oracle, and trade tools are retired by DIST-105. The repository and the product image carry no Python ([zero-Python ADR](../adr/2026-11-21/992-zero-python-governance.md)). |
 | Observability | Current for HA-009 slices 1–3, PLAT-006 phases 1–2, and HA-013 phases 1a–2: the in-house metric registry, JSON logs, request/trace ids, drain/readiness/retries, the seven-service and stateful scrape, 38 rules over F01..F17, `BackupAgeHigh` with the absent clause, Loki/promtail, four dashboards including Backup & DR, the operator tool, `check/observability.rs`, and the lab assertions. [observability.md](observability.md). |
 | Backup and restore | Current for HA-013 phases 1a, 2, and 3: one `quantrule` pgBackRest stanza, the derived Patroni image, per-node configs and the backup-host script, the four-database Compose archive, 13 check rows, the backup-age textfile, the off-host S3 reference, the stage lease/outbox, `tools/queue-rebuild.sh`, the one-way `tools/object-archive.sh`, and the `deploy/v3/dr.sh` digest/RPO/RTO drill; the 2026-11-25 Compose backup/restore and in-place lab DR are `Measured`; the v3 empty-broker drill remains a plan. [backup contract](../config/2026-11-24/backup-restore.md). |
-| Manual | Current in v1.8.0; 16 chapters, the command and GUI references, the glossary, troubleshooting, client access, multi-host, HA deployment, and observability (#859, #965, #970, #1110, #1119). [docs/manual/README.md](../manual/README.md) |
+| Manual | Current for the next release candidate; 17 chapters, the command and GUI references, the glossary, troubleshooting, client access, multi-host, HA deployment, and observability (#859, #965, #970, #1110, #1119). [docs/manual/README.md](../manual/README.md) |
 
 ## Status of each document
 
@@ -78,11 +77,11 @@ repeating a status.
 | [`client.md`](client.md) | Current; product 1.8.0, current tag v1.8.0 | The browser client |
 | [`client-conformance.md`](client-conformance.md) | Current | The generated contract and the evidence that both clients cover it |
 | [`user-journey.md`](user-journey.md) | Current; released as v1.0.0 (prepared as v1.1.0); current in v1.8.0 | How it is used and what it returns |
-| [`security.md`](security.md) | Current; released as v0.9.0 (prepared as v1.0.0); current in v1.8.0 | The trust boundary |
+| [`security.md`](security.md) | Current; email accounts and user-owned profiles in the next release candidate | The trust boundary |
 | [`operations.md`](operations.md) | Current; released as v0.9.0 (prepared as v1.0.0); current in v1.8.0 | Running, backing up, recovering |
 | [`observability.md`](observability.md) | Current for HA-009 slices 1–3 and PLAT-006 phases 1–2 | Metrics, logs, request/trace ids, the scrape/alert/log/dashboard tier, the static check rows, and non-goals |
 | [`module-map.md`](module-map.md) | Current; released as v0.9.0 (prepared as v1.0.0); current in v1.8.0 | Where code lives |
-| [`command-surface.md`](command-surface.md) | Current; 82 commands (v1.6.0 plus the additive RA-009 slice and client parity); current in v1.8.0 | Implemented commands and the retirement record |
+| [`command-surface.md`](command-surface.md) | Current; 92 commands (v1.6.0 plus the additive RA-009 slice and client parity); current in v1.8.0 | Implemented commands and the retirement record |
 | [`stage-surface.md`](stage-surface.md) | Current; released as v1.3.0; current in v1.8.0 | The stage, research, and operations API, commands, services, and client screens |
 | [`history-retention.md`](history-retention.md) | Current; implemented for #937; pack and signal-artifact retention added by RA-006 | Runtime history ownership, states, and safety |
 | [`data-active-active.md`](data-active-active.md) | Current for HA-007; two data replicas are supported only with this contract | Content-addressed upload, object guards, unique catalog writes, and reference/erase locks |
@@ -109,7 +108,8 @@ One term per concept. A synonym is a defect.
 | `service` | One of the seven deployable responsibilities |
 | `data plane` | The synchronous deterministic run path |
 | `control plane` | The asynchronous lifecycle |
-| `operator` | The single principal |
+| `user` | A verified email identity; the security boundary |
+| `operator` | The human who runs the deployment |
 | `worker` | A `model` or `backtest` container instance |
 | `stage` | One step of the data plane |
 | `simulation run` | One chart-first research record, with an inputs digest and no output digest |
@@ -119,7 +119,7 @@ One term per concept. A synonym is a defect.
 | `pack` | An immutable, versioned, content-addressed definition: strategy, portfolio policy or execution simulation |
 | `signal artifact` | The computed alpha output of one frozen model artifact and one signal-mode strategy pack; not fills or P&L |
 | `lineage` | The immutable set of model, strategy, signal, portfolio and execution references a run cited |
-| `profile` | An organisational scope over records; not a security boundary |
+| `profile` | A user-owned organisational scope over records; never a tenant |
 
 ## History
 

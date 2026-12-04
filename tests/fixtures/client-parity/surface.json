@@ -1441,6 +1441,172 @@
         "GET /simulation/runs/{sim_id}/check"
       ],
       "usage": "simulation check show <sim_id>"
+    },
+    {
+      "browser": {
+        "component": "AccountPanel.svelte",
+        "control": "Account mode and registration",
+        "section": "account",
+        "test_id": "auth-status"
+      },
+      "exceptions": [],
+      "name": "auth status",
+      "options": [],
+      "output": "mode, registration, and whether mail is configured",
+      "routes": [
+        "GET /auth/status"
+      ],
+      "usage": "auth status"
+    },
+    {
+      "browser": {
+        "component": "LoginPanel.svelte",
+        "control": "Email sign-in form",
+        "section": "account",
+        "test_id": "auth-login"
+      },
+      "exceptions": [],
+      "name": "auth login",
+      "options": [],
+      "output": "requested, then the email to check",
+      "routes": [
+        "POST /auth/request"
+      ],
+      "usage": "auth login <email>"
+    },
+    {
+      "browser": {
+        "component": "LoginPanel.svelte",
+        "control": "Code verification form",
+        "section": "account",
+        "test_id": "auth-verify"
+      },
+      "exceptions": [],
+      "name": "auth verify",
+      "options": [],
+      "output": "the signed-in user, owned profiles, and default profile",
+      "routes": [
+        "POST /auth/verify"
+      ],
+      "usage": "auth verify <code>"
+    },
+    {
+      "browser": {
+        "component": "AccountPanel.svelte",
+        "control": "Sign out",
+        "section": "account",
+        "test_id": "auth-logout"
+      },
+      "exceptions": [],
+      "name": "auth logout",
+      "options": [],
+      "output": "signed out",
+      "routes": [
+        "POST /auth/logout"
+      ],
+      "usage": "auth logout"
+    },
+    {
+      "browser": {
+        "component": "AccountPanel.svelte",
+        "control": "Signed-in account",
+        "section": "account",
+        "test_id": "auth-whoami"
+      },
+      "exceptions": [],
+      "name": "auth whoami",
+      "options": [],
+      "output": "email, user id, active profile, and one line per profile",
+      "routes": [
+        "GET /auth/session"
+      ],
+      "usage": "auth whoami"
+    },
+    {
+      "browser": {
+        "component": "AccountPanel.svelte",
+        "control": "Create agent token form",
+        "section": "account",
+        "test_id": "auth-token-create"
+      },
+      "exceptions": [],
+      "name": "auth token create",
+      "options": [
+        "expires-days"
+      ],
+      "output": "the one-time token, session id, label, and expiry",
+      "routes": [
+        "POST /auth/tokens"
+      ],
+      "usage": "auth token create <name> [--expires-days <integer>]"
+    },
+    {
+      "browser": {
+        "component": "AccountPanel.svelte",
+        "control": "Agent token list",
+        "section": "account",
+        "test_id": "auth-token-list"
+      },
+      "exceptions": [],
+      "name": "auth token list",
+      "options": [],
+      "output": "one line per token: session id, label, expiry, status",
+      "routes": [
+        "GET /auth/tokens"
+      ],
+      "usage": "auth token list"
+    },
+    {
+      "browser": {
+        "component": "AccountPanel.svelte",
+        "control": "Revoke agent token",
+        "section": "account",
+        "test_id": "auth-token-revoke"
+      },
+      "exceptions": [],
+      "name": "auth token revoke",
+      "options": [],
+      "output": "the revoked session id",
+      "routes": [
+        "DELETE /auth/tokens/{session_id}"
+      ],
+      "usage": "auth token revoke <session-id>"
+    },
+    {
+      "browser": {
+        "component": "AccountPanel.svelte",
+        "control": "Account detail",
+        "section": "account",
+        "test_id": "account-show"
+      },
+      "exceptions": [],
+      "name": "account show",
+      "options": [],
+      "output": "email, user id, profiles, and the three notification preferences",
+      "routes": [
+        "GET /account"
+      ],
+      "usage": "account show"
+    },
+    {
+      "browser": {
+        "component": "AccountPanel.svelte",
+        "control": "Result email preferences",
+        "section": "account",
+        "test_id": "account-notify"
+      },
+      "exceptions": [],
+      "name": "account notify",
+      "options": [
+        "run-succeeded",
+        "run-failed",
+        "research-decided"
+      ],
+      "output": "the updated notification preferences",
+      "routes": [
+        "PATCH /account"
+      ],
+      "usage": "account notify [--run-succeeded on|off] [--run-failed on|off] [--research-decided on|off]"
     }
   ],
   "exceptions": [],

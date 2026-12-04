@@ -20,9 +20,24 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Email accounts: a one-time link and code, browser HttpOnly sessions, CLI sessions, named agent tokens, user-owned profiles, a configured legacy-profile claim, and optional run/research result emails. New commands: `auth status|login|verify|logout|whoami`, `auth token create|list|revoke`, `account show`, and `account notify`.
+- The disposable accounts development stack: `make accounts`, `make accounts-seed`, `make accounts-smoke`, a loopback Mailpit sink, and the `tools/accounts/` identity harness.
 - A reproducible single-host Docker-in-Docker lab provisioner for the v3 profile: three Swarm nodes, a local registry, image push, PKI, descriptor, measurement, reset, and evidence. The lab runs three gateway replicas across the three nodes and remains `Simulated HA` at most.
 
 ### Changed
+
+- The security boundary is the user. A profile is a user-owned organisational scope; the gateway checks ownership on every profile-scoped request. Open and legacy token modes remain available.
+- The gateway owns the `gateway.users`, `sessions`, `login_tokens`, `email_preferences`, and `email_log` tables and the `owner_user_id` column. The new queue kind `notifications.gateway` carries ids-only terminal events.
+- The browser and shell account screens replace the shared token field only in accounts mode; the legacy token mode is unchanged.
+
+### Security
+
+- Login links and codes are single-use and time-limited; sessions and agent tokens are hashed at rest; the browser cookie is HttpOnly and SameSite=Lax; a profile-scoped request proves the user owns the profile.
+- Sign-in requests are per-email rate-limited, email enumeration is avoided, and the gateway logs a user id rather than a full address.
+
+### Deprecated
+
+- The shared bearer token (`token` mode) is retained for existing deployments and is not the recommended remote gate. New deployments use `accounts` mode.
 
 - The shell help and generated command reference name `QUANTRULE_TOKEN_FILE` and `QUANTRULE_CA_CERT`, state the token precedence, and call `/operations` the last cleanup. The operator docs correct the Windows quick start and the same-host client boundary.
 

@@ -1,7 +1,7 @@
 # ADR — Single Principal, No Accounts
 
 - Date: 2026-11-12 (UTC)
-- Status: Accepted
+- Status: Superseded by [`ADR-2026-12-04-01`](../2026-12-04/01-email-accounts-user-owned-profiles.md)
 - Owner: Human
 - Claim type: ADR (Architecture Decision)
 - Related: [`01`](01-adopt-distributed-service-based-architecture.md)

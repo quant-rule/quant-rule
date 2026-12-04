@@ -54,6 +54,20 @@ credential, or access to the operator's machine.
 The browser is the only GUI. The CLI is the headless agent client. Neither holds
 an engine or local data. Windows and Linux are supported; macOS is unsupported.
 
+## 4b. A multi-user deployment
+
+| # | The user does | Sees | Value |
+|---|---|---|---|
+| 1 | Enters an email on the sign-in screen or `auth login` | a link and code in the inbox | no password |
+| 2 | Opens the link or runs `auth verify <code>` | a private profile list | the session is a cookie or a 600-mode token |
+| 3 | Uploads data and submits a run | only their own records | the gateway refuses another user's profile |
+| 4 | Creates an agent token | a one-time token | the agent works without a mailbox |
+| 5 | Opts in to result email | one email with config, metrics, and digest | the result is archived outside GitHub |
+
+The legacy `default` profile is claimed by `QR_LEGACY_OWNER_EMAIL` on its first
+verified login. A reviewer still reproduces from a portable bundle; reading a
+run on the gateway needs an account.
+
 ## 5. The research loop
 
 Before a run, the operator may explore:
@@ -79,7 +93,7 @@ can never read it.
 | **Auditable** | Every result names its data version, config hash, model version, and image digest |
 | **Detachable** | A run outlives the client that submitted it |
 | **Portable** | Any machine with the URL uses it; the compute can move |
-| **Sovereign** | No account, no vendor; candle data stays on the operator's network |
+| **Sovereign** | No vendor, no cloud; each user's data stays on the operator's network |
 | **Honest** | A negative result is valid and the workflow can stop |
 
 ## 7. What the operator never does

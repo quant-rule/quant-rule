@@ -15,7 +15,9 @@ returns 404, and an `/api/*` path never falls back to the client.
 | Screen | Component | Shows | Empty state |
 |---|---|---|---|
 | Overview | `OverviewPanel.svelte` | Counts and the latest active runs, recent results, pending decisions, baselines, and datasets from one server read model | "No queued or running backtests." |
-| Connection | `ConnectionPanel.svelte` | Gateway state, version, image digest, service health, bearer token | `unreachable` or `token required` with a retry |
+| Sign in | `LoginPanel.svelte` | Email request, code entry, link exchange, and errors | A signed-out account deployment |
+| Connection | `ConnectionPanel.svelte` | Gateway state, version, image digest, service health, account mode | `unreachable` or `token required` with a retry |
+| Account | `AccountPanel.svelte` | Email, sessions, agent tokens, result-email preferences, sign out | Signed-out or loading |
 | Profiles | `ProfilesPanel.svelte` | Profile list, counts, create; the top-bar `ProfileSwitcher.svelte` selects the active profile | "No profiles. Create one." |
 | Diagnostics | `WorkbenchPanel.svelte` | Diagnostic stage tabs: Data, Model, Strategy, and Portfolio; the tabs render `DatasetsPanel.svelte`, `ModelStagePanel.svelte`, `StrategyStagePanel.svelte`, and `PortfolioStagePanel.svelte` | "No stage runs. Submit a model stage above." |
 | Datasets | `DatasetsPanel.svelte` | `data_version`, candles, first and last bar, upload, record detail with object key, hash, quality, and created time | "No datasets. Upload a CSV." |
@@ -39,6 +41,7 @@ Every screen is owned by one component. The browser and the command shell reach 
 | Store | Holds | Polling |
 |---|---|---|
 | `connection.svelte.ts` | gateway state, version, health, token presence | on demand |
+| `auth.svelte.ts` | mode, signed-in user, login request, sign-out | on demand |
 | `profiles.svelte.ts` | profile list and active id | on demand |
 | `datasets.svelte.ts` | profile datasets | on demand |
 | `configs.svelte.ts` | profile configs and the last submission | on demand |
@@ -141,14 +144,10 @@ client never constructs a `data_version`.
 | `quantrule` CLI | Yes | Yes | **No** |
 
 The browser is the only GUI; the CLI is the agent and automation client. There
-is no Tauri shell, desktop app, installer, or browser console. macOS is
-unsupported in v1.8.0. The supported client runs on the gateway host; the v3
-reference topologies show an ingress name and the lab exercises a remote-style
-path, but there is no second-machine client. The shell reads `QUANTRULE_API_URL`,
-`QUANTRULE_CA_CERT`, and `QUANTRULE_TOKEN`/`--token` and has no `--remote`,
-`--cacert`, or `--url` flag. The lab-gated remote browser suite uses the OS/NSS
-trust store with no certificate bypass and asserts load, token, `/version`, and a
-gated route ([reference topologies](../config/2026-11-24/reference-topologies.md)).
+is no desktop app, installer, or browser console, and macOS is unsupported. The
+shell reads `QUANTRULE_API_URL`, `QUANTRULE_CA_CERT`, and the token variables;
+the lab-gated remote suite asserts load, auth, `/version`, and a gated route
+([reference topologies](../config/2026-11-24/reference-topologies.md)).
 ## 10. Accessibility and determinism
 
 - Every action is reachable by keyboard and announced by role.

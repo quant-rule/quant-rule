@@ -1,0 +1,409 @@
+//! Gateway-only account and mail configuration.
+//!
+//! The shared runtime owns deployment configuration. Identity and mail belong
+//! to the gateway alone, so they are parsed here and never added to another
+//! service's startup surface. Secrets still follow the runtime's file-backed
+//! contract: the SMTP URL is read from `QR_SMTP_URL_FILE` and never from a plain
+//! environment value.
+
+use std::env;
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use quantrule_api::{AuthMode, Registration};
+use quantrule_runtime::config::{
+    ConfigError, FileSecretReader, SecretError, SecretFileReader, parse_secret_contents,
+};
+
+/// How a deployment delivers mail.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MailConfig {
+    /// Accounts are disabled; no mail is sent.
+    Disabled,
+    /// Write one `.eml` file per message to a local directory.
+    File {
+        /// The directory; created on first send.
+        directory: PathBuf,
+        /// The sender address.
+        from: String,
+    },
+    /// Send through an SMTP relay.
+    Smtp {
+        /// The configured relay URL; contains credentials when present.
+        url: String,
+        /// The sender address.
+        from: String,
+    },
+}
+
+/// The gateway's identity configuration.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuthConfig {
+    /// The active auth mode.
+    pub mode: AuthMode,
+    /// Whether unknown emails may register.
+    pub registration: Registration,
+    /// The public origin used in links and cookie policy.
+    pub public_url: Option<String>,
+    /// The mail transport.
+    pub mail: MailConfig,
+    /// How long a sign-in link or code remains valid.
+    pub login_ttl: Duration,
+    /// How long a session or agent token remains valid by default.
+    pub session_ttl: Duration,
+    /// The minimum interval between sign-in requests for one email.
+    pub login_cooldown: Duration,
+    /// The email allowed to claim unowned legacy profiles.
+    pub legacy_owner_email: Option<String>,
+    /// The maximum agent-token lifetime accepted from a create request.
+    pub agent_token_ttl_days: u32,
+}
+
+impl AuthConfig {
+    /// Read the gateway's account configuration from the environment.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ConfigError`] when a mode or URL is invalid, a required value
+    /// is absent, or the SMTP secret file cannot be read.
+    pub fn from_env(bearer_configured: bool) -> Result<Self, ConfigError> {
+        let mode = match env_value("QR_AUTH_MODE") {
+            Some(value) => parse_mode(&value)?,
+            None if bearer_configured => AuthMode::Token,
+            None => AuthMode::Open,
+        };
+        if mode == AuthMode::Accounts && bearer_configured {
+            return Err(ConfigError::Invalid {
+                name: "QR_AUTH_MODE",
+                value: "accounts".to_owned(),
+                reason: "cannot be combined with QR_BEARER_TOKEN_FILE; accounts replace the shared token",
+            });
+        }
+        if mode == AuthMode::Open && bearer_configured {
+            return Err(ConfigError::Invalid {
+                name: "QR_AUTH_MODE",
+                value: "open".to_owned(),
+                reason: "cannot be combined with QR_BEARER_TOKEN_FILE; use token mode",
+            });
+        }
+        let registration = match env_value("QR_REGISTRATION").as_deref() {
+            None | Some("open") => Registration::Open,
+            Some("closed") => Registration::Closed,
+            Some(value) => {
+                return Err(ConfigError::Invalid {
+                    name: "QR_REGISTRATION",
+                    value: value.to_owned(),
+                    reason: "must be open or closed",
+                });
+            }
+        };
+        let public_url = env_value("QR_PUBLIC_URL")
+            .map(|value| normalize_public_url(&value))
+            .transpose()?;
+        if mode == AuthMode::Accounts {
+            let Some(url) = public_url.as_deref() else {
+                return Err(ConfigError::Missing {
+                    name: "QR_PUBLIC_URL",
+                });
+            };
+            validate_accounts_origin(url)?;
+        }
+        let mail = mail_config(mode)?;
+        if mode == AuthMode::Accounts && matches!(mail, MailConfig::Disabled) {
+            return Err(ConfigError::Missing {
+                name: "QR_MAIL_MODE",
+            });
+        }
+        let login_ttl = duration_value("QR_LOGIN_TTL_SECONDS", 15 * 60, 60, 3_600)?;
+        let session_ttl = duration_value(
+            "QR_SESSION_TTL_SECONDS",
+            30 * 24 * 60 * 60,
+            60,
+            365 * 24 * 60 * 60,
+        )?;
+        let login_cooldown = duration_value("QR_LOGIN_COOLDOWN_SECONDS", 60, 0, 3_600)?;
+        let agent_token_ttl_days = integer_value("QR_AGENT_TOKEN_TTL_DAYS", 90, 1, 365)?;
+        let legacy_owner_email = env_value("QR_LEGACY_OWNER_EMAIL")
+            .map(|value| normalize_email(&value))
+            .transpose()?
+            .map(|value| value.0);
+        Ok(Self {
+            mode,
+            registration,
+            public_url,
+            mail,
+            login_ttl,
+            session_ttl,
+            login_cooldown,
+            legacy_owner_email,
+            agent_token_ttl_days: u32::try_from(agent_token_ttl_days).unwrap_or(365),
+        })
+    }
+
+    /// Whether this deployment can send mail.
+    #[must_use]
+    pub fn mail_configured(&self) -> bool {
+        !matches!(self.mail, MailConfig::Disabled)
+    }
+}
+
+fn parse_mode(value: &str) -> Result<AuthMode, ConfigError> {
+    match value.trim() {
+        "open" => Ok(AuthMode::Open),
+        "token" => Ok(AuthMode::Token),
+        "accounts" => Ok(AuthMode::Accounts),
+        _ => Err(ConfigError::Invalid {
+            name: "QR_AUTH_MODE",
+            value: value.to_owned(),
+            reason: "must be open, token, or accounts",
+        }),
+    }
+}
+
+fn normalize_public_url(value: &str) -> Result<String, ConfigError> {
+    let trimmed = value.trim().trim_end_matches('/');
+    if !(trimmed.starts_with("http://") || trimmed.starts_with("https://")) {
+        return Err(ConfigError::Invalid {
+            name: "QR_PUBLIC_URL",
+            value: value.to_owned(),
+            reason: "must be an http:// or https:// origin",
+        });
+    }
+    if trimmed.contains('?') || trimmed.contains('#') {
+        return Err(ConfigError::Invalid {
+            name: "QR_PUBLIC_URL",
+            value: value.to_owned(),
+            reason: "must be an origin without a query or fragment",
+        });
+    }
+    Ok(trimmed.to_owned())
+}
+
+fn validate_accounts_origin(url: &str) -> Result<(), ConfigError> {
+    let host = url
+        .split_once("://")
+        .map(|(_, rest)| rest.split('/').next().unwrap_or(rest))
+        .unwrap_or("");
+    let loopback = host == "localhost"
+        || host.starts_with("localhost:")
+        || host.starts_with("127.0.0.1")
+        || host.starts_with("[::1]");
+    if url.starts_with("http://") && !loopback {
+        return Err(ConfigError::Invalid {
+            name: "QR_PUBLIC_URL",
+            value: url.to_owned(),
+            reason: "accounts mode requires https off loopback",
+        });
+    }
+    Ok(())
+}
+
+fn mail_config(mode: AuthMode) -> Result<MailConfig, ConfigError> {
+    if mode != AuthMode::Accounts {
+        return Ok(MailConfig::Disabled);
+    }
+    let from = env_value("QR_MAIL_FROM").unwrap_or_else(|| "no-reply@quantrule.local".to_owned());
+    match env_value("QR_MAIL_MODE").as_deref() {
+        Some("file") => {
+            let directory = env_value("QR_MAIL_DIR")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("target/mail"));
+            Ok(MailConfig::File { directory, from })
+        }
+        Some("smtp") => {
+            let Some(path) = env_value("QR_SMTP_URL_FILE").map(PathBuf::from) else {
+                return Err(ConfigError::Missing {
+                    name: "QR_SMTP_URL_FILE",
+                });
+            };
+            let url = read_secret(&path)?;
+            Ok(MailConfig::Smtp { url, from })
+        }
+        Some(value) => Err(ConfigError::Invalid {
+            name: "QR_MAIL_MODE",
+            value: value.to_owned(),
+            reason: "must be file or smtp",
+        }),
+        None => Ok(MailConfig::Disabled),
+    }
+}
+
+fn read_secret(path: &Path) -> Result<String, ConfigError> {
+    if !path.is_absolute() {
+        return Err(ConfigError::Secret {
+            name: "QR_SMTP_URL_FILE",
+            reason: "the path must be absolute",
+        });
+    }
+    let bytes = FileSecretReader
+        .read(path)
+        .map_err(|_| ConfigError::Secret {
+            name: "QR_SMTP_URL_FILE",
+            reason: SecretError::Unreadable.reason(),
+        })?;
+    parse_secret_contents(&bytes).map_err(|error| ConfigError::Secret {
+        name: "QR_SMTP_URL_FILE",
+        reason: error.reason(),
+    })
+}
+
+fn env_value(name: &str) -> Option<String> {
+    env::var(name).ok().filter(|value| !value.trim().is_empty())
+}
+
+fn duration_value(
+    name: &'static str,
+    default: u64,
+    minimum: u64,
+    maximum: u64,
+) -> Result<Duration, ConfigError> {
+    let value = integer_value(name, default, minimum, maximum)?;
+    Ok(Duration::from_secs(value))
+}
+
+fn integer_value(
+    name: &'static str,
+    default: u64,
+    minimum: u64,
+    maximum: u64,
+) -> Result<u64, ConfigError> {
+    let Some(value) = env_value(name) else {
+        return Ok(default);
+    };
+    let parsed = value.parse::<u64>().map_err(|_| ConfigError::Invalid {
+        name,
+        value: value.clone(),
+        reason: "must be an integer",
+    })?;
+    if !(minimum..=maximum).contains(&parsed) {
+        return Err(ConfigError::Invalid {
+            name,
+            value,
+            reason: "is outside the accepted range",
+        });
+    }
+    Ok(parsed)
+}
+
+/// Normalize and validate one email address.
+///
+/// The parser is deliberately conservative: one `@`, a non-empty local part and
+/// domain, no whitespace or controls, a dot in the domain, and 254 bytes at
+/// most. It performs no DNS lookup, so `.test` addresses are accepted by the
+/// development mail sink and rejected only by a real relay.
+///
+/// # Errors
+///
+/// Returns the original value and a stable reason when it is not usable.
+pub fn normalize_email(value: &str) -> Result<(String, String), ConfigError> {
+    let trimmed = value.trim();
+    if trimmed.is_empty() || trimmed.len() > 254 {
+        return Err(ConfigError::Invalid {
+            name: "email",
+            value: value.to_owned(),
+            reason: "must be 1 to 254 characters",
+        });
+    }
+    if trimmed.chars().any(|character| character.is_control()) {
+        return Err(ConfigError::Invalid {
+            name: "email",
+            value: value.to_owned(),
+            reason: "must not contain control characters",
+        });
+    }
+    if trimmed.chars().any(char::is_whitespace) {
+        return Err(ConfigError::Invalid {
+            name: "email",
+            value: value.to_owned(),
+            reason: "must not contain whitespace",
+        });
+    }
+    let Some((local, domain)) = trimmed.split_once('@') else {
+        return Err(ConfigError::Invalid {
+            name: "email",
+            value: value.to_owned(),
+            reason: "must contain one @",
+        });
+    };
+    if local.is_empty() || domain.is_empty() || domain.contains('@') {
+        return Err(ConfigError::Invalid {
+            name: "email",
+            value: value.to_owned(),
+            reason: "must contain one @ with text on both sides",
+        });
+    }
+    if !domain.contains('.') || domain.starts_with('.') || domain.ends_with('.') {
+        return Err(ConfigError::Invalid {
+            name: "email",
+            value: value.to_owned(),
+            reason: "the domain must contain a dot",
+        });
+    }
+    if domain
+        .chars()
+        .any(|character| !(character.is_ascii_alphanumeric() || matches!(character, '-' | '.')))
+    {
+        return Err(ConfigError::Invalid {
+            name: "email",
+            value: value.to_owned(),
+            reason: "the domain contains an unsupported character",
+        });
+    }
+    Ok((trimmed.to_ascii_lowercase(), local.to_owned()))
+}
+
+/// Validate an email and return only its normalized form.
+///
+/// # Errors
+///
+/// Returns [`ConfigError::Invalid`] when the address is not usable.
+pub fn normalized_email(value: &str) -> Result<String, ConfigError> {
+    normalize_email(value).map(|(normalized, _)| normalized)
+}
+
+/// Whether an email is the configured legacy owner.
+#[must_use]
+pub fn is_legacy_owner(configured: Option<&str>, email: &str) -> bool {
+    configured.is_some_and(|owner| owner.eq_ignore_ascii_case(email))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn email_normalization_lowercases_and_keeps_plus_addressing() {
+        let (normalized, local) = normalize_email(" Alice+Agent@QuantRule.TEST ").expect("email");
+        assert_eq!(normalized, "alice+agent@quantrule.test");
+        assert_eq!(local, "Alice+Agent");
+    }
+
+    #[test]
+    fn an_email_needs_one_at_and_a_dotted_domain() {
+        assert!(normalize_email("alice").is_err());
+        assert!(normalize_email("a@b").is_err());
+        assert!(normalize_email("a@@b.test").is_err());
+        assert!(normalize_email("a b@c.test").is_err());
+        assert!(normalize_email("a@b.test").is_ok());
+    }
+
+    #[test]
+    fn the_legacy_owner_is_case_insensitive() {
+        assert!(is_legacy_owner(
+            Some("legacy@quantrule.test"),
+            "Legacy@QuantRule.Test"
+        ));
+        assert!(!is_legacy_owner(
+            Some("legacy@quantrule.test"),
+            "alice@quantrule.test"
+        ));
+        assert!(!is_legacy_owner(None, "legacy@quantrule.test"));
+    }
+
+    #[test]
+    fn a_public_origin_cannot_carry_a_query() {
+        assert!(normalize_public_url("http://localhost:8081/").is_ok());
+        assert!(normalize_public_url("http://localhost:8081?x=1").is_err());
+        assert!(normalize_public_url("ftp://localhost").is_err());
+    }
+}

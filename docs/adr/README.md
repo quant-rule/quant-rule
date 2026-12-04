@@ -31,3 +31,5 @@ record keeps its path and gains a superseded status.
 | Programme closure: research-only v1.6.3 boundary | Accepted 2026-11-29 | `docs/adr/2026-11-29/1230-programme-boundary.md` |
 | One contract, two generated hosts | Accepted 2026-12-01 | `docs/adr/2026-12-01/1358-one-contract-two-hosts.md` |
 | Five test tiers; ADR-13 superseded | Accepted 2026-12-03 | `docs/adr/2026-12-03/five-test-tiers.md` |
+| Email accounts and user-owned profiles | Accepted 2026-12-04; supersedes ADR-03, amends ADR-11 | `docs/adr/2026-12-04/01-email-accounts-user-owned-profiles.md` |
+| Result emails via a gateway consumer | Accepted 2026-12-04 | `docs/adr/2026-12-04/02-notification-delivery.md` |

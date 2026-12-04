@@ -15,9 +15,11 @@
 #![forbid(unsafe_code)]
 
 pub mod adapters;
-mod auth;
+pub mod auth;
+pub mod config;
 pub mod healthcheck;
 pub mod migrations;
+pub mod notify;
 pub mod profile;
 pub mod server;
 mod signal_proxy;

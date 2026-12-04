@@ -12,9 +12,12 @@ name = "qr-gateway"
 path = "src/bin/qr_gateway.rs"
 
 [dependencies]
+base64 = "0.22.1"
 axum = "0.8.9"
+lettre = { version = "0.11.19", default-features = false, features = ["builder", "smtp-transport", "rustls-tls"] }
 quantrule-api = { path = "../quantrule-api" }
 quantrule-runtime = { path = "../quantrule-runtime" }
+rand = "0.10.3"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 sqlx = { version = "0.9.0", default-features = false, features = ["runtime-tokio", "postgres", "tls-rustls-ring-native-roots"] }

@@ -19,6 +19,7 @@ fn record(id: &str) -> ProfileRecord {
         profile_id: ProfileId::parse(id).expect("the profile id"),
         name: id.to_owned(),
         created_at: "2026-11-15T00:00:00Z".to_owned(),
+        owner_user_id: None,
     }
 }
 

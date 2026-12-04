@@ -11,11 +11,15 @@ use axum::extract::State;
 use axum::http::Uri;
 use axum::middleware;
 use axum::response::IntoResponse;
-use axum::routing::{any, get, post};
+use axum::routing::{any, delete, get, post};
 
 use super::AppState;
 use super::probe::{health, ready, version};
 use super::proxy::{proxy_data, proxy_events, proxy_evidence, proxy_model, proxy_simulation};
+use crate::auth::routes::{
+    account, auth_status, create_token, current_session, list_sessions, list_tokens, logout,
+    request_login, revoke_session, revoke_token, update_account, verify_login,
+};
 use crate::profile::{create_profile, list_profiles};
 
 /// The API routes, before state and the body limit are attached.
@@ -24,6 +28,16 @@ fn routes() -> Router<Arc<AppState>> {
         .route("/health", get(health))
         .route("/ready", get(ready))
         .route("/version", get(version))
+        .route("/auth/status", get(auth_status))
+        .route("/auth/request", post(request_login))
+        .route("/auth/verify", post(verify_login))
+        .route("/auth/session", get(current_session))
+        .route("/auth/logout", post(logout))
+        .route("/auth/sessions", get(list_sessions))
+        .route("/auth/sessions/{id}", delete(revoke_session))
+        .route("/auth/tokens", get(list_tokens).post(create_token))
+        .route("/auth/tokens/{id}", delete(revoke_token))
+        .route("/account", get(account).patch(update_account))
         .route("/profiles", get(list_profiles).post(create_profile))
         .route("/runs", any(proxy_evidence))
         .route("/runs/{id}", any(proxy_evidence))
@@ -76,7 +90,7 @@ pub fn router(state: Arc<AppState>) -> Router {
         .nest("/api/v1", routes())
         .layer(middleware::from_fn_with_state(
             Arc::clone(&state),
-            crate::auth::authorize,
+            crate::auth::middleware::authorize,
         ));
     let router = Router::new()
         .merge(api)

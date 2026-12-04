@@ -34,8 +34,9 @@ async fn forward_simulation(
     request: Request<axum::body::Body>,
 ) -> Result<Response, ApiFailure> {
     let profile = {
+        let user = crate::server::request_user(&request);
         let headers = request.headers();
-        request_profile(state, headers).await?
+        request_profile(state, headers, user.as_ref()).await?
     };
     let Some(upstream) = state.simulation_upstream.as_ref() else {
         return Err(failure(

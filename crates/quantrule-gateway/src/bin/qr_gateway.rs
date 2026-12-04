@@ -9,14 +9,23 @@
 
 use std::sync::Arc;
 
+use quantrule_api::AuthMode;
 use quantrule_gateway::adapters::postgres::PgProfileStore;
+use quantrule_gateway::adapters::postgres::auth::PgAuthStore;
+use quantrule_gateway::auth::AuthState;
+use quantrule_gateway::auth::mailer::from_config as mailer_from_config;
+use quantrule_gateway::auth::store::AuthStore;
+use quantrule_gateway::auth::token::RandomTokens;
+use quantrule_gateway::config::AuthConfig;
 use quantrule_gateway::profile::ProfileStore;
 use quantrule_gateway::server::{self, AppState, Services};
 use quantrule_gateway::token::TokenSource;
-use quantrule_runtime::backends::{migrate_owner_database, open_service_database};
+use quantrule_runtime::adapters::QueueConsumer;
+use quantrule_runtime::backends::{ControlQueue, migrate_owner_database, open_service_database};
 use quantrule_runtime::client::{ClientError, DataClient, HttpServiceClient, Service};
 use quantrule_runtime::config::{ConfigError, migrate_only_requested};
 use quantrule_runtime::metrics::{self, Metrics};
+use quantrule_runtime::queue::QueueKind;
 use quantrule_runtime::request_id::RequestIds;
 use quantrule_runtime::{
     Config, Drain, HealthRegistry, RuntimeError, Shutdown, logging, watch_signal,
@@ -56,18 +65,43 @@ async fn main() -> Result<(), RuntimeError> {
     metrics::start(&config, &metrics).await?;
     tracing::info!("starting gateway");
 
-    let token_source = TokenSource::start(&config, metrics.clone())?;
+    let auth_config = AuthConfig::from_env(config.bearer_token_file.is_some())?;
+    let auth_mode = auth_config.mode;
+    let token_source = if auth_mode == AuthMode::Token {
+        TokenSource::start(&config, metrics.clone())?
+    } else {
+        None
+    };
     if let Some(source) = &token_source {
         let _reload = source.spawn_reload(shutdown.clone());
         tracing::info!("gateway bearer token rotation is armed");
     }
 
     let mut health = HealthRegistry::named("gateway").with_shutdown(shutdown.clone());
-    let profiles: Option<Arc<dyn ProfileStore>> = open_service_database(&config, &mut health)
-        .await?
-        .map(|database| {
-            Arc::new(PgProfileStore::new(database.pool().clone())) as Arc<dyn ProfileStore>
-        });
+    let database = open_service_database(&config, &mut health).await?;
+    let pool = database.as_ref().map(|database| database.pool().clone());
+    let profiles: Option<Arc<dyn ProfileStore>> = pool
+        .as_ref()
+        .map(|pool| Arc::new(PgProfileStore::new(pool.clone())) as Arc<dyn ProfileStore>);
+    let auth_store: Option<Arc<dyn AuthStore>> = pool
+        .as_ref()
+        .map(|pool| Arc::new(PgAuthStore::new(pool.clone())) as Arc<dyn AuthStore>);
+    let auth = match auth_mode {
+        AuthMode::Accounts => {
+            let Some(store) = auth_store else {
+                return Err(RuntimeError::Config(ConfigError::Missing {
+                    name: "QR_DATABASE_URL_FILE",
+                }));
+            };
+            Some(Arc::new(AuthState {
+                store,
+                mailer: mailer_from_config(&auth_config.mail),
+                config: auth_config,
+                tokens: Arc::new(RandomTokens),
+            }))
+        }
+        AuthMode::Open | AuthMode::Token => None,
+    };
 
     let data_upstream = HttpServiceClient::from_env(Service::Data)
         .map_err(|error| service_config_error(Service::Data, error))?
@@ -113,9 +147,35 @@ async fn main() -> Result<(), RuntimeError> {
             runs: Some(evidence_upstream),
             simulations: Some(simulation_upstream),
             token_source,
+            auth_mode,
+            auth,
         },
         drain,
     ));
+
+    if auth_mode == AuthMode::Accounts {
+        match ControlQueue::open(&config).await {
+            Ok(queue) => {
+                let names = queue.names().clone();
+                let queue_name = names.name(QueueKind::Notify).to_owned();
+                let consumer: Arc<dyn QueueConsumer> = Arc::new(queue);
+                let _notify = quantrule_gateway::notify::spawn(
+                    Arc::clone(&state),
+                    consumer,
+                    queue_name,
+                    shutdown.clone(),
+                    Some(state.metrics.clone()),
+                );
+                tracing::info!("gateway result-email consumer is armed");
+            }
+            Err(error) => {
+                tracing::warn!(
+                    error = %error,
+                    "the result-email consumer is disabled; login still works"
+                );
+            }
+        }
+    }
     std::mem::drop(watch_signal(trigger));
     tracing::info!(bind = %config.bind, "starting gateway");
     server::serve(&config, state).await

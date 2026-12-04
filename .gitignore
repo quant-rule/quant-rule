@@ -63,3 +63,6 @@ apps/web/playwright-report/
 apps/web/blob-report/
 
 /release-binaries/
+
+# Local accounts harness state
+.dev/

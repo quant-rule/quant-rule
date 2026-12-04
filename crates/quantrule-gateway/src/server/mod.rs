@@ -31,7 +31,7 @@ mod routes;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use quantrule_api::VersionInfo;
+use quantrule_api::{AuthMode, VersionInfo};
 use quantrule_runtime::Drain;
 use quantrule_runtime::client::{DataClient, HttpServiceClient, RunCounter, SimulationCounter};
 use quantrule_runtime::config::Config;
@@ -41,11 +41,13 @@ use quantrule_runtime::metrics::Metrics;
 use quantrule_runtime::request_id::RequestIds;
 use quantrule_runtime::shutdown::Shutdown;
 
+use crate::auth::AuthState;
 use crate::profile::ProfileStore;
 use crate::token::TokenSource;
 
 pub(crate) use http::{
-    ApiFailure, failure, proxy_request_headers, proxy_response, request_profile, service_failure,
+    ApiFailure, failure, proxy_request_headers, proxy_response, request_profile, request_user,
+    service_failure,
 };
 pub(crate) use proxy::LONG_REQUEST_TIMEOUT;
 pub use routes::router;
@@ -73,6 +75,10 @@ pub struct Services {
     pub simulations: Option<Arc<dyn SimulationCounter>>,
     /// The bearer-token source; absent keeps the unauthenticated profile.
     pub token_source: Option<TokenSource>,
+    /// The active authentication mode.
+    pub auth_mode: AuthMode,
+    /// The account services, present in accounts mode.
+    pub auth: Option<Arc<AuthState>>,
 }
 
 /// What a handler needs.
@@ -103,6 +109,10 @@ pub struct AppState {
     pub simulations: Option<Arc<dyn SimulationCounter>>,
     /// The bearer-token source the gateway requires, when one is configured.
     pub token_source: Option<TokenSource>,
+    /// The active authentication mode.
+    pub auth_mode: AuthMode,
+    /// The account services, present in accounts mode.
+    pub auth: Option<Arc<AuthState>>,
     /// The gateway's own metrics registry.
     pub metrics: Metrics,
     /// The gateway's request identifier source.
@@ -128,6 +138,8 @@ impl std::fmt::Debug for AppState {
             .field("runs", &self.runs.is_some())
             .field("simulations", &self.simulations.is_some())
             .field("token_source", &self.token_source.is_some())
+            .field("auth_mode", &self.auth_mode)
+            .field("auth", &self.auth.is_some())
             .field("metrics", &self.metrics)
             .field("request_ids", &self.request_ids)
             .field("drain", &self.drain)
@@ -185,6 +197,11 @@ impl AppState {
                 .as_deref()
                 .map(TokenSource::from_trusted)
         });
+        let auth_mode = if services.auth_mode == AuthMode::Open && token_source.is_some() {
+            AuthMode::Token
+        } else {
+            services.auth_mode
+        };
         Self {
             version: VersionInfo::current(env!("CARGO_PKG_VERSION"), config.image_digest.clone()),
             health,
@@ -199,6 +216,8 @@ impl AppState {
             runs: services.runs,
             simulations: services.simulations,
             token_source,
+            auth_mode,
+            auth: services.auth,
             metrics,
             request_ids,
             drain,

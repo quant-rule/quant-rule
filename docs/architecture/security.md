@@ -2,7 +2,7 @@
 
 - Status: Current; released as v0.9.0 on 2026-11-15 (prepared as v1.0.0); current in v1.8.0; multi-host overlay added 2026-11-20; internal TLS added 2026-11-23 (#1108); PLAT-002 ingress, PLAT-003 Patroni/etcd/HAProxy, PLAT-004 RabbitMQ, PLAT-005 MinIO object bootstrap/check rows/node-loss lab, PLAT-006 observability, PLAT-007 registry/signing/SBOM/CVE phases 1–2, and HA-013 phase 1a pgBackRest repository/age signal, phase 2 stage lease/outbox and queue rebuild, and phase 3 object archive/DR added 2026-11-24; approved 2026-11-12
 - Part of: [`README.md`](README.md)
-- Decision: [`ADR-2026-11-12-03`](../adr/2026-11-12/03-single-principal-no-accounts.md)
+- Decision: [`ADR-2026-12-04-01`](../adr/2026-12-04/01-email-accounts-user-owned-profiles.md); supersedes `ADR-2026-11-12-03`
 - Claim type: Behaviour Claim
 
 ## 1. Trust boundary
@@ -15,8 +15,11 @@ The host and its container network are trusted. The public internet is not.
 | Host | yes | operator's machine |
 | LAN / internet | **no** | only the gateway port, and only behind a gate |
 
-There is no account authentication, by decision. A configured bearer token is a
-shared-secret gate, not a principal; there is no application-level user isolation.
+The default local stack is single-user and unauthenticated. A remote deployment
+uses email accounts: a verified user is the principal, a browser keeps an
+HttpOnly session cookie, and the CLI or an agent presents an opaque bearer token.
+The legacy shared bearer token remains an optional deployment gate in `token`
+mode; it is not a principal and provides no user isolation.
 
 ## 2. Remote exposure is a network problem
 
@@ -62,26 +65,11 @@ Rotate by replacing the staged token file and sending `SIGHUP` (or waiting
 `QR_TOKEN_RELOAD_SECONDS`); an invalid edit keeps the last good token and every
 client re-exports it. Never use `make up` after `make remote` on a reachable port.
 
-### 2.1 Secret files
+Secrets are files under `/run/secrets`; the contract is
+[file-backed secrets](../config/2026-11-23/secret-files.md). Accounts mode is
+documented in [accounts config](../config/2026-12-04/accounts.md).
 
-Application secrets are files under `/run/secrets`, named by a `<NAME>_FILE`
-variable; a plain secret variable is a startup error. The contract is
-[file-backed secrets](../config/2026-11-23/secret-files.md). The S3 client uses
-only the two file credentials, never the AWS default chain; the entrypoint
-stages mounts for UID 10001 and drops privileges. Infrastructure bootstrap
-variables never reach an application container.
-
-### 2.2 Client token handling
-
-The static client loads without a token so the Connection screen can ask for
-one; every later API call carries `Authorization: Bearer`. The token lives in
-the origin's `localStorage`, never in the URL, a cookie, or the build, and no
-page text renders it. A script on that origin can read it, so the client loads
-no third-party script and TLS remains the requirement on an untrusted network.
-The shell accepts `--token`, `QUANTRULE_TOKEN` or `QUANTRULE_TOKEN_FILE`, writes
-it to no file and never prints it; `--token` is visible in the process list.
-
-### 2.3 Multi-host overlay
+### 2.1 Multi-host overlay
 
 The multi-host profile keeps the same trust boundary. Its six services run on
 several hosts, but `data`, `model`, `evidence`, `simulation`, and `backtest` are
@@ -119,7 +107,6 @@ Residual risks accepted for v1:
   credential and the CA bundle can connect; etcd uses mTLS, RabbitMQ's Erlang
   distribution is not TLS, and internal HTTP has no service authentication.
 - The overlay encrypts and authenticates hosts, not services; route a client VPN peer to the gateway only. `/ready` and `/metrics` are unauthenticated, though `/ready` is network-gated and `/metrics` is internal.
-- v2 `qr-deploy check` compares the reported digest; v3 `--remote docker` reads every running task image and read-only node/overlay state, and `--runtime` requires all seven service digests to equal the descriptor. The Compose/v2 infrastructure host is a single point of failure; v3 is the HA shape, not real-host evidence. The release image is pinned and operator-verified by its manifest digest, SBOM, and CVE evidence; it is unsigned by design under ADR-PC-001, so a compromised registry remains residual risk ([registry contract](../config/2026-11-24/registry.md)).
 
 ## 3. Input boundaries
 
@@ -149,22 +136,35 @@ Every rejection returns a code a client can act on and a message a human can rea
   transport security; a bearer token without TLS is readable on the path.
 - The gateway never forwards a client path or header to a worker unchecked.
 
-## 6. Profiles are not a boundary
+## 6. The user is the boundary; profiles are owned
 
-A profile scopes records for organisation; it does not authenticate, authorise
-or isolate. Any client that knows another profile's name can read it: there is
-one principal and no account system. Never call a profile a tenant.
+In accounts mode a user is the security boundary. Every profile carries an
+`owner_user_id`; the gateway refuses a profile header that names another user's
+profile before it proxies the request. Profiles remain organisational scopes
+inside a user and are never called tenants. The data services keep their
+existing `profile_id` scoping; the gateway is the one ownership gate.
 
-## 7. What is explicitly not protected
+The ownership guarantee holds only while the gateway is the sole ingress and
+the internal HTTP services stay on the private network. A user who can reach
+`qr-data`, `qr-evidence`, or `qr-simulation` directly is outside the boundary.
 
-- A second principal on the same gateway is not isolated; a stolen bearer token
-  grants full access, including a token read from the browser's `localStorage`
-  by a script on that origin.
-- The system does not defend against a malicious host administrator.
+## 7. Accounts, sessions, and residual risk
 
-These are consequences of the single-principal decision, recorded not hidden.
+- Email possession is the only factor. A compromised mailbox is account
+  takeover; there is no second factor in v1.
+- A browser session is an `HttpOnly`, `SameSite=Lax` cookie; it is `Secure` on
+  HTTPS. A CLI or agent token is stored at mode 600 or in the process
+  environment and is hashed at rest.
+- Link tokens and codes are single-use, time-limited, and rate-limited.
+- The gateway logs a user id, not a full email address. Email addresses remain
+  PII in the database and backups.
+- SMTP delivery is an operational dependency. The dev stack uses a loopback
+  Mailpit sink; a production deployment supplies an authenticated relay.
+## 8. What is explicitly not protected
 
-## 8. Review triggers
+- The open and token modes are single-principal modes; they do not isolate users.
+- A stolen session or agent token grants that user's access until revoked.
+- A deployment that exposes an internal service directly bypasses ownership.
 
-Invoke the Security and Privacy Reviewer when a port becomes public, a token or
-CA is introduced or rotated, multi-tenancy appears, or candle data leaves the network.
+## 9. Review triggers
+Invoke the Security and Privacy Reviewer when a port becomes public, a token or CA is introduced or rotated, multi-tenancy appears, or candle data leaves the network.

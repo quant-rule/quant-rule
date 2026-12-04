@@ -17,8 +17,10 @@ REPLICA ?= config/examples/verify-mini-replica/run.json
 SECRETS_DIR ?= secrets
 PKI_DIR ?= pki
 COMPOSE_ENV = QR_SECRETS_DIR="$(abspath $(SECRETS_DIR))" QR_PKI_DIR="$(abspath $(PKI_DIR))" $(COMPOSE) --env-file "$(abspath $(SECRETS_DIR))/compose.env"
+ACCOUNTS_PORT ?= 8081
+ACCOUNTS_COMPOSE = QR_ACCOUNTS_PORT="$(ACCOUNTS_PORT)" QR_SECRETS_DIR="$(abspath $(SECRETS_DIR))" QR_PKI_DIR="$(abspath $(PKI_DIR))" $(COMPOSE) -p quantrule-accounts --env-file "$(abspath $(SECRETS_DIR))/compose.env" -f compose.yaml -f compose.accounts.yaml
 
-.PHONY: help secrets pki up down reset logs ps scale gate verify test test-fast test-composed test-parity test-ha remote token compose-check backup restore dev-web swarm-validate swarm-render swarm-bootstrap swarm-status swarm-upgrade swarm-rollback swarm-verify stateful observability observability-plan release-plan release-pin release-verify
+.PHONY: help secrets pki up down reset logs ps scale gate verify test test-fast test-composed test-parity test-ha remote token compose-check backup restore dev-web accounts accounts-seed accounts-smoke accounts-down accounts-reset test-auth accounts-e2e swarm-validate swarm-render swarm-bootstrap swarm-status swarm-upgrade swarm-rollback swarm-verify stateful observability observability-plan release-plan release-pin release-verify
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "QuantRule make targets\n\n"} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -48,6 +50,37 @@ up: secrets pki ## Build and start the default stack, wait for health, print the
 		exit 1; \
 	fi; \
 	printf 'QuantRule v%s ready → %s\n' "$$version" "$(QR_URL)"
+
+accounts: secrets pki ## Start the disposable email-accounts stack and Mailpit
+	@command -v curl >/dev/null || { echo "accounts: curl is required to check /health" >&2; exit 1; }
+	@$(ACCOUNTS_COMPOSE) build
+	@digest="$$($(ACCOUNTS_COMPOSE) images -q gateway | head -n1)"; \
+	if [ -z "$$digest" ]; then echo "accounts: the gateway image has no id" >&2; exit 1; fi; \
+	QR_IMAGE_DIGEST="$$digest" $(ACCOUNTS_COMPOSE) up -d --wait
+	@curl -fsS "http://localhost:$(ACCOUNTS_PORT)/health" >/dev/null
+	@printf 'QuantRule accounts stack ready\n  gateway  http://localhost:%s\n  mailpit  http://localhost:8025\n  next     make accounts-seed\n' "$(ACCOUNTS_PORT)"
+
+accounts-seed: ## Create test users, profiles, datasets, and sessions
+	@QUANTRULE_API_URL="http://localhost:$(ACCOUNTS_PORT)/api/v1" ./tools/accounts/seed.sh
+
+accounts-smoke: ## Prove isolation, legacy claim, and agent tokens
+	@QUANTRULE_API_URL="http://localhost:$(ACCOUNTS_PORT)/api/v1" ./tools/accounts/smoke.sh
+
+accounts-down: ## Stop the disposable accounts stack, keep its volumes
+	@$(ACCOUNTS_COMPOSE) down
+
+accounts-reset: ## Stop the disposable accounts stack and delete its volumes, after confirmation
+	@printf 'This deletes the disposable accounts stack volumes. Continue? [y/N] '; \
+	read -r answer || answer=""; \
+	case "$$answer" in [yY]|[yY][eE][sS]) $(ACCOUNTS_COMPOSE) down -v ;; *) echo "accounts-reset: cancelled"; exit 1 ;; esac
+
+test-auth: ## Run the fast auth unit and integration tests
+	@cargo test -p quantrule-gateway auth
+	@cargo test -p quantrule-shell auth_store
+
+accounts-e2e: ## Run the real-browser accounts e2e against the accounts stack
+	@command -v bun >/dev/null || { echo "accounts-e2e: Bun is required" >&2; exit 1; }
+	@cd apps/web && QR_E2E_ACCOUNTS=1 QR_ACCOUNTS_PORT="$(ACCOUNTS_PORT)" bun run test:e2e:accounts
 
 compose-check: ## Validate the local and remote Compose files with disposable secrets and PKI
 	@tmp="$$(mktemp -d)"; trap 'rm -rf "$$tmp"' EXIT; \
