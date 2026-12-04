@@ -13,6 +13,12 @@
           "name": "profiles",
           "file": "crates/quantrule-gateway/migrations/0007_profiles.sql",
           "checksum": "c44f4d2ed4915c9d"
+        },
+        {
+          "version": 8,
+          "name": "accounts",
+          "file": "crates/quantrule-gateway/migrations/0008_accounts.sql",
+          "checksum": "f75828431c865e6f"
         }
       ]
     },

@@ -1,0 +1,86 @@
+# Email Accounts and Mail Configuration
+
+- Status: Current for the next release
+- Part of: [`docs/config/README.md`](../../README.md)
+- Decision: [`ADR-2026-12-04-01`](../../adr/2026-12-04/01-email-accounts-user-owned-profiles.md)
+- Claim type: Behaviour Claim
+
+## 1. Modes
+
+| Mode | Gate | Use |
+|---|---|---|
+| `open` | None; the bind must be loopback | Local single-user `make up` |
+| `token` | Shared `QR_BEARER_TOKEN_FILE` | Legacy remote deployment |
+| `accounts` | Email session | Remote or multi-user deployment |
+
+`QR_AUTH_MODE` selects the mode. Without it, a configured bearer file implies
+`token`; otherwise the mode is `open`. Accounts cannot be combined with a
+bearer token file. Off loopback, accounts requires an `https` `QR_PUBLIC_URL`.
+
+## 2. Variables
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `QR_AUTH_MODE` | inferred | `open`, `token`, or `accounts` |
+| `QR_PUBLIC_URL` | — | Origin in links and the cookie policy; required in accounts |
+| `QR_REGISTRATION` | `open` | `open` or `closed` |
+| `QR_MAIL_MODE` | — | `smtp` or `file`; required in accounts |
+| `QR_SMTP_URL_FILE` | — | Absolute secret file with the relay URL |
+| `QR_MAIL_FROM` | `no-reply@quantrule.local` | Sender address |
+| `QR_MAIL_DIR` | `target/mail` | File-mailer directory |
+| `QR_LOGIN_TTL_SECONDS` | 900 | Link/code lifetime |
+| `QR_SESSION_TTL_SECONDS` | 2592000 | Browser/CLI session lifetime |
+| `QR_LOGIN_COOLDOWN_SECONDS` | 60 | Per-email request cooldown |
+| `QR_AGENT_TOKEN_TTL_DAYS` | 90 | Cap for a named agent token |
+| `QR_LEGACY_OWNER_EMAIL` | — | Email that claims unowned profiles |
+
+The SMTP URL is a secret file, never a plain environment value. It may carry
+credentials. `smtp://` is accepted for a loopback sink; `smtps://` is the
+implicit-TLS relay.
+
+## 3. Development stack
+
+```bash
+make accounts          # gateway :8081, Mailpit :8025, separate volumes
+make accounts-seed     # legacy, alice, bob, carol, agent-1
+make accounts-smoke    # isolation, legacy claim, agent token
+```
+
+The identities use the reserved `.test` domain: `legacy@quantrule.test`,
+`alice@quantrule.test`, `bob@quantrule.test`, `carol@quantrule.test`, and
+`agent-1@quantrule.test`. Mailpit accepts them; never send them through a real
+relay. Sessions and agent tokens are written under `.dev/accounts/` at mode 600.
+The overlay is development-only and is not in the release image.
+
+## 4. Agent operation
+
+```bash
+quantrule auth login agent-1@quantrule.test
+quantrule auth verify <code>
+export QUANTRULE_HOME=$PWD/.dev/accounts/agent-1
+export QUANTRULE_TOKEN_FILE=$PWD/.dev/accounts/agent-1/agent.token
+quantrule dataset list
+quantrule auth status
+quantrule auth whoami
+quantrule auth token create agent-demo
+quantrule auth token list
+quantrule auth token revoke <session-id>
+quantrule account show
+quantrule account notify --run-succeeded on
+quantrule auth logout
+```
+
+`auth token create --name <label>` prints the token once. The gateway stores its
+SHA-256 and lists the token without the secret. A separate agent user sees only
+its own profiles; the human's agent can use a token created for the human's user.
+There is no sharing in v1.
+
+## 5. Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| `mail.unavailable` | SMTP URL file, sender, Mailpit on 8025; `/ready` mail report |
+| `auth.rate_limited` | Wait the cooldown, or use another test identity |
+| `auth.mode_disabled` | `QR_AUTH_MODE=accounts` and an accounts deployment |
+| Cross-user 404 | Expected; the profile is not owned by the session |
+| `auth.required` in the CLI | `auth login`, then `auth verify`; check `QUANTRULE_HOME` |

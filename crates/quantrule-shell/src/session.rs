@@ -2,8 +2,9 @@
 //!
 //! The base URL and token are deployment configuration; the profile is
 //! organisation. The precedence is fixed: an explicit `--profile` wins, then the
-//! locally stored default, then `default`; an explicit `--token` wins, then
-//! `QUANTRULE_TOKEN`, then no token. A stored value is never replaced because the
+//! locally stored default, then the profile selected at sign-in, then `default`.
+//! An explicit `--token` wins, then `QUANTRULE_TOKEN`/`QUANTRULE_TOKEN_FILE`,
+//! then the stored CLI session. A stored value is never replaced because the
 //! server refused it; the refusal must reach the operator.
 
 use std::env;
@@ -11,6 +12,7 @@ use std::path::PathBuf;
 
 use quantrule_api::ProfileId;
 
+use crate::auth_store::{self, StoredSession};
 use crate::client::{Client, DEFAULT_API_URL};
 use crate::command::GlobalOptions;
 use crate::error::RunError;
@@ -28,6 +30,7 @@ pub(crate) struct Session {
     explicit: Option<ProfileId>,
     home: Option<PathBuf>,
     token: Option<BearerToken>,
+    stored: Option<StoredSession>,
 }
 
 impl Session {
@@ -36,7 +39,8 @@ impl Session {
     /// # Errors
     ///
     /// Returns [`RunError::Usage`] when `--profile` is not a valid profile id,
-    /// or when `QUANTRULE_TOKEN` is not UTF-8 or not a valid token.
+    /// or when `QUANTRULE_TOKEN` is not UTF-8 or not a valid token. Returns
+    /// [`RunError::Session`] when the stored session is malformed.
     pub(crate) fn new(globals: &GlobalOptions) -> Result<Self, RunError> {
         let base_url = env::var(API_URL_ENV)
             .ok()
@@ -49,15 +53,31 @@ impl Session {
             .map(ProfileId::parse)
             .transpose()
             .map_err(|error| RunError::Usage(format!("--profile {error}")))?;
+        let home = profile::home();
+        let stored = match home.as_deref() {
+            Some(home) => auth_store::load(home)?,
+            None => None,
+        };
+        let environment = token::from_environment().map_err(RunError::Usage)?;
         let token = match &globals.token {
             Some(token) => Some(token.clone()),
-            None => token::from_environment().map_err(RunError::Usage)?,
+            None => match environment {
+                Some(token) => Some(token),
+                None => stored
+                    .as_ref()
+                    .map(|session| {
+                        BearerToken::parse(&session.token)
+                            .map_err(|reason| RunError::Session(format!("stored session {reason}")))
+                    })
+                    .transpose()?,
+            },
         };
         Ok(Self {
             base_url,
             explicit,
-            home: profile::home(),
+            home,
             token,
+            stored,
         })
     }
 
@@ -72,6 +92,11 @@ impl Session {
         }
         if let Some(home) = &self.home
             && let Some(profile) = profile::load(home)?
+        {
+            return Ok(profile);
+        }
+        if let Some(session) = &self.stored
+            && let Ok(profile) = ProfileId::parse(&session.default_profile)
         {
             return Ok(profile);
         }
@@ -101,5 +126,43 @@ impl Session {
             )));
         };
         profile::store(home, profile)
+    }
+
+    /// Store a sign-in session and its default profile.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`RunError::Profile`] when no state directory can be resolved,
+    /// and [`RunError::File`] when the session or profile cannot be written.
+    pub(crate) fn store_session(&self, session: &StoredSession) -> Result<(), RunError> {
+        let Some(home) = &self.home else {
+            return Err(RunError::Profile(format!(
+                "set {HOME_ENV} or HOME before storing a session"
+            )));
+        };
+        auth_store::store(home, session)?;
+        let profile = ProfileId::parse(&session.default_profile).map_err(|error| {
+            RunError::Session(format!("the session profile is invalid: {error}"))
+        })?;
+        profile::store(home, &profile)
+    }
+
+    /// Remove the stored session and default profile.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`RunError::Profile`] when no state directory is resolved, and
+    /// [`RunError::File`] when a file exists but cannot be removed.
+    pub(crate) fn clear_session(&self) -> Result<(), RunError> {
+        let Some(home) = &self.home else {
+            return Ok(());
+        };
+        auth_store::clear(home)?;
+        let profile_path = home.join("profile");
+        match std::fs::remove_file(&profile_path) {
+            Ok(()) => Ok(()),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            Err(error) => Err(RunError::file(profile_path.display(), error)),
+        }
     }
 }

@@ -28,7 +28,8 @@ is the point.
 | Promoted run | A coupled run that reuses a succeeded model artifact and recomputes the rest. |
 | Model artifact | The content-addressed model bundle a succeeded model stage publishes. |
 | Decisions artifact | The content-addressed decisions bundle a succeeded strategy stage publishes. |
-| Profile | An organisational scope for records; it is not a security boundary. |
+| Profile | A user-owned organisational scope for records; never a tenant. |
+| User | A verified email identity; the security boundary in accounts mode. |
 | Token | The bearer secret a gated gateway requires; it is a network gate, not an account. |
 | Retention | The configured days before diagnostic stage artifacts expire; evidence is permanent. |
 

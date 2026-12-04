@@ -37,6 +37,12 @@ export interface Fixture {
    * `/health`, mirroring the gateway's bearer seam.
    */
   token?: string;
+  /** The account mode the fixture reports; open by default, token with a token. */
+  auth?: {
+    mode: "open" | "token" | "accounts";
+    registration?: "open" | "closed";
+    signedIn?: boolean;
+  };
   /** Abort every API call, so the client sees an unreachable gateway. */
   unreachable?: boolean;
   /** Handle any endpoint the fixture does not know; return true when handled. */
@@ -51,13 +57,34 @@ export interface Fixture {
  * is a 404 with a stable test code rather than a silent empty body.
  */
 export async function installFixture(page: Page, fixture: Fixture = {}): Promise<void> {
+  let signedIn = fixture.auth?.signedIn ?? false;
+  const mode = fixture.auth?.mode ?? (fixture.token !== undefined ? "token" : "open");
+  const profiles = fixture.profiles ?? [
+    { profile_id: "default", name: "Default", datasets: 0, runs: 0, simulations: 0 },
+  ];
+  const sessionBody = {
+    user: {
+      user_id: "user-alice",
+      email: "alice@quantrule.test",
+      email_verified_at: "2026-12-04T00:00:00Z",
+    },
+    profiles,
+    default_profile: "default",
+    session_token: null,
+  };
   await page.route("**/api/v1/**", async (route) => {
     const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
     if (fixture.unreachable === true) {
       await route.abort();
       return;
     }
-    const gated = fixture.token !== undefined && path !== "/version" && path !== "/health";
+    const open =
+      path === "/version" ||
+      path === "/health" ||
+      path === "/auth/status" ||
+      path === "/auth/request" ||
+      path === "/auth/verify";
+    const gated = mode === "token" && fixture.token !== undefined && !open;
     if (gated && route.request().headers()["authorization"] !== `Bearer ${fixture.token}`) {
       await route.fulfill({
         status: 401,
@@ -68,6 +95,85 @@ export async function installFixture(page: Page, fixture: Fixture = {}): Promise
         },
       });
       return;
+    }
+    if (path === "/auth/status") {
+      await route.fulfill({
+        json: {
+          mode,
+          registration: fixture.auth?.registration ?? "open",
+          mail_configured: mode === "accounts",
+        },
+      });
+      return;
+    }
+    if (mode === "accounts") {
+      if (path === "/auth/session" && !signedIn) {
+        await route.fulfill({
+          status: 401,
+          json: {
+            v: API,
+            error: { code: "auth.required", message: "sign in is required" },
+          },
+        });
+        return;
+      }
+      if (path === "/auth/request") {
+        await route.fulfill({ status: 202, json: { requested: true } });
+        return;
+      }
+      if (path === "/auth/verify") {
+        signedIn = true;
+        await route.fulfill({ json: sessionBody });
+        return;
+      }
+      if (path === "/auth/logout") {
+        signedIn = false;
+        await route.fulfill({ status: 204 });
+        return;
+      }
+      if (path === "/auth/session") {
+        await route.fulfill({ json: sessionBody });
+        return;
+      }
+      if (path === "/account") {
+        await route.fulfill({
+          json: {
+            user: sessionBody.user,
+            preferences: {
+              run_succeeded: false,
+              run_failed: false,
+              research_decided: false,
+            },
+            profiles,
+          },
+        });
+        return;
+      }
+      if (path === "/auth/sessions" || path === "/auth/tokens") {
+        await route.fulfill({
+          json: {
+            sessions:
+              path === "/auth/tokens"
+                ? []
+                : [
+                    {
+                      session_id: "session-browser",
+                      kind: "browser",
+                      label: null,
+                      created_at: "2026-12-04T00:00:00Z",
+                      last_used_at: null,
+                      expires_at: "2027-01-03T00:00:00Z",
+                      revoked_at: null,
+                    },
+                  ],
+          },
+        });
+        return;
+      }
+      if (path.startsWith("/auth/sessions/") || path.startsWith("/auth/tokens/")) {
+        await route.fulfill({ status: 204 });
+        return;
+      }
     }
     if (path === "/version") {
       await route.fulfill({
@@ -97,11 +203,7 @@ export async function installFixture(page: Page, fixture: Fixture = {}): Promise
       return;
     }
     if (path === "/profiles") {
-      await route.fulfill({
-        json: fixture.profiles ?? [
-          { profile_id: "default", name: "Default", datasets: 0, runs: 0, simulations: 0 },
-        ],
-      });
+      await route.fulfill({ json: profiles });
       return;
     }
     if (fixture.routes !== undefined && (await fixture.routes(path, route))) {

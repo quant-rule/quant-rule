@@ -108,6 +108,9 @@ write_secret qr_simulation_owner_database_url \
   "postgres://qr_simulation_owner:$QR_POSTGRES_PASSWORD@postgres:5432/qr_simulation?sslmode=verify-full"
 write_secret queue_url \
   "amqps://quantrule:$QR_RABBITMQ_PASSWORD@rabbitmq:5671/%2f"
+# The accounts development overlay points this at the loopback Mailpit sink.
+# A production deployment replaces it with its SMTP relay URL.
+write_secret smtp_url "smtp://mailpit:1025"
 write_secret object_store_access_key "quantrule"
 write_secret object_store_secret_key "$QR_OBJECT_STORE_PASSWORD"
 

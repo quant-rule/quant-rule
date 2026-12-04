@@ -7,6 +7,7 @@
 
 #![forbid(unsafe_code)]
 
+mod auth_store;
 mod client;
 mod command;
 mod error;

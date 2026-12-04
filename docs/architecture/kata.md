@@ -32,12 +32,13 @@ prediction engine.
 
 ## Operator
 
-A systematic researcher who owns their candles, submits batch runs, and needs the
-result to survive their laptop closing. A secondary reader is a reviewer who must
-reproduce a result from an image digest and a canonical digest, without an
-account.
+A small group of systematic researchers who own their candles, submit batch
+runs, and need the result to survive their laptop closing. Each user keeps a
+private set of profiles. A secondary reader is a reviewer who can reproduce a
+result from an image digest and a canonical digest from a portable bundle.
 
-The product is single-principal. It is not multi-user and does not pretend to be.
+The product supports multiple individual users. It is not a team or tenancy
+product and does not promise sharing.
 
 ## Job to be done
 
@@ -59,16 +60,17 @@ and a recorded decision to accept the hypothesis, revise it, or stop at "no edge
 6. Expose the same capabilities through a browser client and a command shell.
 7. Start with one command on a machine with Docker; expose one port. Offer a
    headless CLI that needs no Docker and reads no local data.
-8. Require no account, and keep candle data on the operator's network.
+8. Require an email account in the remote profile, and keep candle data on
+   the operator's network.
 
 ## Constraints and non-goals
 
 - Candles only — no ticks, order books, machine learning, or statistical signals.
-- One principal. No accounts, no tenancy, no billing, no cloud provider.
+- Individual users only. No teams, sharing, tenancy, billing, or cloud provider.
 - No high availability, no failover, no uptime target.
 - No public distribution page. Deployment is an image and one command.
-- No multi-user isolation. A shared host is a deployment choice, not a product
-  feature.
+- No sharing or team isolation. A profile is owned by one user; a tenant is a
+  different product decision.
 - A backtest is not a profitability claim. Out-of-sample evidence is required.
 
 ## Done when

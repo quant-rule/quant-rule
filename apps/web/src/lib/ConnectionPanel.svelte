@@ -1,10 +1,13 @@
 <script lang="ts">
+  import { auth } from "./auth.svelte";
   import { connection, forgetToken, refresh, useToken } from "./connection.svelte";
   import { CONTRACT_HASH } from "./generated/contract";
   import { jsonValue } from "./recordView";
   import RawJson from "./RawJson.svelte";
 
   const view = $derived(connection());
+  const account = $derived(auth());
+  const accounts = $derived(account.status?.mode === "accounts");
 
   let token = $state("");
   let saving = $state(false);
@@ -69,27 +72,37 @@
     <div class="notice error" role="alert">{view.error}</div>
   {/if}
 
-  <form class="row" onsubmit={(event) => void save(event)}>
-    <input
-      type="password"
-      bind:value={token}
-      placeholder={view.tokenStored ? "Token stored; enter a new one" : "Bearer token"}
-      aria-label="Gateway bearer token"
-      autocomplete="off"
-      spellcheck="false"
-    />
-    <button type="submit" disabled={token.trim() === "" || saving}>Use token</button>
-    {#if view.tokenStored}
-      <button type="button" onclick={() => void forget()} disabled={saving}>
-        Forget token
-      </button>
-    {/if}
-  </form>
-  <p class="muted small">
-    Stored in this browser only. Every API call sends it as
-    <span class="mono">Authorization: Bearer</span>; it never enters the URL or
-    the build.
-  </p>
+  {#if accounts}
+    <div class="card">
+      <strong>{account.session?.user.email ?? "Not signed in"}</strong>
+      <span class="muted small">
+        Account mode uses an HttpOnly session cookie. Sign in or manage sessions on
+        the Account screen.
+      </span>
+    </div>
+  {:else}
+    <form class="row" onsubmit={(event) => void save(event)}>
+      <input
+        type="password"
+        bind:value={token}
+        placeholder={view.tokenStored ? "Token stored; enter a new one" : "Bearer token"}
+        aria-label="Gateway bearer token"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="submit" disabled={token.trim() === "" || saving}>Use token</button>
+      {#if view.tokenStored}
+        <button type="button" onclick={() => void forget()} disabled={saving}>
+          Forget token
+        </button>
+      {/if}
+    </form>
+    <p class="muted small">
+      Stored in this browser only. Every API call sends it as
+      <span class="mono">Authorization: Bearer</span>; it never enters the URL or
+      the build.
+    </p>
+  {/if}
 
   {#if view.version}
     <table data-testid="version-report">

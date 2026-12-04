@@ -6,7 +6,7 @@ has closed. It is candles-only, rule-based, and deterministic. There is no
 account, no cloud provider, and no live trading.
 
 > **Status.** The current release tag is **v1.8.0** (2026-12-02), the audit
-> closure and 82-command client surface. The final boundary is research-only:
+> closure and 92-command client surface. The final boundary is research-only:
 > the image is published by digest and unsigned, HA evidence stops at
 > `Simulated HA` on the single-host lab, the soak is 48 hours, and the supported
 > client is single-host.
@@ -96,11 +96,26 @@ one-shot database bootstrap, and four one-shot migration jobs; see
 | `make verify` | Submit the two fixture configs through the gateway and print the canonical digest |
 | `make test` / `make gate` | Fast tier / full workspace gate |
 | `make test-composed` / `test-parity` / `test-ha` | Composed, port-parity, and opt-in Swarm HA lab tiers |
-| `make remote` | Write `secrets/bearer_token`, bind `:8080` on all interfaces, print the token and usage |
+| `make remote` | Legacy token mode: write `secrets/bearer_token`, bind `:8080`, print the token and usage |
+| `make accounts` / `accounts-seed` / `accounts-smoke` | Disposable email-accounts stack, test identities, isolation proof |
 | `make token` | Print a new bearer token; `--out` writes a mode-600 file |
 | `make compose-check` | Validate both Compose files with disposable secrets and PKI |
 | `make backup` / `make restore FILE=…` | Backup and restore (DIST-080, #671) |
 | `make dev-web` | Web client dev server against `localhost:8080` |
+
+For a multi-user deployment, start the disposable accounts stack:
+
+```bash
+make accounts          # gateway :8081, Mailpit :8025
+make accounts-seed     # alice, bob, carol, legacy, agent-1
+make accounts-smoke    # isolation, legacy claim, agent token
+```
+
+The test identities use `.test`; Mailpit accepts them on loopback.
+The overlay has separate volumes and never changes `make up`. Production
+accounts uses a real SMTP relay and `QR_PUBLIC_URL=https://…`; see
+[accounts config](docs/config/2026-12-04/accounts.md). The legacy token path
+remains available:
 
 `make remote` reuses `QR_BEARER_TOKEN` or generates one, writes
 `secrets/bearer_token` at mode 600, layers `compose.remote.yaml`, starts the
@@ -311,6 +326,16 @@ browser control for every command; the table below is the command index.
 | `simulation series` | Research | Read one chart window's published series. |
 | `simulation unmark` | Research | Delete one human mark from a simulation run. |
 | `simulation check show` | Research | Read the stored event-study check for a simulation run. |
+| `auth status` | Account | Read the gateway's account mode, registration policy, and mail readiness. |
+| `auth login` | Account | Request a one-time sign-in link and code by email. |
+| `auth verify` | Account | Complete a sign-in with the one-time code from the email. |
+| `auth logout` | Account | Revoke the current session and remove the local session file. |
+| `auth whoami` | Account | Read the signed-in user and their owned profiles. |
+| `auth token create` | Account | Create a named agent token that does not require email. |
+| `auth token list` | Account | List named agent tokens without their secrets. |
+| `auth token revoke` | Account | Revoke one named agent token. |
+| `account show` | Account | Read the signed-in account and notification preferences. |
+| `account notify` | Account | Opt in or out of result emails. |
 <!-- END GENERATED COMMAND TABLE -->
 
 ### Stage, research, and operations surface
@@ -333,7 +358,8 @@ run detail. The contract is
   and image digest.
 - **Candles-only and rule-based.** No ticks, order books, machine learning, or
   statistical signal generation.
-- **Single principal.** No accounts. Remote exposure is a network decision.
+- **Email accounts or a local single user.** Each user owns private profiles;
+  teams, sharing, and tenancy are out of scope.
 - **Human acceptance.** The engine measures and evaluates; the human owns the
   criteria and the final decision.
 

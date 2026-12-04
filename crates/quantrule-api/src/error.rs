@@ -119,6 +119,33 @@ pub enum ErrorCode {
     /// The bearer token is absent or does not match the configured one.
     #[serde(rename = "auth.unauthorized")]
     Unauthorized,
+    /// A sign-in is required and no valid session was presented.
+    #[serde(rename = "auth.required")]
+    AuthRequired,
+    /// A link, code, session, or token is invalid, expired, or already used.
+    #[serde(rename = "auth.invalid")]
+    AuthInvalid,
+    /// Too many sign-in requests or code attempts were made.
+    #[serde(rename = "auth.rate_limited")]
+    AuthRateLimited,
+    /// The email address is not syntactically valid.
+    #[serde(rename = "auth.email_invalid")]
+    AuthEmailInvalid,
+    /// The gateway is not in accounts mode.
+    #[serde(rename = "auth.mode_disabled")]
+    AuthModeDisabled,
+    /// The profile id or email is already owned by another principal.
+    #[serde(rename = "auth.conflict")]
+    AuthConflict,
+    /// The mail transport is not configured or refused the message.
+    #[serde(rename = "mail.unavailable")]
+    MailUnavailable,
+    /// The session id is unknown to the signed-in user.
+    #[serde(rename = "session.not_found")]
+    SessionNotFound,
+    /// The agent token id is unknown to the signed-in user.
+    #[serde(rename = "token.not_found")]
+    TokenNotFound,
     /// The path is not a route this surface serves.
     #[serde(rename = "route.not_found")]
     RouteNotFound,
@@ -168,6 +195,15 @@ impl ErrorCode {
             Self::HistoryProtected => "history.protected",
             Self::HistoryState => "history.state",
             Self::Unauthorized => "auth.unauthorized",
+            Self::AuthRequired => "auth.required",
+            Self::AuthInvalid => "auth.invalid",
+            Self::AuthRateLimited => "auth.rate_limited",
+            Self::AuthEmailInvalid => "auth.email_invalid",
+            Self::AuthModeDisabled => "auth.mode_disabled",
+            Self::AuthConflict => "auth.conflict",
+            Self::MailUnavailable => "mail.unavailable",
+            Self::SessionNotFound => "session.not_found",
+            Self::TokenNotFound => "token.not_found",
             Self::RouteNotFound => "route.not_found",
             Self::Internal => "internal",
         }
@@ -190,7 +226,8 @@ impl ErrorCode {
             | Self::RunModelArtifactInvalid
             | Self::StageInvalid
             | Self::ResearchInvalid
-            | Self::SimulationMarkInvalid => 400,
+            | Self::SimulationMarkInvalid
+            | Self::AuthEmailInvalid => 400,
             Self::ProfileNotFound
             | Self::DatasetNotFound
             | Self::PackNotFound
@@ -202,6 +239,8 @@ impl ErrorCode {
             | Self::ResearchNotFound
             | Self::SimulationNotFound
             | Self::SimulationCheckAbsent
+            | Self::SessionNotFound
+            | Self::TokenNotFound
             | Self::RouteNotFound => 404,
             Self::RunConflict
             | Self::StageConflict
@@ -211,10 +250,13 @@ impl ErrorCode {
             | Self::SimulationCheckIncomplete
             | Self::SimulationLocked
             | Self::HistoryProtected
-            | Self::HistoryState => 409,
-            Self::Unauthorized => 401,
+            | Self::HistoryState
+            | Self::AuthModeDisabled
+            | Self::AuthConflict => 409,
+            Self::Unauthorized | Self::AuthRequired | Self::AuthInvalid => 401,
+            Self::AuthRateLimited => 429,
             Self::UploadTooLarge => 413,
-            Self::QueueUnavailable | Self::ServiceUnavailable => 503,
+            Self::QueueUnavailable | Self::ServiceUnavailable | Self::MailUnavailable => 503,
             Self::Internal => 500,
         }
     }
@@ -314,6 +356,15 @@ mod tests {
                 HistoryProtected,
                 HistoryState,
                 Unauthorized,
+                AuthRequired,
+                AuthInvalid,
+                AuthRateLimited,
+                AuthEmailInvalid,
+                AuthModeDisabled,
+                AuthConflict,
+                MailUnavailable,
+                SessionNotFound,
+                TokenNotFound,
                 RouteNotFound,
                 Internal,
             }

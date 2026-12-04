@@ -3,22 +3,30 @@
 //! The runner lives in `quantrule-runtime`; a list belongs to the service that
 //! owns the schema. P3 moved the `catalog` list to the data service and P5 moved
 //! the run and research lists to `quantrule-evidence-service`. The gateway keeps
-//! only its own `gateway.profiles` table. The simulation schema and its `0014`
+//! its own profile and account tables. The simulation schema and its `0014`
 //! migration belong to `quantrule-simulation-service`; this list never applies
 //! them.
 //!
-//! The Postgres list replays the released history (`0007`).
+//! The Postgres list replays the released history (`0007`) and adds email
+//! accounts (`0008`).
 
 use quantrule_runtime::migrations::Migration;
 
 /// The gateway schema's Postgres migrations, in version order.
 #[must_use]
 pub fn gateway() -> Vec<Migration> {
-    vec![Migration {
-        version: 7,
-        name: "profiles",
-        sql: include_str!("../migrations/0007_profiles.sql"),
-    }]
+    vec![
+        Migration {
+            version: 7,
+            name: "profiles",
+            sql: include_str!("../migrations/0007_profiles.sql"),
+        },
+        Migration {
+            version: 8,
+            name: "accounts",
+            sql: include_str!("../migrations/0008_accounts.sql"),
+        },
+    ]
 }
 
 #[cfg(test)]
@@ -63,7 +71,7 @@ mod tests {
             .iter()
             .map(|migration| migration.version)
             .collect();
-        assert_eq!(versions, vec![7]);
+        assert_eq!(versions, vec![7, 8]);
     }
 
     #[test]

@@ -68,15 +68,15 @@ queue     runs.backtest.g1        run.requested, run.cancelled
 queue     runs.evidence.g1        run.computed
 queue     runs.dead-letter.g1     run.dead and dead-lettered work
 queue     stages.worker.g1        stage.requested, stage.cancelled
+queue     notifications.gateway.g1  run.finalized, research.decided
 ```
-
 Every queue is a durable quorum queue. The three work queues declare
 `x-delivery-limit=3` and `x-dead-letter-exchange=quantrule.runs.dlx`; the
 dead-letter queue is quorum and has no dead-letter target, so an exhausted
 message is kept once and cannot loop. A failed handler rejects with requeue,
 which RabbitMQ 4.3 and later count as a failed delivery; the next failed delivery
 after the limit is dead-lettered with its original routing key and an `x-death`
-header. The run row remains the record of the run.
+header.
 
 The `.g1` suffix is the queue generation, read from `QR_QUEUE_GENERATION`
 (default 1). Every service in one deployment must use the same generation; a
@@ -88,8 +88,8 @@ queues to zero, stop them, then unbind or delete the empty queues before the new
 generation publishes; the service never deletes a queue. A definitions export
 records the topology but not the queued messages.
 
-The stage queue is separate so a long diagnostic stage cannot delay an evidence
-run. Each consumer owns its channel and one prefetch slot, so the run and stage
+The notification queue carries only ids and is consumed by the gateway in accounts
+mode. The stage queue is separate so a long stage cannot delay an evidence run. Each consumer owns its channel and one prefetch slot, so the run and stage
 consumers cannot hold each other's delivery; the worker starts
 `QR_BACKTEST_CONCURRENCY` run consumers. The stage consumer registers after the
 run consumer and declares RabbitMQ consumer priority `x-priority = -1`; the run

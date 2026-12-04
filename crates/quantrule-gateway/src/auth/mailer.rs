@@ -1,0 +1,439 @@
+//! The mail transport seam.
+//!
+//! A deployment chooses SMTP, a local `.eml` directory, or no mail at all. The
+//! gateway renders one plain-text message and the transport sends it. Templates
+//! are pure functions of their inputs, so a fixed clock and token factory make
+//! an email byte for byte reproducible in a test.
+
+use std::fs;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+
+use lettre::message::Mailbox;
+use lettre::transport::smtp::SmtpTransport;
+use lettre::transport::smtp::authentication::Credentials;
+use lettre::{Message, Transport};
+use quantrule_runtime::adapters::BoxFuture;
+
+use super::token::display_code;
+use crate::config::MailConfig;
+
+/// One rendered message.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MailMessage {
+    /// Recipient address.
+    pub to: String,
+    /// Subject line.
+    pub subject: String,
+    /// Plain-text body.
+    pub text: String,
+}
+
+/// Why a message was not sent.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MailError(pub String);
+
+impl std::fmt::Display for MailError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for MailError {}
+
+/// Send one rendered message.
+pub trait Mailer: Send + Sync {
+    /// Deliver the message.
+    fn send(&self, message: MailMessage) -> BoxFuture<Result<(), MailError>>;
+}
+
+/// A mailer that keeps messages in memory, for tests and local probes.
+#[derive(Debug, Clone, Default)]
+pub struct MemoryMailer {
+    messages: Arc<Mutex<Vec<MailMessage>>>,
+}
+
+impl MemoryMailer {
+    /// Every message sent so far.
+    ///
+    /// # Panics
+    ///
+    /// Panics only if the test-held lock is poisoned, which is a test failure.
+    #[must_use]
+    pub fn messages(&self) -> Vec<MailMessage> {
+        self.messages
+            .lock()
+            .map(|messages| messages.clone())
+            .unwrap_or_default()
+    }
+
+    /// Take the last message.
+    #[must_use]
+    pub fn last(&self) -> Option<MailMessage> {
+        self.messages().last().cloned()
+    }
+}
+
+impl Mailer for MemoryMailer {
+    fn send(&self, message: MailMessage) -> BoxFuture<Result<(), MailError>> {
+        let messages = Arc::clone(&self.messages);
+        Box::pin(async move {
+            messages
+                .lock()
+                .map_err(|_| MailError("the mail lock is poisoned".to_owned()))?
+                .push(message);
+            Ok(())
+        })
+    }
+}
+
+/// A mailer that writes one `.eml` file per message.
+#[derive(Debug, Clone)]
+pub struct FileMailer {
+    directory: PathBuf,
+    from: String,
+    counter: Arc<AtomicU64>,
+}
+
+impl FileMailer {
+    /// Build a file mailer.
+    #[must_use]
+    pub fn new(directory: PathBuf, from: String) -> Self {
+        Self {
+            directory,
+            from,
+            counter: Arc::new(AtomicU64::new(0)),
+        }
+    }
+}
+
+impl Mailer for FileMailer {
+    fn send(&self, message: MailMessage) -> BoxFuture<Result<(), MailError>> {
+        let directory = self.directory.clone();
+        let from = self.from.clone();
+        let counter = Arc::clone(&self.counter);
+        Box::pin(async move {
+            tokio::task::spawn_blocking(move || {
+                fs::create_dir_all(&directory)
+                    .map_err(|_| MailError("the mail directory cannot be created".to_owned()))?;
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::PermissionsExt;
+                    let _ = fs::set_permissions(
+                        &directory,
+                        fs::Permissions::from_mode(0o700),
+                    );
+                }
+                let id = counter.fetch_add(1, Ordering::Relaxed);
+                let path = directory.join(format!("mail-{id:06}.eml"));
+                let body = format!(
+                    "From: {from}\nTo: {}\nSubject: {}\nContent-Type: text/plain; charset=utf-8\n\n{}\n",
+                    message.to, message.subject, message.text
+                );
+                fs::write(&path, body)
+                    .map_err(|_| MailError("the mail file cannot be written".to_owned()))?;
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::PermissionsExt;
+                    let _ = fs::set_permissions(&path, fs::Permissions::from_mode(0o600));
+                }
+                Ok(())
+            })
+            .await
+            .map_err(|_| MailError("the mail writer stopped".to_owned()))?
+        })
+    }
+}
+
+/// A mailer that sends through an SMTP relay.
+#[derive(Debug, Clone)]
+pub struct SmtpMailer {
+    url: String,
+    from: String,
+}
+
+impl SmtpMailer {
+    /// Build an SMTP mailer from a relay URL and sender.
+    #[must_use]
+    pub fn new(url: String, from: String) -> Self {
+        Self { url, from }
+    }
+
+    fn transport(&self) -> Result<(SmtpTransport, Mailbox), MailError> {
+        let (scheme, rest) = self
+            .url
+            .split_once("://")
+            .ok_or_else(|| MailError("the SMTP URL has no scheme".to_owned()))?;
+        let authority = rest.split('/').next().unwrap_or(rest);
+        let (credentials, host_port) = match authority.rsplit_once('@') {
+            Some((user_pass, host_port)) => {
+                let (user, pass) = user_pass.split_once(':').ok_or_else(|| {
+                    MailError("the SMTP URL credentials are incomplete".to_owned())
+                })?;
+                (
+                    Some(Credentials::new(percent_decode(user), percent_decode(pass))),
+                    host_port,
+                )
+            }
+            None => (None, authority),
+        };
+        let (host, port) = match host_port.rsplit_once(':') {
+            Some((host, port)) => (
+                host,
+                port.parse::<u16>()
+                    .map_err(|_| MailError("the SMTP port is invalid".to_owned()))?,
+            ),
+            None => (host_port, if scheme == "smtps" { 465 } else { 25 }),
+        };
+        let builder = if scheme == "smtps" {
+            SmtpTransport::relay(host)
+                .map_err(|_| MailError("the SMTP relay is invalid".to_owned()))?
+        } else if scheme == "smtp" {
+            SmtpTransport::builder_dangerous(host)
+        } else {
+            return Err(MailError("the SMTP scheme is not smtp or smtps".to_owned()));
+        };
+        let mut builder = builder.port(port);
+        if let Some(credentials) = credentials {
+            builder = builder.credentials(credentials);
+        }
+        let from = self
+            .from
+            .parse::<Mailbox>()
+            .map_err(|_| MailError("the sender address is invalid".to_owned()))?;
+        Ok((builder.build(), from))
+    }
+}
+
+fn percent_decode(value: &str) -> String {
+    let bytes = value.as_bytes();
+    let mut decoded = Vec::with_capacity(bytes.len());
+    let mut index = 0;
+    while index < bytes.len() {
+        if bytes[index] == b'%'
+            && index + 2 < bytes.len()
+            && let Ok(byte) = u8::from_str_radix(&value[index + 1..index + 3], 16)
+        {
+            decoded.push(byte);
+            index += 3;
+            continue;
+        }
+        decoded.push(bytes[index]);
+        index += 1;
+    }
+    String::from_utf8_lossy(&decoded).into_owned()
+}
+
+impl Mailer for SmtpMailer {
+    fn send(&self, message: MailMessage) -> BoxFuture<Result<(), MailError>> {
+        let (transport, from) = match self.transport() {
+            Ok(pair) => pair,
+            Err(error) => return Box::pin(async move { Err(error) }),
+        };
+        Box::pin(async move {
+            let to = message
+                .to
+                .parse::<Mailbox>()
+                .map_err(|_| MailError("the recipient address is invalid".to_owned()))?;
+            let email = Message::builder()
+                .from(from)
+                .to(to)
+                .subject(message.subject)
+                .body(message.text)
+                .map_err(|_| MailError("the message cannot be built".to_owned()))?;
+            tokio::task::spawn_blocking(move || {
+                transport
+                    .send(&email)
+                    .map(|_| ())
+                    .map_err(|_| MailError("the SMTP relay refused the message".to_owned()))
+            })
+            .await
+            .map_err(|_| MailError("the SMTP sender stopped".to_owned()))?
+        })
+    }
+}
+
+/// Build the mailer a configuration names.
+#[must_use]
+pub fn from_config(config: &MailConfig) -> Option<Arc<dyn Mailer>> {
+    match config {
+        MailConfig::Disabled => None,
+        MailConfig::File { directory, from } => {
+            Some(Arc::new(FileMailer::new(directory.clone(), from.clone())))
+        }
+        MailConfig::Smtp { url, from } => {
+            Some(Arc::new(SmtpMailer::new(url.clone(), from.clone())))
+        }
+    }
+}
+
+/// Render the sign-in email.
+///
+/// The link carries the token in the fragment, so a mailbox scanner that
+/// prefetches the URL does not consume it. The code is the CLI path.
+#[must_use]
+pub fn login_message(public_url: &str, to: &str, link_token: &str, code: &str) -> MailMessage {
+    let link = format!("{public_url}/auth#token={link_token}");
+    MailMessage {
+        to: to.to_owned(),
+        subject: "Sign in to QuantRule".to_owned(),
+        text: format!(
+            "Open this link to sign in to QuantRule:\n\nLink: {link}\n\nOr enter this code in the terminal:\n\nCode: {}\n\nThis link and code expire shortly and can be used once. If you did not request this email, ignore it.\n",
+            display_code(code)
+        ),
+    }
+}
+
+/// Render a result email for one terminal run with its published metrics.
+#[must_use]
+pub struct RunEmail<'a> {
+    /// Public origin for the link.
+    pub public_url: &'a str,
+    /// Recipient.
+    pub to: &'a str,
+    /// Run id.
+    pub run_id: &'a str,
+    /// Terminal state code.
+    pub status: &'a str,
+    /// Profile id.
+    pub profile: &'a str,
+    /// Config hash, or `unavailable`.
+    pub config_hash: &'a str,
+    /// Dataset identity.
+    pub data_version: &'a str,
+    /// Canonical digest, when present.
+    pub digest: Option<&'a str>,
+    /// Published report, when available.
+    pub report: Option<&'a quantrule_api::RunReport>,
+}
+
+/// Render the result email for one terminal run.
+#[must_use]
+pub fn run_result_message(email: &RunEmail<'_>) -> MailMessage {
+    let public_url = email.public_url;
+    let to = email.to;
+    let run_id = email.run_id;
+    let status = email.status;
+    let profile = email.profile;
+    let config_id = email.config_hash;
+    let data_version = email.data_version;
+    let digest = email.digest;
+    let report = email.report;
+    let link = format!("{public_url}/#/runs/{run_id}");
+    let mut body = format!(
+        "QuantRule run {run_id} is {status}.\n\nProfile: {profile}\nConfig: {config_id}\nData: {data_version}\nDigest: {}\n\n",
+        digest.unwrap_or("unavailable")
+    );
+    if let Some(report) = report {
+        if let Some(metrics) = &report.metrics {
+            body.push_str(&format!(
+                "Portfolio:\n  initial cash: {:.2}\n  final equity: {:.2}\n  total return: {:.4}\n  net P&L: {:.2}\n  max drawdown: {:.4}\n  trades: {}\n  wins: {}\n  losses: {}\n  win rate: {}\n  profit factor: {}\n\n",
+                metrics.initial_cash,
+                metrics.final_equity,
+                metrics.total_return,
+                metrics.net_pnl,
+                metrics.max_drawdown,
+                metrics.trades,
+                metrics.wins,
+                metrics.losses,
+                metrics
+                    .win_rate
+                    .map(|value| format!("{value:.4}"))
+                    .unwrap_or_else(|| "unavailable".to_owned()),
+                metrics
+                    .profit_factor
+                    .map(|value| format!("{value:.4}"))
+                    .unwrap_or_else(|| "unavailable".to_owned()),
+            ));
+        } else if let Some(note) = &report.note {
+            body.push_str(&format!("Portfolio metrics: unavailable ({note})\n\n"));
+        }
+    }
+    body.push_str(&format!(
+        "Open the run:\n{link}\n\nThe run record remains the canonical copy; this email is a convenience copy.\n"
+    ));
+    MailMessage {
+        to: to.to_owned(),
+        subject: format!("QuantRule run {run_id} {status}"),
+        text: body,
+    }
+}
+
+/// Render a result email for one recorded research decision.
+#[must_use]
+pub fn research_message(
+    public_url: &str,
+    to: &str,
+    improvement_id: &str,
+    profile: &str,
+    decision: &str,
+) -> MailMessage {
+    let link = format!("{public_url}/#/research/{improvement_id}");
+    MailMessage {
+        to: to.to_owned(),
+        subject: format!("QuantRule research {improvement_id} {decision}"),
+        text: format!(
+            "QuantRule research decision recorded.\n\nImprovement: {improvement_id}\nProfile: {profile}\nDecision: {decision}\n\nOpen the record:\n{link}\n\nThe research record remains the canonical copy; this email is a convenience copy.\n"
+        ),
+    }
+}
+
+/// Render a result email for one terminal run.
+#[must_use]
+pub fn run_message(
+    public_url: &str,
+    to: &str,
+    run_id: &str,
+    status: &str,
+    profile: &str,
+    digest: Option<&str>,
+) -> MailMessage {
+    let link = format!("{public_url}/runs/{run_id}");
+    MailMessage {
+        to: to.to_owned(),
+        subject: format!("QuantRule run {run_id} {status}"),
+        text: format!(
+            "QuantRule run {run_id} is {status}.\n\nProfile: {profile}\nDigest: {}\n\nOpen the run:\n{link}\n\nThe run record remains the canonical copy; this email is a convenience copy.\n",
+            digest.unwrap_or("unavailable")
+        ),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_login_email_carries_stable_labels() {
+        let message = login_message(
+            "http://localhost:8081",
+            "alice@quantrule.test",
+            "qrl_example",
+            "ABCDEFGH",
+        );
+        assert!(
+            message
+                .text
+                .contains("Link: http://localhost:8081/auth#token=qrl_example")
+        );
+        assert!(message.text.contains("Code: ABCD-EFGH"));
+        assert_eq!(message.subject, "Sign in to QuantRule");
+    }
+
+    #[tokio::test]
+    async fn a_memory_mailer_records_messages() {
+        let mailer = MemoryMailer::default();
+        mailer
+            .send(login_message(
+                "http://localhost",
+                "a@b.test",
+                "t",
+                "ABCDEFGH",
+            ))
+            .await
+            .expect("send");
+        assert_eq!(mailer.messages().len(), 1);
+        assert_eq!(mailer.last().expect("last").to, "a@b.test");
+    }
+}

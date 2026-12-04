@@ -6,7 +6,8 @@ use quantrule_api::{RunState, StageName, StageStatus};
 
 use crate::evidence::{EvidenceError, artifacts};
 use crate::runs::RunStore;
-use quantrule_runtime::adapters::ObjectStore;
+use quantrule_runtime::adapters::{ObjectStore, Queue};
+use quantrule_runtime::queue::ROUTING_FINALIZED;
 
 /// The stores evidence needs.
 pub struct EvidenceServices {
@@ -14,6 +15,8 @@ pub struct EvidenceServices {
     pub runs: Arc<dyn RunStore>,
     /// The object store.
     pub objects: Arc<dyn ObjectStore>,
+    /// The control-plane queue, when a terminal event can be published.
+    pub queue: Option<Arc<dyn Queue>>,
 }
 
 /// What one evidence delivery did.
@@ -127,6 +130,7 @@ pub async fn finalize(
         .await
         .map_err(|error| EvidenceError::Store(error.to_string()))?;
     if finished.status == RunState::Succeeded {
+        publish_terminal(services, &finished).await;
         Ok(FinalizeOutcome::Succeeded)
     } else if finished.status == RunState::Running && finished.lease_term == record.lease_term {
         // The run attempt is still the same one, so the refusal came from the
@@ -162,10 +166,38 @@ async fn fail(
         .await
         .map_err(|error| EvidenceError::Store(error.to_string()))?;
     if finished.status == RunState::Failed {
+        publish_terminal(services, &finished).await;
         Ok(FinalizeOutcome::Failed)
     } else if finished.status == RunState::Running && finished.lease_term == record.lease_term {
         Err(EvidenceError::LeaderFenced)
     } else {
         Ok(FinalizeOutcome::Skipped)
+    }
+}
+
+/// Publish one terminal run event.
+///
+/// The event carries only the run id, the owning profile id, and the state
+/// code. It never carries a reading, a candle, a digest, or an artifact; the
+/// gateway resolves the owner and fetches the published content itself. A
+/// publish failure is logged and does not undo the terminal run: the email is a
+/// convenience copy, not evidence.
+async fn publish_terminal(services: &EvidenceServices, run: &crate::runs::RunRecord) {
+    let Some(queue) = services.queue.as_ref() else {
+        return;
+    };
+    let payload = serde_json::json!({
+        "run_id": run.run_id.to_string(),
+        "profile_id": run.owner,
+        "status": run.status.as_str(),
+    })
+    .to_string()
+    .into_bytes();
+    if let Err(error) = queue.publish(ROUTING_FINALIZED, payload).await {
+        tracing::warn!(
+            run_id = %run.run_id,
+            error = %error,
+            "the terminal run event was not published"
+        );
     }
 }

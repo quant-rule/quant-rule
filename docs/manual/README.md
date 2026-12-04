@@ -1,7 +1,7 @@
 # QuantRule User Manual
 
 - Date: 2026-11-23 (UTC)
-- Status: Current in v1.8.0; 16 chapters
+- Status: Current for the next release candidate; 17 chapters
 - Audience: operator, quant researcher, reviewer
 - Scope: the end-to-end use of the product through the CLI and the browser
 - Claim type: Behaviour Claim
@@ -31,6 +31,7 @@ authoritative.
 | 11 | Glossary | [11-glossary.md](11-glossary.md) | One term per concept | Current |
 | 12 | Troubleshooting | [12-troubleshooting.md](12-troubleshooting.md) | Stable error codes, causes, and the next action | Current |
 | 13 | Client access | [13-client-access.md](13-client-access.md) | Browser and CLI on Windows/Linux; macOS unsupported; local server paths | Current |
+| 17 | Accounts | [17-accounts.md](17-accounts.md) | Email sign-in, sessions, agents, result email preferences | Current |
 | 14 | Multi-host | [14-multi-host.md](14-multi-host.md) | How to place the six services on several hosts | Current |
 | 15 | HA deployment | [15-ha-deployment.md](15-ha-deployment.md) | How to render, bootstrap, and check the v3 Swarm HA profile | Current |
 | 16 | Observability | [16-observability.md](16-observability.md) | How to run Prometheus, Alertmanager, Loki, promtail, blackbox, node_exporter, and Grafana | Current |
@@ -51,7 +52,7 @@ failure. Chapters 9–12 are reference tables.
 
 A table carries the same information more clearly than prose, and
 `qr-governance check --checker manual` enforces the chapter table, the
-82 command rows, the screen and tab rows, and the six-section shape for chapters
+92 command rows, the screen and tab rows, and the six-section shape for chapters
 1–8.
 
 ## 4. Evidence labels

@@ -4,7 +4,7 @@
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 
-QuantRule is a self-hosted, single-principal research platform that never trades;
+QuantRule is a self-hosted research platform for individual users that never trades;
 HA protects research compute and evidence, not order execution.
 
 ## 1. Reference topology
@@ -107,7 +107,7 @@ and no cross-database joins.
 
 - `https://quantrule.dev` resolves to Traefik ×2 behind a VIP or cloud LB.
 - TLS 1.2+ on 443 behind a keepalived VIP; port 80 is closed; only 443 public. `qr-deploy check` reads the static/dynamic/keepalived bytes, the certificate SAN/expiry, the HSTS/nosniff/no-referrer headers, port-80 closure, and the four ingress mounts; the shell trusts the private CA through `QUANTRULE_CA_CERT`, the browser through its OS store.
-- Gateway token is the only human auth; no accounts or tenancy. Secrets are files under `/run/secrets`; the S3 client uses only the two file credentials. v3 assembles `secrets.files` into external Swarm secrets; rotation uses a new secret name and a drain ([contract](../config/2026-11-23/secret-files.md)). The gateway re-reads `QR_BEARER_TOKEN_FILE` every `QR_TOKEN_RELOAD_SECONDS` and on `SIGHUP`; an invalid edit keeps the last good token and counts the reason.
+- The gateway is the only human auth surface; accounts are email-based and profiles are user-owned. Tenancy remains out of scope. Secrets are files under `/run/secrets`; the S3 client uses only the two file credentials. v3 assembles `secrets.files` into external Swarm secrets; rotation uses a new secret name and a drain ([contract](../config/2026-11-23/secret-files.md)). The gateway re-reads `QR_BEARER_TOKEN_FILE` every `QR_TOKEN_RELOAD_SECONDS` and on `SIGHUP`; an invalid edit keeps the last good token and counts the reason.
 - Postgres, RabbitMQ and MinIO use TLS with a private CA; per-service credentials.
 - Internal HTTP stays plaintext on the encrypted overlay. Service-to-service HTTP mTLS is not offered; a compromised overlay host can impersonate a service. etcd and Patroni mTLS are separate and implemented ([TLS contract](../config/2026-11-23/internal-tls.md)).
 - Every service serves `/ready`; a drain flips it before the process stops, and `/metrics` stays internal.

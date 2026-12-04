@@ -14,6 +14,7 @@
 pub mod action;
 pub mod annotation;
 mod artifact;
+pub mod auth;
 pub mod catalog;
 pub mod client_contract_hash;
 pub mod criteria;
@@ -47,6 +48,11 @@ pub use artifact::{
     ArtifactKind, ArtifactRecord, ArtifactReference, ArtifactReferenceCount, ArtifactReferenceKind,
     ArtifactReferenceRequest, ArtifactSummary, CollectArtifactsResponse, CollectedArtifact,
     ReleaseArtifactReferenceRequest,
+};
+pub use auth::{
+    AccountView, AuthMode, AuthStatus, CreateTokenRequest, CreatedToken, LoginClient, LoginRequest,
+    LoginResponse, NotificationPreferences, Registration, SessionKind, SessionList, SessionSummary,
+    UpdateAccountRequest, UserSummary, VerifyLoginRequest, VerifyLoginResponse,
 };
 pub use catalog::{
     ConfigDetail, ConfigOrigin, ConfigSummary, CoverageReport, DatasetRecord, DatasetRecordView,

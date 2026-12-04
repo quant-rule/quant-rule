@@ -301,6 +301,8 @@ fn parse_command(rest: &[String]) -> Result<Command, ParseError> {
             let line = usage("version");
             no_arguments(args, line.as_str()).map(|()| Command::Version)
         }
+        "auth" => parse_auth(args),
+        "account" => parse_account(args),
         "operations" => {
             let line = usage("operations");
             no_arguments(args, line.as_str()).map(|()| Command::Operations)
@@ -369,6 +371,151 @@ use self::inspect::parse_inspect;
 use self::profile::parse_profile;
 use self::run::parse_run;
 use self::simulation::parse_simulation;
+fn parse_auth(args: &[String]) -> Result<Command, ParseError> {
+    let (sub, rest) = args.split_first().ok_or_else(|| {
+        ParseError::Usage(String::from(
+            "usage: auth <status|login|verify|logout|whoami|token>",
+        ))
+    })?;
+    match sub.as_str() {
+        "status" => no_arguments(
+            rest,
+            registered_usage("auth status").unwrap_or("usage: auth status"),
+        )
+        .map(|()| Command::AuthStatus),
+        "login" => single(
+            rest,
+            registered_usage("auth login").unwrap_or("usage: auth login <email>"),
+        )
+        .map(|email| Command::AuthLogin { email }),
+        "verify" => single(
+            rest,
+            registered_usage("auth verify").unwrap_or("usage: auth verify <code>"),
+        )
+        .map(|code| Command::AuthVerify { code }),
+        "logout" => no_arguments(
+            rest,
+            registered_usage("auth logout").unwrap_or("usage: auth logout"),
+        )
+        .map(|()| Command::AuthLogout),
+        "whoami" => no_arguments(
+            rest,
+            registered_usage("auth whoami").unwrap_or("usage: auth whoami"),
+        )
+        .map(|()| Command::AuthWhoami),
+        "token" => parse_auth_token(rest),
+        other => Err(ParseError::Usage(format!(
+            "unknown auth command '{other}'; use auth status, login, verify, logout, whoami, or token"
+        ))),
+    }
+}
+
+fn parse_auth_token(args: &[String]) -> Result<Command, ParseError> {
+    let (sub, rest) = args
+        .split_first()
+        .ok_or_else(|| ParseError::Usage(String::from("usage: auth token <create|list|revoke>")))?;
+    match sub.as_str() {
+        "create" => {
+            let line = registered_usage("auth token create")
+                .unwrap_or("usage: auth token create <name> [--expires-days <integer>]");
+            let options = parse_options(rest, line, &["expires-days"], &[])?;
+            options.expect_positionals(1, line)?;
+            let name = options.positional(0, "a token name", line)?.to_owned();
+            let expires_in_days = options
+                .value("expires-days")
+                .map(|value| {
+                    value.parse::<u32>().map_err(|_| {
+                        ParseError::Usage(format!("--expires-days expects an integer\n{line}"))
+                    })
+                })
+                .transpose()?;
+            if expires_in_days == Some(0) {
+                return Err(ParseError::Usage(format!(
+                    "--expires-days must be at least 1\n{line}"
+                )));
+            }
+            Ok(Command::AuthTokenCreate {
+                name,
+                expires_in_days,
+            })
+        }
+        "list" => no_arguments(
+            rest,
+            registered_usage("auth token list").unwrap_or("usage: auth token list"),
+        )
+        .map(|()| Command::AuthTokenList),
+        "revoke" => single(
+            rest,
+            registered_usage("auth token revoke")
+                .unwrap_or("usage: auth token revoke <session-id>"),
+        )
+        .map(|session_id| Command::AuthTokenRevoke { session_id }),
+        other => Err(ParseError::Usage(format!(
+            "unknown token command '{other}'; use create, list, or revoke"
+        ))),
+    }
+}
+
+fn parse_account(args: &[String]) -> Result<Command, ParseError> {
+    let (sub, rest) = args
+        .split_first()
+        .ok_or_else(|| ParseError::Usage(String::from("usage: account <show|notify>")))?;
+    match sub.as_str() {
+        "show" => no_arguments(
+            rest,
+            registered_usage("account show").unwrap_or("usage: account show"),
+        )
+        .map(|()| Command::AccountShow),
+        "notify" => {
+            let line = registered_usage("account notify").unwrap_or(
+                "usage: account notify [--run-succeeded on|off] [--run-failed on|off] [--research-decided on|off]",
+            );
+            let options = parse_options(
+                rest,
+                line,
+                &["run-succeeded", "run-failed", "research-decided"],
+                &[],
+            )?;
+            options.expect_positionals(0, line)?;
+            let run_succeeded = options
+                .value("run-succeeded")
+                .map(|value| parse_on_off(value, "run-succeeded", line))
+                .transpose()?;
+            let run_failed = options
+                .value("run-failed")
+                .map(|value| parse_on_off(value, "run-failed", line))
+                .transpose()?;
+            let research_decided = options
+                .value("research-decided")
+                .map(|value| parse_on_off(value, "research-decided", line))
+                .transpose()?;
+            if run_succeeded.is_none() && run_failed.is_none() && research_decided.is_none() {
+                return Err(ParseError::Usage(format!(
+                    "set at least one notification preference\n{line}"
+                )));
+            }
+            Ok(Command::AccountNotify {
+                run_succeeded,
+                run_failed,
+                research_decided,
+            })
+        }
+        other => Err(ParseError::Usage(format!(
+            "unknown account command '{other}'; use show or notify"
+        ))),
+    }
+}
+
+fn parse_on_off(value: &str, name: &str, usage: &str) -> Result<bool, ParseError> {
+    match value {
+        "on" | "true" => Ok(true),
+        "off" | "false" => Ok(false),
+        _ => Err(ParseError::Usage(format!(
+            "--{name} expects on or off\n{usage}"
+        ))),
+    }
+}
+
 fn parse_help(args: &[String]) -> Result<HelpTopic, ParseError> {
     let line = usage("help");
     let usage = line.as_str();

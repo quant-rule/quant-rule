@@ -95,6 +95,47 @@ pub(crate) enum Command {
     Health,
     /// Read what the gateway is and which contracts it speaks.
     Version,
+    /// Read the gateway's account mode and registration policy.
+    AuthStatus,
+    /// Request a sign-in link and code.
+    AuthLogin {
+        /// The email to send the link and code to.
+        email: String,
+    },
+    /// Complete a sign-in with the code from the email.
+    AuthVerify {
+        /// The one-time code.
+        code: String,
+    },
+    /// Sign out the stored session.
+    AuthLogout,
+    /// Read the signed-in account.
+    AuthWhoami,
+    /// Create a named agent token.
+    AuthTokenCreate {
+        /// The label shown in the account session list.
+        name: String,
+        /// Optional lifetime in days.
+        expires_in_days: Option<u32>,
+    },
+    /// List named agent tokens.
+    AuthTokenList,
+    /// Revoke one named agent token.
+    AuthTokenRevoke {
+        /// The session id from `auth token list`.
+        session_id: String,
+    },
+    /// Read the account and notification preferences.
+    AccountShow,
+    /// Update notification preferences.
+    AccountNotify {
+        /// Run-succeeded email preference.
+        run_succeeded: Option<bool>,
+        /// Run-failed email preference.
+        run_failed: Option<bool>,
+        /// Research-decision email preference.
+        research_decided: Option<bool>,
+    },
     /// Read the evidence service's retention and cleanup snapshot.
     Operations,
     /// List datasets.

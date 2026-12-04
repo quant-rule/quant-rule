@@ -21,9 +21,7 @@ The gateway is the only surface a client sees. The same routes also answer at
 | Metrics | `/metrics` is an internal listener, not a public API route |
 | Errors | One envelope, stable codes |
 
-```json
-{ "v": "quantrule.api/v1", "error": { "code": "run.not_found", "message": "…" } }
-```
+The envelope is `{"v":"quantrule.api/v1","error":{"code":"run.not_found","message":"…"}}`.
 
 ## 2. Endpoints
 
@@ -87,20 +85,10 @@ failed call is `unreachable`, never a stale healthy state.
 
 ## 3. Submission
 
-```json
-{ "data_version": "sha256:…", "config_id": "cfg_…", "model_artifact_id": "sha256:…" }
-```
-
-`model_artifact_id` is optional; omit it for a full run. It names a succeeded
-model stage in the active profile. The evidence service validates the config and
-the stage provenance, computes `run_id`, writes `queued`, publishes
-`run.requested`, and returns:
-
-```json
-{ "run_id": "sha256:…", "status": "queued", "created": true }
-```
-
-`202` means new work; `200` means the identical run already exists, and
+A submission carries `data_version`, `config_id`, and an optional
+`model_artifact_id` naming a succeeded model stage. The evidence service
+validates the config and provenance, computes `run_id`, writes `queued`,
+publishes `run.requested`, and returns `{run_id,status,created}`. `202` means new work; `200` means the identical run already exists, and
 `created` is `true` for `202` and `false` for `200`. A run is content-addressed
 and shared: each profile that submits it gets a submission row, and a duplicate
 submission republishes the message so a retry after a lost publish recovers.
@@ -112,24 +100,8 @@ A retry is never a mutation and is client-local: it does not change server idemp
 
 ## 4. Run detail
 
-```json
-{
-  "run_id": "sha256:…",
-  "status": "succeeded",
-  "owner": "operator",
-  "stages": [{ "name": "model", "state": "done", "elapsed_ms": 4210 }],
-  "model_artifact_id": "sha256:…",
-  "provenance": {
-    "data_version": "sha256:…",
-    "config_hash": "sha256:…",
-    "model_version": "1.8.0",
-    "image_digest": "sha256:…"
-  },
-  "artifacts": [{ "name": "results.json", "bytes": 18233, "sha256": "…" }],
-  "digest": "sha256:…"
-}
-```
-
+A run detail carries `run_id`, `status`, `owner`, `stages`, optional
+`model_artifact_id`, `provenance`, `artifacts`, `digest`, and `error`.
 `elapsed_ms` is control-plane metadata and never appears inside an artifact.
 
 `provenance.model_version` is the package version (`CARGO_PKG_VERSION`, currently
@@ -227,3 +199,28 @@ Rules:
 > They are never evidence, and the coupled run remains the only canonical-digest
 > producer. The implemented stage endpoints are in [stage-surface.md](stage-surface.md);
 > `GET /stages/runs/{id}/artifacts/{*name}` downloads one verified diagnostic artifact.
+
+## 9. Accounts and sessions
+
+Accounts mode replaces the shared bearer principal with an email identity. The
+public routes are `GET /auth/status`, `POST /auth/request`, and
+`POST /auth/verify`; the authenticated routes are `GET /auth/session`,
+`POST /auth/logout`, `GET /account`, `PATCH /account`, `GET/DELETE
+/auth/sessions/{id}`, and `GET/POST/DELETE /auth/tokens`. The browser completes
+the sign-in with an `HttpOnly` cookie; the CLI asks for the `cli` form and stores
+the returned bearer token itself. A link token is exchanged from the URL
+fragment so a mailbox scanner cannot consume it.
+
+| Concern | Rule |
+|---|---|
+| Profile | `X-QuantRule-Profile` is still required on every record route; in accounts mode it must name a profile owned by the session user. |
+| Anonymous routes | `/health`, `/ready`, `/version`, `/auth/status`, `/auth/request`, `/auth/verify`, and the static client. |
+| Rate limit | A sign-in email is per-address cooldown-limited; a refused request is `429 auth.rate_limited`. |
+| Enumeration | A valid format answers `202` whether or not the email is registered. |
+| Token storage | A link, code, session token, and agent token are hashed at rest; only the explicit create response shows a new agent token. |
+| Legacy claim | `QR_LEGACY_OWNER_EMAIL` claims unowned profiles at its first verified login. |
+
+New error codes: `auth.required`, `auth.invalid`, `auth.rate_limited`,
+`auth.email_invalid`, `auth.mode_disabled`, `auth.conflict`,
+`mail.unavailable`, `session.not_found`, and `token.not_found`. The legacy
+`auth.unauthorized` remains the token-mode gate.

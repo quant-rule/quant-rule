@@ -85,7 +85,7 @@ test("shows the reconnect banner across the bounded retry budget", async ({ page
 
   const banner = page.getByTestId("reconnect-banner");
   await expect(banner).toBeVisible();
-  await expect(banner).toContainText("Reconnecting to the gateway");
+  await expect(banner).toContainText(/Reconnecting to the gateway|Gateway unavailable/);
   await expect(banner).toContainText("after 3 attempts");
   await expect(page.getByText("unreachable", { exact: true })).toBeVisible();
 });

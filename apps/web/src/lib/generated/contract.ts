@@ -83,7 +83,17 @@ export type CommandId =
   | "operations"
   | "simulation.series"
   | "simulation.unmark"
-  | "simulation.check.show";
+  | "simulation.check.show"
+  | "auth.status"
+  | "auth.login"
+  | "auth.verify"
+  | "auth.logout"
+  | "auth.whoami"
+  | "auth.token.create"
+  | "auth.token.list"
+  | "auth.token.revoke"
+  | "account.show"
+  | "account.notify";
 
 export interface OptionSpec {
   readonly name: string;
@@ -3301,9 +3311,342 @@ export const COMMANDS: readonly CommandSpec[] = [
     errors: ["simulation.not_found", "simulation.check_absent", "service.unavailable"],
     browser: { section: "simulation", component: "SimulationCheckPanel.svelte", control: "Stored check display", test_id: "sim-check-stored" },
   },
+  {
+    id: "auth.status",
+    name: "auth status",
+    usage: "auth status",
+    summary: "Read the gateway's account mode, registration policy, and mail readiness.",
+    output: "mode, registration, and whether mail is configured",
+    notes: ["The route is public so a client can choose the sign-in screen before it has a session.", "A gateway in open or token mode reports that mode and does not create accounts."],
+    family: "Account",
+    options: [],
+    positionals: [],
+    ops: [
+            {
+        id: "status",
+        method: "GET",
+        path: "/auth/status",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "AuthStatus",
+    view: "AuthStatus",
+    actions: [],
+    errors: ["service.unavailable", "internal"],
+    browser: { section: "account", component: "AccountPanel.svelte", control: "Account mode and registration", test_id: "auth-status" },
+  },
+  {
+    id: "auth.login",
+    name: "auth login",
+    usage: "auth login <email>",
+    summary: "Request a one-time sign-in link and code by email.",
+    output: "requested, then the email to check",
+    notes: ["The response is 202 for a valid address whether or not an account exists.", "The link token and short code are single-use and expire.", "The shell never prints the session token returned by auth verify."],
+    family: "Account",
+    options: [],
+    positionals: [
+            { name: "email", type: "text", required: true, values: [], lookup: null },
+    ],
+    ops: [
+            {
+        id: "request",
+        method: "POST",
+        path: "/auth/request",
+        query: [],
+        body: [
+      { name: "email", source: "positional:email" },
+    ],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "LoginResponse",
+    view: "LoginResponse",
+    actions: [],
+    errors: ["auth.email_invalid", "auth.rate_limited", "auth.mode_disabled", "mail.unavailable", "service.unavailable"],
+    browser: { section: "account", component: "LoginPanel.svelte", control: "Email sign-in form", test_id: "auth-login" },
+  },
+  {
+    id: "auth.verify",
+    name: "auth verify",
+    usage: "auth verify <code>",
+    summary: "Complete a sign-in with the one-time code from the email.",
+    output: "the signed-in user, owned profiles, and default profile",
+    notes: ["The browser link carries the token in the URL fragment and exchanges it in the client.", "The CLI stores the returned session token under QUANTRULE_HOME at mode 600 and never prints it."],
+    family: "Account",
+    options: [],
+    positionals: [
+            { name: "code", type: "text", required: true, values: [], lookup: null },
+    ],
+    ops: [
+            {
+        id: "verify",
+        method: "POST",
+        path: "/auth/verify",
+        query: [],
+        body: [
+      { name: "code", source: "positional:code" },
+    ],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "VerifyLoginResponse",
+    view: "VerifyLoginResponse",
+    actions: [],
+    errors: ["auth.invalid", "auth.mode_disabled", "service.unavailable"],
+    browser: { section: "account", component: "LoginPanel.svelte", control: "Code verification form", test_id: "auth-verify" },
+  },
+  {
+    id: "auth.logout",
+    name: "auth logout",
+    usage: "auth logout",
+    summary: "Revoke the current session and remove the local session file.",
+    output: "signed out",
+    notes: ["A session that the gateway already refuses is still removed locally."],
+    family: "Account",
+    options: [],
+    positionals: [],
+    ops: [
+            {
+        id: "logout",
+        method: "POST",
+        path: "/auth/logout",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "SignedOut",
+    view: "SignedOut",
+    actions: [],
+    errors: ["auth.required", "auth.mode_disabled", "service.unavailable"],
+    browser: { section: "account", component: "AccountPanel.svelte", control: "Sign out", test_id: "auth-logout" },
+  },
+  {
+    id: "auth.whoami",
+    name: "auth whoami",
+    usage: "auth whoami",
+    summary: "Read the signed-in user and their owned profiles.",
+    output: "email, user id, active profile, and one line per profile",
+    notes: ["The command is read-only; it never changes the stored profile."],
+    family: "Account",
+    options: [],
+    positionals: [],
+    ops: [
+            {
+        id: "session",
+        method: "GET",
+        path: "/auth/session",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "VerifyLoginResponse",
+    view: "VerifyLoginResponse",
+    actions: [],
+    errors: ["auth.required", "auth.mode_disabled", "service.unavailable"],
+    browser: { section: "account", component: "AccountPanel.svelte", control: "Signed-in account", test_id: "auth-whoami" },
+  },
+  {
+    id: "auth.token.create",
+    name: "auth token create",
+    usage: "auth token create <name> [--expires-days <integer>]",
+    summary: "Create a named agent token that does not require email.",
+    output: "the one-time token, session id, label, and expiry",
+    notes: ["The raw token is shown once; only its SHA-256 is stored.", "--expires-days is capped by the gateway's QR_AGENT_TOKEN_TTL_DAYS."],
+    family: "Account",
+    options: [
+            { name: "expires-days", kind: "value", type: "integer", required: false, default: null, values: [], min: 1, max: 365, lookup: null },
+    ],
+    positionals: [
+            { name: "name", type: "text", required: true, values: [], lookup: null },
+    ],
+    ops: [
+            {
+        id: "create",
+        method: "POST",
+        path: "/auth/tokens",
+        query: [],
+        body: [
+      { name: "name", source: "positional:name" },
+      { name: "expires_in_days", source: "option:expires-days" },
+    ],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "CreatedToken",
+    view: "CreatedToken",
+    actions: [],
+    errors: ["auth.required", "auth.invalid", "auth.mode_disabled", "service.unavailable"],
+    browser: { section: "account", component: "AccountPanel.svelte", control: "Create agent token form", test_id: "auth-token-create" },
+  },
+  {
+    id: "auth.token.list",
+    name: "auth token list",
+    usage: "auth token list",
+    summary: "List named agent tokens without their secrets.",
+    output: "one line per token: session id, label, expiry, status",
+    notes: ["Only api-kind sessions are listed; browser and CLI sessions are on account show."],
+    family: "Account",
+    options: [],
+    positionals: [],
+    ops: [
+            {
+        id: "list",
+        method: "GET",
+        path: "/auth/tokens",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "SessionList",
+    view: "SessionList",
+    actions: [],
+    errors: ["auth.required", "auth.mode_disabled", "service.unavailable"],
+    browser: { section: "account", component: "AccountPanel.svelte", control: "Agent token list", test_id: "auth-token-list" },
+  },
+  {
+    id: "auth.token.revoke",
+    name: "auth token revoke",
+    usage: "auth token revoke <session-id>",
+    summary: "Revoke one named agent token.",
+    output: "the revoked session id",
+    notes: ["A token owned by another user or not of kind api is refused."],
+    family: "Account",
+    options: [],
+    positionals: [
+            { name: "session_id", type: "text", required: true, values: [], lookup: null },
+    ],
+    ops: [
+            {
+        id: "revoke",
+        method: "DELETE",
+        path: "/auth/tokens/{session_id}",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "Revoked",
+    view: "Revoked",
+    actions: [],
+    errors: ["auth.required", "auth.mode_disabled", "token.not_found", "service.unavailable"],
+    browser: { section: "account", component: "AccountPanel.svelte", control: "Revoke agent token", test_id: "auth-token-revoke" },
+  },
+  {
+    id: "account.show",
+    name: "account show",
+    usage: "account show",
+    summary: "Read the signed-in account and notification preferences.",
+    output: "email, user id, profiles, and the three notification preferences",
+    notes: ["Preferences are per user, not per profile."],
+    family: "Account",
+    options: [],
+    positionals: [],
+    ops: [
+            {
+        id: "show",
+        method: "GET",
+        path: "/account",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "AccountView",
+    view: "AccountView",
+    actions: [],
+    errors: ["auth.required", "auth.mode_disabled", "service.unavailable"],
+    browser: { section: "account", component: "AccountPanel.svelte", control: "Account detail", test_id: "account-show" },
+  },
+  {
+    id: "account.notify",
+    name: "account notify",
+    usage: "account notify [--run-succeeded on|off] [--run-failed on|off] [--research-decided on|off]",
+    summary: "Opt in or out of result emails.",
+    output: "the updated notification preferences",
+    notes: ["The email is a convenience copy; the run or research record remains canonical.", "At least one preference must be set."],
+    family: "Account",
+    options: [
+            { name: "run-succeeded", kind: "value", type: "enum", required: false, default: null, values: ["on", "off"], min: null, max: null, lookup: null },
+            { name: "run-failed", kind: "value", type: "enum", required: false, default: null, values: ["on", "off"], min: null, max: null, lookup: null },
+            { name: "research-decided", kind: "value", type: "enum", required: false, default: null, values: ["on", "off"], min: null, max: null, lookup: null },
+    ],
+    positionals: [],
+    ops: [
+            {
+        id: "update",
+        method: "PATCH",
+        path: "/account",
+        query: [],
+        body: [
+      { name: "run_succeeded", source: "option:run-succeeded" },
+      { name: "run_failed", source: "option:run-failed" },
+      { name: "research_decided", source: "option:research-decided" },
+    ],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "AccountView",
+    view: "AccountView",
+    actions: [],
+    errors: ["auth.required", "auth.mode_disabled", "service.unavailable"],
+    browser: { section: "account", component: "AccountPanel.svelte", control: "Result email preferences", test_id: "account-notify" },
+  },
 ];
 
 export const VIEWS: Readonly<Record<string, ViewSpec>> = {
+  "AccountView": {
+    name: "AccountView",
+    fields: [
+      { name: "user", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "UserSummary" },
+      { name: "preferences", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "NotificationPreferences" },
+      { name: "profiles", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ProfileSummary", view: null },
+    ],
+  },
   "ActiveProfile": {
     name: "ActiveProfile",
     fields: [
@@ -3342,6 +3685,14 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "bytes", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "sha256", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "path", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "AuthStatus": {
+    name: "AuthStatus",
+    fields: [
+      { name: "mode", type: "enum", nullable: false, values: ["open", "token", "accounts"], format: null, direction: null, item_view: null, view: null },
+      { name: "registration", type: "enum", nullable: false, values: ["open", "closed"], format: null, direction: null, item_view: null, view: null },
+      { name: "mail_configured", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "BaselineRecord": {
@@ -3467,6 +3818,13 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "partitions", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "PartitionCoverage", view: null },
       { name: "holdout_covered", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "excluded_2023", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "CreatedToken": {
+    name: "CreatedToken",
+    fields: [
+      { name: "token", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "session", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "SessionSummary" },
     ],
   },
   "CriteriaResult": {
@@ -3660,6 +4018,12 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "available_bar_index", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
+  "LoginResponse": {
+    name: "LoginResponse",
+    fields: [
+      { name: "requested", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
   "Mark": {
     name: "Mark",
     fields: [
@@ -3686,6 +4050,14 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "year", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "month", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "return_fraction", type: "number", nullable: true, values: [], format: "percent", direction: "higher", item_view: null, view: null },
+    ],
+  },
+  "NotificationPreferences": {
+    name: "NotificationPreferences",
+    fields: [
+      { name: "run_succeeded", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "run_failed", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "research_decided", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "OperationsReport": {
@@ -3942,6 +4314,12 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "checks", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ResearchCheck", view: null },
     ],
   },
+  "Revoked": {
+    name: "Revoked",
+    fields: [
+      { name: "revoked", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
   "RunAnnotation": {
     name: "RunAnnotation",
     fields: [
@@ -4147,6 +4525,24 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "detail", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
+  "SessionList": {
+    name: "SessionList",
+    fields: [
+      { name: "sessions", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "SessionSummary", view: null },
+    ],
+  },
+  "SessionSummary": {
+    name: "SessionSummary",
+    fields: [
+      { name: "session_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "kind", type: "enum", nullable: false, values: ["browser", "cli", "api"], format: null, direction: null, item_view: null, view: null },
+      { name: "label", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "created_at", type: "string", nullable: false, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
+      { name: "last_used_at", type: "string", nullable: true, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
+      { name: "expires_at", type: "string", nullable: false, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
+      { name: "revoked_at", type: "string", nullable: true, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
+    ],
+  },
   "SignalFetchResult": {
     name: "SignalFetchResult",
     fields: [
@@ -4162,6 +4558,12 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "schema", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "artifact", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "ArtifactRecord" },
       { name: "created", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "SignedOut": {
+    name: "SignedOut",
+    fields: [
+      { name: "signed_out", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "SimulationCheck": {
@@ -4467,6 +4869,23 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "timeframes", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "TimeframeBars", view: null },
     ],
   },
+  "UserSummary": {
+    name: "UserSummary",
+    fields: [
+      { name: "user_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "email", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "email_verified_at", type: "string", nullable: true, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
+    ],
+  },
+  "VerifyLoginResponse": {
+    name: "VerifyLoginResponse",
+    fields: [
+      { name: "user", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "UserSummary" },
+      { name: "profiles", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ProfileSummary", view: null },
+      { name: "default_profile", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "session_token", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
   "VersionInfo": {
     name: "VersionInfo",
     fields: [
@@ -4525,6 +4944,15 @@ export const ERRORS: Readonly<Record<string, ErrorSpec>> = {
   "history.state": { code: "history.state", status: 409, message: "the history transition is not allowed in the current state", hint: "refresh the record and use the state-appropriate action" },
   "auth.unauthorized": { code: "auth.unauthorized", status: 401, message: "the bearer token is absent or does not match", hint: "send a valid token with --token or QUANTRULE_TOKEN" },
   "internal": { code: "internal", status: 500, message: "an unclassified internal failure occurred", hint: "retry, then check the service logs" },
+  "auth.required": { code: "auth.required", status: 401, message: "a sign-in session is required", hint: "run auth login and auth verify, or sign in in the browser" },
+  "auth.invalid": { code: "auth.invalid", status: 401, message: "the sign-in link or code is invalid, expired, or already used", hint: "request a new sign-in email" },
+  "auth.rate_limited": { code: "auth.rate_limited", status: 429, message: "a sign-in email was sent too recently", hint: "wait before requesting another email" },
+  "auth.email_invalid": { code: "auth.email_invalid", status: 400, message: "the email address is not valid", hint: "enter one address with one @ and a dotted domain" },
+  "auth.mode_disabled": { code: "auth.mode_disabled", status: 409, message: "this gateway is not in accounts mode", hint: "use the deployment's configured authentication mode" },
+  "auth.conflict": { code: "auth.conflict", status: 409, message: "the profile id is already owned by another user", hint: "choose a different profile id" },
+  "mail.unavailable": { code: "mail.unavailable", status: 503, message: "the mail transport did not accept the message", hint: "check the SMTP configuration and mail health" },
+  "session.not_found": { code: "session.not_found", status: 404, message: "the session is unknown to this user", hint: "refresh the account screen" },
+  "token.not_found": { code: "token.not_found", status: 404, message: "the agent token is unknown to this user", hint: "refresh the token list" },
 };
 
 export const ACTIONS: readonly string[] = ["cancel", "archive", "erase", "fetch", "delete", "submit", "decide", "validate", "freeze", "retire", "mark", "unmark", "oracle", "check", "compare"];
@@ -4565,7 +4993,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:58e4405ca29d6434b03393cf662ff7feab5d7ce4886be0c7668ddcb6cfec1304";
+export const CONTRACT_HASH = "sha256:e9e44f374730054b9995dcac92cbd09ef3de31645a075787083b2326e9dd72fa";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

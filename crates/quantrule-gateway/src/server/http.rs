@@ -6,8 +6,10 @@
 
 use axum::http::{HeaderMap, header};
 use axum::response::Response;
-use quantrule_api::{ErrorCode, PROFILE_HEADER, ProfileId};
+use quantrule_api::{AuthMode, ErrorCode, PROFILE_HEADER, ProfileId};
 use quantrule_runtime::client::ClientError;
+
+use crate::auth::CurrentUser;
 pub(crate) use quantrule_runtime::http::{ApiFailure, failure};
 use quantrule_runtime::request_id::{
     REQUEST_ID_HEADER, TRACEPARENT_HEADER, is_valid_request_id, parse_traceparent,
@@ -33,12 +35,20 @@ pub(crate) fn service_failure(error: ClientError) -> ApiFailure {
     }
 }
 
-/// Read the profile header and confirm the profile exists. Every record is
-/// scoped, so a request without one is refused rather than defaulted.
+/// Read the profile header and confirm the profile exists and, in accounts
+/// mode, belongs to the signed-in user. Every record is scoped, so a request
+/// without one is refused rather than defaulted.
 pub(crate) async fn request_profile(
     state: &AppState,
     headers: &HeaderMap,
+    user: Option<&CurrentUser>,
 ) -> Result<ProfileId, ApiFailure> {
+    if state.auth_mode == AuthMode::Accounts && user.is_none() {
+        return Err(failure(
+            ErrorCode::AuthRequired,
+            "sign in is required before selecting a profile",
+        ));
+    }
     let Some(value) = headers.get(PROFILE_HEADER) else {
         return Err(failure(
             ErrorCode::ProfileNotFound,
@@ -54,7 +64,15 @@ pub(crate) async fn request_profile(
         .profiles
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no profile store is configured"))?;
-    match store.get(profile.clone()).await {
+    let found = match user {
+        Some(current) => {
+            store
+                .get_owned(profile.clone(), &current.user.user_id)
+                .await
+        }
+        None => store.get(profile.clone()).await,
+    };
+    match found {
         Ok(Some(_)) => Ok(profile),
         Ok(None) => Err(failure(
             ErrorCode::ProfileNotFound,
@@ -62,6 +80,12 @@ pub(crate) async fn request_profile(
         )),
         Err(error) => Err(failure(ErrorCode::Internal, error.to_string())),
     }
+}
+
+/// The signed-in principal, when the request carries one.
+#[must_use]
+pub(crate) fn request_user(request: &axum::extract::Request) -> Option<CurrentUser> {
+    request.extensions().get::<CurrentUser>().cloned()
 }
 
 /// The request headers the gateway forwards. Everything else, including a

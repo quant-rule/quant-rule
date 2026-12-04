@@ -1,0 +1,641 @@
+//! Account HTTP routes.
+//!
+//! Every handler owns one use case. The link token and the short code are two
+//! views of one login row; the browser receives a cookie and the CLI receives a
+//! bearer token. Neither is ever stored in plaintext.
+
+use std::sync::Arc;
+
+use axum::Extension;
+use axum::extract::rejection::JsonRejection;
+use axum::extract::{Json, Path, State};
+use axum::http::{HeaderValue, StatusCode, header};
+use axum::response::{IntoResponse, Response};
+use quantrule_api::{
+    AccountView, AuthStatus, CreateTokenRequest, CreatedToken, ErrorCode, LoginClient,
+    LoginRequest, LoginResponse, NotificationPreferences, ProfileId, Registration, SessionKind,
+    SessionList, SessionSummary, UpdateAccountRequest, UserSummary, VerifyLoginRequest,
+    VerifyLoginResponse,
+};
+
+use super::mailer::login_message;
+use super::model::{LoginRecord, SessionRecord, UserRecord};
+use super::token::{hash_secret, normalize_code};
+use super::{CurrentUser, SESSION_COOKIE, email_local_part, now_seconds, shifted};
+use crate::config::{is_legacy_owner, normalize_email};
+use crate::profile::ProfileRecord;
+use crate::profile::routes::summary;
+use crate::server::{ApiFailure, AppState, failure};
+use quantrule_runtime::clock::rfc3339;
+
+/// The public auth mode.
+pub async fn auth_status(State(state): State<Arc<AppState>>) -> Json<AuthStatus> {
+    let (registration, mail_configured) = state
+        .auth
+        .as_ref()
+        .map(|auth| (auth.config.registration, auth.mailer.is_some()))
+        .unwrap_or((Registration::Open, false));
+    Json(AuthStatus {
+        mode: state.auth_mode,
+        registration,
+        mail_configured,
+    })
+}
+
+/// Request a sign-in link and code.
+pub async fn request_login(
+    State(state): State<Arc<AppState>>,
+    payload: Result<Json<LoginRequest>, JsonRejection>,
+) -> Result<(StatusCode, Json<LoginResponse>), ApiFailure> {
+    let Some(auth) = state.auth.as_ref() else {
+        return Err(failure(
+            ErrorCode::AuthModeDisabled,
+            "this gateway is not in accounts mode",
+        ));
+    };
+    let Json(request) = payload.map_err(|_| {
+        failure(
+            ErrorCode::AuthEmailInvalid,
+            "the body is not a login request",
+        )
+    })?;
+    let email = normalize_email(&request.email)
+        .map_err(|error| failure(ErrorCode::AuthEmailInvalid, error.to_string()))?;
+    let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
+    let since = shifted(now, -(auth.config.login_cooldown.as_secs() as i64));
+    let recent = auth
+        .store
+        .count_requests_since(&email.0, &since)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if recent > 0 {
+        return Err(failure(
+            ErrorCode::AuthRateLimited,
+            "a sign-in email was sent recently; wait before requesting another",
+        ));
+    }
+    let existing = auth
+        .store
+        .find_user_by_email(&email.0)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let allowed = existing.as_ref().is_some_and(UserRecord::is_active)
+        || (existing.is_none() && auth.config.registration == Registration::Open);
+    // Record the request before sending so a retry cannot multiply emails.
+    auth.store
+        .record_request(&email.0, &rfc3339(now))
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if !allowed {
+        // The response is deliberately indistinguishable from a delivered one.
+        return Ok((
+            StatusCode::ACCEPTED,
+            Json(LoginResponse { requested: true }),
+        ));
+    }
+    let user = match existing {
+        Some(user) => user,
+        None => {
+            let user = UserRecord {
+                user_id: auth.tokens.id(),
+                email: email.0.clone(),
+                status: "active".to_owned(),
+                created_at: rfc3339(now),
+                email_verified_at: None,
+            };
+            auth.store
+                .create_user(user.clone())
+                .await
+                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+            user
+        }
+    };
+    let link_token = auth.tokens.login_token();
+    let code = auth.tokens.code();
+    let login = LoginRecord {
+        login_id: auth.tokens.id(),
+        email: email.0.clone(),
+        user_id: Some(user.user_id.clone()),
+        link_hash: hash_secret(&link_token),
+        code_hash: hash_secret(&normalize_code(&code)),
+        purpose: "login".to_owned(),
+        created_at: rfc3339(now),
+        expires_at: shifted(now, auth.config.login_ttl.as_secs() as i64),
+        consumed_at: None,
+        attempts: 0,
+    };
+    auth.store
+        .create_login(login)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let Some(mailer) = auth.mailer.as_ref() else {
+        return Err(failure(
+            ErrorCode::MailUnavailable,
+            "the mail transport is not configured",
+        ));
+    };
+    let public_url = auth.config.public_url.as_deref().unwrap_or_default();
+    mailer
+        .send(login_message(public_url, &email.0, &link_token, &code))
+        .await
+        .map_err(|_| {
+            failure(
+                ErrorCode::MailUnavailable,
+                "the mail transport could not send the sign-in message",
+            )
+        })?;
+    Ok((
+        StatusCode::ACCEPTED,
+        Json(LoginResponse { requested: true }),
+    ))
+}
+
+/// Complete a sign-in.
+pub async fn verify_login(
+    State(state): State<Arc<AppState>>,
+    payload: Result<Json<VerifyLoginRequest>, JsonRejection>,
+) -> Result<Response, ApiFailure> {
+    let Some(auth) = state.auth.as_ref() else {
+        return Err(failure(
+            ErrorCode::AuthModeDisabled,
+            "this gateway is not in accounts mode",
+        ));
+    };
+    let Json(request) = payload.map_err(|_| {
+        failure(
+            ErrorCode::AuthInvalid,
+            "the body is not a verification request",
+        )
+    })?;
+    let link_hash = request.token.as_deref().map(hash_secret);
+    let code_hash = request
+        .code
+        .as_deref()
+        .map(normalize_code)
+        .filter(|code| !code.is_empty())
+        .map(|code| hash_secret(&code));
+    if link_hash.is_none() && code_hash.is_none() {
+        return Err(failure(
+            ErrorCode::AuthInvalid,
+            "provide the link token or the code",
+        ));
+    }
+    let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
+    let now_text = rfc3339(now);
+    let grant = auth
+        .store
+        .consume_login(link_hash.as_deref(), code_hash.as_deref(), &now_text)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+        .ok_or_else(|| {
+            failure(
+                ErrorCode::AuthInvalid,
+                "the link or code is invalid, expired, or already used",
+            )
+        })?;
+    let user_id = grant.user_id.ok_or_else(|| {
+        failure(
+            ErrorCode::AuthInvalid,
+            "the sign-in request has no user; request a new link",
+        )
+    })?;
+    let mut user = auth
+        .store
+        .find_user_by_id(&user_id)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+        .ok_or_else(|| failure(ErrorCode::AuthInvalid, "the user no longer exists"))?;
+    if !user.is_active() {
+        return Err(failure(ErrorCode::AuthInvalid, "the account is disabled"));
+    }
+    auth.store
+        .verify_user(&user.user_id, &now_text)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if user.email_verified_at.is_none() {
+        user.email_verified_at = Some(now_text.clone());
+    }
+    if let Some(profile_store) = state.profiles.as_ref()
+        && is_legacy_owner(auth.config.legacy_owner_email.as_deref(), &user.email)
+    {
+        profile_store
+            .claim_unowned(&user.user_id)
+            .await
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    }
+    let profiles = profiles_for_user(&state, &user).await?;
+    let default_profile = profiles
+        .first()
+        .map(|profile| profile.profile_id.clone())
+        .unwrap_or_default();
+    let kind = match request.client {
+        LoginClient::Browser => SessionKind::Browser,
+        LoginClient::Cli => SessionKind::Cli,
+    };
+    let raw_token = auth.tokens.session_token(false);
+    let session = SessionRecord {
+        session_id: auth.tokens.id(),
+        user_id: user.user_id.clone(),
+        token_hash: hash_secret(&raw_token),
+        kind,
+        label: None,
+        created_at: now_text,
+        last_used_at: None,
+        expires_at: shifted(now, auth.config.session_ttl.as_secs() as i64),
+        revoked_at: None,
+    };
+    auth.store
+        .create_session(session)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let body = VerifyLoginResponse {
+        user: user_summary(&user),
+        profiles,
+        default_profile,
+        session_token: (kind == SessionKind::Cli).then_some(raw_token.clone()),
+    };
+    let mut response = Json(body).into_response();
+    if kind == SessionKind::Browser {
+        response
+            .headers_mut()
+            .insert(header::SET_COOKIE, cookie_value(&state, &raw_token));
+    }
+    Ok(response)
+}
+
+/// Read the signed-in session.
+pub async fn current_session(
+    State(state): State<Arc<AppState>>,
+    user: Option<Extension<CurrentUser>>,
+) -> Result<Json<VerifyLoginResponse>, ApiFailure> {
+    let current = require_user(&state, user)?;
+    let profiles = profiles_for_user(&state, &current.user).await?;
+    let default_profile = profiles
+        .first()
+        .map(|profile| profile.profile_id.clone())
+        .unwrap_or_default();
+    Ok(Json(VerifyLoginResponse {
+        user: user_summary(&current.user),
+        profiles,
+        default_profile,
+        session_token: None,
+    }))
+}
+
+/// Sign out the current session.
+pub async fn logout(
+    State(state): State<Arc<AppState>>,
+    user: Option<Extension<CurrentUser>>,
+) -> Result<Response, ApiFailure> {
+    let Some(auth) = state.auth.as_ref() else {
+        return Err(failure(
+            ErrorCode::AuthModeDisabled,
+            "this gateway is not in accounts mode",
+        ));
+    };
+    let current = require_user(&state, user)?;
+    let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
+    auth.store
+        .revoke_session(
+            &current.session.session_id,
+            &current.user.user_id,
+            &rfc3339(now),
+        )
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let mut response = StatusCode::NO_CONTENT.into_response();
+    response.headers_mut().insert(
+        header::SET_COOKIE,
+        HeaderValue::from_static("qr_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"),
+    );
+    Ok(response)
+}
+
+/// Read the signed-in account.
+pub async fn account(
+    State(state): State<Arc<AppState>>,
+    user: Option<Extension<CurrentUser>>,
+) -> Result<Json<AccountView>, ApiFailure> {
+    let current = require_user(&state, user)?;
+    let auth = state
+        .auth
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::AuthModeDisabled, "accounts are disabled"))?;
+    let preferences = auth
+        .store
+        .preferences(&current.user.user_id)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let profiles = profiles_for_user(&state, &current.user).await?;
+    Ok(Json(AccountView {
+        user: user_summary(&current.user),
+        preferences,
+        profiles,
+    }))
+}
+
+/// Update notification preferences.
+pub async fn update_account(
+    State(state): State<Arc<AppState>>,
+    user: Option<Extension<CurrentUser>>,
+    payload: Result<Json<UpdateAccountRequest>, JsonRejection>,
+) -> Result<Json<AccountView>, ApiFailure> {
+    let current = require_user(&state, user)?;
+    let auth = state
+        .auth
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::AuthModeDisabled, "accounts are disabled"))?;
+    let Json(request) = payload.map_err(|_| {
+        failure(
+            ErrorCode::ProfileInvalid,
+            "the body is not an account update",
+        )
+    })?;
+    let mut preferences = auth
+        .store
+        .preferences(&current.user.user_id)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if let Some(value) = request.run_succeeded {
+        preferences.run_succeeded = value;
+    }
+    if let Some(value) = request.run_failed {
+        preferences.run_failed = value;
+    }
+    if let Some(value) = request.research_decided {
+        preferences.research_decided = value;
+    }
+    let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
+    auth.store
+        .set_preferences(&current.user.user_id, preferences, &rfc3339(now))
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let profiles = profiles_for_user(&state, &current.user).await?;
+    Ok(Json(AccountView {
+        user: user_summary(&current.user),
+        preferences,
+        profiles,
+    }))
+}
+
+/// List sessions and agent tokens.
+pub async fn list_sessions(
+    State(state): State<Arc<AppState>>,
+    user: Option<Extension<CurrentUser>>,
+) -> Result<Json<SessionList>, ApiFailure> {
+    let current = require_user(&state, user)?;
+    let auth = state
+        .auth
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::AuthModeDisabled, "accounts are disabled"))?;
+    let sessions = auth
+        .store
+        .list_sessions(&current.user.user_id)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    Ok(Json(SessionList {
+        sessions: sessions.iter().map(session_summary).collect(),
+    }))
+}
+
+/// Revoke one session or agent token.
+pub async fn revoke_session(
+    State(state): State<Arc<AppState>>,
+    user: Option<Extension<CurrentUser>>,
+    Path(session_id): Path<String>,
+) -> Result<StatusCode, ApiFailure> {
+    let current = require_user(&state, user)?;
+    let auth = state
+        .auth
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::AuthModeDisabled, "accounts are disabled"))?;
+    let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
+    let revoked = auth
+        .store
+        .revoke_session(&session_id, &current.user.user_id, &rfc3339(now))
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if revoked {
+        Ok(StatusCode::NO_CONTENT)
+    } else {
+        Err(failure(
+            ErrorCode::SessionNotFound,
+            "the session is unknown",
+        ))
+    }
+}
+
+/// Create a named agent token.
+pub async fn create_token(
+    State(state): State<Arc<AppState>>,
+    user: Option<Extension<CurrentUser>>,
+    payload: Result<Json<CreateTokenRequest>, JsonRejection>,
+) -> Result<(StatusCode, Json<CreatedToken>), ApiFailure> {
+    let current = require_user(&state, user)?;
+    let auth = state
+        .auth
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::AuthModeDisabled, "accounts are disabled"))?;
+    let Json(request) =
+        payload.map_err(|_| failure(ErrorCode::AuthInvalid, "the body is not a token request"))?;
+    let name = request.name.trim();
+    if name.is_empty() || name.len() > 64 {
+        return Err(failure(
+            ErrorCode::AuthInvalid,
+            "an agent token needs a name of 1 to 64 characters",
+        ));
+    }
+    let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
+    let days = request
+        .expires_in_days
+        .unwrap_or(auth.config.agent_token_ttl_days)
+        .clamp(1, auth.config.agent_token_ttl_days);
+    let raw = auth.tokens.session_token(true);
+    let session = SessionRecord {
+        session_id: auth.tokens.id(),
+        user_id: current.user.user_id.clone(),
+        token_hash: hash_secret(&raw),
+        kind: SessionKind::Api,
+        label: Some(name.to_owned()),
+        created_at: rfc3339(now),
+        last_used_at: None,
+        expires_at: shifted(now, i64::from(days) * 86_400),
+        revoked_at: None,
+    };
+    auth.store
+        .create_session(session.clone())
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    Ok((
+        StatusCode::CREATED,
+        Json(CreatedToken {
+            token: raw,
+            session: session_summary(&session),
+        }),
+    ))
+}
+
+/// List named agent tokens.
+pub async fn list_tokens(
+    State(state): State<Arc<AppState>>,
+    user: Option<Extension<CurrentUser>>,
+) -> Result<Json<SessionList>, ApiFailure> {
+    let current = require_user(&state, user)?;
+    let auth = state
+        .auth
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::AuthModeDisabled, "accounts are disabled"))?;
+    let sessions = auth
+        .store
+        .list_sessions(&current.user.user_id)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    Ok(Json(SessionList {
+        sessions: sessions
+            .iter()
+            .filter(|session| session.kind == SessionKind::Api)
+            .map(session_summary)
+            .collect(),
+    }))
+}
+
+/// Revoke one named agent token.
+pub async fn revoke_token(
+    State(state): State<Arc<AppState>>,
+    user: Option<Extension<CurrentUser>>,
+    Path(session_id): Path<String>,
+) -> Result<StatusCode, ApiFailure> {
+    let current = require_user(&state, user)?;
+    let auth = state
+        .auth
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::AuthModeDisabled, "accounts are disabled"))?;
+    let sessions = auth
+        .store
+        .list_sessions(&current.user.user_id)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if !sessions
+        .iter()
+        .any(|session| session.session_id == session_id && session.kind == SessionKind::Api)
+    {
+        return Err(failure(ErrorCode::TokenNotFound, "the token is unknown"));
+    }
+    let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
+    let revoked = auth
+        .store
+        .revoke_session(&session_id, &current.user.user_id, &rfc3339(now))
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if revoked {
+        Ok(StatusCode::NO_CONTENT)
+    } else {
+        Err(failure(ErrorCode::TokenNotFound, "the token is unknown"))
+    }
+}
+
+fn require_user(
+    state: &AppState,
+    user: Option<Extension<CurrentUser>>,
+) -> Result<CurrentUser, ApiFailure> {
+    if state.auth_mode == quantrule_api::AuthMode::Open {
+        return Err(failure(
+            ErrorCode::AuthModeDisabled,
+            "this gateway is single-user; accounts are disabled",
+        ));
+    }
+    user.map(|Extension(current)| current)
+        .ok_or_else(|| failure(ErrorCode::AuthRequired, "sign in is required"))
+}
+
+async fn profiles_for_user(
+    state: &AppState,
+    user: &UserRecord,
+) -> Result<Vec<quantrule_api::ProfileSummary>, ApiFailure> {
+    let Some(store) = state.profiles.as_ref() else {
+        return Ok(Vec::new());
+    };
+    let mut records = store
+        .list_owned(&user.user_id)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if records.is_empty() {
+        let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
+        let id = personal_profile_id(&user.user_id);
+        let record = ProfileRecord {
+            profile_id: id.clone(),
+            name: email_local_part(&user.email),
+            created_at: rfc3339(now),
+            owner_user_id: Some(user.user_id.clone()),
+        };
+        let _ = store.create(record).await;
+        records = store
+            .list_owned(&user.user_id)
+            .await
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    }
+    let mut summaries = Vec::with_capacity(records.len());
+    for record in records {
+        summaries.push(summary(state, record).await?);
+    }
+    Ok(summaries)
+}
+
+fn personal_profile_id(user_id: &str) -> ProfileId {
+    let short: String = user_id
+        .chars()
+        .filter(|character| character.is_ascii_hexdigit())
+        .take(10)
+        .collect();
+    let candidate = format!("u-{short}");
+    ProfileId::parse(&candidate).unwrap_or_default()
+}
+
+fn user_summary(user: &UserRecord) -> UserSummary {
+    UserSummary {
+        user_id: user.user_id.clone(),
+        email: user.email.clone(),
+        email_verified_at: user.email_verified_at.clone(),
+    }
+}
+
+fn session_summary(session: &SessionRecord) -> SessionSummary {
+    SessionSummary {
+        session_id: session.session_id.clone(),
+        kind: session.kind,
+        label: session.label.clone(),
+        created_at: session.created_at.clone(),
+        last_used_at: session.last_used_at.clone(),
+        expires_at: session.expires_at.clone(),
+        revoked_at: session.revoked_at.clone(),
+    }
+}
+
+fn cookie_value(state: &AppState, token: &str) -> HeaderValue {
+    let secure = state
+        .auth
+        .as_ref()
+        .and_then(|auth| auth.config.public_url.as_deref())
+        .is_some_and(|url| url.starts_with("https://"));
+    let max_age = state
+        .auth
+        .as_ref()
+        .map(|auth| auth.config.session_ttl.as_secs())
+        .unwrap_or(0);
+    let value = format!(
+        "{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}{}",
+        if secure { "; Secure" } else { "" }
+    );
+    HeaderValue::from_str(&value).unwrap_or_else(|_| HeaderValue::from_static("qr_session="))
+}
+
+/// Read one preference topic from a set of rows.
+#[must_use]
+pub fn enabled(preferences: NotificationPreferences, topic: &str) -> bool {
+    match topic {
+        "run_succeeded" => preferences.run_succeeded,
+        "run_failed" => preferences.run_failed,
+        "research_decided" => preferences.research_decided,
+        _ => false,
+    }
+}

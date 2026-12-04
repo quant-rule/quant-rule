@@ -40,8 +40,8 @@ use crate::adapters::{
     Backend, BoxFuture, Message, MessageHandler, Queue, QueueConsumer, QueueError,
 };
 use crate::queue::{
-    QueueKind, QueueNames, ROUTING_CANCELLED, ROUTING_COMPUTED, ROUTING_DEAD, ROUTING_REQUESTED,
-    ROUTING_STAGE_CANCELLED, ROUTING_STAGE_REQUESTED,
+    QueueKind, QueueNames, ROUTING_CANCELLED, ROUTING_COMPUTED, ROUTING_DEAD, ROUTING_FINALIZED,
+    ROUTING_REQUESTED, ROUTING_RESEARCH_DECIDED, ROUTING_STAGE_CANCELLED, ROUTING_STAGE_REQUESTED,
 };
 
 /// The control-plane exchange every run and stage routing key belongs to.
@@ -112,6 +112,16 @@ const MAIN_BINDINGS: &[Binding] = &[
         queue: QueueKind::Stage,
         key: ROUTING_STAGE_CANCELLED,
     },
+    Binding {
+        exchange: EXCHANGE,
+        queue: QueueKind::Notify,
+        key: ROUTING_FINALIZED,
+    },
+    Binding {
+        exchange: EXCHANGE,
+        queue: QueueKind::Notify,
+        key: ROUTING_RESEARCH_DECIDED,
+    },
 ];
 
 /// Bindings from the dead-letter exchange to the dead-letter queue.
@@ -144,6 +154,16 @@ const DEAD_LETTER_BINDINGS: &[Binding] = &[
         exchange: DEAD_LETTER_EXCHANGE,
         queue: QueueKind::DeadLetter,
         key: ROUTING_STAGE_CANCELLED,
+    },
+    Binding {
+        exchange: DEAD_LETTER_EXCHANGE,
+        queue: QueueKind::DeadLetter,
+        key: ROUTING_FINALIZED,
+    },
+    Binding {
+        exchange: DEAD_LETTER_EXCHANGE,
+        queue: QueueKind::DeadLetter,
+        key: ROUTING_RESEARCH_DECIDED,
     },
 ];
 
@@ -758,6 +778,10 @@ mod tests {
             bound_keys(EXCHANGE, QueueKind::Stage),
             vec![ROUTING_STAGE_REQUESTED, ROUTING_STAGE_CANCELLED]
         );
+        assert_eq!(
+            bound_keys(EXCHANGE, QueueKind::Notify),
+            vec![ROUTING_FINALIZED, ROUTING_RESEARCH_DECIDED]
+        );
     }
 
     #[test]
@@ -774,6 +798,8 @@ mod tests {
                 ROUTING_COMPUTED,
                 ROUTING_STAGE_REQUESTED,
                 ROUTING_STAGE_CANCELLED,
+                ROUTING_FINALIZED,
+                ROUTING_RESEARCH_DECIDED,
             ]
         );
     }
