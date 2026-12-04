@@ -71,7 +71,7 @@ fn write_short(writer: &mut impl Write) -> std::io::Result<()> {
     )?;
     writeln!(
         writer,
-        "  --token <token>  Send Authorization: Bearer (default: QUANTRULE_TOKEN)."
+        "  --token <token>  Send Authorization: Bearer (default: QUANTRULE_TOKEN or QUANTRULE_TOKEN_FILE)."
     )?;
     writeln!(
         writer,
@@ -90,6 +90,14 @@ fn write_short(writer: &mut impl Write) -> std::io::Result<()> {
     writeln!(
         writer,
         "  QUANTRULE_TOKEN    Bearer token for a token-protected gateway; never printed."
+    )?;
+    writeln!(
+        writer,
+        "  QUANTRULE_TOKEN_FILE  Read the bearer token from a file; do not set it with QUANTRULE_TOKEN."
+    )?;
+    writeln!(
+        writer,
+        "  QUANTRULE_CA_CERT     PEM CA bundle for a private gateway; unset keeps the default roots."
     )?;
     writeln!(writer)?;
     writeln!(
@@ -234,6 +242,17 @@ mod tests {
                 command.name
             );
         }
+    }
+
+    #[test]
+    fn the_help_names_the_token_file_and_private_ca() {
+        let text = render(&HelpTopic::Short);
+        assert!(text.contains("QUANTRULE_TOKEN_FILE"), "{text}");
+        assert!(text.contains("QUANTRULE_CA_CERT"), "{text}");
+        assert!(
+            text.contains("QUANTRULE_TOKEN or QUANTRULE_TOKEN_FILE"),
+            "{text}"
+        );
     }
 
     #[test]
