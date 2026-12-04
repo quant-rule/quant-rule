@@ -27,9 +27,9 @@ confirmation, and `yes | make reset` is the scripted form. Windows runs the same
 Compose file without make after creating secrets, PKI, and the image id:
 
 ```powershell
-wsl bash tools/secrets.sh
-wsl bash tools/pki.sh
+wsl bash -c 'tools/secrets.sh && tools/pki.sh'
 docker compose --env-file secrets/compose.env build
+docker compose --env-file secrets/compose.env create gateway
 $env:QR_IMAGE_DIGEST = (docker compose --env-file secrets/compose.env images -q gateway | Select-Object -First 1)
 docker compose --env-file secrets/compose.env up -d --wait
 ```
