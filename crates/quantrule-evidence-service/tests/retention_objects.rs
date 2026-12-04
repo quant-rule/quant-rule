@@ -58,8 +58,9 @@ async fn a_recreated_run_keeps_its_manifest_and_blob() {
     let keys = vec![RunManifest::key(&run_id_text), RunManifest::blob_key(&blob)];
     sqlx::query(
         "INSERT INTO runs.retention_events
-             (profile_id, kind, record_id, action, reason, bytes, object_keys)
-         VALUES ($1, 'run', $2, 'erase', 'operator.erase', 0, $3)",
+             (profile_id, kind, record_id, action, reason, bytes, object_keys, created_at)
+         VALUES ($1, 'run', $2, 'erase', 'operator.erase', 0, $3,
+                 now() - interval '1 hour')",
     )
     .bind(profile.as_str())
     .bind(&run_id_text)
@@ -94,6 +95,82 @@ async fn a_recreated_run_keeps_its_manifest_and_blob() {
     .await
     .expect("the event state");
     assert_eq!(pending.0, 0, "the recreated-run event was not completed");
+}
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
+async fn a_recent_blob_deletion_waits_for_the_grace_window() {
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
+    apply(database.pool(), "runs", &migrations::available())
+        .await
+        .expect("the evidence migrations");
+    let profile = ProfileId::parse("grace-window-run").expect("profile");
+    let record_id = "grace-window-object-run";
+    let blob = Digest::sha256(b"grace-window-blob");
+    let key = RunManifest::blob_key(&blob);
+    sqlx::query(
+        "INSERT INTO runs.retention_events
+             (profile_id, kind, record_id, action, reason, bytes, object_keys)
+         VALUES ($1, 'run', $2, 'erase', 'operator.erase', 0, $3)",
+    )
+    .bind(profile.as_str())
+    .bind(record_id)
+    .bind(vec![key.clone()])
+    .execute(database.pool())
+    .await
+    .expect("the recent erase event");
+
+    let objects = MemoryObjects::default();
+    objects
+        .store(&key, b"recently-published".to_vec())
+        .await
+        .expect("the recent object");
+    sweep_once(database.pool(), &objects)
+        .await
+        .expect("the grace sweep");
+    assert!(
+        objects.exists(&key).await.expect("the object exists"),
+        "the sweep deleted a blob inside the publish grace window"
+    );
+    let pending: (i64,) = sqlx::query_as(
+        "SELECT count(*) FROM runs.retention_events
+          WHERE record_id = $1 AND objects_deleted_at IS NULL",
+    )
+    .bind(record_id)
+    .fetch_one(database.pool())
+    .await
+    .expect("the grace event state");
+    assert_eq!(pending.0, 1, "the grace window completed the event early");
+
+    sqlx::query(
+        "UPDATE runs.retention_events
+            SET created_at = now() - interval '1 hour'
+          WHERE record_id = $1",
+    )
+    .bind(record_id)
+    .execute(database.pool())
+    .await
+    .expect("the aged event");
+    sweep_once(database.pool(), &objects)
+        .await
+        .expect("the aged sweep");
+    assert!(
+        !objects.exists(&key).await.expect("the object exists"),
+        "the aged blob was not deleted"
+    );
+    let pending: (i64,) = sqlx::query_as(
+        "SELECT count(*) FROM runs.retention_events
+          WHERE record_id = $1 AND objects_deleted_at IS NULL",
+    )
+    .bind(record_id)
+    .fetch_one(database.pool())
+    .await
+    .expect("the aged event state");
+    assert_eq!(pending.0, 0, "the aged event was not completed");
 }
 
 #[tokio::test]

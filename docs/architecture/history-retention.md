@@ -59,7 +59,8 @@ Every service owns an append-only `retention_event` table:
 | `object_keys` | every object key an erase owns, including derived ladders |
 | `created_at` | UTC timestamp |
 
-The event commits with the state change or delete and survives the record.
+The event commits with the state change or delete and survives the record. A
+run erase defers aged blob deletion to the sweep; the receipt reports unreferenced bytes.
 
 The data service owns `dataset_references`:
 

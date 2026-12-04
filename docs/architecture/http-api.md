@@ -106,7 +106,7 @@ submission republishes the message so a retry after a lost publish recovers.
 
 A proxied timeout is `503 service.unavailable`; a repeated submission is safe, because uploads and run submissions are content-addressed and return the existing record.
 Upload, artifact download, model compute, signal create, and signal bytes get 15 minutes; other calls get 30 seconds, on both the `/api/v1` base and the root form.
-The internal client caps typed JSON at 8 MiB and raw signal or pack bytes at 64 MiB. Clients retry only GET reads (a transport failure or `408`/`429`/`502`/`503`/`504`).
+The internal client caps typed JSON at 8 MiB and pack bytes at 64 MiB. A content-addressed signal read is not subject to the pack cap: a signal may exceed 64 MiB, and the data service verifies its stored hash before serving it. Clients retry only GET reads (a transport failure or `408`/`429`/`502`/`503`/`504`).
 A retry is never a mutation and is client-local: it does not change server idempotency or run identity.
 
 ## 4. Run detail

@@ -27,6 +27,7 @@ use crate::pipeline::{self, PipelineError};
 use crate::signal::artifact::SignalRow;
 use crate::stages::execution::policy::{
     RiskSizing, cap_entry_quantity, entry_notional_cap, gate_decision, reserve_entry_costs,
+    risk_budget,
 };
 use crate::stages::execution::{
     ExecutionArtifactMeta, ExecutionRunError, write_bundle as write_execution,
@@ -444,6 +445,13 @@ pub(super) fn run_stages(
             config.execution.engine.slippage_rate(),
         );
         let step = ledger.quantity_step();
+        let risk = risk_budget(
+            equity,
+            config.portfolio.per_trade_risk,
+            entry_costs.0,
+            entry_costs.1,
+            entry_costs.2,
+        );
         let (intent, quantity, rejection, quantity_step) = match decision {
             Decision::Hold => (OrderIntent::Hold, None, None, None),
             Decision::Enter(entry) => {
@@ -522,7 +530,14 @@ pub(super) fn run_stages(
             ),
         };
         let batch = engine
-            .submit_with_step_reason(intent, quantity, rejection, atr14, quantity_step)
+            .submit_with_step_reason_and_risk(
+                intent,
+                quantity,
+                rejection,
+                atr14,
+                quantity_step,
+                risk,
+            )
             .map_err(BacktestRunError::Execution)?;
         collect(batch, &mut orders, &mut fills, &mut rejections);
     }

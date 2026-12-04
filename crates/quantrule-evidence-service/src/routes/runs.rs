@@ -633,7 +633,11 @@ pub(crate) async fn erase_run(
             ));
         }
     };
-    if receipt.removed_run {
+    // A database erase wrote a durable event. Leave every content-addressed
+    // object to the grace-period sweep so a different run cannot lose a blob
+    // between its upload and its artifact-row commit. The memory store has no
+    // sweep, so it keeps the immediate best-effort path.
+    if receipt.removed_run && !receipt.deferred_objects {
         if let Err(error) = objects.delete(&RunManifest::key(&id)).await {
             tracing::warn!(run_id = %id, %error, "erased run left its manifest behind");
         }

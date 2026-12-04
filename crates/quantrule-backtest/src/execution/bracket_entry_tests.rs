@@ -9,7 +9,8 @@ use crate::side::Side;
 
 use super::engine_tests::{advance_with, approx, candle, open_position, step, test_engine};
 use super::{
-    FillReason, OrderIntent, OrderRecord, OrderState, PositionState, RejectReason, Trigger,
+    FillReason, OrderIntent, OrderRecord, OrderState, PositionState, RejectReason, RiskBudget,
+    Trigger,
 };
 
 const UPPER: f64 = 105.0;
@@ -79,6 +80,43 @@ fn a_long_stop_entry_fills_at_the_upper_boundary_and_cancels_the_short() {
             (0, OrderState::Filled, None),
         ]
     );
+}
+
+#[test]
+fn a_risk_budget_caps_a_gapped_bracket_entry() {
+    let mut engine =
+        super::ExecutionEngine::new(super::ExecutionConfig::new(0.0, 0.0).expect("zero costs"))
+            .expect("the engine");
+    let first = first_bar();
+    let entry = candle(1, 900, 106.0, 107.0, 105.5, 106.0, Some(10.0));
+    let gap = candle(2, 1800, 100.0, 102.0, 99.0, 100.0, Some(10.0));
+    assert!(advance_with(&mut engine, &first, true).is_empty());
+    engine
+        .submit_with_step_reason_and_risk(
+            bracket(1),
+            Some(10.0),
+            None,
+            Some(2.0),
+            Some(0.0001),
+            Some(RiskBudget {
+                max_loss: 10.0,
+                commission: 0.0,
+                fee_rate: 0.0,
+                slippage_rate: 0.0,
+            }),
+        )
+        .expect("the bracket is valid");
+
+    let entry_batch = advance_with(&mut engine, &entry, true);
+    assert_eq!(entry_batch.fills.len(), 1);
+    approx(entry_batch.fills[0].reference_price, 106.0);
+    approx(entry_batch.fills[0].quantity, 5.0);
+
+    let gap_batch = advance_with(&mut engine, &gap, true);
+    assert_eq!(gap_batch.fills.len(), 1);
+    approx(gap_batch.fills[0].reference_price, 104.0);
+    let loss = (106.0 - gap_batch.fills[0].price) * gap_batch.fills[0].quantity;
+    assert!(loss <= 10.0 + 1e-9, "the gapped bracket loss was {loss}");
 }
 
 #[test]

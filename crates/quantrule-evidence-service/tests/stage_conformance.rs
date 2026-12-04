@@ -802,6 +802,15 @@ async fn the_postgres_sweep_keeps_a_shared_stage_blob() {
         ),
         "the first stage was not deleted"
     );
+    sqlx::query(
+        "UPDATE stage.retention_events
+            SET created_at = now() - interval '1 hour'
+          WHERE record_id = $1",
+    )
+    .bind(first_id.to_string())
+    .execute(database.pool())
+    .await
+    .expect("the aged shared-stage event");
     let swept = quantrule_evidence_service::object_deletions::sweep_once(database.pool(), &objects)
         .await
         .expect("the object sweep");
@@ -877,6 +886,15 @@ async fn the_postgres_ttl_writes_an_object_deletion_event() {
     .await
     .expect("the retention event");
     let keys = keys.expect("the TTL event was not written").0;
+    sqlx::query(
+        "UPDATE stage.retention_events
+            SET created_at = now() - interval '1 hour'
+          WHERE record_id = $1",
+    )
+    .bind(id.to_string())
+    .execute(database.pool())
+    .await
+    .expect("the aged TTL event");
     assert!(
         keys.contains(&StageManifest::key(&id)),
         "the TTL event does not name the legacy stage manifest"

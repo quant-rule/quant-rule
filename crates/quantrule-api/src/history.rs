@@ -11,6 +11,8 @@ use serde::{Deserialize, Serialize};
 pub struct EraseReceipt {
     /// The stable identity of the erased record.
     pub record_id: String,
-    /// Bytes removed from the object store. Zero when the bytes are shared.
+    /// Bytes whose objects became unreferenced by this erase. Zero when the
+    /// bytes are shared. A database-backed erase may delete them from the
+    /// object store later through the retention sweep.
     pub bytes: u64,
 }

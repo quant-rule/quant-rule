@@ -97,6 +97,13 @@ pub struct RunEraseReceipt {
     pub blobs: Vec<Digest>,
     /// Whether the shared run row itself was removed.
     pub removed_run: bool,
+    /// Whether object deletion is durable and owned by the grace-period sweep.
+    ///
+    /// A database store writes a retention event in the erase transaction, so
+    /// the route must not delete its content-addressed blobs immediately: a
+    /// different run may be between its upload and its artifact-row commit.
+    /// A memory store has no sweep, so it keeps the immediate best-effort path.
+    pub deferred_objects: bool,
 }
 
 /// What an erase did.

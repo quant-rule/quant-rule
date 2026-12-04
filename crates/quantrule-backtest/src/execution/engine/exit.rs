@@ -72,7 +72,11 @@ impl ExecutionEngine {
                 Side::Long => {
                     if bar.open() <= position.stop_price {
                         (
-                            bar.open(),
+                            if self.position_guaranteed_stop {
+                                position.stop_price
+                            } else {
+                                bar.open()
+                            },
                             FillReason::StopLoss,
                             position.stop_price,
                             OrderSide::Sell,
@@ -105,7 +109,11 @@ impl ExecutionEngine {
                 Side::Short => {
                     if bar.open() >= position.stop_price {
                         (
-                            bar.open(),
+                            if self.position_guaranteed_stop {
+                                position.stop_price
+                            } else {
+                                bar.open()
+                            },
                             FillReason::StopLoss,
                             position.stop_price,
                             OrderSide::Buy,
@@ -164,6 +172,7 @@ impl ExecutionEngine {
         let order_id = self.next_order_id();
         let fill_id = self.next_fill_id();
         self.position = PositionState::Flat;
+        self.position_guaranteed_stop = false;
         batch.orders.push(filled_record(
             order_id,
             &order,

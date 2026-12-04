@@ -203,7 +203,7 @@ boundary; no other service reads a source file.
 | Upload | Size limit from `QR_UPLOAD_LIMIT_BYTES`; schema validated before storage |
 | Identity | `data_version = sha256(normalized bytes)`; the client never supplies it |
 | Duplicate | Identical bytes return the existing `data_version` with `200`; the upload is idempotent |
-| Storage | Objects under `datasets/{data_version-hex}` and ladders under `ladder/{data_version-hex}/full/{timeframe}` in the operator's object store |
+| Storage | Objects under `datasets/{data_version-hex}` and versioned ladders under `ladder/v1/{data_version-hex}/full/{timeframe}/{manifest.json,ladder.csv}` in the operator's object store |
 | Retention | A dataset is never mutated; a correction is a new `data_version` |
 | Provenance | Every run records the catalog `data_version` digest and the config's `data_version` label |
 

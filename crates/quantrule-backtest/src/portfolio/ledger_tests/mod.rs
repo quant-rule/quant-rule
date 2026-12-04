@@ -1,8 +1,9 @@
 //! Tests for the portfolio ledger.
 //!
 //! The golden fixture is hand-derived from the contract's accounting rules:
-//! commission on equity before each operation, the fill's own execution fee,
-//! funding at an aligned 8-hour boundary, and a stop exit. The expected trades
+//! commission on the position's entry equity for both operations, the fill's
+//! own execution fee, funding at an aligned 8-hour boundary, and a stop exit.
+//! The expected trades
 //! and daily equity are checked in under `tests/fixtures/`; the test compares
 //! the ledger's records against them, so a numerical or structural regression
 //! fails loudly.
@@ -196,15 +197,15 @@ fn a_trade_with_fill_fees_and_negative_funding_is_accounted() {
     let trade = ledger.trades()[0];
     approx(trade.gross_pnl, 0.0);
     approx(trade.execution_fees, 10.0);
-    approx(trade.commission, 199.896);
+    approx(trade.commission, 200.0);
     approx(trade.funding, -1.0);
-    approx(trade.net_pnl, -208.896);
+    approx(trade.net_pnl, -209.0);
     approx(ledger.metrics().execution_fees, 10.0);
     approx(ledger.metrics().funding_received, 1.0);
 }
 
 #[test]
-fn a_gap_exit_commission_uses_the_prior_mark() {
+fn a_gap_exit_commission_uses_the_entry_equity() {
     let mut ledger = funded_ledger();
     ledger
         .apply_fill(&fill(
@@ -218,7 +219,6 @@ fn a_gap_exit_commission_uses_the_prior_mark() {
         ))
         .expect("the entry is valid");
     ledger.mark(0, 0, 100.0).expect("the mark is valid");
-    let prior_equity = ledger.state().equity;
 
     ledger
         .apply_fill(&fill(
@@ -233,9 +233,8 @@ fn a_gap_exit_commission_uses_the_prior_mark() {
         .expect("the gap exit is valid");
 
     let trade = ledger.trades()[0];
-    let entry_commission = config().commission.rate() * 100_000.0;
-    let exit_commission = config().commission.rate() * prior_equity;
-    approx(trade.commission, entry_commission + exit_commission);
+    let commission = config().commission.rate() * 100_000.0;
+    approx(trade.commission, commission + commission);
 }
 
 #[test]
@@ -291,34 +290,31 @@ fn a_long_trade_charges_commission_on_both_fills() {
     assert_eq!(trade.exit_reason, super::records::ExitReason::Target);
     approx(trade.gross_pnl, 1_000.0);
     approx(trade.execution_fees, 0.0);
-    approx(trade.commission, 200.9);
+    approx(trade.commission, 200.0);
     approx(trade.funding, 0.0);
-    approx(trade.net_pnl, 799.1);
-    approx(
-        trade.return_fraction.expect("the return is defined"),
-        0.007_991,
-    );
+    approx(trade.net_pnl, 800.0);
+    approx(trade.return_fraction.expect("the return is defined"), 0.008);
 
     let metrics = ledger.metrics();
-    approx(metrics.final_equity, 100_799.1);
-    approx(metrics.total_return, 0.007_991);
-    approx(metrics.realized_pnl, 799.1);
+    approx(metrics.final_equity, 100_800.0);
+    approx(metrics.total_return, 0.008);
+    approx(metrics.realized_pnl, 800.0);
     approx(metrics.unrealized_pnl, 0.0);
     approx(metrics.gross_pnl, 1_000.0);
-    approx(metrics.net_pnl, 799.1);
-    approx(metrics.commission, 200.9);
+    approx(metrics.net_pnl, 800.0);
+    approx(metrics.commission, 200.0);
     assert_eq!(metrics.trades, 1);
     assert_eq!(metrics.wins, 1);
     assert_eq!(metrics.losses, 0);
     assert_eq!(metrics.win_rate, Some(1.0));
     assert_eq!(metrics.profit_factor, None);
-    approx(metrics.average_trade.expect("one trade"), 799.1);
+    approx(metrics.average_trade.expect("one trade"), 800.0);
     assert_eq!(metrics.average_hold_bars, Some(2.0));
     approx(metrics.max_drawdown, 0.001);
     assert_eq!(metrics.max_drawdown_duration_bars, 1);
     approx(
         metrics.exposure.expect("the marks define exposure"),
-        21_000.0 / 301_599.1,
+        21_000.0 / 301_600.0,
     );
     assert!(!metrics.halted);
     assert!(metrics.open_position.is_none());
@@ -327,11 +323,11 @@ fn a_long_trade_charges_commission_on_both_fills() {
         metrics.monthly_returns[0]
             .return_fraction
             .expect("the month has a return"),
-        0.007_991,
+        0.008,
     );
 
-    approx(ledger.state().cash, 100_799.1);
-    approx(ledger.state().equity, 100_799.1);
+    approx(ledger.state().cash, 100_800.0);
+    approx(ledger.state().equity, 100_800.0);
     assert!(ledger.state().is_flat());
 }
 
@@ -372,26 +368,26 @@ fn a_short_trade_receives_funding_and_stops_out() {
     ledger.mark(2, 29_700, 105.0).expect("the mark is valid");
 
     let metrics = ledger.metrics();
-    approx(metrics.final_equity, 9_481.509);
-    approx(metrics.realized_pnl, -518.491);
+    approx(metrics.final_equity, 9_481.0);
+    approx(metrics.realized_pnl, -519.0);
     approx(metrics.unrealized_pnl, 0.0);
     approx(metrics.gross_pnl, -500.0);
-    approx(metrics.net_pnl, -518.491);
-    approx(metrics.commission, 19.491);
+    approx(metrics.net_pnl, -519.0);
+    approx(metrics.commission, 20.0);
     approx(metrics.funding_paid, 0.0);
     approx(metrics.funding_received, 1.0);
-    approx(metrics.max_drawdown, 0.051_849_1);
+    approx(metrics.max_drawdown, 0.0519);
     assert_eq!(metrics.max_drawdown_duration_bars, 3);
     assert_eq!(metrics.trades, 1);
     assert_eq!(metrics.wins, 0);
     assert_eq!(metrics.losses, 1);
     assert_eq!(metrics.win_rate, Some(0.0));
     assert_eq!(metrics.profit_factor, Some(0.0));
-    approx(metrics.average_trade.expect("one trade"), -518.491);
+    approx(metrics.average_trade.expect("one trade"), -519.0);
     assert_eq!(metrics.average_hold_bars, Some(2.0));
     approx(
         metrics.exposure.expect("the marks define exposure"),
-        -20_500.0 / 28_962.509,
+        -20_500.0 / 28_962.0,
     );
     assert_eq!(ledger.funding_charges().len(), 1);
     assert_eq!(ledger.equity_points().len(), 1);

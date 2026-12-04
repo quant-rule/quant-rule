@@ -119,10 +119,29 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
 }
 
 fn is_closed(status: &str) -> bool {
-    matches!(
-        status.to_ascii_lowercase().as_str(),
-        "verified" | "won't fix" | "wont fix"
-    )
+    let lower = status.to_ascii_lowercase();
+    if lower == "verified" {
+        return true;
+    }
+    // A `Won't fix` is a residual-risk decision, not an agent state. Require
+    // the record to carry a date and the human decision in the same status
+    // cell, so a bare string cannot satisfy the release gate.
+    (lower.starts_with("won't fix") || lower.starts_with("wont fix"))
+        && lower.contains("human")
+        && has_date(status)
+}
+
+fn has_date(text: &str) -> bool {
+    let bytes = text.as_bytes();
+    (0..bytes.len().saturating_sub(9)).any(|start| {
+        let candidate = &bytes[start..start + 10];
+        candidate[4] == b'-'
+            && candidate[7] == b'-'
+            && (0..4)
+                .chain(5..7)
+                .chain(8..10)
+                .all(|index| candidate[index].is_ascii_digit())
+    })
 }
 
 fn finding_prefix(audit: &str) -> Option<String> {
@@ -519,14 +538,32 @@ mod tests {
     }
 
     #[test]
-    fn a_wont_fix_critical_finding_passes_in_a_released_note() {
+    fn a_dated_human_wont_fix_passes_in_a_released_note() {
         let root = policy_fixture(
             "wont-fix",
+            "Critical",
+            "Won't fix (2026-12-04, human)",
+            "- Status: Released (2026-12-04)\n- Audit status: AUDIT-2026-11-30-whole-project; 1 Won't fix.\n",
+        );
+        assert!(check(&root).is_empty(), "{:?}", check(&root));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_bare_wont_fix_critical_finding_is_rejected_in_a_released_note() {
+        let root = policy_fixture(
+            "wont-fix-bare",
             "Critical",
             "Won't fix",
             "- Status: Released (2026-12-04)\n- Audit status: AUDIT-2026-11-30-whole-project; 1 Won't fix.\n",
         );
-        assert!(check(&root).is_empty(), "{:?}", check(&root));
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("not Verified")),
+            "{diagnostics:?}"
+        );
         fs::remove_dir_all(&root).expect("cleanup");
     }
 

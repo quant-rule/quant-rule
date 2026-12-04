@@ -272,7 +272,8 @@ async fn main() -> Result<(), RuntimeError> {
 
     // Object deletion retries the keys named by an erased run or stage. The
     // first pass is immediate, so a restart drains the pending set before it
-    // serves new work; the erase route still attempts the delete inline.
+    // serves new work; a database run erase leaves blob deletion to the sweep
+    // so the grace window covers a concurrent publish.
     if let Some(pool) = pool.as_ref() {
         background.push(quantrule_evidence_service::object_deletions::spawn(
             pool.clone(),

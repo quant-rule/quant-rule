@@ -315,6 +315,37 @@ impl super::ExecutionEngine {
             return Ok(());
         }
 
+        if let Some(risk) = bracket.risk {
+            let Some(capped) = risk.quantity(fill.price, stop_price, bracket.quantity_step) else {
+                self.reject_bracket_leg(
+                    batch,
+                    order_id,
+                    order.side,
+                    order.quantity,
+                    order.trigger,
+                    bracket.submitted_bar,
+                    bracket.submitted_time,
+                    index,
+                    time,
+                    RejectReason::RiskLimit,
+                );
+                return Ok(());
+            };
+            if capped < fill.quantity {
+                fill = self.fill(
+                    order.side,
+                    capped,
+                    reference,
+                    index,
+                    time,
+                    FillReason::Entry,
+                )?;
+            }
+            self.position_guaranteed_stop = true;
+        } else {
+            self.position_guaranteed_stop = false;
+        }
+
         let position = Position::new(
             side,
             fill.quantity,

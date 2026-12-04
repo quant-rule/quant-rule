@@ -100,7 +100,9 @@ re-baseline, not a separate workflow.
 ### Portfolio
 
 - Sizing is `fixed_notional` or `equity_fraction`.
-- Commission is `rate × max(equity_before_operation, 0)`.
+- Commission is `rate × max(equity_before_entry, 0)` for both operations; the
+  exit commission uses the position's entry equity, so a favorable mark before
+  a stop cannot enlarge the cost beyond the per-trade risk reserve.
 - Funding is charged at the declared interval.
 - The drawdown limit is checked after an entry, an exit, a funding charge, and a
   mark.

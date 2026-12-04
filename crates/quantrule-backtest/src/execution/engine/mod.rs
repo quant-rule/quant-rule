@@ -107,8 +107,8 @@ use crate::side::Side;
 
 use super::{
     ExecutionBatch, ExecutionConfig, ExecutionError, Fill, FillReason, Order, OrderIntent,
-    OrderRecord, OrderSide, OrderState, Position, PositionState, RejectReason, Rejection, Trigger,
-    bracket,
+    OrderRecord, OrderSide, OrderState, Position, PositionState, RejectReason, Rejection,
+    RiskBudget, Trigger, bracket,
 };
 
 /// A pending market order and the decision that produced it.
@@ -121,6 +121,8 @@ struct PendingOrder {
     atr14: Option<f64>,
     max_notional: Option<f64>,
     quantity_step: Option<f64>,
+    /// The guaranteed-stop risk budget, when the portfolio enables the cap.
+    risk: Option<RiskBudget>,
 }
 
 /// A pending two-sided stop-entry bracket.
@@ -131,6 +133,8 @@ struct PendingBracket {
     atr14: Option<f64>,
     max_notional: Option<f64>,
     quantity_step: Option<f64>,
+    /// The guaranteed-stop risk budget, when the portfolio enables the cap.
+    risk: Option<RiskBudget>,
     upper_order_id: u64,
     lower_order_id: u64,
     submitted_bar: usize,
@@ -187,6 +191,8 @@ pub struct ExecutionEngine {
     last_bar: Option<(usize, i64)>,
     last_close: Option<f64>,
     position: PositionState,
+    /// Whether the open position's protective stop is guaranteed at its price.
+    position_guaranteed_stop: bool,
     pending: Option<PendingOrder>,
     pending_bracket: Option<PendingBracket>,
     next_order_id: u64,
@@ -216,6 +222,7 @@ impl ExecutionEngine {
             last_bar: None,
             last_close: None,
             position: PositionState::Flat,
+            position_guaranteed_stop: false,
             pending: None,
             pending_bracket: None,
             next_order_id: 0,
@@ -362,6 +369,35 @@ impl ExecutionEngine {
         atr14: Option<f64>,
         quantity_step: Option<f64>,
     ) -> Result<ExecutionBatch, ExecutionError> {
+        self.submit_with_step_reason_and_risk(
+            intent,
+            quantity,
+            quantity_rejection,
+            atr14,
+            quantity_step,
+            None,
+        )
+    }
+
+    /// Submits an entry with a fill-resolved risk budget.
+    ///
+    /// A budget caps the quantity after the entry fill and bracket are known,
+    /// so an entry gap cannot enlarge the loss beyond the budget. The
+    /// protective stop is guaranteed at its trigger price; the normal gap-fill
+    /// rule applies when no budget is supplied.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same errors as [`Self::submit_with_step`].
+    pub fn submit_with_step_reason_and_risk(
+        &mut self,
+        intent: OrderIntent,
+        quantity: Option<f64>,
+        quantity_rejection: Option<&'static str>,
+        atr14: Option<f64>,
+        quantity_step: Option<f64>,
+        risk: Option<RiskBudget>,
+    ) -> Result<ExecutionBatch, ExecutionError> {
         let Some((index, time)) = self.last_bar else {
             return Err(ExecutionError::SubmitBeforeAdvance);
         };
@@ -441,6 +477,7 @@ impl ExecutionEngine {
                                 atr14,
                                 max_notional,
                                 quantity_step,
+                                risk,
                             });
                         }
                     }
@@ -516,6 +553,7 @@ impl ExecutionEngine {
                                 atr14,
                                 max_notional,
                                 quantity_step,
+                                risk,
                                 upper_order_id,
                                 lower_order_id,
                                 submitted_bar: index,
@@ -560,6 +598,7 @@ impl ExecutionEngine {
                         atr14,
                         max_notional: None,
                         quantity_step,
+                        risk: None,
                     });
                 }
                 PositionState::Flat => self.reject_decision(

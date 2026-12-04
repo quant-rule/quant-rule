@@ -123,7 +123,7 @@ diagnostic roles, conflicting entry directions, and fold-only signal fields.
 | `sizing.notional` | Positive finite; required for `fixed_notional` |
 | `sizing.fraction` | `(0, 1]`; required for `equity_fraction` |
 | `sizing.quantity_step` | Positive finite |
-| `risk.per_trade_risk` | `(0, 1]`; `1.0` disables. ATR sizing includes slippage, fees, and commission; an absolute price stop is rejected while capped |
+| `risk.per_trade_risk` | `(0, 1]`; `1.0` disables. ATR sizing includes slippage, fees, and commission, is resolved at the actual fill, and uses a guaranteed stop; an absolute price stop is rejected while capped |
 | `risk.max_exposure` | `(0, 1]` |
 | `risk.max_open_positions` | Positive integer |
 | `drawdown.limit` | `(0, 1]`; `action` is `halt` |
@@ -164,7 +164,7 @@ covariance, optimisation and every other statistical or fitted field.
 | `tie_break` | `stop_first` |
 | `fee_rate` | Finite, `>= 0`; fraction of the fill notional |
 | `slippage_bps` | `>= 0` and `< 10000` |
-| `commission.rate` | Finite, `>= 0`; fraction of equity per fill |
+| `commission.rate` | Finite, `>= 0`; fraction of entry equity per operation |
 | `commission.base` | `equity` |
 | `commission.per` | `operation` |
 | `funding.rate` | Finite; fraction of position notional per interval; negative reverses the payer |

@@ -105,9 +105,11 @@ audit document is `Status: Draft`; a published audit with an `Open`
 Critical/Major fails. It does not fail `Triaged`, `Planned`, or `In progress`,
 because those are active remediation. `release-audit` requires every
 Critical/Major on a release note dated 2026-12-03 or later to be `Verified` or a
-dated human `Won't fix`; `Fixed` fails that gate. Release notes before that date
-are historical and are corrected by a dated addendum, not by changing the
-published claim.
+dated human `Won't fix`; `Fixed` fails that gate. A `Won't fix` status cell must
+carry both the date and the human decision, for example
+`Won't fix (2026-12-03, human)`; a bare `Won't fix` is not closed. Release notes
+before that date are historical and are corrected by a dated addendum, not by
+changing the published claim.
 
 ## Green criteria
 

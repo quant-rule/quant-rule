@@ -11,7 +11,9 @@
 //! `equity = cash + position_value` at every point. Leverage above `1.0` is not
 //! modelled and is rejected by the configuration.
 //!
-//! Commission is `rate * max(equity_before_operation, 0)` on every fill. The
+//! Commission is `rate * max(equity_before_entry, 0)` for both operations. The
+//! exit commission uses the position's entry equity, not a marked-up equity, so
+//! the per-trade risk budget can reserve both commissions exactly. The
 //! execution fee is the fill's own fee and is never recomputed. Funding is a
 //! separate charge at an aligned boundary; the ledger applies it before the
 //! bar's fills.
@@ -152,8 +154,10 @@ impl PortfolioLedger {
     /// Applies one fill to cash and the open position.
     ///
     /// An entry opens a position; an exit, stop, or target closes it and
-    /// publishes a [`TradeRecord`]. The commission uses the equity before the
-    /// operation; the fill's own fee is added, never recomputed.
+    /// publishes a [`TradeRecord`]. The entry commission uses the equity before
+    /// entry; the exit commission uses that same entry equity, so a marked-up
+    /// equity cannot enlarge the reserved cost. The fill's own fee is added,
+    /// never recomputed.
     ///
     /// # Errors
     ///
@@ -400,8 +404,7 @@ impl PortfolioLedger {
             });
         }
 
-        let equity = self.state.equity;
-        let commission = self.commission_on(equity);
+        let commission = self.commission_on(position.entry_equity);
         let notional = fill.price * fill.quantity;
         let moved = match fill.side {
             OrderSide::Buy => self.state.cash - notional,

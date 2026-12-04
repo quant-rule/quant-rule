@@ -5,6 +5,7 @@
 //! implementation means `backtest run` and `stage run portfolio` cannot publish
 //! different fills for the same configuration.
 
+use quantrule_backtest::execution::RiskBudget;
 use quantrule_backtest::intent::{StopSpec, StrategyPosition};
 use quantrule_backtest::portfolio::SizingRejection;
 use quantrule_backtest::strategy::{Decision, Exit};
@@ -13,6 +14,30 @@ use quantrule_backtest::strategy::{Decision, Exit};
 pub(crate) struct EntryQuantity {
     pub(crate) quantity: Option<f64>,
     pub(crate) rejection: Option<&'static str>,
+}
+
+/// The fill-resolved budget passed to execution when the cap is active.
+///
+/// The engine caps the quantity after the entry fill and bracket are known.
+/// When `per_trade_risk` is `1.0` the cap is disabled and the normal gap-fill
+/// rule is used.
+#[must_use]
+pub(crate) fn risk_budget(
+    equity: f64,
+    per_trade_risk: f64,
+    commission_rate: f64,
+    fee_rate: f64,
+    slippage_rate: f64,
+) -> Option<RiskBudget> {
+    if per_trade_risk >= 1.0 {
+        return None;
+    }
+    Some(RiskBudget {
+        max_loss: equity * per_trade_risk,
+        commission: 2.0 * commission_rate * equity,
+        fee_rate,
+        slippage_rate,
+    })
 }
 
 /// The inputs to one per-trade risk cap.
@@ -266,6 +291,18 @@ mod tests {
             commission_rate: 0.0,
             step: 0.0001,
         }
+    }
+
+    #[test]
+    fn an_active_risk_cap_reserves_two_commissions_for_the_fill_budget() {
+        let budget = risk_budget(10_000.0, 0.01, 0.001, 0.0005, 0.001).expect("the cap is active");
+        assert_eq!(budget.max_loss, 100.0);
+        assert_eq!(budget.commission, 20.0);
+    }
+
+    #[test]
+    fn a_disabled_risk_cap_has_no_fill_budget() {
+        assert!(risk_budget(10_000.0, 1.0, 0.001, 0.0005, 0.001).is_none());
     }
 
     #[test]

@@ -233,7 +233,7 @@ fn a_closing_loss_breach_halts_and_records_one_risk_event() {
     let event = ledger.risk_events()[0];
     assert_eq!(event.bar, 2);
     assert_eq!(event.time, 1_800);
-    approx(event.drawdown, 1.0 - 99_700.1 / 100_000.0);
+    approx(event.drawdown, 1.0 - 99_700.0 / 100_000.0);
     approx(ledger.metrics().max_drawdown, event.drawdown);
 }
 
