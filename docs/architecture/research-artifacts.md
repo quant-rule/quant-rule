@@ -58,9 +58,9 @@ The portfolio policy pack owns sizing, risk, exposure, maximum positions,
 drawdown and constraints. The fold applies sizing, `max_exposure` and
 `per_trade_risk` as entry caps, the single-position limit, drawdown, and
 `min_holding_bars` as a strategy-exit delay; protective stops/targets are
-execution-owned. `bar_interval` rebalancing is refused in v1 because there is no
-resize model, not silently ignored. The pack owns no cash or currency, and its
-closed schema has no fitted or statistical field.
+execution-owned. A capped entry is sized at the fill with a guaranteed stop;
+`per_trade_risk = 1.0` keeps the normal gap fill. `bar_interval` is refused until
+a resize model exists; the pack owns no cash or fitted field.
 
 The execution-simulation pack owns the fill timeframe, the market-next-open order
 and stop-first tie rule, fee and slippage, commission, funding, zero-volume

@@ -492,6 +492,7 @@ impl RunStore for MemoryRuns {
                     bytes: 0,
                     blobs: Vec::new(),
                     removed_run: false,
+                    deferred_objects: false,
                 }));
             }
             state.clear_lease(&run_id);
@@ -521,6 +522,7 @@ impl RunStore for MemoryRuns {
                 bytes,
                 blobs,
                 removed_run: true,
+                deferred_objects: false,
             }))
         })
     }

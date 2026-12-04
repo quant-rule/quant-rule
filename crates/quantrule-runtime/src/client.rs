@@ -439,7 +439,7 @@ impl DataClient for HttpServiceClient {
         let client = self.clone();
         Box::pin(async move {
             client
-                .get_bytes(
+                .get_signal_bytes(
                     Service::Data,
                     Some(&profile),
                     format!("/internal/v1/artifacts/signal/{artifact_id}/bytes"),

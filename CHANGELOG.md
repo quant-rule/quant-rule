@@ -48,7 +48,7 @@ history is in Git and the pull requests.
 
 - Model event predicates match the registry: compression uses the published context code, VWAP breaks require both closes beyond the band, gap continuation and fade follow the body, profile concentration requires a strict crossing, contiguous sessions publish their boundary, structure breaks use the current pivot, missing panel pivots break the comparison, and the effective v4 config is replayable.
 
-- A strategy exit that arrives before `min_holding_bars` is latched and executed at the first eligible bar instead of being forgotten. `per_trade_risk` sizes ATR stops with slippage, fees, and commission, and an absolute price stop is rejected while the cap is enabled.
+- A strategy exit that arrives before `min_holding_bars` is latched and executed at the first eligible bar instead of being forgotten. `per_trade_risk` sizes ATR stops at the actual fill with slippage, fees, and commission, uses a guaranteed protective stop while the cap is active, and rejects an absolute price stop. Both commissions are charged on the position's entry equity, so a favorable mark before a gap cannot enlarge the exit commission. A next-open stop gap or entry gap therefore stays inside the declared risk budget; `per_trade_risk = 1.0` keeps the normal gap-fill convention.
 
 - The 15-minute transfer deadline is selected after normalizing the documented `/api/v1` base, and the internal client keeps the 8 MiB typed JSON cap separate from a 64 MiB raw signal and pack body cap.
 
@@ -60,7 +60,11 @@ history is in Git and the pull requests.
 
 - Stage artifact citations now verify the stage exists under a row lock, and run erasure writes durable stage/signal citation-release tombstones that the reconciler retries. A deleted stage cannot be cited, and a failed signal release cannot leave a citation blocking retention forever.
 
-- The deferred object-deletion sweep rechecks the live stage/run owner before deleting a content-addressed key, and stage TTL writes a durable object-deletion event. A shared stage blob, a resubmitted run, or a failed TTL object delete no longer loses bytes or leaves an unrecoverable orphan.
+- The deferred object-deletion sweep rechecks the live stage/run owner before deleting a content-addressed key, and stage TTL writes a durable object-deletion event. A shared stage blob, a resubmitted run, or a failed TTL object delete no longer loses bytes or leaves an unrecoverable orphan. A database run erase now leaves blob deletion to the sweep with a 15-minute grace window, so a different run can finish its upload and artifact-row commit before an unreferenced blob is removed.
+
+- A content-addressed signal read is exempt from the 64 MiB pack cap. A signal may exceed 64 MiB, and the data service verifies its stored hash before serving it; pack reads and typed JSON remain capped.
+
+- `release-audit` accepts a `Won't fix` only when the audit status cell carries a date and the human decision. A bare `Won't fix` no longer satisfies the release gate.
 
 - The v3 lab's RabbitMQ host config is copied to the Compose source path, HAProxy uses valid 3.2 check/default-server syntax, resolves stateful backends through Docker DNS, and Patroni receives etcd hosts without a duplicated scheme. Patroni data lives under `/var/lib/postgresql/data/pgdata`, and the migration job starts psql through the `postgres` host with a mode-600 pgpass file. The keepalived config is copied by the stateful manifest at mode 600, and `object-bootstrap` creates the application user before attaching its policy. The bootstrap accepts Docker 27's empty encrypted-overlay value, counts node labels through `docker node inspect`, and accepts the tag-only image row that Docker 27 prints. `tools/verify.sh` sends the bearer token on the raw config upload. The ingress retries a transient 5xx during a forced drain (`retry` middleware, `status: 500-599`). The evidence owner's default privileges now cover sequences and functions, so a fresh install's outbox sequence is usable by the application role. The disposable DinD lab has an explicit permission-relax mode; production file modes are unchanged.
 

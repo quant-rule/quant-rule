@@ -77,6 +77,118 @@ fn a_risk_capped_fill_respects_the_quantity_step() {
 }
 
 #[test]
+fn a_guaranteed_stop_caps_a_next_open_gap() {
+    let mut engine =
+        ExecutionEngine::new(ExecutionConfig::new(0.0, 0.0).expect("the zero costs are valid"))
+            .expect("the engine is valid");
+    let first = candle(0, 0, 100.0, 101.0, 99.0, 100.0, Some(10.0));
+    let entry = candle(1, 900, 100.0, 101.0, 99.0, 100.0, Some(10.0));
+    let gap = candle(2, 1800, 70.0, 72.0, 69.0, 70.0, Some(10.0));
+    assert!(advance(&mut engine, &first).is_empty());
+    engine
+        .submit_with_step_reason_and_risk(
+            enter(0, 0, Side::Long),
+            Some(10.0),
+            None,
+            Some(10.0),
+            Some(0.0001),
+            Some(RiskBudget {
+                max_loss: 100.0,
+                commission: 0.0,
+                fee_rate: 0.0,
+                slippage_rate: 0.0,
+            }),
+        )
+        .expect("the entry is valid");
+
+    let entry_batch = advance(&mut engine, &entry);
+    assert_eq!(entry_batch.fills.len(), 1);
+    approx(entry_batch.fills[0].reference_price, 100.0);
+    approx(entry_batch.fills[0].quantity, 5.0);
+
+    let gap_batch = advance(&mut engine, &gap);
+    assert_eq!(gap_batch.fills.len(), 1);
+    approx(gap_batch.fills[0].reference_price, 80.0);
+    let loss = (100.0 - gap_batch.fills[0].price) * gap_batch.fills[0].quantity;
+    assert!(loss <= 100.0 + 1e-9, "the gap loss was {loss}");
+}
+
+#[test]
+fn a_guaranteed_stop_caps_a_short_next_open_gap() {
+    let mut engine =
+        ExecutionEngine::new(ExecutionConfig::new(0.0, 0.0).expect("the zero costs are valid"))
+            .expect("the engine is valid");
+    let first = candle(0, 0, 100.0, 101.0, 99.0, 100.0, Some(10.0));
+    let entry = candle(1, 900, 100.0, 101.0, 99.0, 100.0, Some(10.0));
+    let gap = candle(2, 1800, 130.0, 132.0, 129.0, 130.0, Some(10.0));
+    assert!(advance(&mut engine, &first).is_empty());
+    engine
+        .submit_with_step_reason_and_risk(
+            enter(0, 0, Side::Short),
+            Some(10.0),
+            None,
+            Some(10.0),
+            Some(0.0001),
+            Some(RiskBudget {
+                max_loss: 100.0,
+                commission: 0.0,
+                fee_rate: 0.0,
+                slippage_rate: 0.0,
+            }),
+        )
+        .expect("the entry is valid");
+
+    let entry_batch = advance(&mut engine, &entry);
+    assert_eq!(entry_batch.fills.len(), 1);
+    approx(entry_batch.fills[0].reference_price, 100.0);
+    approx(entry_batch.fills[0].quantity, 5.0);
+
+    let gap_batch = advance(&mut engine, &gap);
+    assert_eq!(gap_batch.fills.len(), 1);
+    approx(gap_batch.fills[0].reference_price, 120.0);
+    let loss = (gap_batch.fills[0].price - 100.0) * gap_batch.fills[0].quantity;
+    assert!(loss <= 100.0 + 1e-9, "the short gap loss was {loss}");
+}
+
+#[test]
+fn an_entry_gap_is_sized_on_the_actual_fill() {
+    let mut engine =
+        ExecutionEngine::new(ExecutionConfig::new(0.01, 0.0).expect("the fee is valid"))
+            .expect("the engine is valid");
+    let first = candle(0, 0, 100.0, 101.0, 99.0, 100.0, Some(10.0));
+    let entry = candle(1, 900, 150.0, 155.0, 145.0, 150.0, Some(10.0));
+    let gap = candle(2, 1800, 120.0, 125.0, 118.0, 120.0, Some(10.0));
+    assert!(advance(&mut engine, &first).is_empty());
+    engine
+        .submit_with_step_reason_and_risk(
+            enter(0, 0, Side::Long),
+            Some(10.0),
+            None,
+            Some(10.0),
+            Some(0.0001),
+            Some(RiskBudget {
+                max_loss: 100.0,
+                commission: 0.0,
+                fee_rate: 0.01,
+                slippage_rate: 0.0,
+            }),
+        )
+        .expect("the entry is valid");
+
+    let entry_batch = advance(&mut engine, &entry);
+    assert_eq!(entry_batch.fills.len(), 1);
+    approx(entry_batch.fills[0].reference_price, 150.0);
+    let entry_fill = entry_batch.fills[0];
+    let gap_batch = advance(&mut engine, &gap);
+    assert_eq!(gap_batch.fills.len(), 1);
+    approx(gap_batch.fills[0].reference_price, 130.0);
+    let stop_fill = gap_batch.fills[0];
+    let loss =
+        (entry_fill.price - stop_fill.price) * entry_fill.quantity + entry_fill.fee + stop_fill.fee;
+    assert!(loss <= 100.0 + 1e-9, "the gapped entry loss was {loss}");
+}
+
+#[test]
 fn a_risk_cap_fits_the_exact_step_boundary() {
     let mut engine =
         ExecutionEngine::new(ExecutionConfig::new(0.0, 0.0).expect("the zero costs are valid"))

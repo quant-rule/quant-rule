@@ -534,15 +534,17 @@ pub struct PortfolioConfig {
     /// The configured sizing is capped by `equity * max_exposure`; the cap is
     /// applied to the entry notional, never to the position's mark.
     pub max_exposure: f64,
-    /// The maximum equity fraction risked at the initial stop, in `(0, 1]`.
+    /// The maximum equity fraction risked at the protective stop, in `(0, 1]`.
     ///
-    /// An ATR stop is sized from its distance plus configured entry and exit
-    /// slippage, execution fees, and two operation commissions. An absolute
-    /// price stop is rejected while the cap is enabled because the next-open
-    /// gap cannot be bounded before the fill. It is a cap, not a second sizing
-    /// rule: the configured sizing remains the primary quantity unless this cap
-    /// is smaller. `1.0` disables the cap; a missing stop distance rejects the
-    /// entry when the cap is enabled.
+    /// An ATR stop is sized at the actual entry fill from its distance plus
+    /// configured entry and exit slippage, execution fees, and two operation
+    /// commissions charged on the position's entry equity. The protective stop
+    /// is guaranteed at its trigger while the cap is active, so a next-open gap
+    /// cannot exceed the budget. An absolute price stop is rejected under the
+    /// cap. It is a cap, not a second sizing rule: the configured sizing
+    /// remains the primary quantity unless this cap is smaller. `1.0` disables
+    /// the cap; a missing stop distance rejects the entry when the cap is
+    /// enabled.
     pub per_trade_risk: f64,
     /// The minimum number of execution bars a strategy exit must wait.
     ///

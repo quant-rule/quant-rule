@@ -115,6 +115,14 @@
   gate processes shared the same `target/gate` directory; the final isolated
   run passed. This is a harness/process observation, not a code failure.
 - P1 was committed as `b206cd28`; no push, PR, or merge was made.
+- Post-merge closure hardening: the Postgres erase receipt now marks object
+  deletion as deferred, so the route does not delete content-addressed blobs
+  immediately. The sweep waits 15 minutes after the event before deleting a
+  blob; a different run can therefore publish the same digest between its
+  upload and artifact-row commit without losing the object. A new
+  `retention_objects` regression proves a recent event leaves the blob and an
+  aged event removes it. The memory store has no sweep and keeps its immediate
+  best-effort delete.
 
 
 ## P2.1 execution note (2026-12-03)
@@ -201,9 +209,10 @@
   15-minute bound on both the official and root forms.
 - A paused-time route test sends a 31-second upstream response through
   `/api/v1/catalog/datasets` and `/api/v1/model/compute` and receives `200`.
-- The internal client keeps the 8 MiB typed JSON cap and gives raw signal and pack
-  reads a separate 64 MiB cap. A >8 MiB raw body and `signal_bytes` resolve; a
-  >64 MiB raw body and a typed JSON body over 8 MiB are still refused.
+- The internal client keeps the 8 MiB typed JSON cap and gives pack reads a
+  separate 64 MiB cap. Signal reads are content-addressed and exempt from the
+  pack cap: a >8 MiB and a >64 MiB `signal_bytes` read resolve, while a >64 MiB
+  pack `get_bytes` read and a typed JSON body over 8 MiB are still refused.
 - The gateway test target uses Tokio's `test-util` feature for paused time; this
   is a dev-only feature of the existing dependency.
 - The isolated `tools/gate.sh` printed `gate passed: full`; 204
@@ -220,13 +229,31 @@
   ends the pending exit with the trade. The coupled and signal-mode runners use
   the same `gate_exit` decision.
 - ATR risk sizing subtracts two operation commissions from the risk budget and
-  includes entry/exit slippage and execution fees in the per-unit loss. An
-  absolute price stop is rejected with `unbounded_price_stop` while the cap is
-  enabled because the next-open gap cannot be bounded.
+  includes entry/exit slippage and execution fees in the per-unit loss. The
+  post-merge Quant Validator found that a next-open stop gap and a large entry
+  gap could still exceed the cap. The fix recomputes the quantity from the actual
+  entry fill and uses a guaranteed protective stop when the cap is active; the
+  engine tests cover both gap paths and the two-sided bracket path. An absolute
+  price stop remains rejected with `unbounded_price_stop` while the cap is
+  enabled.
 - `the_portfolio_stage_waits_for_the_minimum_holding` now uses one exit at bar 1
   with `min_holding_bars = 3` and fills at bar 5. A price-stop fixture records
   `unbounded_price_stop` and opens no position. The coupled/stage parity test
   passes.
+- The post-merge gap fix adds `RiskBudget` in
+  `crates/quantrule-backtest/src/execution/risk.rs`, applies it after the actual
+  entry fill in `engine/entry.rs` and `engine/bracket_entry.rs`, and makes
+  `engine/exit.rs` fill a gapped protective stop at its guaranteed trigger when
+  the budget is active. The engine tests
+  `a_guaranteed_stop_caps_a_next_open_gap`,
+  `a_guaranteed_stop_caps_a_short_next_open_gap`,
+  `an_entry_gap_is_sized_on_the_actual_fill`, and
+  `a_risk_budget_caps_a_gapped_bracket_entry` cover both sides and both entry
+  paths. The Quant recheck then found that a favorable mark before a stop gap
+  could enlarge the exit commission. The ledger now charges both commissions on
+  the position's entry equity, so the reserve is exact; the ledger tests and the
+  golden fixture were updated deliberately. The protocol amendment records the
+  gap convention and the entry-equity commission basis.
 - Quant Validator pass was run sequentially by the same agent, not by an
   independent agent: `quantrule-app` policy 14 passed; the two portfolio-stage
   fixtures and the coupled parity test passed.
@@ -354,11 +381,73 @@
   The human remains the final acceptance authority. The audit statuses remain
   `In progress` until the branch is merged; the post-merge Improvement
   Verifier is the only route to `Verified`.
-- Residual evidence gaps are disclosed rather than hidden: the ATR inequality
-  is a sizing-unit assertion, not an engine-fill fixture; the two-day session
-  test is not cited by the verification matrix and asserts expansion, not
-  contraction; the coupled one-shot case is a time-stop latched exit rather
-  than an event exit; and a next-open gap or funding charge remains outside the
-  ATR cost estimate.
+- Residual model assumptions are disclosed rather than hidden: the capped
+  protective stop is a guaranteed execution convention, not a venue guarantee;
+  funding is a separate holding cost outside the initial-stop sizing budget;
+  and `per_trade_risk = 1.0` keeps the normal gap-fill convention. The earlier
+  sizing-unit ATR assertion is now backed by engine-fill gap fixtures for long,
+  short, entry-gap, favorable-mark, and bracket-entry paths.
 - P10 is included in the same change; no push, PR, merge, tag, or deployment was
   made.
+
+
+## Post-merge closure (2026-12-03)
+
+- The post-merge Improvement Verifier re-read the merged tree at `0aec1306`
+  and found seven Major findings that could not move to `Verified`: the >64 MiB
+  signal read, the run-blob publish race, the ATR gap paths, the missing
+  independent Quant pass, the record drift, the bare `Won't fix` acceptance, and
+  the final tier evidence.
+- The closure fixes:
+  - content-addressed signal reads use `get_signal_bytes`, which is exempt from
+    the 64 MiB pack cap; the pack read keeps its cap;
+  - a database run erase leaves content-addressed object deletion to the sweep,
+    which waits 15 minutes before deleting a blob; the receipt reports the bytes
+    that became unreferenced;
+  - `release-audit` accepts `Won't fix` only in a dated human status cell;
+  - the ladder-key, Planner, and V20 record drift is corrected.
+- The fresh Quant Validator independently reproduced `-05` and `-12` through
+  `-15`. Its first `-06` recheck still failed: a next-open stop gap and an entry
+  gap could exceed the budget. The closure added `RiskBudget` and a guaranteed
+  protective stop. A second recheck found the exit commission could be charged
+  on a marked-up equity; the ledger now charges both operation commissions on
+  the position's entry equity. The final Quant recheck passed all six findings:
+  the no-gap, stop-gap, entry-gap, favorable-mark, and bracket-entry cases stay
+  within the 100.00 budget, and the total commission is exactly
+  `2 * rate * entry_equity`. The Quant disclosed that funding is a separate
+  holding cost and that the guaranteed stop is an execution-contract
+  assumption.
+- The full `quantrule-backtest` library suite passed 223 tests; the ledger
+  golden fixture changed by exactly one trade and one equity row to the
+  entry-equity commission values. The app library, v5 goldens, and worker suite
+  passed. The browser suite reported `svelte-check` 0/0, 274 `bun test` passes,
+  a successful build, and 122 Chromium e2e passes.
+- The final full gate printed `gate passed: full`; 204 `test result:` lines
+  reported 3,848 passed, 0 failed, and 49 ignored. The final disposable Postgres
+  tier passed 15 targets plus the four-database owner/app role bootstrap. The
+  composed tier reported queue isolation and v4/v5 canonical-digest parity from
+  the `quantrule-closure` stack. The disposable stack and its volumes were
+  removed. The fresh Improvement Verifier recheck is recorded after this note,
+  followed by the branch/worktree cleanup.
+
+## Final post-merge verifier (2026-12-03)
+
+- A fresh Improvement Verifier subagent in the same model family (DeepSeek
+  V4.1 Flash) reviewed `HEAD 0aec1306` plus the staged closure tree. This is not
+  a different-model review and not a human review; no human approval is claimed.
+- The verifier returned **PASS**. It confirmed all 31 findings are `Verified`
+  with 0 `Open`/`Fixed`/`Triaged`, the seven post-merge gaps are closed, the
+  ledger golden diff is exactly the two documented commission rows, no test was
+  weakened or newly ignored except the new Postgres-only grace test, and the
+  Quant disclosure is honest.
+- Commands reported by the verifier: `governance check ok`; runtime HTTP tests
+  10 passed; risk unit tests 4 passed; risk engine tests 10 passed; the gapped
+  bracket test 1 passed; ledger tests 23 passed; policy tests 17 passed;
+  release-audit tests 10 passed. Supporting suites: backtest 223 passed, app 381
+  passed, evidence service 100 passed.
+- Cleanup state at verification: only the `main` and closure worktrees remain;
+  the task worktree and branch are gone; no `quantrule-closure` containers or
+  volumes remain. The closure branch is the delivery branch and is removed after
+  merge.
+- Residual model assumptions remain the disclosed funding exclusion and the
+  guaranteed-stop execution convention; no blocking functional gap remains.

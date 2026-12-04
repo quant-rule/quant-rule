@@ -176,6 +176,7 @@ impl PgRunStore {
                 bytes,
                 blobs,
                 removed_run: remaining.0 == 0,
+                deferred_objects: true,
             }))
         })
     }

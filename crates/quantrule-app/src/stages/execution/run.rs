@@ -22,7 +22,7 @@ use quantrule_data::Candle;
 use serde_json::{Value, json};
 
 use super::decisions::{DecisionKind, DecisionsBundle, DecisionsError};
-use super::policy::{ExitGate, RiskSizing, gate_exit};
+use super::policy::{ExitGate, RiskSizing, gate_exit, risk_budget};
 use crate::artifact::render_report::{self, BundleWriteError};
 use crate::config::{ConfigError, RunConfig};
 use crate::csv::SourceError;
@@ -358,6 +358,13 @@ fn run_with(
             ExitGate::Exit(side) => DecisionKind::Exit(side),
             ExitGate::Hold => DecisionKind::Hold,
         };
+        let risk = risk_budget(
+            equity,
+            config.portfolio.per_trade_risk,
+            commission_rate,
+            fee_rate,
+            slippage_rate,
+        );
         let (intent, quantity, rejection, step) = match kind {
             DecisionKind::Hold => (OrderIntent::Hold, None, None, None),
             DecisionKind::Enter(intent) => {
@@ -414,7 +421,14 @@ fn run_with(
             }
         };
         let batch = engine
-            .submit_with_step_reason(intent, quantity, rejection, decision.atr14, step)
+            .submit_with_step_reason_and_risk(
+                intent,
+                quantity,
+                rejection,
+                decision.atr14,
+                step,
+                risk,
+            )
             .map_err(ExecutionRunError::Execution)?;
         if let Some(ledger) = &mut ledger {
             for fill in &batch.fills {

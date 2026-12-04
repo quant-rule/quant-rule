@@ -116,6 +116,7 @@ impl ExecutionEngine {
                 )?;
                 let fill_id = self.next_fill_id();
                 self.position = PositionState::Flat;
+                self.position_guaranteed_stop = false;
                 batch.orders.push(filled_record(
                     pending.order_id,
                     &pending.order,
@@ -203,6 +204,26 @@ impl ExecutionEngine {
         if !bracket::is_valid(side, fill.price, stop_price, target_price) {
             self.reject_pending(batch, pending, index, time, RejectReason::InvalidBracket);
             return Ok(());
+        }
+
+        if let Some(risk) = pending.risk {
+            let Some(capped) = risk.quantity(fill.price, stop_price, pending.quantity_step) else {
+                self.reject_pending(batch, pending, index, time, RejectReason::RiskLimit);
+                return Ok(());
+            };
+            if capped < fill.quantity {
+                fill = self.fill(
+                    pending.order.side,
+                    capped,
+                    bar.open(),
+                    index,
+                    time,
+                    FillReason::Entry,
+                )?;
+            }
+            self.position_guaranteed_stop = true;
+        } else {
+            self.position_guaranteed_stop = false;
         }
 
         let position = Position::new(

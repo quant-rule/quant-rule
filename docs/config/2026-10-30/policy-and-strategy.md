@@ -130,11 +130,10 @@ coupled `backtest run`. The research process is
 
 ## Portfolio accounting
 
-Commission is `rate × max(equity_before_operation, 0)`. `equity_before_operation`
-is the last published equity state before the fill: the prior bar's mark when one
-exists, or the state left by the previous fill. A gap exit therefore charges on
-the prior mark, not on the exit fill price. The execution fee is the fill's own
-fee and is never recomputed.
+Commission is `rate × max(equity_before_entry, 0)` for both operations. The exit
+commission uses the position's entry equity, not a later marked-up equity, so a
+favorable mark before a stop cannot enlarge the cost beyond the per-trade risk
+reserve. The execution fee is the fill's own fee and is never recomputed.
 
 ## Data
 

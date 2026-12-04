@@ -159,7 +159,9 @@ policies.
    `target = entry ± stop_distance × reward_to_risk`.
 4. The bracket is evaluated from the entry bar onward. The entry bar checks the
    stop before the target. A later bar resolves a gap at the open before the
-   intrabar stop-first rule.
+   intrabar stop-first rule. When `per_trade_risk < 1`, the protective stop is
+   guaranteed at its trigger price and the quantity is resolved from the actual
+   fill; the P6 risk protocol defines that gap convention.
 5. A bar with zero volume cannot open a market entry or fill or trigger a
    bracket. A position's bracket stays active across a zero-volume bar. A
    non-contiguous bar rejects a pending entry or bracket; an open position's
@@ -224,8 +226,9 @@ the id against the frozen manifest before it writes the artifact.
 
 The signal bytes never travel in the create request, so the 64 MiB PUT body cap is
 unchanged. Clients read the stored document from `GET /signals/{id}/bytes`; the
-data service verifies its hash and serves metadata from `GET /signals` and
-`/signals/{id}`. The service is stateless: no database, queue, migration or
+internal read is not subject to the 64 MiB pack cap because a signal may be
+larger, and the data service verifies its hash before serving it. The data
+service serves metadata from `GET /signals` and `/signals/{id}`. The service is stateless: no database, queue, migration or
 config root, and one pack plus one model resolution per request rather than per
 bar. The catalog row is the pre-run record. Evidence `runs.run_lineage` is
 recorded at run submission, not here, because the signal must exist first; that

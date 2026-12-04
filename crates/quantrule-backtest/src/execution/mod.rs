@@ -107,6 +107,7 @@ mod intent;
 mod intent_tests;
 mod order;
 mod position;
+mod risk;
 #[cfg(test)]
 mod tests;
 
@@ -118,3 +119,4 @@ pub use fill::{Fill, FillError, FillReason};
 pub use intent::OrderIntent;
 pub use order::{Order, OrderError, OrderRecord, OrderSide, OrderState, RejectReason, Trigger};
 pub use position::{Position, PositionError, PositionState};
+pub use risk::RiskBudget;

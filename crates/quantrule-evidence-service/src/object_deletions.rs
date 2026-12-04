@@ -25,6 +25,15 @@ use sqlx::PgPool;
 /// How many pending events one pass drains before it re-queries.
 const BATCH: i64 = 32;
 
+/// How long a deletion intent waits before the sweep may delete a blob.
+///
+/// A worker uploads content-addressed blobs before it commits the run artifact
+/// row. An erase can therefore observe zero references while another run is
+/// between its upload and that commit. The grace window keeps the sweep from
+/// deleting a blob in that window; the row-level owner recheck still protects
+/// every blob whose reference is visible.
+const DELETION_GRACE_SECS: f64 = 15.0 * 60.0;
+
 /// The live relation that owns one object key.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ObjectOwner<'a> {
@@ -163,14 +172,17 @@ pub async fn sweep_once(pool: &PgPool, objects: &dyn ObjectStore) -> Result<usiz
             "SELECT 'runs' AS source, event_id, record_id, object_keys
                FROM runs.retention_events
               WHERE object_keys IS NOT NULL AND objects_deleted_at IS NULL
+                AND created_at <= now() - make_interval(secs => $2)
              UNION ALL
              SELECT 'stage' AS source, event_id, record_id, object_keys
                FROM stage.retention_events
               WHERE object_keys IS NOT NULL AND objects_deleted_at IS NULL
+                AND created_at <= now() - make_interval(secs => $2)
               ORDER BY 1, 2
               LIMIT $1",
         )
         .bind(BATCH)
+        .bind(DELETION_GRACE_SECS)
         .fetch_all(pool)
         .await
         .map_err(|error| format!("the object-deletion scan failed: {error}"))?;
