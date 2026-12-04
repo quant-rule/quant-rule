@@ -597,9 +597,9 @@ history tables in the registry.
   defect recorded there.
 - The audit is `Published` with all ten findings `In progress` under the
   approved plan. The Planner re-read each against the baseline and found no
-  stale or duplicate finding. The fixes are implemented on four branches but
-  are not committed or merged; no finding is `Fixed` until merge and no finding
-  is `Verified` until the independent pass.
+  stale or duplicate finding. The fixes are committed on four branches but not
+  merged; no finding is `Fixed` until merge and no finding is `Verified` until
+  the independent pass.
 
 ## Related records
 

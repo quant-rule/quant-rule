@@ -62,8 +62,9 @@ model, strategy, execution, portfolio, edge, profitability, or release claim.
   `In progress`; none is `Open`, `Stale`, or `Duplicate` of a prior audit. The
   Planner re-read each finding against `dc654fd5` and confirmed the evidence.
 - The plan is `In Progress`; fix issues #1425–#1428 exist and the four fix
-  worktrees are implemented. No PR, tag, or release has changed; the audit
-  worktree contains the audit, this plan, and the AI log.
+  worktrees are committed. The audit and plan are committed as `15e0951e`. No
+  PR, tag, or release has changed; the audit worktree contains the audit, this
+  plan, and the AI log.
 - The baseline checks passed: `qr-governance check --all` printed
   `governance check ok`; `qr-governance contract check` printed
   `contract ok: 82 commands, 107 views, 37 errors`; the README and manual
@@ -189,8 +190,11 @@ under #1425–#1428.
   [#1428](https://github.com/quant-rule/quant-rule/issues/1428) and created
   one branch/worktree per work item. The board transitions follow the issue
   lifecycle as each branch starts.
-- **P0.4** After approval, commit this plan before the first fix branch; the
-  plan and its AI log share the base name.
+- **P0.4** The audit, plan, and AI log are committed as `15e0951e`; the fix
+  branches are `e0970087` (W1), `f12c193b` (W2), `1d698d9b` (W3), and
+  `a765f99f` (W4). The intended order was the plan commit before the first fix
+  branch; commit authorization arrived after implementation, so the plan commit
+  follows the fixes. No push or PR has been made.
 
 ### P1 — W1 operator docs (findings 01–03)
 

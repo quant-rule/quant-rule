@@ -68,10 +68,11 @@ implementer applied the changes:
   names v1.8.0 as current and the run contract as the current research contract;
   `docs/analytics/` remains history.
 
-No commit, push, PR, tag, or release was made. The ten findings are
-`In progress`, not `Fixed` or `Verified`. V02 (the Windows live run) is
-`Blocked`; V10, V12, V13, V14, and V15 remain `Pending`. The full gate on the
-W3 branch was started; its result is recorded in the plan table.
+The records and fixes are committed on five branches: `15e0951e` (audit, plan,
+AI log), `e0970087` (W1), `f12c193b` (W2), `1d698d9b` (W3), and `a765f99f`
+(W4). No push, PR, tag, or release was made. The ten findings are `In progress`,
+not `Fixed` or `Verified`. V02 (the Windows live run) is `Blocked`; V10 and V13
+are `Pass`; V12, V14, and V15 remain `Pending`.
 
 ## Verification and evidence
 
@@ -132,9 +133,9 @@ a dated exception.
   started; its result is recorded in the plan. The Windows finding is proven from
   the `pki-init` and Compose dependency paths, which is why its verification step
   is a clean-host procedure rather than an observed run.
-- **Implemented but not merged:** all ten findings are `In progress`; the four
-  fix worktrees are implemented. No commit, push, PR, or merge was made, so no
-  finding is `Fixed` or `Verified`. The plan remains `In Progress`.
+- **Committed but not merged:** all ten findings are `In progress`; the four
+  fix worktrees are committed. No push, PR, or merge was made, so no finding is
+  `Fixed` or `Verified`. The plan remains `In Progress`.
 
 ## Limitations
 
