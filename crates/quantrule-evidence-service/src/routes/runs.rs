@@ -638,14 +638,10 @@ pub(crate) async fn erase_run(
     // between its upload and its artifact-row commit. The memory store has no
     // sweep, so it keeps the immediate best-effort path.
     if receipt.removed_run && !receipt.deferred_objects {
-        if let Err(error) = objects.delete(&RunManifest::key(&id)).await {
-            tracing::warn!(run_id = %id, %error, "erased run left its manifest behind");
-        }
-        if let Err(error) = objects
-            .delete(&RunManifest::term_key(&id, record.lease_term))
-            .await
-        {
-            tracing::warn!(run_id = %id, %error, "erased run left its term manifest behind");
+        for key in RunManifest::keys(&id, record.lease_term) {
+            if let Err(error) = objects.delete(&key).await {
+                tracing::warn!(run_id = %id, key = %key, %error, "erased run left a manifest behind");
+            }
         }
         for blob in &receipt.blobs {
             if let Err(error) = objects.delete(&RunManifest::blob_key(blob)).await {

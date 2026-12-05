@@ -383,3 +383,206 @@ async fn an_erased_run_writes_a_citation_release_tombstone() {
         "the signal tombstone remained pending"
     );
 }
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
+async fn an_erase_event_names_every_term_manifest_and_the_sweep_removes_them() {
+    use quantrule_api::ArtifactRef;
+    use quantrule_evidence_service::runs::RunArchiveOutcome;
+
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
+    apply(database.pool(), "runs", &migrations::available())
+        .await
+        .expect("the evidence migrations");
+    let store = PgRunStore::new(database.pool().clone());
+    let profile = ProfileId::parse("erase-term-manifest").expect("profile");
+    let data_version = Digest::sha256(b"erase-term-manifest-data");
+    let config_hash = Digest::sha256(b"erase-term-manifest-config");
+    let image = Digest::sha256(b"erase-term-manifest-image");
+    let run_id = derive(&data_version, &config_hash, "M1.0", &image);
+    let run_id_text = run_id.to_string();
+
+    sqlx::query("DELETE FROM runs.retention_events WHERE profile_id = $1 AND record_id = $2")
+        .bind(profile.as_str())
+        .bind(&run_id_text)
+        .execute(database.pool())
+        .await
+        .expect("the old erase events");
+    sqlx::query("DELETE FROM runs.submissions WHERE run_id = $1")
+        .bind(&run_id_text)
+        .execute(database.pool())
+        .await
+        .expect("the old submissions");
+    sqlx::query("DELETE FROM runs.runs WHERE run_id = $1")
+        .bind(&run_id_text)
+        .execute(database.pool())
+        .await
+        .expect("the old run");
+
+    store
+        .submit(
+            profile.clone(),
+            NewRun {
+                run_id: run_id.clone(),
+                lineage: Vec::new(),
+                config_id: "cfg_erase_term".to_owned(),
+                data_version,
+                config_hash,
+                model_version: "M1.0".to_owned(),
+                image_digest: image,
+                model_artifact_id: None,
+                owner: profile.as_str().to_owned(),
+                submitted_at: "2026-12-05T00:00:00Z".to_owned(),
+            },
+        )
+        .await
+        .expect("the term-manifest run");
+
+    let ClaimOutcome::Claimed(first) = store
+        .claim(run_id_text.clone(), "erase-term-worker".to_owned(), None)
+        .await
+        .expect("the first claim")
+    else {
+        panic!("the queued run was not claimed");
+    };
+    let ClaimOutcome::Claimed(second) = store
+        .claim(
+            run_id_text.clone(),
+            "erase-term-worker".to_owned(),
+            Some(first.lease_term),
+        )
+        .await
+        .expect("the continuation claim")
+    else {
+        panic!("the same-holder continuation was not claimed");
+    };
+    let term = second.lease_term;
+    assert_eq!(term, first.lease_term + 1);
+
+    let artifact_bytes = b"{\"term-manifest\":true}".to_vec();
+    let artifact = ArtifactRef {
+        name: "results.json".to_owned(),
+        bytes: artifact_bytes.len() as u64,
+        sha256: Digest::sha256(&artifact_bytes),
+    };
+    store
+        .computed(
+            run_id_text.clone(),
+            term,
+            Digest::sha256(b"erase-term-manifest-digest"),
+            vec![artifact.clone()],
+            Vec::new(),
+        )
+        .await
+        .expect("the computed term");
+    store
+        .fail(
+            run_id_text.clone(),
+            term,
+            "the term run failed".to_owned(),
+            Vec::new(),
+        )
+        .await
+        .expect("the failed term");
+    let RunArchiveOutcome::Archived(_) = store
+        .archive(
+            profile.clone(),
+            run_id_text.clone(),
+            "2026-12-05T01:00:00Z".to_owned(),
+        )
+        .await
+        .expect("the archive")
+    else {
+        panic!("the failed run was not archived");
+    };
+
+    let objects = MemoryObjects::default();
+    let manifest_keys = RunManifest::keys(&run_id_text, term);
+    for key in &manifest_keys {
+        objects
+            .store(key, b"manifest".to_vec())
+            .await
+            .expect("the term manifest");
+    }
+    let blob_key = RunManifest::blob_key(&artifact.sha256);
+    objects
+        .store(&blob_key, artifact_bytes.clone())
+        .await
+        .expect("the artifact blob");
+
+    let RunEraseOutcome::Erased(receipt) = store
+        .erase(profile.clone(), run_id_text.clone())
+        .await
+        .expect("the erase")
+    else {
+        panic!("the archived run was not erased");
+    };
+    assert!(receipt.removed_run);
+    assert!(receipt.deferred_objects);
+
+    let event: (Vec<String>,) = sqlx::query_as(
+        "SELECT object_keys FROM runs.retention_events
+          WHERE profile_id = $1 AND record_id = $2 AND action = 'erase'
+          ORDER BY event_id DESC LIMIT 1",
+    )
+    .bind(profile.as_str())
+    .bind(&run_id_text)
+    .fetch_one(database.pool())
+    .await
+    .expect("the erase event");
+    for key in &manifest_keys {
+        assert!(
+            event.0.contains(key),
+            "the erase event omitted the manifest key {key}"
+        );
+    }
+    assert!(
+        event.0.contains(&blob_key),
+        "the erase event omitted the blob key"
+    );
+
+    sqlx::query(
+        "UPDATE runs.retention_events
+            SET created_at = now() - interval '1 hour'
+          WHERE profile_id = $1 AND record_id = $2",
+    )
+    .bind(profile.as_str())
+    .bind(&run_id_text)
+    .execute(database.pool())
+    .await
+    .expect("the aged event");
+    sweep_once(database.pool(), &objects)
+        .await
+        .expect("the aged sweep");
+    for key in &manifest_keys {
+        assert!(
+            !objects.exists(key).await.expect("the manifest exists"),
+            "the sweep left the manifest key {key}"
+        );
+    }
+    assert!(
+        !objects.exists(&blob_key).await.expect("the blob exists"),
+        "the sweep left the blob key"
+    );
+    let pending: (i64,) = sqlx::query_as(
+        "SELECT count(*) FROM runs.retention_events
+          WHERE profile_id = $1 AND record_id = $2 AND objects_deleted_at IS NULL",
+    )
+    .bind(profile.as_str())
+    .bind(&run_id_text)
+    .fetch_one(database.pool())
+    .await
+    .expect("the event state");
+    assert_eq!(pending.0, 0, "the term-manifest event was not completed");
+
+    sqlx::query("DELETE FROM runs.retention_events WHERE profile_id = $1 AND record_id = $2")
+        .bind(profile.as_str())
+        .bind(&run_id_text)
+        .execute(database.pool())
+        .await
+        .expect("the erase-event cleanup");
+}

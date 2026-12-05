@@ -29,6 +29,7 @@ history is in Git and the pull requests.
 - Sign-in returns light profile references and no longer depends on counted profile summaries; a later 401 clears the browser to the login screen, and a failed last-used refresh no longer rejects a valid session.
 - The gateway refuses framing and sniffing; the browser clears local state only after a confirmed sign-out; a default-port public origin still permits cookie mutations; and CLI session/pending-login files are created mode 600 on Unix, removed on failure and logout, with Windows using the user-profile ACL.
 - The shell trusts every certificate in `QUANTRULE_CA_CERT`, and `auth logout` revokes the stored CLI session even when an environment token is set; an open-mode refusal clears the local session file.
+- A run erase records the legacy manifest and every lease-term manifest through the run's term, so the deferred sweep removes metadata a prior attempt left behind.
 
 ## [1.9.3] - 2026-12-05
 
