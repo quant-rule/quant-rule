@@ -22,6 +22,7 @@ history is in Git and the pull requests.
 
 - Token mode refuses to start without a bearer token source, and the request gate fails closed instead of serving every API route. Closed registration admits only an existing user with a verified email. A failed sign-in mail retries and keeps the anti-enumeration `202` response.
 - Run artifacts and computed signal artifacts use separate object keys (`evidence/artifacts/` and `data/artifacts/`); the legacy shared `artifacts/` namespace is read-only and is never deleted, so one service's erase cannot remove bytes the other still owns.
+- Sign-in returns light profile references and no longer depends on counted profile summaries; a later 401 clears the browser to the login screen, and a failed last-used refresh no longer rejects a valid session.
 
 ## [1.9.3] - 2026-12-05
 

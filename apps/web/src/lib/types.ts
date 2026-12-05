@@ -90,6 +90,12 @@ export interface ProfileSummary {
   simulations: number;
 }
 
+/** One owned profile without the counted summary. */
+export interface AuthProfile {
+  profile_id: string;
+  name: string;
+}
+
 /** The lifecycle state of a run. */
 export type RunState = "queued" | "running" | "succeeded" | "failed" | "cancelled";
 
@@ -571,7 +577,7 @@ export interface UserSummary {
 /** The signed-in session report. */
 export interface SessionView {
   user: UserSummary;
-  profiles: ProfileSummary[];
+  profiles: AuthProfile[];
   default_profile: string;
   session_token: string | null;
 }

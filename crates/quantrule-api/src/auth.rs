@@ -174,13 +174,22 @@ pub struct SessionSummary {
     pub revoked_at: Option<String>,
 }
 
+/// One owned profile without the counted summary.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AuthProfile {
+    /// The profile id.
+    pub profile_id: ProfileId,
+    /// The human label.
+    pub name: String,
+}
+
 /// The successful completion of a sign-in.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VerifyLoginResponse {
     /// The signed-in user.
     pub user: UserSummary,
-    /// The profiles the user owns.
-    pub profiles: Vec<ProfileSummary>,
+    /// The profiles the user owns, without the per-profile counts.
+    pub profiles: Vec<AuthProfile>,
     /// The profile a client should select when it has no stored choice.
     pub default_profile: ProfileId,
     /// A bearer token, only when the client asked for the CLI form.

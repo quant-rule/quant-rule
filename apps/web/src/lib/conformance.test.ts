@@ -113,7 +113,7 @@ describe("client conformance", () => {
   });
 
   it("renders every declared view field and every nested field", () => {
-    expect(Object.keys(VIEWS).length).toBe(118);
+    expect(Object.keys(VIEWS).length).toBe(119);
     for (const [name, view] of Object.entries(VIEWS)) {
       const value = sampleView(name);
       const rows = detailRows(view, value);

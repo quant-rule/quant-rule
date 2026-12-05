@@ -5,6 +5,7 @@ import {
   currentProfile,
   currentToken,
   DEFAULT_PROFILE,
+  onUnauthorized,
   setProfile,
   setToken,
   uploadDataset,
@@ -15,6 +16,7 @@ const TOKEN = "qr_browser_token_0123456789abcdef";
 
 afterEach(() => {
   globalThis.fetch = original;
+  onUnauthorized(null);
   setProfile(DEFAULT_PROFILE);
   setToken(null);
 });
@@ -103,6 +105,16 @@ describe("call", () => {
     );
     expect(new Headers(seen[1]?.init.headers).get("authorization")).toBeNull();
     expect(currentToken()).toBeNull();
+  });
+
+  it("notifies one global 401 handler", async () => {
+    let calls = 0;
+    onUnauthorized(() => {
+      calls += 1;
+    });
+    capture(401, { error: { code: "auth.required", message: "sign in" } });
+    await expect(call("/account")).rejects.toBeInstanceOf(ApiError);
+    expect(calls).toBe(1);
   });
 
   it("keeps the token out of the URL and the error message", async () => {

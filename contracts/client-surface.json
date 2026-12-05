@@ -11000,6 +11000,29 @@
         }
       ]
     },
+    "AuthProfile": {
+      "name": "AuthProfile",
+      "fields": [
+        {
+          "name": "profile_id",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
     "ProfileSummary": {
       "name": "ProfileSummary",
       "fields": [
@@ -13268,7 +13291,7 @@
           "nullable": false,
           "values": [],
           "format": null,
-          "item_view": "ProfileSummary",
+          "item_view": "AuthProfile",
           "view": null
         },
         {
