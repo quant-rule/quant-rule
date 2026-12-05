@@ -1,7 +1,7 @@
 # Execution Plan — Accounts Records and v1.9.3
 
 - Date: 2026-12-05 (UTC)
-- Status: In Review
+- Status: Verified (2026-12-05)
 - Owner: Human
 - Claim type: `Behaviour Claim`
 - Workflow: Audit Workflow → Execution Plan → Verification → Release
@@ -59,10 +59,10 @@ together because the client-contract hash changes.
 | R-04 | Profile | Create failure fails sign-in; ids do not collide | accounts test; routes unit test | 500; distinct ids | 18 accounts tests; collision test | Pass | Test | 2026-12-05 | — |
 | R-05 | Contract | 1.9.3 across Cargo/web/contract | governance check | one version | governance ok | Pass | Release | 2026-12-05 | hash changes |
 | R-06 | Full gate | Workspace gate passes | `tools/gate.sh` | exit 0 | full gate passed, exit 0 | Pass | Release | 2026-12-05 | clean target |
-| R-07 | CI | Required checks green | GitHub checks | all green | — | Pending | Release | — | after PR |
+| R-07 | CI | Required checks green | GitHub checks | all green | PR #1463 green; main CI 47539282788 success | Pass | Release | 2026-12-05 | — |
 | R-08 | Accounts | Real stack smoke/e2e pass | `make accounts-smoke`, `make accounts-e2e` | pass | smoke 17/17; e2e 2/2 + 1/1 | Pass | Test | 2026-12-05 | rebuilt image |
-| R-09 | Release | v1.9.3 image/SBOM/CVE published | release workflow | assets present | — | Pending | Release | — | tag is human-gated |
-| R-10 | Closure | Issue and board Done; worktree/branch removed | board + worktree list | clean | — | Pending | Human | — | after release |
+| R-09 | Release | v1.9.3 image/SBOM/CVE published | release workflow | assets present | image `sha256:33f622ab…`; SBOM/CVE assets; 0 fixable High | Pass | Release | 2026-12-05 | release 47541082346 |
+| R-10 | Closure | Issue and board Done; worktree/branch removed | board + worktree list | clean | — | Pending | Human | — | cleanup follows |
 
 ## Risks and recovery
 
