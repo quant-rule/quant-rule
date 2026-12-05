@@ -223,6 +223,32 @@ local/remote branch were removed; the web dependencies and crate target fixture
 were archived under `/tmp/opencode/worktree-archive/1471-sign-in-session`. The
 plan remains `In Progress`; WP4 is next.
 
+## Execution pass — WP4
+
+The human approved continuing. The Planner created fix issue #1474 (`fix: secure
+the browser session and credential files`), added it to the board as a
+`Behaviour Claim` in `In Progress` with `Start date` 2026-12-05, and created the
+worktree `quant-rule--1474-browser-credential-security` on branch
+`fix/1474-browser-credential-security`.
+
+The implementation adds the anti-framing and nosniff headers, keeps the browser
+session until logout is confirmed, canonicalizes `QR_PUBLIC_URL` and the
+`Origin` comparison, and creates session/pending-login temp files mode 600 on
+Unix with a 0700 home. The Windows user-profile ACL is the recorded D9 residual;
+the documentation no longer claims an unconditional mode 600.
+
+The gateway header/origin tests, shell credential tests, and failed-sign-out
+Playwright test pass. The full workspace gate passed with 3,914 passed, 0 failed,
+and 50 ignored; `bun run check` is clean, `bun test` reports 275 pass, and the
+auth e2e file reports 3 pass. PR #1475 passed the `Gate`, `rust`, `web`,
+`web-e2e`, `web-cross-browser`, and `plan_and_check` checks and merged at
+`95bce7f3`. The findings `AUD-2026-12-05-02`, `-03`, `-05`, and `-29` are
+`Fixed`; plan rows V09–V12 are `Pass` with `Implementer (self-check)`. The
+worktree and local/remote branch were removed; web dependencies, build, test
+results, and the crate target fixture were archived under
+`/tmp/opencode/worktree-archive/1474-browser-credential-security`. The plan
+remains `In Progress`; WP5 is next.
+
 ## Limitations
 
 - The audit is a read-only static pass plus the full workspace gate. The browser

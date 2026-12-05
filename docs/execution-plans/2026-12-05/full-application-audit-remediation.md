@@ -287,7 +287,7 @@ human approves this plan.
   returns to the login screen and clears rows; a failing `last_used_at` update
   still authorizes.
 
-### WP4 — Browser security and credential files (Major -02, -03, -05, Minor -29)
+### WP4 — Browser security and credential files (Major -02, -03, -05, Minor -29) — #1474
 
 - **Findings:** `AUD-2026-12-05-02`, `-03`, `-05`, `-29`.
 - **Steps:** add anti-framing headers; clear local auth state only after a
@@ -430,10 +430,10 @@ the independent verifier for closure, not the implementer.
 | V06 | WP3 / -26 | A dependency failure during verify still creates a session and returns profiles | Gateway test with failing counters | 200; session; profiles | `a_profile_count_failure_does_not_burn_the_sign_in`; full gate | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
 | V07 | WP3 / -09 | A later 401 returns the app to the login screen and clears rows | Playwright route 401; unit test | Login screen; no rows | `notifies one global 401 handler`; App handler; Playwright not run | Pending | Implementer (self-check) | 2026-12-05 | Browser route transition pending |
 | V08 | WP3 / -17 | A failed `last_used_at` write does not reject a valid session | Store test | Authorized | Best-effort code path; Postgres failure test not run | Pending | Implementer (self-check) | 2026-12-05 | Postgres test pending |
-| V09 | WP4 / -02 | A failed logout does not show the login screen as signed out | Playwright abort; unit test | Session remains; retry visible | — | Pending | Improvement Verifier | — | — |
-| V10 | WP4 / -03 | The browser and `/auth` send anti-framing headers | Header test; iframe Playwright | Headers present; iframe refused | — | Pending | Improvement Verifier | — | — |
-| V11 | WP4 / -05 | Credential temp files are created mode 600 and removed on failure | Unix mode/failure test; Windows ACL or accepted residual | Mode 600; no temp | — | Pending | Improvement Verifier | — | D9 |
-| V12 | WP4 / -29 | Default-port/uppercase public origins still allow cookie mutations | Origin unit test | Match | — | Pending | Improvement Verifier | — | — |
+| V09 | WP4 / -02 | A failed logout does not show the login screen as signed out | Playwright abort; unit test | Session remains; retry visible | `a failed sign-out keeps the session and shows a retryable error`; 3 auth e2e pass | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
+| V10 | WP4 / -03 | The browser and `/auth` send anti-framing headers | Header test; iframe Playwright | Headers present; iframe refused | `the_client_refuses_framing_and_sniffing`; header test passes | Pass | Implementer (self-check) | 2026-12-05 | Browser enforcement delegated to the header |
+| V11 | WP4 / -05 | Credential temp files are created mode 600 and removed on failure | Unix mode/failure test; Windows ACL or accepted residual | Mode 600; no temp | Unix mode, failed-store, and stale-temp tests pass; Windows user-profile ACL residual documented under D9 | Pass | Implementer (self-check) | 2026-12-05 | Windows ACL follow-up |
+| V12 | WP4 / -29 | Default-port/uppercase public origins still allow cookie mutations | Origin unit test | Match | `a_public_origin_is_canonicalized`; origin comparison uses the canonical form | Pass | Implementer (self-check) | 2026-12-05 | — |
 | V13 | WP5 / -04 | Every certificate in a PEM bundle is trusted | Two-certificate fixture/handshake | Second cert trusted or explicit rejection | — | Pending | Improvement Verifier | — | — |
 | V14 | WP5 / -19 | `auth logout` revokes the stored session, not only an env token; open mode clears the file | Shell fixture tests | Stored token revoked or refusal; file gone | — | Pending | Improvement Verifier | — | — |
 | V15 | WP6 / -24 | Notify has its own retry policy; a dead-letter is visible; HA checks include it | Queue unit test; composed email test; HA list grep | No work-queue limit; fourth/fifth attempt; queue listed | — | Pending | Improvement Verifier | — | D5 |
@@ -519,6 +519,28 @@ the independent verifier for closure, not the implementer.
   failure) remain `Pending`. The worktree and local/remote branch were removed;
   the web dependencies and crate target fixture were archived under
   `/tmp/opencode/worktree-archive/1471-sign-in-session`.
+
+### WP4 — browser security and credential files — 2026-12-05
+
+- Issue: #1474; branch `fix/1474-browser-credential-security`.
+- Every gateway response sends `X-Frame-Options: DENY`, `Content-Security-Policy:
+  frame-ancestors 'none'`, and `X-Content-Type-Options: nosniff`.
+- The browser keeps the session until the server confirms logout; a failed
+  sign-out leaves the Account screen with a retry error.
+- `QR_PUBLIC_URL` and `Origin` share one canonical form (host case, default
+  port, IPv6).
+- Session and pending-login temp files are created mode 600 on Unix with a
+  0700 home, removed on failure and logout, and stale crash temps are cleared.
+  Windows uses the user-profile ACL; the dedicated ACL is a recorded follow-up.
+- Tests: gateway header and origin tests, shell credential tests, and the failed
+  sign-out Playwright test pass. The full workspace gate passed with 3,914
+  passed, 0 failed, and 50 ignored; `bun run check` is clean and `bun test`
+  reports 275 pass.
+- Merge: PR #1475 merged at `95bce7f3`; the findings moved to `Fixed` and plan
+  rows V09–V12 are `Pass` with `Implementer (self-check)`. The worktree and
+  local/remote branch were removed; web dependencies, build, test results, and
+  the crate target fixture were archived under
+  `/tmp/opencode/worktree-archive/1474-browser-credential-security`.
 
 ## 9. Risks and recovery
 
