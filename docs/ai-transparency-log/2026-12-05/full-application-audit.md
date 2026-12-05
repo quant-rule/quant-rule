@@ -1,0 +1,173 @@
+# AI Transparency Log — 2026-12-05 — Full-Application Audit
+
+- Date: 2026-12-05 (UTC)
+- Tool: OpenCode agent; model DeepSeek V4.1 Flash 1017
+- Work item: `AUDIT-2026-12-05-full-application`
+- Audit record: [`docs/audits/2026-12-05/full-application-audit.md`](../../audits/2026-12-05/full-application-audit.md)
+- Workflow: [`audit-workflow.md`](../../workflows/audit-workflow.md), Stage 1
+
+## Intent and boundary
+
+The human asked for the Audit Workflow to be run. The first pass is read-only
+with respect to the program: no product code, test, issue, pull request,
+release, or configuration was changed. The only files created were this log and
+the audit record. No remediation plan or fix was started; the audit is
+`Status: Draft` with every finding `Open`, so the Planner and human gate come
+next.
+
+The scope is the whole repository at `a8c67da4` (`v1.9.3-3-ga8c67da4`), with
+emphasis on the v1.9.0–v1.9.3 accounts, session, mail, and notification surface;
+the post-v1.8.0 client changes; and the living contracts that describe them.
+
+## What was examined
+
+- Repository state: `git status --short --branch` (clean, `main` at
+  `a8c67da4639562e890d6554e387333d559d70d5d`), `git worktree list`, and
+  `git log v1.8.0..HEAD`.
+- The full workspace gate: `tools/gate.sh` → `gate passed: full with
+  CARGO_TARGET_DIR=target/gate`; 206 `test result:` lines, 3,902 passed, 0
+  failed, 49 ignored. `qr-governance check --all` and `qr-governance contract
+  check` passed.
+- The accounts surface: gateway auth/config/middleware/routes/store/token/mailer,
+  `gateway` migrations 0008 and 0009, profile ownership, the shell auth store
+  and session precedence, the browser auth/account stores and panels, and the
+  accounts dev/smoke scripts.
+- The client contract and tests: `contracts/client-surface.json`, the generated
+  shell and browser tables, `clientParity.test.ts`, `client_parity.rs`,
+  `command_surface.rs`, and the auth e2e cases.
+- The retention paths touched by the 2026-12-03 audit: object deletion, stage
+  term keys, citation fencing, run erase, data signal retention, and the shared
+  object-store bucket/key contract.
+- The living docs that describe the current release and accounts: README,
+  `AGENTS.md`, `docs/architecture/`, `docs/manual/`, `docs/config/2026-11-2*`
+  and `2026-12-04`, `docs/releases/`, `CHANGELOG.md`, and the audit records.
+
+## Evidence and verification
+
+| Check | Observed |
+|---|---|
+| Baseline | `a8c67da4`; clean `main...origin/main`; one worktree |
+| Full gate | `gate passed: full`; 3,902 passed, 0 failed, 49 ignored |
+| Governance | `qr-governance check --all` → `governance check ok` |
+| Contract | `contract ok: 92 commands, 118 views, 46 errors` |
+| Command counts | contract, shell help, README, manual, architecture: 92 |
+| Views | contract and `conformance.test.ts`: 118 |
+| Registry | 49 indicators, 150 active events, 199 validation claims |
+| Prior audits | 2026-12-03: 31 `Verified`; 2026-12-04: 10 `Verified` |
+
+Area passes were delegated to three separate AI sessions: accounts security,
+docs/records, and client parity. Each returned candidate findings; the
+orchestrator re-read every included finding against `a8c67da4` and adjusted
+severity and scope. A fourth core-pipeline pass returned the run-erase term
+manifest and HA notification-queue findings. This is sequential AI review, not
+independent human review.
+
+## Findings recorded
+
+The audit records 2 Critical, 15 Major, 14 Minor, and 2 Info findings. The first
+Critical is the cross-service `artifacts/{sha256}` deletion path: the data
+service and the evidence service share one bucket and key namespace, but each
+rechecks only its own reference table. The 2026-12-03 Critical fixed the same
+class within evidence; this is the cross-service extension.
+
+The second Critical is the token-mode startup path: an explicit
+`QR_AUTH_MODE=token` with no bearer-token source leaves `authorize_token`
+passing every request, and token mode is not loopback-restricted. A gateway the
+operator believes is token-protected can serve every record without a
+credential.
+
+The Major findings cover failed browser sign-out, missing anti-framing headers,
+PEM CA bundle truncation, shell credential temp-file permissions, the security
+contract's omitted accounts gate, the accounts security reviews outside the
+release gate, browser-only session management, missing global 401 convergence,
+incomplete auth error contracts, parity tests that do not exercise the accounts
+commands, the command-surface claim that the shell stores no token, the run
+erase term-manifest leak, sign-in burning the one-time code on a dependency
+failure, closed registration admitting an unverified active user, and the
+notification queue's inherited delivery limit/DLX and missing HA checks.
+
+## Learning and corrections
+
+- A candidate "stale legacy token shadows the accounts cookie" finding was
+  rejected after re-reading `App.svelte:62-84`: the app clears the stored token
+  on an accounts-mode mount before it loads the session. It is not recorded.
+- The client area pass proposed Critical for the failed browser sign-out. The
+  orchestrator kept it Major because the UI shows the error and the user can
+  retry; the silent cross-service deletion is the Critical.
+- A candidate "browser-only `/auth/sessions` is a parity gap" was confirmed
+  against `AccountPanel.svelte`, the gateway route table, and the
+  `auth.token.list` note; the note falsely points to `account show`.
+- The accounts security review record-format defect was confirmed against
+  `recordkeeping.md`, `docs/audits/README.md`, and `release_audit.rs`; `High`
+  and `Accepted` never match the checker's `Critical`/`Major`/`Verified` rule.
+- The core pass's TOCTOU and shared-stage-delete hypotheses were not confirmed
+  and are not recorded as findings; the audit states the limitation.
+- The accounts pass returned after the first draft. Its token-mode finding was
+  re-read against `config.rs`, `qr_gateway.rs`, `token.rs`, and
+  `middleware.rs` and added as the second Critical; the login-consumes-code,
+  closed-registration, notification-queue, ADR, origin, enumeration, shared-run,
+  profile-state, and variable-allowlist findings were added as Major, Minor, or
+  Info. The draft now has 33 findings, not the 24 first written.
+
+## Planner pass
+
+The human approved proceeding with the remediation plan. The Planner re-read
+all 33 findings against `a8c67da4`; none is `Stale` or `Duplicate`. The related
+prior findings are distinct in scope: `AUD-2026-12-03-01` is same-service
+sharing, `AUD-2026-12-04-03` is the reverse credential-storage claim at v1.8.0,
+`AUD-2026-12-03-10` is the audit state machine, and `AUD-2026-12-04-08/09` are
+earlier release-wording records.
+
+The audit moved from `Status: Draft` to `Status: Published`, and all 33 findings
+moved from `Open` to `Triaged`. The plan is
+[`docs/execution-plans/2026-12-05/full-application-audit-remediation.md`](../../execution-plans/2026-12-05/full-application-audit-remediation.md),
+`Status: Proposed`; it has nine work packages, decisions D1–D13, and verification
+rows V01–V38. No fix issue, branch, commit, or pull request was created, and no
+implementation started. `qr-governance check --all` passes on the published
+audit.
+
+The decisions that still need the human are D1 (artifact key ownership), D3
+(sign-in response shape), D7 (session-management parity), D9 (Windows credential
+ACLs), and D11 (security-review record kind and release gate). The remaining
+decisions are the recommended implementation choices and are included in the
+plan for approval.
+
+## Execution pass — WP2
+
+The human approved the plan. The Planner created fix issue #1465 (`fix: fail
+closed in token mode and enforce closed registration`), added it to the board as
+a `Behaviour Claim` in `In Progress` with `Start date` 2026-12-05, and created
+the worktree `quant-rule--1465-auth-token-admission` on branch
+`fix/1465-auth-token-admission`.
+
+The implementation:
+
+- rejects `QR_AUTH_MODE=token` when no bearer token or token-file source is
+  configured; passes the initial `QR_BEARER_TOKEN` into the configuration check;
+  fails startup when `TokenSource::start` returns `None` in token mode; and
+  returns `401` from `authorize_token` when no source exists;
+- admits an existing user under `QR_REGISTRATION=closed` only when
+  `email_verified_at` is set;
+- retries a failed sign-in mail up to three times, returns the same `202` as the
+  unknown-address path, and logs the final failure.
+
+Tests added: `token_mode_requires_a_bearer_source`,
+`token_mode_without_a_source_is_unauthorized`,
+`closed_registration_does_not_email_an_unverified_active_user`, and
+`a_failing_mailer_does_not_reveal_whether_an_address_is_known`. The full
+workspace gate passed with 3,906 passed, 0 failed, and 49 ignored. The plan rows
+V03–V05 are `Pass` with `Implementer (self-check)`; independent verification is
+pending. The audit findings remain `Triaged` until the fix merges.
+
+## Limitations
+
+- The audit is a read-only static pass plus the full workspace gate. The browser
+  suite, composed tier, HA lab, live SMTP, live Postgres, and Windows host were
+  not run. The cross-service deletion and run-erase findings are proven by code
+  paths; their regression tests require a shared object store and both service
+  stores.
+- External image assets, SBOM/CVE contents, and live release assets were not
+  verified. The #1450 human acceptance was read from the GitHub issue comment,
+  not from a repository record in the audit format.
+- No independent human review occurred; no claim of exhaustive coverage is
+  made.

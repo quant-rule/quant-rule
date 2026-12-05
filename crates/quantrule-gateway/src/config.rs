@@ -113,6 +113,7 @@ impl AuthConfig {
             None if bearer_configured => AuthMode::Token,
             None => AuthMode::Open,
         };
+        validate_auth_mode(mode, bearer_configured)?;
         if mode == AuthMode::Accounts && bearer_configured {
             return Err(ConfigError::Invalid {
                 name: "QR_AUTH_MODE",
@@ -229,6 +230,20 @@ pub fn validate_auth_bind(mode: AuthMode, bind: &str) -> Result<(), ConfigError>
             reason: "open mode must bind a loopback host; use token or accounts mode off loopback",
         })
     }
+}
+
+/// Refuse a token-mode deployment that has no bearer token to compare against.
+///
+/// Token mode is a shared-secret gate. Starting it with no source would leave
+/// every API route open, so a missing source is a configuration error rather
+/// than an unauthenticated mode.
+fn validate_auth_mode(mode: AuthMode, bearer_configured: bool) -> Result<(), ConfigError> {
+    if mode == AuthMode::Token && !bearer_configured {
+        return Err(ConfigError::Missing {
+            name: "QR_BEARER_TOKEN_FILE",
+        });
+    }
+    Ok(())
 }
 
 fn parse_mode(value: &str) -> Result<AuthMode, ConfigError> {
@@ -560,6 +575,14 @@ mod tests {
         assert!(normalize_public_url("http://localhost:8081/").is_ok());
         assert!(normalize_public_url("http://localhost:8081?x=1").is_err());
         assert!(normalize_public_url("ftp://localhost").is_err());
+    }
+
+    #[test]
+    fn token_mode_requires_a_bearer_source() {
+        assert!(validate_auth_mode(AuthMode::Token, false).is_err());
+        assert!(validate_auth_mode(AuthMode::Token, true).is_ok());
+        assert!(validate_auth_mode(AuthMode::Open, false).is_ok());
+        assert!(validate_auth_mode(AuthMode::Accounts, false).is_ok());
     }
 
     #[test]

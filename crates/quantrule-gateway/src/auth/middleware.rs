@@ -45,7 +45,7 @@ pub(crate) async fn authorize(
 
 async fn authorize_token(state: &AppState, request: Request, next: Next) -> Response {
     let Some(source) = state.token_source.as_ref() else {
-        return next.run(request).await;
+        return token_unauthorized("token mode has no configured bearer token");
     };
     let expected = source.current();
     if is_open_path(request.uri().path()) {

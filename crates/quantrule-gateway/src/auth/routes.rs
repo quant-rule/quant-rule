@@ -5,6 +5,7 @@
 //! bearer token. Neither is ever stored in plaintext.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::Extension;
 use axum::extract::rejection::JsonRejection;
@@ -91,8 +92,14 @@ pub async fn request_login(
         .find_user_by_email(&email.0)
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    let allowed = existing.as_ref().is_some_and(UserRecord::is_active)
-        || (existing.is_none() && auth.config.registration == Registration::Open);
+    let allowed = match existing.as_ref() {
+        Some(user) => {
+            user.is_active()
+                && (auth.config.registration == Registration::Open
+                    || user.email_verified_at.is_some())
+        }
+        None => auth.config.registration == Registration::Open,
+    };
     // Record the request before sending so a retry cannot multiply emails.
     auth.store
         .record_request(&email.0, &rfc3339(now))
@@ -147,15 +154,28 @@ pub async fn request_login(
         ));
     };
     let public_url = auth.config.public_url.as_deref().unwrap_or_default();
-    mailer
-        .send(login_message(public_url, &email.0, &link_token, &code))
-        .await
-        .map_err(|_| {
-            failure(
-                ErrorCode::MailUnavailable,
-                "the mail transport could not send the sign-in message",
-            )
-        })?;
+    let message = login_message(public_url, &email.0, &link_token, &code);
+    let mut last_error = None;
+    for attempt in 0..3_u8 {
+        match mailer.send(message.clone()).await {
+            Ok(()) => {
+                last_error = None;
+                break;
+            }
+            Err(error) => {
+                last_error = Some(error);
+                if attempt < 2 {
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+            }
+        }
+    }
+    if let Some(error) = last_error {
+        // The address was accepted and the login row exists; a send failure
+        // must not become an account-existence oracle. The operator sees the
+        // warning; the user can request a new code after the cooldown.
+        tracing::warn!(error = %error, "the sign-in email was not sent");
+    }
     Ok((
         StatusCode::ACCEPTED,
         Json(LoginResponse { requested: true }),
