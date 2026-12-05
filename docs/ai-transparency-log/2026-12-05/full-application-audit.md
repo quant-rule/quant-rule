@@ -166,6 +166,35 @@ removed; the generated `crates/quantrule-app/target` fixture was archived under
 `/tmp/opencode/worktree-archive/1465-auth-token-admission`. The plan is
 `In Progress`; WP1 is next.
 
+## Execution pass — WP1
+
+The human approved continuing the remediation. The Planner created fix issue
+#1468 (`fix: separate evidence and data artifact object keys`), added it to the
+board as a `Behaviour Claim` in `In Progress` with `Start date` 2026-12-05, and
+created the worktree `quant-rule--1468-artifact-keys` on branch
+`fix/1468-artifact-keys`.
+
+The implementation:
+
+- moves new run artifacts to `evidence/artifacts/{sha256}` and new signal
+  artifacts to `data/artifacts/{sha256}`;
+- keeps the legacy `artifacts/{sha256}` key readable for older runs and never
+  deletes it from either service;
+- adds the owner-scoped key ADR and updates the data-plane, retention, service,
+  and signal-artifact contracts;
+- updates the fixtures and adds key-separation, data retention guard, evidence
+  parser and Postgres guard tests.
+
+The full workspace gate passed with 3,909 passed, 0 failed, and 50 ignored. PR
+#1469 passed the `Gate`, `rust`, `web`, `web-e2e`, `web-cross-browser`, and
+`plan_and_check` checks and merged at `c243e4da`. The audit finding
+`AUD-2026-12-05-01` is `Fixed`; plan row V02 is `Pass`, and V01 remains
+`Pending` because the composed shared-store test has not run. The issue #1468
+is `Done`; the worktree and local/remote branch were removed, and the generated
+crate target fixture was archived under
+`/tmp/opencode/worktree-archive/1468-artifact-keys`. The plan remains
+`In Progress`; WP3 is next.
+
 ## Limitations
 
 - The audit is a read-only static pass plus the full workspace gate. The browser

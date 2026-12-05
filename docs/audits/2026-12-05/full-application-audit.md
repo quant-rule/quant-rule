@@ -2,8 +2,8 @@
 
 - Date: 2026-12-05 (UTC)
 - Audit ID: `AUDIT-2026-12-05-full-application`
-- Status: Published; 2 Critical, 15 Major, 14 Minor, and 2 Info findings; 30 are
-  `Triaged` and 3 are `Fixed` (`AUD-2026-12-05-25`, `-27`, `-30`); the
+- Status: Published; 2 Critical, 15 Major, 14 Minor, and 2 Info findings; 29 are
+  `Triaged` and 4 are `Fixed` (`AUD-2026-12-05-01`, `-25`, `-27`, `-30`); the
   remediation plan is `In Progress`.
 - Baseline: `main` at `a8c67da4639562e890d6554e387333d559d70d5d`
   (`v1.9.3-3-ga8c67da4`; clean working tree)
@@ -130,16 +130,17 @@ remediation plan. Each of the 33 findings was re-read against `a8c67da4`; none i
 `AUD-2026-12-03-01` is same-service sharing, `AUD-2026-12-04-03` is the reverse
 credential-storage claim at v1.8.0, `AUD-2026-12-03-10` is the audit state
 machine, and `AUD-2026-12-04-08/09` are earlier release-wording records. All 33
-findings were `Triaged`; after WP2 (`#1465`, PR `#1466`), `-25`, `-27`, and `-30`
-are `Fixed` and the other 30 remain `Triaged`. The plan is
+findings were `Triaged`; after WP2 (`#1465`, PR `#1466`) and WP1 (`#1468`, PR
+`#1469`), `-01`, `-25`, `-27`, and `-30` are `Fixed` and the other 29 remain
+`Triaged`. The plan is
 [`full-application-audit-remediation.md`](../../execution-plans/2026-12-05/full-application-audit-remediation.md),
-`Status: In Progress`; WP1 is next.
+`Status: In Progress`; the WP1 composed test and the remaining WPs are next.
 
 ## Findings
 
 | ID | Severity | Area | Finding | Evidence | Impact | Options | Recommended | Verification | Status | Links |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AUD-2026-12-05-01 | Critical | evidence/data retention | Data and evidence share `artifacts/{sha256}` in one bucket, but the evidence deletion sweep and the data signal retention each revalidate only their own schema, so one service can delete bytes the other still owns | `crates/quantrule-service-api/src/manifest.rs:131`; `crates/quantrule-data-service/src/artifacts/routes.rs:126`; `compose.yaml:45`; `crates/quantrule-evidence-service/src/object_deletions.rs:92-115,168-260`; `crates/quantrule-data-service/src/artifacts/postgres.rs:374-385`; `docs/architecture/data-plane.md:39`; `docs/architecture/history-retention.md:86-89` | A data signal artifact and an evidence run artifact with identical bytes collide; erasing or collecting one leaves the other unreadable. The lost bytes are not recoverable from the record row | A / B / C | A + B | A run artifact and a data signal artifact with identical bytes; erase/collect one; the other still reads. The current tests cover only same-service sharing | Triaged | — |
+| AUD-2026-12-05-01 | Critical | evidence/data retention | Data and evidence share `artifacts/{sha256}` in one bucket, but the evidence deletion sweep and the data signal retention each revalidate only their own schema, so one service can delete bytes the other still owns | `crates/quantrule-service-api/src/manifest.rs:131`; `crates/quantrule-data-service/src/artifacts/routes.rs:126`; `compose.yaml:45`; `crates/quantrule-evidence-service/src/object_deletions.rs:92-115,168-260`; `crates/quantrule-data-service/src/artifacts/postgres.rs:374-385`; `docs/architecture/data-plane.md:39`; `docs/architecture/history-retention.md:86-89` | A data signal artifact and an evidence run artifact with identical bytes collide; erasing or collecting one leaves the other unreadable. The lost bytes are not recoverable from the record row | A / B / C | A + B | A run artifact and a data signal artifact with identical bytes; erase/collect one; the other still reads. The current tests cover only same-service sharing | Fixed | [#1468](https://github.com/quant-rule/quant-rule/issues/1468) / [#1469](https://github.com/quant-rule/quant-rule/pull/1469) |
 | AUD-2026-12-05-02 | Major | client/security | Browser sign-out clears the local session on any logout failure, leaving a valid HttpOnly cookie; a reload signs the user back in | `apps/web/src/lib/auth.svelte.ts:101-112`; `apps/web/src/lib/AccountPanel.svelte:93-97`; `crates/quantrule-gateway/src/auth/routes.rs:318-343` | A shared workstation can be left in a state the user believes is signed out; the next load restores the session | A / B / C | A | Playwright aborts `POST /auth/logout`, signs in, clicks sign out, reloads, and asserts the session is still active; a unit test rejects `callVoid` | Triaged | — |
 | AUD-2026-12-05-03 | Major | security/browser | The gateway and static client send no anti-framing header; the sign-in link confirmation is a one-click target | `crates/quantrule-gateway/src/server/routes.rs:87-107`; `crates/quantrule-gateway/src/static_files.rs:44-56`; `apps/web/src/lib/LoginPanel.svelte:98-103`; no `X-Frame-Options`/`frame-ancestors` in the tree | A malicious page can frame the gateway and make a user confirm an attacker-owned link, or click an authenticated action; the victim's data can land in the attacker's account | A / B / C | A | Response-header test for `/`, `/auth`, and `/api/v1/version`; a Playwright iframe test asserts the page is refused or framed only by the same origin | Triaged | — |
 | AUD-2026-12-05-04 | Major | security/shell | `QUANTRULE_CA_CERT` is documented as a PEM bundle but `Certificate::from_pem` trusts only the first certificate | `crates/quantrule-shell/src/client.rs:66-74,237-242`; pinned `ureq-3.5.0/src/tls/cert.rs:53-58`; `docs/config/2026-11-23/ingress.md:195`; `crates/quantrule-shell/src/command/help.rs:100` | A bundle with more than one root or a rotation-overlap intermediate fails closed or trusts the wrong anchor; the shell and `tools/verify.sh` disagree about the same variable | A / B / C | A | A two-certificate fixture; a server signed by the second certificate connects, or a multi-cert file is rejected rather than truncated | Triaged | — |
@@ -768,7 +769,7 @@ human approves the plan; the table below is the traceability skeleton.
 
 | Work package | Findings | Issue | PR | Plan verification | Status |
 |---|---|---|---|---|---|
-| WP1 — cross-service artifact ownership | `-01` | TBD after approval | — | V01, V02 | Triaged |
+| WP1 — cross-service artifact ownership | `-01` | #1468 | #1469 | V01, V02 | Fixed |
 | WP2 — auth mode and admission | `-25`, `-27`, `-30` | #1465 | #1466 | V03–V05 | Fixed |
 | WP3 — sign-in and session convergence | `-26`, `-09`, `-17` | TBD | — | V06–V08 | Triaged |
 | WP4 — browser security and credential files | `-02`, `-03`, `-05`, `-29` | TBD | — | V09–V12 | Triaged |

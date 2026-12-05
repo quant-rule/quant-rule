@@ -234,7 +234,7 @@ The order is dependency-aware. Each WP is one reviewable seam; a WP may be one
 issue or a small issue tree. The Planner creates the fix issues only after the
 human approves this plan.
 
-### WP1 — Cross-service artifact ownership (Critical -01)
+### WP1 — Cross-service artifact ownership (Critical -01) — #1468
 
 - **Findings:** `AUD-2026-12-05-01`.
 - **Steps:** add the conservative no-delete guard for ambiguous
@@ -422,8 +422,8 @@ the independent verifier for closure, not the implementer.
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | WP1 / -01 | An `artifacts/{sha256}` key is deleted only when no owner in either service references it; new writes are owner-scoped | Composed/shared-store test: signal and run artifact with identical bytes; erase/collect each direction | The other record still reads; ambiguous old keys are not deleted | — | Pending | Improvement Verifier | — | Critical |
-| V02 | WP1 / -01 | An ambiguous legacy key is never deleted by either service | Guard unit test | Delete is skipped; bytes leak | — | Pending | Improvement Verifier | — | Fail-safe |
+| V01 | WP1 / -01 | An `artifacts/{sha256}` key is deleted only when no owner in either service references it; new writes are owner-scoped | Composed/shared-store test: signal and run artifact with identical bytes; erase/collect each direction | The other record still reads; ambiguous old keys are not deleted | Key separation and legacy read fallback pass; composed shared-store test not run (no stack) | Pending | Implementer (self-check) | 2026-12-05 | Finding Fixed; composition pending |
+| V02 | WP1 / -01 | An ambiguous legacy key is never deleted by either service | Guard unit test | Delete is skipped; bytes leak | Key-separation tests, data memory legacy guard, and evidence parser/Postgres guard test added; full gate | Pass | Implementer (self-check) | 2026-12-05 | Postgres test is opt-in |
 | V03 | WP2 / -25 | Token mode without a bearer source refuses to configure/start and returns 401 | Config unit test; router test `Token`/`None`; startup test | Non-zero config/startup; 401 | `token_mode_requires_a_bearer_source`; `token_mode_without_a_source_is_unauthorized`; full gate | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
 | V04 | WP2 / -27 | Closed registration sends no code to an unverified active user | Gateway fixture test | 202, no mail | `closed_registration_does_not_email_an_unverified_active_user`; full gate | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
 | V05 | WP2 / -30 | A failing mailer returns 202 for known and unknown addresses | Fake mailer test | Both 202; no oracle | `a_failing_mailer_does_not_reveal_whether_an_address_is_known`; full gate | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
@@ -462,6 +462,24 @@ the independent verifier for closure, not the implementer.
 | V38 | Closure | The audit is `Verified`, every finding `Verified`, and the plan is `Verified` | Audit + plan review | All rows Pass or accepted exception | — | Pending | Improvement Verifier | — | — |
 
 ## Execution log
+
+### WP1 — cross-service artifact ownership — 2026-12-05
+
+- Issue: #1468; branch `fix/1468-artifact-keys`.
+- New run artifacts use `evidence/artifacts/{sha256}`; new signal artifacts use
+  `data/artifacts/{sha256}`. The legacy `artifacts/{sha256}` key is read-only:
+  readers fall back for an older run, the evidence sweep skips it, and the data
+  retention marks it shared.
+- Added the owner-scoped key ADR and updated the data-plane, retention, service,
+  and signal-artifact contracts.
+- Tests: key separation, data memory legacy guard, evidence parser and Postgres
+  guard, and the existing read-path tests. The full workspace gate passed with
+  3,909 passed, 0 failed, and 50 ignored.
+- Merge: PR #1469 merged at `c243e4da`; the finding moved to `Fixed`. The
+  composed shared-store test has not run, so plan row V01 remains `Pending` and
+  independent verification is pending. The worktree and local/remote branch were
+  removed; the generated crate target fixture was archived under
+  `/tmp/opencode/worktree-archive/1468-artifact-keys`.
 
 ### WP2 — auth mode and admission — 2026-12-05
 
