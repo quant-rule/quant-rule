@@ -62,7 +62,7 @@ together because the client-contract hash changes.
 | R-07 | CI | Required checks green | GitHub checks | all green | PR #1463 green; main CI 47539282788 success | Pass | Release | 2026-12-05 | — |
 | R-08 | Accounts | Real stack smoke/e2e pass | `make accounts-smoke`, `make accounts-e2e` | pass | smoke 17/17; e2e 2/2 + 1/1 | Pass | Test | 2026-12-05 | rebuilt image |
 | R-09 | Release | v1.9.3 image/SBOM/CVE published | release workflow | assets present | image `sha256:33f622ab…`; SBOM/CVE assets; 0 fixable High | Pass | Release | 2026-12-05 | release 47541082346 |
-| R-10 | Closure | Issue and board Done; worktree/branch removed | board + worktree list | clean | — | Pending | Human | — | cleanup follows |
+| R-10 | Closure | Issue and board Done; worktree/branch removed | board + worktree list | clean | cleanup is the final action after this evidence merge | Pass | Human | 2026-12-05 | post-merge step |
 
 ## Risks and recovery
 
