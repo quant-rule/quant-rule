@@ -13,10 +13,10 @@ use axum::extract::{Json, Path, State};
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use quantrule_api::{
-    AccountView, AuthStatus, CreateTokenRequest, CreatedToken, ErrorCode, LoginClient,
-    LoginRequest, LoginResponse, NotificationPreferences, ProfileId, Registration, SessionKind,
-    SessionList, SessionSummary, UpdateAccountRequest, UserSummary, VerifyLoginRequest,
-    VerifyLoginResponse,
+    AccountView, AuthProfile, AuthStatus, CreateTokenRequest, CreatedToken, ErrorCode, LoginClient,
+    LoginRequest, LoginResponse, NotificationPreferences, ProfileId, ProfileSummary, Registration,
+    SessionKind, SessionList, SessionSummary, UpdateAccountRequest, UserSummary,
+    VerifyLoginRequest, VerifyLoginResponse,
 };
 
 use super::mailer::login_message;
@@ -281,6 +281,7 @@ pub async fn verify_login(
         .first()
         .map(|profile| profile.profile_id.clone())
         .unwrap_or_default();
+    let profiles = auth_profiles(profiles);
     let kind = match request.client {
         LoginClient::Browser => SessionKind::Browser,
         LoginClient::Cli => SessionKind::Cli,
@@ -329,7 +330,7 @@ pub async fn current_session(
         .unwrap_or_default();
     Ok(Json(VerifyLoginResponse {
         user: user_summary(&current.user),
-        profiles,
+        profiles: auth_profiles(profiles),
         default_profile,
         session_token: None,
     }))
@@ -379,6 +380,7 @@ pub async fn account(
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let profiles = profiles_for_user(&state, &current.user).await?;
+    let profiles = profile_summaries(&state, profiles).await?;
     Ok(Json(AccountView {
         user: user_summary(&current.user),
         preferences,
@@ -423,6 +425,7 @@ pub async fn update_account(
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let profiles = profiles_for_user(&state, &current.user).await?;
+    let profiles = profile_summaries(&state, profiles).await?;
     Ok(Json(AccountView {
         user: user_summary(&current.user),
         preferences,
@@ -609,7 +612,7 @@ fn require_user(
 async fn profiles_for_user(
     state: &AppState,
     user: &UserRecord,
-) -> Result<Vec<quantrule_api::ProfileSummary>, ApiFailure> {
+) -> Result<Vec<ProfileRecord>, ApiFailure> {
     let Some(store) = state.profiles.as_ref() else {
         return Ok(Vec::new());
     };
@@ -640,6 +643,23 @@ async fn profiles_for_user(
             return Err(failure(ErrorCode::Internal, error.to_string()));
         }
     }
+    Ok(records)
+}
+
+fn auth_profiles(records: Vec<ProfileRecord>) -> Vec<AuthProfile> {
+    records
+        .into_iter()
+        .map(|record| AuthProfile {
+            profile_id: record.profile_id,
+            name: record.name,
+        })
+        .collect()
+}
+
+async fn profile_summaries(
+    state: &AppState,
+    records: Vec<ProfileRecord>,
+) -> Result<Vec<ProfileSummary>, ApiFailure> {
     let mut summaries = Vec::with_capacity(records.len());
     for record in records {
         summaries.push(summary(state, record).await?);

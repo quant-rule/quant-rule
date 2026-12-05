@@ -19,6 +19,7 @@ use quantrule_gateway::config::{AuthConfig, MailConfig};
 use quantrule_gateway::profile::{MemoryProfiles, ProfileError, ProfileRecord, ProfileStore};
 use quantrule_gateway::server::{AppState, Services, router};
 use quantrule_runtime::adapters::BoxFuture;
+use quantrule_runtime::client::{ClientError, RunCounter, Service};
 use quantrule_runtime::{Config, HealthRegistry};
 use tower::ServiceExt;
 
@@ -61,6 +62,19 @@ struct FailingMailer;
 impl Mailer for FailingMailer {
     fn send(&self, _message: MailMessage) -> BoxFuture<Result<(), MailError>> {
         Box::pin(async { Err(MailError("relay down".to_owned())) })
+    }
+}
+
+struct FailingRuns;
+
+impl RunCounter for FailingRuns {
+    fn run_count(&self, _profile: ProfileId) -> BoxFuture<Result<u64, ClientError>> {
+        Box::pin(async {
+            Err(ClientError::Unreachable {
+                service: Service::Evidence,
+                message: "evidence is down".to_owned(),
+            })
+        })
     }
 }
 
@@ -151,6 +165,27 @@ async fn fixture_with_store(
     login_global_per_minute: u32,
     profiles: Arc<dyn ProfileStore>,
 ) -> Fixture {
+    fixture_with_store_and_runs(
+        legacy_owner,
+        registration,
+        static_dir,
+        public_url,
+        login_global_per_minute,
+        profiles,
+        None,
+    )
+    .await
+}
+
+async fn fixture_with_store_and_runs(
+    legacy_owner: Option<&str>,
+    registration: Registration,
+    static_dir: Option<std::path::PathBuf>,
+    public_url: &str,
+    login_global_per_minute: u32,
+    profiles: Arc<dyn ProfileStore>,
+    runs: Option<Arc<dyn RunCounter>>,
+) -> Fixture {
     let store = Arc::new(MemoryAuthStore::default());
     let mailer = Arc::new(MemoryMailer::default());
     let auth = AuthState {
@@ -183,6 +218,7 @@ async fn fixture_with_store(
         HealthRegistry::new(),
         Services {
             profiles: Some(profiles.clone()),
+            runs,
             auth_mode: AuthMode::Accounts,
             auth: Some(Arc::new(auth)),
             ..Services::default()
@@ -801,6 +837,31 @@ async fn the_sign_in_page_sends_no_referrer() {
         Some("no-referrer")
     );
     let _ = std::fs::remove_dir_all(&directory);
+}
+
+#[tokio::test]
+async fn a_profile_count_failure_does_not_burn_the_sign_in() {
+    let fixture = fixture_with_store_and_runs(
+        None,
+        Registration::Open,
+        None,
+        "http://localhost:8081",
+        60,
+        Arc::new(MemoryProfiles::default()),
+        Some(Arc::new(FailingRuns)),
+    )
+    .await;
+    let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
+    let (status, body) = verify(&fixture.state, "alice@quantrule.test", &code).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(body["session_token"].is_string());
+    let profiles = body["profiles"].as_array().expect("profiles");
+    assert_eq!(profiles.len(), 1);
+    assert_eq!(profiles[0]["name"], "alice");
+    assert!(
+        profiles[0].get("datasets").is_none(),
+        "the sign-in response carries a light profile"
+    );
 }
 
 #[tokio::test]

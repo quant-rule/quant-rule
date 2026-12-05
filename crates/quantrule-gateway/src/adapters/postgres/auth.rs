@@ -436,8 +436,10 @@ impl AuthStore for PgAuthStore {
             };
             if session.last_used_at.as_deref() != Some(now.as_str()) {
                 // Refresh at most once per second; the stored value has second
-                // precision, so a request burst does not add writes.
-                sqlx::query(
+                // precision, so a request burst does not add writes. The
+                // refresh is display metadata, not part of authorization: a
+                // failed write must not reject a valid session.
+                if let Err(error) = sqlx::query(
                     "UPDATE gateway.sessions SET last_used_at = $2::timestamptz
                       WHERE session_id = $1",
                 )
@@ -445,7 +447,9 @@ impl AuthStore for PgAuthStore {
                 .bind(&now)
                 .execute(&pool)
                 .await
-                .map_err(store_error)?;
+                {
+                    tracing::warn!(%error, "the session last-used time was not refreshed");
+                }
             }
             session.last_used_at = Some(now);
             Ok(Some(SessionGrant { user, session }))

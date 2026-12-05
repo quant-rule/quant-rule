@@ -21,8 +21,9 @@
   import SimulationRunsPanel from "./lib/SimulationRunsPanel.svelte";
   import WorkbenchPanel from "./lib/WorkbenchPanel.svelte";
   import { GROUPS, SECTIONS } from "./lib/capabilities";
-  import { auth, loadSession, loadStatus } from "./lib/auth.svelte";
-  import { setToken } from "./lib/api";
+  import { auth, clear as clearAuth, loadSession, loadStatus } from "./lib/auth.svelte";
+  import { onUnauthorized, setToken } from "./lib/api";
+  import { clearProfileScope } from "./lib/profileScope.svelte";
   import { initialise } from "./lib/connection.svelte";
   import { load as loadProfiles, select as selectProfile } from "./lib/profiles.svelte";
   import { rememberToken } from "./lib/token";
@@ -63,6 +64,10 @@
     if (fixture === "simulation-chart") {
       return;
     }
+    onUnauthorized(() => {
+      clearAuth();
+      clearProfileScope();
+    });
     void (async () => {
       const status = await loadStatus();
       if (status?.mode === "accounts") {

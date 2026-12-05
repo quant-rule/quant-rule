@@ -17,6 +17,12 @@ import type { DatasetRecord } from "./types";
 
 let activeProfile = DEFAULT_PROFILE;
 let activeToken: string | null = null;
+let unauthorizedHandler: (() => void) | null = null;
+
+/** Register the app-level reaction to a 401, or clear it with null. */
+export function onUnauthorized(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
+}
 
 /** Select the profile every call carries. */
 export function setProfile(profile: string): void {
@@ -85,6 +91,9 @@ async function failure(response: Response): Promise<ApiError> {
     body = (await response.json()) as ErrorBody;
   } catch {
     // A proxy or a crash may answer with no JSON; the status is still useful.
+  }
+  if (response.status === 401) {
+    unauthorizedHandler?.();
   }
   return new ApiError(
     response.status,

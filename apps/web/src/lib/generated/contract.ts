@@ -3687,6 +3687,13 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "path", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
+  "AuthProfile": {
+    name: "AuthProfile",
+    fields: [
+      { name: "profile_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "name", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
   "AuthStatus": {
     name: "AuthStatus",
     fields: [
@@ -4881,7 +4888,7 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
     name: "VerifyLoginResponse",
     fields: [
       { name: "user", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "UserSummary" },
-      { name: "profiles", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ProfileSummary", view: null },
+      { name: "profiles", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "AuthProfile", view: null },
       { name: "default_profile", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "session_token", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
     ],
@@ -4993,7 +5000,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:ce7123e80a2c6eecb0971ed66329b933489acf1e33df0a5167f6ba71a50adc7a";
+export const CONTRACT_HASH = "sha256:939d2ec32149bad15b770a46afb0dd02296b04ff87f94675a324d4556af43d37";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

@@ -50,9 +50,9 @@ pub use artifact::{
     ReleaseArtifactReferenceRequest,
 };
 pub use auth::{
-    AccountView, AuthMode, AuthStatus, CreateTokenRequest, CreatedToken, LoginClient, LoginRequest,
-    LoginResponse, NotificationPreferences, Registration, SessionKind, SessionList, SessionSummary,
-    UpdateAccountRequest, UserSummary, VerifyLoginRequest, VerifyLoginResponse,
+    AccountView, AuthMode, AuthProfile, AuthStatus, CreateTokenRequest, CreatedToken, LoginClient,
+    LoginRequest, LoginResponse, NotificationPreferences, Registration, SessionKind, SessionList,
+    SessionSummary, UpdateAccountRequest, UserSummary, VerifyLoginRequest, VerifyLoginResponse,
 };
 pub use catalog::{
     ConfigDetail, ConfigOrigin, ConfigSummary, CoverageReport, DatasetRecord, DatasetRecordView,
