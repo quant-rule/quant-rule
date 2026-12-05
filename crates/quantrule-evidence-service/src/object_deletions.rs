@@ -41,6 +41,9 @@ enum ObjectOwner<'a> {
     RunManifest(&'a str),
     /// A run artifact blob; any live `runs.artifacts` row owns it.
     RunBlob(&'a str),
+    /// The legacy shared artifact namespace. It may hold a data signal and an
+    /// evidence run artifact under one key, so it is never deleted here.
+    LegacyRunBlob(&'a str),
     /// A stage manifest key; the stage row must still exist.
     StageManifest(&'a str),
     /// A stage artifact blob; any live `stage.artifacts` row owns it.
@@ -64,10 +67,15 @@ fn object_owner(key: &str) -> Option<ObjectOwner<'_>> {
             return Some(ObjectOwner::RunManifest(run_id));
         }
     }
-    if let Some(sha256) = key.strip_prefix("artifacts/")
+    if let Some(sha256) = key.strip_prefix("evidence/artifacts/")
         && !sha256.is_empty()
     {
         return Some(ObjectOwner::RunBlob(sha256));
+    }
+    if let Some(sha256) = key.strip_prefix("artifacts/")
+        && !sha256.is_empty()
+    {
+        return Some(ObjectOwner::LegacyRunBlob(sha256));
     }
     if let Some(rest) = key.strip_prefix("stages/") {
         if let Some(stage_run_id) = rest.strip_suffix("/manifest.json") {
@@ -99,6 +107,10 @@ async fn object_owned(pool: &PgPool, owner: ObjectOwner<'_>) -> Result<bool, Str
             "SELECT EXISTS(SELECT 1 FROM runs.artifacts WHERE sha256 = $1)",
             sha256,
         ),
+        // The legacy key is shared with the data service. A leak is safe; a
+        // deletion can remove a live signal. Keep it until the owner-scoped
+        // namespace has fully aged out.
+        ObjectOwner::LegacyRunBlob(_) => return Ok(true),
         ObjectOwner::StageManifest(stage_run_id) => (
             "SELECT EXISTS(SELECT 1 FROM stage.runs WHERE stage_run_id = $1)",
             stage_run_id,
@@ -390,8 +402,12 @@ mod tests {
             Some(ObjectOwner::RunManifest("sha256:abc"))
         );
         assert_eq!(
-            object_owner("artifacts/abcdef"),
+            object_owner("evidence/artifacts/abcdef"),
             Some(ObjectOwner::RunBlob("abcdef"))
+        );
+        assert_eq!(
+            object_owner("artifacts/abcdef"),
+            Some(ObjectOwner::LegacyRunBlob("abcdef"))
         );
         assert_eq!(
             object_owner("stages/sha256:abc/manifest.json"),

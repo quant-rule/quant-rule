@@ -16,12 +16,12 @@ user, never a tenant ([`ADR-2026-12-04-01`](../adr/2026-12-04/01-email-accounts-
 | Service | Binary | Responsibility | Owns | Must never |
 |---|---|---|---|---|
 | `gateway` | `qr-gateway` | HTTP boundary, email accounts and sessions, static client, upload streaming, health aggregation, profile ownership, proxy table, result-email consumer | `gateway` schema in `qr_gateway` | compute a model value, read a candle, render a label |
-| `data` | `qr-data` | Ingestion, `data_version`, timeframe ladder, dataset/config/pack/artifact catalog (including the read-only `config/` mount), read-only inspection | `catalog` schema in `qr_catalog`, `datasets/`, `ladder/`, `packs/` and `artifacts/` objects | run a model, decide a signal |
+| `data` | `qr-data` | Ingestion, `data_version`, timeframe ladder, dataset/config/pack/artifact catalog (including the read-only `config/` mount), read-only inspection | `catalog` schema in `qr_catalog`, `datasets/`, `ladder/`, `packs/` and `data/artifacts/` objects; legacy `artifacts/` is read-only history | run a model, decide a signal |
 | `model` | `qr-model` | Readings, states, events, levels, progression, context, report | model objects | read strategy, execution, or portfolio |
 | `backtest` | `qr-backtest` | Run orchestration, strategy, execution, portfolio, diagnostic stage execution | artifact objects, stage worker, internal `/metrics`, `/health` and `/ready` | own the final provenance, canonical digest, or run record |
 | `evidence` | `qr-evidence` | Provenance, canonical digest, run records, research memory, stage lifecycle, finalization | `runs`, `research`, and `stage` schemas in `qr_evidence`, bundle objects | compute a reading or decide a trade |
 | `simulation` | `qr-simulation` | Chart-first research: window selection, marks, oracle, review, check, decision | `simulation` schema in `qr_simulation`, research objects | compute a model, write a run artifact, publish to the queue |
-| `strategy` | `qr-strategy` | Signal-mode pack validation, signal computation, object-store write and metadata-only catalog registration | signal objects under `artifacts/` | own a database or queue, run a fold, read a run or research schema |
+| `strategy` | `qr-strategy` | Signal-mode pack validation, signal computation, object-store write and metadata-only catalog registration | signal objects under `data/artifacts/` | own a database or queue, run a fold, read a run or research schema |
 
 Each database-owning service has a `<database>_owner` role used only by its
 one-shot migration job and a `<database>_app` role that serves requests with DML

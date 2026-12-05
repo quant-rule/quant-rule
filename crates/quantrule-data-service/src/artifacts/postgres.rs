@@ -12,6 +12,7 @@ use quantrule_api::{
     DatasetReferenceKind, Digest, ProfileId,
 };
 use quantrule_runtime::adapters::BoxFuture;
+use quantrule_service_api::is_legacy_artifact_key;
 use sqlx::PgPool;
 
 use super::store::{ArtifactCatalog, ArtifactError, ArtifactRegisterOutcome, NewArtifact};
@@ -386,6 +387,7 @@ impl ArtifactCatalog for PgArtifacts {
                         .fetch_optional(&mut *transaction)
                         .await
                         .map_err(|error| ArtifactError::Store(error.to_string()))?;
+                let legacy = is_legacy_artifact_key(&object_key);
                 let bytes = u64::try_from(bytes).map_err(|_| {
                     ArtifactError::Store("a stored artifact size is negative".to_owned())
                 })?;
@@ -409,7 +411,7 @@ impl ArtifactCatalog for PgArtifacts {
                     artifact_id,
                     object_key,
                     bytes,
-                    object_shared: shared.is_some(),
+                    object_shared: legacy || shared.is_some(),
                 });
             }
             transaction

@@ -195,7 +195,7 @@ intent and reference-position semantics are in
 
 The strategy service resolves `data_version` + `config_id` once, verifies the
 manifest's canonical id and every object, refuses a fold pack before the model
-call, and writes the canonical bytes directly under `artifacts/<sha256 hex>`.
+call, and writes the canonical bytes directly under `data/artifacts/<sha256 hex>`.
 It then registers the metadata with `POST /internal/v1/artifacts/signal/{id}`;
 signal bytes never travel over HTTP and the 64 MiB PUT cap is unchanged.
 

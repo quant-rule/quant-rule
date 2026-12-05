@@ -66,18 +66,33 @@ pub async fn verify(
         ));
     }
     for artifact in &manifest.artifacts {
-        let blob = match objects.get(&RunManifest::blob_key(&artifact.sha256)).await {
-            Ok(blob) => blob,
-            Err(error) if error.is_missing() => {
-                return Err(EvidenceError::Missing(artifact.name.clone()));
-            }
-            Err(error) => return Err(EvidenceError::Store(error.to_string())),
-        };
+        let blob = read_blob(objects, &artifact.sha256, &artifact.name).await?;
         if blob.len() as u64 != artifact.bytes || Digest::sha256(&blob) != artifact.sha256 {
             return Err(EvidenceError::Changed(artifact.name.clone()));
         }
     }
     Ok(digest)
+}
+
+/// Read one run artifact, preferring the evidence-owned key and falling back
+/// to the legacy shared key for a run computed before the separation.
+pub async fn read_blob(
+    objects: &Arc<dyn ObjectStore>,
+    sha256: &Digest,
+    name: &str,
+) -> Result<Vec<u8>, EvidenceError> {
+    let mut store_error = None;
+    for key in RunManifest::blob_keys(sha256) {
+        match objects.get(&key).await {
+            Ok(bytes) => return Ok(bytes),
+            Err(error) if error.is_missing() => continue,
+            Err(error) => store_error = Some(error.to_string()),
+        }
+    }
+    match store_error {
+        Some(error) => Err(EvidenceError::Store(error)),
+        None => Err(EvidenceError::Missing(name.to_owned())),
+    }
 }
 
 /// The canonical digest over `results.json`, `*.csv`, and `*.ndjson`.

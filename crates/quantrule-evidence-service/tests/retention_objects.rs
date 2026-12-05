@@ -99,6 +99,57 @@ async fn a_recreated_run_keeps_its_manifest_and_blob() {
 
 #[tokio::test]
 #[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
+async fn a_legacy_shared_artifact_key_is_never_deleted() {
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
+    apply(database.pool(), "runs", &migrations::available())
+        .await
+        .expect("the evidence migrations");
+    let profile = ProfileId::parse("legacy-shared-key").expect("profile");
+    let record_id = "legacy-shared-key-run";
+    let blob = Digest::sha256(b"legacy-shared-key-blob");
+    let key = RunManifest::legacy_blob_key(&blob);
+    sqlx::query(
+        "INSERT INTO runs.retention_events
+             (profile_id, kind, record_id, action, reason, bytes, object_keys, created_at)
+         VALUES ($1, 'run', $2, 'erase', 'operator.erase', 0, $3,
+                 now() - interval '1 hour')",
+    )
+    .bind(profile.as_str())
+    .bind(record_id)
+    .bind(vec![key.clone()])
+    .execute(database.pool())
+    .await
+    .expect("the legacy erase event");
+
+    let objects = MemoryObjects::default();
+    objects
+        .store(&key, b"shared-with-data".to_vec())
+        .await
+        .expect("the legacy object");
+    sweep_once(database.pool(), &objects)
+        .await
+        .expect("the legacy sweep");
+    assert!(
+        objects.exists(&key).await.expect("the object exists"),
+        "the sweep deleted a legacy shared artifact key"
+    );
+    let pending: (i64,) = sqlx::query_as(
+        "SELECT count(*) FROM runs.retention_events
+          WHERE record_id = $1 AND objects_deleted_at IS NULL",
+    )
+    .bind(record_id)
+    .fetch_one(database.pool())
+    .await
+    .expect("the legacy event state");
+    assert_eq!(pending.0, 0, "the legacy event was not completed");
+}
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
 async fn a_recent_blob_deletion_waits_for_the_grace_window() {
     let url = std::env::var("QR_TEST_DATABASE_URL").expect(
         "QR_TEST_DATABASE_URL must name a disposable Postgres database; \

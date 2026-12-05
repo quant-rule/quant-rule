@@ -179,7 +179,7 @@ async fn a_stopped_write_leaves_no_manifest() {
             .objects
             .keys()
             .iter()
-            .any(|key| key.starts_with("artifacts/"))
+            .any(|key| key.starts_with("evidence/artifacts/"))
     );
     let run_prefix = format!("runs/{}/", fixture.run_id);
     assert!(
@@ -225,7 +225,7 @@ async fn a_manifest_write_failure_leaves_no_published_set() {
             .objects
             .keys()
             .iter()
-            .any(|key| key.starts_with("artifacts/"))
+            .any(|key| key.starts_with("evidence/artifacts/"))
     );
     let run_prefix = format!("runs/{}/", fixture.run_id);
     assert!(

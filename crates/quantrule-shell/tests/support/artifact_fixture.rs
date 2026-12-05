@@ -107,7 +107,7 @@ pub fn signal_record() -> Value {
             "bytes": signal_body().len(),
             "created_at": "2026-11-22T00:04:00Z",
         },
-        "object_key": format!("artifacts/{}", Digest::sha256(SIGNAL_BODY.as_bytes()).as_hex()),
+        "object_key": format!("data/artifacts/{}", Digest::sha256(SIGNAL_BODY.as_bytes()).as_hex()),
         "sha256": signal_id(),
     })
 }

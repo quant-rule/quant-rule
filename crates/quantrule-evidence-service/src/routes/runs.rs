@@ -856,8 +856,7 @@ pub(crate) async fn get_run_artifact(
         .objects
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
-    let bytes = objects
-        .get(&RunManifest::blob_key(&artifact.sha256))
+    let bytes = crate::evidence::artifacts::read_blob(objects, &artifact.sha256, &artifact.name)
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     if bytes.len() as u64 != artifact.bytes || Digest::sha256(&bytes) != artifact.sha256 {

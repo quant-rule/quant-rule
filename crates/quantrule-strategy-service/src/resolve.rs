@@ -8,7 +8,7 @@
 //!
 //! No temporary directory is used. The model bundle is assembled from the
 //! verified object bytes, and the signal bytes go directly to
-//! `artifacts/<sha256 hex>` before the metadata-only catalog registration.
+//! `data/artifacts/<sha256 hex>` before the metadata-only catalog registration.
 
 use std::collections::BTreeSet;
 
@@ -20,7 +20,7 @@ use quantrule_runtime::adapters::put_if_absent;
 use quantrule_runtime::client::ClientError;
 use quantrule_service_api::{
     MODEL_BUNDLE_SCHEMA, ModelBundleManifest, SignalRequest, SignalResponse,
-    StageArtifactReferenceKind,
+    StageArtifactReferenceKind, data_artifact_key,
 };
 
 use crate::error::{SignalServiceError, client_failure};
@@ -70,7 +70,7 @@ pub async fn compute_signal(
         .objects
         .as_ref()
         .ok_or_else(|| SignalServiceError::Internal("no object store is configured".to_owned()))?;
-    let key = format!("artifacts/{}", artifact.id().as_hex());
+    let key = data_artifact_key(artifact.id());
     let wrote = put_if_absent(objects.as_ref(), &key, bytes.clone())
         .await
         .map_err(|error| SignalServiceError::Internal(error.to_string()))?;

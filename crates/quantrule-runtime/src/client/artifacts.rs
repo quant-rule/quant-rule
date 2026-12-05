@@ -156,7 +156,7 @@ impl ArtifactClient for MemoryArtifacts {
                     bytes,
                     created_at: "2026-11-22T00:00:00Z".to_owned(),
                 },
-                object_key: format!("artifacts/{}", artifact_id.as_hex()),
+                object_key: format!("data/artifacts/{}", artifact_id.as_hex()),
                 sha256: artifact_id,
             };
             rows.insert(key, record.clone());
@@ -217,7 +217,7 @@ mod tests {
                 bytes: 6,
                 created_at: "2026-11-22T00:00:00Z".to_owned(),
             },
-            object_key: format!("artifacts/{}", id.as_hex()),
+            object_key: format!("data/artifacts/{}", id.as_hex()),
             sha256: id.clone(),
         };
         let response_id = id.clone();

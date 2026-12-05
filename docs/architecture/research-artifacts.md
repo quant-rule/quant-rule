@@ -110,7 +110,7 @@ Run v5 + Execution pack + Portfolio pack
 - `strategy` is the seventh service: stateless, no database or queue, idempotent
   by model hash + pack hash. It resolves once per request, rejects fold-mode
   packs before the model call, and makes no per-bar network call.
-- It writes canonical bytes under `artifacts/<hash>`, then calls the data
+- It writes canonical bytes under `data/artifacts/<hash>`, then calls the data
   service's metadata-only registration; signal bytes never travel over HTTP.
 - Research stays inside `evidence`; `simulation` is a separate hindsight plane.
 

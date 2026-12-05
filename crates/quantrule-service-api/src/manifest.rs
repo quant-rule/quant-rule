@@ -125,10 +125,29 @@ impl RunManifest {
         format!("runs/{run_id}/manifest-{term}.json")
     }
 
-    /// The object key of one content-addressed blob.
+    /// The object key of one evidence-owned content-addressed blob.
+    ///
+    /// Run artifacts live in the evidence namespace. A data signal artifact
+    /// with identical bytes is stored under `data/artifacts/{sha256}` instead,
+    /// so the two services never share a deletion boundary.
     #[must_use]
     pub fn blob_key(sha256: &Digest) -> String {
+        format!("evidence/artifacts/{}", sha256.as_hex())
+    }
+
+    /// The legacy shared artifact key, kept readable for history.
+    ///
+    /// The pre-separation namespace mixed evidence and data bytes. A reader
+    /// falls back here for an older run; neither service deletes it.
+    #[must_use]
+    pub fn legacy_blob_key(sha256: &Digest) -> String {
         format!("artifacts/{}", sha256.as_hex())
+    }
+
+    /// The current key first, then the legacy readable key.
+    #[must_use]
+    pub fn blob_keys(sha256: &Digest) -> [String; 2] {
+        [Self::blob_key(sha256), Self::legacy_blob_key(sha256)]
     }
 
     /// The artifact references in the manifest.
@@ -202,6 +221,26 @@ fn canonical(name: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn artifact_keys_are_owner_scoped_and_legacy_is_readable() {
+        let sha = Digest::sha256(b"bytes");
+        assert_eq!(
+            RunManifest::blob_key(&sha),
+            format!("evidence/artifacts/{}", sha.as_hex())
+        );
+        assert_eq!(
+            RunManifest::legacy_blob_key(&sha),
+            format!("artifacts/{}", sha.as_hex())
+        );
+        assert_eq!(
+            RunManifest::blob_keys(&sha),
+            [
+                RunManifest::blob_key(&sha),
+                RunManifest::legacy_blob_key(&sha)
+            ]
+        );
+    }
 
     #[test]
     fn a_term_key_is_term_scoped() {

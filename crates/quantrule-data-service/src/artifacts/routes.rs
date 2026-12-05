@@ -21,7 +21,7 @@ use quantrule_api::{
     ReleaseArtifactReferenceRequest,
 };
 use quantrule_runtime::clock;
-use quantrule_service_api::{ArtifactRegistration, ArtifactRegistrationRequest};
+use quantrule_service_api::{ArtifactRegistration, ArtifactRegistrationRequest, data_artifact_key};
 use serde::Deserialize;
 
 use crate::artifacts::ArtifactCatalog;
@@ -123,7 +123,7 @@ async fn register_artifact(
         .await
         .map_err(|_| failure(ErrorCode::UploadTooLarge, "the artifact exceeds 64 MiB"))?;
     let artifact_id = Digest::sha256(&body);
-    let object_key = format!("artifacts/{}", artifact_id.as_hex());
+    let object_key = data_artifact_key(&artifact_id);
     let artifact = NewArtifact {
         artifact_id,
         kind,
@@ -180,7 +180,7 @@ async fn register_artifact_metadata(
     })?;
     let expected = Digest::parse(&id)
         .map_err(|error| failure(ErrorCode::ArtifactInvalid, error.to_string()))?;
-    let object_key = format!("artifacts/{}", expected.as_hex());
+    let object_key = data_artifact_key(&expected);
     let objects = state
         .objects
         .as_ref()
