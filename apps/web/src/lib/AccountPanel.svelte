@@ -91,7 +91,11 @@
   }
 
   async function signOut(): Promise<void> {
-    await logout();
+    const confirmed = await logout();
+    if (!confirmed) {
+      error = "sign-out was not confirmed; the session is still active. Try again.";
+      return;
+    }
     clearProfiles();
     clearProfileScope();
   }

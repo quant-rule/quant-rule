@@ -47,6 +47,32 @@ async fn the_root_serves_the_entry_point() {
 }
 
 #[tokio::test]
+async fn the_client_refuses_framing_and_sniffing() {
+    let response = get("/").await;
+    assert_eq!(
+        response
+            .headers()
+            .get("x-frame-options")
+            .and_then(|value| value.to_str().ok()),
+        Some("DENY")
+    );
+    assert_eq!(
+        response
+            .headers()
+            .get("content-security-policy")
+            .and_then(|value| value.to_str().ok()),
+        Some("frame-ancestors 'none'")
+    );
+    assert_eq!(
+        response
+            .headers()
+            .get("x-content-type-options")
+            .and_then(|value| value.to_str().ok()),
+        Some("nosniff")
+    );
+}
+
+#[tokio::test]
 async fn an_asset_is_served_as_a_javascript_module() {
     let response = get("/assets/app.js").await;
     assert_eq!(response.status(), StatusCode::OK);

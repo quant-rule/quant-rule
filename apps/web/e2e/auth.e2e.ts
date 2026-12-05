@@ -30,6 +30,29 @@ test("an email code signs in and a sign-out returns to the login screen", async 
   await expect(page.getByTestId("auth-login")).toBeVisible();
 });
 
+test("a failed sign-out keeps the session and shows a retryable error", async ({ page }) => {
+  await installFixture(page, {
+    auth: { mode: "accounts", registration: "open" },
+    profiles: [
+      { profile_id: "alice-research", name: "Alice research", datasets: 0, runs: 0, simulations: 0 },
+    ],
+  });
+
+  await page.goto("/");
+  await page.getByLabel("Email address").fill("alice@quantrule.test");
+  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: /^Account/ }).click();
+  await expect(page.getByTestId("account-show")).toBeVisible();
+
+  await page.route("**/api/v1/auth/logout", (route) => route.abort());
+  await page.getByTestId("auth-logout").click();
+
+  await expect(page.getByTestId("account-show")).toBeVisible();
+  await expect(page.getByText(/sign-out was not confirmed/)).toBeVisible();
+});
+
 test("a link fragment completes the sign-in without a code", async ({ page }) => {
   await installFixture(page, {
     auth: { mode: "accounts", registration: "open" },
