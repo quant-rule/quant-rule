@@ -158,7 +158,7 @@
       <h3>Sessions</h3>
       <table data-testid="auth-token-list">
         <thead>
-          <tr><th>Id</th><th>Kind</th><th>Label</th><th>Expires</th><th>Status</th><th></th></tr>
+          <tr><th>Id</th><th>Kind</th><th>Label</th><th>Expires</th><th>Last used</th><th>Status</th><th></th></tr>
         </thead>
         <tbody>
           {#each sessions as session (session.session_id)}
@@ -167,6 +167,7 @@
               <td>{session.kind}</td>
               <td>{session.label ?? "—"}</td>
               <td class="mono">{session.expires_at}</td>
+              <td class="mono">{session.last_used_at ?? "never"}</td>
               <td>{session.revoked_at === null ? "active" : "revoked"}</td>
               <td>
                 <button
@@ -179,7 +180,7 @@
               </td>
             </tr>
           {:else}
-            <tr><td colspan="6" class="muted">No sessions.</td></tr>
+            <tr><td colspan="7" class="muted">No sessions.</td></tr>
           {/each}
         </tbody>
       </table>
@@ -204,6 +205,7 @@
             <li>
               <span class="mono">{token.session_id}</span>
               {token.label ?? "—"}
+              <span class="muted small">last used {token.last_used_at ?? "never"}</span>
               <button onclick={() => void revoke(token)} disabled={token.revoked_at !== null}>
                 Revoke token
               </button>

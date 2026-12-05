@@ -374,7 +374,7 @@ impl AuthStore for MemoryAuthStore {
         let store = self.clone();
         Box::pin(async move {
             let mut inner = store.lock()?;
-            let Some(session) = inner
+            let Some(mut session) = inner
                 .sessions
                 .values()
                 .find(|session| session.token_hash == token_hash)
@@ -392,10 +392,13 @@ impl AuthStore for MemoryAuthStore {
                 return Ok(None);
             }
             if let Some(row) = inner.sessions.get_mut(&session.session_id)
-                && row.last_used_at.is_none()
+                && row.last_used_at.as_deref() != Some(now.as_str())
             {
-                row.last_used_at = Some(now);
+                // Refresh at most once per second: the timestamp has second
+                // precision, so a burst of requests does not add writes.
+                row.last_used_at = Some(now.clone());
             }
+            session.last_used_at = Some(now);
             Ok(Some(SessionGrant { user, session }))
         })
     }
@@ -663,6 +666,53 @@ mod tests {
                 .claim_email("e4", "u1", "run_succeeded", "r1", "2026-12-04T00:06:00Z")
                 .await
                 .expect("duplicate")
+        );
+    }
+
+    #[tokio::test]
+    async fn a_session_refreshes_its_last_used_time() {
+        let store = MemoryAuthStore::default();
+        store
+            .create_user(user("u1", "a@quantrule.test"))
+            .await
+            .expect("user");
+        let token_hash = hash_secret("session-token");
+        store
+            .create_session(SessionRecord {
+                session_id: "s1".to_owned(),
+                user_id: "u1".to_owned(),
+                token_hash: token_hash.clone(),
+                kind: SessionKind::Cli,
+                label: None,
+                created_at: "2026-12-04T00:00:00Z".to_owned(),
+                last_used_at: None,
+                expires_at: "2026-12-05T00:00:00Z".to_owned(),
+                revoked_at: None,
+            })
+            .await
+            .expect("session");
+        let first = store
+            .session_for_token(&token_hash, "2026-12-04T00:00:10Z")
+            .await
+            .expect("first use")
+            .expect("grant");
+        assert_eq!(
+            first.session.last_used_at.as_deref(),
+            Some("2026-12-04T00:00:10Z")
+        );
+        let second = store
+            .session_for_token(&token_hash, "2026-12-04T00:00:20Z")
+            .await
+            .expect("second use")
+            .expect("grant");
+        assert_eq!(
+            second.session.last_used_at.as_deref(),
+            Some("2026-12-04T00:00:20Z")
+        );
+        let listed = store.list_sessions("u1").await.expect("list");
+        assert_eq!(
+            listed[0].last_used_at.as_deref(),
+            Some("2026-12-04T00:00:20Z")
         );
     }
 

@@ -606,11 +606,19 @@ async fn profiles_for_user(
             created_at: rfc3339(now),
             owner_user_id: Some(user.user_id.clone()),
         };
-        let _ = store.create(record).await;
+        // A concurrent sign-in may have created the personal profile between
+        // the first list and this write. Re-read and only fail when the store
+        // reported an error and the profile is still absent.
+        let create_error = store.create(record).await.err();
         records = store
             .list_owned(&user.user_id)
             .await
             .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+        if records.is_empty()
+            && let Some(error) = create_error
+        {
+            return Err(failure(ErrorCode::Internal, error.to_string()));
+        }
     }
     let mut summaries = Vec::with_capacity(records.len());
     for record in records {
@@ -620,12 +628,10 @@ async fn profiles_for_user(
 }
 
 fn personal_profile_id(user_id: &str) -> ProfileId {
-    let short: String = user_id
-        .chars()
-        .filter(|character| character.is_ascii_hexdigit())
-        .take(10)
-        .collect();
-    let candidate = format!("u-{short}");
+    // The full user id is unique and fits the profile-id length. A short prefix
+    // collides for ids that share a timestamp or counter prefix, which lets two
+    // users land on the same personal profile.
+    let candidate = format!("u-{user_id}");
     ProfileId::parse(&candidate).unwrap_or_default()
 }
 
@@ -696,5 +702,17 @@ pub fn enabled(preferences: NotificationPreferences, topic: &str) -> bool {
         "run_failed" => preferences.run_failed,
         "research_decided" => preferences.research_decided,
         _ => false,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::personal_profile_id;
+
+    #[test]
+    fn personal_profile_ids_do_not_collide_on_a_shared_prefix() {
+        let left = personal_profile_id("00000000000000000000000000000001");
+        let right = personal_profile_id("00000000000000000000000000000002");
+        assert_ne!(left, right);
     }
 }

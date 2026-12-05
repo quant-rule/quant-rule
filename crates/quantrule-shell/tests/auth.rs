@@ -10,6 +10,35 @@ fn text(output: &std::process::Output) -> String {
 }
 
 #[test]
+fn a_token_list_shows_the_last_use() {
+    let fixture = Fixture::start();
+    let login = fixture.run(&["auth", "login", "alice@quantrule.test"]);
+    assert!(
+        login.status.success(),
+        "{}",
+        String::from_utf8_lossy(&login.stderr)
+    );
+    let verify = fixture.run(&["auth", "verify", "ABCD-EFGH"]);
+    assert!(
+        verify.status.success(),
+        "{}",
+        String::from_utf8_lossy(&verify.stderr)
+    );
+    let list = fixture.run(&["auth", "token", "list"]);
+    assert!(
+        list.status.success(),
+        "{}",
+        String::from_utf8_lossy(&list.stderr)
+    );
+    let printed = text(&list);
+    assert!(printed.contains("agent-seed"), "{printed}");
+    assert!(
+        printed.contains("last used 2026-12-04T01:00:00Z"),
+        "{printed}"
+    );
+}
+
+#[test]
 fn a_cli_session_is_stored_privately_and_cleared_on_logout() {
     let fixture = Fixture::start();
 

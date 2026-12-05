@@ -75,6 +75,20 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
     if path == "/auth/logout" && request.method == "POST" {
         return Response::bytes(204, "text/plain", Vec::new());
     }
+    if path == "/auth/tokens" && request.method == "GET" {
+        return Response::json(
+            200,
+            &json!({"sessions": [{
+                "session_id": "session-agent",
+                "kind": "api",
+                "label": "agent-seed",
+                "created_at": "2026-12-04T00:00:00Z",
+                "last_used_at": "2026-12-04T01:00:00Z",
+                "expires_at": "2027-01-03T00:00:00Z",
+                "revoked_at": null
+            }]}),
+        );
+    }
     if path == "/health" && request.method == "GET" {
         return Response::json(
             200,

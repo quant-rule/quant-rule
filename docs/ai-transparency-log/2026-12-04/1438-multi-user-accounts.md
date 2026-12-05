@@ -49,3 +49,18 @@ passes by the same agent unless a separate reviewer is recorded.
   carries ids, the gateway fetches the run, and the email log deduplicates. A
   send failure is logged and recorded but not retried.
 - The accounts stack and Mailpit path were exercised end to end; the open-stack composed tier remains pending because the existing Compose volume uses a different credential.
+
+## Correction (2026-12-05)
+
+The closure, remediation, and release passes superseded the pending notes above:
+
+- `cargo test -p quantrule-gateway --test accounts` now has 17 tests and the
+  expanded cross-user route matrix.
+- `tools/test_tiers.sh composed` passed on the open and accounts stacks; the
+  v4 and v5 canonical digests were unchanged.
+- A failed result email is re-claimed and retried, not recorded and dropped.
+- `v1.9.2` was released on 2026-12-05 with image
+  `sha256:0ab6adf5220e519561c06f0eda79bac15dd9ba3c548f79628b5c4dd88ac78dee`,
+  SBOM and CVE assets, 0 Critical, and 0 fixable High findings.
+- The earlier `v1.9.0` and `v1.9.1` tags remain published but are superseded;
+  the reason is recorded in their release notes and #1457.

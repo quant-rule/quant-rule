@@ -3511,7 +3511,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     name: "auth token list",
     usage: "auth token list",
     summary: "List named agent tokens without their secrets.",
-    output: "one line per token: session id, label, expiry, status",
+    output: "one line per token: session id, label, expiry, last used, status",
     notes: ["Only api-kind sessions are listed; browser and CLI sessions are on account show."],
     family: "Account",
     options: [],
@@ -4993,7 +4993,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:c213628b1c426e6f4086d70a04acb0e877107ceb7f3f4a063315d00dc3f69b4a";
+export const CONTRACT_HASH = "sha256:ce7123e80a2c6eecb0971ed66329b933489acf1e33df0a5167f6ba71a50adc7a";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

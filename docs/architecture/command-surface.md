@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current for the next release candidate; 92 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.9.3; 92 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -158,7 +158,7 @@ enforces the distinction.
 | `auth logout` | Implemented | — | signed out |
 | `auth whoami` | Implemented | — | email, user id, active profile, and one line per profile |
 | `auth token create` | Implemented | `name`; optional `--expires-days <integer>` | the one-time token, session id, label, and expiry |
-| `auth token list` | Implemented | — | one line per token: session id, label, expiry, status |
+| `auth token list` | Implemented | — | one line per token: session id, label, expiry, last used, status |
 | `auth token revoke` | Implemented | `session_id` | the revoked session id |
 | `account show` | Implemented | — | email, user id, profiles, and the three notification preferences |
 | `account notify` | Implemented | `--run-succeeded <enum>`, `--run-failed <enum>`, `--research-decided <enum>` | the updated notification preferences |

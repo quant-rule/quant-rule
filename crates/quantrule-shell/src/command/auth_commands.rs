@@ -245,10 +245,11 @@ pub(super) fn auth_token_list(
             for session in &list.sessions {
                 writeln!(
                     writer,
-                    "{}  {}  expires {}  {}",
+                    "{}  {}  expires {}  last used {}  {}",
                     session.session_id,
                     session.label.as_deref().unwrap_or("-"),
                     session.expires_at,
+                    session.last_used_at.as_deref().unwrap_or("never"),
                     if session.revoked_at.is_some() {
                         "revoked"
                     } else {
