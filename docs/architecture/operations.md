@@ -57,6 +57,8 @@ docker compose logs --tail 20 gateway
 The work queues are generated quorum queues (`runs.backtest.g<n>`,
 `runs.evidence.g<n>`, `stages.worker.g<n>`) with a three-redelivery limit and a
 dead-letter exchange; `runs.dead-letter.g<n>` is the quorum dead-letter queue.
+`notifications.gateway.g<n>` is the gateway email queue, with a six-delivery
+limit and no dead-letter target because the email log is the retry record.
 Inspect with `docker compose exec -T rabbitmq rabbitmqctl list_queues ...`, or
 in v3 `docker exec -u rabbitmq quantrule-rabbitmq-<host> rabbitmqctl ...`.
 
@@ -66,7 +68,7 @@ queue declaration moves to a new `QR_QUEUE_GENERATION`: drain the old
 generation, stop its consumers, then unbind or delete the empty queues. In v3,
 three brokers sit behind the HAProxy `rabbitmq` alias; a consumer rebuilds its
 connection from the stored URL/CA and uses `restart_policy: any`.
-`tools/queue-definitions.sh` exports stripped topology, verifies the four
+`tools/queue-definitions.sh` exports stripped topology, verifies the five
 queues/bindings/no policy, and retains 30 days. `tools/queue-rebuild.sh --plan`
 prints the recovery; `--confirm` imports into an empty broker, recreates the
 user/vhost, and restarts evidence so the run and stage outboxes re-arm. The queue

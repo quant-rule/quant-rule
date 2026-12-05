@@ -62,10 +62,12 @@ account notify --run-succeeded on --run-failed on --research-decided on
 account show
 ```
 
-The terminal run sends one email to the owner with the config hash, data
-version, digest, published portfolio metrics, and a link. The run record remains
-the canonical copy. The same email is not sent twice. Stage and simulation
-emails are not part of v1.
+The terminal run sends one email to each submitting profile's owner with the
+config hash, data version, digest, published portfolio metrics, and a link. The
+run record remains the canonical copy. A send failure is recorded in the email
+log and retried up to five attempts; a claim older than ten minutes is reclaimed
+after a gateway restart. The same email is not sent twice to one user. Stage and
+simulation emails are not part of v1.
 
 ## 5. Administration
 

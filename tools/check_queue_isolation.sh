@@ -27,18 +27,20 @@ queues="$(docker compose exec -T rabbitmq rabbitmqctl list_queues name type dura
 bindings="$(docker compose exec -T rabbitmq rabbitmqctl list_bindings source_name destination_name routing_key --formatter json 2>/dev/null)" \
   || { echo "queue isolation: the RabbitMQ bindings are not readable" >&2; exit 1; }
 generation="$(docker compose exec -T backtest printenv QR_QUEUE_GENERATION 2>/dev/null || true)"
-generation="${generation:-1}"
+generation="${generation:-2}"
 expected="$(docker compose exec -T backtest printenv QR_BACKTEST_CONCURRENCY 2>/dev/null || true)"
 backtest="runs.backtest.g${generation}"
 evidence="runs.evidence.g${generation}"
 dead_letter="runs.dead-letter.g${generation}"
 stage="stages.worker.g${generation}"
+notify="notifications.gateway.g${generation}"
 
 jq -en --argjson consumers "$consumers" --argjson channels "$channels" \
   --argjson queues "$queues" --argjson bindings "$bindings" \
   --argjson expected "${expected:-1}" --argjson generation "$generation" \
   --arg backtest "$backtest" --arg evidence "$evidence" \
-  --arg dead_letter "$dead_letter" --arg stage "$stage" '
+  --arg dead_letter "$dead_letter" --arg stage "$stage" \
+  --arg notify "$notify" '
   def rows($queue): [$consumers[] | select(.queue_name == $queue)];
   def q($name): [$queues[] | select(.name == $name)][0];
   def arg($name; $key):
@@ -56,6 +58,13 @@ jq -en --argjson consumers "$consumers" --argjson channels "$channels" \
       .source_name == $source
       and .destination_name == $destination
       and .routing_key == $key);
+  def notify_queue($name):
+    q($name) != null
+    and q($name).type == "quorum"
+    and q($name).durable == true
+    and arg($name; "x-queue-type") == "quorum"
+    and arg($name; "x-delivery-limit") == 6
+    and arg($name; "x-dead-letter-exchange") == null;
 
   if (work($backtest) and work($evidence) and work($stage)) | not then
     error("queue isolation: a work queue is not a durable quorum queue with the delivery limit and dead-letter exchange")
@@ -67,6 +76,11 @@ jq -en --argjson consumers "$consumers" --argjson channels "$channels" \
       and arg($dead_letter; "x-delivery-limit") == null
       and arg($dead_letter; "x-dead-letter-exchange") == null) | not then
     error("queue isolation: the dead-letter queue is not a quorum queue with no dead-letter target")
+  else . end |
+  if (notify_queue($notify)
+      and bound("quantrule.runs"; $notify; "run.finalized")
+      and bound("quantrule.runs"; $notify; "research.decided")) | not then
+    error("queue isolation: the notification queue is not a quorum queue with limit 6, no dead-letter target, and both bindings")
   else . end |
   if (bound("quantrule.runs"; $dead_letter; "run.dead")
       and bound("quantrule.runs.dlx"; $dead_letter; "run.requested")
@@ -95,5 +109,5 @@ jq -en --argjson consumers "$consumers" --argjson channels "$channels" \
   if $confirmed == 0 then
     error("queue isolation: no publisher channel is in confirm mode")
   else . end |
-  "queue isolation: generation \($generation), \($runs | length) run consumer(s) and one stage consumer on \($used | length) channels; quorum work queues and DLQ verified; \($confirmed) publisher channel(s) confirm"
+  "queue isolation: generation \($generation), \($runs | length) run consumer(s) and one stage consumer on \($used | length) channels; quorum work queues, notification queue, and DLQ verified; \($confirmed) publisher channel(s) confirm"
 '

@@ -64,29 +64,29 @@ Rules:
 ```text
 exchange  quantrule.runs          (direct, durable)
 exchange  quantrule.runs.dlx      (direct, durable, dead-letter)
-queue     runs.backtest.g1        run.requested, run.cancelled
-queue     runs.evidence.g1        run.computed
-queue     runs.dead-letter.g1     run.dead and dead-lettered work
-queue     stages.worker.g1        stage.requested, stage.cancelled
-queue     notifications.gateway.g1  run.finalized, research.decided
+queue     runs.backtest.g2        run.requested, run.cancelled
+queue     runs.evidence.g2        run.computed
+queue     runs.dead-letter.g2     run.dead and dead-lettered work
+queue     stages.worker.g2        stage.requested, stage.cancelled
+queue     notifications.gateway.g2  run.finalized, research.decided
 ```
 Every queue is a durable quorum queue. The three work queues declare
 `x-delivery-limit=3` and `x-dead-letter-exchange=quantrule.runs.dlx`; the
-dead-letter queue is quorum and has no dead-letter target, so an exhausted
-message is kept once and cannot loop. A failed handler rejects with requeue,
-which RabbitMQ 4.3 and later count as a failed delivery; the next failed delivery
-after the limit is dead-lettered with its original routing key and an `x-death`
-header.
+dead-letter queue has no target, so an exhausted message is kept once and cannot
+loop. The notification queue declares `x-delivery-limit=6` and no dead-letter
+target: the email log caps a send at five attempts. A failed handler rejects
+with requeue, which RabbitMQ 4.3 and later count as a failed delivery; the next
+failed delivery after the limit is dead-lettered with its original routing key
+and an `x-death` header.
 
-The `.g1` suffix is the queue generation, read from `QR_QUEUE_GENERATION`
-(default 1). Every service in one deployment must use the same generation; a
+The `.g2` suffix is the queue generation, read from `QR_QUEUE_GENERATION`
+(default 2). Every service in one deployment must use the same generation; a
 mismatch leaves publishers and consumers on different queues. A changed
-declaration is deployed as a new generation: the services declare new names and
-never redeclare a live queue with different arguments. The exchange names stay
-stable. Stop new submissions, let the old generation's consumers drain its
-queues to zero, stop them, then unbind or delete the empty queues before the new
-generation publishes; the service never deletes a queue. A definitions export
-records the topology but not the queued messages.
+declaration is deployed as a new generation: services declare new names and never
+redeclare a live queue with different arguments. The exchange names stay stable.
+Stop new submissions, drain the old generation to zero, stop its consumers, then
+unbind or delete the empty queues; the service never deletes a queue. A
+definitions export records the topology but not the queued messages.
 
 The notification queue carries only ids and is consumed by the gateway in accounts
 mode. The stage queue is separate so a long stage cannot delay an evidence run. Each consumer owns its channel and one prefetch slot, so the run and stage

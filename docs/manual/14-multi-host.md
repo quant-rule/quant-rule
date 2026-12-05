@@ -84,9 +84,10 @@ validator refuses a second data replica. Two simulation replicas require the
 replicas are an HA capability where one leader finalises and both serve reads.
 Do not start a second v2 instance.
 
-The rendered service env files carry `QR_QUEUE_GENERATION=1`; every queue name
-ends in `.g1`. The work queues are quorum with a delivery limit and a dead-letter
-queue. A release that changes the topology uses a new generation: stop new
+The rendered service env files carry `QR_QUEUE_GENERATION=2`; every queue name
+ends in `.g2`. The work queues are quorum with a delivery limit and a dead-letter
+queue; the notification queue has its own limit and no dead-letter target. A
+release that changes the topology uses a new generation: stop new
 submissions, drain the old generation with its consumers, stop them, then unbind
 or delete the empty queues before the new generation publishes. Export the broker
 definitions before an upgrade; the archive does not contain the broker, and HA-013 adds `tools/queue-rebuild.sh` for an empty broker.

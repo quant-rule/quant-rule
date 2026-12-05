@@ -63,6 +63,17 @@ pub const DEAD_LETTER_EXCHANGE: &str = "quantrule.runs.dlx";
 /// that path.
 pub const DELIVERY_LIMIT: i32 = 3;
 
+/// How many failed deliveries a notification message gets before it is dropped.
+///
+/// The email log stops a real send failure after five attempts; this limit is
+/// one higher, so the log cap is reached before the broker discards the
+/// message. A notification that fails before it can claim an email (for
+/// example, an evidence read error) has a bounded number of attempts and does
+/// not spin forever. The notification queue has no dead-letter exchange: a
+/// dead letter no consumer reads would look like delivery while hiding the
+/// loss, and the email log already records the failure.
+pub const NOTIFY_DELIVERY_LIMIT: i32 = 6;
+
 /// The queue type every queue is declared with.
 const QUEUE_TYPE: &str = "quorum";
 
@@ -626,21 +637,35 @@ async fn declare_queue(
 /// The dead-letter queue is quorum as well, but it deliberately has no
 /// dead-letter exchange and no delivery limit: a message that reaches it is
 /// kept for the operator, not requeued or dead-lettered a second time.
+///
+/// The notification queue has its own limit and no dead-letter exchange. Its
+/// consumer acknowledges a send failure at the five-attempt email log, so the
+/// broker limit only catches a failure that happens before the claim; sending
+/// that to a dead-letter queue with no reader would hide the loss.
 fn queue_arguments(kind: QueueKind) -> FieldTable {
     let mut arguments = FieldTable::default();
     arguments.insert(
         "x-queue-type".into(),
         AMQPValue::LongString(QUEUE_TYPE.into()),
     );
-    if kind != QueueKind::DeadLetter {
-        arguments.insert(
-            "x-delivery-limit".into(),
-            AMQPValue::LongInt(DELIVERY_LIMIT),
-        );
-        arguments.insert(
-            "x-dead-letter-exchange".into(),
-            AMQPValue::LongString(DEAD_LETTER_EXCHANGE.into()),
-        );
+    match kind {
+        QueueKind::DeadLetter => {}
+        QueueKind::Notify => {
+            arguments.insert(
+                "x-delivery-limit".into(),
+                AMQPValue::LongInt(NOTIFY_DELIVERY_LIMIT),
+            );
+        }
+        QueueKind::Backtest | QueueKind::Evidence | QueueKind::Stage => {
+            arguments.insert(
+                "x-delivery-limit".into(),
+                AMQPValue::LongInt(DELIVERY_LIMIT),
+            );
+            arguments.insert(
+                "x-dead-letter-exchange".into(),
+                AMQPValue::LongString(DEAD_LETTER_EXCHANGE.into()),
+            );
+        }
     }
     arguments
 }
@@ -761,6 +786,17 @@ mod tests {
         let arguments = queue_arguments(QueueKind::DeadLetter);
         assert_eq!(text_argument(&arguments, "x-queue-type"), Some("quorum"));
         assert_eq!(int_argument(&arguments, "x-delivery-limit"), None);
+        assert_eq!(text_argument(&arguments, "x-dead-letter-exchange"), None);
+    }
+
+    #[test]
+    fn the_notification_queue_has_its_own_limit_and_no_dead_letter_target() {
+        let arguments = queue_arguments(QueueKind::Notify);
+        assert_eq!(text_argument(&arguments, "x-queue-type"), Some("quorum"));
+        assert_eq!(
+            int_argument(&arguments, "x-delivery-limit"),
+            Some(NOTIFY_DELIVERY_LIMIT)
+        );
         assert_eq!(text_argument(&arguments, "x-dead-letter-exchange"), None);
     }
 

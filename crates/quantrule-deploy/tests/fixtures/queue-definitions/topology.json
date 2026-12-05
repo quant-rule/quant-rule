@@ -8,7 +8,7 @@
   ],
   "queues": [
     {
-      "name": "runs.backtest.g1",
+      "name": "runs.backtest.g2",
       "vhost": "/",
       "durable": true,
       "auto_delete": false,
@@ -19,7 +19,7 @@
       }
     },
     {
-      "name": "runs.evidence.g1",
+      "name": "runs.evidence.g2",
       "vhost": "/",
       "durable": true,
       "auto_delete": false,
@@ -30,7 +30,7 @@
       }
     },
     {
-      "name": "runs.dead-letter.g1",
+      "name": "runs.dead-letter.g2",
       "vhost": "/",
       "durable": true,
       "auto_delete": false,
@@ -39,7 +39,7 @@
       }
     },
     {
-      "name": "stages.worker.g1",
+      "name": "stages.worker.g2",
       "vhost": "/",
       "durable": true,
       "auto_delete": false,
@@ -47,6 +47,16 @@
         "x-queue-type": "quorum",
         "x-delivery-limit": 3,
         "x-dead-letter-exchange": "quantrule.runs.dlx"
+      }
+    },
+    {
+      "name": "notifications.gateway.g2",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-queue-type": "quorum",
+        "x-delivery-limit": 6
       }
     }
   ],
@@ -74,7 +84,7 @@
     {
       "source": "quantrule.runs",
       "vhost": "/",
-      "destination": "runs.backtest.g1",
+      "destination": "runs.backtest.g2",
       "destination_type": "queue",
       "routing_key": "run.requested",
       "arguments": {}
@@ -82,7 +92,7 @@
     {
       "source": "quantrule.runs",
       "vhost": "/",
-      "destination": "runs.backtest.g1",
+      "destination": "runs.backtest.g2",
       "destination_type": "queue",
       "routing_key": "run.cancelled",
       "arguments": {}
@@ -90,7 +100,7 @@
     {
       "source": "quantrule.runs",
       "vhost": "/",
-      "destination": "runs.evidence.g1",
+      "destination": "runs.evidence.g2",
       "destination_type": "queue",
       "routing_key": "run.computed",
       "arguments": {}
@@ -98,7 +108,7 @@
     {
       "source": "quantrule.runs",
       "vhost": "/",
-      "destination": "runs.dead-letter.g1",
+      "destination": "runs.dead-letter.g2",
       "destination_type": "queue",
       "routing_key": "run.dead",
       "arguments": {}
@@ -106,7 +116,7 @@
     {
       "source": "quantrule.runs",
       "vhost": "/",
-      "destination": "stages.worker.g1",
+      "destination": "stages.worker.g2",
       "destination_type": "queue",
       "routing_key": "stage.requested",
       "arguments": {}
@@ -114,15 +124,31 @@
     {
       "source": "quantrule.runs",
       "vhost": "/",
-      "destination": "stages.worker.g1",
+      "destination": "stages.worker.g2",
       "destination_type": "queue",
       "routing_key": "stage.cancelled",
       "arguments": {}
     },
     {
+      "source": "quantrule.runs",
+      "vhost": "/",
+      "destination": "notifications.gateway.g2",
+      "destination_type": "queue",
+      "routing_key": "run.finalized",
+      "arguments": {}
+    },
+    {
+      "source": "quantrule.runs",
+      "vhost": "/",
+      "destination": "notifications.gateway.g2",
+      "destination_type": "queue",
+      "routing_key": "research.decided",
+      "arguments": {}
+    },
+    {
       "source": "quantrule.runs.dlx",
       "vhost": "/",
-      "destination": "runs.dead-letter.g1",
+      "destination": "runs.dead-letter.g2",
       "destination_type": "queue",
       "routing_key": "run.requested",
       "arguments": {}
@@ -130,7 +156,7 @@
     {
       "source": "quantrule.runs.dlx",
       "vhost": "/",
-      "destination": "runs.dead-letter.g1",
+      "destination": "runs.dead-letter.g2",
       "destination_type": "queue",
       "routing_key": "run.cancelled",
       "arguments": {}
@@ -138,7 +164,7 @@
     {
       "source": "quantrule.runs.dlx",
       "vhost": "/",
-      "destination": "runs.dead-letter.g1",
+      "destination": "runs.dead-letter.g2",
       "destination_type": "queue",
       "routing_key": "run.computed",
       "arguments": {}
@@ -146,7 +172,7 @@
     {
       "source": "quantrule.runs.dlx",
       "vhost": "/",
-      "destination": "runs.dead-letter.g1",
+      "destination": "runs.dead-letter.g2",
       "destination_type": "queue",
       "routing_key": "stage.requested",
       "arguments": {}
@@ -154,9 +180,25 @@
     {
       "source": "quantrule.runs.dlx",
       "vhost": "/",
-      "destination": "runs.dead-letter.g1",
+      "destination": "runs.dead-letter.g2",
       "destination_type": "queue",
       "routing_key": "stage.cancelled",
+      "arguments": {}
+    },
+    {
+      "source": "quantrule.runs.dlx",
+      "vhost": "/",
+      "destination": "runs.dead-letter.g2",
+      "destination_type": "queue",
+      "routing_key": "run.finalized",
+      "arguments": {}
+    },
+    {
+      "source": "quantrule.runs.dlx",
+      "vhost": "/",
+      "destination": "runs.dead-letter.g2",
+      "destination_type": "queue",
+      "routing_key": "research.decided",
       "arguments": {}
     }
   ],

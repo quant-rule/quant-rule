@@ -132,7 +132,7 @@ Service configuration is environment variables only; no config file is required.
 | `QR_OBJECT_STORE_URL` | compose value | MinIO endpoint without userinfo; `https://` in the deployed profile |
 | `QR_DATABASE_TLS_CA_PATH` / `QR_QUEUE_TLS_CA_PATH` / `QR_OBJECT_STORE_TLS_CA_PATH` | `/run/pki/ca.crt` | Internal CA bundles; a TLS endpoint without its CA is a startup error |
 | `QR_OBJECT_STORE_ACCESS_KEY_FILE` / `QR_OBJECT_STORE_SECRET_KEY_FILE` | secret file | The explicit S3 credentials; no AWS default chain |
-| `QR_QUEUE_URL_FILE` / `QR_QUEUE_GENERATION` | secret file / `1` | RabbitMQ endpoint / queue-generation suffix; a changed queue declaration uses a new generation |
+| `QR_QUEUE_URL_FILE` / `QR_QUEUE_GENERATION` | secret file / `2` | RabbitMQ endpoint / queue-generation suffix; a changed queue declaration uses a new generation |
 | `QR_LEADER_ID` | hostname + process id | Evidence leader holder; a distinct value per replica makes logs clear, and the term, not the holder, is the fence |
 | `QR_UPLOAD_LIMIT_BYTES` | `536870912` | Dataset upload cap; a config bundle is capped at 4 MiB separately |
 | `QR_BEARER_TOKEN_FILE` | unset | Enables authentication when set; the gateway re-reads it every `QR_TOKEN_RELOAD_SECONDS` and on `SIGHUP` |

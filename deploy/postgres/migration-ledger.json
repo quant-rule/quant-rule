@@ -25,6 +25,12 @@
           "name": "login_request_window",
           "file": "crates/quantrule-gateway/migrations/0009_login_request_window.sql",
           "checksum": "d95aaa286e3052bf"
+        },
+        {
+          "version": 10,
+          "name": "email_claim_lease",
+          "file": "crates/quantrule-gateway/migrations/0010_email_claim_lease.sql",
+          "checksum": "b1f4bf1305dea99f"
         }
       ]
     },

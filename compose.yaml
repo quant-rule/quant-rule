@@ -56,7 +56,7 @@ x-server: &server
     # Every declared queue name carries this generation. A changed queue
     # declaration moves to a new generation instead of redeclaring a live name;
     # the old generation drains or is retired deliberately.
-    QR_QUEUE_GENERATION: "1"
+    QR_QUEUE_GENERATION: "2"
     QR_STATIC_DIR: /srv/static
     QR_CONFIG_ROOT: /srv/config
     # Structured logs are one JSON object per line on stderr. Local debugging

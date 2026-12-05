@@ -108,7 +108,8 @@ fn the_plan_is_docker_ssh_and_jq_free() {
         "no Docker, SSH, jq, or secret file is read",
         "export_definitions",
         "users, permissions, and topic_permissions",
-        "delivery limit 3",
+        "work limit 3",
+        "notify limit 6 without DLX",
         "no runs.*/stages.* policy",
         "mode 600",
         "empty broker/cluster",
@@ -127,7 +128,8 @@ fn a_valid_topology_verifies() {
     let output = run(&["verify", fixture().to_str().expect("fixture")], &[]);
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = stderr(&output);
-    assert!(printed.contains("runs.backtest.g1"), "{printed}");
+    assert!(printed.contains("runs.backtest.g2"), "{printed}");
+    assert!(printed.contains("notifications.gateway.g2"), "{printed}");
     assert!(printed.contains("no runs.*/stages.* policy"), "{printed}");
 }
 
@@ -190,6 +192,28 @@ fn a_queue_without_the_quorum_arguments_is_refused() {
     let printed = stderr(&output);
     assert!(printed.contains("is not quorum"), "{printed}");
     assert!(printed.contains("lacks x-delivery-limit 3"), "{printed}");
+    let _ = std::fs::remove_dir_all(directory);
+}
+
+#[test]
+fn a_notification_queue_with_the_work_policy_is_refused() {
+    let directory = temp_dir();
+    let mut value = fixture_value();
+    let notify = value["queues"]
+        .as_array_mut()
+        .expect("queues")
+        .iter_mut()
+        .find(|queue| queue["name"] == "notifications.gateway.g2")
+        .expect("notification queue");
+    notify["arguments"]["x-delivery-limit"] = serde_json::json!(3);
+    notify["arguments"]["x-dead-letter-exchange"] = serde_json::json!("quantrule.runs.dlx");
+    let path = directory.join("notify.json");
+    std::fs::write(&path, value.to_string()).expect("notify fixture");
+    let output = run(&["verify", path.to_str().expect("path")], &[]);
+    assert_eq!(output.status.code(), Some(1));
+    let printed = stderr(&output);
+    assert!(printed.contains("lacks x-delivery-limit 6"), "{printed}");
+    assert!(printed.contains("has a dead-letter target"), "{printed}");
     let _ = std::fs::remove_dir_all(directory);
 }
 
@@ -332,7 +356,7 @@ esac
     let definitions = files
         .iter()
         .find(|path| {
-            std::fs::read_to_string(path).is_ok_and(|text| text.contains("\"runs.backtest.g1\""))
+            std::fs::read_to_string(path).is_ok_and(|text| text.contains("\"runs.backtest.g2\""))
         })
         .expect("definitions copy");
     let text = std::fs::read_to_string(definitions).expect("definitions");
@@ -355,7 +379,7 @@ esac
 fn import_refuses_a_live_generation_without_force() {
     let directory = temp_dir();
     let descriptor = descriptor(&directory);
-    let ssh = fake_ssh(&directory, "runs.backtest.g1\\n");
+    let ssh = fake_ssh(&directory, "runs.backtest.g2\\n");
     let output = run(
         &["import", fixture().to_str().expect("fixture")],
         &[
