@@ -18,6 +18,12 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+## [1.9.2] - 2026-12-05
+
+### Fixed
+
+- The release image (`Dockerfile.release`) now applies Debian security updates at build time. The v1.9.1 entry changed only the local `Dockerfile`, so its release image still carried the stale OpenSSL packages and failed the CVE gate. `v1.9.1` is superseded and has no image or GitHub release; `v1.9.2` is the first image that passes the gate.
+
 ## [1.9.1] - 2026-12-05
 
 ### Fixed
