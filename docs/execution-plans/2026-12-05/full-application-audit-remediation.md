@@ -271,7 +271,7 @@ human approves this plan.
   closed registration with an unverified active user sends no mail; a failing
   mailer returns 202 for known and unknown addresses.
 
-### WP3 — Sign-in and session convergence (Major -26, Minor -09, -17)
+### WP3 — Sign-in and session convergence (Major -26, Minor -09, -17) — #1471
 
 - **Findings:** `AUD-2026-12-05-26`, `-09`, `-17`.
 - **Steps:** create the session before counted summaries or return the light
@@ -427,9 +427,9 @@ the independent verifier for closure, not the implementer.
 | V03 | WP2 / -25 | Token mode without a bearer source refuses to configure/start and returns 401 | Config unit test; router test `Token`/`None`; startup test | Non-zero config/startup; 401 | `token_mode_requires_a_bearer_source`; `token_mode_without_a_source_is_unauthorized`; full gate | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
 | V04 | WP2 / -27 | Closed registration sends no code to an unverified active user | Gateway fixture test | 202, no mail | `closed_registration_does_not_email_an_unverified_active_user`; full gate | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
 | V05 | WP2 / -30 | A failing mailer returns 202 for known and unknown addresses | Fake mailer test | Both 202; no oracle | `a_failing_mailer_does_not_reveal_whether_an_address_is_known`; full gate | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
-| V06 | WP3 / -26 | A dependency failure during verify still creates a session and returns profiles | Gateway test with failing counters | 200; session; profiles | — | Pending | Improvement Verifier | — | — |
-| V07 | WP3 / -09 | A later 401 returns the app to the login screen and clears rows | Playwright route 401; unit test | Login screen; no rows | — | Pending | Improvement Verifier | — | — |
-| V08 | WP3 / -17 | A failed `last_used_at` write does not reject a valid session | Store test | Authorized | — | Pending | Improvement Verifier | — | — |
+| V06 | WP3 / -26 | A dependency failure during verify still creates a session and returns profiles | Gateway test with failing counters | 200; session; profiles | `a_profile_count_failure_does_not_burn_the_sign_in`; full gate | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
+| V07 | WP3 / -09 | A later 401 returns the app to the login screen and clears rows | Playwright route 401; unit test | Login screen; no rows | `notifies one global 401 handler`; App handler; Playwright not run | Pending | Implementer (self-check) | 2026-12-05 | Browser route transition pending |
+| V08 | WP3 / -17 | A failed `last_used_at` write does not reject a valid session | Store test | Authorized | Best-effort code path; Postgres failure test not run | Pending | Implementer (self-check) | 2026-12-05 | Postgres test pending |
 | V09 | WP4 / -02 | A failed logout does not show the login screen as signed out | Playwright abort; unit test | Session remains; retry visible | — | Pending | Improvement Verifier | — | — |
 | V10 | WP4 / -03 | The browser and `/auth` send anti-framing headers | Header test; iframe Playwright | Headers present; iframe refused | — | Pending | Improvement Verifier | — | — |
 | V11 | WP4 / -05 | Credential temp files are created mode 600 and removed on failure | Unix mode/failure test; Windows ACL or accepted residual | Mode 600; no temp | — | Pending | Improvement Verifier | — | D9 |
@@ -500,6 +500,25 @@ the independent verifier for closure, not the implementer.
   improvement verifier has not independently closed them. The worktree and
   local/remote branch were removed after the merge; the generated crate target
   fixture was archived under `/tmp/opencode/worktree-archive/1465-auth-token-admission`.
+
+### WP3 — sign-in and session convergence — 2026-12-05
+
+- Issue: #1471; branch `fix/1471-sign-in-session`.
+- `/auth/verify` and `/auth/session` return light `AuthProfile` references; the
+  counted summaries stay on `/profiles` and `/account`. The client contract adds
+  the `AuthProfile` view and moves to 119 views.
+- The browser registers a global 401 hook that clears auth and profile scope, so
+  a later expired or revoked session returns to the login screen.
+- The Postgres `last_used_at` refresh is best-effort; a failed display update no
+  longer rejects a valid session.
+- Tests: the gateway failing-counter sign-in test and the browser 401 handler
+  test pass; `bun run check` is clean and `bun test` reports 275 pass. The full
+  workspace gate passed with 3,910 passed, 0 failed, and 50 ignored.
+- Merge: PR #1472 merged at `bb88f256`; the findings moved to `Fixed`. Plan row
+  V06 is `Pass`; V07 (Playwright route transition) and V08 (Postgres write
+  failure) remain `Pending`. The worktree and local/remote branch were removed;
+  the web dependencies and crate target fixture were archived under
+  `/tmp/opencode/worktree-archive/1471-sign-in-session`.
 
 ## 9. Risks and recovery
 
