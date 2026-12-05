@@ -11,6 +11,7 @@
 
 pub mod memory;
 pub mod postgres;
+mod postgres_outbox;
 pub(crate) mod postgres_rows;
 pub mod store;
 

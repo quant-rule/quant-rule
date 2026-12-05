@@ -17,6 +17,11 @@ home="${QUANTRULE_DEV_HOME:-$root/.dev/accounts}"
 manifest="$home/manifest.json"
 check=0
 with_runs=0
+work=""
+if [ "$check" -eq 0 ]; then
+  work=$(mktemp -d "${TMPDIR:-/tmp}/qr-seed.XXXXXX")
+  trap 'rm -rf "$work"' EXIT
+fi
 
 for argument in "$@"; do
   case "$argument" in
@@ -83,7 +88,7 @@ existing_session() {
   token=$(jq -r '.token // empty' "$directory/session.json" 2>/dev/null)
   [ -n "$token" ] || return 1
   local code
-  code=$(curl -sS --max-time 5 -o /tmp/qr-seed-session.$$ -w '%{http_code}' \
+  code=$(curl -sS --max-time 5 -o $work/qr-seed-session -w '%{http_code}' \
     -H "Authorization: Bearer $token" "$api_url/auth/session") || return 1
   if [ "$code" = "200" ]; then
     printf '%s' "$token"
@@ -100,19 +105,19 @@ login() {
     return 0
   fi
   local request_code
-  request_code=$(curl -sS --max-time 10 -o /tmp/qr-seed-request.$$ -w '%{http_code}' \
+  request_code=$(curl -sS --max-time 10 -o $work/qr-seed-request -w '%{http_code}' \
     -H 'content-type: application/json' \
     -d "$(jq -n --arg email "$email" '{email:$email}')" \
     "$api_url/auth/request")
   if [ "$request_code" = "429" ]; then
     sleep 2
-    request_code=$(curl -sS --max-time 10 -o /tmp/qr-seed-request.$$ -w '%{http_code}' \
+    request_code=$(curl -sS --max-time 10 -o $work/qr-seed-request -w '%{http_code}' \
       -H 'content-type: application/json' \
       -d "$(jq -n --arg email "$email" '{email:$email}')" \
       "$api_url/auth/request")
   fi
   [ "$request_code" = "202" ] || {
-    echo "seed: request for $email failed: $request_code $(cat /tmp/qr-seed-request.$$ 2>/dev/null)" >&2
+    echo "seed: request for $email failed: $request_code $(cat $work/qr-seed-request 2>/dev/null)" >&2
     exit 1
   }
   local code
@@ -141,13 +146,13 @@ login() {
 create_profile() {
   local token="$1" id="$2" name="$3"
   local code
-  code=$(curl -sS --max-time 10 -o /tmp/qr-seed-profile.$$ -w '%{http_code}' \
+  code=$(curl -sS --max-time 10 -o $work/qr-seed-profile -w '%{http_code}' \
     -H "Authorization: Bearer $token" -H 'content-type: application/json' \
     -d "$(jq -n --arg id "$id" --arg name "$name" '{profile_id:$id,name:$name}')" \
     "$api_url/profiles")
   case "$code" in
     200|201) ;;
-    *) echo "seed: profile $id failed: $code $(cat /tmp/qr-seed-profile.$$ 2>/dev/null)" >&2; exit 1 ;;
+    *) echo "seed: profile $id failed: $code $(cat $work/qr-seed-profile 2>/dev/null)" >&2; exit 1 ;;
   esac
 }
 
@@ -156,12 +161,12 @@ upload_dataset() {
   local csv="$root/config/examples/verify-mini/candles.csv"
   [ -f "$csv" ] || return 1
   local code
-  code=$(curl -sS --max-time 60 -o /tmp/qr-seed-dataset.$$ -w '%{http_code}' \
+  code=$(curl -sS --max-time 60 -o $work/qr-seed-dataset -w '%{http_code}' \
     -H "Authorization: Bearer $token" -H "X-QuantRule-Profile: $profile" \
     -H "content-type: text/csv" --data-binary "@$csv" \
     "$api_url/catalog/datasets?name=$name")
   case "$code" in
-    200|201) jq -r '.data_version // .summary.data_version // empty' /tmp/qr-seed-dataset.$$ ;;
+    200|201) jq -r '.data_version // .summary.data_version // empty' $work/qr-seed-dataset ;;
     *) return 1 ;;
   esac
 }

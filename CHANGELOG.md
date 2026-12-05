@@ -18,9 +18,12 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-04
+
 ### Added
 
 - Email accounts: a one-time link and code, browser HttpOnly sessions, CLI sessions, named agent tokens, user-owned profiles, a configured legacy-profile claim, and optional run/research result emails. New commands: `auth status|login|verify|logout|whoami`, `auth token create|list|revoke`, `account show`, and `account notify`.
+- A durable research-decision outbox and per-submitting-profile run emails. A shared run notifies every profile that submitted it, deduped per user by the email log.
 - The disposable accounts development stack: `make accounts`, `make accounts-seed`, `make accounts-smoke`, a loopback Mailpit sink, and the `tools/accounts/` identity harness.
 - A reproducible single-host Docker-in-Docker lab provisioner for the v3 profile: three Swarm nodes, a local registry, image push, PKI, descriptor, measurement, reset, and evidence. The lab runs three gateway replicas across the three nodes and remains `Simulated HA` at most.
 
@@ -34,13 +37,15 @@ history is in Git and the pull requests.
 
 - Login links and codes are single-use and time-limited; sessions and agent tokens are hashed at rest; the browser cookie is HttpOnly and SameSite=Lax; a profile-scoped request proves the user owns the profile.
 - A wrong sign-in code counts against a five-attempt budget on the address that requested it; a code without its address is refused. The sign-in page sends `Referrer-Policy: no-referrer`, a cookie mutation requires a matching `Origin`, open mode refuses a non-loopback bind, and `/ready` reports the mail transport.
-- Sign-in requests are per-email rate-limited, email enumeration is avoided, and the gateway logs a user id rather than a full address.
+- Sign-in requests are per-email rate-limited, email enumeration is avoided, and the gateway does not log full email addresses.
 
 ### Fixed
 
 - `make accounts` creates the gateway container before it reads the image id, so a clean accounts stack starts.
 - A terminal run writes its `run.finalized` intent in the same transaction as the terminal state; the outbox retries it. A failed result email is re-claimed and retried instead of being recorded and dropped.
 - Result emails carry the run configuration files and run artifacts, with a 10 MiB cap and a manifest fallback for the remainder.
+- A research decision now writes its email intent in the decision transaction; the direct publish path is removed. Stale single-principal claims are removed from the architecture, manual, and tutorial docs.
+- A failed result email retries with a fresh claim identity; an agent token cannot mint another token; only the first submitter may cancel a shared run; accounts origin validation rejects lookalike hosts; plaintext SMTP off loopback requires an explicit development flag.
 
 ### Deprecated
 

@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:e9e44f374730054b9995dcac92cbd09ef3de31645a075787083b2326e9dd72fa";
+pub const CONTRACT_HASH: &str = "sha256:7cf128b1cd72c2a169dd8db4501cdecbdbef63b681ac2284d477c7017670a691";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -5600,7 +5600,7 @@ pub const GLOSSARY: &[(&str, &str)] = &[
     ("mark", "A human or oracle judgment on one bar of a simulation window."),
     ("oracle", "The deterministic hindsight labeler; idempotent for one inputs digest."),
     ("check", "The event study over an unmarked window; it reports, it does not decide."),
-    ("profile scope", "Not a security boundary. One principal; no isolation promise."),
+    ("profile scope", "A user-owned organisational scope. The gateway proves the session user owns it; a profile is not a tenant."),
 ];
 
 /// The workflow-selection title the shell prints.

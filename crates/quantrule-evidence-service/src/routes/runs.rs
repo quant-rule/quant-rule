@@ -727,8 +727,16 @@ pub(crate) async fn get_run(
         .runs
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no run store is configured"))?;
-    match runs.get(profile, id.clone()).await {
-        Ok(Some(record)) => Ok(Json(run_detail_view(record.detail()))),
+    match runs.get(profile.clone(), id.clone()).await {
+        Ok(Some(record)) => {
+            let mut detail = record.detail();
+            if detail.owner != profile.as_str() {
+                // A shared run is visible to every submitter, but the first
+                // submitter's profile id is not theirs to learn.
+                detail.owner = profile.as_str().to_owned();
+            }
+            Ok(Json(run_detail_view(detail)))
+        }
         Ok(None) => Err(failure(
             ErrorCode::RunNotFound,
             format!("run {id} is unknown"),

@@ -51,7 +51,6 @@ pub(crate) async fn decide(
         ));
     }
     let decided_at = now()?;
-    let decision_code = request.decision.as_str().to_owned();
     let mut baseline = None;
     let mut invalidation = None;
     match request.decision {
@@ -130,24 +129,8 @@ pub(crate) async fn decide(
         )
         .await
         .map_err(decision_failure)?;
-    if let Some(queue) = state.queue.as_ref() {
-        let payload = serde_json::json!({
-            "improvement_id": updated.improvement_id,
-            "profile_id": profile.as_str(),
-            "decision": decision_code,
-        })
-        .to_string()
-        .into_bytes();
-        if let Err(error) = queue
-            .publish(quantrule_runtime::queue::ROUTING_RESEARCH_DECIDED, payload)
-            .await
-        {
-            tracing::warn!(
-                improvement_id = %updated.improvement_id,
-                error = %error,
-                "the research decision event was not published"
-            );
-        }
-    }
+    // The outbox row was written in the decision transaction; the research
+    // publisher delivers it. A direct publish here would be a second,
+    // non-durable path.
     Ok(Json(detail_view(updated)))
 }

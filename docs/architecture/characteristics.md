@@ -68,9 +68,9 @@ A passing test that does not exercise the behavior proves nothing.
 | Characteristic | Decision | Consequence |
 |---|---|---|
 | **Availability** | A run is a job; a failure is a state, not an outage | No failover, no uptime target |
-| **Multi-tenancy** | One principal; no isolation | A shared host is trusted |
+| **Multi-tenancy** | User-owned profiles; no teams or tenancy | A user is the boundary; a profile is not a tenant |
 | **Low latency** | Batch; a run takes as long as it takes | Simplicity wins over speed |
-| **Security depth** | Host and network boundary, not application auth | Remote exposure needs a network gate |
+| **Security depth** | Host/network plus email accounts; profiles owned | Remote exposure uses accounts or a network gate |
 | **Interoperability** | File and JSON contracts only | No third-party API |
 
 ## 7. Style and quantum

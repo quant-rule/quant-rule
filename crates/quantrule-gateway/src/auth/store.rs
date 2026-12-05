@@ -457,6 +457,7 @@ impl AuthStore for MemoryAuthStore {
             let mut inner = store.lock()?;
             if let Some(row) = inner.claimed_emails.get_mut(&key) {
                 if row.status == "failed" && row.attempts < 5 {
+                    row.email_id = email_id;
                     row.status = "pending".to_owned();
                     row.attempts = row.attempts.saturating_add(1);
                     return Ok(true);
@@ -615,17 +616,32 @@ mod tests {
             .expect("finish");
         assert!(
             store
-                .claim_email("e1", "u1", "run_succeeded", "r1", "2026-12-04T00:02:00Z")
+                .claim_email("e2", "u1", "run_succeeded", "r1", "2026-12-04T00:02:00Z")
                 .await
                 .expect("retry")
         );
         store
-            .finish_email("e1", "sent", None, "2026-12-04T00:03:00Z")
+            .finish_email(
+                "e2",
+                "failed",
+                Some("relay still down"),
+                "2026-12-04T00:03:00Z",
+            )
+            .await
+            .expect("second failure");
+        assert!(
+            store
+                .claim_email("e3", "u1", "run_succeeded", "r1", "2026-12-04T00:04:00Z")
+                .await
+                .expect("third attempt")
+        );
+        store
+            .finish_email("e3", "sent", None, "2026-12-04T00:05:00Z")
             .await
             .expect("finish");
         assert!(
             !store
-                .claim_email("e1", "u1", "run_succeeded", "r1", "2026-12-04T00:04:00Z")
+                .claim_email("e4", "u1", "run_succeeded", "r1", "2026-12-04T00:06:00Z")
                 .await
                 .expect("duplicate")
         );

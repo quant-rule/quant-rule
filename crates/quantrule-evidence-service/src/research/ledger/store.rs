@@ -61,6 +61,19 @@ impl CreateOutcome {
     }
 }
 
+/// One pending research-decision email.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResearchNotification {
+    /// Durable row identity.
+    pub event_id: i64,
+    /// The profile that owns the decision.
+    pub profile: ProfileId,
+    /// The improvement run.
+    pub improvement_id: String,
+    /// The decision code.
+    pub decision: String,
+}
+
 /// One decision write, including the optional registry row.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DecisionWrite {
@@ -198,6 +211,25 @@ pub trait ImprovementStore: Send + Sync {
         note: String,
         decided_at: String,
     ) -> BoxFuture<Result<ImprovementRunDetail, ImprovementStoreError>>;
+
+    /// The pending research-decision emails, oldest first.
+    fn pending_research_notifications(
+        &self,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<ResearchNotification>, ImprovementStoreError>>;
+
+    /// Mark one research-decision email published.
+    fn research_notification_published(
+        &self,
+        event_id: i64,
+    ) -> BoxFuture<Result<(), ImprovementStoreError>>;
+
+    /// Record one failed research-decision publish; the row stays pending.
+    fn research_notification_failed(
+        &self,
+        event_id: i64,
+        error: String,
+    ) -> BoxFuture<Result<(), ImprovementStoreError>>;
 
     /// List records newest first.
     fn list(

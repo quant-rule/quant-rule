@@ -7,6 +7,7 @@
 //! so the routes are testable without a database.
 
 pub mod ledger;
+pub mod outbox;
 pub mod store;
 
 pub use ledger::{

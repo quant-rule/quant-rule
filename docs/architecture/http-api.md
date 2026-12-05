@@ -1,6 +1,6 @@
 # HTTP API — `quantrule.api/v1`
 
-- Status: Current; released as v1.3.0 on 2026-11-17; current in v1.8.0; the stage routes are part of this contract
+- Status: Current; released as v1.3.0 on 2026-11-17; current in v1.9.0; the stage routes are part of this contract
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 
@@ -105,7 +105,7 @@ A run detail carries `run_id`, `status`, `owner`, `stages`, optional
 `elapsed_ms` is control-plane metadata and never appears inside an artifact.
 
 `provenance.model_version` is the package version (`CARGO_PKG_VERSION`, currently
-`1.8.0`); the run record carries the config's `model_id` (`M1.3`) and the bundle
+`1.9.0`); the run record carries the config's `model_id` (`M1.3`) and the bundle
 manifest carries the registry version (`2026-11-10.2`). A legacy row omits
 `config_hash`/`image_digest` with a `*_unavailable` reason.
 
@@ -184,7 +184,7 @@ Rules:
 | Default profile | `default`, created by the first migration; a missing header is never defaulted |
 | Scope | Datasets, hypotheses, run submissions, simulation, memory, and config rows; a config file bundle is shared by content id |
 | Bytes | Shared and content-addressed; profiles never duplicate an object |
-| Security | **Not a boundary.** One principal; no isolation promise |
+| Security | The user is the boundary. In accounts mode the gateway proves the profile is owned by the session user; a profile is never a tenant |
 | Unknown profile | `404 profile.not_found`; the request is never defaulted silently |
 
 ## 8. Prohibitions

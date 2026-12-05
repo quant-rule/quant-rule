@@ -15,7 +15,8 @@
 The v3 profile publishes one endpoint, `https://quantrule.dev`, on 443 only.
 keepalived floats one IPv4 VIP across the two edge hosts; Traefik terminates
 TLS and forwards to the stack's gateway over the encrypted overlay. The ingress
-adds no authentication: the gateway bearer token remains the only human auth.
+adds no authentication: the gateway accounts session or legacy bearer token is
+the human gate.
 
 ## 1. Topology
 
@@ -192,7 +193,7 @@ trust that CA. The ingress trust anchor is the CA named by
 | Client | Trust path |
 |---|---|
 | Shell | `QUANTRULE_CA_CERT=<pem>` names the CA bundle. The shell loads it with the `ureq` TLS configuration and trusts only that bundle while set; unset keeps the fixed webpki roots. There is no flag and no `--insecure`. |
-| Browser | Install the private CA in the OS/browser trust store; the SPA has no certificate override. The gateway token remains the only human auth. |
+| Browser | Install the private CA in the OS/browser trust store; the SPA has no certificate override. The gateway accounts session or legacy bearer token remains the human gate. |
 | `tools/verify.sh` | `--cacert <bundle>`, else `QUANTRULE_CA_CERT`, else `CURL_CA_BUNDLE`; every curl call and the shell it launches use it. |
 | `deploy/v3/test.sh` | `QR_SWARM_CACERT`, else `endpoints.database.tls_ca` when readable, else the rendered `out/pki/database-ca.crt`; every ingress curl passes `--cacert`. |
 | `qr-deploy check` | In `tls: cert` mode the probe trusts `endpoints.database.tls_ca`; a recorded fixture bypasses only the socket, not the certificate row. |

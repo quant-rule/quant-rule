@@ -63,13 +63,20 @@ struct Fixture {
 }
 
 async fn fixture(legacy_owner: Option<&str>) -> Fixture {
-    fixture_with(legacy_owner, Registration::Open, None).await
+    fixture_with(
+        legacy_owner,
+        Registration::Open,
+        None,
+        "http://localhost:8081",
+    )
+    .await
 }
 
 async fn fixture_with(
     legacy_owner: Option<&str>,
     registration: Registration,
     static_dir: Option<std::path::PathBuf>,
+    public_url: &str,
 ) -> Fixture {
     let store = Arc::new(MemoryAuthStore::default());
     let mailer = Arc::new(MemoryMailer::default());
@@ -80,7 +87,7 @@ async fn fixture_with(
         config: AuthConfig {
             mode: AuthMode::Accounts,
             registration,
-            public_url: Some("http://localhost:8081".to_owned()),
+            public_url: Some(public_url.to_owned()),
             mail: MailConfig::File {
                 directory: std::env::temp_dir().join("quantrule-accounts-test-mail"),
                 from: "no-reply@quantrule.test".to_owned(),
@@ -226,7 +233,7 @@ async fn a_user_can_sign_in_and_only_sees_their_own_profiles() {
 }
 
 #[tokio::test]
-async fn every_profile_scoped_route_refuses_another_users_profile() {
+async fn every_profile_scoped_route_family_refuses_another_users_profile() {
     let fixture = fixture(None).await;
     let alice_code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
     let (_, alice) = verify(&fixture.state, "alice@quantrule.test", &alice_code).await;
@@ -246,25 +253,45 @@ async fn every_profile_scoped_route_refuses_another_users_profile() {
     assert_ne!(alice_token, bob_token);
 
     let paths = [
-        "/runs",
-        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/report",
-        "/stages/runs",
-        "/stages/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-        "/research/runs",
-        "/research/baselines",
-        "/simulation/runs",
+        "/catalog",
         "/catalog/datasets",
         "/catalog/configs",
         "/catalog/packs",
+        "/datasets/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "/datasets/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/candles",
+        "/hypotheses",
+        "/hypotheses/deadbeef",
+        "/inspect/candles",
+        "/inspect/timeframes",
+        "/inspect/coverage",
+        "/inspect/events",
+        "/model/status",
+        "/operations",
+        "/operations/retention",
         "/overview",
         "/programme",
-        "/hypotheses",
-        "/inspect/candles",
-        "/inspect/events",
-        "/datasets/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/candles",
-        "/operations",
+        "/research/runs",
+        "/research/runs/MODEL-2026-12-04-01",
+        "/research/baselines",
+        "/research/invalidations",
+        "/runs",
+        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/annotations",
+        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/artifacts/results.json",
+        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/compare",
+        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/digest",
+        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/equity",
+        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/lineage",
+        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/report",
+        "/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/trades",
         "/signals",
+        "/signals/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "/signals/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/bytes",
+        "/simulation/runs",
+        "/simulation/runs/sim-1",
+        "/stages/runs",
+        "/stages/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "/stages/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/artifacts",
+        "/stages/runs/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/artifacts/report.json",
     ];
     for path in paths {
         let response = router(Arc::clone(&fixture.state))
@@ -341,6 +368,35 @@ async fn the_configured_legacy_owner_claims_the_unowned_profile() {
 }
 
 #[tokio::test]
+async fn the_legacy_claim_keeps_the_profile_identity() {
+    let fixture = fixture(Some("legacy@quantrule.test")).await;
+    let before = ProfileRecord {
+        profile_id: ProfileId::parse("default").expect("profile"),
+        name: "Default".to_owned(),
+        created_at: "2026-11-13T00:00:00Z".to_owned(),
+        owner_user_id: None,
+    };
+    fixture
+        .profiles
+        .create(before.clone())
+        .await
+        .expect("create default");
+    let code = request_code(&fixture.state, &fixture.mailer, "legacy@quantrule.test").await;
+    let (status, body) = verify(&fixture.state, "legacy@quantrule.test", &code).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let after = fixture
+        .profiles
+        .get(before.profile_id.clone())
+        .await
+        .expect("read default")
+        .expect("default");
+    assert_eq!(after.profile_id, before.profile_id);
+    assert_eq!(after.name, before.name);
+    assert_eq!(after.created_at, before.created_at);
+    assert!(after.owner_user_id.is_some());
+}
+
+#[tokio::test]
 async fn an_invalid_code_does_not_create_a_session() {
     let fixture = fixture(None).await;
     let _ = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
@@ -381,7 +437,7 @@ async fn a_code_requires_the_address_it_was_sent_to() {
 
 #[tokio::test]
 async fn an_unknown_address_is_answered_but_not_emailed_when_registration_is_closed() {
-    let fixture = fixture_with(None, Registration::Closed, None).await;
+    let fixture = fixture_with(None, Registration::Closed, None, "http://localhost:8081").await;
     let response = post(
         &fixture.state,
         "/api/v1/auth/request",
@@ -481,13 +537,77 @@ async fn a_browser_cookie_is_httponly_and_a_cookie_mutation_needs_origin() {
 }
 
 #[tokio::test]
+async fn an_agent_token_cannot_mint_another_agent_token() {
+    let fixture = fixture(None).await;
+    let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
+    let (_, verified) = verify(&fixture.state, "alice@quantrule.test", &code).await;
+    let session = verified["session_token"]
+        .as_str()
+        .expect("session")
+        .to_owned();
+    let response = router(Arc::clone(&fixture.state))
+        .oneshot(
+            Request::post("/api/v1/auth/tokens")
+                .header(header::AUTHORIZATION, format!("Bearer {session}"))
+                .header("content-type", "application/json")
+                .body(Body::from(r#"{"name":"first-agent"}"#))
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let body = axum::body::to_bytes(response.into_body(), 65_536)
+        .await
+        .expect("body");
+    let value: serde_json::Value = serde_json::from_slice(&body).expect("json");
+    let agent = value["token"].as_str().expect("agent token").to_owned();
+    let response = router(Arc::clone(&fixture.state))
+        .oneshot(
+            Request::post("/api/v1/auth/tokens")
+                .header(header::AUTHORIZATION, format!("Bearer {agent}"))
+                .header("content-type", "application/json")
+                .body(Body::from(r#"{"name":"second-agent"}"#))
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn an_https_public_url_marks_the_cookie_secure() {
+    let fixture = fixture_with(None, Registration::Open, None, "https://quantrule.test").await;
+    let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
+    let response = post(
+        &fixture.state,
+        "/api/v1/auth/verify",
+        serde_json::json!({"code": code, "email": "alice@quantrule.test", "client": "browser"}),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let cookie = response
+        .headers()
+        .get(header::SET_COOKIE)
+        .and_then(|value| value.to_str().ok())
+        .expect("cookie");
+    assert!(cookie.contains("Secure"), "{cookie}");
+    assert!(cookie.contains("HttpOnly"), "{cookie}");
+}
+
+#[tokio::test]
 async fn the_sign_in_page_sends_no_referrer() {
     let directory =
         std::env::temp_dir().join(format!("quantrule-auth-page-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&directory);
     std::fs::create_dir_all(&directory).expect("dir");
     std::fs::write(directory.join("index.html"), "<html></html>").expect("index");
-    let fixture = fixture_with(None, Registration::Open, Some(directory.clone())).await;
+    let fixture = fixture_with(
+        None,
+        Registration::Open,
+        Some(directory.clone()),
+        "http://localhost:8081",
+    )
+    .await;
     let response = router(Arc::clone(&fixture.state))
         .oneshot(Request::get("/auth").body(Body::empty()).expect("request"))
         .await

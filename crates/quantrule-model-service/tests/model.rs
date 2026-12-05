@@ -18,12 +18,12 @@ use tower::ServiceExt;
 /// The oracle was regenerated for the audit closure: `by_subtype.signal` now
 /// carries the 24 registry bins so subtypes 6–9 and 24 are no longer counted as
 /// `other` (`AUD-2026-11-29-45`). That deliberate schema change moves the object
-/// from 66,022 to 66,174 bytes; every other field is unchanged. The `1.8.0`
+/// from 66,022 to 66,174 bytes; every other field is unchanged. The `1.9.0`
 /// version string moves the hash again without changing the bytes or any
-/// reading/event/report value. The earlier `1.6.0`–`1.7.0` oracle hashes are
+/// reading/event/report value. The earlier `1.6.0`–`1.8.0` oracle hashes are
 /// recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:24221fa5dd17d9fd6147f9eefb28a477306d616d312f8c113cfcee34c43ad293";
+    "sha256:9d851beef2b443f0a45bb9b9d7ad5888743b1cb7a8d3ee855d492b1ace83e8b7";
 const BASELINE_BYTES: u64 = 66_174;
 
 async fn compute(

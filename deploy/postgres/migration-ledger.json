@@ -241,6 +241,12 @@
           "name": "outbox_routing_key",
           "file": "crates/quantrule-evidence-service/migrations/0031_outbox_routing_key.sql",
           "checksum": "05a1198c5fc62547"
+        },
+        {
+          "version": 32,
+          "name": "research_outbox",
+          "file": "crates/quantrule-evidence-service/migrations/0032_research_outbox.sql",
+          "checksum": "113da73cd550e99e"
         }
       ]
     },

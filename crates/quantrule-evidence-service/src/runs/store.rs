@@ -272,6 +272,12 @@ pub trait RunStore: Send + Sync {
     /// Read one run without a profile, for the worker.
     fn get_any(&self, run_id: String) -> BoxFuture<Result<Option<RunRecord>, RunStoreError>>;
 
+    /// Every profile that submitted this run, ordered by profile id.
+    fn submitters(
+        &self,
+        run_id: String,
+    ) -> BoxFuture<Result<Vec<quantrule_api::ProfileId>, RunStoreError>>;
+
     /// Claim a delivery for a worker.
     ///
     /// A queued run is claimable. A running run is claimable only when its

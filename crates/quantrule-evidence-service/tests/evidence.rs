@@ -137,6 +137,10 @@ impl RunStore for CompleteFails {
         self.inner.get_any(run_id)
     }
 
+    fn submitters(&self, run_id: String) -> BoxFuture<Result<Vec<ProfileId>, RunStoreError>> {
+        self.inner.submitters(run_id)
+    }
+
     fn claim(
         &self,
         run_id: String,

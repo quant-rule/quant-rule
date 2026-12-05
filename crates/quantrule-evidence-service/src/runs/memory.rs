@@ -618,6 +618,9 @@ impl RunStore for MemoryRuns {
             let Some(record) = state.runs.get_mut(&run_id) else {
                 return Ok(CancelOutcome::Missing);
             };
+            if record.owner != profile.as_str() {
+                return Ok(CancelOutcome::Conflict(record.clone()));
+            }
             if !record.status.is_cancellable() {
                 return Ok(CancelOutcome::Conflict(record.clone()));
             }
@@ -641,6 +644,24 @@ impl RunStore for MemoryRuns {
                 .lock()
                 .map_err(|_| RunStoreError("the run lock is poisoned".to_owned()))?;
             Ok(state.runs.get(&run_id).cloned())
+        })
+    }
+
+    fn submitters(&self, run_id: String) -> BoxFuture<Result<Vec<ProfileId>, RunStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        Box::pin(async move {
+            let state = inner
+                .lock()
+                .map_err(|_| RunStoreError("the run lock is poisoned".to_owned()))?;
+            let mut profiles: Vec<ProfileId> = state
+                .submissions
+                .keys()
+                .filter(|(_, id)| id == &run_id)
+                .filter_map(|(profile, _)| ProfileId::parse(profile).ok())
+                .collect();
+            profiles.sort_by(|left, right| left.as_str().cmp(right.as_str()));
+            profiles.dedup();
+            Ok(profiles)
         })
     }
 
@@ -810,5 +831,7 @@ impl RunStore for MemoryRuns {
     }
 }
 
+#[cfg(test)]
+mod shared_tests;
 #[cfg(test)]
 mod tests;

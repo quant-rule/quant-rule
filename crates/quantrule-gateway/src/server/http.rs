@@ -164,3 +164,131 @@ pub(super) fn artifact_name(path: &str) -> Option<&str> {
     }
     Some(name)
 }
+
+#[cfg(test)]
+mod tests {
+    use std::sync::Arc;
+
+    use axum::http::HeaderValue;
+    use quantrule_api::{AuthMode, ProfileId, SessionKind};
+    use quantrule_runtime::HealthRegistry;
+    use quantrule_runtime::adapters::BoxFuture;
+
+    use super::*;
+    use crate::auth::model::{SessionRecord, UserRecord};
+    use crate::profile::{MemoryProfiles, ProfileError, ProfileRecord, ProfileStore};
+    use crate::server::{AppState, Services};
+
+    struct BypassOwnership {
+        inner: Arc<MemoryProfiles>,
+    }
+
+    impl ProfileStore for BypassOwnership {
+        fn create(&self, record: ProfileRecord) -> BoxFuture<Result<(), ProfileError>> {
+            self.inner.create(record)
+        }
+
+        fn get(
+            &self,
+            profile_id: ProfileId,
+        ) -> BoxFuture<Result<Option<ProfileRecord>, ProfileError>> {
+            self.inner.get(profile_id)
+        }
+
+        fn get_owned(
+            &self,
+            profile_id: ProfileId,
+            _user_id: &str,
+        ) -> BoxFuture<Result<Option<ProfileRecord>, ProfileError>> {
+            // The mutation: ignore the owner, as a missing ownership check
+            // would. The matrix test must fail when this is the store.
+            self.inner.get(profile_id)
+        }
+
+        fn list(&self) -> BoxFuture<Result<Vec<ProfileRecord>, ProfileError>> {
+            self.inner.list()
+        }
+
+        fn list_owned(&self, user_id: &str) -> BoxFuture<Result<Vec<ProfileRecord>, ProfileError>> {
+            self.inner.list_owned(user_id)
+        }
+
+        fn claim_unowned(
+            &self,
+            user_id: &str,
+        ) -> BoxFuture<Result<Vec<ProfileRecord>, ProfileError>> {
+            self.inner.claim_unowned(user_id)
+        }
+    }
+
+    fn user() -> UserRecord {
+        UserRecord {
+            user_id: "bob".to_owned(),
+            email: "bob@quantrule.test".to_owned(),
+            status: "active".to_owned(),
+            created_at: "2026-12-04T00:00:00Z".to_owned(),
+            email_verified_at: Some("2026-12-04T00:00:00Z".to_owned()),
+        }
+    }
+
+    fn current() -> CurrentUser {
+        CurrentUser {
+            user: user(),
+            session: SessionRecord {
+                session_id: "s".to_owned(),
+                user_id: "bob".to_owned(),
+                token_hash: "h".to_owned(),
+                kind: SessionKind::Browser,
+                label: None,
+                created_at: "2026-12-04T00:00:00Z".to_owned(),
+                last_used_at: None,
+                expires_at: "2026-12-05T00:00:00Z".to_owned(),
+                revoked_at: None,
+            },
+        }
+    }
+
+    async fn state_with(profiles: Arc<dyn ProfileStore>) -> Arc<AppState> {
+        Arc::new(AppState::with_services(
+            &quantrule_runtime::Config::default(),
+            HealthRegistry::new(),
+            Services {
+                profiles: Some(profiles),
+                auth_mode: AuthMode::Accounts,
+                ..Services::default()
+            },
+        ))
+    }
+
+    #[tokio::test]
+    async fn removing_the_ownership_check_makes_another_users_profile_pass() {
+        let inner = Arc::new(MemoryProfiles::default());
+        inner
+            .create(ProfileRecord {
+                profile_id: ProfileId::parse("alice-research").expect("profile"),
+                name: "Alice research".to_owned(),
+                created_at: "2026-12-04T00:00:00Z".to_owned(),
+                owner_user_id: Some("alice".to_owned()),
+            })
+            .await
+            .expect("profile");
+        let headers = HeaderMap::from_iter([(
+            header::HeaderName::from_static("x-quantrule-profile"),
+            HeaderValue::from_static("alice-research"),
+        )]);
+        let normal = state_with(inner.clone()).await;
+        assert!(
+            request_profile(&normal, &headers, Some(&current()))
+                .await
+                .is_err(),
+            "the real store refuses Bob"
+        );
+        let bypass = state_with(Arc::new(BypassOwnership { inner })).await;
+        assert!(
+            request_profile(&bypass, &headers, Some(&current()))
+                .await
+                .is_ok(),
+            "the mutation proves the matrix depends on the ownership check"
+        );
+    }
+}

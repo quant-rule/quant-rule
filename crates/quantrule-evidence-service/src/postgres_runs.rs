@@ -497,6 +497,11 @@ impl crate::runs::RunStore for PgRunStore {
             let Some(record) = load_run(&pool, profile.as_str(), &run_id).await? else {
                 return Ok(crate::runs::CancelOutcome::Missing);
             };
+            if record.owner != profile.as_str() {
+                // A shared run is one job. Only the first submitter may cancel
+                // it; another submitter cannot stop someone else's work.
+                return Ok(crate::runs::CancelOutcome::Conflict(record));
+            }
             if !record.status.is_cancellable() {
                 return Ok(crate::runs::CancelOutcome::Conflict(record));
             }
@@ -540,6 +545,30 @@ impl crate::runs::RunStore for PgRunStore {
     ) -> BoxFuture<Result<Option<crate::runs::RunRecord>, crate::runs::RunStoreError>> {
         let pool = self.pool.clone();
         Box::pin(async move { load_run_rows(&pool, None, &run_id).await })
+    }
+
+    fn submitters(
+        &self,
+        run_id: String,
+    ) -> BoxFuture<Result<Vec<quantrule_api::ProfileId>, crate::runs::RunStoreError>> {
+        let pool = self.pool.clone();
+        Box::pin(async move {
+            let rows: Vec<(String,)> = sqlx::query_as(
+                "SELECT profile_id FROM runs.submissions
+                  WHERE run_id = $1
+                  ORDER BY profile_id",
+            )
+            .bind(&run_id)
+            .fetch_all(&pool)
+            .await
+            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            rows.into_iter()
+                .map(|(profile,)| {
+                    quantrule_api::ProfileId::parse(&profile)
+                        .map_err(|error| crate::runs::RunStoreError(error.to_string()))
+                })
+                .collect()
+        })
     }
 
     fn claim(

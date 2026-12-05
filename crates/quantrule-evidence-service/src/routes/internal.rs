@@ -36,6 +36,31 @@ pub(crate) async fn get_run(
     }
 }
 
+/// The profiles that submitted one shared run.
+#[derive(Debug, serde::Serialize)]
+pub(crate) struct RunSubmitters {
+    /// Profile ids, ordered.
+    pub profiles: Vec<String>,
+}
+
+pub(crate) async fn get_submitters(
+    State(state): State<Arc<EvidenceState>>,
+    Path(id): Path<String>,
+) -> Result<Json<RunSubmitters>, ApiFailure> {
+    let runs = state
+        .runs
+        .as_ref()
+        .ok_or_else(|| failure(ErrorCode::Internal, "no run store is configured"))?;
+    let profiles = runs
+        .submitters(id.clone())
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+        .into_iter()
+        .map(|profile| profile.as_str().to_owned())
+        .collect();
+    Ok(Json(RunSubmitters { profiles }))
+}
+
 pub(crate) async fn claim_run(
     State(state): State<Arc<EvidenceState>>,
     Path(id): Path<String>,

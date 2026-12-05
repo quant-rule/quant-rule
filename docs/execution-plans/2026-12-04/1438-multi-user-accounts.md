@@ -80,7 +80,7 @@ email change in v1, per-profile agent tokens, stage and simulation emails.
 | V-07 | Accounts | Link/code single use and rate limit | same test | Second use 401; second request 429 | Pass | Pass | Human | 2026-12-04 | — |
 | V-08 | Accounts | Cookie and bearer sessions | gateway auth tests | Cookie/token accepted; no token print | cookie + CLI observed | Pass | Human | 2026-12-04 | — |
 | V-09 | Accounts | Cross-user profile refused | accounts test + smoke | 404 on other profile | Pass | Pass | Human | 2026-12-04 | — |
-| V-10 | Accounts | Cross-user routes matrix | gateway route matrix | Every proxied route refuses | 19 paths refused | Pass | Human | 2026-12-04 | — |
+| V-10 | Accounts | Cross-user routes matrix | gateway route matrix | Every proxied route refuses | 35 path families refused | Pass | Human | 2026-12-04 | expanded in #1455 |
 | V-11 | Accounts | Legacy claim | accounts test | Legacy sees default; others do not | Pass | Pass | Human | 2026-12-04 | — |
 | V-12 | Accounts | Open mode regression | gateway tests | `make up` unchanged | Pass | Pass | Human | 2026-12-04 | — |
 | V-13 | Accounts | Token mode regression | auth_rotation tests | Shared bearer unchanged | Pass | Pass | Human | 2026-12-04 | — |
@@ -90,14 +90,14 @@ email change in v1, per-profile agent tokens, stage and simulation emails.
 | V-17 | Accounts | Result email opt-in | composed + Mailpit | One email with metrics/digest | alice email observed | Pass | Human | 2026-12-04 | — |
 | V-18 | Accounts | Result email opt-out and dedupe | gateway test | No email; one row | opt-out observed | Pass | Human | 2026-12-04 | — |
 | V-19 | Accounts | No cross-user email | smoke/composed | Bob has no Alice email | bob has no result email | Pass | Human | 2026-12-04 | — |
-| V-20 | Accounts | Canonical digest unchanged | composed open vs accounts | Same digest | Pending | Pending | Human | 2026-12-04 | — |
+| V-20 | Accounts | Canonical digest unchanged | composed open vs accounts | Same digest | `sha256:d15bc64f…` on both | Pass | Human | 2026-12-04 | #1454 |
 | V-21 | Accounts | `make accounts` starts | manual | Gateway 8081, Mailpit 8025 | stack healthy | Pass | Human | 2026-12-04 | — |
 | V-22 | Accounts | Seed and smoke pass | `make accounts-seed`, `make accounts-smoke` | All checks PASS | 17/17 | Pass | Human | 2026-12-04 | — |
 | V-23 | Accounts | Format/lint/tests | `cargo fmt --check`, `cargo clippy --all-targets`, `cargo test` | Clean/pass | all pass | Pass | Human | 2026-12-04 | — |
 | V-24 | Accounts | Full gate | `tools/gate.sh` | Pass | gate passed | Pass | Human | 2026-12-04 | — |
-| V-25 | Accounts | Composed tier | `tools/test_tiers.sh composed` | Pass | Pending | Pending | Human | 2026-12-04 | — |
-| V-26 | Accounts | Security review | security record | No Critical | Pending | Pending | Human | 2026-12-04 | — |
-| V-27 | Accounts | Changelog and release note | review | Present | changelog present; release note/tag pending | Pending | Human | 2026-12-04 | release is human-gated |
+| V-25 | Accounts | Composed tier | `tools/test_tiers.sh composed` | Pass | queue isolation, 15 Postgres targets, v4/v5 parity | Pass | Human | 2026-12-04 | #1454 |
+| V-26 | Accounts | Security review | independent security record | No Critical | D1–D5 fixed; D6 residual | Pass | Human | 2026-12-04 | residual acceptance pending |
+| V-27 | Accounts | Changelog and release note | review | Present | changelog and v1.9.0 note prepared; tag pending | Pending | Human | 2026-12-04 | release is human-gated |
 
 ## Risks
 
