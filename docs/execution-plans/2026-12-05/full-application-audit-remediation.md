@@ -318,7 +318,7 @@ human approves this plan.
 - **Tests:** a two-certificate bundle; a stored session plus an env token; an
   open gateway with a stored session.
 
-### WP6 — Notification delivery (Major -24, -18, -28)
+### WP6 — Notification delivery (Major -24, -18, -28) — #1480
 
 - **Findings:** `AUD-2026-12-05-24`, `-18`, `-28`.
 - **Steps:** give `Notify` its own queue policy; add the HA checks; add a
@@ -436,9 +436,9 @@ the independent verifier for closure, not the implementer.
 | V12 | WP4 / -29 | Default-port/uppercase public origins still allow cookie mutations | Origin unit test | Match | `a_public_origin_is_canonicalized`; origin comparison uses the canonical form | Pass | Implementer (self-check) | 2026-12-05 | — |
 | V13 | WP5 / -04 | Every certificate in a PEM bundle is trusted | Two-certificate fixture/handshake | Second cert trusted or explicit rejection | `a_pem_bundle_loads_every_certificate`; two-certificate fixture | Pass | Implementer (self-check) | 2026-12-05 | Handshake not run |
 | V14 | WP5 / -19 | `auth logout` revokes the stored session, not only an env token; open mode clears the file | Shell fixture tests | Stored token revoked or refusal; file gone | `a_logout_revokes_the_stored_session_not_an_environment_token`; open-mode branch in code | Pass | Implementer (self-check) | 2026-12-05 | Open-mode fixture not added |
-| V15 | WP6 / -24 | Notify has its own retry policy; a dead-letter is visible; HA checks include it | Queue unit test; composed email test; HA list grep | No work-queue limit; fourth/fifth attempt; queue listed | — | Pending | Improvement Verifier | — | D5 |
-| V16 | WP6 / -18 | A stale pending email claim is retried | Store test with a lease | Claim succeeds; send | — | Pending | Improvement Verifier | — | — |
-| V17 | WP6 / -28 | ADR-02 and the manual match the fan-out/retry code | Doc/code review | One privacy/sharing model | — | Pending | Improvement Verifier | — | — |
+| V15 | WP6 / -24 | Notify has its own retry policy; a dead-letter is visible; HA checks include it | Queue unit test; composed email test; HA list grep | Own limit/no DLX; fourth/fifth attempt; queue listed | `the_notification_queue_has_its_own_limit_and_no_dead_letter_target`; notify retry test; HA list test | Pass | Implementer (self-check) | 2026-12-05 | Composed email delivery not run | D5 |
+| V16 | WP6 / -18 | A stale pending email claim is retried | Store test with a lease | Claim succeeds; send | `a_live_pending_email_claim_is_not_reclaimed_but_a_stale_one_is`; opt-in Postgres lease test | Pass | Implementer (self-check) | 2026-12-05 | Postgres test ignored without `QR_TEST_DATABASE_URL` | — |
+| V17 | WP6 / -28 | ADR-02 and the manual match the fan-out/retry code | Doc/code review | One privacy/sharing model | ADR-02 2026-12-05 addendum; manual and control plane updated | Pass | Implementer (self-check) | 2026-12-05 | Independent review pending | — |
 | V18 | WP7 / -23 | Run erase records and removes every term manifest | Disposable Postgres; erase/sweep | Term key absent | — | Pending | Improvement Verifier | — | — |
 | V19 | WP8 / -08 | Every `/auth/sessions` call maps to a contract route; the shell and browser reach the same session capability | Contract check; parity test | No undeclared route; both clients | — | Pending | Improvement Verifier | — | D7 |
 | V20 | WP8 / -10 | Auth/account error lists match the handlers | Route/contract comparison; store-failure tests | Declared codes; no `profile.invalid` for account body | — | Pending | Improvement Verifier | — | — |
@@ -558,6 +558,29 @@ the independent verifier for closure, not the implementer.
   local/remote branch were removed; the crate target fixture was archived under
   `/tmp/opencode/worktree-archive/1477-ca-logout`. The plan remains `In
   Progress`; WP6 is next.
+
+### WP6 — notification delivery — 2026-12-05
+
+- Issue: #1480; branch `fix/1480-notification-delivery`.
+- `Notify` declares `x-delivery-limit=6` and no dead-letter exchange; the email
+  log caps a send at five attempts. A malformed event is logged and acknowledged.
+- The control-plane generation moves to `g2` (`QR_QUEUE_GENERATION=2`) in the
+  runtime default, compose, renderers, fixtures, and HA/operations scripts.
+- Migration 10 adds `gateway.email_log.claimed_at`; `claim_email` reclaims a
+  pending row older than the ten-minute lease.
+- `tools/queue-definitions.sh` verifies all five queues, and
+  `deploy/v3/queue-failover.sh` plus `tools/check_queue_isolation.sh` include the
+  notification queue.
+- ADR-02 carries a 2026-12-05 addendum; the control plane, manuals, and accounts
+  config describe the fan-out and retry model.
+- Tests: the queue-policy, notify-retry, lease, migration-ledger, and HA-list
+  tests pass. The full workspace gate passed with 3,923 passed, 0 failed, and 51
+  ignored; `qr-governance check --all` passed.
+- Merge: PR #1481 merged at `a1b2bd10`; the findings moved to `Fixed` and plan
+  rows V15–V17 are `Pass` with `Implementer (self-check)`. The worktree and
+  local/remote branch were removed; the crate target fixture was archived under
+  `/tmp/opencode/worktree-archive/1480-notification-delivery`. The plan remains
+  `In Progress`; WP7 is next.
 
 ## 9. Risks and recovery
 

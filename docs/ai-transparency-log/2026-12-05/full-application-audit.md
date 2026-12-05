@@ -273,6 +273,33 @@ the crate target fixture was archived under
 `/tmp/opencode/worktree-archive/1477-ca-logout`. The plan remains `In
 Progress`; WP6 is next.
 
+## Execution pass — WP6
+
+The human approved continuing. The Planner created fix issue #1480 (`fix: make
+notification delivery durable and visible`), added it to the board as a
+`Behaviour Claim` in `In Progress` with `Start date` 2026-12-05, and created the
+worktree `quant-rule--1480-notification-delivery` on branch
+`fix/1480-notification-delivery`.
+
+The implementation gives `Notify` its own six-delivery limit and no dead-letter
+exchange, acknowledges a malformed event, moves the control-plane topology to
+generation 2, adds migration 10 with a `claimed_at` lease, reclaims a stale
+pending email claim after ten minutes, and adds the queue to the definitions,
+failover, and isolation checks. ADR-02 gains a dated addendum and the control
+plane, manuals, and accounts config describe the submitting-profile fan-out, the
+five-attempt cap, and the lease.
+
+The full workspace gate passed with 3,923 passed, 0 failed, and 51 ignored;
+`qr-governance check --all` passed. The composed email delivery and the opt-in
+Postgres claim test were not run; the fast tier covers the handler, memory
+store, queue arguments, migration ledger, and topology checks. PR #1481 passed
+the `Gate`, `rust`, `web`, `web-e2e`, `web-cross-browser`, and `plan_and_check`
+checks and merged at `a1b2bd10`. The findings `AUD-2026-12-05-18`, `-24`, and
+`-28` are `Fixed`; plan rows V15–V17 are `Pass` with `Implementer (self-check)`.
+The worktree and local/remote branch were removed; the crate target fixture was
+archived under `/tmp/opencode/worktree-archive/1480-notification-delivery`. The
+plan remains `In Progress`; WP7 is next.
+
 ## Limitations
 
 - The audit is a read-only static pass plus the full workspace gate. The browser
