@@ -104,7 +104,9 @@ pub trait AuthStore: Send + Sync {
     ) -> BoxFuture<Result<NotificationPreferences, AuthStoreError>>;
 
     /// Claim one result-email key. A failed row may be claimed again up to the
-    /// fifth send; a sent or in-flight row returns false.
+    /// fifth send; a sent row returns false. A pending row is in flight unless
+    /// its claim is older than `stale_before`, in which case the previous
+    /// consumer crashed and the delivery may be reclaimed.
     fn claim_email(
         &self,
         email_id: &str,
@@ -112,6 +114,7 @@ pub trait AuthStore: Send + Sync {
         kind: &str,
         subject_id: &str,
         now: &str,
+        stale_before: &str,
     ) -> BoxFuture<Result<bool, AuthStoreError>>;
 
     /// Record the final send outcome for one claimed email.
@@ -148,6 +151,7 @@ struct MemoryEmail {
     email_id: String,
     status: String,
     attempts: u32,
+    claimed_at: Option<String>,
 }
 
 /// An in-memory account store for tests and a local probe.
@@ -470,18 +474,26 @@ impl AuthStore for MemoryAuthStore {
         kind: &str,
         subject_id: &str,
         now: &str,
+        stale_before: &str,
     ) -> BoxFuture<Result<bool, AuthStoreError>> {
         let key = format!("{user_id}\u{1f}{kind}\u{1f}{subject_id}");
         let email_id = email_id.to_owned();
         let now = now.to_owned();
+        let stale_before = stale_before.to_owned();
         let store = self.clone();
         Box::pin(async move {
             let mut inner = store.lock()?;
             if let Some(row) = inner.claimed_emails.get_mut(&key) {
-                if row.status == "failed" && row.attempts < 5 {
+                let stale_pending = row.status == "pending"
+                    && row
+                        .claimed_at
+                        .as_deref()
+                        .is_none_or(|claimed| claimed < stale_before.as_str());
+                if row.attempts < 5 && (row.status == "failed" || stale_pending) {
                     row.email_id = email_id;
                     row.status = "pending".to_owned();
                     row.attempts = row.attempts.saturating_add(1);
+                    row.claimed_at = Some(now);
                     return Ok(true);
                 }
                 return Ok(false);
@@ -492,9 +504,9 @@ impl AuthStore for MemoryAuthStore {
                     email_id,
                     status: "pending".to_owned(),
                     attempts: 1,
+                    claimed_at: Some(now),
                 },
             );
-            let _ = now;
             Ok(true)
         })
     }
@@ -628,7 +640,14 @@ mod tests {
         let store = MemoryAuthStore::default();
         assert!(
             store
-                .claim_email("e1", "u1", "run_succeeded", "r1", "2026-12-04T00:00:00Z")
+                .claim_email(
+                    "e1",
+                    "u1",
+                    "run_succeeded",
+                    "r1",
+                    "2026-12-04T00:00:00Z",
+                    "2026-12-03T23:50:00Z",
+                )
                 .await
                 .expect("claim")
         );
@@ -638,7 +657,14 @@ mod tests {
             .expect("finish");
         assert!(
             store
-                .claim_email("e2", "u1", "run_succeeded", "r1", "2026-12-04T00:02:00Z")
+                .claim_email(
+                    "e2",
+                    "u1",
+                    "run_succeeded",
+                    "r1",
+                    "2026-12-04T00:02:00Z",
+                    "2026-12-03T23:52:00Z",
+                )
                 .await
                 .expect("retry")
         );
@@ -653,7 +679,14 @@ mod tests {
             .expect("second failure");
         assert!(
             store
-                .claim_email("e3", "u1", "run_succeeded", "r1", "2026-12-04T00:04:00Z")
+                .claim_email(
+                    "e3",
+                    "u1",
+                    "run_succeeded",
+                    "r1",
+                    "2026-12-04T00:04:00Z",
+                    "2026-12-03T23:54:00Z",
+                )
                 .await
                 .expect("third attempt")
         );
@@ -663,9 +696,96 @@ mod tests {
             .expect("finish");
         assert!(
             !store
-                .claim_email("e4", "u1", "run_succeeded", "r1", "2026-12-04T00:06:00Z")
+                .claim_email(
+                    "e4",
+                    "u1",
+                    "run_succeeded",
+                    "r1",
+                    "2026-12-04T00:06:00Z",
+                    "2026-12-03T23:56:00Z",
+                )
                 .await
                 .expect("duplicate")
+        );
+    }
+
+    #[tokio::test]
+    async fn a_live_pending_email_claim_is_not_reclaimed_but_a_stale_one_is() {
+        let store = MemoryAuthStore::default();
+        assert!(
+            store
+                .claim_email(
+                    "e1",
+                    "u1",
+                    "run_succeeded",
+                    "r1",
+                    "2026-12-04T00:00:00Z",
+                    "2026-12-03T23:50:00Z",
+                )
+                .await
+                .expect("claim")
+        );
+        // A redelivery while the first consumer is still sending must not send
+        // the same email twice.
+        assert!(
+            !store
+                .claim_email(
+                    "e2",
+                    "u1",
+                    "run_succeeded",
+                    "r1",
+                    "2026-12-04T00:05:00Z",
+                    "2026-12-03T23:55:00Z",
+                )
+                .await
+                .expect("live claim")
+        );
+        // Once the lease has expired, the row is a crashed claim and may be
+        // reclaimed by the redelivery.
+        assert!(
+            store
+                .claim_email(
+                    "e3",
+                    "u1",
+                    "run_succeeded",
+                    "r1",
+                    "2026-12-04T00:10:01Z",
+                    "2026-12-04T00:00:01Z",
+                )
+                .await
+                .expect("stale claim")
+        );
+    }
+
+    #[tokio::test]
+    async fn an_email_claim_stops_at_five_attempts() {
+        let store = MemoryAuthStore::default();
+        for attempt in 0..5 {
+            let now = format!("2026-12-04T00:0{attempt}:00Z");
+            let stale_before = format!("2026-12-03T23:5{attempt}:00Z");
+            assert!(
+                store
+                    .claim_email("e1", "u1", "run_succeeded", "r1", &now, &stale_before)
+                    .await
+                    .expect("claim")
+            );
+            store
+                .finish_email("e1", "failed", Some("relay down"), &now)
+                .await
+                .expect("finish");
+        }
+        assert!(
+            !store
+                .claim_email(
+                    "e6",
+                    "u1",
+                    "run_succeeded",
+                    "r1",
+                    "2026-12-04T01:00:00Z",
+                    "2026-12-04T00:50:00Z",
+                )
+                .await
+                .expect("sixth attempt")
         );
     }
 

@@ -230,7 +230,7 @@ export QR_QUEUE_DEFINITIONS_SSH="${QR_QUEUE_DEFINITIONS_SSH:-$ssh_bin}"
 export QR_QUEUE_DEFINITIONS_SUDO="${QR_QUEUE_DEFINITIONS_SUDO:-$sudo_bin}"
 export QR_QUEUE_DEFINITIONS_DOCKER="${QR_QUEUE_DEFINITIONS_DOCKER:-$docker_bin}"
 export QR_QUEUE_DEFINITIONS_DIR="$definitions_dir"
-export QR_QUEUE_DEFINITIONS_GENERATION="${QR_QUEUE_DEFINITIONS_GENERATION:-${QR_QUEUE_GENERATION:-1}}"
+export QR_QUEUE_DEFINITIONS_GENERATION="${QR_QUEUE_DEFINITIONS_GENERATION:-${QR_QUEUE_GENERATION:-2}}"
 printf 'queue-rebuild: 1/4 importing the topology into the empty broker/cluster; no purge or delete\n'
 DESCRIPTOR="$descriptor" ./tools/queue-definitions.sh import "$definitions"
 printf 'queue-rebuild: 1/4 topology imported and verified live\n'
@@ -272,7 +272,7 @@ fi
 printf 'queue-rebuild: run reconcile lines %s, stage reconcile lines %s, rearmed notifications %s\n' \
   "$run_lines" "$stage_lines" "$rearmed"
 printf 'queue-rebuild: pending gauges: query /metrics for quantrule_outbox_pending and quantrule_stage_outbox_pending\n'
-generation=${QR_QUEUE_GENERATION:-1}
+generation=${QR_QUEUE_GENERATION:-2}
 dlq=runs.dead-letter.g$generation
 printf 'queue-rebuild: queue depth: rabbitmqctl list_queues -p / name messages consumers\n'
 printf 'queue-rebuild: DLQ %s inspection (never replay): docker exec -u rabbitmq <broker> rabbitmqctl list_queues -p / name messages | grep %s\n' \

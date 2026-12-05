@@ -173,12 +173,12 @@ queue_preflight() {
   q_haproxy_hosts=$(q_hosts '.stateful.haproxy.nodes')
   [ "$(printf '%s\n' "$q_broker_hosts" | wc -l)" -eq 3 ] \
     || q_fail "the broker-loss phase needs exactly three brokers"
-  q_generation=${QR_QUEUE_GENERATION:-1}
+  q_generation=${QR_QUEUE_GENERATION:-2}
   case "$q_generation" in
     '' | *[!0-9]*) q_fail "QR_QUEUE_GENERATION must be a positive integer" ;;
   esac
   [ "$q_generation" -gt 0 ] || q_fail "QR_QUEUE_GENERATION must be positive"
-  q_queues="runs.backtest.g$q_generation runs.evidence.g$q_generation runs.dead-letter.g$q_generation stages.worker.g$q_generation"
+  q_queues="runs.backtest.g$q_generation runs.evidence.g$q_generation runs.dead-letter.g$q_generation stages.worker.g$q_generation notifications.gateway.g$q_generation"
 
   local host
   for host in $q_broker_hosts $q_haproxy_hosts; do
@@ -213,7 +213,7 @@ queue_preflight() {
     QR_QUEUE_DEFINITIONS_DOCKER="$docker_bin" \
     QR_QUEUE_DEFINITIONS_GENERATION="$q_generation" \
     ./tools/queue-definitions.sh verify --live \
-    || q_fail "the live definitions export does not match the four HA-005 quorum queues, bindings, or no-policy rule"
+    || q_fail "the live definitions export does not match the five control-plane queues, bindings, or no-policy rule"
   q_definitions_verified=1
 
   local haproxy

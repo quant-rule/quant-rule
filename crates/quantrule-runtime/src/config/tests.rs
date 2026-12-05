@@ -420,7 +420,7 @@ fn the_object_store_credentials_are_a_pair() {
 }
 
 #[test]
-fn the_queue_generation_defaults_to_one_and_rejects_zero() {
+fn the_queue_generation_defaults_to_two_and_rejects_zero() {
     assert_eq!(
         Config::from_map(&BTreeMap::new())
             .expect("config")
@@ -428,10 +428,10 @@ fn the_queue_generation_defaults_to_one_and_rejects_zero() {
         DEFAULT_QUEUE_GENERATION
     );
     assert_eq!(
-        Config::from_map(&values(&[("QR_QUEUE_GENERATION", "2")]))
+        Config::from_map(&values(&[("QR_QUEUE_GENERATION", "3")]))
             .expect("config")
             .queue_generation,
-        2
+        3
     );
     for invalid in ["0", "-1", "one"] {
         let error = Config::from_map(&values(&[("QR_QUEUE_GENERATION", invalid)]))

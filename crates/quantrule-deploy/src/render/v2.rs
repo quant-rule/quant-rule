@@ -366,7 +366,7 @@ fn common(descriptor: &Descriptor, object_store: &str, bucket: &str) -> BTreeMap
         container_pki("object-store-ca.crt"),
     );
     env.insert("QR_OBJECT_BUCKET".to_owned(), bucket.to_owned());
-    env.insert("QR_QUEUE_GENERATION".to_owned(), "1".to_owned());
+    env.insert("QR_QUEUE_GENERATION".to_owned(), "2".to_owned());
     env
 }
 

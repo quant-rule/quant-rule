@@ -191,7 +191,9 @@ curl -isS http://localhost:8080/health | grep -i x-request-id
 The run, evidence, and stage work queues are generated quorum queues
 (`runs.backtest.g<n>`, `runs.evidence.g<n>`, `stages.worker.g<n>`). Each has a
 three-redelivery limit and dead-letters to `runs.dead-letter.g<n>`; the
-dead-letter queue is quorum and has no dead-letter target. Inspect the state:
+dead-letter queue is quorum and has no dead-letter target. The gateway's
+`notifications.gateway.g<n>` email queue has a six-delivery limit and no
+dead-letter target; the email log caps a send at five attempts. Inspect the state:
 
 ```bash
 docker compose exec -T rabbitmq rabbitmqctl list_queues name type messages consumers arguments --formatter json && docker compose exec -T rabbitmq rabbitmqctl list_bindings source_name destination_name routing_key --formatter json

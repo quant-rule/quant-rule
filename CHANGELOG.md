@@ -18,6 +18,10 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Changed
+
+- The control-plane queue topology moves to generation 2 (`QR_QUEUE_GENERATION=2`); drain and retire the generation-1 queues before upgrading. The notification queue has its own six-delivery limit and no dead-letter target, and result emails fan out to each submitting profile's owner with a five-attempt cap and a reclaimable claim lease.
+
 ### Fixed
 
 - Token mode refuses to start without a bearer token source, and the request gate fails closed instead of serving every API route. Closed registration admits only an existing user with a verified email. A failed sign-in mail retries and keeps the anti-enumeration `202` response.

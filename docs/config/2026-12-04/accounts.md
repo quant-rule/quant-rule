@@ -42,8 +42,9 @@ A code is verified with the address that received it; five wrong attempts
 consume the sign-in row. The stored code hash uses the pepper file, so a copy of
 the database alone cannot check a code offline. Accounts mode refuses to start
 without the pepper. The global cap counts every address, so a burst can delay a
-new request for up to one minute. Result email carries the run config and
-artifacts up to a 10 MiB cap, then a manifest and the run link.
+new request for up to one minute. Result email goes to each submitting
+profile's owner and carries the run config and artifacts up to a 10 MiB cap,
+then a manifest and the run link; a failed send is retried up to five times.
 
 The SMTP URL is a secret file, never a plain environment value. It may carry
 credentials. `smtp://` is accepted for a loopback sink; `smtps://` is the

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Export, verify, import, and retain the RabbitMQ control-plane definitions.
 #
-# PLAT-004 owns the definitions path, the credential strip, the four HA-005
+# PLAT-004 owns the definitions path, the credential strip, the five control-plane
 # queues and their bindings, the no-policy check, and 30-day retention. HA-013
 # owns the archive/off-host copy and the empty-broker restore drill. A
 # definitions import is a topology restore, not a message restore: a lost queue
@@ -31,7 +31,7 @@
 #   QR_QUEUE_DEFINITIONS_SUDO       remote privilege command (default "sudo -n"; empty for root)
 #   QR_QUEUE_DEFINITIONS_DOCKER     remote docker executable (default docker)
 #   QR_QUEUE_DEFINITIONS_DIR        definitions directory (default /srv/quantrule/rabbitmq/definitions)
-#   QR_QUEUE_DEFINITIONS_GENERATION queue generation (default 1)
+#   QR_QUEUE_DEFINITIONS_GENERATION queue generation (default 2)
 #   QR_QUEUE_DEFINITIONS_DAYS       retention days (default 30)
 #   QR_QUEUE_DEFINITIONS_STAMP      fixed export timestamp (test seam)
 #
@@ -48,7 +48,7 @@ ssh_bin=${QR_QUEUE_DEFINITIONS_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=5}
 sudo_bin=${QR_QUEUE_DEFINITIONS_SUDO-sudo -n}
 docker_bin=${QR_QUEUE_DEFINITIONS_DOCKER:-docker}
 definitions_dir=${QR_QUEUE_DEFINITIONS_DIR:-/srv/quantrule/rabbitmq/definitions}
-generation=${QR_QUEUE_DEFINITIONS_GENERATION:-1}
+generation=${QR_QUEUE_DEFINITIONS_GENERATION:-2}
 days=${QR_QUEUE_DEFINITIONS_DAYS:-30}
 command=""
 file=""
@@ -134,7 +134,7 @@ queue-definitions: plan (no Docker, SSH, jq, or secret file is read)
 queue-definitions: descriptor: $descriptor
 queue-definitions: 1 export: rabbitmqctl export_definitions in quantrule-rabbitmq-<host>
 queue-definitions: 2 strip: jq removes users, permissions, and topic_permissions
-queue-definitions: 3 verify: four .g$generation queues, quorum, delivery limit 3, DLX/DLQ, bindings, no runs.*/stages.* policy
+queue-definitions: 3 verify: five .g$generation queues, quorum, work limit 3 + DLX, notify limit 6 without DLX, bindings, no runs.*/stages.* policy
 queue-definitions: 4 store: $definitions_dir/<UTC>.json mode 600 + <UTC>.manifest.json (no hash or secret) on every broker
 queue-definitions: import: only an empty broker/cluster; a live .g generation needs --force; never purge/delete a queue, user, or vhost
 queue-definitions: prune: delete definition files older than $days days in $definitions_dir; only timestamped .json and its manifest
@@ -302,6 +302,7 @@ verify_file() {
   local evidence="runs.evidence.g$generation"
   local dead="runs.dead-letter.g$generation"
   local stage="stages.worker.g$generation"
+  local notify="notifications.gateway.g$generation"
   local failures=()
   [ -f "$path" ] || die "definitions file $path is missing"
   jq -e . "$path" >/dev/null 2>&1 || die "definitions file $path is not JSON"
@@ -318,7 +319,7 @@ verify_file() {
     failures+=("topic_permissions are still present; strip them before storage")
   fi
   local queue
-  for queue in "$backtest" "$evidence" "$dead" "$stage"; do
+  for queue in "$backtest" "$evidence" "$dead" "$stage" "$notify"; do
     if ! jq -e --arg name "$queue" \
       '[.queues[]? | select(.name == $name and .vhost == "/")] | length == 1' \
       "$path" >/dev/null 2>&1; then
@@ -353,6 +354,16 @@ verify_file() {
     "$path" >/dev/null 2>&1; then
     failures+=("the dead-letter queue $dead has a dead-letter target or delivery limit")
   fi
+  if ! jq -e --arg name "$notify" \
+    '[.queues[]? | select(.name == $name and .vhost == "/" and (((.arguments // {})["x-delivery-limit"] | tostring) == "6"))] | length == 1' \
+    "$path" >/dev/null 2>&1; then
+    failures+=("queue $notify lacks x-delivery-limit 6")
+  fi
+  if ! jq -e --arg name "$notify" \
+    '[.queues[]? | select(.name == $name and .vhost == "/" and ((.arguments // {}) | has("x-dead-letter-exchange")))] | length == 0' \
+    "$path" >/dev/null 2>&1; then
+    failures+=("the notification queue $notify has a dead-letter target")
+  fi
   local exchange
   for exchange in quantrule.runs quantrule.runs.dlx; do
     if ! jq -e --arg name "$exchange" \
@@ -375,13 +386,15 @@ verify_file() {
   check_binding quantrule.runs "$dead" run.dead
   check_binding quantrule.runs "$stage" stage.requested
   check_binding quantrule.runs "$stage" stage.cancelled
-  for key in run.requested run.cancelled run.computed stage.requested stage.cancelled; do
+  check_binding quantrule.runs "$notify" run.finalized
+  check_binding quantrule.runs "$notify" research.decided
+  for key in run.requested run.cancelled run.computed stage.requested stage.cancelled run.finalized research.decided; do
     check_binding quantrule.runs.dlx "$dead" "$key"
   done
-  if ! jq -e \
+  if ! jq -e --arg backtest "$backtest" --arg stage "$stage" \
     '[.policies[]? as $policy
-      | select((("runs.backtest.g1" | test($policy.pattern // ""))
-                or ("stages.worker.g1" | test($policy.pattern // ""))
+      | select((($backtest | test($policy.pattern // ""))
+                or ($stage | test($policy.pattern // ""))
                 or (($policy.name // "") | test("^(runs|stages)\\."))))]
      | length == 0' "$path" >/dev/null 2>&1; then
     failures+=("a policy targets runs.* or stages.*")
@@ -391,8 +404,8 @@ verify_file() {
     printf '  - %s\n' "${failures[@]}" >&2
     return 1
   fi
-  printf 'queue-definitions: verified %s: %s, %s, %s, %s; quorum, delivery limit 3, DLX/DLQ, required bindings, no runs.*/stages.* policy\n' \
-    "$path" "$backtest" "$evidence" "$dead" "$stage" >&2
+  printf 'queue-definitions: verified %s: %s, %s, %s, %s, %s; quorum, work limit 3 + DLX/DLQ, notify limit 6 without DLX, required bindings, no runs.*/stages.* policy\n' \
+    "$path" "$backtest" "$evidence" "$dead" "$stage" "$notify" >&2
 }
 
 export_definitions() {

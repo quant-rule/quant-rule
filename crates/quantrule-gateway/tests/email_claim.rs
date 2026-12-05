@@ -1,0 +1,118 @@
+//! The result-email claim lease against a disposable Postgres.
+//!
+//! The fast gate uses the in-memory store. This opt-in case proves the SQL
+//! treats a live pending claim as in flight and a stale one as a crashed claim,
+//! which is the window a gateway restart leaves behind.
+
+use quantrule_gateway::adapters::postgres::auth::PgAuthStore;
+use quantrule_gateway::auth::store::{AuthStore, AuthStoreError};
+use quantrule_runtime::adapters::postgres::{
+    PgDatabase, apply_migrations_in as apply_postgres_migrations,
+};
+
+const USER_ID: &str = "claim-lease-user";
+const EMAIL_ID: &str = "claim-lease-email";
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
+async fn a_stale_pending_claim_is_reclaimed_and_a_live_one_is_not() {
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let database = PgDatabase::connect(&url).await.expect("the Postgres pool");
+    apply_postgres_migrations(
+        database.pool(),
+        "gateway",
+        &quantrule_gateway::migrations::gateway(),
+    )
+    .await
+    .expect("the gateway migrations");
+    sqlx::query("DELETE FROM gateway.email_log WHERE user_id = $1")
+        .bind(USER_ID)
+        .execute(database.pool())
+        .await
+        .expect("the email cleanup");
+    sqlx::query("DELETE FROM gateway.users WHERE user_id = $1")
+        .bind(USER_ID)
+        .execute(database.pool())
+        .await
+        .expect("the user cleanup");
+    sqlx::query(
+        "INSERT INTO gateway.users
+            (user_id, email, status, created_at, email_verified_at)
+         VALUES ($1, 'claim-lease@quantrule.test', 'active', $2::timestamptz, $2::timestamptz)",
+    )
+    .bind(USER_ID)
+    .bind("2026-12-04T00:00:00Z")
+    .execute(database.pool())
+    .await
+    .expect("the claim-lease user");
+
+    let store = PgAuthStore::new(database.pool().clone());
+    assert!(
+        store
+            .claim_email(
+                EMAIL_ID,
+                USER_ID,
+                "run_succeeded",
+                "run-1",
+                "2026-12-04T00:00:00Z",
+                "2026-12-03T23:50:00Z",
+            )
+            .await
+            .expect("the first claim")
+    );
+    assert!(
+        !store
+            .claim_email(
+                "claim-lease-email-2",
+                USER_ID,
+                "run_succeeded",
+                "run-1",
+                "2026-12-04T00:05:00Z",
+                "2026-12-03T23:55:00Z",
+            )
+            .await
+            .expect("the live redelivery")
+    );
+    assert!(
+        store
+            .claim_email(
+                "claim-lease-email-3",
+                USER_ID,
+                "run_succeeded",
+                "run-1",
+                "2026-12-04T00:10:01Z",
+                "2026-12-04T00:00:01Z",
+            )
+            .await
+            .expect("the stale redelivery")
+    );
+    store
+        .finish_email("claim-lease-email-3", "sent", None, "2026-12-04T00:10:02Z")
+        .await
+        .expect("the sent outcome");
+    let duplicate: Result<bool, AuthStoreError> = store
+        .claim_email(
+            "claim-lease-email-4",
+            USER_ID,
+            "run_succeeded",
+            "run-1",
+            "2026-12-04T00:11:00Z",
+            "2026-12-04T00:01:00Z",
+        )
+        .await;
+    assert!(!duplicate.expect("the duplicate claim"));
+
+    sqlx::query("DELETE FROM gateway.email_log WHERE user_id = $1")
+        .bind(USER_ID)
+        .execute(database.pool())
+        .await
+        .expect("the email cleanup");
+    sqlx::query("DELETE FROM gateway.users WHERE user_id = $1")
+        .bind(USER_ID)
+        .execute(database.pool())
+        .await
+        .expect("the user cleanup");
+}

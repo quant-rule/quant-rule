@@ -367,7 +367,7 @@ fn common_env(descriptor: &Descriptor, service: &Service) -> BTreeMap<String, St
         format!("0.0.0.0:{METRICS_PORT}"),
     );
     env.insert("QR_LOG_FORMAT".to_owned(), "json".to_owned());
-    env.insert("QR_QUEUE_GENERATION".to_owned(), "1".to_owned());
+    env.insert("QR_QUEUE_GENERATION".to_owned(), "2".to_owned());
     env.insert(
         "QR_OBJECT_STORE_URL".to_owned(),
         format!(

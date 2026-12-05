@@ -23,10 +23,11 @@
 //! ```text
 //! exchange  quantrule.runs           (direct, durable)
 //! exchange  quantrule.runs.dlx       (direct, durable)
-//! queue     runs.backtest.g1         run.requested, run.cancelled
-//! queue     runs.evidence.g1         run.computed
-//! queue     runs.dead-letter.g1      run.dead and dead-lettered work
-//! queue     stages.worker.g1         stage.requested, stage.cancelled
+//! queue     runs.backtest.g2         run.requested, run.cancelled
+//! queue     runs.evidence.g2         run.computed
+//! queue     runs.dead-letter.g2      run.dead and dead-lettered work
+//! queue     stages.worker.g2         stage.requested, stage.cancelled
+//! queue     notifications.gateway.g2 run.finalized, research.decided
 //! ```
 //!
 //! The adapter declares the run, stage, and evidence queues as quorum queues
@@ -34,8 +35,11 @@
 //! A message that exhausts the limit keeps its original routing key and lands
 //! in the dead-letter queue with an `x-death` header. The dead-letter queue is
 //! quorum and has no dead-letter target of its own, so a poison message cannot
-//! loop. The operator retires a drained generation deliberately; the service
-//! never deletes a queue.
+//! loop. The notification queue has its own policy: a limit above the email
+//! log's five attempts and no dead-letter exchange, so a failed result email is
+//! retried through the log rather than dead-lettered to an unconsumed queue.
+//! The operator retires a drained generation deliberately; the service never
+//! deletes a queue.
 //!
 //! `stage.computed` and `stage.failed` are notifications with no required
 //! consumer, exactly like `run.failed`; they name the stage row whose state is
@@ -63,11 +67,12 @@ pub const QUEUE_NOTIFY_BASE: &str = "notifications.gateway";
 
 /// The generation used when `QR_QUEUE_GENERATION` is unset.
 ///
-/// Generation 1 is the first quorum topology. The pre-generation classic queues
-/// (`runs.backtest`, `runs.evidence`, `runs.dead-letter`, `stages.worker`) are
-/// never declared by this version; an operator drains or retires them after the
-/// upgrade.
-pub const DEFAULT_QUEUE_GENERATION: u32 = 1;
+/// Generation 2 gives the notification queue its own retry policy without
+/// redeclaring a live generation-1 queue with different arguments. Generation 1
+/// remains a valid named generation for a deployment that has not drained it;
+/// an operator drains the old queues before retiring them, and the service
+/// never deletes a queue.
+pub const DEFAULT_QUEUE_GENERATION: u32 = 2;
 
 /// The separator between a queue base name and its generation.
 pub const QUEUE_GENERATION_SEPARATOR: &str = ".g";

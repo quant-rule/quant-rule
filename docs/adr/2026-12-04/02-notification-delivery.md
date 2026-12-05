@@ -1,7 +1,7 @@
 # ADR — Result Emails via a Gateway Consumer
 
 - Date: 2026-12-04 (UTC)
-- Status: Accepted
+- Status: Accepted (amended 2026-12-05)
 - Owner: Human
 - Claim type: ADR (Architecture Decision)
 - Related: [`01`](01-email-accounts-user-owned-profiles.md)
@@ -55,9 +55,21 @@ it grows beyond notification delivery.
 - The queue declaration is a fifth `QueueKind`; all queue-owning services declare
   it, and the gateway consumes it.
 
+## Addendum — 2026-12-05
+
+The code and the contract now agree on a fan-out model. A terminal event carries
+only the subject id and, when known, the submitting profile; the gateway resolves
+the run's submitters and emails every submitting profile's owner who opted in.
+The `(user_id, kind, subject_id)` log row still sends once per user. A send
+failure is retried with the notification queue and the email-log cap of five; a
+claim older than ten minutes is reclaimed. Sharing is therefore in scope as
+fan-out to the profiles that submitted the run, not to arbitrary readers. The
+"first submitting profile only" and "sharing is out of scope" clauses above are
+superseded by this addendum.
+
 ## Verification
 
-- One terminal run produces one email to the opted-in owner.
+- One terminal run produces one email to each opted-in submitting profile owner.
 - Opt-out sends nothing; a redelivery sends once.
 - No other user's inbox receives the result.
 - The canonical run digest is unchanged by accounts or notification code.

@@ -540,6 +540,7 @@ impl AuthStore for PgAuthStore {
         kind: &str,
         subject_id: &str,
         now: &str,
+        stale_before: &str,
     ) -> BoxFuture<Result<bool, AuthStoreError>> {
         let pool = self.pool.clone();
         let email_id = email_id.to_owned();
@@ -547,23 +548,29 @@ impl AuthStore for PgAuthStore {
         let kind = kind.to_owned();
         let subject_id = subject_id.to_owned();
         let now = now.to_owned();
+        let stale_before = stale_before.to_owned();
         Box::pin(async move {
             let result = sqlx::query(
                 "INSERT INTO gateway.email_log
-                    (email_id, user_id, kind, subject_id, status, attempts, created_at)
-                 VALUES ($1, $2, $3, $4, 'pending', 1, $5::timestamptz)
+                    (email_id, user_id, kind, subject_id, status, attempts, claimed_at, created_at)
+                 VALUES ($1, $2, $3, $4, 'pending', 1, $5::timestamptz, $5::timestamptz)
                  ON CONFLICT (user_id, kind, subject_id) DO UPDATE
                     SET status = 'pending',
                         email_id = EXCLUDED.email_id,
-                        attempts = gateway.email_log.attempts + 1
-                  WHERE gateway.email_log.status = 'failed'
-                    AND gateway.email_log.attempts < 5",
+                        attempts = gateway.email_log.attempts + 1,
+                        claimed_at = EXCLUDED.claimed_at
+                  WHERE gateway.email_log.attempts < 5
+                    AND (gateway.email_log.status = 'failed'
+                         OR (gateway.email_log.status = 'pending'
+                             AND (gateway.email_log.claimed_at IS NULL
+                                  OR gateway.email_log.claimed_at < $6::timestamptz)))",
             )
             .bind(email_id)
             .bind(user_id)
             .bind(kind)
             .bind(subject_id)
             .bind(now)
+            .bind(stale_before)
             .execute(&pool)
             .await
             .map_err(store_error)?;

@@ -25,6 +25,10 @@ use crate::server::AppState;
 /// The mailbox copy never exceeds this many attachment bytes.
 const ATTACHMENT_CAP: usize = 10 * 1024 * 1024;
 
+/// How long a claimed result-email row owns the send before another consumer
+/// may treat it as a crashed claim.
+const CLAIM_LEASE_SECONDS: i64 = 10 * 60;
+
 #[derive(Debug, Deserialize)]
 struct ConfigView {
     #[serde(default)]
@@ -97,8 +101,16 @@ pub fn spawn(
 }
 
 async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
-    let event: NotifyEvent =
-        serde_json::from_slice(payload).map_err(|error| format!("bad notify event: {error}"))?;
+    let event: NotifyEvent = match serde_json::from_slice(payload) {
+        Ok(event) => event,
+        Err(error) => {
+            // A malformed event can never become a valid one. Acknowledge it so
+            // the notification queue does not spin on a poison message; the
+            // warning names the reason and the payload is not echoed.
+            tracing::warn!(error = %error, "dropping a malformed notification event");
+            return Ok(());
+        }
+    };
     // A terminal outbox row carries only the run id. A shared run may have
     // several submitting profiles, so fan out to each profile's owner; the
     // email log then dedupes a user who submitted through two profiles.
@@ -175,6 +187,7 @@ async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
         .map_err(|error| error.to_string())?;
     let now = now_seconds()?;
     let now_text = shifted(now, 0);
+    let stale_before = shifted(now, -CLAIM_LEASE_SECONDS);
     let (kind, subject_id, message) = if let Some(run_id) = event.run_id.as_deref() {
         let status = resolved_status.as_deref().unwrap_or("unknown");
         let enabled = match status {
@@ -268,7 +281,14 @@ async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
     let email_id = auth.tokens.id();
     let claimed = auth
         .store
-        .claim_email(&email_id, &user.user_id, kind, &subject_id, &now_text)
+        .claim_email(
+            &email_id,
+            &user.user_id,
+            kind,
+            &subject_id,
+            &now_text,
+            &stale_before,
+        )
         .await
         .map_err(|error| error.to_string())?;
     if !claimed {
@@ -289,7 +309,9 @@ async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
                 .map_err(|error| error.to_string())?;
             tracing::warn!(error = %error, "the result email will be retried");
             // The queue nacks and redelivers. The email log allows at most five
-            // attempts, so a permanent failure cannot spin forever.
+            // attempts and the notification queue has no dead-letter target;
+            // after the fifth failure the next delivery is acknowledged without
+            // a sixth send, so a permanent failure cannot spin forever.
             Err(error.0)
         }
     }
@@ -523,4 +545,194 @@ async fn evidence_json<T: serde::de::DeserializeOwned>(
         .await
         .map_err(|error| error.to_string())?;
     serde_json::from_slice(&bytes).map_err(|error| error.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::time::Duration;
+
+    use quantrule_api::{AuthMode, NotificationPreferences, ProfileId, Registration};
+
+    use super::*;
+    use crate::auth::AuthState;
+    use crate::auth::mailer::{MailError, MailMessage, Mailer};
+    use crate::auth::model::UserRecord;
+    use crate::auth::store::{AuthStore, MemoryAuthStore};
+    use crate::auth::token::TokenFactory;
+    use crate::config::{AuthConfig, MailConfig};
+    use crate::profile::{MemoryProfiles, ProfileRecord, ProfileStore};
+    use crate::server::{AppState, Services};
+    use quantrule_runtime::Config;
+    use quantrule_runtime::adapters::BoxFuture;
+
+    const EVENT: &[u8] =
+        br#"{"improvement_id":"MODEL-2026-12-05-01","profile_id":"alice","decision":"accepted"}"#;
+
+    #[derive(Default)]
+    struct FixedIds {
+        counter: AtomicU64,
+    }
+
+    impl FixedIds {
+        fn next(&self) -> u64 {
+            self.counter.fetch_add(1, Ordering::SeqCst)
+        }
+    }
+
+    impl TokenFactory for FixedIds {
+        fn login_token(&self) -> String {
+            format!("qrl_{}", self.next())
+        }
+
+        fn session_token(&self, agent: bool) -> String {
+            if agent {
+                format!("qra_{}", self.next())
+            } else {
+                format!("qrs_{}", self.next())
+            }
+        }
+
+        fn code(&self) -> String {
+            format!("CODE-{:04}", self.next())
+        }
+
+        fn id(&self) -> String {
+            format!("{:032x}", self.next())
+        }
+    }
+
+    struct ScriptedMailer {
+        remaining_failures: std::sync::Mutex<usize>,
+        sent: std::sync::Mutex<Vec<MailMessage>>,
+    }
+
+    impl ScriptedMailer {
+        fn new(failures: usize) -> Self {
+            Self {
+                remaining_failures: std::sync::Mutex::new(failures),
+                sent: std::sync::Mutex::new(Vec::new()),
+            }
+        }
+
+        fn sent(&self) -> usize {
+            self.sent.lock().expect("the sent lock").len()
+        }
+    }
+
+    impl Mailer for ScriptedMailer {
+        fn send(&self, message: MailMessage) -> BoxFuture<Result<(), MailError>> {
+            let mut failures = self.remaining_failures.lock().expect("the failure lock");
+            if *failures > 0 {
+                *failures -= 1;
+                return Box::pin(async { Err(MailError("relay down".to_owned())) });
+            }
+            drop(failures);
+            self.sent.lock().expect("the sent lock").push(message);
+            Box::pin(async { Ok(()) })
+        }
+    }
+
+    async fn fixture(failures: usize) -> (Arc<AppState>, Arc<ScriptedMailer>) {
+        let store = Arc::new(MemoryAuthStore::default());
+        store
+            .create_user(UserRecord {
+                user_id: "user-1".to_owned(),
+                email: "alice@quantrule.test".to_owned(),
+                status: "active".to_owned(),
+                created_at: "2026-12-05T00:00:00Z".to_owned(),
+                email_verified_at: Some("2026-12-05T00:00:00Z".to_owned()),
+            })
+            .await
+            .expect("the user");
+        store
+            .set_preferences(
+                "user-1",
+                NotificationPreferences {
+                    run_succeeded: false,
+                    run_failed: false,
+                    research_decided: true,
+                },
+                "2026-12-05T00:00:00Z",
+            )
+            .await
+            .expect("the preferences");
+        let profiles = Arc::new(MemoryProfiles::default());
+        profiles
+            .create(ProfileRecord {
+                profile_id: ProfileId::parse("alice").expect("the profile id"),
+                name: "Alice research".to_owned(),
+                created_at: "2026-12-05T00:00:00Z".to_owned(),
+                owner_user_id: Some("user-1".to_owned()),
+            })
+            .await
+            .expect("the profile");
+        let mailer = Arc::new(ScriptedMailer::new(failures));
+        let auth = AuthState {
+            store: store.clone(),
+            mailer: Some(mailer.clone()),
+            config: AuthConfig {
+                mode: AuthMode::Accounts,
+                registration: Registration::Open,
+                public_url: Some("http://localhost:8081".to_owned()),
+                mail: MailConfig::File {
+                    directory: std::env::temp_dir().join("quantrule-notify-test-mail"),
+                    from: "no-reply@quantrule.test".to_owned(),
+                },
+                login_ttl: Duration::from_secs(900),
+                session_ttl: Duration::from_secs(86_400),
+                login_cooldown: Duration::from_secs(60),
+                login_global_per_minute: 60,
+                legacy_owner_email: None,
+                agent_token_ttl_days: 90,
+                code_pepper: "test-pepper".to_owned(),
+            },
+            tokens: Arc::new(FixedIds::default()),
+        };
+        let state = Arc::new(AppState::with_services(
+            &Config::default(),
+            quantrule_runtime::HealthRegistry::new(),
+            Services {
+                profiles: Some(profiles),
+                auth_mode: AuthMode::Accounts,
+                auth: Some(Arc::new(auth)),
+                ..Services::default()
+            },
+        ));
+        (state, mailer)
+    }
+
+    #[tokio::test]
+    async fn a_transient_relay_failure_delivers_on_the_fourth_attempt() {
+        let (state, mailer) = fixture(3).await;
+        for _ in 0..3 {
+            let error = handle(&state, EVENT).await.expect_err("the relay is down");
+            assert!(error.contains("relay down"), "{error}");
+        }
+        handle(&state, EVENT).await.expect("the fourth attempt");
+        assert_eq!(mailer.sent(), 1);
+        handle(&state, EVENT).await.expect("a duplicate is a no-op");
+        assert_eq!(mailer.sent(), 1);
+    }
+
+    #[tokio::test]
+    async fn a_permanent_relay_failure_stops_at_five_attempts() {
+        let (state, mailer) = fixture(usize::MAX).await;
+        for _ in 0..5 {
+            handle(&state, EVENT).await.expect_err("the relay is down");
+        }
+        handle(&state, EVENT)
+            .await
+            .expect("the exhausted claim is acknowledged");
+        assert_eq!(mailer.sent(), 0);
+    }
+
+    #[tokio::test]
+    async fn a_malformed_event_is_acknowledged_and_not_retried() {
+        let (state, mailer) = fixture(0).await;
+        handle(&state, b"{")
+            .await
+            .expect("a malformed event is dropped");
+        assert_eq!(mailer.sent(), 0);
+    }
 }

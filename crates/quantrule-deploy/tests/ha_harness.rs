@@ -239,6 +239,7 @@ fn the_queue_script_keeps_the_evidence_scoped_and_value_free() {
         "docker_bin start",
         "q_survivor_host",
         "probe_host=${q_survivor_host:-$q_first_broker}",
+        "notifications.gateway.g$q_generation",
     ] {
         assert!(text.contains(expected), "{expected}");
     }
