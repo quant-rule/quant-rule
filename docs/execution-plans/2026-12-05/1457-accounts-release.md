@@ -1,7 +1,7 @@
 # Execution Plan — Accounts Residual Hardening and v1.9.0 Release
 
 - Date: 2026-12-05 (UTC)
-- Status: In Review
+- Status: Verified
 - Owner: Human
 - Claim type: `Behaviour Claim`
 - Workflow: Audit Workflow → Execution Plan → Verification → Release
@@ -74,12 +74,12 @@ gates.
 | H-05 | Logout cookie | HTTPS logout deletion carries `Secure`, `HttpOnly`, `Max-Age=0` | gateway accounts test | attributes present | attributes present | Pass | Security | 2026-12-05 | — |
 | H-06 | Docs | Config, manual, changelog, audit addendum, and plan status are current | `qr-governance check --all` | no stale claim | governance check ok | Pass | Human | 2026-12-05 | — |
 | H-07 | Full gate | The workspace gate passes | `tools/gate.sh` | exit 0 | v1.9.2 full gate passed, exit 0 | Pass | Release | 2026-12-05 | — |
-| H-08 | CI | Every required check is green | GitHub checks | all green | — | Pending | Release | — | needs push |
+| H-08 | CI | Every required check is green | GitHub checks | all green | PR #1460 green; main CI run 47511669925 success; release run 47513537256 success | Pass | Release | 2026-12-05 | — |
 | H-09 | Composed tier | The composed stack passes | `tools/test_tiers.sh composed` | pass | product 1.9.2; queue isolation, 15 Postgres targets, v4/v5 parity; digests `d15bc64f…`, `312e5ab0…` | Pass | Release | 2026-12-05 | — |
 | H-10 | Accounts smoke | The accounts stack passes | `make accounts-smoke` | 17/17 | 17/17; stale agent token is refreshed by the seed | Pass | Test | 2026-12-05 | — |
 | H-11 | Browser e2e | Fixture and live accounts journeys pass | Playwright suites | pass | 274 unit, 124 fixture e2e, 2 auth, 1 live | Pass | Test | 2026-12-05 | — |
-| H-12 | Closure | #1455 and #1457 plans are Verified; audit residuals are classified | plan and audit review | no unexplained open item | #1455 Verified; audit addendum added; v1.9.0 superseded; #1457 pending merge | Pending | Human | — | — |
-| H-13 | Release | `v1.9.2` note carries tag, image, SBOM, and CVE evidence; `v1.9.0` and `v1.9.1` are superseded | release review | complete record | both earlier tags refused 18 fixable High OpenSSL findings; v1.9.2 fixes `Dockerfile.release` | Pending | Release | 2026-12-05 | never move a published tag |
+| H-12 | Closure | #1455 and #1457 plans are Verified; audit residuals are classified | plan and audit review | no unexplained open item | #1455 Verified; audit addendum added; v1.9.0 and v1.9.1 superseded; v1.9.2 released | Pass | Human | 2026-12-05 | cleanup follows the evidence merge |
+| H-13 | Release | `v1.9.2` note carries tag, image, SBOM, and CVE evidence; `v1.9.0` and `v1.9.1` are superseded | release review | complete record | tag `v1.9.2`; image `sha256:0ab6adf5…`; SBOM `d0aa3791…`; CVE 0 Critical, 0 fixable High | Pass | Release | 2026-12-05 | never move a published tag |
 
 ## Risks and recovery
 

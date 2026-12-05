@@ -44,6 +44,12 @@ by the same agent; no independent review is claimed.
 - Runtime base fix: a clean layer with the new `apt-get upgrade` reports
   `libssl3t64` and `openssl-provider-legacy` `3.5.10-1~deb13u1`; the model oracle
   moves to `sha256:844cb42f…` for the 1.9.2 version string.
+- Pre-tag snapshot run 47512295611 passed the image, SBOM, and CVE gate.
+- Release run 47513537256 published image
+  `sha256:0ab6adf5220e519561c06f0eda79bac15dd9ba3c548f79628b5c4dd88ac78dee`,
+  SBOM `d0aa379148705927fe02c3b36c6dd9baff0b8bdf6acc54bf8697daa640ac1bb4`,
+  and a scan of 0 Critical, 54 High (all allowlisted), 0 fixable High, and 0
+  violations.
 
 The earlier independent review found that a database reader could brute-force
 the 40-bit code from an unsalted hash; the pepper moves the secret to a second
