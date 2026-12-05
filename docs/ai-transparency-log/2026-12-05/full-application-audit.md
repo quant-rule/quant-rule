@@ -249,6 +249,30 @@ results, and the crate target fixture were archived under
 `/tmp/opencode/worktree-archive/1474-browser-credential-security`. The plan
 remains `In Progress`; WP5 is next.
 
+## Execution pass — WP5
+
+The human approved continuing. The Planner created fix issue #1477 (`fix: trust
+the full CA bundle and revoke the stored shell session`), added it to the board
+as a `Behaviour Claim` in `In Progress` with `Start date` 2026-12-05, and
+created the worktree `quant-rule--1477-ca-logout` on branch
+`fix/1477-ca-logout`.
+
+The implementation parses every certificate in `QUANTRULE_CA_CERT` and passes
+the full set to the TLS roots. `auth logout` builds a client from the stored CLI
+session token when one exists, so an environment or explicit token no longer
+causes the wrong session to be revoked; an `auth.mode_disabled` refusal clears
+the local files. A two-certificate public fixture and a stored-session-plus-env
+test cover the paths.
+
+The full workspace gate passed with 3,916 passed, 0 failed, and 50 ignored. PR
+#1478 passed the `Gate`, `rust`, `web`, `web-e2e`, `web-cross-browser`, and
+`plan_and_check` checks and merged at `b0df1e3c`. The findings
+`AUD-2026-12-05-04` and `-19` are `Fixed`; plan rows V13/V14 are `Pass` with
+`Implementer (self-check)`. The worktree and local/remote branch were removed;
+the crate target fixture was archived under
+`/tmp/opencode/worktree-archive/1477-ca-logout`. The plan remains `In
+Progress`; WP6 is next.
+
 ## Limitations
 
 - The audit is a read-only static pass plus the full workspace gate. The browser
