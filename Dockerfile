@@ -72,6 +72,13 @@ LABEL org.opencontainers.image.title="quantrule-server" \
       org.opencontainers.image.source="https://github.com/quant-rule/quant-rule" \
       org.opencontainers.image.licenses="MIT"
 
+# The base digest pins the image identity, but Debian publishes security fixes
+# for the installed base packages after that digest is cut. Refresh them here so
+# the CVE gate sees the fixed libssl and OpenSSL provider, not the stale ones.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 # The health probe is the gateway binary's `--healthcheck` mode and the private
 # CA is mounted at /run/pki, so the runtime needs neither curl nor a system CA
 # bundle. libstdc++ and gdb ship Python pretty-printer scripts. The image has no

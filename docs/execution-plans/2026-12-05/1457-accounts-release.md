@@ -11,10 +11,12 @@
 ## 1. Intent
 
 Close the residual account findings that were not part of the #1455 closure and
-finish the v1.9.0 release record: the unpeppered short-code hash, the per-email
-rate limit with no global ceiling, the automatic magic-link sign-in, and the
-cache and logout-cookie hardening. The account model, the profile boundary, and
-the canonical run digest are unchanged.
+finish the release record: the unpeppered short-code hash, the per-email rate
+limit with no global ceiling, the automatic magic-link sign-in, and the cache and
+logout-cookie hardening. The first `v1.9.0` tag has no image or GitHub release
+because the CVE gate refused fixable High OpenSSL packages in the pinned base
+image; a published tag is never moved, so `v1.9.1` supersedes it. The account
+model, the profile boundary, and the canonical run digest are unchanged.
 
 ## 2. Scope
 
@@ -45,8 +47,9 @@ gates.
   A mailbox prefetch or an accidental page load cannot create a session.
 - The logout cookie repeats the session cookie's `Path`, `HttpOnly`, `SameSite`,
   `Max-Age=0`, and HTTPS-only `Secure` attributes.
-- The release tag is created only after the merged change and the full evidence
-  set exist, under a separate human authorization.
+- The first `v1.9.0` tag is never moved. The release image applies Debian
+  security updates in the runtime stage and ships as `v1.9.1`, with a note that
+  supersedes `v1.9.0`.
 
 ## 4. Work breakdown
 
@@ -68,13 +71,13 @@ gates.
 | H-04 | No-store | Auth and API responses carry `Cache-Control: no-store` | gateway accounts test + live `curl` | header present | header present on verify and `/auth/status` | Pass | Security | 2026-12-05 | — |
 | H-05 | Logout cookie | HTTPS logout deletion carries `Secure`, `HttpOnly`, `Max-Age=0` | gateway accounts test | attributes present | attributes present | Pass | Security | 2026-12-05 | — |
 | H-06 | Docs | Config, manual, changelog, audit addendum, and plan status are current | `qr-governance check --all` | no stale claim | governance check ok | Pass | Human | 2026-12-05 | — |
-| H-07 | Full gate | The workspace gate passes | `tools/gate.sh` | exit 0 | passed, full, exit 0 | Pass | Release | 2026-12-05 | — |
+| H-07 | Full gate | The workspace gate passes | `tools/gate.sh` | exit 0 | v1.9.1 full gate passed, exit 0 | Pass | Release | 2026-12-05 | — |
 | H-08 | CI | Every required check is green | GitHub checks | all green | — | Pending | Release | — | needs push |
-| H-09 | Composed tier | The composed stack passes | `tools/test_tiers.sh composed` | pass | queue isolation, 15 Postgres targets, v4/v5 parity; digests `d15bc64f…`, `312e5ab0…` | Pass | Release | 2026-12-05 | — |
-| H-10 | Accounts smoke | The accounts stack passes | `make accounts-smoke` | 17/17 | 17/17 | Pass | Test | 2026-12-05 | — |
+| H-09 | Composed tier | The composed stack passes | `tools/test_tiers.sh composed` | pass | product 1.9.1; queue isolation, 15 Postgres targets, v4/v5 parity; digests `d15bc64f…`, `312e5ab0…` | Pass | Release | 2026-12-05 | — |
+| H-10 | Accounts smoke | The accounts stack passes | `make accounts-smoke` | 17/17 | 17/17; stale agent token is refreshed by the seed | Pass | Test | 2026-12-05 | — |
 | H-11 | Browser e2e | Fixture and live accounts journeys pass | Playwright suites | pass | 274 unit, 124 fixture e2e, 2 auth, 1 live | Pass | Test | 2026-12-05 | — |
-| H-12 | Closure | #1455 and #1457 plans are Verified; audit residuals are classified | plan and audit review | no unexplained open item | #1455 Verified; audit addendum added; #1457 pending merge | Pending | Human | — | — |
-| H-13 | Release | `v1.9.0` note carries tag, image, SBOM, and CVE evidence | release review | complete record | — | Pending | Release | — | tag is a human gate |
+| H-12 | Closure | #1455 and #1457 plans are Verified; audit residuals are classified | plan and audit review | no unexplained open item | #1455 Verified; audit addendum added; v1.9.0 superseded; #1457 pending merge | Pending | Human | — | — |
+| H-13 | Release | `v1.9.1` note carries tag, image, SBOM, and CVE evidence; `v1.9.0` is superseded | release review | complete record | `v1.9.0` CVE gate refused 18 fixable High OpenSSL findings; recovery prepared | Pending | Release | 2026-12-05 | never move the published v1.9.0 tag |
 
 ## Risks and recovery
 
