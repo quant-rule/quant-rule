@@ -56,7 +56,7 @@ Every service owns an append-only `retention_event` table:
 | `action` | archive or erase |
 | `reason` | stable code |
 | `bytes` | bytes removed or retained |
-| `object_keys` | every object key an erase owns, including derived ladders |
+| `object_keys` | every object key an erase owns: derived ladders, the legacy run manifest, every lease-term manifest through the row's term, and unreferenced blobs |
 | `created_at` | UTC timestamp |
 
 The event commits with the state change or delete and survives the record. A

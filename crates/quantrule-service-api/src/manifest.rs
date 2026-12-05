@@ -150,6 +150,22 @@ impl RunManifest {
         [Self::blob_key(sha256), Self::legacy_blob_key(sha256)]
     }
 
+    /// Every manifest key one run can own, legacy first and then each term.
+    ///
+    /// A run may be claimed more than once; each attempt writes only its own
+    /// term key, and the legacy `manifest.json` is kept for history. An erase
+    /// must name all of them, because the deferred sweep can only remove the
+    /// keys the retention event records.
+    #[must_use]
+    pub fn keys(run_id: &str, lease_term: u64) -> Vec<String> {
+        let mut keys = Vec::new();
+        keys.push(Self::key(run_id));
+        for term in 1..=lease_term {
+            keys.push(Self::term_key(run_id, term));
+        }
+        keys
+    }
+
     /// The artifact references in the manifest.
     #[must_use]
     pub fn refs(&self) -> Vec<ArtifactRef> {
@@ -247,6 +263,23 @@ mod tests {
         assert_eq!(
             RunManifest::term_key("sha256:run", 3),
             "runs/sha256:run/manifest-3.json"
+        );
+    }
+
+    #[test]
+    fn every_manifest_key_includes_the_legacy_key_and_each_term() {
+        assert_eq!(
+            RunManifest::keys("sha256:run", 3),
+            vec![
+                "runs/sha256:run/manifest.json".to_owned(),
+                "runs/sha256:run/manifest-1.json".to_owned(),
+                "runs/sha256:run/manifest-2.json".to_owned(),
+                "runs/sha256:run/manifest-3.json".to_owned(),
+            ]
+        );
+        assert_eq!(
+            RunManifest::keys("sha256:run", 0),
+            vec!["runs/sha256:run/manifest.json".to_owned()]
         );
     }
 

@@ -24,10 +24,10 @@ impl PgRunStore {
                 .begin()
                 .await
                 .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
-            let row: Option<(Option<String>, String, String)> = sqlx::query_as(
+            let row: Option<(Option<String>, String, String, i64)> = sqlx::query_as(
                 "SELECT to_char(s.archived_at AT TIME ZONE 'UTC',
                                 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'),
-                        r.status, r.data_version
+                        r.status, r.data_version, r.lease_term
                    FROM runs.submissions s
                    JOIN runs.runs r ON r.run_id = s.run_id
                   WHERE s.profile_id = $1 AND s.run_id = $2",
@@ -37,7 +37,7 @@ impl PgRunStore {
             .fetch_optional(&mut *transaction)
             .await
             .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
-            let Some((archived_at, status_word, data_version)) = row else {
+            let Some((archived_at, status_word, data_version, lease_term)) = row else {
                 transaction
                     .rollback()
                     .await
@@ -62,6 +62,9 @@ impl PgRunStore {
                     .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
                 return Ok(RunEraseOutcome::Protected(status));
             }
+            let lease_term = u64::try_from(lease_term).map_err(|_| {
+                crate::runs::RunStoreError("the stored lease term is negative".to_owned())
+            })?;
             // The release commits with the delete and survives it. A failed
             // data-service call is retried from this tombstone instead of
             // leaving an orphan reference that blocks the dataset forever.
@@ -143,7 +146,13 @@ impl PgRunStore {
             }
             let mut object_keys = Vec::new();
             if remaining.0 == 0 {
-                object_keys.push(quantrule_service_api::RunManifest::key(&run_id));
+                // Every attempt writes its own term manifest, and the legacy
+                // key is kept for history. The retention event is the sweep's
+                // only input, so it must name all of them; recording only the
+                // legacy key leaves run metadata in object storage forever.
+                object_keys.extend(quantrule_service_api::RunManifest::keys(
+                    &run_id, lease_term,
+                ));
                 for blob in &blobs {
                     object_keys.push(quantrule_service_api::RunManifest::blob_key(blob));
                 }
