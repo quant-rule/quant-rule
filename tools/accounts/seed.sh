@@ -192,17 +192,30 @@ agent_profile="agent-1-lab"
 agent_data=$(upload_dataset "$agent_token" "$agent_profile" "agent-candles.csv" || true)
 
 # A named agent token is the path an agent uses when it cannot read email.
-# Reuse the token from a previous seed so a re-run does not grow the token list.
+# Reuse the token from a previous seed so a re-run does not grow the token list,
+# but a token left by a deleted stack is stale; check it and mint a fresh one.
 mkdir -p "$home/agent-1"
-if [ -s "$home/agent-1/agent.token" ]; then
-  agent_api_token=$(cat "$home/agent-1/agent.token")
-else
-  agent_api_token=$(curl -fsS --max-time 10 \
+
+create_agent_token() {
+  local token
+  token=$(curl -fsS --max-time 10 \
     -H "Authorization: Bearer $agent_token" -H 'content-type: application/json' \
     -d '{"name":"seed-agent","expires_in_days":90}' \
     "$api_url/auth/tokens" | jq -r '.token')
-  printf '%s\n' "$agent_api_token" > "$home/agent-1/agent.token"
+  printf '%s\n' "$token" > "$home/agent-1/agent.token"
   chmod 600 "$home/agent-1/agent.token"
+  printf '%s' "$token"
+}
+
+if [ -s "$home/agent-1/agent.token" ]; then
+  agent_api_token=$(cat "$home/agent-1/agent.token")
+  agent_status=$(curl -sS --max-time 5 -o /dev/null -w '%{http_code}' \
+    -H "Authorization: Bearer $agent_api_token" "$api_url/auth/session") || agent_status=000
+  if [ "$agent_status" != "200" ]; then
+    agent_api_token=$(create_agent_token)
+  fi
+else
+  agent_api_token=$(create_agent_token)
 fi
 
 alice_user=$(jq -r '.user_id' "$home/alice/session.json")

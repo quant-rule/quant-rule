@@ -1,7 +1,7 @@
 # Client Access
 
 - Date: 2026-11-21 (UTC)
-- Status: Current in v1.9.0
+- Status: Current in v1.9.1
 - Audience: operator, reviewer, agent
 - Related: [Client](../architecture/client.md), [Deployment](../architecture/deployment.md), [Security](../architecture/security.md)
 
@@ -19,7 +19,7 @@ installing a desktop application. A second-machine client is not supported.
 | Desktop app | No | No | No |
 | Installer | No | No | No |
 
-macOS is unsupported in v1.9.0. It can return later as a separate decision.
+macOS is unsupported in v1.9.1. It can return later as a separate decision.
 
 ## 3. Browser
 
@@ -80,7 +80,7 @@ pipeline stage.
 |---|---|
 | Linux | Docker or Podman Compose |
 | Windows | Docker Desktop with WSL2 |
-| macOS | Unsupported in v1.9.0 |
+| macOS | Unsupported in v1.9.1 |
 
 ```bash
 make up
@@ -105,4 +105,4 @@ same host.
 | Browser shows `unreachable` | Check the gateway URL, token, and TLS |
 | CLI says `QUANTRULE_API_URL` is invalid | Use an absolute HTTP(S) URL ending at `/api/v1` |
 | CLI has no default profile | Pass `--profile` or run `profile use` |
-| macOS client expected | Unsupported in v1.9.0 |
+| macOS client expected | Unsupported in v1.9.1 |

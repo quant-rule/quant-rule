@@ -18,6 +18,12 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+## [1.9.1] - 2026-12-05
+
+### Fixed
+
+- The release image refreshes Debian security updates at build time, so the runtime carries the fixed `libssl3t64` and `openssl-provider-legacy` packages that the v1.9.0 image gate refused. `v1.9.0` is superseded and has no image or GitHub release; `v1.9.1` is its replacement.
+
 ## [1.9.0] - 2026-12-04
 
 ### Added

@@ -31,16 +31,19 @@ by the same agent; no independent review is claimed.
 
 ## Verification and learning
 
-- `tools/gate.sh`: full gate passed, exit 0.
+- `tools/gate.sh`: v1.9.1 full gate passed, exit 0.
 - `cargo test -p quantrule-gateway`: all targets passed, including 17 accounts
   tests (pepper binding, global cap, no-store, Secure logout).
-- `tools/test_tiers.sh composed`: queue isolation, 15 Postgres targets, v4
-  digest `sha256:d15bc64f…`, v5 digest `sha256:312e5ab0…`.
+- `tools/test_tiers.sh composed`: product 1.9.1; queue isolation, 15 Postgres
+  targets, v4 digest `sha256:d15bc64f…`, v5 digest `sha256:312e5ab0…`.
 - Accounts stack: migration 9 applied; seed passed; smoke 17/17.
 - Browser: 274 unit tests, 124 fixture e2e, 2 auth e2e, and the live Alice/Bob
   two-context test passed.
 - Live gateway: `/api/v1/auth/status` returned `Cache-Control: no-store`.
 - `qr-governance check --all`: ok.
+- Runtime base fix: a clean layer with the new `apt-get upgrade` reports
+  `libssl3t64` and `openssl-provider-legacy` `3.5.10-1~deb13u1`; the model oracle
+  moves to `sha256:73983880…` for the 1.9.1 version string.
 
 The earlier independent review found that a database reader could brute-force
 the 40-bit code from an unsalted hash; the pepper moves the secret to a second
@@ -48,7 +51,17 @@ store instead of enlarging the code, which keeps the typed code short. The
 magic-link risk is reduced by a confirmation gate; the reader still has to trust
 the link they requested, and the residual is recorded.
 
+## Release recovery
+
+The first `v1.9.0` tag was created after the human authorized full completion.
+Its release run failed at the image gate: the pinned Debian runtime carried 18
+fixable High `libssl3t64` and `openssl-provider-legacy` findings, and Debian had
+already published `3.5.10-1~deb13u1` in the security archive. A published tag is
+never moved, so the runtime stage now refreshes Debian security updates at build
+time and the product version moves to `1.9.1`. The v1.9.0 note records the
+supersession; the v1.9.1 note is the release record.
+
 ## Follow-up
 
-Tag creation, residual-risk acceptance, and final human acceptance remain human
-decisions.
+Tag creation for `v1.9.1`, residual-risk acceptance, and final human acceptance
+remain human decisions.

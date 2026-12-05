@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:7cf128b1cd72c2a169dd8db4501cdecbdbef63b681ac2284d477c7017670a691";
+pub const CONTRACT_HASH: &str = "sha256:ca4e5734bebcfaaee7764319b4a86af28671d7c464ae403a030d4a1fb8215f85";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
