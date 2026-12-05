@@ -65,7 +65,8 @@ async fn main() -> Result<(), RuntimeError> {
     metrics::start(&config, &metrics).await?;
     tracing::info!("starting gateway");
 
-    let auth_config = AuthConfig::from_env(config.bearer_token_file.is_some())?;
+    let bearer_configured = config.bearer_token.is_some() || config.bearer_token_file.is_some();
+    let auth_config = AuthConfig::from_env(bearer_configured)?;
     // A container binds 0.0.0.0 and publishes a host loopback port. The
     // Compose file declares that host bind; a direct binary has no container
     // mapping and is checked against its real bind.
@@ -78,7 +79,14 @@ async fn main() -> Result<(), RuntimeError> {
     )?;
     let auth_mode = auth_config.mode;
     let token_source = if auth_mode == AuthMode::Token {
-        TokenSource::start(&config, metrics.clone())?
+        match TokenSource::start(&config, metrics.clone())? {
+            Some(source) => Some(source),
+            None => {
+                return Err(RuntimeError::Config(ConfigError::Missing {
+                    name: "QR_BEARER_TOKEN_FILE",
+                }));
+            }
+        }
     } else {
         None
     };

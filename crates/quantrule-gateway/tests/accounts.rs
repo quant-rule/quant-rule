@@ -10,7 +10,7 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use quantrule_api::{AuthMode, LoginRequest, ProfileId, Registration};
 use quantrule_gateway::auth::AuthState;
-use quantrule_gateway::auth::mailer::MemoryMailer;
+use quantrule_gateway::auth::mailer::{MailError, MailMessage, Mailer, MemoryMailer};
 use quantrule_gateway::auth::model::{LoginRecord, UserRecord};
 use quantrule_gateway::auth::store::{AuthStore, MemoryAuthStore};
 use quantrule_gateway::auth::token::TokenFactory;
@@ -53,6 +53,14 @@ impl TokenFactory for FixedTokens {
 impl FixedTokens {
     fn next(&self) -> u64 {
         self.counter.fetch_add(1, Ordering::SeqCst)
+    }
+}
+
+struct FailingMailer;
+
+impl Mailer for FailingMailer {
+    fn send(&self, _message: MailMessage) -> BoxFuture<Result<(), MailError>> {
+        Box::pin(async { Err(MailError("relay down".to_owned())) })
     }
 }
 
@@ -793,4 +801,105 @@ async fn the_sign_in_page_sends_no_referrer() {
         Some("no-referrer")
     );
     let _ = std::fs::remove_dir_all(&directory);
+}
+
+#[tokio::test]
+async fn token_mode_without_a_source_is_unauthorized() {
+    let state = Arc::new(AppState::with_services(
+        &Config::default(),
+        HealthRegistry::new(),
+        Services {
+            auth_mode: AuthMode::Token,
+            ..Services::default()
+        },
+    ));
+    let response = router(state)
+        .oneshot(
+            Request::get("/api/v1/profiles")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn closed_registration_does_not_email_an_unverified_active_user() {
+    let fixture = fixture_with(None, Registration::Closed, None, "http://localhost:8081").await;
+    fixture
+        .store
+        .create_user(UserRecord {
+            user_id: "u-unverified".to_owned(),
+            email: "unverified@quantrule.test".to_owned(),
+            status: "active".to_owned(),
+            created_at: "2026-12-04T00:00:00Z".to_owned(),
+            email_verified_at: None,
+        })
+        .await
+        .expect("user");
+    let response = post(
+        &fixture.state,
+        "/api/v1/auth/request",
+        serde_json::json!({"email": "unverified@quantrule.test"}),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::ACCEPTED);
+    assert!(fixture.mailer.last().is_none());
+}
+
+#[tokio::test]
+async fn a_failing_mailer_does_not_reveal_whether_an_address_is_known() {
+    let store = Arc::new(MemoryAuthStore::default());
+    store
+        .create_user(UserRecord {
+            user_id: "u-known".to_owned(),
+            email: "known@quantrule.test".to_owned(),
+            status: "active".to_owned(),
+            created_at: "2026-12-04T00:00:00Z".to_owned(),
+            email_verified_at: Some("2026-12-04T00:00:00Z".to_owned()),
+        })
+        .await
+        .expect("user");
+    let auth = AuthState {
+        store: store.clone(),
+        mailer: Some(Arc::new(FailingMailer)),
+        config: AuthConfig {
+            mode: AuthMode::Accounts,
+            registration: Registration::Closed,
+            public_url: Some("http://localhost:8081".to_owned()),
+            mail: MailConfig::Disabled,
+            login_ttl: Duration::from_secs(900),
+            session_ttl: Duration::from_secs(86_400),
+            login_cooldown: Duration::from_secs(60),
+            login_global_per_minute: 60,
+            legacy_owner_email: None,
+            agent_token_ttl_days: 90,
+            code_pepper: "test-pepper".to_owned(),
+        },
+        tokens: Arc::new(FixedTokens::default()),
+    };
+    let state = Arc::new(AppState::with_services(
+        &Config::default(),
+        HealthRegistry::new(),
+        Services {
+            auth: Some(Arc::new(auth)),
+            auth_mode: AuthMode::Accounts,
+            ..Services::default()
+        },
+    ));
+    let known = post(
+        &state,
+        "/api/v1/auth/request",
+        serde_json::json!({"email": "known@quantrule.test"}),
+    )
+    .await;
+    let unknown = post(
+        &state,
+        "/api/v1/auth/request",
+        serde_json::json!({"email": "unknown@quantrule.test"}),
+    )
+    .await;
+    assert_eq!(known.status(), StatusCode::ACCEPTED);
+    assert_eq!(unknown.status(), StatusCode::ACCEPTED);
 }
