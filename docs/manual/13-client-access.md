@@ -69,7 +69,8 @@ supported client is single-host, and a second-machine client is not offered
 ([ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md)).
 Run the CLI on the gateway host for the supported path.
 
-The CLI has no installer. In accounts mode it stores a mode-600 session and the
+The CLI has no installer. In accounts mode it stores a mode-600 session on Unix
+(Windows uses the user-profile ACL) and the
 default profile under `QUANTRULE_HOME`; in token mode the API URL and token come
 from the environment or flags. It never opens a local database and never runs a
 pipeline stage.

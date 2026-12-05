@@ -18,7 +18,9 @@ quantrule auth verify ABCD-EFGH
 quantrule auth whoami
 ```
 
-The CLI stores the session at `$QUANTRULE_HOME/session.json` with mode 600. The
+The CLI stores the session at `$QUANTRULE_HOME/session.json` with mode 600 on
+Unix; on Windows it inherits the user-profile ACL (a dedicated ACL is a
+follow-up). The
 browser stores only an HttpOnly cookie. `auth logout` revokes the session and
 removes the local file.
 

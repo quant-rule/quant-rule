@@ -153,8 +153,8 @@ the internal HTTP services stay on the private network. A user who can reach
 
 - Email possession is the only factor; a compromised mailbox is account takeover, and v1 has no second factor.
 - A browser session is an `HttpOnly`, `SameSite=Lax` cookie; it is `Secure` on
-  HTTPS. A CLI or agent token is stored at mode 600 or in the process
-  environment and is hashed at rest.
+  HTTPS. A CLI or agent token is stored at mode 600 on Unix (Windows uses the
+  user-profile ACL), or in the process environment, and is hashed at rest.
 - Link tokens and codes are single-use, time-limited, and rate-limited.
 - The gateway request log carries method, route, and status, not an email
   address; email addresses remain PII in the database and backups.

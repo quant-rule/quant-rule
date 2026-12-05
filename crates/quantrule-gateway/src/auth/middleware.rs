@@ -138,7 +138,13 @@ fn origin_matches(state: &AppState, headers: &HeaderMap) -> bool {
     else {
         return false;
     };
-    origin.trim_end_matches('/') == public_url.trim_end_matches('/')
+    let Ok(origin) = crate::config::normalize_public_url(origin) else {
+        return false;
+    };
+    let Ok(public_url) = crate::config::normalize_public_url(public_url) else {
+        return false;
+    };
+    origin == public_url
 }
 
 fn bearer_value(headers: &HeaderMap) -> Option<String> {

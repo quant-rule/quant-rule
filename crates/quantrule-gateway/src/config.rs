@@ -259,7 +259,7 @@ fn parse_mode(value: &str) -> Result<AuthMode, ConfigError> {
     }
 }
 
-fn normalize_public_url(value: &str) -> Result<String, ConfigError> {
+pub(crate) fn normalize_public_url(value: &str) -> Result<String, ConfigError> {
     let trimmed = value.trim().trim_end_matches('/');
     if !(trimmed.starts_with("http://") || trimmed.starts_with("https://")) {
         return Err(ConfigError::Invalid {
@@ -275,7 +275,50 @@ fn normalize_public_url(value: &str) -> Result<String, ConfigError> {
             reason: "must be an origin without a query or fragment",
         });
     }
-    Ok(trimmed.to_owned())
+    let uri: axum::http::Uri = trimmed.parse().map_err(|_| ConfigError::Invalid {
+        name: "QR_PUBLIC_URL",
+        value: value.to_owned(),
+        reason: "must be an http:// or https:// origin",
+    })?;
+    let scheme = uri.scheme_str().unwrap_or_default();
+    let Some(authority) = uri.authority() else {
+        return Err(ConfigError::Invalid {
+            name: "QR_PUBLIC_URL",
+            value: value.to_owned(),
+            reason: "must name a host",
+        });
+    };
+    if !matches!(uri.path(), "" | "/") || authority.as_str().contains('@') {
+        return Err(ConfigError::Invalid {
+            name: "QR_PUBLIC_URL",
+            value: value.to_owned(),
+            reason: "must be an origin without userinfo or a path",
+        });
+    }
+    let host = authority.host().to_ascii_lowercase();
+    if host.is_empty() {
+        return Err(ConfigError::Invalid {
+            name: "QR_PUBLIC_URL",
+            value: value.to_owned(),
+            reason: "must name a host",
+        });
+    }
+    let host = if host.starts_with('[') {
+        host
+    } else if host.contains(':') {
+        format!("[{host}]")
+    } else {
+        host
+    };
+    let port = authority.port_u16();
+    let default_port = matches!((scheme, port), ("http", Some(80)) | ("https", Some(443)));
+    let mut canonical = format!("{scheme}://{host}");
+    if let Some(port) = port
+        && !default_port
+    {
+        canonical.push_str(&format!(":{port}"));
+    }
+    Ok(canonical)
 }
 
 fn validate_accounts_origin(url: &str) -> Result<(), ConfigError> {
@@ -575,6 +618,18 @@ mod tests {
         assert!(normalize_public_url("http://localhost:8081/").is_ok());
         assert!(normalize_public_url("http://localhost:8081?x=1").is_err());
         assert!(normalize_public_url("ftp://localhost").is_err());
+    }
+
+    #[test]
+    fn a_public_origin_is_canonicalized() {
+        assert_eq!(
+            normalize_public_url("https://Example.COM:443/").expect("origin"),
+            "https://example.com"
+        );
+        assert_eq!(
+            normalize_public_url("http://[::1]:8080").expect("origin"),
+            "http://[::1]:8080"
+        );
     }
 
     #[test]

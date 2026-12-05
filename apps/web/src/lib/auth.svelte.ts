@@ -97,19 +97,21 @@ export async function verify(input: {
   }
 }
 
-/** Sign out and clear the local account view. */
-export async function logout(): Promise<void> {
+/** Sign out. Returns false when the server did not confirm the sign-out. */
+export async function logout(): Promise<boolean> {
   current = { ...current, loading: true, error: null };
   try {
     await callVoid("/auth/logout", { method: "POST" });
   } catch (error) {
-    // A lost session is already signed out; a transport failure is shown so the
-    // operator can retry, but the local view is still cleared.
+    // A lost session is already signed out. Any other failure leaves the
+    // server session live, so keep the local view and let the operator retry.
     if (!(error instanceof ApiError && error.status === 401)) {
-      current = { ...current, error: errorText(error) };
+      current = { ...current, loading: false, error: errorText(error) };
+      return false;
     }
   }
   current = { ...current, session: null, loading: false };
+  return true;
 }
 
 /** Clear the account state when a new deployment refuses the old session. */

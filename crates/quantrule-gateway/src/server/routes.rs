@@ -98,12 +98,33 @@ pub fn router(state: Arc<AppState>) -> Router {
     let router = Router::new()
         .merge(api)
         .fallback(static_client)
-        .with_state(Arc::clone(&state));
+        .with_state(Arc::clone(&state))
+        .layer(middleware::from_fn(security_headers));
     quantrule_runtime::observability::instrument(
         router,
         state.metrics.clone(),
         state.request_ids.clone(),
     )
+}
+
+/// Refuse framing and sniffing on every gateway response.
+///
+/// The supported local stack serves the browser directly, so the gateway
+/// cannot rely on an ingress to add these headers.
+async fn security_headers(request: Request, next: Next) -> Response {
+    let mut response = next.run(request).await;
+    response
+        .headers_mut()
+        .insert(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY"));
+    response.headers_mut().insert(
+        header::CONTENT_SECURITY_POLICY,
+        HeaderValue::from_static("frame-ancestors 'none'"),
+    );
+    response.headers_mut().insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        HeaderValue::from_static("nosniff"),
+    );
+    response
 }
 
 /// Mark every API response as non-cacheable.
