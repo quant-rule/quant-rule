@@ -1,6 +1,6 @@
 # Email Accounts and Mail Configuration
 
-- Status: Current for the next release
+- Status: Current in v1.9.3
 - Part of: [`docs/config/README.md`](../../README.md)
 - Decision: [`ADR-2026-12-04-01`](../../adr/2026-12-04/01-email-accounts-user-owned-profiles.md)
 - Claim type: Behaviour Claim

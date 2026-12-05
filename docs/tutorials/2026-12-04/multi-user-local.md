@@ -1,7 +1,7 @@
 # Tutorial — Multi-User Accounts on a Local Stack
 
 - Date: 2026-12-04 (UTC)
-- Status: Current for the next release
+- Status: Current in v1.9.3
 - Audience: operator, agent
 - Claim type: Behaviour Claim
 

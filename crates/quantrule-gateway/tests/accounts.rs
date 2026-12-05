@@ -16,8 +16,9 @@ use quantrule_gateway::auth::store::{AuthStore, MemoryAuthStore};
 use quantrule_gateway::auth::token::TokenFactory;
 use quantrule_gateway::auth::token::{hash_code, hash_secret};
 use quantrule_gateway::config::{AuthConfig, MailConfig};
-use quantrule_gateway::profile::{MemoryProfiles, ProfileRecord, ProfileStore};
+use quantrule_gateway::profile::{MemoryProfiles, ProfileError, ProfileRecord, ProfileStore};
 use quantrule_gateway::server::{AppState, Services, router};
+use quantrule_runtime::adapters::BoxFuture;
 use quantrule_runtime::{Config, HealthRegistry};
 use tower::ServiceExt;
 
@@ -58,8 +59,43 @@ impl FixedTokens {
 struct Fixture {
     state: Arc<AppState>,
     mailer: Arc<MemoryMailer>,
-    profiles: Arc<MemoryProfiles>,
+    profiles: Arc<dyn ProfileStore>,
     store: Arc<MemoryAuthStore>,
+}
+
+struct FailingProfiles;
+
+impl ProfileStore for FailingProfiles {
+    fn create(&self, _record: ProfileRecord) -> BoxFuture<Result<(), ProfileError>> {
+        Box::pin(async { Err(ProfileError::Store("profile store unavailable".to_owned())) })
+    }
+
+    fn get(
+        &self,
+        _profile_id: ProfileId,
+    ) -> BoxFuture<Result<Option<ProfileRecord>, ProfileError>> {
+        Box::pin(async { Err(ProfileError::Store("profile store unavailable".to_owned())) })
+    }
+
+    fn get_owned(
+        &self,
+        _profile_id: ProfileId,
+        _user_id: &str,
+    ) -> BoxFuture<Result<Option<ProfileRecord>, ProfileError>> {
+        Box::pin(async { Err(ProfileError::Store("profile store unavailable".to_owned())) })
+    }
+
+    fn list(&self) -> BoxFuture<Result<Vec<ProfileRecord>, ProfileError>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+
+    fn list_owned(&self, _user_id: &str) -> BoxFuture<Result<Vec<ProfileRecord>, ProfileError>> {
+        Box::pin(async { Ok(Vec::new()) })
+    }
+
+    fn claim_unowned(&self, _user_id: &str) -> BoxFuture<Result<Vec<ProfileRecord>, ProfileError>> {
+        Box::pin(async { Err(ProfileError::Store("profile store unavailable".to_owned())) })
+    }
 }
 
 async fn fixture(legacy_owner: Option<&str>) -> Fixture {
@@ -88,9 +124,27 @@ async fn fixture_with_limit(
     public_url: &str,
     login_global_per_minute: u32,
 ) -> Fixture {
+    fixture_with_store(
+        legacy_owner,
+        registration,
+        static_dir,
+        public_url,
+        login_global_per_minute,
+        Arc::new(MemoryProfiles::default()),
+    )
+    .await
+}
+
+async fn fixture_with_store(
+    legacy_owner: Option<&str>,
+    registration: Registration,
+    static_dir: Option<std::path::PathBuf>,
+    public_url: &str,
+    login_global_per_minute: u32,
+    profiles: Arc<dyn ProfileStore>,
+) -> Fixture {
     let store = Arc::new(MemoryAuthStore::default());
     let mailer = Arc::new(MemoryMailer::default());
-    let profiles = Arc::new(MemoryProfiles::default());
     let auth = AuthState {
         store: store.clone(),
         mailer: Some(mailer.clone()),
@@ -551,6 +605,22 @@ async fn a_global_limit_refuses_the_next_address() {
     )
     .await;
     assert_eq!(refused.status(), StatusCode::TOO_MANY_REQUESTS);
+}
+
+#[tokio::test]
+async fn a_profile_create_failure_fails_the_sign_in() {
+    let fixture = fixture_with_store(
+        None,
+        Registration::Open,
+        None,
+        "http://localhost:8081",
+        60,
+        Arc::new(FailingProfiles),
+    )
+    .await;
+    let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
+    let (status, body) = verify(&fixture.state, "alice@quantrule.test", &code).await;
+    assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{body}");
 }
 
 #[tokio::test]

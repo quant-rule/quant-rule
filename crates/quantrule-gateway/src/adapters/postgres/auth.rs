@@ -417,7 +417,7 @@ impl AuthStore for PgAuthStore {
             .fetch_optional(&pool)
             .await
             .map_err(store_error)?;
-            let Some(session) = row.map(session_record).transpose()? else {
+            let Some(mut session) = row.map(session_record).transpose()? else {
                 return Ok(None);
             };
             let user: Option<UserRow> = sqlx::query_as(
@@ -434,14 +434,20 @@ impl AuthStore for PgAuthStore {
             let Some(user) = user.map(user_record) else {
                 return Ok(None);
             };
-            if session.last_used_at.is_none() {
-                sqlx::query("UPDATE gateway.sessions SET last_used_at = $2::timestamptz WHERE session_id = $1")
-                    .bind(&session.session_id)
-                    .bind(&now)
-                    .execute(&pool)
-                    .await
-                    .map_err(store_error)?;
+            if session.last_used_at.as_deref() != Some(now.as_str()) {
+                // Refresh at most once per second; the stored value has second
+                // precision, so a request burst does not add writes.
+                sqlx::query(
+                    "UPDATE gateway.sessions SET last_used_at = $2::timestamptz
+                      WHERE session_id = $1",
+                )
+                .bind(&session.session_id)
+                .bind(&now)
+                .execute(&pool)
+                .await
+                .map_err(store_error)?;
             }
+            session.last_used_at = Some(now);
             Ok(Some(SessionGrant { user, session }))
         })
     }

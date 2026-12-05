@@ -18,6 +18,14 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+## [1.9.3] - 2026-12-05
+
+### Fixed
+
+- `auth token list` and the Account screen show the last session use, and authenticated use refreshes `last_used_at` at most once per second.
+- A personal-profile creation failure now fails the sign-in instead of silently returning no profiles. Personal profile ids use the full user id, so users whose ids share a prefix can no longer collide on one profile.
+- The accounts execution plan, board records, and AI log are reconciled with the v1.9.2 release and the follow-up decisions.
+
 ## [1.9.2] - 2026-12-05
 
 ### Fixed

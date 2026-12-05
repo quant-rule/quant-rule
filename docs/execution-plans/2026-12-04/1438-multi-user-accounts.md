@@ -1,11 +1,12 @@
 # Execution Plan — Multi-User Email Accounts, Private Profiles, Agent Tokens, and Result Emails
 
 - Date: 2026-12-04 (UTC)
-- Status: In Review
+- Status: Verified (2026-12-05)
 - Owner: Human
 - Claim type: `Behaviour Claim`
 - Workflow: Requirements & Design → Execution Plan → Security Review → Release
 - Issues: #1438 (parent), #1439..#1451
+- Release: v1.9.2 (2026-12-05)
 - AI log: `docs/ai-transparency-log/2026-12-04/1438-multi-user-accounts.md`
 - Decisions: `docs/adr/2026-12-04/01-email-accounts-user-owned-profiles.md`, `docs/adr/2026-12-04/02-notification-delivery.md`
 
@@ -45,7 +46,7 @@ email change in v1, per-profile agent tokens, stage and simulation emails.
 
 | Slice | Paths | State |
 |---|---|---|
-| ADRs and docs | `docs/adr/2026-12-04/`, `docs/architecture/`, `docs/config/2026-12-04/accounts.md`, `docs/manual/`, `README.md`, `AGENTS.md`, `CHANGELOG.md` | In progress |
+| ADRs and docs | `docs/adr/2026-12-04/`, `docs/architecture/`, `docs/config/2026-12-04/accounts.md`, `docs/manual/`, `README.md`, `AGENTS.md`, `CHANGELOG.md` | Implemented |
 | Gateway schema | `crates/quantrule-gateway/migrations/0008_accounts.sql`, `src/auth/`, `src/adapters/postgres/auth.rs` | Implemented |
 | Gateway auth/mail | `src/config.rs`, `src/auth/{routes,mailer,middleware}.rs`, `src/server/` | Implemented |
 | Ownership and legacy | `src/profile/`, `src/server/http.rs`, auth verify claim | Implemented |
@@ -54,7 +55,7 @@ email change in v1, per-profile agent tokens, stage and simulation emails.
 | Contract | `contracts/client-surface.json`, generated tables | Generated |
 | Notifications | `crates/quantrule-runtime/src/queue.rs`, evidence terminal publish, `crates/quantrule-gateway/src/notify.rs` | Implemented |
 | Dev harness | `compose.accounts.yaml`, `tools/accounts/`, `Makefile` | Implemented |
-| Verification | workspace tests, accounts smoke, browser e2e | Pending |
+| Verification | workspace tests, accounts smoke, browser e2e | Passed |
 
 ## 5. Acceptance criteria
 
@@ -71,7 +72,7 @@ email change in v1, per-profile agent tokens, stage and simulation emails.
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V-01 | Accounts | Parent and sub-issues exist | `gh issue list --search "multi-user"` | #1438..#1451 | #1438..#1451 created | Pass | Human | 2026-12-04 | — |
+| V-01 | Accounts | Parent and sub-issues exist and are linked | `gh issue list --search "multi-user"` | #1438..#1451 linked | #1438..#1451 created; linked in #1462 | Pass | Human | 2026-12-05 | — |
 | V-02 | Accounts | ADR-03 superseded and ADR-11 amended | ADR files | Status links | Updated | Pass | Human | 2026-12-04 | — |
 | V-03 | Accounts | Security/API/client/config docs updated | review | No stale single-principal claim | No stale claim | Pass | Human | 2026-12-04 | — |
 | V-04 | Accounts | Contract generated with auth commands | `qr-governance contract check` | 92 commands, 118 views, 46 errors | 92/118/46 | Pass | Human | 2026-12-04 | — |
@@ -80,7 +81,7 @@ email change in v1, per-profile agent tokens, stage and simulation emails.
 | V-07 | Accounts | Link/code single use and rate limit | same test | Second use 401; second request 429 | Pass | Pass | Human | 2026-12-04 | — |
 | V-08 | Accounts | Cookie and bearer sessions | gateway auth tests | Cookie/token accepted; no token print | cookie + CLI observed | Pass | Human | 2026-12-04 | — |
 | V-09 | Accounts | Cross-user profile refused | accounts test + smoke | 404 on other profile | Pass | Pass | Human | 2026-12-04 | — |
-| V-10 | Accounts | Cross-user routes matrix | gateway route matrix | Every proxied route refuses | 35 path families refused | Pass | Human | 2026-12-04 | expanded in #1455 |
+| V-10 | Accounts | Cross-user routes matrix | gateway route matrix | Every proxied route refuses | 37 path families refused | Pass | Human | 2026-12-05 | expanded in #1455 and #1462 |
 | V-11 | Accounts | Legacy claim | accounts test | Legacy sees default; others do not | Pass | Pass | Human | 2026-12-04 | — |
 | V-12 | Accounts | Open mode regression | gateway tests | `make up` unchanged | Pass | Pass | Human | 2026-12-04 | — |
 | V-13 | Accounts | Token mode regression | auth_rotation tests | Shared bearer unchanged | Pass | Pass | Human | 2026-12-04 | — |
@@ -96,8 +97,9 @@ email change in v1, per-profile agent tokens, stage and simulation emails.
 | V-23 | Accounts | Format/lint/tests | `cargo fmt --check`, `cargo clippy --all-targets`, `cargo test` | Clean/pass | all pass | Pass | Human | 2026-12-04 | — |
 | V-24 | Accounts | Full gate | `tools/gate.sh` | Pass | gate passed | Pass | Human | 2026-12-04 | — |
 | V-25 | Accounts | Composed tier | `tools/test_tiers.sh composed` | Pass | queue isolation, 15 Postgres targets, v4/v5 parity | Pass | Human | 2026-12-04 | #1454 |
-| V-26 | Accounts | Security review | independent security record | No Critical | D1–D5 fixed; D6 residual | Pass | Human | 2026-12-04 | residual acceptance pending |
-| V-27 | Accounts | Changelog and release note | review | Present | changelog and v1.9.0 note prepared; tag pending | Pending | Human | 2026-12-04 | release is human-gated |
+| V-26 | Accounts | Security review | independent security record | No Critical | D1–D5 fixed; D6 fixed by the pepper; residual acceptance recorded on #1450 | Pass | Human | 2026-12-05 | #1450 |
+| V-27 | Accounts | Changelog and release note | review | Present | v1.9.2 released 2026-12-05; image `sha256:0ab6adf5…`; SBOM/CVE assets | Pass | Human | 2026-12-05 | v1.9.0 and v1.9.1 superseded |
+
 
 ## Risks
 
@@ -108,6 +110,13 @@ email change in v1, per-profile agent tokens, stage and simulation emails.
 - Legacy claim needs an explicit owner. Without it, `default` stays inaccessible.
 - Result email is a convenience copy; the run record remains canonical.
 
+## Follow-ups
+
+- Email change with confirmation to both addresses, and account deletion.
+- `__Host-` cookie prefix and per-IP sign-in limits.
+- The email-change and deletion decisions remain outside v1; they are recorded
+  as follow-up work rather than silently added to the accounts scope.
+
 ## Stop conditions
 
 Stop on a cross-user read, a raw token in logs/output, a wrong legacy claim, an
@@ -117,4 +126,5 @@ Critical security finding.
 ## Human gates
 
 Plan approval, `lettre` approval, issue/commit/push/PR/merge/tag authorization,
-residual-risk acceptance, and final release acceptance remain human decisions.
+residual-risk acceptance, and final release acceptance were recorded for v1.9.2.
+The human remains the final authority for follow-up work.

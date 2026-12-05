@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.client-contract/v2",
-  "contract_version": "1.9.2",
+  "contract_version": "1.9.3",
   "commands": [
     {
       "id": "overview",
@@ -6203,7 +6203,7 @@
       "name": "auth token list",
       "usage": "auth token list",
       "summary": "List named agent tokens without their secrets.",
-      "output": "one line per token: session id, label, expiry, status",
+      "output": "one line per token: session id, label, expiry, last used, status",
       "notes": [
         "Only api-kind sessions are listed; browser and CLI sessions are on account show."
       ],
