@@ -23,7 +23,8 @@ pub mod storage;
 
 pub use artifact::{
     ArtifactRegistration, ArtifactRegistrationRequest, StageArtifactReferenceCount,
-    StageArtifactReferenceKind, StageArtifactReferenceRequest,
+    StageArtifactReferenceKind, StageArtifactReferenceRequest, data_artifact_key,
+    is_legacy_artifact_key, legacy_artifact_key,
 };
 pub use manifest::{
     ManifestArtifact, ManifestError, RunManifest, SCHEMA as RUN_MANIFEST_SCHEMA, canonical_digest,

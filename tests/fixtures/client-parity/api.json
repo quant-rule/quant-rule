@@ -1001,7 +1001,7 @@
         "bytes": 52,
         "created_at": "2026-11-22T00:04:00Z"
       },
-      "object_key": "artifacts/fe70ed6c23be2efa8f23b79a9be789e1908bd705b9db9a07aeda66511126baa9",
+      "object_key": "data/artifacts/fe70ed6c23be2efa8f23b79a9be789e1908bd705b9db9a07aeda66511126baa9",
       "sha256": "sha256:fe70ed6c23be2efa8f23b79a9be789e1908bd705b9db9a07aeda66511126baa9"
     },
     "signals": [
@@ -1012,7 +1012,7 @@
           "bytes": 52,
           "created_at": "2026-11-22T00:04:00Z"
         },
-        "object_key": "artifacts/fe70ed6c23be2efa8f23b79a9be789e1908bd705b9db9a07aeda66511126baa9",
+        "object_key": "data/artifacts/fe70ed6c23be2efa8f23b79a9be789e1908bd705b9db9a07aeda66511126baa9",
         "sha256": "sha256:fe70ed6c23be2efa8f23b79a9be789e1908bd705b9db9a07aeda66511126baa9"
       }
     ],
@@ -1025,7 +1025,7 @@
           "bytes": 52,
           "created_at": "2026-11-22T00:04:00Z"
         },
-        "object_key": "artifacts/fe70ed6c23be2efa8f23b79a9be789e1908bd705b9db9a07aeda66511126baa9",
+        "object_key": "data/artifacts/fe70ed6c23be2efa8f23b79a9be789e1908bd705b9db9a07aeda66511126baa9",
         "sha256": "sha256:fe70ed6c23be2efa8f23b79a9be789e1908bd705b9db9a07aeda66511126baa9"
       },
       "created": true

@@ -218,7 +218,7 @@ the id against the frozen manifest before it writes the artifact.
    every listed object and assembles the bundle in memory.
 3. Runs the pure computation, re-checks the pack, model id, timeframe, data
    version and content id, and writes the canonical bytes directly under
-   `artifacts/<sha256 hex>`.
+   `data/artifacts/<sha256 hex>`.
 4. Calls `POST /internal/v1/artifacts/signal/{id}` with `{"bytes": N}`. The data
    service re-reads the object, checks its hash and size, and inserts the
    `catalog.artifacts` row idempotently. A duplicate returns the stored row with

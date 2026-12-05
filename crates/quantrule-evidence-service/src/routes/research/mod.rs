@@ -179,10 +179,7 @@ pub(super) async fn artifact_json(
     let Some(objects) = state.objects.as_ref() else {
         return Err("no object store is configured".to_owned());
     };
-    let bytes = objects
-        .get(&quantrule_service_api::RunManifest::blob_key(
-            &artifact.sha256,
-        ))
+    let bytes = crate::evidence::artifacts::read_blob(objects, &artifact.sha256, &artifact.name)
         .await
         .map_err(|error| error.to_string())?;
     if bytes.len() as u64 != artifact.bytes || Digest::sha256(&bytes) != artifact.sha256 {

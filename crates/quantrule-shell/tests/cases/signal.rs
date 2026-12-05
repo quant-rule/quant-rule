@@ -87,7 +87,7 @@ fn signal_show_prints_one_record_and_json_prints_the_wire_type() {
         text.contains(&format!("signal_id: {}\n", signal_id())),
         "{text}"
     );
-    assert!(text.contains("object_key: artifacts/"), "{text}");
+    assert!(text.contains("object_key: data/artifacts/"), "{text}");
 }
 
 #[test]

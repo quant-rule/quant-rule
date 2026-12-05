@@ -285,7 +285,7 @@ fn signal_keys(objects: &MemoryObjects) -> Vec<String> {
     objects
         .keys()
         .into_iter()
-        .filter(|key| key.starts_with("artifacts/"))
+        .filter(|key| key.starts_with("data/artifacts/"))
         .collect()
 }
 
@@ -309,7 +309,7 @@ async fn one_request_publishes_one_object_and_one_row() {
     assert_eq!(
         signal_keys(&fixture.objects),
         vec![format!(
-            "artifacts/{}",
+            "data/artifacts/{}",
             response.artifact.summary.artifact_id.as_hex()
         )]
     );
@@ -544,7 +544,7 @@ async fn a_200_bar_bundle_makes_one_pack_and_one_model_call() {
     let stored = fixture
         .objects
         .read(&format!(
-            "artifacts/{}",
+            "data/artifacts/{}",
             response.artifact.summary.artifact_id.as_hex()
         ))
         .expect("signal object");

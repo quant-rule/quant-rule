@@ -46,7 +46,7 @@ async fn an_artifact_is_registered_and_read_by_content_identity() {
     assert_eq!(record.summary.kind, ArtifactKind::Signal);
     assert_eq!(record.summary.artifact_id, Digest::sha256(bytes));
     assert_eq!(record.summary.bytes, bytes.len() as u64);
-    assert!(record.object_key.starts_with("artifacts/"));
+    assert!(record.object_key.starts_with("data/artifacts/"));
     let id = record.summary.artifact_id.to_string();
 
     let response = router(std::sync::Arc::clone(&state))
@@ -118,7 +118,7 @@ async fn an_already_stored_artifact_is_registered_from_metadata_only() {
     let (state, objects, _packs, artifacts) = state_with_research_artifacts().await;
     let bytes = b"{\"schema\":\"quantrule.signal-artifact/v1\",\"rows\":[]}\n";
     let id = Digest::sha256(bytes);
-    let key = format!("artifacts/{}", id.as_hex());
+    let key = format!("data/artifacts/{}", id.as_hex());
     objects.store(&key, bytes.to_vec()).await.expect("object");
 
     let response = router(std::sync::Arc::clone(&state))
@@ -168,7 +168,7 @@ async fn metadata_registration_fails_closed_on_a_missing_or_mismatched_object() 
         ErrorCode::ArtifactNotFound
     );
 
-    let key = format!("artifacts/{}", id.as_hex());
+    let key = format!("data/artifacts/{}", id.as_hex());
     objects
         .store(&key, b"different-bytes".to_vec())
         .await
@@ -211,7 +211,7 @@ async fn a_metadata_registered_artifact_stays_referenced() {
     let (state, objects, _packs, artifacts) = state_with_research_artifacts().await;
     let bytes = b"referenced-signal";
     let id = Digest::sha256(bytes);
-    let key = format!("artifacts/{}", id.as_hex());
+    let key = format!("data/artifacts/{}", id.as_hex());
     objects.store(&key, bytes.to_vec()).await.expect("object");
     let response = router(std::sync::Arc::clone(&state))
         .oneshot(metadata_request(&id, bytes.len() as u64))
@@ -268,7 +268,7 @@ async fn the_retention_sweep_collects_an_expired_artifact() {
     let stale = NewArtifact {
         artifact_id: Digest::sha256(b"stale"),
         kind: ArtifactKind::Signal,
-        object_key: format!("artifacts/{}", Digest::sha256(b"stale").as_hex()),
+        object_key: format!("data/artifacts/{}", Digest::sha256(b"stale").as_hex()),
         bytes: 64,
         created_at: "2026-01-01T00:00:00Z".to_owned(),
     };
@@ -300,14 +300,14 @@ async fn a_referenced_artifact_is_retained_and_an_unreferenced_one_is_collected(
     let retained = NewArtifact {
         artifact_id: Digest::sha256(b"retained"),
         kind: ArtifactKind::Signal,
-        object_key: format!("artifacts/{}", Digest::sha256(b"retained").as_hex()),
+        object_key: format!("data/artifacts/{}", Digest::sha256(b"retained").as_hex()),
         bytes: 128,
         created_at: "2026-01-01T00:00:00Z".to_owned(),
     };
     let collected = NewArtifact {
         artifact_id: Digest::sha256(b"collected"),
         kind: ArtifactKind::Signal,
-        object_key: format!("artifacts/{}", Digest::sha256(b"collected").as_hex()),
+        object_key: format!("data/artifacts/{}", Digest::sha256(b"collected").as_hex()),
         bytes: 256,
         created_at: "2026-01-01T00:00:00Z".to_owned(),
     };

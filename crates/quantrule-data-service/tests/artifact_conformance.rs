@@ -22,7 +22,7 @@ fn artifact(seed: &[u8], created_at: &str) -> NewArtifact {
     NewArtifact {
         artifact_id: artifact_id.clone(),
         kind: ArtifactKind::Signal,
-        object_key: format!("artifacts/{}", artifact_id.as_hex()),
+        object_key: format!("data/artifacts/{}", artifact_id.as_hex()),
         bytes: 128,
         created_at: created_at.to_owned(),
     }

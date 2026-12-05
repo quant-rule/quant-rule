@@ -77,7 +77,7 @@ mod tests {
                 bytes: 128,
                 created_at: "2026-11-22T00:00:00Z".to_owned(),
             },
-            object_key: format!("artifacts/{}", id.as_hex()),
+            object_key: format!("data/artifacts/{}", id.as_hex()),
             sha256: id,
         }
     }

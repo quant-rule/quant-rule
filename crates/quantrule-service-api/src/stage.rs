@@ -549,9 +549,9 @@ impl StageManifest {
 
     /// The object key of one content-addressed stage blob.
     ///
-    /// The blob namespace is disjoint from a run's `artifacts/{sha256}` key, so
-    /// stage retention can delete a stage blob without ever reaching a run
-    /// artifact. Identical stage bytes share one blob.
+    /// The blob namespace is disjoint from a run's `evidence/artifacts/{sha256}`
+    /// key, so stage retention can delete a stage blob without ever reaching a
+    /// run artifact. Identical stage bytes share one blob.
     #[must_use]
     pub fn blob_key(sha256: &Digest) -> String {
         format!("stages/blobs/{}", sha256.as_hex())
@@ -792,7 +792,8 @@ mod tests {
             ]
         );
         assert!(StageManifest::blob_key(&digest(b"bytes")).starts_with("stages/blobs/"));
-        assert!(!StageManifest::blob_key(&digest(b"bytes")).starts_with("artifacts/"));
+        assert!(!StageManifest::blob_key(&digest(b"bytes")).starts_with("evidence/artifacts/"));
+        assert!(!StageManifest::blob_key(&digest(b"bytes")).starts_with("data/artifacts/"));
     }
 
     #[test]

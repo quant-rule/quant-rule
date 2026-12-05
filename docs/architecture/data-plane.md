@@ -36,7 +36,9 @@ Every intermediate and final object is stored under the SHA-256 of its bytes.
 | Candle series | `datasets/{data_version-hex}` |
 | Timeframe ladder cache | `ladder/v1/{data_version-hex}/full/{timeframe}/{manifest.json,ladder.csv}` |
 | Model output | `model/{data_version}/{config_hash}/{model_version}/{ladder}.json` |
-| Artifact blobs | `artifacts/{sha256}` |
+| Run artifact blobs | `evidence/artifacts/{sha256}` |
+| Signal artifact blobs | `data/artifacts/{sha256}` |
+| Legacy artifact blobs | `artifacts/{sha256}` (read-only history; never deleted) |
 | Run manifest | `runs/{run_id}/manifest.json` |
 
 A repeated computation produces the same key. This is what makes retries safe:

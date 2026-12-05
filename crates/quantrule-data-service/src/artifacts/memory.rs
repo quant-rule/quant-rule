@@ -12,6 +12,7 @@ use quantrule_api::{
     ProfileId,
 };
 use quantrule_runtime::adapters::BoxFuture;
+use quantrule_service_api::is_legacy_artifact_key;
 
 use super::store::{ArtifactCatalog, ArtifactError, ArtifactRegisterOutcome, NewArtifact};
 
@@ -270,10 +271,11 @@ impl ArtifactCatalog for MemoryArtifacts {
             for key in eligible {
                 let record = state.rows.remove(&key).ok_or(ArtifactError::NotFound)?;
                 state.references.remove(&key);
-                let object_shared = state
-                    .rows
-                    .values()
-                    .any(|other| other.object_key == record.object_key);
+                let object_shared = is_legacy_artifact_key(&record.object_key)
+                    || state
+                        .rows
+                        .values()
+                        .any(|other| other.object_key == record.object_key);
                 state.events.push(RetentionEvent {
                     profile_id: key.0.clone(),
                     artifact_id: record.summary.artifact_id.clone(),
@@ -296,6 +298,7 @@ impl ArtifactCatalog for MemoryArtifacts {
 mod tests {
     use super::*;
     use quantrule_api::DatasetReferenceKind;
+    use quantrule_service_api::{data_artifact_key, legacy_artifact_key};
 
     fn profile(name: &str) -> ProfileId {
         ProfileId::parse(name).expect("profile")
@@ -306,7 +309,7 @@ mod tests {
         NewArtifact {
             artifact_id: id.clone(),
             kind: ArtifactKind::Signal,
-            object_key: format!("artifacts/{}", id.as_hex()),
+            object_key: data_artifact_key(&id),
             bytes: 128,
             created_at: created_at.to_owned(),
         }
@@ -371,6 +374,39 @@ mod tests {
                 .await
                 .expect("get")
                 .is_some()
+        );
+    }
+
+    #[tokio::test]
+    async fn a_legacy_shared_artifact_is_never_marked_deletable() {
+        let catalog = MemoryArtifacts::default();
+        let id = Digest::sha256(b"legacy-shared");
+        catalog
+            .register(
+                profile("default"),
+                NewArtifact {
+                    artifact_id: id.clone(),
+                    kind: ArtifactKind::Signal,
+                    object_key: legacy_artifact_key(&id),
+                    bytes: 128,
+                    created_at: "2026-11-01T00:00:00Z".to_owned(),
+                },
+            )
+            .await
+            .expect("register");
+        let collected = catalog
+            .collect(
+                profile("default"),
+                ArtifactKind::Signal,
+                "2026-11-22T00:00:00Z".to_owned(),
+                "2026-11-22T00:00:00Z".to_owned(),
+            )
+            .await
+            .expect("collect");
+        assert_eq!(collected.len(), 1);
+        assert!(
+            collected[0].object_shared,
+            "a legacy shared key must never be deleted"
         );
     }
 

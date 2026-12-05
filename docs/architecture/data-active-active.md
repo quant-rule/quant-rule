@@ -25,7 +25,7 @@ writer.
 | `crates/quantrule-data-service/src/artifacts/` | artifact registration, references, retention |
 | `crates/quantrule-data-service/migrations/` | the forward-only `catalog` ledger |
 | `qr_catalog` | `catalog` schema only |
-| object store | `datasets/`, `ladder/`, `packs/`, `artifacts/` |
+| object store | `datasets/`, `ladder/`, `packs/`, `data/artifacts/`; the legacy `artifacts/` is read-only history |
 
 The gateway, model, strategy, backtest, evidence, and simulation services never
 write these objects or tables.
