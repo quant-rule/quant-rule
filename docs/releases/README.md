@@ -96,11 +96,8 @@ names keep their original build versions. The `v1.0.0` desktop release was built
 as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was
 reassigned to the 2026-11-16 release, and its digest is the stable reference.
 
-The current release tag is `v1.9.1` (2026-12-05), the accounts release recovery
-([note](2026-12-05/v1.9.1.md)); `v1.9.0` is superseded with no image or GitHub
-release. The previous shipped release is `v1.8.0` (2026-12-02), full audit
-closure ([note](2026-12-02/v1.8.0.md)); before that, `v1.6.3` (2026-11-29), the
-programme closure ([note](2026-11-29/v1.6.3.md)). `v1.6.2`
+The current release is `v1.9.2` (2026-12-05), the accounts release recovery ([note](2026-12-05/v1.9.2.md)); `v1.9.0` and `v1.9.1` are superseded. The previous shipped release is `v1.8.0` (2026-12-02), full audit closure ([note](2026-12-02/v1.8.0.md)); before that, `v1.6.3` (2026-11-29), the programme closure ([note](2026-11-29/v1.6.3.md)).
+`v1.6.2`
 (2026-11-29), the signal replay and portfolio policy patch; its note is
 [`v1.6.2`](2026-11-29/v1.6.2.md). The release before that is `v1.6.1`
 (2026-11-28), the remediation and evidence closure; its note is
@@ -150,7 +147,8 @@ above; the checker fails when the two drift.
   "v1.7.0": "2026-12-01/v1.7.0.md",
   "v1.8.0": "2026-12-02/v1.8.0.md",
   "v1.9.0": "2026-12-04/v1.9.0.md",
-  "v1.9.1": "2026-12-05/v1.9.1.md"
+  "v1.9.1": "2026-12-05/v1.9.1.md",
+  "v1.9.2": "2026-12-05/v1.9.2.md"
 }
 ```
 <!-- current-tags:end -->
@@ -186,7 +184,7 @@ keeps its historical heading and states the prepared version in a tag note.
   backfilled.
 - A correction to a released section is a new release or a dated addendum in the
   next release.
-- The current release section is `1.9.1`; `1.9.0` is the superseded accounts tag and `1.7.0` is strict client parity,
+- The current release section is `1.9.2`; `1.9.0` and `1.9.1` are superseded accounts tags and `1.7.0` is strict client parity,
   `1.6.3` is the programme closure, `1.6.2` is the signal replay and portfolio
   policy patch, `1.6.1` is the remediation and evidence closure, `1.6.0` is the
   RA + HA edge research platform, `1.5.2` is the Windows fixture recovery, and
@@ -308,7 +306,7 @@ A published tag is never moved, deleted, or recreated, so a failed tag run is
 recovered from the existing tag:
 
 ```bash
-gh workflow run release.yml --ref main -f release_tag=v1.9.1
+gh workflow run release.yml --ref main -f release_tag=v1.9.2
 ```
 
 Every job checks out that tag, the gate repeats the tag check, and the image job

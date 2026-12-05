@@ -5,7 +5,7 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v1.9.1** (2026-12-05), the accounts
+> **Status.** The current release tag is **v1.9.2** (2026-12-05), the accounts
 > release recovery; it carries the v1.9.0 multi-user email accounts and private
 > profiles with the 92-command client surface. The v1.9.0 tag is superseded and
 > has no image or GitHub release. The final boundary is research-only:
@@ -23,7 +23,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > is the RA + HA edge research platform; **v1.5.2** is the release before that;
 > **v1.5.0** and **v1.5.1** are withdrawn because their Windows CLI gate failed.
 > Current note:
-> [`docs/releases/2026-12-05/v1.9.1.md`](docs/releases/2026-12-05/v1.9.1.md);
+> [`docs/releases/2026-12-05/v1.9.2.md`](docs/releases/2026-12-05/v1.9.2.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
 > architecture is specified in
@@ -56,7 +56,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v1.9.1 ready → http://localhost:8080
+QuantRule v1.9.2 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,
