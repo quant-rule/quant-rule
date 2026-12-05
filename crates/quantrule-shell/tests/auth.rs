@@ -39,6 +39,39 @@ fn a_token_list_shows_the_last_use() {
 }
 
 #[test]
+fn a_logout_revokes_the_stored_session_not_an_environment_token() {
+    let fixture = Fixture::start();
+    fixture.run(&["auth", "login", "alice@quantrule.test"]);
+    let verify = fixture.run(&["auth", "verify", "ABCD-EFGH"]);
+    assert!(
+        verify.status.success(),
+        "{}",
+        String::from_utf8_lossy(&verify.stderr)
+    );
+    let logout = fixture.run_with_env(
+        &["auth", "logout"],
+        "QUANTRULE_TOKEN",
+        "qr_env_token_0123456789abcdef",
+    );
+    assert!(
+        logout.status.success(),
+        "{}",
+        String::from_utf8_lossy(&logout.stderr)
+    );
+    let request = fixture
+        .requests()
+        .into_iter()
+        .rev()
+        .find(|request| request.method == "POST" && request.path == "/auth/logout")
+        .expect("the logout request");
+    assert_eq!(
+        request.header("authorization"),
+        Some("Bearer qrs_fixture_session_0123456789abcdef")
+    );
+    assert!(!fixture.home().join("session.json").exists());
+}
+
+#[test]
 fn a_cli_session_is_stored_privately_and_cleared_on_logout() {
     let fixture = Fixture::start();
 

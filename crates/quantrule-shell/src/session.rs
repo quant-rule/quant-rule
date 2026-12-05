@@ -103,6 +103,20 @@ impl Session {
         Ok(ProfileId::default())
     }
 
+    /// The stored CLI session token, when one is present and valid.
+    #[must_use]
+    pub(crate) fn stored_token(&self) -> Option<BearerToken> {
+        self.stored
+            .as_ref()
+            .and_then(|session| BearerToken::parse(&session.token).ok())
+    }
+
+    /// The gateway base this session uses.
+    #[must_use]
+    pub(crate) fn base_url(&self) -> &str {
+        &self.base_url
+    }
+
     /// Build the client for this session.
     ///
     /// # Errors

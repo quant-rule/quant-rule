@@ -17,7 +17,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use quantrule_api::{PROFILE_HEADER, ProfileId};
-use ureq::tls::{Certificate, RootCerts, TlsConfig};
+use ureq::tls::{Certificate, PemItem, RootCerts, TlsConfig, parse_pem};
 
 use crate::error::RunError;
 use crate::retry;
@@ -65,10 +65,10 @@ impl Client {
             .timeout_global(Some(REQUEST_TIMEOUT));
         if let Some(path) = std::env::var_os(CA_CERT_ENV) {
             let path = PathBuf::from(path);
-            let certificate = load_ca(&path)?;
+            let certificates = load_ca(&path)?;
             config = config.tls_config(
                 TlsConfig::builder()
-                    .root_certs(RootCerts::from(vec![certificate]))
+                    .root_certs(RootCerts::from(certificates))
                     .build(),
             );
         }
@@ -228,18 +228,34 @@ impl Client {
     }
 }
 
-/// Read one PEM CA bundle for a private deployment.
+/// Read every certificate in a PEM CA bundle for a private deployment.
 ///
 /// The default `ureq` roots are a fixed webpki set, so a private CA is not
-/// trusted without this override. When the variable is unset the agent keeps
-/// the default roots; when it is set only the named CA is trusted, exactly as
-/// `qr-deploy check` trusts `endpoints.database.tls_ca`.
-fn load_ca(path: &Path) -> Result<Certificate<'static>, RunError> {
+/// trusted without this override. The bundle may carry a root and an
+/// intermediate, or a rotation overlap; every certificate is trusted, exactly
+/// as `curl --cacert` and `qr-deploy check` treat the same file.
+fn load_ca(path: &Path) -> Result<Vec<Certificate<'static>>, RunError> {
     let pem = std::fs::read(path).map_err(|error| RunError::file(path.display(), error))?;
-    Certificate::from_pem(&pem).map_err(|error| RunError::File {
-        path: path.display().to_string(),
-        message: format!("is not a PEM CA certificate: {error}"),
-    })
+    let mut certificates = Vec::new();
+    for item in parse_pem(&pem) {
+        match item {
+            Ok(PemItem::Certificate(certificate)) => certificates.push(certificate),
+            Ok(_) => {}
+            Err(error) => {
+                return Err(RunError::File {
+                    path: path.display().to_string(),
+                    message: format!("is not a PEM CA bundle: {error}"),
+                });
+            }
+        }
+    }
+    if certificates.is_empty() {
+        return Err(RunError::File {
+            path: path.display().to_string(),
+            message: "contains no PEM CA certificate".to_owned(),
+        });
+    }
+    Ok(certificates)
 }
 
 /// Read one exchange into status and bytes.
@@ -344,6 +360,14 @@ mod tests {
             error
         );
         let _ = std::fs::remove_file(path);
+    }
+
+    #[test]
+    fn a_pem_bundle_loads_every_certificate() {
+        let path =
+            std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/two-ca.pem");
+        let certificates = load_ca(&path).expect("the two-certificate bundle");
+        assert_eq!(certificates.len(), 2);
     }
 
     #[test]

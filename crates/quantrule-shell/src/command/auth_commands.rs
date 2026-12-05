@@ -140,11 +140,26 @@ pub(super) fn auth_logout(
     globals: &GlobalOptions,
     stdout: &mut impl Write,
 ) -> Result<(), RunError> {
-    let response = client.post_empty("/auth/logout");
+    // The stored session is the thing this command signs out. An explicit or
+    // environment token may have selected another principal for the current
+    // invocation; revoking that token instead would leave the stored session
+    // live and delete the local file.
+    let response = if let Some(token) = session.stored_token() {
+        Client::new(
+            session.base_url().to_owned(),
+            session.profile()?,
+            Some(token),
+        )?
+        .post_empty("/auth/logout")
+    } else {
+        client.post_empty("/auth/logout")
+    };
     match response {
         Ok(_) => {}
         Err(RunError::Api { code, .. })
-            if code == "auth.required" || code == "auth.unauthorized" => {}
+            if code == "auth.required"
+                || code == "auth.unauthorized"
+                || code == "auth.mode_disabled" => {}
         Err(error) => return Err(error),
     }
     session.clear_session()?;
