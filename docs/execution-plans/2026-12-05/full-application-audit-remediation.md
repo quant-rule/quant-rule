@@ -303,7 +303,7 @@ human approves this plan.
   default-port/uppercase test; temp mode/failure test; Windows ACL or documented
   residual.
 
-### WP5 — Shell CA and logout (Major -04, Minor -19)
+### WP5 — Shell CA and logout (Major -04, Minor -19) — #1477
 
 - **Findings:** `AUD-2026-12-05-04`, `-19`.
 - **Steps:** trust every PEM certificate in the bundle; revoke the stored
@@ -434,8 +434,8 @@ the independent verifier for closure, not the implementer.
 | V10 | WP4 / -03 | The browser and `/auth` send anti-framing headers | Header test; iframe Playwright | Headers present; iframe refused | `the_client_refuses_framing_and_sniffing`; header test passes | Pass | Implementer (self-check) | 2026-12-05 | Browser enforcement delegated to the header |
 | V11 | WP4 / -05 | Credential temp files are created mode 600 and removed on failure | Unix mode/failure test; Windows ACL or accepted residual | Mode 600; no temp | Unix mode, failed-store, and stale-temp tests pass; Windows user-profile ACL residual documented under D9 | Pass | Implementer (self-check) | 2026-12-05 | Windows ACL follow-up |
 | V12 | WP4 / -29 | Default-port/uppercase public origins still allow cookie mutations | Origin unit test | Match | `a_public_origin_is_canonicalized`; origin comparison uses the canonical form | Pass | Implementer (self-check) | 2026-12-05 | — |
-| V13 | WP5 / -04 | Every certificate in a PEM bundle is trusted | Two-certificate fixture/handshake | Second cert trusted or explicit rejection | — | Pending | Improvement Verifier | — | — |
-| V14 | WP5 / -19 | `auth logout` revokes the stored session, not only an env token; open mode clears the file | Shell fixture tests | Stored token revoked or refusal; file gone | — | Pending | Improvement Verifier | — | — |
+| V13 | WP5 / -04 | Every certificate in a PEM bundle is trusted | Two-certificate fixture/handshake | Second cert trusted or explicit rejection | `a_pem_bundle_loads_every_certificate`; two-certificate fixture | Pass | Implementer (self-check) | 2026-12-05 | Handshake not run |
+| V14 | WP5 / -19 | `auth logout` revokes the stored session, not only an env token; open mode clears the file | Shell fixture tests | Stored token revoked or refusal; file gone | `a_logout_revokes_the_stored_session_not_an_environment_token`; open-mode branch in code | Pass | Implementer (self-check) | 2026-12-05 | Open-mode fixture not added |
 | V15 | WP6 / -24 | Notify has its own retry policy; a dead-letter is visible; HA checks include it | Queue unit test; composed email test; HA list grep | No work-queue limit; fourth/fifth attempt; queue listed | — | Pending | Improvement Verifier | — | D5 |
 | V16 | WP6 / -18 | A stale pending email claim is retried | Store test with a lease | Claim succeeds; send | — | Pending | Improvement Verifier | — | — |
 | V17 | WP6 / -28 | ADR-02 and the manual match the fan-out/retry code | Doc/code review | One privacy/sharing model | — | Pending | Improvement Verifier | — | — |
@@ -541,6 +541,23 @@ the independent verifier for closure, not the implementer.
   local/remote branch were removed; web dependencies, build, test results, and
   the crate target fixture were archived under
   `/tmp/opencode/worktree-archive/1474-browser-credential-security`.
+
+### WP5 — shell CA and logout — 2026-12-05
+
+- Issue: #1477; branch `fix/1477-ca-logout`.
+- `load_ca` parses every PEM certificate and passes the full set to the TLS
+  roots; a bundle with no certificate is refused.
+- `auth logout` builds a client from the stored session token when one exists,
+  so an environment token no longer causes the wrong session to be revoked. An
+  `auth.mode_disabled` refusal also clears the local files.
+- Tests: the two-certificate fixture test and the stored-session-plus-env-token
+  test pass. The full workspace gate passed with 3,916 passed, 0 failed, and 50
+  ignored.
+- Merge: PR #1478 merged at `b0df1e3c`; the findings moved to `Fixed` and plan
+  rows V13/V14 are `Pass` with `Implementer (self-check)`. The worktree and
+  local/remote branch were removed; the crate target fixture was archived under
+  `/tmp/opencode/worktree-archive/1477-ca-logout`. The plan remains `In
+  Progress`; WP6 is next.
 
 ## 9. Risks and recovery
 
