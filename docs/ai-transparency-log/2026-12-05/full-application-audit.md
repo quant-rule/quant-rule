@@ -157,7 +157,14 @@ Tests added: `token_mode_requires_a_bearer_source`,
 `a_failing_mailer_does_not_reveal_whether_an_address_is_known`. The full
 workspace gate passed with 3,906 passed, 0 failed, and 49 ignored. The plan rows
 V03–V05 are `Pass` with `Implementer (self-check)`; independent verification is
-pending. The audit findings remain `Triaged` until the fix merges.
+pending. The audit findings are `Fixed` after PR #1466 merged at `5c9bf71f`.
+
+PR #1466 passed the `Gate`, `rust`, `web`, `web-e2e`, `web-cross-browser`, and
+`plan_and_check` checks. The issue #1465 is `In Review` on the board. The task
+worktree and the local and remote `fix/1465-auth-token-admission` branch were
+removed; the generated `crates/quantrule-app/target` fixture was archived under
+`/tmp/opencode/worktree-archive/1465-auth-token-admission`. The plan is
+`In Progress`; WP1 is next.
 
 ## Limitations
 

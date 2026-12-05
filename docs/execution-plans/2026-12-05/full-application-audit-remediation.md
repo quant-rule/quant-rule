@@ -477,8 +477,11 @@ the independent verifier for closure, not the implementer.
   a new code after the cooldown.
 - Tests: the three new gateway tests in `crates/quantrule-gateway/tests/accounts.rs`
   and the config unit test pass. The full workspace gate passed with 3,906
-  passed, 0 failed, and 49 ignored. The audit findings remain `Triaged` until the
-  fix merges; independent verification is pending.
+  passed, 0 failed, and 49 ignored.
+- Merge: PR #1466 merged at `5c9bf71f`; the WP2 findings moved to `Fixed`; the
+  improvement verifier has not independently closed them. The worktree and
+  local/remote branch were removed after the merge; the generated crate target
+  fixture was archived under `/tmp/opencode/worktree-archive/1465-auth-token-admission`.
 
 ## 9. Risks and recovery
 
