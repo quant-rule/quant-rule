@@ -55,6 +55,7 @@ targets=(
   "quantrule-evidence-service outbox_conformance"
   "quantrule-evidence-service research_ledger"
   "quantrule-evidence-service stage_conformance"
+  "quantrule-gateway email_claim"
   "quantrule-gateway profile_conformance"
   "quantrule-runtime migration_lock"
   "quantrule-simulation-service concurrency"

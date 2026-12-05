@@ -40,8 +40,9 @@ async fn a_stale_pending_claim_is_reclaimed_and_a_live_one_is_not() {
         .expect("the user cleanup");
     sqlx::query(
         "INSERT INTO gateway.users
-            (user_id, email, status, created_at, email_verified_at)
-         VALUES ($1, 'claim-lease@quantrule.test', 'active', $2::timestamptz, $2::timestamptz)",
+            (user_id, email, email_normalized, status, created_at, email_verified_at)
+         VALUES ($1, 'claim-lease@quantrule.test', 'claim-lease@quantrule.test',
+                 'active', $2::timestamptz, $2::timestamptz)",
     )
     .bind(USER_ID)
     .bind("2026-12-04T00:00:00Z")
