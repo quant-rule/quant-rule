@@ -15,12 +15,13 @@ use super::ConfigError;
 /// process environment is visible to `/proc`, `docker inspect` and a child
 /// process. The `_FILE` variable names an absolute path the runtime reads once
 /// at startup.
-pub const SECRET_VARIABLES: [(&str, &str); 7] = [
+pub const SECRET_VARIABLES: [(&str, &str); 8] = [
     ("QR_DATABASE_URL", "QR_DATABASE_URL_FILE"),
     ("QR_DATABASE_OWNER_URL", "QR_DATABASE_OWNER_URL_FILE"),
     ("QR_QUEUE_URL", "QR_QUEUE_URL_FILE"),
     ("QR_BEARER_TOKEN", "QR_BEARER_TOKEN_FILE"),
     ("QR_SMTP_URL", "QR_SMTP_URL_FILE"),
+    ("QR_CODE_PEPPER", "QR_CODE_PEPPER_FILE"),
     (
         "QR_OBJECT_STORE_ACCESS_KEY",
         "QR_OBJECT_STORE_ACCESS_KEY_FILE",
@@ -47,6 +48,8 @@ const KNOWN_VARIABLES: &[&str] = &[
     "QR_BIND",
     "QR_BIND_IP",
     "QR_BIND_PORT",
+    "QR_CODE_PEPPER",
+    "QR_CODE_PEPPER_FILE",
     "QR_CONFIG_ROOT",
     "QR_DATA_URL",
     "QR_DATABASE_OWNER_URL",
@@ -66,6 +69,7 @@ const KNOWN_VARIABLES: &[&str] = &[
     "QR_LOG",
     "QR_LOG_FORMAT",
     "QR_LOGIN_COOLDOWN_SECONDS",
+    "QR_LOGIN_GLOBAL_PER_MINUTE",
     "QR_LOGIN_TTL_SECONDS",
     "QR_MAIL_DIR",
     "QR_MAIL_FROM",

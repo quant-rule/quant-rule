@@ -37,6 +37,7 @@ services:
       QR_LOGIN_COOLDOWN_SECONDS: "1"
       QR_SESSION_TTL_SECONDS: "2592000"
       QR_AGENT_TOKEN_TTL_DAYS: "90"
+      QR_CODE_PEPPER_FILE: /run/secrets/code_pepper
       QR_DATABASE_URL_FILE: /run/secrets/qr_gateway_database_url
       QR_DATABASE_TLS_CA_PATH: /run/pki/ca.crt
       QR_QUEUE_URL_FILE: /run/secrets/queue_url
@@ -46,6 +47,7 @@ services:
       - qr_gateway_database_url
       - queue_url
       - smtp_url
+      - code_pepper
     ports: !override
       - "127.0.0.1:${QR_ACCOUNTS_PORT:-8081}:8080"
     depends_on:
@@ -55,3 +57,5 @@ services:
 secrets:
   smtp_url:
     file: ${QR_SECRETS_DIR:-./secrets}/smtp_url
+  code_pepper:
+    file: ${QR_SECRETS_DIR:-./secrets}/code_pepper

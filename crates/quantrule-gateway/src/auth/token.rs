@@ -86,6 +86,13 @@ pub fn hash_secret(value: &str) -> String {
     Digest::sha256(value.as_bytes()).to_string()
 }
 
+/// Hash a short code with the server-side pepper, so a database reader cannot
+/// brute-force the small code space without the separate pepper file.
+#[must_use]
+pub fn hash_code(pepper: &str, code: &str) -> String {
+    Digest::sha256(format!("{pepper}\u{1f}{code}").as_bytes()).to_string()
+}
+
 /// Normalize a short code typed by a human.
 ///
 /// Case, spaces, and the display hyphen are not part of the credential.
@@ -120,6 +127,19 @@ mod tests {
         assert_eq!(hash, hash_secret(token));
         assert!(!hash.contains(token));
         assert!(hash.starts_with("sha256:"));
+    }
+
+    #[test]
+    fn a_code_hash_depends_on_the_server_pepper() {
+        assert_eq!(
+            hash_code("pepper-a", "ABCD-EFGH"),
+            hash_code("pepper-a", "ABCD-EFGH")
+        );
+        assert_ne!(
+            hash_code("pepper-a", "ABCD-EFGH"),
+            hash_code("pepper-b", "ABCD-EFGH")
+        );
+        assert_ne!(hash_code("pepper-a", "ABCD-EFGH"), hash_secret("ABCDEFGH"));
     }
 
     #[test]

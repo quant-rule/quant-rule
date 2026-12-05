@@ -1,0 +1,54 @@
+# AI Transparency Log — #1457 Accounts Residual Hardening and Release
+
+- Date: 2026-12-05 (UTC)
+- Tool: OpenCode / DeepSeek V4.1 Flash
+- Work item: #1457
+- Execution plan: `docs/execution-plans/2026-12-05/1457-accounts-release.md`
+
+## Intent and boundary
+
+The human approved finishing the residual accounts hardening and the v1.9.0
+release record. AI performed the code, tests, documentation, and release
+preparation. The tag, residual-risk acceptance, and final human acceptance
+remain human gates. The security checks in this work are a sequential role pass
+by the same agent; no independent review is claimed.
+
+## Implemented
+
+- A required `QR_CODE_PEPPER_FILE`; the short code is stored as a SHA-256 over a
+  server-side pepper and the normalized code. The compose accounts overlay and
+  the secrets harness generate and mount it.
+- A one-minute global sign-in request cap with a memory and Postgres seam, and
+  migration 9 indexing the window query.
+- A browser confirmation step before a magic link is consumed.
+- `Cache-Control: no-store` on every API response and a `Secure` logout deletion
+  cookie when the public origin is HTTPS.
+- Gateway regression tests for the pepper, the global cap, no-store, and the
+  logout cookie; the browser link test now asserts that no session exists before
+  the confirmation click.
+- The accounts config, manual, changelog, audit addendum, plan statuses, and
+  release note.
+
+## Verification and learning
+
+- `tools/gate.sh`: full gate passed, exit 0.
+- `cargo test -p quantrule-gateway`: all targets passed, including 17 accounts
+  tests (pepper binding, global cap, no-store, Secure logout).
+- `tools/test_tiers.sh composed`: queue isolation, 15 Postgres targets, v4
+  digest `sha256:d15bc64f…`, v5 digest `sha256:312e5ab0…`.
+- Accounts stack: migration 9 applied; seed passed; smoke 17/17.
+- Browser: 274 unit tests, 124 fixture e2e, 2 auth e2e, and the live Alice/Bob
+  two-context test passed.
+- Live gateway: `/api/v1/auth/status` returned `Cache-Control: no-store`.
+- `qr-governance check --all`: ok.
+
+The earlier independent review found that a database reader could brute-force
+the 40-bit code from an unsalted hash; the pepper moves the secret to a second
+store instead of enlarging the code, which keeps the typed code short. The
+magic-link risk is reduced by a confirmation gate; the reader still has to trust
+the link they requested, and the residual is recorded.
+
+## Follow-up
+
+Tag creation, residual-risk acceptance, and final human acceptance remain human
+decisions.

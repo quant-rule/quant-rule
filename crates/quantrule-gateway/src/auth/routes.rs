@@ -20,7 +20,7 @@ use quantrule_api::{
 
 use super::mailer::login_message;
 use super::model::{LoginRecord, SessionRecord, UserRecord};
-use super::token::{hash_secret, normalize_code};
+use super::token::{hash_code, hash_secret, normalize_code};
 use super::{CurrentUser, SESSION_COOKIE, email_local_part, now_seconds, shifted};
 use crate::config::{is_legacy_owner, normalize_email};
 use crate::profile::ProfileRecord;
@@ -62,6 +62,18 @@ pub async fn request_login(
     let email = normalize_email(&request.email)
         .map_err(|error| failure(ErrorCode::AuthEmailInvalid, error.to_string()))?;
     let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
+    let global_since = shifted(now, -60);
+    let global = auth
+        .store
+        .count_all_requests_since(&global_since)
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if global >= u64::from(auth.config.login_global_per_minute) {
+        return Err(failure(
+            ErrorCode::AuthRateLimited,
+            "too many sign-in requests; try again shortly",
+        ));
+    }
     let since = shifted(now, -(auth.config.login_cooldown.as_secs() as i64));
     let recent = auth
         .store
@@ -117,7 +129,7 @@ pub async fn request_login(
         email: email.0.clone(),
         user_id: Some(user.user_id.clone()),
         link_hash: hash_secret(&link_token),
-        code_hash: hash_secret(&normalize_code(&code)),
+        code_hash: hash_code(&auth.config.code_pepper, &normalize_code(&code)),
         purpose: "login".to_owned(),
         created_at: rfc3339(now),
         expires_at: shifted(now, auth.config.login_ttl.as_secs() as i64),
@@ -173,7 +185,7 @@ pub async fn verify_login(
         .as_deref()
         .map(normalize_code)
         .filter(|code| !code.is_empty())
-        .map(|code| hash_secret(&code));
+        .map(|code| hash_code(&auth.config.code_pepper, &code));
     if link_hash.is_none() && code_hash.is_none() {
         return Err(failure(
             ErrorCode::AuthInvalid,
@@ -325,10 +337,9 @@ pub async fn logout(
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let mut response = StatusCode::NO_CONTENT.into_response();
-    response.headers_mut().insert(
-        header::SET_COOKIE,
-        HeaderValue::from_static("qr_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"),
-    );
+    response
+        .headers_mut()
+        .insert(header::SET_COOKIE, clear_cookie_value(&state));
     Ok(response)
 }
 
@@ -638,12 +649,15 @@ fn session_summary(session: &SessionRecord) -> SessionSummary {
     }
 }
 
-fn cookie_value(state: &AppState, token: &str) -> HeaderValue {
-    let secure = state
+fn uses_secure_cookie(state: &AppState) -> bool {
+    state
         .auth
         .as_ref()
         .and_then(|auth| auth.config.public_url.as_deref())
-        .is_some_and(|url| url.starts_with("https://"));
+        .is_some_and(|url| url.starts_with("https://"))
+}
+
+fn cookie_value(state: &AppState, token: &str) -> HeaderValue {
     let max_age = state
         .auth
         .as_ref()
@@ -651,9 +665,27 @@ fn cookie_value(state: &AppState, token: &str) -> HeaderValue {
         .unwrap_or(0);
     let value = format!(
         "{SESSION_COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={max_age}{}",
-        if secure { "; Secure" } else { "" }
+        if uses_secure_cookie(state) {
+            "; Secure"
+        } else {
+            ""
+        }
     );
     HeaderValue::from_str(&value).unwrap_or_else(|_| HeaderValue::from_static("qr_session="))
+}
+
+fn clear_cookie_value(state: &AppState) -> HeaderValue {
+    let value = format!(
+        "{SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0{}",
+        if uses_secure_cookie(state) {
+            "; Secure"
+        } else {
+            ""
+        }
+    );
+    HeaderValue::from_str(&value).unwrap_or_else(|_| {
+        HeaderValue::from_static("qr_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0")
+    })
 }
 
 /// Read one preference topic from a set of rows.

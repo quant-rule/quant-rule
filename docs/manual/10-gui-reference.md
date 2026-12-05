@@ -49,7 +49,7 @@ them in tables, details, the report, trades, and equity. Raw values stay in
 
 | Screen / tab | Component | Shows | Controls and test ids | Evidence badge | Commands mirrored |
 |---|---|---|---|---|---|
-| Sign in | `LoginPanel.svelte` | Email request, code entry, link exchange, signed-out errors | `auth-login`; `auth-verify`; `auth-status` | No evidence badge; the login screen is the account gate | `auth login`, `auth verify` |
+| Sign in | `LoginPanel.svelte` | Email request, code entry, link confirmation, signed-out errors | `auth-login`; `auth-verify`; `auth-link-confirm`; `auth-status` | No evidence badge; the login screen is the account gate and a link needs an explicit continue | `auth login`, `auth verify` |
 | Account | `AccountPanel.svelte` | Email, sessions, agent tokens, result-email preferences, sign out | `account-show`; `account-notify`; `auth-whoami`; `auth-token-list`; `auth-token-create`; `auth-token-revoke`; `auth-logout`; `auth-status` | No evidence badge; preferences are convenience settings | `auth status`, `auth whoami`, `auth token create`, `auth token list`, `auth token revoke`, `account show`, `account notify`, `auth logout` |
 | Connection | `ConnectionPanel.svelte` | Gateway state, product, API, image digest, service health, account mode | Refresh; `health-report`; `version-report` | Connection badge: `connected`, `degraded`, `version mismatch`, `unreachable`, or `token required`; no evidence badge | `health`, `version` |
 | Profiles | `ProfilesPanel.svelte` | Profile list, counts, create | Refresh; `profile-table`; `profile-create` | `active` badge on the selected profile; no evidence badge | `profile list`, `profile create` |

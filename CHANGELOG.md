@@ -36,8 +36,8 @@ history is in Git and the pull requests.
 ### Security
 
 - Login links and codes are single-use and time-limited; sessions and agent tokens are hashed at rest; the browser cookie is HttpOnly and SameSite=Lax; a profile-scoped request proves the user owns the profile.
-- A wrong sign-in code counts against a five-attempt budget on the address that requested it; a code without its address is refused. The sign-in page sends `Referrer-Policy: no-referrer`, a cookie mutation requires a matching `Origin`, open mode refuses a non-loopback bind, and `/ready` reports the mail transport.
-- Sign-in requests are per-email rate-limited, email enumeration is avoided, and the gateway does not log full email addresses.
+- A wrong sign-in code counts against a five-attempt budget on the address that requested it; a code without its address is refused. The stored code hash uses the required `QR_CODE_PEPPER_FILE`, so a database copy alone cannot check codes offline. The sign-in page sends `Referrer-Policy: no-referrer`, a cookie mutation requires a matching `Origin`, open mode refuses a non-loopback bind, and `/ready` reports the mail transport.
+- Sign-in requests are per-email rate-limited and capped globally per minute; a magic link is consumed only after the reader confirms it in the browser. API responses carry `Cache-Control: no-store`, and the HTTPS logout deletion cookie repeats `Secure`, `HttpOnly`, `SameSite=Lax`, and `Max-Age=0`. Email enumeration is avoided, and the gateway does not log full email addresses.
 
 ### Fixed
 

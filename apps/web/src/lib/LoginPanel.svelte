@@ -17,10 +17,24 @@
     const hash = window.location.hash;
     const token = hash.startsWith("#token=") ? hash.slice("#token=".length) : "";
     if (token !== "") {
+      // Ask before consuming the one-time token. A mailbox scanner that
+      // prefetches the page must not sign this browser into the link owner's
+      // account; the reader confirms that the link is theirs.
       linkToken = token;
-      void complete({ token });
     }
   });
+
+  async function confirmLink(): Promise<void> {
+    if (linkToken === "") {
+      return;
+    }
+    await complete({ token: linkToken });
+  }
+
+  function useCode(): void {
+    linkToken = "";
+    history.replaceState(null, "", window.location.pathname);
+  }
 
   async function send(event: SubmitEvent): Promise<void> {
     event.preventDefault();
@@ -80,6 +94,16 @@
       </div>
     {:else if linkToken !== "" && busy}
       <div class="notice">Completing the sign-in link…</div>
+    {:else if linkToken !== ""}
+      <div class="notice" data-testid="auth-link-confirm">
+        A sign-in link is ready. Continue only if you requested it in this browser.
+      </div>
+      <button type="button" disabled={busy} onclick={() => void confirmLink()}>
+        Continue with link
+      </button>
+      <button type="button" class="link" disabled={busy} onclick={useCode}>
+        Use a code instead
+      </button>
     {:else}
       <form class="stack" data-testid="auth-login" onsubmit={(event) => void send(event)}>
         <label>
@@ -171,4 +195,14 @@
   }
 
   label { display: grid; gap: 0.25rem; }
+
+  button.link {
+    background: none;
+    border: none;
+    color: var(--accent);
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    justify-self: start;
+  }
 </style>

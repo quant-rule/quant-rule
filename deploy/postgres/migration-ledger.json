@@ -19,6 +19,12 @@
           "name": "accounts",
           "file": "crates/quantrule-gateway/migrations/0008_accounts.sql",
           "checksum": "f75828431c865e6f"
+        },
+        {
+          "version": 9,
+          "name": "login_request_window",
+          "file": "crates/quantrule-gateway/migrations/0009_login_request_window.sql",
+          "checksum": "d95aaa286e3052bf"
         }
       ]
     },
