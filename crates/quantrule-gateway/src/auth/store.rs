@@ -69,6 +69,9 @@ pub trait AuthStore: Send + Sync {
         since: &str,
     ) -> BoxFuture<Result<u64, AuthStoreError>>;
 
+    /// Count every sign-in request since an RFC 3339 instant.
+    fn count_all_requests_since(&self, since: &str) -> BoxFuture<Result<u64, AuthStoreError>>;
+
     /// Record one sign-in request.
     fn record_request(&self, email: &str, at: &str) -> BoxFuture<Result<(), AuthStoreError>>;
 
@@ -318,6 +321,22 @@ impl AuthStore for MemoryAuthStore {
                     .requests
                     .iter()
                     .filter(|(requested, at)| requested == &email && at.as_str() >= since.as_str())
+                    .count(),
+            )
+            .unwrap_or(u64::MAX))
+        })
+    }
+
+    fn count_all_requests_since(&self, since: &str) -> BoxFuture<Result<u64, AuthStoreError>> {
+        let since = since.to_owned();
+        let store = self.clone();
+        Box::pin(async move {
+            Ok(u64::try_from(
+                store
+                    .lock()?
+                    .requests
+                    .iter()
+                    .filter(|(_, at)| at.as_str() >= since.as_str())
                     .count(),
             )
             .unwrap_or(u64::MAX))

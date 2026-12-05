@@ -16,7 +16,7 @@ use quantrule_runtime::config::{
 };
 
 /// How a deployment delivers mail.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub enum MailConfig {
     /// Accounts are disabled; no mail is sent.
     Disabled,
@@ -36,8 +36,26 @@ pub enum MailConfig {
     },
 }
 
+impl std::fmt::Debug for MailConfig {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Disabled => formatter.write_str("Disabled"),
+            Self::File { directory, from } => formatter
+                .debug_struct("File")
+                .field("directory", directory)
+                .field("from", from)
+                .finish(),
+            Self::Smtp { from, .. } => formatter
+                .debug_struct("Smtp")
+                .field("url", &"<redacted>")
+                .field("from", from)
+                .finish(),
+        }
+    }
+}
+
 /// The gateway's identity configuration.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct AuthConfig {
     /// The active auth mode.
     pub mode: AuthMode,
@@ -53,10 +71,33 @@ pub struct AuthConfig {
     pub session_ttl: Duration,
     /// The minimum interval between sign-in requests for one email.
     pub login_cooldown: Duration,
+    /// The maximum sign-in requests across all addresses in one minute.
+    pub login_global_per_minute: u32,
     /// The email allowed to claim unowned legacy profiles.
     pub legacy_owner_email: Option<String>,
     /// The maximum agent-token lifetime accepted from a create request.
     pub agent_token_ttl_days: u32,
+    /// A server-side pepper for the short sign-in code hash.
+    pub code_pepper: String,
+}
+
+impl std::fmt::Debug for AuthConfig {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("AuthConfig")
+            .field("mode", &self.mode)
+            .field("registration", &self.registration)
+            .field("public_url", &self.public_url)
+            .field("mail", &self.mail)
+            .field("login_ttl", &self.login_ttl)
+            .field("session_ttl", &self.session_ttl)
+            .field("login_cooldown", &self.login_cooldown)
+            .field("login_global_per_minute", &self.login_global_per_minute)
+            .field("legacy_owner_email", &self.legacy_owner_email)
+            .field("agent_token_ttl_days", &self.agent_token_ttl_days)
+            .field("code_pepper", &"<redacted>")
+            .finish()
+    }
 }
 
 impl AuthConfig {
@@ -122,11 +163,22 @@ impl AuthConfig {
             365 * 24 * 60 * 60,
         )?;
         let login_cooldown = duration_value("QR_LOGIN_COOLDOWN_SECONDS", 60, 0, 3_600)?;
+        let login_global_per_minute = integer_value("QR_LOGIN_GLOBAL_PER_MINUTE", 60, 1, 10_000)?;
         let agent_token_ttl_days = integer_value("QR_AGENT_TOKEN_TTL_DAYS", 90, 1, 365)?;
         let legacy_owner_email = env_value("QR_LEGACY_OWNER_EMAIL")
             .map(|value| normalize_email(&value))
             .transpose()?
             .map(|value| value.0);
+        let code_pepper = if mode == AuthMode::Accounts {
+            let path = env_value("QR_CODE_PEPPER_FILE").map(PathBuf::from).ok_or(
+                ConfigError::Missing {
+                    name: "QR_CODE_PEPPER_FILE",
+                },
+            )?;
+            read_secret(&path, "QR_CODE_PEPPER_FILE")?
+        } else {
+            String::new()
+        };
         Ok(Self {
             mode,
             registration,
@@ -135,8 +187,10 @@ impl AuthConfig {
             login_ttl,
             session_ttl,
             login_cooldown,
+            login_global_per_minute: u32::try_from(login_global_per_minute).unwrap_or(60),
             legacy_owner_email,
             agent_token_ttl_days: u32::try_from(agent_token_ttl_days).unwrap_or(365),
+            code_pepper,
         })
     }
 
@@ -293,7 +347,7 @@ fn mail_config(mode: AuthMode) -> Result<MailConfig, ConfigError> {
                     name: "QR_SMTP_URL_FILE",
                 });
             };
-            let url = read_secret(&path)?;
+            let url = read_secret(&path, "QR_SMTP_URL_FILE")?;
             Ok(MailConfig::Smtp { url, from })
         }
         Some(value) => Err(ConfigError::Invalid {
@@ -305,21 +359,21 @@ fn mail_config(mode: AuthMode) -> Result<MailConfig, ConfigError> {
     }
 }
 
-fn read_secret(path: &Path) -> Result<String, ConfigError> {
+fn read_secret(path: &Path, name: &'static str) -> Result<String, ConfigError> {
     if !path.is_absolute() {
         return Err(ConfigError::Secret {
-            name: "QR_SMTP_URL_FILE",
+            name,
             reason: "the path must be absolute",
         });
     }
     let bytes = FileSecretReader
         .read(path)
         .map_err(|_| ConfigError::Secret {
-            name: "QR_SMTP_URL_FILE",
+            name,
             reason: SecretError::Unreadable.reason(),
         })?;
     parse_secret_contents(&bytes).map_err(|error| ConfigError::Secret {
-        name: "QR_SMTP_URL_FILE",
+        name,
         reason: error.reason(),
     })
 }
@@ -447,6 +501,30 @@ pub fn is_legacy_owner(configured: Option<&str>, email: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn auth_debug_redacts_the_pepper_and_the_smtp_url() {
+        let config = AuthConfig {
+            mode: AuthMode::Accounts,
+            registration: Registration::Closed,
+            public_url: Some("https://quantrule.test".to_owned()),
+            mail: MailConfig::Smtp {
+                url: "smtps://user:sentinel-password@mail.quantrule.test".to_owned(),
+                from: "no-reply@quantrule.test".to_owned(),
+            },
+            login_ttl: Duration::from_secs(900),
+            session_ttl: Duration::from_secs(86_400),
+            login_cooldown: Duration::from_secs(60),
+            login_global_per_minute: 60,
+            legacy_owner_email: None,
+            agent_token_ttl_days: 90,
+            code_pepper: "sentinel-pepper".to_owned(),
+        };
+        let rendered = format!("{config:?}");
+        assert!(!rendered.contains("sentinel-pepper"), "{rendered}");
+        assert!(!rendered.contains("sentinel-password"), "{rendered}");
+        assert!(rendered.contains("<redacted>"), "{rendered}");
+    }
 
     #[test]
     fn email_normalization_lowercases_and_keeps_plus_addressing() {

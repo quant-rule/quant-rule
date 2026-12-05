@@ -36,6 +36,10 @@ test("a link fragment completes the sign-in without a code", async ({ page }) =>
   });
 
   await page.goto("/#token=fixture-link-token");
+  await expect(page.getByTestId("auth-link-confirm")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Sections" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Continue with link" }).click();
   await expect(page.getByRole("navigation", { name: "Sections" })).toBeVisible();
   await expect(page.getByText("alice@quantrule.test")).toBeVisible();
 });

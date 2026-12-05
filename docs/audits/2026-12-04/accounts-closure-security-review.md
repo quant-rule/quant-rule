@@ -45,3 +45,14 @@ acceptance.
 No Critical finding. D1 and D2 were fixed before the closure PR; D3–D5 were fixed
 in the same change. D6 and the residual list require explicit human acceptance.
 The reviewer does not approve the release; the human owns that decision.
+
+## 2026-12-05 addendum
+
+- D6 is fixed in [#1457](https://github.com/quant-rule/quant-rule/issues/1457):
+  the short-code hash now includes the required server-side
+  `QR_CODE_PEPPER_FILE`, and a code hashed under another pepper is refused.
+- The magic-link confirmation, `Cache-Control: no-store`, and the `Secure`
+  HTTPS logout deletion cookie are fixed in the same change.
+- Still residual for human acceptance: open-registration abuse beyond the global
+  minute cap, the `__Host-` cookie prefix, no second factor, no account deletion
+  or email change, and trusted-network internal services.

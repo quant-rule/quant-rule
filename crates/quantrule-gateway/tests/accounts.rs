@@ -14,7 +14,7 @@ use quantrule_gateway::auth::mailer::MemoryMailer;
 use quantrule_gateway::auth::model::{LoginRecord, UserRecord};
 use quantrule_gateway::auth::store::{AuthStore, MemoryAuthStore};
 use quantrule_gateway::auth::token::TokenFactory;
-use quantrule_gateway::auth::token::hash_secret;
+use quantrule_gateway::auth::token::{hash_code, hash_secret};
 use quantrule_gateway::config::{AuthConfig, MailConfig};
 use quantrule_gateway::profile::{MemoryProfiles, ProfileRecord, ProfileStore};
 use quantrule_gateway::server::{AppState, Services, router};
@@ -78,6 +78,16 @@ async fn fixture_with(
     static_dir: Option<std::path::PathBuf>,
     public_url: &str,
 ) -> Fixture {
+    fixture_with_limit(legacy_owner, registration, static_dir, public_url, 60).await
+}
+
+async fn fixture_with_limit(
+    legacy_owner: Option<&str>,
+    registration: Registration,
+    static_dir: Option<std::path::PathBuf>,
+    public_url: &str,
+    login_global_per_minute: u32,
+) -> Fixture {
     let store = Arc::new(MemoryAuthStore::default());
     let mailer = Arc::new(MemoryMailer::default());
     let profiles = Arc::new(MemoryProfiles::default());
@@ -95,8 +105,10 @@ async fn fixture_with(
             login_ttl: Duration::from_secs(900),
             session_ttl: Duration::from_secs(86_400),
             login_cooldown: Duration::from_secs(60),
+            login_global_per_minute,
             legacy_owner_email: legacy_owner.map(str::to_owned),
             agent_token_ttl_days: 90,
+            code_pepper: "test-pepper".to_owned(),
         },
         tokens: Arc::new(FixedTokens::default()),
     };
@@ -466,7 +478,7 @@ async fn an_expired_login_is_refused() {
             email: user.email.clone(),
             user_id: Some(user.user_id.clone()),
             link_hash: hash_secret("expired-link"),
-            code_hash: hash_secret("EXPIRED"),
+            code_hash: hash_code("test-pepper", "EXPIRED"),
             purpose: "login".to_owned(),
             created_at: "2026-12-04T00:00:00Z".to_owned(),
             expires_at: "2000-01-01T00:00:00Z".to_owned(),
@@ -480,6 +492,68 @@ async fn an_expired_login_is_refused() {
 }
 
 #[tokio::test]
+async fn a_code_is_bound_to_the_configured_pepper() {
+    let fixture = fixture(None).await;
+    let user = UserRecord {
+        user_id: "u-pepper".to_owned(),
+        email: "alice@quantrule.test".to_owned(),
+        status: "active".to_owned(),
+        created_at: "2026-12-04T00:00:00Z".to_owned(),
+        email_verified_at: Some("2026-12-04T00:00:00Z".to_owned()),
+    };
+    fixture.store.create_user(user.clone()).await.expect("user");
+    let mut login = LoginRecord {
+        login_id: "pepper-wrong".to_owned(),
+        email: user.email.clone(),
+        user_id: Some(user.user_id.clone()),
+        link_hash: hash_secret("pepper-link"),
+        code_hash: hash_code("another-pepper", "EXPIRED"),
+        purpose: "login".to_owned(),
+        created_at: "2026-12-04T00:00:00Z".to_owned(),
+        expires_at: "2999-01-01T00:00:00Z".to_owned(),
+        consumed_at: None,
+        attempts: 0,
+    };
+    fixture
+        .store
+        .create_login(login.clone())
+        .await
+        .expect("login");
+    let (status, body) = verify(&fixture.state, "alice@quantrule.test", "EXPIRED").await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED, "{body}");
+
+    login.login_id = "pepper-right".to_owned();
+    login.link_hash = hash_secret("pepper-link-right");
+    login.code_hash = hash_code("test-pepper", "EXPIRED");
+    login.created_at = "2026-12-04T00:01:00Z".to_owned();
+    fixture.store.create_login(login).await.expect("login");
+    let (status, body) = verify(&fixture.state, "alice@quantrule.test", "EXPIRED").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+}
+
+#[tokio::test]
+async fn a_global_limit_refuses_the_next_address() {
+    let fixture =
+        fixture_with_limit(None, Registration::Open, None, "http://localhost:8081", 2).await;
+    for email in ["alice@quantrule.test", "bob@quantrule.test"] {
+        let response = post(
+            &fixture.state,
+            "/api/v1/auth/request",
+            serde_json::json!({"email": email}),
+        )
+        .await;
+        assert_eq!(response.status(), StatusCode::ACCEPTED, "{email}");
+    }
+    let refused = post(
+        &fixture.state,
+        "/api/v1/auth/request",
+        serde_json::json!({"email": "carol@quantrule.test"}),
+    )
+    .await;
+    assert_eq!(refused.status(), StatusCode::TOO_MANY_REQUESTS);
+}
+
+#[tokio::test]
 async fn a_browser_cookie_is_httponly_and_a_cookie_mutation_needs_origin() {
     let fixture = fixture(None).await;
     let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
@@ -490,6 +564,13 @@ async fn a_browser_cookie_is_httponly_and_a_cookie_mutation_needs_origin() {
     )
     .await;
     assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(
+        response
+            .headers()
+            .get(header::CACHE_CONTROL)
+            .and_then(|value| value.to_str().ok()),
+        Some("no-store")
+    );
     let cookie = response
         .headers()
         .get(header::SET_COOKIE)
@@ -592,6 +673,28 @@ async fn an_https_public_url_marks_the_cookie_secure() {
         .expect("cookie");
     assert!(cookie.contains("Secure"), "{cookie}");
     assert!(cookie.contains("HttpOnly"), "{cookie}");
+
+    let cookie_pair = cookie.split(';').next().expect("cookie pair").to_owned();
+    let logout = router(Arc::clone(&fixture.state))
+        .oneshot(
+            Request::post("/api/v1/auth/logout")
+                .header(header::COOKIE, &cookie_pair)
+                .header(header::ORIGIN, "https://quantrule.test")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(logout.status(), StatusCode::NO_CONTENT);
+    let cleared = logout
+        .headers()
+        .get(header::SET_COOKIE)
+        .and_then(|value| value.to_str().ok())
+        .expect("clearing cookie");
+    assert!(cleared.starts_with("qr_session="), "{cleared}");
+    assert!(cleared.contains("Max-Age=0"), "{cleared}");
+    assert!(cleared.contains("Secure"), "{cleared}");
+    assert!(cleared.contains("HttpOnly"), "{cleared}");
 }
 
 #[tokio::test]

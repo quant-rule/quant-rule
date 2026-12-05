@@ -29,16 +29,21 @@ bearer token file. Off loopback, accounts requires an `https` `QR_PUBLIC_URL`.
 | `QR_SMTP_URL_FILE` | — | Absolute secret file with the relay URL |
 | `QR_SMTP_ALLOW_PLAINTEXT` | `0` | Allow plaintext SMTP off loopback (dev only) |
 | `QR_MAIL_FROM` | `no-reply@quantrule.local` | Sender address |
+| `QR_CODE_PEPPER_FILE` | — | Required pepper secret for the short-code hash |
 | `QR_MAIL_DIR` | `target/mail` | File-mailer directory |
 | `QR_LOGIN_TTL_SECONDS` | 900 | Link/code lifetime |
 | `QR_SESSION_TTL_SECONDS` | 2592000 | Browser/CLI session lifetime |
 | `QR_LOGIN_COOLDOWN_SECONDS` | 60 | Per-email request cooldown |
+| `QR_LOGIN_GLOBAL_PER_MINUTE` | 60 | All-address request cap per minute |
 | `QR_AGENT_TOKEN_TTL_DAYS` | 90 | Cap for a named agent token |
 | `QR_LEGACY_OWNER_EMAIL` | — | Email that claims unowned profiles |
 
 A code is verified with the address that received it; five wrong attempts
-consume the sign-in row. Result email carries the run config and artifacts up to
-a 10 MiB cap, then a manifest and the run link.
+consume the sign-in row. The stored code hash uses the pepper file, so a copy of
+the database alone cannot check a code offline. Accounts mode refuses to start
+without the pepper. The global cap counts every address, so a burst can delay a
+new request for up to one minute. Result email carries the run config and
+artifacts up to a 10 MiB cap, then a manifest and the run link.
 
 The SMTP URL is a secret file, never a plain environment value. It may carry
 credentials. `smtp://` is accepted for a loopback sink; `smtps://` is the
@@ -86,7 +91,7 @@ There is no sharing in v1.
 | Symptom | Check |
 |---|---|
 | `mail.unavailable` | SMTP URL file, sender, Mailpit on 8025; `/ready` mail report |
-| `auth.rate_limited` | Wait the cooldown, or use another test identity |
+| `auth.rate_limited` | Wait the per-address cooldown or the global minute; check `QR_LOGIN_GLOBAL_PER_MINUTE` |
 | `auth.mode_disabled` | `QR_AUTH_MODE=accounts` and an accounts deployment |
 | Cross-user 404 | Expected; the profile is not owned by the session |
 | `auth.required` in the CLI | `auth login`, then `auth verify`; check `QUANTRULE_HOME` |

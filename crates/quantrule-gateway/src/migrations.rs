@@ -7,8 +7,8 @@
 //! migration belong to `quantrule-simulation-service`; this list never applies
 //! them.
 //!
-//! The Postgres list replays the released history (`0007`) and adds email
-//! accounts (`0008`).
+//! The Postgres list replays the released history (`0007`), adds email accounts
+//! (`0008`), and indexes the global sign-in window (`0009`).
 
 use quantrule_runtime::migrations::Migration;
 
@@ -25,6 +25,11 @@ pub fn gateway() -> Vec<Migration> {
             version: 8,
             name: "accounts",
             sql: include_str!("../migrations/0008_accounts.sql"),
+        },
+        Migration {
+            version: 9,
+            name: "login_request_window",
+            sql: include_str!("../migrations/0009_login_request_window.sql"),
         },
     ]
 }
@@ -71,7 +76,7 @@ mod tests {
             .iter()
             .map(|migration| migration.version)
             .collect();
-        assert_eq!(versions, vec![7, 8]);
+        assert_eq!(versions, vec![7, 8, 9]);
     }
 
     #[test]

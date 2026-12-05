@@ -334,6 +334,22 @@ impl AuthStore for PgAuthStore {
         })
     }
 
+    fn count_all_requests_since(&self, since: &str) -> BoxFuture<Result<u64, AuthStoreError>> {
+        let pool = self.pool.clone();
+        let since = since.to_owned();
+        Box::pin(async move {
+            let (count,): (i64,) = sqlx::query_as(
+                "SELECT count(*) FROM gateway.login_requests
+                  WHERE requested_at >= $1::timestamptz",
+            )
+            .bind(since)
+            .fetch_one(&pool)
+            .await
+            .map_err(store_error)?;
+            Ok(u64::try_from(count).unwrap_or(u64::MAX))
+        })
+    }
+
     fn record_request(&self, email: &str, at: &str) -> BoxFuture<Result<(), AuthStoreError>> {
         let pool = self.pool.clone();
         let email = email.to_owned();

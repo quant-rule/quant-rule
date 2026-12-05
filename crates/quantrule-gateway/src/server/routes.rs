@@ -7,9 +7,9 @@
 use std::sync::Arc;
 
 use axum::Router;
-use axum::extract::State;
+use axum::extract::{Request, State};
 use axum::http::{HeaderValue, Uri, header};
-use axum::middleware;
+use axum::middleware::{self, Next};
 use axum::response::Response;
 use axum::routing::{any, delete, get, post};
 
@@ -91,7 +91,10 @@ pub fn router(state: Arc<AppState>) -> Router {
         .layer(middleware::from_fn_with_state(
             Arc::clone(&state),
             crate::auth::middleware::authorize,
-        ));
+        ))
+        // An authenticated response can carry an account, a profile scope, or a
+        // run payload. A shared cache must never replay one to another reader.
+        .layer(middleware::from_fn(no_store));
     let router = Router::new()
         .merge(api)
         .fallback(static_client)
@@ -101,6 +104,15 @@ pub fn router(state: Arc<AppState>) -> Router {
         state.metrics.clone(),
         state.request_ids.clone(),
     )
+}
+
+/// Mark every API response as non-cacheable.
+async fn no_store(request: Request, next: Next) -> Response {
+    let mut response = next.run(request).await;
+    response
+        .headers_mut()
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    response
 }
 
 /// Serve the built client, or the SPA entry point, for a non-API path.

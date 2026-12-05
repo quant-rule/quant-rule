@@ -29,9 +29,10 @@ Open the gateway URL:
 https://one-name/
 ```
 
-In accounts mode, enter an email address, then the one-time link or code; the
-gateway sets an HttpOnly session cookie. In token mode, enter the bearer token
-on the Connection screen. The browser client is the same SPA on Windows and
+In accounts mode, enter an email address, then the one-time link or code; a
+link asks for confirmation before it is consumed, and the gateway sets an
+HttpOnly session cookie. In token mode, enter the bearer token on the Connection
+screen. The browser client is the same SPA on Windows and
 Linux; it holds no engine and no local data.
 
 No AppImage, NSIS, EXE, MSI, deb, rpm, or dmg exists. There is no desktop window.

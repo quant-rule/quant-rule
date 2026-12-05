@@ -8,7 +8,8 @@
 
 In accounts mode the gateway asks for an email address. It always answers the
 same way for a valid address and sends a link and a short code. Open the link in
-the browser, or type the code in the terminal. There is no password.
+the browser and press **Continue with link**; the token is not consumed by the
+page load alone. Or type the code in the terminal. There is no password.
 
 ```bash
 quantrule auth login alice@quantrule.test
@@ -68,5 +69,8 @@ emails are not part of v1.
 
 There is no admin console. The operator owns the database and can disable a
 user or rotate a token there. Account deletion and email change are follow-up
-work. A production deployment supplies an SMTP relay and a public HTTPS origin;
-see [accounts config](../config/2026-12-04/accounts.md).
+work. A production deployment supplies an SMTP relay, a public HTTPS origin,
+and the `QR_CODE_PEPPER_FILE` secret; rotating that pepper invalidates
+outstanding codes, not links. A global one-minute request cap protects the mail
+transport; a burst can delay every address briefly. See
+[accounts config](../config/2026-12-04/accounts.md).

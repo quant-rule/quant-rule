@@ -43,6 +43,7 @@ The value is never printed, hashed or fingerprinted by the runtime. A
 | S3 secret key | `QR_OBJECT_STORE_SECRET_KEY_FILE` | same six services |
 | Gateway bearer token | `QR_BEARER_TOKEN_FILE` | gateway, only in legacy token mode |
 | SMTP relay URL | `QR_SMTP_URL_FILE` | gateway, only in accounts mode |
+| Short-code pepper | `QR_CODE_PEPPER_FILE` | gateway, only in accounts mode |
 
 `QR_OBJECT_STORE_ACCESS_KEY_FILE` and `QR_OBJECT_STORE_SECRET_KEY_FILE` are a
 pair: setting one without the other is an error. The object-store URL
