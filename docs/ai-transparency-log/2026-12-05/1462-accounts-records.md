@@ -52,7 +52,16 @@ The client contract text changed, so the contract hash changed. A patch release
 is required; merging without a release would leave deployed v1.9.2 clients
 unable to connect to the new gateway.
 
+## Release
+
+- v1.9.3 was tagged from `2185dfd4` and released on 2026-12-05.
+- Image `sha256:33f622ab8ae3e6e80c7947bd9860dc468a6c0e247e8288d5688e412973d588ef`.
+- SBOM `65f9e0ee682c297ff05d32bcf76c95e0d78a9e5ce98cf9f55362ab2a4df21458`.
+- CVE report `26cc8cd32d6f633f92453403c17698a24860665dbaa63b47ba4773b6eaeebd93`;
+  0 Critical, 54 High (all allowlisted), 0 fixable High, 0 violations.
+- Main CI 47539282788 and release 47541082346 passed; the pre-tag snapshot
+  47540049884 also passed.
+
 ## Follow-up
 
-Tag creation, residual-risk acceptance, and final human acceptance remain human
-decisions.
+The worktree and branch cleanup and the final board transition remain.
