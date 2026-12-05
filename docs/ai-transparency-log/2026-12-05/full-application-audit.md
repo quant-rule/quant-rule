@@ -195,6 +195,34 @@ crate target fixture was archived under
 `/tmp/opencode/worktree-archive/1468-artifact-keys`. The plan remains
 `In Progress`; WP3 is next.
 
+## Execution pass — WP3
+
+The human approved continuing. The Planner created fix issue #1471 (`fix: make
+sign-in independent of profile summaries and converge sessions`), added it to
+the board as a `Behaviour Claim` in `In Progress` with `Start date` 2026-12-05,
+and created the worktree `quant-rule--1471-sign-in-session` on branch
+`fix/1471-sign-in-session`.
+
+The implementation:
+
+- adds `AuthProfile` and returns light profile references from `/auth/verify`
+  and `/auth/session`; counted `ProfileSummary` stays on `/profiles` and
+  `/account`;
+- makes the Postgres `last_used_at` refresh best-effort;
+- registers the browser global 401 hook that clears auth and profile scope;
+- updates the client contract to 119 views and regenerates the contract hash and
+  generated clients.
+
+The gateway failing-counter test and the browser 401 handler test pass. The full
+workspace gate passed with 3,910 passed, 0 failed, and 50 ignored; `bun run
+check` is clean and `bun test` reports 275 pass. PR #1472 passed the `Gate`,
+`rust`, `web`, `web-e2e`, `web-cross-browser`, and `plan_and_check` checks and
+merged at `bb88f256`. The findings `AUD-2026-12-05-09`, `-26`, and `-17` are
+`Fixed`; plan V06 is `Pass`, V07 and V08 remain `Pending`. The worktree and
+local/remote branch were removed; the web dependencies and crate target fixture
+were archived under `/tmp/opencode/worktree-archive/1471-sign-in-session`. The
+plan remains `In Progress`; WP4 is next.
+
 ## Limitations
 
 - The audit is a read-only static pass plus the full workspace gate. The browser
