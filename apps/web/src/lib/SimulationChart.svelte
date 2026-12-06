@@ -635,15 +635,15 @@
   }
 
   .swatch.fast {
-    background: #e3b341;
+    background: var(--chart-level);
   }
 
   .swatch.mid {
-    background: #3d8bfd;
+    background: var(--chart-signal);
   }
 
   .swatch.slow {
-    background: #c58af9;
+    background: var(--chart-event);
   }
 
   .swatch.level {
@@ -699,7 +699,7 @@
   .chart-frame {
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: #0b0e13;
+    background: var(--chart-surface);
     overflow: hidden;
   }
 
@@ -742,11 +742,11 @@
   }
 
   .background {
-    fill: #0b0e13;
+    fill: var(--chart-surface);
   }
 
   .grid {
-    stroke: #1b2431;
+    stroke: var(--chart-grid);
     stroke-width: 1;
   }
 
@@ -768,17 +768,17 @@
   }
 
   .wicks {
-    stroke: #8b98a9;
+    stroke: var(--chart-axis);
     stroke-width: 1;
     fill: none;
   }
 
   .candle.up {
-    fill: #35d0a5;
+    fill: var(--chart-good);
   }
 
   .candle.down {
-    fill: #ff6b6b;
+    fill: var(--chart-bad);
   }
 
   .ema {
@@ -787,28 +787,28 @@
   }
 
   .ema.fast {
-    stroke: #e3b341;
+    stroke: var(--chart-level);
   }
 
   .ema.mid {
-    stroke: #3d8bfd;
+    stroke: var(--chart-signal);
   }
 
   .ema.slow {
-    stroke: #c58af9;
+    stroke: var(--chart-event);
   }
 
   .volume.up {
-    fill: rgba(53, 208, 165, 0.45);
+    fill: var(--chart-mark-fill);
   }
 
   .volume.down {
-    fill: rgba(255, 107, 107, 0.45);
+    fill: var(--chart-mark-bad-fill);
   }
 
   .panel {
-    fill: rgba(22, 27, 34, 0.55);
-    stroke: #1b2431;
+    fill: var(--chart-crosshair-fill);
+    stroke: var(--chart-grid);
     stroke-width: 1;
   }
 
@@ -875,7 +875,7 @@
   }
 
   .mark.exit path {
-    fill: #0b0e13;
+    fill: var(--chart-surface);
     stroke: currentColor;
     stroke-width: 1.5;
   }
@@ -888,7 +888,7 @@
   }
 
   .bar-highlight {
-    fill: rgba(61, 139, 253, 0.07);
+    fill: var(--chart-band);
     pointer-events: none;
   }
 </style>

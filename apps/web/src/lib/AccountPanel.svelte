@@ -331,21 +331,13 @@
 </section>
 
 <style>
-  .card {
-    display: grid;
-    gap: 0.7rem;
-    padding: 0.9rem;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--panel);
-  }
 
   h3 { margin: 0; font-size: 0.95rem; }
   .break { word-break: break-all; }
   input {
     font: inherit;
     color: inherit;
-    background: #0d1219;
+    background: var(--field);
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 0.4rem 0.6rem;

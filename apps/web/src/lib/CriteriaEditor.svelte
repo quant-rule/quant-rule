@@ -83,11 +83,6 @@
   .criteria { display: grid; gap: 0.5rem; }
   .head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
   h4 { margin: 0; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 0.3rem 0.4rem; vertical-align: middle; }
-  th { color: var(--muted); font-weight: 500; font-size: 0.78rem; }
-  input, select { width: 100%; background: #0d1219; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 0.35rem 0.45rem; font: inherit; }
+  input, select { width: 100%; background: var(--field); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 0.35rem 0.45rem; font: inherit; }
   .ghost { background: transparent; border-color: var(--line); }
-  .muted { color: var(--muted); }
-  .small { font-size: 0.8rem; }
 </style>

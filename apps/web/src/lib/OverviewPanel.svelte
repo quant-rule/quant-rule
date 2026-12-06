@@ -209,24 +209,14 @@
 </section>
 
 <style>
-  .stack { display: grid; gap: 1rem; }
-  .row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
   h2, h3 { margin: 0; }
-  .muted { color: var(--muted); }
-  .small { font-size: 0.8rem; }
-  .error { color: #ff8a80; }
+  .error { color: var(--error-text); }
   .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
   .metric { display: grid; gap: 0.25rem; text-align: left; padding: 0.9rem; }
   .number { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; display: grid; gap: 0.5rem; }
   .wide { grid-column: 1 / -1; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 0.35rem 0.45rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 500; font-size: 0.78rem; white-space: nowrap; }
-  .mono { font-family: ui-monospace, SFMono-Regular, monospace; overflow-wrap: anywhere; }
   .link { background: transparent; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-align: left; }
-  .badge { border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.45rem; font-size: 0.78rem; }
-  .badge.ok { color: #7ee2a8; border-color: #7ee2a8; }
+  .badge.ok { color: var(--ok-text); border-color: var(--ok); }
   .ghost { background: transparent; border-color: var(--line); }
 </style>

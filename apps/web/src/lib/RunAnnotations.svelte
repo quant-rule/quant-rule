@@ -158,21 +158,11 @@
 </section>
 
 <style>
-  .stack { display: grid; gap: 0.6rem; }
-  .row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
   h3, h4 { margin: 0; }
-  .muted { color: var(--muted); }
-  .small { font-size: 0.8rem; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem; display: grid; gap: 0.4rem; }
   .tag { border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.45rem; font-size: 0.78rem; }
   .form { display: grid; gap: 0.5rem; max-width: 44rem; }
   label { display: grid; gap: 0.25rem; }
-  textarea, input { font: inherit; color: inherit; background: #0d1219; border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.55rem; }
+  textarea, input { font: inherit; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.55rem; }
   textarea { resize: vertical; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 0.3rem 0.45rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 500; font-size: 0.78rem; }
-  .mono { font-family: ui-monospace, SFMono-Regular, monospace; overflow-wrap: anywhere; }
-  .notice { padding: 0.5rem 0.7rem; border-left: 3px solid #ff8a80; background: #0d1219; border-radius: 6px; }
-  .notice.error { color: #ff8a80; }
+  .notice.error { color: var(--error-text); }
 </style>

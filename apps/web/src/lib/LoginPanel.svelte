@@ -75,7 +75,7 @@
 </script>
 
 <main class="login" data-testid="auth-status" data-field="mode" data-value={view.status?.mode ?? "unknown"}>
-  <section class="card">
+  <section class="card login">
     <div class="brand">
       <div class="mark">Q</div>
       <div>
@@ -157,14 +157,9 @@
     padding: 1.5rem;
   }
 
-  .card {
+  .card.login {
     width: min(30rem, 100%);
-    display: grid;
-    gap: 1rem;
-    padding: 1.4rem;
-    background: #11161e;
-    border: 1px solid var(--line);
-    border-radius: 14px;
+    padding: var(--space-6);
   }
 
   .brand {
@@ -176,25 +171,15 @@
   .mark {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
+    border-radius: var(--radius-2);
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #06211d;
+    color: var(--on-accent);
     display: grid;
     place-items: center;
     font-weight: 800;
   }
 
-  input {
-    width: 100%;
-    font: inherit;
-    color: inherit;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0.55rem 0.7rem;
-  }
-
-  label { display: grid; gap: 0.25rem; }
+  label { display: grid; gap: var(--space-1); }
 
   button.link {
     background: none;

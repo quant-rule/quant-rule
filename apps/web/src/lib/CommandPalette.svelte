@@ -128,7 +128,7 @@
   .backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(4, 7, 12, 0.72);
+    background: var(--scrim);
     display: grid;
     place-items: start center;
     padding-top: 8vh;
@@ -142,12 +142,12 @@
     padding: 0.9rem;
     display: grid;
     gap: 0.6rem;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--shadow-3);
   }
   input {
     font: inherit;
     color: inherit;
-    background: #0d1219;
+    background: var(--field);
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 0.55rem 0.65rem;
@@ -161,8 +161,5 @@
     border-color: transparent;
     padding: 0.45rem 0.55rem;
   }
-  button.active { background: #17202b; border-color: var(--line); }
-  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }
-  .muted { color: var(--muted); }
-  .small { font-size: 0.78rem; }
+  button.active { background: var(--surface-raised); border-color: var(--line); }
 </style>

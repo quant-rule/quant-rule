@@ -81,10 +81,6 @@
     gap: 0.8rem;
   }
 
-  .scroll {
-    overflow-x: auto;
-  }
-
   .usage {
     white-space: nowrap;
   }

@@ -42,10 +42,7 @@
   li { display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: 0.5rem; align-items: start; }
   .dot { width: 0.65rem; height: 0.65rem; margin-top: 0.35rem; border-radius: 50%; background: var(--line); border: 1px solid var(--muted); }
   li.running .dot { background: var(--accent); border-color: var(--accent); }
-  li.done .dot { background: #7ee2a8; border-color: #7ee2a8; }
-  li.failed .dot { background: #ff8a80; border-color: #ff8a80; }
+  li.done .dot { background: var(--ok-text); border-color: var(--ok); }
+  li.failed .dot { background: var(--error-text); border-color: var(--error); }
   .body { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
-  .badge { border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.45rem; font-size: 0.78rem; }
-  .muted { color: var(--muted); }
-  .mono { font-family: ui-monospace, SFMono-Regular, monospace; }
 </style>

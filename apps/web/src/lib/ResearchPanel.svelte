@@ -899,28 +899,22 @@
   h2, h3, h4 { margin: 0; }
   .grid { display: grid; grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr); gap: 1rem; }
   .grid > section { min-width: 0; }
-  .row { display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; }
   .card.small { margin-top: 0.75rem; }
-  .card { display: grid; gap: 0.75rem; }
   .list, section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; }
   .list { display: grid; gap: 0.6rem; }
   label { display: grid; gap: 0.25rem; margin-bottom: 0.6rem; color: var(--muted); font-size: 0.9rem; }
-  input, select { background: #0d1219; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.55rem; font: inherit; }
-  .mono { font-family: ui-monospace, SFMono-Regular, monospace; overflow-wrap: anywhere; }
-  .muted { color: var(--muted); }
-  .error { color: #ff8a80; }
-  .rule { margin: 0; padding: 0.6rem 0.8rem; background: #0d1219; border-left: 3px solid var(--accent); border-radius: 6px; }
+  input, select { background: var(--field); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.55rem; font: inherit; }
+  .error { color: var(--error-text); }
+  .rule { margin: 0; padding: 0.6rem 0.8rem; background: var(--field); border-left: 3px solid var(--accent); border-radius: 6px; }
   .decision { margin-top: 0.75rem; border-top: 1px solid var(--line); padding-top: 0.75rem; display: grid; gap: 0.5rem; }
   .preflight { border-top: 1px solid var(--line); padding-top: 0.75rem; display: grid; gap: 0.5rem; }
   .preflight table, .preflight h4 { margin: 0; }
-  .notice.warn { margin: 0; padding: 0.5rem 0.7rem; background: #2a2010; border-left: 3px solid var(--warn); border-radius: 6px; }
-  .badge.error { color: #ff8a80; border-color: #ff8a80; }
-  .badge.ok { color: #7ee2a8; border-color: #7ee2a8; }
+  .notice.warn { margin: 0; padding: 0.5rem 0.7rem; background: var(--warn-surface); border-left: 3px solid var(--warn); border-radius: 6px; }
+  .badge.error { color: var(--error-text); border-color: var(--error-text); }
+  .badge.ok { color: var(--ok-text); border-color: var(--ok); }
   .ghost { background: transparent; border-color: var(--line); }
   .columns summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
   .check { display: inline-flex; gap: 0.3rem; align-items: center; color: var(--muted); font-size: 0.8rem; }
-  .table-scroll { overflow-x: auto; min-width: 0; }
   .list { min-width: 0; overflow-x: auto; }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
 </style>

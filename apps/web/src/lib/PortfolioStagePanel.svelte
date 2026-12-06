@@ -484,7 +484,6 @@
 
 <style>
   section { max-width: 80rem; gap: 0.8rem; }
-  table { width: 100%; }
   .action { display: inline-flex; }
   .link {
     background: transparent;

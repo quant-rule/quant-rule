@@ -156,32 +156,24 @@
 </section>
 
 <style>
-  .stack { display: grid; gap: 0.6rem; }
-  .row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
   h3, h4 { margin: 0; }
-  .muted { color: var(--muted); }
-  .small { font-size: 0.8rem; }
-  .notice { padding: 0.5rem 0.7rem; border-left: 3px solid var(--accent); background: #0d1219; border-radius: 6px; }
-  .notice.error { border-left-color: #ff8a80; color: #ff8a80; }
+  .notice.error { border-left-color: var(--error); color: var(--error-text); }
   .chart { display: grid; gap: 0.4rem; }
-  svg { width: 100%; height: auto; background: #0d1219; border: 1px solid var(--line); border-radius: 10px; }
+  svg { width: 100%; height: auto; background: var(--chart-surface); border: 1px solid var(--line); border-radius: 10px; }
   .axis { stroke: var(--line); stroke-width: 1; }
   .equity { fill: none; stroke: var(--accent); stroke-width: 2; }
-  .drawdown { fill: none; stroke: #ff8a80; stroke-width: 1.2; stroke-dasharray: 4 4; }
+  .drawdown { fill: none; stroke: var(--chart-drawdown); stroke-width: 1.2; stroke-dasharray: 4 4; }
   .label { fill: var(--muted); font-size: 11px; font-family: ui-monospace, SFMono-Regular, monospace; }
   circle { cursor: pointer; }
-  circle.entry { fill: #7ee2a8; stroke: #0d1219; stroke-width: 1; }
-  circle.exit { fill: #ffb74d; stroke: #0d1219; stroke-width: 1; }
+  circle.entry { fill: var(--chart-entry); stroke: var(--chart-surface); stroke-width: 1; }
+  circle.exit { fill: var(--chart-exit); stroke: var(--chart-surface); stroke-width: 1; }
   circle:focus { outline: none; stroke: var(--accent); stroke-width: 2; }
   .legend { display: flex; gap: 0.8rem; flex-wrap: wrap; color: var(--muted); font-size: 0.78rem; }
   .line { display: inline-block; width: 1.2rem; height: 0.15rem; margin-right: 0.25rem; vertical-align: middle; }
   .line.equity { background: var(--accent); }
-  .line.drawdown { background: #ff8a80; }
+  .line.drawdown { background: var(--chart-drawdown); }
   .dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; margin-right: 0.25rem; vertical-align: middle; }
-  .dot.entry { background: #7ee2a8; }
-  .dot.exit { background: #ffb74d; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.7rem; display: grid; gap: 0.4rem; }
-  .mono { font-family: ui-monospace, SFMono-Regular, monospace; overflow-wrap: anywhere; }
-  .badge { border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.45rem; font-size: 0.78rem; }
-  .badge.ok { color: #7ee2a8; border-color: #7ee2a8; }
+  .dot.entry { background: var(--chart-entry); }
+  .dot.exit { background: var(--chart-exit); }
+  .badge.ok { color: var(--ok-text); border-color: var(--ok); }
 </style>

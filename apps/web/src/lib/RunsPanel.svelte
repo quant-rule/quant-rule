@@ -406,8 +406,5 @@
   .bulk, .pager, .columns { align-items: center; }
   .check { display: inline-flex; gap: 0.3rem; align-items: center; color: var(--muted); font-size: 0.8rem; }
   .columns summary { cursor: pointer; color: var(--muted); font-size: 0.8rem; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem; display: grid; gap: 0.5rem; }
-  .error { color: #ff8a80; }
-  .small { font-size: 0.8rem; }
-  .muted { color: var(--muted); }
+  .error { color: var(--error-text); }
 </style>

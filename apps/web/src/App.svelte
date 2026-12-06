@@ -213,7 +213,7 @@
   }
 
   .sidebar {
-    background: #0b0e13;
+    background: var(--surface-sunken);
     border-right: 1px solid var(--line);
     padding: 1rem;
     display: flex;
@@ -234,7 +234,7 @@
     height: 34px;
     border-radius: 10px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #06211d;
+    color: var(--on-accent);
     display: grid;
     place-items: center;
     font-weight: 800;
@@ -270,7 +270,7 @@
     align-items: center;
     padding: 1rem 1.25rem;
     border-bottom: 1px solid var(--line);
-    background: #11161e;
+    background: var(--panel);
   }
 
   .reconnect {
@@ -279,7 +279,7 @@
     gap: 0.5rem;
     align-items: baseline;
     padding: 0.6rem 1.25rem;
-    background: #241f14;
+    background: var(--warn-surface);
     border-bottom: 1px solid var(--warn);
     color: var(--warn);
     font-size: 0.9rem;
