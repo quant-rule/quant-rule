@@ -135,6 +135,18 @@ Limitation: the running Compose image predates the overview read-model change, s
 new published metrics on the landing screen were verified by the Rust tests and the
 browser fixtures, not by the live image. A rebuilt image is required for the live check.
 
+## Limitations recorded at handoff
+
+| Item | State | Why |
+|---|---|---|
+| #1526 simulation exit lab | Not implemented | A contract change across the simulation service, the shell, and the browser; the board item stays `Todo` |
+| #1533 on-demand report email | Not implemented | The same contract change; the existing notification email is unchanged and remains preference-gated |
+| Research criterion metrics | Portfolio metrics only | The generated `RunMetrics` view carries portfolio metrics; a model metric such as `1m.coverage_share` is accepted only through the legacy JSON escape hatch and is not scored |
+| `completion` | Presentation only | The palette navigates to a screen; it cannot emit a shell completion script, which the contract already classes as presentation-only |
+| `stage list` with no kind | Not reachable | The workbench is organised by kind tabs; the all-kinds list has no screen |
+| Live overview metrics | Not observed live | The running Compose image predates the read-model change; the Rust tests and the browser fixtures prove the behaviour |
+| Live sign-in | Not observed live | The disposable accounts stack fails at `db-bootstrap`; sign-in is verified from the auth fixtures |
+
 ## Verification table
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |

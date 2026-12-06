@@ -8,6 +8,7 @@
    * measurement. A metric outside `RunMetrics` is shown as a published number
    * with no declared direction.
    */
+  import { connection } from "./connection.svelte";
   import CopyableId from "./CopyableId.svelte";
   import EmptyState from "./EmptyState.svelte";
   import RawJson from "./RawJson.svelte";
@@ -139,6 +140,18 @@
     <span class="muted small">
       Unit and direction come from the published metric contract.
     </span>
+    <button type="button" data-testid="research-compare-print" onclick={() => window.print()}>
+      Print / PDF
+    </button>
+  </div>
+
+  <div class="print-only print-header">
+    <h1>QuantRule research comparison</h1>
+    <p class="mono">Improvement {comparison.improvement_id}</p>
+    <p class="mono">Candidate digest {comparison.candidate_digest ?? "not linked"}</p>
+    <p class="mono">Baseline digest {comparison.baseline_digest ?? "not linked"}</p>
+    <p class="mono">Image digest {connection().health?.image_digest ?? "unavailable"}</p>
+    <p>Printed from the published comparison. No value is recomputed.</p>
   </div>
 
   <div class="meta" data-testid="research-compare-meta">
