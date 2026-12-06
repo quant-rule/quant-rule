@@ -113,6 +113,11 @@ export async function load(options: {
   }
 }
 
+/** Close the open run without ending the profile scope. */
+export function clearSelection(): void {
+  current = { ...current, selected: null, detail: null, comparison: null, baseline: null };
+}
+
 /** Open one run. */
 export async function select(improvementId: string): Promise<void> {
   const at = generation;

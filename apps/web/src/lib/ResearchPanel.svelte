@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { errorText } from "./api";
+  import { useRecordRoute } from "./recordRoute.svelte";
   import { navigate, recordId, route } from "./router.svelte";
   import { inspectCoverage } from "./inspect";
   import {
@@ -17,6 +18,7 @@
   import type { CoverageReport } from "./types";
   import {
     archive,
+    clearSelection,
     compare,
     create,
     decide,
@@ -408,9 +410,7 @@
     }
   }
 
-  function open(id: string): void {
-    void select(id);
-  }
+  const routeState = useRecordRoute("research", (id) => void select(id), clearSelection);
 
   async function decideSelected(): Promise<void> {
     if (view.detail === null) {
@@ -674,7 +674,7 @@
         >
           {#snippet actions(row)}
             {@const item = row as ImprovementRunSummary}
-            <button class="ghost" onclick={() => open(item.improvement_id)}>Open</button>
+            <button class="ghost" onclick={() => routeState.visited(item.improvement_id)}>Open</button>
           {/snippet}
         </RecordTable>
       </div>

@@ -2,7 +2,7 @@
   import { call, errorText } from "./api";
   import RawJson from "./RawJson.svelte";
   import { VIEWS } from "./generated/contract";
-  import { formatNumber } from "./recordView";
+  import { formatDecimal, formatField, formatInteger } from "./format";
   import { downloadReport } from "./reportExport";
   import { shortId } from "./runs";
   import type { RunReport } from "./types";
@@ -68,12 +68,15 @@
     if (value === null || value === undefined) {
       return "—";
     }
-    return typeof value === "number" ? value.toFixed(6) : String(value);
+    if (typeof value === "number") {
+      return Number.isInteger(value) ? formatInteger(value) : formatDecimal(value);
+    }
+    return String(value);
   }
 
   function metric(key: string, value: unknown): string {
     const field = VIEWS.RunMetrics.fields.find((item) => item.name === key);
-    return formatNumber(field?.format ?? null, value) ?? number(value);
+    return field === undefined ? number(value) : formatField(field, value);
   }
 
   function exportReport(format: "markdown" | "csv"): void {
@@ -90,7 +93,7 @@
 
   function monthly(value: unknown): string {
     const field = VIEWS.MonthlyReturn.fields.find((item) => item.name === "return_fraction");
-    return formatNumber(field?.format ?? null, value) ?? number(value);
+    return field === undefined ? number(value) : formatField(field, value);
   }
 
   function digest(value: string | null): string {

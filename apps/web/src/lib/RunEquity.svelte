@@ -1,7 +1,7 @@
 <script lang="ts">
   import { call, errorText } from "./api";
   import { VIEWS } from "./generated/contract";
-  import { formatNumber } from "./recordView";
+  import { formatDecimal, formatField, formatInteger } from "./format";
   import RawJson from "./RawJson.svelte";
   import type { RunEquity } from "./types";
 
@@ -42,12 +42,15 @@
     if (value === null || value === undefined) {
       return "—";
     }
-    return typeof value === "number" ? value.toFixed(6) : String(value);
+    if (typeof value === "number") {
+      return Number.isInteger(value) ? formatInteger(value) : formatDecimal(value);
+    }
+    return String(value);
   }
 
   function cell(name: string, value: unknown): string {
     const field = VIEWS.RunEquityPoint.fields.find((item) => item.name === name);
-    return formatNumber(field?.format ?? null, value) ?? number(value);
+    return field === undefined ? number(value) : formatField(field, value);
   }
 </script>
 

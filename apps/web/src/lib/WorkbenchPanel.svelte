@@ -3,15 +3,18 @@
   import ModelStagePanel from "./ModelStagePanel.svelte";
   import PortfolioStagePanel from "./PortfolioStagePanel.svelte";
   import StrategyStagePanel from "./StrategyStagePanel.svelte";
-  import { onMount } from "svelte";
-  import { recordId } from "./router.svelte";
+  import { navigate, recordId, route } from "./router.svelte";
+  import { useRecordRoute } from "./recordRoute.svelte";
   import { clearSelection, select, stages } from "./stages.svelte";
 
-  let tab = $state<"data" | "model" | "strategy" | "portfolio">("data");
+  type WorkbenchTab = "data" | "model" | "strategy" | "portfolio";
+  const TAB_IDS: readonly WorkbenchTab[] = ["data", "model", "strategy", "portfolio"];
+  const initialTab = (route().query.get("tab") ?? "") as WorkbenchTab;
+  let tab = $state<WorkbenchTab>(TAB_IDS.includes(initialTab) ? initialTab : "data");
   let stageId = $state("");
 
-  async function openStage(): Promise<void> {
-    const id = stageId.trim() === "" ? recordId() : stageId.trim();
+  async function openStage(explicit?: string): Promise<void> {
+    const id = explicit ?? (stageId.trim() === "" ? recordId() : stageId.trim());
     if (id === null || id === "") return;
     await select(id);
     const kind = stages().detail?.kind;
@@ -19,16 +22,18 @@
     stageId = "";
   }
 
-  onMount(() => {
-    if (recordId() !== null) void openStage();
-  });
+  useRecordRoute("workbench", (id) => void openStage(id), clearSelection);
 
-  function switchTab(next: "data" | "model" | "strategy" | "portfolio"): void {
+  function switchTab(next: WorkbenchTab): void {
     if (next === tab) {
       return;
     }
     clearSelection();
     tab = next;
+    const query = new URLSearchParams(route().query);
+    if (next === "data") query.delete("tab");
+    else query.set("tab", next);
+    navigate("workbench", undefined, query);
   }
 </script>
 

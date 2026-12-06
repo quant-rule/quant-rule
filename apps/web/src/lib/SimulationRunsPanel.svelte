@@ -14,7 +14,7 @@
     type SimulationStatus,
     type SimulationSummary,
   } from "./simulation";
-  import { recordId } from "./router.svelte";
+  import { useRecordRoute } from "./recordRoute.svelte";
   import { create, load, setFilters, simulations } from "./simulation.svelte";
   import { profiles } from "./profiles.svelte";
   import RecordTable from "./RecordTable.svelte";
@@ -70,9 +70,9 @@
     }
   });
 
+  const routeState = useRecordRoute("simulation", (id) => (selected = id), () => (selected = null));
+
   onMount(() => {
-    const id = recordId();
-    if (id !== null) selected = id;
     void load();
   });
 
@@ -187,7 +187,7 @@
               {@const item = row as SimulationSummary}
               <button
                 aria-label={`Open ${item.sim_id}`}
-                onclick={() => (selected = item.sim_id)}
+                onclick={() => routeState.visited(item.sim_id)}
               >
                 Open
               </button>

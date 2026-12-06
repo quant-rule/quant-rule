@@ -8,6 +8,16 @@
  */
 
 import { VIEWS, type FieldSpec, type ViewSpec } from "./generated/contract";
+import {
+  formatBps,
+  formatCurrency,
+  formatDecimal,
+  formatDuration,
+  formatInteger,
+  formatPercent,
+  formatR,
+  formatSigned,
+} from "./format";
 
 /** One record as the gateway serializes it. */
 export type Row = Record<string, unknown>;
@@ -143,46 +153,41 @@ export function formatNumber(
   }
   switch (format) {
     case "percent":
-      return `${(value * 100).toFixed(2)}%`;
+      return formatPercent(value);
     case "currency":
-      return fixed(value, 2);
+      return formatCurrency(value);
     case "bps":
-      return `${value.toFixed(2)} bps`;
+      return formatBps(value);
     case "r":
-      return `${value.toFixed(2)}R`;
+      return formatR(value);
     case "duration":
-      return duration(value);
+      return formatDuration(value);
     case "signed":
-      return `${value >= 0 ? "+" : ""}${fixed(value, 2)}`;
+      return formatSigned(value);
     default:
       return null;
   }
 }
 
-/** Format one field from its generated `format`, or fall back to the screen. */
+/** Format one field from its generated `format`, or from its declared type. */
 export function formatValue(value: unknown, field: FieldSpec): string | null {
-  return formatNumber(field.format, value);
+  if (field.format !== null) {
+    return formatNumber(field.format, value);
+  }
+  // A published count is a count and a published ratio is a ratio, even when
+  // the contract names no presentation for it.
+  if (field.type === "integer") {
+    return formatInteger(value);
+  }
+  if (field.type === "number") {
+    return formatDecimal(value);
+  }
+  return null;
 }
 
 /** The better direction the contract declares for a numeric field. */
 export function directionOf(field: FieldSpec): string | null {
   return field.direction;
-}
-
-function fixed(value: number, digits: number): string {
-  const text = Math.abs(value).toFixed(digits);
-  const grouped = text.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return value < 0 ? `-${grouped}` : grouped;
-}
-
-function duration(milliseconds: number): string {
-  const seconds = milliseconds / 1_000;
-  if (seconds < 60) {
-    return `${seconds.toFixed(1)}s`;
-  }
-  const minutes = Math.floor(seconds / 60);
-  const rest = Math.round(seconds % 60);
-  return `${minutes}m ${rest}s`;
 }
 
 /** The visible text for one value when the screen supplies no formatter. */

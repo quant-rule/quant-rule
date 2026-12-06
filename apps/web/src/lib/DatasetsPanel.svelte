@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import { datasetRecord } from "./datasets";
-  import { recordId } from "./router.svelte";
+  import { useRecordRoute } from "./recordRoute.svelte";
   import { datasets, load, upload } from "./datasets.svelte";
   import { VIEWS } from "./generated/contract";
   import OptionForm from "./OptionForm.svelte";
@@ -79,9 +79,9 @@
 
   const detailTestIds = { "quality.skipped": "dataset-skipped" };
 
+  const routeState = useRecordRoute("datasets", (id) => void open(id), () => (selected = null));
+
   onMount(() => {
-    const id = recordId();
-    if (id !== null) void open(id);
     void load();
   });
 
@@ -199,7 +199,7 @@
             data-testid="dataset-detail-open"
             aria-label="Details"
             title={`Details for ${item.name}`}
-            onclick={() => void open(item.data_version)}
+            onclick={() => routeState.visited(item.data_version)}
             disabled={detailLoading}
           >
             Details

@@ -12,7 +12,8 @@
   import RecordTable from "./RecordTable.svelte";
   import type { Formatters, Labels } from "./recordView";
   import RunDetailView from "./RunDetail.svelte";
-  import { navigate, recordId, route } from "./router.svelte";
+  import { useRecordRoute } from "./recordRoute.svelte";
+  import { navigate, route } from "./router.svelte";
   import { compareRun, elapsed, shortId, submitted } from "./runs";
   import { cancel, clearSelection, load, runs, select, setFilters, startPolling } from "./runs.svelte";
   import { archive } from "./history";
@@ -241,9 +242,9 @@
     }
   }
 
+  const routeState = useRecordRoute("runs", (id) => void select(id), clearSelection);
+
   onMount(() => {
-    const id = recordId();
-    if (id !== null) void select(id);
     setFilters(
       {
         ...(route().query.get("status") === null
@@ -289,7 +290,7 @@
       <RunDetailView
         detail={view.detail}
         loading={view.detailLoading}
-        onBack={clearSelection}
+        onBack={() => { clearSelection(); routeState.cleared(); }}
         onCancel={(runId) => void stop(runId)}
       />
     {/key}
@@ -357,7 +358,7 @@
             <button
               class="link"
               aria-label={`Open ${item.run_id}`}
-              onclick={() => void select(item.run_id)}
+              onclick={() => routeState.visited(item.run_id)}
             >
               Open
             </button>

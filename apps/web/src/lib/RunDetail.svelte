@@ -15,7 +15,7 @@
   import RunCompareView from "./RunCompare.svelte";
   import RunTimeline from "./RunTimeline.svelte";
   import RecordDetail from "./RecordDetail.svelte";
-  import { navigate } from "./router.svelte";
+  import { navigate, route } from "./router.svelte";
   import type { Formatters, Labels } from "./recordView";
   import { bytes, elapsed, findRunSummary, shortId } from "./runs";
   import type {
@@ -40,7 +40,10 @@
   } = $props();
 
   const record = $derived(detail as RunDetailRow | null);
-  let tab = $state<"record" | "report" | "trades" | "equity" | "compare">("record");
+  type RunTab = "record" | "report" | "trades" | "equity" | "compare";
+  const TAB_IDS: readonly RunTab[] = ["record", "report", "trades", "equity", "compare"];
+  const initialTab = (route().query.get("tab") ?? "") as RunTab;
+  let tab = $state<RunTab>(TAB_IDS.includes(initialTab) ? initialTab : "record");
   let shownRun: string | null = null;
   let copied = $state(false);
   let copyError = $state<string | null>(null);
@@ -119,7 +122,8 @@
     const runId = detail?.run_id ?? null;
     if (runId !== shownRun) {
       shownRun = runId;
-      tab = "record";
+      const fromUrl = (route().query.get("tab") ?? "") as RunTab;
+      tab = TAB_IDS.includes(fromUrl) ? fromUrl : "record";
     }
   });
 
@@ -156,6 +160,14 @@
       }
     })();
   });
+
+  function setTab(next: RunTab): void {
+    tab = next;
+    const query = new URLSearchParams(route().query);
+    if (next === "record") query.delete("tab");
+    else query.set("tab", next);
+    if (detail !== null) navigate("runs", detail.run_id, query);
+  }
 
   async function rerun(): Promise<void> {
     if (!detail) {
@@ -271,7 +283,7 @@
         <button
           data-testid={`run-${value}-open`}
           aria-pressed={tab === value}
-          onclick={() => (tab = value as typeof tab)}
+          onclick={() => setTab(value as RunTab)}
         >
           {label}
         </button>

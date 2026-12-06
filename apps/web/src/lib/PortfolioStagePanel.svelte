@@ -5,6 +5,7 @@
   import { actionState } from "./actions";
   import { saveArtifact } from "./artifacts";
   import { optionLimit, optionText } from "./commandFilters";
+  import { formatDecimal, formatInteger } from "./format";
   import { VIEWS } from "./generated/contract";
   import OptionForm from "./OptionForm.svelte";
   import type { FormPayload, FormValues } from "./optionForm";
@@ -173,7 +174,7 @@
   }
 
   function number(value: number): string {
-    return value.toFixed(6);
+    return Number.isInteger(value) ? formatInteger(value) : formatDecimal(value);
   }
 
   function metricValue(value: unknown): string {

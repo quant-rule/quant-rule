@@ -1,5 +1,7 @@
 <script lang="ts">
   import { call, errorText } from "./api";
+  import { formatDecimal, formatField, formatInteger } from "./format";
+  import { VIEWS } from "./generated/contract";
   import RawJson from "./RawJson.svelte";
   import type { RunComparison, RunSummary } from "./types";
 
@@ -54,7 +56,25 @@
     if (value === null || value === undefined) {
       return "—";
     }
-    return typeof value === "number" ? value.toFixed(6) : String(value);
+    if (typeof value === "number") {
+      return Number.isInteger(value) ? formatInteger(value) : formatDecimal(value);
+    }
+    return String(value);
+  }
+
+  /** Format one comparison value through the published metric's own contract. */
+  function metric(name: string, value: unknown): string {
+    const field = VIEWS.RunMetrics.fields.find((item) => item.name === name);
+    return field === undefined ? number(value) : formatField(field, value);
+  }
+
+  /** Whether the candidate improved on the baseline for this metric. */
+  function outcome(direction: string, delta: unknown): string {
+    if (typeof delta !== "number" || Number.isNaN(delta)) return "—";
+    if (delta === 0) return "unchanged";
+    const better = direction === "lower" ? delta < 0 : direction === "higher" ? delta > 0 : null;
+    if (better === null) return "changed";
+    return better ? "better" : "worse";
   }
 </script>
 
@@ -94,16 +114,16 @@
       <div class="table-scroll">
         <table data-testid="run-compare-table">
           <thead>
-            <tr><th>Metric</th><th>Candidate</th><th>Baseline</th><th>Delta</th><th>Direction</th></tr>
+            <tr><th>Metric</th><th>Candidate</th><th>Baseline</th><th>Delta</th><th>Outcome</th></tr>
           </thead>
           <tbody>
             {#each comparison.rows as row (row.metric)}
               <tr>
                 <td>{row.metric}</td>
-                <td class="mono" data-field={`rows.${row.metric}.candidate`}>{number(row.candidate)}</td>
-                <td class="mono">{number(row.baseline)}</td>
-                <td class="mono">{number(row.delta)}</td>
-                <td>{row.direction}</td>
+                <td class="mono" data-field={`rows.${row.metric}.candidate`}>{metric(row.metric, row.candidate)}</td>
+                <td class="mono">{metric(row.metric, row.baseline)}</td>
+                <td class="mono">{metric(row.metric, row.delta)}</td>
+                <td><span class="badge {outcome(row.direction, row.delta) === "better" ? "ok" : outcome(row.direction, row.delta) === "worse" ? "error" : ""}">{outcome(row.direction, row.delta)}</span> <span class="muted small">{row.direction}</span></td>
               </tr>
             {/each}
           </tbody>

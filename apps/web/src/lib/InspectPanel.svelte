@@ -21,6 +21,7 @@
     TimeframeInspection,
   } from "./types";
   import RawJson from "./RawJson.svelte";
+  import { formatEpochSeconds } from "./format";
   import RecordDetail from "./RecordDetail.svelte";
 
   type Mode = "candles" | "timeframes" | "coverage" | "events";
@@ -187,7 +188,11 @@
   {#if candles}
     <h3>Candles</h3>
     <div data-testid="inspect-candles">
-      <RecordDetail view={VIEWS.DatasetSummary} value={candles} />
+      <RecordDetail
+        view={VIEWS.DatasetSummary}
+        value={candles}
+        formatters={{ first_bar: formatEpochSeconds, last_bar: formatEpochSeconds }}
+      />
       <RawJson value={candles} label="Raw candle inspection" />
     </div>
   {:else if coverage}
@@ -195,7 +200,7 @@
     <div data-testid="inspect-coverage">
       {#if coverage.holdout_covered}<div class="notice warn" role="status">The dataset overlaps the portfolio holdout (2025). Confirm a one-shot holdout before a portfolio run.</div>{/if}
       {#if coverage.excluded_2023}<div class="notice warn" role="status">The dataset overlaps 2023, which is excluded from every partition.</div>{/if}
-      <p class="muted small">First bar {coverage.first_bar} · last bar {coverage.last_bar}</p>
+      <p class="muted small">First bar {formatEpochSeconds(coverage.first_bar)} · last bar {formatEpochSeconds(coverage.last_bar)}</p>
       <table>
         <thead><tr><th>Timeframe</th><th>Bars</th><th>Partial</th><th>Gaps</th><th>Missing</th><th>Coverage</th></tr></thead>
         <tbody>

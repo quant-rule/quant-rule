@@ -13,6 +13,7 @@
   import { profiles } from "./profiles.svelte";
   import { scopeRevision } from "./profileScope.svelte";
   import type { Formatters, Labels } from "./recordView";
+  import { useRecordRoute } from "./recordRoute.svelte";
   import { recordId, route } from "./router.svelte";
   import { shortId } from "./runs";
   import { requireCommand } from "./screens";
@@ -153,6 +154,8 @@
       selected = null;
     }
   });
+
+  const routeState = useRecordRoute("configs", (id) => open(id), () => (selected = null));
 
   function open(configId: string): void {
     selected = findConfig(view.items, configId);
@@ -358,7 +361,7 @@
             data-testid="config-detail-open"
             aria-label="Details"
             title={`Details for ${item.name}`}
-            onclick={() => open(item.config_id)}
+            onclick={() => routeState.visited(item.config_id)}
           >
             Details
           </button>
