@@ -254,3 +254,32 @@ test("a late account read cannot overwrite a newer preference update", async ({
   await page.waitForTimeout(150);
   await expect(checkbox).toBeChecked();
 });
+
+test("a later 401 clears the session and returns to the login screen", async ({
+  page,
+}) => {
+  await installFixture(page, {
+    auth: { mode: "accounts", registration: "open" },
+  });
+  await page.goto("/");
+  await page.getByLabel("Email address").fill("alice@quantrule.test");
+  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: /^Backtests/ }).click();
+  await expect(page.getByRole("heading", { name: "Backtests" }).first()).toBeVisible();
+
+  await page.route("**/api/v1/overview", (route) =>
+    route.fulfill({
+      status: 401,
+      json: {
+        v: "quantrule.api/v1",
+        error: { code: "auth.required", message: "sign in is required" },
+      },
+    }),
+  );
+  await page.getByRole("button", { name: /^Overview/ }).click();
+  await expect(page.getByTestId("auth-login")).toBeVisible();
+  await expect(page.getByTestId("account-show")).toHaveCount(0);
+  await expect(page.getByTestId("run-table")).toHaveCount(0);
+});
