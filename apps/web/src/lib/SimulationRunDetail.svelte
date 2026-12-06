@@ -180,6 +180,10 @@
       <span class="badge {statusBadge(run.status)}" data-testid="sim-status">
         {run.status}
       </span>
+      <span class="spacer"></span>
+      <button type="button" data-testid="simulation-print" onclick={() => window.print()}>
+        Print / PDF
+      </button>
     {/if}
   </div>
 
@@ -194,6 +198,13 @@
   {:else if run === null}
     <div class="notice">The simulation run is unavailable.</div>
   {:else}
+    <div class="print-only print-header">
+      <h1>QuantRule simulation review</h1>
+      <p class="mono">Simulation {run.sim_id}</p>
+      <p class="mono">Inputs digest {run.inputs_digest ?? "none"}</p>
+      <p class="mono">Bundle {run.bundle ?? "none"}</p>
+      <p>Printed from the research plane. A simulation is never evidence.</p>
+    </div>
     <div class="notice plane" role="note" data-testid="sim-plane-boundary">
       <strong>Research plane, never evidence.</strong>
       A simulation is a chart-first, hindsight research surface. It has no run
