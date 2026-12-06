@@ -533,7 +533,7 @@ PR #1501. The verified PRs are #1498 (conformance test split), #1499 (gateway
 account test split), #1500 (stage route test split), and #1501 (runs route
 split). The pass was read-only against source, tests, fixtures, and
 configuration; the only writes are this record, the finding statuses, and the
-plan's V29-V34 rows.
+plan's status, verification rows, and merged-PR references.
 
 Disclosure: a fresh subagent session performed this pass. It is in the same
 model family as the implementer (DeepSeek V4.1 Flash 1017 via opencode-go), not
