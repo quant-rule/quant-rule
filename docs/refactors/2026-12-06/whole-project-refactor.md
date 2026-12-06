@@ -1,7 +1,7 @@
 # Whole-Project Refactor Assessment
 
 - Date: 2026-12-06 (UTC)
-- Status: Assessment complete and approved 2026-12-06; REF-2026-12-06-01 through -03 are `Refactored`; REF-2026-12-06-04 is `In progress`; REF-2026-12-06-05 is `Triaged`; REF-2026-12-06-06 is `Deferred`; REF-2026-12-06-07 is an `Open` Info watch-list. No finding is `Verified` yet.
+- Status: Assessment complete and approved 2026-12-06; REF-2026-12-06-01 through -04 are `Verified`; REF-2026-12-06-05 is `Triaged`; REF-2026-12-06-06 is `Deferred`; REF-2026-12-06-07 is an `Open` Info watch-list. Verified 2026-12-06 against `main` `3e9320ce`; see the verification section.
 - Scope: Rust modules, HTTP surfaces, tests, repository layout, documentation, and tooling
 - Workflow: [Refactor Workflow](../../workflows/refactor-workflow.md)
 - Baseline commit: `cb46e101847e94baac7299e94a798ce802fc92ee`
@@ -62,10 +62,10 @@ module; the unexamined areas are listed under Limitations.
 
 | ID | Impact | Area | Finding | Evidence | Principle | Options | Recommended | Verification | Status | Links |
 |---|---|---|---|---|---|---|---|---|---|---|
-| REF-2026-12-06-01 | Medium | tests | The evidence stage conformance suite is 994 lines, six lines below the hard cap, and its shared body is one 527-line function | `wc -l crates/quantrule-evidence-service/tests/stage_conformance.rs` 994; `run_conformance` `:87`-`:614`; 4 `#[tokio::test]`, 3 ignored at `:688`, `:722`, `:836`; 5 commits since 2026-11-29 | atomicity, testability, readability | A / B / C | A | File-size gate; the same 4 tests and 3 ignores; full gate | Refactored | [#1493](https://github.com/quant-rule/quant-rule/issues/1493), [#1498](https://github.com/quant-rule/quant-rule/pull/1498) |
-| REF-2026-12-06-02 | Medium | tests | The gateway account test file is 992 lines, eight lines below the hard cap, and mixes four account families | `wc -l crates/quantrule-gateway/tests/accounts.rs` 992; 23 `#[tokio::test]`; fixtures `:123`-`:306`; tests `:307`-`:992`; 8 commits since 2026-11-29 (all in the accounts cycle) | atomicity, readability | A / B / C | A | File-size gate; the same 23 tests; full gate | Refactored | [#1494](https://github.com/quant-rule/quant-rule/issues/1494), [#1499](https://github.com/quant-rule/quant-rule/pull/1499) |
-| REF-2026-12-06-03 | Medium | tests | The evidence stage route test file is 990 lines, ten lines below the hard cap, and mixes submission, lifecycle, and artifact families | `wc -l crates/quantrule-evidence-service/tests/stages.rs` 990; 16 `#[tokio::test]`; submission `:27`-`:465`; lifecycle `:466`-`:889`; artifacts `:582`-`:724`; delete `:919`-`:990`; helpers `:890`, `:904` | atomicity, readability | A / B / C | A | File-size gate; the same 16 tests; full gate | Refactored | [#1495](https://github.com/quant-rule/quant-rule/issues/1495), [#1500](https://github.com/quant-rule/quant-rule/pull/1500) |
-| REF-2026-12-06-04 | Medium | evidence | The evidence runs route module is 906 production lines and mixes submission, lifecycle, and artifact serving; it changed 17 times in eight days | `wc -l crates/quantrule-evidence-service/src/routes/runs.rs` 908 (production 906); submission `:58`-`:438`; lifecycle `:439`-`:795`; artifacts `:796`-`:906`; 7 child modules already exist; 35 commits since 2026-09-01 | cohesion, atomicity, coupling | A / B / C | A | No runs module over 400; route table unchanged; runs and evidence suites; full gate | In progress | [#1496](https://github.com/quant-rule/quant-rule/issues/1496) |
+| REF-2026-12-06-01 | Medium | tests | The evidence stage conformance suite is 994 lines, six lines below the hard cap, and its shared body is one 527-line function | `wc -l crates/quantrule-evidence-service/tests/stage_conformance.rs` 994; `run_conformance` `:87`-`:614`; 4 `#[tokio::test]`, 3 ignored at `:688`, `:722`, `:836`; 5 commits since 2026-11-29 | atomicity, testability, readability | A / B / C | A | File-size gate; the same 4 tests and 3 ignores; full gate | Verified | [#1493](https://github.com/quant-rule/quant-rule/issues/1493), [#1498](https://github.com/quant-rule/quant-rule/pull/1498) |
+| REF-2026-12-06-02 | Medium | tests | The gateway account test file is 992 lines, eight lines below the hard cap, and mixes four account families | `wc -l crates/quantrule-gateway/tests/accounts.rs` 992; 23 `#[tokio::test]`; fixtures `:123`-`:306`; tests `:307`-`:992`; 8 commits since 2026-11-29 (all in the accounts cycle) | atomicity, readability | A / B / C | A | File-size gate; the same 23 tests; full gate | Verified | [#1494](https://github.com/quant-rule/quant-rule/issues/1494), [#1499](https://github.com/quant-rule/quant-rule/pull/1499) |
+| REF-2026-12-06-03 | Medium | tests | The evidence stage route test file is 990 lines, ten lines below the hard cap, and mixes submission, lifecycle, and artifact families | `wc -l crates/quantrule-evidence-service/tests/stages.rs` 990; 16 `#[tokio::test]`; submission `:27`-`:465`; lifecycle `:466`-`:889`; artifacts `:582`-`:724`; delete `:919`-`:990`; helpers `:890`, `:904` | atomicity, readability | A / B / C | A | File-size gate; the same 16 tests; full gate | Verified | [#1495](https://github.com/quant-rule/quant-rule/issues/1495), [#1500](https://github.com/quant-rule/quant-rule/pull/1500) |
+| REF-2026-12-06-04 | Medium | evidence | The evidence runs route module is 906 production lines and mixes submission, lifecycle, and artifact serving; it changed 17 times in eight days | `wc -l crates/quantrule-evidence-service/src/routes/runs.rs` 908 (production 906); submission `:58`-`:438`; lifecycle `:439`-`:795`; artifacts `:796`-`:906`; 7 child modules already exist; 35 commits since 2026-09-01 | cohesion, atomicity, coupling | A / B / C | A | No runs module over 400; route table unchanged; runs and evidence suites; full gate | Verified | [#1496](https://github.com/quant-rule/quant-rule/issues/1496), [#1501](https://github.com/quant-rule/quant-rule/pull/1501) |
 | REF-2026-12-06-05 | Medium | backtest | The backtest worker is 967 lines and mixes the run sequence, the claim lease, failure/retry, artifact publication, and stage progress | `wc -l crates/quantrule-backtest-service/src/backtest/worker.rs` 967; `process` `:101`-`:588`; `LeaseHeartbeat` `:588`; failure/retry `:667`-`:812`; artifacts `:813`-`:928`; stage progress `:929`-`:966`; 4 commits since 2026-11-29 | cohesion, atomicity | A / B / C | A | No worker module over 600; `process` unchanged; worker and no-partial-publish tests; full gate | Triaged | Follow-up after this campaign |
 | REF-2026-12-06-06 | Low | data | The dataset catalog keeps the store contract and the 366-line in-memory adapter in one module | `wc -l crates/quantrule-data-service/src/catalog.rs` 928 (production 575); trait `:87`; `MemoryCatalog` `:209`-`:575`; Postgres adapter `postgres.rs` 793; `docs/architecture/data-active-active.md:19` records the mix; 5 commits lifetime, 2 since 2026-11-29 | cohesion | A / B / C | B | File-size gate; the catalog and erase tests; no behavior change | Deferred | Human approved 2026-12-06 (plan D4) |
 | REF-2026-12-06-07 | Info | Rust | Large-file distribution is a review trigger: 29 hand-maintained files exceed 900 lines, 68 exceed 800, and 149 exceed 600; most large files are one cohesive store, contract, validator, or aggregate | `structure --report`; largest are `research/ledger/postgres.rs` 990, `runtime/config.rs` 978, `backtest/worker.rs` 967, `deploy/check/remote.rs` 968, `validate/v3.rs` 963, `service-api/stage.rs` 982, `api/improvement.rs` 962; the actionable mixed files are REF-01 through REF-05 | size, cohesion | A / B | A | Review trigger; no file over 1,000 except the generated table and REF-01 | Open | Watch list; no action approved |
@@ -298,7 +298,8 @@ and stop on any logic edit.
 
 #### Links
 
-Plan: [proposed four-cycle plan](../../execution-plans/2026-12-06/refactor-2026-12-06.md).
+Plan: [proposed four-cycle plan](../../execution-plans/2026-12-06/refactor-2026-12-06.md);
+implementation: [#1501](https://github.com/quant-rule/quant-rule/pull/1501).
 
 ### REF-2026-12-06-05 — The backtest worker mixes the run sequence with lease and artifact mechanics
 
@@ -523,3 +524,122 @@ The human approved all four decisions on 2026-12-06:
    `Deferred`, and REF-2026-12-06-07 is a watch-list item.
 
 The plan is `Approved`; implementation proceeds in cycle order.
+
+## Verification (2026-12-06)
+
+Independent verification of the merged campaign from baseline
+`cb46e101847e94baac7299e94a798ce802fc92ee` to `main` `3e9320ce`, the merge of
+PR #1501. The verified PRs are #1498 (conformance test split), #1499 (gateway
+account test split), #1500 (stage route test split), and #1501 (runs route
+split). The pass was read-only against source, tests, fixtures, and
+configuration; the only writes are this record, the finding statuses, and the
+plan's status, verification rows, and merged-PR references.
+
+Disclosure: a fresh subagent session performed this pass. It is in the same
+model family as the implementer (DeepSeek V4.1 Flash 1017 via opencode-go), not
+a human and not a different-model review. The session used a separate worktree
+(`quant-rule--verify-2026-12-06`) and had no write access to the implementation.
+No independent human or different-model judgment is claimed.
+
+### Commands and observed results
+
+| Command | Observed |
+|---|---|
+| `tools/gate.sh` | PASS, exit 0: fmt, clippy, 3,933 passed, 53 ignored, 0 failed, rustdoc, 36 checkers |
+| `cargo test --workspace -- --list \| grep -c ': test$'` | 3,986 |
+| `cargo test --workspace -- --list --ignored \| grep -c ': test$'` | 53 |
+| `./target/gate/debug/quantrule help \| sha256sum` | `d6e4006cf35b95ce2c80f9c8a0748188bdca0a1e4c185b43b3cb1768f2b187ba`; 111 lines |
+| Fixture aggregate | `cc0e6e5b228c465f16d5b3a18d5a014ec37e3913660d90ebf86382ea2f2134e9` over 292 files |
+| `git diff cb46e101..3e9320ce -- Cargo.toml Cargo.lock` | empty |
+| `git diff cb46e101..3e9320ce -- crates/quantrule-evidence-service/src/routes/mod.rs` | empty |
+| `qr-governance check --all` | `governance check ok`, exit 0 |
+| `git diff --check cb46e101..3e9320ce` | clean |
+
+The gate was observed once on this workstation, in this worktree, with
+`CARGO_TARGET_DIR=target/gate`. No duration is claimed.
+
+### Named metrics
+
+| Seam | Before | After | Target | Result |
+|---|---|---|---|---|
+| REF-2026-12-06-01, stage conformance | 994 lines; `run_conformance` 527 | Root 58; `conformance/contract.rs` 592; `support.rs` 77; `sweep.rs` 355; `mod.rs` 9; longest helper 153 | No module over 600; no helper over 200; 4 tests and 3 ignores | Pass |
+| REF-2026-12-06-02, gateway accounts | 992 lines; 23 tests | Root 6; `account_cases/support.rs` 313; `limits.rs` 267; `signin.rs` 235; `sessions.rs` 171; `tokens.rs` 71; `mod.rs` 7 | No module over 350; 23 tests | Pass |
+| REF-2026-12-06-03, stage route tests | 990 lines; 16 tests | Root 8; `stage_cases/lifecycle.rs` 374; `submission.rs` 246; `derivation.rs` 223; `artifacts.rs` 156; `support.rs` 40; `mod.rs` 7 | No module over 450; 16 tests | Pass |
+| REF-2026-12-06-04, evidence runs route | 906 production lines (908 total) | Root 32; `submit.rs` 370; `lifecycle.rs` 384; `download.rs` 133; `model.rs` 14; `validation.rs` 34 | Root under 150; no production runs module over 400; route table unchanged | Pass |
+
+The runs measurement is the production handler set the finding names. The
+pre-existing handler modules remain 39-281 lines. The `runs/tests.rs` test module
+is 428 lines (425 at the baseline); it is a `#[cfg(test)]` module, not a
+production handler, and its change is import-only. It is recorded here so the
+400-line claim is not read more broadly than the finding.
+
+### Test inventory and name mapping
+
+The workspace inventory is unchanged at 3,986 listed tests, with 53 ignored.
+Every test function present at the baseline is present after the merge; no test
+function was removed or renamed. Moved tests gain a module qualification.
+
+| Target | Baseline | After | Tests |
+|---|---|---|---|
+| Stage conformance | `tests/stage_conformance.rs` | Root 2 tests; `conformance/sweep.rs` 2 tests | 4 total, 3 ignored: `the_memory_stage_store_conforms`, `the_postgres_stage_store_conforms`, `the_postgres_sweep_keeps_a_shared_stage_blob`, `the_postgres_ttl_writes_an_object_deletion_event` |
+| Gateway accounts | `tests/accounts.rs` | `account_cases/limits.rs` 11; `signin.rs` 6; `sessions.rs` 4; `tokens.rs` 2 | 23 total, same 23 names |
+| Evidence stages | `tests/stages.rs` | `stage_cases/submission.rs` 4; `derivation.rs` 4; `lifecycle.rs` 5; `artifacts.rs` 3 | 16 total, same 16 names |
+| Evidence runs unit tests | `src/routes/runs/tests.rs` | Same path | 3 total, same 3 names |
+
+`an_existing_run_keeps_its_references`, `an_absent_run_releases_its_references`,
+and `a_failed_submission_keeps_its_release_tombstone_until_the_retry` are the
+three runs unit tests; their bodies are unchanged. The `stage_support/mod.rs`
+(301 lines) and `common/mod.rs` (26 lines) fixtures are unchanged.
+
+### Equivalence evidence
+
+- Full diff `cb46e101..3e9320ce`: 30 files, 5,116 insertions, 3,816 deletions.
+  The files are the four seams, the campaign records, and one `CHANGELOG.md`
+  entry. There is no fixture, schema, migration, dependency, generated, or
+  binary file change, and no secret-like line was found.
+- `routes/mod.rs` is byte-identical. The route table still names
+  `runs::submit_run`, `list_runs`, `get_run`, `erase_run`, `archive_run`,
+  `cancel_run`, `get_run_artifact`, and `get_run_digest` in the same order.
+- All 19 baseline production items in `runs.rs` (17 functions and 2 query
+  structs) match the new modules after stripping visibility: 19 exact matches,
+  0 changed bodies. The only signature change is `require_frozen_packs` from
+  private to `pub(super)`. `model_version` stays `pub(crate)`; every other
+  handler keeps its baseline visibility. The module-root additions are child
+  declarations and re-exports.
+- All moved test bodies are byte-identical after whitespace normalization,
+  except the conformance contract body that was deliberately split. The
+  conformance split preserves the original order: 59 store calls and 79
+  assertion macros in each version, with the same 50 assertion messages and
+  every baseline line present. The phase helpers are 73-153 lines.
+- One expression adapts to the split: `assert_eq!(found.stage_run_id.to_string(),
+  id)` becomes `assert_eq!(found.stage_run_id.to_string(), id.as_str())` because
+  `id` is borrowed from the shared phase state. The asserted value and condition
+  are unchanged; it is not a weakening.
+- The stage split adds `derivation.rs` beyond the plan's named child list, and
+  the runs split names the artifact module `download.rs` and separates `model.rs`
+  and `validation.rs`. These are move-only subdivisions inside the approved seam,
+  not behavior or scope changes; they keep every module under its target.
+
+### Limitations
+
+- The composed Postgres tier was not run. Its three conformance tests and the
+  other 50 `#[ignore]` tests remain the release-tier check; the fast gate counts
+  them as ignored.
+- No live HTTP stack was started. Route behavior is covered by the in-process
+  integration and route tests, by the unchanged route table, and by the
+  byte-identical `help` hash; no live response bytes are claimed.
+- The line count is a proxy for cohesion, not proof of it. The module
+  boundaries were inspected with the diff, not only counted.
+- Historical audit, plan, and report references to the old `runs.rs` line ranges
+  are historical records and were not rewritten.
+- The verification is a same-model-family session, not a human or
+  different-model review; human acceptance remains the V35 gate, and the campaign
+  worktree/branch cleanup remains pending.
+
+### Conclusion
+
+REF-2026-12-06-01 through -04 are `Verified`. REF-2026-12-06-05 remains
+`Triaged`, REF-2026-12-06-06 remains `Deferred`, and REF-2026-12-06-07 remains
+the `Open` Info watch-list. The campaign's four named metrics improved in the
+expected direction, the equivalence contract holds, and the full gate passes.
+The campaign is green subject to human acceptance and cleanup (plan V35).
