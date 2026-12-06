@@ -2,6 +2,7 @@
   import { actionState } from "./actions";
   import { VIEWS } from "./generated/contract";
   import ActionButton from "./ActionButton.svelte";
+  import ConfirmDialog from "./ConfirmDialog.svelte";
   import OptionForm from "./OptionForm.svelte";
   import RecordDetail from "./RecordDetail.svelte";
   import type { FormValues } from "./optionForm";
@@ -17,21 +18,64 @@
   const canDecide = $derived(actionState(view.run, "decide") === "enabled");
   const locked = $derived(view.run?.status === "decided" || decision !== null);
 
+  interface Outcome {
+    kind: SimulationDecisionKind;
+    label: string;
+    consequence: string;
+  }
+
+  const OUTCOMES: readonly Outcome[] = [
+    {
+      kind: "test",
+      label: "Test",
+      consequence:
+        "Promote the premise to a Strategy Research test candidate. Marking closes; this run stays a simulation and is never evidence.",
+    },
+    {
+      kind: "refine",
+      label: "Refine",
+      consequence:
+        "Keep the loop open with a narrower premise. Marking closes here; record a new simulation to try the refinement.",
+    },
+    {
+      kind: "stop",
+      label: "Stop",
+      consequence:
+        "End the hypothesis. Marking closes; the run stays as a record that the pattern did not earn a test.",
+    },
+  ];
+
   let decisionKind = $state<SimulationDecisionKind>("test");
   let noteValues = $state<FormValues>({ note: "" });
   let noteReset = $state(0);
   let noteError = $state<string | null>(null);
+  let confirming = $state(false);
 
-  async function submit(): Promise<void> {
+  const selectedOutcome = $derived(
+    OUTCOMES.find((outcome) => outcome.kind === decisionKind) ?? OUTCOMES[0],
+  );
+
+  function requestConfirm(): void {
     const note = String(noteValues.note ?? "");
     if (note.trim() === "") {
       noteError = "A decision note is required.";
       return;
     }
     noteError = null;
+    confirming = true;
+  }
+
+  async function record(): Promise<void> {
+    const note = String(noteValues.note ?? "");
+    if (note.trim() === "") {
+      confirming = false;
+      noteError = "A decision note is required.";
+      return;
+    }
     if (await submitDecision(simId, decisionKind, note)) {
       noteValues = { note: "" };
       noteReset += 1;
+      confirming = false;
     }
   }
 </script>
@@ -42,7 +86,10 @@
   {#if decision}
     <div class="notice" data-testid="sim-decision-record">
       <RecordDetail view={VIEWS.SimulationDecision} value={decision} />
-      <p class="muted small">Marking is closed for this run.</p>
+      <p class="muted small">
+        Marking is closed for this run. The decision is a human judgment on a
+        research-plane record, not evidence.
+      </p>
     </div>
   {:else if locked}
     <div class="notice" data-testid="sim-decision-record">
@@ -51,37 +98,30 @@
   {:else if canDecide}
     <div class="stack">
       <fieldset>
-        <legend class="muted small">Outcome</legend>
+        <legend class="muted small">Outcome and consequence</legend>
         <div class="row options" data-field="decision" data-value={JSON.stringify(decisionKind)}>
-          <label class="row">
-            <input
-              type="radio"
-              bind:group={decisionKind}
-              value="test"
-              data-testid="sim-decision-test"
-            />
-            Test
-          </label>
-          <label class="row">
-            <input
-              type="radio"
-              bind:group={decisionKind}
-              value="refine"
-              data-testid="sim-decision-refine"
-            />
-            Refine
-          </label>
-          <label class="row">
-            <input
-              type="radio"
-              bind:group={decisionKind}
-              value="stop"
-              data-testid="sim-decision-stop"
-            />
-            Stop
-          </label>
+          {#each OUTCOMES as outcome (outcome.kind)}
+            <label class="option">
+              <span class="row">
+                <input
+                  type="radio"
+                  bind:group={decisionKind}
+                  value={outcome.kind}
+                  data-testid={`sim-decision-${outcome.kind}`}
+                />
+                <strong>{outcome.label}</strong>
+              </span>
+              <span class="muted small" data-testid={`sim-decision-consequence-${outcome.kind}`}>
+                {outcome.consequence}
+              </span>
+            </label>
+          {/each}
         </div>
       </fieldset>
+
+      <p class="notice" data-testid="sim-decision-consequence">
+        <strong>{selectedOutcome.label}:</strong> {selectedOutcome.consequence}
+      </p>
 
       <OptionForm
         command={decideSpec}
@@ -112,12 +152,27 @@
           action="decide"
           label={view.decisionBusy ? "Recording…" : "Record decision"}
           testId="sim-decision-submit"
-          onAction={() => void submit()}
+          onAction={requestConfirm}
           disabled={view.decisionBusy}
         />
-        <span class="muted small">Recording a decision locks marking.</span>
+        <span class="muted small" data-testid="sim-decision-lock-warning">
+          Recording a decision locks marking after a confirmation and cannot be
+          undone.
+        </span>
       </div>
     </div>
+
+    <ConfirmDialog
+      open={confirming}
+      title="Record this decision and close marking?"
+      message={`Outcome: ${selectedOutcome.label}. ${selectedOutcome.consequence} The server records this decision, refuses every later mark, and cannot be undone.`}
+      confirmLabel="Confirm"
+      busy={view.decisionBusy}
+      error={view.decisionError}
+      onConfirm={() => void record()}
+      onCancel={() => (confirming = false)}
+      testId="sim-decision-confirm"
+    />
   {:else}
     <div class="notice" data-testid="sim-decision-record">
       This run is decided; marking is closed.
@@ -133,6 +188,16 @@
 
   .options {
     flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .option {
+    display: grid;
+    gap: 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.45rem 0.6rem;
+    max-width: 24rem;
   }
 
   fieldset {

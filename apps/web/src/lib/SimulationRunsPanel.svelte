@@ -4,21 +4,32 @@
     connection,
     refresh as refreshConnection,
   } from "./connection.svelte";
-  import { VIEWS } from "./generated/contract";
+  import { formatEpochSeconds, formatTimestamp } from "./format";
+  import { VIEWS, type ViewSpec } from "./generated/contract";
   import { shortId } from "./runs";
   import {
     canCreate,
     SIMULATION_LIST_LIMIT,
     SIMULATION_STATUSES,
     type SimulationCreate,
+    type SimulationDecision,
     type SimulationStatus,
     type SimulationSummary,
   } from "./simulation";
+  import {
+    emptySimulationCriteria,
+    simulationCriteriaInvalid,
+    simulationCriteriaText,
+    type SimulationCriteriaForm,
+  } from "./simulationCriteria";
+  import { scopeRevision } from "./profileScope.svelte";
   import { useRecordRoute } from "./recordRoute.svelte";
   import { create, load, setFilters, simulations } from "./simulation.svelte";
   import { profiles } from "./profiles.svelte";
+  import RecordPicker from "./RecordPicker.svelte";
   import RecordTable from "./RecordTable.svelte";
   import type { Formatters, Labels } from "./recordView";
+  import SimulationCriteriaEditor from "./SimulationCriteriaEditor.svelte";
   import SimulationRunDetail from "./SimulationRunDetail.svelte";
 
   const view = $derived(simulations());
@@ -30,10 +41,12 @@
     sim_id: "Simulation",
     premise: "Premise",
     status: "Status",
+    decision: "Decision",
     windows: "Windows",
     marks: "Marks",
     bundle: "Bundle",
     marked_windows: "Marked windows",
+    created_at: "Created (UTC)",
     archived_at: "Archived",
     allowed_actions: "Allowed actions",
   };
@@ -41,33 +54,103 @@
   const formatters: Formatters = {
     sim_id: (value) => shortId(String(value)),
     bundle: (value) => shortId(String(value)),
+    decision: (value) => {
+      if (value === null || value === undefined) {
+        return "—";
+      }
+      if (typeof value === "object" && "decision" in value) {
+        return String((value as SimulationDecision).decision);
+      }
+      return String(value);
+    },
+    created_at: (value) =>
+      typeof value === "number" ? formatEpochSeconds(value) : formatTimestamp(value),
+  };
+
+  // The list shows every generated summary field plus the decision and
+  // creation columns. The generated summary declares neither of the latter,
+  // so the screen-local view adds them from the published detail fields.
+  const decisionField = {
+    name: "decision",
+    type: "string",
+    nullable: true,
+    values: [],
+    format: null,
+    direction: null,
+    item_view: null,
+    view: null,
+  } as const;
+  const createdField = {
+    name: "created_at",
+    type: "string",
+    nullable: true,
+    values: [],
+    format: "rfc3339",
+    direction: null,
+    item_view: null,
+    view: null,
+  } as const;
+  const summaryView: ViewSpec = {
+    ...VIEWS.SimulationSummary,
+    fields: [
+      ...VIEWS.SimulationSummary.fields,
+      decisionField,
+      createdField,
+    ],
   };
 
   let selected = $state<string | null>(null);
+  let premiseInput = $state<HTMLInputElement | null>(null);
   let premise = $state("");
   let bundle = $state("");
   let inputs = $state("");
   let seed = $state(0);
-  let criteria = $state("");
+  let criteriaForm = $state<SimulationCriteriaForm>(emptySimulationCriteria());
   let formError = $state<string | null>(null);
-  let scope = <string | null>(null);
   let status = $state<"" | SimulationStatus>("");
   let limit = $state(SIMULATION_LIST_LIMIT);
+  let seenRevision = $state(scopeRevision());
+  let seenActive = $state(profiles().active);
 
   function applyFilters(): void {
     setFilters({ ...(status === "" ? {} : { status }), limit });
   }
 
-  // A different profile must not keep the previous profile's open simulation.
+  function clearForm(): void {
+    premise = "";
+    bundle = "";
+    inputs = "";
+    seed = 0;
+    criteriaForm = emptySimulationCriteria();
+  }
+
+  /**
+   * Keep the bundle field's test and data seams on the real combobox input.
+   *
+   * The reference picker owns the input; this action labels the input it
+   * renders rather than wrapping a second, typed digest field around it.
+   */
+  function tagBundleInput(node: HTMLElement): void {
+    const input = node.querySelector<HTMLInputElement>("input");
+    input?.setAttribute("data-testid", "sim-create-bundle");
+    input?.setAttribute("data-field", "bundle");
+  }
+
+  // A different profile (or a lost gateway scope) must not keep an open run or
+  // a half-typed premise that would be submitted under another profile.
   $effect(() => {
-    if (scope === null) {
-      scope = active;
+    const revision = scopeRevision();
+    const profile = profiles().active;
+    if (revision === seenRevision && profile === seenActive) {
       return;
     }
-    if (scope !== active) {
-      scope = active;
-      selected = null;
-    }
+    seenRevision = revision;
+    seenActive = profile;
+    selected = null;
+    status = "";
+    limit = SIMULATION_LIST_LIMIT;
+    clearForm();
+    formError = null;
   });
 
   const routeState = useRecordRoute("simulation", (id) => (selected = id), () => (selected = null));
@@ -81,9 +164,27 @@
     await load();
   }
 
+  function focusCreate(): void {
+    premiseInput?.focus();
+    premiseInput?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
   async function submit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     if (view.creating) {
+      return;
+    }
+    if (scopeRevision() !== seenRevision || profiles().active !== seenActive) {
+      seenRevision = scopeRevision();
+      seenActive = profiles().active;
+      clearForm();
+      formError =
+        "The profile changed while the form was open. The form was cleared; review the premise and submit again.";
+      return;
+    }
+    const criteria = simulationCriteriaText(criteriaForm);
+    if (criteria.error !== null || simulationCriteriaInvalid(criteriaForm)) {
+      formError = criteria.error ?? "The criteria values are incomplete.";
       return;
     }
     const input: SimulationCreate = {
@@ -91,38 +192,36 @@
       bundle: bundle.trim(),
       inputs: inputs.trim(),
       seed,
-      criteria: criteria.trim(),
+      criteria: criteria.text,
     };
     if (!canCreate(input)) {
       formError =
-        "A premise, bundle ref, non-negative seed, and criteria are required; inputs are optional.";
+        "A premise, bundle, non-negative seed, and criteria are required; inputs are optional.";
       return;
     }
     formError = null;
     const simId = await create(input);
     if (simId !== null) {
-      premise = "";
-      bundle = "";
-      inputs = "";
-      seed = 0;
-      criteria = "";
+      clearForm();
       selected = simId;
     }
-  }
-
-  function back(): void {
-    selected = null;
-    void load();
   }
 </script>
 
 {#if selected}
-  <SimulationRunDetail simId={selected} onBack={back} />
+  <SimulationRunDetail simId={selected} onBack={() => {
+    selected = null;
+    void load();
+  }} />
 {:else}
   <section class="stack" data-testid="simulation-runs">
     <div class="row">
       <h2>Simulation runs</h2>
       <span class="badge">{view.items.length} total</span>
+      <span class="muted small">Profile: {active}</span>
+      <span class="muted small" data-testid="simulation-plane">
+        Research plane; never evidence.
+      </span>
       <button
         onclick={() => void refreshAll()}
         disabled={view.loading}
@@ -173,15 +272,25 @@
       {#if view.loading && view.items.length === 0}
         <div class="notice">Loading simulation runs…</div>
       {:else if view.error === null && view.items.length === 0}
-        <div class="notice" data-testid="simulation-empty">No simulation runs.</div>
+        <div class="empty-state">
+          <p data-testid="simulation-empty">No simulation runs.</p>
+          <p class="muted small">
+            A simulation is a chart-first research run. It is never evidence:
+            it has no run id, no canonical digest, and no queue message.
+          </p>
+          <button type="button" onclick={focusCreate} data-testid="simulation-empty-action">
+            Create the first simulation
+          </button>
+        </div>
       {:else if view.items.length > 0}
         <div data-testid="simulation-table" aria-busy={view.loading}>
           <RecordTable
-            view={VIEWS.SimulationSummary}
+            view={summaryView}
             rows={view.items}
             labels={labels}
             formatters={formatters}
             rowKey={(row) => (row as SimulationSummary).sim_id}
+            empty="No simulation runs."
           >
             {#snippet actions(row)}
               {@const item = row as SimulationSummary}
@@ -213,6 +322,7 @@
           <label>
             <span class="muted small">Premise</span>
             <input
+              bind:this={premiseInput}
               bind:value={premise}
               placeholder="What pattern are we looking for?"
               data-testid="sim-create-premise"
@@ -220,17 +330,29 @@
               data-value={JSON.stringify(premise)}
             />
           </label>
-          <label>
-            <span class="muted small">Bundle ref</span>
-            <input
-              bind:value={bundle}
-              placeholder="sha256:…"
-              spellcheck="false"
-              data-testid="sim-create-bundle"
-              data-field="bundle"
-              data-value={JSON.stringify(bundle)}
+          <div class="field" use:tagBundleInput>
+            <RecordPicker
+              lookup="simulation-bundle"
+              name="bundle"
+              label="Bundle"
+              value={bundle}
+              onchange={(next) => {
+                bundle = next;
+                formError = null;
+              }}
             />
-          </label>
+            <output
+              class="mono small selected-bundle"
+              data-testid="sim-create-bundle-selected"
+              title={bundle}
+            >
+              {bundle === "" ? "No bundle selected." : shortId(bundle)}
+            </output>
+            <span class="muted small">
+              Pick a simulation bundle published by a succeeded model stage; the
+              digest is never typed.
+            </span>
+          </div>
           <label>
             <span class="muted small">Inputs (optional)</span>
             <input
@@ -255,17 +377,7 @@
           </label>
         </div>
 
-        <label>
-          <span class="muted small">Criteria</span>
-          <textarea
-            bind:value={criteria}
-            rows="2"
-            placeholder="Mark criterion and check thresholds, recorded before the first mark."
-            data-testid="sim-create-criteria"
-            data-field="criteria"
-            data-value={JSON.stringify(criteria)}
-          ></textarea>
-        </label>
+        <SimulationCriteriaEditor bind:form={criteriaForm} />
 
         {#if formError}
           <div class="notice error" role="alert" data-testid="sim-create-error">
@@ -330,13 +442,13 @@
     gap: 0.6rem;
   }
 
-  label {
+  label,
+  .field {
     display: grid;
     gap: 0.25rem;
   }
 
-  input,
-  textarea {
+  input {
     font: inherit;
     color: inherit;
     background: var(--panel);
@@ -346,8 +458,21 @@
     width: 100%;
   }
 
-  textarea {
-    resize: vertical;
+  .selected-bundle {
+    color: var(--muted);
+  }
+
+  .empty-state {
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    padding: 1rem;
+    display: grid;
+    gap: 0.4rem;
+    justify-items: start;
+  }
+
+  .empty-state p {
+    margin: 0;
   }
 
   @media (max-width: 900px) {

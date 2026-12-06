@@ -1,15 +1,49 @@
 <script lang="ts">
+  /**
+   * The simulation check.
+   *
+   * The service publishes a three-word verdict and the threshold table. The
+   * browser renders both, names the check window, and explains every verdict
+   * word. It never prints a bare boolean as the verdict.
+   */
   import { actionState } from "./actions";
   import { VIEWS } from "./generated/contract";
-  import RawJson from "./RawJson.svelte";
   import RecordDetail from "./RecordDetail.svelte";
   import type { Formatters, Labels } from "./recordView";
+  import type { SimulationVerdict } from "./simulation";
   import { runCheck, simulationRun } from "./simulationRun.svelte";
 
   let { simId }: { simId: string } = $props();
 
   const view = $derived(simulationRun());
   const canCheck = $derived(actionState(view.run, "check") === "enabled");
+
+  interface VerdictMeaning {
+    verdict: SimulationVerdict;
+    meaning: string;
+    thresholdText: string;
+  }
+
+  const VERDICTS: readonly VerdictMeaning[] = [
+    {
+      verdict: "survives",
+      meaning:
+        "The measured edge cleared every pre-registered threshold on this check window. That is a candidate for a separate validation, not evidence.",
+      thresholdText: "All pre-registered thresholds met.",
+    },
+    {
+      verdict: "no_pattern",
+      meaning:
+        "The measured edge did not clear one or more pre-registered thresholds. The premise is not supported on this check window.",
+      thresholdText: "One or more pre-registered thresholds not met.",
+    },
+    {
+      verdict: "underpowered",
+      meaning:
+        "Too few events or too small a control set to judge. This is neither a pass nor a failure; it asks for more events before a claim.",
+      thresholdText: "Thresholds not judged: the sample is underpowered.",
+    },
+  ];
 
   const labels: Labels = {
     inputs_digest: "Inputs digest",
@@ -70,6 +104,8 @@
     hit_rate: percent,
     control_mean_net: decimal,
     control_hit_rate: percent,
+    passed: (value) => (value ? "Thresholds met." : "Thresholds not met."),
+    underpowered: (value) => (value ? "Underpowered" : "Powered"),
     "sides.filtered.mean_net": decimal,
     "sides.filtered.hit_rate": percent,
     "sides.control.mean_net": decimal,
@@ -91,6 +127,16 @@
       default:
         return "error";
     }
+  }
+
+  function meaningOf(verdict: string): VerdictMeaning {
+    return (
+      VERDICTS.find((item) => item.verdict === verdict) ?? {
+        verdict: "no_pattern",
+        meaning: "The service returned a verdict word outside the declared vocabulary.",
+        thresholdText: "Thresholds not interpreted.",
+      }
+    );
   }
 </script>
 
@@ -120,19 +166,43 @@
     <div class="notice" data-testid="sim-check-busy">Running the check…</div>
   {:else if view.checkResult}
     <div data-testid="sim-check-stored">
-      <div class="row verdict" data-testid="sim-check-verdict-row">
-        <span
-          class="badge {verdictBadge(view.checkResult.verdict)}"
-          data-testid="sim-check-verdict"
-        >
-          {view.checkResult.verdict}
-        </span>
-        <span
-          class="muted small"
-          data-testid="sim-check-passed"
-        >
-          passed: {view.checkResult.passed ? "true" : "false"}
-        </span>
+      <div class="verdict-card" data-testid="sim-check-verdict-card">
+        <div class="row" data-testid="sim-check-verdict-row">
+          <span
+            class="badge {verdictBadge(view.checkResult.verdict)}"
+            data-testid="sim-check-verdict"
+          >
+            {view.checkResult.verdict}
+          </span>
+          <span class="muted small" data-testid="sim-check-window">
+            Check window {view.checkResult.from} → {view.checkResult.to} UTC
+          </span>
+        </div>
+        <p data-testid="sim-check-verdict-meaning">
+          {meaningOf(view.checkResult.verdict).meaning}
+        </p>
+        <p class="muted small" data-testid="sim-check-passed">
+          {meaningOf(view.checkResult.verdict).thresholdText}
+        </p>
+        <p class="muted small">
+          The event is {view.checkResult.event} over {view.checkResult.events}
+          filtered events at {view.checkResult.cost_bps} bps round-trip cost.
+        </p>
+      </div>
+
+      <div class="verdict-legend" data-testid="sim-check-verdict-legend">
+        <span class="muted small">Verdict legend</span>
+        {#each VERDICTS as item (item.verdict)}
+          <div
+            class="legend-row"
+            class:current={view.checkResult.verdict === item.verdict}
+            aria-current={view.checkResult.verdict === item.verdict ? "page" : undefined}
+            data-testid={`sim-check-verdict-legend-${item.verdict}`}
+          >
+            <span class="badge {verdictBadge(item.verdict)}">{item.verdict}</span>
+            <span class="muted small">{item.meaning}</span>
+          </div>
+        {/each}
       </div>
 
       <div data-testid="sim-check-table">
@@ -174,8 +244,6 @@
           {/each}
         </ul>
       {/if}
-
-      <RawJson value={view.checkResult} label="Raw check" testId="sim-check-raw" />
     </div>
   {:else}
     <div class="notice" data-testid="sim-check-empty">
@@ -188,10 +256,40 @@
   .check {
     border-top: 1px solid var(--line);
     padding-top: 0.8rem;
+    display: grid;
+    gap: 0.6rem;
   }
 
-  .verdict {
-    align-items: center;
+  .verdict-card {
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent-2);
+    border-radius: 10px;
+    background: var(--panel);
+    padding: 0.6rem 0.75rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .verdict-card p {
+    margin: 0;
+  }
+
+  .verdict-legend {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .legend-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.2rem 0.35rem;
+    border-radius: 6px;
+  }
+
+  .legend-row.current {
+    background: var(--surface-raised);
+    outline: 1px solid var(--line-strong);
   }
 
   .side {

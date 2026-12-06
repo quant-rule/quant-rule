@@ -5,18 +5,20 @@
   import { VIEWS } from "./generated/contract";
   import { shortId } from "./runs";
   import type {
+    SimulationDecision,
     SimulationRun,
     SimulationStatus,
     SimulationWindow,
   } from "./simulation";
-  import type { MarkOrigin } from "./chart/types";
-  import { countMarks, sortMarks } from "./simulationReview";
+  import type { ChartFocus, ChartMark, MarkOrigin } from "./chart/types";
+  import ConfirmDialog from "./ConfirmDialog.svelte";
   import RawJson from "./RawJson.svelte";
   import RecordDetail from "./RecordDetail.svelte";
   import SimulationMarksTable from "./SimulationMarksTable.svelte";
   import SimulationCheckPanel from "./SimulationCheckPanel.svelte";
   import SimulationChart from "./SimulationChart.svelte";
   import SimulationDecisionPanel from "./SimulationDecisionPanel.svelte";
+  import SimulationReviewPanel from "./SimulationReviewPanel.svelte";
   import type { Formatters, Labels } from "./recordView";
   import {
     openRun,
@@ -52,11 +54,11 @@
   const link = $derived(connection());
   const locked = $derived(run?.status === "decided" || run?.decision != null);
   const canOracle = $derived(actionState(run, "oracle") === "enabled");
-  const ordered = $derived(sortMarks(marks));
-  const human = $derived(countMarks(marks, "human"));
-  const oracle = $derived(countMarks(marks, "oracle"));
   let origin = $state<"" | MarkOrigin>("");
   let deleting = $state<string | null>(null);
+  let pendingDelete = $state<ChartMark | null>(null);
+  let focus = $state<ChartFocus | null>(null);
+  let focusNonce = 0;
 
   const labels: Labels = {
     sim_id: "Simulation",
@@ -87,19 +89,55 @@
   const formatters: Formatters = {
     created_at: (value) => utc(String(value)),
     "decision.decided_at_utc": (value) => utc(String(value)),
+    decision: (value) => decisionWord(value),
   };
+
+  function decisionWord(value: unknown): string {
+    if (value === null || value === undefined) {
+      return "—";
+    }
+    if (typeof value === "object" && "decision" in value) {
+      return String((value as SimulationDecision).decision);
+    }
+    return String(value);
+  }
 
   function applyOrigin(): void {
     void loadMarks(simId, origin === "" ? undefined : origin);
   }
 
-  async function deleteHumanMark(markId: string, markOrigin: MarkOrigin): Promise<void> {
-    if (locked || markOrigin !== "human" || deleting !== null) {
+  function requestDelete(mark: ChartMark): void {
+    if (locked || mark.origin !== "human" || deleting !== null) {
       return;
     }
-    deleting = markId;
-    await removeMark(simId, markId);
+    pendingDelete = mark;
+  }
+
+  async function confirmDelete(): Promise<void> {
+    const mark = pendingDelete;
+    if (mark === null) {
+      return;
+    }
+    deleting = mark.mark_id;
+    const removed = await removeMark(simId, mark.mark_id);
     deleting = null;
+    if (removed) {
+      pendingDelete = null;
+    }
+  }
+
+  // A decision recorded in another tab closes the confirmation and any
+  // half-open mark delete: marking is closed once a decision exists.
+  $effect(() => {
+    if (locked && pendingDelete !== null) {
+      pendingDelete = null;
+    }
+  });
+
+  async function jumpTo(targetChart: number, bar: number): Promise<void> {
+    await openWindow(simId, targetChart);
+    focusNonce += 1;
+    focus = { chart: targetChart, bar, nonce: focusNonce };
   }
 
   onMount(() => {
@@ -156,6 +194,13 @@
   {:else if run === null}
     <div class="notice">The simulation run is unavailable.</div>
   {:else}
+    <div class="notice plane" role="note" data-testid="sim-plane-boundary">
+      <strong>Research plane, never evidence.</strong>
+      A simulation is a chart-first, hindsight research surface. It has no run
+      id, no canonical digest, and no queue message; it never feeds a strategy
+      or a run artifact.
+    </div>
+
     <div data-testid="sim-run-meta">
       <RecordDetail
         view={VIEWS.SimulationDetail}
@@ -227,7 +272,12 @@
           record={run}
           {marks}
           onMarksChanged={(next) => setMarks(next)}
-          onMarkPosted={() => void refreshRun(simId)}
+          onMarkPosted={() => {
+            void refreshRun(simId);
+            void loadMarks(simId, origin === "" ? undefined : origin);
+          }}
+          {focus}
+          title={run.premise}
         />
       {:else if seriesLoading}
         <div class="notice">Loading window…</div>
@@ -252,15 +302,15 @@
     </div>
 
     <SimulationMarksTable
-      marks={marks}
+      {marks}
       loading={marksLoading}
       error={marksError}
       record={run}
       {deleting}
-      onDelete={(mark) => void deleteHumanMark(mark.mark_id, mark.origin)}
+      onDelete={(mark) => requestDelete(mark)}
     />
 
-    <section class="review" data-testid="sim-review">
+    <section class="review-block" data-testid="sim-review">
       <div class="row">
         <h3>Review</h3>
         <button
@@ -272,68 +322,34 @@
         >
           {oracleBusy ? "Running oracle…" : "Run oracle"}
         </button>
-        <span class="muted small">
-          Compare the human and oracle sets here. A disagreement is a finding, not
-          a defect to hide.
-        </span>
       </div>
 
-      {#if marksLoading && ordered.length === 0}
-        <div class="notice">Loading marks…</div>
-      {:else}
-        <div class="review-grid">
-          <div class="review-card">
-            <div class="row">
-              <strong>Human</strong>
-              <span class="badge ok">{human.total}</span>
-            </div>
-            <table class="counts">
-              <tbody>
-                <tr><th>Total</th><td data-testid="sim-review-human-total">{human.total}</td></tr>
-                <tr><th>Good</th><td>{human.good}</td></tr>
-                <tr><th>Bad</th><td>{human.bad}</td></tr>
-                <tr><th>Neutral</th><td>{human.neutral}</td></tr>
-                <tr><th>Long</th><td>{human.long}</td></tr>
-                <tr><th>Short</th><td>{human.short}</td></tr>
-                <tr><th>Entry</th><td>{human.entry}</td></tr>
-                <tr><th>Exit</th><td>{human.exit}</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="review-card">
-            <div class="row">
-              <strong>Oracle</strong>
-              <span class="badge warn">{oracle.total}</span>
-            </div>
-            <table class="counts">
-              <tbody>
-                <tr><th>Total</th><td data-testid="sim-review-oracle-total">{oracle.total}</td></tr>
-                <tr><th>Good</th><td>{oracle.good}</td></tr>
-                <tr><th>Bad</th><td>{oracle.bad}</td></tr>
-                <tr><th>Neutral</th><td>{oracle.neutral}</td></tr>
-                <tr><th>Long</th><td>{oracle.long}</td></tr>
-                <tr><th>Short</th><td>{oracle.short}</td></tr>
-                <tr><th>Entry</th><td>{oracle.entry}</td></tr>
-                <tr><th>Exit</th><td>{oracle.exit}</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {#if human.total === 0 && oracle.total === 0}
-          <div class="notice" data-testid="sim-review-empty">No marks to review.</div>
-        {:else if oracle.total === 0}
-          <div class="notice" data-testid="sim-review-waiting">
-            Run the oracle to compare its marks with the human set.
-          </div>
-        {/if}
-      {/if}
+      <SimulationReviewPanel
+        {marks}
+        loading={marksLoading}
+        error={marksError}
+        windowIds={windows.map((window) => window.index)}
+        onJump={(targetChart, bar) => void jumpTo(targetChart, bar)}
+      />
     </section>
 
     <SimulationCheckPanel {simId} />
 
     <SimulationDecisionPanel {simId} />
+
+    <ConfirmDialog
+      open={pendingDelete !== null}
+      title="Delete this mark?"
+      message={pendingDelete === null
+        ? ""
+        : `Delete ${pendingDelete.mark_id} from window ${pendingDelete.chart}, bar ${pendingDelete.bar}? The server removes the record; this cannot be undone.`}
+      confirmLabel="Confirm"
+      busy={deleting !== null}
+      error={null}
+      onConfirm={() => void confirmDelete()}
+      onCancel={() => (pendingDelete = null)}
+      testId="sim-mark-delete-confirm"
+    />
   {/if}
 </section>
 
@@ -341,11 +357,6 @@
   section {
     max-width: 84rem;
     gap: 0.8rem;
-  }
-
-  .wrap {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
   }
 
   .toolbar {
@@ -364,38 +375,19 @@
     color: var(--accent);
   }
 
-  .review {
-    border-top: 1px solid var(--line);
-    padding-top: 0.8rem;
-  }
-
-  .review-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.8rem;
-  }
-
-  .review-card {
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--panel);
-    padding: 0.6rem 0.75rem;
-  }
-
-  .counts th,
-  .counts td {
-    padding: 0.2rem 0.4rem;
-    border-bottom: none;
-  }
-
   .lock {
     border-color: var(--warn);
     color: var(--warn);
   }
 
-  @media (max-width: 900px) {
-    .review-grid {
-      grid-template-columns: 1fr;
-    }
+  .plane {
+    border-color: var(--accent-2);
+  }
+
+  .review-block {
+    border-top: 1px solid var(--line);
+    padding-top: 0.8rem;
+    display: grid;
+    gap: 0.6rem;
   }
 </style>

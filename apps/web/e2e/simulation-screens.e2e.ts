@@ -463,9 +463,11 @@ test("creates a run and walks premise, mark, oracle, review, check, decision", a
   await page.getByTestId("sim-create-bundle").fill(DIGEST);
   await page.getByTestId("sim-create-inputs").fill("EMA stack and RSI zone");
   await page.getByTestId("sim-create-seed").fill("7");
-  await page
-    .getByTestId("sim-create-criteria")
-    .fill("min_events=30; mean net > 0; 3 of 5 half-years");
+  await page.getByLabel("Minimum windows").fill("2");
+  await page.getByLabel("Horizon bars").fill("60");
+  const criteria = JSON.parse(
+    (await page.getByTestId("sim-create-criteria").getAttribute("data-value")) ?? '""',
+  ) as string;
   await page.getByTestId("sim-create-submit").click();
 
   await expect(page.getByTestId("sim-status")).toHaveText("draft");
@@ -479,7 +481,7 @@ test("creates a run and walks premise, mark, oracle, review, check, decision", a
     bundle: DIGEST,
     inputs: "EMA stack and RSI zone",
     seed: 7,
-    criteria: "min_events=30; mean net > 0; 3 of 5 half-years",
+    criteria,
   });
 
   await expect(page.getByTestId("sim-marks-empty")).toBeVisible();
@@ -503,7 +505,7 @@ test("creates a run and walks premise, mark, oracle, review, check, decision", a
   await page.getByTestId("sim-check-run").click();
   await expect(page.getByTestId("sim-status")).toHaveText("checked");
   await expect(page.getByTestId("sim-check-verdict")).toHaveText("survives");
-  await expect(page.getByTestId("sim-check-passed")).toHaveText("passed: true");
+  await expect(page.getByTestId("sim-check-passed")).toHaveText("All pre-registered thresholds met.");
   await expect(page.getByTestId("sim-check-table")).toContainText("42");
   await expect(page.getByTestId("sim-check-table")).toContainText("Minimum events");
   await expect(page.getByTestId("sim-check-side-long")).toContainText("survives");
@@ -516,6 +518,7 @@ test("creates a run and walks premise, mark, oracle, review, check, decision", a
     .getByLabel("Note")
     .fill("The boundary holds; send it to Strategy Research.");
   await page.getByTestId("sim-decision-submit").click();
+  await page.getByTestId("sim-decision-confirm").getByRole("button", { name: "Confirm" }).click();
 
   await expect(page.getByTestId("sim-status")).toHaveText("decided");
   await expect(page.getByTestId("sim-decision-record")).toContainText("test");
@@ -541,7 +544,10 @@ test("creates a run without optional inputs and sends the shell body", async ({ 
   await page.getByTestId("sim-create-premise").fill("a premise without inputs");
   await page.getByTestId("sim-create-bundle").fill(bundle);
   await page.getByTestId("sim-create-seed").fill("7");
-  await page.getByTestId("sim-create-criteria").fill("min_events=30");
+  await page.getByLabel("Minimum windows").fill("2");
+  const criteria = JSON.parse(
+    (await page.getByTestId("sim-create-criteria").getAttribute("data-value")) ?? '""',
+  ) as string;
   await page.getByTestId("sim-create-submit").click();
 
   await expect(page.getByTestId("sim-status")).toHaveText("draft");
@@ -549,7 +555,7 @@ test("creates a run without optional inputs and sends the shell body", async ({ 
     premise: "a premise without inputs",
     bundle,
     seed: 7,
-    criteria: "min_events=30",
+    criteria,
   });
   expect(server.created).not.toHaveProperty("inputs");
   await expect(page.getByTestId("sim-run-meta")).toContainText("unspecified");
@@ -609,7 +615,9 @@ test("an underpowered check is not rendered as failed", async ({ page }) => {
   await openRun(page, run);
 
   await expect(page.getByTestId("sim-check-verdict")).toHaveText("underpowered");
-  await expect(page.getByTestId("sim-check-passed")).toHaveText("passed: false");
+  await expect(page.getByTestId("sim-check-passed")).toHaveText(
+    "Thresholds not judged: the sample is underpowered.",
+  );
   await expect(page.getByTestId("sim-check-failures")).toContainText("too_few_events");
   await expect(page.getByTestId("sim-check-verdict")).not.toHaveText("failed");
   await expect(page.getByTestId("sim-check-side-verdict-long")).toHaveText("underpowered");
@@ -715,6 +723,7 @@ test("deletes a human mark loaded from the server", async ({ page }) => {
 
   await expect(page.getByTestId("sim-mark-loaded-human-1")).toBeVisible();
   await page.getByTestId("sim-mark-delete-loaded-human-1").click();
+  await page.getByTestId("sim-mark-delete-confirm").getByRole("button", { name: "Confirm" }).click();
   await expect(page.getByTestId("sim-mark-loaded-human-1")).toHaveCount(0);
   await expect(page.getByTestId("sim-marks-empty")).toBeVisible();
   expect(server.run?.marks).toHaveLength(0);
