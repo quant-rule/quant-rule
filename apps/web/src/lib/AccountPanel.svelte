@@ -44,11 +44,20 @@
     savingPreference !== null || creatingToken || signingOut || revokeBusy,
   );
 
+  /** A single-user gateway has no account surface; say so instead of retrying. */
+  const accountsDisabled = $derived(
+    view.status !== null && view.status.mode !== "accounts",
+  );
+
   async function load(): Promise<void> {
     const at = ++revision;
     loading = true;
     error = null;
     now = Date.now();
+    if (view.status !== null && view.status.mode !== "accounts") {
+      loading = false;
+      return;
+    }
     try {
       const [nextAccount, nextSessions, nextTokens] = await Promise.all([
         call<AccountView>("/account"),
@@ -265,7 +274,12 @@
     </button>
   </div>
 
-  {#if error}
+  {#if accountsDisabled}
+    <div class="notice info" role="status">
+      This gateway is single-user; accounts are disabled. Profiles, datasets, runs, and
+      research are reached without signing in.
+    </div>
+  {:else if error}
     <div class="notice error" role="alert">{error}</div>
   {/if}
 
@@ -493,6 +507,10 @@
           <li><span class="mono">{profile.profile_id}</span> {profile.name}</li>
         {/each}
       </ul>
+    </div>
+  {:else if accountsDisabled}
+    <div class="notice" role="status">
+      No account is required on this deployment.
     </div>
   {:else if loading}
     <div class="notice" role="status">Loading account…</div>
