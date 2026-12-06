@@ -44,6 +44,17 @@ The shell and browser tests now read the same checked-in candle JSON and chart
 SVG fixtures under `tests/fixtures/client-parity/`, so the CLI/GUI parity claim
 is evidence rather than an assumption.
 
+The CI end-to-end target found two focus/scroll flakes in the existing chart
+test. Both were corrected by scrolling the chart back into view after the note
+fill, asserting the selected bar, and focusing the chart before the quick-mark
+key; the chart's per-candle data overlay is now non-interactive. The subsequent
+run passed every required check.
+
+PR #1565 merged at `c90c3733` after `plan_and_check`, `rust`, `web`,
+`web-cross-browser`, `web-e2e`, and `Gate` passed. #1557-#1564 are Done and
+Closed on 2026-12-07. The main task worktree and its local and remote branch
+were removed.
+
 ## Learning and corrections
 
 - The plan said the series should be one continuous array. That required the
