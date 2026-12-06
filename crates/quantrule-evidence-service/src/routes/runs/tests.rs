@@ -4,9 +4,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use super::*;
 use crate::reconcile::{release_all, release_citations_all};
 use crate::releases::{CitationRelease, ReferenceReleaseLog};
-use crate::runs::{DatasetReferenceRelease, MemoryRuns, RunStore};
+use crate::runs::{DatasetReferenceRelease, MemoryRuns, NewRun, RunStore};
 use crate::stage::MemoryStages;
-use quantrule_api::{ArtifactKind, ArtifactReferenceCount, ArtifactReferenceKind, RunId};
+use quantrule_api::{
+    ArtifactKind, ArtifactReferenceCount, ArtifactReferenceKind, DatasetReferenceKind, Digest,
+    ProfileId, RunId,
+};
 use quantrule_runtime::adapters::BoxFuture;
 use quantrule_runtime::client::{ClientError, DataClient, MemoryDataClient, Service};
 

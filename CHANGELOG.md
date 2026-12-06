@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- Split the evidence stage conformance suite, the gateway account tests, and the evidence stage route tests into family modules, and the evidence runs route into submission, lifecycle, validation, model, and artifact-download modules. No route, command, response, test, or fixture changed.
 - The control-plane queue topology moves to generation 2 (`QR_QUEUE_GENERATION=2`); drain and retire the generation-1 queues before upgrading. The notification queue has its own six-delivery limit and no dead-letter target, and result emails fan out to each submitting profile's owner with a five-attempt cap and a reclaimable claim lease.
 
 ### Fixed
