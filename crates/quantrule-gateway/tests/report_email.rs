@@ -1,0 +1,400 @@
+//! The on-demand report-email route.
+//!
+//! The tests bind a real gateway router to a fake evidence upstream and an
+//! in-memory account store. The mailer is scripted, so no socket and no live
+//! mailbox is needed.
+
+use std::net::SocketAddr;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::time::Duration;
+
+use axum::body::Body;
+use axum::extract::State;
+use axum::http::{Request, StatusCode, Uri};
+use axum::response::{IntoResponse, Response};
+use axum::{Json, Router};
+use quantrule_api::{
+    AuthMode, NotificationPreferences, PROFILE_HEADER, ProfileId, Registration, SessionKind,
+};
+use quantrule_gateway::auth::mailer::{MailError, MailMessage, Mailer, MemoryMailer};
+use quantrule_gateway::auth::model::{SessionRecord, UserRecord};
+use quantrule_gateway::auth::store::{AuthStore, MemoryAuthStore};
+use quantrule_gateway::auth::token::{TokenFactory, hash_secret};
+use quantrule_gateway::auth::{AuthState, now_seconds, shifted};
+use quantrule_gateway::config::{AuthConfig, MailConfig};
+use quantrule_gateway::profile::{MemoryProfiles, ProfileRecord, ProfileStore};
+use quantrule_gateway::server::{AppState, Services, router};
+use quantrule_runtime::adapters::BoxFuture;
+use quantrule_runtime::client::{HttpServiceClient, Service};
+use quantrule_runtime::{Config, HealthRegistry};
+use serde_json::{Value, json};
+use tower::ServiceExt;
+
+const TOKEN: &str = "qrs_report_test";
+
+#[derive(Default)]
+struct FixedTokens {
+    counter: AtomicU64,
+}
+
+impl TokenFactory for FixedTokens {
+    fn login_token(&self) -> String {
+        format!("qrl_{}", self.next())
+    }
+
+    fn session_token(&self, agent: bool) -> String {
+        if agent {
+            format!("qra_{}", self.next())
+        } else {
+            format!("qrs_{}", self.next())
+        }
+    }
+
+    fn code(&self) -> String {
+        format!("CODE-{:04}", self.next())
+    }
+
+    fn id(&self) -> String {
+        format!("{:032x}", self.next())
+    }
+}
+
+impl FixedTokens {
+    fn next(&self) -> u64 {
+        self.counter.fetch_add(1, Ordering::SeqCst)
+    }
+}
+
+#[derive(Clone)]
+struct FakeEvidence {
+    status: String,
+    missing: bool,
+}
+
+async fn evidence(State(fake): State<FakeEvidence>, uri: Uri) -> Response {
+    let path = uri.path();
+    if fake.missing {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    if path.ends_with("/report") || path.contains("/configs/") {
+        return StatusCode::NOT_FOUND.into_response();
+    }
+    if path.contains("/runs/") {
+        return Json(json!({
+            "run_id": format!("sha256:{}", "b".repeat(64)),
+            "status": fake.status,
+            "owner": "alice",
+            "config_id": "cfg_1",
+            "stages": [],
+            "provenance": {
+                "data_version": format!("sha256:{}", "c".repeat(64)),
+                "config_hash": format!("sha256:{}", "d".repeat(64)),
+                "model_version": "M1.3",
+                "image_digest": format!("sha256:{}", "e".repeat(64))
+            },
+            "artifacts": [],
+            "digest": format!("sha256:{}", "a".repeat(64)),
+            "error": null,
+            "allowed_actions": []
+        }))
+        .into_response();
+    }
+    StatusCode::NOT_FOUND.into_response()
+}
+
+async fn start_evidence(fake: FakeEvidence) -> SocketAddr {
+    let app = Router::new().fallback(evidence).with_state(fake);
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("listener");
+    let address = listener.local_addr().expect("address");
+    tokio::spawn(async move {
+        axum::serve(listener, app).await.expect("upstream");
+    });
+    address
+}
+
+struct FlakyMailer {
+    failures: AtomicUsize,
+    sent: MemoryMailer,
+}
+
+impl Mailer for FlakyMailer {
+    fn send(&self, message: MailMessage) -> BoxFuture<Result<(), MailError>> {
+        if self
+            .failures
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |left| {
+                left.checked_sub(1)
+            })
+            .is_ok()
+        {
+            return Box::pin(async { Err(MailError("relay down".to_owned())) });
+        }
+        self.sent.send(message)
+    }
+}
+
+struct Fixture {
+    state: Arc<AppState>,
+    store: Arc<MemoryAuthStore>,
+}
+
+async fn build(
+    verified: bool,
+    owner: &str,
+    status: &str,
+    missing: bool,
+    mailer: Option<Arc<dyn Mailer>>,
+) -> Fixture {
+    let address = start_evidence(FakeEvidence {
+        status: status.to_owned(),
+        missing,
+    })
+    .await;
+    let store = Arc::new(MemoryAuthStore::default());
+    store
+        .create_user(UserRecord {
+            user_id: "user-1".to_owned(),
+            email: "alice@quantrule.test".to_owned(),
+            status: "active".to_owned(),
+            created_at: "2026-12-06T00:00:00Z".to_owned(),
+            email_verified_at: verified.then(|| "2026-12-06T00:00:00Z".to_owned()),
+        })
+        .await
+        .expect("the user");
+    store
+        .set_preferences(
+            "user-1",
+            NotificationPreferences {
+                run_succeeded: false,
+                run_failed: false,
+                research_decided: false,
+            },
+            "2026-12-06T00:00:00Z",
+        )
+        .await
+        .expect("the preferences");
+    store
+        .create_session(SessionRecord {
+            session_id: "session-1".to_owned(),
+            user_id: "user-1".to_owned(),
+            token_hash: hash_secret(TOKEN),
+            kind: SessionKind::Cli,
+            label: None,
+            created_at: "2026-12-06T00:00:00Z".to_owned(),
+            last_used_at: None,
+            expires_at: "2027-01-01T00:00:00Z".to_owned(),
+            revoked_at: None,
+        })
+        .await
+        .expect("the session");
+    let profiles = Arc::new(MemoryProfiles::default());
+    profiles
+        .create(ProfileRecord {
+            profile_id: ProfileId::parse("alice").expect("the profile id"),
+            name: "Alice research".to_owned(),
+            created_at: "2026-12-06T00:00:00Z".to_owned(),
+            owner_user_id: Some(owner.to_owned()),
+        })
+        .await
+        .expect("the profile");
+    let auth = AuthState {
+        store: store.clone(),
+        mailer,
+        config: AuthConfig {
+            mode: AuthMode::Accounts,
+            registration: Registration::Open,
+            public_url: Some("http://localhost:8081".to_owned()),
+            mail: MailConfig::File {
+                directory: std::env::temp_dir().join("quantrule-report-email-test"),
+                from: "no-reply@quantrule.test".to_owned(),
+            },
+            login_ttl: Duration::from_secs(900),
+            session_ttl: Duration::from_secs(86_400),
+            login_cooldown: Duration::from_secs(60),
+            login_global_per_minute: 60,
+            legacy_owner_email: None,
+            agent_token_ttl_days: 90,
+            code_pepper: "test-pepper".to_owned(),
+        },
+        tokens: Arc::new(FixedTokens::default()),
+    };
+    let upstream = HttpServiceClient::new(Service::Evidence, &format!("http://{address}"))
+        .expect("the evidence client");
+    let state = Arc::new(AppState::with_services(
+        &Config::default(),
+        HealthRegistry::new(),
+        Services {
+            profiles: Some(profiles),
+            evidence_upstream: Some(Arc::new(upstream)),
+            auth_mode: AuthMode::Accounts,
+            auth: Some(Arc::new(auth)),
+            ..Services::default()
+        },
+    ));
+    Fixture { state, store }
+}
+
+async fn fixture(
+    verified: bool,
+    owner: &str,
+    status: &str,
+    missing: bool,
+) -> (Fixture, Arc<MemoryMailer>) {
+    let mailer = Arc::new(MemoryMailer::default());
+    let fixture = build(verified, owner, status, missing, Some(mailer.clone())).await;
+    (fixture, mailer)
+}
+
+async fn request(
+    state: Arc<AppState>,
+    token: Option<&str>,
+    profile: &str,
+    run_id: &str,
+) -> (StatusCode, Value) {
+    let mut builder = Request::post(format!("/api/v1/runs/{run_id}/email"));
+    if let Some(token) = token {
+        builder = builder.header("authorization", format!("Bearer {token}"));
+    }
+    if !profile.is_empty() {
+        builder = builder.header(PROFILE_HEADER, profile);
+    }
+    let response = router(state)
+        .oneshot(builder.body(Body::empty()).expect("request"))
+        .await
+        .expect("response");
+    let status = response.status();
+    let bytes = axum::body::to_bytes(response.into_body(), 1 << 20)
+        .await
+        .expect("body")
+        .to_vec();
+    let value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+    (status, value)
+}
+
+#[tokio::test]
+async fn the_first_request_sends_and_a_repeat_sends_nothing() {
+    let (fixture, mailer) = fixture(true, "user-1", "succeeded", false).await;
+    let (status, body) = request(fixture.state.clone(), Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["sent"], true);
+    assert_eq!(body["recipient"], "alice@quantrule.test");
+    assert!(body["email_id"].as_str().is_some());
+    assert!(body["sent_at"].as_str().is_some());
+    assert_eq!(mailer.messages().len(), 1);
+    assert_eq!(mailer.messages()[0].to, "alice@quantrule.test");
+    assert!(mailer.messages()[0].subject.contains("run-1"));
+
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["sent"], false);
+    assert_eq!(body["reason"], "already_sent");
+    assert_eq!(mailer.messages().len(), 1, "a repeat sends once");
+    let since = shifted(now_seconds().expect("the clock"), -3_600);
+    assert_eq!(
+        fixture
+            .store
+            .count_recent_emails("user-1", "report", &since, None)
+            .await
+            .expect("the count"),
+        1,
+        "the email log is the audit record"
+    );
+}
+
+#[tokio::test]
+async fn the_eleventh_report_email_in_an_hour_is_rate_limited() {
+    let (fixture, mailer) = fixture(true, "user-1", "succeeded", false).await;
+    let now = shifted(now_seconds().expect("the clock"), 0);
+    for index in 0..10 {
+        let claimed = fixture
+            .store
+            .claim_email(
+                &format!("email-{index}"),
+                "user-1",
+                "report",
+                &format!("run-{index}"),
+                &now,
+                &now,
+            )
+            .await
+            .expect("the claim");
+        assert!(claimed);
+    }
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-10").await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "{body}");
+    assert_eq!(body["error"]["code"], "report.rate_limited");
+    assert_eq!(mailer.messages().len(), 0);
+}
+
+#[tokio::test]
+async fn an_unverified_email_and_a_missing_mailer_are_mail_unavailable() {
+    let (unverified, _) = fixture(false, "user-1", "succeeded", false).await;
+    let (status, body) = request(unverified.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body["error"]["code"], "mail.unavailable");
+
+    let missing = build(true, "user-1", "succeeded", false, None).await;
+    let (status, body) = request(missing.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body["error"]["code"], "mail.unavailable");
+}
+
+#[tokio::test]
+async fn another_users_profile_is_not_found() {
+    let (fixture, _) = fixture(true, "user-2", "succeeded", false).await;
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body["error"]["code"], "profile.not_found");
+}
+
+#[tokio::test]
+async fn an_unknown_run_and_a_non_succeeded_run_are_refused() {
+    let (missing, _) = fixture(true, "user-1", "succeeded", true).await;
+    let (status, body) = request(missing.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body["error"]["code"], "run.not_found");
+
+    let (running, _) = fixture(true, "user-1", "running", false).await;
+    let (status, body) = request(running.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body["error"]["code"], "run.invalid");
+}
+
+#[tokio::test]
+async fn an_unauthenticated_request_is_401() {
+    let (fixture, _) = fixture(true, "user-1", "succeeded", false).await;
+    let (status, body) = request(fixture.state, None, "alice", "run-1").await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert_eq!(body["error"]["code"], "auth.required");
+}
+
+#[tokio::test]
+async fn a_failed_send_can_be_reclaimed_and_sent_once() {
+    let mailer = Arc::new(FlakyMailer {
+        failures: AtomicUsize::new(1),
+        sent: MemoryMailer::default(),
+    });
+    let fixture = build(
+        true,
+        "user-1",
+        "succeeded",
+        false,
+        Some(mailer.clone() as Arc<dyn Mailer>),
+    )
+    .await;
+    let (status, body) = request(fixture.state.clone(), Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    assert_eq!(body["error"]["code"], "mail.unavailable");
+    assert_eq!(mailer.sent.messages().len(), 0);
+
+    let (status, body) = request(fixture.state, Some(TOKEN), "alice", "run-1").await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["sent"], true);
+    assert_eq!(
+        mailer.sent.messages().len(),
+        1,
+        "the failed row is reclaimed"
+    );
+}

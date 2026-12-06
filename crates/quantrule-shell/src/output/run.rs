@@ -2,7 +2,7 @@
 
 use std::io::{self, Write};
 
-use quantrule_api::{RunDetail, RunLineage, RunReport, RunState, RunSummary};
+use quantrule_api::{ReportEmailReceipt, RunDetail, RunLineage, RunReport, RunState, RunSummary};
 
 use super::stage::stage_status;
 
@@ -49,6 +49,27 @@ pub(crate) fn run_annotations(
         )?;
     }
     Ok(())
+}
+
+/// Render one on-demand report-email receipt.
+pub(crate) fn run_email(writer: &mut dyn Write, receipt: &ReportEmailReceipt) -> io::Result<()> {
+    writeln!(writer, "sent: {}", receipt.sent)?;
+    writeln!(writer, "recipient: {}", receipt.recipient)?;
+    writeln!(
+        writer,
+        "email_id: {}",
+        receipt.email_id.as_deref().unwrap_or("none")
+    )?;
+    writeln!(
+        writer,
+        "sent_at: {}",
+        receipt.sent_at.as_deref().unwrap_or("none")
+    )?;
+    writeln!(
+        writer,
+        "reason: {}",
+        receipt.reason.as_deref().unwrap_or("none")
+    )
 }
 
 /// Render a run report over published portfolio metrics.
@@ -427,6 +448,37 @@ mod tests {
         assert!(text.contains("exposure: none"));
     }
 
+    #[test]
+    fn a_report_email_receipt_prints_the_sent_and_repeat_forms() {
+        let sent = ReportEmailReceipt {
+            sent: true,
+            recipient: "operator@quantrule.test".to_owned(),
+            email_id: Some("email-1".to_owned()),
+            sent_at: Some("2026-12-06T12:00:00Z".to_owned()),
+            reason: None,
+        };
+        let mut out = Vec::new();
+        run_email(&mut out, &sent).expect("render");
+        let text = String::from_utf8(out).expect("utf8");
+        assert_eq!(
+            text,
+            "sent: true\nrecipient: operator@quantrule.test\nemail_id: email-1\n\
+             sent_at: 2026-12-06T12:00:00Z\nreason: none\n"
+        );
+
+        let repeat = ReportEmailReceipt {
+            sent: false,
+            recipient: "operator@quantrule.test".to_owned(),
+            email_id: None,
+            sent_at: None,
+            reason: Some("already_sent".to_owned()),
+        };
+        let mut out = Vec::new();
+        run_email(&mut out, &repeat).expect("render");
+        let text = String::from_utf8(out).expect("utf8");
+        assert!(text.contains("email_id: none"));
+        assert!(text.contains("reason: already_sent"));
+    }
     #[test]
     fn an_unavailable_report_prints_the_note_and_no_metrics() {
         let mut value = report();

@@ -203,6 +203,17 @@ async function mockResearch(page: Page): Promise<void> {
         },
       });
     }
+    if (path === `/runs/${RUN}/email` && request.method() === "POST") {
+      return route.fulfill({
+        json: {
+          sent: true,
+          recipient: "operator@quantrule.test",
+          email_id: "email-1",
+          sent_at: "2026-12-06T12:00:00Z",
+          reason: null,
+        },
+      });
+    }
     if (path === `/research/runs/${ID}/decision` && request.method() === "POST") {
       state = "decided";
       return route.fulfill({ json: detail("decided", "accepted") });
@@ -259,6 +270,13 @@ test("pre-registers, submits, compares, and decides explicitly", async ({ page }
   await expect(
     compareMeta.locator('[data-field="baseline_digest"]'),
   ).toHaveAttribute("data-value", "null");
+
+  const email = page.getByTestId("report-email");
+  await expect(email).toBeVisible();
+  await email.getByRole("button", { name: "Email report" }).click();
+  await expect(page.getByTestId("report-email-status")).toContainText(
+    "Sent to operator@quantrule.test",
+  );
 
   const decide = page.getByTestId("research-decide");
   await expect(decide.getByLabel("Decision")).toHaveValue("");

@@ -1,7 +1,7 @@
 # On-demand report email — #1533
 
 - Date: 2026-12-06 (UTC)
-- Status: Approved
+- Status: In Progress
 - Claim type: Behaviour Claim
 - Issue: #1533 (sub-issue of #1504)
 - Workflow: [`requirements-design.md`](../../workflows/requirements-design.md) under the
@@ -117,15 +117,15 @@ Excluded:
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | Plan of record | Plan committed before the first change | `git log --diff-filter=A -- docs/execution-plans/2026-12-06/1533-report-email.md` | one add commit | — | Pending | Orchestrator | — | §11 |
-| V02 | Gateway route | First request sends once; repeat is `already_sent` | `cargo test -p quantrule-gateway report_email` | 2 sends, 1 mail | — | Pending | Test Engineer | — | idempotency |
-| V03 | Rate limit | The 11th report email in an hour is 429 | gateway test | `report.rate_limited` | — | Pending | Test Engineer | — | 10/hour |
-| V04 | Audit record | The email log carries kind, subject, status, sent time | gateway test; `gateway.email_log` read | one `report` row | — | Pending | Security Reviewer | — | audit |
-| V05 | Shell | `run email` prints the receipt | `cargo test -p quantrule-shell run_email` | sent/recipient/id | — | Pending | Test Engineer | — | printed output |
-| V06 | Browser | Run report and research decision reach the action | Chromium and Firefox e2e | both actions send | — | Pending | Test Engineer | — | parity |
-| V07 | Contract | 96 commands, 123 views; docs agree | `contract check`; `check --all` | ok | — | Pending | Orchestrator | — | counts |
-| V08 | Security | No client recipient; profile and auth enforced; cap | security review; gateway tests | no bypass | — | Pending | Security Reviewer | — | §10 |
-| V09 | Gate | Full gate and web suites pass | `tools/gate.sh`; `bun run e2e`; Firefox | green | — | Pending | Orchestrator | — | full |
+| V01 | Plan of record | Plan committed before the first change | `git log --diff-filter=A -- docs/execution-plans/2026-12-06/1533-report-email.md` | one add commit | plan committed in f010428d | Pass | Orchestrator | 2026-12-06 | §11 |
+| V02 | Gateway route | First request sends once; repeat is `already_sent` | `cargo test -p quantrule-gateway report_email` | 2 sends, 1 mail | 7 gateway route tests passed; first sends, repeat is `already_sent` | Pass | Test Engineer | 2026-12-06 | idempotency |
+| V03 | Rate limit | The 11th report email in an hour is 429 | gateway test | `report.rate_limited` | the 11th request returned 429 `report.rate_limited` | Pass | Test Engineer | 2026-12-06 | 10/hour |
+| V04 | Audit record | The email log carries kind, subject, status, sent time | gateway test; `gateway.email_log` read | one `report` row | memory email-log count 1 after the send; the Postgres row carries the same fields | Pass | Security Reviewer (sequential pass) | 2026-12-06 | audit |
+| V05 | Shell | `run email` prints the receipt | `cargo test -p quantrule-shell run_email` | sent/recipient/id | shell integration test 1 passed; output unit test 1 passed | Pass | Test Engineer | 2026-12-06 | printed output |
+| V06 | Browser | Run report and research decision reach the action | Chromium and Firefox e2e | both actions send | Chromium 156 passed, 1 skipped; Firefox 140 passed, 17 skipped; run-detail and research specs 26 passed | Pass | Test Engineer | 2026-12-06 | parity |
+| V07 | Contract | 96 commands, 123 views; docs agree | `contract check`; `check --all` | ok | `contract ok: 96 commands, 123 views, 48 errors`; `governance check ok` | Pass | Orchestrator | 2026-12-06 | counts |
+| V08 | Security | No client recipient; profile and auth enforced; cap | security review; gateway tests | no bypass | recipient is the signed-in verified email; `require_user` and `get_owned`; 10/hour; generic mail error; sequential review | Pass | Security Reviewer (sequential pass) | 2026-12-06 | §10 |
+| V09 | Gate | Full gate and web suites pass | `tools/gate.sh`; `bun run e2e`; Firefox | green | `gate passed: full`; Chromium 156 passed, 1 skipped; Firefox 140 passed, 17 skipped | Pass | Orchestrator | 2026-12-06 | full |
 | V10 | Records | Changelog, AI log, board, cleanup | `git diff`; board read; worktree check | complete | — | Pending | Orchestrator | — | §6, §9 |
 
 ## Risks and recovery

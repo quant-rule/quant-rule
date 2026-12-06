@@ -16,6 +16,7 @@ export type CommandId =
   | "run.status"
   | "run.watch"
   | "run.report"
+  | "run.email"
   | "run.export"
   | "run.trades"
   | "run.equity"
@@ -683,6 +684,38 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
     browser: { section: "runs", component: "RunReport.svelte", control: "Run report", test_id: "run-report" },
+  },
+  {
+    id: "run.email",
+    name: "run email",
+    usage: "run email <run_id>",
+    summary: "Email the published report and its attachments to the signed-in account.",
+    output: "whether the email was sent, the recipient, the email id, and the send time",
+    notes: ["The recipient is the signed-in account's verified email; there is no recipient option.", "A repeated request for the same run sends once.", "At most 10 report emails per hour per account."],
+    family: "Runs",
+    options: [],
+    positionals: [
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
+    ],
+    ops: [
+            {
+        id: "email",
+        method: "POST",
+        path: "/runs/{run_id}/email",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ReportEmail",
+    view: "ReportEmail",
+    actions: [],
+    errors: ["auth.required", "run.not_found", "run.invalid", "profile.not_found", "mail.unavailable", "report.rate_limited", "service.unavailable", "internal"],
+    browser: { section: "runs", component: "ReportEmailAction.svelte", control: "Report email action", test_id: "report-email" },
   },
   {
     id: "run.export",
@@ -4445,6 +4478,16 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "skipped", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "SkippedRow", view: null },
     ],
   },
+  "ReportEmail": {
+    name: "ReportEmail",
+    fields: [
+      { name: "sent", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "recipient", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "email_id", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "sent_at", type: "string", nullable: true, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
+      { name: "reason", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
   "ResearchCheck": {
     name: "ResearchCheck",
     fields: [
@@ -5107,6 +5150,7 @@ export const ERRORS: Readonly<Record<string, ErrorSpec>> = {
   "auth.conflict": { code: "auth.conflict", status: 409, message: "the profile id is already owned by another user", hint: "choose a different profile id" },
   "account.invalid": { code: "account.invalid", status: 400, message: "the account update is invalid", hint: "send only run_succeeded, run_failed, or research_decided as booleans" },
   "mail.unavailable": { code: "mail.unavailable", status: 503, message: "the mail transport did not accept the message", hint: "check the SMTP configuration and mail health" },
+  "report.rate_limited": { code: "report.rate_limited", status: 429, message: "the account reached the report-email rate limit", hint: "wait for the one-hour window to pass" },
   "session.not_found": { code: "session.not_found", status: 404, message: "the session is unknown to this user", hint: "refresh the account screen" },
   "token.not_found": { code: "token.not_found", status: 404, message: "the agent token is unknown to this user", hint: "refresh the token list" },
 };
@@ -5149,7 +5193,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:dfa56ecf90ba372178a9a747223700c1d626b4cbbb3db3c141fd103c76158377";
+export const CONTRACT_HASH = "sha256:e4bf3bd9db717f19e842f033b042ed0696a04097785df6c4cbd9f4e6f48669d0";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

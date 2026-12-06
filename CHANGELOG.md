@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- The run report and the research decision can email the published report and its attachments to the signed-in account with `run email <run_id>` and the report-email action; a repeated request sends once and the account is capped at 10 report emails per hour.
 - The simulation run exposes the exit lab: `simulation exit-lab <sim_id>` in the shell and the exit-lab panel in the run detail compare five fixed exit rules over the human entry marks and the run's recorded check event, with the label and check tables, the windows, the horizon, and the cost proxy.
 - The browser client has a design-token layer with a light and a dark theme, one set of display and interaction primitives, and a type-aware formatter, so a published count prints as a count, a ratio as a ratio, and a timestamp as UTC text.
 - The overview carries the canonical digest and the published return, drawdown, trade count, and profit factor of each recent result, shows a next-action card and a published-equity sparkline, and links every row to its record.

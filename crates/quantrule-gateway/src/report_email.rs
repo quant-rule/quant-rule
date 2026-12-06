@@ -1,0 +1,146 @@
+//! The on-demand report-email route.
+//!
+//! The recipient is the signed-in account's verified email; the request has no
+//! recipient field. The send is idempotent per `(user, run)` through
+//! `gateway.email_log` and capped per user per hour. The gateway resolves the run
+//! and its attachments through the evidence client; it never accepts a client
+//! path or a client-set address.
+
+use std::sync::Arc;
+
+use axum::Extension;
+use axum::Json;
+use axum::extract::{Path, State};
+use axum::http::HeaderMap;
+use quantrule_api::{ErrorCode, ReportEmailReceipt, RunState};
+
+use crate::auth::CurrentUser;
+use crate::auth::routes::require_user;
+use crate::auth::{now_seconds, shifted};
+use crate::notify::{build_run_message, run_detail};
+use crate::server::{ApiFailure, AppState, failure, request_profile};
+
+/// The per-user cap on on-demand report emails in one hour.
+const REPORT_EMAILS_PER_HOUR: u64 = 10;
+/// The rate-limit window, in seconds.
+const REPORT_RATE_WINDOW_SECONDS: i64 = 3_600;
+/// How long a pending report-email claim owns the send before another request
+/// may treat it as a crashed claim.
+const REPORT_CLAIM_LEASE_SECONDS: i64 = 10 * 60;
+
+/// Send the published report and its attachments to the signed-in account.
+pub(crate) async fn send_report_email(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Path(run_id): Path<String>,
+    user: Option<Extension<CurrentUser>>,
+) -> Result<Json<ReportEmailReceipt>, ApiFailure> {
+    let current = require_user(&state, user)?;
+    let profile = request_profile(&state, &headers, Some(&current)).await?;
+    let auth = state.auth.as_ref().ok_or_else(|| {
+        failure(
+            ErrorCode::AuthModeDisabled,
+            "accounts are disabled; there is no report-email recipient",
+        )
+    })?;
+    if current.user.email_verified_at.is_none() {
+        return Err(failure(
+            ErrorCode::MailUnavailable,
+            "verify the account email before sending a report",
+        ));
+    }
+    let mailer = auth.mailer.as_ref().ok_or_else(|| {
+        failure(
+            ErrorCode::MailUnavailable,
+            "the mail transport is not configured",
+        )
+    })?;
+    let detail = run_detail(&state, &profile, &run_id)
+        .await
+        .map_err(|error| failure(ErrorCode::ServiceUnavailable, error))?
+        .ok_or_else(|| failure(ErrorCode::RunNotFound, format!("run {run_id} is unknown")))?;
+    if detail.run.status != RunState::Succeeded {
+        return Err(failure(
+            ErrorCode::RunInvalid,
+            "the run has no published report to email",
+        ));
+    }
+    let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
+    let since = shifted(now, -REPORT_RATE_WINDOW_SECONDS);
+    let recent = auth
+        .store
+        .count_recent_emails(
+            &current.user.user_id,
+            "report",
+            &since,
+            Some(run_id.as_str()),
+        )
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if recent >= REPORT_EMAILS_PER_HOUR {
+        return Err(failure(
+            ErrorCode::ReportRateLimited,
+            format!("at most {REPORT_EMAILS_PER_HOUR} report emails per hour"),
+        ));
+    }
+    let message = build_run_message(
+        &state,
+        &profile,
+        &current.user.email,
+        &run_id,
+        detail.run.status.as_str(),
+        &detail,
+    )
+    .await
+    .map_err(|error| failure(ErrorCode::ServiceUnavailable, error))?;
+    let email_id = auth.tokens.id();
+    let now_text = shifted(now, 0);
+    let stale_before = shifted(now, -REPORT_CLAIM_LEASE_SECONDS);
+    let claimed = auth
+        .store
+        .claim_email(
+            &email_id,
+            &current.user.user_id,
+            "report",
+            &run_id,
+            &now_text,
+            &stale_before,
+        )
+        .await
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    if !claimed {
+        return Ok(Json(ReportEmailReceipt {
+            sent: false,
+            recipient: current.user.email.clone(),
+            email_id: None,
+            sent_at: None,
+            reason: Some("already_sent".to_owned()),
+        }));
+    }
+    match mailer.send(message).await {
+        Ok(()) => {
+            auth.store
+                .finish_email(&email_id, "sent", None, &now_text)
+                .await
+                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+            Ok(Json(ReportEmailReceipt {
+                sent: true,
+                recipient: current.user.email.clone(),
+                email_id: Some(email_id),
+                sent_at: Some(now_text),
+                reason: None,
+            }))
+        }
+        Err(error) => {
+            auth.store
+                .finish_email(&email_id, "failed", Some(error.0.as_str()), &now_text)
+                .await
+                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+            tracing::warn!(error = %error, "the report email was not accepted");
+            Err(failure(
+                ErrorCode::MailUnavailable,
+                "the mail transport did not accept the message",
+            ))
+        }
+    }
+}

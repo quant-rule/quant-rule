@@ -9,6 +9,7 @@
    */
   import ActionButton from "./ActionButton.svelte";
   import OptionForm from "./OptionForm.svelte";
+  import ReportEmailAction from "./ReportEmailAction.svelte";
   import { requireCommand } from "./screens";
   import type { FormValues } from "./optionForm";
   import type { ImprovementDecision, ImprovementRunDetail } from "./research";
@@ -153,6 +154,13 @@
     onAction={() => void record()}
     disabled={view.deciding || !ready}
     reason="The server does not allow a decision for this record."
+  />
+
+  <ReportEmailAction
+    runId={detail.pipeline_run_id ?? null}
+    disabledReason={detail.pipeline_run_id
+      ? null
+      : "The improvement run has no linked pipeline run."}
   />
 </div>
 

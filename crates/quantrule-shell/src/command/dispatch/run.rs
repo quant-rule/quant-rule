@@ -5,8 +5,9 @@ use std::io::Write;
 use std::path::Path;
 
 use quantrule_api::{
-    AnnotateRunRequest, Digest, RunAnnotation, RunAnnotations, RunComparison, RunDetail, RunEquity,
-    RunReport, RunState, RunSummary, RunTrades, SubmitRunRequest, SubmitRunResponse,
+    AnnotateRunRequest, Digest, ReportEmailReceipt, RunAnnotation, RunAnnotations, RunComparison,
+    RunDetail, RunEquity, RunReport, RunState, RunSummary, RunTrades, SubmitRunRequest,
+    SubmitRunResponse,
 };
 use serde_json::json;
 
@@ -74,6 +75,20 @@ pub(super) fn run_report(
     let report: RunReport = decode_json!(RunReport, response, &path);
     output::emit(globals.json, json_view!(&report), stdout, |writer| {
         output::run_report(writer, &report)
+    })
+}
+
+pub(super) fn run_email(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    run_id: &str,
+) -> Result<(), RunError> {
+    let path = format!("/runs/{}/email", encode(run_id));
+    let response = client.post_empty(&path)?;
+    let receipt: ReportEmailReceipt = decode_json!(ReportEmailReceipt, response, &path);
+    output::emit(globals.json, json_view!(&receipt), stdout, |writer| {
+        output::run_email(writer, &receipt)
     })
 }
 

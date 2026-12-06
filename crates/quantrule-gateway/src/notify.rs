@@ -18,7 +18,7 @@ use quantrule_runtime::client::Service;
 use quantrule_runtime::metrics::Metrics;
 use serde::Deserialize;
 
-use crate::auth::mailer::{MailAttachment, research_message, run_result_message};
+use crate::auth::mailer::{MailAttachment, MailMessage, research_message, run_result_message};
 use crate::auth::{now_seconds, shifted};
 use crate::server::AppState;
 
@@ -200,52 +200,8 @@ async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
         }
         let detail: RunDetailView =
             evidence_json(state, &profile_id, &format!("/runs/{run_id}")).await?;
-        let report: Option<RunReport> =
-            evidence_json(state, &profile_id, &format!("/runs/{run_id}/report"))
-                .await
-                .ok();
-        let public_url = auth.config.public_url.as_deref().unwrap_or_default();
-        let config_hash = detail
-            .run
-            .provenance
-            .config_hash
-            .as_ref()
-            .map(ToString::to_string)
-            .unwrap_or_else(|| "unavailable".to_owned());
-        let data_version = detail.run.provenance.data_version.to_string();
-        let digest = detail.run.digest.as_ref().map(ToString::to_string);
-        let config: Option<ConfigView> = if detail.run.config_id.is_empty() {
-            None
-        } else {
-            data_json(
-                state,
-                &profile_id,
-                &format!("/internal/v1/configs/{}", detail.run.config_id),
-            )
-            .await
-            .ok()
-        };
-        let (attachments, attachment_note) = collect_attachments(
-            state,
-            &profile_id,
-            run_id,
-            config.as_ref(),
-            &detail.run.artifacts,
-        )
-        .await;
-        let message = run_result_message(&crate::auth::mailer::RunEmail {
-            public_url,
-            to: &user.email,
-            run_id,
-            status,
-            profile: profile_id.as_str(),
-            config_hash: &config_hash,
-            data_version: &data_version,
-            digest: digest.as_deref(),
-            report: report.as_ref(),
-            attachments: &attachments,
-            attachment_note: attachment_note.as_deref(),
-        });
+        let message =
+            build_run_message(state, &profile_id, &user.email, run_id, status, &detail).await?;
         (
             if status == "failed" {
                 "run_failed"
@@ -315,6 +271,108 @@ async fn handle(state: &AppState, payload: &[u8]) -> Result<(), String> {
             Err(error.0)
         }
     }
+}
+
+/// Read one run's detail, distinguishing a missing run from a transport error.
+pub(crate) async fn run_detail(
+    state: &AppState,
+    profile: &ProfileId,
+    run_id: &str,
+) -> Result<Option<RunDetailView>, String> {
+    let upstream = state
+        .evidence_upstream
+        .as_ref()
+        .ok_or_else(|| "the evidence service is not configured".to_owned())?;
+    let request = Request::builder()
+        .method(Method::GET)
+        .uri(format!("/runs/{run_id}"))
+        .header(PROFILE_HEADER, profile.as_str())
+        .body(Body::empty())
+        .map_err(|error| error.to_string())?;
+    let response = upstream
+        .forward_with_deadline(Service::Evidence, request, Duration::from_secs(30))
+        .await
+        .map_err(|error| error.to_string())?;
+    if response.status() == axum::http::StatusCode::NOT_FOUND {
+        return Ok(None);
+    }
+    if !response.status().is_success() {
+        return Err(format!(
+            "the evidence service answered {}",
+            response.status()
+        ));
+    }
+    let bytes = axum::body::to_bytes(response.into_body(), 8 * 1024 * 1024)
+        .await
+        .map_err(|error| error.to_string())?;
+    let detail = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
+    Ok(Some(detail))
+}
+
+/// Build the mailbox copy for one run.
+///
+/// The automatic notification path and the on-demand report route share this
+/// builder so the message shape, the attachment cap, and the published values
+/// cannot drift. The caller resolves the run and the recipient; this function
+/// reads only the recorded run detail, report, config, and artifacts.
+pub(crate) async fn build_run_message(
+    state: &AppState,
+    profile: &ProfileId,
+    to: &str,
+    run_id: &str,
+    status: &str,
+    detail: &RunDetailView,
+) -> Result<MailMessage, String> {
+    let report: Option<RunReport> =
+        evidence_json(state, profile, &format!("/runs/{run_id}/report"))
+            .await
+            .ok();
+    let public_url = state
+        .auth
+        .as_ref()
+        .and_then(|auth| auth.config.public_url.as_deref())
+        .unwrap_or_default();
+    let config_hash = detail
+        .run
+        .provenance
+        .config_hash
+        .as_ref()
+        .map(ToString::to_string)
+        .unwrap_or_else(|| "unavailable".to_owned());
+    let data_version = detail.run.provenance.data_version.to_string();
+    let digest = detail.run.digest.as_ref().map(ToString::to_string);
+    let config: Option<ConfigView> = if detail.run.config_id.is_empty() {
+        None
+    } else {
+        data_json(
+            state,
+            profile,
+            &format!("/internal/v1/configs/{}", detail.run.config_id),
+        )
+        .await
+        .ok()
+    };
+    let (attachments, attachment_note) = collect_attachments(
+        state,
+        profile,
+        run_id,
+        config.as_ref(),
+        &detail.run.artifacts,
+    )
+    .await;
+    Ok(run_result_message(&crate::auth::mailer::RunEmail {
+        public_url,
+        to,
+        run_id,
+        status,
+        profile: profile.as_str(),
+        config_hash: &config_hash,
+        data_version: &data_version,
+        digest: digest.as_deref(),
+        report: report.as_ref(),
+        attachments: &attachments,
+        attachment_note: attachment_note.as_deref(),
+    }))
 }
 
 /// Build the mailbox copy: the configuration files first, then run artifacts

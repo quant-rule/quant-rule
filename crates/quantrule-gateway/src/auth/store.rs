@@ -117,6 +117,16 @@ pub trait AuthStore: Send + Sync {
         stale_before: &str,
     ) -> BoxFuture<Result<bool, AuthStoreError>>;
 
+    /// Count this user's email-log rows of one kind created at or after
+    /// `since`, optionally excluding one subject.
+    fn count_recent_emails(
+        &self,
+        user_id: &str,
+        kind: &str,
+        since: &str,
+        exclude_subject: Option<&str>,
+    ) -> BoxFuture<Result<u64, AuthStoreError>>;
+
     /// Record the final send outcome for one claimed email.
     fn finish_email(
         &self,
@@ -152,6 +162,7 @@ struct MemoryEmail {
     status: String,
     attempts: u32,
     claimed_at: Option<String>,
+    created_at: String,
 }
 
 /// An in-memory account store for tests and a local probe.
@@ -504,10 +515,41 @@ impl AuthStore for MemoryAuthStore {
                     email_id,
                     status: "pending".to_owned(),
                     attempts: 1,
-                    claimed_at: Some(now),
+                    claimed_at: Some(now.clone()),
+                    created_at: now,
                 },
             );
             Ok(true)
+        })
+    }
+
+    fn count_recent_emails(
+        &self,
+        user_id: &str,
+        kind: &str,
+        since: &str,
+        exclude_subject: Option<&str>,
+    ) -> BoxFuture<Result<u64, AuthStoreError>> {
+        let user_id = user_id.to_owned();
+        let kind = kind.to_owned();
+        let since = since.to_owned();
+        let exclude = exclude_subject.map(str::to_owned);
+        let store = self.clone();
+        Box::pin(async move {
+            let inner = store.lock()?;
+            let prefix = format!("{user_id}\u{1f}{kind}\u{1f}");
+            let count = inner
+                .claimed_emails
+                .iter()
+                .filter(|(key, row)| {
+                    key.starts_with(&prefix)
+                        && row.created_at.as_str() >= since.as_str()
+                        && exclude.as_ref().is_none_or(|subject| {
+                            key.strip_prefix(&prefix) != Some(subject.as_str())
+                        })
+                })
+                .count();
+            Ok(u64::try_from(count).unwrap_or(u64::MAX))
         })
     }
 

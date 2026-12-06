@@ -2,6 +2,7 @@
   import { call, errorText } from "./api";
   import { connection } from "./connection.svelte";
   import RawJson from "./RawJson.svelte";
+  import ReportEmailAction from "./ReportEmailAction.svelte";
   import { VIEWS } from "./generated/contract";
   import { formatDecimal, formatField, formatInteger } from "./format";
   import { downloadReport } from "./reportExport";
@@ -162,6 +163,15 @@
   {#if exportError}
     <div class="notice error" role="alert">{exportError}</div>
   {/if}
+
+  <ReportEmailAction
+    runId={runId}
+    disabledReason={report === null
+      ? "Wait for the report to load."
+      : !report.available
+        ? "The run has no published report."
+        : null}
+  />
 
   {#if report}
     <div class="print-only print-header">

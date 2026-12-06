@@ -31,6 +31,12 @@
           "name": "email_claim_lease",
           "file": "crates/quantrule-gateway/migrations/0010_email_claim_lease.sql",
           "checksum": "b1f4bf1305dea99f"
+        },
+        {
+          "version": 11,
+          "name": "report_email_index",
+          "file": "crates/quantrule-gateway/migrations/0011_report_email_index.sql",
+          "checksum": "45a2bc44f8299ddb"
         }
       ]
     },

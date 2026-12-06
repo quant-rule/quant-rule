@@ -595,7 +595,7 @@ pub async fn revoke_token(
     }
 }
 
-fn require_user(
+pub(crate) fn require_user(
     state: &AppState,
     user: Option<Extension<CurrentUser>>,
 ) -> Result<CurrentUser, ApiFailure> {
