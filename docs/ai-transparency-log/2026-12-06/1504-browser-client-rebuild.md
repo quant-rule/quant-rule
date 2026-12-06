@@ -1,0 +1,51 @@
+# AI Transparency Log — #1504 Browser Client Rebuild
+
+- Date: 2026-12-06 (UTC)
+- Tool: OpenCode / MiniMax M4
+- Work item: #1504 (container) with sub-issues #1505–#1537
+- Execution plan: `docs/execution-plans/2026-12-06/1504-browser-client-rebuild.md`
+
+## Intent and boundary
+
+The human asked for a review of the browser client and a plan to make it usable and
+understandable for quantitative traders while keeping feature parity with the shell,
+then approved the plan and instructed full implementation without stopping.
+
+AI performed the read-only review, the plan, the board setup, and the implementation.
+The human owns acceptance, the commit and push gates, the pull requests, the merge, and
+the board transitions to `In Review` and `Done`. The security, quant, and code-review
+passes in this work are sequential passes by the same agent unless a subagent is named;
+no independent review is claimed.
+
+## Review and planning (implemented)
+
+- Live inspection of the running Compose stack, the shell binary, and every browser
+  screen through Chromium, with 17 screenshots and printed output as evidence.
+- Two read-only subagents: a per-component UX audit of all 46 Svelte components and a
+  full 94-command parity audit of the shell against the browser.
+- A 33-sub-issue decomposition on the GitHub board under container #1504, each with one
+  claim type, a phase line, and its dependencies.
+
+## Verification and evidence
+
+- Baseline evidence captured 2026-12-06: the 585-row config screen, the 4,000-pixel run
+  record, the six-decimal metrics, the two-scale equity chart, the epoch-second inspect
+  output, and the nominal-parity test assertions.
+- The parity audit recorded 78 Full, 15 Partial, and 1 Missing command, and quoted the
+  assertions that allow a dropped option to pass.
+- Verification results for the implementation are recorded in the plan verification table
+  as each row is observed; no result is written before it is run.
+
+## Learning
+
+- Rejected: a server-side PDF renderer. The browser prints the published report with a
+  stylesheet, so a renderer, a route, and a command would be added for nothing.
+- Rejected: a component kit and a chart library. A dependency is a human decision, and
+  the release image and gate grow with it.
+- Rejected: resetting the disposable accounts volumes. It deletes data and needs explicit
+  authorization, so sign-in is verified from code and fixtures and the limitation is
+  recorded as open decision O-1.
+- Corrected: the first board pass wrote a mistyped Status field id and left the container
+  Status unset; the fields are now resolved by name at run time.
+- Corrected: the exit lab was assumed to need new port-parity evidence. PORT-001 already
+  covers `exit_lab`, so the issue needs a route, a command, and clients only.

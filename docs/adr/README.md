@@ -33,3 +33,4 @@ record keeps its path and gains a superseded status.
 | Five test tiers; ADR-13 superseded | Accepted 2026-12-03 | `docs/adr/2026-12-03/five-test-tiers.md` |
 | Email accounts and user-owned profiles | Accepted 2026-12-04; supersedes ADR-03, amends ADR-11 | `docs/adr/2026-12-04/01-email-accounts-user-owned-profiles.md` |
 | Result emails via a gateway consumer | Accepted 2026-12-04 | `docs/adr/2026-12-04/02-notification-delivery.md` |
+| Browser rebuild boundary and capability split | Accepted 2026-12-06 | `docs/adr/2026-12-06/browser-rebuild-boundary.md` |
