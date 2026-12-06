@@ -7,9 +7,11 @@
 //! The gateway forwards the client path unchanged, so the same routes answer at
 //! the root and under `/api/v1`.
 
+pub mod chart;
 pub mod check;
 pub mod exit_lab;
 pub mod marks;
+pub mod meta;
 pub mod runs;
 
 use std::sync::Arc;
@@ -49,6 +51,11 @@ fn routes() -> Router<Arc<SimulationState>> {
             "/simulation/runs/{id}/windows/{chart}/series",
             get(runs::get_series),
         )
+        .route(
+            "/simulation/runs/{id}/windows/{chart}/chart.svg",
+            get(chart::get_chart),
+        )
+        .route("/simulation/runs/{id}/meta", get(meta::get_meta))
         .route(
             "/simulation/runs/{id}/marks",
             get(marks::list_marks).post(marks::create_mark),

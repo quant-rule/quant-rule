@@ -289,6 +289,8 @@ pub struct WindowView {
     pub start: usize,
     /// The exclusive last bar index.
     pub end: usize,
+    /// The bundle timeframe, in seconds.
+    pub timeframe_secs: u64,
 }
 
 /// One mark as the client reads it.

@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 
 use super::parity::parity_route;
 use super::research;
+use super::simulation_fixtures::{chart_svg, meta_body, series_body};
 use super::stage_fixture::stage_route;
 use super::{
     FixtureState, Request, Response, canonical_digest, config_hash, data_version, image_digest,
@@ -596,6 +597,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                 "model_version": "M1.3",
                 "registry_version": "2026-11-10.2",
                 "partition": "strategy_dev",
+                "timeframe_secs": 900,
                 "counts": {
                     "windows": 3,
                     "marked_windows": 0,
@@ -608,30 +610,18 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
         ),
         ("POST", ["simulation", "runs", _, "windows"]) => Response::json(
             200,
-            &json!({
-                "sim_id": "sim-1",
-                "windows": [
-                    { "window": 1, "start": 0, "end": 120 },
-                    { "window": 2, "start": 121, "end": 240 },
-                ],
-            }),
+            &json!([
+                { "index": 0, "start": 0, "end": 120, "timeframe_secs": 900 },
+                { "index": 1, "start": 121, "end": 240, "timeframe_secs": 900 },
+            ]),
         ),
-        ("GET", ["simulation", "runs", _, "windows", _, "series"]) => Response::json(
-            200,
-            &json!({
-                "sim_id": "sim-1",
-                "chart": 0,
-                "candles": [
-                    { "bar": 0, "open": 1.0, "high": 2.0, "low": 0.5, "close": 1.5, "volume": 10.0 }
-                ],
-                "ema_fast": [1.5],
-                "ema_mid": [1.5],
-                "ema_slow": [1.5],
-                "panel": { "indicator_code": 2, "values": [55.0] },
-                "events": [],
-                "levels": [],
-            }),
-        ),
+        ("GET", ["simulation", "runs", _, "windows", _, "series"]) => {
+            Response::json(200, &series_body())
+        }
+        ("GET", ["simulation", "runs", _, "windows", _, "chart.svg"]) => {
+            Response::bytes(200, "image/svg+xml; charset=utf-8", chart_svg())
+        }
+        ("GET", ["simulation", "runs", _, "meta"]) => Response::json(200, &meta_body()),
         ("DELETE", ["simulation", "runs", _, "marks", _]) => {
             Response::bytes(204, "application/json", Vec::new())
         }

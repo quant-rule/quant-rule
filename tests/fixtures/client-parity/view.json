@@ -85,6 +85,8 @@
     "simulation unmark",
     "simulation check show",
     "simulation exit-lab",
+    "simulation chart",
+    "simulation meta",
     "auth status",
     "auth login",
     "auth verify",

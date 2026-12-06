@@ -1370,7 +1370,7 @@
       "exceptions": [],
       "name": "simulation show",
       "options": [],
-      "output": "sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, created_at, counts, decision",
+      "output": "sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, timeframe_secs, created_at, counts, decision",
       "routes": [
         "GET /simulation/runs/{sim_id}"
       ],
@@ -1418,13 +1418,15 @@
       "exceptions": [],
       "name": "simulation series",
       "options": [
-        "chart"
+        "chart",
+        "candles",
+        "context-bars"
       ],
-      "output": "the series object: candles, moving averages, panel, events, and levels",
+      "output": "the continuous candle slice with context, plus timeframe, marking/context ranges, candles, moving averages, panel, events, and levels",
       "routes": [
         "GET /simulation/runs/{sim_id}/windows/{chart}/series"
       ],
-      "usage": "simulation series <sim_id> --chart <n>"
+      "usage": "simulation series <sim_id> --chart <n> [--candles <n>] [--context-bars <n>]"
     },
     {
       "browser": {
@@ -1479,6 +1481,47 @@
         "POST /simulation/runs/{sim_id}/exit-lab"
       ],
       "usage": "simulation exit-lab <sim_id> [--horizon-bars <n>] [--target-atr <x>] [--stop-atr <x>] [--partial-atr <x>] [--cost-bps <x>]"
+    },
+    {
+      "browser": {
+        "component": "SimulationChart.svelte",
+        "control": "Numbered chart download",
+        "section": "simulation",
+        "test_id": "simulation-chart-download"
+      },
+      "exceptions": [],
+      "name": "simulation chart",
+      "options": [
+        "chart",
+        "candles",
+        "context-bars",
+        "origin",
+        "out",
+        "stdout"
+      ],
+      "output": "the written path, byte count, timeframe, marking range, and context range; --stdout prints the SVG text",
+      "routes": [
+        "GET /simulation/runs/{sim_id}/windows/{chart}/chart.svg"
+      ],
+      "usage": "simulation chart <sim_id> --chart <n> [--candles <n>] [--context-bars <n>] [--origin human|oracle|all] --out <file.svg> [--stdout]"
+    },
+    {
+      "browser": {
+        "component": "SimulationMetaPanel.svelte",
+        "control": "Indicator-at-marks meta panel",
+        "section": "simulation",
+        "test_id": "simulation-meta"
+      },
+      "exceptions": [],
+      "name": "simulation meta",
+      "options": [
+        "origin"
+      ],
+      "output": "the label and check windows, rows with forward paths, cells, candidate, check, unmatched count, and claim",
+      "routes": [
+        "GET /simulation/runs/{sim_id}/meta"
+      ],
+      "usage": "simulation meta <sim_id> [--origin human|all]"
     },
     {
       "browser": {

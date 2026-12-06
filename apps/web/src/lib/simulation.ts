@@ -10,7 +10,7 @@
  * carrying the same records under `windows` or `marks`).
  */
 
-import { call, callVoid } from "./api";
+import { call, callVoid, fetchBytes } from "./api";
 import { commandById, VIEWS } from "./generated/contract";
 import type {
   ChartMark,
@@ -69,6 +69,7 @@ export interface SimulationWindow {
   index: number;
   start: number;
   end: number;
+  timeframe_secs: number;
 }
 
 /** One recorded decision. */
@@ -104,6 +105,8 @@ export interface SimulationRun {
   registry_version?: string;
   /** The declared research partition. */
   partition?: string;
+  /** The bundle timeframe, in seconds; absent only before the bundle loads. */
+  timeframe_secs?: number | null;
   counts?: SimulationCounts;
   decision?: SimulationDecision | null;
   created_at?: string;
@@ -235,9 +238,56 @@ export function windowsPath(simulationId: string): string {
   return `${base(simulationId)}/windows`;
 }
 
+/** The display window both clients send. */
+export interface SeriesOptions {
+  candles?: number;
+  contextBars?: number;
+}
+
+function seriesQuery(options: SeriesOptions = {}): string {
+  const query = new URLSearchParams();
+  if (options.candles !== undefined) {
+    query.set("candles", String(options.candles));
+  }
+  if (options.contextBars !== undefined) {
+    query.set("context_bars", String(options.contextBars));
+  }
+  const suffix = query.toString();
+  return suffix === "" ? "" : `?${suffix}`;
+}
+
 /** The series path for one chart window. */
-export function seriesPath(simulationId: string, chart: number): string {
-  return `${base(simulationId)}/windows/${chart}/series`;
+export function seriesPath(
+  simulationId: string,
+  chart: number,
+  options: SeriesOptions = {},
+): string {
+  return `${base(simulationId)}/windows/${chart}/series${seriesQuery(options)}`;
+}
+
+/** The canonical numbered SVG path for one chart window. */
+export function chartSvgPath(
+  simulationId: string,
+  chart: number,
+  options: SeriesOptions & { origin?: "human" | "oracle" | "all" } = {},
+): string {
+  const query = new URLSearchParams();
+  if (options.candles !== undefined) {
+    query.set("candles", String(options.candles));
+  }
+  if (options.contextBars !== undefined) {
+    query.set("context_bars", String(options.contextBars));
+  }
+  if (options.origin !== undefined) {
+    query.set("origin", options.origin);
+  }
+  const suffix = query.toString();
+  return `${base(simulationId)}/windows/${chart}/chart.svg${suffix === "" ? "" : `?${suffix}`}`;
+}
+
+/** The meta path for one simulation run. */
+export function metaPath(simulationId: string, origin: "human" | "all" = "human"): string {
+  return `${base(simulationId)}/meta?origin=${encodeURIComponent(origin)}`;
 }
 
 /** The marks path for one simulation run. */
@@ -317,7 +367,15 @@ function windowList(body: WindowsBody): SimulationWindow[] {
     ) {
       throw new Error("the server returned an invalid simulation window");
     }
-    return { index: row.index, start: row.start, end: row.end };
+    return {
+      index: row.index,
+      start: row.start,
+      end: row.end,
+      timeframe_secs:
+        typeof row.timeframe_secs === "number" && row.timeframe_secs > 0
+          ? row.timeframe_secs
+          : 0,
+    };
   });
   return windows.sort((left, right) => left.index - right.index);
 }
@@ -341,8 +399,19 @@ export async function selectWindows(
 export async function fetchSeries(
   simulationId: string,
   chart: number,
+  options: SeriesOptions = {},
 ): Promise<ChartSeries> {
-  return call<ChartSeries>(seriesPath(simulationId, chart));
+  return call<ChartSeries>(seriesPath(simulationId, chart, options));
+}
+
+/** Download the canonical numbered chart SVG. */
+export async function fetchChartSvg(
+  simulationId: string,
+  chart: number,
+  options: SeriesOptions & { origin?: "human" | "oracle" | "all" } = {},
+): Promise<Blob> {
+  const bytes = await fetchBytes(chartSvgPath(simulationId, chart, options));
+  return new Blob([bytes], { type: "image/svg+xml" });
 }
 
 type ServerMark = Omit<ChartMark, "chart"> & { chart: number | string };
@@ -501,4 +570,94 @@ export async function runExitLab(simId: string, config: ExitLabConfig): Promise<
     method: "POST",
     body: JSON.stringify(config),
   });
+}
+
+/** One half-year bucket in the meta evaluation. */
+export interface SimulationMetaHalfYear {
+  bucket: string;
+  n: number;
+  mean_net: number;
+}
+
+/** One filtered or control set. */
+export interface SimulationMetaStats {
+  n: number;
+  mean_net: number | null;
+  hit_rate: number | null;
+  half_years: SimulationMetaHalfYear[];
+  positive_half_years: number | null;
+}
+
+/** One labelled entry with its forward path and context. */
+export interface SimulationMetaRow {
+  chart: string;
+  chart_index?: number | null;
+  window_bar?: number | null;
+  marked_time_utc: string;
+  bar: number;
+  side: "long" | "short";
+  quality: "good" | "bad" | "neutral";
+  return_50: number;
+  mfe_50: number;
+  mae_50: number;
+  ema_stack: string;
+  rsi_zone: string;
+  rsi: number | null;
+  atr_ratio: number | null;
+  adx: number | null;
+  close_position: number | null;
+  upper_wick: number | null;
+  lower_wick: number | null;
+  body_ratio: number | null;
+  atr_bucket: string;
+}
+
+/** One context cell. */
+export interface SimulationMetaCell {
+  side: "long" | "short";
+  ema_stack: string;
+  atr_bucket: string;
+  n: number;
+  mean_return: number;
+  hit_rate: number;
+  mean_mfe: number;
+  mean_mae: number;
+}
+
+/** The candidate check. */
+export interface SimulationMetaCheck {
+  cell: SimulationMetaCell;
+  filtered: SimulationMetaStats;
+  control: SimulationMetaStats;
+  underpowered: boolean;
+  verdict: "underpowered" | "survives" | "no_pattern";
+}
+
+/** The indicator-at-marks meta evaluation. */
+export interface SimulationMeta {
+  sim_id: string;
+  timeframe_secs: number;
+  horizon_bars: number;
+  min_cell: number;
+  origin: "human" | "all";
+  label_window: { from: string; to: string };
+  check_window: { from: string; to: string };
+  rows: SimulationMetaRow[];
+  unmatched: number;
+  cells: SimulationMetaCell[];
+  candidate: SimulationMetaCell | null;
+  check: SimulationMetaCheck | null;
+  claim: string;
+}
+
+/** Read the indicator-at-marks meta evaluation. */
+export async function fetchMeta(
+  simulationId: string,
+  origin: "human" | "all" = "human",
+): Promise<SimulationMeta> {
+  const body = await call<SimulationMeta>(metaPath(simulationId, origin));
+  if (!Array.isArray(body.rows) || !Array.isArray(body.cells)) {
+    throw new Error("the server returned no meta rows");
+  }
+  return body;
 }

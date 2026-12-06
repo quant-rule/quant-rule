@@ -22,6 +22,14 @@
   let marks = $state<ChartMark[]>([]);
   let error = $state<string | null>(null);
 
+  async function applyWindow(candles: number, contextBars: number): Promise<void> {
+    try {
+      series = await fetchSeries(RUN_ID, CHART, { candles, contextBars });
+    } catch (failure) {
+      error = errorText(failure);
+    }
+  }
+
   onMount(() => {
     void (async () => {
       try {
@@ -41,7 +49,13 @@
   {#if error}
     <div class="notice error" role="alert">{error}</div>
   {:else if series}
-    <SimulationChart {series} simulationId={RUN_ID} record={HARNESS_RECORD} bind:marks />
+    <SimulationChart
+      {series}
+      simulationId={RUN_ID}
+      record={HARNESS_RECORD}
+      bind:marks
+      onApplyWindow={(candles, contextBars) => void applyWindow(candles, contextBars)}
+    />
   {:else}
     <div class="notice">Loading series…</div>
   {/if}

@@ -13,9 +13,7 @@ one gateway call, and prints the result. Every command accepts `--profile <id>` 
 export QUANTRULE_API_URL=http://localhost:8080/api/v1
 export QUANTRULE_HOME="$HOME/.quantrule"
 ```
-
 ## 1. Connection and profiles
-
 ```bash
 quantrule health
 quantrule profile list
@@ -23,7 +21,6 @@ quantrule profile create "Research Lab"
 quantrule profile use research-lab
 quantrule health --profile default
 ```
-
 `profile create` derives a lowercase, hyphenated id unless `--id` names one.
 `profile use` stores the local default only after the gateway lists it. The
 `--profile` flag overrides the stored value and is never written.
@@ -139,7 +136,9 @@ quantrule simulation create \
 quantrule simulation list --status marking
 quantrule simulation show <sim_id>
 quantrule simulation windows <sim_id>
-quantrule simulation series <sim_id> --chart 0
+quantrule simulation series <sim_id> --chart 0 --candles 200 --context-bars 50
+quantrule simulation chart <sim_id> --chart 0 --candles 200 --context-bars 50 --out chart.svg
+quantrule simulation meta <sim_id> --origin human
 quantrule simulation mark <sim_id> --chart 0 --bar 80 \
   --action entry --quality good --side long --note "higher low"
 quantrule simulation marks <sim_id> --origin human
@@ -151,7 +150,9 @@ quantrule simulation exit-lab <sim_id> --horizon-bars 60 --cost-bps 6
 quantrule simulation decide <sim_id> test --note "the rule is testable"
 ```
 The `--bundle` is the `simulation-1m.json` sha256; the same premise, inputs, seed, and criteria produce the same `inputs_digest`; a decision closes marking.
-The exit lab is descriptive: it compares fixed exits, never an edge claim.
+The bundle is continuous: the marking window is a viewport and context is
+read-only. `simulation chart` writes the numbered SVG; `simulation meta` prints
+the rows, cells, candidate, and check. The exit lab is descriptive, never an edge.
 ## 8. Research ledger
 ```bash
 quantrule research validate --tier model --hypothesis "a retest holds" --partition model_dev \
@@ -186,8 +187,7 @@ quantrule help glossary
 quantrule help workflows
 quantrule run status <run_id> --json
 ```
-`--json` prints the gateway value, so an agent reads the contract shape rather
-than parsing the human table.
+`--json` prints the gateway value, so an agent reads the contract shape rather than parsing the human table.
 ## Failure you should be able to explain
 
 | Symptom | Cause |

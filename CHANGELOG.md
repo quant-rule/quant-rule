@@ -20,6 +20,10 @@ history is in Git and the pull requests.
 
 ### Added
 
+- The simulation run publishes a continuous candle series with a 500-bar marking window, a configurable context margin, and per-candle OHLCV, EMAs, panel value, absolute bar, time, window bar, context, and markable flags; `simulation series --json` and the browser candle table expose the same numbers.
+- `simulation chart` and the browser chart download produce the canonical numbered SVG from the server, with `data-bar`, `data-absolute-bar`, `data-time`, and `data-context` on every candle; `--stdout` prints the SVG text.
+- `simulation meta` and the browser meta panel expose the indicator-at-marks evaluation: labelled rows with their forward path, context cells, the candidate cell, the check, and the unmatched count over the continuous bundle.
+- The run detail, windows, and series publish the bundle timeframe, and the bundle picker labels the available simulation timeframes.
 - The run report and the research decision can email the published report and its attachments to the signed-in account with `run email <run_id>` and the report-email action; a repeated request sends once and the account is capped at 10 report emails per hour.
 - The simulation run exposes the exit lab: `simulation exit-lab <sim_id>` in the shell and the exit-lab panel in the run detail compare five fixed exit rules over the human entry marks and the run's recorded check event, with the label and check tables, the windows, the horizon, and the cost proxy.
 - The browser client has a design-token layer with a light and a dark theme, one set of display and interaction primitives, and a type-aware formatter, so a published count prints as a count, a ratio as a ratio, and a timestamp as UTC text.
@@ -28,6 +32,7 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The simulation window default moves from 400 to 500 bars, and the series view can display fewer marking candles with read-only context on each side; the indicators remain the published continuous values and never restart at a window edge.
 - The backtest list shows published metrics per run, sends the limit it shows, reports bulk progress and per-item failure, and labels candidate and baseline with a winner per metric.
 - The run detail has a compact header with the digest, copy, permalink, and two-run verify, an artifact table with one verified download and a manifest, and pack links in the lineage.
 - The diagnostic stages render labelled events, readable strategy evidence and one-bar explanations, typed portfolio tables, and a published-equity chart, and every destructive action confirms.

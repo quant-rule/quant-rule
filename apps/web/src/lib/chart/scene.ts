@@ -248,6 +248,17 @@ function evenly<T>(values: readonly T[], limit: number): T[] {
  * bar positions; the component states that the series publishes no date
  * rather than deriving one from the client clock.
  */
+function sliceIndex(series: ChartSeries, windowBar: number): number | null {
+  if (!Number.isInteger(windowBar)) {
+    return null;
+  }
+  const index = series.marking_offset + (windowBar - series.window_bar_offset);
+  if (!Number.isInteger(index) || index < 0 || index >= series.candles.length) {
+    return null;
+  }
+  return index;
+}
+
 function bottomAxis(
   series: ChartSeries,
   barTimes: readonly (string | null)[],
@@ -277,8 +288,9 @@ function bottomAxis(
       if (time === null || !Number.isInteger(mark.bar)) {
         continue;
       }
-      if (mark.bar >= 0 && mark.bar < barTimes.length && !markTimes.has(mark.bar)) {
-        markTimes.set(mark.bar, time);
+      const index = sliceIndex(series, mark.bar);
+      if (index !== null && !markTimes.has(index)) {
+        markTimes.set(index, time);
       }
     }
     for (const bar of [...markTimes.keys()].sort((left, right) => left - right)) {
@@ -381,7 +393,7 @@ function buildLegend(
   }
   const classes = new Map<string, ChartMark>();
   for (const mark of marks) {
-    if (!Number.isInteger(mark.bar) || mark.bar < 0 || mark.bar >= count) {
+    if (sliceIndex(series, mark.bar) === null) {
       continue;
     }
     const key = `${mark.action}-${mark.quality}-${mark.side}`;
@@ -534,10 +546,14 @@ export function buildChartScene(
   const visibleMarks: MarkMarker[] = [];
   for (let index = 0; index < marks.length; index += 1) {
     const mark = marks[index];
-    if (mark === undefined || !Number.isInteger(mark.bar) || mark.bar < 0 || mark.bar >= count) {
+    if (mark === undefined) {
       continue;
     }
-    const candle = series.candles[mark.bar];
+    const slice = sliceIndex(series, mark.bar);
+    if (slice === null) {
+      continue;
+    }
+    const candle = series.candles[slice];
     if (candle === undefined) {
       continue;
     }
@@ -546,11 +562,11 @@ export function buildChartScene(
       (mark.action === "exit" && mark.side === "short");
     const rawY = up ? yOf(candle.low) + 10 : yOf(candle.high) - 10;
     const y = Math.min(area.priceBottom - 6, Math.max(area.priceTop + 6, rawY));
-    const x = xOf(mark.bar);
+    const x = xOf(slice);
     visibleMarks.push({
       key: `mark-${mark.mark_id}-${index}`,
       markId: mark.mark_id,
-      bar: mark.bar,
+      bar: slice,
       x,
       y,
       up,

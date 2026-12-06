@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.9.3; 96 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.9.3; 98 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -147,13 +147,15 @@ enforces the distinction.
 | `signal show` | Implemented | `signal_id` | signal_id, kind, bytes, created_at, object_key, sha256 |
 | `signal fetch` | Implemented | `signal_id`, `file` | the signal id, target file, byte count, and verified hash |
 | `run lineage` | Implemented | `run_id` | run_id, recorded_at, and one line per reference with kind, id, hash, and pack provenance |
-| `simulation show` | Implemented | `sim_id` | sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, created_at, counts, decision |
+| `simulation show` | Implemented | `sim_id` | sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, timeframe_secs, created_at, counts, decision |
 | `version` | Implemented | — | product, api, image_digest, and one line per contract |
 | `operations` | Implemented | — | stage_retention_days, stage_store, and the last cleanup or none |
-| `simulation series` | Implemented | `sim_id`, `--chart <integer>` | the series object: candles, moving averages, panel, events, and levels |
+| `simulation series` | Implemented | `sim_id`, `--chart <integer>`; optional `--candles <integer>`, `--context-bars <integer>` | the continuous candle slice with context, plus timeframe, marking/context ranges, candles, moving averages, panel, events, and levels |
 | `simulation unmark` | Implemented | `sim_id`, `mark_id` | the simulation id and the deleted mark id |
 | `simulation check show` | Implemented | `sim_id` | the stored check table and verdict |
 | `simulation exit-lab` | Implemented | `sim_id`; optional `--horizon-bars <integer>`, `--target-atr <number>`, `--stop-atr <number>`, `--partial-atr <number>`, `--cost-bps <number>` | the label and check exit tables, the windows, the horizon, the cost proxy, and the claim |
+| `simulation chart` | Implemented | `sim_id`, `--chart <integer>`; optional `--candles <integer>`, `--context-bars <integer>`, `--origin <enum>`, `--out <file>`, `--stdout` | the written path, byte count, timeframe, marking range, and context range; --stdout prints the SVG text |
+| `simulation meta` | Implemented | `sim_id`; optional `--origin <enum>` | the label and check windows, rows with forward paths, cells, candidate, check, unmatched count, and claim |
 | `auth status` | Implemented | — | mode, registration, and whether mail is configured |
 | `auth login` | Implemented | `email` | requested, then the email to check |
 | `auth verify` | Implemented | `code` | the signed-in user, owned profiles, and default profile |

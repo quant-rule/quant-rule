@@ -25,6 +25,7 @@ pub mod meta;
 pub mod oracle;
 pub mod path;
 pub mod review;
+pub mod svg;
 pub mod window;
 
 pub use bundle::{

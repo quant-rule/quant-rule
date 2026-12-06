@@ -19,6 +19,7 @@ import {
   postDecision,
   postOracle,
   selectWindows,
+  type SeriesOptions,
   type SimulationCheck,
   type SimulationDecisionKind,
   type SimulationRun,
@@ -175,7 +176,11 @@ export async function loadWindows(simId: string): Promise<void> {
 }
 
 /** Draw one window; a slower earlier request cannot overwrite it. */
-export async function openWindow(simId: string, index: number): Promise<void> {
+export async function openWindow(
+  simId: string,
+  index: number,
+  options: SeriesOptions = {},
+): Promise<void> {
   const request = (windowRequest += 1);
   const run = runRequest;
   if (!isCurrent(simId, run)) {
@@ -189,7 +194,7 @@ export async function openWindow(simId: string, index: number): Promise<void> {
     seriesLoading: true,
   };
   try {
-    const next = await fetchSeries(simId, index);
+    const next = await fetchSeries(simId, index, options);
     if (request === windowRequest && isCurrent(simId, run)) {
       current = { ...current, series: next };
     }

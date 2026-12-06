@@ -105,8 +105,10 @@ pub use signal::{SIGNAL_REQUEST_SCHEMA, SIGNAL_RESPONSE_SCHEMA, SignalRequest, S
 pub use simulation::{
     CreateSimulationRequest, ExitLab, ExitLabRow, ExitLabWindow, Mark, MarkAction, MarkOrigin,
     MarkQuality, Side, SimulationCounts, SimulationDecisionKind, SimulationDecisionView,
-    SimulationDetailView, SimulationEraseResponse, SimulationId, SimulationStatus,
-    SimulationSummary, SimulationSummaryView,
+    SimulationDetailView, SimulationEraseResponse, SimulationId, SimulationMeta,
+    SimulationMetaCell, SimulationMetaCheck, SimulationMetaHalfYear, SimulationMetaRow,
+    SimulationMetaStats, SimulationMetaWindow, SimulationStatus, SimulationSummary,
+    SimulationSummaryView,
 };
 pub use stage::{
     StageArtifact, StageArtifactError, StageInput, StageKind, StageProvenance, StageRunDetail,

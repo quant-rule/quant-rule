@@ -14,6 +14,7 @@
 mod actions;
 pub mod bundle;
 pub mod criteria;
+pub mod meta;
 pub mod migrations;
 pub mod postgres;
 pub mod records;

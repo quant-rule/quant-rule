@@ -101,16 +101,129 @@ pub(super) fn simulation_series(
     stdout: &mut impl Write,
     sim_id: &str,
     chart: u64,
+    candles: Option<usize>,
+    context_bars: Option<usize>,
 ) -> Result<(), RunError> {
-    let path = format!(
-        "/simulation/runs/{}/windows/{}/series",
-        encode(sim_id),
-        chart
-    );
+    let path = series_path(sim_id, chart, candles, context_bars);
     let response = client.get(&path)?;
     let value: Value = decode_json!(Value, response, &path);
     output::emit_raw(globals.json, value.clone(), stdout, |writer| {
-        output::write_records(writer, &value)
+        output::simulation_series(writer, &value).map_err(RunError::Output)
+    })
+}
+
+fn series_path(
+    sim_id: &str,
+    chart: u64,
+    candles: Option<usize>,
+    context_bars: Option<usize>,
+) -> String {
+    let mut query = Vec::new();
+    if let Some(candles) = candles {
+        query.push(format!("candles={candles}"));
+    }
+    if let Some(context_bars) = context_bars {
+        query.push(format!("context_bars={context_bars}"));
+    }
+    with_query(
+        &format!(
+            "/simulation/runs/{}/windows/{}/series",
+            encode(sim_id),
+            chart
+        ),
+        &query,
+    )
+}
+
+/// The chart download input.
+pub(super) struct SimulationChartInput<'a> {
+    pub(super) sim_id: &'a str,
+    pub(super) chart: u64,
+    pub(super) candles: Option<usize>,
+    pub(super) context_bars: Option<usize>,
+    pub(super) origin: Option<&'a str>,
+    pub(super) out: Option<&'a std::path::Path>,
+    pub(super) stdout: bool,
+}
+
+pub(super) fn simulation_chart(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    input: &SimulationChartInput<'_>,
+) -> Result<(), RunError> {
+    let series = {
+        let path = series_path(input.sim_id, input.chart, input.candles, input.context_bars);
+        let response = client.get(&path)?;
+        let value: Value = decode_json!(Value, response, &path);
+        value
+    };
+    let mut query = Vec::new();
+    if let Some(candles) = input.candles {
+        query.push(format!("candles={candles}"));
+    }
+    if let Some(context_bars) = input.context_bars {
+        query.push(format!("context_bars={context_bars}"));
+    }
+    if let Some(origin) = input.origin {
+        query.push(format!("origin={origin}"));
+    }
+    let path = with_query(
+        &format!(
+            "/simulation/runs/{}/windows/{}/chart.svg",
+            encode(input.sim_id),
+            input.chart
+        ),
+        &query,
+    );
+    let response = client.get(&path)?;
+    if input.stdout {
+        stdout.write_all(&response.body).map_err(RunError::Output)?;
+        stdout.flush().map_err(RunError::Output)?;
+        return Ok(());
+    }
+    let Some(out) = input.out else {
+        return Err(RunError::Usage(String::from(
+            "simulation chart needs --out or --stdout",
+        )));
+    };
+    if let Some(parent) = out.parent()
+        && !parent.as_os_str().is_empty()
+    {
+        std::fs::create_dir_all(parent).map_err(|error| RunError::file(parent.display(), error))?;
+    }
+    std::fs::write(out, &response.body).map_err(|error| RunError::file(out.display(), error))?;
+    let view = json!({
+        "sim_id": input.sim_id,
+        "chart": input.chart,
+        "timeframe_secs": series.get("timeframe_secs").cloned().unwrap_or(Value::Null),
+        "marking_start": series.get("marking_start").cloned().unwrap_or(Value::Null),
+        "marking_end": series.get("marking_end").cloned().unwrap_or(Value::Null),
+        "context_start": series.get("context_start").cloned().unwrap_or(Value::Null),
+        "context_end": series.get("context_end").cloned().unwrap_or(Value::Null),
+        "path": out.display().to_string(),
+        "bytes": response.body.len(),
+    });
+    output::emit(globals.json, view.clone(), stdout, |writer| {
+        output::simulation_chart(writer, &view)
+    })
+}
+
+pub(super) fn simulation_meta(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    sim_id: &str,
+    origin: Option<&str>,
+) -> Result<(), RunError> {
+    let query = origin
+        .map(|value| vec![format!("origin={value}")])
+        .unwrap_or_default();
+    let path = with_query(&format!("/simulation/runs/{}/meta", encode(sim_id)), &query);
+    let response = client.get(&path)?;
+    let value: Value = decode_json!(Value, response, &path);
+    output::emit_raw(globals.json, value.clone(), stdout, |writer| {
+        output::simulation_meta(writer, &value).map_err(RunError::Output)
     })
 }
 

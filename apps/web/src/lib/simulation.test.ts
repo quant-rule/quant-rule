@@ -3,11 +3,13 @@ import { readFileSync } from "node:fs";
 import { ApiError } from "./api";
 import {
   canCreate,
+  chartSvgPath,
   checkPath,
   createBody,
   createRun,
   decisionPath,
   deleteMark,
+  fetchChartSvg,
   fetchMarks,
   fetchRun,
   fetchSeries,
@@ -286,11 +288,72 @@ describe("selectWindows", () => {
   });
 });
 
+const SHARED_CANDLES = JSON.parse(
+  readFileSync(
+    new URL(
+      "../../../../tests/fixtures/client-parity/simulation-candles.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+);
+
+const SHARED_CHART = readFileSync(
+  new URL("../../../../tests/fixtures/client-parity/simulation-chart.svg", import.meta.url),
+  "utf8",
+);
+
+describe("simulation candle and SVG parity", () => {
+  it("reads the shared candle fixture and builds the same query as the shell", async () => {
+    const seen = capture(200, SHARED_CANDLES);
+    const series = await fetchSeries("sim-1", 0, { candles: 2, contextBars: 1 });
+    expect(series).toEqual(SHARED_CANDLES);
+    expect(seen[0]?.url).toBe(
+      "/api/v1/simulation/runs/sim-1/windows/0/series?candles=2&context_bars=1",
+    );
+    expect(seriesPath("sim-1", 0, { candles: 2, contextBars: 1 })).toBe(
+      "/simulation/runs/sim-1/windows/0/series?candles=2&context_bars=1",
+    );
+  });
+
+  it("downloads the shared canonical SVG with the same spec", async () => {
+    const seen: string[] = [];
+    globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
+      seen.push(String(input));
+      return new Response(SHARED_CHART, {
+        status: 200,
+        headers: { "content-type": "image/svg+xml" },
+      });
+    }) as unknown as typeof fetch;
+    const blob = await fetchChartSvg("sim-1", 0, {
+      candles: 2,
+      contextBars: 1,
+      origin: "all",
+    });
+    expect(await blob.text()).toBe(SHARED_CHART);
+    expect(seen[0]).toBe(
+      "/api/v1/simulation/runs/sim-1/windows/0/chart.svg?candles=2&context_bars=1&origin=all",
+    );
+    expect(chartSvgPath("sim-1", 0, { candles: 2, contextBars: 1, origin: "all" })).toBe(
+      "/simulation/runs/sim-1/windows/0/chart.svg?candles=2&context_bars=1&origin=all",
+    );
+  });
+});
+
 describe("fetchSeries", () => {
   it("reads the window series", async () => {
     const body: ChartSeries = {
       sim_id: "sim",
       chart: 1,
+      timeframe_secs: 300,
+      window_bars: 500,
+      context_bars: 250,
+      marking_start: 0,
+      marking_end: 499,
+      context_start: null,
+      context_end: null,
+      marking_offset: 250,
+      window_bar_offset: 0,
       candles: [],
       ema_fast: [],
       ema_mid: [],

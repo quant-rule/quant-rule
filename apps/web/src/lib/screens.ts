@@ -125,6 +125,8 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "version": { command: "version", section: "connection", component: "ConnectionPanel.svelte", control: "Version report", testId: "version-report" },
   "operations": { command: "operations", section: "operations", component: "OperationsPanel.svelte", control: "Retention and cleanup report", testId: "operations-retention" },
   "simulation.series": { command: "simulation.series", section: "simulation", component: "SimulationChart.svelte", control: "Simulation chart series", testId: "simulation-chart" },
+  "simulation.chart": { command: "simulation.chart", section: "simulation", component: "SimulationChart.svelte", control: "Numbered chart download", testId: "simulation-chart-download" },
+  "simulation.meta": { command: "simulation.meta", section: "simulation", component: "SimulationMetaPanel.svelte", control: "Indicator-at-marks meta panel", testId: "simulation-meta" },
   "simulation.unmark": { command: "simulation.unmark", section: "simulation", component: "SimulationChart.svelte", control: "Undo last mark", testId: "mark-undo" },
   "simulation.check.show": { command: "simulation.check.show", section: "simulation", component: "SimulationCheckPanel.svelte", control: "Stored check display", testId: "sim-check-stored" },
 };

@@ -20,7 +20,7 @@ use crate::records::{
     DecisionKind, DecisionRecord, NewSimulation, RunRecord, SimulationSummary, WindowView,
     parse_status, status_text,
 };
-use crate::research::{self, SeriesView};
+use crate::research::{self, SeriesOptions, SeriesView};
 use crate::routes::{
     ApiFailure, bundle_failure, failure, load_run, objects, request_profile, research_failure,
     store, store_failure,
@@ -275,7 +275,17 @@ pub(crate) async fn get_run(
 ) -> Result<Json<SimulationDetailView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let run = load_run(&state, &profile, &sim_id).await?;
-    Ok(Json(detail_view(&run)))
+    let timeframe = match run.selection.as_ref() {
+        Some(selection) => Some(selection.timeframe_secs),
+        None => match objects(&state) {
+            Ok(objects) => load_bundle(objects, &run)
+                .await
+                .ok()
+                .map(|loaded| loaded.bundle.timeframe_secs),
+            Err(_) => None,
+        },
+    };
+    Ok(Json(detail_view(&run, timeframe)))
 }
 
 pub(crate) async fn select_windows(
@@ -306,10 +316,18 @@ pub(crate) async fn select_windows(
     Ok(Json(window_views(&selection)))
 }
 
+/// The optional display window on one series read.
+#[derive(Debug, Deserialize)]
+pub(crate) struct SeriesQuery {
+    candles: Option<usize>,
+    context_bars: Option<usize>,
+}
+
 pub(crate) async fn get_series(
     State(state): State<Arc<SimulationState>>,
     headers: HeaderMap,
     Path((sim_id, chart)): Path<(String, String)>,
+    query: Result<Query<SeriesQuery>, QueryRejection>,
 ) -> Result<Json<SeriesView>, ApiFailure> {
     let chart = chart.parse::<u64>().map_err(|_| {
         failure(
@@ -317,12 +335,28 @@ pub(crate) async fn get_series(
             "the chart index is not a number",
         )
     })?;
+    let Query(query) = query.map_err(|_| {
+        failure(
+            ErrorCode::SimulationMarkInvalid,
+            "the series query is malformed",
+        )
+    })?;
     let profile = request_profile(&headers)?;
     let run = load_run(&state, &profile, &sim_id).await?;
     let criteria = recorded_criteria(&run)?;
     let objects = objects(&state)?;
     let loaded = load_bundle(objects, &run).await?;
-    let series = research::series(&run, &loaded, &criteria, chart).map_err(research_failure)?;
+    let series = research::series(
+        &run,
+        &loaded,
+        &criteria,
+        chart,
+        SeriesOptions {
+            candles: query.candles,
+            context_bars: query.context_bars.unwrap_or(250),
+        },
+    )
+    .map_err(research_failure)?;
     Ok(Json(series))
 }
 
@@ -369,7 +403,7 @@ fn decision_view(decision: DecisionRecord) -> SimulationDecisionView {
 }
 
 /// Build the detail view with the actions its state allows.
-fn detail_view(run: &RunRecord) -> SimulationDetailView {
+fn detail_view(run: &RunRecord, timeframe_secs: Option<u64>) -> SimulationDetailView {
     let detail = run.detail();
     let allowed_actions = simulation_actions(detail.status);
     SimulationDetailView {
@@ -385,6 +419,7 @@ fn detail_view(run: &RunRecord) -> SimulationDetailView {
         model_version: detail.model_version,
         registry_version: detail.registry_version,
         partition: detail.partition,
+        timeframe_secs,
         counts: quantrule_api::SimulationCounts {
             windows: detail.counts.windows,
             marked_windows: detail.counts.marked_windows,
@@ -406,6 +441,7 @@ fn window_views(selection: &quantrule_simulation::Selection) -> Vec<WindowView> 
             index: u64::try_from(index).unwrap_or(u64::MAX),
             start: window.start_index,
             end: window.end_index,
+            timeframe_secs: selection.timeframe_secs,
         })
         .collect()
 }
