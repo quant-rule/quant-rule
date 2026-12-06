@@ -178,6 +178,10 @@ test("captures a mark with a key, renders it, and undoes it", async ({ page }) =
   await page.getByTestId("mark-note").fill("higher low into the level");
   const point = await plotPoint(page, 4);
   await page.mouse.click(point.x, point.y);
+  await expect(page.getByTestId("bar-readout")).toHaveText("Bar 4");
+  // The click selects the bar; focus the chart explicitly so the quick-mark
+  // key cannot be typed into the note field on a slow CI runner.
+  await page.getByTestId("chart-application").focus();
   await page.keyboard.press("1");
 
   await expect(page.getByTestId("mark-layer").locator("[data-mark-id]")).toHaveCount(1);
