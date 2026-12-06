@@ -17,7 +17,6 @@
   import ResearchPanel from "./lib/ResearchPanel.svelte";
   import RunsPanel from "./lib/RunsPanel.svelte";
   import ProfileSwitcher from "./lib/ProfileSwitcher.svelte";
-  import SimulationChartHarness from "./lib/SimulationChartHarness.svelte";
   import SimulationRunsPanel from "./lib/SimulationRunsPanel.svelte";
   import Toasts from "./lib/Toasts.svelte";
   import WorkbenchPanel from "./lib/WorkbenchPanel.svelte";
@@ -42,7 +41,9 @@
   let openId = $state("");
   let paletteOpen = $state(false);
   let authReady = $state(false);
-  const fixture = new URLSearchParams(window.location.search).get("fixture");
+  const fixture = __FIXTURE_HOST__
+    ? new URLSearchParams(window.location.search).get("fixture")
+    : null;
 
   async function signedIn(): Promise<void> {
     const session = auth().session;
@@ -93,7 +94,9 @@
 <svelte:window onkeydown={shortcut} />
 
 {#if fixture === "simulation-chart"}
-  <SimulationChartHarness />
+  {#await import("./lib/SimulationChartHarness.svelte") then harness}
+    <harness.default />
+  {/await}
 {:else if !authReady}
   <main class="boot" data-testid="auth-status" data-field="mode" data-value="loading">
     <div class="notice">Connecting to the gateway…</div>
