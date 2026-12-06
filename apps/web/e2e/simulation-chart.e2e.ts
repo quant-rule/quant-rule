@@ -176,6 +176,7 @@ test("captures a mark with a key, renders it, and undoes it", async ({ page }) =
   await expect(page.getByTestId("bar-readout")).toHaveText("Bar 4");
 
   await page.getByTestId("mark-note").fill("higher low into the level");
+  await page.getByTestId("simulation-chart").scrollIntoViewIfNeeded();
   const point = await plotPoint(page, 4);
   await page.mouse.click(point.x, point.y);
   await expect(page.getByTestId("bar-readout")).toHaveText("Bar 4");

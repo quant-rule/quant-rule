@@ -740,7 +740,7 @@
           </g>
         {/each}
 
-        <g data-testid="bar-index">
+        <g data-testid="bar-index" pointer-events="none">
           {#each series.candles as candle, index (candle.absolute_bar)}
             <rect
               x={area.left + index * scene.slotWidth}
