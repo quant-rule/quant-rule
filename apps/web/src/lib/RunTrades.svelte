@@ -29,13 +29,22 @@
   let dateFilter = $state("");
 
   const filtering = $derived(side !== "" || reason !== "" || dateFilter.trim() !== "");
+  const pageSizeValue = $derived(
+    Number.isFinite(pageSize) && pageSize >= 1
+      ? Math.min(MAX_PAGE_SIZE, Math.trunc(pageSize))
+      : DEFAULT_PAGE_SIZE,
+  );
   const filtered = $derived((report?.trades ?? []).filter((trade) => matches(trade)));
   const sourceRows = $derived(filtering ? filtered : report?.trades ?? []);
-  const visibleRows = $derived(sourceRows.slice(page * pageSize, page * pageSize + pageSize));
+  const visibleRows = $derived(
+    sourceRows.slice(page * pageSizeValue, page * pageSizeValue + pageSizeValue),
+  );
   const availableRows = $derived(
     filtering ? filtered.length : Math.min(report?.total ?? 0, MAX_ROWS),
   );
-  const pageCount = $derived(availableRows === 0 ? 0 : Math.ceil(availableRows / pageSize));
+  const pageCount = $derived(
+    availableRows === 0 ? 0 : Math.ceil(availableRows / pageSizeValue),
+  );
 
   $effect(() => {
     if (runId === loadedId) {
@@ -61,7 +70,7 @@
       // There is no offset parameter; a filter reads the whole published page.
       return MAX_ROWS;
     }
-    return Math.min(MAX_ROWS, pageSize * (page + 1));
+    return Math.min(MAX_ROWS, pageSizeValue * (page + 1));
   }
 
   async function load(id: string, limit: number): Promise<void> {
@@ -128,9 +137,23 @@
 
   function changePageSize(): void {
     const next = Number(pageSize);
-    pageSize = Number.isFinite(next)
+    const normalized = Number.isFinite(next)
       ? Math.max(1, Math.min(MAX_PAGE_SIZE, Math.trunc(next)))
       : DEFAULT_PAGE_SIZE;
+    const changed = normalized !== pageSizeValue;
+    pageSize = normalized;
+    page = 0;
+    if (changed) {
+      reload();
+    }
+  }
+
+  /** A valid typed size takes effect before the field loses focus. */
+  function changePageSizeInput(): void {
+    const next = Number(pageSize);
+    if (!Number.isInteger(next) || next < 1 || next > MAX_PAGE_SIZE) {
+      return;
+    }
     page = 0;
     reload();
   }
@@ -141,13 +164,7 @@
   }
 
   function number(value: unknown): string {
-    if (value === null || value === undefined) {
-      return "—";
-    }
-    if (typeof value === "number") {
-      return Number.isInteger(value) ? String(value) : String(value);
-    }
-    return String(value);
+    return value === null || value === undefined ? "—" : String(value);
   }
 
   function cell(name: string, value: unknown): string {
@@ -262,6 +279,7 @@
         step="1"
         class="mono page-size"
         data-testid="run-trades-limit"
+        oninput={changePageSizeInput}
         onchange={changePageSize}
       />
     </label>

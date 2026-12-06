@@ -18,11 +18,16 @@
   let page = $state(0);
 
   const total = $derived(report?.points.length ?? 0);
-  const pageCount = $derived(total === 0 ? 0 : Math.ceil(total / pageSize));
+  const pageSizeValue = $derived(
+    Number.isFinite(pageSize) && pageSize >= 1
+      ? Math.min(MAX_PAGE_SIZE, Math.trunc(pageSize))
+      : 25,
+  );
+  const pageCount = $derived(total === 0 ? 0 : Math.ceil(total / pageSizeValue));
   const visible = $derived(
     (report?.points ?? [])
-      .slice(page * pageSize, page * pageSize + pageSize)
-      .map((point, index) => ({ point, index: page * pageSize + index })),
+      .slice(page * pageSizeValue, page * pageSizeValue + pageSizeValue)
+      .map((point, index) => ({ point, index: page * pageSizeValue + index })),
   );
 
   $effect(() => {
@@ -54,13 +59,7 @@
   });
 
   function number(value: unknown): string {
-    if (value === null || value === undefined) {
-      return "—";
-    }
-    if (typeof value === "number") {
-      return String(value);
-    }
-    return String(value);
+    return value === null || value === undefined ? "—" : String(value);
   }
 
   function cell(name: string, value: unknown): string {
@@ -73,6 +72,15 @@
     pageSize = Number.isFinite(next)
       ? Math.max(1, Math.min(MAX_PAGE_SIZE, Math.trunc(next)))
       : 25;
+    page = 0;
+  }
+
+  /** A valid typed size takes effect before the field loses focus. */
+  function changePageSizeInput(): void {
+    const next = Number(pageSize);
+    if (!Number.isInteger(next) || next < 1 || next > MAX_PAGE_SIZE) {
+      return;
+    }
     page = 0;
   }
 
@@ -100,6 +108,7 @@
           step="1"
           class="mono page-size"
           data-testid="run-equity-limit"
+          oninput={changePageSizeInput}
           onchange={changePageSize}
         />
       </label>

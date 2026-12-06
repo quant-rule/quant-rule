@@ -42,27 +42,33 @@
     loading = true;
     void (async () => {
       try {
-        const [seriesResult, rowsResult] = await Promise.allSettled([
-          call<RunEquity>(`/runs/${encodeURIComponent(runId)}/equity`),
-          // The server caps a trades read at 1000 rows; markers therefore cover
-          // every row the endpoint can publish, in published order.
-          call<RunTrades>(`/runs/${encodeURIComponent(runId)}/trades?limit=1000`),
-        ]);
-        if (loadedId !== runId) {
-          return;
+        const series = await call<RunEquity>(`/runs/${encodeURIComponent(runId)}/equity`);
+        if (loadedId === runId) {
+          equity = series;
         }
-        if (seriesResult.status === "rejected") {
-          error = errorText(seriesResult.reason);
-          return;
+      } catch (failure) {
+        if (loadedId === runId) {
+          error = errorText(failure);
         }
-        equity = seriesResult.value;
-        // A missing trades read must not hide the published equity line; the
-        // markers are an overlay, not the measurement.
-        tradeError = rowsResult.status === "rejected";
-        trades = rowsResult.status === "fulfilled" ? rowsResult.value : null;
       } finally {
         if (loadedId === runId) {
           loading = false;
+        }
+      }
+    })();
+    void (async () => {
+      try {
+        // The server caps a trades read at 1000 rows; markers therefore cover
+        // every row the endpoint can publish, in published order.
+        const rows = await call<RunTrades>(`/runs/${encodeURIComponent(runId)}/trades?limit=1000`);
+        if (loadedId === runId) {
+          trades = rows;
+        }
+      } catch {
+        // A missing trades read must not hide the published equity line; the
+        // markers are an overlay, not the measurement.
+        if (loadedId === runId) {
+          tradeError = true;
         }
       }
     })();
@@ -198,6 +204,10 @@
           {/each}
           <path class="drawdown" data-testid="run-chart-drawdown" d={geometry.drawdownPath} />
         </g>
+
+        <text class="footer" x="24" y={CHART_VIEW_HEIGHT - 14}>
+          Source: the run's published equity and trade records · x axis UTC · published series only
+        </text>
       </svg>
     </div>
 
@@ -250,6 +260,7 @@
   .grid.vertical { stroke-dasharray: 2 4; }
   .axis { stroke: var(--chart-axis); stroke-width: 1; }
   .tick { fill: var(--chart-axis); font-size: 11px; font-family: var(--mono); }
+  .footer { fill: var(--text-faint); font-size: 10px; }
   .equity { fill: none; stroke: var(--chart-equity); stroke-width: 2; }
   .drawdown { fill: none; stroke: var(--chart-drawdown); stroke-width: 1.5; }
   .legend { color: var(--muted); font-size: 12px; }
