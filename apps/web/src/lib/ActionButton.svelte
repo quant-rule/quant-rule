@@ -4,8 +4,8 @@
    *
    * A record without `allowed_actions` renders nothing; a record with the list
    * renders the control enabled only when the list names the action. The
-   * predicate is never duplicated in the client. Record responses from #1364
-   * carry the list; D2 wires the remaining action controls to this component.
+   * predicate is never duplicated in the client. A disabled control states why
+   * it is disabled instead of going silent.
    */
   import { actionLabel, actionState, type ActionRecord } from "./actions";
 
@@ -16,6 +16,7 @@
     label,
     testId,
     disabled = false,
+    reason,
   }: {
     record: ActionRecord | null | undefined;
     action: string;
@@ -23,10 +24,19 @@
     label?: string;
     testId?: string;
     disabled?: boolean;
+    /** What the reader can do instead, when the server withholds the action. */
+    reason?: string;
   } = $props();
 
   const state = $derived(actionState(record, action));
   const enabled = $derived(state === "enabled" && !disabled);
+  const explanation = $derived(
+    enabled
+      ? undefined
+      : disabled
+        ? "Another operation is in progress."
+        : (reason ?? "The server does not allow this action for this record."),
+  );
 </script>
 
 {#if state !== "hidden"}
@@ -36,8 +46,13 @@
     data-allowed={enabled}
     data-testid={testId}
     disabled={!enabled}
+    title={explanation}
+    aria-describedby={explanation ? `action-reason-${action}` : undefined}
     onclick={() => onAction(action)}
   >
     {label ?? actionLabel(action)}
   </button>
+  {#if explanation}
+    <span id={`action-reason-${action}`} class="visually-hidden">{explanation}</span>
+  {/if}
 {/if}

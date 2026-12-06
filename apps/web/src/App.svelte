@@ -19,6 +19,7 @@
   import ProfileSwitcher from "./lib/ProfileSwitcher.svelte";
   import SimulationChartHarness from "./lib/SimulationChartHarness.svelte";
   import SimulationRunsPanel from "./lib/SimulationRunsPanel.svelte";
+  import Toasts from "./lib/Toasts.svelte";
   import WorkbenchPanel from "./lib/WorkbenchPanel.svelte";
   import { GROUPS, SECTIONS } from "./lib/capabilities";
   import { auth, clear as clearAuth, loadSession, loadStatus } from "./lib/auth.svelte";
@@ -203,6 +204,7 @@
   </main>
 </div>
 <CommandPalette open={paletteOpen} onClose={() => (paletteOpen = false)} />
+<Toasts />
 {/if}
 
 <style>
