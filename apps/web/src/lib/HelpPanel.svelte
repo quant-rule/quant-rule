@@ -1,57 +1,268 @@
 <script lang="ts">
   import { SECTIONS } from "./capabilities";
-  import { COMMANDS, HELP_TOPICS } from "./generated/contract";
+  import {
+    COMMANDS,
+    HELP_TOPICS,
+    type CommandSpec,
+    type OptionSpec,
+  } from "./generated/contract";
+  import { SCREEN_BINDINGS } from "./screens";
 
-  function screen(section: string): string {
+  interface GlossaryEntry {
+    term: string;
+    definition: string;
+  }
+
+  interface HelpGroup {
+    family: string;
+    commands: CommandSpec[];
+  }
+
+  // The generated glossary is the contract vocabulary. The browser adds the
+  // research terms a new quant meets on the Overview, Research, and Programme
+  // screens; a term already in the generated table keeps its contract wording.
+  const SUPPLEMENTAL_GLOSSARY: readonly GlossaryEntry[] = [
+    {
+      term: "tier",
+      definition:
+        "The one improvement layer a run is allowed to change: model, strategy, or portfolio. Every other tier stays frozen for that run.",
+    },
+    {
+      term: "partition",
+      definition:
+        "A named date range a run may read: model_dev, model_validation, strategy_dev, strategy_validation, portfolio_dev, or portfolio_holdout. 2023 belongs to none.",
+    },
+    {
+      term: "holdout",
+      definition:
+        "The one-shot final partition, portfolio_holdout (2025), read only after the candidate is frozen and the human approves the protocol.",
+    },
+    {
+      term: "green criteria",
+      definition:
+        "The pass and fail thresholds approved in the program charter before the first run. They are not changed after seeing a result.",
+    },
+    {
+      term: "preflight",
+      definition:
+        "The deterministic feasibility check before a strategy backtest: a positive net target, a breakeven win rate within the declared costs, and execution and context timeframes of at most one hour.",
+    },
+    {
+      term: "evidence",
+      definition:
+        "A reproducible record: its input versions, configuration, artifacts, and canonical digest. A pack or a strategy definition is not evidence.",
+    },
+    {
+      term: "diagnostic",
+      definition:
+        "A registered model measurement that never enters a strategy decision; the registry role is diagnostic, not signal or context.",
+    },
+    {
+      term: "baseline",
+      definition:
+        "An accepted model, strategy, or portfolio result that later runs compare against. The human accepts a baseline; the browser only reads it.",
+    },
+    {
+      term: "pack",
+      definition:
+        "A versioned strategy, execution, or portfolio definition. A pack is a definition, not computed alpha and not evidence.",
+    },
+  ];
+
+  const GLOSSARY: readonly GlossaryEntry[] = [
+    ...HELP_TOPICS.glossary.entries,
+    ...SUPPLEMENTAL_GLOSSARY.filter(
+      (entry) =>
+        !HELP_TOPICS.glossary.entries.some((item) => item.term === entry.term),
+    ),
+  ];
+
+  function screenLabel(section: string): string {
     return SECTIONS.find((item) => item.id === section)?.label ?? section;
   }
 
-  function options(index: number): string {
-    const command = COMMANDS[index];
-    if (command === undefined || command.options.length === 0) {
-      return "—";
-    }
-    return command.options.map((option) => `--${option.name}`).join(", ");
+  function searchText(command: CommandSpec): string {
+    const binding = SCREEN_BINDINGS[command.id];
+    return [
+      command.name,
+      command.usage,
+      command.summary,
+      command.output,
+      command.family,
+      command.notes.join(" "),
+      command.options.map((option) => option.name).join(" "),
+      command.positionals.map((positional) => positional.name).join(" "),
+      screenLabel(binding.section),
+      binding.control,
+      binding.component,
+      binding.testId,
+    ]
+      .join(" ")
+      .toLowerCase();
   }
+
+  const SEARCH_INDEX = new Map(
+    COMMANDS.map((command) => [command.id, searchText(command)]),
+  );
+
+  function optionText(option: OptionSpec): string {
+    if (option.kind === "flag") {
+      return `--${option.name} (flag)`;
+    }
+    const notes: string[] = [];
+    if (option.required) notes.push("required");
+    if (option.default !== null) {
+      notes.push(`default ${option.default === "" ? '""' : option.default}`);
+    }
+    if (option.values.length > 0) notes.push(`values ${option.values.join("|")}`);
+    if (option.min !== null || option.max !== null) {
+      notes.push(`range ${option.min ?? "…"}..${option.max ?? "…"}`);
+    }
+    if (option.lookup !== null) notes.push(`lookup ${option.lookup}`);
+    const suffix = notes.length === 0 ? "" : ` (${notes.join(", ")})`;
+    return `--${option.name} <${option.type}>${suffix}`;
+  }
+
+  let query = $state("");
+
+  const groups = $derived.by<HelpGroup[]>(() => {
+    const needle = query.trim().toLowerCase();
+    const byFamily = new Map<string, CommandSpec[]>();
+    for (const command of COMMANDS) {
+      if (needle !== "" && !(SEARCH_INDEX.get(command.id) ?? "").includes(needle)) {
+        continue;
+      }
+      const family = byFamily.get(command.family) ?? [];
+      family.push(command);
+      byFamily.set(command.family, family);
+    }
+    return [...byFamily.entries()].map(([family, commands]) => ({
+      family,
+      commands,
+    }));
+  });
+  const matchCount = $derived(
+    groups.reduce((count, group) => count + group.commands.length, 0),
+  );
 </script>
 
 <section class="stack">
   <div class="row">
     <h2>Command reference</h2>
     <span class="badge">{COMMANDS.length} commands</span>
+    <span class="badge">{GLOSSARY.length} glossary terms</span>
   </div>
   <p class="muted small">
-    The command shell and this browser reach the same generated contract. Each row
-    names the usage, options, output, and the screen that reaches the use case
-    here. Stable error codes are listed in the manual troubleshooting chapter.
+    The command shell and this browser reach the same generated contract. Search by
+    name, usage, family, screen, or what the command does. Each row names the
+    option types and defaults, the output, and the screen that reaches the use
+    case here. Stable error codes are listed in the manual troubleshooting chapter.
   </p>
-  <div class="scroll">
-    <table data-testid="help-table">
-      <thead>
-        <tr><th>Command</th><th>Usage</th><th>Options</th><th>Output</th><th>Screen</th><th>Control</th></tr>
-      </thead>
-      <tbody>
-        {#each COMMANDS as item, index (item.id)}
-          <tr>
-            <td class="mono">{item.name}</td>
-            <td class="mono usage">{item.usage}</td>
-            <td>{options(index)}</td>
-            <td>{item.output}</td>
-            <td>{screen(item.browser.section)}</td>
-            <td>{item.browser.control}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+
+  <div class="row search-row">
+    <label class="search">
+      <span class="visually-hidden">Search commands</span>
+      <input
+        type="search"
+        bind:value={query}
+        placeholder="Search commands by name, family, screen, or what they do…"
+        spellcheck="false"
+        data-testid="help-search"
+        aria-describedby="help-search-help"
+      />
+    </label>
+    <span class="badge" role="status" aria-live="polite">{matchCount} of {COMMANDS.length} shown</span>
+    {#if query.trim() !== ""}
+      <button type="button" onclick={() => (query = "")}>Clear</button>
+    {/if}
   </div>
+  <p class="muted small" id="help-search-help">
+    Press Cmd/Ctrl+K from any screen to open the command palette, then search the
+    same names, usage, families, and screen labels.
+  </p>
+
+  {#if groups.length === 0}
+    <div class="notice">
+      No command matches “{query.trim()}”. Search the command name, its usage,
+      its family, its screen label, or what it does.
+    </div>
+  {:else}
+    <div class="scroll">
+      <table data-testid="help-table">
+        <thead>
+          <tr><th>Command</th><th>Usage</th><th>Options</th><th>Output</th><th>Screen</th><th>Control</th></tr>
+        </thead>
+        {#each groups as group (group.family)}
+          <tbody>
+            <tr class="family-row">
+              <th colspan="6" scope="colgroup">
+                {group.family}
+                <span class="badge">{group.commands.length}</span>
+              </th>
+            </tr>
+            {#each group.commands as item (item.id)}
+              {@const binding = SCREEN_BINDINGS[item.id]}
+              <tr>
+                <td class="mono">{item.name}</td>
+                <td class="mono usage">{item.usage}</td>
+                <td class="options">
+                  {#each item.options as option (option.name)}
+                    <span class="option mono">{optionText(option)}</span>
+                  {:else}
+                    <span class="muted">none</span>
+                  {/each}
+                </td>
+                <td>{item.output}</td>
+                <td>
+                  <a
+                    href={`#/${binding.section}`}
+                    title={`${binding.control} (${binding.testId})`}
+                  >
+                    {screenLabel(binding.section)}
+                  </a>
+                </td>
+                <td class="muted small">{binding.control}</td>
+              </tr>
+            {/each}
+          </tbody>
+        {/each}
+      </table>
+    </div>
+  {/if}
 
   <section data-testid="help-glossary">
     <h3>{HELP_TOPICS.glossary.title}</h3>
-    <dl>
-      {#each HELP_TOPICS.glossary.entries as entry (entry.term)}
+    <dl class="glossary">
+      {#each GLOSSARY as entry (entry.term)}
         <dt>{entry.term}</dt>
         <dd>{entry.definition}</dd>
       {/each}
+    </dl>
+  </section>
+
+  <section data-testid="help-shortcuts">
+    <h3>Keyboard shortcuts</h3>
+    <dl class="shortcuts">
+      <div class="shortcut">
+        <dt>Cmd/Ctrl+K</dt>
+        <dd>Open or close the command palette from any screen.</dd>
+      </div>
+      <div class="shortcut">
+        <dt>↑ / ↓</dt>
+        <dd>Move the palette cursor without leaving the search box.</dd>
+      </div>
+      <div class="shortcut">
+        <dt>Enter</dt>
+        <dd>Open the highlighted command's screen and focus its control when it is on the page.</dd>
+      </div>
+      <div class="shortcut">
+        <dt>Esc</dt>
+        <dd>Close the palette or the open dialog.</dd>
+      </div>
+      <div class="shortcut">
+        <dt>Tab / Shift+Tab</dt>
+        <dd>Stay inside the palette until it is closed, so focus never escapes to the page behind it.</dd>
+      </div>
     </dl>
   </section>
 
@@ -81,23 +292,81 @@
     gap: 0.8rem;
   }
 
+  .search-row {
+    align-items: end;
+  }
+
+  .search {
+    flex: 1 1 24rem;
+    max-width: 40rem;
+  }
+
   .usage {
     white-space: nowrap;
   }
 
-  dl {
+  .options {
+    min-width: 18rem;
+  }
+
+  .option {
+    display: block;
+    font-size: var(--text-xs);
+    line-height: 1.5;
+  }
+
+  .family-row th {
+    text-align: left;
+    background: var(--surface-sunken);
+    color: var(--text);
+    font-size: var(--text-sm);
+    letter-spacing: 0.02em;
+  }
+
+  .family-row .badge {
+    margin-left: var(--space-2);
+  }
+
+  .glossary {
     display: grid;
     grid-template-columns: 12rem minmax(0, 1fr);
     gap: 0.25rem 0.8rem;
     margin: 0;
   }
 
-  dt {
+  .glossary dt {
     color: var(--muted);
     font-family: var(--mono);
   }
 
-  dd {
+  .glossary dd {
+    margin: 0;
+  }
+
+  .shortcuts {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .shortcut {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--space-3);
+    border-bottom: 1px solid var(--line);
+    padding: var(--space-1) 0;
+  }
+
+  .shortcut:last-child {
+    border-bottom: 0;
+  }
+
+  .shortcut dt {
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .shortcut dd {
     margin: 0;
   }
 </style>

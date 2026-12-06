@@ -1,9 +1,13 @@
 <script lang="ts">
   import { auth } from "./auth.svelte";
+  import ConnectionBadge from "./ConnectionBadge.svelte";
+  import ConnectionRemedy from "./ConnectionRemedy.svelte";
   import { connection, forgetToken, refresh, useToken } from "./connection.svelte";
+  import CopyableId from "./CopyableId.svelte";
   import { CONTRACT_HASH } from "./generated/contract";
   import { jsonValue } from "./recordView";
   import RawJson from "./RawJson.svelte";
+  import StatusBadge from "./StatusBadge.svelte";
 
   const view = $derived(connection());
   const account = $derived(auth());
@@ -11,35 +15,6 @@
 
   let token = $state("");
   let saving = $state(false);
-
-  const label = $derived(
-    view.state === "connected"
-      ? "connected"
-      : view.state === "degraded"
-        ? "degraded"
-        : view.state === "mismatch"
-          ? "version mismatch"
-          : view.state === "contract_mismatch"
-            ? "contract mismatch"
-            : view.state === "unreachable"
-              ? "unreachable"
-              : view.state === "unauthorized"
-                ? "token required"
-                : "unknown",
-  );
-
-  const klass = $derived(
-    view.state === "connected"
-      ? "ok"
-      : view.state === "degraded"
-        ? "warn"
-        : view.state === "mismatch" ||
-            view.state === "contract_mismatch" ||
-            view.state === "unreachable" ||
-            view.state === "unauthorized"
-          ? "error"
-          : "",
-  );
 
   async function save(event: SubmitEvent): Promise<void> {
     event.preventDefault();
@@ -59,18 +34,29 @@
     await forgetToken();
     saving = false;
   }
+
+  function healthTone(
+    state: string | undefined,
+  ): "ok" | "warn" | "error" | "neutral" {
+    if (state === "healthy") return "ok";
+    if (state === "degraded") return "warn";
+    if (state === "down") return "error";
+    return "neutral";
+  }
 </script>
 
 <section class="stack">
   <div class="row">
     <h2>Connection</h2>
-    <span class="badge {klass}" data-testid="connection-state" data-field="state" data-value={jsonValue(view.state)}>{label}</span>
+    <ConnectionBadge state={view.state} testId="connection-state" />
     <button onclick={refresh} disabled={saving}>Refresh</button>
   </div>
 
   {#if view.error}
     <div class="notice error" role="alert">{view.error}</div>
   {/if}
+
+  <ConnectionRemedy state={view.state} />
 
   {#if accounts}
     <div class="card">
@@ -89,6 +75,7 @@
         aria-label="Gateway bearer token"
         autocomplete="off"
         spellcheck="false"
+        disabled={saving}
       />
       <button type="submit" disabled={token.trim() === "" || saving}>Use token</button>
       {#if view.tokenStored}
@@ -117,17 +104,44 @@
         </tr>
         <tr>
           <th>Image digest</th>
-          <td class="mono" data-field="image_digest" data-value={jsonValue(view.version.image_digest ?? null)}>{view.version.image_digest ?? "unknown"}</td>
+          <td>
+            {#if view.version.image_digest}
+              <CopyableId
+                value={view.version.image_digest}
+                label="image digest"
+                field="image_digest"
+                dataValue={jsonValue(view.version.image_digest)}
+              />
+            {:else}
+              <span class="mono" data-field="image_digest" data-value={jsonValue(null)}>unknown</span>
+            {/if}
+          </td>
         </tr>
         <tr>
           <th>Client contract</th>
-          <td class="mono" data-field="client_contract" data-value={jsonValue(view.version.client_contract ?? null)}>
-            {view.version.client_contract ?? "none"}
+          <td>
+            {#if view.version.client_contract}
+              <CopyableId
+                value={view.version.client_contract}
+                label="client contract hash"
+                field="client_contract"
+                dataValue={jsonValue(view.version.client_contract)}
+              />
+            {:else}
+              <span class="mono" data-field="client_contract" data-value={jsonValue(null)}>none</span>
+            {/if}
           </td>
         </tr>
         <tr>
           <th>Client contract expected</th>
-          <td class="mono" data-field="client_contract_expected" data-value={jsonValue(CONTRACT_HASH)}>{CONTRACT_HASH}</td>
+          <td>
+            <CopyableId
+              value={CONTRACT_HASH}
+              label="expected client contract hash"
+              field="client_contract_expected"
+              dataValue={jsonValue(CONTRACT_HASH)}
+            />
+          </td>
         </tr>
       </tbody>
     </table>
@@ -154,24 +168,60 @@
   {/if}
 
   {#if view.health}
-    <table data-testid="health-report">
-      <thead>
-        <tr><th>Service</th><th>State</th><th>Detail</th></tr>
-      </thead>
-      <tbody>
-        {#each view.health.services as service (service.name)}
-          <tr>
-            <td class="mono" data-field="services.name" data-value={jsonValue(service.name)}>{service.name}</td>
-            <td data-field="services.state" data-value={jsonValue(service.state)}>{service.state}</td>
-            <td class="muted" data-field="services.detail" data-value={jsonValue(service.detail)}>{service.detail ?? ""}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-    <p class="muted small">
-      Queue depth {view.health.queue_depth}, workers {view.health.workers}.
-    </p>
-    <RawJson value={view.health} label="Raw health report" testId="health-raw" />
+    <section class="stack" data-testid="health-report">
+      <h3>Health</h3>
+      <table>
+        <thead>
+          <tr><th>Service</th><th>State</th><th>Detail</th></tr>
+        </thead>
+        <tbody>
+          {#if view.health.services.length === 0}
+            <tr>
+              <td class="mono" data-field="services.name" data-value={jsonValue("gateway")}>gateway</td>
+              <td>
+                <span
+                  data-field="services.state"
+                  data-value={jsonValue(view.health.state)}
+                >
+                  <StatusBadge status={view.health.state} tone={healthTone(view.health.state)} />
+                </span>
+              </td>
+              <td class="muted">The report names no dependent services.</td>
+            </tr>
+          {:else}
+            {#each view.health.services as service (service.name)}
+              <tr>
+                <td class="mono" data-field="services.name" data-value={jsonValue(service.name)}>{service.name}</td>
+                <td>
+                  <span
+                    data-field="services.state"
+                    data-value={jsonValue(service.state)}
+                  >
+                    <StatusBadge status={service.state} tone={healthTone(service.state)} />
+                  </span>
+                </td>
+                <td class="muted" data-field="services.detail" data-value={jsonValue(service.detail)}>{service.detail ?? ""}</td>
+              </tr>
+            {/each}
+          {/if}
+        </tbody>
+      </table>
+      <div class="row">
+        <span class="badge" data-field="queue_depth" data-value={jsonValue(view.health.queue_depth)}>
+          Queue depth: {view.health.queue_depth}
+          {view.health.queue_depth === 1 ? "job" : "jobs"}
+        </span>
+        <span class="badge" data-field="workers" data-value={jsonValue(view.health.workers)}>
+          Workers: {view.health.workers}
+          {view.health.workers === 1 ? "worker process" : "worker processes"}
+        </span>
+      </div>
+      <p class="muted small">
+        Queue depth counts jobs waiting for a worker. Workers counts the worker
+        processes reporting health.
+      </p>
+      <RawJson value={view.health} label="Raw health report" testId="health-raw" />
+    </section>
   {/if}
 </section>
 
@@ -185,7 +235,7 @@
     color: inherit;
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     padding: 0.4rem 0.6rem;
     min-width: 18rem;
   }

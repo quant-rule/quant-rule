@@ -114,7 +114,26 @@ export async function logout(): Promise<boolean> {
   return true;
 }
 
-/** Clear the account state when a new deployment refuses the old session. */
+/** Clear a sign-in error when the reader edits the form or tries again. */
+export function clearError(): void {
+  if (current.error !== null) {
+    current = { ...current, error: null };
+  }
+}
+
+/**
+ * Clear the account state when a new deployment refuses the old session.
+ *
+ * The mode report stays: it is public and it tells the login screen why it is
+ * being shown. The session, any in-flight indicator, and the last error do not
+ * survive, so a later 401 routed here cannot leave a stale error or spinner on
+ * the sign-in screen.
+ */
 export function clear(): void {
-  current = { ...current, session: null };
+  current = {
+    status: current.status,
+    session: null,
+    loading: false,
+    error: null,
+  };
 }

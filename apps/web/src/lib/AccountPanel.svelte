@@ -2,14 +2,26 @@
   import { onMount } from "svelte";
   import { call, callVoid, errorText } from "./api";
   import { auth, logout } from "./auth.svelte";
+  import ConfirmDialog from "./ConfirmDialog.svelte";
+  import CopyableId from "./CopyableId.svelte";
   import { clear as clearProfiles } from "./profiles.svelte";
   import { clearProfileScope } from "./profileScope.svelte";
+  import { jsonValue } from "./recordView";
   import type {
     AccountView,
     CreatedToken,
+    NotificationPreferences,
     SessionList,
     SessionSummary,
   } from "./types";
+
+  type PreferenceKey = keyof NotificationPreferences;
+
+  const PREFERENCES: readonly [PreferenceKey, string][] = [
+    ["run_succeeded", "Run succeeded"],
+    ["run_failed", "Run failed"],
+    ["research_decided", "Research decision recorded"],
+  ];
 
   let account = $state<AccountView | null>(null);
   let sessions = $state<SessionSummary[]>([]);
@@ -19,14 +31,24 @@
   let createdToken = $state<CreatedToken | null>(null);
   let error = $state<string | null>(null);
   let loading = $state(false);
-  let saving = $state(false);
+  let savingPreference = $state<PreferenceKey | null>(null);
+  let creatingToken = $state(false);
+  let signingOut = $state(false);
+  let revokeTarget = $state<SessionSummary | null>(null);
+  let revokeBusy = $state(false);
+  let revokeError = $state<string | null>(null);
+  let now = $state(Date.now());
   let revision = 0;
   const view = $derived(auth());
+  const busy = $derived(
+    savingPreference !== null || creatingToken || signingOut || revokeBusy,
+  );
 
   async function load(): Promise<void> {
     const at = ++revision;
     loading = true;
     error = null;
+    now = Date.now();
     try {
       const [nextAccount, nextSessions, nextTokens] = await Promise.all([
         call<AccountView>("/account"),
@@ -52,10 +74,10 @@
   onMount(() => void load());
 
   async function setPreference(
-    name: keyof AccountView["preferences"],
+    name: PreferenceKey,
     enabled: boolean,
   ): Promise<void> {
-    if (account === null || saving) {
+    if (account === null || busy) {
       return;
     }
     const at = ++revision;
@@ -64,7 +86,7 @@
       ...account,
       preferences: { ...account.preferences, [name]: enabled },
     };
-    saving = true;
+    savingPreference = name;
     error = null;
     try {
       const next = await call<AccountView>("/account", {
@@ -82,13 +104,15 @@
       account = previous;
       error = errorText(failure);
     } finally {
-      saving = false;
+      if (savingPreference === name) {
+        savingPreference = null;
+      }
     }
   }
 
   async function createToken(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (tokenName.trim() === "" || saving) {
+    if (tokenName.trim() === "" || busy) {
       return;
     }
     const days =
@@ -102,8 +126,7 @@
       error = "token.invalid: expiry must be between 1 and 365 days";
       return;
     }
-    const at = ++revision;
-    saving = true;
+    creatingToken = true;
     error = null;
     try {
       const body: { name: string; expires_in_days?: number } = {
@@ -112,55 +135,65 @@
       if (days !== undefined) {
         body.expires_in_days = days;
       }
-      const created = await call<CreatedToken>("/auth/tokens", {
+      createdToken = await call<CreatedToken>("/auth/tokens", {
         method: "POST",
         body: JSON.stringify(body),
       });
-      if (at !== revision) {
-        return;
-      }
-      createdToken = created;
       tokenName = "";
       await load();
     } catch (failure) {
-      if (at !== revision) {
-        return;
-      }
       error = errorText(failure);
     } finally {
-      saving = false;
+      creatingToken = false;
     }
   }
 
-  async function revoke(session: SessionSummary): Promise<void> {
-    if (saving) {
+  function requestRevoke(session: SessionSummary): void {
+    if (busy) {
       return;
     }
-    const at = ++revision;
+    revokeError = null;
+    revokeTarget = session;
+  }
+
+  async function confirmRevoke(): Promise<void> {
+    const target = revokeTarget;
+    if (target === null || revokeBusy) {
+      return;
+    }
     const path =
-      session.kind === "api"
-        ? `/auth/tokens/${encodeURIComponent(session.session_id)}`
-        : `/auth/sessions/${encodeURIComponent(session.session_id)}`;
-    saving = true;
+      target.kind === "api"
+        ? `/auth/tokens/${encodeURIComponent(target.session_id)}`
+        : `/auth/sessions/${encodeURIComponent(target.session_id)}`;
+    revokeBusy = true;
+    revokeError = null;
     error = null;
     try {
       await callVoid(path, { method: "DELETE" });
-      if (at !== revision) {
-        return;
-      }
+      revokeTarget = null;
       await load();
     } catch (failure) {
-      if (at !== revision) {
-        return;
-      }
-      error = errorText(failure);
+      revokeError = errorText(failure);
     } finally {
-      saving = false;
+      revokeBusy = false;
     }
   }
 
+  function cancelRevoke(): void {
+    if (revokeBusy) {
+      return;
+    }
+    revokeTarget = null;
+    revokeError = null;
+  }
+
   async function signOut(): Promise<void> {
+    if (busy) {
+      return;
+    }
+    signingOut = true;
     const confirmed = await logout();
+    signingOut = false;
     if (!confirmed) {
       error = "sign-out was not confirmed; the session is still active. Try again.";
       return;
@@ -168,6 +201,54 @@
     clearProfiles();
     clearProfileScope();
   }
+
+  /** A session's expiry as a relative phrase, with the absolute instant below it. */
+  function expiryText(session: SessionSummary): string {
+    if (session.revoked_at !== null) {
+      return "revoked";
+    }
+    const expires = Date.parse(session.expires_at);
+    if (!Number.isFinite(expires)) {
+      return session.expires_at;
+    }
+    const remaining = expires - now;
+    if (remaining <= 0) {
+      return "expired";
+    }
+    const minutes = Math.floor(remaining / 60_000);
+    const days = Math.floor(minutes / 1_440);
+    const hours = Math.floor((minutes % 1_440) / 60);
+    if (days > 0) {
+      return `in ${days} ${days === 1 ? "day" : "days"}${hours > 0 ? ` ${hours}h` : ""}`;
+    }
+    if (hours > 0) {
+      return `in ${hours} ${hours === 1 ? "hour" : "hours"} ${minutes % 60}m`;
+    }
+    return `in ${Math.max(1, minutes)} min`;
+  }
+
+  function lastUsed(session: SessionSummary): string {
+    return session.last_used_at ?? "never";
+  }
+
+  function revokeName(session: SessionSummary): string {
+    if (session.label !== null && session.label.trim() !== "") {
+      return session.label;
+    }
+    return session.session_id;
+  }
+
+  const revokeTitle = $derived(
+    revokeTarget?.kind === "api" ? "Revoke this agent token?" : "Revoke this session?",
+  );
+
+  const revokeMessage = $derived(
+    revokeTarget === null
+      ? ""
+      : revokeTarget.kind === "api"
+        ? `Revoke agent token ${revokeName(revokeTarget)}? Any client using it loses access immediately, and the token cannot be restored.`
+        : `Revoke session ${revokeName(revokeTarget)}? The browser using it must sign in again, and the session cannot be restored.`,
+  );
 </script>
 
 <section class="stack" data-testid="account-show">
@@ -176,8 +257,12 @@
     <span class="badge" data-testid="auth-whoami">
       {view.session?.user.email ?? account?.user.email ?? "signed out"}
     </span>
-    <button onclick={() => void load()} disabled={loading || saving}>Refresh</button>
-    <button data-testid="auth-logout" onclick={() => void signOut()} disabled={saving}>Sign out</button>
+    <button onclick={() => void load()} disabled={loading || busy}>
+      {loading ? "Reading…" : "Refresh"}
+    </button>
+    <button data-testid="auth-logout" onclick={() => void signOut()} disabled={busy}>
+      {signingOut ? "Signing out…" : "Sign out"}
+    </button>
   </div>
 
   {#if error}
@@ -189,7 +274,12 @@
       <div class="row">
         <strong>{account.user.email}</strong>
         <span class="muted small">user {account.user.user_id}</span>
-        <span class="badge" data-testid="auth-status" data-field="mode" data-value={view.status?.mode ?? "unknown"}>
+        <span
+          class="badge"
+          data-testid="auth-status"
+          data-field="mode"
+          data-value={view.status?.mode ?? "unknown"}
+        >
           {view.status?.mode ?? "unknown"}
         </span>
         <span
@@ -210,45 +300,68 @@
         </span>
       </div>
       <p class="muted small">
-        Verified {account.user.email_verified_at ?? "not yet"}. This browser uses an
-        HttpOnly session cookie; no token is stored in localStorage.
+        Verified {account.user.email_verified_at ?? "not yet"}. This browser uses
+        an HttpOnly session cookie; no token is stored in localStorage.
       </p>
     </div>
 
     <div class="card">
       <h3>Result emails</h3>
       <p class="muted small">
-        The canonical run record stays on the server. These preferences only send a
-        convenience copy.
+        The canonical run record stays on the server. These preferences only send
+        a convenience copy.
       </p>
-      <div class="stack" data-testid="account-notify">
-        {#each [
-          ["run_succeeded", "Run succeeded"],
-          ["run_failed", "Run failed"],
-          ["research_decided", "Research decision recorded"],
-        ] as [key, label] (key)}
-          <label class="row">
-            <input
-              type="checkbox"
-              checked={account.preferences[key as keyof AccountView["preferences"]]}
-              disabled={saving}
-              onchange={(event) =>
-                void setPreference(
-                  key as keyof AccountView["preferences"],
-                  (event.currentTarget as HTMLInputElement).checked,
-                )}
-            />
-            <span>{label}</span>
-          </label>
+      <div
+        class="stack"
+        data-testid="account-notify"
+        aria-busy={savingPreference !== null}
+      >
+        {#each PREFERENCES as [key, label] (key)}
+          <div class="preference">
+            <label class="row">
+              <input
+                type="checkbox"
+                checked={account.preferences[key]}
+                disabled={busy}
+                aria-busy={savingPreference === key}
+                data-field={`preferences.${key}`}
+                data-value={jsonValue(account.preferences[key])}
+                onchange={(event) =>
+                  void setPreference(
+                    key,
+                    (event.currentTarget as HTMLInputElement).checked,
+                  )}
+              />
+              <span>{label}</span>
+            </label>
+            {#if savingPreference === key}
+              <span class="muted small" role="status" aria-live="polite">
+                Saving…
+              </span>
+            {/if}
+          </div>
         {/each}
       </div>
     </div>
 
     <div class="card">
-      <h3>Sessions</h3>
+      <div class="row">
+        <h3>Sessions</h3>
+        <span class="muted small">
+          Expiry is relative to this read; the UTC instant is below each phrase.
+        </span>
+      </div>
       <table data-testid="auth-session-list">
         <thead>
-          <tr><th>Id</th><th>Kind</th><th>Label</th><th>Expires</th><th>Last used</th><th>Status</th><th></th></tr>
+          <tr>
+            <th>Id</th>
+            <th>Kind</th>
+            <th>Label</th>
+            <th>Expires</th>
+            <th>Last used</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
         </thead>
         <tbody>
           {#each sessions as session (session.session_id)}
@@ -256,14 +369,39 @@
               <td class="mono">{session.session_id}</td>
               <td>{session.kind}</td>
               <td>{session.label ?? "—"}</td>
-              <td class="mono">{session.expires_at}</td>
-              <td class="mono">{session.last_used_at ?? "never"}</td>
-              <td>{session.revoked_at === null ? "active" : "revoked"}</td>
+              <td>
+                <div
+                  class="stack tight"
+                  data-field="expires_at"
+                  data-value={jsonValue(session.expires_at)}
+                >
+                  <span class="mono small">{expiryText(session)}</span>
+                  <span class="muted xs">{session.expires_at}</span>
+                </div>
+              </td>
+              <td>
+                <span
+                  class="mono small"
+                  data-field="last_used_at"
+                  data-value={jsonValue(session.last_used_at)}
+                >
+                  {lastUsed(session)}
+                </span>
+              </td>
+              <td>
+                <span
+                  class="badge {session.revoked_at === null ? "ok" : "error"}"
+                  data-field="status"
+                  data-value={jsonValue(session.revoked_at === null ? "active" : "revoked")}
+                >
+                  {session.revoked_at === null ? "active" : "revoked"}
+                </span>
+              </td>
               <td>
                 <button
                   data-testid="auth-session-revoke"
-                  onclick={() => void revoke(session)}
-                  disabled={session.revoked_at !== null || saving}
+                  onclick={() => requestRevoke(session)}
+                  disabled={session.revoked_at !== null || busy}
                 >
                   Revoke
                 </button>
@@ -275,10 +413,22 @@
         </tbody>
       </table>
       <p class="muted small">
-        Agent tokens are listed here too. Create one for an agent that cannot read email.
+        The gateway does not report which listed session is this browser, so no
+        row is marked current. Check the creation and last-used times before
+        revoking. Agent tokens are listed here too; create one for an agent that
+        cannot read email.
       </p>
-      <form class="row" data-testid="auth-token-create" onsubmit={(event) => void createToken(event)}>
-        <input bind:value={tokenName} placeholder="agent name" aria-label="Agent token name" />
+      <form
+        class="row"
+        data-testid="auth-token-create"
+        onsubmit={(event) => void createToken(event)}
+      >
+        <input
+          bind:value={tokenName}
+          placeholder="agent name"
+          aria-label="Agent token name"
+          disabled={busy}
+        />
         <input
           type="number"
           min="1"
@@ -286,14 +436,29 @@
           bind:value={tokenExpiryDays}
           placeholder="90"
           aria-label="Expiry days"
+          disabled={busy}
         />
-        <button type="submit" disabled={tokenName.trim() === "" || saving}>Create agent token</button>
+        <button
+          type="submit"
+          disabled={tokenName.trim() === "" || busy}
+        >
+          {creatingToken ? "Creating…" : "Create agent token"}
+        </button>
       </form>
       {#if createdToken}
-        <div class="notice warn">
+        <div class="notice warn" data-testid="auth-created-token">
           <strong>Copy this token now.</strong>
-          <div class="mono break">{createdToken.token}</div>
-          <div class="muted small">It is stored hashed and cannot be shown again.</div>
+          <div>
+            <CopyableId
+              value={createdToken.token}
+              label="one-time agent token"
+              field="token"
+              dataValue={jsonValue(createdToken.token)}
+            />
+          </div>
+          <div class="muted small">
+            It is stored hashed and cannot be shown again.
+          </div>
         </div>
       {/if}
       <details>
@@ -303,15 +468,19 @@
             <li>
               <span class="mono">{token.session_id}</span>
               {token.label ?? "—"}
-              <span class="muted small">last used {token.last_used_at ?? "never"}</span>
+              <span class="muted small">
+                {expiryText(token)} · last used {lastUsed(token)}
+              </span>
               <button
                 data-testid="auth-token-revoke"
-                onclick={() => void revoke(token)}
-                disabled={token.revoked_at !== null || saving}
+                onclick={() => requestRevoke(token)}
+                disabled={token.revoked_at !== null || busy}
               >
                 Revoke token
               </button>
             </li>
+          {:else}
+            <li class="muted">No agent tokens.</li>
           {/each}
         </ul>
       </details>
@@ -326,20 +495,34 @@
       </ul>
     </div>
   {:else if loading}
-    <div class="notice">Loading account…</div>
+    <div class="notice" role="status">Loading account…</div>
+  {:else}
+    <div class="notice warn" role="status">
+      The account could not be read. Check the connection and try again.
+    </div>
+    <button type="button" onclick={() => void load()}>Retry account read</button>
   {/if}
 </section>
 
-<style>
+<ConfirmDialog
+  open={revokeTarget !== null}
+  title={revokeTitle}
+  message={revokeMessage}
+  confirmLabel={revokeTarget?.kind === "api" ? "Revoke token" : "Revoke session"}
+  busy={revokeBusy}
+  error={revokeError}
+  onConfirm={() => void confirmRevoke()}
+  onCancel={cancelRevoke}
+  testId="account-revoke-confirm"
+/>
 
+<style>
   h3 { margin: 0; font-size: 0.95rem; }
-  .break { word-break: break-all; }
-  input {
-    font: inherit;
-    color: inherit;
-    background: var(--field);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0.4rem 0.6rem;
+
+  .preference {
+    display: flex;
+    gap: var(--space-3);
+    align-items: baseline;
+    flex-wrap: wrap;
   }
 </style>

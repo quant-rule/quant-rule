@@ -151,6 +151,7 @@ test("sessions are listed and revoked, and a token carries an explicit expiry", 
       request.method() === "DELETE",
   );
   await page.getByTestId("auth-session-revoke").click();
+  await page.getByTestId("account-revoke-confirm").getByRole("button", { name: "Revoke session" }).click();
   await revokeRequest;
 });
 

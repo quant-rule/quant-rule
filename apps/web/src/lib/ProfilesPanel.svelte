@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { VIEWS } from "./generated/contract";
   import { profileIdFromName } from "./profiles";
-  import { create, load, profiles } from "./profiles.svelte";
+  import { create, load, profiles, validProfileId } from "./profiles.svelte";
   import { switchProfile } from "./profileScope.svelte";
   import type { ProfileSummary } from "./types";
   import { jsonValue } from "./recordView";
@@ -13,7 +13,28 @@
   const view = $derived(profiles());
   let profileId = $state("");
   let name = $state("");
-  const derivedId = $derived(profileId.trim() === "" ? profileIdFromName(name) : profileId.trim());
+  let creating = $state(false);
+  let pending = $state<string | null>(null);
+  let nameInput = $state<HTMLInputElement | null>(null);
+
+  const explicitId = $derived(profileId.trim());
+  const derivedId = $derived(explicitId === "" ? profileIdFromName(name) : explicitId);
+  const invalidExplicit = $derived(explicitId !== "" && !validProfileId(explicitId));
+  const duplicate = $derived(
+    derivedId !== "" && view.items.some((item) => item.profile_id === derivedId),
+  );
+  const blockedReason = $derived(
+    invalidExplicit
+      ? "Use lowercase letters, digits, and hyphens; start with a letter or digit; at most 64 characters."
+      : name.trim() === ""
+        ? "Enter a name to derive a profile id."
+        : derivedId === ""
+          ? "A profile name needs a letter or digit."
+          : null,
+  );
+  const showBlocked = $derived(
+    (name.trim() !== "" || explicitId !== "") && blockedReason !== null,
+  );
 
   const labels: Labels = {
     profile_id: "Profile",
@@ -34,17 +55,31 @@
 
   async function submit(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (name.trim() === "") {
+    if (blockedReason !== null || creating) {
       return;
     }
     const id = derivedId;
-    if (id === "") {
+    creating = true;
+    try {
+      if (await create(profileId, name.trim())) {
+        profileId = "";
+        name = "";
+        await switchProfile(id);
+      }
+    } finally {
+      creating = false;
+    }
+  }
+
+  async function useProfile(profile: ProfileSummary): Promise<void> {
+    if (profile.profile_id === view.active || pending !== null) {
       return;
     }
-    if (await create(profileId, name.trim())) {
-      profileId = "";
-      name = "";
-      await switchProfile(id);
+    pending = profile.profile_id;
+    try {
+      await switchProfile(profile.profile_id);
+    } finally {
+      pending = null;
     }
   }
 </script>
@@ -54,6 +89,7 @@
     <h2>Profiles</h2>
     <span class="badge">{view.items.length} total</span>
     <button data-testid="profiles-refresh" onclick={() => void load()} disabled={view.loading}>Refresh</button>
+    <button type="button" data-testid="profile-create-open" onclick={() => nameInput?.focus()}>New profile</button>
   </div>
 
   {#if view.error}
@@ -72,32 +108,58 @@
         labels={labels}
         formatters={formatters}
         rowKey={(row) => (row as ProfileSummary).profile_id}
-      />
+      >
+        {#snippet actions(row)}
+          {@const profile = row as ProfileSummary}
+          <button
+            type="button"
+            data-testid="profile-row-use"
+            aria-label={`Use profile ${profile.name.trim() === "" ? profile.profile_id : profile.name}`}
+            title={profile.profile_id === view.active
+              ? "This profile is already active."
+              : `Use ${profile.profile_id} for every later read.`}
+            disabled={profile.profile_id === view.active || pending !== null}
+            onclick={() => void useProfile(profile)}
+          >
+            {profile.profile_id === view.active ? "Active" : pending === profile.profile_id ? "Switching…" : "Use"}
+          </button>
+        {/snippet}
+      </RecordTable>
     </div>
     <RawJson value={view.items} label="Raw profile rows" />
   {/if}
 
-  <form class="row" data-testid="profile-create" onsubmit={(event) => void submit(event)}>
+  <form class="row" data-testid="profile-create" novalidate onsubmit={(event) => void submit(event)}>
     <input
       bind:value={profileId}
       placeholder="profile-id (optional)"
       aria-label="New profile id"
-      pattern="[a-z0-9][a-z0-9-]*"
+      maxlength="64"
       data-field="profile_id"
       data-value={jsonValue(profileId)}
+      aria-invalid={invalidExplicit}
+      aria-describedby="profile-id-help"
     />
     <input
+      bind:this={nameInput}
       bind:value={name}
       placeholder="Name"
       aria-label="New profile name"
       data-field="name"
       data-value={jsonValue(name)}
+      aria-describedby="profile-id-help"
     />
-    <button type="submit" disabled={name.trim() === "" || derivedId === ""}>
-      Create profile
+    <button type="submit" disabled={blockedReason !== null || creating}>
+      {creating ? "Creating…" : "Create profile"}
     </button>
   </form>
-  <p class="muted small">Profile id: <span class="mono">{derivedId === "" ? "derive one from the name" : derivedId}</span>. An explicit id must match the profile pattern.</p>
+  {#if showBlocked}
+    <p class="notice error" role="alert">{blockedReason}</p>
+  {/if}
+  {#if duplicate && blockedReason === null}
+    <p class="muted small">Profile <span class="mono">{derivedId}</span> already exists; creating it selects the existing profile.</p>
+  {/if}
+  <p class="muted small" id="profile-id-help">Profile id: <span class="mono">{derivedId === "" ? "derive one from the name" : derivedId}</span>. An explicit id must match the profile pattern.</p>
 </section>
 
 <style>

@@ -1,8 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { errorText } from "./api";
+  import type { Section } from "./capabilities";
   import { VIEWS } from "./generated/contract";
-  import { profiles } from "./profiles.svelte";
+  import HistoryTabs from "./HistoryTabs.svelte";
   import {
     HISTORY_KINDS,
     HISTORY_LIST_LIMIT,
@@ -16,10 +17,23 @@
     type HistoryEntry,
     type HistoryKind,
   } from "./history";
+  import { profiles } from "./profiles.svelte";
+  import { navigate } from "./router.svelte";
+  import { bytes } from "./runs";
+  import ConfirmDialog from "./ConfirmDialog.svelte";
+  import Dialog from "./Dialog.svelte";
   import RawJson from "./RawJson.svelte";
   import RecordDetail from "./RecordDetail.svelte";
   import RecordTable from "./RecordTable.svelte";
   import type { Formatters, Labels } from "./recordView";
+
+  const RECORD_SECTIONS: Readonly<Record<HistoryKind, Section>> = {
+    run: "runs",
+    stage: "workbench",
+    research: "research",
+    simulation: "simulation",
+    dataset: "datasets",
+  };
 
   const labels: Labels = {
     kind: "Kind",
@@ -34,6 +48,11 @@
   const formatters: Formatters = {
     timestamp: (value) =>
       typeof value === "string" ? value.replace("T", " ") : "—",
+    bytes: (value) => {
+      if (value === null || value === undefined) return "—";
+      const count = Number(value);
+      return Number.isFinite(count) ? bytes(count) : "—";
+    },
   };
 
   let kind = $state<HistoryKind>("run");
@@ -44,7 +63,11 @@
   let error = $state<string | null>(null);
   let pending = $state<string | null>(null);
   let erasing = $state<HistoryEntry | null>(null);
+  let archiving = $state<HistoryEntry | null>(null);
+  let archiveError = $state<string | null>(null);
+  let eraseError = $state<string | null>(null);
   let confirmation = $state("");
+  let confirmInput = $state<HTMLInputElement | null>(null);
   let preview = $state<{
     action: HistoryAction;
     result: HistoryActionResult;
@@ -67,6 +90,9 @@
       generation += 1;
       entries = [];
       erasing = null;
+      archiving = null;
+      archiveError = null;
+      eraseError = null;
       confirmation = "";
       preview = null;
       pending = null;
@@ -74,6 +100,12 @@
       loading = false;
       void load();
     }
+  });
+
+  $effect(() => {
+    if (erasing === null) return;
+    const timer = window.setTimeout(() => confirmInput?.focus(), 0);
+    return () => window.clearTimeout(timer);
   });
 
   async function load(): Promise<void> {
@@ -116,24 +148,50 @@
   async function selectKind(next: HistoryKind): Promise<void> {
     kind = next;
     erasing = null;
+    archiving = null;
+    archiveError = null;
+    eraseError = null;
     confirmation = "";
     preview = null;
     entries = [];
     await load();
   }
 
-  async function archiveRow(row: HistoryEntry): Promise<void> {
-    const requestedProfile = active;
-    pending = `archive:${row.id}`;
+  function selectTab(id: string): void {
+    const tab = HISTORY_KINDS.find((candidate) => candidate.id === id);
+    if (tab !== undefined) {
+      void selectKind(tab.id);
+    }
+  }
+
+  function openEntry(entry: HistoryEntry): void {
+    navigate(RECORD_SECTIONS[entry.kind], entry.id);
+  }
+
+  function askArchive(row: HistoryEntry): void {
     error = null;
+    archiveError = null;
+    erasing = null;
+    confirmation = "";
+    archiving = row;
+  }
+
+  async function confirmArchive(): Promise<void> {
+    if (archiving === null) return;
+    const target = archiving;
+    const requestedProfile = active;
+    pending = `archive:${target.id}`;
+    archiveError = null;
     try {
-      await archive(row.kind, row.id);
-      if (requestedProfile === active) {
-        await load();
+      await archive(target.kind, target.id);
+      if (requestedProfile !== active) {
+        return;
       }
+      archiving = null;
+      await load();
     } catch (cause) {
       if (requestedProfile === active) {
-        error = errorText(cause);
+        archiveError = errorText(cause);
       }
     } finally {
       if (requestedProfile === active) {
@@ -143,19 +201,29 @@
   }
 
   function askErase(row: HistoryEntry): void {
+    error = null;
+    eraseError = null;
+    archiving = null;
     erasing = row;
     confirmation = "";
+  }
+
+  function cancelErase(): void {
+    erasing = null;
+    confirmation = "";
+    eraseError = null;
   }
 
   async function confirmErase(): Promise<void> {
     if (erasing === null) {
       return;
     }
+    const target = erasing;
     const requestedProfile = active;
-    pending = `erase:${erasing.id}`;
-    error = null;
+    pending = `erase:${target.id}`;
+    eraseError = null;
     try {
-      await erase(erasing.kind, erasing.id, confirmation);
+      await erase(target.kind, target.id, confirmation);
       if (requestedProfile !== active) {
         return;
       }
@@ -164,7 +232,7 @@
       await load();
     } catch (cause) {
       if (requestedProfile === active) {
-        error = errorText(cause);
+        eraseError = errorText(cause);
       }
     } finally {
       if (requestedProfile === active) {
@@ -203,177 +271,211 @@
     <button onclick={() => void load()} disabled={loading}>Refresh</button>
   </div>
 
-  <div class="row" role="tablist" aria-label="History kinds">
-    {#each HISTORY_KINDS as tab (tab.id)}
-      <button
-        role="tab"
-        aria-selected={kind === tab.id}
-        class:active={kind === tab.id}
-        data-testid={`history-tab-${tab.id}`}
-        onclick={() => void selectKind(tab.id)}
-      >
-        {tab.label}
-      </button>
-    {/each}
-  </div>
+  <HistoryTabs
+    tabs={HISTORY_KINDS}
+    active={kind}
+    onSelect={selectTab}
+    panel="history-kinds-panel"
+  />
 
-  {#if kind !== "stage"}
-    <label class="row">
-      <input
-        type="checkbox"
-        data-testid="history-include-archived"
-        bind:checked={includeArchived}
-        onchange={() => void load()}
-        data-field="include_archived"
-        data-value={JSON.stringify(includeArchived)}
-      />
-      Include archived
-    </label>
-  {/if}
-  <label class="row">
-    <span class="muted small">Limit</span>
-    <input
-      bind:value={limit}
-      type="number"
-      min="1"
-      max="200"
-      onchange={() => void load()}
-      aria-label="History limit"
-      class="mono"
-      data-field="limit"
-      data-value={JSON.stringify(limit)}
-    />
-  </label>
-
-  {#if error}
-    <div class="notice error" role="alert">{error}</div>
-  {/if}
-
-  {#if preview}
-    <div class="notice" data-testid="history-preview">
-      <p>{previewText(preview.action, preview.result.kind, preview.result.id)}</p>
-      <RecordDetail
-        view={VIEWS.HistoryActionResult}
-        value={preview.result}
-        labels={{
-          kind: "Kind",
-          id: "Record",
-          dry_run: "Dry run",
-          bytes: "Bytes",
-        }}
-      />
-      <p class="muted small">The preview calls nothing; the server is unchanged.</p>
-    </div>
-  {/if}
-
-  {#if erasing}
-    <div class="notice" role="dialog" aria-label="Confirm erase">
-      <p>
-        Erase <strong>{erasing.kind}</strong> <span class="mono">{erasing.id}</span>?
-        This cannot be undone.
-      </p>
-      <label>
-        Type the exact id
+  <div id="history-kinds-panel" class="stack" role="tabpanel" aria-labelledby={`tab-${kind}`}>
+    {#if kind !== "stage"}
+      <label class="row">
         <input
-          class="mono"
-          data-testid="history-confirm-input"
-          bind:value={confirmation}
+          type="checkbox"
+          data-testid="history-include-archived"
+          bind:checked={includeArchived}
+          onchange={() => void load()}
+          data-field="include_archived"
+          data-value={JSON.stringify(includeArchived)}
         />
+        Include archived
       </label>
-      <div class="row">
-        <button
-          data-testid="history-confirm-erase"
-          onclick={() => void confirmErase()}
-          disabled={confirmation !== erasing.id || pending !== null}
-        >
-          Erase
-        </button>
-        <button onclick={() => (erasing = null)}>Cancel</button>
-      </div>
-    </div>
-  {/if}
+    {/if}
+    <label class="row">
+      <span class="muted small">Limit</span>
+      <input
+        bind:value={limit}
+        type="number"
+        min="1"
+        max="200"
+        onchange={() => void load()}
+        aria-label="History limit"
+        class="mono"
+        data-field="limit"
+        data-value={JSON.stringify(limit)}
+      />
+    </label>
 
-  {#if loading && entries.length === 0}
-    <div class="notice">Loading history…</div>
-  {:else if entries.length === 0}
-    <div class="notice">No {kind} records.</div>
-  {:else}
-    <div data-testid="history-table" aria-busy={loading}>
-      <RecordTable
-        view={VIEWS.HistoryRow}
-        rows={entries}
-        labels={labels}
-        formatters={formatters}
-        rowKey={(row) => {
-          const entry = row as HistoryEntry;
-          return entry.kind + entry.id;
-        }}
-      >
-        {#snippet actions(row)}
-          {@const entry = row as HistoryEntry}
-          <div class="row actions">
-            {#if entry.allowed_actions.includes("archive")}
+    {#if error && erasing === null && archiving === null}
+      <div class="notice error" role="alert">{error}</div>
+    {/if}
+
+    {#if preview}
+      <div class="notice" data-testid="history-preview">
+        <p><strong>Dry run.</strong> {previewText(preview.action, preview.result.kind, preview.result.id)}</p>
+        <RecordDetail
+          view={VIEWS.HistoryActionResult}
+          value={preview.result}
+          labels={{
+            kind: "Kind",
+            id: "Record",
+            dry_run: "Dry run",
+            bytes: "Bytes",
+          }}
+          hidden={["bytes"]}
+        />
+        <p class="muted small">The dry run sends no request and measures no bytes; the server is unchanged.</p>
+      </div>
+    {/if}
+
+    {#if loading && entries.length === 0}
+      <div class="notice">Loading history…</div>
+    {:else if entries.length === 0}
+      <div class="notice">No {kind} records.</div>
+    {:else}
+      <div data-testid="history-table" aria-busy={loading}>
+        <RecordTable
+          view={VIEWS.HistoryRow}
+          rows={entries}
+          labels={labels}
+          formatters={formatters}
+          rowKey={(row) => {
+            const entry = row as HistoryEntry;
+            return entry.kind + entry.id;
+          }}
+        >
+          {#snippet actions(row)}
+            {@const entry = row as HistoryEntry}
+            <div class="row actions">
               <button
-                data-testid="history-archive"
-                data-action="archive"
-                data-allowed="true"
-                onclick={() => void archiveRow(entry)}
-                disabled={pending !== null}
-                aria-label={`Archive ${entry.id}`}
+                type="button"
+                data-testid="history-open"
+                aria-label={`Open ${entry.kind} ${entry.id}`}
+                title={`Open ${entry.kind} ${entry.id}`}
+                onclick={() => openEntry(entry)}
               >
-                Archive
+                Open
               </button>
-              <button
-                class="ghost"
-                data-testid="history-preview-archive"
-                data-action="archive"
-                onclick={() => showPreview("archive", entry)}
-                disabled={pending !== null}
-                aria-label={`Preview archive ${entry.id}`}
-              >
-                Preview
-              </button>
-            {/if}
-            {#if canErase(entry)}
-              <button
-                data-testid="history-erase"
-                data-action="erase"
-                data-allowed="true"
-                onclick={() => askErase(entry)}
-                disabled={pending !== null}
-                aria-label={`Erase ${entry.id}`}
-              >
-                Erase
-              </button>
-              <button
-                class="ghost"
-                data-testid="history-preview-erase"
-                data-action="erase"
-                onclick={() => showPreview("erase", entry)}
-                disabled={pending !== null}
-                aria-label={`Preview erase ${entry.id}`}
-              >
-                Preview
-              </button>
-            {/if}
-            <span class="muted small" title={entry.id}>{short(entry.id)}</span>
-          </div>
-        {/snippet}
-      </RecordTable>
-    </div>
-    <RawJson value={entries} label="Raw history rows" />
-  {/if}
+              {#if entry.allowed_actions.includes("archive")}
+                <button
+                  type="button"
+                  data-testid="history-archive"
+                  data-action="archive"
+                  data-allowed="true"
+                  onclick={() => askArchive(entry)}
+                  disabled={pending !== null}
+                  aria-label={`Archive ${entry.id}`}
+                >
+                  Archive
+                </button>
+                <button
+                  type="button"
+                  class="ghost"
+                  data-testid="history-preview-archive"
+                  data-action="archive"
+                  onclick={() => showPreview("archive", entry)}
+                  disabled={pending !== null}
+                  aria-label={`Preview archive ${entry.id}`}
+                >
+                  Dry run
+                </button>
+              {/if}
+              {#if canErase(entry)}
+                <button
+                  type="button"
+                  data-testid="history-erase"
+                  data-action="erase"
+                  data-allowed="true"
+                  onclick={() => askErase(entry)}
+                  disabled={pending !== null}
+                  aria-label={`Erase ${entry.id}`}
+                >
+                  Erase
+                </button>
+                <button
+                  type="button"
+                  class="ghost"
+                  data-testid="history-preview-erase"
+                  data-action="erase"
+                  onclick={() => showPreview("erase", entry)}
+                  disabled={pending !== null}
+                  aria-label={`Preview erase ${entry.id}`}
+                >
+                  Dry run
+                </button>
+              {/if}
+              <span class="muted small" title={entry.id}>{short(entry.id)}</span>
+            </div>
+          {/snippet}
+        </RecordTable>
+      </div>
+      <RawJson value={entries} label="Raw history rows" />
+    {/if}
+  </div>
 </section>
+
+{#if archiving}
+  {@const target = archiving}
+  <ConfirmDialog
+    open={true}
+    title={`Archive ${target.kind}?`}
+    message={`Archive ${target.kind} ${target.id}? The record stays readable and its bytes are kept; only a later erase removes them.`}
+    confirmLabel="Archive"
+    danger={false}
+    busy={pending !== null}
+    error={archiveError}
+    onConfirm={() => void confirmArchive()}
+    onCancel={() => (archiving = null)}
+    testId="history-archive-confirm"
+  />
+{/if}
+
+{#if erasing}
+  {@const target = erasing}
+  <Dialog
+    open={true}
+    title={`Erase ${target.kind}`}
+    onClose={cancelErase}
+    testId="history-erase-dialog"
+  >
+    <p>
+      Erase <strong>{target.kind}</strong> <span class="mono">{target.id}</span>?
+      This cannot be undone.
+    </p>
+    {#if eraseError}
+      <div class="notice error" role="alert">{eraseError}</div>
+    {/if}
+    <label>
+      Type the exact id
+      <input
+        class="mono"
+        data-testid="history-confirm-input"
+        bind:this={confirmInput}
+        bind:value={confirmation}
+        aria-label="Confirmation id"
+      />
+    </label>
+    <p class="muted small">The server refuses the erase unless the confirmation equals the record id.</p>
+    {#snippet footer()}
+      <button type="button" onclick={cancelErase} disabled={pending !== null}>Cancel</button>
+      <button
+        type="button"
+        class="danger"
+        data-testid="history-confirm-erase"
+        onclick={() => void confirmErase()}
+        disabled={confirmation !== target.id || pending !== null}
+      >
+        {pending !== null && pending.startsWith("erase:") ? "Erasing…" : "Erase"}
+      </button>
+    {/snippet}
+  </Dialog>
+{/if}
 
 <style>
   section {
     max-width: 80rem;
     gap: 0.8rem;
-  }
-
-  .active {
-    background: var(--panel);
-    border-color: var(--accent);
   }
 
   .actions {
