@@ -702,3 +702,59 @@ async fn a_computed_run_publishes_one_durable_notification() {
     assert_eq!(record.status, RunState::Running);
     assert_eq!(record.digest, Some(Digest::sha256(b"canonical")));
 }
+
+#[tokio::test]
+async fn a_non_owner_shared_run_detail_does_not_publish_cancel() {
+    let (state, _queue) = harness().await;
+    let (data_version, config_id, _) = seed();
+    let response = submit(Arc::clone(&state), "default", &data_version, &config_id).await;
+    assert_eq!(response.status(), StatusCode::ACCEPTED);
+    let created: SubmitRunResponse =
+        serde_json::from_slice(&body_bytes(response).await).expect("submission");
+
+    let response = submit(Arc::clone(&state), "alpha", &data_version, &config_id).await;
+    assert_eq!(response.status(), StatusCode::OK);
+
+    let response = router(Arc::clone(&state))
+        .oneshot(
+            Request::get(format!("/runs/{}", created.run_id))
+                .header(PROFILE_HEADER, "alpha")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let detail: serde_json::Value =
+        serde_json::from_slice(&body_bytes(response).await).expect("detail");
+    assert_eq!(
+        detail["owner"], "alpha",
+        "a shared run must mask the first submitter"
+    );
+    let actions = detail["allowed_actions"]
+        .as_array()
+        .expect("the detail has actions");
+    assert!(
+        !actions.iter().any(|action| action == "cancel"),
+        "a non-owner shared run published cancel: {actions:?}"
+    );
+
+    let response = router(state)
+        .oneshot(
+            Request::get(format!("/runs/{}", created.run_id))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    let detail: serde_json::Value =
+        serde_json::from_slice(&body_bytes(response).await).expect("owner detail");
+    let actions = detail["allowed_actions"]
+        .as_array()
+        .expect("the owner detail has actions");
+    assert!(
+        actions.iter().any(|action| action == "cancel"),
+        "the owner lost the cancel action: {actions:?}"
+    );
+}

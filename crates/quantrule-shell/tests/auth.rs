@@ -98,6 +98,7 @@ fn a_cli_session_is_stored_privately_and_cleared_on_logout() {
         String::from_utf8_lossy(&verify.stderr)
     );
     assert!(text(&verify).contains("signed in as alice@quantrule.test"));
+    assert!(text(&verify).contains("owned profile: default (Default)"));
     assert!(!text(&verify).contains("qrs_fixture_session"));
 
     let session = fixture.home().join("session.json");
@@ -129,4 +130,73 @@ fn a_cli_session_is_stored_privately_and_cleared_on_logout() {
     );
     assert!(text(&logout).contains("signed out"));
     assert!(!session.exists(), "the session file is removed");
+}
+
+#[test]
+fn a_session_list_shows_every_kind_and_a_revoke_reaches_the_gateway() {
+    let fixture = Fixture::start();
+    let list = fixture.run(&["auth", "session", "list"]);
+    assert!(
+        list.status.success(),
+        "{}",
+        String::from_utf8_lossy(&list.stderr)
+    );
+    let printed = text(&list);
+    assert!(printed.contains("session-browser"), "{printed}");
+    assert!(printed.contains("session-cli"), "{printed}");
+    assert!(printed.contains("agent-seed"), "{printed}");
+
+    let revoke = fixture.run(&["auth", "session", "revoke", "session-cli"]);
+    assert!(
+        revoke.status.success(),
+        "{}",
+        String::from_utf8_lossy(&revoke.stderr)
+    );
+    assert!(text(&revoke).contains("revoked: session-cli"));
+    let request = fixture
+        .requests()
+        .into_iter()
+        .rev()
+        .find(|request| request.method == "DELETE" && request.path == "/auth/sessions/session-cli")
+        .expect("the session revoke request");
+    assert_eq!(request.path, "/auth/sessions/session-cli");
+}
+
+#[test]
+fn a_token_expiry_above_365_is_refused_before_the_gateway() {
+    let fixture = Fixture::start();
+    let invalid = fixture.run(&["auth", "token", "create", "agent", "--expires-days", "366"]);
+    assert!(!invalid.status.success());
+    let printed = String::from_utf8_lossy(&invalid.stderr);
+    assert!(printed.contains("between 1 and 365"), "{printed}");
+    assert!(
+        fixture.requests().is_empty(),
+        "an invalid expiry reached the gateway"
+    );
+
+    let valid = fixture.run(&["auth", "token", "create", "agent", "--expires-days", "30"]);
+    assert!(
+        valid.status.success(),
+        "{}",
+        String::from_utf8_lossy(&valid.stderr)
+    );
+    let request = fixture
+        .requests()
+        .into_iter()
+        .rev()
+        .find(|request| request.method == "POST" && request.path == "/auth/tokens")
+        .expect("the token create request");
+    assert_eq!(request.json()["expires_in_days"], 30);
+}
+
+#[test]
+fn account_show_lists_the_owned_profiles() {
+    let fixture = Fixture::start();
+    let show = fixture.run(&["account", "show"]);
+    assert!(
+        show.status.success(),
+        "{}",
+        String::from_utf8_lossy(&show.stderr)
+    );
+    assert!(text(&show).contains("profile: default (Default)"));
 }

@@ -403,9 +403,32 @@ fn parse_auth(args: &[String]) -> Result<Command, ParseError> {
             registered_usage("auth whoami").unwrap_or("usage: auth whoami"),
         )
         .map(|()| Command::AuthWhoami),
+        "session" => parse_auth_session(rest),
         "token" => parse_auth_token(rest),
         other => Err(ParseError::Usage(format!(
-            "unknown auth command '{other}'; use auth status, login, verify, logout, whoami, or token"
+            "unknown auth command '{other}'; use auth status, login, verify, logout, whoami, session, or token"
+        ))),
+    }
+}
+
+fn parse_auth_session(args: &[String]) -> Result<Command, ParseError> {
+    let (sub, rest) = args
+        .split_first()
+        .ok_or_else(|| ParseError::Usage(String::from("usage: auth session <list|revoke>")))?;
+    match sub.as_str() {
+        "list" => no_arguments(
+            rest,
+            registered_usage("auth session list").unwrap_or("usage: auth session list"),
+        )
+        .map(|()| Command::AuthSessionList),
+        "revoke" => single(
+            rest,
+            registered_usage("auth session revoke")
+                .unwrap_or("usage: auth session revoke <session-id>"),
+        )
+        .map(|session_id| Command::AuthSessionRevoke { session_id }),
+        other => Err(ParseError::Usage(format!(
+            "unknown session command '{other}'; use list or revoke"
         ))),
     }
 }
@@ -429,9 +452,11 @@ fn parse_auth_token(args: &[String]) -> Result<Command, ParseError> {
                     })
                 })
                 .transpose()?;
-            if expires_in_days == Some(0) {
+            if let Some(days) = expires_in_days
+                && !(1..=365).contains(&days)
+            {
                 return Err(ParseError::Usage(format!(
-                    "--expires-days must be at least 1\n{line}"
+                    "--expires-days must be between 1 and 365\n{line}"
                 )));
             }
             Ok(Command::AuthTokenCreate {

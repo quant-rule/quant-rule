@@ -359,9 +359,11 @@ fn difference(left: &Value, right: &Value) -> Option<String> {
 }
 
 #[test]
-fn every_command_is_exercised() {
-    // The view covers the shared normalized fields; these commands only need
-    // to reach the gateway once, so the union is the full 82-command surface.
+fn the_core_workflow_and_account_commands_are_exercised() {
+    // The normalized view covers the shared workflow fields; these commands
+    // only need to reach the gateway once. The contract's full surface is
+    // checked by `help all`; this test proves the account commands are not
+    // names without an implementation.
     let fixture = Fixture::start();
     command(&fixture, &["version"]);
     command(&fixture, &["operations"]);
@@ -475,7 +477,45 @@ fn every_command_is_exercised() {
         ],
     );
 
-    assert_eq!(shell_commands(&fixture).len(), 92);
+    command(&fixture, &["auth", "status"]);
+    command(&fixture, &["auth", "login", "alice@quantrule.test"]);
+    command(&fixture, &["auth", "verify", "ABCD-EFGH"]);
+    command(&fixture, &["auth", "whoami"]);
+    command(&fixture, &["auth", "session", "list"]);
+    command(&fixture, &["auth", "session", "revoke", "session-cli"]);
+    command(
+        &fixture,
+        &["auth", "token", "create", "agent", "--expires-days", "30"],
+    );
+    command(&fixture, &["auth", "token", "list"]);
+    command(&fixture, &["auth", "token", "revoke", "session-agent"]);
+    command(&fixture, &["account", "show"]);
+    command(&fixture, &["account", "notify", "--run-succeeded", "on"]);
+    command(&fixture, &["auth", "logout"]);
+
+    let paths: Vec<String> = fixture
+        .requests()
+        .into_iter()
+        .map(|request| request.path)
+        .collect();
+    for path in [
+        "/auth/status",
+        "/auth/request",
+        "/auth/verify",
+        "/auth/session",
+        "/auth/sessions",
+        "/auth/sessions/session-cli",
+        "/auth/tokens",
+        "/auth/tokens/session-agent",
+        "/account",
+        "/auth/logout",
+    ] {
+        assert!(
+            paths.iter().any(|seen| seen == path),
+            "the account command did not reach {path}; saw {paths:?}"
+        );
+    }
+    assert_eq!(shell_commands(&fixture).len(), 94);
 }
 
 #[test]

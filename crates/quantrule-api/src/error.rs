@@ -137,6 +137,9 @@ pub enum ErrorCode {
     /// The profile id or email is already owned by another principal.
     #[serde(rename = "auth.conflict")]
     AuthConflict,
+    /// An account update body or field is invalid.
+    #[serde(rename = "account.invalid")]
+    AccountInvalid,
     /// The mail transport is not configured or refused the message.
     #[serde(rename = "mail.unavailable")]
     MailUnavailable,
@@ -201,6 +204,7 @@ impl ErrorCode {
             Self::AuthEmailInvalid => "auth.email_invalid",
             Self::AuthModeDisabled => "auth.mode_disabled",
             Self::AuthConflict => "auth.conflict",
+            Self::AccountInvalid => "account.invalid",
             Self::MailUnavailable => "mail.unavailable",
             Self::SessionNotFound => "session.not_found",
             Self::TokenNotFound => "token.not_found",
@@ -227,7 +231,8 @@ impl ErrorCode {
             | Self::StageInvalid
             | Self::ResearchInvalid
             | Self::SimulationMarkInvalid
-            | Self::AuthEmailInvalid => 400,
+            | Self::AuthEmailInvalid
+            | Self::AccountInvalid => 400,
             Self::ProfileNotFound
             | Self::DatasetNotFound
             | Self::PackNotFound
@@ -362,6 +367,7 @@ mod tests {
                 AuthEmailInvalid,
                 AuthModeDisabled,
                 AuthConflict,
+                AccountInvalid,
                 MailUnavailable,
                 SessionNotFound,
                 TokenNotFound,

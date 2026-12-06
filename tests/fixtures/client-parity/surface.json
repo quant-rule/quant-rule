@@ -1525,6 +1525,38 @@
     {
       "browser": {
         "component": "AccountPanel.svelte",
+        "control": "Session table",
+        "section": "account",
+        "test_id": "auth-session-list"
+      },
+      "exceptions": [],
+      "name": "auth session list",
+      "options": [],
+      "output": "one line per session: session id, kind, label, created, expires, last used, status",
+      "routes": [
+        "GET /auth/sessions"
+      ],
+      "usage": "auth session list"
+    },
+    {
+      "browser": {
+        "component": "AccountPanel.svelte",
+        "control": "Revoke session",
+        "section": "account",
+        "test_id": "auth-session-revoke"
+      },
+      "exceptions": [],
+      "name": "auth session revoke",
+      "options": [],
+      "output": "the revoked session id",
+      "routes": [
+        "DELETE /auth/sessions/{session_id}"
+      ],
+      "usage": "auth session revoke <session-id>"
+    },
+    {
+      "browser": {
+        "component": "AccountPanel.svelte",
         "control": "Create agent token form",
         "section": "account",
         "test_id": "auth-token-create"

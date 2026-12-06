@@ -205,8 +205,9 @@ Rules:
 Accounts mode replaces the shared bearer principal with an email identity. The
 public routes are `GET /auth/status`, `POST /auth/request`, and
 `POST /auth/verify`; the authenticated routes are `GET /auth/session`,
-`POST /auth/logout`, `GET /account`, `PATCH /account`, `GET/DELETE
-/auth/sessions/{id}`, and `GET/POST/DELETE /auth/tokens`. The browser completes
+`POST /auth/logout`, `GET /account`, `PATCH /account`, `GET /auth/sessions`,
+`DELETE /auth/sessions/{id}`, `GET/POST /auth/tokens`, and
+`DELETE /auth/tokens/{id}`. The browser completes
 the sign-in with an `HttpOnly` cookie; the CLI asks for the `cli` form and stores
 the returned bearer token itself. A link token is exchanged from the URL
 fragment so a mailbox scanner cannot consume it.

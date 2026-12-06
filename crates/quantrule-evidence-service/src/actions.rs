@@ -40,11 +40,17 @@ pub(crate) fn run_summary_actions(status: RunState, archived: bool) -> Vec<Actio
 /// The actions a run detail allows.
 ///
 /// The detail record carries no profile-scoped archive marker, so `archive` and
-/// `erase` are published on the summary the history row reads.
+/// `erase` are published on the summary the history row reads. A shared run is
+/// visible to every submitter, but only the owner may cancel it; publishing
+/// `cancel` to a non-owner would enable a control the server rejects.
 #[must_use]
-pub(crate) fn run_detail_actions(status: RunState, has_artifacts: bool) -> Vec<ActionId> {
+pub(crate) fn run_detail_actions(
+    status: RunState,
+    has_artifacts: bool,
+    is_owner: bool,
+) -> Vec<ActionId> {
     let mut actions = Vec::new();
-    if status.is_cancellable() {
+    if is_owner && status.is_cancellable() {
         actions.push(ActionId::Cancel);
     }
     if status == RunState::Succeeded && has_artifacts {
@@ -155,22 +161,26 @@ mod tests {
     }
 
     #[test]
-    fn a_run_detail_publishes_cancel_and_a_verified_fetch() {
+    fn a_run_detail_publishes_cancel_to_the_owner_and_a_verified_fetch() {
         assert_eq!(
-            tokens(run_detail_actions(RunState::Queued, false)),
+            tokens(run_detail_actions(RunState::Queued, false, true)),
             serde_json::json!(["cancel"])
         );
         assert_eq!(
-            tokens(run_detail_actions(RunState::Succeeded, true)),
+            tokens(run_detail_actions(RunState::Queued, false, false)),
+            serde_json::json!([])
+        );
+        assert_eq!(
+            tokens(run_detail_actions(RunState::Succeeded, true, true)),
             serde_json::json!(["fetch"])
         );
         assert_eq!(
-            tokens(run_detail_actions(RunState::Succeeded, false)),
+            tokens(run_detail_actions(RunState::Succeeded, false, true)),
             serde_json::json!([])
         );
         for status in [RunState::Failed, RunState::Cancelled] {
             assert_eq!(
-                tokens(run_detail_actions(status, true)),
+                tokens(run_detail_actions(status, true, true)),
                 serde_json::json!([])
             );
         }

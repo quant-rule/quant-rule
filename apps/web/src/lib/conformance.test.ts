@@ -76,7 +76,7 @@ function nestedPaths(view: ViewSpec, prefix = ""): string[] {
 
 describe("client conformance", () => {
   it("binds every generated command once and names a real screen", () => {
-    expect(COMMANDS.length).toBe(92);
+    expect(COMMANDS.length).toBe(94);
     expect(new Set(COMMANDS.map((command) => command.name)).size).toBe(COMMANDS.length);
     expect(new Set(COMMANDS.map((command) => command.id)).size).toBe(COMMANDS.length);
     expect(new Set(COMMANDS.map((command) => command.browser.test_id)).size).toBe(
@@ -166,7 +166,7 @@ describe("client conformance", () => {
         expect(actionSet.has(action), `${command.name} ${action}`).toBe(true);
       }
     }
-    expect(Object.keys(ERRORS).length).toBe(46);
+    expect(Object.keys(ERRORS).length).toBe(47);
     expect(ACTIONS.length).toBe(15);
   });
 

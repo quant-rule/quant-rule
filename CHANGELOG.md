@@ -30,6 +30,7 @@ history is in Git and the pull requests.
 - The gateway refuses framing and sniffing; the browser clears local state only after a confirmed sign-out; a default-port public origin still permits cookie mutations; and CLI session/pending-login files are created mode 600 on Unix, removed on failure and logout, with Windows using the user-profile ACL.
 - The shell trusts every certificate in `QUANTRULE_CA_CERT`, and `auth logout` revokes the stored CLI session even when an environment token is set; an open-mode refusal clears the local session file.
 - A run erase records the legacy manifest and every lease-term manifest through the run's term, so the deferred sweep removes metadata a prior attempt left behind.
+- `auth session list` and `auth session revoke` are contracted and reachable from the shell and browser; the account contract declares `internal`, `auth.email_invalid`, and `account.invalid`, the browser exposes token expiry and the declared status fields, and stale account/profile reads cannot overwrite newer state. A non-owner shared run no longer publishes `cancel`.
 
 ## [1.9.3] - 2026-12-05
 

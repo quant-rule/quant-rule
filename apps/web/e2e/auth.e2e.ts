@@ -1,17 +1,28 @@
 import { expect, test } from "@playwright/test";
 import { installFixture } from "./fixtures";
 
-test("an email code signs in and a sign-out returns to the login screen", async ({ page }) => {
+test("an email code signs in and a sign-out returns to the login screen", async ({
+  page,
+}) => {
   await installFixture(page, {
     auth: { mode: "accounts", registration: "open" },
     profiles: [
-      { profile_id: "alice-research", name: "Alice research", datasets: 0, runs: 0, simulations: 0 },
+      {
+        profile_id: "alice-research",
+        name: "Alice research",
+        datasets: 0,
+        runs: 0,
+        simulations: 0,
+      },
     ],
   });
 
   await page.goto("/");
   await expect(page.getByTestId("auth-login")).toBeVisible();
-  await expect(page.getByTestId("auth-status")).toHaveAttribute("data-value", "accounts");
+  await expect(page.getByTestId("auth-status")).toHaveAttribute(
+    "data-value",
+    "accounts",
+  );
 
   await page.getByLabel("Email address").fill("alice@quantrule.test");
   await page.getByRole("button", { name: "Send sign-in link" }).click();
@@ -19,22 +30,34 @@ test("an email code signs in and a sign-out returns to the login screen", async 
   await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
   await page.getByRole("button", { name: "Sign in" }).click();
 
-  await expect(page.getByRole("navigation", { name: "Sections" })).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Sections" }),
+  ).toBeVisible();
   await expect(page.getByText("alice@quantrule.test")).toBeVisible();
 
   await page.getByRole("button", { name: /^Account/ }).click();
   await expect(page.getByTestId("account-show")).toBeVisible();
-  await expect(page.getByTestId("auth-whoami")).toContainText("alice@quantrule.test");
+  await expect(page.getByTestId("auth-whoami")).toContainText(
+    "alice@quantrule.test",
+  );
 
   await page.getByTestId("auth-logout").click();
   await expect(page.getByTestId("auth-login")).toBeVisible();
 });
 
-test("a failed sign-out keeps the session and shows a retryable error", async ({ page }) => {
+test("a failed sign-out keeps the session and shows a retryable error", async ({
+  page,
+}) => {
   await installFixture(page, {
     auth: { mode: "accounts", registration: "open" },
     profiles: [
-      { profile_id: "alice-research", name: "Alice research", datasets: 0, runs: 0, simulations: 0 },
+      {
+        profile_id: "alice-research",
+        name: "Alice research",
+        datasets: 0,
+        runs: 0,
+        simulations: 0,
+      },
     ],
   });
 
@@ -53,16 +76,181 @@ test("a failed sign-out keeps the session and shows a retryable error", async ({
   await expect(page.getByText(/sign-out was not confirmed/)).toBeVisible();
 });
 
-test("a link fragment completes the sign-in without a code", async ({ page }) => {
+test("a link fragment completes the sign-in without a code", async ({
+  page,
+}) => {
   await installFixture(page, {
     auth: { mode: "accounts", registration: "open" },
   });
 
   await page.goto("/#token=fixture-link-token");
   await expect(page.getByTestId("auth-link-confirm")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Sections" })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Sections" })).toHaveCount(
+    0,
+  );
 
   await page.getByRole("button", { name: "Continue with link" }).click();
-  await expect(page.getByRole("navigation", { name: "Sections" })).toBeVisible();
+  await expect(
+    page.getByRole("navigation", { name: "Sections" }),
+  ).toBeVisible();
   await expect(page.getByText("alice@quantrule.test")).toBeVisible();
+});
+
+test("sessions are listed and revoked, and a token carries an explicit expiry", async ({
+  page,
+}) => {
+  await installFixture(page, {
+    auth: { mode: "accounts", registration: "closed" },
+    profiles: [
+      {
+        profile_id: "alice-research",
+        name: "Alice research",
+        datasets: 0,
+        runs: 0,
+        simulations: 0,
+      },
+    ],
+  });
+
+  await page.goto("/");
+  await page.getByLabel("Email address").fill("alice@quantrule.test");
+  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: /^Account/ }).click();
+
+  await expect(page.getByTestId("auth-status-registration")).toHaveAttribute(
+    "data-value",
+    "closed",
+  );
+  await expect(page.getByTestId("auth-status-mail")).toHaveAttribute(
+    "data-value",
+    "configured",
+  );
+  await expect(page.getByTestId("auth-session-list")).toContainText(
+    "session-browser",
+  );
+
+  const tokenRequest = page.waitForRequest(
+    (request) =>
+      request.url().endsWith("/api/v1/auth/tokens") &&
+      request.method() === "POST",
+  );
+  await page.getByLabel("Agent token name").fill("parity-agent");
+  await page.getByLabel("Expiry days").fill("30");
+  await page.getByRole("button", { name: "Create agent token" }).click();
+  const request = await tokenRequest;
+  expect(request.postDataJSON().expires_in_days).toBe(30);
+  await expect(
+    page.getByText("qra_fixture_agent_0123456789abcdef"),
+  ).toBeVisible();
+
+  const revokeRequest = page.waitForRequest(
+    (request) =>
+      request.url().includes("/api/v1/auth/sessions/session-browser") &&
+      request.method() === "DELETE",
+  );
+  await page.getByTestId("auth-session-revoke").click();
+  await revokeRequest;
+});
+
+test("a failed preference update reverts the checkbox", async ({ page }) => {
+  await installFixture(page, {
+    auth: { mode: "accounts", registration: "open" },
+  });
+  await page.goto("/");
+  await page.getByLabel("Email address").fill("alice@quantrule.test");
+  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: /^Account/ }).click();
+  await expect(page.getByTestId("account-show")).toBeVisible();
+
+  await page.route("**/api/v1/account", async (route) => {
+    if (route.request().method() === "PATCH") {
+      await route.fulfill({
+        status: 500,
+        json: {
+          error: { code: "internal", message: "the preference was not saved" },
+        },
+      });
+      return;
+    }
+    await route.fallback();
+  });
+
+  const checkbox = page.getByLabel("Run succeeded");
+  await checkbox.check();
+  await expect(page.getByText("the preference was not saved")).toBeVisible();
+  await expect(checkbox).not.toBeChecked();
+});
+
+test("a late account read cannot overwrite a newer preference update", async ({
+  page,
+}) => {
+  await installFixture(page, {
+    auth: { mode: "accounts", registration: "open" },
+  });
+  await page.goto("/");
+  await page.getByLabel("Email address").fill("alice@quantrule.test");
+  await page.getByRole("button", { name: "Send sign-in link" }).click();
+  await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: /^Account/ }).click();
+  await expect(page.getByTestId("account-show")).toBeVisible();
+
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let hold = false;
+  await page.route("**/api/v1/account", async (route) => {
+    if (route.request().method() === "GET" && hold) {
+      await gate;
+      await route.fulfill({
+        json: {
+          user: {
+            user_id: "user-alice",
+            email: "alice@quantrule.test",
+            email_verified_at: "2026-12-04T00:00:00Z",
+          },
+          preferences: {
+            run_succeeded: false,
+            run_failed: false,
+            research_decided: false,
+          },
+          profiles: [
+            {
+              profile_id: "default",
+              name: "Default",
+              datasets: 0,
+              runs: 0,
+              simulations: 0,
+            },
+          ],
+        },
+      });
+      return;
+    }
+    await route.fallback();
+  });
+
+  hold = true;
+  const refresh = page.waitForRequest(
+    (request) =>
+      request.url().endsWith("/api/v1/account") && request.method() === "GET",
+  );
+  await page
+    .getByTestId("account-show")
+    .getByRole("button", { name: "Refresh" })
+    .click();
+  await refresh;
+
+  const checkbox = page.getByLabel("Run succeeded");
+  await checkbox.check();
+  await expect(checkbox).toBeChecked();
+
+  release();
+  await page.waitForTimeout(150);
+  await expect(checkbox).toBeChecked();
 });

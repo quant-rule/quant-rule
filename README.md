@@ -335,6 +335,8 @@ browser control for every command; the table below is the command index.
 | `auth verify` | Account | Complete a sign-in with the one-time code from the email. |
 | `auth logout` | Account | Revoke the current session and remove the local session file. |
 | `auth whoami` | Account | Read the signed-in user and their owned profiles. |
+| `auth session list` | Account | List the signed-in user's browser, CLI, and agent sessions. |
+| `auth session revoke` | Account | Revoke one browser, CLI, or agent session. |
 | `auth token create` | Account | Create a named agent token that does not require email. |
 | `auth token list` | Account | List named agent tokens without their secrets. |
 | `auth token revoke` | Account | Revoke one named agent token. |

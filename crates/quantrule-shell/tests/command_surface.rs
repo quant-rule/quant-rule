@@ -3,8 +3,9 @@
 //! RA-009 appends pack, signal, and lineage commands. The first fixture holds
 //! the exact `help <command>` text for the 49 commands that existed before the
 //! change, with the AUD-52 description corrections; the second pins the 33
-//! commands added since. Together they cover the 82-command surface, so a drift
-//! in a usage line, summary, output, or note fails here.
+//! commands added since. Together they preserve 82 historical help contracts;
+//! commands added after that fixture set are checked by the generated registry
+//! and the help tests.
 
 mod support;
 
@@ -51,7 +52,7 @@ fn the_33_new_help_contracts_are_byte_identical() {
 }
 
 #[test]
-fn the_two_help_fixtures_cover_the_82_command_surface() {
+fn the_two_help_fixtures_pin_82_historical_contracts() {
     let old = load_fixture("help-49");
     let new = load_fixture("help-new");
     assert_eq!(old.len() + new.len(), 82);

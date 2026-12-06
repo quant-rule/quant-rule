@@ -697,9 +697,9 @@ pub(crate) async fn erase_run(
     }))
 }
 
-/// Build the detail view with the actions its state allows.
-fn run_detail_view(detail: RunDetail) -> RunDetailView {
-    let allowed_actions = run_detail_actions(detail.status, !detail.artifacts.is_empty());
+/// Build the detail view with the actions its state and owner allow.
+fn run_detail_view(detail: RunDetail, is_owner: bool) -> RunDetailView {
+    let allowed_actions = run_detail_actions(detail.status, !detail.artifacts.is_empty(), is_owner);
     RunDetailView {
         run: detail,
         allowed_actions,
@@ -726,12 +726,13 @@ pub(crate) async fn get_run(
     match runs.get(profile.clone(), id.clone()).await {
         Ok(Some(record)) => {
             let mut detail = record.detail();
-            if detail.owner != profile.as_str() {
+            let is_owner = detail.owner == profile.as_str();
+            if !is_owner {
                 // A shared run is visible to every submitter, but the first
                 // submitter's profile id is not theirs to learn.
                 detail.owner = profile.as_str().to_owned();
             }
-            Ok(Json(run_detail_view(detail)))
+            Ok(Json(run_detail_view(detail, is_owner)))
         }
         Ok(None) => Err(failure(
             ErrorCode::RunNotFound,
@@ -765,7 +766,10 @@ pub(crate) async fn cancel_run(
                     tracing::warn!(run_id = %record.run_id, %error, "cancel message was not published");
                 }
             }
-            Ok((StatusCode::ACCEPTED, Json(run_detail_view(record.detail()))))
+            Ok((
+                StatusCode::ACCEPTED,
+                Json(run_detail_view(record.detail(), true)),
+            ))
         }
         Ok(CancelOutcome::Conflict(record)) => Err(failure(
             ErrorCode::RunConflict,

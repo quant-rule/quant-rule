@@ -130,6 +130,13 @@ pub(super) fn auth_verify(
         writeln!(writer, "signed in as {}", verified.user.email)?;
         writeln!(writer, "user: {}", verified.user.user_id)?;
         writeln!(writer, "profile: {}", verified.default_profile)?;
+        for profile in &verified.profiles {
+            writeln!(
+                writer,
+                "owned profile: {} ({})",
+                profile.profile_id, profile.name
+            )?;
+        }
         writeln!(writer, "profiles: {}", verified.profiles.len())
     })
 }
@@ -197,6 +204,62 @@ pub(super) fn auth_whoami(
             }
             Ok(())
         },
+    )
+}
+
+pub(super) fn auth_session_list(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+) -> Result<(), RunError> {
+    let response = client.get("/auth/sessions")?;
+    let list: SessionList = serde_json::from_slice::<SessionList>(&response.body)
+        .map_err(|error| RunError::decode("/auth/sessions", error))?;
+    output::emit(
+        globals.json,
+        serde_json::to_value(&list)
+            .map_err(|error| RunError::decode("the local JSON view", error))?,
+        stdout,
+        |writer| {
+            if list.sessions.is_empty() {
+                writeln!(writer, "no sessions")?;
+                return Ok(());
+            }
+            for session in &list.sessions {
+                writeln!(
+                    writer,
+                    "{}  {}  {}  created {}  expires {}  last used {}  {}",
+                    session.session_id,
+                    session.kind.as_str(),
+                    session.label.as_deref().unwrap_or("-"),
+                    session.created_at,
+                    session.expires_at,
+                    session.last_used_at.as_deref().unwrap_or("never"),
+                    if session.revoked_at.is_some() {
+                        "revoked"
+                    } else {
+                        "active"
+                    }
+                )?;
+            }
+            Ok(())
+        },
+    )
+}
+
+pub(super) fn auth_session_revoke(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    session_id: &str,
+) -> Result<(), RunError> {
+    let path = format!("/auth/sessions/{}", crate::client::encode(session_id));
+    client.delete_empty(&path)?;
+    output::emit(
+        globals.json,
+        json!({"revoked": session_id}),
+        stdout,
+        |writer| writeln!(writer, "revoked: {session_id}"),
     )
 }
 
@@ -319,7 +382,11 @@ pub(super) fn account_show(
                 writer,
                 "research_decided: {}",
                 account.preferences.research_decided
-            )
+            )?;
+            for profile in &account.profiles {
+                writeln!(writer, "profile: {} ({})", profile.profile_id, profile.name)?;
+            }
+            Ok(())
         },
     )
 }

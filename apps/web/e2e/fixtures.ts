@@ -58,6 +58,11 @@ export interface Fixture {
  */
 export async function installFixture(page: Page, fixture: Fixture = {}): Promise<void> {
   let signedIn = fixture.auth?.signedIn ?? false;
+  const preferences = {
+    run_succeeded: false,
+    run_failed: false,
+    research_decided: false,
+  };
   const mode = fixture.auth?.mode ?? (fixture.token !== undefined ? "token" : "open");
   const profiles = fixture.profiles ?? [
     { profile_id: "default", name: "Default", datasets: 0, runs: 0, simulations: 0 },
@@ -136,36 +141,70 @@ export async function installFixture(page: Page, fixture: Fixture = {}): Promise
         return;
       }
       if (path === "/account") {
+        if (route.request().method() === "PATCH") {
+          const body = JSON.parse(route.request().postData() ?? "{}") as Record<
+            string,
+            unknown
+          >;
+          for (const key of [
+            "run_succeeded",
+            "run_failed",
+            "research_decided",
+          ] as const) {
+            if (typeof body[key] === "boolean") {
+              preferences[key] = body[key];
+            }
+          }
+        }
         await route.fulfill({
           json: {
             user: sessionBody.user,
-            preferences: {
-              run_succeeded: false,
-              run_failed: false,
-              research_decided: false,
-            },
+            preferences,
             profiles,
           },
         });
         return;
       }
-      if (path === "/auth/sessions" || path === "/auth/tokens") {
+      if (path === "/auth/sessions" && route.request().method() === "GET") {
         await route.fulfill({
           json: {
-            sessions:
-              path === "/auth/tokens"
-                ? []
-                : [
-                    {
-                      session_id: "session-browser",
-                      kind: "browser",
-                      label: null,
-                      created_at: "2026-12-04T00:00:00Z",
-                      last_used_at: null,
-                      expires_at: "2027-01-03T00:00:00Z",
-                      revoked_at: null,
-                    },
-                  ],
+            sessions: [
+              {
+                session_id: "session-browser",
+                kind: "browser",
+                label: null,
+                created_at: "2026-12-04T00:00:00Z",
+                last_used_at: null,
+                expires_at: "2027-01-03T00:00:00Z",
+                revoked_at: null,
+              },
+            ],
+          },
+        });
+        return;
+      }
+      if (path === "/auth/tokens" && route.request().method() === "GET") {
+        await route.fulfill({ json: { sessions: [] } });
+        return;
+      }
+      if (path === "/auth/tokens" && route.request().method() === "POST") {
+        const body = JSON.parse(route.request().postData() ?? "{}") as {
+          name?: string;
+          expires_in_days?: number;
+        };
+        await route.fulfill({
+          status: 201,
+          json: {
+            token: "qra_fixture_agent_0123456789abcdef",
+            session: {
+              session_id: "session-created",
+              kind: "api",
+              label: body.name ?? "agent",
+              created_at: "2026-12-04T00:00:00Z",
+              last_used_at: null,
+              expires_at: `2027-01-${String(body.expires_in_days ?? 90).padStart(2, "0")}T00:00:00Z`,
+              revoked_at: null,
+            },
           },
         });
         return;

@@ -13,8 +13,8 @@ use super::artifact_commands::{
     run_lineage, signal_create, signal_fetch, signal_list, signal_show,
 };
 use super::auth_commands::{
-    account_notify, account_show, auth_login, auth_logout, auth_status, auth_token_create,
-    auth_token_list, auth_token_revoke, auth_verify, auth_whoami,
+    account_notify, account_show, auth_login, auth_logout, auth_session_list, auth_session_revoke,
+    auth_status, auth_token_create, auth_token_list, auth_token_revoke, auth_verify, auth_whoami,
 };
 use super::completion::run_completion;
 use super::help::run_help;
@@ -81,6 +81,10 @@ fn run(
         Command::AuthVerify { code } => auth_verify(session, &client, globals, stdout, &code),
         Command::AuthLogout => auth_logout(session, &client, globals, stdout),
         Command::AuthWhoami => auth_whoami(session, &client, globals, stdout),
+        Command::AuthSessionList => auth_session_list(&client, globals, stdout),
+        Command::AuthSessionRevoke { session_id } => {
+            auth_session_revoke(&client, globals, stdout, &session_id)
+        }
         Command::AuthTokenCreate {
             name,
             expires_in_days,

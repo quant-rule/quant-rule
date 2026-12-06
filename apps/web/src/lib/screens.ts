@@ -36,6 +36,8 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "auth.verify": { command: "auth.verify", section: "account", component: "LoginPanel.svelte", control: "Code verification form", testId: "auth-verify" },
   "auth.logout": { command: "auth.logout", section: "account", component: "AccountPanel.svelte", control: "Sign out", testId: "auth-logout" },
   "auth.whoami": { command: "auth.whoami", section: "account", component: "AccountPanel.svelte", control: "Signed-in account", testId: "auth-whoami" },
+  "auth.session.list": { command: "auth.session.list", section: "account", component: "AccountPanel.svelte", control: "Session table", testId: "auth-session-list" },
+  "auth.session.revoke": { command: "auth.session.revoke", section: "account", component: "AccountPanel.svelte", control: "Revoke session", testId: "auth-session-revoke" },
   "auth.token.create": { command: "auth.token.create", section: "account", component: "AccountPanel.svelte", control: "Create agent token form", testId: "auth-token-create" },
   "auth.token.list": { command: "auth.token.list", section: "account", component: "AccountPanel.svelte", control: "Agent token list", testId: "auth-token-list" },
   "auth.token.revoke": { command: "auth.token.revoke", section: "account", component: "AccountPanel.svelte", control: "Revoke agent token", testId: "auth-token-revoke" },

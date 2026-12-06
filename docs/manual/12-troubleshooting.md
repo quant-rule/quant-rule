@@ -14,6 +14,7 @@ stale data. The token code is `auth.unauthorized`; there is no `token.invalid`.
 | `auth.unauthorized` | Missing or wrong bearer token on a gated gateway | Shell prints the code; browser shows `token required` | Enter the token on Connection, or pass `--token` / `QUANTRULE_TOKEN` |
 | `profile.not_found` | Missing or unknown profile header | Shell refuses the call; browser clears profile rows | Create the profile or select an existing one |
 | `profile.invalid` | Profile name or id failed validation | The create form reports the code | Use lowercase letters, digits, and hyphens |
+| `account.invalid` | Account update body failed validation | The Account screen reports the code | Send only the three boolean notification preferences |
 | `dataset.not_found` | Unknown `data_version` in this profile | The affected read or run is refused | Re-read `dataset list`; do not construct an id |
 | `dataset.invalid` | Blank name, bad UTF-8, or a rejected candle | Upload is refused; tolerant mode reports skipped rows | Fix the file, or choose tolerant deliberately |
 | `config.invalid` | Schema or cross-config rule failed | The config shows `invalid`; submit is disabled | Read the parser message; fix the config |

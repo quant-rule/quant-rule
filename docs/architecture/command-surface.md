@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.9.3; 92 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.9.3; 94 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -157,6 +157,8 @@ enforces the distinction.
 | `auth verify` | Implemented | `code` | the signed-in user, owned profiles, and default profile |
 | `auth logout` | Implemented | — | signed out |
 | `auth whoami` | Implemented | — | email, user id, active profile, and one line per profile |
+| `auth session list` | Implemented | — | one line per session: session id, kind, label, created, expires, last used, status |
+| `auth session revoke` | Implemented | `session_id` | the revoked session id |
 | `auth token create` | Implemented | `name`; optional `--expires-days <integer>` | the one-time token, session id, label, and expiry |
 | `auth token list` | Implemented | — | one line per token: session id, label, expiry, last used, status |
 | `auth token revoke` | Implemented | `session_id` | the revoked session id |

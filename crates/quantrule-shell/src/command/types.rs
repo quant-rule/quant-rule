@@ -118,6 +118,13 @@ pub(crate) enum Command {
         /// Optional lifetime in days.
         expires_in_days: Option<u32>,
     },
+    /// List every session the signed-in user owns.
+    AuthSessionList,
+    /// Revoke one browser, CLI, or agent session.
+    AuthSessionRevoke {
+        /// The session id from `auth session list`.
+        session_id: String,
+    },
     /// List named agent tokens.
     AuthTokenList,
     /// Revoke one named agent token.

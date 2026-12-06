@@ -18,7 +18,7 @@
 import { load as loadConfigs, reset as resetConfigs } from "./configs.svelte";
 import { load as loadDatasets, reset as resetDatasets } from "./datasets.svelte";
 import { load as loadPacks, reset as resetPacks } from "./packs.svelte";
-import { select } from "./profiles.svelte";
+import { load as loadProfiles, reset as resetProfiles, select } from "./profiles.svelte";
 import { load as loadResearch, reset as resetResearch } from "./research.svelte";
 import { load as loadRuns, reset as resetRuns } from "./runs.svelte";
 import { load as loadSignals, reset as resetSignals } from "./signals.svelte";
@@ -44,6 +44,7 @@ export function clearProfileScope(): void {
   resetStages();
   resetPacks();
   resetSignals();
+  resetProfiles();
 }
 
 /** Read every profile-scoped resource for the active profile. */
@@ -57,6 +58,7 @@ export async function loadProfileScope(): Promise<void> {
     loadStages(),
     loadPacks(),
     loadSignals(),
+    loadProfiles(),
   ]);
 }
 
