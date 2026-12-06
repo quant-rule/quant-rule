@@ -82,6 +82,6 @@ pub(crate) async fn get_run_report(
 }
 
 /// Parse the published portfolio metrics artifact.
-pub(super) fn parse_metrics(bytes: &[u8]) -> Result<RunMetrics, String> {
+pub(crate) fn parse_metrics(bytes: &[u8]) -> Result<RunMetrics, String> {
     serde_json::from_slice(bytes).map_err(|error| error.to_string())
 }

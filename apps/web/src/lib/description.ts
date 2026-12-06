@@ -84,6 +84,8 @@ export interface DescriptionOptions {
   readonly labels?: Labels;
   readonly formatters?: Formatters;
   readonly testIds?: Readonly<Record<string, string>>;
+  /** Field paths a screen deliberately keeps out of the primary view. */
+  readonly hidden?: readonly string[];
 }
 
 function formatterFor(
@@ -119,6 +121,7 @@ export function descriptionNodes(
   const nodes: DescriptionNode[] = [];
   for (const field of view.fields) {
     const path = prefix === "" ? field.name : `${prefix}.${field.name}`;
+    if (options.hidden?.includes(path) || options.hidden?.includes(field.name)) continue;
     const raw = getPath(value, field.name);
 
     if (field.name.endsWith(UNAVAILABLE_SUFFIX)) {

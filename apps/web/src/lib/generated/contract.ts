@@ -4189,6 +4189,11 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "data_version", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "submitted_at", type: "string", nullable: false, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
       { name: "elapsed_ms", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "digest", type: "digest", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "total_return", type: "number", nullable: true, values: [], format: "percent", direction: null, item_view: null, view: null },
+      { name: "max_drawdown", type: "number", nullable: true, values: [], format: "percent", direction: null, item_view: null, view: null },
+      { name: "trades", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "profit_factor", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "PackFetchResult": {
@@ -5065,7 +5070,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:f2c80c8f5749f363e196f748ca6a4efd01407696ed7fd14cfe64400c714fe26a";
+export const CONTRACT_HASH = "sha256:80eca5adf54ef52fe0976d6b5ea74fd8f92e8f3ea2af14c2bae8db0d84ff342d";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

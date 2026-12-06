@@ -1,10 +1,24 @@
 <script lang="ts">
-  import { errorText } from "./api";
-  import { fetchOverview, type Overview, type OverviewRun } from "./overview";
+  /**
+   * The trader landing screen.
+   *
+   * It answers one question — what is worth opening now — with the published
+   * counts, the published result metrics, the decisions waiting for a human,
+   * the accepted baselines, and the freshest data. Every row opens the record
+   * it names, and the client aggregates nothing: the counts and metrics come
+   * from the server read model.
+   */
+  import { call, errorText } from "./api";
+  import DataTable from "./DataTable.svelte";
+  import { formatDecimal, formatPercent } from "./format";
+  import { VIEWS } from "./generated/contract";
+  import { fetchOverview, type Overview } from "./overview";
   import { profiles } from "./profiles.svelte";
   import { scopeRevision } from "./profileScope.svelte";
   import { navigate } from "./router.svelte";
   import { barTime, elapsed, shortId, submitted } from "./runs";
+  import StatTile from "./StatTile.svelte";
+  import type { RunEquity } from "./types";
 
   let data = $state<Overview | null>(null);
   let loading = $state(true);
@@ -12,7 +26,42 @@
   let loadedProfile = $state<string | null>(null);
   let seenRevision = $state(scopeRevision());
   let readGeneration = 0;
+  let spark = $state<number[]>([]);
   const active = $derived(profiles().active);
+
+  const nextAction = $derived.by(() => {
+    if (data === null) return null;
+    if (data.counts.pending_decisions > 0) {
+      return {
+        tone: "info" as const,
+        text: `${data.counts.pending_decisions} research ${data.counts.pending_decisions === 1 ? "decision waits" : "decisions wait"} for a human.`,
+        action: "Review decisions",
+        go: () => navigate("research"),
+      };
+    }
+    if (data.counts.active_runs > 0) {
+      return {
+        tone: "info" as const,
+        text: `${data.counts.active_runs} ${data.counts.active_runs === 1 ? "backtest is" : "backtests are"} running.`,
+        action: "Open backtests",
+        go: () => navigate("runs"),
+      };
+    }
+    if (data.counts.recent_results > 0) {
+      return {
+        tone: "ok" as const,
+        text: "No work is waiting. The latest published result is below.",
+        action: "Compare results",
+        go: () => navigate("runs"),
+      };
+    }
+    return {
+      tone: "neutral" as const,
+      text: "Nothing has run yet. Upload candles, then submit a configuration.",
+      action: "Upload a dataset",
+      go: () => navigate("datasets"),
+    };
+  });
 
   $effect(() => {
     const profile = active;
@@ -25,6 +74,7 @@
     seenRevision = revision;
     readGeneration += 1;
     data = null;
+    spark = [];
     error = null;
     loading = false;
     void load();
@@ -40,6 +90,7 @@
         return;
       }
       data = next;
+      void loadSpark(next, at);
     } catch (failure) {
       if (at !== readGeneration) {
         return;
@@ -53,9 +104,62 @@
     }
   }
 
-  function openRun(run: OverviewRun): void {
-    navigate("runs", run.run_id);
+  /** One published equity series for the newest result, drawn as a sparkline. */
+  async function loadSpark(next: Overview, at: number): Promise<void> {
+    const newest = next.recent_results[0];
+    if (newest === undefined) {
+      spark = [];
+      return;
+    }
+    try {
+      const equity = await call<RunEquity>(`/runs/${encodeURIComponent(newest.run_id)}/equity`);
+      if (at === readGeneration && equity.available) {
+        spark = equity.points.map((point) => point.equity);
+      }
+    } catch {
+      // A sparkline is decoration; a missing series must not fail the screen.
+      spark = [];
+    }
   }
+
+  function sparkPath(values: readonly number[]): string {
+    if (values.length < 2) return "";
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const span = max - min === 0 ? 1 : max - min;
+    return values
+      .map((value, index) => {
+        const x = (index / (values.length - 1)) * 100;
+        const y = 30 - ((value - min) / span) * 26;
+        return `${index === 0 ? "M" : "L"}${x.toFixed(2)},${y.toFixed(2)}`;
+      })
+      .join(" ");
+  }
+
+  const resultLabels = {
+    run_id: "Run",
+    status: "Status",
+    total_return: "Return",
+    max_drawdown: "Max drawdown",
+    trades: "Trades",
+    profit_factor: "Profit factor",
+    elapsed_ms: "Duration",
+    submitted_at: "Submitted",
+    config_id: "Config",
+    digest: "Digest",
+  };
+
+  const resultFormatters = {
+    run_id: (value: unknown) => shortId(String(value)),
+    digest: (value: unknown) =>
+      value === null || value === undefined ? "none" : shortId(String(value)),
+    total_return: (value: unknown) => formatPercent(value),
+    max_drawdown: (value: unknown) => formatPercent(value),
+    profit_factor: (value: unknown) =>
+      value === null || value === undefined ? "—" : formatDecimal(value, 2),
+    elapsed_ms: (value: unknown) => elapsed(value as number | null),
+    submitted_at: (value: unknown) => submitted(String(value)),
+  };
 </script>
 
 <section class="stack" data-testid="overview">
@@ -70,153 +174,136 @@
   </p>
 
   {#if error}
-    <p class="error" role="alert">{errorText(error)}</p>
+    <p class="notice error" role="alert">{errorText(error)}</p>
   {/if}
   {#if loading && data === null}
     <p class="muted">Loading the overview…</p>
   {/if}
 
   {#if data}
-    <div class="counts">
-      <button class="card metric" onclick={() => navigate("runs")}>
-        <span class="number">{data.counts.active_runs}</span>
-        <span class="muted small">active backtests</span>
-      </button>
-      <button class="card metric" onclick={() => navigate("runs")}>
-        <span class="number">{data.counts.recent_results}</span>
-        <span class="muted small">recent results</span>
-      </button>
-      <button class="card metric" onclick={() => navigate("research")}>
-        <span class="number">{data.counts.pending_decisions}</span>
-        <span class="muted small">pending decisions</span>
-      </button>
-      <button class="card metric" onclick={() => navigate("research")}>
-        <span class="number">{data.counts.baselines}</span>
-        <span class="muted small">accepted baselines</span>
-      </button>
-      <button class="card metric" onclick={() => navigate("datasets")}>
-        <span class="number">{data.counts.datasets}</span>
-        <span class="muted small">datasets</span>
-      </button>
+    <div class="grid five">
+      <StatTile label="active backtests" value={String(data.counts.active_runs)} onclick={() => navigate("runs")} />
+      <StatTile label="recent results" value={String(data.counts.recent_results)} tone="ok" onclick={() => navigate("runs")} />
+      <StatTile label="pending decisions" value={String(data.counts.pending_decisions)} tone={data.counts.pending_decisions > 0 ? "warn" : "neutral"} onclick={() => navigate("research")} />
+      <StatTile label="accepted baselines" value={String(data.counts.baselines)} onclick={() => navigate("research")} />
+      <StatTile label="datasets" value={String(data.counts.datasets)} onclick={() => navigate("datasets")} />
     </div>
+
+    {#if nextAction}
+      <div class="card next" class:ok={nextAction.tone === "ok"}>
+        <div class="row">
+          <span>{nextAction.text}</span>
+          <span class="spacer"></span>
+          <button class="primary" onclick={nextAction.go}>{nextAction.action}</button>
+        </div>
+      </div>
+    {/if}
+
+    <section class="card" data-testid="overview-results">
+      <div class="section-head">
+        <h3>Recent results</h3>
+        <span class="spacer"></span>
+        {#if spark.length > 1}
+          <svg class="spark" viewBox="0 0 100 32" role="img" aria-label="Published equity of the newest result">
+            <path d={sparkPath(spark)} fill="none" stroke="var(--chart-equity)" stroke-width="1.5" />
+          </svg>
+        {/if}
+      </div>
+      <DataTable
+        view={VIEWS.OverviewRun}
+        rows={data.recent_results}
+        labels={resultLabels}
+        formatters={resultFormatters}
+        rowKey={(row) => (row as { run_id: string }).run_id}
+        visibleColumns={["run_id", "status", "total_return", "max_drawdown", "trades", "profit_factor", "elapsed_ms", "submitted_at"]}
+        empty="No succeeded backtest yet."
+      >
+        {#snippet actions(row)}
+          <button class="link" aria-label="Open run" onclick={() => navigate("runs", (row as { run_id: string }).run_id)}>Open</button>
+        {/snippet}
+      </DataTable>
+    </section>
 
     <div class="grid">
       <section class="card" data-testid="overview-active">
         <h3>Active backtests</h3>
-        {#if data.active_runs.length === 0}
-          <p class="muted">No queued or running backtests.</p>
-        {:else}
-          <table>
-            <thead><tr><th>Run</th><th>Status</th><th>Config</th><th>Submitted</th></tr></thead>
-            <tbody>
-              {#each data.active_runs as run (run.run_id)}
-                <tr>
-                  <td><button class="link mono" onclick={() => openRun(run)}>{shortId(run.run_id)}</button></td>
-                  <td><span class="badge">{run.status}</span></td>
-                  <td class="mono">{run.config_id}</td>
-                  <td class="mono">{submitted(run.submitted_at)}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
-      </section>
-
-      <section class="card" data-testid="overview-results">
-        <h3>Recent results</h3>
-        {#if data.recent_results.length === 0}
-          <p class="muted">No succeeded backtest yet.</p>
-        {:else}
-          <table>
-            <thead><tr><th>Run</th><th>Status</th><th>Config</th><th>Duration</th></tr></thead>
-            <tbody>
-              {#each data.recent_results as run (run.run_id)}
-                <tr>
-                  <td><button class="link mono" onclick={() => openRun(run)}>{shortId(run.run_id)}</button></td>
-                  <td><span class="badge ok">{run.status}</span></td>
-                  <td class="mono">{run.config_id}</td>
-                  <td class="mono">{elapsed(run.elapsed_ms)}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
+        <DataTable
+          view={VIEWS.OverviewRun}
+          rows={data.active_runs}
+          labels={resultLabels}
+          formatters={resultFormatters}
+          rowKey={(row) => (row as { run_id: string }).run_id}
+          visibleColumns={["run_id", "status", "config_id", "submitted_at"]}
+          empty="No queued or running backtests."
+        >
+          {#snippet actions(row)}
+            <button class="link" aria-label="Open run" onclick={() => navigate("runs", (row as { run_id: string }).run_id)}>Open</button>
+          {/snippet}
+        </DataTable>
       </section>
 
       <section class="card" data-testid="overview-decisions">
         <h3>Pending decisions</h3>
-        {#if data.pending_decisions.length === 0}
-          <p class="muted">No research record waits for a decision.</p>
-        {:else}
-          <table>
-            <thead><tr><th>Improvement</th><th>Tier</th><th>Submitted</th></tr></thead>
-            <tbody>
-              {#each data.pending_decisions as row (row.improvement_id)}
-                <tr>
-                  <td><button class="link mono" onclick={() => navigate("research", row.improvement_id)}>{row.improvement_id}</button></td>
-                  <td>{row.tier}</td>
-                  <td class="mono">{row.submitted_at === null ? "—" : submitted(row.submitted_at)}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
+        <DataTable
+          view={VIEWS.OverviewResearch}
+          rows={data.pending_decisions}
+          rowKey={(row) => (row as { improvement_id: string }).improvement_id}
+          empty="No research record waits for a decision."
+        >
+          {#snippet actions(row)}
+            <button class="link" aria-label="Open improvement run" onclick={() => navigate("research", (row as { improvement_id: string }).improvement_id)}>Open</button>
+          {/snippet}
+        </DataTable>
       </section>
 
       <section class="card" data-testid="overview-baselines">
         <h3>Accepted baselines</h3>
-        {#if data.baselines.length === 0}
-          <p class="muted">No accepted baseline yet.</p>
-        {:else}
-          <table>
-            <thead><tr><th>Baseline</th><th>Tier</th><th>Accepted</th></tr></thead>
-            <tbody>
-              {#each data.baselines as baseline (baseline.baseline_id)}
-                <tr>
-                  <td><button class="link mono" onclick={() => navigate("research")}>{baseline.baseline_id}</button></td>
-                  <td>{baseline.tier}</td>
-                  <td class="mono">{baseline.accepted_on}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
+        <DataTable
+          view={VIEWS.BaselineRecord}
+          rows={data.baselines}
+          rowKey={(row) => (row as { baseline_id: string }).baseline_id}
+          empty="No accepted baseline yet."
+        >
+          {#snippet actions(row)}
+            <button class="link" aria-label="Open research" onclick={() => navigate("research", undefined, new URLSearchParams({ baseline: (row as { baseline_id: string }).baseline_id }))}>Open</button>
+          {/snippet}
+        </DataTable>
       </section>
 
       <section class="card wide" data-testid="overview-data">
         <h3>Data freshness</h3>
-        {#if data.latest_datasets.length === 0}
-          <p class="muted">No dataset yet.</p>
-        {:else}
-          <table>
-            <thead><tr><th>Dataset</th><th>Name</th><th>Candles</th><th>First bar</th><th>Last bar</th></tr></thead>
-            <tbody>
-              {#each data.latest_datasets as dataset (dataset.data_version)}
-                <tr>
-                  <td><button class="link mono" onclick={() => navigate("datasets", dataset.data_version)}>{shortId(dataset.data_version)}</button></td>
-                  <td>{dataset.name}</td>
-                  <td class="mono">{dataset.candles}</td>
-                  <td class="mono">{barTime(dataset.first_bar)}</td>
-                  <td class="mono">{barTime(dataset.last_bar)}</td>
-                </tr>
-              {/each}
-            </tbody>
-          </table>
-        {/if}
+        <DataTable
+          view={VIEWS.OverviewDataset}
+          rows={data.latest_datasets}
+          formatters={{
+            data_version: (value: unknown) => shortId(String(value)),
+            first_bar: (value: unknown) => barTime(Number(value)),
+            last_bar: (value: unknown) => barTime(Number(value)),
+          }}
+          rowKey={(row) => (row as { data_version: string }).data_version}
+          empty="No dataset yet."
+        >
+          {#snippet actions(row)}
+            <button class="link" aria-label="Open dataset" onclick={() => navigate("datasets", (row as { data_version: string }).data_version)}>Open</button>
+          {/snippet}
+        </DataTable>
       </section>
     </div>
   {/if}
 </section>
 
 <style>
-  h2, h3 { margin: 0; }
-  .error { color: var(--error-text); }
-  .counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
-  .metric { display: grid; gap: 0.25rem; text-align: left; padding: 0.9rem; }
-  .number { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; }
+  .grid.five {
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  }
+
+  .next { border-left: 3px solid var(--info); }
+  .next.ok { border-left-color: var(--ok); }
+
+  .spark {
+    width: 10rem;
+    height: 2rem;
+  }
+
   .wide { grid-column: 1 / -1; }
-  .link { background: transparent; border: 0; padding: 0; color: var(--accent); cursor: pointer; text-align: left; }
-  .badge.ok { color: var(--ok-text); border-color: var(--ok); }
-  .ghost { background: transparent; border-color: var(--line); }
 </style>

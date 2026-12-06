@@ -16,6 +16,7 @@
     labels,
     formatters,
     testIds,
+    hidden,
     density = "normal",
   }: {
     view: ViewSpec;
@@ -23,8 +24,9 @@
     labels?: Labels;
     formatters?: Formatters;
     testIds?: Readonly<Record<string, string>>;
+    hidden?: readonly string[];
     density?: "normal" | "compact";
   } = $props();
 </script>
 
-<DescriptionList {view} {value} {labels} {formatters} {testIds} {density} />
+<DescriptionList {view} {value} {labels} {formatters} {testIds} {hidden} {density} />

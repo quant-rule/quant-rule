@@ -18,6 +18,7 @@
     labels,
     formatters,
     testIds,
+    hidden,
     density = "normal",
   }: {
     view: ViewSpec;
@@ -25,10 +26,11 @@
     labels?: Labels;
     formatters?: Formatters;
     testIds?: Readonly<Record<string, string>>;
+    hidden?: readonly string[];
     density?: "normal" | "compact";
   } = $props();
 
-  const nodes = $derived(descriptionNodes(view, value, { labels, formatters, testIds }));
+  const nodes = $derived(descriptionNodes(view, value, { labels, formatters, testIds, hidden }));
 </script>
 
 {#snippet renderNodes(items: readonly DescriptionNode[], depth: number)}
