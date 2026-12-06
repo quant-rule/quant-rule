@@ -104,6 +104,10 @@ for (const [name, hash] of SECTIONS) {
       fullPage: true,
       mask: [clock],
       stylePath: "e2e/visual.css",
+      // A rasteriser may differ by a few hundred anti-aliased pixels between
+      // hosts; a layout change moves thousands. The tolerance is far below one
+      // wrapped line.
+      maxDiffPixelRatio: 0.002,
     });
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -112,6 +116,7 @@ for (const [name, hash] of SECTIONS) {
       fullPage: true,
       mask: [clock],
       stylePath: "e2e/visual.css",
+      maxDiffPixelRatio: 0.002,
     });
   });
 }
