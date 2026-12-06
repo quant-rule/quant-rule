@@ -45,9 +45,17 @@ no independent review is claimed.
 - The run, stage, dataset, inspect, and config screens are rebuilt. Four parallel
   subagents implemented the screens under a frozen shared layer; the orchestrator
   migrated the affected e2e assertions and finished one interrupted panel.
-- Observed: `bun run check` 0 errors; `bun test` 293 pass; Chromium e2e 135 passed and 1
-  skipped (accounts live); `cargo test` for `quantrule-api`, `quantrule-evidence-service`,
-  and `quantrule-shell` passed.
+- Observed: `bun run check` 0 errors; `bun test` 297 pass; Chromium e2e 153 passed and 1
+  skipped (accounts live); Firefox e2e 137 passed and 17 skipped (the layout baseline is
+  Chromium-only); `cargo test` for `quantrule-api`, `quantrule-evidence-service`, and
+  `quantrule-shell` passed; `tools/gate.sh` printed `gate passed: full`; `qr-governance
+  contract check` and `check --all` printed ok.
+- The Phase 2 and 3 screens were built by six parallel subagents under a frozen shared
+  layer; the orchestrator reviewed every result, migrated the affected e2e assertions, and
+  fixed the defects the migration exposed: a numeric criteria binding that threw on
+  submit, a chart that captured a key twice at two handler levels, a chart toolbar that
+  lost the keyboard scope after a click, and a research list that fetched a different
+  limit than it showed.
 
 ## Learning
 

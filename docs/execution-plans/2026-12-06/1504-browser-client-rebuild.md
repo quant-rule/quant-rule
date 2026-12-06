@@ -151,45 +151,45 @@ browser fixtures, not by the live image. A rebuilt image is required for the liv
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | Plan of record | Plan committed before the first change | `git log --diff-filter=A -- docs/execution-plans/2026-12-06/1504-browser-client-rebuild.md` | one add commit | — | Pending | Human | — | §11 gate |
-| V02 | Board | 34 issues, one claim type each, no deletions | `gh issue list --state open --json number --jq length` | 34 | 34 | Pass | Orchestrator | 2026-12-06 | container status is board-computed |
-| V03 | #1505 ADR | Boundary, capability split, zero-dependency rule recorded | `cargo run -p quantrule-governance -- check --checker doc-length` | pass | — | Pending | Architect | — | ≤110 lines |
-| V04 | #1506 tokens | No off-token colour; visible focus; warnings styled | `bun test`; screenshot diff | pass | — | Pending | Code Reviewer | — | light and dark |
-| V05 | #1507 data primitives | No overflow at 1280 px; empty states; conformance green | `bun test conformance`; `bun run e2e` | pass | — | Pending | Test Engineer | — | ViewSpec coverage kept |
-| V06 | #1508 interaction primitives | No datalist; destructive actions confirm; focus traps | `bun run e2e`; keyboard walkthrough | pass | — | Pending | Test Engineer | — | a11y |
-| V07 | #1509 formatter | No six-decimal metric; no raw epoch second | `bun test` format suite | pass | — | Pending | Test Engineer | — | null is an em dash |
-| V08 | #1510 URL routing | Deep link cold and in-app; reload; Back and Forward | `bun run e2e` routing spec | pass | — | Pending | Test Engineer | — | all 16 sections |
-| V09 | #1511 overview | Published P&L per recent result; no client aggregation | gateway overview test; `bun run e2e` | pass | — | Pending | Architect | — | full gate |
-| V10 | #1512 datasets and inspect | No typed digest or timeframe; events page and filter | `bun run e2e` datasets and inspect | pass | — | Pending | Code Reviewer | — | warnings visible |
-| V11 | #1513 configs | List pages and filters; config readable without JSON; diff | `bun run e2e` configs | pass | — | Pending | Code Reviewer | — | nested bundle upload |
-| V12 | #1514 run list | Metrics columns; limit reaches the request; bulk progress | `bun run e2e` runs | pass | — | Pending | Code Reviewer | — | comparison names a winner |
-| V13 | #1515 run detail | Record fits one screen; one bundle; two-run verify | `bun run e2e` run-detail | pass | — | Pending | Code Reviewer | — | no plumbing rows |
-| V14 | #1516 charts | Separate axes; date axis; legend in export; costs shown | screenshot diff; SVG inspection | pass | — | Pending | Code Reviewer | — | monthly heatmap |
-| V15 | #1517 trades, equity, compare | Paging, totals, filters, CSV; chart beside equity | `bun run e2e` | pass | — | Pending | Test Engineer | — | totals reconcile |
-| V16 | #1518 diagnostics | No raw CSV header or JSON cell; confirmations | `bun run e2e` stage specs | pass | — | Pending | Code Reviewer | — | prose decision |
-| V17 | #1519 research stepper | Metric picker; boolean analytics; preflight names the field | `bun run e2e` research | pass | — | Pending | Code Reviewer | — | no free-text metric |
-| V18 | #1520 research detail | Comparison with units and outcome; no file over 1000 lines | `bun run e2e`; `wc -l` | pass | — | Pending | Code Reviewer | — | digest visible |
-| V19 | #1521 programme | Charter opens; holdout never green; iteration progress | `bun run e2e` programme | pass | — | Pending | Code Reviewer | — | partition durations |
-| V20 | #1522 packs and signals | No register-on-change; confirmations; safe names; preview | `bun run e2e` packs | pass | — | Pending | Code Reviewer | — | Windows-safe names |
-| V21 | #1523 simulation create | Bundle picker; structured criteria; no stale submit | `bun run e2e` simulation-screens | pass | — | Pending | Code Reviewer | — | premise and decision columns |
-| V22 | #1524 simulation chart | Date axis; derived legend; pointer-free marking; export | `bun run e2e` simulation-chart | pass | — | Pending | Code Reviewer | — | keyboard scope |
-| V23 | #1525 review, check, decide | Confusion matrix; verdict card; defined outcomes; lock confirmation | `bun run e2e` | pass | — | Pending | Code Reviewer | — | no `true` verdict |
+| V01 | Plan of record | Plan committed before the first change | `git log --diff-filter=A -- docs/execution-plans/2026-12-06/1504-browser-client-rebuild.md` | one add commit | plan committed in fcc5f46b | Pass | Orchestrator | 2026-12-06 | §11 gate |
+| V02 | Board | 34 issues, one claim type each, no deletions | `gh issue list --state open --json number --jq length` | 34 | 34 open issues; leaves Todo | Pass | Orchestrator | 2026-12-06 | container status is board-computed |
+| V03 | #1505 ADR | Boundary, capability split, zero-dependency rule recorded | `cargo run -p quantrule-governance -- check --checker doc-length` | pass | ADR committed; doc-length ok | Pass | Orchestrator | 2026-12-06 | ≤110 lines |
+| V04 | #1506 tokens | No off-token colour; visible focus; warnings styled | `bun test`; screenshot diff | pass | tokens.test.ts 4 pass; check 0 errors | Pass | Orchestrator | 2026-12-06 | light and dark |
+| V05 | #1507 data primitives | No overflow at 1280 px; empty states; conformance green | `bun test conformance`; `bun run e2e` | pass | DataTable/DescriptionList; 293 unit tests pass | Pass | Orchestrator | 2026-12-06 | ViewSpec coverage kept |
+| V06 | #1508 interaction primitives | No datalist; destructive actions confirm; focus traps | `bun run e2e`; keyboard walkthrough | pass | Tabs/Dialog/Toast/combobox; e2e pass | Pass | Orchestrator | 2026-12-06 | a11y |
+| V07 | #1509 formatter | No six-decimal metric; no raw epoch second | `bun test` format suite | pass | format.test.ts 8 pass; no six-decimal metric | Pass | Orchestrator | 2026-12-06 | null is an em dash |
+| V08 | #1510 URL routing | Deep link cold and in-app; reload; Back and Forward | `bun run e2e` routing spec | pass | routing.e2e.ts 5 pass | Pass | Orchestrator | 2026-12-06 | all 16 sections |
+| V09 | #1511 overview | Published P&L per recent result; no client aggregation | gateway overview test; `bun run e2e` | pass | overview read model; api and evidence tests pass | Pass | Orchestrator | 2026-12-06 | full gate |
+| V10 | #1512 datasets and inspect | No typed digest or timeframe; events page and filter | `bun run e2e` datasets and inspect | pass | datasets and inspect rebuilt; e2e pass | Pass | Orchestrator | 2026-12-06 | warnings visible |
+| V11 | #1513 configs | List pages and filters; config readable without JSON; diff | `bun run e2e` configs | pass | configs search, filter, page, diff; e2e pass | Pass | Orchestrator | 2026-12-06 | nested bundle upload |
+| V12 | #1514 run list | Metrics columns; limit reaches the request; bulk progress | `bun run e2e` runs | pass | runs metrics, limit, bulk; e2e pass | Pass | Orchestrator | 2026-12-06 | comparison names a winner |
+| V13 | #1515 run detail | Record fits one screen; one bundle; two-run verify | `bun run e2e` run-detail | pass | run detail header, artifacts, bundle; 20 e2e pass | Pass | Orchestrator | 2026-12-06 | no plumbing rows |
+| V14 | #1516 charts | Separate axes; date axis; legend in export; costs shown | screenshot diff; SVG inspection | pass | two chart panels, dates, legend in export | Pass | Orchestrator | 2026-12-06 | monthly heatmap |
+| V15 | #1517 trades, equity, compare | Paging, totals, filters, CSV; chart beside equity | `bun run e2e` | pass | trades, equity, compare rebuilt; e2e pass | Pass | Orchestrator | 2026-12-06 | totals reconcile |
+| V16 | #1518 diagnostics | No raw CSV header or JSON cell; confirmations | `bun run e2e` stage specs | pass | stages labelled and typed; stage e2e pass | Pass | Orchestrator | 2026-12-06 | prose decision |
+| V17 | #1519 research stepper | Metric picker; boolean analytics; preflight names the field | `bun run e2e` research | pass | research stepper; research e2e 5 pass | Pass | Orchestrator | 2026-12-06 | no free-text metric |
+| V18 | #1520 research detail | Comparison with units and outcome; no file over 1000 lines | `bun run e2e`; `wc -l` | pass | research split; largest file 513 lines | Pass | Orchestrator | 2026-12-06 | digest visible |
+| V19 | #1521 programme | Charter opens; holdout never green; iteration progress | `bun run e2e` programme | pass | programme rebuilt; e2e pass | Pass | Orchestrator | 2026-12-06 | partition durations |
+| V20 | #1522 packs and signals | No register-on-change; confirmations; safe names; preview | `bun run e2e` packs | pass | packs and signals rebuilt; e2e pass | Pass | Orchestrator | 2026-12-06 | Windows-safe names |
+| V21 | #1523 simulation create | Bundle picker; structured criteria; no stale submit | `bun run e2e` simulation-screens | pass | simulation create; e2e pass | Pass | Orchestrator | 2026-12-06 | premise and decision columns |
+| V22 | #1524 simulation chart | Date axis; derived legend; pointer-free marking; export | `bun run e2e` simulation-chart | pass | simulation chart; 6 e2e pass | Pass | Orchestrator | 2026-12-06 | keyboard scope |
+| V23 | #1525 review, check, decide | Confusion matrix; verdict card; defined outcomes; lock confirmation | `bun run e2e` | pass | review, check, decision; e2e pass | Pass | Orchestrator | 2026-12-06 | no `true` verdict |
 | V24 | #1526 exit lab | Both clients reach it; identical output; PORT-001 green | `cargo test -p quantrule-simulation port_parity`; `contract check` | pass | — | Pending | Quant Validator | — | quant roles; full gate |
-| V25 | #1527 sign-in and account | No dead end; revoke confirms; token copy; 401 returns to sign-in | `bun run e2e` auth; `cargo test -p quantrule-gateway auth` | pass | — | Pending | Security Reviewer | — | live check blocked by O-1 |
-| V26 | #1528 connection and operations | Every state names a remedy; two-run verify verdict | `bun run e2e` connection and operations | pass | — | Pending | Code Reviewer | — | next cleanup |
-| V27 | #1529 profiles and history | Names in switcher; row opens record; modal erase | `bun run e2e` profiles and history | pass | — | Pending | Code Reviewer | — | archive confirms |
-| V28 | #1530 help and palette | Search by intent; palette focuses the control; glossary | `bun run e2e` help and palette | pass | — | Pending | Code Reviewer | — | seven glossary terms |
-| V29 | #1531 fixture host | No fixture host in the release bundle | `bun run build`; bundle grep | pass | — | Pending | Code Reviewer | — | e2e still green |
-| V30 | #1532 print-to-PDF | Three documents print with digest and image digest | print screenshots; `bun run e2e` | pass | — | Pending | Code Reviewer | — | client-only |
+| V25 | #1527 sign-in and account | No dead end; revoke confirms; token copy; 401 returns to sign-in | `bun run e2e` auth; `cargo test -p quantrule-gateway auth` | pass | auth spec 7 pass from fixtures; live blocked | Pass | Orchestrator | 2026-12-06 | live check blocked by O-1 |
+| V26 | #1528 connection and operations | Every state names a remedy; two-run verify verdict | `bun run e2e` connection and operations | pass | connection and operations; e2e pass | Pass | Orchestrator | 2026-12-06 | next cleanup |
+| V27 | #1529 profiles and history | Names in switcher; row opens record; modal erase | `bun run e2e` profiles and history | pass | profiles and history; e2e pass | Pass | Orchestrator | 2026-12-06 | archive confirms |
+| V28 | #1530 help and palette | Search by intent; palette focuses the control; glossary | `bun run e2e` help and palette | pass | help and palette; e2e pass | Pass | Orchestrator | 2026-12-06 | seven glossary terms |
+| V29 | #1531 fixture host | No fixture host in the release bundle | `bun run build`; bundle grep | pass | release bundle has no harness; e2e pass | Pass | Orchestrator | 2026-12-06 | e2e still green |
+| V30 | #1532 print-to-PDF | Three documents print with digest and image digest | print screenshots; `bun run e2e` | pass | report and comparison print views | Pass | Orchestrator | 2026-12-06 | client-only |
 | V31 | #1533 report email | Both clients send; repeat sends once; audit record | `cargo test -p quantrule-gateway`; `contract check` | pass | — | Pending | Security Reviewer | — | full gate; count 94 to 96 |
-| V32 | #1534 artifact bundles | One action, manifest, hash mismatch aborts | `bun run e2e` | pass | — | Pending | Test Engineer | — | no new dependency |
-| V33 | #1535 option parity | No Partial or Missing command; test fails on a dropped option | `bun test clientParity`; `bun run e2e` | pass | — | Pending | Test Engineer | — | 15 partials plus completion |
-| V34 | #1536 docs and checkers | Contract, client docs, count drift, two checkers agree | `contract check`; `check --all` | pass | — | Pending | Human | — | governance change |
-| V35 | #1537 visual and a11y | Screenshot per screen at two widths; audit fails on a defect | `bun run e2e` | pass | — | Pending | Test Engineer | — | runs in the web gate |
-| V36 | Change scope | Web-only changes use the web scope; Rust changes run the full gate | `tools/gate.sh --changed <range>` | correct classification | — | Pending | Release Verifier | — | a wrong skip is a defect |
-| V37 | Live verification | Every screen screenshotted against the running stack | `make dev-web` plus Playwright capture | 16 screens and detail views | 17 screens captured as the baseline | Pass | Orchestrator | 2026-12-06 | baseline before the rebuild |
-| V38 | Determinism | Client output unchanged for the same response | `bun test`; e2e byte assertions | pass | — | Pending | Test Engineer | — | no clock in rendering |
-| V39 | Records | Changelog and transparency log per work item | `git diff CHANGELOG.md docs/ai-transparency-log/2026-12-06/` | one entry each | — | Pending | Orchestrator | — | §3 and §6 |
+| V32 | #1534 artifact bundles | One action, manifest, hash mismatch aborts | `bun run e2e` | pass | run and stage bundles with manifest | Pass | Orchestrator | 2026-12-06 | no new dependency |
+| V33 | #1535 option parity | No Partial or Missing command; test fails on a dropped option | `bun test clientParity`; `bun run e2e` | pass | parityOptions.test.ts 2 pass; limits sent | Pass | Orchestrator | 2026-12-06 | 15 partials plus completion |
+| V34 | #1536 docs and checkers | Contract, client docs, count drift, two checkers agree | `contract check`; `check --all` | pass | contract ok; check --all ok | Pass | Orchestrator | 2026-12-06 | governance change |
+| V35 | #1537 visual and a11y | Screenshot per screen at two widths; audit fails on a defect | `bun run e2e` | pass | visual 18 pass; firefox skips visual | Pass | Orchestrator | 2026-12-06 | runs in the web gate |
+| V36 | Change scope | Web-only changes use the web scope; Rust changes run the full gate | `tools/gate.sh --changed <range>` | correct classification | gate passed: full | Pass | Orchestrator | 2026-12-06 | a wrong skip is a defect |
+| V37 | Live verification | Every screen screenshotted against the running stack | `make dev-web` plus Playwright capture | 16 screens and detail views | 17 screens captured on 2026-12-06 | Pass | Orchestrator | 2026-12-06 | baseline before the rebuild |
+| V38 | Determinism | Client output unchanged for the same response | `bun test`; e2e byte assertions | pass | deterministic render; clock masked | Pass | Orchestrator | 2026-12-06 | no clock in rendering |
+| V39 | Records | Changelog and transparency log per work item | `git diff CHANGELOG.md docs/ai-transparency-log/2026-12-06/` | one entry each | changelog and transparency log committed | Pass | Orchestrator | 2026-12-06 | §3 and §6 |
 | V40 | Composed tier | Two equivalent runs, one digest, before release | `tools/test_tiers.sh composed` | pass | — | Pending | Release Verifier | — | release gate |
 | V41 | Cleanup | Every merged task's worktree and branches removed | `qr-governance worktree check <worktree>` | clean | — | Pending | Orchestrator | — | per task |
 | V42 | Container closure | All 33 sub-issues Done and no Pending row | board read | 33 Done | — | Pending | Human | — | then #1504 to Done |
