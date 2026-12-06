@@ -88,6 +88,8 @@
     "auth verify",
     "auth logout",
     "auth whoami",
+    "auth session list",
+    "auth session revoke",
     "auth token create",
     "auth token list",
     "auth token revoke",

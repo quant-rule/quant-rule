@@ -15,12 +15,16 @@
   let sessions = $state<SessionSummary[]>([]);
   let tokens = $state<SessionSummary[]>([]);
   let tokenName = $state("");
+  let tokenExpiryDays = $state<number | undefined>(90);
   let createdToken = $state<CreatedToken | null>(null);
   let error = $state<string | null>(null);
   let loading = $state(false);
+  let saving = $state(false);
+  let revision = 0;
   const view = $derived(auth());
 
   async function load(): Promise<void> {
+    const at = ++revision;
     loading = true;
     error = null;
     try {
@@ -29,10 +33,16 @@
         call<SessionList>("/auth/sessions"),
         call<SessionList>("/auth/tokens"),
       ]);
+      if (at !== revision) {
+        return;
+      }
       account = nextAccount;
       sessions = nextSessions.sessions;
       tokens = nextTokens.sessions;
     } catch (failure) {
+      if (at !== revision) {
+        return;
+      }
       error = errorText(failure);
     } finally {
       loading = false;
@@ -45,48 +55,107 @@
     name: keyof AccountView["preferences"],
     enabled: boolean,
   ): Promise<void> {
-    if (account === null) {
+    if (account === null || saving) {
       return;
     }
-    const preferences = { ...account.preferences, [name]: enabled };
+    const at = ++revision;
+    const previous = account;
+    account = {
+      ...account,
+      preferences: { ...account.preferences, [name]: enabled },
+    };
+    saving = true;
+    error = null;
     try {
-      account = await call<AccountView>("/account", {
+      const next = await call<AccountView>("/account", {
         method: "PATCH",
         body: JSON.stringify({ [name]: enabled }),
       });
+      if (at !== revision) {
+        return;
+      }
+      account = next;
     } catch (failure) {
-      account = { ...account, preferences };
+      if (at !== revision) {
+        return;
+      }
+      account = previous;
       error = errorText(failure);
+    } finally {
+      saving = false;
     }
   }
 
   async function createToken(event: SubmitEvent): Promise<void> {
     event.preventDefault();
-    if (tokenName.trim() === "") {
+    if (tokenName.trim() === "" || saving) {
       return;
     }
+    const days =
+      tokenExpiryDays === undefined || Number.isNaN(tokenExpiryDays)
+        ? undefined
+        : tokenExpiryDays;
+    if (
+      days !== undefined &&
+      (!Number.isInteger(days) || days < 1 || days > 365)
+    ) {
+      error = "token.invalid: expiry must be between 1 and 365 days";
+      return;
+    }
+    const at = ++revision;
+    saving = true;
+    error = null;
     try {
-      createdToken = await call<CreatedToken>("/auth/tokens", {
+      const body: { name: string; expires_in_days?: number } = {
+        name: tokenName.trim(),
+      };
+      if (days !== undefined) {
+        body.expires_in_days = days;
+      }
+      const created = await call<CreatedToken>("/auth/tokens", {
         method: "POST",
-        body: JSON.stringify({ name: tokenName.trim() }),
+        body: JSON.stringify(body),
       });
+      if (at !== revision) {
+        return;
+      }
+      createdToken = created;
       tokenName = "";
       await load();
     } catch (failure) {
+      if (at !== revision) {
+        return;
+      }
       error = errorText(failure);
+    } finally {
+      saving = false;
     }
   }
 
   async function revoke(session: SessionSummary): Promise<void> {
+    if (saving) {
+      return;
+    }
+    const at = ++revision;
     const path =
       session.kind === "api"
         ? `/auth/tokens/${encodeURIComponent(session.session_id)}`
         : `/auth/sessions/${encodeURIComponent(session.session_id)}`;
+    saving = true;
+    error = null;
     try {
       await callVoid(path, { method: "DELETE" });
+      if (at !== revision) {
+        return;
+      }
       await load();
     } catch (failure) {
+      if (at !== revision) {
+        return;
+      }
       error = errorText(failure);
+    } finally {
+      saving = false;
     }
   }
 
@@ -107,8 +176,8 @@
     <span class="badge" data-testid="auth-whoami">
       {view.session?.user.email ?? account?.user.email ?? "signed out"}
     </span>
-    <button onclick={() => void load()} disabled={loading}>Refresh</button>
-    <button data-testid="auth-logout" onclick={() => void signOut()}>Sign out</button>
+    <button onclick={() => void load()} disabled={loading || saving}>Refresh</button>
+    <button data-testid="auth-logout" onclick={() => void signOut()} disabled={saving}>Sign out</button>
   </div>
 
   {#if error}
@@ -122,6 +191,22 @@
         <span class="muted small">user {account.user.user_id}</span>
         <span class="badge" data-testid="auth-status" data-field="mode" data-value={view.status?.mode ?? "unknown"}>
           {view.status?.mode ?? "unknown"}
+        </span>
+        <span
+          class="badge"
+          data-testid="auth-status-registration"
+          data-field="registration"
+          data-value={view.status?.registration ?? "unknown"}
+        >
+          registration: {view.status?.registration ?? "unknown"}
+        </span>
+        <span
+          class="badge"
+          data-testid="auth-status-mail"
+          data-field="mail"
+          data-value={view.status?.mail_configured === true ? "configured" : "disabled"}
+        >
+          mail: {view.status?.mail_configured === true ? "configured" : "disabled"}
         </span>
       </div>
       <p class="muted small">
@@ -146,6 +231,7 @@
             <input
               type="checkbox"
               checked={account.preferences[key as keyof AccountView["preferences"]]}
+              disabled={saving}
               onchange={(event) =>
                 void setPreference(
                   key as keyof AccountView["preferences"],
@@ -160,7 +246,7 @@
 
     <div class="card">
       <h3>Sessions</h3>
-      <table data-testid="auth-token-list">
+      <table data-testid="auth-session-list">
         <thead>
           <tr><th>Id</th><th>Kind</th><th>Label</th><th>Expires</th><th>Last used</th><th>Status</th><th></th></tr>
         </thead>
@@ -175,9 +261,9 @@
               <td>{session.revoked_at === null ? "active" : "revoked"}</td>
               <td>
                 <button
-                  data-testid="auth-token-revoke"
+                  data-testid="auth-session-revoke"
                   onclick={() => void revoke(session)}
-                  disabled={session.revoked_at !== null}
+                  disabled={session.revoked_at !== null || saving}
                 >
                   Revoke
                 </button>
@@ -193,7 +279,15 @@
       </p>
       <form class="row" data-testid="auth-token-create" onsubmit={(event) => void createToken(event)}>
         <input bind:value={tokenName} placeholder="agent name" aria-label="Agent token name" />
-        <button type="submit" disabled={tokenName.trim() === ""}>Create agent token</button>
+        <input
+          type="number"
+          min="1"
+          max="365"
+          bind:value={tokenExpiryDays}
+          placeholder="90"
+          aria-label="Expiry days"
+        />
+        <button type="submit" disabled={tokenName.trim() === "" || saving}>Create agent token</button>
       </form>
       {#if createdToken}
         <div class="notice warn">
@@ -204,13 +298,17 @@
       {/if}
       <details>
         <summary>Agent tokens</summary>
-        <ul>
+        <ul data-testid="auth-token-list">
           {#each tokens as token (token.session_id)}
             <li>
               <span class="mono">{token.session_id}</span>
               {token.label ?? "—"}
               <span class="muted small">last used {token.last_used_at ?? "never"}</span>
-              <button onclick={() => void revoke(token)} disabled={token.revoked_at !== null}>
+              <button
+                data-testid="auth-token-revoke"
+                onclick={() => void revoke(token)}
+                disabled={token.revoked_at !== null || saving}
+              >
                 Revoke token
               </button>
             </li>

@@ -53,7 +53,7 @@
   <div class="row">
     <h2>Profiles</h2>
     <span class="badge">{view.items.length} total</span>
-    <button onclick={() => void load()} disabled={view.loading}>Refresh</button>
+    <button data-testid="profiles-refresh" onclick={() => void load()} disabled={view.loading}>Refresh</button>
   </div>
 
   {#if view.error}

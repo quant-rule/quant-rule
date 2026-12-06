@@ -5983,7 +5983,8 @@
         "auth.rate_limited",
         "auth.mode_disabled",
         "mail.unavailable",
-        "service.unavailable"
+        "service.unavailable",
+        "internal"
       ],
       "browser": {
         "section": "account",
@@ -6036,8 +6037,10 @@
       "actions": [],
       "errors": [
         "auth.invalid",
+        "auth.email_invalid",
         "auth.mode_disabled",
-        "service.unavailable"
+        "service.unavailable",
+        "internal"
       ],
       "browser": {
         "section": "account",
@@ -6078,7 +6081,8 @@
       "errors": [
         "auth.required",
         "auth.mode_disabled",
-        "service.unavailable"
+        "service.unavailable",
+        "internal"
       ],
       "browser": {
         "section": "account",
@@ -6119,13 +6123,108 @@
       "errors": [
         "auth.required",
         "auth.mode_disabled",
-        "service.unavailable"
+        "service.unavailable",
+        "internal"
       ],
       "browser": {
         "section": "account",
         "control": "Signed-in account",
         "component": "AccountPanel.svelte",
         "test_id": "auth-whoami"
+      }
+    },
+    {
+      "id": "auth.session.list",
+      "name": "auth session list",
+      "usage": "auth session list",
+      "summary": "List the signed-in user's browser, CLI, and agent sessions.",
+      "output": "one line per session: session id, kind, label, created, expires, last used, status",
+      "notes": [
+        "The list includes the current session; another device or an agent token is revoked from here.",
+        "Only the signed-in user's sessions are listed."
+      ],
+      "family": "Account",
+      "options": [],
+      "positionals": [],
+      "ops": [
+        {
+          "id": "list",
+          "method": "GET",
+          "path": "/auth/sessions",
+          "query": [],
+          "body": [],
+          "local": [],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "SessionList",
+      "view": "SessionList",
+      "actions": [],
+      "errors": [
+        "auth.required",
+        "auth.mode_disabled",
+        "service.unavailable",
+        "internal"
+      ],
+      "browser": {
+        "section": "account",
+        "component": "AccountPanel.svelte",
+        "control": "Session table",
+        "test_id": "auth-session-list"
+      }
+    },
+    {
+      "id": "auth.session.revoke",
+      "name": "auth session revoke",
+      "usage": "auth session revoke <session-id>",
+      "summary": "Revoke one browser, CLI, or agent session.",
+      "output": "the revoked session id",
+      "notes": [
+        "A session owned by another user is refused.",
+        "Revoking the current session is allowed; the client clears its local state separately."
+      ],
+      "family": "Account",
+      "options": [],
+      "positionals": [
+        {
+          "name": "session_id",
+          "type": "text",
+          "required": true,
+          "values": []
+        }
+      ],
+      "ops": [
+        {
+          "id": "revoke",
+          "method": "DELETE",
+          "path": "/auth/sessions/{session_id}",
+          "query": [],
+          "body": [],
+          "local": [],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "Revoked",
+      "view": "Revoked",
+      "actions": [],
+      "errors": [
+        "auth.required",
+        "auth.mode_disabled",
+        "session.not_found",
+        "service.unavailable",
+        "internal"
+      ],
+      "browser": {
+        "section": "account",
+        "component": "AccountPanel.svelte",
+        "control": "Revoke session",
+        "test_id": "auth-session-revoke"
       }
     },
     {
@@ -6189,7 +6288,8 @@
         "auth.required",
         "auth.invalid",
         "auth.mode_disabled",
-        "service.unavailable"
+        "service.unavailable",
+        "internal"
       ],
       "browser": {
         "section": "account",
@@ -6205,7 +6305,7 @@
       "summary": "List named agent tokens without their secrets.",
       "output": "one line per token: session id, label, expiry, last used, status",
       "notes": [
-        "Only api-kind sessions are listed; browser and CLI sessions are on account show."
+        "Only api-kind sessions are listed; browser and CLI sessions are on auth session list."
       ],
       "family": "Account",
       "options": [],
@@ -6230,7 +6330,8 @@
       "errors": [
         "auth.required",
         "auth.mode_disabled",
-        "service.unavailable"
+        "service.unavailable",
+        "internal"
       ],
       "browser": {
         "section": "account",
@@ -6279,7 +6380,8 @@
         "auth.required",
         "auth.mode_disabled",
         "token.not_found",
-        "service.unavailable"
+        "service.unavailable",
+        "internal"
       ],
       "browser": {
         "section": "account",
@@ -6320,7 +6422,8 @@
       "errors": [
         "auth.required",
         "auth.mode_disabled",
-        "service.unavailable"
+        "service.unavailable",
+        "internal"
       ],
       "browser": {
         "section": "account",
@@ -6414,8 +6517,10 @@
       "actions": [],
       "errors": [
         "auth.required",
+        "account.invalid",
         "auth.mode_disabled",
-        "service.unavailable"
+        "service.unavailable",
+        "internal"
       ],
       "browser": {
         "section": "account",
@@ -13755,6 +13860,12 @@
       "status": 409,
       "message": "the profile id is already owned by another user",
       "hint": "choose a different profile id"
+    },
+    {
+      "code": "account.invalid",
+      "status": 400,
+      "message": "the account update is invalid",
+      "hint": "send only run_succeeded, run_failed, or research_decided as booleans"
     },
     {
       "code": "mail.unavailable",

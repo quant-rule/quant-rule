@@ -60,6 +60,8 @@ failure, or research decisions:
 ```bash
 account notify --run-succeeded on --run-failed on --research-decided on
 account show
+auth session list
+auth session revoke <session-id>
 ```
 
 The terminal run sends one email to each submitting profile's owner with the

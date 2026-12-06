@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:939d2ec32149bad15b770a46afb0dd02296b04ff87f94675a324d4556af43d37";
+pub const CONTRACT_HASH: &str = "sha256:f2c80c8f5749f363e196f748ca6a4efd01407696ed7fd14cfe64400c714fe26a";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -4992,7 +4992,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         response: "LoginResponse",
         view: "LoginResponse",
         actions: &[],
-        errors: &["auth.email_invalid", "auth.rate_limited", "auth.mode_disabled", "mail.unavailable", "service.unavailable"],
+        errors: &["auth.email_invalid", "auth.rate_limited", "auth.mode_disabled", "mail.unavailable", "service.unavailable", "internal"],
         browser: BrowserSpec {
             section: "account",
             component: "LoginPanel.svelte",
@@ -5037,7 +5037,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         response: "VerifyLoginResponse",
         view: "VerifyLoginResponse",
         actions: &[],
-        errors: &["auth.invalid", "auth.mode_disabled", "service.unavailable"],
+        errors: &["auth.invalid", "auth.email_invalid", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
             section: "account",
             component: "LoginPanel.svelte",
@@ -5072,7 +5072,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         response: "SignedOut",
         view: "SignedOut",
         actions: &[],
-        errors: &["auth.required", "auth.mode_disabled", "service.unavailable"],
+        errors: &["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
             section: "account",
             component: "AccountPanel.svelte",
@@ -5107,12 +5107,90 @@ pub const COMMANDS: &[CommandSpec] = &[
         response: "VerifyLoginResponse",
         view: "VerifyLoginResponse",
         actions: &[],
-        errors: &["auth.required", "auth.mode_disabled", "service.unavailable"],
+        errors: &["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
             section: "account",
             component: "AccountPanel.svelte",
             control: "Signed-in account",
             test_id: "auth-whoami",
+        },
+    },
+    CommandSpec {
+        id: "auth.session.list",
+        name: "auth session list",
+        usage: "auth session list",
+        summary: "List the signed-in user's browser, CLI, and agent sessions.",
+        output: "one line per session: session id, kind, label, created, expires, last used, status",
+        notes: &["The list includes the current session; another device or an agent token is revoked from here.", "Only the signed-in user's sessions are listed."],
+        family: "Account",
+        options: &[],
+        positionals: &[],
+        ops: &[
+            OpSpec {
+                id: "list",
+                method: "GET",
+                path: "/auth/sessions",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "SessionList",
+        view: "SessionList",
+        actions: &[],
+        errors: &["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "account",
+            component: "AccountPanel.svelte",
+            control: "Session table",
+            test_id: "auth-session-list",
+        },
+    },
+    CommandSpec {
+        id: "auth.session.revoke",
+        name: "auth session revoke",
+        usage: "auth session revoke <session-id>",
+        summary: "Revoke one browser, CLI, or agent session.",
+        output: "the revoked session id",
+        notes: &["A session owned by another user is refused.", "Revoking the current session is allowed; the client clears its local state separately."],
+        family: "Account",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "session_id",
+                value_type: "text",
+                required: true,
+                values: &[],
+                lookup: None,
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "revoke",
+                method: "DELETE",
+                path: "/auth/sessions/{session_id}",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "Revoked",
+        view: "Revoked",
+        actions: &[],
+        errors: &["auth.required", "auth.mode_disabled", "session.not_found", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "account",
+            component: "AccountPanel.svelte",
+            control: "Revoke session",
+            test_id: "auth-session-revoke",
         },
     },
     CommandSpec {
@@ -5165,7 +5243,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         response: "CreatedToken",
         view: "CreatedToken",
         actions: &[],
-        errors: &["auth.required", "auth.invalid", "auth.mode_disabled", "service.unavailable"],
+        errors: &["auth.required", "auth.invalid", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
             section: "account",
             component: "AccountPanel.svelte",
@@ -5179,7 +5257,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         usage: "auth token list",
         summary: "List named agent tokens without their secrets.",
         output: "one line per token: session id, label, expiry, last used, status",
-        notes: &["Only api-kind sessions are listed; browser and CLI sessions are on account show."],
+        notes: &["Only api-kind sessions are listed; browser and CLI sessions are on auth session list."],
         family: "Account",
         options: &[],
         positionals: &[],
@@ -5200,7 +5278,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         response: "SessionList",
         view: "SessionList",
         actions: &[],
-        errors: &["auth.required", "auth.mode_disabled", "service.unavailable"],
+        errors: &["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
             section: "account",
             component: "AccountPanel.svelte",
@@ -5243,7 +5321,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         response: "Revoked",
         view: "Revoked",
         actions: &[],
-        errors: &["auth.required", "auth.mode_disabled", "token.not_found", "service.unavailable"],
+        errors: &["auth.required", "auth.mode_disabled", "token.not_found", "service.unavailable", "internal"],
         browser: BrowserSpec {
             section: "account",
             component: "AccountPanel.svelte",
@@ -5278,7 +5356,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         response: "AccountView",
         view: "AccountView",
         actions: &[],
-        errors: &["auth.required", "auth.mode_disabled", "service.unavailable"],
+        errors: &["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
             section: "account",
             component: "AccountPanel.svelte",
@@ -5351,7 +5429,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         response: "AccountView",
         view: "AccountView",
         actions: &[],
-        errors: &["auth.required", "auth.mode_disabled", "service.unavailable"],
+        errors: &["auth.required", "account.invalid", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
             section: "account",
             component: "AccountPanel.svelte",
@@ -5459,6 +5537,8 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "auth verify" => &[],
         "auth logout" => &[],
         "auth whoami" => &[],
+        "auth session list" => &[],
+        "auth session revoke" => &[],
         "auth token create" => &["expires-days"],
         "auth token list" => &[],
         "auth token revoke" => &[],
@@ -5560,6 +5640,8 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "auth verify" => &[],
         "auth logout" => &[],
         "auth whoami" => &[],
+        "auth session list" => &[],
+        "auth session revoke" => &[],
         "auth token create" => &[],
         "auth token list" => &[],
         "auth token revoke" => &[],

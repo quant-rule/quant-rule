@@ -401,7 +401,7 @@ pub async fn update_account(
         .ok_or_else(|| failure(ErrorCode::AuthModeDisabled, "accounts are disabled"))?;
     let Json(request) = payload.map_err(|_| {
         failure(
-            ErrorCode::ProfileInvalid,
+            ErrorCode::AccountInvalid,
             "the body is not an account update",
         )
     })?;

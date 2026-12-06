@@ -40,12 +40,20 @@ interface Server {
   gate: Promise<void> | null;
   /** Per-path responses held open to force a late read. */
   holds?: Hold[];
+  /** Per-profile profile-list responses, for a stale-list test. */
+  profiles?: { default?: Profile[]; alpha?: Profile[] };
   /** Every archive POST the test observed, with the profile header it carried. */
   archives?: { id: string; profile: string }[];
 }
 
 const PROFILES: Profile[] = [
-  { profile_id: "default", name: "Default", datasets: 0, runs: 1, simulations: 1 },
+  {
+    profile_id: "default",
+    name: "Default",
+    datasets: 0,
+    runs: 1,
+    simulations: 1,
+  },
   { profile_id: "alpha", name: "Alpha", datasets: 0, runs: 1, simulations: 1 },
 ];
 
@@ -235,7 +243,12 @@ async function install(page: Page, server: Server): Promise<void> {
 
     if (path === "/version") {
       return route.fulfill({
-        json: { product: "1.0.0", api: "quantrule.api/v1", image_digest: IMAGE, contracts: [] },
+        json: {
+          product: "1.0.0",
+          api: "quantrule.api/v1",
+          image_digest: IMAGE,
+          contracts: [],
+        },
       });
     }
     if (path === "/health") {
@@ -251,7 +264,9 @@ async function install(page: Page, server: Server): Promise<void> {
       });
     }
     if (path === "/profiles") {
-      return route.fulfill({ json: PROFILES });
+      return route.fulfill({
+        json: server.profiles?.[profile as "default" | "alpha"] ?? PROFILES,
+      });
     }
     if (path === "/overview") {
       return route.fulfill({ json: overview(profile) });
@@ -271,7 +286,11 @@ async function install(page: Page, server: Server): Promise<void> {
     if (decoded.startsWith("/catalog/configs/")) {
       const configId = decoded.slice("/catalog/configs/".length);
       const owner =
-        configId === "cfg_alpha" ? "alpha" : configId === "cfg_default" ? "default" : null;
+        configId === "cfg_alpha"
+          ? "alpha"
+          : configId === "cfg_default"
+            ? "default"
+            : null;
       if (owner !== null) {
         return route.fulfill({ json: configDetail(owner) });
       }
@@ -297,7 +316,9 @@ async function install(page: Page, server: Server): Promise<void> {
     if (archive !== null && request.method() === "POST") {
       const runId = archive[1]!;
       server.archives?.push({ id: runId, profile });
-      return route.fulfill({ json: run(runId, profile === "alpha" ? "cfg_alpha" : "cfg_default") });
+      return route.fulfill({
+        json: run(runId, profile === "alpha" ? "cfg_alpha" : "cfg_default"),
+      });
     }
     if (path === `/runs/${DEFAULT_RUN}`) {
       return route.fulfill({ json: detail(DEFAULT_RUN, "cfg_default") });
@@ -338,7 +359,9 @@ async function install(page: Page, server: Server): Promise<void> {
   });
 }
 
-test("a profile switch clears runs and simulations before the new read", async ({ page }) => {
+test("a profile switch clears runs and simulations before the new read", async ({
+  page,
+}) => {
   let openGate!: () => void;
   const gate = new Promise<void>((resolve) => {
     openGate = resolve;
@@ -369,13 +392,17 @@ test("a profile switch clears the open config detail", async ({ page }) => {
   await page.goto("/");
 
   await page.getByRole("button", { name: /Configs/ }).click();
-  await expect(page.getByTestId("config-table")).toContainText("default/run.json");
+  await expect(page.getByTestId("config-table")).toContainText(
+    "default/run.json",
+  );
   await page.getByTestId("config-detail-open").first().click();
   await expect(page.getByTestId("config-detail")).toContainText("cfg_default");
 
   await page.getByLabel("Active profile").selectOption("alpha");
   await expect(page.getByTestId("config-detail")).toHaveCount(0);
-  await expect(page.getByTestId("config-table")).toContainText("alpha/run.json");
+  await expect(page.getByTestId("config-table")).toContainText(
+    "alpha/run.json",
+  );
 });
 
 test("a profile switch clears and reloads stage rows", async ({ page }) => {
@@ -392,23 +419,41 @@ test("a profile switch clears and reloads stage rows", async ({ page }) => {
   await expect(page.getByTestId("stage-table")).not.toContainText("111111");
 });
 
-test("a profile switch clears and reloads research rows and registries", async ({ page }) => {
+test("a profile switch clears and reloads research rows and registries", async ({
+  page,
+}) => {
   const server: Server = { online: true, gate: null };
   await install(page, server);
   await page.goto("/");
 
   await page.getByRole("button", { name: /^Research/ }).click();
-  await expect(page.getByTestId("research-table")).toContainText("MODEL-DEFAULT-01");
-  await expect(page.getByTestId("baseline-table")).toContainText("BASE-DEFAULT");
-  await expect(page.getByTestId("invalidation-list")).toContainText("INV-DEFAULT");
+  await expect(page.getByTestId("research-table")).toContainText(
+    "MODEL-DEFAULT-01",
+  );
+  await expect(page.getByTestId("baseline-table")).toContainText(
+    "BASE-DEFAULT",
+  );
+  await expect(page.getByTestId("invalidation-list")).toContainText(
+    "INV-DEFAULT",
+  );
 
   await page.getByLabel("Active profile").selectOption("alpha");
-  await expect(page.getByTestId("research-table")).toContainText("MODEL-ALPHA-01");
-  await expect(page.getByTestId("research-table")).not.toContainText("MODEL-DEFAULT-01");
+  await expect(page.getByTestId("research-table")).toContainText(
+    "MODEL-ALPHA-01",
+  );
+  await expect(page.getByTestId("research-table")).not.toContainText(
+    "MODEL-DEFAULT-01",
+  );
   await expect(page.getByTestId("baseline-table")).toContainText("BASE-ALPHA");
-  await expect(page.getByTestId("baseline-table")).not.toContainText("BASE-DEFAULT");
-  await expect(page.getByTestId("invalidation-list")).toContainText("INV-ALPHA");
-  await expect(page.getByTestId("invalidation-list")).not.toContainText("INV-DEFAULT");
+  await expect(page.getByTestId("baseline-table")).not.toContainText(
+    "BASE-DEFAULT",
+  );
+  await expect(page.getByTestId("invalidation-list")).toContainText(
+    "INV-ALPHA",
+  );
+  await expect(page.getByTestId("invalidation-list")).not.toContainText(
+    "INV-DEFAULT",
+  );
 });
 
 test("disconnection clears the open run detail", async ({ page }) => {
@@ -425,12 +470,18 @@ test("disconnection clears the open run detail", async ({ page }) => {
   await page.getByRole("button", { name: "Refresh" }).click();
 
   await page.getByRole("button", { name: /Backtests/ }).click();
-  await expect(page.getByText("Disconnected. The run list is not shown.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Run detail" })).toHaveCount(0);
+  await expect(
+    page.getByText("Disconnected. The run list is not shown."),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Run detail" })).toHaveCount(
+    0,
+  );
   await expect(page.getByRole("row", { name: /cccccccc/ })).toHaveCount(0);
 });
 
-test("a late overview response from the previous profile is dropped", async ({ page }) => {
+test("a late overview response from the previous profile is dropped", async ({
+  page,
+}) => {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -457,12 +508,18 @@ test("a late overview response from the previous profile is dropped", async ({ p
   await page.waitForTimeout(100);
 
   await expect(page.getByTestId("overview-active")).toContainText("cfg_alpha");
-  await expect(page.getByTestId("overview-active")).not.toContainText("cfg_default");
+  await expect(page.getByTestId("overview-active")).not.toContainText(
+    "cfg_default",
+  );
   await expect(page.getByTestId("overview-data")).toContainText("alpha.csv");
-  await expect(page.getByTestId("overview-data")).not.toContainText("default.csv");
+  await expect(page.getByTestId("overview-data")).not.toContainText(
+    "default.csv",
+  );
 });
 
-test("a late programme response from the previous profile is dropped", async ({ page }) => {
+test("a late programme response from the previous profile is dropped", async ({
+  page,
+}) => {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -490,10 +547,14 @@ test("a late programme response from the previous profile is dropped", async ({ 
   await page.waitForTimeout(100);
 
   await expect(page.getByTestId("programme")).toContainText("alpha programme");
-  await expect(page.getByTestId("programme")).not.toContainText("default programme");
+  await expect(page.getByTestId("programme")).not.toContainText(
+    "default programme",
+  );
 });
 
-test("a late inspection from the previous profile is dropped", async ({ page }) => {
+test("a late inspection from the previous profile is dropped", async ({
+  page,
+}) => {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -508,7 +569,10 @@ test("a late inspection from the previous profile is dropped", async ({ page }) 
   await page.getByRole("button", { name: /^Inspect/ }).click();
   await expect(page.getByLabel("Data version")).toHaveValue(DEFAULT_DATA);
 
-  await page.locator("form.controls").getByRole("button", { name: "Inspect" }).click();
+  await page
+    .locator("form.controls")
+    .getByRole("button", { name: "Inspect" })
+    .click();
   await expect(page.getByText("Inspecting…")).toBeVisible();
 
   await page.getByLabel("Active profile").selectOption("alpha");
@@ -526,11 +590,16 @@ test("a late inspection from the previous profile is dropped", async ({ page }) 
   await expect(page.getByTestId("inspect-candles")).toHaveCount(0);
   await expect(page.getByText("default.csv")).toHaveCount(0);
 
-  await page.locator("form.controls").getByRole("button", { name: "Inspect" }).click();
+  await page
+    .locator("form.controls")
+    .getByRole("button", { name: "Inspect" })
+    .click();
   await expect(page.getByTestId("inspect-candles")).toContainText("alpha.csv");
 });
 
-test("a late config inspection from the previous profile is dropped", async ({ page }) => {
+test("a late config inspection from the previous profile is dropped", async ({
+  page,
+}) => {
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -543,13 +612,19 @@ test("a late config inspection from the previous profile is dropped", async ({ p
   await install(page, server);
   await page.goto("/");
   await page.getByRole("button", { name: /Configs/ }).click();
-  await expect(page.getByTestId("config-table")).toContainText("default/run.json");
+  await expect(page.getByTestId("config-table")).toContainText(
+    "default/run.json",
+  );
 
   await page.getByTestId("config-inspect-open").first().click();
-  await expect(page.getByText("Loading the configuration sections…")).toBeVisible();
+  await expect(
+    page.getByText("Loading the configuration sections…"),
+  ).toBeVisible();
 
   await page.getByLabel("Active profile").selectOption("alpha");
-  await expect(page.getByTestId("config-table")).toContainText("alpha/run.json");
+  await expect(page.getByTestId("config-table")).toContainText(
+    "alpha/run.json",
+  );
   await expect(page.getByTestId("config-inspect")).toHaveCount(0);
 
   const stale = page.waitForResponse(
@@ -608,4 +683,40 @@ test("a bulk archive stops when the profile changes", async ({ page }) => {
   expect(server.archives?.[0]?.profile).toBe("default");
   await expect(page.getByTestId("run-bulk")).toContainText("0 selected");
   await expect(page.getByTestId("run-table")).not.toContainText("cccccccc");
+});
+
+test("a late profile list from the previous scope is dropped", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const server: Server = {
+    online: true,
+    gate: null,
+    profiles: { default: PROFILES, alpha: [PROFILES[1]!] },
+  };
+  await install(page, server);
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Profiles/ }).click();
+  await expect(page.getByTestId("profile-table")).toContainText("Default");
+
+  server.holds = [{ path: "/profiles", profile: "default", gate }];
+  const refresh = page.waitForRequest(
+    (request) =>
+      request.url().endsWith("/api/v1/profiles") &&
+      request.headers()["x-quantrule-profile"] === "default",
+  );
+  await page.getByTestId("profiles-refresh").click();
+  await refresh;
+
+  await page.getByLabel("Active profile").selectOption("alpha");
+  await expect(page.getByTestId("profile-table")).toContainText("Alpha");
+  await expect(page.getByTestId("profile-table")).not.toContainText("Default");
+
+  release();
+  await page.waitForTimeout(150);
+  await expect(page.getByTestId("profile-table")).toContainText("Alpha");
+  await expect(page.getByTestId("profile-table")).not.toContainText("Default");
 });

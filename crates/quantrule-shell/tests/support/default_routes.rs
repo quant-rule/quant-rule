@@ -75,6 +75,67 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
     if path == "/auth/logout" && request.method == "POST" {
         return Response::bytes(204, "text/plain", Vec::new());
     }
+    if path == "/account" && matches!(request.method.as_str(), "GET" | "PATCH") {
+        return Response::json(
+            200,
+            &json!({
+                "user": {
+                    "user_id": "user-alice",
+                    "email": "alice@quantrule.test",
+                    "email_verified_at": "2026-12-04T00:00:00Z"
+                },
+                "preferences": {
+                    "run_succeeded": true,
+                    "run_failed": false,
+                    "research_decided": true
+                },
+                "profiles": [{
+                    "profile_id": "default",
+                    "name": "Default",
+                    "datasets": 1,
+                    "runs": 1,
+                    "simulations": 1
+                }]
+            }),
+        );
+    }
+    if path == "/auth/sessions" && request.method == "GET" {
+        return Response::json(
+            200,
+            &json!({"sessions": [
+                {
+                    "session_id": "session-browser",
+                    "kind": "browser",
+                    "label": null,
+                    "created_at": "2026-12-04T00:00:00Z",
+                    "last_used_at": "2026-12-04T02:00:00Z",
+                    "expires_at": "2026-12-05T00:00:00Z",
+                    "revoked_at": null
+                },
+                {
+                    "session_id": "session-cli",
+                    "kind": "cli",
+                    "label": null,
+                    "created_at": "2026-12-04T00:00:00Z",
+                    "last_used_at": null,
+                    "expires_at": "2027-01-03T00:00:00Z",
+                    "revoked_at": null
+                },
+                {
+                    "session_id": "session-agent",
+                    "kind": "api",
+                    "label": "agent-seed",
+                    "created_at": "2026-12-04T00:00:00Z",
+                    "last_used_at": "2026-12-04T01:00:00Z",
+                    "expires_at": "2027-01-03T00:00:00Z",
+                    "revoked_at": null
+                }
+            ]}),
+        );
+    }
+    if path.starts_with("/auth/sessions/") && request.method == "DELETE" {
+        return Response::bytes(204, "text/plain", Vec::new());
+    }
     if path == "/auth/tokens" && request.method == "GET" {
         return Response::json(
             200,
@@ -88,6 +149,26 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                 "revoked_at": null
             }]}),
         );
+    }
+    if path == "/auth/tokens" && request.method == "POST" {
+        return Response::json(
+            201,
+            &json!({
+                "token": "qra_fixture_agent_0123456789abcdef",
+                "session": {
+                    "session_id": "session-parity-agent",
+                    "kind": "api",
+                    "label": "parity-agent",
+                    "created_at": "2026-12-04T00:00:00Z",
+                    "last_used_at": null,
+                    "expires_at": "2027-03-04T00:00:00Z",
+                    "revoked_at": null
+                }
+            }),
+        );
+    }
+    if path.starts_with("/auth/tokens/") && request.method == "DELETE" {
+        return Response::bytes(204, "text/plain", Vec::new());
     }
     if path == "/health" && request.method == "GET" {
         return Response::json(

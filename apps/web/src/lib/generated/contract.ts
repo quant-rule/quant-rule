@@ -89,6 +89,8 @@ export type CommandId =
   | "auth.verify"
   | "auth.logout"
   | "auth.whoami"
+  | "auth.session.list"
+  | "auth.session.revoke"
   | "auth.token.create"
   | "auth.token.list"
   | "auth.token.revoke"
@@ -3372,7 +3374,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     response: "LoginResponse",
     view: "LoginResponse",
     actions: [],
-    errors: ["auth.email_invalid", "auth.rate_limited", "auth.mode_disabled", "mail.unavailable", "service.unavailable"],
+    errors: ["auth.email_invalid", "auth.rate_limited", "auth.mode_disabled", "mail.unavailable", "service.unavailable", "internal"],
     browser: { section: "account", component: "LoginPanel.svelte", control: "Email sign-in form", test_id: "auth-login" },
   },
   {
@@ -3406,7 +3408,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     response: "VerifyLoginResponse",
     view: "VerifyLoginResponse",
     actions: [],
-    errors: ["auth.invalid", "auth.mode_disabled", "service.unavailable"],
+    errors: ["auth.invalid", "auth.email_invalid", "auth.mode_disabled", "service.unavailable", "internal"],
     browser: { section: "account", component: "LoginPanel.svelte", control: "Code verification form", test_id: "auth-verify" },
   },
   {
@@ -3436,7 +3438,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     response: "SignedOut",
     view: "SignedOut",
     actions: [],
-    errors: ["auth.required", "auth.mode_disabled", "service.unavailable"],
+    errors: ["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
     browser: { section: "account", component: "AccountPanel.svelte", control: "Sign out", test_id: "auth-logout" },
   },
   {
@@ -3466,8 +3468,70 @@ export const COMMANDS: readonly CommandSpec[] = [
     response: "VerifyLoginResponse",
     view: "VerifyLoginResponse",
     actions: [],
-    errors: ["auth.required", "auth.mode_disabled", "service.unavailable"],
+    errors: ["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
     browser: { section: "account", component: "AccountPanel.svelte", control: "Signed-in account", test_id: "auth-whoami" },
+  },
+  {
+    id: "auth.session.list",
+    name: "auth session list",
+    usage: "auth session list",
+    summary: "List the signed-in user's browser, CLI, and agent sessions.",
+    output: "one line per session: session id, kind, label, created, expires, last used, status",
+    notes: ["The list includes the current session; another device or an agent token is revoked from here.", "Only the signed-in user's sessions are listed."],
+    family: "Account",
+    options: [],
+    positionals: [],
+    ops: [
+            {
+        id: "list",
+        method: "GET",
+        path: "/auth/sessions",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "SessionList",
+    view: "SessionList",
+    actions: [],
+    errors: ["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
+    browser: { section: "account", component: "AccountPanel.svelte", control: "Session table", test_id: "auth-session-list" },
+  },
+  {
+    id: "auth.session.revoke",
+    name: "auth session revoke",
+    usage: "auth session revoke <session-id>",
+    summary: "Revoke one browser, CLI, or agent session.",
+    output: "the revoked session id",
+    notes: ["A session owned by another user is refused.", "Revoking the current session is allowed; the client clears its local state separately."],
+    family: "Account",
+    options: [],
+    positionals: [
+            { name: "session_id", type: "text", required: true, values: [], lookup: null },
+    ],
+    ops: [
+            {
+        id: "revoke",
+        method: "DELETE",
+        path: "/auth/sessions/{session_id}",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "Revoked",
+    view: "Revoked",
+    actions: [],
+    errors: ["auth.required", "auth.mode_disabled", "session.not_found", "service.unavailable", "internal"],
+    browser: { section: "account", component: "AccountPanel.svelte", control: "Revoke session", test_id: "auth-session-revoke" },
   },
   {
     id: "auth.token.create",
@@ -3503,7 +3567,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     response: "CreatedToken",
     view: "CreatedToken",
     actions: [],
-    errors: ["auth.required", "auth.invalid", "auth.mode_disabled", "service.unavailable"],
+    errors: ["auth.required", "auth.invalid", "auth.mode_disabled", "service.unavailable", "internal"],
     browser: { section: "account", component: "AccountPanel.svelte", control: "Create agent token form", test_id: "auth-token-create" },
   },
   {
@@ -3512,7 +3576,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     usage: "auth token list",
     summary: "List named agent tokens without their secrets.",
     output: "one line per token: session id, label, expiry, last used, status",
-    notes: ["Only api-kind sessions are listed; browser and CLI sessions are on account show."],
+    notes: ["Only api-kind sessions are listed; browser and CLI sessions are on auth session list."],
     family: "Account",
     options: [],
     positionals: [],
@@ -3533,7 +3597,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     response: "SessionList",
     view: "SessionList",
     actions: [],
-    errors: ["auth.required", "auth.mode_disabled", "service.unavailable"],
+    errors: ["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
     browser: { section: "account", component: "AccountPanel.svelte", control: "Agent token list", test_id: "auth-token-list" },
   },
   {
@@ -3565,7 +3629,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     response: "Revoked",
     view: "Revoked",
     actions: [],
-    errors: ["auth.required", "auth.mode_disabled", "token.not_found", "service.unavailable"],
+    errors: ["auth.required", "auth.mode_disabled", "token.not_found", "service.unavailable", "internal"],
     browser: { section: "account", component: "AccountPanel.svelte", control: "Revoke agent token", test_id: "auth-token-revoke" },
   },
   {
@@ -3595,7 +3659,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     response: "AccountView",
     view: "AccountView",
     actions: [],
-    errors: ["auth.required", "auth.mode_disabled", "service.unavailable"],
+    errors: ["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
     browser: { section: "account", component: "AccountPanel.svelte", control: "Account detail", test_id: "account-show" },
   },
   {
@@ -3633,7 +3697,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     response: "AccountView",
     view: "AccountView",
     actions: [],
-    errors: ["auth.required", "auth.mode_disabled", "service.unavailable"],
+    errors: ["auth.required", "account.invalid", "auth.mode_disabled", "service.unavailable", "internal"],
     browser: { section: "account", component: "AccountPanel.svelte", control: "Result email preferences", test_id: "account-notify" },
   },
 ];
@@ -4957,6 +5021,7 @@ export const ERRORS: Readonly<Record<string, ErrorSpec>> = {
   "auth.email_invalid": { code: "auth.email_invalid", status: 400, message: "the email address is not valid", hint: "enter one address with one @ and a dotted domain" },
   "auth.mode_disabled": { code: "auth.mode_disabled", status: 409, message: "this gateway is not in accounts mode", hint: "use the deployment's configured authentication mode" },
   "auth.conflict": { code: "auth.conflict", status: 409, message: "the profile id is already owned by another user", hint: "choose a different profile id" },
+  "account.invalid": { code: "account.invalid", status: 400, message: "the account update is invalid", hint: "send only run_succeeded, run_failed, or research_decided as booleans" },
   "mail.unavailable": { code: "mail.unavailable", status: 503, message: "the mail transport did not accept the message", hint: "check the SMTP configuration and mail health" },
   "session.not_found": { code: "session.not_found", status: 404, message: "the session is unknown to this user", hint: "refresh the account screen" },
   "token.not_found": { code: "token.not_found", status: 404, message: "the agent token is unknown to this user", hint: "refresh the token list" },
@@ -5000,7 +5065,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:939d2ec32149bad15b770a46afb0dd02296b04ff87f94675a324d4556af43d37";
+export const CONTRACT_HASH = "sha256:f2c80c8f5749f363e196f748ca6a4efd01407696ed7fd14cfe64400c714fe26a";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

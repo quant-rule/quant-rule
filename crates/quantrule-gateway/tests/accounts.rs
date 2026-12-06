@@ -964,3 +964,29 @@ async fn a_failing_mailer_does_not_reveal_whether_an_address_is_known() {
     assert_eq!(known.status(), StatusCode::ACCEPTED);
     assert_eq!(unknown.status(), StatusCode::ACCEPTED);
 }
+
+#[tokio::test]
+async fn a_malformed_account_update_returns_account_invalid() {
+    let fixture = fixture(None).await;
+    let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
+    let (status, body) = verify(&fixture.state, "alice@quantrule.test", &code).await;
+    assert_eq!(status, StatusCode::OK);
+    let token = body["session_token"].as_str().expect("cli token");
+
+    let response = router(fixture.state)
+        .oneshot(
+            Request::patch("/api/v1/account")
+                .header(header::AUTHORIZATION, format!("Bearer {token}"))
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(r#"{"unknown":true}"#))
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let body = axum::body::to_bytes(response.into_body(), 65_536)
+        .await
+        .expect("body");
+    let value: serde_json::Value = serde_json::from_slice(&body).expect("json");
+    assert_eq!(value["error"]["code"], "account.invalid");
+}

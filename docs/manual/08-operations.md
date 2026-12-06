@@ -314,6 +314,7 @@ digest are the reproducibility proof, not research evidence.
 | Bearer token reload failure | The token file is missing, empty, short or malformed | Fix the file; the last good token stays active and the reason is counted |
 | `profile.not_found` | The active profile does not exist | Create it, or select an existing one |
 | `profile.invalid` | The profile name failed validation | Use lowercase letters, digits, and hyphens |
+| `account.invalid` | The account update body failed validation | Send only the three boolean notification preferences |
 | `run.not_found` | The digest form names an unknown run | Re-read the run list |
 | `service.unavailable` | A service is unreachable, restarting, or draining | Read `health`; wait for `/ready`; a GET retries to its budget, a mutation is not retried |
 | `queue.unavailable` | The broker or the service queue is unavailable | Read `health`; run and stage submissions are retried from the outbox, so do not resubmit a run |

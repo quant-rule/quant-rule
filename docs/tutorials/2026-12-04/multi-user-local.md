@@ -60,6 +60,8 @@ quantrule auth status
 quantrule auth login alice@quantrule.test
 quantrule auth verify ABCD-EFGH
 quantrule auth whoami
+quantrule auth session list
+quantrule auth session revoke <session-id>
 quantrule auth token create demo-agent
 quantrule auth token list
 quantrule auth token revoke <session-id>
