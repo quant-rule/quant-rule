@@ -13,7 +13,7 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v1.8.0`. See
+> and records the version it was prepared as. The current tag is `v1.9.3`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
@@ -31,6 +31,7 @@ history is in Git and the pull requests.
 - The shell trusts every certificate in `QUANTRULE_CA_CERT`, and `auth logout` revokes the stored CLI session even when an environment token is set; an open-mode refusal clears the local session file.
 - A run erase records the legacy manifest and every lease-term manifest through the run's term, so the deferred sweep removes metadata a prior attempt left behind.
 - `auth session list` and `auth session revoke` are contracted and reachable from the shell and browser; the account contract declares `internal`, `auth.email_invalid`, and `account.invalid`, the browser exposes token expiry and the declared status fields, and stale account/profile reads cannot overwrite newer state. A non-owner shared run no longer publishes `cancel`.
+- The release gate enforces the security-review status addenda and requires the latest note to name each review; the security gate table names email accounts, the shell session storage and account examples are corrected, the current tag/command/manual/release-chain counts agree, and `QR_AUTH_PUBLIC_BIND`/`QR_SMTP_ALLOW_PLAINTEXT` are declared.
 
 ## [1.9.3] - 2026-12-05
 
@@ -81,13 +82,7 @@ history is in Git and the pull requests.
 - A research decision now writes its email intent in the decision transaction; the direct publish path is removed. Stale single-principal claims are removed from the architecture, manual, and tutorial docs.
 - A failed result email retries with a fresh claim identity; an agent token cannot mint another token; only the first submitter may cancel a shared run; accounts origin validation rejects lookalike hosts; plaintext SMTP off loopback requires an explicit development flag.
 
-### Deprecated
-
-- The shared bearer token (`token` mode) is retained for existing deployments and is not the recommended remote gate. New deployments use `accounts` mode.
-
 - The shell help and generated command reference name `QUANTRULE_TOKEN_FILE` and `QUANTRULE_CA_CERT`, state the token precedence, and call `/operations` the last cleanup. The operator docs correct the Windows quick start and the same-host client boundary.
-
-### Fixed
 
 - Stage delete and citation insert now serialize on the stage row, so a citation that commits first protects the stage and an insert that follows a delete sees the stage is gone. The Postgres interleaving test covers both orders.
 
@@ -132,6 +127,10 @@ history is in Git and the pull requests.
 - `release-audit` accepts a `Won't fix` only when the audit status cell carries a date and the human decision. A bare `Won't fix` no longer satisfies the release gate.
 
 - The v3 lab's RabbitMQ host config is copied to the Compose source path, HAProxy uses valid 3.2 check/default-server syntax, resolves stateful backends through Docker DNS, and Patroni receives etcd hosts without a duplicated scheme. Patroni data lives under `/var/lib/postgresql/data/pgdata`, and the migration job starts psql through the `postgres` host with a mode-600 pgpass file. The keepalived config is copied by the stateful manifest at mode 600, and `object-bootstrap` creates the application user before attaching its policy. The bootstrap accepts Docker 27's empty encrypted-overlay value, counts node labels through `docker node inspect`, and accepts the tag-only image row that Docker 27 prints. `tools/verify.sh` sends the bearer token on the raw config upload. The ingress retries a transient 5xx during a forced drain (`retry` middleware, `status: 500-599`). The evidence owner's default privileges now cover sequences and functions, so a fresh install's outbox sequence is usable by the application role. The disposable DinD lab has an explicit permission-relax mode; production file modes are unchanged.
+
+### Deprecated
+
+- The shared bearer token (`token` mode) is retained for existing deployments and is not the recommended remote gate. New deployments use `accounts` mode.
 
 ## [1.8.0] - 2026-12-02
 

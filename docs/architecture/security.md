@@ -16,10 +16,9 @@ The host and its container network are trusted. The public internet is not.
 | LAN / internet | **no** | only the gateway port, and only behind a gate |
 
 The default local stack is single-user and unauthenticated. A remote deployment
-uses email accounts: a verified user is the principal, a browser keeps an
-HttpOnly session cookie, and the CLI or an agent presents an opaque bearer token.
-The legacy shared bearer token remains an optional deployment gate in `token`
-mode; it is not a principal and provides no user isolation.
+uses email accounts (a verified principal, HttpOnly cookie, CLI/agent bearer
+token); the legacy shared token remains an optional `token`-mode gate with no
+user isolation.
 
 ## 2. Remote exposure is a network problem
 
@@ -27,8 +26,9 @@ A published gateway port without a gate is a misconfiguration. Exactly one of:
 
 | Gate | Application change | Use |
 |---|---|---|
-| Private network (WireGuard, Tailscale) | none | **Recommended.** The port never faces the internet. |
-| Bearer token + TLS | token check in the gateway; both clients send it | Public HTTPS with one shared secret |
+| Private network (WireGuard, Tailscale) | none | **Recommended** for a single-user stack. The port never faces the internet. |
+| Bearer token + TLS | token check in the gateway; both clients send it | Public HTTPS with one shared secret (`token` mode) |
+| Email accounts + TLS | verified user, HttpOnly session cookie, CLI/agent bearer token | **Preferred** for a remote multi-user deployment; see [accounts config](../config/2026-12-04/accounts.md) |
 
 `make token` prints a new 256-bit token. `make remote` reads
 `QR_BEARER_TOKEN` or generates one, writes `secrets/bearer_token` at mode 600,
@@ -52,22 +52,22 @@ curl -fsS -H "Authorization: Bearer $QUANTRULE_TOKEN" \
 | API route with the configured token | the route's normal status |
 | `/health`, `/version`, static client | `200` without the token |
 
-The browser enters the token on the Connection screen, keeps it in that
-origin's `localStorage`, and sends it on every API call. The shell reads
-`--token`, `QUANTRULE_TOKEN` or `QUANTRULE_TOKEN_FILE`, sends it on every gateway
-request, and stores it in no file. The browser turns a `401` into a
-token-required state; the shell prints the envelope's `auth.unauthorized` code.
-A rotated token is entered again; during a two-replica rotation either token can be accepted for a short overlap, a recorded residual risk rather than a second auth layer. Do not forward `:8080` to the public internet. Keep it on a private network, or
+In `token` mode, the browser keeps the token in that origin's `localStorage`;
+the shell reads `--token`, `QUANTRULE_TOKEN` or `QUANTRULE_TOKEN_FILE` and
+stores it in no file. In `accounts` mode, the browser uses an HttpOnly session
+cookie; the shell stores `session.json` and `pending-login.json` under
+`QUANTRULE_HOME` (mode 600 on Unix) and sends the stored session when no
+explicit token is set. A rotated token is entered again; a short two-replica
+overlap accepts either token as a residual risk. Do not forward `:8080` to the public internet. Keep it on a private network, or
 terminate TLS at a reverse proxy in front of the gateway; the gateway itself
-serves plain HTTP. A reverse proxy that injects the token grants every visitor
-the same principal, so it is a private-network tool, not an account system.
+serves plain HTTP. A reverse proxy that injects the token grants every visitor the same
+principal, so it is a private-network tool, not an account system.
 Rotate by replacing the staged token file and sending `SIGHUP` (or waiting
 `QR_TOKEN_RELOAD_SECONDS`); an invalid edit keeps the last good token and every
 client re-exports it. Never use `make up` after `make remote` on a reachable port.
 
-Secrets are files under `/run/secrets`; the contract is
-[file-backed secrets](../config/2026-11-23/secret-files.md). Accounts mode is
-documented in [accounts config](../config/2026-12-04/accounts.md).
+Secrets are files under `/run/secrets` ([contract](../config/2026-11-23/secret-files.md));
+accounts mode is documented in [accounts config](../config/2026-12-04/accounts.md).
 
 ### 2.1 Multi-host overlay
 
@@ -76,8 +76,8 @@ several hosts, but `data`, `model`, `evidence`, `simulation`, and `backtest` are
 reachable only over WireGuard, Tailscale, or a dedicated private VLAN. The
 single-host Compose stack adds `strategy` on the same container network, and the
 v3 Swarm profile (HA-012) places all seven; its [control plane](../config/2026-11-23/swarm-control.md) refuses secret drift. The services have
-no application authentication. The gateway remains the only public service and
-requires a bearer token when it is on a LAN or the public internet.
+no application authentication. The gateway is the only public service; a LAN or
+internet deployment requires one of the gates above, with accounts preferred.
 
 `QR_INTERNAL_ONLY=1` makes an internal HTTP service fail at startup if its bind
 is public, unspecified, or a hostname; the serve boundary rechecks it.

@@ -1,6 +1,7 @@
 # Accounts Closure Security Review
 
 - Date: 2026-12-04 (UTC)
+- Status: Verified 2026-12-05; residual risks remain human-owned
 - Scope: gateway auth, profile ownership, sessions/tokens, result email, research outbox, dev harness
 - Baseline: `fix/1455-accounts-closure` on `e3c4c78f` plus the closure diff
 - Reviewer: independent subagent session (`ses_dbcbce93cffemJD3TCw23Tbl6F`), read-only
@@ -56,3 +57,18 @@ The reviewer does not approve the release; the human owns that decision.
 - Still residual for human acceptance: open-registration abuse beyond the global
   minute cap, the `__Host-` cookie prefix, no second factor, no account deletion
   or email change, and trusted-network internal services.
+
+## 2026-12-05 status addendum
+
+| ID | Severity | Status | Evidence | Links |
+|---|---|---|---|---|
+| D1 | Major | Verified | `notify.rs` claim updates `email_id`; retry tests | #1453 |
+| D2 | Major | Verified | owner-only cancel; memory and Postgres tests | #1453 |
+| D3 | Minor | Verified | exact origin parse and lookalike tests | #1453 |
+| D4 | Minor | Verified | owner masked on a shared detail | #1453 |
+| D5 | Minor | Verified | contract regenerated; docs reconciled | #1453 |
+| D6 | Minor | Verified | `QR_CODE_PEPPER_FILE` required; cross-pepper refusal test | #1457 |
+
+This addendum is the machine-readable closure table; it does not rewrite the
+published review above. `Verified` means the recorded evidence is present; the
+human still owns release acceptance and the residual risks.

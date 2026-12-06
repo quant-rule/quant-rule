@@ -23,6 +23,7 @@ to the original.
 | Workflow | `docs/workflows/<name>.md` | — | Orchestrator | Current, Target, Historical, Deprecated, Proposed, Superseded |
 | Architecture decision | `docs/adr/<date>/<file>.md` | `ADR-<scope>-NN` | Architect + Human | Proposed, Accepted, Superseded |
 | Audit | `docs/audits/<date>/<scope>-audit.md` | `AUD-<date>-NN` | Audit Agent | Open, Triaged, Planned, In progress, Fixed, Verified, Won't fix, Duplicate, Stale |
+| Security review | `docs/audits/<date>/<scope>-security-review.md` | review-scoped `D`/`SEC` ID, plus a dated status addendum | Security and Privacy Reviewer | Open, Fixed, Verified, Won't fix |
 | Refactor | `docs/refactors/<date>/<scope>-refactor.md` | `REF-<date>-NN` | Structure Auditor | Open, Triaged, Planned, In progress, Refactored, Verified, Deferred, Won't refactor, Duplicate, Stale |
 | Improvement run | `research.improvement_runs` (v3); historical v2 `data/improvement/<date>/<run-id>/` | `MODEL-/STRATEGY-/PORTFOLIO-<date>-NN` | Loop Governor | created, submitted, decided; accepted, rejected, no-edge, invalidated, new-hypothesis |
 | Programme | `docs/governance/<date>/<PROGRAM-ID>.md` | `PROGRAM-<date>-NN` | Human + Coordinator | Proposed, Approved, Stopped, Closed; verdict `no_edge`, `development_only`, `candidate`, `accepted` |
@@ -42,7 +43,8 @@ to the original.
   `PORTFOLIO-YYYY-MM-DD-NN`; `NN` starts at `01`.
 - A programme ID is `PROGRAM-YYYY-MM-DD-NN`.
 - An audit finding is `AUD-YYYY-MM-DD-NN`; a refactor finding is
-  `REF-YYYY-MM-DD-NN`.
+  `REF-YYYY-MM-DD-NN`; a security-review finding keeps the review's `D`/`SEC`
+  ID and is scoped to its dated review file.
 - A policy change is `POL-YYYY-MM-DD-NN`; a data change is
   `DATA-YYYY-MM-DD-NN`; a deprecation is `DEP-YYYY-MM-DD-NN`.
 - A retired ID is never reused. A failed cell keeps its ID and its failure
@@ -52,7 +54,7 @@ to the original.
 
 - Only the owning role moves a record into its next status.
 - `Fixed` is not `Verified`; a merge is evidence that a change landed, not that
-  the finding is closed.
+  the finding is closed. The same rule applies to a security-review finding.
 - `Refactored` is not `Verified`; equivalence and the named metric must be
   independently checked.
 - `Accepted` is a human decision. An agent may recommend, never accept.

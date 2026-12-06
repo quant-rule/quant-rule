@@ -175,13 +175,14 @@ run or a baseline.
 
 Every command accepts `--profile <id>`, which sets `X-QuantRule-Profile`,
 `--token <token>`, which sets `Authorization: Bearer` and falls back to
-`QUANTRULE_TOKEN` or `QUANTRULE_TOKEN_FILE`, and `--json`, which prints the
-gateway JSON instead of the human rendering. `profile use` is the one exception:
-it refuses an explicit `--profile` because the flag is a one-off selection and
-the command writes the local default. With no profile flag, the shell uses the
-stored default and then `default`; with no token, it sends no `Authorization`
-header. `QUANTRULE_CA_CERT` names a private CA bundle for an HTTPS gateway;
-unset keeps the default roots.
+`QUANTRULE_TOKEN`, `QUANTRULE_TOKEN_FILE`, or the stored session in accounts
+mode, and `--json`, which prints the gateway JSON instead of the human
+rendering. `profile use` is the one exception: it refuses an explicit
+`--profile` because the flag is a one-off selection and the command writes the
+local default. With no profile flag, the shell uses the stored default and then
+`default`. With no explicit, environment, or stored session token, it sends no
+`Authorization` header. `QUANTRULE_CA_CERT` names a private CA bundle for an
+HTTPS gateway; unset keeps the default roots.
 
 ## 4. Output and identity rule
 
@@ -194,8 +195,11 @@ unset keeps the default roots.
 - A failed call prints the envelope's stable code and message, for example
   `error: run.not_found: run is unknown`. The shell never turns a refused profile
   into a silent default.
-- The shell stores only the local default profile, under `QUANTRULE_HOME`
-  (default `$HOME/.quantrule`). It stores no result, no token, and no data.
+- The shell stores the local default profile, `session.json` (the CLI session
+  token, email, user id, and default profile), and `pending-login.json` (the
+  email awaiting a code) under `QUANTRULE_HOME` (default `$HOME/.quantrule`).
+  The credential files are mode 600 on Unix; Windows uses the user-profile ACL.
+  It stores no result and no data.
 
 The gateway base comes from `QUANTRULE_API_URL`; the default is
 `http://127.0.0.1:8080/api/v1`.
