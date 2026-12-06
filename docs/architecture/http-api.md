@@ -135,7 +135,7 @@ manifest carries the registry version (`2026-11-10.2`). A legacy row omits
 | `route.not_found` | 404 | A proxy path guard refused an unknown route |
 | `internal` | 500 | Unclassified; the message is returned without a stack trace |
 | `simulation.not_found` | 404 | Unknown simulation run |
-| `simulation.mark_invalid` | 400 | Bar outside the window, or a schema violation |
+| `simulation.mark_invalid` | 400 | Bar outside the window, a schema violation, or an unusable exit-lab bracket |
 | `simulation.check_incomplete` | 409 | Fewer than 30 events, or an unmarked check window |
 | `simulation.check_absent` | 404 | The run has no stored check |
 | `simulation.locked` | 409 | Marking or a second decision after the decision is recorded |
@@ -160,6 +160,7 @@ no run lifecycle and no queue.
 | POST | `/simulation/runs/{id}/oracle` | — | oracle marks, deterministic |
 | GET | `/simulation/runs/{id}/check` | — | stored check table and verdict |
 | POST | `/simulation/runs/{id}/check` | — | check table and verdict |
+| POST | `/simulation/runs/{id}/exit-lab` | optional `horizon_bars`, `target_atr`, `stop_atr`, `partial_atr`, `cost_bps` | label and check exit tables over the human marks and the recorded check event |
 | POST | `/simulation/runs/{id}/decision` | `test`, `refine`, or `stop`, plus a note | `201` |
 
 A run summary carries `sim_id`, `premise`, `status`, `windows`, `marks`,

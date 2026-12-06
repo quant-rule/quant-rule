@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.9.3; 94 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.9.3; 95 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -152,6 +152,7 @@ enforces the distinction.
 | `simulation series` | Implemented | `sim_id`, `--chart <integer>` | the series object: candles, moving averages, panel, events, and levels |
 | `simulation unmark` | Implemented | `sim_id`, `mark_id` | the simulation id and the deleted mark id |
 | `simulation check show` | Implemented | `sim_id` | the stored check table and verdict |
+| `simulation exit-lab` | Implemented | `sim_id`; optional `--horizon-bars <integer>`, `--target-atr <number>`, `--stop-atr <number>`, `--partial-atr <number>`, `--cost-bps <number>` | the label and check exit tables, the windows, the horizon, the cost proxy, and the claim |
 | `auth status` | Implemented | — | mode, registration, and whether mail is configured |
 | `auth login` | Implemented | `email` | requested, then the email to check |
 | `auth verify` | Implemented | `code` | the signed-in user, owned profiles, and default profile |

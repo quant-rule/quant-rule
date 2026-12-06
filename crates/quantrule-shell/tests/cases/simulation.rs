@@ -228,3 +228,43 @@ fn simulation_check_and_decide_print_the_gateway_result() {
         json!({ "decision": "test", "note": "looks stable" })
     );
 }
+
+#[test]
+fn simulation_exit_lab_prints_the_comparison_and_sends_the_options() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&[
+        "simulation",
+        "exit-lab",
+        "sim-1",
+        "--horizon-bars",
+        "40",
+        "--cost-bps",
+        "2.5",
+    ]);
+    assert_success(&output);
+    assert_eq!(
+        stdout(&output),
+        "sim_id: sim-1\nhorizon_bars: 60\ncost_bps: 6.0\n\
+         label_window: 2024-01-01T00:00:00Z..2024-01-02T00:00:00Z\n\
+         check_window: 2024-01-03T00:00:00Z..2024-01-04T00:00:00Z\n\
+         label_entries: 2\ncheck_entries: 3\n\
+         label side=long rule=fixed_2r n=2 mean_return=0.0123 hit_rate=0.5 mean_captured=0.4\n\
+         check side=short rule=time n=3 mean_return=-0.004 hit_rate=0.3333 mean_captured=none\n\
+         claim: descriptive exit comparison; no edge claim\n"
+    );
+    let request = fixture.last_request();
+    assert_eq!(request.method, "POST");
+    assert_eq!(request.path, "/simulation/runs/sim-1/exit-lab");
+    let body: serde_json::Value = serde_json::from_slice(&request.body).expect("a JSON body");
+    assert_eq!(body["horizon_bars"], serde_json::json!(40));
+    assert_eq!(body["cost_bps"], serde_json::json!(2.5));
+    assert!(body.get("target_atr").is_none());
+}
+
+#[test]
+fn simulation_exit_lab_rejects_a_non_numeric_option_before_the_gateway() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["simulation", "exit-lab", "sim-1", "--cost-bps", "cheap"]);
+    assert!(!output.status.success());
+    assert_eq!(fixture.requests().len(), 0);
+}

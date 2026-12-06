@@ -515,7 +515,7 @@ fn the_core_workflow_and_account_commands_are_exercised() {
             "the account command did not reach {path}; saw {paths:?}"
         );
     }
-    assert_eq!(shell_commands(&fixture).len(), 94);
+    assert_eq!(shell_commands(&fixture).len(), 95);
 }
 
 #[test]

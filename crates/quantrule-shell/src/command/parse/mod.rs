@@ -575,6 +575,18 @@ fn parse_help(args: &[String]) -> Result<HelpTopic, ParseError> {
     }
 }
 
+pub(super) fn parse_number(value: &str, name: &str, usage: &str) -> Result<f64, ParseError> {
+    let number = value
+        .parse::<f64>()
+        .map_err(|_| ParseError::Usage(format!("{name} expects a number\n{usage}")))?;
+    if !number.is_finite() {
+        return Err(ParseError::Usage(format!(
+            "{name} expects a finite number\n{usage}"
+        )));
+    }
+    Ok(number)
+}
+
 pub(super) fn parse_u64(value: &str, name: &str, usage: &str) -> Result<u64, ParseError> {
     value
         .parse::<u64>()

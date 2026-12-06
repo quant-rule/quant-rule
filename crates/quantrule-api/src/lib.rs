@@ -102,9 +102,10 @@ pub use run::{
 pub use sha256::{sha256, sha256_hex};
 pub use signal::{SIGNAL_REQUEST_SCHEMA, SIGNAL_RESPONSE_SCHEMA, SignalRequest, SignalResponse};
 pub use simulation::{
-    CreateSimulationRequest, Mark, MarkAction, MarkOrigin, MarkQuality, Side, SimulationCounts,
-    SimulationDecisionKind, SimulationDecisionView, SimulationDetailView, SimulationEraseResponse,
-    SimulationId, SimulationStatus, SimulationSummary, SimulationSummaryView,
+    CreateSimulationRequest, ExitLab, ExitLabRow, ExitLabWindow, Mark, MarkAction, MarkOrigin,
+    MarkQuality, Side, SimulationCounts, SimulationDecisionKind, SimulationDecisionView,
+    SimulationDetailView, SimulationEraseResponse, SimulationId, SimulationStatus,
+    SimulationSummary, SimulationSummaryView,
 };
 pub use stage::{
     StageArtifact, StageArtifactError, StageInput, StageKind, StageProvenance, StageRunDetail,

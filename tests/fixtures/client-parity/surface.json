@@ -1444,6 +1444,28 @@
     },
     {
       "browser": {
+        "component": "SimulationExitLab.svelte",
+        "control": "Exit lab result",
+        "section": "simulation",
+        "test_id": "simulation-exit-lab"
+      },
+      "exceptions": [],
+      "name": "simulation exit-lab",
+      "options": [
+        "horizon-bars",
+        "target-atr",
+        "stop-atr",
+        "partial-atr",
+        "cost-bps"
+      ],
+      "output": "the label and check exit tables, the windows, the horizon, the cost proxy, and the claim",
+      "routes": [
+        "POST /simulation/runs/{sim_id}/exit-lab"
+      ],
+      "usage": "simulation exit-lab <sim_id> [--horizon-bars <n>] [--target-atr <x>] [--stop-atr <x>] [--partial-atr <x>] [--cost-bps <x>]"
+    },
+    {
+      "browser": {
         "component": "AccountPanel.svelte",
         "control": "Account mode and registration",
         "section": "account",

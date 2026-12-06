@@ -242,6 +242,70 @@ pub struct SimulationDetailView {
     pub allowed_actions: Vec<ActionId>,
 }
 
+/// One aggregate row of an exit-rule comparison.
+///
+/// The set, side, and rule are published words; the numbers are the lab's
+/// descriptive statistics over the fixed entries. A row is a comparison, never
+/// a claim of edge.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ExitLabRow {
+    /// The set: `label` or `check`.
+    pub set: String,
+    /// The side.
+    pub side: String,
+    /// The exit rule.
+    pub rule: String,
+    /// Entries in the group.
+    pub n: u64,
+    /// Mean net return after the cost proxy.
+    pub mean_return: f64,
+    /// Share of positive returns.
+    pub hit_rate: f64,
+    /// Mean captured share, absent when no entry had a favourable move.
+    pub mean_captured: Option<f64>,
+}
+
+/// One recorded window of the exit lab, as text.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ExitLabWindow {
+    /// The window start.
+    #[serde(rename = "from")]
+    pub from: String,
+    /// The window end.
+    #[serde(rename = "to")]
+    pub to: String,
+}
+
+/// The exit-rule comparison over a simulation run's marks.
+///
+/// The label set is the human's entry marks; the check set is the run's
+/// recorded check event.
+/// The record is a research-plane read: it has no canonical digest and never
+/// feeds the signal path.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ExitLab {
+    /// The simulation run.
+    pub sim_id: SimulationId,
+    /// Bars held at most.
+    pub horizon_bars: u64,
+    /// The round-trip cost proxy, in basis points.
+    pub cost_bps: f64,
+    /// The label window.
+    pub label_window: ExitLabWindow,
+    /// The check window.
+    pub check_window: ExitLabWindow,
+    /// Entries compared in the label set.
+    pub label_entries: u64,
+    /// Entries compared in the check set.
+    pub check_entries: u64,
+    /// The label comparison.
+    pub label_table: Vec<ExitLabRow>,
+    /// The check comparison.
+    pub check_table: Vec<ExitLabRow>,
+    /// The boundary statement.
+    pub claim: String,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -365,5 +429,47 @@ mod tests {
     fn a_summary_without_a_bundle_is_refused() {
         let text = "{\"sim_id\":\"sim\",\"premise\":\"p\",\"status\":\"draft\",\"windows\":0,\"marks\":0,\"marked_windows\":0}";
         assert!(serde_json::from_str::<SimulationSummary>(text).is_err());
+    }
+
+    #[test]
+    fn an_exit_lab_round_trips_with_a_null_captured_share() {
+        let lab = ExitLab {
+            sim_id: SimulationId("sim_1".to_owned()),
+            horizon_bars: 60,
+            cost_bps: 6.0,
+            label_window: ExitLabWindow {
+                from: "2024-01-01T00:00:00Z".to_owned(),
+                to: "2024-01-02T00:00:00Z".to_owned(),
+            },
+            check_window: ExitLabWindow {
+                from: "2024-01-03T00:00:00Z".to_owned(),
+                to: "2024-01-04T00:00:00Z".to_owned(),
+            },
+            label_entries: 2,
+            check_entries: 3,
+            label_table: vec![ExitLabRow {
+                set: "label".to_owned(),
+                side: "long".to_owned(),
+                rule: "fixed_2r".to_owned(),
+                n: 2,
+                mean_return: 0.0123,
+                hit_rate: 0.5,
+                mean_captured: Some(0.4),
+            }],
+            check_table: vec![ExitLabRow {
+                set: "check".to_owned(),
+                side: "short".to_owned(),
+                rule: "time".to_owned(),
+                n: 3,
+                mean_return: -0.004,
+                hit_rate: 1.0 / 3.0,
+                mean_captured: None,
+            }],
+            claim: "descriptive exit comparison; no edge claim".to_owned(),
+        };
+        let text = serde_json::to_string(&lab).expect("encode");
+        assert!(text.contains("\"mean_captured\":null"));
+        let back: ExitLab = serde_json::from_str(&text).expect("decode");
+        assert_eq!(back, lab);
     }
 }

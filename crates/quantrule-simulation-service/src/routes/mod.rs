@@ -1,6 +1,6 @@
 //! The simulation service's HTTP surface.
 //!
-//! The ten research routes live here. The service trusts the profile the
+//! The research routes live here. The service trusts the profile the
 //! gateway injects and owns no profile store. It has no queue, no run store, no
 //! model client, and no strategy input; `/internal/v1/*` is not served.
 //!
@@ -8,6 +8,7 @@
 //! the root and under `/api/v1`.
 
 pub mod check;
+pub mod exit_lab;
 pub mod marks;
 pub mod runs;
 
@@ -60,6 +61,10 @@ fn routes() -> Router<Arc<SimulationState>> {
         .route(
             "/simulation/runs/{id}/check",
             get(check::show_check).post(check::run_check),
+        )
+        .route(
+            "/simulation/runs/{id}/exit-lab",
+            post(exit_lab::run_exit_lab),
         )
         .route(
             "/simulation/runs/{id}/decision",

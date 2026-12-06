@@ -331,6 +331,7 @@ browser control for every command; the table below is the command index.
 | `simulation series` | Research | Read one chart window's published series. |
 | `simulation unmark` | Research | Delete one human mark from a simulation run. |
 | `simulation check show` | Research | Read the stored event-study check for a simulation run. |
+| `simulation exit-lab` | Research | Compare five fixed exit rules over the human marks and the recorded check event. |
 | `auth status` | Account | Read the gateway's account mode, registration policy, and mail readiness. |
 | `auth login` | Account | Request a one-time sign-in link and code by email. |
 | `auth verify` | Account | Complete a sign-in with the one-time code from the email. |

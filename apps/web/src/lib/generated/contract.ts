@@ -84,6 +84,7 @@ export type CommandId =
   | "simulation.series"
   | "simulation.unmark"
   | "simulation.check.show"
+  | "simulation.exit-lab"
   | "auth.status"
   | "auth.login"
   | "auth.verify"
@@ -3314,6 +3315,50 @@ export const COMMANDS: readonly CommandSpec[] = [
     browser: { section: "simulation", component: "SimulationCheckPanel.svelte", control: "Stored check display", test_id: "sim-check-stored" },
   },
   {
+    id: "simulation.exit-lab",
+    name: "simulation exit-lab",
+    usage: "simulation exit-lab <sim_id> [--horizon-bars <n>] [--target-atr <x>] [--stop-atr <x>] [--partial-atr <x>] [--cost-bps <x>]",
+    summary: "Compare five fixed exit rules over the human marks and the recorded check event.",
+    output: "the label and check exit tables, the windows, the horizon, the cost proxy, and the claim",
+    notes: ["The label set is the human's entry marks; the check set is the run's recorded check event.", "The default horizon is 60 bars and the default round-trip cost proxy is 6 bps.", "The comparison is descriptive; a positive exit on a negative entry set is not an edge.", "A run without selected windows is refused with simulation.mark_invalid."],
+    family: "Research",
+    options: [
+            { name: "horizon-bars", kind: "value", type: "integer", required: false, default: null, values: [], min: 1, max: 10000, lookup: null },
+            { name: "target-atr", kind: "value", type: "number", required: false, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "stop-atr", kind: "value", type: "number", required: false, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "partial-atr", kind: "value", type: "number", required: false, default: null, values: [], min: null, max: null, lookup: null },
+            { name: "cost-bps", kind: "value", type: "number", required: false, default: null, values: [], min: null, max: null, lookup: null },
+    ],
+    positionals: [
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
+    ],
+    ops: [
+            {
+        id: "exit-lab",
+        method: "POST",
+        path: "/simulation/runs/{sim_id}/exit-lab",
+        query: [],
+        body: [
+      { name: "horizon_bars", source: "option:horizon-bars" },
+      { name: "target_atr", source: "option:target-atr" },
+      { name: "stop_atr", source: "option:stop-atr" },
+      { name: "partial_atr", source: "option:partial-atr" },
+      { name: "cost_bps", source: "option:cost-bps" },
+    ],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "ExitLab",
+    view: "ExitLab",
+    actions: [],
+    errors: ["simulation.not_found", "simulation.mark_invalid", "service.unavailable"],
+    browser: { section: "simulation", component: "SimulationExitLab.svelte", control: "Exit lab result", test_id: "simulation-exit-lab" },
+  },
+  {
     id: "auth.status",
     name: "auth status",
     usage: "auth status",
@@ -3947,6 +3992,40 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "reference_code", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "primary_value", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "reference_value", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "ExitLab": {
+    name: "ExitLab",
+    fields: [
+      { name: "sim_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "horizon_bars", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "cost_bps", type: "number", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "label_window", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "ExitLabWindow" },
+      { name: "check_window", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "ExitLabWindow" },
+      { name: "label_entries", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "check_entries", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "label_table", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ExitLabRow", view: null },
+      { name: "check_table", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ExitLabRow", view: null },
+      { name: "claim", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "ExitLabRow": {
+    name: "ExitLabRow",
+    fields: [
+      { name: "set", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "side", type: "enum", nullable: false, values: ["long", "short"], format: null, direction: null, item_view: null, view: null },
+      { name: "rule", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "n", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "mean_return", type: "number", nullable: false, values: [], format: "percent", direction: null, item_view: null, view: null },
+      { name: "hit_rate", type: "number", nullable: false, values: [], format: "percent", direction: null, item_view: null, view: null },
+      { name: "mean_captured", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "ExitLabWindow": {
+    name: "ExitLabWindow",
+    fields: [
+      { name: "from", type: "string", nullable: false, values: [], format: "date", direction: null, item_view: null, view: null },
+      { name: "to", type: "string", nullable: false, values: [], format: "date", direction: null, item_view: null, view: null },
     ],
   },
   "HalfYear": {
@@ -5070,7 +5149,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:a76d45cfa198e4715eb0ee1b9b04db94d6313c20392577aa744039405f9c7382";
+export const CONTRACT_HASH = "sha256:dfa56ecf90ba372178a9a747223700c1d626b4cbbb3db3c141fd103c76158377";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);
