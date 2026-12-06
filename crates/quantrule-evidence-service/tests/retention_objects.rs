@@ -570,7 +570,8 @@ async fn an_erase_event_names_every_term_manifest_and_the_sweep_removes_them() {
     );
     let pending: (i64,) = sqlx::query_as(
         "SELECT count(*) FROM runs.retention_events
-          WHERE profile_id = $1 AND record_id = $2 AND objects_deleted_at IS NULL",
+          WHERE profile_id = $1 AND record_id = $2 AND action = 'erase'
+            AND objects_deleted_at IS NULL",
     )
     .bind(profile.as_str())
     .bind(&run_id_text)
