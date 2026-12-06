@@ -1,15 +1,47 @@
 import { describe, expect, it } from "bun:test";
 import { buildChartScene } from "./scene";
-import type { ChartMark, ChartSeries } from "./types";
+import type { ChartCandle, ChartMark, ChartSeries } from "./types";
+
+function candle(
+  bar: number,
+  open: number,
+  high: number,
+  low: number,
+  close: number,
+  volume: number,
+): ChartCandle {
+  return {
+    bar,
+    absolute_bar: bar,
+    time: `2020-01-01T00:0${bar}:00Z`,
+    window_bar: bar,
+    context: false,
+    markable: true,
+    open,
+    high,
+    low,
+    close,
+    volume,
+  };
+}
 
 const SERIES: ChartSeries = {
   sim_id: "sim_fixture",
   chart: 1,
+  timeframe_secs: 300,
+  window_bars: 4,
+  context_bars: 0,
+  marking_start: 0,
+  marking_end: 3,
+  context_start: null,
+  context_end: null,
+  marking_offset: 0,
+  window_bar_offset: 0,
   candles: [
-    { bar: 0, open: 100, high: 102, low: 99, close: 101, volume: 10 },
-    { bar: 1, open: 101, high: 103, low: 100, close: 100, volume: 20 },
-    { bar: 2, open: 100, high: 101, low: 98, close: 99, volume: 0 },
-    { bar: 3, open: 99, high: 102, low: 98, close: 102, volume: 30 },
+    candle(0, 100, 102, 99, 101, 10),
+    candle(1, 101, 103, 100, 100, 20),
+    candle(2, 100, 101, 98, 99, 0),
+    candle(3, 99, 102, 98, 102, 30),
   ],
   ema_fast: [null, 101, 100.5, 101],
   ema_mid: [null, null, 100.25, 100.75],
@@ -170,7 +202,7 @@ describe("buildChartScene", () => {
   it("formats a flat price domain without dividing by zero", () => {
     const flat: ChartSeries = {
       ...SERIES,
-      candles: [{ bar: 0, open: 100, high: 100, low: 100, close: 100, volume: 1 }],
+      candles: [candle(0, 100, 100, 100, 100, 1)],
       ema_fast: [100],
       ema_mid: [100],
       ema_slow: [100],

@@ -29,7 +29,8 @@
   import { formatDecimal, formatTimestamp } from "./format";
   import { VIEWS } from "./generated/contract";
   import { defaultDisplay, getPath, jsonValue, labelFor } from "./recordView";
-  import { deleteMark, postMark } from "./simulation";
+  import { deleteMark, fetchChartSvg, postMark } from "./simulation";
+  import SimulationCandleTable from "./SimulationCandleTable.svelte";
   import SimulationChartLegend from "./SimulationChartLegend.svelte";
   import SimulationMarkForm from "./SimulationMarkForm.svelte";
 
@@ -48,6 +49,8 @@
     focus?: ChartFocus | null;
     /** The run premise, used by the screen title and the exported SVG. */
     title?: string;
+    /** Apply a new candle/context display window. */
+    onApplyWindow?: (candles: number, contextBars: number) => void;
   }
 
   let {
@@ -59,6 +62,7 @@
     onMarkPosted,
     focus = null,
     title = "Simulation chart",
+    onApplyWindow,
   }: Props = $props();
 
   const visibleMarks = $derived(
@@ -83,18 +87,24 @@
   let postedIds = $state<string[]>([]);
   let surface = $state<SVGSVGElement | null>(null);
   let frame = $state<HTMLDivElement | null>(null);
+  let candlesInput = $state(0);
+  let contextInput = $state(0);
+  let downloading = $state(false);
+  let downloadError = $state<string | null>(null);
+  let seenSeries = $state<string | null>(null);
 
   const targetBar = $derived(hoverBar ?? activeBar);
   const targetCandle = $derived(
     targetBar === null ? null : (series.candles[targetBar] ?? null),
   );
   const targetMarkTime = $derived(
-    targetBar === null
+    targetCandle?.window_bar === null || targetCandle?.window_bar === undefined
       ? null
       : (visibleMarks
           .filter(
             (mark) =>
-              mark.bar === targetBar && mark.marked_time_utc !== undefined,
+              mark.bar === targetCandle.window_bar &&
+              mark.marked_time_utc !== undefined,
           )
           .map((mark) => mark.marked_time_utc ?? null)
           .filter((time): time is string => time !== null)
@@ -104,6 +114,35 @@
     targetBar === null ? null : (scene.barTimes[targetBar] ?? targetMarkTime),
   );
   const undoable = $derived(lastSessionMark(marks, postedIds));
+  const targetDisplayBar = $derived(
+    targetCandle === null
+      ? "—"
+      : String(targetCandle.window_bar ?? targetCandle.absolute_bar),
+  );
+  const markingCount = $derived(
+    series.candles.filter((candle) => candle.markable).length,
+  );
+
+  function sliceIndexForWindowBar(bar: number): number | null {
+    if (!Number.isInteger(bar)) {
+      return null;
+    }
+    const index = series.marking_offset + (bar - series.window_bar_offset);
+    if (!Number.isInteger(index) || index < 0 || index >= series.candles.length) {
+      return null;
+    }
+    return index;
+  }
+
+  function markableWindowBar(index: number | null): number | null {
+    if (index === null) {
+      return null;
+    }
+    const candle = series.candles[index];
+    return candle?.markable === true && candle.window_bar !== null
+      ? candle.window_bar
+      : null;
+  }
 
   // A different window must not keep a stale manual bar from the old window.
   let seenChart: number | null = null;
@@ -122,6 +161,20 @@
   });
 
   $effect(() => {
+    const key = `${series.chart}:${series.candles.length}:${series.context_bars}`;
+    if (key === seenSeries) {
+      return;
+    }
+    seenSeries = key;
+    candlesInput = markingCount;
+    contextInput = series.context_bars;
+    const first = series.candles.find((candle) => candle.markable);
+    if (first?.window_bar !== undefined && first.window_bar !== null) {
+      manualBar = first.window_bar;
+    }
+  });
+
+  $effect(() => {
     if (activeBar !== null && activeBar >= scene.barCount) {
       activeBar = scene.barCount === 0 ? null : scene.barCount - 1;
     }
@@ -134,11 +187,14 @@
     if (target === null || target.chart !== series.chart || scene.barCount === 0) {
       return;
     }
-    const bar = Math.min(scene.barCount - 1, Math.max(0, target.bar));
-    activeBar = bar;
+    const slice = sliceIndexForWindowBar(target.bar);
+    if (slice === null) {
+      return;
+    }
+    activeBar = slice;
     hoverBar = null;
     manualChart = series.chart;
-    manualBar = bar;
+    manualBar = target.bar;
     frame?.focus();
   });
 
@@ -150,6 +206,44 @@
     const rect = element.getBoundingClientRect();
     const x = viewBoxX(event.clientX, rect.left, rect.width, area.width);
     return x === null ? null : barAtPointer(x, DEFAULT_LAYOUT, scene.barCount);
+  }
+
+  async function downloadChart(): Promise<void> {
+    downloading = true;
+    downloadError = null;
+    try {
+      const blob = await fetchChartSvg(simulationId, series.chart, {
+        candles: markingCount,
+        contextBars: series.context_bars,
+        origin: "all",
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = svgFilename(simulationId, series.chart);
+      anchor.click();
+      URL.revokeObjectURL(url);
+    } catch (failure) {
+      downloadError = errorText(failure);
+    } finally {
+      downloading = false;
+    }
+  }
+
+  function applyWindow(): void {
+    if (onApplyWindow === undefined) {
+      return;
+    }
+    const rawCandles = Number(candlesInput);
+    const rawContext = Number(contextInput);
+    if (!Number.isFinite(rawCandles) || !Number.isFinite(rawContext)) {
+      downloadError = "Candles and context must be whole numbers.";
+      return;
+    }
+    const candles = Math.max(1, Math.min(series.window_bars, Math.trunc(rawCandles)));
+    const context = Math.max(0, Math.trunc(rawContext));
+    downloadError = null;
+    onApplyWindow(candles, context);
   }
 
   function exportChart(): void {
@@ -175,8 +269,11 @@
   function selectBar(bar: number): void {
     activeBar = bar;
     hoverBar = null;
-    manualBar = bar;
-    manualChart = series.chart;
+    const windowBar = markableWindowBar(bar);
+    if (windowBar !== null) {
+      manualBar = windowBar;
+      manualChart = series.chart;
+    }
     frame?.focus();
   }
 
@@ -317,8 +414,18 @@
       status = null;
       return;
     }
-    if (chart === series.chart && bar >= scene.barCount) {
-      error = `Bar ${bar} is outside window ${chart}, which has ${scene.barCount} bars.`;
+    if (chart === series.chart && bar >= series.window_bars) {
+      error = `Bar ${bar} is outside window ${chart}, which has ${series.window_bars} bars.`;
+      status = null;
+      return;
+    }
+    if (
+      chart === series.chart &&
+      !series.candles.some(
+        (candle) => candle.markable && candle.window_bar === bar,
+      )
+    ) {
+      error = `Bar ${bar} is not displayed in this candle view.`;
       status = null;
       return;
     }
@@ -354,7 +461,13 @@
   function capture(key: MarkClassKey): void {
     const markClass = markClassForKey(key);
     if (markClass !== null) {
-      const bar = hoverBar ?? activeBar ?? manualBar;
+      const selected = hoverBar ?? activeBar;
+      const bar = selected === null ? manualBar : markableWindowBar(selected);
+      if (bar === null) {
+        error = "Context bars are read-only. Point at a marking bar to mark it.";
+        status = null;
+        return;
+      }
       void captureSelection(markClass, key, markClass.label, series.chart, bar);
     }
   }
@@ -417,10 +530,11 @@
 >
   <div class="row">
     <h3>Window {series.chart}</h3>
-    <span class="badge">{scene.barCount} bars</span>
+    <span class="badge" data-testid="sim-timeframe">TF {series.timeframe_secs}s</span>
+    <span class="badge">{markingCount} marking · {series.context_bars} context</span>
     <span class="badge">{visibleMarks.length} {visibleMarks.length === 1 ? "mark" : "marks"}</span>
     <span class="muted small" aria-live="polite" data-testid="bar-readout">
-      Bar {targetBar ?? "—"}
+      Bar {targetDisplayBar}
     </span>
     <span class="muted small readout" data-testid="chart-readout">
       {#if targetCandle}
@@ -443,8 +557,16 @@
       onclick={exportChart}
       disabled={scene.barCount === 0}
     >
-      Export SVG
+      Export interactive SVG
     </button>
+    <button
+      data-testid="simulation-chart-download"
+      onclick={() => void downloadChart()}
+      disabled={downloading || scene.barCount === 0}
+    >
+      {downloading ? "Downloading…" : "Download SVG"}
+    </button>
+    <span hidden data-option="stdout">The browser download is the shell's --stdout equivalent.</span>
     <button
       onclick={() => void undo()}
       disabled={busy || !canUnmark || undoable === null}
@@ -453,6 +575,43 @@
       Undo (Z)
     </button>
   </div>
+
+  <div class="row" data-testid="sim-display-controls">
+    <label>
+      <span class="muted small">Candles</span>
+      <input
+        type="number"
+        min="1"
+        max={series.window_bars}
+        bind:value={candlesInput}
+        aria-label="Marking candles to display"
+        data-field="candles"
+      />
+    </label>
+    <label>
+      <span class="muted small">Context</span>
+      <input
+        type="number"
+        min="0"
+        max="10000"
+        bind:value={contextInput}
+        aria-label="Context bars per side"
+        data-field="context_bars"
+      />
+    </label>
+    <button type="button" onclick={applyWindow} data-testid="sim-apply-window">
+      Apply
+    </button>
+    <span class="muted small">
+      Marking {series.marking_start}..{series.marking_end}
+      {#if series.context_start !== null && series.context_end !== null}
+        · context {series.context_start}..{series.context_end}
+      {/if}
+    </span>
+  </div>
+  {#if downloadError}
+    <div class="notice error" role="alert" data-testid="chart-download-error">{downloadError}</div>
+  {/if}
 
   {#if !canMark}
     <div class="notice lock" role="status" data-testid="chart-locked">
@@ -581,6 +740,24 @@
           </g>
         {/each}
 
+        <g data-testid="bar-index">
+          {#each series.candles as candle, index (candle.absolute_bar)}
+            <rect
+              x={area.left + index * scene.slotWidth}
+              y={area.priceTop}
+              width={scene.slotWidth}
+              height={area.priceHeight}
+              class:context={candle.context}
+              data-bar={candle.window_bar ?? candle.absolute_bar}
+              data-absolute-bar={candle.absolute_bar}
+              data-time={candle.time}
+              data-context={candle.context}
+              data-markable={candle.markable}
+              fill="transparent"
+            />
+          {/each}
+        </g>
+
         <path d={scene.candles.wicks} class="wicks" />
         <path d={scene.candles.up} class="candle up" />
         <path d={scene.candles.down} class="candle down" />
@@ -651,6 +828,15 @@
               class="axis"
             >{tick.label}</text>
           {/each}
+          {#each scene.axisTicks as tick (tick.key)}
+            {@const candle = series.candles[tick.bar]}
+            <text
+              x={tick.x}
+              y={area.panelBottom + 28}
+              text-anchor="middle"
+              class="axis bar-number"
+            >{#if candle}{candle.window_bar === null ? `abs ${candle.absolute_bar}` : `#${candle.window_bar}`}{/if}</text>
+          {/each}
         </g>
 
         <g data-testid="event-layer">
@@ -692,7 +878,6 @@
               aria-label={`${marker.label} at bar ${marker.bar}, mark ${marker.markId}`}
               onclick={() => selectBar(marker.bar)}
               onkeydown={(event) => onMarkerKeyDown(event, marker.bar)}
-            >
             >
               <path d={marker.path} />
               <title>{marker.label}</title>
@@ -737,6 +922,7 @@
       {/if}
     </p>
   {/if}
+  <SimulationCandleTable {series} />
 </div>
 
 <style>

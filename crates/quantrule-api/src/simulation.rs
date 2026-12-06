@@ -231,6 +231,10 @@ pub struct SimulationDetailView {
     pub registry_version: String,
     /// The declared partition.
     pub partition: String,
+    /// The bundle timeframe, in seconds. Absent only when the bundle cannot
+    /// be read and no window selection has recorded it yet.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub timeframe_secs: Option<u64>,
     /// The counts.
     pub counts: SimulationCounts,
     /// The decision, when recorded.
@@ -302,6 +306,160 @@ pub struct ExitLab {
     pub label_table: Vec<ExitLabRow>,
     /// The check comparison.
     pub check_table: Vec<ExitLabRow>,
+    /// The boundary statement.
+    pub claim: String,
+}
+
+/// A half-year bucket in a meta evaluation.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SimulationMetaHalfYear {
+    /// The bucket label, such as `2020H1`.
+    pub bucket: String,
+    /// Events in the bucket.
+    pub n: u64,
+    /// Mean net result in the bucket.
+    pub mean_net: f64,
+}
+
+/// The statistics of one filtered or control set.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SimulationMetaStats {
+    /// Events in the set.
+    pub n: u64,
+    /// Mean net result, absent when the set is empty.
+    pub mean_net: Option<f64>,
+    /// Share of positive net results, absent when the set is empty.
+    pub hit_rate: Option<f64>,
+    /// The half-year buckets, ordered by label.
+    pub half_years: Vec<SimulationMetaHalfYear>,
+    /// Half-year buckets with enough events and a positive mean.
+    pub positive_half_years: Option<u64>,
+}
+
+/// One labelled entry with its forward path and context.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SimulationMetaRow {
+    /// The chart the mark belonged to, as the mark names it.
+    pub chart: String,
+    /// The zero-based chart index, when the chart name parses.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chart_index: Option<u64>,
+    /// The bar position inside the chart window, when it maps.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub window_bar: Option<u64>,
+    /// The recorded mark timestamp.
+    pub marked_time_utc: String,
+    /// The bundle bar the mark mapped to.
+    pub bar: u64,
+    /// The side.
+    pub side: Side,
+    /// The measured quality.
+    pub quality: MarkQuality,
+    /// The signed forward result.
+    pub return_50: f64,
+    /// The best excursion in favour, in ATR.
+    pub mfe_50: f64,
+    /// The worst excursion against, in ATR.
+    pub mae_50: f64,
+    /// The EMA stack label.
+    pub ema_stack: String,
+    /// The RSI zone label.
+    pub rsi_zone: String,
+    /// The RSI reading.
+    pub rsi: Option<f64>,
+    /// The ATR ratio.
+    pub atr_ratio: Option<f64>,
+    /// The ADX reading.
+    pub adx: Option<f64>,
+    /// The close position.
+    pub close_position: Option<f64>,
+    /// The upper wick ratio.
+    pub upper_wick: Option<f64>,
+    /// The lower wick ratio.
+    pub lower_wick: Option<f64>,
+    /// The body ratio.
+    pub body_ratio: Option<f64>,
+    /// The two-level volatility state.
+    pub atr_bucket: String,
+}
+
+/// One context cell in the meta evaluation.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SimulationMetaCell {
+    /// The side.
+    pub side: Side,
+    /// The EMA stack label.
+    pub ema_stack: String,
+    /// The ATR bucket label.
+    pub atr_bucket: String,
+    /// Marks in the cell.
+    pub n: u64,
+    /// Mean signed forward result.
+    pub mean_return: f64,
+    /// Share of positive forward results.
+    pub hit_rate: f64,
+    /// Mean best excursion in favour.
+    pub mean_mfe: f64,
+    /// Mean worst excursion against.
+    pub mean_mae: f64,
+}
+
+/// The candidate cell checked on the unmarked window.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SimulationMetaCheck {
+    /// The cell under test.
+    pub cell: SimulationMetaCell,
+    /// The filtered set.
+    pub filtered: SimulationMetaStats,
+    /// The unfiltered control.
+    pub control: SimulationMetaStats,
+    /// Whether a side had fewer than the minimum marks.
+    pub underpowered: bool,
+    /// The screen verdict.
+    pub verdict: String,
+}
+
+/// The windows and thresholds of one meta evaluation.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SimulationMetaWindow {
+    /// The window start, RFC 3339 UTC.
+    #[serde(rename = "from")]
+    pub from: String,
+    /// The window end, RFC 3339 UTC.
+    #[serde(rename = "to")]
+    pub to: String,
+}
+
+/// The indicator-at-marks meta evaluation.
+///
+/// The evaluation is descriptive and hindsight-labeled. It has no canonical
+/// digest, is not a run artifact, and never feeds the signal path.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SimulationMeta {
+    /// The simulation run.
+    pub sim_id: SimulationId,
+    /// The bundle timeframe, in seconds.
+    pub timeframe_secs: u64,
+    /// The forward horizon, in bars.
+    pub horizon_bars: u64,
+    /// The fewest marks a candidate cell needs.
+    pub min_cell: u64,
+    /// `human` or `all`.
+    pub origin: String,
+    /// The label window.
+    pub label_window: SimulationMetaWindow,
+    /// The check window.
+    pub check_window: SimulationMetaWindow,
+    /// The labelled entries, in the order the marks were supplied.
+    pub rows: Vec<SimulationMetaRow>,
+    /// Marks that could not be mapped to a bar or a path.
+    pub unmatched: u64,
+    /// The context cells, ordered by side, stack, and bucket.
+    pub cells: Vec<SimulationMetaCell>,
+    /// The best cell with at least the minimum sample.
+    pub candidate: Option<SimulationMetaCell>,
+    /// The check, present only when a candidate cell exists.
+    pub check: Option<SimulationMetaCheck>,
     /// The boundary statement.
     pub claim: String,
 }

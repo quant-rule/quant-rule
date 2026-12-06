@@ -92,7 +92,7 @@ fn simulation_windows_prints_the_gateway_selection() {
     assert_success(&output);
     assert_eq!(
         stdout(&output),
-        "{\"sim_id\":\"sim-1\",\"windows\":[{\"end\":120,\"start\":0,\"window\":1},{\"end\":240,\"start\":121,\"window\":2}]}\n"
+        "{\"end\":120,\"index\":0,\"start\":0,\"timeframe_secs\":900}\n{\"end\":240,\"index\":1,\"start\":121,\"timeframe_secs\":900}\n"
     );
     assert_eq!(
         fixture.last_request().path,
@@ -193,6 +193,7 @@ fn simulation_show_prints_the_recorded_detail() {
         "model_version: M1.3",
         "registry_version: 2026-11-10.2",
         "partition: strategy_dev",
+        "timeframe_secs: 900",
         "created_at: 2026-11-14T10:00:00Z",
         "counts: windows=3 marked_windows=0 human_marks=0 oracle_marks=0",
     ] {
@@ -266,5 +267,146 @@ fn simulation_exit_lab_rejects_a_non_numeric_option_before_the_gateway() {
     let fixture = Fixture::start();
     let output = fixture.run(&["simulation", "exit-lab", "sim-1", "--cost-bps", "cheap"]);
     assert!(!output.status.success());
+    assert_eq!(fixture.requests().len(), 0);
+}
+
+#[test]
+fn simulation_series_prints_the_numbered_candle_table() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&[
+        "simulation",
+        "series",
+        "sim-1",
+        "--chart",
+        "0",
+        "--candles",
+        "100",
+        "--context-bars",
+        "50",
+    ]);
+    assert_success(&output);
+    let text = stdout(&output);
+    assert!(text.contains("series: sim_id=sim-1 chart=0 timeframe_secs=900 window_bars=2 context_bars=1 marking=10..11 context=9..12"), "{text}");
+    assert!(text.contains("bar absolute_bar time context markable open high low close volume ema_fast ema_mid ema_slow panel"), "{text}");
+    assert!(
+        text.contains("9 9 2026-11-14T09:45:00Z true false 0.5 1.0 0.4 0.8 5.0 0.7 0.8 0.9 50.0"),
+        "{text}"
+    );
+    assert!(
+        text.contains("0 10 2026-11-14T10:00:00Z false true 1.0 2.0 0.5 1.5 10.0 1.5 1.5 1.5 55.0"),
+        "{text}"
+    );
+    let request = fixture.last_request();
+    assert_eq!(request.path, "/simulation/runs/sim-1/windows/0/series");
+    assert_eq!(
+        request.query.get("candles").map(String::as_str),
+        Some("100")
+    );
+    assert_eq!(
+        request.query.get("context_bars").map(String::as_str),
+        Some("50")
+    );
+}
+
+#[test]
+fn simulation_chart_downloads_the_server_svg_and_prints_its_ranges() {
+    let fixture = Fixture::start();
+    let directory = fixture.home().join("charts");
+    let target = directory.join("chart.svg");
+    let output = fixture.run(&[
+        "simulation",
+        "chart",
+        "sim-1",
+        "--chart",
+        "0",
+        "--candles",
+        "100",
+        "--context-bars",
+        "10",
+        "--origin",
+        "all",
+        "--out",
+        target.to_str().expect("utf8 path"),
+    ]);
+    assert_success(&output);
+    let text = stdout(&output);
+    assert!(text.contains("timeframe_secs: 900"), "{text}");
+    assert!(text.contains("marking_start: 10"), "{text}");
+    assert!(text.contains("marking_end: 11"), "{text}");
+    assert!(text.contains("path: "), "{text}");
+    let written = std::fs::read_to_string(&target).expect("the chart file");
+    assert!(written.contains("data-absolute-bar=\"10\""));
+    let chart_request = fixture
+        .requests()
+        .into_iter()
+        .find(|request| request.path.ends_with("/chart.svg"))
+        .expect("the chart request");
+    assert_eq!(
+        chart_request.query.get("candles").map(String::as_str),
+        Some("100")
+    );
+    assert_eq!(
+        chart_request.query.get("context_bars").map(String::as_str),
+        Some("10")
+    );
+    assert_eq!(
+        chart_request.query.get("origin").map(String::as_str),
+        Some("all")
+    );
+}
+
+#[test]
+fn simulation_chart_stdout_prints_only_the_svg() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["simulation", "chart", "sim-1", "--chart", "0", "--stdout"]);
+    assert_success(&output);
+    let text = stdout(&output);
+    assert!(text.starts_with("<?xml"));
+    assert!(text.contains("<svg"));
+    assert!(!text.contains("timeframe_secs:"));
+}
+
+#[test]
+fn simulation_meta_prints_rows_cells_and_the_underpowered_verdict() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["simulation", "meta", "sim-1", "--origin", "human"]);
+    assert_success(&output);
+    let text = stdout(&output);
+    assert!(
+        text.contains(
+            "meta: sim_id=sim-1 timeframe_secs=900 horizon_bars=20 min_cell=30 origin=human"
+        ),
+        "{text}"
+    );
+    assert!(
+        text.contains("label_window: 2018-01-01T00:00:00Z..2019-12-31T23:59:59Z"),
+        "{text}"
+    );
+    assert!(
+        text.contains("row chart=w001 chart_index=0 bar=10 window_bar=0 side=long quality=good"),
+        "{text}"
+    );
+    assert!(
+        text.contains("cell side=long ema_stack=bull atr_bucket=ge1 n=1"),
+        "{text}"
+    );
+    assert!(text.contains("candidate: none"), "{text}");
+    assert!(text.contains("check: none"), "{text}");
+    assert_eq!(
+        fixture
+            .last_request()
+            .query
+            .get("origin")
+            .map(String::as_str),
+        Some("human")
+    );
+}
+
+#[test]
+fn simulation_chart_requires_a_local_target() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["simulation", "chart", "sim-1", "--chart", "0"]);
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("--out or --stdout is required"));
     assert_eq!(fixture.requests().len(), 0);
 }

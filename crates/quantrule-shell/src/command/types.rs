@@ -491,6 +491,34 @@ pub(crate) enum Command {
         sim_id: String,
         /// The zero-based window number.
         chart: u64,
+        /// Marking candles to display; absent means the whole window.
+        candles: Option<usize>,
+        /// Context margin on each side, in bars.
+        context_bars: Option<usize>,
+    },
+    /// Download the canonical numbered chart SVG.
+    SimulationChart {
+        /// The simulation id.
+        sim_id: String,
+        /// The zero-based window number.
+        chart: u64,
+        /// Marking candles to display; absent means the whole window.
+        candles: Option<usize>,
+        /// Context margin on each side, in bars.
+        context_bars: Option<usize>,
+        /// `human`, `oracle`, or `all`.
+        origin: Option<String>,
+        /// The local SVG target.
+        out: Option<PathBuf>,
+        /// Print the SVG text instead of writing a file.
+        stdout: bool,
+    },
+    /// Read the indicator-at-marks meta evaluation.
+    SimulationMeta {
+        /// The simulation id.
+        sim_id: String,
+        /// `human` or `all`.
+        origin: Option<String>,
     },
     /// Delete one human mark.
     SimulationUnmark {

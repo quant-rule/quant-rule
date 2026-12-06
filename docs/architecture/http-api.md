@@ -22,7 +22,6 @@ The gateway is the only surface a client sees. The same routes also answer at
 | Errors | One envelope, stable codes |
 
 The envelope is `{"v":"quantrule.api/v1","error":{"code":"run.not_found","message":"…"}}`.
-
 ## 2. Endpoints
 
 | Method | Path | Request | Response |
@@ -154,7 +153,9 @@ no run lifecycle and no queue.
 | POST | `/simulation/runs` | premise, bundle ref, inputs, seed, criteria | `201` with `sim_id` |
 | GET | `/simulation/runs/{id}` | — | premise, bundle identity, partition, inputs digest, counts, status |
 | POST | `/simulation/runs/{id}/windows` | — | deterministic window selection |
-| GET | `/simulation/runs/{id}/windows/{n}/series` | — | candles, volume, EMA 20/50/200, one indicator panel, event markers, levels |
+| GET | `/simulation/runs/{id}/windows/{n}/series` | candles, context_bars | the continuous candle slice with context, EMAs, panel, events, levels, and window metadata |
+| GET | `/simulation/runs/{id}/windows/{n}/chart.svg` | candles, context_bars, origin | the canonical numbered SVG |
+| GET | `/simulation/runs/{id}/meta` | origin=human or all | rows, cells, candidate, check, and unmatched marks |
 | POST | `/simulation/runs/{id}/marks` | `chart`, `bar`, `action`, `quality`, `side`, `note` | `201` with `mark_id` |
 | GET | `/simulation/runs/{id}/marks` | `origin` | human and oracle marks |
 | DELETE | `/simulation/runs/{id}/marks/{mark_id}` | — | `204` |
@@ -164,7 +165,8 @@ no run lifecycle and no queue.
 | POST | `/simulation/runs/{id}/exit-lab` | optional `horizon_bars`, `target_atr`, `stop_atr`, `partial_atr`, `cost_bps` | label and check exit tables over the human marks and the recorded check event |
 | POST | `/simulation/runs/{id}/decision` | `test`, `refine`, or `stop`, plus a note | `201` |
 
-A run summary carries `sim_id`, `premise`, `status`, `windows`, `marks`,
+The series/SVG read one continuous bundle; the window is a viewport. The meta
+evaluation is descriptive and never feeds the signal path. A run summary carries `sim_id`, `premise`, `status`, `windows`, `marks`,
 `bundle`, and `marked_windows`. A create body carries `premise`, `bundle`,
 `inputs` (optional; absent records `unspecified`), `seed`, and `criteria`. The
 shared types live in `quantrule-api`; the service re-exports them.
@@ -197,10 +199,9 @@ Rules:
 - No endpoint executes a single pipeline stage.
 
 > **Stage-run exception.** Diagnostic stage runs are defined by
-> [ADR-2026-11-16-01](../adr/2026-11-16/01-stage-execution-and-evidence-boundary.md).
-> They are never evidence, and the coupled run remains the only canonical-digest
-> producer. The implemented stage endpoints are in [stage-surface.md](stage-surface.md);
-> `GET /stages/runs/{id}/artifacts/{*name}` downloads one verified diagnostic artifact.
+> [ADR-2026-11-16-01](../adr/2026-11-16/01-stage-execution-and-evidence-boundary.md); they are never evidence,
+> and the coupled run remains the only canonical-digest producer. The implemented endpoints are in
+> [stage-surface.md](stage-surface.md); `GET /stages/runs/{id}/artifacts/{*name}` downloads one verified artifact.
 
 ## 9. Accounts and sessions
 

@@ -105,9 +105,20 @@ async fn the_eleven_endpoints_answer_in_order() {
     assert_eq!(status, StatusCode::OK);
     let series = json(&body);
     assert_eq!(series["chart"], 0);
-    assert_eq!(series["candles"].as_array().expect("candles").len(), 400);
+    assert_eq!(series["timeframe_secs"], 900);
+    assert_eq!(series["window_bars"], 500);
+    assert_eq!(series["candles"].as_array().expect("candles").len(), 600);
+    assert_eq!(
+        series["candles"]
+            .as_array()
+            .expect("candles")
+            .iter()
+            .filter(|candle| candle["markable"] == true)
+            .count(),
+        500
+    );
     assert_eq!(series["panel"]["indicator_code"], 2);
-    assert!(series["ema_fast"].as_array().expect("ema").len() == 400);
+    assert!(series["ema_fast"].as_array().expect("ema").len() == 600);
     assert!(!series["events"].as_array().expect("events").is_empty());
     assert!(!series["levels"].as_array().expect("levels").is_empty());
 

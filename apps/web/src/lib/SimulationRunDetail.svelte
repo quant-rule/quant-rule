@@ -19,6 +19,7 @@
   import SimulationChart from "./SimulationChart.svelte";
   import SimulationDecisionPanel from "./SimulationDecisionPanel.svelte";
   import SimulationExitLab from "./SimulationExitLab.svelte";
+  import SimulationMetaPanel from "./SimulationMetaPanel.svelte";
   import SimulationReviewPanel from "./SimulationReviewPanel.svelte";
   import type { Formatters, Labels } from "./recordView";
   import {
@@ -74,6 +75,7 @@
     model_version: "Model version",
     registry_version: "Registry version",
     partition: "Partition",
+    timeframe_secs: "Timeframe (s)",
     counts: "Counts",
     "counts.windows": "Windows",
     "counts.marked_windows": "Marked windows",
@@ -139,6 +141,13 @@
     await openWindow(simId, targetChart);
     focusNonce += 1;
     focus = { chart: targetChart, bar, nonce: focusNonce };
+  }
+
+  async function applyWindow(candles: number, contextBars: number): Promise<void> {
+    if (chart === null) {
+      return;
+    }
+    await openWindow(simId, chart, { candles, contextBars });
   }
 
   onMount(() => {
@@ -246,6 +255,11 @@
     <div class="row">
       <h3>Windows</h3>
       <span class="badge">{windows.length}</span>
+      {#if run.timeframe_secs !== null && run.timeframe_secs !== undefined}
+        <span class="badge" data-testid="sim-run-timeframe">TF {run.timeframe_secs}s</span>
+      {:else}
+        <span class="badge" data-testid="sim-run-timeframe">TF unknown</span>
+      {/if}
       <span class="muted small">The server selects the windows from the run seed.</span>
     </div>
 
@@ -272,7 +286,7 @@
             data-value={JSON.stringify(window)}
           >
             W{window.index} · {window.start}–{window.end}
-            <span class="muted small">{windowMarkCount(window.index)} marks</span>
+            <span class="muted small">TF {window.timeframe_secs}s · {windowMarkCount(window.index)} marks</span>
           </button>
         {/each}
       </div>
@@ -290,6 +304,7 @@
           }}
           {focus}
           title={run.premise}
+          onApplyWindow={(candles, contextBars) => void applyWindow(candles, contextBars)}
         />
       {:else if seriesLoading}
         <div class="notice">Loading window…</div>
@@ -344,6 +359,8 @@
         onJump={(targetChart, bar) => void jumpTo(targetChart, bar)}
       />
     </section>
+
+    <SimulationMetaPanel {simId} onJump={(targetChart, bar) => void jumpTo(targetChart, bar)} />
 
     <SimulationCheckPanel {simId} />
 

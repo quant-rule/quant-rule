@@ -61,6 +61,7 @@ pub(crate) fn simulation_show(writer: &mut dyn Write, value: &Value) -> io::Resu
     writeln!(writer, "model_version: {}", text("model_version"))?;
     writeln!(writer, "registry_version: {}", text("registry_version"))?;
     writeln!(writer, "partition: {}", text("partition"))?;
+    writeln!(writer, "timeframe_secs: {}", number("timeframe_secs"))?;
     writeln!(writer, "created_at: {}", text("created_at"))?;
     if let Some(counts) = value.get("counts") {
         writeln!(
@@ -206,6 +207,189 @@ pub(crate) fn simulation_check(writer: &mut dyn Write, value: &Value) -> io::Res
         )?;
     }
     Ok(())
+}
+
+/// Render the continuous series as a numbered candle table.
+pub(crate) fn simulation_series(writer: &mut dyn Write, value: &Value) -> io::Result<()> {
+    let field = |name: &str| text(value.get(name));
+    writeln!(
+        writer,
+        "series: sim_id={} chart={} timeframe_secs={} window_bars={} context_bars={} marking={}..{} context={}..{}",
+        field("sim_id"),
+        field("chart"),
+        field("timeframe_secs"),
+        field("window_bars"),
+        field("context_bars"),
+        field("marking_start"),
+        field("marking_end"),
+        field("context_start"),
+        field("context_end")
+    )?;
+    writeln!(
+        writer,
+        "bar absolute_bar time context markable open high low close volume ema_fast ema_mid ema_slow panel"
+    )?;
+    let panel = value
+        .get("panel")
+        .and_then(|panel| panel.get("values"))
+        .and_then(Value::as_array);
+    for (index, candle) in value
+        .get("candles")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
+        let bar = candle
+            .get("window_bar")
+            .filter(|bar| !bar.is_null())
+            .map_or_else(|| text(candle.get("absolute_bar")), |bar| text(Some(bar)));
+        writeln!(
+            writer,
+            "{} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+            bar,
+            text(candle.get("absolute_bar")),
+            text(candle.get("time")),
+            text(candle.get("context")),
+            text(candle.get("markable")),
+            text(candle.get("open")),
+            text(candle.get("high")),
+            text(candle.get("low")),
+            text(candle.get("close")),
+            text(candle.get("volume")),
+            text(value.get("ema_fast").and_then(|rows| rows.get(index))),
+            text(value.get("ema_mid").and_then(|rows| rows.get(index))),
+            text(value.get("ema_slow").and_then(|rows| rows.get(index))),
+            text(panel.and_then(|rows| rows.get(index)))
+        )?;
+    }
+    Ok(())
+}
+
+/// Render the chart download receipt.
+pub(crate) fn simulation_chart(writer: &mut dyn Write, value: &Value) -> io::Result<()> {
+    for name in [
+        "sim_id",
+        "chart",
+        "timeframe_secs",
+        "marking_start",
+        "marking_end",
+        "context_start",
+        "context_end",
+        "path",
+        "bytes",
+    ] {
+        writeln!(writer, "{name}: {}", text(value.get(name)))?;
+    }
+    Ok(())
+}
+
+/// Render the indicator-at-marks meta evaluation.
+pub(crate) fn simulation_meta(writer: &mut dyn Write, value: &Value) -> io::Result<()> {
+    let field = |name: &str| text(value.get(name));
+    writeln!(
+        writer,
+        "meta: sim_id={} timeframe_secs={} horizon_bars={} min_cell={} origin={}",
+        field("sim_id"),
+        field("timeframe_secs"),
+        field("horizon_bars"),
+        field("min_cell"),
+        field("origin")
+    )?;
+    let window = |name: &str| {
+        let window = value.get(name);
+        format!(
+            "{}..{}",
+            text(window.and_then(|window| window.get("from"))),
+            text(window.and_then(|window| window.get("to")))
+        )
+    };
+    writeln!(writer, "label_window: {}", window("label_window"))?;
+    writeln!(writer, "check_window: {}", window("check_window"))?;
+    writeln!(writer, "unmatched: {}", field("unmatched"))?;
+    for row in value
+        .get("rows")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        writeln!(
+            writer,
+            "row chart={} chart_index={} bar={} window_bar={} side={} quality={} return_50={} mfe_50={} mae_50={} ema_stack={} rsi_zone={} rsi={} atr_ratio={} adx={} atr_bucket={}",
+            text(row.get("chart")),
+            text(row.get("chart_index")),
+            text(row.get("bar")),
+            text(row.get("window_bar")),
+            text(row.get("side")),
+            text(row.get("quality")),
+            text(row.get("return_50")),
+            text(row.get("mfe_50")),
+            text(row.get("mae_50")),
+            text(row.get("ema_stack")),
+            text(row.get("rsi_zone")),
+            text(row.get("rsi")),
+            text(row.get("atr_ratio")),
+            text(row.get("adx")),
+            text(row.get("atr_bucket"))
+        )?;
+    }
+    for cell in value
+        .get("cells")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        writeln!(
+            writer,
+            "cell side={} ema_stack={} atr_bucket={} n={} mean_return={} hit_rate={} mean_mfe={} mean_mae={}",
+            text(cell.get("side")),
+            text(cell.get("ema_stack")),
+            text(cell.get("atr_bucket")),
+            text(cell.get("n")),
+            text(cell.get("mean_return")),
+            text(cell.get("hit_rate")),
+            text(cell.get("mean_mfe")),
+            text(cell.get("mean_mae"))
+        )?;
+    }
+    match value
+        .get("candidate")
+        .filter(|candidate| !candidate.is_null())
+    {
+        Some(candidate) => writeln!(
+            writer,
+            "candidate: side={} ema_stack={} atr_bucket={} n={} mean_return={}",
+            text(candidate.get("side")),
+            text(candidate.get("ema_stack")),
+            text(candidate.get("atr_bucket")),
+            text(candidate.get("n")),
+            text(candidate.get("mean_return"))
+        )?,
+        None => writeln!(writer, "candidate: none")?,
+    }
+    match value.get("check").filter(|check| !check.is_null()) {
+        Some(check) => {
+            writeln!(
+                writer,
+                "check: verdict={} underpowered={} filtered_n={} control_n={}",
+                text(check.get("verdict")),
+                text(check.get("underpowered")),
+                text(check.get("filtered").and_then(|stats| stats.get("n"))),
+                text(check.get("control").and_then(|stats| stats.get("n")))
+            )?;
+        }
+        None => writeln!(writer, "check: none")?,
+    }
+    writeln!(writer, "claim: {}", field("claim"))?;
+    Ok(())
+}
+
+fn text(value: Option<&Value>) -> String {
+    match value {
+        None | Some(Value::Null) => String::from("none"),
+        Some(Value::String(text)) => text.clone(),
+        Some(value) => value.to_string(),
+    }
 }
 
 #[cfg(test)]

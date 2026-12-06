@@ -367,8 +367,44 @@ fn run(
         Command::SimulationWindows { sim_id } => {
             simulation_windows(&client, globals, stdout, &sim_id)
         }
-        Command::SimulationSeries { sim_id, chart } => {
-            simulation_series(&client, globals, stdout, &sim_id, chart)
+        Command::SimulationSeries {
+            sim_id,
+            chart,
+            candles,
+            context_bars,
+        } => simulation_series(
+            &client,
+            globals,
+            stdout,
+            &sim_id,
+            chart,
+            candles,
+            context_bars,
+        ),
+        Command::SimulationChart {
+            sim_id,
+            chart,
+            candles,
+            context_bars,
+            origin,
+            out,
+            stdout: to_stdout,
+        } => simulation_chart(
+            &client,
+            globals,
+            stdout,
+            &SimulationChartInput {
+                sim_id: &sim_id,
+                chart,
+                candles,
+                context_bars,
+                origin: origin.as_deref(),
+                out: out.as_deref(),
+                stdout: to_stdout,
+            },
+        ),
+        Command::SimulationMeta { sim_id, origin } => {
+            simulation_meta(&client, globals, stdout, &sim_id, origin.as_deref())
         }
         Command::SimulationUnmark { sim_id, mark_id } => {
             simulation_unmark(&client, globals, stdout, &sim_id, &mark_id)
@@ -503,9 +539,9 @@ use self::run::{
     run_list, run_report, run_status, run_submit, run_trades,
 };
 use self::simulation::{
-    ExitLabOptions, MarkInput, SimulationInput, simulation_check, simulation_check_show,
-    simulation_create, simulation_decide, simulation_exit_lab, simulation_list, simulation_mark,
-    simulation_marks, simulation_oracle, simulation_series, simulation_show, simulation_unmark,
-    simulation_windows,
+    ExitLabOptions, MarkInput, SimulationChartInput, SimulationInput, simulation_chart,
+    simulation_check, simulation_check_show, simulation_create, simulation_decide,
+    simulation_exit_lab, simulation_list, simulation_mark, simulation_marks, simulation_meta,
+    simulation_oracle, simulation_series, simulation_show, simulation_unmark, simulation_windows,
 };
 use self::verify::verify;

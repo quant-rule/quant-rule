@@ -1,0 +1,60 @@
+{
+  "sim_id": "sim-1",
+  "chart": 0,
+  "timeframe_secs": 900,
+  "window_bars": 2,
+  "context_bars": 1,
+  "marking_start": 10,
+  "marking_end": 11,
+  "context_start": 9,
+  "context_end": 12,
+  "marking_offset": 1,
+  "window_bar_offset": 0,
+  "candles": [
+    {
+      "bar": 0,
+      "absolute_bar": 9,
+      "time": "2026-11-14T09:45:00Z",
+      "window_bar": null,
+      "context": true,
+      "markable": false,
+      "open": 0.5,
+      "high": 1.0,
+      "low": 0.4,
+      "close": 0.8,
+      "volume": 5.0
+    },
+    {
+      "bar": 1,
+      "absolute_bar": 10,
+      "time": "2026-11-14T10:00:00Z",
+      "window_bar": 0,
+      "context": false,
+      "markable": true,
+      "open": 1.0,
+      "high": 2.0,
+      "low": 0.5,
+      "close": 1.5,
+      "volume": 10.0
+    },
+    {
+      "bar": 2,
+      "absolute_bar": 11,
+      "time": "2026-11-14T10:15:00Z",
+      "window_bar": 1,
+      "context": false,
+      "markable": true,
+      "open": 1.5,
+      "high": 2.5,
+      "low": 1.0,
+      "close": 2.0,
+      "volume": 12.0
+    }
+  ],
+  "ema_fast": [0.7, 1.5, 2.0],
+  "ema_mid": [0.8, 1.5, 2.0],
+  "ema_slow": [0.9, 1.5, 2.0],
+  "panel": { "indicator_code": 2, "values": [50.0, 55.0, 60.0] },
+  "events": [],
+  "levels": []
+}

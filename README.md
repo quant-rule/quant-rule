@@ -333,6 +333,8 @@ browser control for every command; the table below is the command index.
 | `simulation unmark` | Research | Delete one human mark from a simulation run. |
 | `simulation check show` | Research | Read the stored event-study check for a simulation run. |
 | `simulation exit-lab` | Research | Compare five fixed exit rules over the human marks and the recorded check event. |
+| `simulation chart` | Research | Download the canonical numbered chart SVG, or print it to stdout. |
+| `simulation meta` | Research | Read the indicator-at-marks meta evaluation over the continuous bundle. |
 | `auth status` | Account | Read the gateway's account mode, registration policy, and mail readiness. |
 | `auth login` | Account | Request a one-time sign-in link and code by email. |
 | `auth verify` | Account | Complete a sign-in with the one-time code from the email. |

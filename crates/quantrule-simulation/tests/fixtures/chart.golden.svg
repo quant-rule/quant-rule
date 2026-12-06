@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" data-sim-id="sim_fixture" data-chart="0" data-timeframe-secs="300" data-marking-start="1" data-marking-end="2" data-context-start="0" data-context-end="0">
+<title>Simulation sim_fixture · window 0 · 5m · marking 1..2 · 2 candles · context 0..0</title>
+<desc>timeframe_secs=300 window_bars=2 candles=2 context_bars=1 origin=all marks=1 events=1 levels=1 panel=2</desc>
+<rect x="0" y="0" width="1200" height="800" class="background"/>
+<text x="72" y="24" class="title">Simulation sim_fixture · window 0 · 5m · marking 1..2 · 2 candles · context 0..0</text>
+<text x="72" y="40" class="legend">timeframe_secs=300 window_bars=2 candles=2 context_bars=1 origin=all marks=1 events=1 levels=1 panel=2</text>
+<text x="1180" y="64" class="legend">price · volume · ema20/ema50/ema200 · panel 2 · events · levels · marks</text>
+<rect x="72" y="72" width="369.33" height="410" class="context-band"/>
+<line x1="72" x2="1180" y1="72" y2="482" class="plot-frame"/>
+<line x1="72" x2="1180" y1="482.00" y2="482.00" class="grid"/>
+<text x="64" y="482.00" text-anchor="end" dominant-baseline="middle" class="axis">97.88</text>
+<line x1="72" x2="1180" y1="379.50" y2="379.50" class="grid"/>
+<text x="64" y="379.50" text-anchor="end" dominant-baseline="middle" class="axis">98.94</text>
+<line x1="72" x2="1180" y1="277.00" y2="277.00" class="grid"/>
+<text x="64" y="277.00" text-anchor="end" dominant-baseline="middle" class="axis">100</text>
+<line x1="72" x2="1180" y1="174.50" y2="174.50" class="grid"/>
+<text x="64" y="174.50" text-anchor="end" dominant-baseline="middle" class="axis">101.06</text>
+<line x1="72" x2="1180" y1="72.00" y2="72.00" class="grid"/>
+<text x="64" y="72.00" text-anchor="end" dominant-baseline="middle" class="axis">102.12</text>
+<rect x="142.17" y="510.00" width="228.99" height="80.00" class="volume context"/>
+<rect x="511.51" y="510.00" width="228.99" height="80.00" class="volume marking"/>
+<rect x="880.84" y="510.00" width="228.99" height="80.00" class="volume marking"/>
+<line x1="72" x2="1180" y1="510" y2="510" class="separator"/>
+<text x="64" y="522" text-anchor="end" class="axis">Vol</text>
+<rect x="72" y="612" width="1108" height="104" class="panel"/>
+<text x="72" y="608" class="panel-title">panel 2</text>
+<path d="M 256.67 664.00L 626.00 664.00L 995.33 664.00" class="panel-line"/>
+<g class="level kind--1 scale-1" data-reference-code="7" data-price="99"><line x1="441.33" x2="1180" y1="373.70" y2="373.70"/><title>level 7 kind -1 scale 1</title></g>
+<text x="72" y="478" class="axis">levels: 1</text>
+<g class="candle context" data-bar="0" data-absolute-bar="0" data-time="2020-01-01T00:00:00Z" data-context="true" data-markable="false">
+<title>bar 0 · absolute 0 · 2020-01-01T00:00:00Z · O 99 H 100 L 98 C 99 V 10</title>
+<line x1="256.67" x2="256.67" y1="277.00" y2="470.40" class="wick"/>
+<rect x="142.17" y="373.70" width="228.99" height="1.00" class="body"/>
+</g>
+<g class="candle marking up" data-bar="0" data-absolute-bar="1" data-time="2020-01-01T00:01:00Z" data-context="false" data-markable="true">
+<title>bar 0 · absolute 1 · 2020-01-01T00:01:00Z · O 100 H 101 L 99 C 100 V 10</title>
+<line x1="626.00" x2="626.00" y1="180.30" y2="373.70" class="wick"/>
+<rect x="511.51" y="277.00" width="228.99" height="1.00" class="body"/>
+</g>
+<g class="candle marking up" data-bar="1" data-absolute-bar="2" data-time="2020-01-01T00:02:00Z" data-context="false" data-markable="true">
+<title>bar 1 · absolute 2 · 2020-01-01T00:02:00Z · O 101 H 102 L 100 C 101 V 10</title>
+<line x1="995.33" x2="995.33" y1="83.60" y2="277.00" class="wick"/>
+<rect x="880.84" y="180.30" width="228.99" height="1.00" class="body"/>
+</g>
+<path d="M 256.67 393.04L 626.00 296.34L 995.33 199.64" class="ema fast"/>
+<path d="M 256.67 373.70L 626.00 277.00L 995.33 180.30" class="ema mid"/>
+<path d="M 256.67 354.36L 626.00 257.66L 995.33 160.96" class="ema slow"/>
+<g class="event type-1" data-event-code="149" data-event-type="1" data-direction="1"><circle cx="626.00" cy="86.00" r="3"/><title>event 149 type 1 direction 1</title></g>
+<g class="mark mark entry good long human" data-window-bar="1" data-action="entry" data-quality="good" data-side="long" data-origin="human"><path d="M 995.33 97.60 l -6 12 l 12 0 z"/><title>mark bar 1 entry good long human</title></g>
+<text x="72" y="84" class="axis">marks: 1</text>
+<text x="256.67" y="752" text-anchor="middle" class="axis context">abs 0</text>
+<line x1="256.67" x2="256.67" y1="748" y2="752" class="tick"/>
+<text x="626.00" y="752" text-anchor="middle" class="axis">#0</text>
+<line x1="626.00" x2="626.00" y1="748" y2="752" class="tick"/>
+<text x="995.33" y="752" text-anchor="middle" class="axis">#1</text>
+<line x1="995.33" x2="995.33" y1="748" y2="752" class="tick"/>
+<text x="72" y="770" class="axis">marking 1..2 · context 0..0 · 2 bars · 300s</text>
+</svg>

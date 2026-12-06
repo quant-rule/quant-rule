@@ -63,8 +63,18 @@ impl std::error::Error for ResearchError {}
 /// One candle in a window.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct CandleView {
-    /// The bar position inside the window.
+    /// The position inside the returned candle slice.
     pub bar: u64,
+    /// The bundle bar identity.
+    pub absolute_bar: u64,
+    /// The bar open time, RFC 3339 UTC.
+    pub time: String,
+    /// The position inside the selected marking window, absent for context.
+    pub window_bar: Option<u64>,
+    /// Whether the candle is read-only context.
+    pub context: bool,
+    /// Whether the mark command accepts this bar.
+    pub markable: bool,
     /// Open.
     pub open: f64,
     /// High.
@@ -129,7 +139,25 @@ pub struct SeriesView {
     pub sim_id: SimulationId,
     /// The zero-based window number.
     pub chart: u64,
-    /// The candles.
+    /// The recorded bundle timeframe, in seconds.
+    pub timeframe_secs: u64,
+    /// The full selected window length, in bars.
+    pub window_bars: u64,
+    /// The requested context margin, in bars.
+    pub context_bars: u64,
+    /// The first displayed marking bar identity.
+    pub marking_start: u64,
+    /// The last displayed marking bar identity.
+    pub marking_end: u64,
+    /// The first context bar identity, when one is drawn.
+    pub context_start: Option<u64>,
+    /// The last context bar identity, when one is drawn.
+    pub context_end: Option<u64>,
+    /// The index in `candles` where the marking slice starts.
+    pub marking_offset: u64,
+    /// The marking-window position of the first displayed marking candle.
+    pub window_bar_offset: u64,
+    /// The candles, context first.
     pub candles: Vec<CandleView>,
     /// The fast EMA.
     pub ema_fast: Vec<Option<f64>>,
@@ -242,18 +270,44 @@ pub fn recorded_selection(run: &RunRecord) -> Result<&Selection, ResearchError> 
     run.selection.as_ref().ok_or(ResearchError::NoSelection)
 }
 
+/// The optional display window for one chart.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SeriesOptions {
+    /// The marking candles to display; absent means the whole window.
+    pub candles: Option<usize>,
+    /// The context margin on each side, in bars.
+    pub context_bars: usize,
+}
+
+impl Default for SeriesOptions {
+    fn default() -> Self {
+        Self {
+            candles: None,
+            context_bars: 250,
+        }
+    }
+}
+
 /// Project one chart window as the client draws it.
+///
+/// The returned slice is continuous: the marking viewport is centered on the
+/// candidate, and a context margin is drawn on each side from the same bundle.
+/// The indicators are the bundle's published values, never recomputed at the
+/// window edge. A zero candle request is refused; a request larger than the
+/// selected window is clamped to the window.
 ///
 /// # Errors
 ///
 /// Returns [`ResearchError::NoSelection`] before selection,
-/// [`ResearchError::UnknownChart`] for a window outside the selection, and
+/// [`ResearchError::UnknownChart`] for a window outside the selection,
+/// [`ResearchError::Mark`] for a zero candle request, and
 /// [`ResearchError::Selection`] when the recorded range is outside the bundle.
 pub fn series(
     run: &RunRecord,
     bundle: &LoadedBundle,
     criteria: &Criteria,
     chart: u64,
+    options: SeriesOptions,
 ) -> Result<SeriesView, ResearchError> {
     let selection = recorded_selection(run)?;
     let position = usize::try_from(chart).map_err(|_| ResearchError::UnknownChart(chart))?;
@@ -267,20 +321,56 @@ pub fn series(
             window.window_id
         )));
     }
-    let bars = &bundle.bundle.bars[window.start_index..window.end_index];
+    let window_bars = window.end_index - window.start_index;
+    let requested = options.candles.unwrap_or(window_bars);
+    if requested == 0 {
+        return Err(ResearchError::Mark(
+            "candles must be at least one bar".to_owned(),
+        ));
+    }
+    let display = requested.clamp(1, window_bars);
+    let candidate_local = window
+        .candidate_index
+        .saturating_sub(window.start_index)
+        .min(window_bars.saturating_sub(1));
+    let mut display_start_local = candidate_local.saturating_sub(display / 2);
+    if display_start_local + display > window_bars {
+        display_start_local = window_bars - display;
+    }
+    let marking_start_index = window.start_index + display_start_local;
+    let marking_end_index = marking_start_index + display;
+    let context = options.context_bars.min(10_000);
+    let slice_start = marking_start_index.saturating_sub(context);
+    let slice_end = marking_end_index
+        .saturating_add(context)
+        .min(bundle.bundle.bars.len());
+    let marking_offset = marking_start_index - slice_start;
+    let bars = &bundle.bundle.bars[slice_start..slice_end];
     let (panel_code, panel_name) = criteria
         .panel()
         .map_err(|error| ResearchError::Selection(error.to_string()))?;
     let candles = bars
         .iter()
         .enumerate()
-        .map(|(index, bar)| CandleView {
-            bar: index as u64,
-            open: bar.open,
-            high: bar.high,
-            low: bar.low,
-            close: bar.close,
-            volume: bar.volume,
+        .map(|(index, bar)| {
+            let absolute_index = slice_start + index;
+            let is_context =
+                absolute_index < marking_start_index || absolute_index >= marking_end_index;
+            CandleView {
+                bar: index as u64,
+                absolute_bar: bar.bar,
+                time: bar_time(bar.timestamp),
+                window_bar: (!is_context).then(|| {
+                    u64::try_from(absolute_index - window.start_index).unwrap_or(u64::MAX)
+                }),
+                context: is_context,
+                markable: !is_context,
+                open: bar.open,
+                high: bar.high,
+                low: bar.low,
+                close: bar.close,
+                volume: bar.volume,
+            }
         })
         .collect();
     let panel = PanelView {
@@ -295,8 +385,8 @@ pub fn series(
         if !run.window_spec.event_codes.contains(&event.code) {
             continue;
         }
-        if let Some(offset) = offset_of(bundle, window, event.available_bar) {
-            let occurred = offset_of(bundle, window, event.occurred_bar)
+        if let Some(offset) = slice_offset_of(bundle, slice_start, slice_end, event.available_bar) {
+            let occurred = slice_offset_of(bundle, slice_start, slice_end, event.occurred_bar)
                 .map_or(-1, |value| i64::try_from(value).unwrap_or(i64::MAX));
             events.push(EventView {
                 event_code: event.code,
@@ -312,8 +402,8 @@ pub fn series(
     events.sort_by_key(|event| (event.available_bar_index, event.event_code));
     let mut levels = Vec::new();
     for level in &bundle.levels {
-        if let Some(offset) = offset_of(bundle, window, level.available_bar) {
-            let occurred = offset_of(bundle, window, level.occurred_bar)
+        if let Some(offset) = slice_offset_of(bundle, slice_start, slice_end, level.available_bar) {
+            let occurred = slice_offset_of(bundle, slice_start, slice_end, level.occurred_bar)
                 .map_or(-1, |value| i64::try_from(value).unwrap_or(i64::MAX));
             levels.push(LevelView {
                 reference_code: level.reference_code,
@@ -326,9 +416,24 @@ pub fn series(
         }
     }
     levels.sort_by_key(|level| (level.available_bar_index, level.reference_code));
+    let marking_start = bundle.bundle.bars[marking_start_index].bar;
+    let marking_end = bundle.bundle.bars[marking_end_index - 1].bar;
+    let context_start =
+        (slice_start < marking_start_index).then(|| bundle.bundle.bars[slice_start].bar);
+    let context_end =
+        (slice_end > marking_end_index).then(|| bundle.bundle.bars[slice_end - 1].bar);
     Ok(SeriesView {
         sim_id: SimulationId(run.sim_id.clone()),
         chart,
+        timeframe_secs: bundle.bundle.timeframe_secs,
+        window_bars: u64::try_from(window_bars).unwrap_or(u64::MAX),
+        context_bars: u64::try_from(context).unwrap_or(u64::MAX),
+        marking_start,
+        marking_end,
+        context_start,
+        context_end,
+        marking_offset: u64::try_from(marking_offset).unwrap_or(u64::MAX),
+        window_bar_offset: u64::try_from(display_start_local).unwrap_or(u64::MAX),
         candles,
         ema_fast: bars.iter().map(|bar| bar.ema_fast).collect(),
         ema_mid: bars.iter().map(|bar| bar.ema_mid).collect(),
@@ -353,6 +458,14 @@ fn offset_of(bundle: &LoadedBundle, window: &WindowRecord, bar: u64) -> Option<u
         return None;
     }
     Some(position - window.start_index)
+}
+
+fn slice_offset_of(bundle: &LoadedBundle, start: usize, end: usize, bar: u64) -> Option<usize> {
+    let position = bundle.position_of(bar)?;
+    if position < start || position >= end {
+        return None;
+    }
+    Some(position - start)
 }
 
 /// Build one validated mark from a client draft.
@@ -674,7 +787,7 @@ pub async fn mirror_marks(
     Ok(())
 }
 
-fn mark_to_domain(mark: &MarkRecord) -> Mark {
+pub(crate) fn mark_to_domain(mark: &MarkRecord) -> Mark {
     Mark {
         chart: chart_name(mark.chart),
         bar: mark.bar,

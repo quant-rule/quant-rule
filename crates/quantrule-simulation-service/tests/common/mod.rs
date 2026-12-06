@@ -547,6 +547,38 @@ pub async fn request(
     (status, bytes)
 }
 
+/// Send one request and keep the response headers.
+pub async fn request_full(
+    state: Arc<SimulationState>,
+    method: &str,
+    path: &str,
+    profile: &str,
+    body: Option<serde_json::Value>,
+) -> (StatusCode, axum::http::HeaderMap, Vec<u8>) {
+    let mut builder = Request::builder().method(method).uri(path);
+    if !profile.is_empty() {
+        builder = builder.header(PROFILE_HEADER, profile);
+    }
+    let body = match body {
+        Some(value) => {
+            builder = builder.header("content-type", "application/json");
+            Body::from(value.to_string())
+        }
+        None => Body::empty(),
+    };
+    let response = router(state)
+        .oneshot(builder.body(body).expect("request"))
+        .await
+        .expect("response");
+    let status = response.status();
+    let headers = response.headers().clone();
+    let bytes = axum::body::to_bytes(response.into_body(), 1 << 20)
+        .await
+        .expect("body")
+        .to_vec();
+    (status, headers, bytes)
+}
+
 /// Decode a JSON response body.
 pub fn json(bytes: &[u8]) -> serde_json::Value {
     serde_json::from_slice(bytes).expect("json response")

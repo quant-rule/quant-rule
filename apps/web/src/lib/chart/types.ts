@@ -20,20 +20,27 @@ export type MarkOrigin = "human" | "oracle";
 
 /** One candle in a simulation window. */
 export interface ChartCandle {
+  /** The position inside the returned slice. */
   bar: number;
+  /** The bundle bar identity. */
+  absolute_bar: number;
+  /** The bar open time, RFC 3339 UTC. */
+  time: string;
+  /** The mark-window position, null for a read-only context candle. */
+  window_bar: number | null;
+  /** Whether the candle is context. */
+  context: boolean;
+  /** Whether the mark command accepts the candle. */
+  markable: boolean;
   open: number;
   high: number;
   low: number;
   close: number;
   /** A missing volume is null and is distinct from zero. */
   volume: number | null;
-  /**
-   * The bar open time, when the series publishes one. The contract currently
-   * publishes numbers and codes only; a service that adds a time uses one of
-   * these names, and the chart draws a real date axis instead of guessing.
-   */
-  time?: string | number | null;
+  /** The bar open time, when the series publishes one. */
   time_utc?: string | number | null;
+  /** The bar open time, when the series publishes one. */
   bar_time?: string | number | null;
   /** The bar open time in Unix seconds, when the series publishes it. */
   timestamp?: string | number | null;
@@ -71,6 +78,15 @@ export interface IndicatorPanel {
 export interface ChartSeries {
   sim_id: string;
   chart: number;
+  timeframe_secs: number;
+  window_bars: number;
+  context_bars: number;
+  marking_start: number;
+  marking_end: number;
+  context_start: number | null;
+  context_end: number | null;
+  marking_offset: number;
+  window_bar_offset: number;
   candles: ChartCandle[];
   ema_fast: (number | null)[];
   ema_mid: (number | null)[];

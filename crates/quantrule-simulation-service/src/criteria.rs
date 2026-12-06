@@ -22,7 +22,7 @@ use crate::bundle::LoadedBundle;
 /// The default indicator-panel code: RSI.
 pub const DEFAULT_PANEL_CODE: u32 = 2;
 /// The default window length, in bars.
-pub const DEFAULT_WINDOW_BARS: usize = 400;
+pub const DEFAULT_WINDOW_BARS: usize = 500;
 /// The default candidate zone inside a window.
 pub const DEFAULT_CANDIDATE_ZONE: (usize, usize) = (80, 120);
 /// The default maximum window count.
@@ -486,6 +486,11 @@ fn parse_date(value: &str) -> Result<i64, CriteriaError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_default_window_is_five_hundred_bars() {
+        assert_eq!(DEFAULT_WINDOW_BARS, 500);
+    }
 
     #[test]
     fn prose_is_recorded_and_defaults_apply() {

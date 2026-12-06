@@ -5658,7 +5658,7 @@
       "name": "simulation show",
       "usage": "simulation show <sim_id>",
       "summary": "Show one simulation run's recorded identity, criteria, and decision.",
-      "output": "sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, created_at, counts, decision",
+      "output": "sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, timeframe_secs, created_at, counts, decision",
       "notes": [
         "The same detail the browser shows; it is read-only."
       ],
@@ -5789,10 +5789,12 @@
     {
       "id": "simulation.series",
       "name": "simulation series",
-      "usage": "simulation series <sim_id> --chart <n>",
+      "usage": "simulation series <sim_id> --chart <n> [--candles <n>] [--context-bars <n>]",
       "summary": "Read one chart window's published series.",
-      "output": "the series object: candles, moving averages, panel, events, and levels",
+      "output": "the continuous candle slice with context, plus timeframe, marking/context ranges, candles, moving averages, panel, events, and levels",
       "notes": [
+        "The bundle is continuous; the marking window is a viewport and the context is read-only.",
+        "--candles defaults to the selected window and is clamped to it; --context-bars defaults to 250.",
         "The series is numeric and read-only; the chart renders what the server returns."
       ],
       "family": "Research",
@@ -5806,6 +5808,26 @@
           "values": [],
           "min": 0,
           "max": null
+        },
+        {
+          "name": "candles",
+          "kind": "value",
+          "type": "integer",
+          "required": false,
+          "default": null,
+          "values": [],
+          "min": 1,
+          "max": null
+        },
+        {
+          "name": "context-bars",
+          "kind": "value",
+          "type": "integer",
+          "required": false,
+          "default": "250",
+          "values": [],
+          "min": 0,
+          "max": 10000
         }
       ],
       "positionals": [
@@ -5821,7 +5843,16 @@
           "id": "series",
           "method": "GET",
           "path": "/simulation/runs/{sim_id}/windows/{chart}/series",
-          "query": [],
+          "query": [
+            {
+              "name": "candles",
+              "source": "option:candles"
+            },
+            {
+              "name": "context_bars",
+              "source": "option:context-bars"
+            }
+          ],
           "body": [],
           "local": [],
           "path_bindings": [],
@@ -6071,6 +6102,209 @@
         "control": "Exit lab result",
         "component": "SimulationExitLab.svelte",
         "test_id": "simulation-exit-lab"
+      }
+    },
+    {
+      "id": "simulation.chart",
+      "name": "simulation chart",
+      "usage": "simulation chart <sim_id> --chart <n> [--candles <n>] [--context-bars <n>] [--origin human|oracle|all] --out <file.svg> [--stdout]",
+      "summary": "Download the canonical numbered chart SVG, or print it to stdout.",
+      "output": "the written path, byte count, timeframe, marking range, and context range; --stdout prints the SVG text",
+      "notes": [
+        "The bundle is continuous; context bars are drawn read-only beside the marking viewport.",
+        "The server owns the SVG bytes; --out writes locally and the server never receives a path.",
+        "The SVG carries data-bar, data-absolute-bar, data-time, and data-context for every candle.",
+        "One of --out or --stdout is required."
+      ],
+      "family": "Research",
+      "options": [
+        {
+          "name": "chart",
+          "kind": "value",
+          "type": "integer",
+          "required": true,
+          "default": null,
+          "values": [],
+          "min": 0,
+          "max": null
+        },
+        {
+          "name": "candles",
+          "kind": "value",
+          "type": "integer",
+          "required": false,
+          "default": null,
+          "values": [],
+          "min": 1,
+          "max": null
+        },
+        {
+          "name": "context-bars",
+          "kind": "value",
+          "type": "integer",
+          "required": false,
+          "default": "250",
+          "values": [],
+          "min": 0,
+          "max": 10000
+        },
+        {
+          "name": "origin",
+          "kind": "value",
+          "type": "enum",
+          "required": false,
+          "default": "all",
+          "values": [
+            "human",
+            "oracle",
+            "all"
+          ],
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "out",
+          "kind": "value",
+          "type": "file",
+          "required": false,
+          "default": null,
+          "values": [],
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "stdout",
+          "kind": "flag",
+          "type": "boolean",
+          "required": false,
+          "default": null,
+          "values": [],
+          "min": null,
+          "max": null
+        }
+      ],
+      "positionals": [
+        {
+          "name": "sim_id",
+          "type": "id",
+          "required": true,
+          "values": []
+        }
+      ],
+      "ops": [
+        {
+          "id": "chart",
+          "method": "GET",
+          "path": "/simulation/runs/{sim_id}/windows/{chart}/chart.svg",
+          "query": [
+            {
+              "name": "candles",
+              "source": "option:candles"
+            },
+            {
+              "name": "context_bars",
+              "source": "option:context-bars"
+            },
+            {
+              "name": "origin",
+              "source": "option:origin"
+            }
+          ],
+          "body": [],
+          "local": [
+            "out",
+            "stdout"
+          ],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "SimulationChartDownload",
+      "view": "SimulationChartDownload",
+      "actions": [
+        "fetch"
+      ],
+      "errors": [
+        "simulation.not_found",
+        "simulation.mark_invalid",
+        "service.unavailable"
+      ],
+      "browser": {
+        "section": "simulation",
+        "control": "Numbered chart download",
+        "component": "SimulationChart.svelte",
+        "test_id": "simulation-chart-download"
+      }
+    },
+    {
+      "id": "simulation.meta",
+      "name": "simulation meta",
+      "usage": "simulation meta <sim_id> [--origin human|all]",
+      "summary": "Read the indicator-at-marks meta evaluation over the continuous bundle.",
+      "output": "the label and check windows, rows with forward paths, cells, candidate, check, unmatched count, and claim",
+      "notes": [
+        "The evaluation is descriptive and never feeds the strategy or signal path.",
+        "A mark near the window edge reads the later continuous bars for its forward path.",
+        "The default origin is human; all includes the oracle marks."
+      ],
+      "family": "Research",
+      "options": [
+        {
+          "name": "origin",
+          "kind": "value",
+          "type": "enum",
+          "required": false,
+          "default": "human",
+          "values": [
+            "human",
+            "all"
+          ],
+          "min": null,
+          "max": null
+        }
+      ],
+      "positionals": [
+        {
+          "name": "sim_id",
+          "type": "id",
+          "required": true,
+          "values": []
+        }
+      ],
+      "ops": [
+        {
+          "id": "meta",
+          "method": "GET",
+          "path": "/simulation/runs/{sim_id}/meta",
+          "query": [
+            {
+              "name": "origin",
+              "source": "option:origin"
+            }
+          ],
+          "body": [],
+          "local": [],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "SimulationMeta",
+      "view": "SimulationMeta",
+      "actions": [],
+      "errors": [
+        "simulation.not_found",
+        "simulation.mark_invalid",
+        "service.unavailable"
+      ],
+      "browser": {
+        "section": "simulation",
+        "control": "Indicator-at-marks meta panel",
+        "component": "SimulationMetaPanel.svelte",
+        "test_id": "simulation-meta"
       }
     },
     {
@@ -11506,6 +11740,16 @@
           "format": null,
           "item_view": null,
           "view": null
+        },
+        {
+          "name": "timeframe_secs",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
         }
       ]
     },
@@ -11840,6 +12084,16 @@
           "view": null
         },
         {
+          "name": "timeframe_secs",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
           "name": "counts",
           "type": "object",
           "nullable": false,
@@ -11886,6 +12140,56 @@
           "nullable": false,
           "values": [],
           "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "absolute_bar",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": "rfc3339",
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "window_bar",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "context",
+          "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "markable",
+          "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
           "item_view": null,
           "view": null
         },
@@ -12104,6 +12408,96 @@
           "nullable": false,
           "values": [],
           "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "timeframe_secs",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "window_bars",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "context_bars",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "marking_start",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "marking_end",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "context_start",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "context_end",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "marking_offset",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "window_bar_offset",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
           "item_view": null,
           "view": null
         },
@@ -14059,6 +14453,713 @@
           "nullable": true,
           "values": [],
           "format": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "SimulationChartDownload": {
+      "name": "SimulationChartDownload",
+      "fields": [
+        {
+          "name": "sim_id",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "chart",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "timeframe_secs",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "marking_start",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "marking_end",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "context_start",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "context_end",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "path",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "bytes",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "SimulationMetaWindow": {
+      "name": "SimulationMetaWindow",
+      "fields": [
+        {
+          "name": "from",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": "rfc3339",
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": "rfc3339",
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "SimulationMetaHalfYear": {
+      "name": "SimulationMetaHalfYear",
+      "fields": [
+        {
+          "name": "bucket",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "mean_net",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "SimulationMetaStats": {
+      "name": "SimulationMetaStats",
+      "fields": [
+        {
+          "name": "n",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "mean_net",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "hit_rate",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "half_years",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": "SimulationMetaHalfYear",
+          "view": null
+        },
+        {
+          "name": "positive_half_years",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "SimulationMetaRow": {
+      "name": "SimulationMetaRow",
+      "fields": [
+        {
+          "name": "chart",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "chart_index",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "window_bar",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "marked_time_utc",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": "rfc3339",
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "bar",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "side",
+          "type": "enum",
+          "nullable": false,
+          "values": [
+            "long",
+            "short"
+          ],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "quality",
+          "type": "enum",
+          "nullable": false,
+          "values": [
+            "good",
+            "bad",
+            "neutral"
+          ],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "return_50",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "mfe_50",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "mae_50",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "ema_stack",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "rsi_zone",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "rsi",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "atr_ratio",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "adx",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "close_position",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "upper_wick",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "lower_wick",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "body_ratio",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "atr_bucket",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "SimulationMetaCell": {
+      "name": "SimulationMetaCell",
+      "fields": [
+        {
+          "name": "side",
+          "type": "enum",
+          "nullable": false,
+          "values": [
+            "long",
+            "short"
+          ],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "ema_stack",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "atr_bucket",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "mean_return",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "hit_rate",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "mean_mfe",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "mean_mae",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "SimulationMetaCheck": {
+      "name": "SimulationMetaCheck",
+      "fields": [
+        {
+          "name": "cell",
+          "type": "object",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": "SimulationMetaCell"
+        },
+        {
+          "name": "filtered",
+          "type": "object",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": "SimulationMetaStats"
+        },
+        {
+          "name": "control",
+          "type": "object",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": "SimulationMetaStats"
+        },
+        {
+          "name": "underpowered",
+          "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "verdict",
+          "type": "enum",
+          "nullable": false,
+          "values": [
+            "underpowered",
+            "survives",
+            "no_pattern"
+          ],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "SimulationMeta": {
+      "name": "SimulationMeta",
+      "fields": [
+        {
+          "name": "sim_id",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "timeframe_secs",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "horizon_bars",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "min_cell",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "origin",
+          "type": "enum",
+          "nullable": false,
+          "values": [
+            "human",
+            "all"
+          ],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "label_window",
+          "type": "object",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": "SimulationMetaWindow"
+        },
+        {
+          "name": "check_window",
+          "type": "object",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": "SimulationMetaWindow"
+        },
+        {
+          "name": "rows",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": "SimulationMetaRow",
+          "view": null
+        },
+        {
+          "name": "unmatched",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "cells",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": "SimulationMetaCell",
+          "view": null
+        },
+        {
+          "name": "candidate",
+          "type": "object",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": "SimulationMetaCell"
+        },
+        {
+          "name": "check",
+          "type": "object",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
+          "view": "SimulationMetaCheck"
+        },
+        {
+          "name": "claim",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
           "item_view": null,
           "view": null
         }

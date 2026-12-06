@@ -7,15 +7,24 @@ const CHART = 1;
 const SERIES = {
   sim_id: RUN,
   chart: CHART,
+  timeframe_secs: 300,
+  window_bars: 8,
+  context_bars: 0,
+  marking_start: 0,
+  marking_end: 7,
+  context_start: null,
+  context_end: null,
+  marking_offset: 0,
+  window_bar_offset: 0,
   candles: [
-    { bar: 0, open: 100, high: 102, low: 99, close: 101, volume: 10 },
-    { bar: 1, open: 101, high: 103, low: 100, close: 100, volume: 20 },
-    { bar: 2, open: 100, high: 101, low: 98, close: 99, volume: 0 },
-    { bar: 3, open: 99, high: 102, low: 98, close: 102, volume: 30 },
-    { bar: 4, open: 102, high: 104, low: 101, close: 103, volume: 40 },
-    { bar: 5, open: 103, high: 105, low: 102, close: 104, volume: 50 },
-    { bar: 6, open: 104, high: 106, low: 103, close: 105, volume: 60 },
-    { bar: 7, open: 105, high: 107, low: 104, close: 106, volume: 70 },
+    { bar: 0, absolute_bar: 0, time: "2020-01-01T00:00:00Z", window_bar: 0, context: false, markable: true, open: 100, high: 102, low: 99, close: 101, volume: 10 },
+    { bar: 1, absolute_bar: 1, time: "2020-01-01T00:05:00Z", window_bar: 1, context: false, markable: true, open: 101, high: 103, low: 100, close: 100, volume: 20 },
+    { bar: 2, absolute_bar: 2, time: "2020-01-01T00:10:00Z", window_bar: 2, context: false, markable: true, open: 100, high: 101, low: 98, close: 99, volume: 0 },
+    { bar: 3, absolute_bar: 3, time: "2020-01-01T00:15:00Z", window_bar: 3, context: false, markable: true, open: 99, high: 102, low: 98, close: 102, volume: 30 },
+    { bar: 4, absolute_bar: 4, time: "2020-01-01T00:20:00Z", window_bar: 4, context: false, markable: true, open: 102, high: 104, low: 101, close: 103, volume: 40 },
+    { bar: 5, absolute_bar: 5, time: "2020-01-01T00:25:00Z", window_bar: 5, context: false, markable: true, open: 103, high: 105, low: 102, close: 104, volume: 50 },
+    { bar: 6, absolute_bar: 6, time: "2020-01-01T00:30:00Z", window_bar: 6, context: false, markable: true, open: 104, high: 106, low: 103, close: 105, volume: 60 },
+    { bar: 7, absolute_bar: 7, time: "2020-01-01T00:35:00Z", window_bar: 7, context: false, markable: true, open: 105, high: 107, low: 104, close: 106, volume: 70 },
   ],
   ema_fast: [101, 101, 100.5, 101, 102, 103, 104, 105],
   ema_mid: [null, 100.5, 100.4, 100.8, 101.8, 102.8, 103.8, 104.8],
@@ -56,16 +65,26 @@ interface SeenMark {
 interface Harness {
   marks: SeenMark[];
   deletes: string[];
+  seriesQueries: string[];
 }
 
 async function installSimulation(page: Page): Promise<Harness> {
-  const harness: Harness = { marks: [], deletes: [] };
+  const harness: Harness = { marks: [], deletes: [], seriesQueries: [] };
   let nextMark = 1;
   await page.route("**/api/v1/**", async (route: Route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname.replace("/api/v1", "");
     if (path === `/simulation/runs/${RUN}/windows/${CHART}/series`) {
+      harness.seriesQueries.push(new URL(request.url()).search);
       await route.fulfill({ json: SERIES });
+      return;
+    }
+    if (path === `/simulation/runs/${RUN}/windows/${CHART}/chart.svg`) {
+      await route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: '<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" data-testid="server-chart"><g class="candle" data-bar="0" data-absolute-bar="0" data-time="2020-01-01T00:00:00Z" data-context="false"/></svg>',
+      });
       return;
     }
     if (path === `/simulation/runs/${RUN}/marks` && request.method() === "POST") {
@@ -257,6 +276,38 @@ test("renders identical path data after a reload", async ({ page }) => {
   await expect(page.getByTestId("simulation-chart")).toBeVisible();
   const after = await candles.evaluateAll((paths) => paths.map((path) => path.getAttribute("d")));
   expect(after).toEqual(before);
+});
+
+test("downloads the canonical server SVG", async ({ page }) => {
+  await installSimulation(page);
+  await openHarness(page);
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByTestId("simulation-chart-download").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain("sim_fixture");
+});
+
+test("shows the same candle table and offers its JSON download", async ({ page }) => {
+  await installSimulation(page);
+  await openHarness(page);
+  const table = page.getByTestId("simulation-candles");
+  await expect(table).toBeVisible();
+  await expect(table.locator("tbody tr")).toHaveCount(8);
+  await expect(table.locator('tbody tr').first().locator('[data-field="bar"]')).toHaveText("0");
+  await expect(table.locator("tbody tr").first()).toContainText("2020-01-01 00:00:00Z");
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByTestId("candle-json").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toContain("candles.json");
+});
+
+test("applies a candle and context display window", async ({ page }) => {
+  const harness = await installSimulation(page);
+  await openHarness(page);
+  await page.getByLabel("Marking candles to display").fill("4");
+  await page.getByLabel("Context bars per side").fill("2");
+  await page.getByTestId("sim-apply-window").click();
+  await expect.poll(() => harness.seriesQueries.at(-1)).toBe("?candles=4&context_bars=2");
 });
 
 test("exposes every generated series field", async ({ page }) => {

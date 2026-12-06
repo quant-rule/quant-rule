@@ -7,7 +7,7 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: simulation list|create|show <sim_id>|windows <sim_id>|series <sim_id>|mark <sim_id>|unmark <sim_id>|marks <sim_id>|oracle <sim_id>|check <sim_id>|exit-lab <sim_id>|decide <sim_id>";
+    const FAMILY: &str = "usage: simulation list|create|show <sim_id>|windows <sim_id>|series <sim_id>|chart <sim_id>|meta <sim_id>|mark <sim_id>|unmark <sim_id>|marks <sim_id>|oracle <sim_id>|check <sim_id>|exit-lab <sim_id>|decide <sim_id>";
     let (name, rest) = args
         .split_first()
         .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
@@ -77,6 +77,72 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
                     .positional(0, "the simulation id", usage)?
                     .to_owned(),
                 chart: parse_u64(options.required("chart", usage)?, "--chart", usage)?,
+                candles: options
+                    .value("candles")
+                    .map(|value| parse_count(value, "--candles", usage, 1))
+                    .transpose()?,
+                context_bars: options
+                    .value("context-bars")
+                    .map(|value| parse_count(value, "--context-bars", usage, 0))
+                    .transpose()?,
+            })
+        }
+        "chart" => {
+            let line = usage("simulation chart");
+            let usage = line.as_str();
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("simulation chart"),
+                generated::flag_names("simulation chart"),
+            )?;
+            options.expect_positionals(1, usage)?;
+            let out = options.value("out").map(std::path::PathBuf::from);
+            let stdout = options.flag("stdout");
+            if out.is_none() && !stdout {
+                return Err(ParseError::Usage(format!(
+                    "--out or --stdout is required\n{usage}"
+                )));
+            }
+            Ok(Command::SimulationChart {
+                sim_id: options
+                    .positional(0, "the simulation id", usage)?
+                    .to_owned(),
+                chart: parse_u64(options.required("chart", usage)?, "--chart", usage)?,
+                candles: options
+                    .value("candles")
+                    .map(|value| parse_count(value, "--candles", usage, 1))
+                    .transpose()?,
+                context_bars: options
+                    .value("context-bars")
+                    .map(|value| parse_count(value, "--context-bars", usage, 0))
+                    .transpose()?,
+                origin: options
+                    .value("origin")
+                    .map(|value| parse_chart_origin(value, usage))
+                    .transpose()?,
+                out,
+                stdout,
+            })
+        }
+        "meta" => {
+            let line = usage("simulation meta");
+            let usage = line.as_str();
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("simulation meta"),
+                generated::flag_names("simulation meta"),
+            )?;
+            options.expect_positionals(1, usage)?;
+            Ok(Command::SimulationMeta {
+                sim_id: options
+                    .positional(0, "the simulation id", usage)?
+                    .to_owned(),
+                origin: options
+                    .value("origin")
+                    .map(|value| parse_meta_origin(value, usage))
+                    .transpose()?,
             })
         }
         "unmark" => {
@@ -289,6 +355,36 @@ fn parse_mark_origin(value: &str, usage: &str) -> Result<MarkOrigin, ParseError>
         "oracle" => Ok(MarkOrigin::Oracle),
         _ => Err(ParseError::Usage(format!(
             "--origin expects human or oracle\n{usage}"
+        ))),
+    }
+}
+
+fn parse_count(value: &str, name: &str, usage: &str, minimum: usize) -> Result<usize, ParseError> {
+    let count = value
+        .parse::<usize>()
+        .map_err(|_| ParseError::Usage(format!("{name} expects an integer\n{usage}")))?;
+    if count < minimum {
+        return Err(ParseError::Usage(format!(
+            "{name} must be at least {minimum}\n{usage}"
+        )));
+    }
+    Ok(count)
+}
+
+fn parse_chart_origin(value: &str, usage: &str) -> Result<String, ParseError> {
+    match value {
+        "human" | "oracle" | "all" => Ok(value.to_owned()),
+        other => Err(ParseError::Usage(format!(
+            "--origin expects human, oracle, or all, not {other:?}\n{usage}"
+        ))),
+    }
+}
+
+fn parse_meta_origin(value: &str, usage: &str) -> Result<String, ParseError> {
+    match value {
+        "human" | "all" => Ok(value.to_owned()),
+        other => Err(ParseError::Usage(format!(
+            "--origin expects human or all, not {other:?}\n{usage}"
         ))),
     }
 }

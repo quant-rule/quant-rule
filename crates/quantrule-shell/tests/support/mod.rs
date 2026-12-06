@@ -23,6 +23,7 @@ mod artifact_fixture;
 mod default_routes;
 mod parity;
 mod research;
+mod simulation_fixtures;
 mod stage_fixture;
 mod wire;
 #[allow(unused_imports)]

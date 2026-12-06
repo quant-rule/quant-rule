@@ -125,7 +125,24 @@ and returned as numbers and codes; the client renders it. Run folders under
 data and are not committed. The synthesis report and any workflow change are
 committed under `docs/`.
 
-## 8. Boundaries
+## 8. Continuous series and chart
+
+The recorded bundle is one continuous series. A selected window is a marking
+viewport, not a data boundary:
+
+- `window_bars` defaults to 500; the chart can display fewer marking bars and a
+  context margin on each side.
+- The context margin and the marking window read the published indicator values;
+  no indicator restarts at the window edge.
+- Context bars are visible but read-only; the mark command accepts only a
+  marking-window position.
+- The SVG, the candle table, and the JSON download carry the window bar and the
+  absolute bundle bar for every candle. A context candle has no mark position,
+  so its `data-bar` is the absolute bar identity.
+- The meta evaluation labels each entry with the later continuous bars, so a
+  mark at the last marking bar still has its complete forward path.
+
+## 9. Boundaries
 
 - No model, strategy, execution, or portfolio code change.
 - No new indicator or event; the run reads what the registry already publishes.
@@ -136,7 +153,7 @@ committed under `docs/`.
 - The human remains the final authority for the run list, the check acceptance,
   and any promotion to Strategy Research.
 
-## 9. Verification
+## 10. Verification
 
 - The `simulation` service and the Rust port have unit tests for selection,
   marks, oracle, review, check, exit lab, and meta.
@@ -147,7 +164,7 @@ committed under `docs/`.
 - The recorded run names the model identity, registry, data version, inputs
   digest, seed, and the closed partitions.
 
-## 10. Stop conditions
+## 11. Stop conditions
 
 Stop and report when:
 
@@ -158,7 +175,7 @@ Stop and report when:
 - a data-quality defect or a missing event code appears;
 - the result is positive only after a post-hoc criterion change.
 
-## 11. Related documents
+## 12. Related documents
 
 - [`improvement-workflow.md`](improvement-workflow.md)
 - [`run-contract.md`](run-contract.md)
@@ -169,7 +186,7 @@ Stop and report when:
 - [`templates/simulation-run.md`](templates/simulation-run.md)
 - [`../port-parity/README.md`](../port-parity/README.md)
 
-## 12. Records and links
+## 13. Records and links
 
 - Execution plan: [`docs/execution-plans/2026-11-10/simulation-runs.md`](../execution-plans/2026-11-10/simulation-runs.md)
 - AI transparency log: [`docs/ai-transparency-log/2026-11-10/simulation-runs.md`](../ai-transparency-log/2026-11-10/simulation-runs.md)

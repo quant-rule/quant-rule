@@ -16,8 +16,8 @@ const CREATED_ID = "sim_created";
 const STAMP = "2026-11-14T10:00:00Z";
 
 const WINDOWS = [
-  { index: 0, start: 0, end: 8 },
-  { index: 1, start: 100, end: 108 },
+  { index: 0, start: 0, end: 8, timeframe_secs: 900 },
+  { index: 1, start: 100, end: 108, timeframe_secs: 900 },
 ];
 
 interface WindowRow {
@@ -78,6 +78,7 @@ interface Server {
   exitLabBodies: Record<string, number>[];
   exitLabError: string | null;
   listQueries: URLSearchParams[];
+  metaRows: boolean;
 }
 
 const CHECK = {
@@ -168,6 +169,7 @@ function detail(run: RunRow): Record<string, unknown> {
     inputs_digest: DATA,
     seed: run.seed,
     criteria: run.criteria,
+    timeframe_secs: 900,
     counts: {
       windows: run.windows.length,
       marked_windows: new Set(run.marks.map((mark) => mark.chart)).size,
@@ -184,6 +186,11 @@ function series(run: RunRow, chart: number): Record<string, unknown> {
   const base = 100 + chart * 10;
   const candles = Array.from({ length: 8 }, (_, bar) => ({
     bar,
+    absolute_bar: chart * 100 + bar,
+    time: `2026-11-14T10:0${bar}:00Z`,
+    window_bar: bar,
+    context: false,
+    markable: true,
     open: base + bar,
     high: base + bar + 2,
     low: base + bar - 1,
@@ -194,6 +201,15 @@ function series(run: RunRow, chart: number): Record<string, unknown> {
   return {
     sim_id: run.sim_id,
     chart,
+    timeframe_secs: 900,
+    window_bars: 8,
+    context_bars: 0,
+    marking_start: chart * 100,
+    marking_end: chart * 100 + 7,
+    context_start: null,
+    context_end: null,
+    marking_offset: 0,
+    window_bar_offset: 0,
     candles,
     ema_fast: closes,
     ema_mid: closes,
@@ -280,6 +296,7 @@ async function installServer(
     exitLabBodies: [],
     exitLabError: null,
     listQueries: [],
+    metaRows: false,
   };
 
   await page.route("**/api/v1/**", async (route: Route) => {
@@ -339,6 +356,50 @@ async function installServer(
     if (path.startsWith(`${base}/windows/`) && path.endsWith("/series")) {
       const chart = Number(path.split("/").at(-2));
       await route.fulfill({ json: series(run, chart) });
+      return;
+    }
+    if (path === `${base}/meta` && request.method() === "GET") {
+      const origin = new URL(request.url()).searchParams.get("origin") ?? "human";
+      await route.fulfill({
+        json: {
+          sim_id: run.sim_id,
+          timeframe_secs: 900,
+          horizon_bars: 20,
+          min_cell: 30,
+          origin,
+          label_window: { from: "2018-01-01T00:00:00Z", to: "2019-12-31T23:59:59Z" },
+          check_window: { from: "2020-01-01T00:00:00Z", to: "2022-12-31T23:59:59Z" },
+          rows: server.metaRows
+            ? [{
+                chart: "w001",
+                chart_index: 0,
+                window_bar: 2,
+                marked_time_utc: STAMP,
+                bar: 2,
+                side: "long",
+                quality: "good",
+                return_50: 0.0125,
+                mfe_50: 1.5,
+                mae_50: 0.5,
+                ema_stack: "bull",
+                rsi_zone: "middle",
+                rsi: 55,
+                atr_ratio: 1,
+                adx: 22,
+                close_position: 0.7,
+                upper_wick: 0.2,
+                lower_wick: 0.1,
+                body_ratio: 0.7,
+                atr_bucket: "ge1",
+              }]
+            : [],
+          unmatched: 0,
+          cells: [],
+          candidate: null,
+          check: null,
+          claim: "descriptive context screen; no edge claim; the evaluation never feeds the signal path",
+        },
+      });
       return;
     }
     if (path === `${base}/marks` && request.method() === "GET") {
@@ -482,6 +543,19 @@ async function markBarOne(page: Page, note: string): Promise<void> {
   await page.getByTestId("mark-note").fill(note);
   await page.getByTestId("mark-class-1").click();
 }
+
+test("shows the meta panel and jumps from a meta row to its bar", async ({ page }) => {
+  const run = seededRun("marking");
+  const server = await installServer(page, run);
+  server.metaRows = true;
+  await openRun(page, run);
+  await expect(page.getByTestId("simulation-meta")).toBeVisible();
+  await expect(page.getByTestId("meta-timeframe")).toHaveText("TF 900s");
+  await expect(page.getByTestId("meta-row-0")).toContainText("long");
+  await expect(page.getByTestId("meta-candidate")).toContainText("none");
+  await page.getByTestId("meta-jump-0").click();
+  await expect(page.getByTestId("bar-readout")).toHaveText("Bar 2");
+});
 
 test("creates a run and walks premise, mark, oracle, review, check, decision", async ({ page }) => {
   const server = await installServer(page, null);
