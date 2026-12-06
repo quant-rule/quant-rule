@@ -17,7 +17,7 @@
   import { submitted } from "./runs";
   import { requireCommand } from "./screens";
   import StageFilters from "./StageFilters.svelte";
-  import { downloadStageArtifact, reportCoverage, stageShortId } from "./stage";
+  import { downloadStageArtifact, reportCoverage, stageShortId, downloadStageBundle } from "./stage";
   import { timeframeCode } from "./StrategyEvidence.svelte";
   import {
     cancel,
@@ -54,6 +54,7 @@
   let downloading = $state<string | null>(null);
   let downloadError = $state<string | null>(null);
   let saved = $state<string | null>(null);
+  let bundling = $state(false);
   let busy = $state(false);
   let timeframe = $state("");
   let ladder = $state<StageCoverage[]>([]);
@@ -240,6 +241,26 @@
     }
   }
 
+  /** Verify and save every artifact with a manifest, or abort on a mismatch. */
+  async function downloadAll(): Promise<void> {
+    if (detail === null || detail.artifact === null) {
+      return;
+    }
+    bundling = true;
+    downloadError = null;
+    saved = null;
+    try {
+      const files = await downloadStageBundle(detail.stage_run_id, detail.artifact.files, (bytes: ArrayBuffer, name: string) =>
+        saveArtifact(bytes, name),
+      );
+      saved = `${files.length} artifact${files.length === 1 ? "" : "s"} matched the record and were saved with a manifest.`;
+    } catch (failure) {
+      downloadError = errorText(failure);
+    } finally {
+      bundling = false;
+    }
+  }
+
   function coverageShare(value: number | null): string {
     return value === null ? "—" : value.toFixed(4);
   }
@@ -327,6 +348,14 @@
         {#if detail.artifact !== null && actionState(detail, "fetch") === "enabled"}
           <h4>Artifact files</h4>
           <div class="row" data-testid="stage-fetch">
+            <button
+              type="button"
+              data-testid="stage-fetch-all"
+              disabled={bundling || downloading !== null}
+              onclick={() => void downloadAll()}
+            >
+              {bundling ? "Checking…" : "Download all"}
+            </button>
             {#each detail.artifact.files as artifact (artifact.name)}
               <ActionButton
                 record={detail}

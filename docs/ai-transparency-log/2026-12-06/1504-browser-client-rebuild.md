@@ -36,6 +36,19 @@ no independent review is claimed.
 - Verification results for the implementation are recorded in the plan verification table
   as each row is observed; no result is written before it is run.
 
+## Implemented (updated as work lands)
+
+- Phase 0 is implemented and committed: the token sheet and guard test, the data-display
+  primitives, the interaction primitives, the type-aware formatter, and the URL binding
+  for every record.
+- The overview read model carries published per-result metrics, and the shell prints them.
+- The run, stage, dataset, inspect, and config screens are rebuilt. Four parallel
+  subagents implemented the screens under a frozen shared layer; the orchestrator
+  migrated the affected e2e assertions and finished one interrupted panel.
+- Observed: `bun run check` 0 errors; `bun test` 293 pass; Chromium e2e 135 passed and 1
+  skipped (accounts live); `cargo test` for `quantrule-api`, `quantrule-evidence-service`,
+  and `quantrule-shell` passed.
+
 ## Learning
 
 - Rejected: a server-side PDF renderer. The browser prints the published report with a

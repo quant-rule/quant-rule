@@ -18,6 +18,26 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Added
+
+- The browser client has a design-token layer with a light and a dark theme, one set of display and interaction primitives, and a type-aware formatter, so a published count prints as a count, a ratio as a ratio, and a timestamp as UTC text.
+- The overview carries the canonical digest and the published return, drawdown, trade count, and profit factor of each recent result, shows a next-action card and a published-equity sparkline, and links every row to its record.
+- A record is addressable: opening a run, stage, simulation, research run, pack, signal, dataset, or config writes the URL, a deep link opens it, Back and Forward move between records, and the run-detail and workbench tabs are addressable.
+
+### Changed
+
+- The backtest list shows published metrics per run, sends the limit it shows, reports bulk progress and per-item failure, and labels candidate and baseline with a winner per metric.
+- The run detail has a compact header with the digest, copy, permalink, and two-run verify, an artifact table with one verified download and a manifest, and pack links in the lineage.
+- The diagnostic stages render labelled events, readable strategy evidence and one-bar explanations, typed portfolio tables, and a published-equity chart, and every destructive action confirms.
+- Datasets and inspect use dataset and timeframe pickers, show coverage and quality inline, page and filter events, and print bar times as dates.
+- Configs search, filter, page, render their sections as fields, diff two configs, and show the dataset and partition a submit will use.
+- The design system replaces the record dump: a run record is a definition list with real tables for stages and artifacts instead of numbered key/value rows.
+
+### Fixed
+
+- No published metric prints six decimals, no screen prints a raw epoch second, and no component declares an off-token colour or re-declares a shared utility class.
+- A disabled server-owned action states why it is unavailable instead of going silent.
+
 ### Changed
 
 - Split the evidence stage conformance suite, the gateway account tests, and the evidence stage route tests into family modules, and the evidence runs route into submission, lifecycle, validation, model, and artifact-download modules. No route, command, response, test, or fixture changed.

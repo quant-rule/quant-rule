@@ -20,6 +20,7 @@
   import { evidenceSummary, structuredSummary } from "./StrategyEvidence.svelte";
   import {
     downloadStageArtifact,
+    downloadStageBundle,
     stageShortId,
   } from "./stage";
   import {
@@ -57,6 +58,7 @@
   let downloading = $state<string | null>(null);
   let downloadError = $state<string | null>(null);
   let saved = $state<string | null>(null);
+  let bundling = $state(false);
   let busy = $state(false);
   let bar = $state(0);
   let confirming = $state<"cancel" | "delete" | null>(null);
@@ -207,6 +209,26 @@
     }
   }
 
+  /** Verify and save every artifact with a manifest, or abort on a mismatch. */
+  async function downloadAll(): Promise<void> {
+    if (detail === null || detail.artifact === null) {
+      return;
+    }
+    bundling = true;
+    downloadError = null;
+    saved = null;
+    try {
+      const files = await downloadStageBundle(detail.stage_run_id, detail.artifact.files, (bytes: ArrayBuffer, name: string) =>
+        saveArtifact(bytes, name),
+      );
+      saved = `${files.length} artifact${files.length === 1 ? "" : "s"} matched the record and were saved with a manifest.`;
+    } catch (failure) {
+      downloadError = errorText(failure);
+    } finally {
+      bundling = false;
+    }
+  }
+
   async function explainBar(): Promise<void> {
     if (detail === null) {
       return;
@@ -310,6 +332,14 @@
           {#if actionState(detail, "fetch") === "enabled"}
             <h4>Decision bundle</h4>
             <div class="row" data-testid="strategy-fetch">
+            <button
+              type="button"
+              data-testid="strategy-fetch-all"
+              disabled={bundling || downloading !== null}
+              onclick={() => void downloadAll()}
+            >
+              {bundling ? "Checking…" : "Download all"}
+            </button>
               {#each detail.artifact.files as artifact (artifact.name)}
                 <ActionButton
                   record={detail}
