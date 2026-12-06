@@ -300,6 +300,56 @@ The worktree and local/remote branch were removed; the crate target fixture was
 archived under `/tmp/opencode/worktree-archive/1480-notification-delivery`. The
 plan remains `In Progress`; WP7 is next.
 
+## Execution pass — WP7
+
+The Planner created #1483 (`fix: record every run manifest term in the erase
+event`) and the worktree `quant-rule--1483-erase-term-manifest`. The
+implementation added `RunManifest::keys`, selected `runs.runs.lease_term` in the
+erase transaction, recorded the legacy key and every term, and deleted the same
+set on the immediate path. The disposable Postgres run first failed on a
+test-only pending-count assertion; #1485 corrected it and added the email-claim
+suite to the tier. The 16-target Postgres tier passed. PR #1484 merged at
+`9c385685`, then #1485 at `8994dcf6`. V18 is `Pass`; cleanup was completed.
+
+## Execution pass — WP8
+
+The Planner created #1486 (`fix: add session parity and complete the account
+client contract`) and the worktree `quant-rule--1486-session-parity`. The
+implementation added contract commands 93/94 (`auth session list/revoke`),
+regenerated the shell/browser contract and docs, added `account.invalid` and the
+missing `internal`/`auth.email_invalid` declarations, bounded token expiry,
+rendered the declared account fields, added request rollback/generation guards,
+and made the evidence detail omit `cancel` for a non-owner shared run. The full
+gate passed 3,929/0/51; `bun test` 275 pass; Playwright 129 pass with 1 skipped.
+PR #1487 merged at `d126a101`; V19–V27 are `Pass`; cleanup was completed.
+
+## Execution pass — WP9
+
+The Planner created #1488 (`fix: close the security review gate and reconcile
+the living docs`) and the worktree `quant-rule--1488-security-release-docs`.
+The implementation defined the security-review record kind and status table,
+added verified addenda to both 2026-12-04 reviews, extended `release-audit` to
+reject an unverified High/Major finding and require the note to name each
+review, corrected the security/command-surface contracts and account examples,
+refreshed the tag/count/release chain, and declared the two gateway variables.
+The release-audit fixtures and variable test passed; the full gate passed
+3,933/0/52; PR #1489 merged at `7f5396dd`; V28–V34 are `Pass`; cleanup was
+completed.
+
+## Verification closure — 2026-12-06
+
+#1490 added the Playwright later-401 transition and the Postgres
+`last_used_at` trigger test; it merged at `563a687d`. The disposable Postgres
+tier passed 17 targets, the auth Playwright file passed 7 tests, and the full
+Chromium suite passed 129 with 1 skipped. The local stack was rebuilt on current
+main; `tools/test_tiers.sh composed` passed generation-2 queue isolation, the
+Postgres tier, and v4/v5 two-run digest parity. The final full gate passed
+3,933/0/53 and `qr-governance check --all` passed. The audit now records 33
+`Fixed` findings and the plan is `Verified` with one accepted exception: the
+human 2026-12-06 instruction authorized completion without a separate verifier
+session, so independent finding verification remains a post-merge action and
+findings stay `Fixed`, not `Verified`.
+
 ## Limitations
 
 - The audit is a read-only static pass plus the full workspace gate. The browser

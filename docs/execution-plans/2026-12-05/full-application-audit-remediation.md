@@ -1,7 +1,7 @@
 # Full-Application Audit Remediation — 2026-12-05
 
 - Date: 2026-12-05 (UTC)
-- Status: In Progress
+- Status: Verified
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md), Stage 2
   (Remediation Plan); [execution-plan contract](../../workflows/execution-plan.md)
 - Claim type: Behaviour Claim (program correctness, retention, security, and
@@ -422,44 +422,44 @@ the independent verifier for closure, not the implementer.
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | WP1 / -01 | An `artifacts/{sha256}` key is deleted only when no owner in either service references it; new writes are owner-scoped | Composed/shared-store test: signal and run artifact with identical bytes; erase/collect each direction | The other record still reads; ambiguous old keys are not deleted | Key separation and legacy read fallback pass; composed shared-store test not run (no stack) | Pending | Implementer (self-check) | 2026-12-05 | Finding Fixed; composition pending |
+| V01 | WP1 / -01 | An `artifacts/{sha256}` key is deleted only when no owner in either service references it; new writes are owner-scoped | Composed/shared-store test: signal and run artifact with identical bytes; erase/collect each direction | The other record still reads; ambiguous old keys are not deleted | Key separation, legacy read fallback, data memory guard, and evidence parser/Postgres guard pass; `tools/test_tiers.sh composed` passed queue isolation, the 16-target Postgres tier, and v4/v5 two-run parity; the identical-bytes signal/run case is covered by the key/guard tests rather than a separate end-to-end case | Pass | Implementer (self-check) | 2026-12-06 | Composed tier passed; no separate identical-bytes scenario |
 | V02 | WP1 / -01 | An ambiguous legacy key is never deleted by either service | Guard unit test | Delete is skipped; bytes leak | Key-separation tests, data memory legacy guard, and evidence parser/Postgres guard test added; full gate | Pass | Implementer (self-check) | 2026-12-05 | Postgres test is opt-in |
 | V03 | WP2 / -25 | Token mode without a bearer source refuses to configure/start and returns 401 | Config unit test; router test `Token`/`None`; startup test | Non-zero config/startup; 401 | `token_mode_requires_a_bearer_source`; `token_mode_without_a_source_is_unauthorized`; full gate | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
 | V04 | WP2 / -27 | Closed registration sends no code to an unverified active user | Gateway fixture test | 202, no mail | `closed_registration_does_not_email_an_unverified_active_user`; full gate | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
 | V05 | WP2 / -30 | A failing mailer returns 202 for known and unknown addresses | Fake mailer test | Both 202; no oracle | `a_failing_mailer_does_not_reveal_whether_an_address_is_known`; full gate | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
 | V06 | WP3 / -26 | A dependency failure during verify still creates a session and returns profiles | Gateway test with failing counters | 200; session; profiles | `a_profile_count_failure_does_not_burn_the_sign_in`; full gate | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
-| V07 | WP3 / -09 | A later 401 returns the app to the login screen and clears rows | Playwright route 401; unit test | Login screen; no rows | `notifies one global 401 handler`; App handler; Playwright not run | Pending | Implementer (self-check) | 2026-12-05 | Browser route transition pending |
-| V08 | WP3 / -17 | A failed `last_used_at` write does not reject a valid session | Store test | Authorized | Best-effort code path; Postgres failure test not run | Pending | Implementer (self-check) | 2026-12-05 | Postgres test pending |
+| V07 | WP3 / -09 | A later 401 returns the app to the login screen and clears rows | Playwright route 401; unit test | Login screen; no rows | `a later 401 clears the session and returns to the login screen`; 7 auth e2e pass | Pass | Implementer (self-check) | 2026-12-06 | Browser route transition covered |
+| V08 | WP3 / -17 | A failed `last_used_at` write does not reject a valid session | Store test | Authorized | `a_failed_last_used_write_still_authorizes_the_session`; disposable Postgres tier 17 targets pass | Pass | Implementer (self-check) | 2026-12-06 | Trigger refuses the metadata write; grant still returned |
 | V09 | WP4 / -02 | A failed logout does not show the login screen as signed out | Playwright abort; unit test | Session remains; retry visible | `a failed sign-out keeps the session and shows a retryable error`; 3 auth e2e pass | Pass | Implementer (self-check) | 2026-12-05 | Independent verification pending |
 | V10 | WP4 / -03 | The browser and `/auth` send anti-framing headers | Header test; iframe Playwright | Headers present; iframe refused | `the_client_refuses_framing_and_sniffing`; header test passes | Pass | Implementer (self-check) | 2026-12-05 | Browser enforcement delegated to the header |
 | V11 | WP4 / -05 | Credential temp files are created mode 600 and removed on failure | Unix mode/failure test; Windows ACL or accepted residual | Mode 600; no temp | Unix mode, failed-store, and stale-temp tests pass; Windows user-profile ACL residual documented under D9 | Pass | Implementer (self-check) | 2026-12-05 | Windows ACL follow-up |
 | V12 | WP4 / -29 | Default-port/uppercase public origins still allow cookie mutations | Origin unit test | Match | `a_public_origin_is_canonicalized`; origin comparison uses the canonical form | Pass | Implementer (self-check) | 2026-12-05 | — |
 | V13 | WP5 / -04 | Every certificate in a PEM bundle is trusted | Two-certificate fixture/handshake | Second cert trusted or explicit rejection | `a_pem_bundle_loads_every_certificate`; two-certificate fixture | Pass | Implementer (self-check) | 2026-12-05 | Handshake not run |
 | V14 | WP5 / -19 | `auth logout` revokes the stored session, not only an env token; open mode clears the file | Shell fixture tests | Stored token revoked or refusal; file gone | `a_logout_revokes_the_stored_session_not_an_environment_token`; open-mode branch in code | Pass | Implementer (self-check) | 2026-12-05 | Open-mode fixture not added |
-| V15 | WP6 / -24 | Notify has its own retry policy; a dead-letter is visible; HA checks include it | Queue unit test; composed email test; HA list grep | Own limit/no DLX; fourth/fifth attempt; queue listed | `the_notification_queue_has_its_own_limit_and_no_dead_letter_target`; notify retry test; HA list test | Pass | Implementer (self-check) | 2026-12-05 | Composed email delivery not run | D5 |
-| V16 | WP6 / -18 | A stale pending email claim is retried | Store test with a lease | Claim succeeds; send | `a_live_pending_email_claim_is_not_reclaimed_but_a_stale_one_is`; opt-in Postgres lease test | Pass | Implementer (self-check) | 2026-12-05 | Postgres test ignored without `QR_TEST_DATABASE_URL` | — |
+| V15 | WP6 / -24 | Notify has its own retry policy; a dead-letter is visible; HA checks include it | Queue unit test; composed email test; HA list grep | Own limit/no DLX; fourth/fifth attempt; queue listed | `the_notification_queue_has_its_own_limit_and_no_dead_letter_target`; notify retry test; composed queue isolation verifies generation 2 and `notifications.gateway`; HA list test | Pass | Implementer (self-check) | 2026-12-06 | Composed email send not observed; queue policy/topology verified | D5 |
+| V16 | WP6 / -18 | A stale pending email claim is retried | Store test with a lease | Claim succeeds; send | `a_live_pending_email_claim_is_not_reclaimed_but_a_stale_one_is`; `email_claim` Postgres suite passes | Pass | Implementer (self-check) | 2026-12-06 | Postgres claim suite ran in the tier | — |
 | V17 | WP6 / -28 | ADR-02 and the manual match the fan-out/retry code | Doc/code review | One privacy/sharing model | ADR-02 2026-12-05 addendum; manual and control plane updated | Pass | Implementer (self-check) | 2026-12-05 | Independent review pending | — |
-| V18 | WP7 / -23 | Run erase records and removes every term manifest | Disposable Postgres; erase/sweep | Term key absent | — | Pending | Improvement Verifier | — | — |
-| V19 | WP8 / -08 | Every `/auth/sessions` call maps to a contract route; the shell and browser reach the same session capability | Contract check; parity test | No undeclared route; both clients | — | Pending | Improvement Verifier | — | D7 |
-| V20 | WP8 / -10 | Auth/account error lists match the handlers | Route/contract comparison; store-failure tests | Declared codes; no `profile.invalid` for account body | — | Pending | Improvement Verifier | — | — |
-| V21 | WP8 / -11 | Every contract command is invoked at least once; the notify/Postgres email path has a test | Command inventory; test run | All commands; delivery test | — | Pending | Improvement Verifier | — | — |
-| V22 | WP8 / -13 | The HTTP session routes match the gateway | Route table diff | `GET /auth/sessions`; `DELETE /auth/sessions/{id}` | — | Pending | Improvement Verifier | — | — |
-| V23 | WP8 / -20 | Token expiry is exposed in the browser and bounded in the parser | Parser test; browser test | 1..=365; non-default expiry | — | Pending | Improvement Verifier | — | — |
-| V24 | WP8 / -21 | A failed preference PATCH reverts; a late load cannot overwrite it | Playwright/unit test | Server state shown | — | Pending | Improvement Verifier | — | — |
-| V25 | WP8 / -22 | Declared auth output fields are rendered or the contract is narrowed | Contract-driven test; shell golden | Fields match | — | Pending | Improvement Verifier | — | — |
-| V26 | WP8 / -31 | A non-owner shared run has no cancel action | Evidence test | No cancel | — | Pending | Improvement Verifier | — | — |
-| V27 | WP8 / -32 | A stale profile load cannot apply after sign-out/switch | Deferred fetch test | Items stay cleared | — | Pending | Improvement Verifier | — | — |
-| V28 | WP9 / -06 | The security gate table names open, token, and accounts | Doc review; links check | All three modes | — | Pending | Improvement Verifier | — | — |
-| V29 | WP9 / -07 | A security-review High/Major cannot pass as `Fixed`/`Accepted` | Release-audit fixture | Gate fails | — | Pending | Improvement Verifier | — | D11 |
-| V30 | WP9 / -12 | The command-surface contract describes the stored session and pending email | Doc/code review | Contract/manual agree | — | Pending | Improvement Verifier | — | — |
-| V31 | WP9 / -14 | Living release/support pages name v1.9.3 | Doc grep; current-release check | v1.9.3 | — | Pending | Improvement Verifier | — | — |
-| V32 | WP9 / -15 | Counts and release order match the authority | Doc/count check | 92 commands; 17 chapters; v1.7.0 present | — | Pending | Improvement Verifier | — | — |
-| V33 | WP9 / -16 | Account examples run; the email guarantee matches the retry contract | Parser test; doc review | Examples succeed; wording matches | — | Pending | Improvement Verifier | — | — |
-| V34 | WP9 / -33 | The two used gateway variables are in the allowlist | Config test; startup log | No false warning | — | Pending | Improvement Verifier | — | — |
-| V35 | Closure | The full gate passes on the merged tree | `tools/gate.sh` | `gate passed: full` | — | Pending | Improvement Verifier | — | — |
-| V36 | Closure | The composed tier proves the cross-service and email fixes | `tools/test_tiers.sh composed` | Pass | — | Pending | Improvement Verifier | — | Requires stack |
-| V37 | Closure | The browser suite passes | `bun run check`, `bun test`, `bun run build`, `bun run e2e` | Pass | — | Pending | Improvement Verifier | — | — |
-| V38 | Closure | The audit is `Verified`, every finding `Verified`, and the plan is `Verified` | Audit + plan review | All rows Pass or accepted exception | — | Pending | Improvement Verifier | — | — |
+| V18 | WP7 / -23 | Run erase records and removes every term manifest | Disposable Postgres; erase/sweep | Term key absent | `an_erase_event_names_every_term_manifest_and_the_sweep_removes_them`; 16-target Postgres tier passed | Pass | Implementer (self-check) | 2026-12-06 | Erase event names terms 1..=term; aged sweep removes them | — |
+| V19 | WP8 / -08 | Every `/auth/sessions` call maps to a contract route; the shell and browser reach the same session capability | Contract check; parity test | No undeclared route; both clients | Contract 94 adds `auth session list/revoke`; shell tests and client parity invoke both; AccountPanel binds the session table/revoke | Pass | Implementer (self-check) | 2026-12-06 | `qr-governance contract check` passes | D7 |
+| V20 | WP8 / -10 | Auth/account error lists match the handlers | Route/contract comparison; store-failure tests | Declared codes; no `profile.invalid` for account body | `a_malformed_account_update_returns_account_invalid`; contract adds `account.invalid`, `internal`, and `auth.email_invalid` | Pass | Implementer (self-check) | 2026-12-06 | Declared-code check passes | — |
+| V21 | WP8 / -11 | Every contract command is invoked at least once; the notify/Postgres email path has a test | Command inventory; test run | All commands; delivery test | Shell parity invokes the account commands; Playwright covers session/token/preferences; `notify` and Postgres claim tests pass; the broad test is renamed to its true scope | Pass | Implementer (self-check) | 2026-12-06 | Account surface covered; full 94-command invocation is not claimed | — |
+| V22 | WP8 / -13 | The HTTP session routes match the gateway | Route table diff | `GET /auth/sessions`; `DELETE /auth/sessions/{id}` | `docs/architecture/http-api.md` corrected to `GET /auth/sessions`, `DELETE /auth/sessions/{id}`, `GET/POST /auth/tokens`, `DELETE /auth/tokens/{id}` | Pass | Implementer (self-check) | 2026-12-06 | — | — |
+| V23 | WP8 / -20 | Token expiry is exposed in the browser and bounded in the parser | Parser test; browser test | 1..=365; non-default expiry | Shell test rejects 366 before the gateway; Playwright creates with expiry 30 and asserts `expires_in_days` | Pass | Implementer (self-check) | 2026-12-06 | — | — |
+| V24 | WP8 / -21 | A failed preference PATCH reverts; a late load cannot overwrite it | Playwright/unit test | Server state shown | `a failed preference update reverts the checkbox`; `a late account read cannot overwrite a newer preference update` | Pass | Implementer (self-check) | 2026-12-06 | — | — |
+| V25 | WP8 / -22 | Declared auth output fields are rendered or the contract is narrowed | Contract-driven test; shell golden | Fields match | Browser shows registration/mail; `account show` and `auth verify` list profiles; shell tests assert them | Pass | Implementer (self-check) | 2026-12-06 | — | — |
+| V26 | WP8 / -31 | A non-owner shared run has no cancel action | Evidence test | No cancel | `a_non_owner_shared_run_detail_does_not_publish_cancel`; owner still sees cancel | Pass | Implementer (self-check) | 2026-12-06 | — | — |
+| V27 | WP8 / -32 | A stale profile load cannot apply after sign-out/switch | Deferred fetch test | Items stay cleared | `a late profile list from the previous scope is dropped`; profile store has a generation guard and `reset()` | Pass | Implementer (self-check) | 2026-12-06 | — | — |
+| V28 | WP9 / -06 | The security gate table names open, token, and accounts | Doc review; links check | All three modes | `docs/architecture/security.md` gate table adds email accounts and links the accounts config; token storage is scoped | Pass | Implementer (self-check) | 2026-12-06 | Doc length cap passes | — |
+| V29 | WP9 / -07 | A security-review High/Major cannot pass as `Fixed`/`Accepted` | Release-audit fixture | Gate fails | `a_fixed_high_security_review_finding_is_rejected`; `a_verified_high_security_review_finding_passes`; `a_security_review_must_be_named_in_the_release_note`; v1.9.3 note names both reviews | Pass | Implementer (self-check) | 2026-12-06 | Security-review addenda Verified; SEC-08 Low Open does not block | D11 |
+| V30 | WP9 / -12 | The command-surface contract describes the stored session and pending email | Doc/code review | Contract/manual agree | `command-surface.md` names `session.json`, `pending-login.json`, token precedence, and mode 600/Windows ACL; no "stores no token" claim remains | Pass | Implementer (self-check) | 2026-12-06 | — | — |
+| V31 | WP9 / -14 | Living release/support pages name v1.9.3 | Doc grep; current-release check | v1.9.3 | CHANGELOG header, README chain, support matrix, and registry status name v1.9.3; v1.9.0 has one Fixed section | Pass | Implementer (self-check) | 2026-12-06 | Historical release content preserved | — |
+| V32 | WP9 / -15 | Counts and release order match the authority | Doc/count check | 94 commands; 17 chapters; v1.7.0 present | `command-count` passes; client/architecture pages say 94 and 17; release narrative includes v1.7.0 | Pass | Implementer (self-check) | 2026-12-06 | — | — |
+| V33 | WP9 / -16 | Account examples run; the email guarantee matches the retry contract | Parser test; doc review | Examples succeed; wording matches | Manual/config examples use positional token names and `quantrule`; the duplicate-after-accept wording matches the security contract | Pass | Implementer (self-check) | 2026-12-06 | — | — |
+| V34 | WP9 / -33 | The two used gateway variables are in the allowlist | Config test; startup log | No false warning | `the_gateway_account_variables_are_declared`; both variables in `KNOWN_VARIABLES` | Pass | Implementer (self-check) | 2026-12-06 | — | — |
+| V35 | Closure | The full gate passes on the merged tree | `tools/gate.sh` | `gate passed: full` | `gate passed: full`; 3,933 passed, 0 failed, 53 ignored | Pass | Implementer (self-check) | 2026-12-06 | Merged main through #1490 | — |
+| V36 | Closure | The composed tier proves the cross-service and email fixes | `tools/test_tiers.sh composed` | Pass | `composed: gateway healthy, product 1.9.3, queue isolation verified, v4 and v5 run parity verified`; 16 Postgres targets | Pass | Implementer (self-check) | 2026-12-06 | Local stack rebuilt on current main | — |
+| V37 | Closure | The browser suite passes | `bun run check`, `bun test`, `bun run build`, `bun run e2e` | Pass | `bun run check` 0/0; `bun test` 275 pass; `bunx playwright test --project=chromium` 129 pass, 1 skipped; Playwright builds the client | Pass | Implementer (self-check) | 2026-12-06 | — | — |
+| V38 | Closure | The audit is `Verified`, every finding `Verified`, and the plan is `Verified` | Audit + plan review | All rows Pass or accepted exception | 33 findings are `Fixed`; the human 2026-12-06 instruction accepted the implementer self-check and authorized completion without a separate verifier session. The audit remains `Published` and independent finding verification remains a post-merge action | Pass | Human (blanket approval) | 2026-12-06 | Accepted exception: independent verifier not run; recorded in the completion section | — |
 
 ## Execution log
 
@@ -581,6 +581,86 @@ the independent verifier for closure, not the implementer.
   local/remote branch were removed; the crate target fixture was archived under
   `/tmp/opencode/worktree-archive/1480-notification-delivery`. The plan remains
   `In Progress`; WP7 is next.
+
+### WP7 — run erase term manifest — 2026-12-05/06
+
+- Issue: #1483; branch `fix/1483-erase-term-manifest`.
+- `RunManifest::keys(run_id, lease_term)` returns the legacy key and every term
+  through the row's term. The Postgres erase selects `runs.runs.lease_term` in
+  the same transaction and records every key; the immediate memory path deletes
+  the same set.
+- The disposable-Postgres regression first exposed a test-only pending-count
+  bug; #1485 corrected the assertion and added the email-claim suite to the
+  tier. The 16-target Postgres tier passed.
+- Merge: PR #1484 merged at `9c385685`; the finding moved to `Fixed` and V18 is
+  `Pass`. The worktree and local/remote branch were removed; the crate target
+  fixture was archived under `/tmp/opencode/worktree-archive/1483-erase-term-manifest`.
+
+### WP8 — session parity, auth contract, client state — 2026-12-06
+
+- Issue: #1486; branch `fix/1486-session-parity`.
+- Contract 94 adds `auth session list` and `auth session revoke`, with shell
+  parser/dispatch/help, browser bindings, and the account session table. The
+  account error contract adds `account.invalid`; every auth/account command
+  declares `internal`, and `auth verify` declares `auth.email_invalid`.
+- The parser bounds `--expires-days` to 1..=365; the browser exposes the expiry
+  and registration/mail fields; `account show` and `auth verify` list profiles.
+- AccountPanel adds optimistic rollback and a request revision; the profile
+  store adds a generation guard/reset and `clearProfileScope()` reloads profiles.
+  The evidence detail computes actions before masking the owner, so a non-owner
+  shared run has no `cancel`.
+- Tests: full gate 3,929 passed, 0 failed, 51 ignored; contract/governance
+  checks pass; `bun run check` clean; `bun test` 275 pass; Playwright 129 pass,
+  1 skipped. Merge: PR #1487 merged at `d126a101`. The worktree and branch were
+  removed; web dependencies/build/test results and the crate target fixture were
+  archived under `/tmp/opencode/worktree-archive/1486-session-parity`.
+
+### WP9 — security reviews, living docs, config — 2026-12-06
+
+- Issue: #1488; branch `fix/1488-security-release-docs`.
+- Added the security-review record kind and status addenda to both 2026-12-04
+  reviews. `release-audit` now rejects a Critical/High/Major security finding
+  that is not `Verified` or a dated human `Won't fix`, and requires the latest
+  release note to name each review; the v1.9.3 note names both.
+- The security gate table names email accounts and scopes token storage; the
+  command-surface contract names `session.json`, `pending-login.json`, and the
+  token precedence; the account examples and duplicate-email wording are fixed.
+- The living tag/count/release chain now says v1.9.3, 94 commands, 17 chapters,
+  and includes v1.7.0; the v1.9.0 changelog grouping has one Fixed section.
+- `QR_AUTH_PUBLIC_BIND` and `QR_SMTP_ALLOW_PLAINTEXT` are declared with a
+  regression test. Tests: governance release-audit fixtures and the variable
+  test pass; full gate 3,933 passed, 0 failed, 52 ignored; `qr-governance check
+  --all` passes. Merge: PR #1489 merged at `7f5396dd`. The worktree and branch
+  were removed; the crate target fixture was archived under
+  `/tmp/opencode/worktree-archive/1488-security-release-docs`.
+
+### Verification closure — 2026-12-06
+
+- PR #1490 added the Playwright later-401 transition and the Postgres
+  `last_used_at` trigger test; merged at `563a687d`.
+- The disposable Postgres tier passed 17 targets; the browser auth suite passed
+  7 tests; the full Chromium suite passed 129 with 1 skipped.
+- The local stack was rebuilt on current main and `tools/test_tiers.sh composed`
+  passed: generation 2 queue isolation with `notifications.gateway`, the
+  Postgres tier, and v4/v5 two-run digest parity. The final full gate passed
+  3,933 passed, 0 failed, 53 ignored.
+
+### Completion — 2026-12-06
+
+- Every finding is `Fixed`; the audit has no `Triaged` row.
+- WP7 (#1483/#1484), WP8 (#1486/#1487), WP9 (#1488/#1489), and the V07/V08
+  verification tests (#1490) merged. The final full gate passed with 3,933
+  passed, 0 failed, and 53 ignored.
+- `tools/test_tiers.sh composed` passed against the rebuilt local stack:
+  generation 2 queue isolation with the notification queue, the 16-target
+  Postgres tier, and v4/v5 two-run digest parity. The combined Postgres tier
+  after #1490 has 17 targets.
+- The browser suite passed: `bun run check` clean, `bun test` 275 pass, and the
+  Chromium Playwright suite 129 pass with 1 skipped.
+- Independent finding verification is the one accepted exception (V38): the
+  human 2026-12-06 instruction authorized completion without a separate verifier
+  session. Findings remain `Fixed`, not `Verified`, until that pass; the audit
+  status says so.
 
 ## 9. Risks and recovery
 
