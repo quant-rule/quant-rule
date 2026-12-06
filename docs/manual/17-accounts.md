@@ -36,7 +36,7 @@ The first verified login creates a personal profile if none exists.
 An agent should not need a mailbox. Create a named token once:
 
 ```bash
-quantrule auth token create --name claude-desktop
+quantrule auth token create claude-desktop
 ```
 
 Copy the token when it is printed. It is stored hashed and cannot be shown
@@ -50,7 +50,8 @@ quantrule --profile alice-research dataset list
 
 `auth token list` shows the label and expiry; `auth token revoke <id>` refuses
 the token immediately. A token belongs to its user. If the agent must see only
-one research line, create a separate user and profile; v1 has no sharing.
+one research line, create a separate user and profile; v1 has no arbitrary
+sharing, and a shared run notifies every submitting profile owner.
 
 ## 4. Result emails
 
@@ -58,7 +59,7 @@ On the Account screen or with `account notify`, opt in to run success, run
 failure, or research decisions:
 
 ```bash
-account notify --run-succeeded on --run-failed on --research-decided on
+quantrule account notify --run-succeeded on --run-failed on --research-decided on
 account show
 auth session list
 auth session revoke <session-id>
@@ -68,7 +69,7 @@ The terminal run sends one email to each submitting profile's owner with the
 config hash, data version, digest, published portfolio metrics, and a link. The
 run record remains the canonical copy. A send failure is recorded in the email
 log and retried up to five attempts; a claim older than ten minutes is reclaimed
-after a gateway restart. The same email is not sent twice to one user. Stage and
+after a gateway restart. A retry after the relay accepted a message can duplicate one email; the unique log and five-attempt cap bound the window. Stage and
 simulation emails are not part of v1.
 
 ## 5. Administration

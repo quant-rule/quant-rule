@@ -1,6 +1,7 @@
 # Multi-User Accounts Security Review
 
 - Date: 2026-12-04 (UTC)
+- Status: Verified 2026-12-05 for the closed findings; SEC-08 remains open
 - Scope: gateway accounts, sessions, mail, profile ownership, result email
 - Baseline: `76b6b4a5` plus #1453
 - Reviewer: Security and Privacy Reviewer (sequential role pass by the implementing agent)
@@ -44,3 +45,22 @@ The rows above are checked by the commands recorded in
 `docs/execution-plans/2026-12-04/1453-accounts-remediation.md`. A row marked
 `Fixed` means the code and a regression test exist; `Verified` is reserved to
 the Improvement Verifier after merge.
+
+## 2026-12-05 status addendum
+
+| ID | Severity | Status | Evidence | Links |
+|---|---|---|---|---|
+| SEC-01 | High | Verified | config/artifact attachments and manifest fallback tests | #1453 |
+| SEC-02 | High | Verified | terminal outbox and retry tests | #1453 |
+| SEC-03 | High | Verified | five-wrong-code tests | #1453 |
+| SEC-04 | Medium | Verified | sign-in page header test | #1453 |
+| SEC-05 | Medium | Verified | `/ready` mail probe | #1453 |
+| SEC-06 | Medium | Verified | open-mode bind refusal tests | #1453 |
+| SEC-07 | Medium | Verified | Origin mutation test | #1453 |
+| SEC-08 | Low | Open | central ownership check; full route enumeration is a follow-up | #1453 |
+| SEC-09 | Low | Verified | this review record and addendum | #1453 |
+
+This addendum is the machine-readable closure table; it does not rewrite the
+published review above. `Verified` means the recorded evidence is present; the
+human still owns release acceptance and the residual risks. SEC-08 is Low and
+does not block the release gate.

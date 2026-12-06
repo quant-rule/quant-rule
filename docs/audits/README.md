@@ -73,6 +73,21 @@ C. ...
 ...
 ```
 
+## Security-review records
+
+A security review is a read-only record under
+`docs/audits/<YYYY-MM-DD>/<scope>-security-review.md`. It keeps the published
+review and adds a dated status addendum with this table:
+
+| ID | Severity | Status | Evidence | Links |
+|---|---|---|---|---|
+| SEC-01 | High | Verified | test or command | issue / PR |
+
+Severity is `Critical`, `High`, `Medium`, or `Low`. Status is `Open`, `Fixed`,
+`Verified`, or `Won't fix (YYYY-MM-DD, human)`. `release-audit` fails a release
+note dated 2026-12-03 or later when a Critical/High/Major row is not `Verified`
+or a dated human `Won't fix`, or when the note does not name the review.
+
 ## Rules
 
 - Evidence must be reproducible; no claim without a command or code reference.

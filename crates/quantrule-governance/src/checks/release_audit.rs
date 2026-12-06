@@ -115,7 +115,147 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             }
         }
     }
+    check_security_reviews(root, &note, &text, closure_required, &mut diagnostics);
     diagnostics
+}
+
+/// Check the security-review status addenda and the note's naming of them.
+///
+/// A security review keeps its published review and adds a status table whose
+/// header is `ID | Severity | Status | Evidence | Links`. A High/Major finding
+/// in that table blocks a prepared release until it is `Verified` or a dated
+/// human `Won't fix`, exactly like an audit finding.
+fn check_security_reviews(
+    root: &Path,
+    note: &Path,
+    note_text: &str,
+    closure_required: bool,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    if !closure_required {
+        return;
+    }
+    for path in security_reviews(root) {
+        let relative = path
+            .strip_prefix(root)
+            .unwrap_or(&path)
+            .to_string_lossy()
+            .replace('\\', "/");
+        if !note_text.contains(&relative) {
+            diagnostics.push(Diagnostic::path(
+                "release-audit",
+                note,
+                root,
+                format!("the release note does not name security review {relative}"),
+            ));
+        }
+        let Ok(text) = fs::read_to_string(&path) else {
+            diagnostics.push(Diagnostic::path(
+                "release-audit",
+                &path,
+                root,
+                "cannot read the security review",
+            ));
+            continue;
+        };
+        let rows = security_status_rows(&text);
+        if rows.is_empty() {
+            diagnostics.push(Diagnostic::path(
+                "release-audit",
+                &path,
+                root,
+                "the security review has no ID/Severity/Status addendum table",
+            ));
+            continue;
+        }
+        for (id, severity, status) in rows {
+            if is_severe(&severity) && !is_closed(&status) {
+                diagnostics.push(Diagnostic::path(
+                    "release-audit",
+                    &path,
+                    root,
+                    format!(
+                        "{id} is {severity} and {status}, not Verified or a dated human Won't fix"
+                    ),
+                ));
+            }
+        }
+    }
+}
+
+fn security_reviews(root: &Path) -> Vec<PathBuf> {
+    fn walk(directory: &Path, found: &mut Vec<PathBuf>) {
+        let Ok(entries) = fs::read_dir(directory) else {
+            return;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                walk(&path, found);
+            } else if path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.ends_with("-security-review.md"))
+            {
+                found.push(path);
+            }
+        }
+    }
+    let mut found = Vec::new();
+    walk(&root.join("docs/audits"), &mut found);
+    found.sort();
+    found
+}
+
+fn security_status_rows(text: &str) -> Vec<(String, String, String)> {
+    let mut rows = Vec::new();
+    let mut in_table = false;
+    for line in text.lines() {
+        let cells = table_cells(line);
+        let header = cells.len() >= 3
+            && cells[0].eq_ignore_ascii_case("ID")
+            && cells[1].eq_ignore_ascii_case("Severity")
+            && cells[2].eq_ignore_ascii_case("Status");
+        if header {
+            in_table = true;
+            continue;
+        }
+        if !in_table {
+            continue;
+        }
+        if !line.trim_start().starts_with('|') {
+            in_table = false;
+            continue;
+        }
+        if cells.len() < 3
+            || cells.iter().all(|cell| {
+                cell.chars()
+                    .all(|character| character == '-' || character == ':')
+            })
+        {
+            continue;
+        }
+        rows.push((
+            cells[0].to_owned(),
+            cells[1].to_owned(),
+            cells[2].to_owned(),
+        ));
+    }
+    rows
+}
+
+fn table_cells(line: &str) -> Vec<&str> {
+    line.trim()
+        .trim_matches('|')
+        .split('|')
+        .map(str::trim)
+        .collect()
+}
+
+fn is_severe(severity: &str) -> bool {
+    severity.eq_ignore_ascii_case("critical")
+        || severity.eq_ignore_ascii_case("high")
+        || severity.eq_ignore_ascii_case("major")
 }
 
 fn is_closed(status: &str) -> bool {
@@ -503,7 +643,12 @@ mod tests {
         root
     }
 
-    fn policy_fixture(name: &str, severity: &str, status: &str, note: &str) -> std::path::PathBuf {
+    pub(super) fn policy_fixture(
+        name: &str,
+        severity: &str,
+        status: &str,
+        note: &str,
+    ) -> std::path::PathBuf {
         audit_fixture(name, "2026-12-04", "v1.9.0", severity, status, note)
     }
 
@@ -609,6 +754,71 @@ mod tests {
         );
         let diagnostics = check(&root);
         assert!(diagnostics.is_empty(), "{diagnostics:?}");
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+}
+
+#[cfg(test)]
+mod security_tests {
+    use super::*;
+
+    fn security_fixture(name: &str, status: &str, named: bool) -> std::path::PathBuf {
+        let root = super::tests::policy_fixture(
+            name,
+            "Critical",
+            "Verified",
+            "- Status: Released (2026-12-04)\n- Audit status: AUDIT-2026-11-30-whole-project; 1 Verified.\n",
+        );
+        let review = root.join("docs/audits/2026-12-04/accounts-security-review.md");
+        fs::create_dir_all(review.parent().expect("review parent")).expect("security tree");
+        fs::write(
+            &review,
+            format!(
+                "# Accounts Security Review\n\n- Status: Verified 2026-12-05\n\n| ID | Severity | Status | Evidence | Links |\n|---|---|---|---|---|\n| SEC-01 | High | {status} | the regression test | #1453 |\n"
+            ),
+        )
+        .expect("security review");
+        if named {
+            let note = root.join("docs/releases/2026-12-04/v1.9.0.md");
+            let mut text = fs::read_to_string(&note).expect("note");
+            text.push_str(
+                "- Security review: docs/audits/2026-12-04/accounts-security-review.md\n",
+            );
+            fs::write(note, text).expect("named note");
+        }
+        root
+    }
+
+    #[test]
+    fn a_fixed_high_security_review_finding_is_rejected() {
+        let root = security_fixture("security-fixed", "Fixed", true);
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("not Verified")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_verified_high_security_review_finding_passes() {
+        let root = security_fixture("security-verified", "Verified", true);
+        assert!(check(&root).is_empty(), "{:?}", check(&root));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_security_review_must_be_named_in_the_release_note() {
+        let root = security_fixture("security-unnamed", "Verified", false);
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("does not name security review")),
+            "{diagnostics:?}"
+        );
         fs::remove_dir_all(&root).expect("cleanup");
     }
 }

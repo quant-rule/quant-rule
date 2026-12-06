@@ -18,8 +18,9 @@ multi-tenancy, no cloud provider, and no live trading.
 > clients. One image and seven services serve the server profile. Windows and
 > Linux are the supported browser and CLI platforms; macOS is unsupported. The
 > browser client and command shell share one `quantrule.api/v1` contract.
-> **v1.8.0** is the previous release, audit closure; **v1.7.0** is strict client
-> parity; **v1.6.3** is the programme closure; **v1.6.2** is the signal replay
+> **v1.9.3** is the current release; **v1.9.2** is the previous accounts release;
+> **v1.8.0** is the audit closure before the accounts line; **v1.7.0** is strict
+> client parity; **v1.6.3** is the programme closure; **v1.6.2** is the signal replay
 > and portfolio policy patch; **v1.6.1** is the remediation release; **v1.6.0**
 > is the RA + HA edge research platform; **v1.5.2** is the release before that;
 > **v1.5.0** and **v1.5.1** are withdrawn because their Windows CLI gate failed.

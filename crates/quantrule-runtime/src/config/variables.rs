@@ -41,6 +41,7 @@ pub const SECRET_VARIABLES: [(&str, &str); 8] = [
 const KNOWN_VARIABLES: &[&str] = &[
     "QR_AGENT_TOKEN_TTL_DAYS",
     "QR_AUTH_MODE",
+    "QR_AUTH_PUBLIC_BIND",
     "QR_BACKTEST_CONCURRENCY",
     "QR_BACKTEST_HEALTH_URL",
     "QR_BEARER_TOKEN",
@@ -93,6 +94,7 @@ const KNOWN_VARIABLES: &[&str] = &[
     "QR_REGISTRATION",
     "QR_SESSION_TTL_SECONDS",
     "QR_SIMULATION_URL",
+    "QR_SMTP_ALLOW_PLAINTEXT",
     "QR_SMTP_URL",
     "QR_SMTP_URL_FILE",
     "QR_STAGE_RETENTION_DAYS",
@@ -197,4 +199,15 @@ pub(super) fn check_unknown_variables(
         eprintln!("warning: ignoring unknown QR_* variable {name}");
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_known;
+
+    #[test]
+    fn the_gateway_account_variables_are_declared() {
+        assert!(is_known("QR_AUTH_PUBLIC_BIND"));
+        assert!(is_known("QR_SMTP_ALLOW_PLAINTEXT"));
+    }
 }

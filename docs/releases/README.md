@@ -96,7 +96,7 @@ names keep their original build versions. The `v1.0.0` desktop release was built
 as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was
 reassigned to the 2026-11-16 release, and its digest is the stable reference.
 
-The current release is `v1.9.3` (2026-12-05), the accounts records and session display patch ([note](2026-12-05/v1.9.3.md)); `v1.9.2` is the previous shipped release ([note](2026-12-05/v1.9.2.md)), and `v1.9.0`/`v1.9.1` are superseded tags with no image or GitHub release. The release before that is `v1.8.0` (2026-12-02), full audit closure ([note](2026-12-02/v1.8.0.md)); before that, `v1.6.3` (2026-11-29), the programme closure ([note](2026-11-29/v1.6.3.md)).
+The current release is `v1.9.3` (2026-12-05), the accounts records and session display patch ([note](2026-12-05/v1.9.3.md)); `v1.9.2` is the previous shipped release ([note](2026-12-05/v1.9.2.md)), and `v1.9.0`/`v1.9.1` are superseded tags with no image or GitHub release. The release before that is `v1.8.0` (2026-12-02), full audit closure ([note](2026-12-02/v1.8.0.md)); before that, `v1.7.0` (2026-12-01), strict client parity ([note](2026-12-01/v1.7.0.md)); before that, `v1.6.3` (2026-11-29), the programme closure ([note](2026-11-29/v1.6.3.md)).
 `v1.6.2`
 (2026-11-29), the signal replay and portfolio policy patch; its note is
 [`v1.6.2`](2026-11-29/v1.6.2.md). The release before that is `v1.6.1`

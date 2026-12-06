@@ -82,10 +82,11 @@ quantrule account notify --run-succeeded on
 quantrule auth logout
 ```
 
-`auth token create --name <label>` prints the token once. The gateway stores its
+`auth token create <label>` prints the token once. The gateway stores its
 SHA-256 and lists the token without the secret. A separate agent user sees only
 its own profiles; the human's agent can use a token created for the human's user.
-There is no sharing in v1.
+There is no arbitrary sharing in v1; a shared run notifies every submitting
+profile owner.
 
 ## 5. Troubleshooting
 
