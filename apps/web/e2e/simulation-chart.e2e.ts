@@ -258,8 +258,11 @@ test("a rejected mark keeps the note and shows the error", async ({ page }) => {
   await openHarness(page);
   await moveToBar(page, 3);
   await page.getByTestId("mark-note").fill("this note must survive");
+  await page.getByTestId("simulation-chart").scrollIntoViewIfNeeded();
   const point = await plotPoint(page, 3);
   await page.mouse.click(point.x, point.y);
+  await expect(page.getByTestId("bar-readout")).toHaveText("Bar 3");
+  await page.getByTestId("chart-application").focus();
   await page.keyboard.press("3");
 
   await expect(page.getByTestId("mark-error")).toContainText("simulation.mark_invalid");
