@@ -1,13 +1,14 @@
 <script lang="ts">
   /**
-   * A label/value detail rendered from a generated `ViewSpec`.
+   * The record detail every generated screen uses.
    *
-   * Nested objects expand through their declared view and arrays through their
-   * item view, so every published field appears as a path with its raw value in
-   * `data-value`.
+   * It is a thin binding over `DescriptionList`: the generated `ViewSpec` still
+   * decides which fields appear and the raw value stays in `data-value`, while
+   * an array of records renders as a table instead of numbered key/value rows.
    */
+  import DescriptionList from "./DescriptionList.svelte";
   import type { ViewSpec } from "./generated/contract";
-  import { detailRows, type Formatters, type Labels } from "./recordView";
+  import type { Formatters, Labels } from "./recordView";
 
   let {
     view,
@@ -15,33 +16,15 @@
     labels,
     formatters,
     testIds,
+    density = "normal",
   }: {
     view: ViewSpec;
     value: unknown;
     labels?: Labels;
     formatters?: Formatters;
     testIds?: Readonly<Record<string, string>>;
+    density?: "normal" | "compact";
   } = $props();
-
-  const rows = $derived(detailRows(view, value, { labels, formatters, testIds }));
 </script>
 
-<table class="record-detail">
-  <tbody>
-    {#each rows as row (row.path)}
-      <tr class:container={row.container} data-testid={row.testId}>
-        <th style={`padding-left: ${0.55 + row.depth * 1.1}rem`}>{row.label}</th>
-        <td data-field={row.path} data-value={row.dataValue} class:mono={row.mono}>
-          {row.display}
-        </td>
-      </tr>
-    {/each}
-  </tbody>
-</table>
-
-<style>
-
-  tr.container td {
-    color: var(--muted);
-  }
-</style>
+<DescriptionList {view} {value} {labels} {formatters} {testIds} {density} />

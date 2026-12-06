@@ -229,7 +229,6 @@
       <RawJson value={coverage} label="Raw coverage report" testId="inspect-coverage-raw" />
     </div>
   {:else if ladder}
-    <h3>Timeframes</h3>
     <div data-testid="inspect-timeframes">
       <RecordDetail view={VIEWS.TimeframeInspection} value={ladder} />
       <RawJson value={ladder} label="Raw timeframe ladder" />
