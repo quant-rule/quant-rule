@@ -119,10 +119,12 @@
     if (stateFilter === "") next.delete("state");
     else next.set("state", stateFilter);
     navigate("research", recordId() ?? undefined, next);
+    // The limit the reader sees is the limit the server receives; the shell
+    // default is a starting value, not a hidden fetch size.
     void load({
       ...(tierFilter === "" ? {} : { tier: tierFilter }),
       ...(stateFilter === "" ? {} : { state: stateFilter }),
-      limit: 200,
+      limit: Math.max(1, Math.min(200, Number(listLimit) || 50)),
     });
   }
 

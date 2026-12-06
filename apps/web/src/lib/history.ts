@@ -154,7 +154,9 @@ export async function list(
       const rows = await call<DatasetSummary[]>(
         `/catalog/datasets${includeArchived ? "?include_archived=true" : ""}`,
       );
-      return rows.map((row) => ({
+      // The dataset list has no limit parameter, so the shell truncates
+      // locally; the browser applies the same declared limit.
+      return rows.slice(0, limit).map((row) => ({
         kind,
         id: row.data_version,
         state: row.name,
