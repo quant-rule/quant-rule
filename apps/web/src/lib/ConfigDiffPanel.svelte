@@ -26,6 +26,9 @@
     }
     if (leftId === "" || !rows.some((item) => item.config_id === leftId)) {
       leftId = rows[0]!.config_id;
+      left = null;
+      right = null;
+      error = null;
     }
     if (
       rightId === "" ||
@@ -33,6 +36,9 @@
       !rows.some((item) => item.config_id === rightId)
     ) {
       rightId = rows.find((item) => item.config_id !== leftId)?.config_id ?? "";
+      left = null;
+      right = null;
+      error = null;
     }
   });
 
@@ -90,7 +96,12 @@
         aria-label="Left config"
         data-field="diff_left"
         data-value={JSON.stringify(leftId)}
-        onchange={(event) => (leftId = event.currentTarget.value)}
+        onchange={(event) => {
+          leftId = event.currentTarget.value;
+          left = null;
+          right = null;
+          error = null;
+        }}
       >
         {#each items as item (item.config_id)}
           <option value={item.config_id}>{item.name} · {item.config_id}</option>
@@ -104,7 +115,12 @@
         aria-label="Right config"
         data-field="diff_right"
         data-value={JSON.stringify(rightId)}
-        onchange={(event) => (rightId = event.currentTarget.value)}
+        onchange={(event) => {
+          rightId = event.currentTarget.value;
+          left = null;
+          right = null;
+          error = null;
+        }}
       >
         {#each items as item (item.config_id)}
           <option value={item.config_id}>{item.name} · {item.config_id}</option>

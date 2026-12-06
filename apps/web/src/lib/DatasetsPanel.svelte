@@ -110,8 +110,15 @@
       pending[item.data_version] = { loading: true, detail: null, coverage: null };
     }
     facts = pending;
-    void Promise.all(
-      items.map(async (item) => {
+    // Two secondary reads per row are bounded to four rows in flight so a long
+    // catalog does not open a request per dataset at once.
+    const queue = [...items];
+    const worker = async (): Promise<void> => {
+      for (;;) {
+        const item = queue.shift();
+        if (item === undefined || at !== factsGeneration) {
+          return;
+        }
         const [detail, coverage] = await Promise.allSettled([
           datasetRecord(item.data_version),
           inspectCoverage(item.data_version),
@@ -127,7 +134,10 @@
             coverage: coverage.status === "fulfilled" ? coverage.value : null,
           },
         };
-      }),
+      }
+    };
+    void Promise.all(
+      Array.from({ length: Math.min(4, items.length) }, () => worker()),
     );
   });
 
@@ -241,7 +251,11 @@
   {/if}
 
   {#if view.lastQuality}
-    <div class="notice warn" role="status" data-testid="dataset-quality-notice">
+    <div
+      class="notice {view.lastQuality.rejected > 0 ? "warn" : "ok"}"
+      role="status"
+      data-testid="dataset-quality-notice"
+    >
       {#if view.lastQuality.rejected > 0}
         <p>
           {view.lastQuality.rejected} of {view.lastQuality.rows_read} rows skipped.
@@ -278,8 +292,8 @@
       <p class="muted small">
         The header is exactly <span class="mono">date,open,high,low,close,volume</span>.
         The <span class="mono">date</span> column is a UTC timestamp; one row is one
-        one-minute candle, and higher timeframes are built by the data engine from
-        those stored bars.
+        candle on a one-minute grid, and higher timeframes are built by the data
+        engine from those stored bars.
       </p>
       <div class="table-scroll">
         <table>
@@ -341,7 +355,7 @@
                   <span
                     class="visually-hidden"
                     data-field="allowed_actions"
-                    data-value={JSON.stringify(item.allowed_actions ?? [])}
+                    data-value={JSON.stringify(item.allowed_actions ?? null)}
                   >{(item.allowed_actions ?? []).join(", ") || "none"}</span>
                 </td>
                 <td
@@ -433,7 +447,7 @@
       />
 
       <section class="stack tight" data-testid="dataset-quality">
-        <h4>Quality</h4>
+        <h4>Quality report</h4>
         {#if selected.quality === null}
           <p class="muted small">No quality report was recorded for this upload.</p>
         {:else}
@@ -455,7 +469,7 @@
       </section>
 
       <section class="stack tight" data-testid="dataset-coverage">
-        <h4>Coverage</h4>
+        <h4>Coverage report</h4>
         {#if fact?.coverage}
           {#if fact.coverage.holdout_covered}
             <div class="notice warn" role="status" data-testid="dataset-holdout-warning">

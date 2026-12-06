@@ -534,7 +534,11 @@
           aria-label="Config"
           data-field="submit_config_id"
           data-value={JSON.stringify(submitConfigId)}
-          onchange={(event) => (submitConfigId = event.currentTarget.value)}
+          onchange={(event) => {
+            submitConfigId = event.currentTarget.value;
+            submitDetail = null;
+            submitDetailError = null;
+          }}
         >
           <option value="">Select a config…</option>
           {#each view.items as item (item.config_id)}
@@ -551,7 +555,11 @@
           aria-label="Dataset"
           data-field="submit_data_version"
           data-value={JSON.stringify(dataVersion)}
-          onchange={(event) => (dataVersion = event.currentTarget.value)}
+          onchange={(event) => {
+            dataVersion = event.currentTarget.value;
+            coverage = null;
+            coverageError = null;
+          }}
         >
           {#if data.items.length === 0}
             <option value="">No datasets — upload one</option>

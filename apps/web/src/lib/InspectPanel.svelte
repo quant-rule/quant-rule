@@ -263,7 +263,9 @@
           data-value={JSON.stringify(timeframe)}
         >
           {#if timeframe !== "" && !timeframes.includes(timeframe)}
-            <option value={timeframe}>{timeframe} (loading ladder…)</option>
+            <option value={timeframe}>
+              {ladderLoading ? `${timeframe} (loading ladder…)` : `${timeframe} (not published)`}
+            </option>
           {/if}
           {#each timeframes as frame (frame)}
             <option value={frame}>{frame}</option>
@@ -373,7 +375,7 @@
       <RawJson value={coverage} label="Raw coverage report" testId="inspect-coverage-raw" />
     </div>
   {:else if mode === "timeframes" && ladder}
-    <h3>Timeframes</h3>
+    <h3>Timeframe ladder</h3>
     <div class="stack tight" data-testid="inspect-timeframes">
       <RecordDetail
         view={VIEWS.TimeframeInspection}

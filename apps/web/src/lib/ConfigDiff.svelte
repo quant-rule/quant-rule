@@ -64,6 +64,10 @@
     out.set(path, value);
   }
 
+  function compareText(left: string, right: string): number {
+    return left < right ? -1 : left > right ? 1 : 0;
+  }
+
   function canonical(value: unknown): string {
     if (Array.isArray(value)) {
       return `[${value.map(canonical).join(",")}]`;
@@ -71,7 +75,7 @@
     const record = recordOf(value);
     if (record !== null) {
       return `{${Object.entries(record)
-        .sort(([leftKey], [rightKey]) => leftKey.localeCompare(rightKey))
+        .sort(([leftKey], [rightKey]) => compareText(leftKey, rightKey))
         .map(([key, child]) => `${JSON.stringify(key)}:${canonical(child)}`)
         .join(",")}}`;
     }
@@ -99,7 +103,7 @@
     const rightMap = sectionMap(right);
     const paths = new Set([...leftMap.keys(), ...rightMap.keys()]);
     const result: DiffRow[] = [];
-    for (const path of [...paths].sort((a, b) => a.localeCompare(b))) {
+    for (const path of [...paths].sort(compareText)) {
       const leftPresent = leftMap.has(path);
       const rightPresent = rightMap.has(path);
       const before = leftMap.get(path);
