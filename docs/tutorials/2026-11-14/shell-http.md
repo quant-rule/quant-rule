@@ -42,8 +42,7 @@ quantrule inspect timeframes <data_version>
 quantrule inspect events <data_version> --timeframe 5m
 ```
 
-The gateway owns the hash and the upload limit. The shell never constructs a
-`data_version`.
+The gateway owns the hash and the upload limit; the shell never constructs a `data_version`.
 
 ## 3. A run
 
@@ -51,6 +50,7 @@ The gateway owns the hash and the upload limit. The shell never constructs a
 quantrule run submit <data_version> <config_id>
 quantrule run submit <data_version> <config_id> --model-artifact <model_artifact_id>
 quantrule run status <run_id>
+quantrule run email <run_id>
 quantrule run list --status succeeded --limit 20
 quantrule run fetch <run_id> ./bundle
 quantrule verify <run_id>

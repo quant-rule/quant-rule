@@ -9,7 +9,7 @@
 //!
 //! The Postgres list replays the released history (`0007`), adds email accounts
 //! (`0008`), indexes the global sign-in window (`0009`), and adds the result-email
-//! claim lease (`0010`).
+//! claim lease (`0010`), and indexes the report-email rate limit (`0011`).
 
 use quantrule_runtime::migrations::Migration;
 
@@ -36,6 +36,11 @@ pub fn gateway() -> Vec<Migration> {
             version: 10,
             name: "email_claim_lease",
             sql: include_str!("../migrations/0010_email_claim_lease.sql"),
+        },
+        Migration {
+            version: 11,
+            name: "report_email_index",
+            sql: include_str!("../migrations/0011_report_email_index.sql"),
         },
     ]
 }
@@ -82,7 +87,7 @@ mod tests {
             .iter()
             .map(|migration| migration.version)
             .collect();
-        assert_eq!(versions, vec![7, 8, 9, 10]);
+        assert_eq!(versions, vec![7, 8, 9, 10, 11]);
     }
 
     #[test]

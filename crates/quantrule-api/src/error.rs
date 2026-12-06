@@ -143,6 +143,9 @@ pub enum ErrorCode {
     /// The mail transport is not configured or refused the message.
     #[serde(rename = "mail.unavailable")]
     MailUnavailable,
+    /// The account reached the on-demand report-email rate limit.
+    #[serde(rename = "report.rate_limited")]
+    ReportRateLimited,
     /// The session id is unknown to the signed-in user.
     #[serde(rename = "session.not_found")]
     SessionNotFound,
@@ -206,6 +209,7 @@ impl ErrorCode {
             Self::AuthConflict => "auth.conflict",
             Self::AccountInvalid => "account.invalid",
             Self::MailUnavailable => "mail.unavailable",
+            Self::ReportRateLimited => "report.rate_limited",
             Self::SessionNotFound => "session.not_found",
             Self::TokenNotFound => "token.not_found",
             Self::RouteNotFound => "route.not_found",
@@ -259,7 +263,7 @@ impl ErrorCode {
             | Self::AuthModeDisabled
             | Self::AuthConflict => 409,
             Self::Unauthorized | Self::AuthRequired | Self::AuthInvalid => 401,
-            Self::AuthRateLimited => 429,
+            Self::AuthRateLimited | Self::ReportRateLimited => 429,
             Self::UploadTooLarge => 413,
             Self::QueueUnavailable | Self::ServiceUnavailable | Self::MailUnavailable => 503,
             Self::Internal => 500,
@@ -369,6 +373,7 @@ mod tests {
                 AuthConflict,
                 AccountInvalid,
                 MailUnavailable,
+                ReportRateLimited,
                 SessionNotFound,
                 TokenNotFound,
                 RouteNotFound,

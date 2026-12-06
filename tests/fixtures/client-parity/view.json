@@ -15,6 +15,7 @@
     "run status",
     "run watch",
     "run report",
+    "run email",
     "run export",
     "run trades",
     "run equity",

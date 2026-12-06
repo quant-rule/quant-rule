@@ -816,6 +816,62 @@
       }
     },
     {
+      "id": "run.email",
+      "name": "run email",
+      "usage": "run email <run_id>",
+      "summary": "Email the published report and its attachments to the signed-in account.",
+      "output": "whether the email was sent, the recipient, the email id, and the send time",
+      "notes": [
+        "The recipient is the signed-in account's verified email; there is no recipient option.",
+        "A repeated request for the same run sends once.",
+        "At most 10 report emails per hour per account."
+      ],
+      "family": "Runs",
+      "options": [],
+      "positionals": [
+        {
+          "name": "run_id",
+          "type": "digest",
+          "required": true,
+          "values": [],
+          "lookup": "run"
+        }
+      ],
+      "ops": [
+        {
+          "id": "email",
+          "method": "POST",
+          "path": "/runs/{run_id}/email",
+          "query": [],
+          "body": [],
+          "local": [],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "ReportEmail",
+      "view": "ReportEmail",
+      "actions": [],
+      "errors": [
+        "auth.required",
+        "run.not_found",
+        "run.invalid",
+        "profile.not_found",
+        "mail.unavailable",
+        "report.rate_limited",
+        "service.unavailable",
+        "internal"
+      ],
+      "browser": {
+        "section": "runs",
+        "control": "Report email action",
+        "component": "ReportEmailAction.svelte",
+        "test_id": "report-email"
+      }
+    },
+    {
       "id": "run.export",
       "name": "run export",
       "usage": "run export <run_id> --format <markdown|csv>",
@@ -13957,6 +14013,56 @@
           "view": null
         }
       ]
+    },
+    "ReportEmail": {
+      "name": "ReportEmail",
+      "fields": [
+        {
+          "name": "sent",
+          "type": "boolean",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "recipient",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "email_id",
+          "type": "string",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "sent_at",
+          "type": "string",
+          "nullable": true,
+          "values": [],
+          "format": "rfc3339",
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
     }
   },
   "errors": [
@@ -14229,6 +14335,12 @@
       "status": 503,
       "message": "the mail transport did not accept the message",
       "hint": "check the SMTP configuration and mail health"
+    },
+    {
+      "code": "report.rate_limited",
+      "status": 429,
+      "message": "the account reached the report-email rate limit",
+      "hint": "wait for the one-hour window to pass"
     },
     {
       "code": "session.not_found",

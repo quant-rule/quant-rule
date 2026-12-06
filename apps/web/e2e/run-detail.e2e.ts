@@ -198,6 +198,7 @@ async function mockDetail(
   recordActions?: string[],
 ): Promise<void> {
   const annotations: Array<Record<string, unknown>> = [];
+  let emailCalls = 0;
   await page.route("**/api/v1/**", async (route) => {
     if (await shell(route)) {
       return;
@@ -301,6 +302,18 @@ async function mockDetail(
     }
     if (path === `/runs/${RUN}/report`) {
       return route.fulfill({ json: report(status) });
+    }
+    if (path === `/runs/${RUN}/email` && request.method() === "POST") {
+      emailCalls += 1;
+      return route.fulfill({
+        json: {
+          sent: emailCalls === 1,
+          recipient: "operator@quantrule.test",
+          email_id: emailCalls === 1 ? "email-1" : null,
+          sent_at: emailCalls === 1 ? "2026-12-06T12:00:00Z" : null,
+          reason: emailCalls === 1 ? null : "already_sent",
+        },
+      });
     }
     if (path === `/runs/${RUN}/trades`) {
       return route.fulfill({ json: trades() });
@@ -467,6 +480,20 @@ test("renders the published portfolio report without downloading", async ({ page
   await expect(page.locator('[data-field="metrics.total_return"]')).toHaveText("2.00%");
   await expect(page.locator('[data-field="metrics.profit_factor"]')).toHaveText("2");
   await expect(page.getByTestId("run-report-monthly")).toContainText("2026-12");
+});
+
+test("emails the published report once", async ({ page }) => {
+  await openDetail(page, "succeeded");
+  await page.getByTestId("run-report-open").click();
+  const email = page.getByTestId("report-email");
+  await email.getByRole("button", { name: "Email report" }).click();
+  await expect(page.getByTestId("report-email-status")).toContainText(
+    "Sent to operator@quantrule.test",
+  );
+  await email.getByRole("button", { name: "Email report" }).click();
+  await expect(page.getByTestId("report-email-status")).toContainText(
+    "Already sent to operator@quantrule.test",
+  );
 });
 
 test("renders a deterministic chart and opens a trade's evidence", async ({ page }) => {

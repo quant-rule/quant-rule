@@ -21,6 +21,7 @@ use crate::auth::routes::{
     request_login, revoke_session, revoke_token, update_account, verify_login,
 };
 use crate::profile::{create_profile, list_profiles};
+use crate::report_email::send_report_email;
 
 /// The API routes, before state and the body limit are attached.
 fn routes() -> Router<Arc<AppState>> {
@@ -46,6 +47,7 @@ fn routes() -> Router<Arc<AppState>> {
         .route("/runs/{id}/cancel", any(proxy_evidence))
         .route("/runs/{id}/digest", any(proxy_evidence))
         .route("/runs/{id}/report", any(proxy_evidence))
+        .route("/runs/{id}/email", post(send_report_email))
         .route("/runs/{id}/trades", any(proxy_evidence))
         .route("/runs/{id}/equity", any(proxy_evidence))
         .route("/runs/{id}/compare", any(proxy_evidence))

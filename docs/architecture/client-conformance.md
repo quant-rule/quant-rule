@@ -6,7 +6,7 @@
 - Contract: [`contracts/client-surface.json`](../../contracts/client-surface.json)
 
 The contract is the matrix. This page names the evidence that proves both
-clients cover it; it does not restate the 95 commands, options, fields, errors,
+clients cover it; it does not restate the 96 commands, options, fields, errors,
 or actions.
 
 ## Coverage
@@ -14,10 +14,10 @@ or actions.
 | Layer | Evidence |
 |---|---|
 | Command set, usage, output, notes | `qr-governance contract check`; `crates/quantrule-shell/src/command/generated.rs`; `apps/web/src/lib/generated/contract.ts` |
-| Shell parser and help | `cargo test -p quantrule-shell`; `crates/quantrule-shell/tests/client_parity.rs`; `help all` is 95 commands |
+| Shell parser and help | `cargo test -p quantrule-shell`; `crates/quantrule-shell/tests/client_parity.rs`; `help all` is 96 commands |
 | Browser screen binding | `apps/web/src/lib/screens.ts` is `Record<CommandId, ScreenBinding>`; `contractBinding.test.ts` proves every command id, section, component, and test id matches the generated `browser` block |
 | Forms and options | `optionForm.test.ts`; `conformance.test.ts` loops every command and positional/option, including positional enum values |
-| Record fields | `recordView.test.ts`; `conformance.test.ts` loops all 122 `ViewSpec` entries and every scalar, nested, and array field path through `detailRows`/`tableCells` |
+| Record fields | `recordView.test.ts`; `conformance.test.ts` loops all 123 `ViewSpec` entries and every scalar, nested, and array field path through `detailRows`/`tableCells` |
 | Server action ownership | `allowed_actions` on the record views; `ActionButton`/`actionState`; service state-matrix tests in the evidence, data, and simulation services |
 | Cross-client values | The shared `tests/fixtures/client-parity/api.json`/`view.json`; both `clientParity.test.ts` and `client_parity.rs` build the same normalized view |
 | Browser journeys | `apps/web/e2e/` Chromium and Firefox |

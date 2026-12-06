@@ -515,6 +515,16 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
             &json!({ "run_id": run_id(), "digest": canonical_digest() }),
         ),
         ("GET", ["runs", _, "report"]) => Response::json(200, &run_report()),
+        ("POST", ["runs", _, "email"]) => Response::json(
+            200,
+            &json!({
+                "sent": true,
+                "recipient": "operator@quantrule.test",
+                "email_id": "email-1",
+                "sent_at": "2026-12-06T12:00:00Z",
+                "reason": null,
+            }),
+        ),
         ("GET", ["runs", _, "trades"]) => Response::json(200, &run_trades()),
         ("GET", ["runs", _, "equity"]) => Response::json(200, &run_equity()),
         ("GET", ["runs", _, "compare"]) => Response::json(200, &run_comparison()),

@@ -172,6 +172,21 @@ fn run_report_prints_the_published_metrics_and_months() {
 }
 
 #[test]
+fn run_email_prints_the_receipt_and_posts() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["run", "email", &run_id()]);
+    assert_success(&output);
+    assert_eq!(
+        stdout(&output),
+        "sent: true\nrecipient: operator@quantrule.test\nemail_id: email-1\n\
+         sent_at: 2026-12-06T12:00:00Z\nreason: none\n"
+    );
+    let request = fixture.last_request();
+    assert_eq!(request.method, "POST");
+    assert_eq!(request.path, format!("/runs/{}/email", run_id()));
+}
+
+#[test]
 fn run_report_json_prints_the_report_object() {
     let fixture = Fixture::start();
     let output = fixture.run(&["--json", "run", "report", &run_id()]);

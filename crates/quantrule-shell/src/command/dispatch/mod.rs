@@ -150,6 +150,7 @@ fn run(
         }
         Command::RunAnnotations { run_id } => run_annotations(&client, globals, stdout, &run_id),
         Command::RunReport { run_id } => run_report(&client, globals, stdout, &run_id),
+        Command::RunEmail { run_id } => run_email(&client, globals, stdout, &run_id),
         Command::RunTrades { run_id, limit } => {
             run_trades(&client, globals, stdout, &run_id, limit)
         }
@@ -498,8 +499,8 @@ use self::health::health;
 use self::inspect::{inspect_candles, inspect_coverage, inspect_events, inspect_timeframes};
 use self::profile::{profile_create, profile_list, profile_use};
 use self::run::{
-    run_annotate, run_annotations, run_cancel, run_compare, run_equity, run_fetch, run_list,
-    run_report, run_status, run_submit, run_trades,
+    run_annotate, run_annotations, run_cancel, run_compare, run_email, run_equity, run_fetch,
+    run_list, run_report, run_status, run_submit, run_trades,
 };
 use self::simulation::{
     ExitLabOptions, MarkInput, SimulationInput, simulation_check, simulation_check_show,

@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:dfa56ecf90ba372178a9a747223700c1d626b4cbbb3db3c141fd103c76158377";
+pub const CONTRACT_HASH: &str = "sha256:e4bf3bd9db717f19e842f033b042ed0696a04097785df6c4cbd9f4e6f48669d0";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -818,6 +818,49 @@ pub const COMMANDS: &[CommandSpec] = &[
             component: "RunReport.svelte",
             control: "Run report",
             test_id: "run-report",
+        },
+    },
+    CommandSpec {
+        id: "run.email",
+        name: "run email",
+        usage: "run email <run_id>",
+        summary: "Email the published report and its attachments to the signed-in account.",
+        output: "whether the email was sent, the recipient, the email id, and the send time",
+        notes: &["The recipient is the signed-in account's verified email; there is no recipient option.", "A repeated request for the same run sends once.", "At most 10 report emails per hour per account."],
+        family: "Runs",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "run_id",
+                value_type: "digest",
+                required: true,
+                values: &[],
+                lookup: Some("run"),
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "email",
+                method: "POST",
+                path: "/runs/{run_id}/email",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "ReportEmail",
+        view: "ReportEmail",
+        actions: &[],
+        errors: &["auth.required", "run.not_found", "run.invalid", "profile.not_found", "mail.unavailable", "report.rate_limited", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "runs",
+            component: "ReportEmailAction.svelte",
+            control: "Report email action",
+            test_id: "report-email",
         },
     },
     CommandSpec {
@@ -5569,6 +5612,7 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "run status" => &[],
         "run watch" => &["interval", "timeout"],
         "run report" => &[],
+        "run email" => &[],
         "run export" => &["format"],
         "run trades" => &["limit"],
         "run equity" => &[],
@@ -5673,6 +5717,7 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "run status" => &[],
         "run watch" => &[],
         "run report" => &[],
+        "run email" => &[],
         "run export" => &[],
         "run trades" => &[],
         "run equity" => &[],

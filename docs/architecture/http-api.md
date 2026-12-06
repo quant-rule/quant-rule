@@ -42,6 +42,7 @@ The envelope is `{"v":"quantrule.api/v1","error":{"code":"run.not_found","messag
 | POST | `/model/compute` | `{data_version, config_id, timeframes?}` | model object with registry version, CAS key, hash, and bytes |
 | GET, POST | `/runs` | `status`, `limit`; submission | run summaries; `202`/`200` with `run_id` |
 | GET | `/runs/{id}`, `/runs/{id}/digest`, `/runs/{id}/artifacts/{*name}`, `/runs/{id}/report`, `/runs/{id}/trades`, `/runs/{id}/equity` | — | run detail; canonical digest; artifact bytes; published metrics, trades, and equity, or `available: false` with a note |
+| POST | `/runs/{id}/email` | — | email the published report and attachments to the signed-in account; idempotent per run and capped per hour |
 | GET | `/runs/{id}/compare` | `baseline` query | candidate and baseline ids and statuses; availability, note, and metric rows |
 | GET | `/runs/{id}/lineage` | — | recorded references; `404 run.lineage_not_found` |
 | POST, DELETE | `/runs/{id}/archive`, `/runs/{id}`; `/research/runs/{id}/archive`, `/research/runs/{id}`; `/simulation/runs/{id}/archive`, `/simulation/runs/{id}`; `/catalog/datasets/{version}/archive`, `/catalog/datasets/{version}` | `confirm` on erase | archive one runtime record; erase after typed confirmation, returning a receipt; see [history-retention.md](history-retention.md) |
@@ -218,13 +219,11 @@ fragment so a mailbox scanner cannot consume it.
 | Profile | `X-QuantRule-Profile` is still required on every record route; in accounts mode it must name a profile owned by the session user. |
 | Anonymous routes | `/health`, `/ready`, `/version`, `/auth/status`, `/auth/request`, `/auth/verify`, and the static client. |
 | Rate limit | A sign-in email is per-address cooldown-limited; a refused request is `429 auth.rate_limited`. |
+| Report email | The recipient is the signed-in account's verified email; a repeat for the same run sends once; more than 10 per user per hour is `429 report.rate_limited`. |
 | Code attempts | `POST /auth/verify` with a code requires the `email` that received it. A wrong code consumes one of five attempts on that row; a sixth cannot succeed. |
 | Enumeration | A valid format answers `202` whether or not the email is registered. |
 | Cookie mutation | A cookie-authenticated mutation requires an `Origin` equal to `QR_PUBLIC_URL`; an absent or different origin is `401 auth.invalid`. The sign-in page sends `Referrer-Policy: no-referrer`. |
 | Token storage | A link, code, session token, and agent token are hashed at rest; only the explicit create response shows a new agent token. |
 | Legacy claim | `QR_LEGACY_OWNER_EMAIL` claims unowned profiles at its first verified login. |
 
-New error codes: `auth.required`, `auth.invalid`, `auth.rate_limited`,
-`auth.email_invalid`, `auth.mode_disabled`, `auth.conflict`,
-`mail.unavailable`, `session.not_found`, and `token.not_found`. The legacy
-`auth.unauthorized` remains the token-mode gate.
+New error codes: `auth.required`, `auth.invalid`, `auth.rate_limited`, `auth.email_invalid`, `auth.mode_disabled`, `auth.conflict`, `mail.unavailable`, `report.rate_limited`, `session.not_found`, and `token.not_found`. The legacy `auth.unauthorized` remains the token-mode gate.

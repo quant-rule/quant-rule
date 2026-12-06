@@ -233,6 +233,11 @@ pub(crate) enum Command {
         /// The run id.
         run_id: String,
     },
+    /// Email one run's published report to the signed-in account.
+    RunEmail {
+        /// The run id.
+        run_id: String,
+    },
     /// Read one run's published closed trades.
     RunTrades {
         /// The run id.

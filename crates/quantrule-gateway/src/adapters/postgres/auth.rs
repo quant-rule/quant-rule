@@ -608,6 +608,36 @@ impl AuthStore for PgAuthStore {
         })
     }
 
+    fn count_recent_emails(
+        &self,
+        user_id: &str,
+        kind: &str,
+        since: &str,
+        exclude_subject: Option<&str>,
+    ) -> BoxFuture<Result<u64, AuthStoreError>> {
+        let pool = self.pool.clone();
+        let user_id = user_id.to_owned();
+        let kind = kind.to_owned();
+        let since = since.to_owned();
+        let exclude = exclude_subject.map(str::to_owned);
+        Box::pin(async move {
+            let count: i64 = sqlx::query_scalar(
+                "SELECT COUNT(*)
+                   FROM gateway.email_log
+                  WHERE user_id = $1 AND kind = $2 AND created_at >= $3::timestamptz
+                    AND ($4::text IS NULL OR subject_id <> $4)",
+            )
+            .bind(user_id)
+            .bind(kind)
+            .bind(since)
+            .bind(exclude)
+            .fetch_one(&pool)
+            .await
+            .map_err(store_error)?;
+            Ok(u64::try_from(count).unwrap_or(u64::MAX))
+        })
+    }
+
     fn set_preferences(
         &self,
         user_id: &str,

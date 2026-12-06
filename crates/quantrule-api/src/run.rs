@@ -320,6 +320,25 @@ pub struct RunDetailView {
     pub allowed_actions: Vec<ActionId>,
 }
 
+/// The receipt for one on-demand report email.
+///
+/// A repeated request for the same run is idempotent: it returns `sent: false`
+/// with a reason instead of sending a second copy. The run record remains the
+/// canonical copy; the email is a convenience copy.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReportEmailReceipt {
+    /// Whether this request sent a new message.
+    pub sent: bool,
+    /// The recipient address, the signed-in account's verified email.
+    pub recipient: String,
+    /// The email-log identity, present only when this request sent.
+    pub email_id: Option<String>,
+    /// The send time in UTC, present only when this request sent.
+    pub sent_at: Option<String>,
+    /// Why nothing was sent, absent when `sent` is true.
+    pub reason: Option<String>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -489,5 +508,31 @@ mod tests {
             value["config_hash_unavailable"],
             "a legacy row has no config hash"
         );
+    }
+
+    #[test]
+    fn a_report_email_receipt_round_trips_both_outcomes() {
+        let sent = ReportEmailReceipt {
+            sent: true,
+            recipient: "operator@quantrule.test".to_owned(),
+            email_id: Some("email-1".to_owned()),
+            sent_at: Some("2026-12-06T12:00:00Z".to_owned()),
+            reason: None,
+        };
+        let text = serde_json::to_string(&sent).expect("encode");
+        let back: ReportEmailReceipt = serde_json::from_str(&text).expect("decode");
+        assert_eq!(back, sent);
+
+        let repeat = ReportEmailReceipt {
+            sent: false,
+            recipient: "operator@quantrule.test".to_owned(),
+            email_id: None,
+            sent_at: None,
+            reason: Some("already_sent".to_owned()),
+        };
+        let text = serde_json::to_string(&repeat).expect("encode");
+        assert!(text.contains("\"email_id\":null"));
+        let back: ReportEmailReceipt = serde_json::from_str(&text).expect("decode");
+        assert_eq!(back, repeat);
     }
 }

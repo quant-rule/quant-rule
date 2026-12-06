@@ -120,8 +120,8 @@ pub(crate) use self::research::{
     invalidation_list, research_validation,
 };
 pub(crate) use self::run::{
-    fetched, run_annotation, run_annotations, run_compare, run_detail, run_equity, run_lineage,
-    run_list, run_report, run_submit, run_trades,
+    fetched, run_annotation, run_annotations, run_compare, run_detail, run_email, run_equity,
+    run_lineage, run_list, run_report, run_submit, run_trades,
 };
 pub(crate) use self::signal::{signal_created, signal_fetched, signal_list, signal_record};
 pub(crate) use self::simulation::{

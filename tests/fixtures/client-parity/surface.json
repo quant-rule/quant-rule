@@ -237,6 +237,22 @@
     },
     {
       "browser": {
+        "component": "ReportEmailAction.svelte",
+        "control": "Report email action",
+        "section": "runs",
+        "test_id": "report-email"
+      },
+      "exceptions": [],
+      "name": "run email",
+      "options": [],
+      "output": "whether the email was sent, the recipient, the email id, and the send time",
+      "routes": [
+        "POST /runs/{run_id}/email"
+      ],
+      "usage": "run email <run_id>"
+    },
+    {
+      "browser": {
         "component": "RunReport.svelte",
         "control": "Report export",
         "section": "runs",

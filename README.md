@@ -263,6 +263,7 @@ browser control for every command; the table below is the command index.
 | `run status` | Runs | Read one run's stages, provenance, artifacts, and digest. |
 | `run watch` | Runs | Poll one run until a terminal state and print stage transitions. |
 | `run report` | Runs | Read one run's published portfolio report. |
+| `run email` | Runs | Email the published report and its attachments to the signed-in account. |
 | `run export` | Runs | Export one run's published portfolio report as Markdown or CSV. |
 | `run trades` | Runs | Read one run's published closed trades. |
 | `run equity` | Runs | Read one run's published equity and drawdown series. |
