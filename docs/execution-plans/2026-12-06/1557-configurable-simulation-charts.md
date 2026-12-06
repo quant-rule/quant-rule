@@ -1,7 +1,7 @@
 # Execution Plan — Configurable simulation charts, continuous series, and indicator-at-marks evaluation
 
 - Date: 2026-12-06 (UTC)
-- Status: In Progress
+- Status: Verified
 - Claim type: Behaviour Claim
 - Parent issue: #1557
 - Leaves: #1558, #1559, #1560, #1561, #1562, #1563, #1564
@@ -300,10 +300,15 @@ Excluded:
 ### Step 8 — Verification, PR, merge, cleanup
 
 - Run the verification table below.
-- Commit/push/open the PR per leaf; the human authorizes the merge.
-- Move the leaf to In Review when the checks are green; Done after merge and
+- Commit/push/open the PR; the human authorizes the merge.
+- Move the issues to In Review when the checks are green; Done after merge and
   cleanup.
 - Remove the worktree and branches; verify the parent and board.
+
+Delivery note: the seven leaves share one contract generation and one
+verification run, so they were delivered in one parent pull request (#1565)
+that closes all eight issues. The board transitions and cleanup are recorded in
+V25.
 
 ## 9. Agentic roles and gates
 
@@ -388,4 +393,4 @@ Stop and report when:
 | V22 | Full gate | Workspace tests, clippy, fmt, doc | `tools/gate.sh` | gate passed: full | gate passed: full | Pass | Orchestrator | 2026-12-06 | All |
 | V23 | Web suites | Check, test, build, Chromium, Firefox | `bun run check && bun test && bun run build && bun run e2e`; Firefox | green | check 0; bun test 297; build; Chromium 160 pass/1 skip; Firefox 144 pass/17 visual skips | Pass | Test Engineer | 2026-12-06 | All |
 | V24 | Regression | Existing simulation commands and PORT-001 unchanged | `cargo test -p quantrule-simulation-service -p quantrule-shell`; `bun test` | green | Full gate workspace tests; simulation service, shell, and web suites green | Pass | Code Reviewer | 2026-12-06 | All |
-| V25 | Records/cleanup | Changelog, plan, AI log, board, worktree/branches | `git diff`; board read; `qr-governance worktree check` | complete; Done | Changelog, plan, AI log complete; board leaves open; no PR/merge/cleanup yet | Pending | Orchestrator | 2026-12-06 | Step 8 |
+| V25 | Records/cleanup | Changelog, plan, AI log, board, worktree/branches | `git diff`; board read; `qr-governance worktree check` | complete; Done | PR #1565 merged at c90c3733; #1557-#1564 are Done and Closed on 2026-12-07; the main task worktree was removed and its local and remote branch deleted | Pass | Orchestrator | 2026-12-07 | Step 8 |
