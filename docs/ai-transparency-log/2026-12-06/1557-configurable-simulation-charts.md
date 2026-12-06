@@ -52,7 +52,7 @@ run passed every required check.
 
 PR #1565 merged at `c90c3733` after `plan_and_check`, `rust`, `web`,
 `web-cross-browser`, `web-e2e`, and `Gate` passed. #1557-#1564 are Done and
-Closed on 2026-12-07. The main task worktree and its local and remote branch
+Closed on 2026-12-06. The main task worktree and its local and remote branch
 were removed.
 
 ## Learning and corrections
