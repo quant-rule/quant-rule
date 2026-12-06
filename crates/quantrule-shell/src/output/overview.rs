@@ -33,14 +33,25 @@ pub(crate) fn overview(
     for run in &overview.recent_results {
         writeln!(
             writer,
-            "{} status={} config={} data={} submitted={} elapsed_ms={}",
+            "{} status={} config={} data={} submitted={} elapsed_ms={} return={} drawdown={} trades={} profit_factor={} digest={}",
             run.run_id,
             run.status.as_str(),
             run.config_id,
             run.data_version,
             run.submitted_at,
             run.elapsed_ms
-                .map_or_else(|| String::from("none"), |value| value.to_string())
+                .map_or_else(|| String::from("none"), |value| value.to_string()),
+            run.total_return
+                .map_or_else(|| String::from("none"), |value| value.to_string()),
+            run.max_drawdown
+                .map_or_else(|| String::from("none"), |value| value.to_string()),
+            run.trades
+                .map_or_else(|| String::from("none"), |value| value.to_string()),
+            run.profit_factor
+                .map_or_else(|| String::from("none"), |value| value.to_string()),
+            run.digest
+                .as_ref()
+                .map_or_else(|| String::from("none"), ToString::to_string)
         )?;
     }
     writeln!(

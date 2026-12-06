@@ -114,9 +114,11 @@ test("a pack moves through validate, freeze, retire and downloads", async ({ pag
   await expect(page.getByTestId("pack-detail")).toContainText("validated");
   await expect(page.getByTestId("pack-freeze").getByRole("button")).toBeEnabled();
   await page.getByTestId("pack-freeze").click();
+  await page.getByTestId("pack-lifecycle-confirm").getByRole("button", { name: "Freeze pack" }).click();
   await expect(page.getByTestId("pack-detail")).toContainText("frozen");
   await expect(page.getByTestId("pack-retire").getByRole("button")).toBeEnabled();
   await page.getByTestId("pack-retire").click();
+  await page.getByTestId("pack-lifecycle-confirm").getByRole("button", { name: "Retire pack" }).click();
   await expect(page.getByTestId("pack-detail")).toContainText("retired");
   for (const action of ["pack-validate", "pack-freeze", "pack-retire"]) {
     await expect(page.getByTestId(action).getByRole("button")).toBeDisabled();
@@ -151,6 +153,8 @@ test("a pack is registered from a local file", async ({ page }) => {
     mimeType: "application/json",
     buffer: Buffer.from(PACK_BODY),
   });
+  await page.getByTestId("pack-register").click();
+  await page.getByTestId("pack-register-confirm").getByRole("button", { name: "Register pack" }).click();
   await expect(page.getByTestId("pack-created")).toBeVisible();
   await expect(page.getByTestId("pack-detail")).toContainText("parity-pack");
 });

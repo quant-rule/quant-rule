@@ -17,8 +17,8 @@
   import ResearchPanel from "./lib/ResearchPanel.svelte";
   import RunsPanel from "./lib/RunsPanel.svelte";
   import ProfileSwitcher from "./lib/ProfileSwitcher.svelte";
-  import SimulationChartHarness from "./lib/SimulationChartHarness.svelte";
   import SimulationRunsPanel from "./lib/SimulationRunsPanel.svelte";
+  import Toasts from "./lib/Toasts.svelte";
   import WorkbenchPanel from "./lib/WorkbenchPanel.svelte";
   import { GROUPS, SECTIONS } from "./lib/capabilities";
   import { auth, clear as clearAuth, loadSession, loadStatus } from "./lib/auth.svelte";
@@ -41,7 +41,9 @@
   let openId = $state("");
   let paletteOpen = $state(false);
   let authReady = $state(false);
-  const fixture = new URLSearchParams(window.location.search).get("fixture");
+  const fixture = __FIXTURE_HOST__
+    ? new URLSearchParams(window.location.search).get("fixture")
+    : null;
 
   async function signedIn(): Promise<void> {
     const session = auth().session;
@@ -92,7 +94,9 @@
 <svelte:window onkeydown={shortcut} />
 
 {#if fixture === "simulation-chart"}
-  <SimulationChartHarness />
+  {#await import("./lib/SimulationChartHarness.svelte") then harness}
+    <harness.default />
+  {/await}
 {:else if !authReady}
   <main class="boot" data-testid="auth-status" data-field="mode" data-value="loading">
     <div class="notice">Connecting to the gateway…</div>
@@ -203,6 +207,7 @@
   </main>
 </div>
 <CommandPalette open={paletteOpen} onClose={() => (paletteOpen = false)} />
+<Toasts />
 {/if}
 
 <style>
@@ -213,7 +218,7 @@
   }
 
   .sidebar {
-    background: #0b0e13;
+    background: var(--surface-sunken);
     border-right: 1px solid var(--line);
     padding: 1rem;
     display: flex;
@@ -234,7 +239,7 @@
     height: 34px;
     border-radius: 10px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    color: #06211d;
+    color: var(--on-accent);
     display: grid;
     place-items: center;
     font-weight: 800;
@@ -270,7 +275,7 @@
     align-items: center;
     padding: 1rem 1.25rem;
     border-bottom: 1px solid var(--line);
-    background: #11161e;
+    background: var(--panel);
   }
 
   .reconnect {
@@ -279,7 +284,7 @@
     gap: 0.5rem;
     align-items: baseline;
     padding: 0.6rem 1.25rem;
-    background: #241f14;
+    background: var(--warn-surface);
     border-bottom: 1px solid var(--warn);
     color: var(--warn);
     font-size: 0.9rem;

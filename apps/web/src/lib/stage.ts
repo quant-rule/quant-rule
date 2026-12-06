@@ -176,6 +176,45 @@ export async function downloadStageArtifact(
   return bytes;
 }
 
+/** One saved file in a stage bundle. */
+export interface StageBundleEntry {
+  readonly name: string;
+  readonly bytes: number;
+  readonly sha256: string;
+}
+
+/**
+ * Verify and save every stage artifact, then save a manifest of what was saved.
+ *
+ * The bundle is a convenience over the per-file download: each file is checked
+ * against the stage record before it is offered, and a mismatch aborts the
+ * bundle so a partial set is never presented as complete.
+ */
+export async function downloadStageBundle(
+  stageRunId: Digest,
+  files: readonly ArtifactRef[],
+  save: (bytes: ArrayBuffer, name: string) => void,
+): Promise<readonly StageBundleEntry[]> {
+  const saved: StageBundleEntry[] = [];
+  for (const file of files) {
+    const bytes = await downloadStageArtifact(stageRunId, file);
+    save(bytes, file.name.split("/").at(-1) ?? file.name);
+    saved.push({ name: file.name, bytes: file.bytes, sha256: file.sha256 });
+  }
+  const manifest = {
+    schema: "quantrule.stage-bundle/v1",
+    stage_run_id: stageRunId,
+    files: saved,
+  };
+  const text = JSON.stringify(manifest, null, 2);
+  const encoded = new TextEncoder().encode(text);
+  const buffer = new ArrayBuffer(encoded.byteLength);
+  new Uint8Array(buffer).set(encoded);
+  const hex = stageRunId.replace(/^sha256:/, "").slice(0, 12);
+  save(buffer, `stage-${hex}-manifest.json`);
+  return saved;
+}
+
 /** Fetch every artifact of a stage and return its verified normalized view. */
 export async function fetchStageArtifacts(
   detail: StageRunDetail,

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { call, errorText } from "./api";
+  import { formatDecimal, formatField, formatInteger } from "./format";
+  import { VIEWS } from "./generated/contract";
   import RawJson from "./RawJson.svelte";
   import type { RunComparison, RunSummary } from "./types";
 
@@ -9,6 +11,16 @@
   let comparison = $state<RunComparison | null>(null);
   let loading = $state(false);
   let error = $state<string | null>(null);
+
+  const UNIT_BY_METRIC: Record<string, string> = {
+    max_drawdown_duration_bars: "bars",
+    average_hold_bars: "bars",
+    trades: "count",
+    wins: "count",
+    losses: "count",
+    profit_factor: "ratio",
+    halted: "flag",
+  };
 
   async function compare(): Promise<void> {
     const id = baseline.trim();
@@ -54,7 +66,70 @@
     if (value === null || value === undefined) {
       return "—";
     }
-    return typeof value === "number" ? value.toFixed(6) : String(value);
+    if (typeof value === "number") {
+      return Number.isInteger(value) ? formatInteger(value) : formatDecimal(value);
+    }
+    return String(value);
+  }
+
+  function field(name: string) {
+    return VIEWS.RunMetrics.fields.find((item) => item.name === name);
+  }
+
+  /** Format one comparison value through the published metric's own contract. */
+  function metric(name: string, value: unknown): string {
+    const spec = field(name);
+    return spec === undefined ? number(value) : formatField(spec, value);
+  }
+
+  /** The unit a published metric is measured in. */
+  function unit(name: string): string {
+    const named = UNIT_BY_METRIC[name];
+    if (named !== undefined) {
+      return named;
+    }
+    const spec = field(name);
+    if (spec === undefined) {
+      return "number";
+    }
+    switch (spec.format) {
+      case "percent":
+        return "percent";
+      case "currency":
+        return "currency";
+      case "bps":
+        return "basis points";
+      case "r":
+        return "R";
+      case "duration":
+        return "duration";
+      default:
+        break;
+    }
+    if (spec.type === "integer") {
+      return "count";
+    }
+    return "ratio";
+  }
+
+  /** A delta uses the same published unit as the metric it compares. */
+  function delta(name: string, value: unknown): string {
+    return metric(name, value);
+  }
+
+  /** Whether the candidate improved on the baseline for this metric. */
+  function outcome(direction: string, value: unknown): string {
+    if (typeof value !== "number" || Number.isNaN(value)) return "—";
+    if (value === 0) return "unchanged";
+    const better = direction === "lower" ? value < 0 : direction === "higher" ? value > 0 : null;
+    if (better === null) return "changed";
+    return better ? "better" : "worse";
+  }
+
+  function tone(result: string): string {
+    if (result === "better") return "ok";
+    if (result === "worse") return "error";
+    return "";
   }
 </script>
 
@@ -91,24 +166,47 @@
         {comparison.note ?? "The comparison is unavailable."}
       </div>
     {:else}
-      <div class="table-scroll">
-        <table data-testid="run-compare-table">
-          <thead>
-            <tr><th>Metric</th><th>Candidate</th><th>Baseline</th><th>Delta</th><th>Direction</th></tr>
-          </thead>
-          <tbody>
-            {#each comparison.rows as row (row.metric)}
-              <tr>
-                <td>{row.metric}</td>
-                <td class="mono" data-field={`rows.${row.metric}.candidate`}>{number(row.candidate)}</td>
-                <td class="mono">{number(row.baseline)}</td>
-                <td class="mono">{number(row.delta)}</td>
-                <td>{row.direction}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
+      <table data-testid="run-compare-table">
+        <caption class="muted small">
+          Every value is read through the published metric's own unit. Direction
+          is the improvement direction; outcome applies it to the signed delta.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Metric</th>
+            <th scope="col">Unit</th>
+            <th scope="col" class="num">Candidate</th>
+            <th scope="col" class="num">Baseline</th>
+            <th scope="col" class="num">Delta</th>
+            <th scope="col">Direction</th>
+            <th scope="col">Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each comparison.rows as row (row.metric)}
+            {@const result = outcome(row.direction, row.delta)}
+            <tr>
+              <td class="mono">{row.metric}</td>
+              <td class="muted small">{unit(row.metric)}</td>
+              <td class="mono num" data-field={`rows.${row.metric}.candidate`} data-value={JSON.stringify(row.candidate)}>
+                {metric(row.metric, row.candidate)}
+              </td>
+              <td class="mono num" data-field={`rows.${row.metric}.baseline`} data-value={JSON.stringify(row.baseline)}>
+                {metric(row.metric, row.baseline)}
+              </td>
+              <td class="mono num" data-field={`rows.${row.metric}.delta`} data-value={JSON.stringify(row.delta)}>
+                {delta(row.metric, row.delta)}
+              </td>
+              <td>{row.direction}</td>
+              <td>
+                <span class="badge {tone(result)}" data-field={`rows.${row.metric}.outcome`} data-value={JSON.stringify(result)}>
+                  {result}
+                </span>
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
     {/if}
     <RawJson value={comparison} label="Raw run comparison" testId="run-compare-raw" />
   {/if}
@@ -117,7 +215,4 @@
 <style>
   section { max-width: 80rem; gap: 0.8rem; }
   h3 { margin: 0; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 500; white-space: nowrap; }
 </style>

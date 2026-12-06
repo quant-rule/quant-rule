@@ -2,8 +2,8 @@
   /**
    * The stage filters, generated from the `stage.list` command options.
    *
-   * Kind, status, and limit come from the contract; the screen owns the default
-   * kind of the tab that renders it and the read that follows a change.
+   * Status and limit come from the contract; the screen owns the fixed kind of
+   * its tab, the options it renders, and the read that follows a change.
    */
   import OptionsBar from "./OptionsBar.svelte";
   import type { FormValues } from "./optionForm";
@@ -13,10 +13,13 @@
     values = $bindable<FormValues>({}),
     busy = false,
     apply,
+    only,
   }: {
     values: FormValues;
     busy: boolean;
     apply: (values: FormValues) => void;
+    /** The contract options this tab renders; the tab fixes `kind` itself. */
+    only?: readonly string[];
   } = $props();
 </script>
 
@@ -24,6 +27,7 @@
   command={requireCommand("stage.list")}
   bind:values
   {busy}
+  {only}
   prefix="Stage"
   onChange={(next) => apply(next)}
 />

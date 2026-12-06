@@ -233,7 +233,7 @@ test("pre-registers, submits, compares, and decides explicitly", async ({ page }
   await page.getByLabel("Data version").fill(DATA);
   await page.getByLabel("Config id").fill("cfg_abc");
   await page.getByLabel("Code commit").fill("c236539f");
-  await page.getByLabel("Criterion 1 metric").fill("1m.coverage_share");
+  await page.getByLabel("Criterion 1 metric").selectOption("profit_factor");
   await page.getByLabel("Criterion 1 target").fill("0.9");
   await page.getByLabel("Criterion 1 unit").fill("ratio");
   await page.getByRole("button", { name: "Validate preflight" }).click();
@@ -294,11 +294,11 @@ test("defaults the research list to the shell limit", async ({ page }) => {
   await page.getByRole("button", { name: /^Research/ }).click();
 
   await expect(page.getByLabel("Research limit")).toHaveValue("50");
-  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("200");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("50");
   await page.getByLabel("Research limit").fill("20");
   await page.getByLabel("Research limit").press("Tab");
   await expect(page.getByLabel("Research limit")).toHaveValue("20");
-  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("200");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("20");
 });
 
 test("reads the seeded baseline limitation and the invalidation tombstone", async ({ page }) => {
@@ -385,7 +385,7 @@ test("blocks a wrong partition and requires the holdout confirmation", async ({ 
   await page.getByLabel("Data version").fill(DATA);
   await page.getByLabel("Config id").fill("cfg_abc");
   await page.getByLabel("Code commit").fill("c236539f");
-  await page.getByLabel("Criterion 1 metric").fill("1m.coverage_share");
+  await page.getByLabel("Criterion 1 metric").selectOption("profit_factor");
   await page.getByLabel("Criterion 1 target").fill("0.9");
   const form = page.getByTestId("research-create");
   await form.getByLabel("Partition").selectOption("strategy_dev");

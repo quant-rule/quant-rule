@@ -26,6 +26,7 @@ import {
   type ChartLayout,
   type ChartRegions,
 } from "./scale";
+import { candleTime, dateLabel, markTime } from "./time";
 import type { ChartMark, ChartSeries } from "./types";
 
 /** One horizontal price grid line and its axis label. */
@@ -34,6 +35,23 @@ export interface PriceTick {
   price: number;
   y: number;
   label: string;
+}
+
+/** One bottom-axis tick; a published date when the series carries one. */
+export interface AxisTick {
+  key: string;
+  bar: number;
+  x: number;
+  label: string;
+  time: string | null;
+}
+
+/** One legend row derived from the series that is actually drawn. */
+export interface LegendEntry {
+  key: string;
+  label: string;
+  /** The shape or stroke the label names, for the swatch. */
+  role: string;
 }
 
 /** The marker shape an event type selects. */
@@ -67,6 +85,7 @@ export interface LevelLine {
 export interface MarkMarker {
   key: string;
   markId: string;
+  bar: number;
   x: number;
   y: number;
   up: boolean;
@@ -92,6 +111,12 @@ export interface ChartScene {
   slotWidth: number;
   barCount: number;
   priceTicks: PriceTick[];
+  /** The bottom-axis ticks: published dates, or bar positions without dates. */
+  axisTicks: AxisTick[];
+  /** Whether the bottom axis shows published dates rather than bar positions. */
+  hasTimeAxis: boolean;
+  /** The bar time per candle, or null when the series publishes none. */
+  barTimes: (string | null)[];
   candles: CandlePaths;
   volume: VolumePaths;
   ema: { fast: string; mid: string; slow: string };
@@ -99,6 +124,8 @@ export interface ChartScene {
   events: EventMarker[];
   levels: LevelLine[];
   marks: MarkMarker[];
+  /** The legend derived from the series and marks actually drawn. */
+  legend: LegendEntry[];
 }
 
 interface Domain {
@@ -199,6 +226,183 @@ function levelKind(kindCode: number): string {
   return "level";
 }
 
+function evenly<T>(values: readonly T[], limit: number): T[] {
+  if (values.length <= limit) {
+    return [...values];
+  }
+  const picked: T[] = [];
+  for (let index = 0; index < limit; index += 1) {
+    const at = Math.round((index * (values.length - 1)) / (limit - 1));
+    const value = values[at];
+    if (value !== undefined && !picked.includes(value)) {
+      picked.push(value);
+    }
+  }
+  return picked;
+}
+
+/**
+ * The bottom axis.
+ *
+ * A published bar time yields a real date axis. Without one, the axis names
+ * bar positions; the component states that the series publishes no date
+ * rather than deriving one from the client clock.
+ */
+function bottomAxis(
+  series: ChartSeries,
+  barTimes: readonly (string | null)[],
+  marks: readonly ChartMark[],
+  xOf: (index: number) => number,
+): { ticks: AxisTick[]; hasTimeAxis: boolean } {
+  const timed: { bar: number; time: string }[] = [];
+  for (let bar = 0; bar < barTimes.length; bar += 1) {
+    const time = barTimes[bar] ?? null;
+    if (time !== null) {
+      timed.push({ bar, time });
+    }
+  }
+  if (timed.length === 0) {
+    // A mark carries the server-assigned bar time. When the series omits it,
+    // the marked bars still map to a published date; the rest stay bars.
+    const markTimes = new Map<number, string>();
+    const ordered = [...marks].sort((left, right) => {
+      if (left.bar !== right.bar) {
+        return left.bar - right.bar;
+      }
+      if (left.mark_id < right.mark_id) return -1;
+      return left.mark_id > right.mark_id ? 1 : 0;
+    });
+    for (const mark of ordered) {
+      const time = markTime(mark.marked_time_utc);
+      if (time === null || !Number.isInteger(mark.bar)) {
+        continue;
+      }
+      if (mark.bar >= 0 && mark.bar < barTimes.length && !markTimes.has(mark.bar)) {
+        markTimes.set(mark.bar, time);
+      }
+    }
+    for (const bar of [...markTimes.keys()].sort((left, right) => left - right)) {
+      const time = markTimes.get(bar);
+      if (time !== undefined) {
+        timed.push({ bar, time });
+      }
+    }
+  }
+  if (timed.length > 0) {
+    return {
+      hasTimeAxis: true,
+      ticks: evenly(timed, 6).map((entry, index) => ({
+        key: `time-${index}-${entry.bar}`,
+        bar: entry.bar,
+        x: xOf(entry.bar),
+        label: dateLabel(entry.time),
+        time: entry.time,
+      })),
+    };
+  }
+  const bars = Array.from({ length: series.candles.length }, (_, bar) => bar);
+  return {
+    hasTimeAxis: false,
+    ticks: evenly(bars, 6).map((bar, index) => ({
+      key: `bar-${index}-${bar}`,
+      bar,
+      x: xOf(bar),
+      label: `Bar ${bar}`,
+      time: null,
+    })),
+  };
+}
+
+function hasValues(values: readonly (number | null)[], count: number): boolean {
+  return values
+    .slice(0, count)
+    .some((value) => value !== null && value !== undefined && Number.isFinite(value));
+}
+
+/**
+ * The legend for what the scene draws.
+ *
+ * An entry exists only when its series or marker is present, so a legend never
+ * claims a series the response did not carry.
+ */
+function buildLegend(
+  series: ChartSeries,
+  marks: readonly ChartMark[],
+  events: readonly EventMarker[],
+  levels: readonly LevelLine[],
+  panelPresent: boolean,
+): LegendEntry[] {
+  const count = series.candles.length;
+  const entries: LegendEntry[] = [];
+  if (series.candles.some((candle) => candle.close >= candle.open)) {
+    entries.push({ key: "candle-up", label: "Up candle", role: "candle-up" });
+  }
+  if (series.candles.some((candle) => candle.close < candle.open)) {
+    entries.push({ key: "candle-down", label: "Down candle", role: "candle-down" });
+  }
+  if (series.candles.some((candle) => candle.volume !== null && candle.volume > 0)) {
+    entries.push({ key: "volume", label: "Volume", role: "volume" });
+  }
+  if (hasValues(series.ema_fast, count)) {
+    entries.push({ key: "ema-fast", label: "EMA 20", role: "ema-fast" });
+  }
+  if (hasValues(series.ema_mid, count)) {
+    entries.push({ key: "ema-mid", label: "EMA 50", role: "ema-mid" });
+  }
+  if (hasValues(series.ema_slow, count)) {
+    entries.push({ key: "ema-slow", label: "EMA 200", role: "ema-slow" });
+  }
+  if (panelPresent) {
+    entries.push({
+      key: "panel",
+      label: indicatorName(series.panel.indicator_code),
+      role: "panel",
+    });
+  }
+  if (levels.length > 0) {
+    entries.push({ key: "level", label: "Confirmed level", role: "level" });
+  }
+  const kinds = new Set(events.map((event) => event.kind));
+  if (kinds.has("level")) {
+    entries.push({ key: "event-level", label: "Level event", role: "event-level" });
+  }
+  if (kinds.has("divergence")) {
+    entries.push({
+      key: "event-divergence",
+      label: "Divergence",
+      role: "event-divergence",
+    });
+  }
+  if (kinds.has("signal")) {
+    entries.push({ key: "event-signal", label: "Signal", role: "event-signal" });
+  }
+  if (kinds.has("unknown")) {
+    entries.push({ key: "event-unknown", label: "Event", role: "event-unknown" });
+  }
+  const classes = new Map<string, ChartMark>();
+  for (const mark of marks) {
+    if (!Number.isInteger(mark.bar) || mark.bar < 0 || mark.bar >= count) {
+      continue;
+    }
+    const key = `${mark.action}-${mark.quality}-${mark.side}`;
+    if (!classes.has(key)) {
+      classes.set(key, mark);
+    }
+  }
+  for (const key of [...classes.keys()].sort()) {
+    const mark = classes.get(key);
+    if (mark === undefined) {
+      continue;
+    }
+    entries.push({
+      key: `mark-${key}`,
+      label: markClassLabel(mark),
+      role: `mark-${mark.action}`,
+    });
+  }
+  return entries;
+}
+
 function priceLabels(domain: Domain, yOf: (value: number) => number): PriceTick[] {
   const ticks: PriceTick[] = [];
   const steps = 4;
@@ -231,6 +435,16 @@ export function buildChartScene(
   const xOf = (index: number) => barCenter(layout, count, index);
   const domain = priceDomain(series);
   const yOf = verticalScale(domain.low, domain.high, area.priceTop, area.priceHeight);
+  const barTimes = series.candles.map((candle, index) => {
+    const own = candleTime(candle);
+    if (own !== null) {
+      return own;
+    }
+    const parallel =
+      series.times?.[index] ?? series.bar_times?.[index] ?? series.timestamps?.[index];
+    return candleTime({ time: parallel ?? null });
+  });
+  const axis = bottomAxis(series, barTimes, marks, xOf);
 
   const candleData = candlePaths(series.candles, xOf, yOf, slotWidth);
 
@@ -244,8 +458,7 @@ export function buildChartScene(
   const volumeData = volumePaths(series.candles, xOf, volumeY, slotWidth);
 
   const panelValues = series.panel.values.slice(0, count);
-  const panelScale = panelDomain(panelValues);
-  let panel: PanelView;
+  const panelScale = panelDomain(panelValues);  let panel: PanelView;
   if (panelScale === null) {
     panel = {
       title: indicatorName(series.panel.indicator_code),
@@ -337,6 +550,7 @@ export function buildChartScene(
     visibleMarks.push({
       key: `mark-${mark.mark_id}-${index}`,
       markId: mark.mark_id,
+      bar: mark.bar,
       x,
       y,
       up,
@@ -353,6 +567,9 @@ export function buildChartScene(
     slotWidth,
     barCount: count,
     priceTicks: priceLabels(domain, yOf),
+    axisTicks: axis.ticks,
+    hasTimeAxis: axis.hasTimeAxis,
+    barTimes,
     candles: candleData,
     volume: volumeData,
     ema: {
@@ -364,5 +581,14 @@ export function buildChartScene(
     events,
     levels,
     marks: visibleMarks,
+    legend: buildLegend(
+      series,
+      marks,
+      events,
+      levels,
+      panelValues.some(
+        (value) => value !== null && value !== undefined && Number.isFinite(value),
+      ),
+    ),
   };
 }

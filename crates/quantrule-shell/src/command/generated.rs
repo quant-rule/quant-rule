@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:f2c80c8f5749f363e196f748ca6a4efd01407696ed7fd14cfe64400c714fe26a";
+pub const CONTRACT_HASH: &str = "sha256:a76d45cfa198e4715eb0ee1b9b04db94d6313c20392577aa744039405f9c7382";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -772,9 +772,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         errors: &["run.not_found", "profile.not_found", "service.unavailable"],
         browser: BrowserSpec {
             section: "runs",
-            component: "RunTimeline.svelte",
-            control: "Stage timeline",
-            test_id: "run-timeline",
+            component: "RunsPanel.svelte",
+            control: "Live poll controls",
+            test_id: "run-poll",
         },
     },
     CommandSpec {

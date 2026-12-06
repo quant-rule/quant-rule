@@ -48,8 +48,27 @@ pub(crate) async fn get_overview(
         .list(profile.clone(), Some(RunState::Succeeded), 200)
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    let recent_results: Vec<OverviewRun> =
+    let mut recent_results: Vec<OverviewRun> =
         succeeded.iter().take(10).map(OverviewRun::from).collect();
+    // The landing screen shows the published result, so the overview carries the
+    // metrics the run already recorded. A missing report leaves `None`; the
+    // client never fills it with zero.
+    for run in &mut recent_results {
+        let Ok(Some(record)) = runs.get(profile.clone(), run.run_id.to_string()).await else {
+            continue;
+        };
+        run.digest = record.digest.clone();
+        let Ok(Some(bytes)) = super::runs::read_metrics_artifact(&state, &record).await else {
+            continue;
+        };
+        let Ok(metrics) = super::runs::report::parse_metrics(&bytes) else {
+            continue;
+        };
+        run.total_return = Some(metrics.total_return);
+        run.max_drawdown = Some(metrics.max_drawdown);
+        run.trades = Some(metrics.trades as u64);
+        run.profit_factor = metrics.profit_factor;
+    }
 
     let research_rows = improvements
         .list(profile.clone(), 200)

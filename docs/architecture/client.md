@@ -9,28 +9,27 @@ The client is a Svelte 5 single-page application served by the gateway at the sa
 The gateway serves the built assets from `QR_STATIC_DIR`. A path outside that
 root is refused, an unknown page falls back to `index.html`, an `/assets/` path
 returns 404, and an `/api/*` path never falls back to the client.
-
 ## 1. Screens
 
 | Screen | Component | Shows | Empty state |
 |---|---|---|---|
-| Overview | `OverviewPanel.svelte` | Counts and the latest active runs, recent results, pending decisions, baselines, and datasets from one server read model | "No queued or running backtests." |
+| Overview | `OverviewPanel.svelte` | Counts, a next-action card, and the latest active runs, recent results with published return/drawdown/trades/profit factor, pending decisions, baselines, and datasets from one server read model; every row opens its record and the newest result carries a published-equity sparkline | "No queued or running backtests." |
 | Sign in | `LoginPanel.svelte` | Email request, code entry, link exchange, and errors | A signed-out account deployment |
 | Connection | `ConnectionPanel.svelte` | Gateway state, version, image digest, service health, account mode | `unreachable` or `token required` with a retry |
 | Account | `AccountPanel.svelte` | Email, sessions, agent tokens, result-email preferences, sign out | Signed-out or loading |
 | Profiles | `ProfilesPanel.svelte` | Profile list, counts, create; the top-bar `ProfileSwitcher.svelte` selects the active profile | "No profiles. Create one." |
-| Diagnostics | `WorkbenchPanel.svelte` | Diagnostic stage tabs: Data, Model, Strategy, and Portfolio; the tabs render `DatasetsPanel.svelte`, `ModelStagePanel.svelte`, `StrategyStagePanel.svelte`, and `PortfolioStagePanel.svelte` | "No stage runs. Submit a model stage above." |
-| Datasets | `DatasetsPanel.svelte` | `data_version`, candles, first and last bar, upload, record detail with object key, hash, quality, and created time | "No datasets. Upload a CSV." |
-| Configs | `ConfigsPanel.svelte` | Name, origin (repo or uploaded), validity, parser message, optional frozen model artifact, submit, record detail with config id and hash | "No configs on the server." |
-| Backtests | `RunsPanel.svelte` | Backtest status, id, config, data version, submitted, duration, cancel | "No runs. Submit one from Configs." |
-| Run detail | `RunDetail.svelte` | Stages, provenance, lineage references, the frozen model artifact input, canonical digest with Verify, artifacts with verified download | Only for a known run |
-| Run report | `RunReport.svelte` | Published portfolio metrics and monthly returns; the run detail also owns the Trades and Equity tabs (`RunTrades.svelte`, `RunEquity.svelte`), and a succeeded run is readable without a download | Only for a known run |
-| Run chart | `RunChart.svelte` | Deterministic equity/drawdown SVG from the published series, with entry/exit trade markers and a selected-trade evidence card | Only for a known run with an equity series |
+| Diagnostics | `WorkbenchPanel.svelte` | Diagnostic stage tabs: Data, Model, Strategy, and Portfolio, with a URL-backed tab; labelled and filtered events, readable strategy evidence and one-bar explanations, typed portfolio tables and a published-equity chart, and a confirmation on every destructive action | "No stage runs. Submit a model stage above." |
+| Datasets | `DatasetsPanel.svelte` | `data_version`, candles, first and last bar, upload with bytes progress, coverage and quality inline, record detail with object key, hash, quality, every skipped row, and created time | "No datasets. Upload a CSV." |
+| Configs | `ConfigsPanel.svelte` | Search, validity filter, paging, origin, parser message, a structured section view, a diff between two configs, bundle upload for files or a directory, and a submit card that names the dataset and its published partition windows | "No configs on the server." |
+| Backtests | `RunsPanel.svelte` | Published metrics per run, status, config, data version, submitted, duration, a live-poll indicator with pause, bulk archive progress, an explicit candidate and baseline, and cancel | "No runs. Submit one from Configs." |
+| Run detail | `RunDetail.svelte` | A compact header with the canonical digest, copy, permalink, two-run verify, and run again; URL-backed tabs; a stage timeline; provenance; lineage references that link to their pack; an artifact table with one verified download and a manifest; and notes | Only for a known run |
+| Run report | `RunReport.svelte` | Published portfolio metrics, a published-cost card, a year-by-month heatmap, Markdown/CSV export, and a print-to-PDF view with the run id, canonical digest, and image digest; the run detail also owns the Trades and Equity tabs (`RunTrades.svelte`, `RunEquity.svelte`) | Only for a known run |
+| Run chart | `RunChart.svelte` | Two deterministic panels from the published series: equity with a date axis, gridlines, and units, and an underwater drawdown panel with its own axis; entry/exit markers with a keyboard order, a legend and title inside the exported SVG, and a selected-trade evidence card | Only for a known run with an equity series |
 | Packs | `PacksPanel.svelte` | Packs and Signals tabs: pack list/filter/create/validate/freeze/retire/download, signal metadata/create/download, and the v2 create gap | "No packs. Register one above." / "No signals. Create one above." |
 | Programme | `ProgrammePanel.svelte` | Read-only programme record: premise, rationale, tier, frozen inputs, partitions, budget/holdout, cells, and profile-scoped links | No programme record is configured |
 | Research | `ResearchPanel.svelte` | Improvement-run table, v3 create form, structured criteria editor, read-only preflight with coverage/costs, detail, submit, comparison, explicit decision with confirmation, baseline table/detail, and invalidation list | "No improvement runs." |
 | Operations | `OperationsPanel.svelte` | Connection, product, API, health, image digest, active profile, token presence, retention days, last cleanup counts and error, and the run verification form | "Retention status is unavailable." |
-| Inspect | `InspectPanel.svelte` | Candles, timeframe ladder, coverage/partition context, and event batch for one dataset; read-only | "No datasets to inspect." |
+| Inspect | `InspectPanel.svelte` | A dataset picker, candles, timeframe ladder with a picker derived from it, coverage/partition context with styled warnings, and a filtered, paged event batch; read-only | "No datasets to inspect." |
 | Simulation | `SimulationRunsPanel.svelte` | `sim_id`, premise, bundle, windows, marked/unmarked, status | "No simulation runs." |
 | Simulation run | `SimulationRunDetail.svelte` | Run state and requests from `simulationRun.svelte.ts`; window navigator, chart, review, and the marks, check, and decision panels | Only for a known run |
 | History | `HistoryPanel.svelte` | Kind tabs, archived filter, archive, and typed-confirmation erase | "No run records." |
@@ -80,7 +79,6 @@ retry never changes run identity, server idempotency or the canonical digest.
 The shell prints `cannot reach the gateway after N attempts`, with no URL, token
 or body; `transport.ts` holds the browser's `reconnecting` flag and last
 transport message, and `App.svelte` shows one banner until a read succeeds.
-
 ## 4. Disconnection and profile scope
 
 Selecting a profile, or losing the gateway, clears every profile-scoped row
@@ -95,13 +93,11 @@ packs, signal artifacts, and the history table.
 
 Every store and panel read carries a generation or scope revision, so a read
 under the previous profile or stage is dropped; only connection settings persist.
-
 ## 5. Numbers, not labels
 
 The gateway returns codes. The client maps them using
 `labels.generated.ts`, produced from the Rust registry and checked by the gate.
 A code with no mapping renders as `unknown(<code>)`, never as a guess.
-
 ## 6. Chart and marking
 
 The chart is a **client-side SVG renderer**, not a library and not a server PNG.
@@ -123,37 +119,42 @@ The chart is a **client-side SVG renderer**, not a library and not a server PNG.
   path data. Marks add to it; they never change it.
 
 The server never renders an image. Export is an SVG download from the client.
+## 7. Config origin and upload
 
-## 7. Config origin
-
-The list merges the read-only repository mount with uploaded configs. The origin
-is shown as a label, never as a path. A repository config updates when the file
-changes and the data service reloads; it is not editable in the client.
-
-## 8. Upload
-
-The client streams the CSV to `POST /catalog/datasets` and displays progress.
-A "Skip bad rows" control uses `POST /catalog/datasets/tolerant` and shows the
-quality report. The server owns the limit, the hash, and the catalog row. The
-client never constructs a `data_version`.
-## 9. Platforms
+The list merges the read-only repository mount with uploaded configs; the origin
+is a label, never a path, and a repository config is not editable in the client.
+The client streams a CSV to `POST /catalog/datasets` with progress; "Skip bad
+rows" uses `POST /catalog/datasets/tolerant`. The server owns the limit, the
+hash, and the catalog row, and the client never constructs a `data_version`.
+## 8. Platforms
 
 | Client | Windows | Linux | macOS |
 |---|---|---|---|
 | Browser GUI | Yes | Yes | **No** |
 | `quantrule` CLI | Yes | Yes | **No** |
 
-The browser is the only GUI; the CLI is the agent and automation client. There
-is no desktop app, installer, or browser console, and macOS is unsupported. The
-shell reads `QUANTRULE_API_URL`, `QUANTRULE_CA_CERT`, and the token variables;
-the lab-gated remote suite asserts load, auth, `/version`, and a gated route
+The browser is the only GUI; the CLI is the agent client. There is no desktop
+app, installer, or browser console, and macOS is unsupported. The shell reads
+`QUANTRULE_API_URL`, `QUANTRULE_CA_CERT`, and the token variables; the lab-gated
+remote suite asserts load, auth, `/version`, and a gated route
 ([reference topologies](../config/2026-11-24/reference-topologies.md)).
-## 10. Accessibility and determinism
+## 9. Accessibility and determinism
 
 - Every action is reachable by keyboard and announced by role.
 - Status is text plus colour, never colour alone.
 - Rendered order is fixed; no timestamp is rendered from the client clock.
 - The same fixture produces the same DOM in Playwright.
+## 10. Design system
+
+One token sheet (`src/app.css`) owns every colour role, space, radius, type size,
+focus ring, elevation, and motion value, with a dark default and a light theme;
+`tokens.test.ts` fails on a colour literal or a re-declared shared class.
+| Primitive | Role |
+|---|---|
+| `DataTable.svelte`, `DescriptionList.svelte` | Scroll container, sticky header, empty state, numeric alignment, declared array paths; a record as a definition list with real tables for arrays |
+| `StatTile`, `StatusBadge`, `Card` | A headline number, a status with a tone, and a titled section |
+| `Tabs`, `Dialog`, `ConfirmDialog`, `Toasts` | ARIA tabs, a modal focus trap, a destructive-action confirmation, and one live region |
+| `RecordPicker.svelte`, `format.ts` | A reference combobox with human labels; the one type-aware formatter |
 ## 11. Toolchain
 
 | Concern | Choice |
@@ -164,6 +165,6 @@ the lab-gated remote suite asserts load, auth, `/version`, and a gated route
 | Unit tests | the Vite test runner under Bun |
 | End-to-end | Playwright; the remote lab suite is gated by `QR_REMOTE_BROWSER=1` |
 
-Bun is the client toolchain only. The built assets are static and served by the gateway; no Bun runtime exists in the image.
+Bun is the client toolchain only; the built assets are static and no Bun runtime exists in the image.
 ## 12. Out of scope
 No offline mode, no native shell, no local file access beyond upload, no charting library, and no client-side model value or check arithmetic.

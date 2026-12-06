@@ -19,7 +19,7 @@ export default defineConfig({
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
   ],
   webServer: {
-    command: "bun run build && bun run preview:test",
+    command: "VITE_FIXTURE_HOST=1 bun run build && bun run preview:test",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

@@ -1,0 +1,22 @@
+/*
+ * The font pin for the visual baseline.
+ *
+ * A screenshot baseline is only meaningful when the glyphs are the same on
+ * every host. The product keeps the system font stack; the baseline run forces
+ * the Liberation family, which the Playwright dependency set installs on Linux,
+ * so a layout change is what the diff shows and a font substitution is not.
+ */
+
+* {
+  font-family: "Liberation Sans", Arial, sans-serif !important;
+}
+
+.mono,
+code,
+pre,
+td.mono,
+th.mono,
+.num,
+input.mono {
+  font-family: "Liberation Mono", "DejaVu Sans Mono", monospace !important;
+}

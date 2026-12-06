@@ -151,6 +151,7 @@ test("sessions are listed and revoked, and a token carries an explicit expiry", 
       request.method() === "DELETE",
   );
   await page.getByTestId("auth-session-revoke").click();
+  await page.getByTestId("account-revoke-confirm").getByRole("button", { name: "Revoke session" }).click();
   await revokeRequest;
 });
 
@@ -180,7 +181,9 @@ test("a failed preference update reverts the checkbox", async ({ page }) => {
   });
 
   const checkbox = page.getByLabel("Run succeeded");
-  await checkbox.check();
+  // The toggle is optimistic and reverts when the PATCH fails, so the click is
+  // not asserted to stick; the revert and the error are the observable result.
+  await checkbox.click();
   await expect(page.getByText("the preference was not saved")).toBeVisible();
   await expect(checkbox).not.toBeChecked();
 });

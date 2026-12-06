@@ -67,6 +67,7 @@ test("archives and erases a run with typed confirmation", async ({ page }) => {
   await expect(table).toContainText("failed");
 
   await page.getByTestId("history-archive").click();
+  await page.getByTestId("history-archive-confirm").getByRole("button", { name: "Archive" }).click();
   await expect(table).toContainText("2026-11-20T01:00:00Z");
   await expect(page.getByTestId("history-erase")).toBeVisible();
 

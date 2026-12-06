@@ -4,6 +4,14 @@ import type { ProfileSummary } from "./types";
 
 const STORAGE_KEY = "quantrule.profile";
 
+/** The profile-id shape the gateway accepts: lower-case, digits, hyphen. */
+const PROFILE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+/** Whether an explicit profile id has the shape the gateway enforces. */
+export function validProfileId(profileId: string): boolean {
+  return PROFILE_ID.test(profileId);
+}
+
 function stored(): string | null {
   try {
     return localStorage.getItem(STORAGE_KEY);
@@ -106,8 +114,20 @@ export function clear(): void {
 /** Create a profile and select it. Returns whether the server accepted it. */
 export async function create(profileId: string, name: string): Promise<boolean> {
   const id = profileId.trim() === "" ? profileIdFromName(name) : profileId.trim();
+  if (name.trim() === "") {
+    current = { ...current, error: "profile.invalid: a profile name is required" };
+    return false;
+  }
   if (id === "") {
     current = { ...current, error: "profile.invalid: a profile name needs a letter or digit" };
+    return false;
+  }
+  if (!validProfileId(id)) {
+    current = {
+      ...current,
+      error:
+        "profile.invalid: a profile id uses lowercase letters, digits, and hyphens, starts with a letter or digit, and is at most 64 characters",
+    };
     return false;
   }
   try {

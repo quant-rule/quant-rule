@@ -17,6 +17,11 @@ export interface OverviewRun {
   data_version: string;
   submitted_at: string;
   elapsed_ms: number | null;
+  digest: string | null;
+  total_return: number | null;
+  max_drawdown: number | null;
+  trades: number | null;
+  profit_factor: number | null;
 }
 
 export interface OverviewResearch {

@@ -10,7 +10,7 @@ use crate::state::EvidenceState;
 ///
 /// Returns `Ok(None)` when the run does not record the name. A recorded blob is
 /// read by its content key and verified against the recorded size and SHA-256.
-pub(super) async fn read(
+pub(crate) async fn read(
     state: &EvidenceState,
     record: &RunRecord,
     name: &str,

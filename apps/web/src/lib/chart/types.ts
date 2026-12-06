@@ -27,6 +27,16 @@ export interface ChartCandle {
   close: number;
   /** A missing volume is null and is distinct from zero. */
   volume: number | null;
+  /**
+   * The bar open time, when the series publishes one. The contract currently
+   * publishes numbers and codes only; a service that adds a time uses one of
+   * these names, and the chart draws a real date axis instead of guessing.
+   */
+  time?: string | number | null;
+  time_utc?: string | number | null;
+  bar_time?: string | number | null;
+  /** The bar open time in Unix seconds, when the series publishes it. */
+  timestamp?: string | number | null;
 }
 
 /** One published event, in the model's numeric record shape. */
@@ -68,6 +78,14 @@ export interface ChartSeries {
   panel: IndicatorPanel;
   events: ChartEvent[];
   levels: ChartLevel[];
+  /**
+   * An optional parallel bar-time series. The contract publishes time per
+   * candle when it adds it; a service that publishes a parallel array is read
+   * the same way rather than guessed from the bar index.
+   */
+  times?: (string | number | null)[];
+  bar_times?: (string | number | null)[];
+  timestamps?: (string | number | null)[];
 }
 
 /** The fields a human supplies for one mark. */
@@ -85,4 +103,12 @@ export interface ChartMark extends MarkDraft {
   mark_id: string;
   origin: MarkOrigin;
   marked_time_utc?: string;
+}
+
+/** A request to open and focus one bar, used by a review jump. */
+export interface ChartFocus {
+  chart: number;
+  bar: number;
+  /** A counter so the same bar can be focused twice in a row. */
+  nonce: number;
 }

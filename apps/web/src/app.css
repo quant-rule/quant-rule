@@ -1,16 +1,142 @@
+/*
+ * The one design-token layer and the global element scale.
+ *
+ * Every colour, space, radius, size, shadow, and motion value in the client
+ * comes from here. A component that needs a colour declares a role token, not a
+ * literal, so a theme change is one edit and `tokens.test.ts` can prove that no
+ * literal leaked into a component.
+ */
+
 :root {
   color-scheme: dark;
-  --bg: #0d1117;
-  --panel: #161b22;
-  --line: #263041;
-  --text: #e6edf3;
-  --muted: #8b98a9;
+
+  /* Colour roles — dark is the default workstation theme. */
+  --bg: #0b0f15;
+  --surface-sunken: #080b10;
+  --panel: #111722;
+  --surface-raised: #161d2a;
+  --field: #0d1219;
+  --line: #263042;
+  --line-strong: #34425a;
+  --text: #e8eef6;
+  --muted: #94a3b8;
+  --text-faint: #6b7a90;
   --accent: #35d0a5;
-  --accent-2: #3d8bfd;
-  --error: #ff6b6b;
+  --accent-strong: #1fae8a;
+  --on-accent: #06211d;
+  --accent-2: #4c8dff;
   --ok: #35d0a5;
+  --ok-text: #7ee2a8;
   --warn: #e3b341;
-  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --warn-surface: #241f14;
+  --error: #ff6b6b;
+  --error-text: #ff8a80;
+  --info: #4c8dff;
+  --focus: #7cc4ff;
+  --scrim: rgba(4, 7, 12, 0.72);
+
+  /* Chart roles. A chart reads these through CSS, never through a literal. */
+  --chart-equity: #35d0a5;
+  --chart-drawdown: #ff8a80;
+  --chart-good: #35d0a5;
+  --chart-bad: #ff6b6b;
+  --chart-entry: #7ee2a8;
+  --chart-exit: #ffb74d;
+  --chart-level: #e3b341;
+  --chart-event: #c58af9;
+  --chart-signal: #4c8dff;
+  --chart-grid: #263042;
+  --chart-axis: #8b98a9;
+  --chart-surface: #0b0e13;
+  --chart-mark-fill: rgba(53, 208, 165, 0.45);
+  --chart-mark-bad-fill: rgba(255, 107, 107, 0.45);
+  --chart-crosshair-fill: rgba(22, 27, 34, 0.55);
+  --chart-band: rgba(61, 139, 253, 0.07);
+
+  /* Elevation. */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0 18px 48px rgba(0, 0, 0, 0.55);
+
+  /* Spacing scale. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 3rem;
+
+  /* Radius scale. */
+  --radius-1: 4px;
+  --radius-2: 8px;
+  --radius-3: 12px;
+  --radius-pill: 999px;
+
+  /* Type scale. */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2rem;
+  --leading-tight: 1.25;
+  --leading-base: 1.5;
+
+  /* Motion. */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7fb;
+  --surface-sunken: #e9eef5;
+  --panel: #ffffff;
+  --surface-raised: #ffffff;
+  --field: #ffffff;
+  --line: #d5dce8;
+  --line-strong: #b9c4d6;
+  --text: #101826;
+  --muted: #5b6b82;
+  --text-faint: #7c8ba1;
+  --accent: #0f8f73;
+  --accent-strong: #0b7560;
+  --on-accent: #ffffff;
+  --accent-2: #2563eb;
+  --ok: #0f8f73;
+  --ok-text: #0b7560;
+  --warn: #a9730b;
+  --warn-surface: #fdf3dc;
+  --error: #c0392b;
+  --error-text: #a5281c;
+  --info: #2563eb;
+  --focus: #1d4ed8;
+  --scrim: rgba(16, 24, 38, 0.45);
+  --chart-equity: #0f8f73;
+  --chart-drawdown: #c0392b;
+  --chart-good: #0f8f73;
+  --chart-bad: #c0392b;
+  --chart-entry: #0b7560;
+  --chart-exit: #a9730b;
+  --chart-level: #a9730b;
+  --chart-event: #7c3aed;
+  --chart-signal: #2563eb;
+  --chart-grid: #d5dce8;
+  --chart-axis: #5b6b82;
+  --chart-surface: #ffffff;
+  --chart-mark-fill: rgba(15, 143, 115, 0.25);
+  --chart-mark-bad-fill: rgba(192, 57, 43, 0.25);
+  --chart-crosshair-fill: rgba(255, 255, 255, 0.85);
+  --chart-band: rgba(37, 99, 235, 0.07);
+  --shadow-1: 0 1px 2px rgba(16, 24, 38, 0.08);
+  --shadow-2: 0 8px 24px rgba(16, 24, 38, 0.12);
+  --shadow-3: 0 18px 48px rgba(16, 24, 38, 0.18);
 }
 
 * { box-sizing: border-box; }
@@ -21,54 +147,266 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: var(--text-base) / var(--leading-base) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
+/* The heading scale is monotonic: a section heading is never larger than the
+ * screen title. The old sheet sized h1 and h2 only, so h3 fell back to the
+ * browser default and rendered larger than h2. */
+h1, h2, h3, h4 { margin: 0; font-weight: 650; line-height: var(--leading-tight); }
+h1 { font-size: var(--text-xl); }
+h2 { font-size: var(--text-lg); }
+h3 { font-size: var(--text-base); }
+h4 { font-size: var(--text-sm); color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+p { margin: 0; }
+
+a { color: var(--accent-2); }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-1);
+}
+
+/* Controls. */
 button {
   font: inherit;
   color: inherit;
-  background: var(--panel);
+  background: var(--surface-raised);
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-2);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease), background var(--motion-fast) var(--ease);
+}
+
+button:hover:not(:disabled) { border-color: var(--accent-2); }
+
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent-strong);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) { background: var(--accent-strong); }
+
+button.ghost { background: transparent; border-color: transparent; color: var(--accent-2); }
+
+button.danger { border-color: var(--error); color: var(--error-text); }
+
+button.link {
+  background: none;
+  border: none;
+  color: var(--accent);
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  justify-self: start;
+}
+
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  padding: var(--space-2) var(--space-3);
+  width: 100%;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+  width: auto;
   cursor: pointer;
 }
 
-button:hover { border-color: var(--accent-2); }
+input:disabled, select:disabled, textarea:disabled { opacity: 0.6; }
 
-h1, h2, h3 { margin: 0; font-weight: 650; }
-h1 { font-size: 1.25rem; }
-h2 { font-size: 1.05rem; }
+textarea { resize: vertical; min-height: 4rem; }
 
-.muted { color: var(--muted); }
-.small { font-size: 0.82rem; }
-.mono { font-family: var(--mono); }
+label { display: grid; gap: var(--space-1); }
 
-.row { display: flex; gap: 0.6rem; align-items: center; }
-.stack { display: grid; gap: 0.6rem; }
+fieldset { border: 1px solid var(--line); border-radius: var(--radius-2); padding: var(--space-3); }
 
-.badge {
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.2rem 0.6rem;
-  color: var(--muted);
-  font-size: 0.78rem;
+/* Tables. Every table sits in a scroll container so a wide record never
+ * pushes the page sideways. */
+.table-scroll, .scroll { overflow-x: auto; max-width: 100%; min-width: 0; }
+
+table { border-collapse: collapse; width: 100%; font-size: var(--text-sm); }
+
+th, td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
 }
 
-.badge.ok { color: var(--ok); border-color: var(--ok); }
+th {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 1;
+}
+
+tbody tr:hover { background: var(--surface-raised); }
+
+td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* Layout utilities. */
+.row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+.row.tight { gap: var(--space-2); }
+.row.end { align-items: flex-end; }
+.stack { display: grid; gap: var(--space-3); }
+.stack.tight { gap: var(--space-2); }
+.stack.loose { gap: var(--space-5); }
+.grid { display: grid; gap: var(--space-4); }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+.grid.three { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+.spacer { flex: 1 1 auto; }
+.muted { color: var(--muted); }
+.faint { color: var(--text-faint); }
+.small { font-size: var(--text-sm); }
+.xs { font-size: var(--text-xs); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.right { text-align: right; }
+.nowrap { white-space: nowrap; }
+.wrap { overflow-wrap: anywhere; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.center { display: grid; place-items: center; }
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Surfaces. */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-3);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.card.raised { box-shadow: var(--shadow-1); }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--space-2);
+}
+
+/* Status and evidence. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  padding: 0.1rem var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.badge.ok { color: var(--ok-text); border-color: var(--ok); }
 .badge.warn { color: var(--warn); border-color: var(--warn); }
-.badge.error { color: var(--error); border-color: var(--error); }
+.badge.error { color: var(--error-text); border-color: var(--error); }
+.badge.info { color: var(--accent-2); border-color: var(--accent-2); }
+.badge.solid { background: var(--surface-raised); }
 
 .notice {
   border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel);
-  padding: 0.6rem 0.75rem;
-  font-size: 0.9rem;
+  border-left-width: 3px;
+  border-radius: var(--radius-2);
+  background: var(--surface-raised);
+  padding: var(--space-3);
+  font-size: var(--text-sm);
 }
 
-.notice.error { border-color: var(--error); color: var(--error); }
+.notice.ok { border-color: var(--ok); color: var(--ok-text); }
+.notice.info { border-color: var(--info); }
+.notice.warn { border-color: var(--warn); background: var(--warn-surface); color: var(--warn); }
+.notice.error { border-color: var(--error); color: var(--error-text); }
+.notice.lock { border-color: var(--line-strong); color: var(--muted); }
 
-table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
-th, td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); }
-th { color: var(--muted); font-weight: 600; }
+.empty {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-2);
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--muted);
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-raised), var(--line), var(--surface-raised));
+  background-size: 200% 100%;
+  border-radius: var(--radius-2);
+  animation: shimmer 1.4s var(--ease) infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * Print and PDF.
+ *
+ * A published report leaves the browser as paper: the chrome disappears, the
+ * content keeps its numbers, and each section avoids a page break in the
+ * middle. The screen renders its own printed header, because the digest and
+ * the image digest belong to the document, not to the stylesheet.
+ */
+.print-only { display: none; }
+
+@media print {
+  :root { color-scheme: light; }
+  html, body { background: #fff; color: #000; }
+  .sidebar, .topbar, .toasts, .no-print, dialog { display: none !important; }
+  .app { display: block; }
+  main, .content { padding: 0; }
+  .card, .notice { border: 1px solid #999; box-shadow: none; background: #fff; break-inside: avoid; }
+  table { font-size: 10pt; }
+  th { background: #eee; color: #000; }
+  a { color: #000; text-decoration: none; }
+  .print-only { display: block; }
+  .print-break { break-before: page; }
+  @page { margin: 14mm; }
+}

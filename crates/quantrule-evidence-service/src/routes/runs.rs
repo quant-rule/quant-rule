@@ -21,6 +21,20 @@ pub(crate) use self::annotations::{append as append_annotation, list as list_ann
 pub(crate) use self::download::{
     artifact_content_type, check_artifact_name, get_run_artifact, get_run_digest,
 };
+
+/// The one artifact the published portfolio metrics live in.
+const METRICS_ARTIFACT: &str = "portfolio/metrics.json";
+
+/// Read the published portfolio metrics artifact for one recorded run.
+///
+/// The overview and the report present the same bytes; neither recomputes a
+/// metric. A run that does not record the artifact returns `None`.
+pub(crate) async fn read_metrics_artifact(
+    state: &crate::state::EvidenceState,
+    record: &crate::runs::RunRecord,
+) -> Result<Option<Vec<u8>>, crate::routes::ApiFailure> {
+    artifact::read(state, record, METRICS_ARTIFACT).await
+}
 pub(crate) use self::lifecycle::{
     archive_run, cancel_run, erase_run, get_run, list_runs, parse_run_id,
 };

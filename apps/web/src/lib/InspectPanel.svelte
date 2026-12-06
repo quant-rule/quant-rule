@@ -1,27 +1,33 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { errorText } from "./api";
-  import {
-    directionName,
-    eventName,
-    eventSubtypeWord,
-    eventType,
-    sourceName,
-  } from "./chart/labels";
   import { datasets, load as loadDatasets } from "./datasets.svelte";
+  import {
+    formatEpochSeconds,
+    formatInteger,
+    formatPercent,
+    formatTimestamp,
+  } from "./format";
   import { VIEWS } from "./generated/contract";
-  import { inspectCandles, inspectCoverage, inspectEvents, inspectTimeframes } from "./inspect";
+  import InspectEventsTable from "./InspectEventsTable.svelte";
+  import {
+    inspectCandles,
+    inspectCoverage,
+    inspectEvents,
+    inspectTimeframes,
+  } from "./inspect";
   import { profiles } from "./profiles.svelte";
   import { scopeRevision } from "./profileScope.svelte";
   import type {
     DatasetSummary,
     CoverageReport,
-    InspectEvent,
     InspectEvents,
     TimeframeInspection,
   } from "./types";
   import RawJson from "./RawJson.svelte";
   import RecordDetail from "./RecordDetail.svelte";
+  import StatTile from "./StatTile.svelte";
+  import { shortId } from "./runs";
 
   type Mode = "candles" | "timeframes" | "coverage" | "events";
 
@@ -34,11 +40,20 @@
   let error = $state<string | null>(null);
   let candles = $state<DatasetSummary | null>(null);
   let ladder = $state<TimeframeInspection | null>(null);
+  let ladderLoading = $state(false);
+  let ladderError = $state<string | null>(null);
+  let ladderFor = $state<string | null>(null);
   let events = $state<InspectEvents | null>(null);
   let coverage = $state<CoverageReport | null>(null);
   let scope = $state<string | null>(null);
   let seenRevision = $state(scopeRevision());
+  let seenDataVersion = $state("");
   let readGeneration = 0;
+  let ladderGeneration = 0;
+
+  const timeframes = $derived(ladder?.timeframes.map((frame) => frame.timeframe) ?? []);
+  const firstBar = $derived(coverage?.first_bar ?? 0);
+  const lastBar = $derived(coverage?.last_bar ?? 0);
 
   onMount(() => {
     void loadDatasets();
@@ -47,6 +62,29 @@
   $effect(() => {
     if (!data.items.some((item) => item.data_version === dataVersion)) {
       dataVersion = data.items[0]?.data_version ?? "";
+    }
+  });
+
+  // A new dataset invalidates every result read for the previous one. The
+  // ladder is also re-read because the timeframe picker only offers published
+  // frames, never a typed identifier.
+  $effect(() => {
+    if (dataVersion === seenDataVersion) {
+      return;
+    }
+    seenDataVersion = dataVersion;
+    readGeneration += 1;
+    candles = null;
+    events = null;
+    coverage = null;
+    error = null;
+    loading = false;
+    if (ladderFor !== dataVersion) {
+      ladder = null;
+      ladderFor = null;
+    }
+    if (dataVersion !== "") {
+      void loadLadder(dataVersion);
     }
   });
 
@@ -63,43 +101,53 @@
     scope = profile;
     seenRevision = revision;
     readGeneration += 1;
+    ladderGeneration += 1;
     if (profileChanged) {
       dataVersion = "";
     }
     candles = null;
     ladder = null;
+    ladderFor = null;
+    ladderLoading = false;
+    ladderError = null;
     events = null;
     coverage = null;
     loading = false;
     error = null;
   });
 
-  function eventCode(event: InspectEvent): number {
-    return event.event_code ?? event.type ?? -1;
+  async function loadLadder(version: string): Promise<void> {
+    const at = ++ladderGeneration;
+    ladderLoading = true;
+    ladderError = null;
+    try {
+      const next = await inspectTimeframes(version);
+      if (at !== ladderGeneration) {
+        return;
+      }
+      ladder = next;
+      ladderFor = version;
+      const frames = next.timeframes.map((frame) => frame.timeframe);
+      if (!frames.includes(timeframe)) {
+        timeframe = frames.includes("5m") ? "5m" : (frames[0] ?? "");
+      }
+    } catch (failure) {
+      if (at !== ladderGeneration) {
+        return;
+      }
+      ladderError = errorText(failure);
+    } finally {
+      if (at === ladderGeneration) {
+        ladderLoading = false;
+      }
+    }
   }
 
-  function eventKind(event: InspectEvent): number {
-    return event.event_type ?? event.type ?? -1;
-  }
-
-  function eventSource(event: InspectEvent): number {
-    return event.source ?? -1;
-  }
-
-  function eventSubtypeCode(event: InspectEvent): number {
-    return event.event_subtype ?? -1;
-  }
-
-  function eventDirection(event: InspectEvent): number {
-    return event.direction ?? 0;
-  }
-
-  function bar(event: InspectEvent): number | null {
-    return event.occurred_bar ?? event.bar ?? null;
-  }
-
-  function text(value: number | null | undefined): string {
-    return value === null || value === undefined ? "none" : String(value);
+  function selectMode(next: Mode): void {
+    mode = next;
+    if (next === "events" && dataVersion !== "" && ladderFor !== dataVersion && !ladderLoading) {
+      void loadLadder(dataVersion);
+    }
   }
 
   async function run(): Promise<void> {
@@ -107,7 +155,6 @@
     loading = true;
     error = null;
     candles = null;
-    ladder = null;
     events = null;
     coverage = null;
     try {
@@ -116,11 +163,18 @@
         if (at === readGeneration) candles = next;
       } else if (mode === "timeframes") {
         const next = await inspectTimeframes(dataVersion);
-        if (at === readGeneration) ladder = next;
+        if (at === readGeneration) {
+          ladder = next;
+          ladderFor = dataVersion;
+        }
       } else if (mode === "coverage") {
         const next = await inspectCoverage(dataVersion);
         if (at === readGeneration) coverage = next;
       } else {
+        if (timeframe === "") {
+          error = "The published ladder names no timeframe to inspect.";
+          return;
+        }
         const next = await inspectEvents(dataVersion, timeframe);
         if (at === readGeneration) events = next;
       }
@@ -129,6 +183,21 @@
     } finally {
       if (at === readGeneration) loading = false;
     }
+  }
+
+  function coverageShare(value: number | null): string {
+    return value === null ? "—" : formatPercent(value);
+  }
+
+  function overlapText(from: string | null, to: string | null): string {
+    if (from === null) {
+      return "—";
+    }
+    return `${formatTimestamp(from)}..${to === null ? "—" : formatTimestamp(to)}`;
+  }
+
+  function windowText(from: string, to: string): string {
+    return `${from}..${to}`;
   }
 </script>
 
@@ -151,18 +220,33 @@
   >
     <label>
       <span class="muted small">Data version</span>
-      <input
-        bind:value={dataVersion}
-        placeholder="sha256:…"
-        spellcheck="false"
+      <select
+        value={dataVersion}
         aria-label="Data version"
         data-field="data_version"
         data-value={JSON.stringify(dataVersion)}
-      />
+        disabled={data.items.length === 0}
+        onchange={(event) => (dataVersion = event.currentTarget.value)}
+      >
+        {#if data.items.length === 0}
+          <option value="">No datasets — upload one</option>
+        {/if}
+        {#each data.items as item (item.data_version)}
+          <option value={item.data_version}>
+            {item.name} · {formatInteger(item.candles)} candles · {shortId(item.data_version)}
+          </option>
+        {/each}
+      </select>
     </label>
     <label>
       <span class="muted small">Inspection</span>
-      <select bind:value={mode} aria-label="Inspection" data-field="mode" data-value={JSON.stringify(mode)}>
+      <select
+        value={mode}
+        aria-label="Inspection"
+        data-field="mode"
+        data-value={JSON.stringify(mode)}
+        onchange={(event) => selectMode(event.currentTarget.value as Mode)}
+      >
         <option value="candles">Candles</option>
         <option value="timeframes">Timeframes</option>
         <option value="coverage">Coverage</option>
@@ -172,152 +256,146 @@
     {#if mode === "events"}
       <label>
         <span class="muted small">Timeframe</span>
-        <input bind:value={timeframe} aria-label="Timeframe" data-field="timeframe" data-value={JSON.stringify(timeframe)} />
+        <select
+          bind:value={timeframe}
+          aria-label="Timeframe"
+          data-field="timeframe"
+          data-value={JSON.stringify(timeframe)}
+        >
+          {#if timeframe !== "" && !timeframes.includes(timeframe)}
+            <option value={timeframe}>
+              {ladderLoading ? `${timeframe} (loading ladder…)` : `${timeframe} (not published)`}
+            </option>
+          {/if}
+          {#each timeframes as frame (frame)}
+            <option value={frame}>{frame}</option>
+          {/each}
+          {#if timeframes.length === 0 && timeframe === ""}
+            <option value="">No published timeframe</option>
+          {/if}
+        </select>
+        {#if ladderLoading}
+          <small class="muted small">Reading the published ladder…</small>
+        {:else if ladderError}
+          <small class="muted small" role="status">
+            The ladder is unavailable: {ladderError}
+          </small>
+        {:else if timeframes.length > 0}
+          <small class="muted small">
+            {timeframes.length} published timeframe{timeframes.length === 1 ? "" : "s"}.
+          </small>
+        {/if}
       </label>
     {/if}
-    <button type="submit" disabled={loading || dataVersion === ""}>
+    <button type="submit" disabled={loading || dataVersion === "" || (mode === "events" && timeframe === "")}>
       {loading ? "Inspecting…" : "Inspect"}
     </button>
   </form>
 
+  {#if data.items.length === 0}
+    <div class="notice">Upload a dataset before inspecting.</div>
+  {/if}
   {#if error}
     <div class="notice error" role="alert">{error}</div>
   {/if}
 
-  {#if candles}
+  {#if mode === "candles" && candles}
     <h3>Candles</h3>
-    <div data-testid="inspect-candles">
-      <RecordDetail view={VIEWS.DatasetSummary} value={candles} />
+    <div class="stack tight" data-testid="inspect-candles">
+      <div class="grid three">
+        <StatTile label="Candles" value={formatInteger(candles.candles)} />
+        <StatTile label="First bar (UTC)" value={formatEpochSeconds(candles.first_bar)} />
+        <StatTile label="Last bar (UTC)" value={formatEpochSeconds(candles.last_bar)} />
+        <StatTile label="Stored bytes" value={formatInteger(candles.bytes)} />
+      </div>
+      <RecordDetail
+        view={VIEWS.DatasetSummary}
+        value={candles}
+        formatters={{ first_bar: formatEpochSeconds, last_bar: formatEpochSeconds }}
+      />
+      <p class="muted small" data-testid="inspect-candle-preview-note">
+        Candle preview is not available: the candle inspection publishes the
+        count, the first and last bar, and the stored bytes, not OHLCV rows.
+      </p>
       <RawJson value={candles} label="Raw candle inspection" />
     </div>
-  {:else if coverage}
+  {:else if mode === "coverage" && coverage}
     <h3>Coverage</h3>
-    <div data-testid="inspect-coverage">
-      {#if coverage.holdout_covered}<div class="notice warn" role="status">The dataset overlaps the portfolio holdout (2025). Confirm a one-shot holdout before a portfolio run.</div>{/if}
-      {#if coverage.excluded_2023}<div class="notice warn" role="status">The dataset overlaps 2023, which is excluded from every partition.</div>{/if}
-      <p class="muted small">First bar {coverage.first_bar} · last bar {coverage.last_bar}</p>
-      <table>
-        <thead><tr><th>Timeframe</th><th>Bars</th><th>Partial</th><th>Gaps</th><th>Missing</th><th>Coverage</th></tr></thead>
-        <tbody>
-          {#each coverage.timeframes as frame (frame.timeframe)}
-            <tr>
-              <td>{frame.timeframe}</td>
-              <td class="mono">{frame.bars}</td>
-              <td class="mono">{frame.partial_buckets}</td>
-              <td class="mono">{frame.gaps}</td>
-              <td class="mono">{frame.missing}</td>
-              <td class="mono">{frame.coverage_share === null ? "—" : `${(frame.coverage_share * 100).toFixed(2)}%`}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-      <h4>Partitions</h4>
-      <table data-testid="inspect-partitions">
-        <thead><tr><th>Partition</th><th>Window</th><th>Overlap</th><th>Days</th><th>Covered</th></tr></thead>
-        <tbody>
-          {#each coverage.partitions as row (row.partition)}
-            <tr>
-              <td>{row.partition}</td>
-              <td>{row.from}..{row.to}</td>
-              <td class="mono">{row.overlap_from === null ? "—" : `${row.overlap_from}..${row.overlap_to}`}</td>
-              <td class="mono">{row.overlap_days}</td>
-              <td><span class="badge {row.covered ? "ok" : ""}">{row.covered ? "covered" : "outside"}</span></td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-      <RawJson value={coverage} label="Raw coverage report" testId="inspect-coverage-raw" />
-    </div>
-  {:else if ladder}
-    <h3>Timeframes</h3>
-    <div data-testid="inspect-timeframes">
-      <RecordDetail view={VIEWS.TimeframeInspection} value={ladder} />
-      <RawJson value={ladder} label="Raw timeframe ladder" />
-    </div>
-  {:else if events}
-    <h3>Events — {events.timeframe}</h3>
-    {#if events.events.length === 0}
-      <div class="notice">No events were published for this timeframe.</div>
-    {:else}
-      <div data-testid="inspect-events">
-        <table data-testid="inspect-event-table">
-          <thead>
-            <tr>
-              <th>Event</th>
-              <th>Type</th>
-              <th>Subtype</th>
-              <th>Source</th>
-              <th>Direction</th>
-              <th>Occurred</th>
-              <th>Available</th>
-              <th>Reference</th>
-              <th>Primary value</th>
-              <th>Reference value</th>
-            </tr>
-          </thead>
+    <div class="stack tight" data-testid="inspect-coverage">
+      {#if coverage.holdout_covered}
+        <div class="notice warn" role="status" data-testid="inspect-coverage-holdout">
+          The dataset overlaps the portfolio holdout (2025). Confirm a one-shot
+          holdout before a portfolio run.
+        </div>
+      {/if}
+      {#if coverage.excluded_2023}
+        <div class="notice warn" role="status" data-testid="inspect-coverage-2023">
+          The dataset overlaps 2023, which is excluded from every partition.
+        </div>
+      {/if}
+      <div class="grid three">
+        <StatTile label="First bar (UTC)" value={formatEpochSeconds(firstBar)} />
+        <StatTile label="Last bar (UTC)" value={formatEpochSeconds(lastBar)} />
+        <StatTile label="Timeframes" value={formatInteger(coverage.timeframes.length)} />
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Timeframe</th><th class="num">Bars</th><th class="num">Partial</th><th class="num">Gaps</th><th class="num">Missing</th><th class="num">Coverage</th></tr></thead>
           <tbody>
-            {#each events.events as event, index (index)}
+            {#each coverage.timeframes as frame (frame.timeframe)}
               <tr>
-                <td
-                  class="mono"
-                  data-field={`events[${index}].event_code`}
-                  data-value={eventCode(event)}
-                >
-                  {eventName(eventCode(event))}
-                </td>
-                <td data-field={`events[${index}].event_type`} data-value={eventKind(event)}>
-                  {eventType(eventKind(event))}
-                </td>
-                <td
-                  data-field={`events[${index}].event_subtype`}
-                  data-value={eventSubtypeCode(event)}
-                >
-                  {eventSubtypeWord(eventKind(event), eventSubtypeCode(event))}
-                </td>
-                <td data-field={`events[${index}].source`} data-value={eventSource(event)}>
-                  {sourceName(eventSource(event))}
-                </td>
-                <td
-                  data-field={`events[${index}].direction`}
-                  data-value={eventDirection(event)}
-                >
-                  {directionName(eventDirection(event))}
-                </td>
-                <td class="mono" data-field={`events[${index}].occurred_bar`} data-value={bar(event)}>
-                  {text(bar(event))}
-                </td>
-                <td
-                  class="mono"
-                  data-field={`events[${index}].available_bar`}
-                  data-value={event.available_bar}
-                >
-                  {text(event.available_bar)}
-                </td>
-                <td
-                  class="mono"
-                  data-field={`events[${index}].reference_code`}
-                  data-value={event.reference_code ?? null}
-                >
-                  {text(event.reference_code)}
-                </td>
-                <td
-                  class="mono"
-                  data-field={`events[${index}].primary_value`}
-                  data-value={event.primary_value ?? null}
-                >
-                  {text(event.primary_value)}
-                </td>
-                <td
-                  class="mono"
-                  data-field={`events[${index}].reference_value`}
-                  data-value={event.reference_value ?? null}
-                >
-                  {text(event.reference_value)}
-                </td>
+                <td>{frame.timeframe}</td>
+                <td class="num">{formatInteger(frame.bars)}</td>
+                <td class="num">{formatInteger(frame.partial_buckets)}</td>
+                <td class="num">{formatInteger(frame.gaps)}</td>
+                <td class="num">{formatInteger(frame.missing)}</td>
+                <td class="num">{coverageShare(frame.coverage_share)}</td>
               </tr>
             {/each}
           </tbody>
         </table>
+      </div>
+      <h4>Partitions</h4>
+      <div class="table-scroll">
+        <table data-testid="inspect-partitions">
+          <thead><tr><th>Partition</th><th>Window</th><th>Overlap</th><th class="num">Days</th><th>Covered</th></tr></thead>
+          <tbody>
+            {#each coverage.partitions as row (row.partition)}
+              <tr>
+                <td>{row.partition}</td>
+                <td class="mono">{windowText(row.from, row.to)}</td>
+                <td class="mono">{overlapText(row.overlap_from, row.overlap_to)}</td>
+                <td class="num">{formatInteger(row.overlap_days)}</td>
+                <td><span class="badge {row.covered ? "ok" : ""}">{row.covered ? "covered" : "outside"}</span></td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+      <RawJson value={coverage} label="Raw coverage report" testId="inspect-coverage-raw" />
+    </div>
+  {:else if mode === "timeframes" && ladder}
+    <h3>Timeframe ladder</h3>
+    <div class="stack tight" data-testid="inspect-timeframes">
+      <RecordDetail
+        view={VIEWS.TimeframeInspection}
+        value={ladder}
+        formatters={{ first_bar: formatEpochSeconds, last_bar: formatEpochSeconds }}
+      />
+      <p class="muted small">
+        The ladder is built by the data service from the stored one-minute bars.
+      </p>
+      <RawJson value={ladder} label="Raw timeframe ladder" />
+    </div>
+  {:else if mode === "events" && events}
+    <h3>Events — {events.timeframe}</h3>
+    {#if events.events.length === 0}
+      <div class="notice">No events were published for this timeframe.</div>
+    {:else}
+      <div class="stack tight" data-testid="inspect-events">
+        {#key `${events.data_version}:${events.timeframe}`}
+          <InspectEventsTable {events} />
+        {/key}
         <RawJson value={events} label="Raw event batch" />
       </div>
     {/if}
@@ -341,19 +419,5 @@
     display: grid;
     gap: 0.25rem;
     min-width: 12rem;
-  }
-
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 500; white-space: nowrap; }
-
-  input,
-  select {
-    font: inherit;
-    color: inherit;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0.4rem 0.55rem;
   }
 </style>

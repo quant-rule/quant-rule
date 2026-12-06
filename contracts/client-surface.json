@@ -757,9 +757,9 @@
       ],
       "browser": {
         "section": "runs",
-        "control": "Stage timeline",
-        "component": "RunTimeline.svelte",
-        "test_id": "run-timeline"
+        "control": "Live poll controls",
+        "component": "RunsPanel.svelte",
+        "test_id": "run-poll"
       }
     },
     {
@@ -12684,6 +12684,51 @@
         {
           "name": "elapsed_ms",
           "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "digest",
+          "type": "digest",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "total_return",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": "percent",
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "max_drawdown",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": "percent",
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "trades",
+          "type": "integer",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "profit_factor",
+          "type": "number",
           "nullable": true,
           "values": [],
           "format": null,

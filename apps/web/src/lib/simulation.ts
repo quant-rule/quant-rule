@@ -41,6 +41,14 @@ export interface SimulationSummary {
   bundle: string;
   /** Windows carrying at least one mark. */
   marked_windows: number;
+  /**
+   * The recorded decision, when the list projection carries it. The list
+   * endpoint currently publishes the summary only; the browser reads the
+   * detail rather than guessing a decision from the status.
+   */
+  decision?: SimulationDecision | SimulationDecisionKind | null;
+  /** The server-assigned creation time, when the list projection carries it. */
+  created_at?: string;
   archived_at?: string | null;
   /** The server-owned actions this record allows. */
   allowed_actions?: string[];
@@ -167,6 +175,8 @@ export interface SimulationCheck {
 /** The response to a stored mark. */
 export interface MarkAck {
   mark_id: string;
+  /** The server may publish the bar time it assigned, when the contract adds it. */
+  marked_time_utc?: string;
 }
 
 /** Whether a create form carries every field the endpoint needs. */

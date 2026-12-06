@@ -12,7 +12,11 @@ use crate::improvement::{BaselineRecord, ImprovementRunState, ImprovementTier};
 use crate::run::{RunId, RunState};
 
 /// One run in the overview.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+///
+/// The metrics are the published portfolio values the run already carries; the
+/// overview never computes one. A run without a published report keeps `None`,
+/// so a missing measurement is never rendered as zero.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct OverviewRun {
     /// The run id.
     pub run_id: RunId,
@@ -26,6 +30,16 @@ pub struct OverviewRun {
     pub submitted_at: String,
     /// Elapsed milliseconds once finished.
     pub elapsed_ms: Option<u64>,
+    /// The canonical digest, once the run has one.
+    pub digest: Option<Digest>,
+    /// Published total return, or `None` without a report.
+    pub total_return: Option<f64>,
+    /// Published maximum drawdown, or `None` without a report.
+    pub max_drawdown: Option<f64>,
+    /// Published closed-trade count, or `None` without a report.
+    pub trades: Option<u64>,
+    /// Published profit factor, or `None` without a report or without trades.
+    pub profit_factor: Option<f64>,
 }
 
 /// One pending research decision.
@@ -74,7 +88,7 @@ pub struct OverviewCounts {
 }
 
 /// The trader overview.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Overview {
     /// The headline counts.
     pub counts: OverviewCounts,
@@ -99,6 +113,11 @@ impl From<&crate::run::RunSummary> for OverviewRun {
             data_version: summary.data_version.clone(),
             submitted_at: summary.submitted_at.clone(),
             elapsed_ms: summary.elapsed_ms,
+            digest: None,
+            total_return: None,
+            max_drawdown: None,
+            trades: None,
+            profit_factor: None,
         }
     }
 }

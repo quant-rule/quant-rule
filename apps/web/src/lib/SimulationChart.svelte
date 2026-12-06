@@ -1,7 +1,7 @@
 <script lang="ts">
   import { errorText } from "./api";
   import { actionState, type ActionRecord } from "./actions";
-  import { indicatorName } from "./chart/labels";
+  import { directionName, indicatorName } from "./chart/labels";
   import {
     markClassForKey,
     markClassLabel,
@@ -13,22 +13,25 @@
     draftForSelection,
     lastSessionMark,
     removeMarkById,
-    type MarkSelection,
   } from "./chart/marks";
   import { arrowPath, diamondPath } from "./chart/paths";
   import { barAtPointer, barCenter, DEFAULT_LAYOUT, viewBoxX } from "./chart/scale";
-  import { downloadSvg, svgFilename, type SvgSurface } from "./chart/export";
   import { buildChartScene } from "./chart/scene";
+  import { downloadSvg, svgFilename, type SvgExportMeta } from "./chart/export";
   import type {
+    ChartFocus,
     ChartMark,
     ChartSeries,
     MarkAction,
     MarkQuality,
     Side,
   } from "./chart/types";
+  import { formatDecimal, formatTimestamp } from "./format";
   import { VIEWS } from "./generated/contract";
   import { defaultDisplay, getPath, jsonValue, labelFor } from "./recordView";
   import { deleteMark, postMark } from "./simulation";
+  import SimulationChartLegend from "./SimulationChartLegend.svelte";
+  import SimulationMarkForm from "./SimulationMarkForm.svelte";
 
   interface Props {
     series: ChartSeries;
@@ -41,6 +44,10 @@
     onMarksChanged?: (marks: ChartMark[]) => void;
     /** The server accepted a mark change; the parent may re-read the run. */
     onMarkPosted?: () => void;
+    /** A review jump: open this bar and focus the chart. */
+    focus?: ChartFocus | null;
+    /** The run premise, used by the screen title and the exported SVG. */
+    title?: string;
   }
 
   let {
@@ -50,6 +57,8 @@
     marks = $bindable([]),
     onMarksChanged,
     onMarkPosted,
+    focus = null,
+    title = "Simulation chart",
   }: Props = $props();
 
   const visibleMarks = $derived(
@@ -65,15 +74,73 @@
   let manualAction = $state<MarkAction>("entry");
   let manualQuality = $state<MarkQuality>("neutral");
   let manualSide = $state<Side>("long");
+  let manualChart = $state(0);
+  let manualBar = $state(0);
   let note = $state("");
   let busy = $state(false);
   let error = $state<string | null>(null);
   let status = $state<string | null>(null);
   let postedIds = $state<string[]>([]);
   let surface = $state<SVGSVGElement | null>(null);
+  let frame = $state<HTMLDivElement | null>(null);
 
   const targetBar = $derived(hoverBar ?? activeBar);
+  const targetCandle = $derived(
+    targetBar === null ? null : (series.candles[targetBar] ?? null),
+  );
+  const targetMarkTime = $derived(
+    targetBar === null
+      ? null
+      : (visibleMarks
+          .filter(
+            (mark) =>
+              mark.bar === targetBar && mark.marked_time_utc !== undefined,
+          )
+          .map((mark) => mark.marked_time_utc ?? null)
+          .filter((time): time is string => time !== null)
+          .sort()[0] ?? null),
+  );
+  const targetTime = $derived(
+    targetBar === null ? null : (scene.barTimes[targetBar] ?? targetMarkTime),
+  );
   const undoable = $derived(lastSessionMark(marks, postedIds));
+
+  // A different window must not keep a stale manual bar from the old window.
+  let seenChart: number | null = null;
+  $effect(() => {
+    if (series.chart === seenChart) {
+      return;
+    }
+    seenChart = series.chart;
+    manualChart = series.chart;
+    manualBar = 0;
+    activeBar = null;
+    hoverBar = null;
+    selectedKey = null;
+    error = null;
+    status = null;
+  });
+
+  $effect(() => {
+    if (activeBar !== null && activeBar >= scene.barCount) {
+      activeBar = scene.barCount === 0 ? null : scene.barCount - 1;
+    }
+  });
+
+  // A review jump opens the named bar and moves focus to the chart, so the
+  // keyboard readout is the same one a pointer user sees.
+  $effect(() => {
+    const target = focus;
+    if (target === null || target.chart !== series.chart || scene.barCount === 0) {
+      return;
+    }
+    const bar = Math.min(scene.barCount - 1, Math.max(0, target.bar));
+    activeBar = bar;
+    hoverBar = null;
+    manualChart = series.chart;
+    manualBar = bar;
+    frame?.focus();
+  });
 
   function barAt(event: PointerEvent | MouseEvent): number | null {
     if (scene.barCount === 0) {
@@ -89,14 +156,51 @@
     if (!surface) {
       return;
     }
+    const meta: SvgExportMeta = {
+      title: `${title} · window ${series.chart}`,
+      legend: scene.legend.map((entry) => ({
+        label: entry.label,
+        role: entry.role,
+      })),
+      width: area.width,
+      height: area.height,
+    };
     downloadSvg(
-      surface as unknown as SvgSurface,
+      surface as unknown as Parameters<typeof downloadSvg>[0],
       svgFilename(simulationId, series.chart),
+      meta,
     );
   }
 
+  function selectBar(bar: number): void {
+    activeBar = bar;
+    hoverBar = null;
+    manualBar = bar;
+    manualChart = series.chart;
+    frame?.focus();
+  }
+
   function onPointerMove(event: PointerEvent): void {
+    ensureKeyboardScope();
     hoverBar = barAt(event);
+  }
+
+  /** Give the chart keyboard scope only when the page itself held focus. */
+  function ensureKeyboardScope(): void {
+    if (typeof document !== "undefined" && document.activeElement === document.body) {
+      frame?.focus();
+    }
+  }
+
+  /**
+   * The chart owns the keyboard only while it has focus.
+   *
+   * Moving the pointer over an otherwise unfocused page focuses the chart, so
+   * the number keys work without a click; a field that already has focus keeps
+   * it, and the keys never leak to the rest of the page.
+   */
+  function onPointerEnter(): void {
+    ensureKeyboardScope();
   }
 
   function onPointerLeave(): void {
@@ -106,8 +210,7 @@
   function onClick(event: MouseEvent): void {
     const bar = barAt(event);
     if (bar !== null) {
-      activeBar = bar;
-      hoverBar = bar;
+      selectBar(bar);
     }
   }
 
@@ -124,6 +227,12 @@
       case "ArrowRight":
         next = Math.min(scene.barCount - 1, current + 1);
         break;
+      case "PageUp":
+        next = Math.max(0, current - 10);
+        break;
+      case "PageDown":
+        next = Math.min(scene.barCount - 1, current + 10);
+        break;
       case "Home":
         next = 0;
         break;
@@ -134,8 +243,7 @@
         return;
     }
     event.preventDefault();
-    activeBar = next;
-    hoverBar = null;
+    selectBar(next);
   }
 
   function isTyping(target: EventTarget | null): boolean {
@@ -150,7 +258,13 @@
     );
   }
 
-  function onWindowKeyDown(event: KeyboardEvent): void {
+  /**
+   * Quick marks are scoped to this chart, not the whole window.
+   *
+   * The handler sits on the chart section. A digit typed into the note, a form
+   * field, or anywhere else on the page never captures a mark.
+   */
+  function onChartSectionKeyDown(event: KeyboardEvent): void {
     if (!canMark) {
       return;
     }
@@ -169,10 +283,21 @@
     }
   }
 
+  function onMarkerKeyDown(event: KeyboardEvent, bar: number): void {
+    if (event.key !== "Enter" && event.key !== " ") {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    selectBar(bar);
+  }
+
   async function captureSelection(
-    selection: MarkSelection,
+    selection: { action: MarkAction; quality: MarkQuality; side: Side },
     key: MarkClassKey | null,
     label: string,
+    chart: number,
+    bar: number | null,
   ): Promise<void> {
     if (!canMark) {
       error = "This run is not accepting marks.";
@@ -182,15 +307,23 @@
     if (busy) {
       return;
     }
-    selectedKey = key;
-    const bar = hoverBar ?? activeBar;
-    if (bar === null) {
+    if (!Number.isInteger(chart) || chart < 0) {
+      error = "The chart must be a non-negative whole number.";
+      status = null;
+      return;
+    }
+    if (bar === null || !Number.isInteger(bar) || bar < 0) {
       error = "Point at a bar, click one, or use the arrow keys before choosing a mark.";
       status = null;
       return;
     }
-
-    const draft = draftForSelection(selection, series.chart, bar, note);
+    if (chart === series.chart && bar >= scene.barCount) {
+      error = `Bar ${bar} is outside window ${chart}, which has ${scene.barCount} bars.`;
+      status = null;
+      return;
+    }
+    selectedKey = key;
+    const draft = draftForSelection(selection, chart, bar, note);
     busy = true;
     error = null;
     status = null;
@@ -200,10 +333,14 @@
         ...draft,
         mark_id: ack.mark_id,
         origin: "human",
+        ...(ack.marked_time_utc === undefined
+          ? {}
+          : { marked_time_utc: ack.marked_time_utc }),
       });
       postedIds = [...postedIds, ack.mark_id];
       note = "";
-      status = `${label} at bar ${bar}.`;
+      manualBar = bar;
+      status = `${label} at window ${chart}, bar ${bar}.`;
       onMarksChanged?.(marks);
       onMarkPosted?.();
     } catch (failure) {
@@ -217,18 +354,27 @@
   function capture(key: MarkClassKey): void {
     const markClass = markClassForKey(key);
     if (markClass !== null) {
-      void captureSelection(markClass, key, markClass.label);
+      const bar = hoverBar ?? activeBar ?? manualBar;
+      void captureSelection(markClass, key, markClass.label, series.chart, bar);
     }
   }
 
   function captureManual(event: SubmitEvent): void {
     event.preventDefault();
-    const selection: MarkSelection = {
+    const selection = {
       action: manualAction,
       quality: manualQuality,
       side: manualSide,
     };
-    void captureSelection(selection, null, markClassLabel(selection));
+    const chart = Number(manualChart);
+    const bar = Number(manualBar);
+    void captureSelection(
+      selection,
+      null,
+      markClassLabel(selection),
+      chart,
+      bar,
+    );
   }
 
   async function undo(): Promise<void> {
@@ -259,15 +405,38 @@
   }
 </script>
 
-<svelte:window onkeydown={onWindowKeyDown} />
-
-<section class="chart-shell stack">
+<!-- The chart shell is the keyboard scope for mark capture; digits and undo
+     apply only inside it and never to the rest of the page. -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div
+  class="chart-shell stack"
+  role="application"
+  aria-label="Simulation chart controls"
+  onkeydown={onChartSectionKeyDown}
+  data-testid="chart-shell"
+>
   <div class="row">
     <h3>Window {series.chart}</h3>
     <span class="badge">{scene.barCount} bars</span>
     <span class="badge">{visibleMarks.length} {visibleMarks.length === 1 ? "mark" : "marks"}</span>
     <span class="muted small" aria-live="polite" data-testid="bar-readout">
       Bar {targetBar ?? "—"}
+    </span>
+    <span class="muted small readout" data-testid="chart-readout">
+      {#if targetCandle}
+        <span data-field="time" data-value={jsonValue(targetTime)}>
+          {targetTime === null ? "date unavailable" : formatTimestamp(targetTime)}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span data-field="price" data-value={jsonValue(targetCandle.close)}>
+          close {formatDecimal(targetCandle.close)}
+        </span>
+        <span class="faint">
+          O {formatDecimal(targetCandle.open)} · H {formatDecimal(targetCandle.high)} · L {formatDecimal(targetCandle.low)}
+        </span>
+      {:else}
+        Point at a bar for price and time.
+      {/if}
     </span>
     <button
       data-testid="chart-export"
@@ -322,7 +491,10 @@
       <button
         class:selected={selectedKey === markClass.key}
         aria-pressed={selectedKey === markClass.key}
-        onclick={() => void capture(markClass.key)}
+        onclick={() => {
+          void capture(markClass.key);
+          frame?.focus();
+        }}
         disabled={busy || !canMark}
         data-testid={`mark-class-${markClass.key}`}
       >
@@ -332,66 +504,17 @@
     {/each}
   </div>
 
-  <form class="mark-form" onsubmit={captureManual} data-testid="mark-form">
-    <span class="muted small">Explicit mark, including a neutral quality:</span>
-    <label>
-      <span class="muted small">Action</span>
-      <select
-        bind:value={manualAction}
-        disabled={!canMark}
-        data-testid="mark-action"
-        data-field="action"
-        data-value={JSON.stringify(manualAction)}
-      >
-        <option value="entry">entry</option>
-        <option value="exit">exit</option>
-      </select>
-    </label>
-    <label>
-      <span class="muted small">Quality</span>
-      <select
-        bind:value={manualQuality}
-        disabled={!canMark}
-        data-testid="mark-quality"
-        data-field="quality"
-        data-value={JSON.stringify(manualQuality)}
-      >
-        <option value="good">good</option>
-        <option value="bad">bad</option>
-        <option value="neutral">neutral</option>
-      </select>
-    </label>
-    <label>
-      <span class="muted small">Side</span>
-      <select
-        bind:value={manualSide}
-        disabled={!canMark}
-        data-testid="mark-side"
-        data-field="side"
-        data-value={JSON.stringify(manualSide)}
-      >
-        <option value="long">long</option>
-        <option value="short">short</option>
-      </select>
-    </label>
-    <button type="submit" disabled={busy || !canMark} data-testid="mark-submit">
-      Record mark
-    </button>
-  </form>
-
-  <label class="note">
-    <span class="muted small">Note (optional, {note.length}/500)</span>
-    <textarea
-      bind:value={note}
-      maxlength="500"
-      rows="2"
-      placeholder="Why this bar: the visual reason and the event or indicator reason."
-      disabled={!canMark}
-      data-testid="mark-note"
-      data-field="note"
-      data-value={JSON.stringify(note)}
-    ></textarea>
-  </label>
+  <SimulationMarkForm
+    bind:action={manualAction}
+    bind:quality={manualQuality}
+    bind:side={manualSide}
+    bind:chart={manualChart}
+    bind:bar={manualBar}
+    bind:note={note}
+    {canMark}
+    {busy}
+    onSubmit={captureManual}
+  />
 
   {#if error}
     <div class="notice error" role="alert" data-testid="mark-error">{error}</div>
@@ -403,13 +526,8 @@
   {#if scene.barCount === 0}
     <div class="notice">This window has no candles.</div>
   {:else}
-    <div class="legend muted small" aria-label="Legend">
-      <span><i class="swatch fast"></i>EMA 20</span>
-      <span><i class="swatch mid"></i>EMA 50</span>
-      <span><i class="swatch slow"></i>EMA 200</span>
-      <span><i class="swatch level"></i>Confirmed level</span>
-      <span><i class="swatch event"></i>Event</span>
-    </div>
+    <SimulationChartLegend entries={scene.legend} />
+
     <!-- The chart surface is a keyboard application region: arrows choose a bar
          and digits capture a mark. Svelte's static role table does not treat
          `application` as interactive, so both checks are inapplicable here. -->
@@ -417,9 +535,11 @@
     <div
       class="chart-frame"
       role="application"
-      aria-label={`Simulation chart, window ${series.chart}. Use arrow keys to choose a bar and 1 through 8 to mark it.`}
+      aria-label={`Simulation chart, window ${series.chart}. Use arrow keys, Home, End, Page Up, and Page Down to choose a bar; 1 through 8 mark it.`}
       tabindex="0"
+      bind:this={frame}
       data-testid="chart-application"
+      onpointerenter={onPointerEnter}
       onpointermove={onPointerMove}
       onpointerleave={onPointerLeave}
       onclick={onClick}
@@ -432,6 +552,7 @@
         aria-label={`Candles, volume, moving averages, events, levels, and marks for window ${series.chart}.`}
         data-testid="simulation-chart"
       >
+        <title>{title} · window {series.chart}</title>
         <rect width={area.width} height={area.height} class="background" />
 
         {#each scene.priceTicks as tick (tick.key)}
@@ -514,6 +635,24 @@
           class="axis"
         >{scene.panel.minLabel}</text>
 
+        <g data-testid="date-axis" data-axis={scene.hasTimeAxis ? "time" : "bar"}>
+          {#each scene.axisTicks as tick (tick.key)}
+            <line
+              x1={tick.x}
+              x2={tick.x}
+              y1={area.panelBottom}
+              y2={area.panelBottom + 4}
+              class="axis-tick"
+            />
+            <text
+              x={tick.x}
+              y={area.panelBottom + 16}
+              text-anchor="middle"
+              class="axis"
+            >{tick.label}</text>
+          {/each}
+        </g>
+
         <g data-testid="event-layer">
           {#each scene.events as marker (marker.key)}
             <g
@@ -522,6 +661,11 @@
                 : marker.direction < 0
                   ? 'bearish'
                   : 'neutral'}"
+              role="button"
+              tabindex="0"
+              aria-label={`${marker.name}: ${marker.detail}; direction ${directionName(marker.direction)} at bar ${marker.bar}`}
+              onclick={() => selectBar(marker.bar)}
+              onkeydown={(event) => onMarkerKeyDown(event, marker.bar)}
             >
               {#if marker.kind === "level"}
                 <circle cx={marker.x} cy={marker.y} r="3" />
@@ -532,7 +676,7 @@
               {:else}
                 <rect x={marker.x - 3} y={marker.y - 3} width="6" height="6" />
               {/if}
-              <title>{marker.name} — {marker.detail}</title>
+              <title>{marker.name} — {marker.detail} — {directionName(marker.direction)}</title>
             </g>
           {/each}
         </g>
@@ -543,9 +687,21 @@
               class="mark {marker.quality} {marker.action}"
               data-mark-id={marker.markId}
               data-mark-class={`${marker.action}-${marker.quality}-${marker.side}`}
+              role="button"
+              tabindex="0"
+              aria-label={`${marker.label} at bar ${marker.bar}, mark ${marker.markId}`}
+              onclick={() => selectBar(marker.bar)}
+              onkeydown={(event) => onMarkerKeyDown(event, marker.bar)}
+            >
             >
               <path d={marker.path} />
               <title>{marker.label}</title>
+              <text
+                x={marker.x}
+                y={marker.y + (marker.up ? -8 : 14)}
+                text-anchor="middle"
+                class="mark-caption"
+              >{marker.action === "entry" ? "E" : "X"}</text>
             </g>
           {/each}
         </g>
@@ -569,16 +725,19 @@
       </svg>
     </div>
     <p class="muted small">
+      X axis: {scene.hasTimeAxis
+        ? "published UTC bar dates."
+        : "bar positions; this series publishes no bar date."}
       {#if !canMark}
         This run is decided; the chart is read-only.
       {:else}
         Point at a bar and press 1–8 to capture a quick mark, or use the form for
-        an explicit neutral mark; Z removes the last mark from this session. The
-        server is the record.
+        an explicit mark and a chosen window and bar; Z removes the last mark
+        from this session. The server is the record.
       {/if}
     </p>
   {/if}
-</section>
+</div>
 
 <style>
   .notice.lock {
@@ -589,6 +748,10 @@
   .chart-shell {
     max-width: 72rem;
     gap: 0.7rem;
+  }
+
+  .readout {
+    font-family: var(--mono);
   }
 
   .toolbar {
@@ -613,93 +776,10 @@
     margin-right: 0.25rem;
   }
 
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-    align-items: center;
-  }
-
-  .legend span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-  }
-
-  .swatch {
-    display: inline-block;
-    width: 16px;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--muted);
-  }
-
-  .swatch.fast {
-    background: #e3b341;
-  }
-
-  .swatch.mid {
-    background: #3d8bfd;
-  }
-
-  .swatch.slow {
-    background: #c58af9;
-  }
-
-  .swatch.level {
-    background: var(--accent-2);
-  }
-
-  .swatch.event {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-
-  .mark-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 0.5rem;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0.5rem 0.6rem;
-  }
-
-  .mark-form label {
-    display: grid;
-    gap: 0.2rem;
-  }
-
-  .mark-form select {
-    font: inherit;
-    color: inherit;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0.3rem 0.5rem;
-  }
-
-  .note {
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  textarea {
-    font: inherit;
-    color: inherit;
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0.45rem 0.6rem;
-    resize: vertical;
-  }
-
   .chart-frame {
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: #0b0e13;
+    background: var(--chart-surface);
     overflow: hidden;
   }
 
@@ -742,11 +822,11 @@
   }
 
   .background {
-    fill: #0b0e13;
+    fill: var(--chart-surface);
   }
 
   .grid {
-    stroke: #1b2431;
+    stroke: var(--chart-grid);
     stroke-width: 1;
   }
 
@@ -761,6 +841,11 @@
     font-family: var(--mono);
   }
 
+  .axis-tick {
+    stroke: var(--chart-axis);
+    stroke-width: 1;
+  }
+
   .panel-title {
     fill: var(--muted);
     font-size: 10px;
@@ -768,17 +853,17 @@
   }
 
   .wicks {
-    stroke: #8b98a9;
+    stroke: var(--chart-axis);
     stroke-width: 1;
     fill: none;
   }
 
   .candle.up {
-    fill: #35d0a5;
+    fill: var(--chart-good);
   }
 
   .candle.down {
-    fill: #ff6b6b;
+    fill: var(--chart-bad);
   }
 
   .ema {
@@ -787,28 +872,28 @@
   }
 
   .ema.fast {
-    stroke: #e3b341;
+    stroke: var(--chart-level);
   }
 
   .ema.mid {
-    stroke: #3d8bfd;
+    stroke: var(--chart-signal);
   }
 
   .ema.slow {
-    stroke: #c58af9;
+    stroke: var(--chart-event);
   }
 
   .volume.up {
-    fill: rgba(53, 208, 165, 0.45);
+    fill: var(--chart-mark-fill);
   }
 
   .volume.down {
-    fill: rgba(255, 107, 107, 0.45);
+    fill: var(--chart-mark-bad-fill);
   }
 
   .panel {
-    fill: rgba(22, 27, 34, 0.55);
-    stroke: #1b2431;
+    fill: var(--chart-crosshair-fill);
+    stroke: var(--chart-grid);
     stroke-width: 1;
   }
 
@@ -844,6 +929,13 @@
 
   .event-marker {
     fill: var(--muted);
+    cursor: pointer;
+  }
+
+  .event-marker:focus-visible,
+  .mark:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   .event-marker.bullish {
@@ -856,6 +948,10 @@
 
   .event-marker.neutral {
     fill: var(--muted);
+  }
+
+  .mark {
+    cursor: pointer;
   }
 
   .mark.good {
@@ -875,9 +971,16 @@
   }
 
   .mark.exit path {
-    fill: #0b0e13;
+    fill: var(--chart-surface);
     stroke: currentColor;
     stroke-width: 1.5;
+  }
+
+  .mark-caption {
+    fill: var(--text);
+    font-size: 8px;
+    font-family: var(--mono);
+    pointer-events: none;
   }
 
   .crosshair {
@@ -888,7 +991,7 @@
   }
 
   .bar-highlight {
-    fill: rgba(61, 139, 253, 0.07);
+    fill: var(--chart-band);
     pointer-events: none;
   }
 </style>
