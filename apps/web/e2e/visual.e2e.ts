@@ -100,11 +100,19 @@ for (const [name, hash] of SECTIONS) {
     await page.waitForTimeout(600);
     // The poll timestamp is the client clock; a baseline must not depend on it.
     const clock = page.locator('[data-testid="run-last-updated"]');
-    await expect(page).toHaveScreenshot(`${name}-wide.png`, { fullPage: true, mask: [clock] });
+    await expect(page).toHaveScreenshot(`${name}-wide.png`, {
+      fullPage: true,
+      mask: [clock],
+      stylePath: "e2e/visual.css",
+    });
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(400);
-    await expect(page).toHaveScreenshot(`${name}-narrow.png`, { fullPage: true, mask: [clock] });
+    await expect(page).toHaveScreenshot(`${name}-narrow.png`, {
+      fullPage: true,
+      mask: [clock],
+      stylePath: "e2e/visual.css",
+    });
   });
 }
 
