@@ -385,3 +385,28 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Print and PDF.
+ *
+ * A published report leaves the browser as paper: the chrome disappears, the
+ * content keeps its numbers, and each section avoids a page break in the
+ * middle. The screen renders its own printed header, because the digest and
+ * the image digest belong to the document, not to the stylesheet.
+ */
+.print-only { display: none; }
+
+@media print {
+  :root { color-scheme: light; }
+  html, body { background: #fff; color: #000; }
+  .sidebar, .topbar, .toasts, .no-print, dialog { display: none !important; }
+  .app { display: block; }
+  main, .content { padding: 0; }
+  .card, .notice { border: 1px solid #999; box-shadow: none; background: #fff; break-inside: avoid; }
+  table { font-size: 10pt; }
+  th { background: #eee; color: #000; }
+  a { color: #000; text-decoration: none; }
+  .print-only { display: block; }
+  .print-break { break-before: page; }
+  @page { margin: 14mm; }
+}

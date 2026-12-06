@@ -163,6 +163,16 @@
     if (detail !== null) navigate("runs", detail.run_id, query);
   }
 
+  // A tab named by the URL wins even when the run is already open, so a
+  // permalink to the equity tab works from the list, the palette, or a link.
+  $effect(() => {
+    const fromUrl = (route().query.get("tab") ?? "") as RunTab;
+    const wanted = TAB_IDS.includes(fromUrl) ? fromUrl : "record";
+    if (shownRun !== null && wanted !== tab) {
+      tab = wanted;
+    }
+  });
+
   async function rerun(): Promise<void> {
     if (!detail) {
       return;

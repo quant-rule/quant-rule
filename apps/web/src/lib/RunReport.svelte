@@ -1,5 +1,6 @@
 <script lang="ts">
   import { call, errorText } from "./api";
+  import { connection } from "./connection.svelte";
   import RawJson from "./RawJson.svelte";
   import { VIEWS } from "./generated/contract";
   import { formatDecimal, formatField, formatInteger } from "./format";
@@ -154,11 +155,22 @@
       <span class="row" data-testid="run-report-export">
         <button type="button" onclick={() => exportReport("markdown")} disabled={!report.available}>Markdown</button>
         <button type="button" onclick={() => exportReport("csv")} disabled={!report.available}>CSV</button>
+        <button type="button" data-testid="run-report-print" onclick={() => window.print()} disabled={!report.available}>Print / PDF</button>
       </span>
     {/if}
   </div>
   {#if exportError}
     <div class="notice error" role="alert">{exportError}</div>
+  {/if}
+
+  {#if report}
+    <div class="print-only print-header">
+      <h1>QuantRule run report</h1>
+      <p class="mono">Run {report.run_id}</p>
+      <p class="mono">Canonical digest {report.digest ?? "none"}</p>
+      <p class="mono">Image digest {connection().health?.image_digest ?? "unavailable"}</p>
+      <p>Printed from the published report. No value is recomputed.</p>
+    </div>
   {/if}
 
   {#if error}

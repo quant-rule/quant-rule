@@ -115,6 +115,26 @@ One issue is one branch seam and one commit series. Roles are named per phase.
 - Live: the running Compose stack plus `make dev-web`, with a screenshot per screen.
 - Limitation: the composed tier and the accounts overlay are not run by this plan.
 
+## Execution evidence
+
+Observed on `feat/1504-browser-client-rebuild` as the work landed. A row is only
+listed here after the command was run.
+
+| Date | Command | Observed |
+|---|---|---|
+| 2026-12-06 | `cd apps/web && bun run check` | 0 errors, 0 warnings |
+| 2026-12-06 | `cd apps/web && bun test` | 293 pass, 0 fail |
+| 2026-12-06 | `cd apps/web && bunx playwright test --project=chromium` | 135 passed, 1 skipped (accounts live) |
+| 2026-12-06 | `cargo test -p quantrule-api -p quantrule-evidence-service` | all targets passed |
+| 2026-12-06 | `cargo test -p quantrule-shell` | all targets passed |
+| 2026-12-06 | `qr-governance check --all` | `governance check ok` |
+| 2026-12-06 | `qr-governance contract check` | `contract ok: 94 commands, 119 views, 47 errors` |
+| 2026-12-06 | Live capture against the Compose stack | overview, runs, run record, run report, equity, datasets, inspect, configs, diagnostics captured; no console error |
+
+Limitation: the running Compose image predates the overview read-model change, so the
+new published metrics on the landing screen were verified by the Rust tests and the
+browser fixtures, not by the live image. A rebuilt image is required for the live check.
+
 ## Verification table
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
