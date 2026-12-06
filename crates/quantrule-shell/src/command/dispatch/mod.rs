@@ -401,6 +401,26 @@ fn run(
             simulation_oracle(&client, globals, stdout, &sim_id)
         }
         Command::SimulationCheck { sim_id } => simulation_check(&client, globals, stdout, &sim_id),
+        Command::SimulationExitLab {
+            sim_id,
+            horizon_bars,
+            target_atr,
+            stop_atr,
+            partial_atr,
+            cost_bps,
+        } => simulation_exit_lab(
+            &client,
+            globals,
+            stdout,
+            &sim_id,
+            &ExitLabOptions {
+                horizon_bars,
+                target_atr,
+                stop_atr,
+                partial_atr,
+                cost_bps,
+            },
+        ),
         Command::SimulationCheckShow { sim_id } => {
             simulation_check_show(&client, globals, stdout, &sim_id)
         }
@@ -482,8 +502,9 @@ use self::run::{
     run_report, run_status, run_submit, run_trades,
 };
 use self::simulation::{
-    MarkInput, SimulationInput, simulation_check, simulation_check_show, simulation_create,
-    simulation_decide, simulation_list, simulation_mark, simulation_marks, simulation_oracle,
-    simulation_series, simulation_show, simulation_unmark, simulation_windows,
+    ExitLabOptions, MarkInput, SimulationInput, simulation_check, simulation_check_show,
+    simulation_create, simulation_decide, simulation_exit_lab, simulation_list, simulation_mark,
+    simulation_marks, simulation_oracle, simulation_series, simulation_show, simulation_unmark,
+    simulation_windows,
 };
 use self::verify::verify;

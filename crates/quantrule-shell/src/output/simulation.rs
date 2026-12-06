@@ -90,6 +90,61 @@ pub(crate) fn simulation_show(writer: &mut dyn Write, value: &Value) -> io::Resu
 ///
 /// The check payload is a research diagnostic; the shell prints its numbers
 /// and the side verdicts without adding a label.
+pub(crate) fn simulation_exit_lab(writer: &mut dyn Write, value: &Value) -> io::Result<()> {
+    let field = |name: &str| match value.get(name) {
+        None | Some(Value::Null) => String::from("none"),
+        Some(value) => match value {
+            Value::String(text) => text.clone(),
+            other => other.to_string(),
+        },
+    };
+    let window = |name: &str| {
+        let window = value.get(name);
+        let from = window
+            .and_then(|window| window.get("from"))
+            .and_then(Value::as_str)
+            .unwrap_or("none");
+        let to = window
+            .and_then(|window| window.get("to"))
+            .and_then(Value::as_str)
+            .unwrap_or("none");
+        format!("{from}..{to}")
+    };
+    writeln!(writer, "sim_id: {}", field("sim_id"))?;
+    writeln!(writer, "horizon_bars: {}", field("horizon_bars"))?;
+    writeln!(writer, "cost_bps: {}", field("cost_bps"))?;
+    writeln!(writer, "label_window: {}", window("label_window"))?;
+    writeln!(writer, "check_window: {}", window("check_window"))?;
+    writeln!(writer, "label_entries: {}", field("label_entries"))?;
+    writeln!(writer, "check_entries: {}", field("check_entries"))?;
+    for (set, key) in [("label", "label_table"), ("check", "check_table")] {
+        for row in value
+            .get(key)
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            let row_field = |name: &str| match row.get(name) {
+                None | Some(Value::Null) => String::from("none"),
+                Some(Value::String(text)) => text.clone(),
+                Some(other) => other.to_string(),
+            };
+            writeln!(
+                writer,
+                "{set} side={} rule={} n={} mean_return={} hit_rate={} mean_captured={}",
+                row_field("side"),
+                row_field("rule"),
+                row_field("n"),
+                row_field("mean_return"),
+                row_field("hit_rate"),
+                row_field("mean_captured")
+            )?;
+        }
+    }
+    writeln!(writer, "claim: {}", field("claim"))?;
+    Ok(())
+}
+
 pub(crate) fn simulation_check(writer: &mut dyn Write, value: &Value) -> io::Result<()> {
     let field = |name: &str| match value.get(name) {
         None | Some(Value::Null) => String::from("none"),

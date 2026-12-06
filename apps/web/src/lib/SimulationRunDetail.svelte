@@ -18,6 +18,7 @@
   import SimulationCheckPanel from "./SimulationCheckPanel.svelte";
   import SimulationChart from "./SimulationChart.svelte";
   import SimulationDecisionPanel from "./SimulationDecisionPanel.svelte";
+  import SimulationExitLab from "./SimulationExitLab.svelte";
   import SimulationReviewPanel from "./SimulationReviewPanel.svelte";
   import type { Formatters, Labels } from "./recordView";
   import {
@@ -345,6 +346,8 @@
     </section>
 
     <SimulationCheckPanel {simId} />
+
+    <SimulationExitLab {simId} />
 
     <SimulationDecisionPanel {simId} />
 

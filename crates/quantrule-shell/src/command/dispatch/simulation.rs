@@ -214,6 +214,52 @@ pub(super) fn simulation_check(
     })
 }
 
+/// The optional bracket an exit-lab request carries.
+pub(super) struct ExitLabOptions {
+    /// Bars held at most.
+    pub horizon_bars: Option<usize>,
+    /// The fixed target, in ATR.
+    pub target_atr: Option<f64>,
+    /// The fixed stop, in ATR.
+    pub stop_atr: Option<f64>,
+    /// The partial target, in ATR.
+    pub partial_atr: Option<f64>,
+    /// The round-trip cost proxy, in basis points.
+    pub cost_bps: Option<f64>,
+}
+
+pub(super) fn simulation_exit_lab(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    sim_id: &str,
+    options: &ExitLabOptions,
+) -> Result<(), RunError> {
+    let path = format!("/simulation/runs/{}/exit-lab", encode(sim_id));
+    let mut body = serde_json::Map::new();
+    if let Some(value) = options.horizon_bars {
+        body.insert(String::from("horizon_bars"), serde_json::json!(value));
+    }
+    if let Some(value) = options.target_atr {
+        body.insert(String::from("target_atr"), serde_json::json!(value));
+    }
+    if let Some(value) = options.stop_atr {
+        body.insert(String::from("stop_atr"), serde_json::json!(value));
+    }
+    if let Some(value) = options.partial_atr {
+        body.insert(String::from("partial_atr"), serde_json::json!(value));
+    }
+    if let Some(value) = options.cost_bps {
+        body.insert(String::from("cost_bps"), serde_json::json!(value));
+    }
+    let body = serde_json::Value::Object(body).to_string();
+    let response = client.post_json(&path, &body)?;
+    let value: Value = decode_json!(Value, response, &path);
+    output::emit(globals.json, value.clone(), stdout, |writer| {
+        output::simulation_exit_lab(writer, &value)
+    })
+}
+
 pub(super) fn simulation_check_show(
     client: &Client,
     globals: &GlobalOptions,

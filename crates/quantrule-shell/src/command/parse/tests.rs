@@ -336,16 +336,16 @@ fn sample_positional(name: &str) -> String {
     }
 }
 
-/// A valid value for a contract option, chosen by its enum values and name.
-fn sample_option(name: &str, values: &[serde_json::Value]) -> String {
+/// A valid value for a contract option, chosen by its type and enum values.
+fn sample_option(name: &str, values: &[serde_json::Value], kind: &str) -> String {
     if let Some(first) = values.first().and_then(serde_json::Value::as_str) {
         return first.to_owned();
     }
+    if matches!(kind, "integer" | "number") {
+        return "1".to_owned();
+    }
     match name {
         "model-artifact" | "data-version" | "bundle" | "strategy-pack" => digest(),
-        "bar" | "chart" | "limit" | "seed" | "interval" | "timeout" | "expires-days" => {
-            "1".to_owned()
-        }
         "green-criteria" => "{}".to_owned(),
         "id" | "confirm" => "research".to_owned(),
         _ => "sample".to_owned(),
@@ -371,7 +371,8 @@ fn contract_line(command: &serde_json::Value, skip: Option<&str>) -> String {
         tokens.push(format!("--{option_name}"));
         if option["kind"].as_str() == Some("value") {
             let values = option["values"].as_array().expect("option values");
-            tokens.push(sample_option(option_name, values));
+            let kind = option["type"].as_str().expect("an option type");
+            tokens.push(sample_option(option_name, values, kind));
         }
     }
     tokens.join(" ")
@@ -413,5 +414,5 @@ fn every_contract_option_is_accepted_by_the_parser() {
             }
         }
     }
-    assert_eq!(covered, 32, "the contract commands with options changed");
+    assert_eq!(covered, 33, "the contract commands with options changed");
 }

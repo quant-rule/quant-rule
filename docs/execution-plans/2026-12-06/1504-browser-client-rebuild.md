@@ -128,8 +128,27 @@ listed here after the command was run.
 | 2026-12-06 | `cargo test -p quantrule-api -p quantrule-evidence-service` | all targets passed |
 | 2026-12-06 | `cargo test -p quantrule-shell` | all targets passed |
 | 2026-12-06 | `qr-governance check --all` | `governance check ok` |
+| 2026-12-06 | `tools/gate.sh` | `gate passed: full` |
 | 2026-12-06 | `qr-governance contract check` | `contract ok: 94 commands, 119 views, 47 errors` |
 | 2026-12-06 | Live capture against the Compose stack | overview, runs, run record, run report, equity, datasets, inspect, configs, diagnostics captured; no console error |
+
+### Follow-up capabilities
+
+Observed on `feat/1526-simulation-exit-lab`.
+
+| Date | Command | Observed |
+|---|---|---|
+| 2026-12-06 | `cargo test -p quantrule-simulation --test port_parity` | 6 passed |
+| 2026-12-06 | `cargo test -p quantrule-simulation-service --test simulation_exit_lab` | 5 passed |
+| 2026-12-06 | `cargo test -p quantrule-shell simulation_exit_lab` | 2 passed |
+| 2026-12-06 | `cd apps/web && bun run check` | 0 errors, 0 warnings |
+| 2026-12-06 | `cd apps/web && bun test` | 295 passed, 0 failed |
+| 2026-12-06 | `cd apps/web && bunx playwright test e2e/simulation-screens.e2e.ts --project=chromium` | 16 passed |
+| 2026-12-06 | `cd apps/web && bunx playwright test e2e/simulation-screens.e2e.ts --project=firefox` | 16 passed |
+| 2026-12-06 | `cd apps/web && bun run e2e` | 155 passed, 1 skipped (accounts live) |
+| 2026-12-06 | `cd apps/web && bunx playwright test --project=firefox` | 139 passed, 17 skipped (visual baseline is Chromium-only) |
+| 2026-12-06 | `qr-governance contract check` | `contract ok: 95 commands, 122 views, 47 errors` |
+| 2026-12-06 | `qr-governance check --all` | `governance check ok` |
 
 Limitation: the running Compose image predates the overview read-model change, so the
 new published metrics on the landing screen were verified by the Rust tests and the
@@ -139,13 +158,15 @@ browser fixtures, not by the live image. A rebuilt image is required for the liv
 
 | Item | State | Why |
 |---|---|---|
-| #1526 simulation exit lab | Not implemented | A contract change across the simulation service, the shell, and the browser; the board item stays `Todo` |
+| #1526 simulation exit lab | Implemented | Route, command, browser panel, and tests landed after the handoff; PORT-001 is unchanged |
 | #1533 on-demand report email | Not implemented | The same contract change; the existing notification email is unchanged and remains preference-gated |
 | Research criterion metrics | Portfolio metrics only | The generated `RunMetrics` view carries portfolio metrics; a model metric such as `1m.coverage_share` is accepted only through the legacy JSON escape hatch and is not scored |
 | `completion` | Presentation only | The palette navigates to a screen; it cannot emit a shell completion script, which the contract already classes as presentation-only |
 | `stage list` with no kind | Not reachable | The workbench is organised by kind tabs; the all-kinds list has no screen |
 | Live overview metrics | Not observed live | The running Compose image predates the read-model change; the Rust tests and the browser fixtures prove the behaviour |
 | Live sign-in | Not observed live | The disposable accounts stack fails at `db-bootstrap`; sign-in is verified from the auth fixtures |
+
+The #1526 row is resolved after the handoff; its evidence is in the execution evidence and V24. The help visual baseline was regenerated because the command table grew from 94 to 95 rows.
 
 ## Verification table
 
@@ -174,7 +195,7 @@ browser fixtures, not by the live image. A rebuilt image is required for the liv
 | V21 | #1523 simulation create | Bundle picker; structured criteria; no stale submit | `bun run e2e` simulation-screens | pass | simulation create; e2e pass | Pass | Orchestrator | 2026-12-06 | premise and decision columns |
 | V22 | #1524 simulation chart | Date axis; derived legend; pointer-free marking; export | `bun run e2e` simulation-chart | pass | simulation chart; 6 e2e pass | Pass | Orchestrator | 2026-12-06 | keyboard scope |
 | V23 | #1525 review, check, decide | Confusion matrix; verdict card; defined outcomes; lock confirmation | `bun run e2e` | pass | review, check, decision; e2e pass | Pass | Orchestrator | 2026-12-06 | no `true` verdict |
-| V24 | #1526 exit lab | Both clients reach it; identical output; PORT-001 green | `cargo test -p quantrule-simulation port_parity`; `contract check` | pass | — | Pending | Quant Validator | — | quant roles; full gate |
+| V24 | #1526 exit lab | Both clients reach it; identical output; PORT-001 green | `cargo test -p quantrule-simulation --test port_parity`; `cargo test -p quantrule-simulation-service --test simulation_exit_lab`; `cargo test -p quantrule-shell simulation_exit_lab`; `cargo run -p quantrule-governance -- contract check`; `tools/gate.sh` | PORT-001 green; both clients print the same values; gate green | PORT-001 6 passed; route 5 passed; shell 2 passed; contract ok: 95 commands, 122 views; gate passed: full | Pass | Quant Validator (sequential pass) | 2026-12-06 | Label = human entry marks; check = recorded check event; no signal-path change; not independent agents |
 | V25 | #1527 sign-in and account | No dead end; revoke confirms; token copy; 401 returns to sign-in | `bun run e2e` auth; `cargo test -p quantrule-gateway auth` | pass | auth spec 7 pass from fixtures; live blocked | Pass | Orchestrator | 2026-12-06 | live check blocked by O-1 |
 | V26 | #1528 connection and operations | Every state names a remedy; two-run verify verdict | `bun run e2e` connection and operations | pass | connection and operations; e2e pass | Pass | Orchestrator | 2026-12-06 | next cleanup |
 | V27 | #1529 profiles and history | Names in switcher; row opens record; modal erase | `bun run e2e` profiles and history | pass | profiles and history; e2e pass | Pass | Orchestrator | 2026-12-06 | archive confirms |

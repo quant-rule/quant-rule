@@ -101,6 +101,7 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "simulation.marks": { command: "simulation.marks", section: "simulation", component: "SimulationMarksTable.svelte", control: "Marks table", testId: "sim-marks" },
   "simulation.oracle": { command: "simulation.oracle", section: "simulation", component: "SimulationRunDetail.svelte", control: "Oracle result", testId: "sim-oracle" },
   "simulation.check": { command: "simulation.check", section: "simulation", component: "SimulationCheckPanel.svelte", control: "Check action", testId: "sim-check" },
+  "simulation.exit-lab": { command: "simulation.exit-lab", section: "simulation", component: "SimulationExitLab.svelte", control: "Exit lab result", testId: "simulation-exit-lab" },
   "simulation.decide": { command: "simulation.decide", section: "simulation", component: "SimulationDecisionPanel.svelte", control: "Decision action", testId: "sim-decision" },
   "history.list": { command: "history.list", section: "history", component: "HistoryPanel.svelte", control: "History table with kind tabs", testId: "history-table" },
   "history.archive": { command: "history.archive", section: "history", component: "HistoryPanel.svelte", control: "Archive action", testId: "history-archive" },

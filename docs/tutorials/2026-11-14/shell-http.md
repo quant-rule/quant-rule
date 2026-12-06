@@ -6,9 +6,8 @@
 - Related: [`command-surface.md`](../../architecture/command-surface.md),
   [`http-api.md`](../../architecture/http-api.md)
 
-The shell is a thin client over `quantrule.api/v1`. It parses a command, makes
-one gateway call, and prints the result. Every command accepts `--profile <id>`
-and `--json`.
+The shell is a thin client over `quantrule.api/v1`: it parses a command, makes
+one gateway call, and prints the result. Every command accepts `--profile <id>` and `--json`.
 
 ```bash
 export QUANTRULE_API_URL=http://localhost:8080/api/v1
@@ -148,10 +147,11 @@ quantrule simulation unmark <sim_id> <mark_id>
 quantrule simulation oracle <sim_id>
 quantrule simulation check <sim_id>
 quantrule simulation check show <sim_id>
+quantrule simulation exit-lab <sim_id> --horizon-bars 60 --cost-bps 6
 quantrule simulation decide <sim_id> test --note "the rule is testable"
 ```
-The `--bundle` is the `simulation-1m.json` sha256; the same premise, inputs,
-seed, and criteria produce the same `inputs_digest`; a decision closes marking.
+The `--bundle` is the `simulation-1m.json` sha256; the same premise, inputs, seed, and criteria produce the same `inputs_digest`; a decision closes marking.
+The exit lab is descriptive: it compares fixed exits, never an edge claim.
 ## 8. Research ledger
 ```bash
 quantrule research validate --tier model --hypothesis "a retest holds" --partition model_dev \

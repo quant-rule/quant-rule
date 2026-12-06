@@ -70,3 +70,59 @@ no independent review is claimed.
   Status unset; the fields are now resolved by name at run time.
 - Corrected: the exit lab was assumed to need new port-parity evidence. PORT-001 already
   covers `exit_lab`, so the issue needs a route, a command, and clients only.
+
+## #1526 simulation exit lab (2026-12-06)
+
+### Intent and boundary
+
+- Expose the existing `quantrule-simulation::exit` comparison to both clients. The
+  change adds a route, a command, a browser panel, tests, and documentation; it does
+  not change a model, strategy, execution, or portfolio rule and adds no dependency.
+- The route reads the recorded bundle and the stored human marks, derives the label
+  window from published bar times, and uses the run's pre-registered check event and
+  check window for the check set. It writes no run artifact and never feeds the signal
+  path.
+
+### Implementation
+
+- Added `POST /simulation/runs/{id}/exit-lab`, the `simulation exit-lab` command, the
+  generated contract table and docs, `SimulationExitLab.svelte`, and printed-output,
+  service, API, and end-to-end tests.
+- The browser panel sends the five optional bracket fields; the shell sends only the
+  options the user names; the service applies the recorded defaults and validates the
+  bracket before calling the published entry point.
+
+### Verification and evidence
+
+- `cargo test -p quantrule-simulation --test port_parity` — 6 passed, including the
+  exit-lab cases, the reordered-input case, and the determinism case.
+- `cargo test -p quantrule-simulation-service --test simulation_exit_lab` — 5 passed:
+  the comparison, the requested bracket, unusable configurations, a run without a
+  selection, and profile isolation.
+- `cargo test -p quantrule-shell simulation_exit_lab` — 2 passed: the printed output
+  and request body, and a non-numeric option refused before the gateway.
+- `cd apps/web && bun run check` — 0 errors, 0 warnings; `bun test` — 295 passed;
+  Chromium and Firefox simulation e2e — 16 passed each; the full Chromium suite —
+  155 passed, 1 skipped (accounts live); the full Firefox suite — 139 passed, 17
+  skipped (the visual baseline is Chromium-only).
+- `qr-governance contract check` — `contract ok: 95 commands, 122 views, 47 errors`;
+  `qr-governance check --all` — `governance check ok`; `tools/gate.sh` — `gate passed: full`.
+- Quant roles: the Quant Researcher protocol pass, the Quant Developer implementation
+  pass, and the Quant Validator reproduction pass were sequential passes by the same
+  agent, not independent agents. No claim of independent review is made. The
+  validator's evidence is the PORT-001 comparison, the deterministic route test, and
+  the fact that the route calls `build_with_entries` without new arithmetic.
+
+### Learning
+
+- Corrected the first design: the check set is the run's recorded check event, not the
+  oracle marks. The historical SIM-03 lab and the recorded check config use the event
+  window; comparing oracle marks would test a different sample and duplicate the label
+  logic.
+- The contract generator validates command order against the generated shell table, so
+  a new command requires regenerating the table rather than hand-editing its position.
+- The shared parity fixture is float-sensitive: rewriting `view.json` through
+  `JSON.stringify` changed `1.0` to `1` and failed the Rust comparison, so only the
+  command list is edited in place.
+- The shell's contract-option test helper assumed `sample` was a valid value for every
+  option; it now chooses a value from the option's declared type.

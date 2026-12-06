@@ -83,6 +83,7 @@
     "simulation series",
     "simulation unmark",
     "simulation check show",
+    "simulation exit-lab",
     "auth status",
     "auth login",
     "auth verify",

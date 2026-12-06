@@ -690,6 +690,41 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                 "sides": [{ "side": "long", "verdict": "survives", "filter": { "atr_bucket": "ge1" } }],
             }),
         ),
+        ("POST", ["simulation", "runs", _, "exit-lab"]) => Response::json(
+            200,
+            &json!({
+                "sim_id": "sim-1",
+                "horizon_bars": 60,
+                "cost_bps": 6.0,
+                "label_window": { "from": "2024-01-01T00:00:00Z", "to": "2024-01-02T00:00:00Z" },
+                "check_window": { "from": "2024-01-03T00:00:00Z", "to": "2024-01-04T00:00:00Z" },
+                "label_entries": 2,
+                "check_entries": 3,
+                "label_table": [
+                    {
+                        "set": "label",
+                        "side": "long",
+                        "rule": "fixed_2r",
+                        "n": 2,
+                        "mean_return": 0.0123,
+                        "hit_rate": 0.5,
+                        "mean_captured": 0.4,
+                    }
+                ],
+                "check_table": [
+                    {
+                        "set": "check",
+                        "side": "short",
+                        "rule": "time",
+                        "n": 3,
+                        "mean_return": -0.004,
+                        "hit_rate": 0.3333,
+                        "mean_captured": null,
+                    }
+                ],
+                "claim": "descriptive exit comparison; no edge claim",
+            }),
+        ),
         ("POST", ["simulation", "runs", _, "check"]) => Response::json(
             200,
             &json!({

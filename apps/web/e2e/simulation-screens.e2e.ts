@@ -75,6 +75,8 @@ interface Server {
   checkCalls: number;
   check: typeof CHECK | null;
   decisionCalls: number;
+  exitLabBodies: Record<string, number>[];
+  exitLabError: string | null;
   listQueries: URLSearchParams[];
 }
 
@@ -275,6 +277,8 @@ async function installServer(
     checkCalls: 0,
     check: null,
     decisionCalls: 0,
+    exitLabBodies: [],
+    exitLabError: null,
     listQueries: [],
   };
 
@@ -404,6 +408,36 @@ async function installServer(
         run.status = "checked";
       }
       await route.fulfill({ json: CHECK });
+      return;
+    }
+    if (path === `${base}/exit-lab` && request.method() === "POST") {
+      const body = request.postDataJSON() as Record<string, number>;
+      server.exitLabBodies.push(body);
+      if (server.exitLabError !== null) {
+        await route.fulfill({
+          status: 400,
+          json: { error: { code: "simulation.mark_invalid", message: server.exitLabError } },
+        });
+        return;
+      }
+      await route.fulfill({
+        json: {
+          sim_id: run.sim_id,
+          horizon_bars: body.horizon_bars,
+          cost_bps: body.cost_bps,
+          label_window: { from: "2024-01-01T00:00:00Z", to: "2024-01-02T00:00:00Z" },
+          check_window: { from: "2024-01-03T00:00:00Z", to: "2024-01-04T00:00:00Z" },
+          label_entries: 1,
+          check_entries: 1,
+          label_table: [
+            { set: "label", side: "long", rule: "fixed_2r", n: 1, mean_return: 0.0123, hit_rate: 1, mean_captured: 0.4 },
+          ],
+          check_table: [
+            { set: "check", side: "short", rule: "time", n: 1, mean_return: -0.004, hit_rate: 0, mean_captured: null },
+          ],
+          claim: "descriptive exit comparison; no edge claim",
+        },
+      });
       return;
     }
     if (path === `${base}/decision` && request.method() === "POST") {
@@ -865,4 +899,34 @@ test("a disconnected gateway clears the simulation rows", async ({ page }) => {
   await expect(page.getByTestId("simulation-table")).toHaveCount(0);
   await expect(page.getByText(run.premise)).toHaveCount(0);
   await expect(page.getByTestId("simulation-create")).toHaveCount(0);
+});
+
+
+test("runs the exit lab over the marks and sends the configured options", async ({ page }) => {
+  const run = seededRun("marking");
+  const server = await installServer(page, run);
+  await openRun(page, run);
+
+  const lab = page.getByTestId("simulation-exit-lab");
+  await expect(lab).toContainText("descriptive · not evidence");
+  await page.getByLabel("Exit lab horizon bars").fill("40");
+  await page.getByLabel("Exit lab cost basis points").fill("2.5");
+  await page.getByTestId("simulation-exit-lab-run").click();
+
+  await expect(page.getByTestId("simulation-exit-lab-meta")).toContainText("40 bars");
+  await expect(page.getByTestId("simulation-exit-lab-label")).toContainText("fixed_2r");
+  await expect(page.getByTestId("simulation-exit-lab-check")).toContainText("time");
+  await expect(lab).toContainText("descriptive exit comparison; no edge claim");
+  expect(server.exitLabBodies).toEqual([{ horizon_bars: 40, target_atr: 2, stop_atr: 1, partial_atr: 1, cost_bps: 2.5 }]);
+});
+
+test("shows the exit-lab refusal without inventing a table", async ({ page }) => {
+  const run = seededRun("marking");
+  const server = await installServer(page, run);
+  server.exitLabError = "the run has no selected windows; select windows before the exit lab";
+  await openRun(page, run);
+
+  await page.getByTestId("simulation-exit-lab-run").click();
+  await expect(page.getByTestId("simulation-exit-lab-error")).toContainText("no selected windows");
+  await expect(page.getByTestId("simulation-exit-lab-label")).toHaveCount(0);
 });

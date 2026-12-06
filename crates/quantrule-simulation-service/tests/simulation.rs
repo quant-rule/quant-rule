@@ -1,4 +1,4 @@
-//! The simulation service contract: eleven endpoints, marks, isolation, and
+//! The simulation service contract: the endpoints, marks, isolation, and
 //! the research-plane guard.
 //!
 //! The bundle and repository are in memory, so the tests bind no socket and

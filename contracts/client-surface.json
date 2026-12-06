@@ -5895,6 +5895,129 @@
       }
     },
     {
+      "id": "simulation.exit-lab",
+      "name": "simulation exit-lab",
+      "usage": "simulation exit-lab <sim_id> [--horizon-bars <n>] [--target-atr <x>] [--stop-atr <x>] [--partial-atr <x>] [--cost-bps <x>]",
+      "summary": "Compare five fixed exit rules over the human marks and the recorded check event.",
+      "output": "the label and check exit tables, the windows, the horizon, the cost proxy, and the claim",
+      "notes": [
+        "The label set is the human's entry marks; the check set is the run's recorded check event.",
+        "The default horizon is 60 bars and the default round-trip cost proxy is 6 bps.",
+        "The comparison is descriptive; a positive exit on a negative entry set is not an edge.",
+        "A run without selected windows is refused with simulation.mark_invalid."
+      ],
+      "family": "Research",
+      "options": [
+        {
+          "name": "horizon-bars",
+          "kind": "value",
+          "type": "integer",
+          "required": false,
+          "default": null,
+          "values": [],
+          "min": 1,
+          "max": 10000
+        },
+        {
+          "name": "target-atr",
+          "kind": "value",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": [],
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "stop-atr",
+          "kind": "value",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": [],
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "partial-atr",
+          "kind": "value",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": [],
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "cost-bps",
+          "kind": "value",
+          "type": "number",
+          "required": false,
+          "default": null,
+          "values": [],
+          "min": null,
+          "max": null
+        }
+      ],
+      "positionals": [
+        {
+          "name": "sim_id",
+          "type": "id",
+          "required": true,
+          "values": []
+        }
+      ],
+      "ops": [
+        {
+          "id": "exit-lab",
+          "method": "POST",
+          "path": "/simulation/runs/{sim_id}/exit-lab",
+          "query": [],
+          "body": [
+            {
+              "name": "horizon_bars",
+              "source": "option:horizon-bars"
+            },
+            {
+              "name": "target_atr",
+              "source": "option:target-atr"
+            },
+            {
+              "name": "stop_atr",
+              "source": "option:stop-atr"
+            },
+            {
+              "name": "partial_atr",
+              "source": "option:partial-atr"
+            },
+            {
+              "name": "cost_bps",
+              "source": "option:cost-bps"
+            }
+          ],
+          "local": [],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        }
+      ],
+      "response_kind": "object",
+      "response": "ExitLab",
+      "view": "ExitLab",
+      "actions": [],
+      "errors": [
+        "simulation.not_found",
+        "simulation.mark_invalid",
+        "service.unavailable"
+      ],
+      "browser": {
+        "section": "simulation",
+        "control": "Exit lab result",
+        "component": "SimulationExitLab.svelte",
+        "test_id": "simulation-exit-lab"
+      }
+    },
+    {
       "id": "auth.status",
       "name": "auth status",
       "usage": "auth status",
@@ -13637,6 +13760,195 @@
       "fields": [
         {
           "name": "revoked",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "ExitLabWindow": {
+      "name": "ExitLabWindow",
+      "fields": [
+        {
+          "name": "from",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": "date",
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": "date",
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "ExitLabRow": {
+      "name": "ExitLabRow",
+      "fields": [
+        {
+          "name": "set",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "side",
+          "type": "enum",
+          "nullable": false,
+          "values": [
+            "long",
+            "short"
+          ],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "rule",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "n",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "mean_return",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": "percent",
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "hit_rate",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": "percent",
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "mean_captured",
+          "type": "number",
+          "nullable": true,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        }
+      ]
+    },
+    "ExitLab": {
+      "name": "ExitLab",
+      "fields": [
+        {
+          "name": "sim_id",
+          "type": "string",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "horizon_bars",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "cost_bps",
+          "type": "number",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "label_window",
+          "type": "object",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": "ExitLabWindow"
+        },
+        {
+          "name": "check_window",
+          "type": "object",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": "ExitLabWindow"
+        },
+        {
+          "name": "label_entries",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "check_entries",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": null,
+          "view": null
+        },
+        {
+          "name": "label_table",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": "ExitLabRow",
+          "view": null
+        },
+        {
+          "name": "check_table",
+          "type": "array",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "item_view": "ExitLabRow",
+          "view": null
+        },
+        {
+          "name": "claim",
           "type": "string",
           "nullable": false,
           "values": [],

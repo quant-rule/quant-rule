@@ -29,7 +29,7 @@ pub(crate) struct GlobalOptions {
 }
 
 /// One parsed invocation.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Invocation {
     /// The global flags.
     pub(crate) globals: GlobalOptions,
@@ -80,7 +80,11 @@ impl HistoryKind {
 }
 
 /// A parsed shell command.
-#[derive(Debug, Clone, PartialEq, Eq)]
+///
+/// Total equality is not derived: the exit-lab options are floating-point
+/// numbers, and a float has no total equality. Nothing keys a map or set by a
+/// parsed command.
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) enum Command {
     /// Print a shell completion script.
     Completion {
@@ -523,6 +527,21 @@ pub(crate) enum Command {
     SimulationCheck {
         /// The simulation id.
         sim_id: String,
+    },
+    /// Compare the fixed exit rules over the human marks and the check event.
+    SimulationExitLab {
+        /// The simulation id.
+        sim_id: String,
+        /// Bars held at most.
+        horizon_bars: Option<usize>,
+        /// The fixed target, in ATR.
+        target_atr: Option<f64>,
+        /// The fixed stop, in ATR.
+        stop_atr: Option<f64>,
+        /// The partial target, in ATR.
+        partial_atr: Option<f64>,
+        /// The round-trip cost proxy, in basis points.
+        cost_bps: Option<f64>,
     },
     /// Read the stored simulation check.
     SimulationCheckShow {

@@ -2,12 +2,12 @@
 
 use quantrule_api::{Digest, MarkAction, MarkOrigin, MarkQuality, Side, SimulationStatus};
 
-use super::{parse_limit, parse_options, parse_u64, single, usage};
+use super::{parse_limit, parse_number, parse_options, parse_u64, single, usage};
 use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: simulation list|create|show <sim_id>|windows <sim_id>|series <sim_id>|mark <sim_id>|unmark <sim_id>|marks <sim_id>|oracle <sim_id>|check <sim_id>|decide <sim_id>";
+    const FAMILY: &str = "usage: simulation list|create|show <sim_id>|windows <sim_id>|series <sim_id>|mark <sim_id>|unmark <sim_id>|marks <sim_id>|oracle <sim_id>|check <sim_id>|exit-lab <sim_id>|decide <sim_id>";
     let (name, rest) = args
         .split_first()
         .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
@@ -164,6 +164,48 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
             let line = usage("simulation check");
             let usage = line.as_str();
             single(rest, usage).map(|sim_id| Command::SimulationCheck { sim_id })
+        }
+        "exit-lab" => {
+            let line = usage("simulation exit-lab");
+            let usage = line.as_str();
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("simulation exit-lab"),
+                generated::flag_names("simulation exit-lab"),
+            )?;
+            options.expect_positionals(1, usage)?;
+            let horizon_bars = options
+                .value("horizon-bars")
+                .map(|value| parse_u64(value, "--horizon-bars", usage))
+                .transpose()?
+                .map(|value| usize::try_from(value).unwrap_or(usize::MAX));
+            let target_atr = options
+                .value("target-atr")
+                .map(|value| parse_number(value, "--target-atr", usage))
+                .transpose()?;
+            let stop_atr = options
+                .value("stop-atr")
+                .map(|value| parse_number(value, "--stop-atr", usage))
+                .transpose()?;
+            let partial_atr = options
+                .value("partial-atr")
+                .map(|value| parse_number(value, "--partial-atr", usage))
+                .transpose()?;
+            let cost_bps = options
+                .value("cost-bps")
+                .map(|value| parse_number(value, "--cost-bps", usage))
+                .transpose()?;
+            Ok(Command::SimulationExitLab {
+                sim_id: options
+                    .positional(0, "the simulation id", usage)?
+                    .to_owned(),
+                horizon_bars,
+                target_atr,
+                stop_atr,
+                partial_atr,
+                cost_bps,
+            })
         }
         "decide" => {
             let line = usage("simulation decide");

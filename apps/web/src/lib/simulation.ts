@@ -454,3 +454,51 @@ export async function postDecision(
   }
   return record;
 }
+
+/** One aggregate row of an exit-rule comparison. */
+export interface ExitLabRow {
+  set: string;
+  side: string;
+  rule: string;
+  n: number;
+  mean_return: number;
+  hit_rate: number;
+  mean_captured: number | null;
+}
+
+/** One recorded window of the exit lab. */
+export interface ExitLabWindow {
+  from: string;
+  to: string;
+}
+
+/** The exit-rule comparison over the human marks and the recorded check event. */
+export interface ExitLab {
+  sim_id: string;
+  horizon_bars: number;
+  cost_bps: number;
+  label_window: ExitLabWindow;
+  check_window: ExitLabWindow;
+  label_entries: number;
+  check_entries: number;
+  label_table: ExitLabRow[];
+  check_table: ExitLabRow[];
+  claim: string;
+}
+
+/** The configuration the screen sends; the server validates and defaults it. */
+export interface ExitLabConfig {
+  horizon_bars: number;
+  target_atr: number;
+  stop_atr: number;
+  partial_atr: number;
+  cost_bps: number;
+}
+
+/** Run the exit comparison over one simulation run's marks. */
+export async function runExitLab(simId: string, config: ExitLabConfig): Promise<ExitLab> {
+  return call<ExitLab>(`/simulation/runs/${encodeURIComponent(simId)}/exit-lab`, {
+    method: "POST",
+    body: JSON.stringify(config),
+  });
+}
