@@ -4,6 +4,7 @@
   import ActionButton from "./ActionButton.svelte";
   import { saveArtifact } from "./artifacts";
   import { optionLimit, optionText } from "./commandFilters";
+  import ConfirmDialog from "./ConfirmDialog.svelte";
   import { VIEWS } from "./generated/contract";
   import OptionForm from "./OptionForm.svelte";
   import OptionsBar from "./OptionsBar.svelte";
@@ -15,6 +16,7 @@
     initialValues,
     type FormValues,
   } from "./optionForm";
+  import PackSchemaHelp from "./PackSchemaHelp.svelte";
   import {
     downloadPack,
     type PackKind,
@@ -36,7 +38,7 @@
   import { recordId } from "./router.svelte";
   import { bytes, shortId, submitted } from "./runs";
   import { requireCommand } from "./screens";
-  import { downloadSignal } from "./signals";
+  import { downloadSignal, type ArtifactRecord } from "./signals";
   import {
     create as runSignalCreate,
     load as loadSignals,
@@ -44,9 +46,18 @@
     setLimit as setSignalLimit,
     signals,
   } from "./signals.svelte";
+  import SignalInputs, {
+    mergeSignalInputs,
+    signalInputsFromDocument,
+    signalInputsFromRecord,
+    type SignalInputValues,
+  } from "./SignalInputs.svelte";
+  import SignalList from "./SignalList.svelte";
+  import SignalPreview from "./SignalPreview.svelte";
 
   type Tab = "packs" | "signals";
   type PackRecordRow = PackRecord & { allowed_actions?: readonly string[] };
+  type LifecycleAction = "freeze" | "retire";
 
   const packView = $derived(packs());
   const signalView = $derived(signals());
@@ -62,25 +73,30 @@
       (item) => item.kind === "strategy" && item.state === "frozen",
     ),
   );
-  const selectedPack = $derived(
-    packView.detail as PackRecordRow | null,
-  );
+  const selectedPack = $derived(packView.detail as PackRecordRow | null);
   const selectedSignal = $derived(
     signalView.detail?.summary.artifact_id === signalView.selected
       ? signalView.detail
       : null,
   );
-
   let tab = $state<Tab>("packs");
   let packFilters = $state<FormValues>({});
   let signalFilters = $state<FormValues>({});
   let signalValues = $state<FormValues>({});
   let strategyPackId = $state("");
-  let downloadedFile = $state<string | null>(null);
+  let selectedPackFile = $state<File | null>(null);
+  let registerOpen = $state(false);
+  let pendingLifecycle = $state<LifecycleAction | null>(null);
   let downloading = $state<string | null>(null);
   let saved = $state<string | null>(null);
   let downloadError = $state<string | null>(null);
   let signalId = $state("");
+  let rememberedSignals = $state<Record<string, SignalInputValues>>({});
+  let documentText = $state<Record<string, string>>({});
+  let documentInputs = $state<Record<string, SignalInputValues>>({});
+  let documentErrors = $state<Record<string, string | undefined>>({});
+  let documentError = $state<string | null>(null);
+  let readingSignals = $state<Record<string, boolean>>({});
 
   const signalCurrent = $derived(
     effectiveValues(signalCreateFields, signalValues, signalCreateDefaults),
@@ -90,6 +106,30 @@
       !signalView.creating &&
       strategyPackId !== "" &&
       complete(signalCreateFields, signalCurrent),
+  );
+  const selectedSignalId = $derived(selectedSignal?.summary.artifact_id ?? null);
+  const selectedDocument = $derived(
+    selectedSignalId === null ? null : (documentText[selectedSignalId] ?? null),
+  );
+  const selectedDocumentError = $derived(
+    selectedSignalId === null ? null : (documentErrors[selectedSignalId] ?? null),
+  );
+  const selectedSignalInputs = $derived(
+    selectedSignal === null ? {} : inputValues(selectedSignal),
+  );
+  const selectedPackName = $derived(selectedPackFile?.name ?? null);
+  const registerMessage = $derived(
+    selectedPackFile === null
+      ? "Select a pack JSON file first."
+      : `Register ${selectedPackFile.name} (${bytes(selectedPackFile.size)})? The server validates the document and assigns the content id; registration does not validate, freeze, or retire it.`,
+  );
+  const lifecycleTitle = $derived(
+    pendingLifecycle === "retire" ? "Retire pack" : "Freeze pack",
+  );
+  const lifecycleMessage = $derived(
+    pendingLifecycle === "retire"
+      ? `Retire ${packLabel(selectedPack)}? It will no longer be selectable for new signals. Its bytes stay available for provenance.`
+      : `Freeze ${packLabel(selectedPack)}? Freezing is irreversible; a change is a new pack, not an edit to this one.`,
   );
 
   const packLabels: Labels = {
@@ -222,16 +262,39 @@
     setSignalLimit(optionLimit(signalListSpec, values));
   }
 
-  async function uploadPack(event: Event): Promise<void> {
+  function choosePack(event: Event): void {
     const input = event.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
-    if (file === undefined) {
+    selectedPackFile = input.files?.[0] ?? null;
+    // Keep the File object while allowing the same path to be chosen again.
+    input.value = "";
+  }
+
+  async function confirmRegister(): Promise<void> {
+    const file = selectedPackFile;
+    if (file === null) {
       return;
     }
-    downloadedFile = file.name;
+    registerOpen = false;
     await registerPack(file);
-    input.value = "";
-    downloadedFile = null;
+    if (packs().error === null) {
+      selectedPackFile = null;
+    }
+  }
+
+  function requestLifecycle(action: LifecycleAction): void {
+    if (selectedPack !== null) {
+      pendingLifecycle = action;
+    }
+  }
+
+  async function confirmLifecycle(): Promise<void> {
+    const action = pendingLifecycle;
+    const record = selectedPack;
+    pendingLifecycle = null;
+    if (action === null || record === null) {
+      return;
+    }
+    await transitionPack(record.summary.pack_id, action);
   }
 
   async function downloadSelectedPack(record: PackRecordRow): Promise<void> {
@@ -240,7 +303,7 @@
     saved = null;
     try {
       const body = await downloadPack(record);
-      const name = `${shortId(record.summary.pack_id)}.json`;
+      const name = `${downloadStem("pack", record.summary.pack_id)}.json`;
       saveArtifact(body, name);
       saved = name;
     } catch (error) {
@@ -260,7 +323,7 @@
     saved = null;
     try {
       const body = await downloadSignal(record);
-      const name = `${shortId(record.summary.artifact_id)}.json`;
+      const name = `${downloadStem("signal", record.summary.artifact_id)}.json`;
       saveArtifact(body, name);
       saved = name;
     } catch (error) {
@@ -291,6 +354,74 @@
       config_id: config.trim(),
       strategy_pack_id: strategyPackId,
     });
+    const created = signals().created;
+    if (created !== null) {
+      rememberedSignals = {
+        ...rememberedSignals,
+        [created.artifact.summary.artifact_id]: {
+          model_artifact_id: modelArtifact.trim(),
+          data_version: dataVersion.trim(),
+          config_id: config.trim(),
+          strategy_pack_id: strategyPackId,
+        },
+      };
+    }
+  }
+
+  function inputValues(record: ArtifactRecord): SignalInputValues {
+    const id = record.summary.artifact_id;
+    return mergeSignalInputs(
+      signalInputsFromRecord(record),
+      rememberedSignals[id] ?? null,
+      documentInputs[id] ?? null,
+    );
+  }
+
+  async function readDocument(record: ArtifactRecord): Promise<void> {
+    const id = record.summary.artifact_id;
+    readingSignals = { ...readingSignals, [id]: true };
+    documentErrors = { ...documentErrors, [id]: undefined };
+    documentError = null;
+    try {
+      const body = await downloadSignal(record);
+      const text = new TextDecoder().decode(body);
+      documentText = { ...documentText, [id]: text };
+      documentInputs = { ...documentInputs, [id]: signalInputsFromDocument(text) };
+    } catch (failure) {
+      const message = errorText(failure);
+      documentErrors = { ...documentErrors, [id]: message };
+      documentError = message;
+    } finally {
+      const next = { ...readingSignals };
+      delete next[id];
+      readingSignals = next;
+    }
+  }
+
+  function readingFor(record: ArtifactRecord): boolean {
+    return readingSignals[record.summary.artifact_id] === true;
+  }
+
+  function packLabel(record: PackRecordRow | null): string {
+    return record === null
+      ? "this pack"
+      : `${record.summary.name} ${record.summary.version}`;
+  }
+
+  function safeFileStem(value: string): string {
+    const cleaned = value
+      .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-")
+      .replace(/[. ]+$/g, "")
+      .trim()
+      .slice(0, 80);
+    const base = cleaned === "" ? "artifact" : cleaned;
+    return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(base) ? `_${base}` : base;
+  }
+
+  function downloadStem(prefix: string, id: string): string {
+    const hex = id.replace(/^sha256:/i, "");
+    const token = /^[0-9a-f]+$/i.test(hex) ? hex.slice(0, 16) : id;
+    return `${prefix}-${safeFileStem(token)}`;
   }
 </script>
 
@@ -326,6 +457,8 @@
       Quant Validator record; a change is a new pack.
     </p>
 
+    <PackSchemaHelp />
+
     <div class="row">
       <OptionsBar
         command={packListSpec}
@@ -334,19 +467,43 @@
         prefix="Pack"
         onChange={(values) => void filterPacks(values)}
       />
-      <label class="create">
+      <button onclick={() => void loadPacks()} disabled={packView.loading}>Refresh</button>
+    </div>
+
+    <div class="stack tight register">
+      <label>
         <span>Register pack</span>
         <input
           type="file"
           accept="application/json,.json"
           data-testid="pack-create"
           data-field="pack.json"
-          data-value={JSON.stringify(downloadedFile)}
-          onchange={(event) => void uploadPack(event)}
+          data-value={JSON.stringify(selectedPackName)}
+          onchange={choosePack}
           disabled={packView.acting !== null}
         />
       </label>
-      <button onclick={() => void loadPacks()} disabled={packView.loading}>Refresh</button>
+      <div class="row">
+        {#if !registerOpen}
+          <button
+            type="button"
+            data-testid="pack-register"
+            onclick={() => (registerOpen = true)}
+            disabled={selectedPackFile === null || packView.acting !== null}
+          >
+            Register pack
+          </button>
+        {/if}
+        {#if selectedPackFile}
+          <span class="muted small">
+            Selected {selectedPackFile.name} · {bytes(selectedPackFile.size)}
+          </span>
+        {/if}
+      </div>
+      <p class="muted xs">
+        Selecting a file does not register it. The server validates and
+        content-addresses the document only after the explicit confirmation.
+      </p>
     </div>
 
     {#if packView.error}
@@ -415,7 +572,7 @@
               record={selectedPack}
               action="freeze"
               disabled={packView.acting !== null}
-              onAction={() => void transitionPack(selectedPack.summary.pack_id, "freeze")}
+              onAction={() => requestLifecycle("freeze")}
             />
           </span>
           <span class="action" data-testid="pack-retire">
@@ -423,7 +580,7 @@
               record={selectedPack}
               action="retire"
               disabled={packView.acting !== null}
-              onAction={() => void transitionPack(selectedPack.summary.pack_id, "retire")}
+              onAction={() => requestLifecycle("retire")}
             />
           </span>
           <span class="action" data-testid="pack-fetch">
@@ -450,6 +607,14 @@
       A signal is computed alpha for one frozen model artifact and one frozen
       signal-mode strategy pack. The list is metadata only; the download is the
       document.
+    </p>
+    <p class="muted xs">
+      A record that publishes an <span class="mono">inputs</span> or
+      <span class="mono">provenance</span> object shows those references in the
+      list. Otherwise the model artifact, data version, and strategy pack are
+      read from the verified document; the config id is part of the create
+      request, not the signal document, so it appears only when the record or
+      this session's create request carries it.
     </p>
 
     <div class="row filters">
@@ -515,6 +680,9 @@
         {bytes(signalView.created.artifact.summary.bytes)}.
       </div>
     {/if}
+    {#if documentError}
+      <div class="notice error" role="alert">{documentError}</div>
+    {/if}
 
     <form class="row" onsubmit={(event) => { event.preventDefault(); if (signalId.trim() !== "") void selectSignal(signalId.trim()); }}>
       <input bind:value={signalId} placeholder="Open signal by id" aria-label="Open signal by id" spellcheck="false" class="mono" />
@@ -527,30 +695,24 @@
       <div class="notice">No signals. Create one above.</div>
     {:else}
       <div data-testid="signal-table" aria-busy={signalView.loading}>
-        <RecordTable
-          view={VIEWS.ArtifactSummary}
-          rows={signalView.items.map((item) => item.summary)}
+        <SignalList
+          items={signalView.items}
           labels={signalLabels}
           formatters={signalFormatters}
-          rowKey={(row) => (row as { artifact_id: string }).artifact_id}
-        >
-          {#snippet actions(row)}
-            {@const item = row as { artifact_id: string }}
-            <button
-              class="link"
-              aria-label={`Open signal ${item.artifact_id}`}
-              onclick={() => void selectSignal(item.artifact_id)}
-            >
-              Open
-            </button>
-          {/snippet}
-        </RecordTable>
+          inputFor={inputValues}
+          selected={signalView.selected}
+          loading={signalView.loading}
+          loadingFor={readingFor}
+          onOpen={(id) => void selectSignal(id)}
+          onReadInputs={(record) => void readDocument(record)}
+        />
       </div>
     {/if}
 
     {#if signalView.detailLoading}
       <div class="notice">Loading signal…</div>
     {:else if selectedSignal}
+      {@const signal = selectedSignal}
       <div class="stack" data-testid="signal-detail">
         <div class="row">
           <h3>Signal detail</h3>
@@ -558,9 +720,14 @@
         </div>
         <RecordDetail
           view={VIEWS.ArtifactRecord}
-          value={selectedSignal}
+          value={signal}
           labels={signalDetailLabels}
           formatters={signalDetailFormatters}
+        />
+        <SignalInputs
+          inputs={selectedSignalInputs}
+          loading={readingFor(signal)}
+          onLoad={() => void readDocument(signal)}
         />
         <div class="row">
           <button
@@ -575,21 +742,45 @@
         {#if downloadError}
           <div class="notice error" role="alert">{downloadError}</div>
         {/if}
-        <RawJson value={selectedSignal} label="Raw signal record" testId="signal-raw" />
+        <SignalPreview
+          text={selectedDocument}
+          loading={readingFor(signal)}
+          error={selectedDocumentError}
+          onLoad={() => void readDocument(signal)}
+        />
+        <RawJson value={signal} label="Raw signal record" testId="signal-raw" />
       </div>
     {/if}
   {/if}
 </section>
 
+<ConfirmDialog
+  open={registerOpen}
+  title="Register pack"
+  message={registerMessage}
+  confirmLabel="Register pack"
+  danger={false}
+  busy={packView.acting === "create"}
+  onConfirm={() => void confirmRegister()}
+  onCancel={() => (registerOpen = false)}
+  testId="pack-register-confirm"
+/>
+
+<ConfirmDialog
+  open={pendingLifecycle !== null}
+  title={lifecycleTitle}
+  message={lifecycleMessage}
+  confirmLabel={pendingLifecycle === "retire" ? "Retire pack" : "Freeze pack"}
+  danger={pendingLifecycle === "retire"}
+  busy={packView.acting !== null}
+  onConfirm={() => void confirmLifecycle()}
+  onCancel={() => (pendingLifecycle = null)}
+  testId="pack-lifecycle-confirm"
+/>
+
 <style>
   section {
     max-width: 80rem;
-  }
-
-  .create {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
   }
 
   .action {
@@ -597,11 +788,12 @@
   }
 
   form,
-  .signal-form {
+  .signal-form,
+  .register {
     border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 0.8rem;
-    gap: 0.6rem;
+    border-radius: var(--radius-3);
+    padding: var(--space-4);
+    gap: var(--space-3);
   }
 
   .link {
