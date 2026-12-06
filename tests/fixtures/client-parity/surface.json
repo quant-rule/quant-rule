@@ -202,10 +202,10 @@
     },
     {
       "browser": {
-        "component": "RunTimeline.svelte",
-        "control": "Stage timeline",
+        "component": "RunsPanel.svelte",
+        "control": "Live poll controls",
         "section": "runs",
-        "test_id": "run-timeline"
+        "test_id": "run-poll"
       },
       "exceptions": [],
       "name": "run watch",

@@ -649,7 +649,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "RunDetail",
     actions: [],
     errors: ["run.not_found", "profile.not_found", "service.unavailable"],
-    browser: { section: "runs", component: "RunTimeline.svelte", control: "Stage timeline", test_id: "run-timeline" },
+    browser: { section: "runs", component: "RunsPanel.svelte", control: "Live poll controls", test_id: "run-poll" },
   },
   {
     id: "run.report",
@@ -5070,7 +5070,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:80eca5adf54ef52fe0976d6b5ea74fd8f92e8f3ea2af14c2bae8db0d84ff342d";
+export const CONTRACT_HASH = "sha256:a76d45cfa198e4715eb0ee1b9b04db94d6313c20392577aa744039405f9c7382";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

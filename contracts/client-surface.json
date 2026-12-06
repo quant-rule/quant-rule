@@ -757,9 +757,9 @@
       ],
       "browser": {
         "section": "runs",
-        "control": "Stage timeline",
-        "component": "RunTimeline.svelte",
-        "test_id": "run-timeline"
+        "control": "Live poll controls",
+        "component": "RunsPanel.svelte",
+        "test_id": "run-poll"
       }
     },
     {

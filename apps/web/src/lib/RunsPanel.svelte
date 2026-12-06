@@ -17,7 +17,7 @@
   import RunDetailView from "./RunDetail.svelte";
   import { useRecordRoute } from "./recordRoute.svelte";
   import { navigate, route } from "./router.svelte";
-  import { compareRun, elapsed, pollDelay, shortId, submitted } from "./runs";
+  import { compareRun, elapsed, shortId, submitted } from "./runs";
   import {
     cancel,
     clearSelection,
@@ -107,6 +107,12 @@
   let reportCache = $state<Record<string, RunReport | null>>({});
   const requestedReports = new Set<string>();
   let paused = $state(false);
+  // The shell's `run watch --interval --timeout` equivalent: the list poll is
+  // configurable and can stop after a bounded window.
+  let pollSeconds = $state(2);
+  let timeoutSeconds = $state(0);
+  let watchStopped = $state(false);
+  let watchStartedAt = 0;
   let lastUpdated = $state<string | null>(null);
   let seenProfile = $state<string | null>(profiles().active);
   let seenRevision = $state(scopeRevision());
@@ -396,18 +402,27 @@
   }
 
   function scheduleNext(): void {
-    if (disposed || paused) {
+    if (disposed || paused || watchStopped) {
+      return;
+    }
+    if (timeoutSeconds > 0 && watchStartedAt > 0 && Date.now() - watchStartedAt >= timeoutSeconds * 1000) {
+      watchStopped = true;
       return;
     }
     if (timer !== undefined) {
       clearTimeout(timer);
     }
-    timer = setTimeout(() => void poll(), pollDelay(runs().items));
+    const active = runs().items.some((item) => item.status === "queued" || item.status === "running");
+    const delay = active ? Math.max(1, pollSeconds) * 1000 : 30_000;
+    timer = setTimeout(() => void poll(), delay);
   }
 
   async function poll(): Promise<void> {
-    if (disposed || paused) {
+    if (disposed || paused || watchStopped) {
       return;
+    }
+    if (watchStartedAt === 0) {
+      watchStartedAt = Date.now();
     }
     await refresh();
     if (disposed || paused) {
@@ -430,6 +445,8 @@
 
   function togglePolling(): void {
     paused = !paused;
+    watchStopped = false;
+    watchStartedAt = 0;
     if (paused) {
       if (timer !== undefined) {
         clearTimeout(timer);
@@ -482,10 +499,38 @@
     <div class="row live" data-testid="run-poll">
       <StatusBadge status={paused ? "paused" : "live"} tone={paused ? "warn" : "ok"} />
       <span class="muted small">
-        {paused ? "Automatic refresh is paused." : "Live polling: 2 s while a run is active, 30 s otherwise."}
+        {paused
+          ? "Automatic refresh is paused."
+          : watchStopped
+            ? `Polling stopped after ${timeoutSeconds} s.`
+            : `Live polling: ${pollSeconds} s while a run is active, 30 s otherwise.`}
       </span>
-      <button type="button" aria-pressed={paused} onclick={togglePolling}>
-        {paused ? "Resume" : "Pause"}
+      <label class="row tight">
+        <span class="muted xs">Interval (s)</span>
+        <input
+          type="number"
+          min="1"
+          max="300"
+          bind:value={pollSeconds}
+          aria-label="Poll interval seconds"
+          data-field="interval"
+          data-value={JSON.stringify(pollSeconds)}
+        />
+      </label>
+      <label class="row tight">
+        <span class="muted xs">Stop after (s)</span>
+        <input
+          type="number"
+          min="0"
+          max="86400"
+          bind:value={timeoutSeconds}
+          aria-label="Poll timeout seconds"
+          data-field="timeout"
+          data-value={JSON.stringify(timeoutSeconds)}
+        />
+      </label>
+      <button type="button" aria-pressed={paused || watchStopped} onclick={togglePolling}>
+        {paused || watchStopped ? "Resume" : "Pause"}
       </button>
       <span class="muted small" data-testid="run-last-updated" aria-live="polite">
         Updated {lastUpdated === null ? "—" : formatTimestamp(lastUpdated)}
