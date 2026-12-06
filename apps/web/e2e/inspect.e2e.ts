@@ -102,7 +102,7 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Candles" })).toBeVisible();
   const candles = page.getByTestId("inspect-candles");
   await expect(candles.locator('[data-field="candles"]')).toHaveText("3");
-  await expect(candles.locator('[data-field="first_bar"]')).toHaveText("1704067200");
+  await expect(candles.locator('[data-field="first_bar"]')).toHaveText("2024-01-01 00:00:00Z");
   await expect(candles.locator('[data-field="first_bar"]')).toHaveAttribute(
     "data-value",
     "1704067200",
@@ -110,7 +110,9 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
 
   await page.getByLabel("Inspection").selectOption("timeframes");
   await page.getByRole("button", { name: "Inspect", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Timeframes" })).toBeVisible();
+  await expect(
+    page.getByTestId("inspect-timeframes").getByRole("heading", { name: "Timeframes" }),
+  ).toBeVisible();
   const ladder = page.getByTestId("inspect-timeframes");
   await expect(ladder.locator('[data-field="timeframes[0].timeframe"]')).toHaveText("1m");
   await expect(ladder.locator('[data-field="timeframes[0].bars"]')).toHaveText("3");

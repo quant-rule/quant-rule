@@ -465,7 +465,7 @@ test("renders the published portfolio report without downloading", async ({ page
   await page.getByTestId("run-report-open").click();
   await expect(page.getByTestId("run-report")).toBeVisible();
   await expect(page.locator('[data-field="metrics.total_return"]')).toHaveText("2.00%");
-  await expect(page.locator('[data-field="metrics.profit_factor"]')).toHaveText("2.000000");
+  await expect(page.locator('[data-field="metrics.profit_factor"]')).toHaveText("2");
   await expect(page.getByTestId("run-report-monthly")).toContainText("2026-12");
 });
 
@@ -560,7 +560,7 @@ test("compares the candidate with a baseline run", async ({ page }) => {
   await page.getByTestId("run-compare-baseline").fill("sha256:" + "9".repeat(64));
   await page.getByTestId("run-compare-submit").click();
   await expect(page.getByTestId("run-compare-table")).toContainText("total_return");
-  await expect(page.locator('[data-field="rows.total_return.candidate"]')).toHaveText("0.020000");
+  await expect(page.locator('[data-field="rows.total_return.candidate"]')).toHaveText("2.00%");
   await expect(page.getByTestId("run-compare-table")).toContainText("higher");
 });
 

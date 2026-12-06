@@ -169,9 +169,9 @@ test("submits, reads the published bundles, and downloads a nested artifact", as
   await expect(page.getByTestId("portfolio-table")).not.toContainText("sha256:88888888");
   await page.getByRole("button", { name: `Open ${STAGE}` }).click();
   await expect(page.getByTestId("portfolio-detail")).toContainText("not an accepted result");
-  await expect(page.getByTestId("portfolio-metrics")).toContainText("10020");
+  await expect(page.getByTestId("portfolio-metrics")).toContainText("10,020");
   await expect(page.getByTestId("portfolio-metrics")).toContainText("Exposure");
-  await expect(page.getByTestId("portfolio-metrics")).toContainText("0.500000");
+  await expect(page.getByTestId("portfolio-metrics")).toContainText("0.5");
   await expect(page.locator('[data-field="metrics.exposure"]')).toHaveAttribute(
     "data-value",
     "0.5",
@@ -179,7 +179,7 @@ test("submits, reads the published bundles, and downloads a nested artifact", as
   await expect(page.getByTestId("portfolio-execution-summary")).toContainText("slippage=2");
   await expect(page.getByTestId("portfolio-fills")).toContainText("buy");
   await expect(page.getByTestId("portfolio-orders")).toContainText("filled");
-  await expect(page.getByTestId("portfolio-rejections")).toContainText("reason");
+  await expect(page.getByTestId("portfolio-rejections")).toContainText("Reason");
 
   const pending = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download portfolio/metrics.json" }).click();

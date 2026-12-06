@@ -1,16 +1,29 @@
 <script lang="ts">
   import { call, errorText } from "./api";
   import { VIEWS } from "./generated/contract";
-  import { formatDecimal, formatField, formatInteger } from "./format";
+  import { formatField } from "./format";
   import RawJson from "./RawJson.svelte";
+  import RunChart from "./RunChart.svelte";
   import type { RunEquity } from "./types";
 
   let { runId }: { runId: string } = $props();
+
+  const MAX_PAGE_SIZE = 250;
 
   let report = $state<RunEquity | null>(null);
   let loading = $state(true);
   let error = $state<string | null>(null);
   let loadedId: string | null = null;
+  let pageSize = $state<number>(25);
+  let page = $state(0);
+
+  const total = $derived(report?.points.length ?? 0);
+  const pageCount = $derived(total === 0 ? 0 : Math.ceil(total / pageSize));
+  const visible = $derived(
+    (report?.points ?? [])
+      .slice(page * pageSize, page * pageSize + pageSize)
+      .map((point, index) => ({ point, index: page * pageSize + index })),
+  );
 
   $effect(() => {
     if (runId === loadedId) {
@@ -20,6 +33,8 @@
     report = null;
     error = null;
     loading = true;
+    page = 0;
+    pageSize = 25;
     void (async () => {
       try {
         const value = await call<RunEquity>(`/runs/${encodeURIComponent(runId)}/equity`);
@@ -43,7 +58,7 @@
       return "—";
     }
     if (typeof value === "number") {
-      return Number.isInteger(value) ? formatInteger(value) : formatDecimal(value);
+      return String(value);
     }
     return String(value);
   }
@@ -52,15 +67,42 @@
     const field = VIEWS.RunEquityPoint.fields.find((item) => item.name === name);
     return field === undefined ? number(value) : formatField(field, value);
   }
+
+  function changePageSize(): void {
+    const next = Number(pageSize);
+    pageSize = Number.isFinite(next)
+      ? Math.max(1, Math.min(MAX_PAGE_SIZE, Math.trunc(next)))
+      : 25;
+    page = 0;
+  }
+
+  function goPage(next: number): void {
+    page = Math.max(0, Math.min(next, Math.max(pageCount - 1, 0)));
+  }
 </script>
 
 <section class="stack" data-testid="run-equity">
   <div class="row">
-    <h3>Equity and drawdown</h3>
+    <h3>Published equity</h3>
     {#if report}
       <span class="badge {report.available ? "ok" : "warn"}">
         {report.available ? `${report.points.length} points` : "unavailable"}
       </span>
+    {/if}
+    {#if report?.available && report.points.length > 0}
+      <label class="row tight">
+        <span class="muted small">Rows per page</span>
+        <input
+          bind:value={pageSize}
+          type="number"
+          min="1"
+          max="250"
+          step="1"
+          class="mono page-size"
+          data-testid="run-equity-limit"
+          onchange={changePageSize}
+        />
+      </label>
     {/if}
   </div>
 
@@ -76,24 +118,46 @@
     {:else if report.points.length === 0}
       <div class="notice">No equity points were published.</div>
     {:else}
-      <div class="table-scroll">
-        <table data-testid="run-equity-table">
-          <thead>
-            <tr><th>Date</th><th>Cash</th><th>Position</th><th>Equity</th><th>Peak</th><th>Drawdown</th></tr>
-          </thead>
-          <tbody>
-            {#each report.points as point, index (point.date + index)}
+      <div class="equity-layout">
+        <div class="stack">
+          <table class="equity-table" data-testid="run-equity-table">
+            <thead>
               <tr>
-                <td class="mono" data-field={`points.${index}.date`}>{point.date}</td>
-                <td class="mono">{cell("cash", point.cash)}</td>
-                <td class="mono">{cell("position_value", point.position_value)}</td>
-                <td class="mono">{cell("equity", point.equity)}</td>
-                <td class="mono">{cell("peak_equity", point.peak_equity)}</td>
-                <td class="mono">{cell("drawdown", point.drawdown)}</td>
+                <th scope="col">Date (UTC)</th>
+                <th scope="col" class="num">Cash</th>
+                <th scope="col" class="num">Position</th>
+                <th scope="col" class="num">Equity</th>
+                <th scope="col" class="num">Peak</th>
+                <th scope="col" class="num">Drawdown</th>
               </tr>
-            {/each}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {#each visible as { point, index } (point.date + index)}
+                <tr>
+                  <td class="mono" data-field={`points.${index}.date`} data-value={JSON.stringify(point.date)}>{point.date}</td>
+                  <td class="mono num" data-field={`points.${index}.cash`} data-value={JSON.stringify(point.cash)}>{cell("cash", point.cash)}</td>
+                  <td class="mono num" data-field={`points.${index}.position_value`} data-value={JSON.stringify(point.position_value)}>{cell("position_value", point.position_value)}</td>
+                  <td class="mono num" data-field={`points.${index}.equity`} data-value={JSON.stringify(point.equity)}>{cell("equity", point.equity)}</td>
+                  <td class="mono num" data-field={`points.${index}.peak_equity`} data-value={JSON.stringify(point.peak_equity)}>{cell("peak_equity", point.peak_equity)}</td>
+                  <td class="mono num" data-field={`points.${index}.drawdown`} data-value={JSON.stringify(point.drawdown)}>{cell("drawdown", point.drawdown)}</td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+
+          <div class="row pager">
+            <button type="button" onclick={() => goPage(page - 1)} disabled={page === 0} data-testid="run-equity-previous">
+              Previous
+            </button>
+            <span class="muted small" data-testid="run-equity-page">Page {pageCount === 0 ? 0 : page + 1} of {pageCount}</span>
+            <button type="button" onclick={() => goPage(page + 1)} disabled={page + 1 >= pageCount} data-testid="run-equity-next">
+              Next
+            </button>
+            <span class="muted small">{visible.length} shown · {total} published</span>
+          </div>
+        </div>
+
+        <RunChart {runId} />
       </div>
     {/if}
     <RawJson value={report} label="Raw run equity" testId="run-equity-raw" />
@@ -103,4 +167,17 @@
 <style>
   section { max-width: 80rem; gap: 0.8rem; }
   h3 { margin: 0; }
+  .equity-layout {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+  @media (max-width: 70rem) {
+    .equity-layout { grid-template-columns: 1fr; }
+  }
+  table.equity-table { font-size: var(--text-xs); }
+  table.equity-table th, table.equity-table td { padding: var(--space-1) var(--space-2); }
+  .page-size { width: 5rem; }
+  .pager { gap: var(--space-2); }
 </style>

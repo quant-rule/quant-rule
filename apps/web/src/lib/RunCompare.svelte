@@ -12,6 +12,16 @@
   let loading = $state(false);
   let error = $state<string | null>(null);
 
+  const UNIT_BY_METRIC: Record<string, string> = {
+    max_drawdown_duration_bars: "bars",
+    average_hold_bars: "bars",
+    trades: "count",
+    wins: "count",
+    losses: "count",
+    profit_factor: "ratio",
+    halted: "flag",
+  };
+
   async function compare(): Promise<void> {
     const id = baseline.trim();
     if (id === "") {
@@ -62,19 +72,64 @@
     return String(value);
   }
 
+  function field(name: string) {
+    return VIEWS.RunMetrics.fields.find((item) => item.name === name);
+  }
+
   /** Format one comparison value through the published metric's own contract. */
   function metric(name: string, value: unknown): string {
-    const field = VIEWS.RunMetrics.fields.find((item) => item.name === name);
-    return field === undefined ? number(value) : formatField(field, value);
+    const spec = field(name);
+    return spec === undefined ? number(value) : formatField(spec, value);
+  }
+
+  /** The unit a published metric is measured in. */
+  function unit(name: string): string {
+    const named = UNIT_BY_METRIC[name];
+    if (named !== undefined) {
+      return named;
+    }
+    const spec = field(name);
+    if (spec === undefined) {
+      return "number";
+    }
+    switch (spec.format) {
+      case "percent":
+        return "percent";
+      case "currency":
+        return "currency";
+      case "bps":
+        return "basis points";
+      case "r":
+        return "R";
+      case "duration":
+        return "duration";
+      default:
+        break;
+    }
+    if (spec.type === "integer") {
+      return "count";
+    }
+    return "ratio";
+  }
+
+  /** A delta uses the same published unit as the metric it compares. */
+  function delta(name: string, value: unknown): string {
+    return metric(name, value);
   }
 
   /** Whether the candidate improved on the baseline for this metric. */
-  function outcome(direction: string, delta: unknown): string {
-    if (typeof delta !== "number" || Number.isNaN(delta)) return "—";
-    if (delta === 0) return "unchanged";
-    const better = direction === "lower" ? delta < 0 : direction === "higher" ? delta > 0 : null;
+  function outcome(direction: string, value: unknown): string {
+    if (typeof value !== "number" || Number.isNaN(value)) return "—";
+    if (value === 0) return "unchanged";
+    const better = direction === "lower" ? value < 0 : direction === "higher" ? value > 0 : null;
     if (better === null) return "changed";
     return better ? "better" : "worse";
+  }
+
+  function tone(result: string): string {
+    if (result === "better") return "ok";
+    if (result === "worse") return "error";
+    return "";
   }
 </script>
 
@@ -111,24 +166,47 @@
         {comparison.note ?? "The comparison is unavailable."}
       </div>
     {:else}
-      <div class="table-scroll">
-        <table data-testid="run-compare-table">
-          <thead>
-            <tr><th>Metric</th><th>Candidate</th><th>Baseline</th><th>Delta</th><th>Outcome</th></tr>
-          </thead>
-          <tbody>
-            {#each comparison.rows as row (row.metric)}
-              <tr>
-                <td>{row.metric}</td>
-                <td class="mono" data-field={`rows.${row.metric}.candidate`}>{metric(row.metric, row.candidate)}</td>
-                <td class="mono">{metric(row.metric, row.baseline)}</td>
-                <td class="mono">{metric(row.metric, row.delta)}</td>
-                <td><span class="badge {outcome(row.direction, row.delta) === "better" ? "ok" : outcome(row.direction, row.delta) === "worse" ? "error" : ""}">{outcome(row.direction, row.delta)}</span> <span class="muted small">{row.direction}</span></td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
+      <table data-testid="run-compare-table">
+        <caption class="muted small">
+          Every value is read through the published metric's own unit. Direction
+          is the improvement direction; outcome applies it to the signed delta.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Metric</th>
+            <th scope="col">Unit</th>
+            <th scope="col" class="num">Candidate</th>
+            <th scope="col" class="num">Baseline</th>
+            <th scope="col" class="num">Delta</th>
+            <th scope="col">Direction</th>
+            <th scope="col">Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each comparison.rows as row (row.metric)}
+            {@const result = outcome(row.direction, row.delta)}
+            <tr>
+              <td class="mono">{row.metric}</td>
+              <td class="muted small">{unit(row.metric)}</td>
+              <td class="mono num" data-field={`rows.${row.metric}.candidate`} data-value={JSON.stringify(row.candidate)}>
+                {metric(row.metric, row.candidate)}
+              </td>
+              <td class="mono num" data-field={`rows.${row.metric}.baseline`} data-value={JSON.stringify(row.baseline)}>
+                {metric(row.metric, row.baseline)}
+              </td>
+              <td class="mono num" data-field={`rows.${row.metric}.delta`} data-value={JSON.stringify(row.delta)}>
+                {delta(row.metric, row.delta)}
+              </td>
+              <td>{row.direction}</td>
+              <td>
+                <span class="badge {tone(result)}" data-field={`rows.${row.metric}.outcome`} data-value={JSON.stringify(result)}>
+                  {result}
+                </span>
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
     {/if}
     <RawJson value={comparison} label="Raw run comparison" testId="run-compare-raw" />
   {/if}

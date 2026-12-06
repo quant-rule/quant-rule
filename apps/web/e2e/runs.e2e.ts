@@ -190,14 +190,14 @@ test("filters the run list server-side", async ({ page }) => {
 
   await openRuns(page);
   await expect(page.getByLabel("Run limit")).toHaveValue("50");
-  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("200");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("50");
   await page.getByLabel("Run status").selectOption("succeeded");
   await expect.poll(() => queries.at(-1)?.get("status")).toBe("succeeded");
 
   await page.getByLabel("Run limit").fill("20");
   await page.getByLabel("Run limit").press("Tab");
   await expect(page.getByLabel("Run limit")).toHaveValue("20");
-  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("200");
+  await expect.poll(() => queries.at(-1)?.get("limit")).toBe("20");
 });
 
 test("a running row without the cancel action shows no cancel control", async ({ page }) => {

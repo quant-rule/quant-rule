@@ -9,13 +9,15 @@
 
   let { runId }: { runId: string } = $props();
 
+  type MetricKey = keyof NonNullable<RunReport["metrics"]>;
+
   let report = $state<RunReport | null>(null);
   let loading = $state(true);
   let error = $state<string | null>(null);
   let loadedId: string | null = null;
   let exportError = $state<string | null>(null);
 
-  const metricRows: [keyof NonNullable<RunReport["metrics"]>, string][] = [
+  const metricRows: [MetricKey, string][] = [
     ["initial_cash", "Initial cash"],
     ["final_equity", "Final equity"],
     ["total_return", "Total return"],
@@ -39,6 +41,22 @@
     ["exposure", "Exposure"],
     ["halted", "Drawdown halt latched"],
   ];
+
+  /** The published cost assumptions read beside the P&L, not recomputed. */
+  const costRows: [MetricKey, string][] = [
+    ["execution_fees", "Execution fees"],
+    ["commission", "Commission"],
+    ["funding_paid", "Funding paid"],
+    ["funding_received", "Funding received"],
+  ];
+
+  const MONTHS = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+  ] as const;
+
+  const monthly = $derived(report?.metrics?.monthly_returns ?? []);
+  const years = $derived([...new Set(monthly.map((item) => item.year))].sort((left, right) => left - right));
 
   $effect(() => {
     if (runId === loadedId) {
@@ -91,13 +109,38 @@
     }
   }
 
-  function monthly(value: unknown): string {
+  function monthlyValue(value: unknown): string {
     const field = VIEWS.MonthlyReturn.fields.find((item) => item.name === "return_fraction");
     return field === undefined ? number(value) : formatField(field, value);
   }
 
   function digest(value: string | null): string {
     return value === null ? "none" : shortId(value);
+  }
+
+  /** One published month, or undefined when the month has no row at all. */
+  function monthEntry(year: number, month: number) {
+    return monthly.find((item) => item.year === year && item.month === month);
+  }
+
+  function pad2(value: number): string {
+    return String(value).padStart(2, "0");
+  }
+
+  /** The published months, for the heatmap's accessible caption. */
+  function publishedMonths(): string {
+    return monthly
+      .map((item) => `${item.year}-${pad2(item.month)}`)
+      .join(", ");
+  }
+
+  /**
+   * The heat opacity is a presentation mapping of the published return, not a
+   * second measurement: a larger published move paints a stronger cell.
+   */
+  function heatOpacity(value: number): string {
+    const magnitude = Math.min(1, Math.abs(value) / 0.1);
+    return (0.14 + magnitude * 0.5).toFixed(2);
   }
 </script>
 
@@ -139,44 +182,106 @@
         {report.note ?? "This run publishes no portfolio metrics."}
       </div>
     {:else if report.metrics}
-      <h4>Metrics</h4>
-      <table data-testid="run-report-metrics">
-        <tbody>
-          {#each metricRows as [key, label] (key)}
-            {@const value = report.metrics?.[key]}
-            <tr>
-              <th>{label}</th>
-              <td class="mono" data-field={`metrics.${key}`} data-value={JSON.stringify(value ?? null)}>
-                {metric(String(key), value)}
-              </td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
+      <div class="report-grid">
+        <div class="stack">
+          <h4>Metrics</h4>
+          <table data-testid="run-report-metrics">
+            <tbody>
+              {#each metricRows as [key, label] (key)}
+                {@const value = report.metrics?.[key]}
+                <tr>
+                  <th>{label}</th>
+                  <td class="mono" data-field={`metrics.${key}`} data-value={JSON.stringify(value ?? null)}>
+                    {metric(String(key), value)}
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="card cost-card" data-testid="run-report-costs" aria-label="Published cost assumptions">
+          <div class="stack tight">
+            <h4>Cost assumptions</h4>
+            <p class="muted small">
+              Published by the portfolio ledger. Net P&L already includes these
+              costs; the client adds nothing to them.
+            </p>
+          </div>
+          <table>
+            <thead>
+              <tr><th>Cost</th><th class="num">Amount (currency)</th></tr>
+            </thead>
+            <tbody>
+              {#each costRows as [key, label] (key)}
+                {@const value = report.metrics?.[key]}
+                <tr>
+                  <th>{label}</th>
+                  <td class="mono num" data-field={`costs.${key}`} data-value={JSON.stringify(value ?? null)}>
+                    {metric(String(key), value)}
+                  </td>
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </aside>
+      </div>
 
       <h4>Monthly returns</h4>
-      {#if report.metrics.monthly_returns.length === 0}
-        <p class="muted small">No monthly return was published.</p>
+      {#if monthly.length === 0}
+        <p class="muted small" data-testid="run-report-monthly-empty">No monthly return was published.</p>
       {:else}
-        <table data-testid="run-report-monthly">
-          <thead>
-            <tr><th>Month</th><th>Return (fraction)</th></tr>
-          </thead>
-          <tbody>
-            {#each report.metrics.monthly_returns as month (month.year * 100 + month.month)}
+        <div class="heatmap-wrap">
+          <table class="heatmap" data-testid="run-report-monthly">
+            <caption class="muted small">
+              Published monthly return by calendar month. A green cell is a
+              gain and a red cell is a loss; a blank cell has no published
+              return. A stronger fill is a larger published move.
+              <span class="visually-hidden">Published months: {publishedMonths()}.</span>
+            </caption>
+            <thead>
               <tr>
-                <td>{month.year}-{String(month.month).padStart(2, "0")}</td>
-                <td
-                  class="mono"
-                  data-field={`monthly_returns.${month.year}-${month.month}`}
-                  data-value={JSON.stringify(month.return_fraction)}
-                >
-                  {monthly(month.return_fraction)}
-                </td>
+                <th scope="col">Year</th>
+                {#each MONTHS as label (label)}
+                  <th scope="col" class="num">{label}</th>
+                {/each}
               </tr>
-            {/each}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {#each years as year (year)}
+                <tr>
+                  <th scope="row">{year}</th>
+                  {#each MONTHS as _label, index (index)}
+                    {@const entry = monthEntry(year, index + 1)}
+                    {#if entry === undefined}
+                      <td class="blank" aria-label={`${year}-${pad2(index + 1)} no published return`}></td>
+                    {:else}
+                      {@const value = entry.return_fraction}
+                      <td
+                        class="heat"
+                        aria-label={`${year}-${pad2(index + 1)} ${value === null ? "no published return" : monthlyValue(value)}`}
+                        data-field={`monthly_returns.${year}-${index + 1}`}
+                        data-value={JSON.stringify(value)}
+                      >
+                        {#if value !== null && value !== 0}
+                          <span
+                            class="fill"
+                            class:good={value > 0}
+                            class:bad={value < 0}
+                            style:opacity={heatOpacity(value)}
+                          ></span>
+                        {/if}
+                        {#if value !== null}
+                          <span class="heat-value">{monthlyValue(value)}</span>
+                        {/if}
+                      </td>
+                    {/if}
+                  {/each}
+                </tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
       {/if}
     {/if}
 
@@ -192,5 +297,55 @@
   h3,
   h4 {
     margin: 0;
+  }
+  .report-grid {
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+    align-items: start;
+  }
+  @media (max-width: 60rem) {
+    .report-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .cost-card {
+    position: sticky;
+    top: var(--space-3);
+  }
+  .heatmap-wrap {
+    max-width: 100%;
+  }
+  table.heatmap {
+    table-layout: fixed;
+  }
+  table.heatmap th[scope="row"] {
+    width: 4.5rem;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  table.heatmap td {
+    position: relative;
+    padding: var(--space-1);
+    text-align: center;
+    height: 2.1rem;
+  }
+  .heat-value {
+    position: relative;
+    z-index: 1;
+    font-family: var(--mono);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+  .fill {
+    position: absolute;
+    inset: 2px;
+    border-radius: var(--radius-1);
+  }
+  .fill.good {
+    background: var(--chart-good);
+  }
+  .fill.bad {
+    background: var(--chart-bad);
   }
 </style>

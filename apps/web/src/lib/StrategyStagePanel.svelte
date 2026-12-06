@@ -5,6 +5,7 @@
   import { actionState } from "./actions";
   import { saveArtifact } from "./artifacts";
   import { optionLimit, optionText } from "./commandFilters";
+  import ConfirmDialog from "./ConfirmDialog.svelte";
   import { VIEWS } from "./generated/contract";
   import OptionForm from "./OptionForm.svelte";
   import type { FormPayload, FormValues } from "./optionForm";
@@ -15,6 +16,8 @@
   import { submitted } from "./runs";
   import { requireCommand } from "./screens";
   import StageFilters from "./StageFilters.svelte";
+  import StrategyDecisionExplanation from "./StrategyDecisionExplanation.svelte";
+  import { evidenceSummary, structuredSummary } from "./StrategyEvidence.svelte";
   import {
     downloadStageArtifact,
     stageShortId,
@@ -56,6 +59,7 @@
   let saved = $state<string | null>(null);
   let busy = $state(false);
   let bar = $state(0);
+  let confirming = $state<"cancel" | "delete" | null>(null);
 
   const tableLabels: Labels = {
     stage_run_id: "Stage",
@@ -124,8 +128,8 @@
 
   const decisionFormatters: Formatters = {
     open_time: (value) => openTime(value as number | undefined),
-    evidence: (value) => evidenceText(value),
-    intent: (value) => evidenceText(value),
+    evidence: (value) => evidenceSummary(value),
+    intent: (value) => structuredSummary(value),
   };
 
   function filterKind(values: FormValues = filters): StageKind {
@@ -172,6 +176,7 @@
     busy = true;
     await cancel(detail.stage_run_id);
     busy = false;
+    confirming = null;
   }
 
   async function destroy(): Promise<void> {
@@ -181,6 +186,7 @@
     busy = true;
     await remove(detail.stage_run_id);
     busy = false;
+    confirming = null;
   }
 
   async function read(artifact: ArtifactRef): Promise<void> {
@@ -215,9 +221,6 @@
     return new Date(value * 1_000).toISOString().replace("T", " ").replace(".000Z", "Z");
   }
 
-  function evidenceText(value: unknown): string {
-    return value === undefined || value === null ? "none" : JSON.stringify(value);
-  }
 </script>
 
 <section class="stack">
@@ -227,10 +230,21 @@
     <button onclick={() => void loadFor()} disabled={view.loading}>Refresh</button>
   </div>
 
-  <StageFilters bind:values={filters} busy={view.loading} apply={applyFilters} />
+  <div class="notice warn" role="note">
+    <strong>Evidence boundary.</strong> A diagnostic stage is not evidence, not a baseline,
+    and not a canonical digest. This stage replays a frozen decisions artifact for
+    inspection; it does not enter research memory or authorize a claim.
+  </div>
+
+  <StageFilters
+    bind:values={filters}
+    busy={view.loading}
+    only={["status", "limit"]}
+    apply={applyFilters}
+  />
   <p class="muted small">
     The standalone strategy simulates its own position. It never reads execution
-    feedback, fills, cash, P&amp;L, exposure, or drawdown.
+    feedback, fills, cash, P&amp;L, exposure, or drawdown. No P&amp;L is published here.
   </p>
 
   <div data-testid="strategy-submit">
@@ -263,7 +277,7 @@
                 record={detail}
                 action="cancel"
                 disabled={busy}
-                onAction={() => void stop()}
+                onAction={() => (confirming = "cancel")}
               />
             </span>
           {/if}
@@ -272,7 +286,7 @@
               record={detail}
               action="delete"
               disabled={busy}
-              onAction={() => void destroy()}
+              onAction={() => (confirming = "delete")}
             />
           </span>
         {/if}
@@ -289,6 +303,7 @@
           value={detail}
           labels={detailLabels}
           formatters={detailFormatters}
+          hidden={["allowed_actions"]}
         />
 
         {#if detail.artifact !== null}
@@ -331,6 +346,20 @@
                   labels={decisionLabels}
                   formatters={decisionFormatters}
                   rowKey={(row) => String((row as StageDecision).bar_index)}
+                  visibleColumns={[
+                    "timeframe_secs",
+                    "bar_index",
+                    "open_time",
+                    "available_bar_index",
+                    "position_before",
+                    "position_after",
+                    "decision",
+                    "side",
+                    "reason",
+                    "atr14",
+                    "evidence",
+                    "intent",
+                  ]}
                 />
               </div>
             {/if}
@@ -354,12 +383,7 @@
               <div class="notice error" role="alert">{view.explainError}</div>
             {/if}
             {#if view.explain}
-              <RecordDetail
-                view={VIEWS.StageDecision}
-                value={view.explain}
-                labels={decisionLabels}
-                formatters={decisionFormatters}
-              />
+              <StrategyDecisionExplanation decision={view.explain} />
               <RawJson value={view.explain} label="Raw decision record" testId="strategy-explain-raw" />
             {/if}
           {/if}
@@ -378,6 +402,15 @@
         labels={tableLabels}
         formatters={tableFormatters}
         rowKey={(row) => (row as StageRow).stage_run_id}
+        visibleColumns={[
+          "stage_run_id",
+          "kind",
+          "state",
+          "config_id",
+          "submitted_at",
+          "artifact_id",
+          "evidence",
+        ]}
       >
         {#snippet actions(row)}
           {@const item = row as StageRow}
@@ -392,6 +425,28 @@
       </RecordTable>
     </div>
   {/if}
+
+  <ConfirmDialog
+    open={confirming === "cancel"}
+    title="Cancel this stage?"
+    message={`Cancel ${detail === null ? "this stage" : stageShortId(detail.stage_run_id)}? The run stops, and any published artifact stays readable.`}
+    confirmLabel="Stop stage"
+    danger={false}
+    busy={busy}
+    onConfirm={() => void stop()}
+    onCancel={() => (confirming = null)}
+    testId="strategy-cancel-confirm"
+  />
+  <ConfirmDialog
+    open={confirming === "delete"}
+    title="Delete this stage?"
+    message={`Delete ${detail === null ? "this stage" : stageShortId(detail.stage_run_id)}? Its record and artifact files are removed, and this cannot be undone.`}
+    confirmLabel="Delete stage"
+    busy={busy}
+    onConfirm={() => void destroy()}
+    onCancel={() => (confirming = null)}
+    testId="strategy-delete-confirm"
+  />
 </section>
 
 <style>

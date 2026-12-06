@@ -84,7 +84,8 @@
     {/if}
   </div>
   <p class="muted small">
-    Notes are append-only evidence about this run. They never change the run
+    Notes are append-only evidence about this run. Each save appends a new
+    version; an earlier note is never edited, and no note changes the run
     record, its digest, or a model value.
   </p>
 

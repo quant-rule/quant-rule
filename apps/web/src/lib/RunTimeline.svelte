@@ -1,6 +1,8 @@
 <script lang="ts">
   // The run stage timeline. It renders the server's stage states and elapsed
   // control-plane values; it never estimates a percentage or a remaining time.
+  // The `data-field` paths match the generated `RunDetail.stages` view so the
+  // timeline is also the record's stage table.
 
   import { elapsed } from "./runs";
   import type { RunState, StageProgress } from "./types";
@@ -11,7 +13,13 @@
   }: { status: RunState; stages: readonly StageProgress[] } = $props();
 </script>
 
-<section class="timeline" data-testid="run-timeline" aria-label="Run stage timeline">
+<section
+  class="timeline"
+  data-testid="run-timeline"
+  data-field="stages"
+  data-value={JSON.stringify(stages)}
+  aria-label="Run stage timeline"
+>
   <div class="head">
     <h3>Stage timeline</h3>
     <span class="badge" data-testid="run-timeline-status">{status}</span>
@@ -20,13 +28,24 @@
     <p class="muted">No stage progress is recorded yet.</p>
   {:else}
     <ol>
-      {#each stages as stage (stage.name)}
+      {#each stages as stage, index (stage.name)}
         <li class:running={stage.state === "running"} class:done={stage.state === "done"} class:failed={stage.state === "failed"}>
           <span class="dot" aria-hidden="true"></span>
           <div class="body">
-            <strong>{stage.name}</strong>
-            <span class="badge">{stage.state}</span>
-            <span class="muted mono">{elapsed(stage.elapsed_ms)}</span>
+            <strong
+              data-field={`stages[${index}].name`}
+              data-value={JSON.stringify(stage.name)}
+            >{stage.name}</strong>
+            <span
+              class="badge"
+              data-field={`stages[${index}].state`}
+              data-value={JSON.stringify(stage.state)}
+            >{stage.state}</span>
+            <span
+              class="muted mono"
+              data-field={`stages[${index}].elapsed_ms`}
+              data-value={JSON.stringify(stage.elapsed_ms)}
+            >{elapsed(stage.elapsed_ms)}</span>
           </div>
         </li>
       {/each}

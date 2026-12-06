@@ -5,7 +5,9 @@
   import { actionState } from "./actions";
   import { saveArtifact } from "./artifacts";
   import { optionLimit, optionText } from "./commandFilters";
+  import ConfirmDialog from "./ConfirmDialog.svelte";
   import { VIEWS } from "./generated/contract";
+  import ModelEventTable from "./ModelEventTable.svelte";
   import OptionForm from "./OptionForm.svelte";
   import type { FormPayload, FormValues } from "./optionForm";
   import RawJson from "./RawJson.svelte";
@@ -15,7 +17,8 @@
   import { submitted } from "./runs";
   import { requireCommand } from "./screens";
   import StageFilters from "./StageFilters.svelte";
-  import { downloadStageArtifact, stageShortId } from "./stage";
+  import { downloadStageArtifact, reportCoverage, stageShortId } from "./stage";
+  import { timeframeCode } from "./StrategyEvidence.svelte";
   import {
     cancel,
     clearSelection,
@@ -26,7 +29,14 @@
     stages,
     submit,
   } from "./stages.svelte";
-  import type { ArtifactRef, StageKind, StageRunDetail, StageRunSummary, StageState } from "./types";
+  import type {
+    ArtifactRef,
+    StageCoverage,
+    StageKind,
+    StageRunDetail,
+    StageRunSummary,
+    StageState,
+  } from "./types";
 
   type StageRow = StageRunSummary & { allowed_actions?: readonly string[] };
   type StageDetailRow = StageRunDetail & { allowed_actions?: readonly string[] };
@@ -45,7 +55,12 @@
   let downloadError = $state<string | null>(null);
   let saved = $state<string | null>(null);
   let busy = $state(false);
-  let timeframe = $state("5m");
+  let timeframe = $state("");
+  let ladder = $state<StageCoverage[]>([]);
+  let ladderLoading = $state(false);
+  let ladderError = $state<string | null>(null);
+  let ladderStage = $state<string | null>(null);
+  let confirming = $state<"cancel" | "delete" | null>(null);
 
   const tableLabels: Labels = {
     stage_run_id: "Stage",
@@ -117,6 +132,52 @@
     void loadFor();
   });
 
+  $effect(() => {
+    const current = detail;
+    const id = current?.stage_run_id ?? null;
+    if (id === ladderStage) {
+      return;
+    }
+    ladderStage = id;
+    ladder = [];
+    ladderError = null;
+    timeframe = "";
+    if (current === null || current.artifact === null) {
+      ladderLoading = false;
+      return;
+    }
+    const report = current.artifact.files.find((file) => file.name === "report.json");
+    if (report === undefined) {
+      if (timeframe === "") timeframe = "5m";
+      ladderLoading = false;
+      return;
+    }
+    ladderLoading = true;
+    void (async () => {
+      try {
+        const bytes = await downloadStageArtifact(current.stage_run_id, report);
+        if (ladderStage !== id) {
+          return;
+        }
+        const coverage = reportCoverage(new TextDecoder().decode(bytes));
+        ladder = coverage;
+        if (timeframe === "") {
+          timeframe =
+            coverage[0] === undefined ? "5m" : timeframeCode(coverage[0].timeframe_secs);
+        }
+      } catch (error) {
+        if (ladderStage === id) {
+          ladderError = errorText(error);
+          if (timeframe === "") timeframe = "5m";
+        }
+      } finally {
+        if (ladderStage === id) {
+          ladderLoading = false;
+        }
+      }
+    })();
+  });
+
   async function run(payload: FormPayload): Promise<void> {
     const dataVersion = payload.positionals["data_version"];
     const configId = payload.positionals["config_id"];
@@ -140,6 +201,7 @@
     busy = true;
     await cancel(detail.stage_run_id);
     busy = false;
+    confirming = null;
   }
 
   async function destroy(): Promise<void> {
@@ -149,10 +211,15 @@
     busy = true;
     await remove(detail.stage_run_id);
     busy = false;
+    confirming = null;
   }
 
   async function readEvents(): Promise<void> {
-    await loadEvents(timeframe.trim());
+    const code = timeframe.trim();
+    if (code === "") {
+      return;
+    }
+    await loadEvents(code);
   }
 
   async function download(artifact: ArtifactRef): Promise<void> {
@@ -181,11 +248,23 @@
 <section class="stack">
   <div class="row">
     <h2>Model stage</h2>
+    <span class="badge warn">diagnostic · not evidence</span>
     <span class="badge">{rows.length} total</span>
     <button onclick={() => void loadFor()} disabled={view.loading}>Refresh</button>
   </div>
 
-  <StageFilters bind:values={filters} busy={view.loading} apply={applyFilters} />
+  <div class="notice warn" role="note">
+    <strong>Evidence boundary.</strong> A diagnostic stage is not evidence, not a baseline,
+    and not a canonical digest. It reproduces the model's published measurements for
+    inspection; it does not enter research memory or authorize a claim.
+  </div>
+
+  <StageFilters
+    bind:values={filters}
+    busy={view.loading}
+    only={["status", "limit"]}
+    apply={applyFilters}
+  />
 
   <div data-testid="stage-submit">
     <OptionForm
@@ -217,7 +296,7 @@
                 record={detail}
                 action="cancel"
                 disabled={busy}
-                onAction={() => void stop()}
+                onAction={() => (confirming = "cancel")}
               />
             </span>
           {/if}
@@ -226,7 +305,7 @@
               record={detail}
               action="delete"
               disabled={busy}
-              onAction={() => void destroy()}
+              onAction={() => (confirming = "delete")}
             />
           </span>
         {/if}
@@ -242,6 +321,7 @@
           value={detail}
           labels={detailLabels}
           formatters={detailFormatters}
+          hidden={["allowed_actions"]}
         />
 
         {#if detail.artifact !== null && actionState(detail, "fetch") === "enabled"}
@@ -269,18 +349,55 @@
 
         <h4>Events and coverage</h4>
         <div class="row">
-          <input
-            bind:value={timeframe}
-            aria-label="Event timeframe"
-            data-field="timeframe"
-            data-value={JSON.stringify(timeframe)}
-            class="mono"
-            placeholder="5m"
-          />
-          <button data-testid="stage-events" onclick={() => void readEvents()} disabled={view.eventsLoading}>
+          <label class="stack tight">
+            <span class="muted small">Event timeframe</span>
+            <input
+              bind:value={timeframe}
+              list="stage-event-ladder"
+              aria-label="Event timeframe"
+              data-field="timeframe"
+              data-value={JSON.stringify(timeframe)}
+              class="mono"
+              placeholder="Pick a published timeframe"
+            />
+          </label>
+          <datalist id="stage-event-ladder">
+            {#each ladder as row (row.timeframe_secs)}
+              <option value={timeframeCode(row.timeframe_secs)}>
+                {row.bars ?? "—"} bars of {row.expected_bars ?? "—"} expected
+              </option>
+            {/each}
+          </datalist>
+          <button
+            data-testid="stage-events"
+            onclick={() => void readEvents()}
+            disabled={view.eventsLoading || timeframe.trim() === ""}
+          >
             {view.eventsLoading ? "Reading…" : "Read events"}
           </button>
         </div>
+        {#if ladderLoading}
+          <p class="muted small">Reading the published timeframe ladder…</p>
+        {:else if ladderError}
+          <div class="notice error" role="alert">{ladderError}</div>
+        {:else if ladder.length > 0}
+          <div class="row tight" aria-label="Published timeframe ladder">
+            <span class="muted small">Published ladder:</span>
+            {#each ladder as row (row.timeframe_secs)}
+              <button
+                type="button"
+                class="link"
+                onclick={() => (timeframe = timeframeCode(row.timeframe_secs))}
+              >
+                {timeframeCode(row.timeframe_secs)}
+              </button>
+            {/each}
+          </div>
+        {:else}
+          <p class="muted small">
+            The stage artifact publishes no report ladder; type a ladder code such as 5m.
+          </p>
+        {/if}
         {#if view.eventsError}
           <div class="notice error" role="alert">{view.eventsError}</div>
         {/if}
@@ -288,26 +405,7 @@
           <p class="muted small">
             {view.events.events.length} event(s) at {view.events.timeframe}.
           </p>
-          <div class="scroll">
-            <table>
-              <thead>
-                <tr>
-                  {#each view.events.columns as column (column)}<th>{column}</th>{/each}
-                </tr>
-              </thead>
-              <tbody>
-                {#each view.events.events as event, index (index)}
-                  <tr>
-                    {#each view.events.columns as column (column)}
-                      <td class="mono" data-field={column} data-value={JSON.stringify(event[column] ?? null)}>
-                        {event[column]}
-                      </td>
-                    {/each}
-                  </tr>
-                {/each}
-              </tbody>
-            </table>
-          </div>
+          <ModelEventTable events={view.events} />
           <h4>Coverage</h4>
           <table>
             <thead>
@@ -348,6 +446,15 @@
         labels={tableLabels}
         formatters={tableFormatters}
         rowKey={(row) => (row as StageRow).stage_run_id}
+        visibleColumns={[
+          "stage_run_id",
+          "kind",
+          "state",
+          "config_id",
+          "submitted_at",
+          "artifact_id",
+          "evidence",
+        ]}
       >
         {#snippet actions(row)}
           {@const item = row as StageRow}
@@ -362,6 +469,28 @@
       </RecordTable>
     </div>
   {/if}
+
+  <ConfirmDialog
+    open={confirming === "cancel"}
+    title="Cancel this stage?"
+    message={`Cancel ${detail === null ? "this stage" : stageShortId(detail.stage_run_id)}? The run stops, and any published artifact stays readable.`}
+    confirmLabel="Stop stage"
+    danger={false}
+    busy={busy}
+    onConfirm={() => void stop()}
+    onCancel={() => (confirming = null)}
+    testId="stage-cancel-confirm"
+  />
+  <ConfirmDialog
+    open={confirming === "delete"}
+    title="Delete this stage?"
+    message={`Delete ${detail === null ? "this stage" : stageShortId(detail.stage_run_id)}? Its record and artifact files are removed, and this cannot be undone.`}
+    confirmLabel="Delete stage"
+    busy={busy}
+    onConfirm={() => void destroy()}
+    onCancel={() => (confirming = null)}
+    testId="stage-delete-confirm"
+  />
 </section>
 
 <style>
