@@ -6,16 +6,18 @@ has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
 > **Status.** The current release tag is **v1.9.3** (2026-12-05), the accounts
-> records and session display patch; it carries the v1.9.0 multi-user email
-> accounts and private profiles with the 92-command client surface. **v1.9.2**
-> is the previous shipped release; the v1.9.0 and v1.9.1 tags are superseded and
-> have no image or GitHub release. The final boundary is research-only:
-> the image is published by digest and unsigned, HA evidence stops at
-> `Simulated HA` on the single-host lab, the soak is 48 hours, and the supported
-> client is single-host.
-> Permanent non-goals: signed image; Real HA; second-machine client; 72-hour soak; v3 production deployment; v3 rolling update; service-to-service HTTP mTLS. The desktop distribution is retired, Python is
-> removed from the repository, and the browser and headless CLI are the only
-> clients. One image and seven services serve the server profile. Windows and
+> records and session display patch; it carries the multi-user email accounts
+> and private profiles prepared for v1.9.0 and shipped in v1.9.2, and the
+> current tree exposes the 98-command client surface. **v1.9.2** is the
+> previous shipped release; the v1.9.0 and
+> v1.9.1 tags are superseded and have no image or GitHub release. The final
+> boundary is research-only: the image is published by digest and unsigned, HA
+> evidence stops at `Simulated HA` on the single-host lab, the soak is 48 hours,
+> the supported deployment is single-host, and accounts mode supports clients on
+> another machine over HTTPS.
+> Permanent non-goals: signed image; Real HA; second-machine client in open and token mode; a public CA and public deployment; 72-hour soak; v3 production deployment; v3 rolling update; service-to-service HTTP mTLS. The desktop distribution is retired, Python is removed from the
+> repository, and the browser and headless CLI are the only clients. One image
+> and seven services serve the server profile. Windows and
 > Linux are the supported browser and CLI platforms; macOS is unsupported. The
 > browser client and command shell share one `quantrule.api/v1` contract.
 > **v1.9.3** is the current release; **v1.9.2** is the previous accounts release;
@@ -27,6 +29,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > Current note:
 > [`docs/releases/2026-12-05/v1.9.3.md`](docs/releases/2026-12-05/v1.9.3.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
+> remote accounts: [`ADR-2026-12-07-01`](docs/adr/2026-12-07/remote-accounts-client-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
 > architecture is specified in
 > [`docs/architecture/`](docs/architecture/README.md).
@@ -39,7 +42,7 @@ exceed one machine, and must not collapse with the UI.
 | Reason | Consequence |
 |---|---|
 | A run is longer than a session | Submit, close the client, return to the result |
-| Compute can be larger than the laptop | Move workers to another host |
+| Compute can be larger than the laptop | Scale workers; the lab/reference profile can place them on another host |
 | A crash must not take the UI down | Services fail independently |
 | The CPU-bound stage is shardable | Scale `model` and `backtest` workers |
 
@@ -65,10 +68,11 @@ QuantRule v1.9.3 ready → http://localhost:8080
 and make is optional there:
 
 ```powershell
-docker compose build
-docker compose create gateway
-$env:QR_IMAGE_DIGEST = (docker compose images -q gateway | Select-Object -First 1)
-docker compose up -d --wait
+wsl bash -c 'tools/secrets.sh && tools/pki.sh'
+docker compose --env-file secrets/compose.env build
+docker compose --env-file secrets/compose.env create gateway
+$env:QR_IMAGE_DIGEST = (docker compose --env-file secrets/compose.env images -q gateway | Select-Object -First 1)
+docker compose --env-file secrets/compose.env up -d --wait
 ```
 
 A direct Compose start must create the secret files and PKI and set
@@ -118,15 +122,18 @@ make accounts-smoke    # isolation, legacy claim, agent token
 
 The test identities use `.test`; Mailpit accepts them on loopback.
 The overlay has separate volumes and never changes `make up`. Production
-accounts uses a real SMTP relay and `QR_PUBLIC_URL=https://…`; see
+accounts uses a real SMTP relay and `QR_PUBLIC_URL=https://…`; the browser and
+CLI may then run on another machine over HTTPS. See
 [accounts config](docs/config/2026-12-04/accounts.md). The legacy token path
-remains available:
+remains same-host or lab/reference:
 
 `make remote` reuses `QR_BEARER_TOKEN` or generates one, writes
 `secrets/bearer_token` at mode 600, layers `compose.remote.yaml`, starts the
 stack with `:8080` bound on all interfaces (or `QR_GATEWAY_BIND`), and prints
 the token and a `curl` example. The local `make up` profile binds
-`127.0.0.1:8080` only because it is unauthenticated.
+`127.0.0.1:8080` only because it is unauthenticated. Token mode stays on the
+gateway host or lab/reference; remote multi-user access uses accounts mode over
+HTTPS.
 The browser enters the token on the Connection screen and the shell reads
 `--token`, `QUANTRULE_TOKEN` or `QUANTRULE_TOKEN_FILE`; both then send
 `Authorization: Bearer` on every API call. Rotate by running `make remote` with
@@ -136,7 +143,7 @@ internal PostgreSQL, RabbitMQ and MinIO traffic already uses TLS. See
 [`docs/architecture/security.md`](docs/architecture/security.md) §2,
 [file-backed secrets](docs/config/2026-11-23/secret-files.md), the
 [internal TLS contract](docs/config/2026-11-23/internal-tls.md), and the
-[remote tutorial](docs/tutorials/2026-11-12/03-remote-compute.md).
+[token-mode tutorial](docs/tutorials/2026-11-12/03-remote-compute.md).
 `make backup` and `make restore` call `tools/backup.sh` and `tools/restore.sh`.
 
 To keep a token across restarts, generate one first:
@@ -222,8 +229,10 @@ browser ── HTTP ── gateway ── postgres
   occur.
 - **References, not payloads.** Stages exchange content hashes; bytes live in
   object storage.
-- **The engines did not change.** Every pipeline service is a thin adapter over
-  `quantrule-app`.
+- **The engines did not change.** `data`, `model`, and `backtest` are thin
+  adapters over `quantrule-app`; `strategy` uses `quantrule-app::signal`,
+  `evidence` uses `quantrule-research`, and `simulation` uses
+  `quantrule-simulation`.
 - **No Python.** The repository, image, and tools are Rust; the client is built
   with Bun.
 
@@ -369,8 +378,9 @@ run detail. The contract is
   and image digest.
 - **Candles-only and rule-based.** No ticks, order books, machine learning, or
   statistical signal generation.
-- **Email accounts or a local single user.** Each user owns private profiles;
-  teams, sharing, and tenancy are out of scope.
+- **Email accounts or a local single user.** Accounts mode supports multiple
+  users and remote clients over HTTPS; each user owns private profiles. Teams,
+  sharing, and tenancy are out of scope.
 - **Human acceptance.** The engine measures and evaluates; the human owns the
   criteria and the final decision.
 
@@ -378,7 +388,7 @@ run detail. The contract is
 
 | Document | Answers |
 |---|---|
-| [`docs/README.md`](docs/README.md) | Index and current status |
+| [`docs/README.md`](docs/README.md) | Index and document map |
 | [`docs/architecture/README.md`](docs/architecture/README.md) | Architecture entry point and glossary |
 | [`docs/architecture/kata.md`](docs/architecture/kata.md) | Why the product exists |
 | [`docs/architecture/characteristics.md`](docs/architecture/characteristics.md) | Measurable qualities and fitness functions |
@@ -442,6 +452,6 @@ changes and runs only the work the change can observe. Engine/shared changes,
 ## Non-goals
 
 - Tick data, order books, machine learning, statistical signal generation.
-- Accounts, multi-tenancy, billing, cloud provider deployment, high availability.
+- Teams, sharing, multi-tenancy, billing, a public CA or public deployment, cloud provider deployment, production high availability.
 - Live trading, or a profitability claim from a single backtest.
 - A third-party embedded library or a public API.

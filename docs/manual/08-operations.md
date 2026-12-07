@@ -6,7 +6,7 @@
 ## Goal
 
 Check the stack and its profiles, read retention and cleanup status, verify a
-recorded digest, and operate the deployment remotely without losing evidence.
+recorded digest, and operate the deployment without losing evidence.
 
 ## Before you start
 
@@ -76,7 +76,7 @@ F01..F17 and the ports are in the [observability contract](../config/2026-11-23/
 configured. Only diagnostic stage artifacts expire. Runs, research records, and
 evidence are permanent.
 
-## Token and remote access
+## Token and network access
 
 | Step | Rule |
 |---|---|
@@ -114,9 +114,10 @@ docker compose -f compose.yaml -f compose.remote.yaml kill -s HUP gateway
 export QUANTRULE_TOKEN="$(cat secrets/bearer_token)"
 ```
 
-The supported client runs on the gateway host. No second-machine client, public
-CA, or public deployment is supported. The shell uses the same token when the
-gateway enforces one:
+In accounts mode the browser and CLI may run on another machine over HTTPS; open
+and token mode stay on the gateway host or lab/reference. A public CA and a
+public deployment are not supported. In token mode the shell uses the same
+token when the gateway enforces one:
 
 ```bash
 export QUANTRULE_TOKEN='<token printed by make up>'

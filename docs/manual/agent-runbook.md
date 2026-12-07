@@ -63,8 +63,8 @@ $env:QUANTRULE_TOKEN = "..."
 .\target\release\quantrule.exe health --json
 ```
 
-Install it on the gateway host when the agent runs there. It is a client, not a
-service, and a second-machine client is not supported.
+In accounts mode the agent may run on another machine over HTTPS; in open or
+token mode install it on the gateway host. It is a client, not a service.
 
 ## 5. Server
 
@@ -78,7 +78,7 @@ service, and a second-machine client is not supported.
 make up
 ```
 
-A remote gateway needs no local Docker.
+A remote accounts gateway needs no local Docker.
 
 ## 6. Evidence to report
 

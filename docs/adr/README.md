@@ -28,9 +28,10 @@ record keeps its path and gains a superseded status.
 | Image distribution, signing, and supply-chain evidence | Accepted 2026-11-24 | `docs/adr/2026-11-24/1120-image-distribution.md` |
 | Reference topologies, four rack domains, and the managed-stateful boundary | Accepted 2026-11-24 | `docs/adr/2026-11-24/1121-reference-topologies.md` |
 | pgBackRest, the derived Patroni image, and the Compose archive | Accepted 2026-11-24 | `docs/adr/2026-11-24/1111-backup-restore.md` |
-| Programme closure: research-only v1.6.3 boundary | Accepted 2026-11-29 | `docs/adr/2026-11-29/1230-programme-boundary.md` |
+| Programme closure: research-only v1.6.3 boundary | Accepted 2026-11-29; amended 2026-12-07 by ADR-2026-12-07-01 | `docs/adr/2026-11-29/1230-programme-boundary.md` |
 | One contract, two generated hosts | Accepted 2026-12-01 | `docs/adr/2026-12-01/1358-one-contract-two-hosts.md` |
 | Five test tiers; ADR-13 superseded | Accepted 2026-12-03 | `docs/adr/2026-12-03/five-test-tiers.md` |
 | Email accounts and user-owned profiles | Accepted 2026-12-04; supersedes ADR-03, amends ADR-11 | `docs/adr/2026-12-04/01-email-accounts-user-owned-profiles.md` |
 | Result emails via a gateway consumer | Accepted 2026-12-04 | `docs/adr/2026-12-04/02-notification-delivery.md` |
 | Browser rebuild boundary and capability split | Accepted 2026-12-06 | `docs/adr/2026-12-06/browser-rebuild-boundary.md` |
+| Remote accounts over HTTPS; amends the ADR-PC-001 second-machine client non-goal | Accepted 2026-12-07 | `docs/adr/2026-12-07/remote-accounts-client-boundary.md` |

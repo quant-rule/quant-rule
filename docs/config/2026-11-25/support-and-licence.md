@@ -13,8 +13,8 @@
 | Server OS | Ubuntu 24.04 LTS, Debian 13 | Linux `x86_64` only |
 | Docker Engine | 27.5 or later | Swarm mode for v3; Compose v2 for the local tier |
 | Docker Compose | v2.30 or later | `make up`, `make remote`, the four migration jobs |
-| Browser client | Windows and Linux | Current Chromium and Firefox; no desktop package |
-| Command shell | Windows and Linux | Built from source; one HTTP client |
+| Browser client | Windows and Linux | Current Chromium and Firefox; no desktop package; accounts mode supports another machine over HTTPS |
+| Command shell | Windows and Linux | Built from source; one HTTP client; accounts mode supports another machine over HTTPS |
 | macOS | Unsupported | Not a supported server or client in v1.9.3 |
 | ARM64 server | Unsupported | The image and the pinned infrastructure are `linux/amd64` |
 | Cloud runtime | Unsupported | The operator runs the host; no managed control plane |
@@ -51,7 +51,7 @@ evidence.
 ## 3. Unsupported
 
 - macOS server, Windows server, and ARM64 server.
-- Permanent non-goals: signed image; second-machine client; `Real HA`; 72-hour soak; production v3 deployment; v3 rolling-update continuity; service-to-service HTTP mTLS. See [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md).
+- Permanent non-goals: signed image; second-machine client in open/token mode; a public CA or public deployment; `Real HA`; 72-hour soak; production v3 deployment; v3 rolling-update continuity; service-to-service HTTP mTLS. Accounts mode supports remote clients over HTTPS under [ADR-2026-12-07-01](../../adr/2026-12-07/remote-accounts-client-boundary.md); see [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md).
 - A single Swarm manager, one stateful node, or one MinIO drive.
 - All MinIO drives on one physical disk.
 - Public `8080/tcp`, `5432/tcp`, `9000/tcp`, `5671/tcp`, or `15672/tcp`.
@@ -62,7 +62,7 @@ evidence.
 
 ## 4. Support window
 
-- v1.9.3 is supported on the matrix above, for one operator and one deployment.
+- v1.9.3 is supported on the matrix above, for multiple individual users and one deployment.
 - Support is best-effort; there is no SLA or 24×7 commitment.
 - An upgrade follows the release note and `tools/swarm.sh upgrade` /
   `rollback` or the Compose restore path. A downgrade is an image rollback, not

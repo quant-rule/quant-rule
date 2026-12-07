@@ -25,23 +25,24 @@ authoritative.
 | 5 | Portfolio | [05-portfolio.md](05-portfolio.md) | How to run execution and portfolio accounting, and read fills, costs, and drawdown | Current |
 | 6 | Backtest | [06-backtest.md](06-backtest.md) | How to submit a coupled v4 or v5 run, read lineage, fetch artifacts, and verify the digest | Current |
 | 7 | Improvement | [07-improvement.md](07-improvement.md) | How to pre-register, run, compare, and decide an improvement run | Current |
-| 8 | Operations | [08-operations.md](08-operations.md) | Health, profiles, verification, retention, and remote access | Current |
+| 8 | Operations | [08-operations.md](08-operations.md) | Health, profiles, verification, retention, and network access | Current |
 | 9 | Command reference | [09-command-reference.md](09-command-reference.md) | Every command, its arguments, output, errors, and browser control | Current |
 | 10 | GUI reference | [10-gui-reference.md](10-gui-reference.md) | Every screen, tab, control, test id, and evidence badge | Current |
 | 11 | Glossary | [11-glossary.md](11-glossary.md) | One term per concept | Current |
 | 12 | Troubleshooting | [12-troubleshooting.md](12-troubleshooting.md) | Stable error codes, causes, and the next action | Current |
-| 13 | Client access | [13-client-access.md](13-client-access.md) | Browser and CLI on Windows/Linux; macOS unsupported; local server paths | Current |
-| 17 | Accounts | [17-accounts.md](17-accounts.md) | Email sign-in, sessions, agents, result email preferences | Current |
+| 13 | Client access | [13-client-access.md](13-client-access.md) | Browser and CLI on Windows/Linux; macOS unsupported; same-host open/token and remote accounts over HTTPS | Current |
 | 14 | Multi-host | [14-multi-host.md](14-multi-host.md) | How to place the six services on several hosts | Current |
 | 15 | HA deployment | [15-ha-deployment.md](15-ha-deployment.md) | How to render, bootstrap, and check the v3 Swarm HA profile | Current |
 | 16 | Observability | [16-observability.md](16-observability.md) | How to run Prometheus, Alertmanager, Loki, promtail, blackbox, node_exporter, and Grafana | Current |
+| 17 | Accounts | [17-accounts.md](17-accounts.md) | Email sign-in, sessions, agents, result email preferences | Current |
 
 ## 3. How the chapters are written
 
 Chapters 1–8 are runnable procedures with six sections. Chapters 14–16 are
 operational procedures with the same shape; chapter 13 is a client-access
 procedure with Goal, supported clients, browser and CLI steps, proof, and
-failure. Chapters 9–12 are reference tables.
+failure; chapter 17 is the account procedure. Chapters 9–12 are reference
+tables.
 
 - **Goal:** the trader's question in one sentence.
 - **Before you start:** the profile, data, config, or artifact you need.
@@ -70,11 +71,11 @@ artifact and recomputes the rest.
 
 ## 5. Journey tutorials
 
-These tutorials show the same product from five entry points:
+These tutorials show the same product from six entry points:
 
 | Tutorial | Teaches |
 |---|---|
-| [The shell as a gateway client](../tutorials/2026-11-14/shell-http.md) | Every command family in one place |
+| [The shell as a gateway client](../tutorials/2026-11-14/shell-http.md) | The core command families in one place |
 | [Stage to backtest](../tutorials/2026-11-17/stage-to-backtest.md) | Model stage → strategy stage → portfolio stage → promoted run |
 | [Run a backtest](../tutorials/2026-11-12/01-run-a-backtest.md) | The browser journey from upload to digest |
 | [End-to-end verification](../tutorials/2026-11-17/end-to-end-verification.md) | `make up`, `make verify`, and the two-run digest |

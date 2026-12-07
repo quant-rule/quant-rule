@@ -8,8 +8,8 @@
 - Claim type: Behaviour Claim
 
 One image, one published port, one bridge network. The image is `linux/amd64`;
-Windows and macOS run it through Docker Desktop's Linux backend (WSL2 on
-Windows). All state lives in named volumes; no host path is used except the
+Windows runs it through Docker Desktop's Linux backend (WSL2). macOS is
+unsupported. All state lives in named volumes; no host path is used except the
 read-only `config/` mount that the target assigns to the `data` service.
 
 ## 1. What the image contains
@@ -45,19 +45,19 @@ docker compose down
 ```
 
 `make up` is #644. `docker compose config` validates the default stack; `make
-compose-check` adds a disposable PKI. There is no partial-stack profile: every
-one of the ten services starts by default. PostgreSQL, RabbitMQ and MinIO use
-TLS and the one-shot `pki-init` stages their certificates for the non-root
-service UIDs.
+compose-check` adds a disposable PKI. There is no partial-stack profile: all
+seven services and the three infrastructure containers start by default.
+PostgreSQL, RabbitMQ and MinIO use TLS and the one-shot `pki-init` stages their
+certificates for the non-root service UIDs.
 
 | Container | Binary | Surface |
 |---|---|---|
 | `gateway` | `qr-gateway` | `/health`, `/version`, profiles, runs, hypotheses, the model route, the proxied data routes, and the static client |
 | `data` | `qr-data` | `/health`, `/version`, `/catalog/*`, `/datasets/*`, `/inspect/*`, and the internal config/dataset references |
 | `model` | `qr-model` | `/health`, `/version`, `/model/compute`, and the internal model bundle |
-| `backtest` | `qr-backtest` | queue consumer; no HTTP |
+| `backtest` | `qr-backtest` | queue consumer and stage executor; internal `/metrics`, `/health`, `/ready` on `:9090` |
 | `evidence` | `qr-evidence` | `/health`, `/version`, `/runs`, `/hypotheses`, and the internal worker lifecycle |
-| `simulation` | `qr-simulation` | `/health`, `/version`, and the eleven research-plane endpoints |
+| `simulation` | `qr-simulation` | `/health`, `/version`, and the research-plane routes |
 | `strategy` | `qr-strategy` | `/health`, `/version`, and the internal signal route; no database or queue |
 | `postgres` | `postgres:17` | database cluster (four logical databases) |
 | `db-bootstrap` | `postgres:17` | one-shot databases and roles |
@@ -65,11 +65,10 @@ service UIDs.
 | `minio` | `bitnamilegacy/minio` | object store |
 | `rabbitmq` | `rabbitmq:4-management` | broker |
 
-Only `gateway` publishes a port. The six HTTP services carry a healthcheck that
-reads their own `/health`; the three infrastructure containers carry their own
-probes. `backtest` serves no HTTP and publishes no liveness probe, so it has no
-healthcheck. Docker reports its process state; `/health` reports the
-dependencies. A worker probe is part of the split.
+Only `gateway` publishes a port. All seven services carry a healthcheck;
+`backtest` probes its internal listener on `:9090`, and the three infrastructure
+containers carry their own probes. The worker listener is never published;
+`/health` reports its dependencies.
 
 ## 3. Current state
 
@@ -80,9 +79,9 @@ internal model bundle, reads the catalog through `qr-data`, and owns no database
 schema. `evidence` is complete for P5: it owns the `runs` and `research` schemas,
 serves the run and hypothesis surface, and consumes `run.computed` to finalize.
 `simulation` is complete for P7: it owns the `simulation` schema, serves the
-eleven research-plane endpoints, and reads a recorded bundle from the object
-store. `strategy` is complete for RA-008: it computes a signal-mode artifact,
-writes it to the object store, and registers the catalog row through `qr-data`.
+research-plane routes, and reads a recorded bundle from the object store.
+`strategy` is complete for RA-008: it computes a signal-mode artifact, writes it
+to the object store, and registers the catalog row through `qr-data`.
 The gateway proxies the four public surfaces and keeps no domain handler:
 
 | Service | Route owner | Phase |
@@ -96,9 +95,9 @@ Only `data` mounts `config/` read-only. `model` and `evidence` read the dataset
 object through data and the object store, and `simulation` reads its recorded
 bundle from the object store, so none needs a config mount. `backtest` loads the
 dataset and config from data, the model bundle from model, and records the run
-through evidence; it serves no HTTP. `strategy` reads packs through data,
-resolves a model bundle through model, and writes signal bytes and metadata; it
-has no config mount.
+through evidence; its HTTP listener is internal and never published. `strategy`
+reads packs through data, resolves a model bundle through model, and writes
+signal bytes and metadata; it has no config mount.
 
 Each database owner migrates its own ledger in its own database. The one-shot
 `db-bootstrap` service creates the four databases and the eight owner/app roles;
@@ -122,7 +121,7 @@ not an implementation detail this stack may settle.
 
 The Dockerfile final stage runs `/usr/local/bin/check-no-python` against the
 assembled filesystem, and the release workflow runs the same script against the
-built image. `tools/check_python.py` gates the source tree.
+built image. `qr-governance guard python` gates the source tree.
 
 ```bash
 docker run --rm quantrule-server:test --version

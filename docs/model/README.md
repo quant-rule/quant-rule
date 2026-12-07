@@ -33,10 +33,10 @@ and event counts; the verification matrices are generated from it.
 | Qualification lab tutorial | Historical; v0.3.0 qualification | `docs/tutorials/2026-11-06/qualification-lab.md` |
 | Analytics lab tutorial | Historical; v0.3.0 analytics | `docs/tutorials/2026-11-06/analytics-lab.md` |
 | Pipeline lab tutorial | Historical; the v0.3.0 stage surface | `docs/tutorials/2026-11-06/pipeline-lab.md` |
-| Shell HTTP tutorial | Current; the 46-command gateway client, profiles, runs, model, strategy, portfolio, research, and simulation verbs | `docs/tutorials/2026-11-14/shell-http.md` |
+| Shell HTTP tutorial | Current; the 98-command gateway client over profiles, runs, model, strategy, portfolio, research, simulation, and account verbs | `docs/tutorials/2026-11-14/shell-http.md` |
 | Run a backtest tutorial | Current; the distributed stack through the browser and `make` | `docs/tutorials/2026-11-12/01-run-a-backtest.md` |
 | Verify determinism tutorial | Current; the canonical digest and a repeat run | `docs/tutorials/2026-11-12/02-verify-determinism.md` |
-| Remote compute tutorial | Current; a second host and the gateway URL | `docs/tutorials/2026-11-12/03-remote-compute.md` |
+| Token-mode and network-exposure tutorial | Current for token mode; remote multi-user access uses accounts mode over HTTPS (ADR-2026-12-07-01) | `docs/tutorials/2026-11-12/03-remote-compute.md` |
 | Reviewer verification tutorial | Current; reproduce the data plane and compare the digest | `docs/tutorials/2026-11-15/reviewer-verification.md` |
 | End-to-end verification tutorial | Current; `make up`, `make verify`, the expected digest, and the composed tier | `docs/tutorials/2026-11-17/end-to-end-verification.md` |
 | Stage to backtest tutorial | Current; model, strategy, and portfolio stages to a promoted coupled run | `docs/tutorials/2026-11-17/stage-to-backtest.md` |

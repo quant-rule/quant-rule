@@ -5,7 +5,7 @@
 QuantRule is a quantitative trading system that is multi-timeframe, rule-based, and OHLCV-candles-only. It focuses on performance and modularity, and it supports backtesting.
 
 QuantRule ships as a distributed research platform for multiple individual users,
-reached by two clients: a browser client and a command shell. They share one HTTP contract and one use-case layer, and are required to have feature parity; the shell is primarily for agents and the browser client is the human workstation. The services run on the operator's machine or on an internal host. There is no library offered to a third party to embed, email accounts, no teams or multi-tenancy, no cloud provider, and no cloud
+reached by two clients: a browser client and a command shell. They share one HTTP contract and one use-case layer, and are required to have feature parity; the shell is primarily for agents and the browser client is the human workstation. The services run on the operator's machine or on an internal host. There is no library offered to a third party to embed, no teams or multi-tenancy, no cloud provider, and no cloud
 runtime. A capability is not complete until both clients can reach it; parity is enforced by a test.
 
 The system is deterministic. Given the same input data and the same configuration, it must produce the same output every time. Any behavior that depends on wall-clock time, unseeded randomness, or iteration order of unordered collections is a defect, not a limitation. See section 12.

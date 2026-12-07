@@ -1,7 +1,7 @@
 # Stage, Research, and Operations Surface
 
 - Date: 2026-11-17 (UTC)
-- Status: Current; released as v1.3.0; current in v1.9.3. A stage lease/outbox was added in HA-013 phase 2. The stage contract and schema are merged (#850), the worker and gateway landed in #851, the model stage and Workbench Data/Model tabs landed in #852, the strategy stage and Workbench Strategy tab landed in #853, the portfolio stage and Workbench Portfolio tab landed in #854, backtest promotion landed in #855, the research ledger and manifest v3 landed in #856, the research commands and Research screen landed in #857, the operations surface and end-to-end verification landed in #858, and the user manual landed in #859
+- Status: Current; released as v1.3.0; current in v1.9.3. A stage lease/outbox was added in HA-013 phase 2. The stage contract and schema are merged (#850), the worker and gateway landed in #851, the model stage and Workbench Data/Model tabs landed in #852, the strategy stage and Workbench Strategy tab landed in #853, the portfolio stage and Workbench Portfolio tab landed in #854, backtest promotion landed in #855, the research ledger and manifest v3 landed in #856, the research commands and Research screen landed in #857, the operations surface and end-to-end verification landed in #858, and the user manual landed in #859 (accounts chapter #1438)
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 - Decision: [ADR-2026-11-16-01](../adr/2026-11-16/01-stage-execution-and-evidence-boundary.md)
@@ -109,7 +109,7 @@ returns `stage.invalid` before it is queued.
 |---|---|
 | Browser | **Workbench** with Data, Model, Strategy, Portfolio tabs; **Backtests** inbox and detail; **Research** records and decisions; **Operations** health, profiles, verification, retention |
 | CLI | The headless command client; no engine and no local data |
-| Shell | The command table above, one gateway call per command, `--profile`, `--token`, and `--json` |
+| Shell | The command table above, usually one gateway call per command (fetch/explain/events read more than one), `--profile`, `--token`, and `--json` |
 
 Every target screen and command must land in both clients in the same change. A
 capability that only one client can reach is a parity gap.

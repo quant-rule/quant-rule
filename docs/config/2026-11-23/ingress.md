@@ -242,11 +242,14 @@ Residual risk: rotating the gateway token across two gateway replicas is not
 atomic. A request can land on a replica that still holds the old token or one
 that already holds the new token during the overlap; the client retries a GET
 and re-enters the token. No ingress authentication layer is added to hide this;
-the gateway token remains the single human auth.
+the gateway owns authentication: token mode is the legacy shared bearer, and
+accounts mode uses a verified user session.
 
 ## 12. Non-goals
 
 No ACME automation, DNS provider integration, IPv6, port 80 redirect, WAF, rate
 limiting, ingress authentication, public dashboard, public metrics, or a second
-public port. Reference topologies are lab/reference designs; the remote client and Real HA are permanent non-goals.
+public port. Reference topologies are lab/reference designs; the remote token
+client and Real HA are permanent non-goals. Remote accounts over HTTPS are the
+supported multi-user path.
 

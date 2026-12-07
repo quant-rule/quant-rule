@@ -26,9 +26,9 @@ client that submitted it has closed.
 
 Backtests are cheap; trustworthy backtests are not. QuantRule exists so that the
 same candles and the same configuration produce the same evidence, every time,
-and so that a negative result is a legitimate outcome. The product is for one
-operator on an internal network. It is not a public service and it is not a
-prediction engine.
+and so that a negative result is a legitimate outcome. The product is for
+individual users on an internal network. It is not a public service and it is
+not a prediction engine.
 
 ## Operator
 
@@ -60,8 +60,8 @@ and a recorded decision to accept the hypothesis, revise it, or stop at "no edge
 6. Expose the same capabilities through a browser client and a command shell.
 7. Start with one command on a machine with Docker; expose one port. Offer a
    headless CLI that needs no Docker and reads no local data.
-8. Require an email account in the remote profile, and keep candle data on
-   the operator's network.
+8. Require an email account for a multi-user deployment, including clients on
+   another machine over HTTPS, and keep candle data on the operator's network.
 
 ## Constraints and non-goals
 

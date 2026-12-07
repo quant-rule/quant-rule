@@ -25,7 +25,7 @@ Evidence labels are exact:
 - **Validated locally** — `qr-deploy validate`, `render --target all`, and `check --out` pass in the fast tier.
 - **Simulated HA** — the opt-in lab tier ran; only `deploy.lab.json` can reach it.
 - **Unverified** — no run exists here.
-- **Permanent non-goal** — `Real HA`, separate physical hosts, AZ/power failure, and a second-machine client are not offered.
+- **Permanent non-goal** — `Real HA`, separate physical hosts, AZ/power failure, and a second-machine client in open/token mode are not offered; accounts mode supports remote clients over HTTPS.
 
 The reference descriptors do not add an `availability_zone` field and do not
 create a v4 schema. The existing `failure_domain` label carries the rack or zone.
@@ -253,7 +253,10 @@ blockers are exact and deliberate:
 Release mode is a denylist, not a signature or proof that a new digest exists.
 A production descriptor still runs `tools/release.sh pin` and the CVE gate.
 
-## 8. Lab and remote client path
+## 8. Lab and token-mode client path
+
+This is the token-mode lab path. Remote multi-user access uses accounts mode
+over HTTPS under [ADR-2026-12-07-01](../../adr/2026-12-07/remote-accounts-client-boundary.md).
 
 The shell uses the environment path, not a `--remote`, `--cacert`, or `--url`
 flag; `--remote` is a `qr-deploy check` option:

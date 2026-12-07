@@ -75,12 +75,12 @@ gateway token, and let a client depend on another service's schema.
 |---|---|---|
 | Single host, Compose | Supported; default | Seven services and three infrastructure containers on one host |
 | v3 Swarm, three-VM lab | Lab/reference only | Seven services for `Simulated HA` evidence; not a production deployment |
-| Split host or second-machine client | Not supported | The client stays on the gateway host |
+| Remote accounts over HTTPS | Supported in accounts mode | Multi-user; the gateway is the only public surface; a public CA and public deployment are not claimed ([ADR-2026-12-07-01](../adr/2026-12-07/remote-accounts-client-boundary.md)) |
+| Split host or second-machine client in open/token mode | Not supported | The client stays on the gateway host or lab/reference; remote accounts use the operator's certificate |
 | Multi-host production, Real HA, Kubernetes, HTTP mTLS | Not supported; permanent non-goals | No production claim; see [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md) |
 
-Distribution is about separate processes, failure units and scaling units, not
-one port per service. The one-port rule is a deployability and security
-characteristic; the multi-host profile keeps it with overlay-only binds.
+Distribution is about separate processes, failure units and scaling units, not one port per service. The one-port rule is a deployability and security characteristic;
+the multi-host profile keeps it with overlay-only binds.
 ## 3. Scaling profile
 
 | Service | Scale | Reason |

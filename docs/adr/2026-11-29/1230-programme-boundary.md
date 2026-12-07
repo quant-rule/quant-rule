@@ -1,7 +1,7 @@
 # ADR-PC-001: Close the Programme at the Research-Only v1.6.3 Boundary
 
 - Date: 2026-11-29 (UTC)
-- Status: Accepted (2026-11-29 UTC)
+- Status: Accepted (2026-11-29 UTC); amended 2026-12-07 by [`ADR-2026-12-07-01`](../2026-12-07/remote-accounts-client-boundary.md) — the second-machine client non-goal applies to open and token mode only; accounts mode supports remote clients over HTTPS.
 - Decision owner: Human
 - Approval: human approval of PC-001, 2026-11-29 (UTC)
 - Related: [PC-001](../../execution-plans/2026-11-29/pc-001-programme-closure.md),

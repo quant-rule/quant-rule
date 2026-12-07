@@ -10,12 +10,14 @@
 | Mode | Gate | Use |
 |---|---|---|
 | `open` | None; the bind must be loopback | Local single-user `make up` |
-| `token` | Shared `QR_BEARER_TOKEN_FILE` | Legacy remote deployment |
-| `accounts` | Email session | Remote or multi-user deployment |
+| `token` | Shared `QR_BEARER_TOKEN_FILE` | Legacy shared-bearer mode; same-host or lab/reference |
+| `accounts` | Email session | Multi-user deployment; clients on the gateway host or another machine over HTTPS |
 
 `QR_AUTH_MODE` selects the mode. Without it, a configured bearer file implies
 `token`; otherwise the mode is `open`. Accounts cannot be combined with a
-bearer token file. Off loopback, accounts requires an `https` `QR_PUBLIC_URL`.
+bearer token file. Off loopback, accounts requires an `https` `QR_PUBLIC_URL`;
+this is the supported remote accounts path. A public CA and a public deployment
+are not claimed. The supported deployment remains single-host.
 
 ## 2. Variables
 

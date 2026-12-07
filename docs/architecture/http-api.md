@@ -12,7 +12,7 @@ The gateway is the only surface a client sees. The same routes also answer at
 | Rule | Value |
 |---|---|
 | Base | `/api/v1`; paths below are relative to it |
-| Profile | `X-QuantRule-Profile` header on every API request; required except `/health`, `/ready`, `/version`, and `/profiles` |
+| Profile | `X-QuantRule-Profile` header on every record request; required except `/health`, `/ready`, `/version`, `/profiles`, and the public auth routes in §9 |
 | Content type | `application/json` except upload and artifact download |
 | Version | `quantrule.api/v1` in `/version` and every error envelope |
 | Identifier | Content hash or opaque catalog id; never a path |

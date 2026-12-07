@@ -1,7 +1,11 @@
 # Improvement runs
 
-This directory is the local store for improvement runs. Git tracks this README
-only; manifests, configs, artifacts, and reviews stay on the machine.
+- Status: Historical local snapshot (v1/v2); current v3 runs live in the evidence service.
+- Current record: [`docs/improvement/README.md`](../../docs/improvement/README.md) and [`docs/workflows/run-contract.md`](../../docs/workflows/run-contract.md)
+
+This directory is the historical local store for v1/v2 improvement runs. Git
+tracks this README only; manifests, configs, artifacts, and reviews stay on the
+machine.
 
 ```text
 data/improvement/
@@ -31,12 +35,16 @@ A run id is `MODEL-YYYY-MM-DD-NN`, `STRATEGY-YYYY-MM-DD-NN`, or
 two-digit sequence within that date and tier. The partition names come from
 `data/partitions.json`.
 
-A manifest follows `quantrule.improvement-run/v1` and is validated by
-`qr-governance improvement validate`. The changed tier must match the run tier and
-must not appear in the frozen list. A development partition must record
-`holdout_access: none`; `portfolio_holdout` must record `final`.
+A v1 manifest follows `quantrule.improvement-run/v1`; the later v2 contract is
+also historical. `qr-governance improvement validate` reads these records for
+historical reproduction. The changed tier must match the run tier and must not
+appear in the frozen list. A development partition must record
+`holdout_access: none`; `portfolio_holdout` must record `final`. A new run must
+use the v3 `research create` path in the evidence service, not this folder.
 
-## Lifecycle
+## Lifecycle (historical v1/v2)
+
+These steps reproduce a pre-v3 record.
 
 1. `qr-governance improvement validate` accepts the manifest.
 2. `qr-governance improvement run-current` refuses a non-empty run folder, copies provenance, runs the shell,

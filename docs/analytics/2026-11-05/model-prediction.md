@@ -1,11 +1,14 @@
 # Model Prediction Evaluation
 
 - Date: 2026-11-05 (UTC)
-- Status: **Implemented** (P2); no edge claim
+- Status: **Historical**; implemented in P2 as a Python evaluator and retired
+  with the zero-Python migration; no edge claim. The current research domain is
+  `quantrule-research` and the current contract is
+  [`docs/workflows/run-contract.md`](../../workflows/run-contract.md).
 - Research contract: [`docs/analytics/2026-10-24/research-output.md`](../../registry/history.md)
 - Plan: [`docs/execution-plans/2026-11-05/410-m2-model-programme.md`](../../execution-plans/2026-11-05/410-m2-model-programme.md)
-- Implementation: `tools/improvement/model_prediction.py`,
-  `tools/research/adapters.py`
+- Historical implementation: `tools/improvement/model_prediction.py` and
+  `tools/research/adapters.py` (retired; Git history).
 - Claim type: evaluation contract; the evaluator joins a forward outcome after
   the model run and does not feed a rule
 

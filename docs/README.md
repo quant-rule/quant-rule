@@ -12,6 +12,8 @@ Work-item documents use `docs/<kind>/<YYYY-MM-DD>/<file>.md`: the kind comes fir
 | Architecture | The living system documentation: overview, product kata, architecture characteristics, style/quantum, and cross-cutting views. | `docs/architecture/<file>.md` |
 | Course deliverables | Submission sources and generated PDFs for the Software Architecture and Development Methodologies courses. | `docs/course/{architecture,methodology}/{src,deliverables}` |
 | Model | The analytical model's contract and evidence. The implementation follows it. | `docs/model/<YYYY-MM-DD>/<file>.md` |
+| Registry | The indicator, event, parameter, code, validation, and verification registry; `indicators.json` is the source of truth. | `docs/registry/README.md` |
+| Analytics (historical) | Retired research output contracts; `quantrule-research` is the current research domain. | `docs/analytics/<YYYY-MM-DD>/<file>.md` |
 | Configuration | The engine JSON configuration: files, fields, validation, and cross-config rules. | `docs/config/<YYYY-MM-DD>/<file>.md` |
 | Reports | Historical report bundles and verification records. | `docs/reports/<YYYY-MM-DD>/<file>.md` |
 | Releases | The release notes, the release index, and the tag rule. | `docs/releases/<YYYY-MM-DD>/<tag>.md`; `docs/releases/README.md` |
@@ -20,6 +22,7 @@ Work-item documents use `docs/<kind>/<YYYY-MM-DD>/<file>.md`: the kind comes fir
 | Refactors | Read-only structural findings, evidence, and refactor options. | `docs/refactors/<YYYY-MM-DD>/<scope>-refactor.md` |
 | Governance | The improvement charter, green criteria, autonomy, and stop conditions. | `docs/governance/<YYYY-MM-DD>/<file>.md` |
 | Workflows | The living workflow contracts, indexed by `docs/workflows/README.md`. | `docs/workflows/<file>.md` |
+| Research prompts | The cell and coordinator prompt templates for the Research Swarm. | `docs/prompts/<file>.md` |
 | Manual | The living user manual: one chapter per journey, command and GUI reference, glossary, troubleshooting. | `docs/manual/<file>.md` |
 | Workflow templates | The skeleton for a new workflow and the data, release, deprecation, and requirements records. | `docs/workflows/templates/<file>.md` |
 | Improvement registry | The committed run index, baselines, invalidation tombstones, and run record template; seeded into the evidence research ledger. | `docs/improvement/<file>.md` |
@@ -34,7 +37,9 @@ The tutorial kind is defined in `AGENTS.md`; current tutorials are under
 | Status area | Owner |
 |---|---|
 | Product, pipeline, and service status | [`docs/architecture/README.md`](architecture/README.md) |
+| Client boundary | [`docs/adr/2026-12-07/remote-accounts-client-boundary.md`](adr/2026-12-07/remote-accounts-client-boundary.md) |
 | Model contracts and evidence | [`docs/model/README.md`](model/README.md) |
+| Registry and verification evidence | [`docs/registry/README.md`](registry/README.md) |
 | Run contracts | [`docs/config/README.md`](config/README.md) |
 | Programme evidence and programme status | [`docs/improvement/programmes.md`](improvement/programmes.md) |
 | Roles | [`docs/roles/README.md`](roles/README.md) |
@@ -53,9 +58,9 @@ The index is the single source of workflow status; this page does not repeat it.
 ## Local workspace
 
 `data/` is a local workspace. Only its README files and `partitions.json` are
-committed; candles, reports, and run artifacts stay local. The shell stores only
-its default profile under `QUANTRULE_HOME`; research memory lives in the
-evidence service.
+committed; candles, reports, and run artifacts stay local. The shell stores its
+default profile and, in accounts mode, its session and pending-login files under
+`QUANTRULE_HOME`; research memory lives in the evidence service.
 
 ## Reading a work item
 

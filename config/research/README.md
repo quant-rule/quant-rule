@@ -1,13 +1,13 @@
 # Research Programs
 
-- Status: M2.x–M4.x historical evidence; MR5.x current research platform
+- Status: M2.x–MR7.x historical evidence; the reference dry run is the current platform test; no active campaign
   Historical programs carry `"retired": true`; `research batch` and `research cell` refuse them, while `research program --check`, `research report`, and `research registry` still work. Their Python command arrays are audit evidence, not current runners.
 
 The M2.x configs predate the flat-model cutover. Their `runs/**/run.json` files
 reference retired sibling files, so they are kept for reproducibility of the
 M2.x evidence, not as current run configs. The M3.x configs are retained for the
 underpowered preflight. The M4.x programme (`PROGRAM-2026-11-07-01`) is the last
-shared-model programme. The MR5.x platform (`reference-mr5` and the planned
+shared-model programme. The MR5.x platform (`reference-mr5` and
 `PROGRAM-2026-11-08-01`) uses per-cell model configs, conditions, and the current
 sibling schemas. The current example runs are under `config/examples/`.
 

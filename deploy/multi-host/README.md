@@ -1,5 +1,7 @@
 # QuantRule multi-host deployment
 
+- Status: Lab/reference only; not a supported production deployment. The supported deployment is single-host; accounts mode supports clients on another machine over HTTPS, and the second-machine client in open/token mode is a permanent non-goal ([ADR-PC-001](../../docs/adr/2026-11-29/1230-programme-boundary.md), amended by [ADR-2026-12-07-01](../../docs/adr/2026-12-07/remote-accounts-client-boundary.md)).
+
 This directory is the per-role half of the `quantrule.deploy/v2` profile. It
 splits the six-service server stack across several Linux hosts that share a
 private overlay network. The single-host stack in [`compose.yaml`](../../compose.yaml)
@@ -49,8 +51,8 @@ their own TLS on top of it.
 - Assign every host a stable overlay address and record it in the descriptor.
 - Keep the overlay up before Docker starts; a host that loses its address fails
   its healthchecks until the overlay returns.
-- Bind every service, including the gateway, to the overlay address. If remote
-  clients need public HTTPS, terminate TLS in a reverse proxy on the gateway
+- Bind every service, including the gateway, to the overlay address. If the lab
+  ingress needs public HTTPS, terminate TLS in a reverse proxy on the gateway
   host and forward to the gateway's overlay address; do not bind `0.0.0.0`.
 
 ## 4. Descriptor, secrets, and rendered environment
