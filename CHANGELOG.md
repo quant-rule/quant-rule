@@ -32,6 +32,7 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The dev and test Cargo profiles keep line tables for development binaries and drop debug info for test binaries, so a full gate no longer accumulates a tens-of-gigabyte `target/gate` cache. Runtime behavior is unchanged.
 - The living docs record multi-user accounts as current: accounts mode supports browser and CLI clients on another machine over HTTPS; open and token mode remain same-host or lab/reference. ADR-2026-12-07-01 amends ADR-PC-001. No code or model behavior changed.
 - The simulation window default moves from 400 to 500 bars, and the series view can display fewer marking candles with read-only context on each side; the indicators remain the published continuous values and never restart at a window edge.
 - The backtest list shows published metrics per run, sends the limit it shows, reports bulk progress and per-item failure, and labels candidate and baseline with a winner per metric.

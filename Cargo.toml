@@ -31,3 +31,13 @@ license = "MIT"
 [workspace.lints.rust]
 unsafe_code = "forbid"
 missing_docs = "warn"
+
+# The gate builds hundreds of test binaries. Full debug info made target/gate
+# grow past 40G. Development binaries keep line tables for readable backtraces;
+# test binaries drop debug info because the gate links one copy per test file.
+# Neither setting changes runtime behavior.
+[profile.dev]
+debug = 1
+
+[profile.test]
+debug = 0
