@@ -7,7 +7,7 @@
   The gateway accepts an absent `QR_STRATEGY_URL`, so v2 still starts. Pack
   lifecycle, signal reads, and run lineage work on v2; `signal create` answers
   `503 service.unavailable` until the strategy service is deployed.
-  Permanent non-goals: multi-host production; Real HA; second-machine client; HTTP mTLS. See [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md).
+  Permanent non-goals: multi-host production; Real HA; a public CA or public deployment; second-machine client in open or token mode; HTTP mTLS. Accounts mode supports remote clients over HTTPS ([ADR-2026-12-07-01](../adr/2026-12-07/remote-accounts-client-boundary.md)); see [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md).
 
 ## Goal
 

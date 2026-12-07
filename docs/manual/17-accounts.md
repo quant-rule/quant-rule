@@ -76,7 +76,7 @@ simulation emails are not part of v1.
 
 There is no admin console. The operator owns the database and can disable a
 user or rotate a token there. Account deletion and email change are follow-up
-work. A production deployment supplies an SMTP relay, a public HTTPS origin,
+work. A production deployment supplies an SMTP relay, an HTTPS origin,
 and the `QR_CODE_PEPPER_FILE` secret; rotating that pepper invalidates
 outstanding codes, not links. A global one-minute request cap protects the mail
 transport; a burst can delay every address briefly. See

@@ -30,7 +30,7 @@ before the stack, and check the one HTTPS ingress without overclaiming.
 | PKI | `endpoints.*.tls_ca` plus `postgres/server.*`, `etcd/{server,peer,client}.*`, `rabbitmq/server.*`, and `minio/{public.crt,private.key,CAs/ca.crt}` under the CA's parent; SANs `postgres`+every `patroni-<host>`, every `etcd-<host>`, `rabbitmq`+every `rabbitmq-<host>`, `minio`+every `minio-<host>`; keys mode 600 |
 | Ingress | One DNS `A` record TTL 60 -> `ingress.vip`; keepalived on the edge pair; cert mode; the private CA in the client trust store |
 | Stateful | MinIO, etcd, Patroni, HAProxy, and RabbitMQ units start before the full bootstrap; the overlay must exist first |
-| Client | The same host as the gateway; a second-machine client, a public CA, and a public deployment are not supported |
+| Client | Accounts mode: another machine over HTTPS; open/token mode: the gateway host or lab; a public CA and a public deployment are not claimed |
 
 The lab profile runs three VMs on one physical host: the only co-location
 exception, with `Simulated HA` evidence. The template uses `10.10.0.11..13`, VIP
@@ -185,7 +185,7 @@ labels, encryption, replicas, task images, ports, and task state; `--runtime`
 proves all seven service digests. After the stack is up, `tools/verify.sh`
 submits a v4 and a v5 config; each replica pair must produce one canonical
 digest, and the v5 pair proves pack resolution through the deployed services.
-Read the recorded set with `run lineage <run_id>`. The fast tier is static/golden/fake-probe; the lab proves simulated failure only; the chaos cases are `Simulated HA` at most. The v1.6.1 single-host 48-hour soak passed with 96 cycles and no failures; Real HA, the v3 rolling update, and the second-machine client are permanent non-goals under [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md).
+Read the recorded set with `run lineage <run_id>`. The fast tier is static/golden/fake-probe; the lab proves simulated failure only; the chaos cases are `Simulated HA` at most. The v1.6.1 single-host 48-hour soak passed with 96 cycles and no failures; Real HA, the v3 rolling update, and the second-machine client in open/token mode are permanent non-goals under [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md).
 
 ## Failure
 

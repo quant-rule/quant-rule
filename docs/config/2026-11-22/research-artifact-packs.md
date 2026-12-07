@@ -323,7 +323,7 @@ pass collects an unreferenced signal artifact at least 30 days old, writes a
 `catalog.retention_events` tombstone, then deletes an unshared object.
 
 ## 9. Compatibility and clients
-- The 49 commands that existed before RA-009 keep their contract; the surface is now 61.
+- The 49 commands that existed before RA-009 keep their contract; RA-009 brought the surface to 61. Later additive slices, including the accounts and simulation commands, keep the same contract and bring the current surface to 98.
 - Implemented additive commands: `pack create/list/show/validate/freeze/retire/fetch`,
   `signal create/list/show/fetch`, and `run lineage`; `run status` is unchanged
   and the browser run detail adds a lineage block.

@@ -1,7 +1,7 @@
 # Tutorial — End-to-End Verification on a Clean Stack
 
 - Date: 2026-11-17 (UTC)
-- Status: Current for the operations surface (#858)
+- Status: Current in v1.9.3
 - Audience: operator, reviewer, Release / Operations Verifier
 - Related: [End-to-End Verification workflow](../../workflows/end-to-end-verification.md),
   [HTTP API](../../architecture/http-api.md), [Deployment](../../architecture/deployment.md),
@@ -42,11 +42,11 @@ make up
 Expected output on a clean host:
 
 ```text
-QuantRule v1.3.0 ready → http://localhost:8080
+QuantRule v1.9.3 ready → http://localhost:8080
 ```
 
-`make up` builds the image, starts the nine containers, waits for health, and
-checks `/health` and `/version`. A printed URL is the start gate; a container
+`make up` builds the image, starts the ten long-running containers, waits for
+health, and checks `/health` and `/version`. A printed URL is the start gate; a container
 that is up but unhealthy is not a pass.
 
 ## 3. Submit two equivalent runs
@@ -100,7 +100,7 @@ tools/test_tiers.sh composed
 Expected output for the recorded image:
 
 ```text
-composed: gateway healthy, product 1.3.0, run parity verified
+composed: gateway healthy, product 1.9.3, run parity verified
 ```
 
 The tier starts nothing. It checks the running gateway, then submits the same

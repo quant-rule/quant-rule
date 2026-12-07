@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.9.3; 98 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, and research-artifact slices were added through #858 and RA-009.
+- Status: Current in v1.9.3; 98 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, and simulation slices were added later.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -27,7 +27,7 @@ The surface follows six rules:
 2. **Reference-first.** A command names an identifier — `data_version`,
    `config_id`, `run_id`, `sim_id` — never a filesystem path. The server owns its
    filesystem.
-3. **One call.** A command makes one gateway operation and prints its result.
+3. **One call, with named exceptions.** A command makes one gateway operation and prints its result.
    `run fetch`, `stage fetch`, `stage explain`, and `stage events` read more than
    one operation because the contract exposes their parts separately.
 4. **No stubs.** A command appears in `help`, the README, and a tutorial only

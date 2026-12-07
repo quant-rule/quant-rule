@@ -1,21 +1,23 @@
-# Tutorial — Remote Compute
+# Tutorial — Token Mode and Network Exposure
 
 - Date: 2026-11-12
-- Status: Current; released as v0.9.0 (prepared as v1.0.0); unchanged in v1.0.0
+- Status: Current for token mode. Remote multi-user access uses accounts mode over HTTPS ([ADR-2026-12-07-01](../../adr/2026-12-07/remote-accounts-client-boundary.md)); token mode stays on the gateway host or lab/reference.
 - Audience: operator
-- Related: [`deployment.md`](../../architecture/deployment.md), [`security.md`](../../architecture/security.md)
+- Related: [`deployment.md`](../../architecture/deployment.md), [`security.md`](../../architecture/security.md), [client access](../../manual/13-client-access.md)
 
-Client on the laptop, workers on a server, laptop switched off mid-run.
+Token mode is the legacy shared-secret gate. It stays on the gateway host or in
+the lab/reference profiles. For multiple users and clients on another machine,
+use accounts mode over HTTPS.
 
-## 1. On the server
+## 1. On the gateway host
 
 ```bash
 make remote
 ```
 
 Expect the stack to start with only `:8080` published and a bearer token
-required. The script checks the token matrix, then prints the token once. Copy
-it to the laptop; it is written to no file.
+required. The script checks the token matrix and writes `secrets/bearer_token` at
+mode 600; it prints the token once.
 
 Never expose `:8080` to the public internet. Keep the host on a private network
 (WireGuard or Tailscale), or terminate TLS at a reverse proxy in front of the
@@ -24,7 +26,7 @@ network without TLS is readable on the path.
 
 ## 2. Connect the browser
 
-Open the server URL and choose **Connection**. Enter the printed token in the
+Open the gateway URL and choose **Connection**. Enter the printed token in the
 **Gateway bearer token** field and press **Use token**. The badge must read
 `connected` and show the server version.
 
@@ -34,19 +36,16 @@ or any page text. **Forget token** removes it.
 
 On a gateway started by `make up` without a token, leave the field empty.
 
-No install, no account, no copy of the data.
-
-The packaged desktop app is not a remote client: it starts its own six local
-sidecars. On the laptop, use the browser or the shell. The desktop app belongs
-on the machine that runs the stack, as chapter 13 describes.
+In token mode the client is on the gateway host or the lab/reference profile.
+For a browser or CLI on another machine, use accounts mode over HTTPS; see
+[client access](../../manual/13-client-access.md).
 
 ## 3. Connect the shell
 
-The shell default is `http://127.0.0.1:8080/api/v1`, so the laptop must name the
-server:
+On the gateway host the shell default is `http://127.0.0.1:8080/api/v1`:
 
 ```bash
-export QUANTRULE_API_URL='http://<server>:8080/api/v1'
+export QUANTRULE_API_URL='http://127.0.0.1:8080/api/v1'
 export QUANTRULE_TOKEN='<token printed by make remote>'
 quantrule dataset list
 quantrule health
@@ -60,7 +59,9 @@ quantrule dataset list --token "$QUANTRULE_TOKEN"
 ```
 
 The shell sends the header on every gateway request, never stores the token
-beside the profile, and never prints it. `quantrule help` lists the flag.
+beside the profile, and never prints it. `quantrule help` lists the flag and the
+`QUANTRULE_TOKEN_FILE` alternative. `QUANTRULE_API_URL` names another host only
+in the lab/reference profile for token mode; remote accounts use accounts mode.
 
 ## 4. Upload once
 
@@ -73,11 +74,10 @@ Submit a run. When it shows `queued`, close the browser.
 
 The message is durable, the inputs are immutable, and the worker owns the run.
 
-## 6. From any machine
+## 6. Return on the gateway host
 
-Reopen the URL from any machine with access; on a new machine, enter the token
-in Connection. The runs list is server state, not browser state. Download the
-bundle or read the digest.
+Reopen the URL on the gateway host. The runs list is server state, not browser
+state. Download the bundle or read the digest.
 
 ## 7. Adding capacity
 
@@ -97,11 +97,12 @@ make verify
 | Rule | Reason |
 |---|---|
 | One dataset crosses the network once | Runs reference a hash |
-| The client never sends a path | The server owns its filesystem |
+| The client never sends a server path | The server owns its filesystem |
 | No result is cached in the browser | Stale evidence is worse than none |
-| The token is a network gate, not an account | This tutorial predates accounts; token mode is single-principal. Accounts mode uses the user boundary |
+| The token is a network gate, not an account | Token mode is single-principal; accounts mode uses the user boundary |
 | The token stays out of the URL and the build | A shared secret is not page state |
 | Use TLS or a private network with a token | Plain HTTP exposes the header |
+| Token mode stays on the gateway host or lab/reference | Remote multi-user access uses accounts mode over HTTPS (ADR-2026-12-07-01) |
 
 ## What can go wrong
 

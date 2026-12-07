@@ -15,20 +15,20 @@ The host and its container network are trusted. The public internet is not.
 | Host | yes | operator's machine |
 | LAN / internet | **no** | only the gateway port, and only behind a gate |
 
-The default local stack is single-user and unauthenticated. A remote deployment
-uses email accounts (a verified principal, HttpOnly cookie, CLI/agent bearer
-token); the legacy shared token remains an optional `token`-mode gate with no
-user isolation.
+The default local stack is single-user and unauthenticated. A multi-user
+deployment uses email accounts (a verified principal, HttpOnly cookie,
+CLI/agent bearer token) and may serve clients on another machine over HTTPS.
+The legacy shared token remains an optional `token`-mode gate with no user isolation.
 
-## 2. Remote exposure is a network problem
+## 2. Exposing the gateway is a network decision
 
 A published gateway port without a gate is a misconfiguration. Exactly one of:
 
 | Gate | Application change | Use |
 |---|---|---|
 | Private network (WireGuard, Tailscale) | none | **Recommended** for a single-user stack. The port never faces the internet. |
-| Bearer token + TLS | token check in the gateway; both clients send it | Public HTTPS with one shared secret (`token` mode) |
-| Email accounts + TLS | verified user, HttpOnly session cookie, CLI/agent bearer token | **Preferred** for a remote multi-user deployment; see [accounts config](../config/2026-12-04/accounts.md) |
+| Bearer token + TLS | token check in the gateway; both clients send it | Lab/reference HTTPS with one shared secret (`token` mode) |
+| Email accounts + TLS | verified user, HttpOnly session cookie, CLI/agent bearer token | **Preferred** for a multi-user deployment, including clients on another machine over HTTPS; see [accounts config](../config/2026-12-04/accounts.md) |
 
 `make token` prints a new 256-bit token. `make remote` reads
 `QR_BEARER_TOKEN` or generates one, writes `secrets/bearer_token` at mode 600,

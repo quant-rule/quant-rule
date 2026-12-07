@@ -1,7 +1,7 @@
 # SR10 Strategy Configs
 
 - Date: 2026-11-10 (UTC)
-- Status: Approved; development only
+- Status: Historical; the SR10 run stopped early and M1.3 invalidated it. The development-only configs are kept for reproduction.
 - Charter: [`SR10-CHARTER.md`](../../docs/governance/2026-11-10/SR10-CHARTER.md)
 
 | File | Cell | Side | Exit |

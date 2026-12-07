@@ -1,7 +1,7 @@
 # Tutorial — Verify Determinism
 
 - Date: 2026-11-12
-- Status: Current; released as v0.9.0 (prepared as v1.0.0); unchanged in v1.0.0
+- Status: Current in v1.9.3
 - Audience: reviewer
 - Related: [`ADR-2026-11-12-07`](../../adr/2026-11-12/07-canonical-digest-and-claim-boundary.md)
 
@@ -23,7 +23,7 @@ make verify
 Expect one line:
 
 ```text
-canonical sha256: <64 hex characters>
+canonical digest sha256: <64 hex characters>
 ```
 
 ## 3. Compare

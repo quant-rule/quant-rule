@@ -20,16 +20,21 @@ document links here instead of restating it.
 | 6 | Returns and opens the URL | `succeeded`, stages, provenance, digest, artifacts | evidence with an audit trail |
 | 7 | Copies the digest, or runs `make verify` | one hash | reproducible, comparable, defensible |
 
-## 2. Client on a laptop, compute on a server
+## 2. Remote accounts over HTTPS
 
-| # | The operator does | Value |
+The supported deployment is single-host. In accounts mode the browser and CLI
+may run on another machine over HTTPS; open and token mode stay same-host or
+lab/reference ([ADR-2026-12-07-01](../adr/2026-12-07/remote-accounts-client-boundary.md)).
+
+| # | The user does | Value |
 |---|---|---|
-| 1 | Starts the same stack on the server with `make remote` | one deployment, two machines |
-| 2 | Points the browser at `http://server:8080` | no install on the laptop |
-| 3 | Uploads the dataset once | the bytes cross the network once, not per run |
-| 4 | Submits, closes the laptop | the server continues |
-| 5 | Returns from any machine | the run list is server state |
-| 6 | Downloads the bundle or compares the digest | portable evidence |
+| 1 | Opens the HTTPS gateway URL from another machine | no install |
+| 2 | Signs in with email | a verified user, not a shared token |
+| 3 | Uses only their own profiles | the gateway proves ownership |
+| 4 | Uploads the dataset once | the bytes cross the network once, not per run |
+| 5 | Submits and closes the laptop | the run is server state |
+| 6 | Returns from a supported machine over HTTPS | the run list is server state |
+| 7 | Downloads the bundle or compares the digest | portable evidence |
 
 ## 3. Reviewer reproduction
 
@@ -47,12 +52,15 @@ credential, or access to the operator's machine.
 | # | Does | Value |
 |---|---|---|
 | 1 | Opens the gateway URL | no install, no desktop package |
-| 2 | Enters the token once | the same server, the same data |
+| 2 | Signs in with email, or enters the token in token mode | the same server, the same data |
 | 3 | Uses the same screens and profiles | nothing to relearn |
 | 4 | Or builds the CLI from source | deterministic agent access |
 
 The browser is the only GUI. The CLI is the headless agent client. Neither holds
-an engine or local data. Windows and Linux are supported; macOS is unsupported.
+an engine or local data. In accounts mode the client may run on the gateway host
+or another machine over HTTPS; in open or token mode it stays on the gateway
+host or the lab/reference profile. Windows and Linux are supported; macOS is
+unsupported.
 
 ## 4b. A multi-user deployment
 
@@ -92,13 +100,13 @@ can never read it.
 | **Reproducible** | The same inputs and image digest produce the same data artifacts |
 | **Auditable** | Every result names its data version, config hash, model version, and image digest |
 | **Detachable** | A run outlives the client that submitted it |
-| **Portable** | Any machine with the URL uses it; the compute can move |
+| **Portable** | A reviewer on a second deployment reproduces the digest; accounts mode supports clients on another machine over HTTPS |
 | **Sovereign** | No vendor, no cloud; each user's data stays on the operator's network |
 | **Honest** | A negative result is valid and the workflow can stop |
 
 ## 7. What the operator never does
 
-- Type a filesystem path.
-- Create an account.
+- Send the server a filesystem path.
+- Share one profile across users.
 - Compare a bundle by hand.
 - Wait with a terminal open.

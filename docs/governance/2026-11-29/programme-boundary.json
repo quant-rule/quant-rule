@@ -9,10 +9,13 @@
     "image": "unsigned",
     "ha": "Simulated HA",
     "soak_hours": 48,
-    "client": "single-host",
+    "client": "single-host-deployment; remote-accounts-over-https",
     "v3": "lab-reference",
     "rolling_upgrade": "not-offered",
     "mtls": "not-offered"
+  },
+  "clarifications": {
+    "second-machine client": "Open and token mode only; accounts mode supports remote clients over HTTPS under ADR-2026-12-07-01."
   },
   "permanent_non_goals": [
     "signed image",

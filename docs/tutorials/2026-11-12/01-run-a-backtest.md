@@ -1,12 +1,12 @@
 # Tutorial — Run a Backtest on the Distributed Stack
 
 - Date: 2026-11-12
-- Status: Current; released as v0.9.0 (prepared as v1.0.0); unchanged in v1.0.0
+- Status: Current in v1.9.3
 - Audience: operator, reviewer
 - Related: [`deployment.md`](../../architecture/deployment.md), [`user-journey.md`](../../architecture/user-journey.md)
 
 This is the end-to-end procedure. It uses the browser client and `make`; the
-shell verbs that mirror it are listed at the end and arrive with `DIST-070`.
+shell verbs that mirror it are listed at the end.
 
 ## 1. Start
 
@@ -53,10 +53,11 @@ Open it:
 
 ## 6. Fetch the bundle
 
-Press **Download**, or:
+Use the run detail's verified artifact download, or fetch every artifact into a
+local directory:
 
 ```bash
-curl -OJ http://localhost:8080/api/v1/runs/<run_id>/artifacts/bundle.tar
+quantrule run fetch <run_id> ./bundle
 ```
 
 ## 7. Shell equivalent

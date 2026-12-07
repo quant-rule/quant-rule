@@ -1,6 +1,10 @@
 # Databases
 
-SQLite stores written by the `store` commands.
+- Status: Historical; no current command opens these SQLite stores.
+
+SQLite stores written by the retired `store` commands (Git history). The server
+now owns four PostgreSQL databases; see
+[`docs/architecture/services.md`](../../docs/architecture/services.md).
 
 - Default: `data/db/quantrule.db`; override with `--db <path>`.
 - Created by `store init`, which applies the schema migrations in order.

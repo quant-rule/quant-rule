@@ -7,8 +7,9 @@
 
 ## 1. Goal
 
-Reach one QuantRule server from a supported client on the same host without
-installing a desktop application. A second-machine client is not supported.
+Reach one QuantRule server from a supported client without installing a desktop
+application. In accounts mode the client may run on another machine over HTTPS;
+in open or token mode it runs on the gateway host or the lab/reference profile.
 
 ## 2. Supported clients
 
@@ -39,8 +40,9 @@ No AppImage, NSIS, EXE, MSI, deb, rpm, or dmg exists. There is no desktop window
 
 ## 4. CLI
 
-The CLI is a headless client. The supported client runs on the same host as the
-gateway; a second-machine client is not supported.
+The CLI is a headless client. In accounts mode it may run on another machine
+over HTTPS; in open or token mode it runs on the gateway host or the
+lab/reference profile.
 
 ```bash
 cargo build --release -p quantrule-shell
@@ -64,10 +66,11 @@ $env:QUANTRULE_TOKEN = "..."
 .\target\release\quantrule.exe health --json
 ```
 
-A remote HTTPS URL is a lab/reference path only, for the v3 ingress lab; the
-supported client is single-host, and a second-machine client is not offered
-([ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md)).
-Run the CLI on the gateway host for the supported path.
+A remote HTTPS URL is supported in accounts mode; in token mode it is a
+lab/reference path for the v3 ingress lab. A public CA and a public deployment
+are not claimed. Run the CLI on the gateway host for open or token mode, or on a
+supported machine over HTTPS in accounts mode
+([ADR-2026-12-07-01](../adr/2026-12-07/remote-accounts-client-boundary.md)).
 
 The CLI has no installer. In accounts mode it stores a mode-600 session on Unix
 (Windows uses the user-profile ACL) and the
@@ -75,7 +78,7 @@ default profile under `QUANTRULE_HOME`; in token mode the API URL and token come
 from the environment or flags. It never opens a local database and never runs a
 pipeline stage.
 
-## 5. Server on a local machine
+## 5. Server runtime
 
 | Host | Server runtime |
 |---|---|
@@ -87,23 +90,24 @@ pipeline stage.
 make up
 ```
 
-There is no second-machine client; the supported client and gateway run on the
-same host.
+The supported deployment is single-host; accounts mode supports clients on
+another machine over HTTPS.
 
 ## 6. What this proves
 
 - The browser client reaches the gateway on Windows and Linux.
-- The CLI reaches the same gateway with the same token and profile.
+- The CLI reaches the same gateway with the same session or token and profile.
 - No desktop package is required.
 - The server remains the Linux image with seven services in the single-host
   stack; the v2 multi-host shape and the v3 Swarm profile are lab/reference only.
-- Permanent non-goals: multi-host production; Real HA; second-machine client.
+- Permanent non-goals: multi-host production; Real HA; a public CA or public deployment; second-machine client in open or token mode; accounts mode supports remote clients over HTTPS.
 
 ## 7. Failure
 
 | Symptom | Action |
 |---|---|
-| Browser shows `unreachable` | Check the gateway URL, token, and TLS |
+| Browser shows `unreachable` | Check the gateway URL, session or token, and TLS |
 | CLI says `QUANTRULE_API_URL` is invalid | Use an absolute HTTP(S) URL ending at `/api/v1` |
 | CLI has no default profile | Pass `--profile` or run `profile use` |
+| TLS certificate not trusted | Install the operator CA or use the configured HTTPS origin |
 | macOS client expected | Unsupported in v1.9.3 |
