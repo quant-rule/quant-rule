@@ -1,8 +1,8 @@
 # Full-Project Audit Remediation
 
-- Status: In Progress
+- Status: In Review
 - Date: 2026-12-07 (UTC)
-- Issue: none yet; the Planner creates one issue or sub-issue per phase after approval
+- Issue: [#1570](https://github.com/quant-rule/quant-rule/issues/1570)
 - Claim type: Behaviour Claim
 - Owner: Orchestrator (coordination); Implementation and Quant roles per phase
 - Workflow: [Execution Plan](../../workflows/execution-plan.md), [Audit Workflow](../../workflows/audit-workflow.md)
@@ -138,6 +138,12 @@ Dependencies: R1 and R2 migrations are independent and may run in parallel; R3
 is independent of R1/R2 but needs the Quant Validator; R4 depends on R3 only for
 the model-value fixtures it reads; R5 and R6 are independent. Merge order: R5,
 R1, R2, R3, R4, R6, so the security and evidence boundaries land first.
+
+Delivery note: the six phases are carried by one remediation PR
+([#1571](https://github.com/quant-rule/quant-rule/pull/1571)) because the audit
+record, approved plan, AI log, changelog, and generated contract are shared
+across the phases and a per-phase split would duplicate those records. The
+phase boundaries remain the review map in the traceability table.
 
 ## Verification
 
