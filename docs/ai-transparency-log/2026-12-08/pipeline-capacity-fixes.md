@@ -83,6 +83,8 @@ Post-fix targeted checks (before the final full gate):
 | real `stage fetch` of the 12-artifact 7-day model stage | 68 MB written, including the 32 MB `simulation-1m.json` |
 | `stage run model` 521,623 bars on the rebuilt stack | stage `sha256:b084f2bf…` succeeded in 515 s; 12 artifacts, largest 1.6 GB; containers 0 restarts, `OOMKilled=false` |
 | `tools/test_tiers.sh composed` on the rebuilt stack | queue isolation, 17 Postgres targets, quorum/DLQ, and v4/v5 parity passed; v4 `7b52e4c9…`, v5 `f018e7df…` |
+| `gh pr view 1574` | merged as `5289f5fe` after all required checks passed |
+| `qr-governance worktree check` | clean; task worktree and local/remote branch removed |
 
 The composed v4 digest differs from the v1.9.3 release value because main's
 AUD-23 fix replaced `f64::signum()` with the three-valued `sign()`. That fix is
@@ -90,8 +92,8 @@ in `4844fe2c` on `main`; this branch's only model-crate change is the
 cancellation refactor, and its non-cancelled output is asserted equal to
 `ModelRun::compute`. The two replica runs still agree byte for byte.
 
-The full gate, composed tier, and full-year measurement are recorded in the
-execution plan verification table and the pull request when they complete.
+The full gate, composed tier, full-year measurement, merge, and cleanup are
+recorded in the execution plan verification table and PR #1574.
 
 ## Learning and corrections
 
