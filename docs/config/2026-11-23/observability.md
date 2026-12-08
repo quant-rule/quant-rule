@@ -141,7 +141,7 @@ default admin login path, no public dashboard.
 ## 6. Operator tool
 
 `tools/observability.sh` has `copy`, `start`, `wait`, `status`, `verify`,
-`manager-quorum`, and `--plan`. `--plan` reads no Docker, SSH, jq, or secret
+`manager-quorum`, and `--preview`. `--preview` reads no Docker, SSH, jq, or secret
 file. `copy` sends the observability manifest, the per-host Compose file, and
 only the entries whose `hosts` selector names that host, over SSH standard
 input; it creates the data directories and never prints a secret. `start` runs

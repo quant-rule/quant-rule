@@ -47,6 +47,8 @@ is the point.
 | User | A verified email identity; the security boundary in accounts mode. |
 | Token | The bearer secret a gated gateway requires; it is a network gate, not an account. |
 | Retention | The configured days before diagnostic stage artifacts expire; evidence is permanent. |
+| Preview | A tooling mode that prints or validates the intended sequence and executes nothing; it is never evidence. |
+| Preview-only | A run that invokes only preview commands and therefore claims no execution or verification. |
 
 ## Terms that are not synonyms
 
@@ -65,6 +67,8 @@ is the point.
 | Baseline / invalidation | A baseline is accepted for use; an invalidation is a tombstone that removes a baseline or scope. |
 | Profile / token | A profile organises records; a token gates network access. |
 | Retention / deletion | Retention expires diagnostic stage artifacts; it never deletes a run or research record. |
+| Preview / Execution Plan | A preview is a non-executing CLI mode (`--preview`); an Execution Plan is an approved development document under `docs/execution-plans/`. |
+| Preview / verification | A preview shows intended actions; verification is evidence from an executed, checked run. |
 
 ## How to read a record
 

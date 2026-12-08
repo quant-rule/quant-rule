@@ -6,7 +6,7 @@
 # reproduce the failure matrix without libvirt, VM images, or host sudo.
 #
 # Usage:
-#   deploy/v3/lab/dind.sh --plan
+#   deploy/v3/lab/dind.sh --preview
 #   deploy/v3/lab/dind.sh --up
 #   deploy/v3/lab/dind.sh --status
 #   deploy/v3/lab/dind.sh --measure
@@ -313,9 +313,9 @@ init_swarm() {
   done
 }
 
-plan() {
-  cat <<PLAN
-dind: plan (no Docker, SSH, or secret file is read)
+preview() {
+  cat <<PREVIEW
+dind: preview (no Docker, SSH, or secret file is read)
 dind: topology: three DinD nodes on one host, one Swarm manager per node
 dind: network: $network $subnet; registry $registry_ip:$registry_port
 dind: nodes: ${node_hosts[0]} ${node_ips[0]}, ${node_hosts[1]} ${node_ips[1]}, ${node_hosts[2]} ${node_ips[2]}
@@ -323,7 +323,7 @@ dind: node image: $node_image (deploy/v3/images/lab-node)
 dind: ssh key: $key (generated on first --up; public key mounted read-only)
 dind: lifecycle: --up, --status, --measure, --images, --pki, --descriptor, --reset, --down [--purge]
 dind: boundary: Simulated HA at most; Real HA and real power loss are Unverified
-PLAN
+PREVIEW
 }
 
 up() {
@@ -434,7 +434,7 @@ measure() {
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --plan | --dry-run) plan; exit 0 ;;
+    --preview) preview; exit 0 ;;
     --up) up; exit 0 ;;
     --down) down; exit 0 ;;
     --status) status; exit 0 ;;
@@ -448,8 +448,8 @@ while [ "$#" -gt 0 ]; do
       sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
-    *) die "unknown argument: $1" ;;
+    *) die "unknown argument: $1; use --preview" ;;
   esac
 done
 
-die "one of --plan, --up, --status, --measure, or --down is required"
+die "one of --preview, --up, --status, --measure, or --down is required"

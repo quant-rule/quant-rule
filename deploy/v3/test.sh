@@ -10,12 +10,12 @@
 # Prometheus/Alertmanager/Loki/Grafana, proves GatewaySyntheticDown with a
 # promtool rule unit, and asserts SwarmManagerQuorumAtRisk and
 # GatewayReplicaDown fire and resolve during the existing manager and ingress
-# phases. It never removes a stack, volume, secret, config, or node. `--plan`
+# phases. It never removes a stack, volume, secret, config, or node. `--preview`
 # prints the sequence without contacting Docker. `tools/test_tiers.sh ha`
 # defaults to `deploy/v3/deploy.lab.json`; an explicit descriptor still wins.
 #
 # Usage:
-#   deploy/v3/test.sh --plan
+#   deploy/v3/test.sh --preview
 #   deploy/v3/test.sh --confirm
 #   deploy/v3/test.sh --confirm --skip-deploy
 #   deploy/v3/test.sh --confirm --skip-database
@@ -62,7 +62,7 @@ api_url=${QR_SWARM_API_URL:-}
 cacert=${QR_SWARM_CACERT:-}
 export QR_DEPLOY_DOCKER=${QR_DEPLOY_DOCKER:-$docker_bin}
 
-plan=0
+preview=0
 confirm=0
 skip_deploy=0
 skip_database=0
@@ -113,8 +113,8 @@ unverified() {
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --plan | --dry-run)
-      plan=1
+    --preview)
+      preview=1
       shift
       ;;
     --confirm)
@@ -183,13 +183,13 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-if [ "$plan" -eq 0 ] && [ "$chaos" -eq 1 ] && [ "$confirm" -eq 0 ]; then
+if [ "$preview" -eq 0 ] && [ "$chaos" -eq 1 ] && [ "$confirm" -eq 0 ]; then
   usage_error "--chaos requires --confirm"
 fi
 
-if [ "$plan" -eq 1 ]; then
-  cat <<PLAN
-ha: plan (no Docker is contacted)
+if [ "$preview" -eq 1 ]; then
+  cat <<PREVIEW
+ha: preview (no Docker is contacted)
 ha: descriptor: $descriptor
 ha: 1. preflight: docker info, active Swarm manager, 3 odd managers, descriptor hosts resolve, VIP and CA present
 ha: 2. deploy: tools/swarm.sh bootstrap (render, labels, jobs, stack)
@@ -216,7 +216,7 @@ ha: 20. queue baseline: app /health /ready, optional digest, live definitions ve
 ha: 21. queue loss: docker stop the quorum leader; poll two running nodes, a new leader, all queues quorum, no alarms; consume the acknowledged publish and recheck the app
 ha: 22. queue restore: docker start; three running nodes, quorum, second confirmed publish; digest equal when measured; full check; value-free evidence
 ha: 23. --skip-queue leaves the queue row Unverified, never a pass; the end-to-end digest is Measured only when tools/verify.sh succeeds, otherwise Unverified or Blocked
-ha: 23a. queue rebuild plan: tools/queue-rebuild.sh --plan; the empty-broker drill is an operator-run lab procedure and Unverified
+ha: 23a. queue rebuild preview: tools/queue-rebuild.sh --preview; the empty-broker drill is an operator-run lab procedure and Unverified
 ha: 23b. --skip-queue-rebuild leaves the empty-broker rebuild row unrecorded; no queue is purged or deleted
 ha: 24. object preflight: lab-single-host, three MinIO nodes, six drives, EC:3, one-node-loss write quorum, mc admin info all nodes/drives with zero healing, bucket/versioning, app /health /ready
 ha: 25. object baseline: write the lab probe through https://minio:9000 with qr_app, record its SHA-256, read it back; optional tools/verify.sh digest
@@ -228,12 +228,12 @@ ha: 30. observability: promtool rule-unit proof of GatewaySyntheticDown in the p
 ha: 31. observability: manager 3 -> 2; SwarmManagerQuorumAtRisk fires in Prometheus and Alertmanager; restore; resolved
 ha: 32. observability: ingress drain keeps the VIP ready probe 1; a pause on the non-VIP gateway makes GatewayReplicaDown fire; unpause; resolved
 ha: 33. --skip-observability leaves the observability row Unverified; Simulated HA only when both alerts fired and resolved; Real HA is a permanent non-goal
-ha: 34. disaster recovery: deploy/v3/dr.sh --plan is Docker-free; --dr runs the in-place lab restore after the failure phase, and --skip-dr leaves the DR row Unverified
+ha: 34. disaster recovery: deploy/v3/dr.sh --preview is Docker-free; --dr runs the in-place lab restore after the failure phase, and --skip-dr leaves the DR row Unverified
 ha: 34a. DR restores every lab PGDATA with pgbackrest --delta, objects before rows, the queue user, then the same run/config digest; a mismatch fails; never Real HA
-$(chaos_plan)
+$(chaos_preview)
 ha: evidence: Simulated HA for lab-single-host; all-service image digest and end-to-end canonical digest are printed separately; Real HA is a permanent non-goal
-ha: this plan is not evidence
-PLAN
+ha: this preview is not evidence
+PREVIEW
   exit 0
 fi
 
@@ -1036,7 +1036,7 @@ fi
 if [ "$skip_queue_rebuild" -eq 1 ]; then
   say "queue rebuild: skipped (--skip-queue-rebuild); empty-broker drill Unverified"
 else
-  say "queue rebuild: plan only; see tools/queue-rebuild.sh --plan; the empty-broker drill is operator-run and Unverified"
+  say "queue rebuild: preview only; see tools/queue-rebuild.sh --preview; the empty-broker drill is operator-run and Unverified"
 fi
 
 if [ "$skip_object" -eq 1 ]; then
@@ -1081,7 +1081,7 @@ elif [ "$dr" -eq 1 ]; then
     unverified "the in-place DR drill failed; DR row Unverified"
   fi
 else
-  say "dr: plan only; pass --dr --confirm to run the in-place drill; DR row Unverified"
+  say "dr: preview only; pass --dr --confirm to run the in-place drill; DR row Unverified"
 fi
 say "summary: $evidence; worker/manager/ingress; database $database_status; queue $queue_status; object_store $object_status; observability $observability_status; chaos $chaos_status (HA-18..HA-21; HA-22/HA-23 Unverified); dr $dr_status"
 say "all-service image digest: $digest_status"

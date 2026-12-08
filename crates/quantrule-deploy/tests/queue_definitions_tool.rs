@@ -82,7 +82,7 @@ fn the_tool_is_valid_shell() {
 }
 
 #[test]
-fn the_plan_is_docker_ssh_and_jq_free() {
+fn the_preview_is_docker_ssh_and_jq_free() {
     let directory = temp_dir();
     let marker = directory.join("called");
     for name in ["jq", "docker", "ssh"] {
@@ -101,7 +101,7 @@ fn the_plan_is_docker_ssh_and_jq_free() {
         directory.display(),
         std::env::var("PATH").unwrap_or_default()
     );
-    let output = run(&["--plan"], &[("PATH", &path)]);
+    let output = run(&["--preview"], &[("PATH", &path)]);
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = stdout(&output);
     for expected in [
@@ -119,7 +119,7 @@ fn the_plan_is_docker_ssh_and_jq_free() {
     ] {
         assert!(printed.contains(expected), "{expected}: {printed}");
     }
-    assert!(!marker.exists(), "the plan called an external tool");
+    assert!(!marker.exists(), "the preview called an external tool");
     let _ = std::fs::remove_dir_all(directory);
 }
 

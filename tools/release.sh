@@ -6,12 +6,12 @@
 # docs/config/2026-11-24/registry.md.
 #
 # The operator/CI seam for the supply chain. It never signs in CI, holds no
-# private key, pushes no image, and starts no registry. `--plan` reads no Docker,
+# private key, pushes no image, and starts no registry. `--preview` reads no Docker,
 # network, registry, key, or secret; the other commands read only their named
 # inputs and write inside their output directory.
 #
 # Usage:
-#   tools/release.sh --plan
+#   tools/release.sh --preview
 #   tools/release.sh sbom <reference@sha256:...> <out.spdx.json>
 #   tools/release.sh scan <sbom.spdx.json> <out-dir>
 #   tools/release.sh sign <reference@sha256:...> <out-dir> [sbom.spdx.json]
@@ -122,9 +122,9 @@ utc_today() {
 check_date() {
   printf '%s' "$1" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' || return 1
 }
-plan() {
-  cat <<PLAN
-release: plan (no Docker, network, registry, signing key, or secret is read)
+preview() {
+  cat <<PREVIEW
+release: preview (no Docker, network, registry, signing key, or secret is read)
 release: 1 gate: tools/gate.sh and the annotated tag/release-note checks pass
 release: 2 build: one linux/amd64 image from Dockerfile.release; keep release-binaries-<sha>
 release: 3 local checks: no Python/Bun, version contract, composed tier on the local image
@@ -142,7 +142,7 @@ release: tools: cargo-audit=$CARGO_AUDIT_VERSION (crates.io)
 release: evidence: sbom-<tag>.spdx.json, cve-report-<tag>.json; unsigned boundary (ADR-PC-001)
 release: blocker: app, minio, minio_client, and the derived Patroni pgBackRest image remain fixture digests; --release names each field (PLAT-008, HA-013)
 release: boundary: a live push, SBOM, scan, and the three-VM lab are Unverified here; the image is unsigned (ADR-PC-001); Real HA is a permanent non-goal
-PLAN
+PREVIEW
 }
 fetch_verified() {
   local url=$1 checksum=$2 destination=$3 label=$4
@@ -552,7 +552,7 @@ pin() {
 }
 case "$command" in
   '' | -h | --help | help) usage ;;
-  --plan | plan) [ "$#" -eq 0 ] || usage_error "--plan takes no arguments"; plan ;;
+  --preview | preview) [ "$#" -eq 0 ] || usage_error "--preview takes no arguments"; preview ;;
   install-tools) install_tools "$@" ;;
   sbom) sbom "$@" ;;
   scan) scan "$@" ;;

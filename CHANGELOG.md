@@ -13,10 +13,20 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v1.9.5`. See
+> and records the version it was prepared as. The current tag is `v1.9.6`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [1.9.6] - 2026-12-09
+
+### Added
+
+- The full-run workflow (`docs/workflows/full-run.md`) defines the ordered phases, evidence locations, expected values, verification checklist, and stop conditions for verifying every current surface on one release.
+
+### Changed
+
+- The HA, deploy, release, stateful, observability, queue, archive, soak, backup, accounts, and Patroni image tools use `--preview` instead of the ambiguous `--plan`; `make release-preview` and `make observability-preview` replace the old target names. Development Execution Plan documents and the product `history --dry-run` contract are unchanged.
 
 ## [1.9.5] - 2026-12-08
 

@@ -20,7 +20,7 @@ COMPOSE_ENV = QR_SECRETS_DIR="$(abspath $(SECRETS_DIR))" QR_PKI_DIR="$(abspath $
 ACCOUNTS_PORT ?= 8081
 ACCOUNTS_COMPOSE = QR_ACCOUNTS_PORT="$(ACCOUNTS_PORT)" QR_SECRETS_DIR="$(abspath $(SECRETS_DIR))" QR_PKI_DIR="$(abspath $(PKI_DIR))" $(COMPOSE) -p quantrule-accounts --env-file "$(abspath $(SECRETS_DIR))/compose.env" -f compose.yaml -f compose.accounts.yaml
 
-.PHONY: help secrets pki up down reset logs ps scale gate verify test test-fast test-composed test-parity test-ha remote token compose-check backup restore dev-web accounts accounts-seed accounts-smoke accounts-down accounts-reset test-auth accounts-e2e swarm-validate swarm-render swarm-bootstrap swarm-status swarm-upgrade swarm-rollback swarm-verify stateful observability observability-plan release-plan release-pin release-verify
+.PHONY: help secrets pki up down reset logs ps scale gate verify test test-fast test-composed test-parity test-ha remote token compose-check backup restore dev-web accounts accounts-seed accounts-smoke accounts-down accounts-reset test-auth accounts-e2e swarm-validate swarm-render swarm-bootstrap swarm-status swarm-upgrade swarm-rollback swarm-verify stateful observability observability-preview release-preview release-pin release-verify
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "QuantRule make targets\n\n"} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -131,15 +131,15 @@ test-composed: ## Run the composed tier against the real stack
 	./tools/test_tiers.sh composed
 test-parity: ## Run the port-parity tier
 	./tools/test_tiers.sh parity
-test-ha: ## Run the opt-in Swarm HA lab (pass ARGS=--plan or ARGS=--confirm)
+test-ha: ## Run the opt-in Swarm HA lab (pass ARGS=--preview or ARGS=--confirm)
 	./tools/test_tiers.sh ha $(ARGS)
 
-stateful: ## Operate the v3 stateful tier (ARGS="--plan" or network/copy/start/wait/status)
+stateful: ## Operate the v3 stateful tier (ARGS="--preview" or network/copy/start/wait/status)
 	./tools/stateful.sh $(ARGS)
-observability: ## Operate the v3 observability tier (ARGS="--plan" or copy/start/wait/status/verify)
+observability: ## Operate the v3 observability tier (ARGS="--preview" or copy/start/wait/status/verify)
 	./tools/observability.sh $(ARGS)
-observability-plan: ## Print the Docker/SSH-free observability sequence
-	./tools/observability.sh --plan
+observability-preview: ## Print the Docker/SSH-free observability sequence
+	./tools/observability.sh --preview
 swarm-validate: ## Validate the v3 HA descriptor and local files
 	./tools/swarm.sh validate
 swarm-render: ## Render the v3 HA stack, infra skeletons, jobs, and bootstrap
@@ -155,8 +155,8 @@ swarm-rollback: ## Redeploy the last snapshot; never removes the stack or data
 swarm-verify: ## Check the ingress, image digest, and local files
 	./tools/swarm.sh verify
 
-release-plan: ## Print the Docker/network-free release sequence and tool pins
-	./tools/release.sh --plan
+release-preview: ## Print the Docker/network-free release sequence and tool pins
+	./tools/release.sh --preview
 release-pin: ## Pin a release image into a descriptor (DESCRIPTOR= REF= DIGEST=)
 	@if [ -z "$(DESCRIPTOR)" ] || [ -z "$(REF)" ] || [ -z "$(DIGEST)" ]; then echo "release-pin: set DESCRIPTOR, REF, and DIGEST; the sample/lab fixture is not overwritten"; exit 2; fi
 	./tools/release.sh pin --descriptor "$(DESCRIPTOR)" --reference "$(REF)" --digest "$(DIGEST)"

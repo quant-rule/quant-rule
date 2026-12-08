@@ -254,7 +254,7 @@ rendered bytes:
 cargo test -p quantrule-deploy --test render_golden --test stateful_tool
 qr-deploy validate deploy/v3/deploy.example.json; qr-deploy validate deploy/v3/deploy.lab.json
 docker compose -f <render>/infra/infra-1.yaml config -q
-tools/stateful.sh --plan; tools/test_tiers.sh ha --plan
+tools/stateful.sh --preview; tools/test_tiers.sh ha --preview
 bash -n tools/stateful.sh deploy/v3/test.sh deploy/v3/minio-failover.sh
 ```
 

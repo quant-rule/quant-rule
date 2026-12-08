@@ -16,14 +16,14 @@
 # it never prints a token, CA body, key, or inspect body.
 #
 # Usage:
-#   deploy/v3/dr.sh --plan
+#   deploy/v3/dr.sh --preview
 #   deploy/v3/dr.sh --target scratch --confirm
 #   deploy/v3/dr.sh --target in-place --confirm
 #   deploy/v3/dr.sh --target scratch --confirm --backup-label 20261124-020000F
 #   deploy/v3/dr.sh --target scratch --confirm --target-time 2026-11-24T02:00:00Z
 #
 # Options:
-#   --plan | --dry-run       Print the selected target, phases, preconditions,
+#   --preview       Print the selected target, phases, preconditions,
 #                            evidence path, and labels; read no host or secret.
 #   --target scratch|in-place  Target selector (default scratch).
 #   --in-place               Shorthand for --target in-place.
@@ -73,7 +73,7 @@ descriptor=${DESCRIPTOR:-deploy/v3/deploy.lab.json}
 out=${OUT:-deploy/v3/out}
 mode=scratch
 confirm=0
-plan=0
+preview=0
 skip_backup=0
 skip_markers=0
 skip_objects=0
@@ -98,8 +98,8 @@ usage_error() {
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --plan | --dry-run)
-      plan=1
+    --preview)
+      preview=1
       shift
       ;;
     --confirm)
@@ -219,9 +219,9 @@ DR_MARKER_INTERVAL=$marker_interval
 DR_ROWS=${DR_ROWS:-}
 DR_LABELS=${DR_LABELS:-Unverified}
 
-if [ "$plan" -eq 1 ]; then
-  cat <<PLAN
-dr: plan (no Docker, SSH, jq, qr-deploy, or secret file is read)
+if [ "$preview" -eq 1 ]; then
+  cat <<PREVIEW
+dr: preview (no Docker, SSH, jq, qr-deploy, or secret file is read)
 dr: target: $mode
 dr: descriptor: $descriptor
 dr: render: $out
@@ -237,8 +237,8 @@ dr: 7 evidence: ${evidence:-deploy/v3/evidence/dr-<UTC>-$mode.json}
 dr: preconditions: $([ "$mode" = scratch ] && printf 'lab-single-host, Docker, a resolved app and derived Patroni image, SSH/sudo to the lab, an operator archive source/target' || printf 'lab-single-host, SSH/sudo to every lab node, a fresh full pre-restore backup, a disposable lab')
 dr: never: stack/volume/secret/config/node/service rm, swarm leave, pgbackrest expire/stanza-delete, mc rm on the source, DROP DATABASE/SCHEMA, rm -rf
 dr: labels: Measured for executed rows; Simulated HA at most for the three-VM lab; Unverified when skipped or missing; Real HA is a permanent non-goal
-dr: this plan is not evidence
-PLAN
+dr: this preview is not evidence
+PREVIEW
   exit 0
 fi
 

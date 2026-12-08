@@ -224,7 +224,7 @@ existing worker/manager loss:
 6. Restore: activate the node, wait for the ingress 2/2 and the VIP, then run the
    full `qr-deploy check --remote docker --overlay` and the same digest.
 
-`--plan` lists the phase and contacts no Docker. The harness never runs
+`--preview` lists the phase and contacts no Docker. The harness never runs
 `stack rm`, `volume rm`, `secret rm`, `config rm`, `node rm`, `service rm`, or
 `swarm leave`.
 

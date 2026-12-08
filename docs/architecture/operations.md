@@ -1,6 +1,6 @@
 # Operations
 
-- Status: Current; released as v0.9.0 on 2026-11-15 (prepared as v1.0.0); current in v1.9.5; runtime drain, readiness, retries, file secrets, token rotation, the PLAT-003 stateful tier, check rows, and failover lab, the PLAT-004 queue tier, checks, definitions, and broker-loss lab, the PLAT-005 MinIO tier/object bootstrap/check rows/node-loss lab, the PLAT-006 observability tier, the PLAT-007 registry/signing/SBOM/CVE phases 1–2 (running task images and the all-service digest probe), and HA-013 phase 1a pgBackRest/Compose four-database archive/backup age, phase 2 stage lease/outbox and queue rebuild, and phase 3 object archive/DR/lab integration are in v1.6.0; approved 2026-11-12
+- Status: Current; released as v0.9.0 on 2026-11-15 (prepared as v1.0.0); current in v1.9.6; runtime drain, readiness, retries, file secrets, token rotation, the PLAT-003 stateful tier, check rows, and failover lab, the PLAT-004 queue tier, checks, definitions, and broker-loss lab, the PLAT-005 MinIO tier/object bootstrap/check rows/node-loss lab, the PLAT-006 observability tier, the PLAT-007 registry/signing/SBOM/CVE phases 1–2 (running task images and the all-service digest probe), and HA-013 phase 1a pgBackRest/Compose four-database archive/backup age, phase 2 stage lease/outbox and queue rebuild, and phase 3 object archive/DR/lab integration are in v1.6.0; approved 2026-11-12
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 
@@ -69,7 +69,7 @@ generation, stop its consumers, then unbind or delete the empty queues. In v3,
 three brokers sit behind the HAProxy `rabbitmq` alias; a consumer rebuilds its
 connection from the stored URL/CA and uses `restart_policy: any`.
 `tools/queue-definitions.sh` exports stripped topology, verifies the five
-queues/bindings/no policy, and retains 30 days. `tools/queue-rebuild.sh --plan`
+queues/bindings/no policy, and retains 30 days. `tools/queue-rebuild.sh --preview`
 prints the recovery; `--confirm` imports into an empty broker, recreates the
 user/vhost, and restarts evidence so the run and stage outboxes re-arm. The queue
 is not archived; inspect DLQ messages, never replay them.

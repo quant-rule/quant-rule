@@ -2,24 +2,36 @@
 # Prove the account boundary against the running seeded stack.
 #
 # Usage:
-#   tools/accounts/smoke.sh [--plan]
+#   tools/accounts/smoke.sh [--preview]
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$root"
 manifest="${QUANTRULE_DEV_HOME:-$root/.dev/accounts}/manifest.json"
 
-if [ "${1:-}" = "--plan" ]; then
-  cat <<'PLAN'
-smoke: plan
+case "${1:-}" in
+  --preview)
+    cat <<'PREVIEW'
+smoke: preview
   1. each identity reads only its own /profiles
   2. alice's profile is refused to bob and carol
   3. the legacy owner sees default; other users do not
   4. the agent token reads only its own profile
   5. a fresh agent token is accepted, then refused after revocation
-PLAN
-  exit 0
-fi
+PREVIEW
+    exit 0
+    ;;
+  "")
+    ;;
+  -h | --help)
+    sed -n '2,5p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    exit 0
+    ;;
+  *)
+    printf 'smoke: unknown argument %s; use --preview\n' "$1" >&2
+    exit 2
+    ;;
+esac
 
 [ -f "$manifest" ] || {
   echo "smoke: no manifest at $manifest; run make accounts-seed first" >&2

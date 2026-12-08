@@ -1,7 +1,7 @@
 //! Shell contract for the observability operator wrapper.
 //!
 //! The fast tier never starts Docker or SSH. These tests prove `bash -n`, the
-//! Docker-free `--plan`, the start order, the manager-quorum path, the absence
+//! Docker-free `--preview`, the start order, the manager-quorum path, the absence
 //! of a destructive command, and that no fixture secret value appears in the
 //! output.
 
@@ -55,9 +55,9 @@ fn the_tool_is_valid_shell() {
 }
 
 #[test]
-fn the_plan_is_docker_free_and_names_the_boot_order() {
+fn the_preview_is_docker_free_and_names_the_boot_order() {
     let directory = temp_dir();
-    let output = run(&["--plan"], &directory);
+    let output = run(&["--preview"], &directory);
     assert!(
         output.status.success(),
         "{}",
@@ -162,9 +162,9 @@ fn the_copy_selector_honors_the_manifest_hosts() {
 }
 
 #[test]
-fn no_fixture_secret_value_appears_in_the_plan_output() {
+fn no_fixture_secret_value_appears_in_the_preview_output() {
     let directory = temp_dir();
-    let output = run(&["--plan"], &directory);
+    let output = run(&["--preview"], &directory);
     let text = String::from_utf8_lossy(&output.stdout);
     for name in [
         "patroni_rest_password",
@@ -176,7 +176,10 @@ fn no_fixture_secret_value_appears_in_the_plan_output() {
             .expect("fixture secret")
             .trim()
             .to_owned();
-        assert!(!text.contains(&value), "{name} value leaked into the plan");
+        assert!(
+            !text.contains(&value),
+            "{name} value leaked into the preview"
+        );
     }
     let _ = std::fs::remove_dir_all(directory);
 }
@@ -189,5 +192,5 @@ fn the_make_targets_forward_to_the_tool() {
         makefile.contains("./tools/observability.sh $(ARGS)"),
         "{makefile}"
     );
-    assert!(makefile.contains("observability-plan: ##"), "{makefile}");
+    assert!(makefile.contains("observability-preview: ##"), "{makefile}");
 }

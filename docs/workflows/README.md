@@ -50,6 +50,7 @@ The remaining workflows keep their stages and gates.
 | [`engine-execution.md`](engine-execution.md) | How is one engine run alone, and what does its output prove? | Execution diagnostic | Current | Yes; shipped in v1.3.0 |
 | [`backtest.md`](backtest.md) | What did the frozen full configuration do, and can it be reproduced? | Execution evidence | Current | Yes |
 | [`end-to-end-verification.md`](end-to-end-verification.md) | Does a clean deployment reproduce a verified digest? | Operations verification | Current | Yes |
+| [`full-run.md`](full-run.md) | Does one release exercise every current surface, and does every value match? | Operations verification | Current | Yes |
 | [`improvement-workflow.md`](improvement-workflow.md) | Does a change improve the trading system? | Quant spine | Current | Yes; no tiered run yet |
 | [`run-contract.md`](run-contract.md) | What makes a run valid evidence? | Quant record | Current | Yes; v3 current |
 | [`research-swarm.md`](research-swarm.md) | How do pre-registered cells run concurrently? | Quant execution | Current | Yes; no active campaign |
@@ -76,6 +77,7 @@ The remaining workflows keep their stages and gates.
 | Running one engine alone for diagnosis | [Engine Execution](engine-execution.md) |
 | Producing a coupled backtest or an evidence run | [Backtest Workflow](backtest.md) |
 | Verifying a clean deployment or a release candidate | [End-to-End Verification](end-to-end-verification.md) |
+| Verifying every current surface of one release in one ordered run | [Full-Run Workflow](full-run.md) |
 | A model measurement, event, or family hypothesis | [Model Research](model-research.md) |
 | An indicator, event, or model implementation change | [Model Change](model-change.md) |
 | A chart-first, hindsight-labeled hypothesis | [Simulation Research](simulation-research.md) |

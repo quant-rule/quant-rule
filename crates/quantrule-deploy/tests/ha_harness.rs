@@ -1,6 +1,6 @@
 //! Fake-Docker and shell tests for the opt-in HA lab harness.
 //!
-//! The fast tier never starts a Swarm. These tests prove the plan is
+//! The fast tier never starts a Swarm. These tests prove the preview is
 //! Docker-free, the preflight refuses an unavailable daemon or a two-manager
 //! cluster with `UNVERIFIED`, and the harness text never contains a destructive
 //! Docker command.
@@ -57,8 +57,8 @@ fn stderr(output: &Output) -> String {
 }
 
 #[test]
-fn the_plan_names_the_database_failover_and_the_skip_opt_out() {
-    let output = run(&["--plan"], None);
+fn the_preview_names_the_database_failover_and_the_skip_opt_out() {
+    let output = run(&["--preview"], None);
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = stdout(&output);
     for expected in [
@@ -96,8 +96,8 @@ fn the_plan_names_the_database_failover_and_the_skip_opt_out() {
 }
 
 #[test]
-fn the_plan_names_the_observability_phase_and_its_skip_opt_out() {
-    let output = run(&["--plan"], None);
+fn the_preview_names_the_observability_phase_and_its_skip_opt_out() {
+    let output = run(&["--preview"], None);
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = stdout(&output);
     for expected in [
@@ -134,7 +134,7 @@ fn the_observability_lab_phase_is_valid_bash() {
 fn the_ha_tier_defaults_to_the_lab_descriptor() {
     let output = Command::new("bash")
         .arg(repo("tools/test_tiers.sh"))
-        .args(["ha", "--plan"])
+        .args(["ha", "--preview"])
         .output()
         .expect("run ha tier");
     assert!(output.status.success(), "{}", stderr(&output));
@@ -414,7 +414,7 @@ fn the_runtime_digest_probe_covers_all_seven_services_after_deploy_and_restore()
 }
 
 #[test]
-fn the_plan_is_docker_free_and_names_the_sequence() {
+fn the_preview_is_docker_free_and_names_the_sequence() {
     let directory = temp_dir();
     let marker = directory.join("docker-called");
     let docker = directory.join("fake-docker");
@@ -426,11 +426,11 @@ fn the_plan_is_docker_free_and_names_the_sequence() {
         ),
         0o755,
     );
-    let output = run(&["--plan"], Some(&docker));
+    let output = run(&["--preview"], Some(&docker));
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = stdout(&output);
     for expected in [
-        "plan (no Docker is contacted)",
+        "preview (no Docker is contacted)",
         "preflight",
         "runtime digest",
         "bootstrap",
@@ -446,7 +446,7 @@ fn the_plan_is_docker_free_and_names_the_sequence() {
     ] {
         assert!(printed.contains(expected), "{expected}: {printed}");
     }
-    assert!(!marker.exists(), "the plan contacted Docker");
+    assert!(!marker.exists(), "the preview contacted Docker");
     let _ = std::fs::remove_dir_all(directory);
 }
 
@@ -617,7 +617,7 @@ fn the_harness_never_contains_a_destructive_command() {
 }
 
 #[test]
-fn the_lab_plan_is_docker_free_and_names_the_remote_phase() {
+fn the_lab_preview_is_docker_free_and_names_the_remote_phase() {
     let directory = temp_dir();
     let marker = directory.join("docker-called");
     let docker = directory.join("fake-docker");
@@ -631,10 +631,10 @@ fn the_lab_plan_is_docker_free_and_names_the_remote_phase() {
     );
     let output = Command::new("bash")
         .arg(repo("deploy/v3/lab.sh"))
-        .arg("--plan")
+        .arg("--preview")
         .env("QR_LAB_DOCKER", &docker)
         .output()
-        .expect("run lab plan");
+        .expect("run lab preview");
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = stdout(&output);
     for expected in [
@@ -660,7 +660,7 @@ fn the_lab_plan_is_docker_free_and_names_the_remote_phase() {
         assert!(printed.contains(expected), "{expected}: {printed}");
     }
     assert!(!printed.contains("deploy.example.json"), "{printed}");
-    assert!(!marker.exists(), "the plan contacted Docker");
+    assert!(!marker.exists(), "the preview contacted Docker");
     let _ = std::fs::remove_dir_all(directory);
 }
 
@@ -843,13 +843,13 @@ fn the_lab_keeps_the_provisioning_order_and_avoids_destructive_commands() {
 }
 
 #[test]
-fn the_ha_tier_plan_lists_the_lab_reference_and_remote_phases() {
+fn the_ha_tier_preview_lists_the_lab_reference_and_remote_phases() {
     let output = Command::new("bash")
         .arg(repo("tools/test_tiers.sh"))
-        .args(["ha", "--plan"])
+        .args(["ha", "--preview"])
         .env("DESCRIPTOR", "deploy/v3/deploy.lab.json")
         .output()
-        .expect("run ha tier plan");
+        .expect("run ha tier preview");
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = stdout(&output);
     for expected in [
@@ -857,7 +857,7 @@ fn the_ha_tier_plan_lists_the_lab_reference_and_remote_phases() {
         "lab: descriptor: deploy/v3/deploy.lab.json",
         "lab: 6 remote client",
         "lab: 7 browser (separate, lab-gated)",
-        "deploy/v3/test.sh --plan",
+        "deploy/v3/test.sh --preview",
         "Real HA is a permanent non-goal",
     ] {
         assert!(printed.contains(expected), "{expected}: {printed}");

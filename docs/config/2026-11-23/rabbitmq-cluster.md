@@ -3,7 +3,7 @@
 - Date: 2026-11-23 (UTC)
 - Status: Current for the v3 broker render, queue front door, boot order, app-user
   bootstrap, consumer reconnect, check rows, definitions tool, queue rebuild,
-  and broker-loss lab phase; the empty-broker drill is a plan on paper; the
+  and broker-loss lab phase; the empty-broker drill is not executed; the
   end-to-end digest is `Measured` only after a successful `tools/verify.sh`
 - Issue: [#1117](https://github.com/quant-rule/quant-rule/issues/1117)
 - Claim type: Behaviour Claim
@@ -174,7 +174,7 @@ non-empty cluster; a live `.g*` generation needs an explicit `--force`, and the
 tool never purges a queue or deletes a user or vhost. `prune` deletes only
 timestamped definition files older than 30 days. HA-013 adds
 `tools/queue-rebuild.sh` (import, `queue-bootstrap`, evidence re-arm); the
-empty-broker drill is a plan, the queue is not archived, and a lost queue is rebuilt from run and stage rows. `deploy/v3/dr.sh` reuses `queue-bootstrap` and evidence re-arm after a restore; it never imports into a non-empty broker.
+empty-broker drill is not executed, the queue is not archived, and a lost queue is rebuilt from run and stage rows. `deploy/v3/dr.sh` reuses `queue-bootstrap` and evidence re-arm after a restore; it never imports into a non-empty broker.
 
 ## 7. Resource alarms
 
@@ -286,14 +286,14 @@ cargo test -p quantrule-runtime reconnect
 qr-deploy validate deploy/v3/deploy.example.json
 qr-deploy validate deploy/v3/deploy.lab.json
 docker compose -f <render>/infra/infra-1.yaml config -q
-tools/stateful.sh --plan
-tools/queue-definitions.sh --plan; tools/queue-rebuild.sh --plan
+tools/stateful.sh --preview
+tools/queue-definitions.sh --preview; tools/queue-rebuild.sh --preview
 tools/queue-definitions.sh verify <fixture.json>
 bash -n tools/stateful.sh tools/queue-definitions.sh tools/queue-rebuild.sh deploy/v3/queue-failover.sh
 ```
 
 The fast tier proves the rendered contract, the check rows, the definitions
-transform/retention, the reconnect state machine, and the lab plan, not a live
+transform/retention, the reconnect state machine, and the lab preview, not a live
 broker, a TLS handshake, or a broker loss. A lab run is the only source of
 measured loss evidence; its absence is `Unverified`, never a pass. The queue
 phase is implemented; a real three-VM run is `Unverified` here.
@@ -324,6 +324,6 @@ service.
 | A broker key or cookie reaches a non-broker host | The manifest `hosts` selector and the copy test assert the broker-only set |
 | A policy silently changes an app-declared queue | No policy on `runs.*`/`stages.*`; the app declaration is the only definition |
 | A definitions file leaks credentials | The export strips users, permissions, and topic permissions; it is mode 600, never in Git |
-| A lost queue is mistaken for a message restore | Definitions restore topology only; `tools/queue-rebuild.sh` re-arms run and stage rows; the empty-broker drill is a lab plan and no queue archive exists |
+| A lost queue is mistaken for a message restore | Definitions restore topology only; `tools/queue-rebuild.sh` re-arms run and stage rows; the empty-broker drill is not executed and no queue archive exists |
 | A stale probe message fails the lab | The queue phase drains only `quantrule-lab-queue-probe`-prefixed messages from `qr.lab.queue-probe` before publishing |
 | No live three-VM lab | The static contract and tests pass; the lab row is `Unverified`; `Real HA` is a permanent non-goal |

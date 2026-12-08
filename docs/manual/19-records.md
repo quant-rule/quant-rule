@@ -1,6 +1,6 @@
 # 19. Records, Results, Evidence, and Reports
 
-- Status: Current in v1.9.5
+- Status: Current in v1.9.6
 - Audience: operator, reviewer, and human decision owner
 - Related: [Backtest](06-backtest.md), [Improvement](07-improvement.md), [Operations](08-operations.md), [Glossary](11-glossary.md)
 
@@ -45,6 +45,9 @@ and where each one is stored.
 A **result** is not evidence by itself. A **report** is not evidence. An **email**
 is not evidence. Evidence is the succeeded run record plus its canonical digest
 and verified artifact set.
+
+Preview output is configuration proof, not verification evidence: a
+`--preview` run executes nothing and leaves every executed lab row `Unverified`.
 
 ## Where each record lives
 

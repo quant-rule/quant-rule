@@ -12,7 +12,7 @@
 # standard input and are never printed or passed as an argument on the operator
 # host.
 #
-# Usage: tools/stateful.sh [--plan|--dry-run] <command>
+# Usage: tools/stateful.sh [--preview] <command>
 #
 #   network         Render, then create or validate the encrypted attachable overlay.
 #   copy            Render, then copy the manifest, configs, PKI, secrets, and compose files.
@@ -63,7 +63,7 @@ sudo_bin=${QR_STATEFUL_SUDO-sudo -n}
 docker_bin=${QR_STATEFUL_DOCKER:-docker}
 attempts=${QR_STATEFUL_ATTEMPTS:-90}
 interval=${QR_STATEFUL_INTERVAL:-2}
-plan=0
+preview=0
 command=""
 
 die() {
@@ -77,8 +77,8 @@ usage() {
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --plan | --dry-run)
-      plan=1
+    --preview)
+      preview=1
       shift
       ;;
     -h | --help | help)
@@ -91,15 +91,15 @@ while [ "$#" -gt 0 ]; do
       shift
       ;;
     *)
-      printf 'stateful: unknown argument %s; run tools/stateful.sh --help\n' "$1" >&2
+      printf 'stateful: unknown argument %s; use --preview (run tools/stateful.sh --help)\n' "$1" >&2
       exit 2
       ;;
   esac
 done
 
-if [ "$plan" -eq 1 ]; then
-  cat <<PLAN
-stateful: plan (no Docker, SSH, jq, or secret file is read)
+if [ "$preview" -eq 1 ]; then
+  cat <<PREVIEW
+stateful: preview (no Docker, SSH, jq, or secret file is read)
 stateful: descriptor: $descriptor
 stateful: render: qr-deploy render $descriptor --out $out --target all
 stateful: 1 network: sh $out/bootstrap.sh --network-only on a Swarm manager
@@ -110,7 +110,7 @@ stateful: 5 queue-bootstrap: create the app user/vhost/permissions from queue_ur
 stateful: 6 object-bootstrap: pinned mc; create quantrule, enable versioning, create qr_app + quantrule-app and the read-only qr_archive_reader + quantrule-archive-reader when declared, put/get/delete probe
 stateful: 7 status: compose ps, MinIO admin info/healing, Patroni list, etcd health, RabbitMQ cluster/alarms
 stateful: no stack, volume, secret, config, node, service, or bucket object outside the bootstrap probe is removed
-PLAN
+PREVIEW
   exit 0
 fi
 

@@ -9,7 +9,7 @@
 # the pinned images provide them, and writes the manager-quorum textfile that
 # node_exporter already mounts.
 #
-# Usage: tools/observability.sh [--plan|--dry-run] <command>
+# Usage: tools/observability.sh [--preview] <command>
 #
 #   copy             Render, then copy the manifest, units, configs, dashboards,
 #                    CA, and Patroni password to the right hosts.
@@ -57,7 +57,7 @@ docker_bin=${QR_OBSERVABILITY_DOCKER:-docker}
 attempts=${QR_OBSERVABILITY_ATTEMPTS:-60}
 interval=${QR_OBSERVABILITY_INTERVAL:-2}
 manager=${QR_OBSERVABILITY_MANAGER:-}
-plan=0
+preview=0
 command=""
 
 die() {
@@ -71,8 +71,8 @@ usage() {
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --plan | --dry-run)
-      plan=1
+    --preview)
+      preview=1
       shift
       ;;
     -h | --help | help)
@@ -85,15 +85,15 @@ while [ "$#" -gt 0 ]; do
       shift
       ;;
     *)
-      printf 'observability: unknown argument %s; run tools/observability.sh --help\n' "$1" >&2
+      printf 'observability: unknown argument %s; use --preview (run tools/observability.sh --help)\n' "$1" >&2
       exit 2
       ;;
   esac
 done
 
-if [ "$plan" -eq 1 ]; then
-  cat <<PLAN
-observability: plan (no Docker, SSH, jq, or secret file is read)
+if [ "$preview" -eq 1 ]; then
+  cat <<PREVIEW
+observability: preview (no Docker, SSH, jq, or secret file is read)
 observability: descriptor: $descriptor
 observability: render: qr-deploy render $descriptor --out $out --target all
 observability: 1 copy: observability-manifest.json + infra/<host>.yaml + configs, dashboards, CA, and Patroni password over SSH stdin
@@ -102,7 +102,7 @@ observability: 3 wait: Prometheus /-/ready, every target up, 38 rules across 17 
 observability: 4 verify: promtool check rules, amtool check-config, manager-quorum textfile
 observability: 5 manager-quorum: docker node ls -> quantrule_swarm_managers_ready in the node_exporter textfile directory
 observability: no stack, volume, secret, config, node, or service is removed
-PLAN
+PREVIEW
   exit 0
 fi
 

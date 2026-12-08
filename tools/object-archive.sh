@@ -14,9 +14,9 @@
 # Target versioning and at-rest encryption are operator-owned. The evidence is
 # value-free and records a redacted target identity.
 #
-# Usage: tools/object-archive.sh [--plan | --confirm] [options]
+# Usage: tools/object-archive.sh [--preview | --confirm] [options]
 #
-#   --plan              Print the one-way sequence; no Docker, jq, mc, SSH, or
+#   --preview              Print the one-way sequence; no Docker, jq, mc, SSH, or
 #                       secret file is read.
 #   --confirm           Run against the configured source and target.
 #   --restore           Reverse the direction for a DR target: mirror the
@@ -41,7 +41,7 @@
 #   QR_OBJECT_ARCHIVE_NETWORK        Docker network for the container form
 #   QR_OBJECT_ARCHIVE_EVIDENCE       evidence path override
 #
-# `--plan` is the Docker/SSH/jq/secret-free contract. A live run requires
+# `--preview` is the Docker/SSH/jq/secret-free contract. A live run requires
 # `--confirm`; a missing source/target identity prints `Unverified` and exits
 # non-zero. A successful archive is `Measured` for this operations run only; it
 # is never a version-history, second-site, or `Real HA` claim.
@@ -52,7 +52,7 @@ root=$(cd -- "$script_dir/.." && pwd)
 cd "$root"
 
 descriptor=${DESCRIPTOR:-deploy/v3/deploy.example.json}
-plan=0
+preview=0
 confirm=0
 restore=0
 source_bucket=${QR_OBJECT_ARCHIVE_SOURCE_BUCKET:-quantrule}
@@ -93,8 +93,8 @@ unverified() {
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --plan | --dry-run)
-      plan=1
+    --preview)
+      preview=1
       shift
       ;;
     --confirm)
@@ -163,9 +163,9 @@ done
 mode=archive
 [ "$restore" -eq 1 ] && mode=restore
 
-if [ "$plan" -eq 1 ]; then
-  cat <<PLAN
-object-archive: plan (no Docker, jq, mc, SSH, or secret file is read)
+if [ "$preview" -eq 1 ]; then
+  cat <<PREVIEW
+object-archive: preview (no Docker, jq, mc, SSH, or secret file is read)
 object-archive: mode: $mode
 object-archive: descriptor: $descriptor
 object-archive: source: bucket $source_bucket as $source_alias, read-only identity
@@ -179,7 +179,7 @@ object-archive: never: delete a source object, run mc replicate, or claim a seco
 object-archive: restore mode mirrors the archive into a fresh scratch bucket before rows; it never deletes the archive
 object-archive: live requires --confirm; a missing source/target identity prints Unverified and exits non-zero
 object-archive: $mode is an archive, not object replication; object_replication stays false
-PLAN
+PREVIEW
   exit 0
 fi
 

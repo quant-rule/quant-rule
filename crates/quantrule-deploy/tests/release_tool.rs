@@ -1,7 +1,7 @@
 //! Shell contract for `tools/release.sh`.
 //!
 //! These tests never use the network, Docker, a registry, a real signing key,
-//! cosign, syft, or Grype. They prove `--plan`, argument validation, descriptor
+//! cosign, syft, or Grype. They prove `--preview`, argument validation, descriptor
 //! pinning, the allowlist gate, the secret-free sign path, and the fail-closed
 //! verification path with small fake tools.
 
@@ -189,8 +189,8 @@ fn the_tool_is_valid_shell() {
 }
 
 #[test]
-fn the_plan_is_offline_and_names_the_pins_and_unsigned_boundary() {
-    let output = run(&["--plan"], &[]);
+fn the_preview_is_offline_and_names_the_pins_and_unsigned_boundary() {
+    let output = run(&["--preview"], &[]);
     assert_success(&output);
     let text = String::from_utf8_lossy(&output.stdout);
     for expected in [
@@ -218,7 +218,7 @@ fn the_plan_is_offline_and_names_the_pins_and_unsigned_boundary() {
             .expect("fixture secret")
             .trim()
             .to_owned();
-        assert!(!text.contains(&value), "{secret} leaked into the plan");
+        assert!(!text.contains(&value), "{secret} leaked into the preview");
     }
 }
 

@@ -1,7 +1,7 @@
 //! Contract tests for the one-way object archive tool.
 //!
 //! The live mirror needs an operator-provided source and target; it is not part
-//! of the fast gate. These tests pin the plan, the confirmation gate, the
+//! of the fast gate. These tests pin the preview, the confirmation gate, the
 //! distinct-bucket refusal, the absence of a destructive or replication flag,
 //! and the no-secret-on-argv rule.
 
@@ -19,13 +19,13 @@ fn tool() -> PathBuf {
 }
 
 #[test]
-fn the_plan_is_docker_free_and_names_one_way_mirror_and_evidence() {
+fn the_preview_is_docker_free_and_names_one_way_mirror_and_evidence() {
     let output = Command::new(tool())
-        .arg("--plan")
+        .arg("--preview")
         .env("QR_OBJECT_ARCHIVE_MC", "/nonexistent/mc")
         .env("QR_OBJECT_ARCHIVE_IMAGE", "missing")
         .output()
-        .expect("object-archive --plan");
+        .expect("object-archive --preview");
     assert!(
         output.status.success(),
         "{}",
@@ -33,7 +33,7 @@ fn the_plan_is_docker_free_and_names_one_way_mirror_and_evidence() {
     );
     let text = String::from_utf8_lossy(&output.stdout);
     for expected in [
-        "plan (no Docker, jq, mc, SSH, or secret file is read)",
+        "preview (no Docker, jq, mc, SSH, or secret file is read)",
         "mode: archive",
         "mc mirror --overwrite --summary",
         "no --remove, no --watch, no mc replicate",
@@ -62,7 +62,7 @@ fn a_live_archive_requires_confirm_before_any_host_is_contacted() {
 fn the_source_and_target_bucket_must_differ() {
     let output = Command::new(tool())
         .args([
-            "--plan",
+            "--preview",
             "--source-bucket",
             "quantrule",
             "--target-bucket",
@@ -81,15 +81,15 @@ fn the_source_and_target_bucket_must_differ() {
 #[test]
 fn restore_mode_is_one_way_and_does_not_delete_the_archive() {
     let output = Command::new(tool())
-        .args(["--plan", "--restore"])
+        .args(["--preview", "--restore"])
         .output()
-        .expect("object-archive --restore --plan");
+        .expect("object-archive --restore --preview");
     assert!(output.status.success());
     let text = String::from_utf8_lossy(&output.stdout);
     assert!(text.contains("mode: restore"), "{text}");
     assert!(
         text.contains("it never deletes the archive"),
-        "the restore plan must not delete the archive: {text}"
+        "the restore preview must not delete the archive: {text}"
     );
 }
 

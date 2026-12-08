@@ -1,7 +1,7 @@
 //! Shell contract for the stateful operator wrapper.
 //!
 //! The fast tier never starts Docker or SSH. These tests prove `bash -n`, the
-//! Docker-free `--plan`, the absence of a destructive command, and that no
+//! Docker-free `--preview`, the absence of a destructive command, and that no
 //! fixture secret value appears in the output.
 
 use std::path::{Path, PathBuf};
@@ -54,9 +54,9 @@ fn the_tool_is_valid_shell() {
 }
 
 #[test]
-fn the_plan_is_docker_free_and_names_the_boot_order() {
+fn the_preview_is_docker_free_and_names_the_boot_order() {
     let directory = temp_dir();
-    let output = run(&["--plan"], &directory);
+    let output = run(&["--preview"], &directory);
     assert!(
         output.status.success(),
         "{}",
@@ -335,23 +335,23 @@ fn the_optional_data_owner_is_env_gated() {
 }
 
 #[test]
-fn the_plan_prints_no_secret_value() {
+fn the_preview_prints_no_secret_value() {
     let directory = temp_dir();
     std::fs::create_dir_all(directory.join("secrets")).expect("secrets dir");
-    let marker = "stateful-plan-must-not-print-7f3c1a9e";
+    let marker = "stateful-preview-must-not-print-7f3c1a9e";
     std::fs::write(
         directory.join("secrets/postgres_superuser_password"),
         format!("{marker}\n"),
     )
     .expect("secret");
-    let output = run(&["--plan"], &directory);
+    let output = run(&["--preview"], &directory);
     assert!(output.status.success());
     let printed = format!(
         "{}{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
-    assert!(!printed.contains(marker), "the plan printed a secret");
+    assert!(!printed.contains(marker), "the preview printed a secret");
     let _ = std::fs::remove_dir_all(directory);
 }
 

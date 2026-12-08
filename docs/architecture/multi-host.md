@@ -1,6 +1,6 @@
 # Multi-Host Deployment
 
-- Status: Current in v1.9.5; lab/reference only; the v3 Patroni/etcd/HAProxy tier, check rows, RabbitMQ broker/checks/definitions, MinIO erasure/check rows/node-loss lab, running-task image and all-service digest checks, pgBackRest/Compose archive, stage lease/outbox, queue rebuild, object archive/DR/lab integration are current; the 2026-11-25 in-place DR is `Measured`; multi-host production, Real HA, a second-machine client in open/token mode, and HTTP mTLS are permanent non-goals under [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md); accounts mode supports remote clients over HTTPS under [ADR-2026-12-07-01](../adr/2026-12-07/remote-accounts-client-boundary.md)
+- Status: Current in v1.9.6; lab/reference only; the v3 Patroni/etcd/HAProxy tier, check rows, RabbitMQ broker/checks/definitions, MinIO erasure/check rows/node-loss lab, running-task image and all-service digest checks, pgBackRest/Compose archive, stage lease/outbox, queue rebuild, object archive/DR/lab integration are current; the 2026-11-25 in-place DR is `Measured`; multi-host production, Real HA, a second-machine client in open/token mode, and HTTP mTLS are permanent non-goals under [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md); accounts mode supports remote clients over HTTPS under [ADR-2026-12-07-01](../adr/2026-12-07/remote-accounts-client-boundary.md)
 - Part of: [`README.md`](README.md)
 - Decision: [ADR-2026-11-20-01](../adr/2026-11-20/958-multi-host-deployment.md)
 - Claim type: Behaviour Claim
@@ -135,7 +135,7 @@ The gateway `/ready` reports the upstream states.
 - Stop the gateway, compute, and core roles; keep infrastructure running. Dump
   the four logical databases, mirror the bucket, write a manifest, and restore
   objects before rows. The v3 pgBackRest path is [backup and restore](../config/2026-11-24/backup-restore.md); its 2026-11-25 in-place drill is `Measured`. The v3 `tools/object-archive.sh` is a one-way archive, not replication, and `deploy/v3/dr.sh` proves the scratch/in-place digest.
-- The queue is not archived; messages are rebuilt from run and stage rows. v3 definitions export/import is in the [RabbitMQ contract](../config/2026-11-23/rabbitmq-cluster.md); HA-013 phase 2 adds `tools/queue-rebuild.sh`, and the empty-broker drill is a plan.
+- The queue is not archived; messages are rebuilt from run and stage rows. v3 definitions export/import is in the [RabbitMQ contract](../config/2026-11-23/rabbitmq-cluster.md); HA-013 phase 2 adds `tools/queue-rebuild.sh`, and the empty-broker drill is not executed.
 - Distribute the new image to every host, stop the gateway and workers, update
   core and compute, then start workers and gateway.
 - Migrations are forward-only. Rollback starts the previous image digest

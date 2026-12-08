@@ -34,7 +34,7 @@ not deploy the fixture material.
 
 | # | Where | Action | Expect |
 |---:|---|---|---|
-| 1 | operator | `tools/observability.sh --plan` | Docker/SSH/jq/secret-free sequence |
+| 1 | operator | `tools/observability.sh --preview` | Docker/SSH/jq/secret-free sequence |
 | 2 | operator | `qr-deploy validate deploy/v3/deploy.example.json` | `ok: v3 …` |
 | 3 | manager | `tools/stateful.sh network` (once) and `tools/swarm.sh bootstrap` | Overlay and app stack exist |
 | 4 | operator | `tools/observability.sh copy` | Configs, dashboards, CA, and Patroni password only on the right hosts; data dirs created |

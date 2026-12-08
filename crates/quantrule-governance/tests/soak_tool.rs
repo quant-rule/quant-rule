@@ -1,7 +1,7 @@
 //! Contract tests for the soak harness.
 //!
 //! The full run needs a live Compose stack and 72 hours; these tests pin the
-//! Docker-free plan and the argument checks that fail before Docker, a secret,
+//! Docker-free preview and the argument checks that fail before Docker, a secret,
 //! or a host is read.
 
 use std::path::{Path, PathBuf};
@@ -18,11 +18,11 @@ fn tool() -> PathBuf {
 }
 
 #[test]
-fn the_plan_is_docker_free_and_names_the_gate() {
+fn the_preview_is_docker_free_and_names_the_gate() {
     let output = Command::new(tool())
-        .arg("--plan")
+        .arg("--preview")
         .output()
-        .expect("soak --plan");
+        .expect("soak --preview");
     assert!(
         output.status.success(),
         "{}",
@@ -30,7 +30,7 @@ fn the_plan_is_docker_free_and_names_the_gate() {
     );
     let text = String::from_utf8_lossy(&output.stdout);
     for expected in [
-        "plan (no Docker, network, secret, or host is read)",
+        "preview (no Docker, network, secret, or host is read)",
         "MemAvailable >= SOAK_MIN_MEM_MB",
         "tools/verify.sh --expected",
         "72h is the release gate",
