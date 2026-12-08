@@ -1,6 +1,6 @@
 # Full-Project Audit Remediation
 
-- Status: In Review
+- Status: Verified
 - Date: 2026-12-07 (UTC)
 - Issue: [#1570](https://github.com/quant-rule/quant-rule/issues/1570)
 - Claim type: Behaviour Claim
@@ -214,12 +214,15 @@ phase boundaries remain the review map in the traceability table.
 | V10 | Closure | Worktree and local/remote branches removed; board item remains | `git worktree list`; `git branch -a`; `git ls-remote --heads origin` | remediation worktree and branch absent; only `main` on origin | `git worktree list`: only `main` and this verification worktree; `git branch -a`: no `fix/audit-2026-12-07-remediation`; `git ls-remote --heads origin`: only `refs/heads/main`; the remediation worktree directory is absent, so `qr-governance worktree check` has no path to inspect | Pass | Improvement Verifier (AI) | 2026-12-08 | Cleanup verified by absence; other task branches are unrelated to #1571 |
 
 Independent verification (2026-12-08): V1–V9 were reproduced on merge commit
-`488412b5`, and V10 is the cleanup evidence above. The browser E2E suite was
-run and passed (160 passed, 1 skipped), and the full gate and contract check
-passed. The audit record now has 27 findings `Verified`; six remain `Fixed`
-(AUD-08, AUD-10, AUD-11, AUD-15, AUD-16, AUD-30) because their regression guards
-are missing or do not exercise the defect. The plan remains `In Review` until
-those guards land; see
+`488412b5`, and V10 is the cleanup evidence above. The first pass left six
+findings `Fixed` because their guards were missing or ineffective. PR
+[#1572](https://github.com/quant-rule/quant-rule/pull/1572) (`62b0d476`) added
+those guards as five E2E files and the panel test fixture only. The
+re-verification on `a190e703` passed the seven new guard tests, the five
+affected E2E files (43 passed), `bun run check` (0 errors/0 warnings), `bun
+test` (301 passed), and `tools/gate.sh` (`gate passed: full`). All 33 findings
+are now `Verified`, and the plan is `Verified`; the composed, Postgres, and HA
+tiers remain release checks. See
 [`docs/reports/2026-12-08/audit-remediation-verification.md`](../../reports/2026-12-08/audit-remediation-verification.md).
 
 ## Related documents
