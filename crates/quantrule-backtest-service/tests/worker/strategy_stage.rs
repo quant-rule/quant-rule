@@ -149,7 +149,7 @@ async fn the_strategy_stage_publishes_only_decisions_and_provenance() {
         vec!["decisions.ndjson", "summary.txt", "provenance.json"]
     );
     for file in &output.files {
-        let text = String::from_utf8_lossy(&file.bytes).to_lowercase();
+        let text = String::from_utf8_lossy(&file.data().expect("stage file")).to_lowercase();
         for forbidden in ["fills", "cash", "p&l", "pnl", "equity", "drawdown"] {
             assert!(
                 !text.contains(forbidden),

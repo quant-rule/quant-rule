@@ -150,10 +150,7 @@ async fn execute(
             let bytes = std::fs::read(&path).map_err(|error| {
                 StageExecutorError(format!("cannot read the strategy artifact {name}: {error}"))
             })?;
-            files.push(StageFile {
-                name: name.to_owned(),
-                bytes,
-            });
+            files.push(StageFile::bytes(name, bytes));
         }
         Ok::<StageOutput, StageExecutorError>(StageOutput { files })
     })

@@ -12,7 +12,7 @@ use std::path::Path;
 
 use quantrule_data::{Candle, Timeframe, TimeframeSet};
 use quantrule_model::input::{MarketStateConfig, TimeframeInput};
-use quantrule_model::run::ModelRun;
+use quantrule_model::run::{Cancelled, ModelRun};
 
 use crate::config::RunConfig;
 use crate::csv::{self, SourceError};
@@ -140,6 +140,25 @@ pub fn model_run_from_set_with_ladder(
 ) -> ModelRun {
     let inputs = ModelInputs::from_set_with_ladder(set, ladder);
     ModelRun::compute(&inputs.as_inputs(), config)
+}
+
+/// Build a model run over an explicit ladder, stopping between timeframes when
+/// the caller asks to cancel.
+///
+/// Cancellation is a control-plane signal; the returned values are unchanged
+/// when the caller never cancels.
+///
+/// # Errors
+///
+/// Returns [`Cancelled`] when the caller's check asks to stop.
+pub fn model_run_from_set_with_ladder_cancellable(
+    set: &TimeframeSet,
+    ladder: &[Timeframe],
+    config: &MarketStateConfig,
+    cancelled: &dyn Fn() -> bool,
+) -> Result<ModelRun, Cancelled> {
+    let inputs = ModelInputs::from_set_with_ladder(set, ladder);
+    ModelRun::compute_with_cancel(&inputs.as_inputs(), config, cancelled)
 }
 
 /// Loads the configured run and computes its model over the active ladder.

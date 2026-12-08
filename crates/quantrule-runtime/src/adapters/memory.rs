@@ -137,4 +137,26 @@ mod tests {
         objects.store("b", b"two".to_vec()).await.expect("store");
         assert_eq!(objects.keys(), vec!["b".to_owned()]);
     }
+
+    #[tokio::test]
+    async fn put_file_and_hash_agree_with_the_bytes() {
+        let path = std::env::temp_dir().join(format!(
+            "quantrule-put-file-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("clock")
+                .as_nanos()
+        ));
+        let bytes: Vec<u8> = (0..12 * 1024 * 1024)
+            .map(|index| (index % 251) as u8)
+            .collect();
+        std::fs::write(&path, &bytes).expect("write the test file");
+        let objects = MemoryObjects::default();
+        objects.put_file("large", &path).await.expect("put_file");
+        let (length, digest) = objects.hash("large").await.expect("hash");
+        assert_eq!(length, bytes.len() as u64);
+        assert_eq!(digest, quantrule_api::Digest::sha256(&bytes));
+        let _ = std::fs::remove_file(&path);
+    }
 }

@@ -12,8 +12,11 @@ pub mod rabbitmq;
 pub mod s3;
 
 use std::future::Future;
+use std::path::Path;
 use std::pin::Pin;
 use std::sync::Arc;
+
+use quantrule_api::Digest;
 
 /// A boxed future, so a trait stays usable behind `dyn`.
 pub type BoxFuture<T> = Pin<Box<dyn Future<Output = T> + Send + 'static>>;
@@ -201,6 +204,63 @@ pub trait ObjectStore: Send + Sync {
     /// complete new one, never a partial body. The run manifest is published
     /// this way, so a killed writer cannot expose a partial artifact set.
     fn put(&self, key: &str, bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>>;
+
+    /// Write one file under a key without holding it in memory.
+    ///
+    /// The default reads the file and delegates to [`Self::put`], so a test or
+    /// memory store keeps the same behavior. The S3 adapter overrides this with
+    /// a streaming upload; a model bundle may contain a multi-gigabyte artifact
+    /// that must not become a single `Vec<u8>` in the service.
+    ///
+    /// # Errors
+    ///
+    /// Returns the store's error when the file cannot be read or the write
+    /// fails.
+    fn put_file(&self, key: &str, path: &Path) -> BoxFuture<Result<(), StoreError>> {
+        let key = key.to_owned();
+        let bytes = std::fs::read(path).map_err(|error| StoreError(error.to_string()));
+        match bytes {
+            Ok(bytes) => self.put(&key, bytes),
+            Err(error) => Box::pin(async move { Err(error) }),
+        }
+    }
+
+    /// The byte count and content digest of one stored object.
+    ///
+    /// The default reads the object and hashes it; the S3 adapter streams the
+    /// body through [`quantrule_api::Sha256`] so a large artifact is verified
+    /// without buffering it.
+    ///
+    /// # Errors
+    ///
+    /// Returns the store's error when the object cannot be read.
+    fn hash(&self, key: &str) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+        let future = self.get(key);
+        Box::pin(async move {
+            let bytes = future.await?;
+            Ok((bytes.len() as u64, Digest::sha256(&bytes)))
+        })
+    }
+
+    /// Read one object into a file and return its byte count and digest.
+    ///
+    /// The default reads the object and writes it; the S3 adapter streams the
+    /// body so a multi-gigabyte model artifact is never one `Vec<u8>` in the
+    /// stage worker.
+    ///
+    /// # Errors
+    ///
+    /// Returns the store's error when the object cannot be read, or the file
+    /// cannot be written.
+    fn get_file(&self, key: &str, path: &Path) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+        let future = self.get(key);
+        let path = path.to_owned();
+        Box::pin(async move {
+            let bytes = future.await?;
+            std::fs::write(&path, &bytes).map_err(|error| StoreError(error.to_string()))?;
+            Ok((bytes.len() as u64, Digest::sha256(&bytes)))
+        })
+    }
 
     /// Read the bytes under a key.
     fn get(&self, key: &str) -> BoxFuture<Result<Vec<u8>, StoreError>>;

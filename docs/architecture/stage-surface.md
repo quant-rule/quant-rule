@@ -120,7 +120,7 @@ capability that only one client can reach is a parity gap.
 |---|---|
 | `evidence` | Owns the `stage` schema: `stage.runs`, `stage.submissions`, `stage.artifacts`, `stage.artifact_references`; stage lifecycle, profile scoping, expiry, cross-replica recording/retention gate; reports retention and the last cleanup on `/operations` |
 | `backtest` | Stage worker: claims a stage under a lease, renews it while it executes, dispatches to the model, strategy, or portfolio executor, publishes the artifact under the current term, publishes `stage.computed` |
-| `model` | Computes the model bundle that a model stage publishes; serves model-stage event reads |
+| `model` | Computes the model bundle that a model stage publishes; serves model-stage event reads. A bundle compute has a 900 s bound, the stage/run lease heartbeat keeps it claimed, and a dropped request stops between timeframes. The bundle publishes one artifact at a time. |
 | `data` | Supplies the dataset and config bundle; never executes a stage |
 | `gateway` | Proxies `/stages/*`, `/research/*`, and `/operations`; validates the profile and token; holds no stage state |
 | `simulation` | Unchanged; the research plane never reads a stage |

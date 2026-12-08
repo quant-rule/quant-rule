@@ -23,6 +23,14 @@ use crate::adapters::BoxFuture;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 /// The default deadline for one internal request.
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+/// The deadline for one model-bundle compute.
+///
+/// The model bundle is a batch computation, not a control-plane read: the
+/// documented 600,000-candle input measured about 353 s on the reference host.
+/// The stage and run leases renew every 20 s, so the caller can wait while the
+/// heartbeat keeps the work claimed. Every other internal call keeps the
+/// 30-second [`REQUEST_TIMEOUT`].
+pub const MODEL_COMPUTE_TIMEOUT: Duration = Duration::from_secs(900);
 /// The cap for one typed internal JSON envelope.
 const MAX_INTERNAL_BODY: usize = 8 * 1024 * 1024;
 /// The cap for one raw content-addressed pack body.
@@ -293,10 +301,36 @@ impl HttpServiceClient {
         request: ServiceRequest,
         limit: usize,
     ) -> Result<ServiceResponse, ClientError> {
+        self.send_once_limited_with_deadline(service, request, limit, REQUEST_TIMEOUT)
+            .await
+    }
+
+    /// Send one typed envelope with a caller-owned deadline.
+    ///
+    /// A model bundle may legitimately outlive the default read deadline; its
+    /// caller names the bound. The bound still covers headers and body, so a
+    /// stalled service cannot hold the caller forever.
+    pub(crate) async fn send_with_deadline(
+        &self,
+        service: Service,
+        request: ServiceRequest,
+        deadline: Duration,
+    ) -> Result<ServiceResponse, ClientError> {
+        self.send_once_limited_with_deadline(service, request, MAX_INTERNAL_BODY, deadline)
+            .await
+    }
+
+    async fn send_once_limited_with_deadline(
+        &self,
+        service: Service,
+        request: ServiceRequest,
+        limit: usize,
+        deadline: Duration,
+    ) -> Result<ServiceResponse, ClientError> {
         let request = self.request(service, request)?;
         // The deadline covers the headers and the body. A service that sends
         // headers and then stalls must not hold a worker lease forever.
-        tokio::time::timeout(REQUEST_TIMEOUT, async {
+        tokio::time::timeout(deadline, async {
             let response = self
                 .transport
                 .send(request)

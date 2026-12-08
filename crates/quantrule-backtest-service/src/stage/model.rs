@@ -12,14 +12,17 @@
 //! strategy, execution, or portfolio artifact.
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
-use quantrule_api::{Digest, ProfileId, StageKind};
+use quantrule_api::{ProfileId, StageKind};
 use quantrule_runtime::adapters::BoxFuture;
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::client::{ClientError, ModelClient};
 use quantrule_service_api::{MODEL_BUNDLE_SCHEMA, ModelBundleManifest, StageRecord};
 
 use crate::stage::executor::{StageExecutor, StageExecutorError, StageFile, StageOutput};
+
+static NEXT_STAGING: AtomicU64 = AtomicU64::new(1);
 
 /// The model stage executor.
 pub struct ModelStageExecutor {
@@ -76,7 +79,7 @@ async fn execute(
         .await
         .map_err(client_error)?;
     verify_manifest(record, &manifest)?;
-    let files = load_artifacts(objects, &manifest).await?;
+    let files = load_artifacts(objects, &manifest, record).await?;
     Ok(StageOutput { files })
 }
 
@@ -133,10 +136,16 @@ fn verify_manifest(
     Ok(())
 }
 
-/// Read every artifact under the manifest prefix and verify its bytes.
+/// Stream every artifact under the manifest prefix into a private staging
+/// directory and verify its byte count and SHA-256.
+///
+/// The model bundle can be several gigabytes at the documented cap. Keeping one
+/// file on disk at a time bounds the stage worker's heap; the worker uploads
+/// each path with `put_file` and removes the staging directory afterwards.
 async fn load_artifacts(
     objects: &Arc<dyn ObjectStore>,
     manifest: &ModelBundleManifest,
+    record: &StageRecord,
 ) -> Result<Vec<StageFile>, StageExecutorError> {
     let prefix = manifest
         .manifest_key
@@ -144,29 +153,40 @@ async fn load_artifacts(
         .ok_or_else(|| {
             StageExecutorError("the model bundle manifest key is not a bundle manifest".to_owned())
         })?;
+    let directory = std::env::temp_dir().join(format!(
+        "quantrule-stage-model-{}-{}",
+        record.stage_run_id.0.as_hex(),
+        NEXT_STAGING.fetch_add(1, Ordering::Relaxed)
+    ));
+    let _ = std::fs::remove_dir_all(&directory);
+    std::fs::create_dir_all(&directory).map_err(|error| {
+        StageExecutorError(format!(
+            "cannot create the stage staging directory {}: {error}",
+            directory.display()
+        ))
+    })?;
     let mut files = Vec::with_capacity(manifest.artifacts.len());
-    for artifact in &manifest.artifacts {
+    for (index, artifact) in manifest.artifacts.iter().enumerate() {
         let key = if prefix.is_empty() {
             artifact.name.clone()
         } else {
             format!("{prefix}/{}", artifact.name)
         };
-        let bytes = objects.get(&key).await.map_err(|error| {
+        let path = directory.join(format!("{index:02}"));
+        let (bytes, sha256) = objects.get_file(&key, &path).await.map_err(|error| {
             StageExecutorError(format!(
                 "the model artifact {} is missing: {error}",
                 artifact.name
             ))
         })?;
-        if bytes.len() as u64 != artifact.bytes || Digest::sha256(&bytes) != artifact.sha256 {
+        if bytes != artifact.bytes || sha256 != artifact.sha256 {
+            let _ = std::fs::remove_dir_all(&directory);
             return Err(StageExecutorError(format!(
                 "the model artifact {} does not match its manifest",
                 artifact.name
             )));
         }
-        files.push(StageFile {
-            name: artifact.name.clone(),
-            bytes,
-        });
+        files.push(StageFile::file(artifact.name.clone(), path, bytes, sha256));
     }
     files.sort_by(|left, right| left.name.cmp(&right.name));
     Ok(files)
@@ -179,7 +199,8 @@ fn client_error(error: ClientError) -> StageExecutorError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quantrule_api::{ArtifactRef, StageInput, StageProvenance, StageState};
+    use crate::stage::executor::StageFileContent;
+    use quantrule_api::{ArtifactRef, Digest, StageInput, StageProvenance, StageState};
     use quantrule_runtime::adapters::memory::MemoryObjects;
     use quantrule_runtime::client::MemoryModel;
 
@@ -261,8 +282,26 @@ mod tests {
         (record, model, objects, manifest)
     }
 
+    fn staged_bytes(file: &StageFile) -> Vec<u8> {
+        match &file.content {
+            StageFileContent::Bytes(bytes) => bytes.clone(),
+            StageFileContent::File { path, .. } => std::fs::read(path).expect("staged file"),
+        }
+    }
+
+    fn cleanup(output: &StageOutput) {
+        for file in &output.files {
+            if let StageFileContent::File { path, .. } = &file.content {
+                let _ = std::fs::remove_file(path);
+                if let Some(parent) = path.parent() {
+                    let _ = std::fs::remove_dir(parent);
+                }
+            }
+        }
+    }
+
     #[tokio::test]
-    async fn the_model_bundle_bytes_are_returned_in_name_order() {
+    async fn the_model_bundle_is_staged_as_files_in_name_order() {
         let (record, model, objects, _) = fixture(b"data").await;
         let executor = ModelStageExecutor::new(Arc::new(model), Arc::new(objects));
         let output = executor.execute(&record).await.expect("execute");
@@ -274,7 +313,12 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec!["readings.csv", "report.json"]
         );
-        assert_eq!(output.files[0].bytes, b"1\n");
+        assert!(matches!(
+            &output.files[0].content,
+            StageFileContent::File { .. }
+        ));
+        assert_eq!(staged_bytes(&output.files[0]), b"1\n");
+        cleanup(&output);
     }
 
     #[tokio::test]
@@ -282,8 +326,20 @@ mod tests {
         let (record, model, objects, _) = fixture(b"data").await;
         let executor = ModelStageExecutor::new(Arc::new(model), Arc::new(objects));
         let first = executor.execute(&record).await.expect("first");
+        let first_names: Vec<_> = first
+            .files
+            .iter()
+            .map(|file| (file.name.clone(), staged_bytes(file)))
+            .collect();
+        cleanup(&first);
         let second = executor.execute(&record).await.expect("second");
-        assert_eq!(first, second);
+        let second_names: Vec<_> = second
+            .files
+            .iter()
+            .map(|file| (file.name.clone(), staged_bytes(file)))
+            .collect();
+        cleanup(&second);
+        assert_eq!(first_names, second_names);
     }
 
     #[tokio::test]

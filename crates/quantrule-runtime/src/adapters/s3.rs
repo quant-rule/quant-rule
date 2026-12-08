@@ -3,6 +3,8 @@
 //! Content addressing is the caller's rule: the key is the digest exposed by
 //! `quantrule-api`. This adapter only moves bytes.
 
+use std::fs::File;
+use std::io::Write;
 use std::path::Path;
 
 use aws_sdk_s3::Client;
@@ -10,6 +12,7 @@ use aws_sdk_s3::config::{BehaviorVersion, Credentials, Region};
 use aws_sdk_s3::primitives::ByteStream;
 use aws_smithy_http_client::Builder as HttpClientBuilder;
 use aws_smithy_http_client::tls::{Provider, TlsContext, TrustStore, rustls_provider::CryptoMode};
+use quantrule_api::{Digest, Sha256};
 
 use crate::adapters::{Backend, BoxFuture, ObjectStore, StoreError};
 
@@ -124,6 +127,27 @@ impl ObjectStore for S3Store {
         })
     }
 
+    fn put_file(&self, key: &str, path: &Path) -> BoxFuture<Result<(), StoreError>> {
+        let client = self.client.clone();
+        let bucket = self.bucket.clone();
+        let key = key.to_owned();
+        let path = path.to_owned();
+        Box::pin(async move {
+            let body = ByteStream::from_path(path)
+                .await
+                .map_err(|error| StoreError(error.to_string()))?;
+            client
+                .put_object()
+                .bucket(bucket)
+                .key(key)
+                .body(body)
+                .send()
+                .await
+                .map(|_| ())
+                .map_err(|error| StoreError(error.to_string()))
+        })
+    }
+
     fn get(&self, key: &str) -> BoxFuture<Result<Vec<u8>, StoreError>> {
         let client = self.client.clone();
         let bucket = self.bucket.clone();
@@ -152,6 +176,80 @@ impl ObjectStore for S3Store {
                 .await
                 .map_err(|error| StoreError(error.to_string()))?;
             Ok(body.into_bytes().to_vec())
+        })
+    }
+
+    fn hash(&self, key: &str) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+        let client = self.client.clone();
+        let bucket = self.bucket.clone();
+        let key = key.to_owned();
+        Box::pin(async move {
+            let response = match client
+                .get_object()
+                .bucket(bucket)
+                .key(key.clone())
+                .send()
+                .await
+            {
+                Ok(response) => response,
+                Err(error)
+                    if error
+                        .as_service_error()
+                        .is_some_and(|error| error.is_no_such_key()) =>
+                {
+                    return Err(StoreError::missing(&key));
+                }
+                Err(error) => return Err(StoreError(error.to_string())),
+            };
+            let mut body = response.body;
+            let mut hasher = Sha256::new();
+            let mut length = 0_u64;
+            while let Some(chunk) = body.next().await {
+                let chunk = chunk.map_err(|error| StoreError(error.to_string()))?;
+                length = length.saturating_add(chunk.len() as u64);
+                hasher.update(&chunk);
+            }
+            Ok((length, Digest::from_sha256(hasher.finish())))
+        })
+    }
+
+    fn get_file(&self, key: &str, path: &Path) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+        let client = self.client.clone();
+        let bucket = self.bucket.clone();
+        let key = key.to_owned();
+        let path = path.to_owned();
+        Box::pin(async move {
+            let response = match client
+                .get_object()
+                .bucket(bucket)
+                .key(key.clone())
+                .send()
+                .await
+            {
+                Ok(response) => response,
+                Err(error)
+                    if error
+                        .as_service_error()
+                        .is_some_and(|error| error.is_no_such_key()) =>
+                {
+                    return Err(StoreError::missing(&key));
+                }
+                Err(error) => return Err(StoreError(error.to_string())),
+            };
+            let mut body = response.body;
+            let mut file = File::create(&path).map_err(|error| StoreError(error.to_string()))?;
+            let mut hasher = Sha256::new();
+            let mut length = 0_u64;
+            while let Some(chunk) = body.next().await {
+                let chunk = chunk.map_err(|error| StoreError(error.to_string()))?;
+                length = length.saturating_add(chunk.len() as u64);
+                hasher.update(&chunk);
+                file.write_all(&chunk)
+                    .map_err(|error| StoreError(error.to_string()))?;
+            }
+            file.flush()
+                .map_err(|error| StoreError(error.to_string()))?;
+            Ok((length, Digest::from_sha256(hasher.finish())))
         })
     }
 

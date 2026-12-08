@@ -19,28 +19,100 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
 /// The SHA-256 digest of a byte slice.
 #[must_use]
 pub fn sha256(bytes: &[u8]) -> [u8; 32] {
-    let mut state: [u32; 8] = [
-        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
-        0x5be0cd19,
-    ];
+    let mut hasher = Sha256::new();
+    hasher.update(bytes);
+    hasher.finish()
+}
 
-    let mut message = Vec::with_capacity(bytes.len() + 72);
-    message.extend_from_slice(bytes);
-    message.push(0x80);
-    while message.len() % 64 != 56 {
-        message.push(0);
-    }
-    message.extend_from_slice(&((bytes.len() as u64) * 8).to_be_bytes());
+/// An incremental SHA-256 state.
+///
+/// The state is the same function as [`sha256`], split so a file can be hashed
+/// while it is streamed. A caller that already holds every byte should use
+/// [`sha256`]; a caller that reads a large artifact or uploads one file at a time
+/// uses this type and never holds the whole body.
+#[derive(Clone)]
+pub struct Sha256 {
+    state: [u32; 8],
+    buffer: [u8; 64],
+    buffered: usize,
+    length: u64,
+}
 
-    for offset in (0..message.len()).step_by(64) {
-        compress(&mut state, &message[offset..offset + 64]);
+impl Sha256 {
+    /// A fresh state for the empty message.
+    #[must_use]
+    pub fn new() -> Self {
+        Self {
+            state: [
+                0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab,
+                0x5be0cd19,
+            ],
+            buffer: [0; 64],
+            buffered: 0,
+            length: 0,
+        }
     }
 
-    let mut out = [0_u8; 32];
-    for (index, word) in state.iter().enumerate() {
-        out[index * 4..index * 4 + 4].copy_from_slice(&word.to_be_bytes());
+    /// Feed the next bytes.
+    pub fn update(&mut self, mut bytes: &[u8]) {
+        self.length = self.length.wrapping_add(bytes.len() as u64);
+        if self.buffered > 0 {
+            let take = (64 - self.buffered).min(bytes.len());
+            self.buffer[self.buffered..self.buffered + take].copy_from_slice(&bytes[..take]);
+            self.buffered += take;
+            bytes = &bytes[take..];
+            if self.buffered == 64 {
+                compress(&mut self.state, &self.buffer);
+                self.buffered = 0;
+            }
+        }
+        while bytes.len() >= 64 {
+            compress(&mut self.state, &bytes[..64]);
+            bytes = &bytes[64..];
+        }
+        if !bytes.is_empty() {
+            self.buffer[..bytes.len()].copy_from_slice(bytes);
+            self.buffered = bytes.len();
+        }
     }
-    out
+
+    /// Finish the message and return its digest.
+    #[must_use]
+    pub fn finish(mut self) -> [u8; 32] {
+        let bit_length = self.length.wrapping_mul(8);
+        self.buffer[self.buffered] = 0x80;
+        self.buffered += 1;
+        if self.buffered > 56 {
+            self.buffer[self.buffered..].fill(0);
+            compress(&mut self.state, &self.buffer);
+            self.buffer = [0; 64];
+        } else {
+            self.buffer[self.buffered..56].fill(0);
+        }
+        self.buffer[56..64].copy_from_slice(&bit_length.to_be_bytes());
+        compress(&mut self.state, &self.buffer);
+
+        let mut out = [0_u8; 32];
+        for (index, word) in self.state.iter().enumerate() {
+            out[index * 4..index * 4 + 4].copy_from_slice(&word.to_be_bytes());
+        }
+        out
+    }
+}
+
+impl Default for Sha256 {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl std::fmt::Debug for Sha256 {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Sha256")
+            .field("length", &self.length)
+            .finish_non_exhaustive()
+    }
 }
 
 const ROUNDS: [u32; 64] = [
@@ -145,5 +217,37 @@ mod tests {
     fn the_same_bytes_give_the_same_digest() {
         assert_eq!(sha256(b"quantrule"), sha256(b"quantrule"));
         assert_ne!(sha256(b"quantrule"), sha256(b"quantrule "));
+    }
+
+    #[test]
+    fn a_chunked_update_matches_the_one_shot_digest() {
+        let bytes: Vec<u8> = (0..1_000_000).map(|index| (index % 251) as u8).collect();
+        let mut hasher = Sha256::new();
+        for chunk in bytes.chunks(7) {
+            hasher.update(chunk);
+        }
+        assert_eq!(hasher.finish(), sha256(&bytes));
+    }
+
+    #[test]
+    fn the_empty_and_single_byte_chunked_cases_match() {
+        assert_eq!(Sha256::new().finish(), sha256(b""));
+        let mut hasher = Sha256::new();
+        hasher.update(b"a");
+        hasher.update(b"b");
+        hasher.update(b"c");
+        assert_eq!(hasher.finish(), sha256(b"abc"));
+    }
+
+    #[test]
+    fn a_boundary_length_crosses_the_padding_block() {
+        for length in 0..=130 {
+            let bytes = vec![0x5a; length];
+            let mut hasher = Sha256::new();
+            for byte in &bytes {
+                hasher.update(std::slice::from_ref(byte));
+            }
+            assert_eq!(hasher.finish(), sha256(&bytes), "length {length}");
+        }
     }
 }

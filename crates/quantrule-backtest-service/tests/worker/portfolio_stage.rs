@@ -292,7 +292,7 @@ fn fills(output: &quantrule_backtest_service::stage::StageOutput) -> Vec<Vec<Str
         .iter()
         .find(|file| file.name == "execution/fills.csv")
         .expect("fills.csv");
-    String::from_utf8_lossy(&csv.bytes)
+    String::from_utf8_lossy(&csv.data().expect("stage file"))
         .lines()
         .skip(1)
         .filter(|line| !line.is_empty())
@@ -348,7 +348,8 @@ async fn the_portfolio_stage_publishes_execution_and_portfolio_bundles() {
         .iter()
         .find(|file| file.name == "portfolio/metrics.json")
         .expect("metrics");
-    let metrics: serde_json::Value = serde_json::from_slice(&metrics.bytes).expect("metrics JSON");
+    let metrics: serde_json::Value =
+        serde_json::from_slice(&metrics.data().expect("stage file")).expect("metrics JSON");
     let initial = metrics["initial_cash"].as_f64().expect("initial cash");
     let final_equity = metrics["final_equity"].as_f64().expect("final equity");
     let net = metrics["net_pnl"].as_f64().expect("net pnl");
@@ -367,7 +368,8 @@ async fn the_portfolio_stage_publishes_execution_and_portfolio_bundles() {
             .find(|file| file.name == name)
             .unwrap_or_else(|| panic!("missing {name}"));
         let provenance: serde_json::Value =
-            serde_json::from_slice(&provenance.bytes).expect("provenance JSON");
+            serde_json::from_slice(&provenance.data().expect("stage file"))
+                .expect("provenance JSON");
         assert_eq!(
             provenance["config_id"].as_str(),
             Some(config_hash.to_string().as_str()),
@@ -385,7 +387,8 @@ async fn the_portfolio_stage_publishes_execution_and_portfolio_bundles() {
         .iter()
         .find(|file| file.name == "execution/summary.txt")
         .expect("execution summary");
-    let execution_summary = String::from_utf8_lossy(&execution_summary.bytes);
+    let execution_summary =
+        String::from_utf8(execution_summary.data().expect("stage file")).expect("stage file UTF-8");
     assert!(execution_summary.contains("costs: fee="));
     assert!(execution_summary.contains("slippage="));
 
@@ -434,7 +437,7 @@ async fn the_portfolio_stage_applies_the_exposure_cap_and_records_it() {
         .find(|file| file.name == "execution/provenance.json")
         .expect("execution provenance");
     let provenance: serde_json::Value =
-        serde_json::from_slice(&provenance.bytes).expect("provenance JSON");
+        serde_json::from_slice(&provenance.data().expect("stage file")).expect("provenance JSON");
     assert_eq!(provenance["execution"]["max_exposure"], 0.5);
     assert_eq!(provenance["execution"]["policy_applied"], true);
     assert_eq!(provenance["execution"]["min_holding_bars"], 0);
@@ -562,7 +565,7 @@ async fn the_stage_and_the_coupled_fold_use_the_same_entry_policy() {
             .files
             .iter()
             .find(|file| file.name == name)
-            .map(|file| file.bytes.clone())
+            .map(|file| file.data().expect("stage file"))
             .expect(name)
     };
     let coupled_fills =
@@ -644,7 +647,7 @@ async fn the_portfolio_stage_waits_for_the_minimum_holding() {
         .iter()
         .find(|file| file.name == "portfolio/trades.csv")
         .expect("trades.csv");
-    let trades = String::from_utf8_lossy(&trades.bytes);
+    let trades = String::from_utf8(trades.data().expect("stage file")).expect("stage file UTF-8");
     assert_eq!(trades.lines().count(), 2, "one trade expected: {trades}");
     let row: Vec<&str> = trades
         .lines()
@@ -682,7 +685,7 @@ async fn a_full_notional_entry_reserves_its_costs_and_does_not_exhaust() {
         .iter()
         .find(|file| file.name == "portfolio/equity.csv")
         .expect("equity.csv");
-    let equity = String::from_utf8_lossy(&equity.bytes);
+    let equity = String::from_utf8(equity.data().expect("stage file")).expect("stage file UTF-8");
     let row: Vec<&str> = equity
         .lines()
         .nth(1)
@@ -719,7 +722,7 @@ async fn a_price_stop_is_rejected_under_the_per_trade_risk_cap() {
         .iter()
         .find(|file| file.name == "execution/rejections.csv")
         .expect("rejections.csv");
-    let text = String::from_utf8_lossy(&rejections.bytes);
+    let text = String::from_utf8(rejections.data().expect("stage file")).expect("stage file UTF-8");
     assert!(
         text.contains("unbounded_price_stop"),
         "the price stop was not rejected: {text}"
@@ -730,7 +733,9 @@ async fn a_price_stop_is_rejected_under_the_per_trade_risk_cap() {
         .find(|file| file.name == "execution/fills.csv")
         .expect("fills.csv");
     assert_eq!(
-        String::from_utf8_lossy(&fills.bytes).lines().count(),
+        String::from_utf8_lossy(&fills.data().expect("stage file"))
+            .lines()
+            .count(),
         1,
         "a rejected price stop opened a position"
     );
@@ -759,7 +764,8 @@ async fn a_below_one_step_sizing_rejection_keeps_its_code() {
         .iter()
         .find(|file| file.name == "execution/rejections.csv")
         .expect("rejections.csv");
-    let rejections = String::from_utf8_lossy(&rejections.bytes);
+    let rejections =
+        String::from_utf8(rejections.data().expect("stage file")).expect("stage file UTF-8");
     assert!(
         rejections.contains("below_one_step"),
         "the typed sizing reason is missing: {rejections}"
@@ -804,7 +810,8 @@ async fn a_drawdown_halt_publishes_a_risk_event() {
         .iter()
         .find(|file| file.name == "portfolio/metrics.json")
         .expect("metrics");
-    let metrics: serde_json::Value = serde_json::from_slice(&metrics.bytes).expect("metrics JSON");
+    let metrics: serde_json::Value =
+        serde_json::from_slice(&metrics.data().expect("stage file")).expect("metrics JSON");
     assert_eq!(metrics["halted"], true);
     assert!(metrics["max_drawdown"].as_f64().unwrap_or(0.0) >= 0.0005);
 
@@ -813,7 +820,7 @@ async fn a_drawdown_halt_publishes_a_risk_event() {
         .iter()
         .find(|file| file.name == "portfolio/risk_events.csv")
         .expect("risk events");
-    let risk = String::from_utf8_lossy(&risk.bytes);
+    let risk = String::from_utf8(risk.data().expect("stage file")).expect("stage file UTF-8");
     assert_eq!(
         risk.lines().count(),
         2,

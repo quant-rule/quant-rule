@@ -13,6 +13,22 @@
 use crate::input::{MarketStateConfig, TimeframeInput};
 use crate::timeframe::{ModelBar, TimeframeModel};
 
+/// The model run stopped at a caller's cancellation check.
+///
+/// Cancellation is a control-plane signal, not a market input: it never changes
+/// a published value. The run returns no partial result, so a cancelled
+/// computation cannot be mistaken for a complete one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Cancelled;
+
+impl std::fmt::Display for Cancelled {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str("the model run was cancelled")
+    }
+}
+
+impl std::error::Error for Cancelled {}
+
 /// The complete model run across the timeframe ladder.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ModelRun {
@@ -23,13 +39,43 @@ impl ModelRun {
     /// Computes every non-empty timeframe once.
     #[must_use]
     pub fn compute(inputs: &[TimeframeInput<'_>], config: &MarketStateConfig) -> Self {
-        let mut timeframes: Vec<TimeframeModel> = inputs
-            .iter()
-            .filter_map(|input| TimeframeModel::compute(input, config))
-            .collect();
-        timeframes.sort_by_key(TimeframeModel::timeframe_secs);
+        Self::compute_until(inputs, config, &|| false).0
+    }
 
-        Self { timeframes }
+    /// Computes the run, stopping before the next timeframe when `cancelled`.
+    ///
+    /// The check runs once before each timeframe. A timeframe already in
+    /// progress is not interrupted, because the model engine is a pure
+    /// synchronous computation. A cancelled run returns no partial model.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Cancelled`] when the caller's check asks to stop.
+    pub fn compute_with_cancel(
+        inputs: &[TimeframeInput<'_>],
+        config: &MarketStateConfig,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Self, Cancelled> {
+        let (run, stopped) = Self::compute_until(inputs, config, cancelled);
+        if stopped { Err(Cancelled) } else { Ok(run) }
+    }
+
+    fn compute_until(
+        inputs: &[TimeframeInput<'_>],
+        config: &MarketStateConfig,
+        cancelled: &dyn Fn() -> bool,
+    ) -> (Self, bool) {
+        let mut timeframes = Vec::with_capacity(inputs.len());
+        for input in inputs {
+            if cancelled() {
+                return (Self { timeframes }, true);
+            }
+            if let Some(model) = TimeframeModel::compute(input, config) {
+                timeframes.push(model);
+            }
+        }
+        timeframes.sort_by_key(TimeframeModel::timeframe_secs);
+        (Self { timeframes }, false)
     }
 
     /// The per-timeframe models, fastest first.
@@ -96,5 +142,33 @@ mod tests {
             &MarketStateConfig::default(),
         );
         assert_eq!(full.timeframe(3_600), selected.timeframe(3_600));
+    }
+
+    #[test]
+    fn cancellation_stops_before_the_next_timeframe() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        let m1 = candles(600, 60, 0.01);
+        let m5 = candles(600, 300, 0.05);
+        let checks = AtomicUsize::new(0);
+        let result = ModelRun::compute_with_cancel(
+            &[TimeframeInput::new(60, &m1), TimeframeInput::new(300, &m5)],
+            &MarketStateConfig::default(),
+            &|| checks.fetch_add(1, Ordering::SeqCst) + 1 >= 2,
+        );
+        assert!(result.is_err());
+        assert_eq!(checks.load(Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn a_non_cancelled_run_equals_the_plain_run() {
+        let m1 = candles(600, 60, 0.01);
+        let m5 = candles(600, 300, 0.05);
+        let inputs = [TimeframeInput::new(60, &m1), TimeframeInput::new(300, &m5)];
+        let plain = ModelRun::compute(&inputs, &MarketStateConfig::default());
+        let unchecked =
+            ModelRun::compute_with_cancel(&inputs, &MarketStateConfig::default(), &|| false)
+                .expect("an always-false check cannot cancel");
+        assert_eq!(plain, unchecked);
     }
 }
