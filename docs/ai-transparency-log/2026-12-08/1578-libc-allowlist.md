@@ -33,8 +33,9 @@ unchanged.
 | Model-service version oracle | 8/8 passed |
 | `qr-governance check --all` | `governance check ok` |
 | Full gate | `gate passed: full` |
-| Release workflow | pending |
-| GHCR digest | pending |
+| Release workflow | [run 48179433129](https://github.com/quant-rule/quant-rule/actions/runs/48179433129): success |
+| GHCR digest | `sha256:a5a59634e12b86e205e0d168db5ef9b88ca167f338fe580cd17b86f5015bca31` |
+| Release | [v1.9.5](https://github.com/quant-rule/quant-rule/releases/tag/v1.9.5) |
 
 ## Learning and corrections
 
