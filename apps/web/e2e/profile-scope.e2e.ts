@@ -224,6 +224,47 @@ function configDetail(profile: string) {
   };
 }
 
+function researchValidation(body: { tier: string; partition: string }) {
+  return {
+    valid: true,
+    tier: body.tier,
+    partition: body.partition,
+    holdout_access: "none",
+    config_from: "2018-01-01",
+    config_to: "2020-12-31",
+    dataset_first_bar: 1_704_067_200,
+    dataset_last_bar: 1_704_067_320,
+    fee_rate: 0,
+    slippage_bps: 0,
+    checks: [
+      { id: "config", passed: true, message: null },
+      { id: "coupled", passed: true, message: null },
+      { id: "partition", passed: true, message: null },
+      { id: "manifest", passed: true, message: null },
+    ],
+  };
+}
+
+const COVERAGE = {
+  data_version: DEFAULT_DATA,
+  first_bar: 1_704_067_200,
+  last_bar: 1_704_067_320,
+  timeframes: [],
+  partitions: [],
+  holdout_covered: false,
+  excluded_2023: false,
+};
+
+const OPERATIONS = {
+  stage_retention_days: 14,
+  stage_store: "the fixture store",
+  last_cleanup: null,
+};
+
+function runDigest(runId: string) {
+  return { run_id: runId, digest: DIGEST };
+}
+
 async function install(page: Page, server: Server): Promise<void> {
   await page.route("**/api/v1/**", async (route: Route) => {
     if (!server.online) {
@@ -339,6 +380,21 @@ async function install(page: Page, server: Server): Promise<void> {
     }
     if (path === "/research/invalidations") {
       return route.fulfill({ json: [researchInvalidation(profile)] });
+    }
+    if (path === "/research/validate" && request.method() === "POST") {
+      return route.fulfill({
+        json: researchValidation(request.postDataJSON() as { tier: string; partition: string }),
+      });
+    }
+    if (path === "/inspect/coverage") {
+      return route.fulfill({ json: COVERAGE });
+    }
+    if (path === "/operations") {
+      return route.fulfill({ json: OPERATIONS });
+    }
+    const digest = decoded.match(/^\/runs\/([^/]+)\/digest$/);
+    if (digest !== null && request.method() === "GET") {
+      return route.fulfill({ json: runDigest(digest[1]!) });
     }
     if (path === "/simulation/runs") {
       if (profile === "alpha" && server.gate !== null) {
@@ -719,4 +775,55 @@ test("a late profile list from the previous scope is dropped", async ({
   await page.waitForTimeout(150);
   await expect(page.getByTestId("profile-table")).toContainText("Alpha");
   await expect(page.getByTestId("profile-table")).not.toContainText("Default");
+});
+
+test("a profile switch clears the research pre-registration form", async ({ page }) => {
+  const server: Server = { online: true, gate: null };
+  await install(page, server);
+  await page.goto("/");
+
+  await page.getByRole("button", { name: /^Research/ }).click();
+  await page.getByLabel("Hypothesis").fill("the default profile hypothesis");
+  await page.getByLabel("Data version").fill(DATA);
+  await page.getByLabel("Config id").fill("cfg_default");
+  await page.getByLabel("Code commit").fill("c236539f");
+  await page.getByLabel("Criterion 1 metric").selectOption("profit_factor");
+  await page.getByLabel("Criterion 1 target").fill("0.9");
+  await page.getByLabel("Criterion 1 unit").fill("ratio");
+  await page.getByRole("button", { name: "Validate preflight" }).click();
+  await expect(page.getByTestId("research-preflight")).toContainText("ready");
+
+  await page.getByLabel("Active profile").selectOption("alpha");
+  await expect(page.getByLabel("Hypothesis")).toHaveValue("");
+  await expect(page.getByTestId("research-preflight")).not.toContainText("ready");
+  await expect(page.getByTestId("research-preflight")).toContainText("Run the preflight");
+});
+
+test("a profile switch returns the research artifacts screen to Packs", async ({ page }) => {
+  const server: Server = { online: true, gate: null };
+  await install(page, server);
+  await page.goto("/");
+
+  await page.getByRole("button", { name: /^Packs/ }).click();
+  await page.getByRole("tab", { name: "Signals" }).click();
+  await expect(page.getByRole("tab", { name: "Signals" })).toHaveAttribute("aria-selected", "true");
+
+  await page.getByLabel("Active profile").selectOption("alpha");
+  await expect(page.getByRole("tab", { name: "Packs" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Signals" })).toHaveAttribute("aria-selected", "false");
+});
+
+test("a profile switch clears the operations verification state", async ({ page }) => {
+  const server: Server = { online: true, gate: null };
+  await install(page, server);
+  await page.goto("/");
+
+  await page.getByRole("button", { name: /Operations/ }).click();
+  await page.getByLabel("Run id to verify").fill(DEFAULT_RUN);
+  await page.getByRole("button", { name: "Verify digest" }).click();
+  await expect(page.getByTestId("operations-verify-digest")).toBeVisible();
+
+  await page.getByLabel("Active profile").selectOption("alpha");
+  await expect(page.getByLabel("Run id to verify")).toHaveValue("");
+  await expect(page.getByTestId("operations-verify-result")).toHaveCount(0);
 });

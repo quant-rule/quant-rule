@@ -88,3 +88,29 @@ test("shows an empty links state for a new profile", async ({ page }) => {
     "No improvement run or baseline is linked",
   );
 });
+
+test("shows the published iteration count over the cap", async ({ page }) => {
+  const runs = Array.from({ length: 12 }, (_, index) => ({
+    ...PROGRAMME.links.runs[0]!,
+    improvement_id: `MODEL-2026-11-17-${String(index).padStart(2, "0")}`,
+  }));
+  await installFixture(page, {
+    routes: async (path, route) => {
+      if (path === "/programme") {
+        await route.fulfill({
+          json: {
+            ...PROGRAMME,
+            budget: { ...PROGRAMME.budget, iteration_cap: 5 },
+            links: { runs, baselines: [], iterations_used: 12 },
+          },
+        });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /Programme/ }).click();
+  await expect(page.getByTestId("programme-iteration-count")).toHaveText("12 / 5");
+  await expect(page.getByTestId("programme-over-cap")).toBeVisible();
+});
