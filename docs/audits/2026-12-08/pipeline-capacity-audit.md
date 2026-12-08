@@ -2,7 +2,7 @@
 
 - Date: 2026-12-08 (UTC)
 - Audit ID: `AUDIT-2026-12-08-pipeline-capacity`
-- Status: Published; findings `Planned` in the remediation plan
+- Status: Published; findings `Fixed` in the remediation plan
 - Baseline: `706e365b` (`main`, clean)
 - Scope: model-service full-year capacity, shell artifact retrieval, and the
   strategy example configuration
@@ -40,9 +40,9 @@ The local evidence is under `data/labs/pipeline-2026-12-08/` (gitignored).
 
 | ID | Severity | Area | Finding | Evidence | Impact | Options | Recommended | Verification | Status | Links |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AUD-2026-12-08-01 | Major | model-service capacity | A full-year M1 model bundle exceeds the fixed 30 s internal request deadline and the model service OOM-kills while building the whole bundle in memory | `crates/quantrule-runtime/src/client/http.rs:25,290-330` (30 s); `crates/quantrule-model-service/src/bundle.rs:63-140` (`BuiltBundle` holds every artifact); 521,623 bars → `352.457 s` then `oom`; 10,080 bars → 6.82 s | The documented `max_candles: 600000` path cannot complete through the stage or coupled run; the caller abandons a still-running compute, and the service dies on the full-year bundle | A / B / C below | A | 600k-row stage completes within a long bound and bounded RSS; no OOM; cancel leaves no artifact | Planned | [plan](../../execution-plans/2026-12-08/pipeline-capacity-fixes.md) |
-| AUD-2026-12-08-02 | Major | shell / parity | `run fetch` and `stage fetch` cannot download any artifact over 10 MB because `ureq` 3.5 applies a default 10 MB `read_to_vec()` limit and the shell never raises it | `crates/quantrule-shell/src/client.rs:275-285`; `ureq-3.5.0/src/body/mod.rs:29,308-330`; 18 MB artifact fails, 3.58 MB bundle succeeds; gateway/curl answers in 0.19 s; browser uses `arrayBuffer` | The shell cannot retrieve the evidence set of a real run; the browser can, so the two clients disagree | A / B / C below | A | 18 MB artifact and a 1 GB synthetic artifact download with bounded RSS and verify | Planned | [plan](../../execution-plans/2026-12-08/pipeline-capacity-fixes.md) |
-| AUD-2026-12-08-03 | Minor | examples | The `btcusd-2024-strategy` example disables `compression_breakout` while the SR1 strategy entry is exactly that event, so the example can never enter | `config/examples/btcusd-2024-strategy/model.json`; `config/examples/btcusd-2024-strategy/strategy.json`; `docs/registry/indicators.json` (`signal.compression_breakout`, type 3/subtype 7/source 5); 10,080 hold | The example advertises a complete strategy run but only exercises the no-entry path | A / B / C below | A | The example model enables the event; a test asserts the pairing | Planned | [plan](../../execution-plans/2026-12-08/pipeline-capacity-fixes.md) |
+| AUD-2026-12-08-01 | Major | model-service capacity | A full-year M1 model bundle exceeds the fixed 30 s internal request deadline and the model service OOM-kills while building the whole bundle in memory | `crates/quantrule-runtime/src/client/http.rs:25,290-330` (30 s); `crates/quantrule-model-service/src/bundle.rs:63-140` (`BuiltBundle` holds every artifact); 521,623 bars → `352.457 s` then `oom`; 10,080 bars → 6.82 s | The documented `max_candles: 600000` path cannot complete through the stage or coupled run; the caller abandons a still-running compute, and the service dies on the full-year bundle | A / B / C below | A | 600k-row stage completes within a long bound and bounded RSS; no OOM; cancel leaves no artifact | Fixed | [plan](../../execution-plans/2026-12-08/pipeline-capacity-fixes.md) |
+| AUD-2026-12-08-02 | Major | shell / parity | `run fetch` and `stage fetch` cannot download any artifact over 10 MB because `ureq` 3.5 applies a default 10 MB `read_to_vec()` limit and the shell never raises it | `crates/quantrule-shell/src/client.rs:275-285`; `ureq-3.5.0/src/body/mod.rs:29,308-330`; 18 MB artifact fails, 3.58 MB bundle succeeds; gateway/curl answers in 0.19 s; browser uses `arrayBuffer` | The shell cannot retrieve the evidence set of a real run; the browser can, so the two clients disagree | A / B / C below | A | 18 MB artifact and a 1 GB synthetic artifact download with bounded RSS and verify | Fixed | [plan](../../execution-plans/2026-12-08/pipeline-capacity-fixes.md) |
+| AUD-2026-12-08-03 | Minor | examples | The `btcusd-2024-strategy` example disables `compression_breakout` while the SR1 strategy entry is exactly that event, so the example can never enter | `config/examples/btcusd-2024-strategy/model.json`; `config/examples/btcusd-2024-strategy/strategy.json`; `docs/registry/indicators.json` (`signal.compression_breakout`, type 3/subtype 7/source 5); 10,080 hold | The example advertises a complete strategy run but only exercises the no-entry path | A / B / C below | A | The example model enables the event; a test asserts the pairing | Fixed | [plan](../../execution-plans/2026-12-08/pipeline-capacity-fixes.md) |
 
 ### AUD-2026-12-08-01 — full-year model bundle capacity
 
@@ -54,20 +54,29 @@ paths, with a bounded wait and bounded worker memory.
 The 521,623-bar input predicts ~353 s; a direct call with a 900 s timeout ran
 352.457 s and then the service was OOM-killed. The stage path abandons the call
 at 30 s, so it never reaches the OOM in normal operation but leaves the service
-computing.
+computing. After the streaming model fix, the service completed three full-year
+bundles in 386–395 s with status 200. The stage then failed with
+`evidence did not answer in time`: the evidence service read every blob into
+memory to re-hash it, and the worker's `stage_computed` call used the 30 s
+control-plane deadline. The evidence container restarted during the attempt.
 
 **Root cause:** the model bundle is a long synchronous compute behind the generic
-30 s typed-call deadline, and `BuiltBundle` collects every artifact byte in
-memory before publishing. The stage and run leases renew every 20 s, so the
-worker can wait; the client deadline and the bundle memory are the blockers.
+30 s typed-call deadline, `BuiltBundle` collected every artifact byte in memory,
+the stage executor copied the bundle through a second in-memory vector, and the
+evidence service read every stage blob into memory while the worker waited only
+30 s to record completion. The stage and run leases renew every 20 s, so the
+worker can wait; the client deadlines and the whole-bundle memory are the
+blockers.
 
-**Options:** A. a dedicated model-compute deadline plus cancellation and
-memory-bounded publication; B. asynchronous model jobs; C. lower the documented
-cap and document the host memory. A is recommended.
+**Options:** A. dedicated model-compute and stage-completion deadlines,
+cancellation, memory-bounded model/stage publication, and streaming evidence
+verification; B. asynchronous model jobs; C. lower the documented cap and
+document the host memory. A is recommended.
 
 **Verification:** a 600k-row stage completes with peak RSS below the host
 budget; a stalled body still times out; a cancel leaves no artifact; the stage
-and coupled model artifacts are byte-identical.
+and coupled model artifacts are byte-identical; evidence verifies the full-year
+blobs with bounded RSS.
 
 ### AUD-2026-12-08-02 — shell artifact download limit
 

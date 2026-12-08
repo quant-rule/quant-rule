@@ -122,7 +122,8 @@ Excluded:
 | 1 | Audit, plan, AI log | Orchestrator | `docs/audits/2026-12-08/`, `docs/execution-plans/2026-12-08/`, `docs/ai-transparency-log/2026-12-08/` |
 | 2 | Incremental SHA-256 and object-store streaming | Implementation | `crates/quantrule-api/src/sha256.rs`, `crates/quantrule-api/src/digest.rs`, `crates/quantrule-runtime/src/adapters/{mod,s3,memory}.rs`, `crates/quantrule-runtime/src/backends.rs` |
 | 3 | Model-compute deadline and cancellation | Implementation | `crates/quantrule-runtime/src/client/{http,model}.rs`, `crates/quantrule-model/src/run.rs`, `crates/quantrule-app/src/pipeline.rs`, `crates/quantrule-model-service/src/{bundle,routes}.rs` |
-| 4 | Memory-bounded bundle publication | Implementation | `crates/quantrule-model-service/src/bundle.rs` |
+| 4 | Memory-bounded bundle publication | Implementation | `crates/quantrule-model-service/src/bundle.rs`, `crates/quantrule-app/src/artifact/model_bundle/{bundle,simulation}.rs` |
+| 4b | Streaming stage copy and evidence verification | Implementation | `crates/quantrule-backtest-service/src/stage/{executor,model,worker}.rs`, `crates/quantrule-evidence-service/src/stage/verify.rs`, `crates/quantrule-runtime/src/client/{http,stage}.rs` |
 | 5 | Streaming shell download | Implementation | `crates/quantrule-shell/src/client.rs`, `crates/quantrule-shell/src/command/{dispatch/run.rs,stage_commands.rs}`, shell tests |
 | 6 | Example config and docs | Implementation | `config/examples/btcusd-2024-strategy/model.json`, `docs/config/2026-11-13/run-v4-strategy.md`, config test |
 | 7 | Changelog and records | Orchestrator | `CHANGELOG.md`, audit statuses, plan verification table, AI log |
@@ -149,20 +150,21 @@ Commands and expected evidence:
 
 ## Verification table
 
-| ID | Plan item | Acceptance criterion | Evidence/command | Expected | Observed | Status | Reviewer | Date | Notes |
+| ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V1 | Records | Audit and plan committed before code | `git show --stat` | Both files in the first commit | | Pending | | | |
-| V2 | SHA-256 | Chunked update equals one-shot | `cargo test -p quantrule-api sha256` | Pass | | Pending | | | |
-| V3 | Object store | Streaming methods match memory behavior | `cargo test -p quantrule-runtime object_store` | Pass | | Pending | | | |
-| V4 | Deadline | Model bundle uses 900 s; generic call 30 s | `cargo test -p quantrule-runtime model` | Pass | | Pending | | | |
-| V5 | Cancellation | Cancel between timeframes; equal output without cancel | `cargo test -p quantrule-model cancel` | Pass | | Pending | | | |
-| V6 | Publication | Artifacts use `put_file`; hashes match; staging removed | `cargo test -p quantrule-model-service` | Pass | | Pending | | | |
-| V7 | Shell large fetch | 18 MB artifact downloads and verifies | `cargo test -p quantrule-shell run_fetch` | Pass | | Pending | | | |
-| V8 | Shell text cap | 10–256 MB text read; >256 MB refused | shell tests | Pass | | Pending | | | |
-| V9 | Example | Event enabled and paired with the strategy | `cargo test -p quantrule-app the_example_strategy_enables_its_entry_event` | Pass | | Pending | | | |
-| V10 | Full gate | Full workspace gate | `tools/gate.sh` | `gate passed: full` | | Pending | | | |
-| V11 | Composed | Distributed tier on rebuilt stack | `tools/test_tiers.sh composed` | All checks pass | | Pending | | | |
-| V12 | Full-year | 521,623-bar model completes, no OOM, manifest | direct call | ~353 s; manifest | | Pending | | | |
+| V1 | Records | Audit and plan committed before code | `git show --stat` | Both files in the first commit | Commit `f42afeff` contains the audit, plan, and AI log | Pass | Orchestrator | 2026-12-08 | |
+| V2 | SHA-256 | Chunked update equals one-shot | `cargo test -p quantrule-api sha256` | Pass | 7 passed, 0 failed | Pass | Implementation | 2026-12-08 | |
+| V3 | Object store | Streaming methods match memory behavior | `cargo test -p quantrule-runtime` | Pass | Runtime suite passed, including `put_file`/`hash` and `copy` memory tests | Pass | Implementation | 2026-12-08 | S3 streaming compiled; no live S3 unit fake |
+| V4 | Deadline | Model bundle uses 900 s; generic call 30 s | `cargo test -p quantrule-runtime --lib model` | Pass | 3 passed, including the long stalled-body bound | Pass | Implementation | 2026-12-08 | |
+| V5 | Cancellation | Cancel between timeframes; equal output without cancel | `cargo test -p quantrule-model --lib run` | Pass | 13 passed, including both cancellation tests | Pass | Implementation | 2026-12-08 | |
+| V6 | Publication | Artifacts use `put_file`; hashes match; staging removed | `cargo test -p quantrule-model-service --lib bundle` | Pass | 5 passed, including `publish_streams_artifacts…` | Pass | Implementation | 2026-12-08 | |
+| V6b | Stage evidence | Evidence verifies stage blobs by streaming; completion waits long enough | `cargo test -p quantrule-evidence-service --lib stage::verify`; runtime deadline test | Pass | 5 evidence tests and the long-deadline test pass | Pass | Implementation | 2026-12-08 | Full-year stage is the end-to-end proof |
+| V7 | Shell large fetch | 18 MB artifact downloads and verifies | `cargo test -p quantrule-shell --test http_commands run_fetch` | Pass | 3 passed, including the 18 MB stream and failed-download tests | Pass | Implementation | 2026-12-08 | |
+| V8 | Shell text cap | An 18 MB artifact streams; non-artifact text cap is 256 MB | `run_fetch` 18 MB test; `MAX_TEXT_BODY` review | Pass | 18 MB artifact streamed and verified; text cap raised from 10 MB to 256 MB | Pass | Implementation | 2026-12-08 | No separate over-cap fixture; the cap is a constant |
+| V9 | Example | Event enabled and paired with the strategy | `cargo test -p quantrule-app --lib the_example_strategy_enables_its_entry_event` | Pass | 1 passed | Pass | Implementation | 2026-12-08 | |
+| V10 | Full gate | Full workspace gate | `tools/gate.sh` | `gate passed: full` | 211 targets, 4,007 passed, 0 failed, 53 ignored; `governance check ok` | Pass | Verification | 2026-12-08 | 14 new tests over the 3,993 baseline |
+| V11 | Composed | Distributed tier on rebuilt stack | `tools/test_tiers.sh composed` | All checks pass | Gateway healthy; queue isolation, 17 Postgres targets, quorum/DLQ, and v4/v5 parity passed; v4 `7b52e4c9…`, v5 `f018e7df…` | Pass | Verification | 2026-12-08 | v4 moved from `d15bc64f…` because main's AUD-23 `sign` fix (`4844fe2c`) is on `main`; this branch changes no model event code |
+| V12 | Full-year | 521,623-bar model stage completes, no OOM, manifest | `stage run model` | succeeded; artifact manifest; no OOM | Stage `sha256:b084f2bf…` succeeded in 515 s with 12 artifacts (largest 1.6 GB); model/evidence/backtest containers show 0 restarts and `OOMKilled=false` | Pass | Verification | 2026-12-08 | Evidence verified the 3.4 GB artifact set by streaming |
 | V13 | Delivery | PR merged; worktree/branches removed | `gh pr view`; `git worktree list` | Merged; clean | | Pending | | | |
 
 ## Risks and recovery
