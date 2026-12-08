@@ -35,6 +35,18 @@ pub struct ConfigRecord {
 }
 
 impl ConfigRecord {
+    /// The storage identity of the bundle.
+    ///
+    /// A valid bundle is keyed by its full content hash; the short `config_id`
+    /// is a display label and can collide. An invalid bundle has no hash, so
+    /// its body digest id is the only identity it has.
+    #[must_use]
+    pub fn bundle_key(&self) -> String {
+        self.config_hash
+            .as_ref()
+            .map_or_else(|| self.config_id.clone(), Digest::to_wire)
+    }
+
     /// The list projection.
     #[must_use]
     pub fn summary(&self) -> ConfigSummary {
@@ -96,7 +108,7 @@ pub struct MemoryConfigs {
 fn with_bundle(state: &MemoryState, mut record: ConfigRecord) -> ConfigRecord {
     record.files = state
         .bundles
-        .get(&record.config_id)
+        .get(&record.bundle_key())
         .cloned()
         .unwrap_or_default();
     record
@@ -113,9 +125,16 @@ impl ConfigCatalog for MemoryConfigs {
             let mut state = inner
                 .lock()
                 .map_err(|_| ConfigStoreError("the config lock is poisoned".to_owned()))?;
-            state
-                .bundles
-                .insert(record.config_id.clone(), record.files.clone());
+            let key = record.bundle_key();
+            if let Some(stored) = state.bundles.get(&key) {
+                if stored != &record.files {
+                    return Err(ConfigStoreError(format!(
+                        "bundle {key} is already stored with different bytes"
+                    )));
+                }
+            } else {
+                state.bundles.insert(key, record.files.clone());
+            }
             let mut row = record;
             row.files = BTreeMap::new();
             state
@@ -251,5 +270,56 @@ mod tests {
                 .expect("gamma"),
             None
         );
+    }
+
+    #[tokio::test]
+    async fn a_short_id_collision_keeps_both_full_hash_bundles() {
+        let store = MemoryConfigs::default();
+        let mut alpha = record("cfg_shared", true);
+        alpha.config_hash = Some(Digest::sha256(b"alpha"));
+        alpha.files = BTreeMap::from([("run.json".to_owned(), "{\"alpha\":1}".to_owned())]);
+        let mut beta = record("cfg_shared", true);
+        beta.config_hash = Some(Digest::sha256(b"beta"));
+        beta.files = BTreeMap::from([("run.json".to_owned(), "{\"beta\":2}".to_owned())]);
+
+        store
+            .upsert(profile("alpha"), alpha.clone())
+            .await
+            .expect("alpha");
+        store
+            .upsert(profile("beta"), beta.clone())
+            .await
+            .expect("beta");
+
+        assert_eq!(
+            store
+                .get(profile("alpha"), "cfg_shared".to_owned())
+                .await
+                .expect("alpha"),
+            Some(alpha)
+        );
+        assert_eq!(
+            store
+                .get(profile("beta"), "cfg_shared".to_owned())
+                .await
+                .expect("beta"),
+            Some(beta)
+        );
+    }
+
+    #[tokio::test]
+    async fn a_changed_bundle_under_one_hash_is_refused() {
+        let store = MemoryConfigs::default();
+        store
+            .upsert(profile("default"), record("cfg_a", true))
+            .await
+            .expect("first");
+        let mut changed = record("cfg_a", true);
+        changed.files = BTreeMap::from([("run.json".to_owned(), "{\"changed\":1}".to_owned())]);
+        let error = store
+            .upsert(profile("default"), changed)
+            .await
+            .expect_err("the bundle is immutable");
+        assert!(error.0.contains("already stored"), "{error}");
     }
 }

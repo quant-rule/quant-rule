@@ -2,6 +2,7 @@
 
 use super::shared::volume;
 use super::{Candle, ExtendedConfig};
+use crate::kernel::sign;
 
 pub(super) struct FlowSeries {
     pub(super) obv: Vec<Option<f64>>,
@@ -17,11 +18,10 @@ pub(super) struct FlowSeries {
 fn money_flow(candle: &Candle) -> Option<(f64, f64)> {
     let volume = volume(candle)?;
     let span = candle.high() - candle.low();
-    let multiplier = if span <= 0.0 {
-        0.0
-    } else {
-        ((candle.close() - candle.low()) - (candle.high() - candle.close())) / span
-    };
+    if span <= 0.0 {
+        return None;
+    }
+    let multiplier = ((candle.close() - candle.low()) - (candle.high() - candle.close())) / span;
     Some((multiplier * volume, volume))
 }
 
@@ -52,13 +52,15 @@ pub(super) fn flow_series(candles: &[Candle], config: &ExtendedConfig) -> FlowSe
         .first()
         .and_then(|candle| candle.volume())
         .map(|_| 0.0);
-    let mut ad = obv;
+    // A zero-range first bar has no money-flow multiplier, so the cumulative
+    // line starts unavailable rather than at a fabricated zero.
+    let mut ad = candles.first().and_then(money_flow).map(|_| 0.0);
     result.obv[0] = obv;
     result.ad_line[0] = ad;
     for bar in 1..len {
         let change = candles[bar].close() - candles[bar - 1].close();
         obv = match (obv, candles[bar].volume()) {
-            (Some(previous), Some(volume)) => Some(previous + change.signum() * volume),
+            (Some(previous), Some(volume)) => Some(previous + sign(change) * volume),
             _ => None,
         };
         ad = match (ad, money_flow_volume(&candles[bar])) {

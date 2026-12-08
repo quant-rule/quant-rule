@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use quantrule_model::input::{EventSettings, MarketStateConfig};
-use quantrule_model::readings::{ExtendedConfig, PivotScale, ReadingsConfig};
+use quantrule_model::readings::{PivotScale, ReadingsConfig};
 use quantrule_model::sessions::{SessionConfig, SessionZone};
 use quantrule_model::spec::v2::{
     ModelSpecV2, PredictionKind, SPEC_V2_SCHEMA, SpecEventCode, SpecPrediction,
@@ -168,7 +168,6 @@ fn enable_active_compression(config: &mut MarketStateConfig, active: &[SpecEvent
 
 fn parse_readings(value: Option<&Value>) -> Result<MarketStateConfig, SpecParseError> {
     let mut readings = ReadingsConfig::DEFAULT;
-    let mut extended = ExtendedConfig::DEFAULT;
     let mut macd_active = true;
     let mut scale = PivotScale::Major;
     if let Some(value) = value {
@@ -183,7 +182,6 @@ fn parse_readings(value: Option<&Value>) -> Result<MarketStateConfig, SpecParseE
                 "rvol",
                 "macd",
                 "adx",
-                "extended",
             ],
             "readings",
         )?;
@@ -244,95 +242,11 @@ fn parse_readings(value: Option<&Value>) -> Result<MarketStateConfig, SpecParseE
             readings.adx_slope_bars = optional_usize(adx, "slope_bars", readings.adx_slope_bars)?;
             readings.adx_active = optional_bool(adx, "active", readings.adx_active)?;
         }
-        if let Some(value) = object.get("extended") {
-            extended = parse_extended(value)?;
-        }
     }
     let mut config = MarketStateConfig::new(scale);
     config.set_max_timeframe_secs(3_600);
     config.set_readings_default(readings);
     config.set_macd_default(macd_active);
-    config.set_extended(extended);
-    Ok(config)
-}
-
-fn parse_extended(value: &Value) -> Result<ExtendedConfig, SpecParseError> {
-    let object = as_object(value, "readings.extended")?;
-    allow_only(
-        object,
-        &[
-            "vwap_window",
-            "vwap_band_mad",
-            "profile_window",
-            "profile_bins",
-            "profile_value_area",
-            "rvol_fast",
-            "rvol_slow",
-            "volume_oscillator",
-            "climax_volume",
-            "climax_range_atr",
-            "absorption_volume",
-            "absorption_range_atr",
-            "absorption_level_atr",
-            "flow_window",
-            "mfi_window",
-            "cmf_threshold",
-            "atr_slow_window",
-            "atr_slope_window",
-            "range_window",
-            "mar_fast",
-            "mar_slow",
-            "keltner_window",
-            "keltner_atr",
-            "donchian_window",
-            "level_lookback",
-            "level_atr",
-            "aroon_window",
-            "path_window",
-            "candle_body",
-            "candle_wick",
-            "candle_close",
-            "gap_atr",
-        ],
-        "readings.extended",
-    )?;
-    let mut config = ExtendedConfig::DEFAULT;
-    config.vwap_window = optional_usize(object, "vwap_window", config.vwap_window)?;
-    config.vwap_band_mad = optional_f64(object, "vwap_band_mad", config.vwap_band_mad)?;
-    config.profile_window = optional_usize(object, "profile_window", config.profile_window)?;
-    config.profile_bins = optional_usize(object, "profile_bins", config.profile_bins)?;
-    config.profile_value_area =
-        optional_f64(object, "profile_value_area", config.profile_value_area)?;
-    config.rvol_fast = optional_usize(object, "rvol_fast", config.rvol_fast)?;
-    config.rvol_slow = optional_usize(object, "rvol_slow", config.rvol_slow)?;
-    config.volume_oscillator =
-        optional_usize(object, "volume_oscillator", config.volume_oscillator)?;
-    config.climax_volume = optional_f64(object, "climax_volume", config.climax_volume)?;
-    config.climax_range_atr = optional_f64(object, "climax_range_atr", config.climax_range_atr)?;
-    config.absorption_volume = optional_f64(object, "absorption_volume", config.absorption_volume)?;
-    config.absorption_range_atr =
-        optional_f64(object, "absorption_range_atr", config.absorption_range_atr)?;
-    config.absorption_level_atr =
-        optional_f64(object, "absorption_level_atr", config.absorption_level_atr)?;
-    config.flow_window = optional_usize(object, "flow_window", config.flow_window)?;
-    config.mfi_window = optional_usize(object, "mfi_window", config.mfi_window)?;
-    config.cmf_threshold = optional_f64(object, "cmf_threshold", config.cmf_threshold)?;
-    config.atr_slow_window = optional_usize(object, "atr_slow_window", config.atr_slow_window)?;
-    config.atr_slope_window = optional_usize(object, "atr_slope_window", config.atr_slope_window)?;
-    config.range_window = optional_usize(object, "range_window", config.range_window)?;
-    config.mar_fast = optional_usize(object, "mar_fast", config.mar_fast)?;
-    config.mar_slow = optional_usize(object, "mar_slow", config.mar_slow)?;
-    config.keltner_window = optional_usize(object, "keltner_window", config.keltner_window)?;
-    config.keltner_atr = optional_f64(object, "keltner_atr", config.keltner_atr)?;
-    config.donchian_window = optional_usize(object, "donchian_window", config.donchian_window)?;
-    config.level_lookback = optional_usize(object, "level_lookback", config.level_lookback)?;
-    config.level_atr = optional_f64(object, "level_atr", config.level_atr)?;
-    config.aroon_window = optional_usize(object, "aroon_window", config.aroon_window)?;
-    config.path_window = optional_usize(object, "path_window", config.path_window)?;
-    config.candle_body = optional_f64(object, "candle_body", config.candle_body)?;
-    config.candle_wick = optional_f64(object, "candle_wick", config.candle_wick)?;
-    config.candle_close = optional_f64(object, "candle_close", config.candle_close)?;
-    config.gap_atr = optional_f64(object, "gap_atr", config.gap_atr)?;
     Ok(config)
 }
 
@@ -603,8 +517,7 @@ mod tests {
       "timeframes": [3600],
       "readings": {
         "ema": {"fast": 10, "mid": 30, "slow": 90},
-        "rsi": {"period": 10},
-        "extended": {"vwap_window": 12, "profile_window": 48}
+        "rsi": {"period": 10}
       },
       "active_events": [
         "signal.rsi_threshold",
@@ -650,7 +563,6 @@ mod tests {
         assert_eq!(parsed.spec.instrument, "XAU");
         assert_eq!(parsed.spec.timeframes, [3600]);
         assert_eq!(parsed.spec.readings.readings_for(3600).ema_fast, 10);
-        assert_eq!(parsed.spec.readings.extended().vwap_window, 12);
         assert_eq!(parsed.spec.active_events.len(), 3);
         assert_eq!(parsed.spec.prediction.long.len(), 1);
         assert_eq!(parsed.spec.conditions.len(), 1);
@@ -681,14 +593,14 @@ mod tests {
     }
 
     #[test]
-    fn a_v2_fixture_rejects_fixed_extended_tolerances() {
-        for field in ["fib_test_atr", "band_atr"] {
+    fn a_v2_fixture_rejects_extended_overrides() {
+        for field in ["vwap_window", "cmf_threshold", "candle_body", "candle_wick"] {
             let document = FIXTURE.replace(
-                "{\"vwap_window\": 12, \"profile_window\": 48}",
-                &format!("{{\"vwap_window\": 12, \"profile_window\": 48, \"{field}\": 0.2}}"),
+                "\"rsi\": {\"period\": 10}",
+                &format!("\"rsi\": {{\"period\": 10}}, \"extended\": {{\"{field}\": 0.2}}"),
             );
-            let error = parse_model_spec_v2(&document).expect_err("the fixed tolerance");
-            assert!(error.to_string().contains(field), "{field}: {error}");
+            let error = parse_model_spec_v2(&document).expect_err("the fixed extended field");
+            assert!(error.to_string().contains("extended"), "{field}: {error}");
         }
     }
 

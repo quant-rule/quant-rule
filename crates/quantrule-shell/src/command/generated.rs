@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:155f05a49e7e4be5628d42893d88afa3890c75ca2be7afb10006502a5c1c0526";
+pub const CONTRACT_HASH: &str = "sha256:571426f672897e7dc7fc25b8961d8a04d9a879c7919dcc9f5a879585fce9a6ea";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -192,7 +192,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         name: "programme",
         usage: "programme",
         summary: "Read the current research programme and charter context.",
-        output: "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, and profile-scoped links",
+        output: "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, iterations_used, and profile-scoped links",
         notes: &["The read model is read-only; it never changes a model or strategy value.", "The programme record is embedded from `contracts/programme.json`; links are composed from the research ledger.", "The Markdown charter is a reference path; clients never parse it."],
         family: "Programme",
         options: &[],
@@ -4750,8 +4750,8 @@ pub const COMMANDS: &[CommandSpec] = &[
         name: "version",
         usage: "version",
         summary: "Read what the gateway is and which contracts it speaks.",
-        output: "product, api, image_digest, and one line per contract",
-        notes: &["The gateway reports the product, API, image, and every contract version."],
+        output: "product, api, image_digest, client_contract, and one line per contract",
+        notes: &["The gateway reports the product, API, image, client contract, and every contract version."],
         family: "Gateway",
         options: &[],
         positionals: &[],

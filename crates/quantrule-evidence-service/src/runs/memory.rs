@@ -39,6 +39,7 @@ pub(crate) struct MemoryState {
     next_event_id: i64,
     releases: BTreeMap<(String, String, String), MemoryRelease>,
     leases: BTreeMap<String, MemoryLease>,
+    lease_epochs: BTreeMap<String, u64>,
 }
 
 #[derive(Debug, Clone)]
@@ -157,6 +158,7 @@ impl MemoryState {
     }
 
     fn start_lease(&mut self, run_id: &str, holder: &str, ttl: Duration) -> bool {
+        let epoch = self.lease_epochs.get(run_id).copied().unwrap_or(0);
         let Some(record) = self.runs.get_mut(run_id) else {
             return false;
         };
@@ -165,7 +167,9 @@ impl MemoryState {
         }
         record.status = RunState::Running;
         record.attempts = record.attempts.saturating_add(1);
-        record.lease_term = record.lease_term.saturating_add(1);
+        record.lease_term = record.lease_term.max(epoch).saturating_add(1);
+        self.lease_epochs
+            .insert(run_id.to_owned(), record.lease_term);
         record.lease_holder = Some(holder.to_owned());
         let expires_at = SystemTime::now() + ttl;
         record.lease_expires_at = quantrule_runtime::clock::rfc3339_at(expires_at).ok();
@@ -625,12 +629,14 @@ impl RunStore for MemoryRuns {
                 return Ok(CancelOutcome::Conflict(record.clone()));
             }
             record.status = RunState::Cancelled;
+            record.digest = None;
             // The cancellation is the fence: a worker holding the old term can
             // no longer complete or fail the run.
             record.lease_term = record.lease_term.saturating_add(1);
             record.lease_holder = None;
             record.lease_expires_at = None;
             let record = record.clone();
+            state.lease_epochs.insert(run_id.clone(), record.lease_term);
             state.leases.remove(&run_id);
             state.clear_notifications(&run_id);
             Ok(CancelOutcome::Cancelled(record))
@@ -818,6 +824,7 @@ impl RunStore for MemoryRuns {
                 return Ok(record.clone());
             }
             record.status = RunState::Failed;
+            record.digest = None;
             record.error = Some(error);
             record.stages = stages;
             record.lease_holder = None;
@@ -831,6 +838,8 @@ impl RunStore for MemoryRuns {
     }
 }
 
+#[cfg(test)]
+mod recreate_tests;
 #[cfg(test)]
 mod shared_tests;
 #[cfg(test)]

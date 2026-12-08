@@ -43,6 +43,11 @@ pub(crate) fn programme(
     }
     writeln!(writer, "charter: {}", programme.charter)?;
     writeln!(writer, "adr: {}", programme.adr)?;
+    writeln!(
+        writer,
+        "iterations_used: {}",
+        programme.links.iterations_used
+    )?;
     writeln!(writer, "runs: {}", programme.links.runs.len())?;
     for run in &programme.links.runs {
         writeln!(

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Run the composed tier against a real Compose stack.
 #
-# This tier starts nothing. `make up` or the release workflow owns the stack,
-# because a suite that silently starts a second project would test the wrong
-# volumes and could pass against stale state. The tier checks the running
-# gateway, then submits two equivalent runs and compares their canonical
-# artifacts: the distributed contract the fast tier exercises through the
-# in-process transport fake.
+# This tier starts no Compose project. `make up` or the release workflow owns
+# the stack, because a suite that silently starts a second project would test
+# the wrong volumes and could pass against stale state. It starts one disposable
+# RabbitMQ broker for the quorum/DLQ test, then checks the running gateway and
+# submits two equivalent runs and compares their canonical artifacts: the
+# distributed contract the fast tier exercises through the in-process transport
+# fake.
 #
 # Usage:
 #   make up
@@ -16,6 +17,8 @@
 #   QUANTRULE_API_URL   Gateway base (default http://127.0.0.1:8080/api/v1)
 #   QUANTRULE_TIMEOUT   Seconds per submitted run (default 300)
 #   QUANTRULE_VERIFY    Override for the run-parity suite (tests only)
+#   QUANTRULE_QUEUE_CHECK, QUANTRULE_POSTGRES_CHECK, QUANTRULE_QUORUM_CHECK
+#                       Set to 0 to skip that composed check (tests only)
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -53,10 +56,13 @@ fi
 if [ "${QUANTRULE_POSTGRES_CHECK:-1}" = "1" ]; then
   "$root/tools/postgres_composed.sh"
 fi
+if [ "${QUANTRULE_QUORUM_CHECK:-1}" = "1" ]; then
+  "$root/tools/quorum_composed.sh"
+fi
 
 "$verify" --api-url "$api_url" --timeout "$timeout"
 "$verify" --api-url "$api_url" --timeout "$timeout" \
   --config "$root/config/examples/verify-v5/run.json" \
   --replica "$root/config/examples/verify-v5-replica/run.json" \
   --data "$root/config/examples/verify-v5/candles.csv"
-echo "composed: gateway healthy, product $product, queue isolation verified, v4 and v5 run parity verified"
+echo "composed: gateway healthy, product $product, queue isolation verified, quorum/DLQ verified, v4 and v5 run parity verified"

@@ -263,11 +263,11 @@ export async function archive(improvementId: string): Promise<boolean> {
 }
 
 /** Erase one archived improvement run and drop its stale detail. */
-export async function erase(improvementId: string): Promise<boolean> {
+export async function erase(improvementId: string, confirmation: string): Promise<boolean> {
   const at = generation;
   current = { ...current, erasing: true, error: null };
   try {
-    await eraseRun(improvementId, improvementId);
+    await eraseRun(improvementId, confirmation);
     if (at !== generation) {
       return false;
     }

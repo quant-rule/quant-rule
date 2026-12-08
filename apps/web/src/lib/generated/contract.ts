@@ -244,7 +244,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     name: "programme",
     usage: "programme",
     summary: "Read the current research programme and charter context.",
-    output: "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, and profile-scoped links",
+    output: "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, iterations_used, and profile-scoped links",
     notes: ["The read model is read-only; it never changes a model or strategy value.", "The programme record is embedded from `contracts/programme.json`; links are composed from the research ledger.", "The Markdown charter is a reference path; clients never parse it."],
     family: "Programme",
     options: [],
@@ -3195,8 +3195,8 @@ export const COMMANDS: readonly CommandSpec[] = [
     name: "version",
     usage: "version",
     summary: "Read what the gateway is and which contracts it speaks.",
-    output: "product, api, image_digest, and one line per contract",
-    notes: ["The gateway reports the product, API, image, and every contract version."],
+    output: "product, api, image_digest, client_contract, and one line per contract",
+    notes: ["The gateway reports the product, API, image, client contract, and every contract version."],
     family: "Gateway",
     options: [],
     positionals: [],
@@ -4535,6 +4535,7 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
     fields: [
       { name: "runs", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "ImprovementRunSummary", view: null },
       { name: "baselines", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "BaselineRecord", view: null },
+      { name: "iterations_used", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "ProgrammePartition": {
@@ -5400,7 +5401,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:155f05a49e7e4be5628d42893d88afa3890c75ca2be7afb10006502a5c1c0526";
+export const CONTRACT_HASH = "sha256:571426f672897e7dc7fc25b8961d8a04d9a879c7919dcc9f5a879585fce9a6ea";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

@@ -209,10 +209,12 @@
 </script>
 
 {#if selected}
-  <SimulationRunDetail simId={selected} onBack={() => {
-    selected = null;
-    void load();
-  }} />
+  {#key selected}
+    <SimulationRunDetail simId={selected} onBack={() => {
+      selected = null;
+      void load();
+    }} />
+  {/key}
 {:else}
   <section class="stack" data-testid="simulation-runs">
     <div class="row">

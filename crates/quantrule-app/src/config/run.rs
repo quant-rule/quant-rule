@@ -16,6 +16,7 @@
 //! [`RunConfig::load`] stays the v3/v4 path and rejects a v5 reference it was
 //! not given bytes for.
 
+use std::collections::BTreeMap;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 
@@ -680,6 +681,75 @@ fn load_document(path: &Path, file: &str) -> Result<Value, ConfigError> {
         _ => ConfigError::unreadable_file(file),
     })?;
     serde_json::from_str(&text).map_err(|error| ConfigError::invalid_json(file, &error.to_string()))
+}
+
+/// Recomputes a bundled run's catalog identity from its stored files.
+///
+/// The loader hashes the bytes it reads from disk. A service that receives the
+/// bundle as a map must reach the same identity without materializing the files
+/// and without trusting the recorded hash, so this is the one definition both
+/// paths use.
+///
+/// # Errors
+///
+/// Returns a message when `run.json` is missing or malformed, when a file the
+/// run names is absent, or when a v5 reference cannot be resolved.
+pub fn fingerprint_bundle(
+    files: &BTreeMap<String, String>,
+    references: &[RunArtifactReference],
+) -> Result<Digest, String> {
+    let run_text = files
+        .get("run.json")
+        .ok_or_else(|| "the bundle has no run.json".to_owned())?;
+    let run: Value =
+        serde_json::from_str(run_text).map_err(|error| format!("run.json is not JSON: {error}"))?;
+    let schema = run
+        .get("schema")
+        .and_then(Value::as_str)
+        .ok_or_else(|| "run.json names no schema".to_owned())?;
+    let data_key = run
+        .get("data")
+        .and_then(Value::as_str)
+        .ok_or_else(|| "run.json names no data file".to_owned())?;
+    let model_key = run
+        .get("model")
+        .and_then(Value::as_str)
+        .ok_or_else(|| "run.json names no model file".to_owned())?;
+
+    let mut keys = vec!["run.json", data_key, model_key];
+    if schema != RUN_SCHEMA_V5 {
+        for field in ["execution", "portfolio", "strategy"] {
+            if let Some(key) = run.get(field).and_then(Value::as_str) {
+                keys.push(key);
+            }
+        }
+    }
+
+    let mut bytes = Vec::new();
+    for key in keys {
+        let body = files
+            .get(key)
+            .ok_or_else(|| format!("the bundle has no {key}"))?;
+        bytes.extend_from_slice(body.as_bytes());
+        bytes.push(0);
+    }
+    if schema == RUN_SCHEMA_V5 {
+        for kind in [
+            ReferenceKind::ModelArtifact,
+            ReferenceKind::StrategyPack,
+            ReferenceKind::SignalArtifact,
+            ReferenceKind::PortfolioPolicy,
+            ReferenceKind::ExecutionModel,
+        ] {
+            if let Some(reference) = references.iter().find(|reference| reference.kind == kind) {
+                bytes.extend_from_slice(kind.code().as_bytes());
+                bytes.push(0);
+                bytes.extend_from_slice(reference.hash.to_string().as_bytes());
+                bytes.push(0);
+            }
+        }
+    }
+    Ok(Digest::sha256(&bytes))
 }
 
 /// The canonical SHA-256 identity of the legacy config file bytes.

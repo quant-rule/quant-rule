@@ -55,6 +55,21 @@ fn a_transient_get_succeeds_with_the_same_printed_output() {
 }
 
 #[test]
+fn a_permanent_retryable_get_keeps_the_gateway_code() {
+    let fixture = Fixture::start();
+    let path = format!("/runs/{}", run_id());
+    fixture.fail_next("GET", &path, 503, 3);
+    let output = fixture.run(&["run", "status", &run_id()]);
+    assert_failure(&output);
+    assert_eq!(stdout(&output), "");
+    assert_eq!(
+        stderr(&output),
+        "error: service.unavailable: the fixture refused the request\n"
+    );
+    assert_eq!(fixture.requests().len(), 3);
+}
+
+#[test]
 fn a_permanent_get_failure_names_the_attempt_count_without_a_path() {
     let fixture = Fixture::start();
     let path = format!("/runs/{}", run_id());

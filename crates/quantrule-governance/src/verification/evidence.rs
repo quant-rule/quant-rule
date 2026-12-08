@@ -376,6 +376,9 @@ pub fn row_event_tests(ident: &str) -> Option<&'static [&'static str]> {
         "signal.compression_range_onset" => {
             Some(&["per_row_event_compression::signal_compression_range_onset_row_contract"])
         }
+        "signal.breakout_retest_hold" => {
+            Some(&["per_row_event_compression::signal_breakout_retest_hold_row_contract"])
+        }
         "signal.di_cross" => Some(&["per_row_base_events::di_cross_row_contract"]),
         "signal.dispersion_cross" => {
             Some(&["events::panel::row_tests::signal_dispersion_cross_row_contract"])

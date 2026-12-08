@@ -12,10 +12,6 @@
     },
     "rsi": {
       "period": 10
-    },
-    "extended": {
-      "vwap_window": 12,
-      "profile_window": 48
     }
   },
   "active_events": [

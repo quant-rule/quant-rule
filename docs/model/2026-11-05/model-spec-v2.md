@@ -36,8 +36,7 @@ is rejected; the parser never guesses at an extension.
     "rvol": {"period": 20},
     "macd": {"fast": 12, "slow": 26, "signal": 9},
     "adx": {"period": 14, "threshold": 25.0, "slope_bars": 3},
-    "structure_scale": "major",
-    "extended": {"vwap_window": 24, "profile_window": 96}
+    "structure_scale": "major"
   },
   "active_events": [
     "signal.vwap_reclaim",
@@ -114,17 +113,10 @@ periods, windows, and active flags are.
 | `macd` | `fast`, `slow`, `signal`, `active` | 12, 26, 9, true |
 | `adx` | `period`, `threshold`, `slope_bars`, `active` | 14, 25.0, 3, true |
 | `structure_scale` | `major` or `minor` | `major` |
-| `extended` | the `ExtendedConfig` fields listed below | `ExtendedConfig::DEFAULT` |
 
-The `extended` object accepts:
-`vwap_window`, `vwap_band_mad`, `profile_window`, `profile_bins`,
-`profile_value_area`, `rvol_fast`, `rvol_slow`, `volume_oscillator`,
-`climax_volume`, `climax_range_atr`, `absorption_volume`,
-`absorption_range_atr`, `absorption_level_atr`, `flow_window`, `mfi_window`,
-`cmf_threshold`, `atr_slow_window`, `atr_slope_window`, `range_window`,
-`mar_fast`, `mar_slow`, `keltner_window`, `keltner_atr`, `donchian_window`,
-`level_lookback`, `level_atr`, `aroon_window`, `path_window`,
-`candle_body`, `candle_wick`, `candle_close`, and `gap_atr`.
+The extended readings are fixed by the model contract. A v2 document that names
+`readings.extended`, or any field the registry marks `configurable: false`, is
+rejected; the resolved `ExtendedConfig::DEFAULT` is recorded in provenance.
 
 The resolved config is recorded in `provenance.json`, so a later run can be
 shown to have used the same values.
@@ -254,7 +246,7 @@ The output is the standard model bundle plus:
 | `panel.csv` | The panel readings, one row per common timestamp and instrument: `timestamp,instrument,is_leader,relative_strength,leader_return,lead_lag,breadth,co_movement,dispersion`; written only when the spec declares a panel |
 | `session.csv` | The session readings, one row per evaluation bar: `bar,timestamp,session_code,session_age,opening_range_high,opening_range_low,opening_range_atr,session_range_atr,session_vwap,overnight_return,intraday_return,calendar_bucket`; written only when the spec declares a session |
 | `events.csv` | The active-event projection of the base, extended, session, and panel batches; the stable `event_code` is the identity column |
-| `provenance.json` | The spec schema, id, family, instrument, file hash, readings, extended readings, active events, prediction definition (kind, events, and applicable vote lists), panel order and panel source content hashes, session, event counts, and conditions |
+| `provenance.json` | The spec schema, id, family, instrument, file hash, readings, fixed extended readings, active events, prediction definition (kind, events, and applicable vote lists), panel order and panel source content hashes, session, event counts, and conditions |
 
 `readings.csv`, `levels.csv`, `legs.csv`, and `result.json` remain the standard
 model artifacts. A missing panel or session reading is an empty CSV cell, never a

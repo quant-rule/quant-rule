@@ -10,6 +10,7 @@ use quantrule_model::events::compression::{
     CompressionBreakoutConfig, CompressionBreakoutSeries, CompressionRangeConfig,
     CompressionRangeOnsetSeries, CompressionRangeSeries,
 };
+use quantrule_model::events::retest::BreakoutRetestHoldSeries;
 use quantrule_model::events::{EventRecord, EventType};
 use quantrule_model::readings::{PivotSeries, ReadingSeries, Readings};
 use std::num::NonZeroU64;
@@ -150,6 +151,41 @@ fn signal_compression_breakout_row_contract() {
             )
             .events()
             .to_vec()
+        },
+    );
+}
+
+#[test]
+fn signal_breakout_retest_hold_row_contract() {
+    assert_contract(
+        "breakout retest hold",
+        codes::SIGNAL_BREAKOUT_RETEST_HOLD,
+        30,
+        &[27, 28],
+        Expected {
+            event_type: EventType::Signal,
+            subtype: 24,
+            source: 5,
+            direction: 1,
+            occurred: 26,
+            available: 26,
+            primary: 101.0,
+            reference: 100.5,
+        },
+        |len| {
+            let (mut candles, readings, context) = fixture(len, 1.5);
+            if len > 26 {
+                candles[26] = candle(26, 101.1, 100.6, 101.0);
+            }
+            let breakouts = CompressionBreakoutSeries::compute(
+                &candles,
+                &readings,
+                &context,
+                &CompressionBreakoutConfig::new(timeframe()),
+            );
+            BreakoutRetestHoldSeries::compute(&candles, &readings, &breakouts)
+                .events()
+                .to_vec()
         },
     );
 }

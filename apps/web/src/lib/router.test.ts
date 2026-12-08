@@ -33,4 +33,12 @@ describe("parseHash", () => {
       query: new URLSearchParams(),
     });
   });
+
+  it("keeps a malformed escape instead of throwing", () => {
+    expect(parseHash("#/runs/%")).toEqual({
+      section: "runs",
+      id: "%",
+      query: new URLSearchParams(),
+    });
+  });
 });

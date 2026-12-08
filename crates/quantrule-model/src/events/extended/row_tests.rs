@@ -634,3 +634,49 @@ fn divergence_atr_bearish_row_contract() {
         |len| atr_divergence_events(len, PivotKind::High, 101.0, 102.0, 1.5, 0.5),
     );
 }
+
+#[test]
+fn a_value_area_break_requires_a_previous_close_inside() {
+    fn va_break_events(previous_close: f64) -> Vec<EventRecord> {
+        let candles = [
+            candle(
+                0,
+                previous_close,
+                previous_close,
+                previous_close,
+                previous_close,
+                10.0,
+            ),
+            candle(1, 109.0, 111.0, 109.0, 110.0, 10.0),
+        ];
+        let mut readings = Readings::compute(&candles);
+        readings.atr14 = series_at(2, &[(0, 1.0), (1, 1.0)]);
+        let mut extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
+        extended.poc = series_at(2, &[(1, 50.0)]);
+        extended.vah = series_at(2, &[(0, 100.0), (1, 100.0)]);
+        extended.val = series_at(2, &[(0, 95.0), (1, 95.0)]);
+        let mut events = Vec::new();
+        profile_events(
+            &candles,
+            &readings,
+            &extended,
+            &event_config(),
+            1,
+            &mut events,
+        );
+        events
+    }
+
+    assert!(
+        !va_break_events(90.0)
+            .iter()
+            .any(|event| event.event_code == codes::LEVEL_PROFILE_VA_BREAK),
+        "a gap from below the value area is not a break"
+    );
+    assert!(
+        va_break_events(97.0)
+            .iter()
+            .any(|event| event.event_code == codes::LEVEL_PROFILE_VA_BREAK),
+        "an inside close followed by a close above VAH is a break"
+    );
+}

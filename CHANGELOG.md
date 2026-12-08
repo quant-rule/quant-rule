@@ -29,6 +29,8 @@ history is in Git and the pull requests.
 - The browser client has a design-token layer with a light and a dark theme, one set of display and interaction primitives, and a type-aware formatter, so a published count prints as a count, a ratio as a ratio, and a timestamp as UTC text.
 - The overview carries the canonical digest and the published return, drawdown, trade count, and profit factor of each recent result, shows a next-action card and a published-equity sparkline, and links every row to its record.
 - A record is addressable: opening a run, stage, simulation, research run, pack, signal, dataset, or config writes the URL, a deep link opens it, Back and Forward move between records, and the run-detail and workbench tabs are addressable.
+- The programme read model publishes `links.iterations_used`, so the browser budget shows the real iteration count instead of inferring it from the capped run list.
+- The composed tier runs the ignored RabbitMQ quorum/DLQ integration test against a disposable broker; a broken publish, ack, delivery-limit, or dead-letter path fails the tier.
 
 ### Changed
 
@@ -41,19 +43,21 @@ history is in Git and the pull requests.
 - Datasets and inspect use dataset and timeframe pickers, show coverage and quality inline, page and filter events, and print bar times as dates.
 - Configs search, filter, page, render their sections as fields, diff two configs, and show the dataset and partition a submit will use.
 - The design system replaces the record dump: a run record is a definition list with real tables for stages and artifacts instead of numbered key/value rows.
+- Split the evidence stage conformance suite, the gateway account tests, and the evidence stage route tests into family modules, and the evidence runs route into submission, lifecycle, validation, model, and artifact-download modules. No route, command, response, test, or fixture changed.
+- The control-plane queue topology moves to generation 2 (`QR_QUEUE_GENERATION=2`); drain and retire the generation-1 queues before upgrading. The notification queue has its own six-delivery limit and no dead-letter target, and result emails fan out to each submitting profile's owner with a five-attempt cap and a reclaimable claim lease.
+- Config bundles are keyed by their full SHA-256 instead of the 48-bit display id, an insert is immutable, and the worker re-hashes the bytes before use.
+- A model spec v2 rejects `readings.extended` and the registry's fixed tolerances; the extended readings are the contract defaults and the resolved values are recorded in provenance.
+- A shell GET that exhausts its retries keeps the gateway's stable error code, so a `503 service.unavailable` still prints as that code.
+- The browser keeps the programme over-cap state instead of clamping it, sorts datasets and packs by the contract key, clears local Research, Packs, and Operations state on a profile switch, and requires the typed id before erasing an improvement run.
 
 ### Fixed
 
 - No published metric prints six decimals, no screen prints a raw epoch second, and no component declares an off-token colour or re-declares a shared utility class.
 - A disabled server-owned action states why it is unavailable instead of going silent.
-
-### Changed
-
-- Split the evidence stage conformance suite, the gateway account tests, and the evidence stage route tests into family modules, and the evidence runs route into submission, lifecycle, validation, model, and artifact-download modules. No route, command, response, test, or fixture changed.
-- The control-plane queue topology moves to generation 2 (`QR_QUEUE_GENERATION=2`); drain and retire the generation-1 queues before upgrading. The notification queue has its own six-delivery limit and no dead-letter target, and result emails fan out to each submitting profile's owner with a five-attempt cap and a reclaimable claim lease.
-
-### Fixed
-
+- The private-key gate detects OpenSSH, encrypted PKCS#8, SSH2, PuTTY, and P8 key files, and allows reviewed documentation examples while still failing on an unlisted key.
+- A failed or cancelled run clears its digest and no longer serves an artifact set; its rows remain for retention cleanup.
+- Stage retention re-checks a live stage row before deleting its manifest or blob, so a re-created or cited stage survives an old deletion event.
+- A run keeps a lease-epoch tombstone per content identity; erasing and re-creating a run can no longer reuse a stale attempt's lease term.
 - Token mode refuses to start without a bearer token source, and the request gate fails closed instead of serving every API route. Closed registration admits only an existing user with a verified email. A failed sign-in mail retries and keeps the anti-enumeration `202` response.
 - Run artifacts and computed signal artifacts use separate object keys (`evidence/artifacts/` and `data/artifacts/`); the legacy shared `artifacts/` namespace is read-only and is never deleted, so one service's erase cannot remove bytes the other still owns.
 - Sign-in returns light profile references and no longer depends on counted profile summaries; a later 401 clears the browser to the login screen, and a failed last-used refresh no longer rejects a valid session.
@@ -62,6 +66,12 @@ history is in Git and the pull requests.
 - A run erase records the legacy manifest and every lease-term manifest through the run's term, so the deferred sweep removes metadata a prior attempt left behind.
 - `auth session list` and `auth session revoke` are contracted and reachable from the shell and browser; the account contract declares `internal`, `auth.email_invalid`, and `account.invalid`, the browser exposes token expiry and the declared status fields, and stale account/profile reads cannot overwrite newer state. A non-owner shared run no longer publishes `cancel`.
 - The release gate enforces the security-review status addenda and requires the latest note to name each review; the security gate table names email accounts, the shell session storage and account examples are corrected, the current tag/command/manual/release-chain counts agree, and `QR_AUTH_PUBLIC_BIND`/`QR_SMTP_ALLOW_PLAINTEXT` are declared.
+- A signed-zero volume is normalized to one data identity, and the private-key, config-bundle, and evidence fencing checks keep their regression guards.
+- The model uses the kernel `sign` for every direction, so an equal close or a zero difference is neutral; OBV, event directions, and panel co-movement no longer fabricate a move.
+- A zero-volume or zero-range bar leaves `rvol_ratio`, CMF, and AD unavailable instead of publishing `NaN` or a fabricated zero.
+- The default model config enables MACD, an EMA reading override rebuilds the pair settings, `signal.extreme_new` emits both sides of an outside bar, a value-area break requires a previous inside close, and panel breadth is published without the instrument's own return.
+- The divergence definition now states the configured `p±w` window, and the retest verification cites a row test that enables compression and checks causality, determinism, availability, and one occurrence.
+- Browser completion scripts list the command options, the router survives a malformed escape, a simulation or pack id change opens the new record, a dataset open cannot overwrite a newer one, and run-watch inputs use the contract bounds.
 
 ## [1.9.3] - 2026-12-05
 

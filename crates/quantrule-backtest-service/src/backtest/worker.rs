@@ -193,6 +193,30 @@ pub async fn process(
         )
         .await;
     }
+    let computed =
+        match quantrule_app::config::fingerprint_bundle(&config.files, &config.references) {
+            Ok(computed) => computed,
+            Err(message) => {
+                return fail(
+                    services,
+                    &run_id,
+                    term,
+                    &format!("the config bundle cannot be identified: {message}"),
+                    StageName::Data,
+                )
+                .await;
+            }
+        };
+    if config.config_hash.as_ref() != Some(&computed) {
+        return fail(
+            services,
+            &run_id,
+            term,
+            "the config bundle bytes do not match the recorded hash",
+            StageName::Data,
+        )
+        .await;
+    }
     if config.config_hash.as_ref() != Some(&record.config_hash) {
         return fail(
             services,

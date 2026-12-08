@@ -56,6 +56,7 @@ fn run(api_url: &str) -> Output {
         .env("QUANTRULE_VERIFY", "/bin/true")
         .env("QUANTRULE_QUEUE_CHECK", "0")
         .env("QUANTRULE_POSTGRES_CHECK", "0")
+        .env("QUANTRULE_QUORUM_CHECK", "0")
         .output()
         .expect("run composed.sh")
 }

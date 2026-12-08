@@ -510,7 +510,7 @@ impl crate::runs::RunStore for PgRunStore {
             // cancel must be a conflict, not a second 202.
             let updated = sqlx::query(
                 "UPDATE runs.runs
-                    SET status = 'cancelled', finished_at = now(),
+                    SET status = 'cancelled', digest = NULL, finished_at = now(),
                         lease_holder = NULL, lease_expires_at = NULL,
                         lease_term = lease_term + 1
                   WHERE run_id = $1 AND status IN ('queued', 'running')",
@@ -584,14 +584,41 @@ impl crate::runs::RunStore for PgRunStore {
                 .map(i64::try_from)
                 .transpose()
                 .map_err(|_| crate::runs::RunStoreError("a claim term does not fit".to_owned()))?;
-            // One conditional statement is the claim. The lease is the claim
-            // right: a queued run, an absent/expired lease, or the same
-            // holder's own live continuation. A live lease held by another
-            // attempt matches no branch and is never stolen.
-            let claimed = sqlx::query(
+            let mut transaction = pool
+                .begin()
+                .await
+                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            // The epoch row survives an erase. Lock it before the run row so a
+            // re-created content identity starts above every stale attempt.
+            sqlx::query(
+                "INSERT INTO runs.run_lease_epochs (run_id, last_term)
+                 SELECT $1, 0
+                  WHERE EXISTS (SELECT 1 FROM runs.runs WHERE run_id = $1)
+                 ON CONFLICT (run_id) DO NOTHING",
+            )
+            .bind(&run_id)
+            .execute(&mut *transaction)
+            .await
+            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            let Some((last_term,)): Option<(i64,)> = sqlx::query_as(
+                "SELECT last_term FROM runs.run_lease_epochs
+                  WHERE run_id = $1 FOR UPDATE",
+            )
+            .bind(&run_id)
+            .fetch_optional(&mut *transaction)
+            .await
+            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?
+            else {
+                transaction
+                    .rollback()
+                    .await
+                    .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+                return Ok(crate::runs::ClaimOutcome::Missing);
+            };
+            let claimed: Option<(i64,)> = sqlx::query_as(
                 "UPDATE runs.runs
                  SET status = 'running', started_at = now(), attempts = attempts + 1,
-                     lease_holder = $2, lease_term = lease_term + 1,
+                     lease_holder = $2, lease_term = GREATEST(lease_term, $6) + 1,
                      lease_expires_at = now() + make_interval(secs => $3)
                  WHERE run_id = $1
                    AND attempts < $4
@@ -601,20 +628,38 @@ impl crate::runs::RunStore for PgRunStore {
                            AND (lease_expires_at IS NULL
                                 OR lease_expires_at < now()
                                 OR (lease_holder = $2 AND lease_term = $5)))
-                   )",
+                   )
+                 RETURNING lease_term",
             )
             .bind(&run_id)
             .bind(&holder)
             .bind(lease_seconds as f64)
             .bind(i64::from(crate::runs::MAX_ATTEMPTS))
             .bind(continuation)
-            .execute(&pool)
+            .bind(last_term)
+            .fetch_optional(&mut *transaction)
             .await
             .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            let claimed_some = claimed.is_some();
+            if let Some((term,)) = claimed {
+                sqlx::query(
+                    "UPDATE runs.run_lease_epochs
+                        SET last_term = $2 WHERE run_id = $1",
+                )
+                .bind(&run_id)
+                .bind(term)
+                .execute(&mut *transaction)
+                .await
+                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            }
+            transaction
+                .commit()
+                .await
+                .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
             let Some(record) = load_run_rows(&pool, None, &run_id).await? else {
                 return Ok(crate::runs::ClaimOutcome::Missing);
             };
-            if claimed.rows_affected() == 1 {
+            if claimed_some {
                 return Ok(crate::runs::ClaimOutcome::Claimed(record));
             }
             if record.status != quantrule_api::RunState::Running {
@@ -826,7 +871,7 @@ impl crate::runs::RunStore for PgRunStore {
                 .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
             let updated = sqlx::query(
                 "UPDATE runs.runs
-                    SET status = 'failed', error = $2, finished_at = now(),
+                    SET status = 'failed', digest = NULL, error = $2, finished_at = now(),
                         lease_holder = NULL, lease_expires_at = NULL
                   WHERE run_id = $1 AND status = 'running' AND lease_term = $3",
             )

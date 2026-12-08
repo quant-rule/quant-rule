@@ -637,6 +637,7 @@ async fn a_digest_mismatch_blocks_success() {
     );
     let record = fixture.record().await;
     assert_eq!(record.status, RunState::Failed);
+    assert_eq!(record.digest, None);
     assert!(
         record
             .error

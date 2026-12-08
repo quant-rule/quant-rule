@@ -211,7 +211,7 @@ impl MarketStateConfig {
             events: [EventSettings::DEFAULT; Timeframe::ALL.len()],
             progression: [ProgressionSettings::DEFAULT; Timeframe::ALL.len()],
             overridden: [false; Timeframe::ALL.len()],
-            macd_enabled: [false; Timeframe::ALL.len()],
+            macd_enabled: [true; Timeframe::ALL.len()],
             max_timeframe_secs: 14_400,
         }
     }
@@ -228,6 +228,10 @@ impl MarketStateConfig {
     /// Sets the default readings for every timeframe.
     pub fn set_readings_default(&mut self, readings: ReadingsConfig) {
         self.readings = [readings; Timeframe::ALL.len()];
+        let pairs = role_pairs(readings);
+        for events in &mut self.events {
+            events.signal.ema_pairs = pairs;
+        }
     }
 
     /// The extended reading configuration shared by every timeframe.
@@ -255,6 +259,7 @@ impl MarketStateConfig {
             .position(|candidate| *candidate == timeframe)
         {
             self.readings[index] = readings;
+            self.events[index].signal.ema_pairs = role_pairs(readings);
             self.overridden[index] = true;
         }
     }
@@ -354,6 +359,18 @@ impl MarketStateConfig {
             .position(|candidate| *candidate == timeframe)
             .is_some_and(|index| self.overridden[index])
     }
+}
+
+/// The configured EMA role pairs: fast/mid, mid/slow, and fast/slow.
+///
+/// The signal detector resolves pairs by exact period, so a reading override
+/// must carry the matching pairs or the pair-cross events silently disappear.
+fn role_pairs(readings: ReadingsConfig) -> [(usize, usize); 3] {
+    [
+        (readings.ema_fast, readings.ema_mid),
+        (readings.ema_mid, readings.ema_slow),
+        (readings.ema_fast, readings.ema_slow),
+    ]
 }
 
 impl Default for MarketStateConfig {

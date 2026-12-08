@@ -36,16 +36,18 @@ pub(crate) async fn get_programme(
         .baselines(profile)
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+    let matching: Vec<_> = rows
+        .into_iter()
+        .filter(|row| row.tier == programme.tier)
+        .collect();
+    let iterations_used = matching.len() as u64;
     programme.links = ProgrammeLinks {
-        runs: rows
-            .into_iter()
-            .filter(|row| row.tier == programme.tier)
-            .take(10)
-            .collect(),
+        runs: matching.into_iter().take(10).collect(),
         baselines: baselines
             .into_iter()
             .filter(|row| row.tier == programme.tier)
             .collect(),
+        iterations_used,
     };
     Ok(Json(programme))
 }

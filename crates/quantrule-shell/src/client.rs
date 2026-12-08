@@ -90,6 +90,7 @@ impl Client {
         let url = self.url(path);
         let started = Instant::now();
         let mut last_attempt = 1;
+        let mut last_rejection = None;
 
         for attempt in 1..=retry::ATTEMPTS {
             last_attempt = attempt;
@@ -104,7 +105,9 @@ impl Client {
                 .timeout_global(Some(remaining.min(REQUEST_TIMEOUT)))
                 .build();
             match exchange(self.common_headers(builder).call()) {
-                Ok(response) if retry::is_retryable_status(response.status) => {}
+                Ok(response) if retry::is_retryable_status(response.status) => {
+                    last_rejection = Some(response);
+                }
                 Ok(response) => return checked(response, path),
                 Err(()) => {}
             }
@@ -119,7 +122,13 @@ impl Client {
             thread::sleep(delay);
         }
 
-        Err(RunError::transport(last_attempt))
+        // A retryable gateway response carries the shared envelope. Keep its
+        // stable code instead of reporting a transport failure the server did
+        // not have.
+        match last_rejection {
+            Some(response) => checked(response, path),
+            None => Err(RunError::transport(last_attempt)),
+        }
     }
 
     /// POST a JSON body.

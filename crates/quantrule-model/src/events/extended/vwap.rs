@@ -4,6 +4,7 @@ use super::{
     Candle, EventRecord, EventType, ExtendedEventConfig, ExtendedReadings, VWAP_SOURCE_CODE, codes,
     push,
 };
+use crate::kernel::sign;
 pub(super) fn vwap_events(
     candles: &[Candle],
     extended: &ExtendedReadings,
@@ -58,8 +59,8 @@ pub(super) fn vwap_events(
                 Some(vwap),
             );
         }
-        let side = (close - vwap).signum();
-        let previous_side = (previous_close - previous_vwap).signum();
+        let side = sign(close - vwap);
+        let previous_side = sign(previous_close - previous_vwap);
         if side != 0.0
             && side == previous_side
             && distance >= config.level_atr * atr
@@ -174,7 +175,7 @@ pub(super) fn vwap_events(
             extended.vwap_slope.get(bar),
             extended.vwap_slope.get(bar - 1),
         )
-        && slope.signum() != previous.signum()
+        && sign(slope) != sign(previous)
     {
         push(
             events,

@@ -17,6 +17,7 @@ use std::num::NonZeroU64;
 
 use crate::events::{EventRecord, EventType};
 use crate::input::SignalSettings;
+use crate::kernel::sign;
 use crate::readings::{MacdSeries, Readings};
 
 /// The contract's reference code for EMA 20.
@@ -395,9 +396,7 @@ fn macd_events(
     if previous_slope == 0.0 || current_slope == 0.0 {
         return;
     }
-    if previous_slope.signum() != current_slope.signum()
-        && config.settings().macd_histogram_slope_flip
-    {
+    if sign(previous_slope) != sign(current_slope) && config.settings().macd_histogram_slope_flip {
         events.push(signal_event(
             crate::events::codes::SIGNAL_MACD_HISTOGRAM_SLOPE_FLIP,
             SignalSubtype::HistogramSlopeFlip,

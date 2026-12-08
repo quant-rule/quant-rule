@@ -122,7 +122,8 @@
       value.budget.iterations_used ??
       value.budget.iteration_count ??
       value.budget.iterations ??
-      value.iterations_used;
+      value.iterations_used ??
+      value.links.iterations_used;
     if (typeof explicit === "number" && Number.isFinite(explicit)) {
       return explicit;
     }

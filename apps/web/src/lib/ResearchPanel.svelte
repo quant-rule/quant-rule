@@ -7,8 +7,11 @@
    * panel coordinates the shared server store and keeps every command test id.
    * It computes no metric, id, digest, or decision.
    */
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { errorText } from "./api";
+  import Dialog from "./Dialog.svelte";
+  import { scopeRevision } from "./profileScope.svelte";
+  import { profiles } from "./profiles.svelte";
   import { useRecordRoute } from "./recordRoute.svelte";
   import { navigate, recordId, route } from "./router.svelte";
   import { inspectCoverage } from "./inspect";
@@ -93,6 +96,12 @@
   let preflightError = $state<string | null>(null);
   let formError = $state<string | null>(null);
   let coverage = $state<CoverageReport | null>(null);
+  let eraseOpen = $state(false);
+  let eraseConfirmation = $state("");
+  let eraseError = $state<string | null>(null);
+  let eraseInput = $state<HTMLInputElement | null>(null);
+  let seenRevision = $state(scopeRevision());
+  let seenActive = $state(profiles().active);
 
   const criteria = $derived(criteriaFrom(criteriaMode, criteriaRows, criteriaJson));
   const preflightInput = $derived(buildInput(createValues));
@@ -259,7 +268,24 @@
     }
   }
 
-  function newRegistration(): void {
+  // A profile switch ends every piece of local form and verification state:
+  // a pre-registration validated under the old profile must not be submitted
+  // under the new one.
+  $effect(() => {
+    const revision = scopeRevision();
+    const profile = profiles().active;
+    if (revision === seenRevision && profile === seenActive) {
+      return;
+    }
+    seenRevision = revision;
+    seenActive = profile;
+    clearLocalForm();
+    eraseOpen = false;
+    eraseConfirmation = "";
+    eraseError = null;
+  });
+
+  function clearLocalForm(): void {
     createValues = {
       tier: "model",
       partition: "model_dev",
@@ -274,6 +300,10 @@
     coverage = null;
     preflightError = null;
     formError = null;
+  }
+
+  function newRegistration(): void {
+    clearLocalForm();
     goStep("pre-register", null);
   }
 
@@ -285,7 +315,25 @@
 
   async function eraseSelected(): Promise<void> {
     if (selectedSummary !== null) {
-      await erase(selectedSummary.improvement_id);
+      eraseConfirmation = "";
+      eraseError = null;
+      eraseOpen = true;
+      await tick();
+      eraseInput?.focus();
+    }
+  }
+
+  async function confirmErase(): Promise<void> {
+    const id = selectedSummary?.improvement_id;
+    if (id === undefined) {
+      return;
+    }
+    const ok = await erase(id, eraseConfirmation);
+    if (ok) {
+      eraseOpen = false;
+      eraseConfirmation = "";
+    } else {
+      eraseError = view.error;
     }
   }
 </script>
@@ -447,6 +495,50 @@
       </div>
     </section>
   </div>
+
+  <Dialog
+    open={eraseOpen}
+    title="Erase improvement run"
+    onClose={() => (eraseOpen = false)}
+    testId="research-erase-dialog"
+  >
+    <p>
+      Erase <span class="mono">{selectedSummary?.improvement_id}</span>? This
+      cannot be undone.
+    </p>
+    {#if eraseError}
+      <div class="notice error" role="alert">{eraseError}</div>
+    {/if}
+    <label>
+      Type the exact id
+      <input
+        class="mono"
+        data-testid="research-confirm-input"
+        bind:this={eraseInput}
+        bind:value={eraseConfirmation}
+        aria-label="Confirmation id"
+      />
+    </label>
+    <p class="muted small">
+      The server refuses the erase unless the confirmation equals the record id.
+    </p>
+    {#snippet footer()}
+      <button
+        type="button"
+        onclick={() => (eraseOpen = false)}
+        disabled={view.erasing}>Cancel</button
+      >
+      <button
+        type="button"
+        class="danger"
+        data-testid="research-confirm-erase"
+        onclick={() => void confirmErase()}
+        disabled={view.erasing || eraseConfirmation !== selectedSummary?.improvement_id}
+      >
+        {view.erasing ? "Working…" : "Erase"}
+      </button>
+    {/snippet}
+  </Dialog>
 </section>
 
 <style>

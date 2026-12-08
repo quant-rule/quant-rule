@@ -5,6 +5,8 @@
 //! writer and reader. A marker keeps the SQL in one module so a second backend
 //! implements the same trait operations rather than a guessed subset.
 
+use std::collections::BTreeMap;
+
 use quantrule_api::{ConfigOrigin, DatasetReference, DatasetReferenceKind, ProfileId};
 use quantrule_runtime::adapters::BoxFuture;
 use sqlx::PgPool;
@@ -702,19 +704,38 @@ impl ConfigCatalog for PgConfigStore {
             };
             let files = serde_json::to_string(&record.files)
                 .map_err(|error| ConfigStoreError(error.to_string()))?;
+            let bundle_key = record.bundle_key();
             let mut transaction = pool
                 .begin()
                 .await
                 .map_err(|error| ConfigStoreError(error.to_string()))?;
             sqlx::query(
-                "INSERT INTO catalog.config_bundles (config_id, files) VALUES ($1, $2::jsonb)
-                 ON CONFLICT (config_id) DO UPDATE SET files = EXCLUDED.files",
+                "INSERT INTO catalog.config_bundles (bundle_key, config_id, files)
+                 VALUES ($1, $2, $3::jsonb)
+                 ON CONFLICT (bundle_key) DO NOTHING",
             )
+            .bind(&bundle_key)
             .bind(&record.config_id)
-            .bind(files)
+            .bind(&files)
             .execute(&mut *transaction)
             .await
             .map_err(|error| ConfigStoreError(error.to_string()))?;
+            let stored: Option<String> = sqlx::query_scalar(
+                "SELECT files::text FROM catalog.config_bundles WHERE bundle_key = $1",
+            )
+            .bind(&bundle_key)
+            .fetch_optional(&mut *transaction)
+            .await
+            .map_err(|error| ConfigStoreError(error.to_string()))?;
+            let stored = stored
+                .ok_or_else(|| ConfigStoreError(format!("bundle {bundle_key} is not stored")))?;
+            let stored: BTreeMap<String, String> = serde_json::from_str(&stored)
+                .map_err(|error| ConfigStoreError(error.to_string()))?;
+            if stored != record.files {
+                return Err(ConfigStoreError(format!(
+                    "bundle {bundle_key} is already stored with different bytes"
+                )));
+            }
             sqlx::query(
                 "INSERT INTO catalog.configs
                      (profile_id, config_id, name, origin, valid, message, config_hash, body,
@@ -756,7 +777,8 @@ impl ConfigCatalog for PgConfigStore {
                         b.files::text,
                         to_char(c.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')
                  FROM catalog.configs c
-                 JOIN catalog.config_bundles b ON b.config_id = c.config_id
+                 JOIN catalog.config_bundles b
+                   ON b.bundle_key = COALESCE(c.config_hash, c.config_id)
                  WHERE c.profile_id = $1 ORDER BY c.config_id",
             )
             .bind(profile.as_str())
@@ -779,7 +801,8 @@ impl ConfigCatalog for PgConfigStore {
                         b.files::text,
                         to_char(c.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"')
                  FROM catalog.configs c
-                 JOIN catalog.config_bundles b ON b.config_id = c.config_id
+                 JOIN catalog.config_bundles b
+                   ON b.bundle_key = COALESCE(c.config_hash, c.config_id)
                  WHERE c.profile_id = $1 AND c.config_id = $2",
             )
             .bind(profile.as_str())

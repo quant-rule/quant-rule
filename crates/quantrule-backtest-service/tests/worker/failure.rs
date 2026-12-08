@@ -59,6 +59,42 @@ async fn a_data_outage_retries_then_dead_letters() {
 }
 
 #[tokio::test]
+async fn a_changed_bundle_fails_the_worker_re_hash() {
+    let fixture = fixture().await;
+    let profile = ProfileId::parse("default").expect("profile");
+    let mut changed = fixture.config.clone();
+    changed
+        .files
+        .get_mut("model.json")
+        .expect("the fixture model")
+        .push(' ');
+    fixture.data.add_config(&profile, changed);
+
+    assert_eq!(
+        process(fixture.run_id.clone(), None, &fixture.services)
+            .await
+            .expect("process"),
+        ProcessOutcome::Failed
+    );
+    let record = fixture
+        .runs
+        .get_any(fixture.run_id.clone())
+        .await
+        .expect("get")
+        .expect("record");
+    assert_eq!(record.status, RunState::Failed);
+    assert_eq!(stage(&record, StageName::Data), StageStatus::Failed);
+    assert!(
+        record
+            .error
+            .as_deref()
+            .is_some_and(|error| error.contains("do not match the recorded hash")),
+        "{:?}",
+        record.error
+    );
+}
+
+#[tokio::test]
 async fn an_unknown_config_fails_the_data_stage() {
     let fixture = fixture().await;
     let run_id = submit_with(

@@ -26,6 +26,7 @@ export interface ProgrammeBudget {
 export interface ProgrammeLinks {
   runs: ImprovementRunSummary[];
   baselines: BaselineRecord[];
+  iterations_used: number;
 }
 
 export interface Programme {

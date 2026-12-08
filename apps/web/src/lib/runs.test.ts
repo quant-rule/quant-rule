@@ -1,5 +1,17 @@
 import { describe, expect, it } from "bun:test";
-import { bytes, elapsed, isActive, pollDelay, shortId, submitted } from "./runs";
+import {
+  WATCH_INTERVAL_MAX,
+  WATCH_INTERVAL_MIN,
+  WATCH_TIMEOUT_MAX,
+  WATCH_TIMEOUT_MIN,
+  bytes,
+  clampWatch,
+  elapsed,
+  isActive,
+  pollDelay,
+  shortId,
+  submitted,
+} from "./runs";
 import type { RunSummary } from "./types";
 
 function run(status: RunSummary["status"]): RunSummary {
@@ -31,6 +43,16 @@ describe("pollDelay", () => {
   it("polls slowly when every run is terminal", () => {
     expect(pollDelay([run("succeeded"), run("failed")])).toBe(30_000);
     expect(pollDelay([])).toBe(30_000);
+  });
+});
+
+describe("clampWatch", () => {
+  it("uses the contract bounds for the interval and timeout", () => {
+    expect(clampWatch(2, WATCH_INTERVAL_MIN, WATCH_INTERVAL_MAX)).toBe(2);
+    expect(clampWatch(300, WATCH_INTERVAL_MIN, WATCH_INTERVAL_MAX)).toBe(60);
+    expect(clampWatch(0, WATCH_TIMEOUT_MIN, WATCH_TIMEOUT_MAX)).toBe(1);
+    expect(clampWatch(86_400, WATCH_TIMEOUT_MIN, WATCH_TIMEOUT_MAX)).toBe(3600);
+    expect(clampWatch(Number.NaN, WATCH_TIMEOUT_MIN, WATCH_TIMEOUT_MAX)).toBe(1);
   });
 });
 

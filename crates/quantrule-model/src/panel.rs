@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use quantrule_data::Candle;
 
+use crate::kernel::sign;
 use crate::readings::atr;
 
 /// One instrument in a panel.
@@ -161,23 +162,23 @@ impl PanelReadings {
                     .filter(|(index, _)| *index != instrument_index)
                     .filter_map(|(_, series)| series[position])
                     .collect();
-                if let Some(own) = own {
-                    if !others.is_empty() {
-                        readings.relative_strength[position] =
-                            Some(own - others.iter().sum::<f64>() / others.len() as f64);
-                    }
-                    let positives = returns
-                        .iter()
-                        .filter_map(|series| series[position])
-                        .filter(|value| *value > 0.0)
-                        .count();
-                    let total = returns
-                        .iter()
-                        .filter(|series| series[position].is_some())
-                        .count();
-                    if total > 0 {
-                        readings.breadth[position] = Some(positives as f64 / total as f64);
-                    }
+                if let Some(own) = own
+                    && !others.is_empty()
+                {
+                    readings.relative_strength[position] =
+                        Some(own - others.iter().sum::<f64>() / others.len() as f64);
+                }
+                let positives = returns
+                    .iter()
+                    .filter_map(|series| series[position])
+                    .filter(|value| *value > 0.0)
+                    .count();
+                let total = returns
+                    .iter()
+                    .filter(|series| series[position].is_some())
+                    .count();
+                if total > 0 {
+                    readings.breadth[position] = Some(positives as f64 / total as f64);
                 }
                 if position >= config.co_movement_window {
                     let start = position + 1 - config.co_movement_window;
@@ -187,7 +188,7 @@ impl PanelReadings {
                         if let (Some(value), Some(basket_value)) =
                             (returns[instrument_index][index], basket[index])
                         {
-                            if value.signum() == basket_value.signum() {
+                            if sign(value) == sign(basket_value) {
                                 same += 1;
                             }
                             total += 1;
@@ -338,6 +339,50 @@ mod tests {
         assert!(btc.relative_strength[24].expect("btc rs") > 0.0);
         assert!(eth.relative_strength[24].expect("eth rs") < 0.0);
         assert!(btc.dispersion[24].expect("dispersion") > 0.0);
+    }
+
+    #[test]
+    fn a_flat_instrument_still_gets_the_cross_section_breadth() {
+        let make = |end: f64| -> Vec<Candle> {
+            (0..25)
+                .map(|index| {
+                    let close = if index == 24 { end } else { 100.0 };
+                    Candle::new(
+                        index as u64,
+                        START + index as i64 * 3_600,
+                        close,
+                        close + 0.5,
+                        close - 0.5,
+                        close,
+                        Some(10.0),
+                    )
+                    .expect("valid candle")
+                })
+                .collect()
+        };
+        let btc_series = make(110.0);
+        let eth_series = make(108.0);
+        let flat_series = make(100.0);
+        let instruments = [
+            PanelInstrument {
+                name: "BTC",
+                candles: &btc_series,
+            },
+            PanelInstrument {
+                name: "ETH",
+                candles: &eth_series,
+            },
+            PanelInstrument {
+                name: "FLAT",
+                candles: &flat_series,
+            },
+        ];
+        let readings = PanelReadings::compute(&instruments, &PanelConfig::DEFAULT);
+        let flat = readings.instruments.get("FLAT").expect("flat");
+        assert!(
+            flat.breadth[24].is_some(),
+            "a missing own return must not hide the cross-section breadth"
+        );
     }
 
     #[test]

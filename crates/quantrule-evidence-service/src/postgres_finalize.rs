@@ -125,7 +125,7 @@ impl PgRunStore {
         }
         let updated = sqlx::query(
             "UPDATE runs.runs
-                SET status = 'failed', error = $2, finished_at = now(),
+                SET status = 'failed', digest = NULL, error = $2, finished_at = now(),
                     lease_holder = NULL, lease_expires_at = NULL
               WHERE run_id = $1 AND status = 'running' AND lease_term = $3",
         )

@@ -30,6 +30,10 @@ impl CandleValues {
     #[must_use]
     pub fn canonical_line(&self) -> String {
         let volume = match self.volume {
+            // A source may spell a zero volume as `-0`; the canonical identity
+            // is one unsigned zero, so the same economic row cannot split into
+            // two data versions.
+            Some(0.0) => "0".to_owned(),
             Some(value) => value.to_string(),
             None => String::new(),
         };
@@ -198,6 +202,10 @@ impl Candle {
         check_positive("high", high)?;
         check_positive("low", low)?;
         check_positive("close", close)?;
+
+        // Keep one zero representation in the stored candle as well as in the
+        // canonical line, so a signed zero cannot leak into a reading.
+        let volume = volume.map(|value| if value == 0.0 { 0.0 } else { value });
 
         Ok(Self {
             series_index,
@@ -504,6 +512,19 @@ mod canonical_tests {
         let candle = Candle::new(0, 1, 1.0, 1.0, 1.0, 1.0, None).expect("candle");
         let line = candle.canonical_line();
         assert_eq!(line.split(',').next_back(), Some(""), "{line}");
+    }
+
+    #[test]
+    fn a_signed_zero_volume_has_one_identity() {
+        let positive = Candle::new(0, 1, 1.0, 1.0, 1.0, 1.0, Some(0.0)).expect("candle");
+        let negative = Candle::new(0, 1, 1.0, 1.0, 1.0, 1.0, Some(-0.0)).expect("candle");
+        assert_eq!(positive.canonical_line(), negative.canonical_line());
+        assert_eq!(negative.volume(), Some(0.0));
+        assert!(
+            negative
+                .volume()
+                .is_some_and(|value| value.is_sign_positive())
+        );
     }
 
     #[test]

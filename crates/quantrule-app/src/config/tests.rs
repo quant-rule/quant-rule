@@ -6,6 +6,7 @@
 //! configs are loaded from the repository; the invalid-JSON and missing-file
 //! fixtures live under the shell crate at `tests/fixtures/config/`.
 
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use quantrule_data::Timeframe;
@@ -570,6 +571,49 @@ fn the_config_hash_is_a_sha256_identity() {
     let config = run::RunConfig::load(&path).expect("the fixture config is valid");
     assert!(config.config_hash.starts_with("sha256:"));
     assert_eq!(config.config_hash.len(), "sha256:".len() + 64);
+}
+
+#[test]
+fn a_bundled_config_recomputes_the_loader_identity() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../quantrule-shell/tests/fixtures/config-run");
+    let config = run::RunConfig::load(&root.join("run.json")).expect("the fixture config");
+    let files: BTreeMap<String, String> = [
+        "run.json",
+        "data.json",
+        "model.json",
+        "execution.json",
+        "portfolio.json",
+    ]
+    .into_iter()
+    .map(|name| {
+        (
+            name.to_owned(),
+            std::fs::read_to_string(root.join(name)).expect("the fixture file"),
+        )
+    })
+    .collect();
+    let computed = run::fingerprint_bundle(&files, &[]).expect("the bundle identity");
+    assert_eq!(computed.to_string(), config.config_hash);
+}
+
+#[test]
+fn a_bundled_v5_config_recomputes_the_loader_identity() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../quantrule-data-service/tests/fixtures/config/valid-v5");
+    let (expected, references) =
+        run::RunConfig::load_v5_references(&root.join("run.json")).expect("the v5 fixture");
+    let files: BTreeMap<String, String> = ["run.json", "data.json", "model.json"]
+        .into_iter()
+        .map(|name| {
+            (
+                name.to_owned(),
+                std::fs::read_to_string(root.join(name)).expect("the fixture file"),
+            )
+        })
+        .collect();
+    let computed = run::fingerprint_bundle(&files, &references).expect("the bundle identity");
+    assert_eq!(computed.to_string(), expected);
 }
 
 #[test]

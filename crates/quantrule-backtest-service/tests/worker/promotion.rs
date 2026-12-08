@@ -117,7 +117,6 @@ async fn publish_model_stage_for(
 fn changed_strategy_config(fixture: &Fixture) -> ConfigBundle {
     let mut config = fixture.config.clone();
     config.config_id = "cfg_changed_strategy".to_owned();
-    config.config_hash = Some(Digest::sha256(b"changed-strategy-config"));
     let mut strategy: serde_json::Value =
         serde_json::from_str(config.files.get("strategy.json").expect("strategy"))
             .expect("strategy JSON");
@@ -144,15 +143,18 @@ fn changed_strategy_config(fixture: &Fixture) -> ConfigBundle {
     config
         .files
         .insert("strategy.json".to_owned(), strategy.to_string());
+    config.config_hash =
+        quantrule_app::config::fingerprint_bundle(&config.files, &config.references).ok();
     config
 }
 
 fn changed_model_config(fixture: &Fixture) -> ConfigBundle {
     let mut config = changed_strategy_config(fixture);
     config.config_id = "cfg_changed_model".to_owned();
-    config.config_hash = Some(Digest::sha256(b"changed-model-config"));
     let model = config.files.get_mut("model.json").expect("model");
     model.push('\n');
+    config.config_hash =
+        quantrule_app::config::fingerprint_bundle(&config.files, &config.references).ok();
     config
 }
 
