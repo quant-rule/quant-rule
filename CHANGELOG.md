@@ -13,10 +13,16 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v1.9.4`. See
+> and records the version it was prepared as. The current tag is `v1.9.5`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [1.9.5] - 2026-12-08
+
+### Fixed
+
+- Refreshed the `libc6` and `libc-bin` allowlist entries for Debian `2.41-12+deb13u6`, recovering the GHCR release of the v1.9.4 manual-records and Mailpit patch.
 
 ## [1.9.4] - 2026-12-08
 

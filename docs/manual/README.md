@@ -1,7 +1,7 @@
 # QuantRule User Manual
 
 - Date: 2026-11-23 (UTC)
-- Status: Current in v1.9.4; 19 chapters
+- Status: Current in v1.9.5; 19 chapters
 - Audience: operator, quant researcher, reviewer
 - Scope: the end-to-end use of the product through the CLI and the browser
 - Claim type: Behaviour Claim

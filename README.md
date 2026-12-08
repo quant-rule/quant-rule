@@ -5,12 +5,12 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v1.9.4** (2026-12-08), the
+> **Status.** The current release tag is **v1.9.5** (2026-12-08), the
 > repository and development-stack patch for manual records clarity, historical
 > v2/lab retirement, and Mailpit durability. It carries no model, strategy,
 > execution, or portfolio behavior change. The current tree exposes the
-> 98-command client surface. **v1.9.3** is the previous patch; **v1.9.2** is the
-> accounts release; the v1.9.0 and
+> 98-command client surface. **v1.9.4** is the previous patch; **v1.9.3** is
+> the accounts records patch; **v1.9.2** is the accounts release; the v1.9.0 and
 > v1.9.1 tags are superseded and have no image or GitHub release. The final
 > boundary is research-only: the image is published by digest and unsigned, HA
 > evidence stops at `Simulated HA` on the single-host lab, the soak is 48 hours,
@@ -23,7 +23,8 @@ multi-tenancy, no cloud provider, and no live trading.
 > ([portability](docs/architecture/portability.md)). Windows and
 > Linux are the supported browser and CLI platforms; macOS is unsupported. The
 > browser client and command shell share one `quantrule.api/v1` contract.
-> **v1.9.4** is the current release; **v1.9.3** is the previous patch;
+> **v1.9.5** is the current release; **v1.9.4** is the previous patch;
+> **v1.9.3** is the accounts records patch;
 > **v1.9.2** is the accounts release;
 > **v1.8.0** is the audit closure before the accounts line; **v1.7.0** is strict
 > client parity; **v1.6.3** is the programme closure; **v1.6.2** is the signal replay
@@ -31,7 +32,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > is the RA + HA edge research platform; **v1.5.2** is the release before that;
 > **v1.5.0** and **v1.5.1** are withdrawn because their Windows CLI gate failed.
 > Current note:
-> [`docs/releases/2026-12-08/v1.9.4.md`](docs/releases/2026-12-08/v1.9.4.md);
+> [`docs/releases/2026-12-08/v1.9.5.md`](docs/releases/2026-12-08/v1.9.5.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > remote accounts: [`ADR-2026-12-07-01`](docs/adr/2026-12-07/remote-accounts-client-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
@@ -65,7 +66,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v1.9.4 ready → http://localhost:8080
+QuantRule v1.9.5 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,
