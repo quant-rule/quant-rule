@@ -1,6 +1,6 @@
 # Accounts, Sessions, and Result Emails
 
-- Status: Current in v1.9.3
+- Status: Current in v1.9.4
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 
@@ -71,6 +71,12 @@ run record remains the canonical copy. A send failure is recorded in the email
 log and retried up to five attempts; a claim older than ten minutes is reclaimed
 after a gateway restart. A retry after the relay accepted a message can duplicate one email; the unique log and five-attempt cap bound the window. Stage and
 simulation emails are not part of v1.
+
+Mailpit is the loopback development sink. The accounts overlay keeps its
+database in a named `mailpit` volume, so the inbox survives `make accounts-down`;
+only `make accounts-reset` deletes it. The run record remains authoritative: for
+evidence, export the raw message to the evidence workspace and commit the text
+report rather than relying on the inbox alone.
 
 ## 5. Administration
 

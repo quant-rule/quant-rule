@@ -1,6 +1,6 @@
 # Deployment
 
-- Status: Current; released as v1.0.0 on 2026-11-15 (prepared as v1.1.0); current in v1.9.3; the v3 control plane, ingress, stateful tier, RabbitMQ, MinIO, observability, registry/SBOM/CVE, reference topologies, pgBackRest, stage lease/outbox, and queue rebuild are current; approved 2026-11-12; the final boundary is [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md)
+- Status: Current; released as v1.0.0 on 2026-11-15 (prepared as v1.1.0); current in v1.9.4; the v3 control plane, ingress, stateful tier, RabbitMQ, MinIO, observability, registry/SBOM/CVE, reference topologies, pgBackRest, stage lease/outbox, and queue rebuild are current; approved 2026-11-12; the final boundary is [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md)
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-11-12-01`](../adr/2026-11-12/01-adopt-distributed-service-based-architecture.md)
 - Claim type: Behaviour Claim
@@ -19,7 +19,7 @@ make up
 under `pki/`, builds the image, starts the stack, waits for health, and prints:
 
 ```text
-QuantRule v1.9.3 ready → http://localhost:8080
+QuantRule v1.9.4 ready → http://localhost:8080
 ```
 
 Stop with `make down`. Delete volumes with `make reset`; it asks for

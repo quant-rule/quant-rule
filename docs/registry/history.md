@@ -3,7 +3,7 @@
 - Date: 2026-11-05 (UTC)
 - Updated: 2026-11-08 for the MR5 research-family aliases; 2026-11-15 for the
   DIST-105 tooling retirement; 2026-11-16 for the local research-memory
-  retirement
+  retirement; 2026-12-08 for the run-v2 and lab tutorial retirement
 - Status: Current boundary; P0.1–P8 complete; M3 preflight underpowered; M4 no edge; MR5 planned
 - Freeze commit: `32e6fb2`
 - Manifest commit: `8acf857`
@@ -191,6 +191,32 @@ memory; `docs/config/2026-11-11/research-memory-v1.md` is kept as history.
 |---|---|---|
 | `crates/quantrule-app/src/memory/**` | The evidence service `runs` and `research` schemas | `AUDIT-2026-11-11-app-service-memory`; `docs/config/2026-11-11/research-memory-v1.md` |
 | `AppService::record_run`, `record_run_with_model` | Gateway `run submit` and `run fetch` | The 27-command surface in `docs/architecture/command-surface.md` |
+
+### 3.10 Run-v2 configs and the lab tutorial surface
+
+The current `run submit` accepts `quantrule.run/v4` and `quantrule.run/v5`; it
+refuses `quantrule.run/v2`. On 2026-12-08 the remaining runnable-looking v2/lab
+paths were removed from the current tree. The files are recoverable from
+`45788c52`; the historical configs and records remain.
+
+| Path | Removed | Replaced by | Evidence |
+|---|---|---|---|
+| `tools/experiment/README.md`, `tools/experiment/run-matrix.sh` | The v2 matrix runner | `run submit` per config; the evidence service | Last present at `45788c52` |
+| `data/labs/README.md` | The lab guide and its retired commands | `run submit`, `run fetch`, and a run workspace | `docs/workflows/backtest.md` |
+| `docs/tutorials/2026-11-06/*.md` | The eight v0.3.0 lab procedures | `docs/tutorials/2026-11-17/stage-to-backtest.md` and the manual | Last present at `45788c52` |
+| `docs/tutorials/2026-11-07/workflow-lab.md` | The v0.3.0 workflow lab | `docs/workflows/README.md` | Last present at `45788c52` |
+
+The `config/sr*/`, `config/compression*`, `config/model-v4/`, and
+`config/research/` trees remain as read-only v2 evidence. `data/labs/` remains
+local historical data. Release notes, AI logs, audits, and execution plans that
+mention the retired commands remain as history.
+
+Do not recreate a lab or a v2 runner. Current evidence is a `run_id` with a
+canonical digest; current raw output is a run workspace under
+`$QUANTRULE_DATA_ROOT`.
+
+The pre-M1.0 role manuals under `docs/roles/2026-10-29/` remain as role history;
+their `lab`, Python, and local-stage commands are retired and are not a run path.
 
 ## 4. Keep as history
 

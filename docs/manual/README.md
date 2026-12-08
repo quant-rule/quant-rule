@@ -1,7 +1,7 @@
 # QuantRule User Manual
 
 - Date: 2026-11-23 (UTC)
-- Status: Current in v1.9.3; 17 chapters
+- Status: Current in v1.9.4; 19 chapters
 - Audience: operator, quant researcher, reviewer
 - Scope: the end-to-end use of the product through the CLI and the browser
 - Claim type: Behaviour Claim
@@ -35,14 +35,17 @@ authoritative.
 | 15 | HA deployment | [15-ha-deployment.md](15-ha-deployment.md) | How to render, bootstrap, and check the v3 Swarm HA profile | Current |
 | 16 | Observability | [16-observability.md](16-observability.md) | How to run Prometheus, Alertmanager, Loki, promtail, blackbox, node_exporter, and Grafana | Current |
 | 17 | Accounts | [17-accounts.md](17-accounts.md) | Email sign-in, sessions, agents, result email preferences | Current |
+| 18 | Simulation | [18-simulation.md](18-simulation.md) | How to create a simulation, read windows, marks, oracle, check, exit lab, and chart, and why it is never evidence | Current |
+| 19 | Records | [19-records.md](19-records.md) | Result, evidence, governed evidence, report, email, lab, run workspace, and where each one lives | Current |
 
 ## 3. How the chapters are written
 
 Chapters 1–8 are runnable procedures with six sections. Chapters 14–16 are
 operational procedures with the same shape; chapter 13 is a client-access
 procedure with Goal, supported clients, browser and CLI steps, proof, and
-failure; chapter 17 is the account procedure. Chapters 9–12 are reference
-tables.
+failure; chapter 17 is the account procedure; chapter 18 is the simulation
+procedure; chapter 19 is the records and evidence reference. Chapters 9–12 are
+reference tables.
 
 - **Goal:** the trader's question in one sentence.
 - **Before you start:** the profile, data, config, or artifact you need.
@@ -65,13 +68,18 @@ A table carries the same information more clearly than prose, and
 | Governed evidence | A pre-registered improvement run with a human decision |
 | Verification | A clean-stack digest check; operational proof, not research |
 
+A result is not evidence by itself. A report is a presentation of published
+numbers, and an email is a delivery copy; neither is evidence. A lab is a
+retired local bundle and is never current evidence. Chapter 19 defines the
+record types and where each one lives.
+
 A diagnostic artifact is never promoted by copying it into a run. The coupled
 run recomputes strategy, execution, and portfolio, or reuses a frozen model
 artifact and recomputes the rest.
 
 ## 5. Journey tutorials
 
-These tutorials show the same product from six entry points:
+These tutorials show the same product from eight entry points:
 
 | Tutorial | Teaches |
 |---|---|
@@ -81,6 +89,8 @@ These tutorials show the same product from six entry points:
 | [End-to-end verification](../tutorials/2026-11-17/end-to-end-verification.md) | `make up`, `make verify`, and the two-run digest |
 | [Research artifacts from the client](../tutorials/2026-11-22/research-artifacts-client.md) | Pack lifecycle, signal compute/read, and run lineage |
 | [Runtime observability](../tutorials/2026-11-22/runtime-observability.md) | Metrics, JSON logs, and request/trace ids |
+| [Simulation](18-simulation.md) | A recorded bundle → windows → marks/oracle → check → exit lab |
+| [Records and evidence](19-records.md) | Result vs evidence vs report, and where each one lives |
 
 ## 6. Status
 

@@ -2,7 +2,7 @@
 
 - Status: Lab/reference only; not a supported production deployment
 - Audience: operator running the multi-host lab/reference shape
-- Boundary: the v2 descriptor places six services; the seventh `strategy`
+- Boundary: the deployment descriptor v2 places six services; the seventh `strategy`
   service is placed by the v3 Swarm profile in [chapter 15](15-ha-deployment.md).
   The gateway accepts an absent `QR_STRATEGY_URL`, so v2 still starts. Pack
   lifecycle, signal reads, and run lineage work on v2; `signal create` answers
@@ -14,6 +14,17 @@
 Run the server profile across a gateway host, a core host, a compute host, and
 an infrastructure host, with only the gateway reachable from the client side and
 the same canonical digest as the single-host stack.
+
+The program is distributed by construction. The single-host Compose stack and
+this multi-host descriptor run the same image and the same seven binaries;
+moving a service changes the descriptor, environment, network, and TLS, not the
+code. Most work is simulated on one machine with Docker. Separate VMs are only
+the multi-host/HA lab shape, not a different program. The invariant is
+[Runtime Distribution and Portability](../architecture/portability.md).
+
+Here `v2` means the deployment descriptor `quantrule.deploy/v2`, not a
+historical `quantrule.run/v2` run config. A run-v2 config is read-only history
+and is refused by `run submit`.
 
 ## Before you start
 
@@ -82,7 +93,7 @@ data replicas are an HA capability and require the
 validator refuses a second data replica. Two simulation replicas require the
 [concurrency contract](../architecture/simulation-concurrency.md). Two evidence
 replicas are an HA capability where one leader finalises and both serve reads.
-Do not start a second v2 instance.
+Do not start a second multi-host instance.
 
 The rendered service env files carry `QR_QUEUE_GENERATION=2`; every queue name
 ends in `.g2`. The work queues are quorum with a delivery limit and a dead-letter

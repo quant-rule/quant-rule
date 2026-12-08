@@ -33,6 +33,13 @@ make accounts-reset     # stop and delete the disposable volumes
 the link. It is the only reader of the mailbox in the harness; no product route
 returns the latest email.
 
+`admin@quantrule.test` is the release/evidence identity. Create it with the real
+auth flow when a report must be emailed; it is not part of `make accounts-seed`.
+Mailpit stores its database in the `mailpit` volume (`MP_DATABASE=/data/mailpit.db`),
+so the inbox survives `make accounts-down`; `make accounts-reset` deletes it.
+Export the raw `.eml` and commit the text report when the email is evidence of a
+verification run.
+
 ## Safety
 
 - The API URL must be loopback; a non-loopback URL is refused.

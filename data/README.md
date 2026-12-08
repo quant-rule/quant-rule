@@ -39,7 +39,7 @@ writes to them:
 - `charts/` — retired chart artifacts.
 - `db/` — retired SQLite stores.
 - `improvement/` — historical v1/v2 improvement-run snapshot; current v3 runs live in the evidence service.
-- `labs/` — retired lab bundles.
+- `labs/` — retired lab bundles and historical local data; do not create new labs. Current evidence is `run submit`, `run status`, `run fetch`, and a run workspace under `$QUANTRULE_DATA_ROOT`.
 - `notes/` — human-authored notes.
 - `reports/` — retired report bundles.
 - `research/` — retired research exports and programme artifacts.

@@ -1,7 +1,7 @@
 # Client Access
 
 - Date: 2026-11-21 (UTC)
-- Status: Current in v1.9.3
+- Status: Current in v1.9.4
 - Audience: operator, reviewer, agent
 - Related: [Client](../architecture/client.md), [Deployment](../architecture/deployment.md), [Security](../architecture/security.md)
 
@@ -20,7 +20,7 @@ in open or token mode it runs on the gateway host or the lab/reference profile.
 | Desktop app | No | No | No |
 | Installer | No | No | No |
 
-macOS is unsupported in v1.9.3. It can return later as a separate decision.
+macOS is unsupported in v1.9.4. It can return later as a separate decision.
 
 ## 3. Browser
 
@@ -84,7 +84,7 @@ pipeline stage.
 |---|---|
 | Linux | Docker or Podman Compose |
 | Windows | Docker Desktop with WSL2 |
-| macOS | Unsupported in v1.9.3 |
+| macOS | Unsupported in v1.9.4 |
 
 ```bash
 make up
@@ -99,7 +99,7 @@ another machine over HTTPS.
 - The CLI reaches the same gateway with the same session or token and profile.
 - No desktop package is required.
 - The server remains the Linux image with seven services in the single-host
-  stack; the v2 multi-host shape and the v3 Swarm profile are lab/reference only.
+  stack; the multi-host deployment profile and the v3 Swarm profile are lab/reference only.
 - Permanent non-goals: multi-host production; Real HA; a public CA or public deployment; second-machine client in open or token mode; accounts mode supports remote clients over HTTPS.
 
 ## 7. Failure
@@ -110,4 +110,4 @@ another machine over HTTPS.
 | CLI says `QUANTRULE_API_URL` is invalid | Use an absolute HTTP(S) URL ending at `/api/v1` |
 | CLI has no default profile | Pass `--profile` or run `profile use` |
 | TLS certificate not trusted | Install the operator CA or use the configured HTTPS origin |
-| macOS client expected | Unsupported in v1.9.3 |
+| macOS client expected | Unsupported in v1.9.4 |

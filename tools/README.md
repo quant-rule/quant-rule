@@ -57,8 +57,9 @@ not in the product image, and never reads a service.
 | `qr-governance research ...` | Validate, run, and report research programs |
 
 The historical Python checker, data, research, and improvement stacks are
-retired. Git history is the recovery path. The boundary is recorded in
+retired. The v2 experiment-matrix runner was removed on 2026-12-08; it invoked
+the retired local `backtest` command and cannot run against v1.9.3. Git history
+is the recovery path. The boundary is recorded in
 [`tools/improvement/README.md`](improvement/README.md),
-[`tools/experiment/README.md`](experiment/README.md),
 [`tools/research/README.md`](research/README.md), and
 [`tools/data/README.md`](data/README.md).

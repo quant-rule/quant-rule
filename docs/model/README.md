@@ -24,15 +24,7 @@ and event counts; the verification matrices are generated from it.
 | Model spec v2 | Implemented; reading overrides, active events, causal vote, panel/session | `docs/model/2026-11-05/model-spec-v2.md` |
 | Indicator and parameter registry | Current; CI check | `docs/registry/README.md` |
 | Current-architecture history index | Current; retired paths and their recovery commit | `docs/registry/history.md` |
-| M1.0 model lab tutorial | Historical; the v0.3.0 local stage commands | `docs/tutorials/2026-11-06/m1.0-model-lab.md` |
-| Workflow lab tutorial | Historical; v0.3.0 workflow selection | `docs/tutorials/2026-11-07/workflow-lab.md` |
-| Strategy lab tutorial | Historical; v0.3.0 strategy stage | `docs/tutorials/2026-11-06/strategy-lab.md` |
-| Execution lab tutorial | Historical; v0.3.0 execution stage | `docs/tutorials/2026-11-06/execution-lab.md` |
-| Portfolio lab tutorial | Historical; v0.3.0 portfolio stage | `docs/tutorials/2026-11-06/portfolio-lab.md` |
-| Backtest lab tutorial | Historical; the v0.3.0 coupled run | `docs/tutorials/2026-11-06/backtest-lab.md` |
-| Qualification lab tutorial | Historical; v0.3.0 qualification | `docs/tutorials/2026-11-06/qualification-lab.md` |
-| Analytics lab tutorial | Historical; v0.3.0 analytics | `docs/tutorials/2026-11-06/analytics-lab.md` |
-| Pipeline lab tutorial | Historical; the v0.3.0 stage surface | `docs/tutorials/2026-11-06/pipeline-lab.md` |
+| Retired v0.3.0 lab tutorials | Removed 2026-12-08; the local stage commands are not runnable; recover from `45788c52` | `docs/registry/history.md` |
 | Shell HTTP tutorial | Current; the 98-command gateway client over profiles, runs, model, strategy, portfolio, research, simulation, and account verbs | `docs/tutorials/2026-11-14/shell-http.md` |
 | Run a backtest tutorial | Current; the distributed stack through the browser and `make` | `docs/tutorials/2026-11-12/01-run-a-backtest.md` |
 | Verify determinism tutorial | Current; the canonical digest and a repeat run | `docs/tutorials/2026-11-12/02-verify-determinism.md` |

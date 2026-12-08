@@ -134,3 +134,20 @@ P0.1 is complete when these pass and the manifest covers every path in the
 delete, move, rewrite, and decide sets. P3/P4 must re-run the manifest against
 the tree before deleting; a path that gains a live caller is removed from the
 delete set until the caller is resolved.
+
+## 8. Post-manifest retirement — run-v2 and lab execution, 2026-12-08
+
+This appendix records a later retirement; it does not rewrite the P3/P4 set.
+
+| Path | Fate | Reason | Recovery |
+|---|---|---|---|
+| `tools/experiment/README.md`, `tools/experiment/run-matrix.sh` | delete | Invoked the retired local `backtest` command; cannot run on v1.9.3 | `45788c52` |
+| `data/labs/README.md` | delete | Retired lab guide; a lab is not current evidence | `45788c52` |
+| `docs/tutorials/2026-11-06/*.md` | delete | v0.3.0 lab procedures whose commands were removed | `45788c52` |
+| `docs/tutorials/2026-11-07/workflow-lab.md` | delete | v0.3.0 workflow lab whose commands were removed | `45788c52` |
+| `config/sr*/`, `config/compression*`, `config/model-v4/`, `config/research/` | keep | Read-only v2 evidence; not a run path | Git history |
+| `data/labs/**` | keep | Local historical data; not a current run path | Local data root |
+
+The reference check is complete: no current caller remains. The current
+replacement is `run submit`; the current raw output is a run workspace. The
+history record is [`history.md`](history.md) section 3.10.
