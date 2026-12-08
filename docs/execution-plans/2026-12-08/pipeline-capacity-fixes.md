@@ -1,6 +1,6 @@
 # Pipeline Capacity and Artifact Retrieval Fixes
 
-- Status: In Review
+- Status: Verified
 - Date: 2026-12-08 (UTC)
 - Claim type: Behaviour Claim
 - Workflow: [Execution Plan](../../workflows/execution-plan.md), [Audit Workflow](../../workflows/audit-workflow.md)
@@ -165,7 +165,7 @@ Commands and expected evidence:
 | V10 | Full gate | Full workspace gate | `tools/gate.sh` | `gate passed: full` | 211 targets, 4,007 passed, 0 failed, 53 ignored; `governance check ok` | Pass | Verification | 2026-12-08 | 14 new tests over the 3,993 baseline |
 | V11 | Composed | Distributed tier on rebuilt stack | `tools/test_tiers.sh composed` | All checks pass | Gateway healthy; queue isolation, 17 Postgres targets, quorum/DLQ, and v4/v5 parity passed; v4 `7b52e4c9…`, v5 `f018e7df…` | Pass | Verification | 2026-12-08 | v4 moved from `d15bc64f…` because main's AUD-23 `sign` fix (`4844fe2c`) is on `main`; this branch changes no model event code |
 | V12 | Full-year | 521,623-bar model stage completes, no OOM, manifest | `stage run model` | succeeded; artifact manifest; no OOM | Stage `sha256:b084f2bf…` succeeded in 515 s with 12 artifacts (largest 1.6 GB); model/evidence/backtest containers show 0 restarts and `OOMKilled=false` | Pass | Verification | 2026-12-08 | Evidence verified the 3.4 GB artifact set by streaming |
-| V13 | Delivery | PR merged; worktree/branches removed | `gh pr view`; `git worktree list` | Merged; clean | | Pending | | | |
+| V13 | Delivery | PR merged; worktree/branches removed | `gh pr view`; `git worktree list` | Merged; clean | PR #1574 merged as `5289f5fe`; worktree check clean; task worktree and local/remote branch removed | Pass | Orchestrator | 2026-12-08 | |
 
 ## Risks and recovery
 
