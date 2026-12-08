@@ -182,3 +182,67 @@ test("a dataset row opens its stored record", async ({ page }) => {
   );
   await expect(detail.getByText("Raw dataset record")).toBeVisible();
 });
+
+test("a delayed dataset open cannot replace the newer selected dataset", async ({ page }) => {
+  const ALPHA = "sha256:" + "1".repeat(64);
+  const BETA = "sha256:" + "2".repeat(64);
+  const dataset = (id: string, name: string) => ({
+    data_version: id,
+    name,
+    candles: 4,
+    first_bar: 1_704_067_200,
+    last_bar: 1_704_067_320,
+    bytes: 128,
+  });
+  const record = (id: string, name: string) => ({
+    summary: dataset(id, name),
+    object_key: `datasets/${name}`,
+    sha256: id,
+    quality: null,
+    created_at: "2026-11-13T00:00:00Z",
+  });
+  let releaseAlpha!: () => void;
+  const alphaGate = new Promise<void>((resolve) => {
+    releaseAlpha = resolve;
+  });
+
+  await page.route("**/api/v1/**", async (route) => {
+    if (await shell(route)) {
+      return;
+    }
+    const request = route.request();
+    const path = decodeURIComponent(new URL(request.url()).pathname).replace("/api/v1", "");
+    if (path === "/catalog/datasets" && request.method() === "GET") {
+      return route.fulfill({ json: [dataset(ALPHA, "alpha.csv"), dataset(BETA, "beta.csv")] });
+    }
+    if (path === `/catalog/datasets/${ALPHA}` && request.method() === "GET") {
+      await alphaGate;
+      return route.fulfill({ json: record(ALPHA, "alpha.csv") });
+    }
+    if (path === `/catalog/datasets/${BETA}` && request.method() === "GET") {
+      return route.fulfill({ json: record(BETA, "beta.csv") });
+    }
+    return route.fulfill({ status: 500, json: {} });
+  });
+
+  await page.goto("/");
+  await page.getByRole("button", { name: /Datasets/ }).click();
+  await expect(page.getByTestId("dataset-table")).toContainText("alpha.csv");
+
+  const alphaRequest = page.waitForRequest((request) =>
+    decodeURIComponent(request.url()).includes(`/catalog/datasets/${ALPHA}`),
+  );
+  await page.evaluate((id) => {
+    window.location.hash = `#/datasets/${encodeURIComponent(id)}`;
+  }, ALPHA);
+  await alphaRequest;
+  await page.evaluate((id) => {
+    window.location.hash = `#/datasets/${encodeURIComponent(id)}`;
+  }, BETA);
+
+  await expect(page.getByTestId("dataset-detail")).toContainText("beta.csv");
+  releaseAlpha();
+  await page.waitForTimeout(100);
+  await expect(page.getByTestId("dataset-detail")).toContainText("beta.csv");
+  await expect(page.getByTestId("dataset-detail")).not.toContainText("alpha.csv");
+});

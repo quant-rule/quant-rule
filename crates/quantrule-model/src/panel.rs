@@ -362,7 +362,22 @@ mod tests {
         };
         let btc_series = make(110.0);
         let eth_series = make(108.0);
-        let flat_series = make(100.0);
+        // A zero-range series has no ATR, so its own return is genuinely
+        // unavailable; the cross-section breadth must still be published.
+        let flat_series: Vec<Candle> = (0..25)
+            .map(|index| {
+                Candle::new(
+                    index as u64,
+                    START + index as i64 * 3_600,
+                    100.0,
+                    100.0,
+                    100.0,
+                    100.0,
+                    Some(10.0),
+                )
+                .expect("valid candle")
+            })
+            .collect();
         let instruments = [
             PanelInstrument {
                 name: "BTC",
