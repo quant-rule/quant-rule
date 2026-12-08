@@ -1,6 +1,6 @@
 # Pipeline Capacity and Artifact Retrieval Fixes
 
-- Status: In Progress
+- Status: In Review
 - Date: 2026-12-08 (UTC)
 - Claim type: Behaviour Claim
 - Workflow: [Execution Plan](../../workflows/execution-plan.md), [Audit Workflow](../../workflows/audit-workflow.md)
