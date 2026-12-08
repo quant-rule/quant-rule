@@ -390,6 +390,15 @@ test("archives and erases from the server-owned action list", async ({ page }) =
   await expect.poll(() => archived).toBe(true);
   await expect(page.getByTestId("research-erase")).toBeVisible();
   await page.getByTestId("research-erase").click();
+  await expect(page.getByTestId("research-erase-dialog")).toBeVisible();
+  await page.getByTestId("research-erase-dialog").getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByTestId("research-erase-dialog")).not.toBeVisible();
+  expect(mutations).toEqual(["archive"]);
+  await page.getByTestId("research-erase").click();
+  await expect(page.getByTestId("research-erase-dialog")).toBeVisible();
+  await expect(page.getByTestId("research-confirm-erase")).toBeDisabled();
+  await page.getByTestId("research-confirm-input").fill(ID);
+  await page.getByTestId("research-confirm-erase").click();
   await expect.poll(() => erased).toBe(true);
   expect(mutations).toEqual(["archive", "erase"]);
 });
