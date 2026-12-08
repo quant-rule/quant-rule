@@ -10,7 +10,7 @@
 //! The module never names a run. A stage bundle has its own `stages/` object
 //! namespace and its own schema.
 
-use quantrule_api::{Digest, StageArtifact, StageState};
+use quantrule_api::{StageArtifact, StageState};
 use quantrule_runtime::adapters::{ObjectStore, StoreError};
 use quantrule_service_api::StageManifest;
 
@@ -71,10 +71,13 @@ pub async fn record_computed(
     verify_manifest(&record, &artifact, &manifest)?;
     for file in &manifest.artifacts {
         let key = StageManifest::blob_key(&file.sha256);
-        let bytes = objects.get(&key).await.map_err(|error| {
+        // A full-year stage bundle is several gigabytes. Read the object in
+        // chunks and hash it, so evidence verifies the bytes without holding
+        // the whole bundle in its heap.
+        let (bytes, digest) = objects.hash(&key).await.map_err(|error| {
             StageVerifyError::Artifact(format!("stage artifact {} is missing: {error}", file.name))
         })?;
-        if bytes.len() as u64 != file.bytes || Digest::sha256(&bytes) != file.sha256 {
+        if bytes != file.bytes || digest != file.sha256 {
             return Err(StageVerifyError::Artifact(format!(
                 "stage artifact {} does not match its hash",
                 file.name
@@ -173,7 +176,7 @@ impl From<StoreError> for StageVerifyError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use quantrule_api::{ArtifactRef, ProfileId, StageInput, StageKind, StageProvenance};
+    use quantrule_api::{ArtifactRef, Digest, ProfileId, StageInput, StageKind, StageProvenance};
     use quantrule_runtime::adapters::memory::MemoryObjects;
     use quantrule_service_api::NewStageRun;
 

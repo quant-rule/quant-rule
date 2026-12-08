@@ -31,6 +31,12 @@ pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 /// heartbeat keeps the work claimed. Every other internal call keeps the
 /// 30-second [`REQUEST_TIMEOUT`].
 pub const MODEL_COMPUTE_TIMEOUT: Duration = Duration::from_secs(900);
+/// The deadline for the evidence stage-completion call.
+///
+/// Evidence verifies every stage blob before it records success. A full-year
+/// stage bundle is several gigabytes, so the 30-second control-plane deadline
+/// is too short; the stage worker must wait for the verification it asked for.
+pub const STAGE_COMPLETE_TIMEOUT: Duration = Duration::from_secs(900);
 /// The cap for one typed internal JSON envelope.
 const MAX_INTERNAL_BODY: usize = 8 * 1024 * 1024;
 /// The cap for one raw content-addressed pack body.
@@ -612,6 +618,39 @@ impl HttpServiceClient {
         })?;
         let response =
             <Self as ServiceClient>::send(self, service, ServiceRequest::post(path, body)).await?;
+        match response.status {
+            200 => serde_json::from_slice(&response.body).map_err(|error| {
+                ClientError::InvalidResponse {
+                    service,
+                    message: error.to_string(),
+                }
+            }),
+            status => Err(ClientError::Status {
+                service,
+                status,
+                message: upstream_message(&response.body),
+            }),
+        }
+    }
+
+    pub(crate) async fn post_json_with_deadline<T, B>(
+        &self,
+        service: Service,
+        path: String,
+        body: &B,
+        deadline: Duration,
+    ) -> Result<T, ClientError>
+    where
+        T: serde::de::DeserializeOwned,
+        B: serde::Serialize + ?Sized,
+    {
+        let body = serde_json::to_vec(body).map_err(|error| ClientError::InvalidResponse {
+            service,
+            message: error.to_string(),
+        })?;
+        let response = self
+            .send_with_deadline(service, ServiceRequest::post(path, body), deadline)
+            .await?;
         match response.status {
             200 => serde_json::from_slice(&response.body).map_err(|error| {
                 ClientError::InvalidResponse {

@@ -229,6 +229,32 @@ async fn a_stalled_body_hits_the_request_deadline() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_stage_completion_uses_its_longer_deadline() {
+    let client = stalled_body_client(Service::Evidence);
+    let started = tokio::time::Instant::now();
+    let result = tokio::time::timeout(
+        REQUEST_TIMEOUT * 3,
+        client.post_json_with_deadline::<serde_json::Value, _>(
+            Service::Evidence,
+            "/stage".to_owned(),
+            &serde_json::json!({}),
+            REQUEST_TIMEOUT * 2,
+        ),
+    )
+    .await;
+    let error = result
+        .expect("the outer timeout must not fire")
+        .expect_err("a stalled stage completion is not a response");
+    assert!(matches!(
+        error,
+        ClientError::Timeout {
+            service: Service::Evidence
+        }
+    ));
+    assert!(started.elapsed() >= REQUEST_TIMEOUT * 2);
+}
+
+#[tokio::test(start_paused = true)]
 async fn a_get_retries_but_a_post_and_a_stream_do_not() {
     let transport = std::sync::Arc::new(ScriptedTransport::new([503, 503, 200]));
     let metrics = crate::metrics::Metrics::new("data", "1.5.2", None);
