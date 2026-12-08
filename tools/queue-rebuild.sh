@@ -11,9 +11,9 @@
 # `docker volume rm`, `docker secret rm`, `docker config rm`, `docker node rm`,
 # `docker service rm`, or `docker swarm leave`.
 #
-# Usage: tools/queue-rebuild.sh [--plan | --confirm] [options]
+# Usage: tools/queue-rebuild.sh [--preview | --confirm] [options]
 #
-#   --plan              Print the sequence; no Docker, SSH, jq, or secret is read.
+#   --preview              Print the sequence; no Docker, SSH, jq, or secret is read.
 #   --confirm           Run against the configured descriptor and stack.
 #   --definitions FILE  Topology file to import (default: newest stored export
 #                       on the first broker).
@@ -32,7 +32,7 @@
 #   QR_QUEUE_REBUILD_DEFINITIONS_DIR definitions directory (default /srv/quantrule/rabbitmq/definitions)
 #   QR_QUEUE_DEFINITIONS_SSH/SUDO/DOCKER/DIR  shared with queue-definitions.sh
 #
-# A live run requires `--confirm`; without it the plan is printed and no host is
+# A live run requires `--confirm`; without it the preview is printed and no host is
 # contacted. A stack that is not provisioned prints `Unverified` and exits
 # non-zero. The queue-rebuild result is `Simulated HA` evidence at most; `Real
 # HA` remains HA-014.
@@ -53,7 +53,7 @@ docker_bin=${QR_QUEUE_REBUILD_DOCKER:-${QR_QUEUE_DEFINITIONS_DOCKER:-docker}}
 ssh_bin=${QR_QUEUE_REBUILD_SSH:-${QR_QUEUE_DEFINITIONS_SSH:-ssh -o BatchMode=yes -o ConnectTimeout=5}}
 sudo_bin=${QR_QUEUE_REBUILD_SUDO-${QR_QUEUE_DEFINITIONS_SUDO-sudo -n}}
 definitions_dir=${QR_QUEUE_DEFINITIONS_DIR:-/srv/quantrule/rabbitmq/definitions}
-plan=0
+preview=0
 confirm=0
 
 die() {
@@ -73,8 +73,8 @@ usage_error() {
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --plan | --dry-run)
-      plan=1
+    --preview)
+      preview=1
       shift
       ;;
     --confirm)
@@ -121,9 +121,9 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-if [ "$plan" -eq 1 ]; then
-  cat <<PLAN
-queue-rebuild: plan (no Docker, SSH, jq, or secret is read)
+if [ "$preview" -eq 1 ]; then
+  cat <<PREVIEW
+queue-rebuild: preview (no Docker, SSH, jq, or secret is read)
 queue-rebuild: descriptor: $descriptor
 queue-rebuild: 1 import: tools/queue-definitions.sh import <definitions> -- no --force; the broker/cluster must be empty
 queue-rebuild: 2 user: tools/stateful.sh queue-bootstrap -- recreate the app user, vhost, and permissions from queue_url
@@ -136,7 +136,7 @@ queue-rebuild: empty-broker drill (lab, not run by this tool): publish a confirm
 queue-rebuild:   import the stored definitions, run queue-bootstrap, restart evidence and backtest, then assert the acknowledged row is
 queue-rebuild:   still readable and no second execution/artifact exists; inspect DLQ messages, never replay them
 queue-rebuild: Simulated HA is the maximum; Real HA is a permanent non-goal
-PLAN
+PREVIEW
   exit 0
 fi
 

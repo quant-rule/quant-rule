@@ -8,7 +8,7 @@
 # not a registry manifest digest.
 #
 # Usage:
-#   deploy/v3/images/patroni/build.sh [--plan]
+#   deploy/v3/images/patroni/build.sh [--preview]
 #
 # Environment:
 #   QR_PATRONI_TAG       local tag (default ghcr.io/quant-rule/patroni-pgbackrest:ha-013)
@@ -25,16 +25,16 @@ usage() {
 }
 
 case "${1:-}" in
-  --plan)
-    cat <<PLAN
-patroni image: plan (no Docker, network, registry, or secret is read)
+  --preview)
+    cat <<PREVIEW
+patroni image: preview (no Docker, network, registry, or secret is read)
 patroni image: base $base
 patroni image: build docker build --pull=false --label org.opencontainers.image.revision=<revision> -t $tag $directory
 patroni image: digest docker image inspect --format '{{.Id}}' $tag
 patroni image: repository digest docker image inspect --format '{{index .RepoDigests 0}}' $tag after a deliberate push
 patroni image: pin descriptor images.patroni.reference=$reference and images.patroni.digest=<repository digest>
 patroni image: no push and no pull are performed by this helper
-PLAN
+PREVIEW
     exit 0
     ;;
   -h | --help)
@@ -43,7 +43,7 @@ PLAN
     ;;
   '') ;;
   *)
-    printf 'patroni image: unknown argument %s\n' "$1" >&2
+    printf 'patroni image: unknown argument %s; use --preview\n' "$1" >&2
     exit 2
     ;;
 esac

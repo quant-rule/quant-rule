@@ -197,7 +197,7 @@ fn a_changed_payload_is_refused_by_its_hash() {
 }
 
 #[test]
-fn every_changed_script_parses_and_the_plan_names_the_four_databases() {
+fn every_changed_script_parses_and_the_preview_names_the_four_databases() {
     for script in [
         "tools/backup.sh",
         "tools/backup_lib.sh",
@@ -216,9 +216,9 @@ fn every_changed_script_parses_and_the_plan_names_the_four_databases() {
     }
 
     let output = Command::new(repo("tools/test_backup.sh"))
-        .arg("--plan")
+        .arg("--preview")
         .output()
-        .expect("test_backup --plan");
+        .expect("test_backup --preview");
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
     for database in DATABASES {
@@ -227,9 +227,9 @@ fn every_changed_script_parses_and_the_plan_names_the_four_databases() {
     assert!(stdout.contains("no Docker"), "{stdout}");
 
     let output = Command::new(repo("deploy/v3/images/patroni/build.sh"))
-        .arg("--plan")
+        .arg("--preview")
         .output()
-        .expect("build --plan");
+        .expect("build --preview");
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(

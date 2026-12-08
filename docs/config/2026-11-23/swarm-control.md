@@ -211,7 +211,7 @@ silent skip.
 ## 9. HA lab tier
 
 ```bash
-tools/test_tiers.sh ha --plan          # no Docker; prints the sequence
+tools/test_tiers.sh ha --preview          # no Docker; prints the sequence
 tools/test_tiers.sh ha --confirm       # real lab: deploy, lose a worker and a manager, verify
 tools/test_tiers.sh ha --confirm --skip-deploy
 ```
@@ -261,7 +261,7 @@ Fast, Docker-free evidence:
 - `cargo test -p quantrule-deploy --test swarm_bootstrap` runs the rendered
   script against a fake `docker`; `--test swarm_wrapper` covers forwarding,
   snapshot-before-upgrade, rollback, and the no-destructive-command rule.
-- `cargo test -p quantrule-deploy --test ha_harness` covers `--plan`, an unknown
+- `cargo test -p quantrule-deploy --test ha_harness` covers `--preview`, an unknown
   argument, a missing daemon, an inactive Swarm, a two-manager cluster, and the
   no-destructive-command rule.
 - `sh -n` checks the rendered scripts; `bash -n` checks the wrapper and the

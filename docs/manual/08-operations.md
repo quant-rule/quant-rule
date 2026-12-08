@@ -228,14 +228,14 @@ PLAT-004 exports the topology from a broker, strips `users`, `permissions`, and
 `topic_permissions`, verifies the four HA-005 queues, quorum, delivery limit 3,
 the DLX/DLQ, bindings, and no `runs.*`/`stages.*` policy, and stores it mode 600
 on every broker. HA-013 phase 2 adds `tools/queue-rebuild.sh` and the stage
-lease/outbox; the empty-broker drill is a plan and the queue is not archived.
+lease/outbox; the empty-broker drill is not executed and the queue is not archived.
 
 ```bash
 tools/queue-definitions.sh export
 tools/queue-definitions.sh verify /srv/quantrule/rabbitmq/definitions/<UTC>.json
 tools/queue-definitions.sh verify --live
 tools/queue-definitions.sh prune --now <UTC> --days 30
-tools/queue-rebuild.sh --plan; tools/queue-rebuild.sh --confirm   # empty broker/cluster only
+tools/queue-rebuild.sh --preview; tools/queue-rebuild.sh --confirm   # empty broker/cluster only
 ```
 
 `import <file>` accepts an empty broker/cluster only; a live `.g*` generation
@@ -262,7 +262,7 @@ The queue is not archived; a lost queue is rebuilt from run and stage rows. Rest
 `tools/stateful.sh object-bootstrap` creates `quantrule`, enables versioning,
 creates `qr_app` and (when declared) the read-only `qr_archive_reader`, attaches
 the policies, and probes. One node loss keeps the write quorum; the lab re-reads the probe hash, heals to zero, and records `Simulated HA`.
-`tools/object-archive.sh --plan` is the one-way archive; `--confirm` copies to the operator target with no delete, watch, or replicate. `deploy/v3/dr.sh --plan`
+`tools/object-archive.sh --preview` is the one-way archive; `--confirm` copies to the operator target with no delete, watch, or replicate. `deploy/v3/dr.sh --preview`
 prints the scratch or in-place drill; a live drill needs `--confirm`, and
 `--in-place` needs the disposable lab and a pre-restore backup. It reruns the
 same run/config and fails on a digest mismatch; RPO/RTO are measured, not the SLO. The 2026-11-25 in-place drill is `Measured`; object lock is not in v1.5.10.

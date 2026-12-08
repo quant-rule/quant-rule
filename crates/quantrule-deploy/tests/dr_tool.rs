@@ -1,7 +1,7 @@
 //! Contract tests for the backup/restore/DR drill tool.
 //!
 //! The live drill needs a disposable lab, a resolved derived image, a
-//! pgBackRest repository, and an object archive. These tests pin the plan, the
+//! pgBackRest repository, and an object archive. These tests pin the preview, the
 //! confirmation gates, the target selection, and the absence of a destructive
 //! command.
 
@@ -19,12 +19,17 @@ fn tool() -> PathBuf {
 }
 
 #[test]
-fn the_scratch_plan_names_the_phases_evidence_and_labels_without_docker() {
+fn the_scratch_preview_names_the_phases_evidence_and_labels_without_docker() {
     let output = Command::new(tool())
-        .args(["--plan", "--skip-objects", "--skip-queue", "--skip-digest"])
+        .args([
+            "--preview",
+            "--skip-objects",
+            "--skip-queue",
+            "--skip-digest",
+        ])
         .env("QR_DEPLOY_BIN", "/nonexistent/qr-deploy")
         .output()
-        .expect("dr --plan");
+        .expect("dr --preview");
     assert!(
         output.status.success(),
         "{}",
@@ -32,7 +37,7 @@ fn the_scratch_plan_names_the_phases_evidence_and_labels_without_docker() {
     );
     let text = String::from_utf8_lossy(&output.stdout);
     for expected in [
-        "plan (no Docker, SSH, jq, qr-deploy, or secret file is read)",
+        "preview (no Docker, SSH, jq, qr-deploy, or secret file is read)",
         "target: scratch",
         "1 preflight:",
         "2 digest:",
@@ -45,18 +50,18 @@ fn the_scratch_plan_names_the_phases_evidence_and_labels_without_docker() {
         "Simulated HA at most for the three-VM lab",
         "Unverified when skipped or missing",
         "Real HA is a permanent non-goal",
-        "this plan is not evidence",
+        "this preview is not evidence",
     ] {
         assert!(text.contains(expected), "{expected}: {text}");
     }
 }
 
 #[test]
-fn the_in_place_plan_is_available_without_confirm_but_a_live_run_is_not() {
+fn the_in_place_preview_is_available_without_confirm_but_a_live_run_is_not() {
     let output = Command::new(tool())
-        .args(["--plan", "--target", "in-place"])
+        .args(["--preview", "--target", "in-place"])
         .output()
-        .expect("dr in-place --plan");
+        .expect("dr in-place --preview");
     assert!(output.status.success());
     let text = String::from_utf8_lossy(&output.stdout);
     assert!(text.contains("target: in-place"), "{text}");

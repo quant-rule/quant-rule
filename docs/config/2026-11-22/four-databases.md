@@ -162,7 +162,7 @@ contract is
   pgBackRest files, and the stateful manifest.
 - `cargo test -p quantrule-deploy --test backup_tools` checks the four-database
   archive schema, the `--check` refusal of a partial set and a changed payload,
-  and the Docker-free plans; `tools/test_backup.sh` is the opt-in live round trip.
+  and the Docker-free previews; `tools/test_backup.sh` is the opt-in live round trip.
 - `cargo test -p quantrule-evidence-service --test outbox_conformance` checks
   the run outbox, the restart re-arm, and the release tombstone against the
   memory store, and the same body against Postgres when `QR_TEST_DATABASE_URL`

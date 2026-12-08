@@ -16,7 +16,7 @@
 | Security | [Security](../architecture/security.md) |
 
 QuantRule has a browser GUI and a headless CLI. There is no desktop app, installer,
-Tauri window, or macOS support in v1.9.5.
+Tauri window, or macOS support in v1.9.6.
 
 ## 2. Guardrails
 
@@ -24,7 +24,7 @@ Tauri window, or macOS support in v1.9.5.
 |---|---|
 | Install or search for an AppImage, NSIS, EXE, MSI, deb, rpm, or dmg | The desktop distribution is retired |
 | Run a desktop supervisor or `qr-desktop` | It no longer exists |
-| Assume macOS support | Unsupported in v1.9.5 |
+| Assume macOS support | Unsupported in v1.9.6 |
 | Delete a data directory without asking | It may hold the only local copy |
 | Change a port or `QR_BIND` without asking | It changes the deployment contract |
 | Run `make up` twice against the same host | It competes for `8080` |
@@ -72,7 +72,7 @@ token mode install it on the gateway host. It is a client, not a service.
 |---|---|
 | Linux | Docker or Podman Compose |
 | Windows | Docker Desktop with WSL2 |
-| macOS | Unsupported in v1.9.5 |
+| macOS | Unsupported in v1.9.6 |
 
 ```bash
 make up
@@ -98,7 +98,7 @@ A remote accounts gateway needs no local Docker.
 | CLI `QUANTRULE_API_URL` invalid | Use an absolute HTTP(S) URL ending at `/api/v1` |
 | CLI has no default profile | Pass `--profile` or run `profile use` |
 | Port already in use | Stop the other stack; do not run two |
-| macOS package requested | Unsupported in v1.9.5 |
+| macOS package requested | Unsupported in v1.9.6 |
 
 ## 8. Related
 

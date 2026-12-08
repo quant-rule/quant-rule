@@ -209,7 +209,7 @@ Before a lab run:
 ### 6.1 Lab provisioning order
 
 `deploy/v3/lab.sh` is the harness; `deploy/v3/test.sh` remains the failure phase.
-`--plan` reads no Docker, SSH, jq, or secret file. A real run first executes
+`--preview` reads no Docker, SSH, jq, or secret file. A real run first executes
 `qr-deploy validate <descriptor> --release`; the app, `minio`, `minio_client`,
 and derived Patroni fixtures stop it at the exact field with `Unverified` before
 any host is contacted, and there is no bypass.
@@ -302,7 +302,7 @@ No `Real HA` claim is offered.
 | Render both targets | `qr-deploy render <descriptor> --out <dir> --target all` | Validated locally |
 | Rendered-tree check | `qr-deploy check <descriptor> --out <dir>` | Validated locally |
 | Sizing/doc agreement | `cargo test -p quantrule-deploy --test reference` | Validated locally |
-| Lab harness and remote tests | `deploy/v3/lab.sh --plan`; `cargo test -p quantrule-deploy --test ha_harness`; `cargo test -p quantrule-shell --test remote`; `bun test apps/web/e2e-remote/config.test.ts` | Validated locally; no host contacted |
+| Lab harness and remote tests | `deploy/v3/lab.sh --preview`; `cargo test -p quantrule-deploy --test ha_harness`; `cargo test -p quantrule-shell --test remote`; `bun test apps/web/e2e-remote/config.test.ts` | Validated locally; no host contacted |
 | 13 deployable pins plus the Patroni base | `skopeo inspect --raw` plus `--format '{{.Digest}}'` | Measured from registry metadata; the derived image is a fixture template |
 | Live lab, VIP, remote TLS | `deploy/v3/lab.sh --confirm`; `deploy/v3/lab.sh --remote-client --confirm` | Unverified; fixtures block provisioning |
 | Physical host/AZ/power failure | HA-014 | `Permanent non-goal`; no Real HA claim |

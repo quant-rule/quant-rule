@@ -60,7 +60,7 @@ tree; without it the configs render in memory and the certificates come from the
 descriptor CA. `--remote docker --overlay` adds the read-only Swarm, node,
 overlay, service, port, task, and ingress-mount rows; the default check stays
 Docker-free. `tools/test_tiers.sh ha` defaults to `deploy.lab.json` and runs the
-opt-in lab in `test.sh`; `--plan` is Docker-free. The harness starts the
+opt-in lab in `test.sh`; `--preview` is Docker-free. The harness starts the
 observability tier, proves `GatewaySyntheticDown` with a promtool rule unit,
 and asserts `SwarmManagerQuorumAtRisk` and `GatewayReplicaDown` fire and
 resolve; `--skip-observability` leaves that row `Unverified`. It drains the VIP
@@ -69,7 +69,7 @@ leader, measures RTO and the queue gap, writes and re-reads markers through
 `postgres`, proves a confirmed publish survives the queue loss, compares the
 digest/LSN, runs the 8404/5432/8080/9000/5671/15692/15672 negative controls,
 records the rejoin, and prints `UNVERIFIED` when a precondition is not met.
-`--skip-database`/`--skip-queue`/`--skip-queue-rebuild`/`--skip-object` leave that row `Unverified`; the empty-broker drill is a plan, and `tools/queue-rebuild.sh --plan` prints the import, user, and evidence re-arm sequence.
+`--skip-database`/`--skip-queue`/`--skip-queue-rebuild`/`--skip-object` leave that row `Unverified`; the empty-broker drill is not executed, and `tools/queue-rebuild.sh --preview` prints the import, user, and evidence re-arm sequence.
 The MinIO phase writes a probe through `minio:9000`, stops one node, compares
 the SHA-256, restores it, runs a bounded `mc admin heal -r`, and waits for zero
 healing. The queue and object results are `Simulated HA` at their own level,
@@ -78,7 +78,7 @@ otherwise `Unverified` or `Blocked`. The shell
 trusts the private CA with `QUANTRULE_CA_CERT`;
 the browser uses the OS trust store. v2 output is unchanged.
 
-`deploy/v3/lab.sh` is the lab harness. `--plan` is Docker/SSH/jq/secret-free;
+`deploy/v3/lab.sh` is the lab harness. `--preview` is Docker/SSH/jq/secret-free;
 `--reference three-az|single-az|lab` selects the descriptor; `--confirm` gates
 the failure phase; `--dr` runs the in-place DR drill after that phase, and
 `--skip-dr` leaves the DR row `Unverified`. The preflight runs `qr-deploy validate <descriptor> --release` and stops at
@@ -97,7 +97,7 @@ store). Evidence is value-free JSON under `QR_LAB_EVIDENCE`; `Simulated HA` is
 the maximum; Real HA is a permanent non-goal under
 [ADR-PC-001](../../docs/adr/2026-11-29/1230-programme-boundary.md).
 
-`deploy/v3/chaos.sh` owns the HA-014 chaos cases. `--plan` is
+`deploy/v3/chaos.sh` owns the HA-014 chaos cases. `--preview` is
 Docker/SSH/jq/secret-free. `--chaos` requires `--confirm`; the default
 `--skip-chaos` leaves every chaos row `Unverified`. The cases SIGKILL a backtest
 worker and the evidence leader, SIGKILL a non-VIP gateway, stop and start one
@@ -173,7 +173,7 @@ stripped topology (users, permissions, and topic permissions removed) with mode
 recreates the user/vhost, and restarts evidence so the run and stage outboxes
 re-arm; `verify`, `import`, and 30-day `prune` are in the queue contract.
 
-The empty-broker drill is a lab plan, operator-run: publish a confirmed probe,
+The empty-broker drill is an operator-run lab procedure, not executed by this tool: publish a confirmed probe,
 recreate the broker with an empty data directory, import the stored definitions,
 run `tools/stateful.sh queue-bootstrap`, restart evidence and backtest, then
 assert the acknowledged row and probe with one execution and one artifact set.
@@ -183,7 +183,7 @@ permanent non-goal.
 
 ## Object archive and DR
 
-`tools/object-archive.sh --plan` prints the one-way archive; `--confirm` copies
+`tools/object-archive.sh --preview` prints the one-way archive; `--confirm` copies
 new or changed keys from the read-only `qr_archive_reader` source to the
 operator-provided target with `mc mirror --overwrite --summary`. There is no
 `--remove`, no `--watch`, and no `mc replicate`: it is an archive, not
@@ -191,7 +191,7 @@ replication, and the source versioning stays on. The evidence is value-free JSON
 with a redacted target identity and a per-key SHA-256 manifest. `--restore`
 mirrors the archive into a fresh scratch bucket before rows.
 
-`deploy/v3/dr.sh --plan` prints the scratch or `--in-place` drill. The default
+`deploy/v3/dr.sh --preview` prints the scratch or `--in-place` drill. The default
 scratch target restores a fresh PGDATA and a fresh object bucket in its own
 Compose project; `--in-place` requires `--confirm`, `lab-single-host`, and a
 fresh full pre-restore backup, and restores every lab Patroni node with

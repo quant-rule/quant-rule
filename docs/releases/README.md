@@ -95,7 +95,7 @@ names keep their original build versions. The `v1.0.0` desktop release was built
 as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was
 reassigned to the 2026-11-16 release, and its digest is the stable reference.
 
-The current release is `v1.9.5` (2026-12-08), the libc allowlist refresh that recovers the GHCR publication of the v1.9.4 manual-records and Mailpit patch ([note](2026-12-08/v1.9.5.md)); `v1.9.4` is the previous repository and development-stack patch ([note](2026-12-08/v1.9.4.md)); `v1.9.3` is the accounts records patch ([note](2026-12-05/v1.9.3.md)); `v1.9.2` is the accounts release ([note](2026-12-05/v1.9.2.md)), and `v1.9.0`/`v1.9.1` are superseded tags with no image or GitHub release. The release before that is `v1.8.0` (2026-12-02), full audit closure ([note](2026-12-02/v1.8.0.md)); before that, `v1.7.0` (2026-12-01), strict client parity ([note](2026-12-01/v1.7.0.md)); before that, `v1.6.3` (2026-11-29), the programme closure ([note](2026-11-29/v1.6.3.md)).
+The current release is `v1.9.6` (2026-12-09), the preview terminology and full-run workflow patch ([note](2026-12-09/v1.9.6.md)); `v1.9.5` is the previous libc allowlist and GHCR recovery patch ([note](2026-12-08/v1.9.5.md)); `v1.9.4` is the repository and development-stack patch ([note](2026-12-08/v1.9.4.md)); `v1.9.3` is the accounts records patch ([note](2026-12-05/v1.9.3.md)); `v1.9.2` is the accounts release ([note](2026-12-05/v1.9.2.md)), and `v1.9.0`/`v1.9.1` are superseded tags with no image or GitHub release. The release before that is `v1.8.0` (2026-12-02), full audit closure ([note](2026-12-02/v1.8.0.md)); before that, `v1.7.0` (2026-12-01), strict client parity ([note](2026-12-01/v1.7.0.md)); before that, `v1.6.3` (2026-11-29), the programme closure ([note](2026-11-29/v1.6.3.md)).
 `v1.6.2`
 (2026-11-29), the signal replay and portfolio policy patch; its note is
 [`v1.6.2`](2026-11-29/v1.6.2.md). The release before that is `v1.6.1`
@@ -113,8 +113,7 @@ stage execution surface, `v1.2.0` is the version-alignment release, `v1.1.0` is
 the 1.1.0 alignment release, and `v1.0.0` is the desktop release.
 
 The map below is authoritative: a current tag resolves to exactly one note, and
-the release workflow and `qr-governance release note --tag` both read it. Paths are
-relative to this directory. The map must name every tag in the renumbering table
+the release workflow and `qr-governance release note --tag` both read it. Paths are relative to this directory. The map must name every tag in the renumbering table
 above; the checker fails when the two drift.
 
 <!-- current-tags:start -->
@@ -150,7 +149,8 @@ above; the checker fails when the two drift.
   "v1.9.2": "2026-12-05/v1.9.2.md",
   "v1.9.3": "2026-12-05/v1.9.3.md",
   "v1.9.4": "2026-12-08/v1.9.4.md",
-  "v1.9.5": "2026-12-08/v1.9.5.md"
+  "v1.9.5": "2026-12-08/v1.9.5.md",
+  "v1.9.6": "2026-12-09/v1.9.6.md"
 }
 ```
 <!-- current-tags:end -->
@@ -308,7 +308,7 @@ A published tag is never moved, deleted, or recreated, so a failed tag run is
 recovered from the existing tag:
 
 ```bash
-gh workflow run release.yml --ref main -f release_tag=v1.9.5
+gh workflow run release.yml --ref main -f release_tag=v1.9.6
 ```
 
 Every job checks out that tag, the gate repeats the tag check, and the image job

@@ -62,8 +62,8 @@ HA-12, HA-14, HA-15, and HA-18..HA-21 carry `Simulated HA` lab evidence.
 ## 3. Chaos mode
 
 ```bash
-deploy/v3/chaos.sh --plan                 # Docker/SSH/jq/secret-free
-deploy/v3/test.sh --plan                  # includes the chaos plan
+deploy/v3/chaos.sh --preview                 # Docker/SSH/jq/secret-free
+deploy/v3/test.sh --preview                  # includes the chaos preview
 deploy/v3/test.sh --confirm --chaos       # opt-in; runs HA-18..HA-21 and the F mappings
 deploy/v3/test.sh --confirm --skip-chaos  # default; every chaos row Unverified
 deploy/v3/lab.sh --reference lab --confirm --chaos

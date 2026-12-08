@@ -7,7 +7,7 @@
 # release gate; a shorter duration is a sample, not the gate.
 #
 # Usage:
-#   tools/soak.sh --plan
+#   tools/soak.sh --preview
 #   tools/soak.sh --duration 72h --cycles 1,2
 #   tools/soak.sh --duration 30m --interval 5m --cycles 1,2
 #
@@ -34,7 +34,7 @@ expected="sha256:a0372f02db7bc65460906eba3242943da8c56f26c46fde470726cee856bc4ce
 evidence=${SOAK_EVIDENCE:-}
 min_mem_mb=${SOAK_MIN_MEM_MB:-512}
 min_disk_gb=${SOAK_MIN_DISK_GB:-5}
-plan=0
+preview=0
 
 usage() {
   awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "${BASH_SOURCE[0]}"
@@ -59,7 +59,7 @@ parse_duration() {
 parse_args() {
   while [ $# -gt 0 ]; do
     case "$1" in
-      --plan | --dry-run) plan=1; shift ;;
+      --preview) preview=1; shift ;;
       --duration)
         [ $# -ge 2 ] || die "--duration needs a value"
         duration=$2
@@ -86,26 +86,26 @@ parse_args() {
         shift 2
         ;;
       -h | --help) usage; exit 0 ;;
-      *) die "unknown argument $1" ;;
+      *) die "unknown argument $1; use --preview" ;;
     esac
   done
 }
 
-print_plan() {
-  cat <<'PLAN'
-soak: plan (no Docker, network, secret, or host is read)
+print_preview() {
+  cat <<'PREVIEW'
+soak: preview (no Docker, network, secret, or host is read)
 soak: preflight: MemAvailable >= SOAK_MIN_MEM_MB (default 512 MiB), free disk >= SOAK_MIN_DISK_GB (default 5 GiB), docker info, gateway healthy
 soak: cycles: alternate the configured worker counts with `make scale N=<n>`
 soak: each cycle: one fixed v4 run via tools/verify.sh --expected <digest>, then health, queue depth, PostgreSQL connections, disk, and memory samples
 soak: fail: unhealthy gateway, queue depth above zero after a run, digest mismatch, DB connections above baseline + 20, available memory below 256 MiB, or disk below 1 GiB
 soak: evidence: value-free JSON and per-cycle verification logs under the evidence directory
 soak: 72h is the release gate; a shorter --duration is a sample, not the gate
-PLAN
+PREVIEW
 }
 
 parse_args "$@"
-if [ "$plan" -eq 1 ]; then
-  print_plan
+if [ "$preview" -eq 1 ]; then
+  print_preview
   exit 0
 fi
 

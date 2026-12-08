@@ -1,6 +1,6 @@
 //! Fake-Docker and shell tests for the MinIO node-loss lab phase.
 //!
-//! The fast tier never starts a Swarm. These tests prove the plan is
+//! The fast tier never starts a Swarm. These tests prove the preview is
 //! Docker-free, the phase refuses a non-lab profile, an unsafe drive layout, a
 //! missing `mc` client, and an empty MinIO node list, the cleanup only starts a
 //! stopped node, and the script contains no destructive command.
@@ -47,7 +47,7 @@ fn stdout(output: &Output) -> String {
     String::from_utf8_lossy(&output.stdout).into_owned()
 }
 
-fn plan(args: &[&str], docker: Option<&Path>) -> Output {
+fn preview(args: &[&str], docker: Option<&Path>) -> Output {
     let mut command = Command::new("bash");
     command.arg(repo("deploy/v3/test.sh")).args(args);
     if let Some(docker) = docker {
@@ -86,7 +86,7 @@ fn run_phase(descriptor: &Path, profile: &str, call: &str, envs: &[(&str, &str)]
 }
 
 #[test]
-fn the_plan_names_the_minio_node_loss_and_the_skip_opt_out() {
+fn the_preview_names_the_minio_node_loss_and_the_skip_opt_out() {
     let directory = temp_dir();
     let marker = directory.join("docker-called");
     let docker = directory.join("fake-docker");
@@ -98,7 +98,7 @@ fn the_plan_names_the_minio_node_loss_and_the_skip_opt_out() {
         ),
         0o755,
     );
-    let output = plan(&["--plan"], Some(&docker));
+    let output = preview(&["--preview"], Some(&docker));
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = stdout(&output);
     for expected in [
@@ -123,15 +123,15 @@ fn the_plan_names_the_minio_node_loss_and_the_skip_opt_out() {
     ] {
         assert!(printed.contains(expected), "{expected}: {printed}");
     }
-    assert!(!marker.exists(), "the plan contacted Docker");
+    assert!(!marker.exists(), "the preview contacted Docker");
     let _ = std::fs::remove_dir_all(directory);
 }
 
 #[test]
-fn the_ha_tier_plan_defaults_to_the_lab_and_names_the_object_phase() {
+fn the_ha_tier_preview_defaults_to_the_lab_and_names_the_object_phase() {
     let output = Command::new("bash")
         .arg(repo("tools/test_tiers.sh"))
-        .args(["ha", "--plan"])
+        .args(["ha", "--preview"])
         .output()
         .expect("run ha tier");
     assert!(output.status.success(), "{}", stderr(&output));

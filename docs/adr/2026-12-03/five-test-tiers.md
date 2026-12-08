@@ -54,7 +54,7 @@ prints `UNVERIFIED` and exits non-zero; a tier that cannot run is not a pass.
 
 ## Verification
 
-- `tools/test_tiers.sh --plan` lists the five tiers without Docker.
+- `tools/test_tiers.sh --preview` lists the five tiers without Docker.
 - `tools/gate.sh` runs Fast and the port-parity registry check.
 - `tools/test_tiers.sh composed`, `multi-host`, and `ha` dispatch to their
   documented commands and fail closed when a prerequisite is missing.

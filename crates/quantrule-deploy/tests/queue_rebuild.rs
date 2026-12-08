@@ -2,7 +2,7 @@
 //!
 //! The live rebuild needs a provisioned Swarm, an empty broker, and a stored
 //! definitions file; it is not part of the fast gate. These tests pin the
-//! Docker/SSH/jq/secret-free plan, the `--confirm` gate, and the absence of a
+//! Docker/SSH/jq/secret-free preview, the `--confirm` gate, and the absence of a
 //! destructive command.
 
 use std::path::{Path, PathBuf};
@@ -19,11 +19,11 @@ fn tool() -> PathBuf {
 }
 
 #[test]
-fn the_plan_is_docker_ssh_jq_and_secret_free() {
+fn the_preview_is_docker_ssh_jq_and_secret_free() {
     let output = Command::new(tool())
-        .arg("--plan")
+        .arg("--preview")
         .output()
-        .expect("queue-rebuild --plan");
+        .expect("queue-rebuild --preview");
     assert!(
         output.status.success(),
         "{}",
@@ -31,7 +31,7 @@ fn the_plan_is_docker_ssh_jq_and_secret_free() {
     );
     let text = String::from_utf8_lossy(&output.stdout);
     for expected in [
-        "plan (no Docker, SSH, jq, or secret is read)",
+        "preview (no Docker, SSH, jq, or secret is read)",
         "1 import:",
         "2 user:",
         "3 rearm:",

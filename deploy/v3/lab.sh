@@ -8,7 +8,7 @@
 # read. There is no bypass.
 #
 # Usage:
-#   deploy/v3/lab.sh --plan
+#   deploy/v3/lab.sh --preview
 #   deploy/v3/lab.sh --reference lab --confirm
 #   deploy/v3/lab.sh --reference lab --confirm --skip-database
 #   deploy/v3/lab.sh --remote-client --confirm        # on the client
@@ -16,7 +16,7 @@
 # Options:
 #   --reference three-az|single-az|lab  descriptor selector (default lab)
 #   --out <dir>                         render directory (default deploy/v3/out)
-#   --plan | --dry-run                  print the sequence; no host is contacted
+#   --preview                  print the sequence; no host is contacted
 #   --confirm                           run the lab-only failure phase
 #   --remote-client                     run only the client TLS/token phase
 #   --skip-database|--skip-queue|--skip-queue-rebuild|--skip-object|--skip-observability
@@ -57,7 +57,7 @@ reference=lab
 descriptor=""
 out=${OUT:-deploy/v3/out}
 docker_bin=${QR_LAB_DOCKER:-docker}
-plan=0
+preview=0
 confirm=0
 remote_client=0
 skip_database=0
@@ -108,8 +108,8 @@ while [ $# -gt 0 ]; do
       out=$2
       shift 2
       ;;
-    --plan | --dry-run)
-      plan=1
+    --preview)
+      preview=1
       shift
       ;;
     --confirm)
@@ -167,7 +167,7 @@ while [ $# -gt 0 ]; do
       exit 0
       ;;
     *)
-      printf 'lab: unknown argument %s; run deploy/v3/lab.sh --help\n' "$1" >&2
+      printf 'lab: unknown argument %s; use --preview (run deploy/v3/lab.sh --help)\n' "$1" >&2
       exit 2
       ;;
   esac
@@ -183,15 +183,15 @@ case "$reference" in
     ;;
 esac
 
-if [ "$plan" -eq 0 ] && [ "$remote_client" -eq 0 ] && [ "$skip_failure" -eq 0 ] \
+if [ "$preview" -eq 0 ] && [ "$remote_client" -eq 0 ] && [ "$skip_failure" -eq 0 ] \
   && [ "$chaos" -eq 1 ] && [ "$confirm" -eq 0 ]; then
   printf 'lab: --chaos requires --confirm\n' >&2
   exit 2
 fi
 
-if [ "$plan" -eq 1 ]; then
-  cat <<PLAN
-lab: plan (no Docker, SSH, jq, qr-deploy, or secret file is read)
+if [ "$preview" -eq 1 ]; then
+  cat <<PREVIEW
+lab: preview (no Docker, SSH, jq, qr-deploy, or secret file is read)
 lab: reference: $reference
 lab: references: three-az and single-az are designs; lab is the three-VM profile
 lab: descriptor: $descriptor
@@ -201,11 +201,11 @@ lab: 2 swarm: tools/swarm.sh bootstrap (lab fixture pins are explicit)
 lab: 3 observability: tools/observability.sh copy, start, wait, verify
 lab: 4 check: qr-deploy check $descriptor --remote docker --overlay --runtime (7/7)
 lab: 5 failure (lab only, --confirm): deploy/v3/test.sh --confirm --skip-deploy
-lab: 5a queue rebuild: plan only at tools/queue-rebuild.sh --plan; the empty-broker drill is operator-run and Unverified
+lab: 5a queue rebuild: preview only at tools/queue-rebuild.sh --preview; the empty-broker drill is operator-run and Unverified
 lab: 5b --skip-queue-rebuild forwards to the failure harness and leaves that row unrecorded
-lab: 5c dr: deploy/v3/dr.sh --plan is Docker-free; --dr runs the in-place lab restore after the failure phase; --skip-dr leaves the DR row Unverified
+lab: 5c dr: deploy/v3/dr.sh --preview is Docker-free; --dr runs the in-place lab restore after the failure phase; --skip-dr leaves the DR row Unverified
 lab: 5d chaos: --chaos requires --confirm and forwards to deploy/v3/test.sh; --skip-chaos is the default and leaves HA-18..HA-23 Unverified
-$(chaos_plan)
+$(chaos_preview)
 lab: 6 remote client (--remote-client --confirm, from the client outside the Swarm):
 lab:     export QUANTRULE_API_URL='https://quantrule.dev/api/v1'
 lab:     export QUANTRULE_CA_CERT='<client ca.crt>'
@@ -221,11 +221,11 @@ lab:   private CA and real ingress cert/key, 443/VRRP 112 plus the direct-edge 4
 lab:   three managers, SSH/sudo, a resolved app image, and no fixture secret on a host
 lab: evidence: value-free JSON under ${QR_LAB_EVIDENCE:-deploy/v3/evidence/lab-<UTC>}{-provision,-failure,-remote}.json
 lab: boundary: Simulated HA at most; Real HA is a permanent non-goal; app/minio/minio_client/patroni stay fixture templates; pgBackRest restore remains Unverified
-lab: this plan is not evidence
-PLAN
+lab: this preview is not evidence
+PREVIEW
   if [ "$reference" = "lab" ]; then
-    printf 'lab: failure phases (deploy/v3/test.sh --plan):\n'
-    DESCRIPTOR="$descriptor" OUT="$out" ./deploy/v3/test.sh --plan
+    printf 'lab: failure phases (deploy/v3/test.sh --preview):\n'
+    DESCRIPTOR="$descriptor" OUT="$out" ./deploy/v3/test.sh --preview
   else
     printf 'lab: failure phases: not applicable; only --reference lab has lab hosts\n'
   fi

@@ -1,6 +1,6 @@
 //! Fast tests for the HA-014 chaos matrix.
 //!
-//! The fast tier never starts a Swarm. These tests prove that the plans are
+//! The fast tier never starts a Swarm. These tests prove that the previews are
 //! Docker-free, `--chaos` is opt-in behind `--confirm`, and the matrix covers
 //! all 23 rows. They do not run a chaos case or claim `Real HA`.
 
@@ -48,18 +48,18 @@ fn stderr(output: &Output) -> String {
     String::from_utf8_lossy(&output.stderr).into_owned()
 }
 
-fn run_plan(script: &str, args: &[&str], docker: Option<&Path>) -> Output {
+fn run_preview(script: &str, args: &[&str], docker: Option<&Path>) -> Output {
     let mut command = Command::new("bash");
     command.arg(repo(script)).args(args);
     if let Some(docker) = docker {
         command.env("QR_SWARM_DOCKER", docker);
     }
-    command.output().expect("run plan")
+    command.output().expect("run preview")
 }
 
 #[test]
-fn the_chaos_plan_names_every_live_row_and_the_f_row_mappings() {
-    let output = run_plan("deploy/v3/chaos.sh", &["--plan"], None);
+fn the_chaos_preview_names_every_live_row_and_the_f_row_mappings() {
+    let output = run_preview("deploy/v3/chaos.sh", &["--preview"], None);
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = stdout(&output);
     for expected in [
@@ -88,8 +88,8 @@ fn the_chaos_plan_names_every_live_row_and_the_f_row_mappings() {
 }
 
 #[test]
-fn the_ha_plan_is_docker_free_and_names_the_chaos_cases() {
-    let directory = temp_dir("plan");
+fn the_ha_preview_is_docker_free_and_names_the_chaos_cases() {
+    let directory = temp_dir("preview");
     let marker = directory.join("docker-called");
     let docker = directory.join("fake-docker");
     write_mode(
@@ -97,9 +97,9 @@ fn the_ha_plan_is_docker_free_and_names_the_chaos_cases() {
         &format!("#!/bin/sh\ntouch '{}'\nexit 1\n", marker.display()),
         0o755,
     );
-    let output = run_plan("deploy/v3/test.sh", &["--plan"], Some(&docker));
+    let output = run_preview("deploy/v3/test.sh", &["--preview"], Some(&docker));
     assert!(output.status.success(), "{}", stderr(&output));
-    assert!(!marker.exists(), "the plan contacted Docker");
+    assert!(!marker.exists(), "the preview contacted Docker");
     let printed = stdout(&output);
     for expected in [
         "HA-18",
@@ -128,7 +128,7 @@ fn chaos_without_confirm_is_refused_before_docker() {
         &format!("#!/bin/sh\ntouch '{}'\nexit 1\n", marker.display()),
         0o755,
     );
-    let output = run_plan("deploy/v3/test.sh", &["--chaos"], Some(&docker));
+    let output = run_preview("deploy/v3/test.sh", &["--chaos"], Some(&docker));
     assert_eq!(output.status.code(), Some(2));
     assert!(
         stderr(&output).contains("--chaos requires --confirm"),
@@ -141,7 +141,7 @@ fn chaos_without_confirm_is_refused_before_docker() {
 
 #[test]
 fn lab_chaos_without_confirm_is_refused_before_provisioning() {
-    let output = run_plan("deploy/v3/lab.sh", &["--chaos"], None);
+    let output = run_preview("deploy/v3/lab.sh", &["--chaos"], None);
     assert_eq!(output.status.code(), Some(2));
     assert!(
         stderr(&output).contains("--chaos requires --confirm"),
@@ -158,12 +158,13 @@ fn skip_chaos_is_the_default_and_the_lab_forwards_it() {
     let lab_sh = std::fs::read_to_string(repo("deploy/v3/lab.sh")).expect("lab.sh");
     assert!(lab_sh.contains("args+=(--chaos)"));
     assert!(lab_sh.contains("args+=(--skip-chaos)"));
-    let output = run_plan("deploy/v3/lab.sh", &["--plan", "--chaos"], None);
+    let output = run_preview("deploy/v3/lab.sh", &["--preview", "--chaos"], None);
     assert!(output.status.success(), "{}", stderr(&output));
     let printed = stdout(&output);
     assert!(printed.contains("5d chaos"), "{printed}");
     assert!(
-        printed.contains("deploy/v3/chaos.sh --plan") || printed.contains("HA-18 worker SIGKILL"),
+        printed.contains("deploy/v3/chaos.sh --preview")
+            || printed.contains("HA-18 worker SIGKILL"),
         "{printed}"
     );
 }

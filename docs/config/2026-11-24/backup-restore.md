@@ -5,7 +5,7 @@
   validation, render, check rows, derived Patroni image, Compose four-database
   archive, backup-age signal, stage lease/outbox, queue rebuild, object archive,
   DR tool, and lab integration. The 2026-11-25 Compose backup/restore and
-  in-place lab DR are `Measured`; the v3 empty-broker drill remains a plan, and
+  in-place lab DR are `Measured`; the v3 empty-broker drill remains not executed, and
   `Real HA` is not claimed.
 - Issue: [#1111](https://github.com/quant-rule/quant-rule/issues/1111)
 - Claim type: Behaviour Claim
@@ -29,10 +29,10 @@ protect them inside the cluster; `tools/object-archive.sh` owns the one-way
 off-host archive, and `deploy/v3/dr.sh` owns the restore drill. The queue is
 never archived: a message is derived from a run or stage row, and phase 2
 implements the rebuild; the stage lease and outbox make replay safe, and the
-empty-broker drill is a lab plan.
+empty-broker drill is not executed.
 
 The 2026-11-25 Compose backup/restore and in-place lab DR are `Measured`; the
-static contract is current. A v3 empty-broker drill remains a plan, and
+static contract is current. A v3 empty-broker drill remains not executed, and
 `Real HA` is not claimed. A DR drill proves that a recorded backup and archive reproduce the
 canonical digest; it does not prove the production SLO, a second site, or
 `Real HA`.
@@ -284,7 +284,7 @@ unknown database, or a changed payload is refused before the target is touched.
 `tools/test_backup.sh` seeds all four databases and objects, checks the
 refusals, wipes its own project, creates the fresh `db-bootstrap` schemas,
 restores with `--force`, and compares every row, object, and artifact hash. It
-needs Docker and is opt-in; `--plan` is Docker-free. The v3 drill is
+needs Docker and is opt-in; `--preview` is Docker-free. The v3 drill is
 `deploy/v3/dr.sh`; this Compose pair is not the v3 PITR path.
 
 ## 11. Observability
@@ -305,11 +305,11 @@ creates it when `object_archive_reader_secret_key` is declared. `--confirm` runs
 `--remove`, no `--watch`, and no `mc replicate`. A changed key is overwritten; a
 key removed from the source stays in the target. Source versioning stays on; the
 archive makes no version-history, second-site, or `object_replication` claim.
-`--plan` is Docker/jq/mc/secret-free; the evidence is value-free, redacts the
+`--preview` is Docker/jq/mc/secret-free; the evidence is value-free, redacts the
 target, and writes a per-key SHA-256 manifest. `--restore` mirrors into a fresh
 scratch bucket before rows.
 
-`deploy/v3/dr.sh --plan` prints the scratch or `--in-place` phases. Scratch
+`deploy/v3/dr.sh --preview` prints the scratch or `--in-place` phases. Scratch
 restores a fresh PGDATA and bucket in its own Compose project, starts a small
 seven-service stack, and reruns the same run/config. `--in-place` requires
 `--confirm`, `lab-single-host`, and a fresh full pre-restore backup; it stops
@@ -331,7 +331,7 @@ are the only replay path: `tools/queue-rebuild.sh` imports stored topology into
 an empty broker, recreates the app user/vhost/permissions, and restarts evidence
 so both outboxes re-arm the exact unfinished set. It never purges, deletes, or
 publishes work; inspect DLQ messages and never replay them. The empty-broker
-drill is a lab plan; `--skip-queue-rebuild` leaves the row unrecorded.
+drill is not executed; `--skip-queue-rebuild` leaves the row unrecorded.
 
 `cargo test -p quantrule-evidence-service` proves the stage lease, outbox, and
 rebuild; `cargo test -p quantrule-deploy` proves the descriptor, release,

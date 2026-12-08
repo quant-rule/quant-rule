@@ -15,9 +15,9 @@
 # same rows and objects the worker would publish; this test exercises the
 # backup and restore path, not the run path.
 #
-# Usage: tools/test_backup.sh [--keep] [--plan]
+# Usage: tools/test_backup.sh [--keep] [--preview]
 #   --keep   leave the test stack and its work directory for inspection
-#   --plan   print the planned four-database steps without Docker, a build, or
+#   --preview   print the four-database preview steps without Docker, a build, or
 #            a port check
 #
 # Requires: Linux host tools (GNU date, sha256sum), Docker with Compose,
@@ -38,22 +38,22 @@ esac
 export COMPOSE_PROJECT_NAME=$project
 
 keep=0
-plan=0
+preview=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --keep) keep=1; shift ;;
-    --plan) plan=1; shift ;;
+    --preview) preview=1; shift ;;
     -h | --help)
       sed -n '2,25p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
-    *) backup_die "unknown argument: $1" ;;
+    *) backup_die "unknown argument: $1; use --preview" ;;
   esac
 done
 
-if [ "$plan" -eq 1 ]; then
-  cat <<PLAN
-backup test: plan (no Docker, build, network, or secret file is read)
+if [ "$preview" -eq 1 ]; then
+  cat <<PREVIEW
+backup test: preview (no Docker, build, network, or secret file is read)
 backup test: project ${QR_TEST_PROJECT:-quantrule-backup-test}
 backup test: 1 start the isolated Compose stack and wait for /health
 backup test: 2 seed qr_gateway, qr_catalog, qr_evidence, and qr_simulation rows and objects
@@ -63,7 +63,7 @@ backup test: 5 refuse a non-interactive restore, a changed payload, a missing du
 backup test: 6 wipe the project, run tools/restore.sh --yes, start the stack, and compare rows, objects, and the run digest
 backup test: 7 databases: $BACKUP_DATABASES
 backup test: the queue is not archived; acknowledged messages stay in the quorum queues
-PLAN
+PREVIEW
   exit 0
 fi
 

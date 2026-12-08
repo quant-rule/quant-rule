@@ -1,5 +1,5 @@
 # 15. HA Deployment
-- Status: Current; v1.9.5; lab/reference profile, not a production deployment
+- Status: Current; v1.9.6; lab/reference profile, not a production deployment
 - Audience: operator rendering, bootstrapping, and checking the v3 lab/reference profile
 - Boundary: HA-012 owns the descriptor, render, check, jobs, and static tests.
   PLAT-001 owns bootstrap, labels, drift refusal, the drain order, the
@@ -42,7 +42,7 @@ When three VMs are not available, `deploy/v3/lab/dind.sh --up` starts the same
 three-node topology as privileged Docker-in-Docker containers on one host. It
 is a reproducibility path, not the supported multi-host topology: the maximum
 claim is still `Simulated HA`, and host power loss remains `Unverified`. The
-script has Docker-free `--plan`, plus `--images`, `--pki`, `--descriptor`,
+script has Docker-free `--preview`, plus `--images`, `--pki`, `--descriptor`,
 `--measure`, `--reset`, `--status`, and `--down`; run `--help` for the current
 list. The node containers are reachable through `target/v1.8.1-lab/ssh/config`.
 Because the disposable nodes have no external firewall, `--up` drops direct
@@ -50,11 +50,26 @@ edge 443 in the raw table on the two edge addresses; the VIP is a separate
 address and keeps answering. This is a lab-only precondition, not a product
 firewall.
 
+`--preview` prints or validates the intended sequence and validates local
+descriptors. It contacts no host, starts no service, and is never evidence;
+`--confirm` is the execution gate. A preview is not an Execution Plan document.
+
+| Mode | Command | Needs | Produces | Claim |
+|---|---|---|---|---|
+| Preview | `lab.sh --preview`, `dind.sh --preview`, or the `--preview` form of the stateful, observability, chaos, DR, and queue tools | No host; local files only | Printed sequence and descriptor checks | No execution; never evidence |
+| Validate/render | `tools/swarm.sh validate`, `tools/swarm.sh render` | Local files | Validated descriptor and environment files | No deployment |
+| Docker simulation | `deploy/v3/lab/dind.sh --up`, then `deploy/v3/lab.sh --reference lab --confirm` | Privileged Docker and enough memory and disk on one host | Failure-matrix JSON | `Simulated HA` at most |
+| Three-VM lab | `deploy/v3/lab.sh --confirm` | Three VMs, or the DIND substitute above | Failure-matrix JSON | `Simulated HA` at most |
+| Real HA | None | Not supported | — | Permanent non-goal |
+
+If the Docker preflight fails, keep the preview output and record the lab row
+`UNVERIFIED`. A preview is configuration proof, not an HA execution.
+
 ## Steps
 
 | # | Where | Action | Expect |
 |---:|---|---|---|
-| 1 | operator | `tools/stateful.sh --plan` | Docker-free sequence |
+| 1 | operator | `tools/stateful.sh --preview` | Docker-free sequence |
 | 2 | operator | `tools/swarm.sh validate` | `ok: v3 … (files checked)` |
 | 3 | manager | `tools/stateful.sh network` | Render; encrypted attachable overlay exists |
 | 4 | operator | `tools/stateful.sh copy` | Manifest, Patroni/pgBackRest configs, the backup script, PKI, secrets, drive dirs, and host Compose files on the right hosts |
@@ -69,7 +84,7 @@ firewall.
 | 13 | operator | `tools/swarm.sh upgrade` / `rollback` | Snapshot; new render deployed; old stack recoverable |
 | 14 | client | Open `https://quantrule.dev`; enter the gateway token | Certificate valid; client loads; `/ready` healthy |
 | 15 | operator | Rotate the token with the sequence below | New secret name; rolling replacement; old secret removed |
-| 16 | lab | `deploy/v3/lab.sh --plan`, then `deploy/v3/lab.sh --confirm` (`--skip-database`/`--skip-queue`/`--skip-queue-rebuild`/`--skip-object`/`--chaos`/`--skip-chaos`/`--dr`/`--skip-dr`) | Deploy; all-service digest; worker/manager, ingress, database, queue, MinIO loss; RTO; probe hash; restore; digest; evidence; the optional in-place DR drill and the empty-broker rebuild is a plan |
+| 16 | lab | `deploy/v3/lab.sh --preview`, then `deploy/v3/lab.sh --confirm` (`--skip-database`/`--skip-queue`/`--skip-queue-rebuild`/`--skip-object`/`--chaos`/`--skip-chaos`/`--dr`/`--skip-dr`) | Deploy; all-service digest; worker/manager, ingress, database, queue, MinIO loss; RTO; probe hash; restore; digest; evidence; the optional in-place DR drill runs only with `--dr`, and the empty-broker rebuild is not executed |
 
 `tools/stateful.sh network` runs `bootstrap.sh --network-only`, which creates and validates the overlay and exits before secrets, configs, labels, jobs, or stack.
 `copy` sends each manifest file over SSH standard input, never as an argument, and honors `hosts`: broker material only to brokers, MinIO root/config/PKI only
@@ -142,7 +157,7 @@ unit/alias, HAProxy 9000, manifest, app, and leaf SAN/expiry.
 
 `deploy/v3/lab.sh` is the lab harness; `tools/test_tiers.sh ha` defaults to
 `deploy/v3/deploy.lab.json`, and `--reference three-az|single-az|lab` selects the
-descriptor. `--plan` is Docker/SSH/jq/secret-free. The preflight runs `qr-deploy validate <descriptor> --release`; the app, `minio`, and `minio_client` fixtures
+descriptor. `--preview` is Docker/SSH/jq/secret-free. The preflight runs `qr-deploy validate <descriptor> --release`; the app, `minio`, and `minio_client` fixtures
 stop it at the exact field with `Unverified` before a host is contacted, with no
 bypass ([order](../config/2026-11-24/reference-topologies.md#61-lab-provisioning-order)).
 Only the lab descriptor runs `deploy/v3/test.sh --confirm --skip-deploy`, which
@@ -155,7 +170,7 @@ or `--url` flag. The browser suite is `apps/web/playwright.remote.config.ts`
 (`QR_REMOTE_BROWSER=1`, `QR_REMOTE_URL`). Evidence is value-free JSON under
 `QR_LAB_EVIDENCE`; three VMs on one computer are `Simulated HA`, not host/AZ
 loss; the `swarm-ha`/`single-az` descriptors remain designs; the 2026-11-25 lab is `Simulated HA`.
-HA-013 phase 1a configures pgBackRest, the derived Patroni image, the Compose four-database archive, and the backup-age signal; phase 2 adds the stage lease/outbox and `tools/queue-rebuild.sh`; phase 3 adds the one-way `tools/object-archive.sh` and `deploy/v3/dr.sh`, and `--dr` runs the in-place lab drill after the failure phase while `--skip-dr` leaves it `Unverified`. The 2026-11-25 in-place drill is `Measured`; the empty-broker drill remains a plan. Object lock is not implemented.
+HA-013 phase 1a configures pgBackRest, the derived Patroni image, the Compose four-database archive, and the backup-age signal; phase 2 adds the stage lease/outbox and `tools/queue-rebuild.sh`; phase 3 adds the one-way `tools/object-archive.sh` and `deploy/v3/dr.sh`, and `--dr` runs the in-place lab drill after the failure phase while `--skip-dr` leaves it `Unverified`. The 2026-11-25 in-place drill is `Measured`; the empty-broker drill remains not executed. Object lock is not implemented.
 HA-014 adds `deploy/v3/chaos.sh`: `--chaos` requires `--confirm` and runs the HA-18..HA-21 worker/leader kills, the non-VIP gateway kill, and the etcd member stop/start; `--skip-chaos` is the default and leaves every chaos row `Unverified`. Evidence is one value-free `quantrule.ha-evidence/v1` JSON per row under `QR_HA_EVIDENCE`; `Simulated HA` is the maximum. HA-22/HA-23 are `Permanent non-goal`; no operator gate exists. The 23 rows are in the [failure and chaos matrix](../config/2026-11-24/chaos-matrix.md).
 ## What you see
 

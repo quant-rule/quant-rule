@@ -13,7 +13,7 @@
 # every broker. No user hash, raw definitions, or secret is printed. The app user
 # is recreated from `queue_url` by `tools/stateful.sh queue-bootstrap`.
 #
-# Usage: tools/queue-definitions.sh [--plan] <command> [options]
+# Usage: tools/queue-definitions.sh [--preview] <command> [options]
 #
 #   export [--host <broker>]       Export from one broker and store on every broker.
 #   verify <file>                  Verify a stored definitions file.
@@ -57,7 +57,7 @@ dir_opt=""
 now=""
 force=0
 live=0
-plan=0
+preview=0
 
 die() {
   printf 'queue-definitions: %s\n' "$*" >&2
@@ -76,8 +76,8 @@ usage_error() {
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --plan | --dry-run)
-      plan=1
+    --preview)
+      preview=1
       shift
       ;;
     export | import | verify | prune)
@@ -128,9 +128,9 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-if [ "$plan" -eq 1 ]; then
-  cat <<PLAN
-queue-definitions: plan (no Docker, SSH, jq, or secret file is read)
+if [ "$preview" -eq 1 ]; then
+  cat <<PREVIEW
+queue-definitions: preview (no Docker, SSH, jq, or secret file is read)
 queue-definitions: descriptor: $descriptor
 queue-definitions: 1 export: rabbitmqctl export_definitions in quantrule-rabbitmq-<host>
 queue-definitions: 2 strip: jq removes users, permissions, and topic_permissions
@@ -140,7 +140,7 @@ queue-definitions: import: only an empty broker/cluster; a live .g generation ne
 queue-definitions: prune: delete definition files older than $days days in $definitions_dir; only timestamped .json and its manifest
 queue-definitions: boundary: HA-013 owns archive/off-host copy and the empty-broker restore drill; this tool never touches a message
 queue-definitions: no user hash, raw definitions, or secret is printed
-PLAN
+PREVIEW
   exit 0
 fi
 
