@@ -3,6 +3,7 @@
 //! The module computes the flat report, renders every artifact, and writes the
 //! bundle. It does not parse arguments or choose the run input.
 
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use quantrule_data::Timeframe;
@@ -104,6 +105,7 @@ fn model_bundle_with(
 ) -> Result<BundleOutput, ModelBundleError> {
     let bundle = out.join("model");
     render_report::ensure_available(&bundle).map_err(ModelBundleError::Bundle)?;
+    std::fs::create_dir_all(&bundle).map_err(ModelBundleError::Output)?;
 
     let report = FlatReport::compute_with_session(model_run, ladder, &config.data.session);
     if report
@@ -145,14 +147,30 @@ fn model_bundle_with(
         &crate::config::effective_json(effective_model),
     )
     .map_err(ModelBundleError::Output)?;
+    write_bundle_file(&bundle, "summary.txt", &summary)?;
+    write_bundle_file(&bundle, "report.json", &json)?;
+    write_bundle_file(&bundle, "result.json", &result)?;
+    drop(result);
+
     let readings_csv = artifacts::readings_csv(model_run, ladder);
+    write_bundle_file(&bundle, "readings.csv", readings_csv.as_bytes())?;
+    drop(readings_csv);
     let events_csv = match spec {
         Some(SpecRunArtifacts::V2 { run, .. }) => {
             artifacts::spec_events_csv(run, run.active_events())
         }
         _ => artifacts::events_csv(model_run, ladder),
     };
+    write_bundle_file(&bundle, "events.csv", events_csv.as_bytes())?;
+    drop(events_csv);
     let levels_csv = artifacts::levels_csv(model_run, ladder);
+    write_bundle_file(&bundle, "levels.csv", levels_csv.as_bytes())?;
+    drop(levels_csv);
+    let legs_csv = artifacts::legs_csv(model_run, ladder);
+    write_bundle_file(&bundle, "legs.csv", legs_csv.as_bytes())?;
+    drop(legs_csv);
+
+    let mut optional_names = Vec::new();
     let conditions_csv = match spec {
         Some(SpecRunArtifacts::V1 { evaluation, .. }) => {
             Some(artifacts::conditions_csv(evaluation, model_run))
@@ -162,10 +180,18 @@ fn model_bundle_with(
             .map(|evaluation| artifacts::conditions_csv(evaluation, model_run)),
         None => None,
     };
+    if let Some(csv) = conditions_csv {
+        write_bundle_file(&bundle, "conditions.csv", csv.as_bytes())?;
+        optional_names.push("conditions.csv");
+    }
     let prediction_csv = match spec {
         Some(SpecRunArtifacts::V2 { run, .. }) => Some(artifacts::prediction_csv(run)),
         _ => None,
     };
+    if let Some(csv) = prediction_csv {
+        write_bundle_file(&bundle, "prediction.csv", csv.as_bytes())?;
+        optional_names.push("prediction.csv");
+    }
     let panel_csv = match spec {
         Some(SpecRunArtifacts::V2 { spec, run, .. }) => run.panel_readings().map(|readings| {
             artifacts::panel_csv(
@@ -175,6 +201,10 @@ fn model_bundle_with(
         }),
         _ => None,
     };
+    if let Some(csv) = panel_csv {
+        write_bundle_file(&bundle, "panel.csv", csv.as_bytes())?;
+        optional_names.push("panel.csv");
+    }
     let session_csv = match spec {
         Some(SpecRunArtifacts::V2 { run, .. }) => run.session_readings().map(|readings| {
             let candles = run
@@ -185,26 +215,16 @@ fn model_bundle_with(
         }),
         _ => None,
     };
-    let legs_csv = artifacts::legs_csv(model_run, ladder);
-    let simulation_artifacts: Vec<(String, Vec<u8>)> = ladder
-        .iter()
-        .filter_map(|seconds| {
-            simulation::simulation_json(
-                model_run,
-                *seconds,
-                &config.data.data_version,
-                &config.model_input_hash,
-                config.model_id.as_deref(),
-            )
-            .map(|json| {
-                (
-                    format!("simulation-{}.json", timeframe_label(*seconds)),
-                    json.into_bytes(),
-                )
-            })
-        })
-        .collect();
+    if let Some(csv) = session_csv {
+        write_bundle_file(&bundle, "session.csv", csv.as_bytes())?;
+        optional_names.push("session.csv");
+    }
 
+    let simulation_names: Vec<String> = ladder
+        .iter()
+        .filter(|seconds| simulation::has_simulation(model_run, **seconds))
+        .map(|seconds| format!("simulation-{}.json", timeframe_label(*seconds)))
+        .collect();
     let mut name_list = vec![
         "summary.txt",
         "report.json",
@@ -215,21 +235,8 @@ fn model_bundle_with(
         "legs.csv",
         "provenance.json",
     ];
-    if conditions_csv.is_some() {
-        name_list.push("conditions.csv");
-    }
-    if prediction_csv.is_some() {
-        name_list.push("prediction.csv");
-    }
-    if panel_csv.is_some() {
-        name_list.push("panel.csv");
-    }
-    if session_csv.is_some() {
-        name_list.push("session.csv");
-    }
-    for (name, _) in &simulation_artifacts {
-        name_list.push(name.as_str());
-    }
+    name_list.extend(optional_names);
+    name_list.extend(simulation_names.iter().map(String::as_str));
     let names = artifact_names(&name_list);
     let files = config_files(config);
     let spec_value = spec.map(|spec| match spec {
@@ -268,41 +275,51 @@ fn model_bundle_with(
     })
     .map_err(ModelBundleError::Output)?;
 
-    let mut artifacts = vec![
-        ("summary.txt", summary),
-        ("report.json", json.clone()),
-        ("result.json", result),
-        ("readings.csv", readings_csv.into_bytes()),
-        ("events.csv", events_csv.into_bytes()),
-        ("levels.csv", levels_csv.into_bytes()),
-        ("legs.csv", legs_csv.into_bytes()),
-    ];
-    if let Some(conditions) = conditions_csv {
-        artifacts.push(("conditions.csv", conditions.into_bytes()));
-    }
-    if let Some(prediction) = prediction_csv {
-        artifacts.push(("prediction.csv", prediction.into_bytes()));
-    }
-    if let Some(panel) = panel_csv {
-        artifacts.push(("panel.csv", panel.into_bytes()));
-    }
-    if let Some(session) = session_csv {
-        artifacts.push(("session.csv", session.into_bytes()));
-    }
-    render_report::write_bundle(&bundle, &artifacts, &provenance)
-        .map_err(ModelBundleError::Bundle)?;
-    for (name, bytes) in &simulation_artifacts {
-        std::fs::write(bundle.join(name), bytes).map_err(|error| {
-            ModelBundleError::Output(std::io::Error::new(
-                error.kind(),
-                format!("write {name}: {error}"),
-            ))
+    write_bundle_file(&bundle, "provenance.json", &provenance)?;
+    for seconds in ladder {
+        if !simulation::has_simulation(model_run, *seconds) {
+            continue;
+        }
+        let name = format!("simulation-{}.json", timeframe_label(*seconds));
+        let path = bundle.join(&name);
+        let file = std::fs::File::create(&path).map_err(|error| {
+            ModelBundleError::Output(std::io::Error::other(format!("write {name}: {error}")))
+        })?;
+        let mut writer = std::io::BufWriter::new(file);
+        match simulation::write_simulation_json(
+            &mut writer,
+            model_run,
+            *seconds,
+            &config.data.data_version,
+            &config.model_input_hash,
+            config.model_id.as_deref(),
+        ) {
+            Ok(Some(())) => {}
+            Ok(None) => {
+                return Err(ModelBundleError::Output(std::io::Error::other(format!(
+                    "write {name}: the simulation bundle vanished"
+                ))));
+            }
+            Err(error) => {
+                return Err(ModelBundleError::Output(std::io::Error::other(format!(
+                    "write {name}: {error}"
+                ))));
+            }
+        }
+        writer.flush().map_err(|error| {
+            ModelBundleError::Output(std::io::Error::other(format!("write {name}: {error}")))
         })?;
     }
     Ok(BundleOutput {
         path: bundle,
         names,
         json,
+    })
+}
+
+fn write_bundle_file(bundle: &Path, name: &str, bytes: &[u8]) -> Result<(), ModelBundleError> {
+    std::fs::write(bundle.join(name), bytes).map_err(|error| {
+        ModelBundleError::Output(std::io::Error::other(format!("write {name}: {error}")))
     })
 }
 
