@@ -105,9 +105,10 @@ quantrule run fetch <run_id> ./bundle
 quantrule verify <run_id>
 ```
 
-`run fetch` checks every artifact against the run record's size and SHA-256
-before writing it. `verify` prints the canonical digest the gateway recorded; it
-does not recompute it.
+`run fetch` streams every artifact to a `.part` file checking its size and
+SHA-256, and renames it only when both match, so a failed download leaves no
+target file and a large artifact is not buffered. `verify` prints the canonical
+digest the gateway recorded; it does not recompute it.
 
 The canonical digest is SHA-256 over the sorted list of `(path, sha256)` for
 `results.json`, `*.csv`, every `metrics.json`, and `*.ndjson`, excluding

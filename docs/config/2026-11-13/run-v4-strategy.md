@@ -54,6 +54,9 @@ reuse a different rule set.
 ## Verification
 
 - `config/examples/btcusd-2024-strategy/` loads and validates.
+- The example model enables `compression_breakout`, the event the SR1 entry
+  names (`event_type=3`, `subtype=7`, `source=5`); a config test asserts the
+  pairing. `verify-mini` remains the deliberate zero-entry digest fixture.
 - The config catalog lists it as a valid v4 entry with six stored files.
 - A v3 config with a `strategy` field is rejected with `schema`.
 - Changing one byte of `strategy.json` changes the config hash.

@@ -23,6 +23,20 @@ use crate::adapters::BoxFuture;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 /// The default deadline for one internal request.
 pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
+/// The deadline for one model-bundle compute.
+///
+/// The model bundle is a batch computation, not a control-plane read: the
+/// documented 600,000-candle input measured about 353 s on the reference host.
+/// The stage and run leases renew every 20 s, so the caller can wait while the
+/// heartbeat keeps the work claimed. Every other internal call keeps the
+/// 30-second [`REQUEST_TIMEOUT`].
+pub const MODEL_COMPUTE_TIMEOUT: Duration = Duration::from_secs(900);
+/// The deadline for the evidence stage-completion call.
+///
+/// Evidence verifies every stage blob before it records success. A full-year
+/// stage bundle is several gigabytes, so the 30-second control-plane deadline
+/// is too short; the stage worker must wait for the verification it asked for.
+pub const STAGE_COMPLETE_TIMEOUT: Duration = Duration::from_secs(900);
 /// The cap for one typed internal JSON envelope.
 const MAX_INTERNAL_BODY: usize = 8 * 1024 * 1024;
 /// The cap for one raw content-addressed pack body.
@@ -293,10 +307,36 @@ impl HttpServiceClient {
         request: ServiceRequest,
         limit: usize,
     ) -> Result<ServiceResponse, ClientError> {
+        self.send_once_limited_with_deadline(service, request, limit, REQUEST_TIMEOUT)
+            .await
+    }
+
+    /// Send one typed envelope with a caller-owned deadline.
+    ///
+    /// A model bundle may legitimately outlive the default read deadline; its
+    /// caller names the bound. The bound still covers headers and body, so a
+    /// stalled service cannot hold the caller forever.
+    pub(crate) async fn send_with_deadline(
+        &self,
+        service: Service,
+        request: ServiceRequest,
+        deadline: Duration,
+    ) -> Result<ServiceResponse, ClientError> {
+        self.send_once_limited_with_deadline(service, request, MAX_INTERNAL_BODY, deadline)
+            .await
+    }
+
+    async fn send_once_limited_with_deadline(
+        &self,
+        service: Service,
+        request: ServiceRequest,
+        limit: usize,
+        deadline: Duration,
+    ) -> Result<ServiceResponse, ClientError> {
         let request = self.request(service, request)?;
         // The deadline covers the headers and the body. A service that sends
         // headers and then stalls must not hold a worker lease forever.
-        tokio::time::timeout(REQUEST_TIMEOUT, async {
+        tokio::time::timeout(deadline, async {
             let response = self
                 .transport
                 .send(request)
@@ -578,6 +618,39 @@ impl HttpServiceClient {
         })?;
         let response =
             <Self as ServiceClient>::send(self, service, ServiceRequest::post(path, body)).await?;
+        match response.status {
+            200 => serde_json::from_slice(&response.body).map_err(|error| {
+                ClientError::InvalidResponse {
+                    service,
+                    message: error.to_string(),
+                }
+            }),
+            status => Err(ClientError::Status {
+                service,
+                status,
+                message: upstream_message(&response.body),
+            }),
+        }
+    }
+
+    pub(crate) async fn post_json_with_deadline<T, B>(
+        &self,
+        service: Service,
+        path: String,
+        body: &B,
+        deadline: Duration,
+    ) -> Result<T, ClientError>
+    where
+        T: serde::de::DeserializeOwned,
+        B: serde::Serialize + ?Sized,
+    {
+        let body = serde_json::to_vec(body).map_err(|error| ClientError::InvalidResponse {
+            service,
+            message: error.to_string(),
+        })?;
+        let response = self
+            .send_with_deadline(service, ServiceRequest::post(path, body), deadline)
+            .await?;
         match response.status {
             200 => serde_json::from_slice(&response.body).map_err(|error| {
                 ClientError::InvalidResponse {

@@ -202,6 +202,25 @@ impl Fixture {
         )
     }
 
+    /// Start a fixture whose single artifact is the given bytes.
+    pub fn start_with_artifact(artifact_bytes: Vec<u8>) -> Self {
+        let artifact_digest = quantrule_api::Digest::sha256(&artifact_bytes).to_string();
+        let artifact_length = artifact_bytes.len() as u64;
+        Self::start_with(
+            run_detail(&artifact_digest, artifact_length),
+            artifact_bytes,
+            None,
+        )
+    }
+
+    /// Start a fixture whose run record declares one digest but whose server
+    /// serves different bytes.
+    pub fn start_with_mismatched_artifact(declared: Vec<u8>, served: Vec<u8>) -> Self {
+        let artifact_digest = quantrule_api::Digest::sha256(&declared).to_string();
+        let artifact_length = declared.len() as u64;
+        Self::start_with(run_detail(&artifact_digest, artifact_length), served, None)
+    }
+
     /// Start the fixture with the shared client-parity responses.
     ///
     /// The run detail mirrors `apps/web/e2e/run-detail.e2e.ts`; every parity

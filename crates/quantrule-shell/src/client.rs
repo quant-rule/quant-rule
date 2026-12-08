@@ -12,11 +12,13 @@
 //! stable code is preserved. After the final attempt the transport failure names
 //! the attempt count and never the URL, token, or body.
 
+use std::fs::{self, File};
+use std::io::{BufWriter, Read, Write};
 use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use quantrule_api::{PROFILE_HEADER, ProfileId};
+use quantrule_api::{Digest, PROFILE_HEADER, ProfileId, Sha256};
 use ureq::tls::{Certificate, PemItem, RootCerts, TlsConfig, parse_pem};
 
 use crate::error::RunError;
@@ -31,6 +33,30 @@ pub(crate) const DEFAULT_API_URL: &str = "http://127.0.0.1:8080/api/v1";
 
 /// The longest one exchange may take, matching the agent default.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(120);
+/// The largest JSON or text body the shell buffers.
+///
+/// `ureq`'s `read_to_vec` defaults to 10 MB, which was too small for a
+/// full-year stage event table. Artifact downloads do not use this path; they
+/// stream to disk with no body-size cap.
+const MAX_TEXT_BODY: u64 = 256 * 1024 * 1024;
+/// The deadline for one artifact download attempt.
+const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(300);
+/// The bounded attempts for one immutable artifact download.
+const DOWNLOAD_ATTEMPTS: u32 = 2;
+
+/// A partial download that removes itself unless it was renamed into place.
+struct PartFile {
+    path: PathBuf,
+    keep: bool,
+}
+
+impl Drop for PartFile {
+    fn drop(&mut self) {
+        if !self.keep {
+            let _ = fs::remove_file(&self.path);
+        }
+    }
+}
 
 /// One response, before the command decodes it.
 pub(crate) struct Response {
@@ -129,6 +155,149 @@ impl Client {
             Some(response) => checked(response, path),
             None => Err(RunError::transport(last_attempt)),
         }
+    }
+
+    /// Download one immutable artifact to a file.
+    ///
+    /// The body streams through [`Sha256`] into a sibling `.part` file, so the
+    /// shell never holds the artifact in memory. The file is renamed only after
+    /// its byte count and digest match the run or stage record; a failure
+    /// removes the partial file. The download has its own deadline and bounded
+    /// retry, independent of the JSON GET policy.
+    ///
+    /// # Errors
+    ///
+    /// Returns the gateway envelope for a refused artifact, the transport
+    /// failure after the last attempt, or a file failure for the target.
+    pub(crate) fn download(
+        &self,
+        path: &str,
+        target: &Path,
+        expected_bytes: u64,
+        expected_sha256: &Digest,
+        label: &str,
+    ) -> Result<(), RunError> {
+        let mut last = RunError::transport(1);
+        for attempt in 1..=DOWNLOAD_ATTEMPTS {
+            last = match self.download_once(path, target, expected_bytes, expected_sha256, label) {
+                Ok(()) => return Ok(()),
+                Err(error) => error,
+            };
+            let retryable = matches!(last, RunError::Transport { .. })
+                || matches!(&last, RunError::Api { code, .. } if code == "service.unavailable");
+            if !retryable || attempt == DOWNLOAD_ATTEMPTS {
+                break;
+            }
+            thread::sleep(Duration::from_millis(200));
+        }
+        Err(last)
+    }
+
+    fn download_once(
+        &self,
+        path: &str,
+        target: &Path,
+        expected_bytes: u64,
+        expected_sha256: &Digest,
+        label: &str,
+    ) -> Result<(), RunError> {
+        let url = self.url(path);
+        let builder = self
+            .agent
+            .get(&url)
+            .config()
+            .timeout_global(Some(DOWNLOAD_TIMEOUT))
+            .build();
+        let response = self
+            .common_headers(builder)
+            .call()
+            .map_err(|_| RunError::transport(1))?;
+        let status = response.status().as_u16();
+        if !(200..300).contains(&status) {
+            let mut body = response.into_body();
+            let bytes = body
+                .with_config()
+                .limit(MAX_TEXT_BODY)
+                .read_to_vec()
+                .map_err(|_| RunError::transport(1))?;
+            return checked(
+                Response {
+                    status,
+                    body: bytes,
+                },
+                path,
+            )
+            .map(|_| ());
+        }
+
+        let parent = target.parent().ok_or_else(|| {
+            RunError::file(target.display(), "the target has no parent directory")
+        })?;
+        fs::create_dir_all(parent).map_err(|error| RunError::file(parent.display(), error))?;
+        let file_name = target
+            .file_name()
+            .and_then(std::ffi::OsStr::to_str)
+            .unwrap_or("artifact");
+        let part = target.with_file_name(format!(".{file_name}.part"));
+        let _ = fs::remove_file(&part);
+        let mut guard = PartFile {
+            path: part.clone(),
+            keep: false,
+        };
+        let mut writer = BufWriter::new(
+            File::create(&part).map_err(|error| RunError::file(part.display(), error))?,
+        );
+        let mut reader = response.into_body().into_reader();
+        let mut hasher = Sha256::new();
+        let mut written = 0_u64;
+        let mut buffer = [0_u8; 64 * 1024];
+        loop {
+            let read = reader
+                .read(&mut buffer)
+                .map_err(|error| RunError::file(target.display(), error))?;
+            if read == 0 {
+                break;
+            }
+            written = written.saturating_add(read as u64);
+            if written > expected_bytes {
+                let _ = fs::remove_file(&part);
+                return Err(RunError::Api {
+                    code: String::from("internal"),
+                    message: format!(
+                        "artifact {label} is larger than the run record; the download was refused"
+                    ),
+                });
+            }
+            hasher.update(&buffer[..read]);
+            writer
+                .write_all(&buffer[..read])
+                .map_err(|error| RunError::file(target.display(), error))?;
+        }
+        writer
+            .flush()
+            .map_err(|error| RunError::file(target.display(), error))?;
+        drop(writer);
+
+        let digest = Digest::from_sha256(hasher.finish());
+        if written != expected_bytes || digest != *expected_sha256 {
+            let _ = fs::remove_file(&part);
+            return Err(RunError::Api {
+                code: String::from("internal"),
+                message: format!(
+                    "artifact {label} does not match the record; the download was refused"
+                ),
+            });
+        }
+        // Windows refuses to rename over an existing file. Removing the old
+        // target first keeps `run fetch` an overwrite, as the previous
+        // `fs::write` was, and the `.part` file is still the only source.
+        let _ = fs::remove_file(target);
+        fs::rename(&part, target).map_err(|error| {
+            let _ = fs::remove_file(&part);
+            RunError::file(target.display(), error)
+        })?;
+        guard.keep = true;
+        Ok(())
     }
 
     /// POST a JSON body.
@@ -277,7 +446,12 @@ fn exchange(
 ) -> Result<Response, ()> {
     let response = response.map_err(|_| ())?;
     let status = response.status().as_u16();
-    let body = response.into_body().read_to_vec().map_err(|_| ())?;
+    let mut body = response.into_body();
+    let body = body
+        .with_config()
+        .limit(MAX_TEXT_BODY)
+        .read_to_vec()
+        .map_err(|_| ())?;
     Ok(Response { status, body })
 }
 

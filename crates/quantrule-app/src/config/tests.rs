@@ -674,3 +674,30 @@ fn run_rejects_the_removed_policy_field() {
         "$.policy_id",
     );
 }
+
+#[test]
+fn the_btcusd_strategy_example_enables_its_entry_event() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let model_text =
+        std::fs::read_to_string(root.join("config/examples/btcusd-2024-strategy/model.json"))
+            .expect("the example model is checked in");
+    let model: Value = serde_json::from_str(&model_text).expect("the example model is JSON");
+    assert_eq!(
+        model["defaults"]["events"]["signal"]["compression_breakout"]["enabled"],
+        json!(true),
+        "the example model must enable the strategy's entry event"
+    );
+
+    let strategy_text =
+        std::fs::read_to_string(root.join("config/examples/btcusd-2024-strategy/strategy.json"))
+            .expect("the example strategy is checked in");
+    let strategy: Value =
+        serde_json::from_str(&strategy_text).expect("the example strategy is JSON");
+    let entry = strategy["entry"]
+        .as_array()
+        .and_then(|entries| entries.first())
+        .expect("the example strategy has one entry");
+    assert_eq!(entry["event_type"], json!(3));
+    assert_eq!(entry["subtype"], json!(7));
+    assert_eq!(entry["source"], json!(5));
+}

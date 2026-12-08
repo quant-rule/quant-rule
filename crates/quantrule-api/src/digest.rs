@@ -113,6 +113,20 @@ impl Digest {
         Self(crate::sha256::sha256_hex(bytes))
     }
 
+    /// The content digest of a finished SHA-256 state.
+    ///
+    /// This is the streaming form of [`Self::sha256`]: a caller that hashed a
+    /// file in chunks passes the 32 bytes from [`crate::Sha256::finish`].
+    #[must_use]
+    pub fn from_sha256(bytes: [u8; 32]) -> Self {
+        let mut text = String::with_capacity(64);
+        for byte in bytes {
+            use std::fmt::Write as _;
+            let _ = write!(text, "{byte:02x}");
+        }
+        Self(text)
+    }
+
     /// The first eight characters, for a summary line.
     #[must_use]
     pub fn short(&self) -> &str {
@@ -172,6 +186,14 @@ mod tests {
     use super::*;
 
     const HEX: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+
+    #[test]
+    fn from_sha256_matches_the_one_shot_digest() {
+        assert_eq!(
+            Digest::from_sha256(crate::sha256(b"abc")),
+            Digest::sha256(b"abc")
+        );
+    }
 
     #[test]
     fn parses_the_wire_form() {

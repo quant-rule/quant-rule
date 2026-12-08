@@ -276,8 +276,8 @@ pub(crate) fn stage_fetch(
         if let Some(parent) = target.parent() {
             fs::create_dir_all(parent).map_err(|error| RunError::file(parent.display(), error))?;
         }
-        let bytes = stage_artifact_bytes(client, stage_run_id, file)?;
-        fs::write(&target, &bytes).map_err(|error| RunError::file(target.display(), error))?;
+        let path = stage_artifact_path(stage_run_id, file)?;
+        client.download(&path, &target, file.bytes, &file.sha256, &file.name)?;
         written.push((
             file.name.clone(),
             file.bytes,
@@ -342,18 +342,22 @@ fn stage_detail(client: &Client, stage_run_id: &str) -> Result<StageRunDetail, R
     decode!(StageRunDetail, response, &path)
 }
 
+fn stage_artifact_path(stage_run_id: &str, artifact: &ArtifactRef) -> Result<String, RunError> {
+    let segments = safe_segments(&artifact.name)?;
+    let encoded: Vec<String> = segments.iter().map(|segment| encode(segment)).collect();
+    Ok(format!(
+        "/stages/runs/{}/artifacts/{}",
+        encode(stage_run_id),
+        encoded.join("/")
+    ))
+}
+
 fn stage_artifact_bytes(
     client: &Client,
     stage_run_id: &str,
     artifact: &ArtifactRef,
 ) -> Result<Vec<u8>, RunError> {
-    let segments = safe_segments(&artifact.name)?;
-    let encoded: Vec<String> = segments.iter().map(|segment| encode(segment)).collect();
-    let path = format!(
-        "/stages/runs/{}/artifacts/{}",
-        encode(stage_run_id),
-        encoded.join("/")
-    );
+    let path = stage_artifact_path(stage_run_id, artifact)?;
     let response = client.get(&path)?;
     if response.body.len() as u64 != artifact.bytes
         || Digest::sha256(&response.body) != artifact.sha256

@@ -11,10 +11,12 @@
 //! inputs are the dataset object, the config bundle, and the model engine
 //! configuration.
 
+use std::io::Read;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-use quantrule_api::{ArtifactRef, Digest};
+use quantrule_api::{ArtifactRef, Digest, Sha256};
 use quantrule_app::artifact::model_bundle::{ModelBundleError, model_bundle_from};
 use quantrule_app::config::RunConfig;
 use quantrule_app::pipeline;
@@ -43,6 +45,8 @@ pub(crate) enum BundleError {
     Output(String),
     /// The object store rejected a read or a write.
     Store(String),
+    /// The caller cancelled the compute before it finished.
+    Cancelled,
 }
 
 impl std::fmt::Display for BundleError {
@@ -55,11 +59,16 @@ impl std::fmt::Display for BundleError {
             }
             Self::Output(message) => formatter.write_str(message),
             Self::Store(message) => formatter.write_str(message),
+            Self::Cancelled => formatter.write_str("the model bundle was cancelled"),
         }
     }
 }
 
 /// A built artifact set and the keys it will be stored under.
+///
+/// The rendered files stay in the staging directory until `publish` has read
+/// and uploaded each one. Holding paths instead of bytes is what keeps a
+/// full-year bundle (several gigabytes) out of the service heap.
 pub(crate) struct BuiltBundle {
     /// The prefix every artifact key shares.
     pub key_prefix: String,
@@ -67,8 +76,10 @@ pub(crate) struct BuiltBundle {
     pub manifest_key: String,
     /// The computed timeframes, ascending.
     pub ladder: Vec<String>,
-    /// Every artifact, ordered by name.
-    pub artifacts: Vec<(String, Vec<u8>)>,
+    /// Every artifact name, ordered by name.
+    pub artifacts: Vec<String>,
+    /// The private directory that owns the rendered files.
+    staging: Staging,
 }
 
 impl BuiltBundle {
@@ -77,20 +88,31 @@ impl BuiltBundle {
     pub fn artifact_key(&self, name: &str) -> String {
         format!("{}/{name}", self.key_prefix)
     }
+
+    /// The rendered file for one artifact.
+    fn artifact_path(&self, name: &str) -> PathBuf {
+        self.staging.path().join("model").join(name)
+    }
 }
 
-/// Render the model bundle in a private directory and read every artifact.
+/// Render the model bundle in a private directory and list every artifact.
 ///
-/// The directory is removed before this returns. The report artifact carries the
-/// same flat report the public route computes, rendered with the config-declared
-/// data version exactly as the coupled `backtest run` writer does. The public
-/// object names the content digest instead, so the two envelopes differ while
-/// every model number is equal.
+/// The directory is owned by [`BuiltBundle`] and removed when the bundle is
+/// dropped, after `publish` has streamed each file to the store. The report
+/// artifact carries the same flat report the public route computes, rendered
+/// with the config-declared data version exactly as the coupled `backtest run`
+/// writer does. The public object names the content digest instead, so the two
+/// envelopes differ while every model number is equal.
+///
+/// `cancelled` is a control-plane signal, checked before the compute, between
+/// timeframes, and before rendering. A non-cancelled run renders exactly the
+/// same bytes.
 ///
 /// # Errors
 ///
-/// Returns [`BundleError`] when the ladder is empty, the dataset cannot feed the
-/// model, the period selects no candle, or an artifact cannot be rendered.
+/// Returns [`BundleError::Cancelled`] when the caller asks to stop, and
+/// [`BundleError`] otherwise when the ladder is empty, the dataset cannot feed
+/// the model, the period selects no candle, or an artifact cannot be rendered.
 pub(crate) fn build(
     run_config: &RunConfig,
     model_config: &ModelConfig,
@@ -98,7 +120,11 @@ pub(crate) fn build(
     data_version: &Digest,
     config_hash: &Digest,
     image_digest: Option<&Digest>,
+    cancelled: &dyn Fn() -> bool,
 ) -> Result<BuiltBundle, BundleError> {
+    if cancelled() {
+        return Err(BundleError::Cancelled);
+    }
     let mut ladder = model_config.ladder.clone();
     ladder.sort_by_key(|frame| frame.seconds());
     ladder.dedup();
@@ -108,7 +134,16 @@ pub(crate) fn build(
     let ladder_codes: Vec<String> = ladder.iter().map(|frame| frame.code().to_owned()).collect();
 
     let set = series(content, model_config.data.max_candles).map_err(BundleError::Series)?;
-    let model = pipeline::model_run_from_set_with_ladder(&set, &ladder, &model_config.model);
+    let model = pipeline::model_run_from_set_with_ladder_cancellable(
+        &set,
+        &ladder,
+        &model_config.model,
+        cancelled,
+    )
+    .map_err(|_| BundleError::Cancelled)?;
+    if cancelled() {
+        return Err(BundleError::Cancelled);
+    }
 
     let staging = Staging::new();
     let output =
@@ -116,14 +151,8 @@ pub(crate) fn build(
             ModelBundleError::EmptyPeriod { .. } => BundleError::EmptyPeriod,
             other => BundleError::Output(other.to_string()),
         })?;
-    let root = staging.path().join("model");
-    let mut artifacts = Vec::with_capacity(output.names.len());
-    for name in &output.names {
-        let bytes = std::fs::read(root.join(name))
-            .map_err(|error| BundleError::Output(format!("read {name}: {error}")))?;
-        artifacts.push((name.clone(), bytes));
-    }
-    artifacts.sort_by(|left, right| left.0.cmp(&right.0));
+    let mut artifacts = output.names;
+    artifacts.sort();
 
     let prefix = prefix(data_version, config_hash, image_digest, &ladder_codes);
     let manifest_key = format!("{prefix}/manifest.json");
@@ -132,7 +161,31 @@ pub(crate) fn build(
         manifest_key,
         ladder: ladder_codes,
         artifacts,
+        staging,
     })
+}
+
+/// The byte count and SHA-256 of one rendered file, hashed in chunks.
+///
+/// The chunk size bounds the heap for a multi-gigabyte artifact; the digest is
+/// identical to `Digest::sha256` over the whole file.
+fn file_digest(path: &std::path::Path) -> Result<(u64, Digest), BundleError> {
+    let mut file = std::fs::File::open(path)
+        .map_err(|error| BundleError::Output(format!("open {}: {error}", path.display())))?;
+    let mut hasher = Sha256::new();
+    let mut length = 0_u64;
+    let mut buffer = [0_u8; 64 * 1024];
+    loop {
+        let read = file
+            .read(&mut buffer)
+            .map_err(|error| BundleError::Output(format!("read {}: {error}", path.display())))?;
+        if read == 0 {
+            break;
+        }
+        length = length.saturating_add(read as u64);
+        hasher.update(&buffer[..read]);
+    }
+    Ok((length, Digest::from_sha256(hasher.finish())))
 }
 
 /// The content-addressed key prefix for one model bundle.
@@ -175,62 +228,69 @@ pub(crate) async fn publish(
     data_version: Digest,
     config_id: String,
     config_hash: Digest,
+    cancelled: Arc<AtomicBool>,
 ) -> Result<ModelBundleManifest, BundleError> {
     let mut refs = Vec::with_capacity(built.artifacts.len());
-    for (name, bytes) in &built.artifacts {
-        let digest = Digest::sha256(bytes);
+    for name in &built.artifacts {
+        if cancelled.load(Ordering::SeqCst) {
+            return Err(BundleError::Cancelled);
+        }
+        let path = built.artifact_path(name);
+        let (bytes, digest) = file_digest(&path)?;
         let key = built.artifact_key(name);
         let present = objects
             .exists(&key)
             .await
             .map_err(|error| BundleError::Store(error.to_string()))?;
         if present {
-            let stored = objects
-                .get(&key)
+            let (stored_bytes, stored_digest) = objects
+                .hash(&key)
                 .await
                 .map_err(|error| BundleError::Store(error.to_string()))?;
-            if Digest::sha256(&stored) != digest || stored.len() != bytes.len() {
+            if stored_digest != digest || stored_bytes != bytes {
                 return Err(BundleError::Store(format!(
                     "the stored artifact {key} does not match the computed bundle"
                 )));
             }
         } else {
             objects
-                .put(&key, bytes.clone())
+                .put_file(&key, &path)
                 .await
                 .map_err(|error| BundleError::Store(error.to_string()))?;
         }
         if name.starts_with("simulation-") && name.ends_with(".json") {
-            let simulation_digest = Digest::sha256(bytes);
-            let simulation_key = quantrule_api::simulation::bundle_key(&simulation_digest);
+            let simulation_key = quantrule_api::simulation::bundle_key(&digest);
             let present = objects
                 .exists(&simulation_key)
                 .await
                 .map_err(|error| BundleError::Store(error.to_string()))?;
             if present {
-                let stored = objects
-                    .get(&simulation_key)
+                let (stored_bytes, stored_digest) = objects
+                    .hash(&simulation_key)
                     .await
                     .map_err(|error| BundleError::Store(error.to_string()))?;
-                if Digest::sha256(&stored) != simulation_digest || stored.len() != bytes.len() {
+                if stored_digest != digest || stored_bytes != bytes {
                     return Err(BundleError::Store(format!(
                         "the stored simulation bundle {simulation_key} does not match"
                     )));
                 }
             } else {
                 objects
-                    .put(&simulation_key, bytes.clone())
+                    .put_file(&simulation_key, &path)
                     .await
                     .map_err(|error| BundleError::Store(error.to_string()))?;
             }
         }
         refs.push(ArtifactRef {
             name: name.clone(),
-            bytes: bytes.len() as u64,
+            bytes,
             sha256: digest,
         });
     }
 
+    if cancelled.load(Ordering::SeqCst) {
+        return Err(BundleError::Cancelled);
+    }
     let manifest = ModelBundleManifest {
         schema: MODEL_BUNDLE_SCHEMA.to_owned(),
         data_version,
@@ -295,6 +355,57 @@ impl Drop for Staging {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use quantrule_runtime::adapters::memory::MemoryObjects;
+    use quantrule_runtime::adapters::{BoxFuture, StoreError};
+    use std::sync::atomic::AtomicUsize;
+
+    struct SpyStore {
+        inner: MemoryObjects,
+        puts: AtomicUsize,
+        files: AtomicUsize,
+    }
+
+    impl SpyStore {
+        fn new() -> Self {
+            Self {
+                inner: MemoryObjects::default(),
+                puts: AtomicUsize::new(0),
+                files: AtomicUsize::new(0),
+            }
+        }
+    }
+
+    impl ObjectStore for SpyStore {
+        fn backend(&self) -> quantrule_runtime::adapters::Backend {
+            self.inner.backend()
+        }
+
+        fn put(&self, key: &str, bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>> {
+            self.puts.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            self.inner.put(key, bytes)
+        }
+
+        fn put_file(&self, key: &str, path: &std::path::Path) -> BoxFuture<Result<(), StoreError>> {
+            self.files.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            self.inner.put_file(key, path)
+        }
+
+        fn get(&self, key: &str) -> BoxFuture<Result<Vec<u8>, StoreError>> {
+            self.inner.get(key)
+        }
+
+        fn hash(&self, key: &str) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+            self.inner.hash(key)
+        }
+
+        fn exists(&self, key: &str) -> BoxFuture<Result<bool, StoreError>> {
+            self.inner.exists(key)
+        }
+
+        fn delete(&self, key: &str) -> BoxFuture<Result<(), StoreError>> {
+            self.inner.delete(key)
+        }
+    }
 
     #[test]
     fn the_image_identity_is_part_of_the_bundle_key() {
@@ -310,5 +421,59 @@ mod tests {
         assert_ne!(first, second);
         assert!(first.contains(first_image.as_hex()));
         assert!(none.contains("/no-image/"));
+    }
+
+    #[test]
+    fn a_file_digest_matches_the_whole_file_hash() {
+        let path = std::env::temp_dir().join(format!(
+            "quantrule-file-digest-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let bytes: Vec<u8> = (0..12 * 1024 * 1024)
+            .map(|index| (index % 251) as u8)
+            .collect();
+        std::fs::write(&path, &bytes).expect("write the fixture");
+        let (length, digest) = file_digest(&path).expect("hash the file");
+        assert_eq!(length, bytes.len() as u64);
+        assert_eq!(digest, Digest::sha256(&bytes));
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[tokio::test]
+    async fn publish_streams_artifacts_and_puts_only_the_manifest_in_memory() {
+        let staging = Staging::new();
+        let root = staging.path().join("model");
+        std::fs::create_dir_all(&root).expect("staging directory");
+        std::fs::write(root.join("a.txt"), b"alpha").expect("a");
+        std::fs::write(root.join("b.txt"), b"beta").expect("b");
+        let built = BuiltBundle {
+            key_prefix: "bundle".to_owned(),
+            manifest_key: "bundle/manifest.json".to_owned(),
+            ladder: vec!["1m".to_owned()],
+            artifacts: vec!["a.txt".to_owned(), "b.txt".to_owned()],
+            staging,
+        };
+        let store = SpyStore::new();
+        let manifest = publish(
+            &store,
+            &built,
+            Digest::sha256(b"data"),
+            "cfg_1".to_owned(),
+            Digest::sha256(b"config"),
+            Arc::new(AtomicBool::new(false)),
+        )
+        .await
+        .expect("publish");
+
+        assert_eq!(manifest.artifacts.len(), 2);
+        assert_eq!(store.files.load(std::sync::atomic::Ordering::SeqCst), 2);
+        assert_eq!(store.puts.load(std::sync::atomic::Ordering::SeqCst), 1);
+        for artifact in &manifest.artifacts {
+            let key = format!("bundle/{}", artifact.name);
+            let (length, digest) = store.hash(&key).await.expect("stored artifact");
+            assert_eq!(length, artifact.bytes);
+            assert_eq!(digest, artifact.sha256);
+        }
     }
 }

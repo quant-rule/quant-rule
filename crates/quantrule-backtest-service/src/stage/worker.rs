@@ -12,7 +12,8 @@
 //! is a lookup: a succeeded stage republishes `stage.computed` and does not run
 //! again.
 
-use std::collections::BTreeMap;
+use std::collections::BTreeSet;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -23,7 +24,7 @@ use quantrule_runtime::queue::{ROUTING_STAGE_COMPUTED, ROUTING_STAGE_FAILED};
 use quantrule_service_api::{StageClaimOutcome, StageHeartbeatOutcome, StageManifest, StageRecord};
 
 use crate::backtest::retry::{self, RetryDecision};
-use crate::stage::executor::{StageDispatch, StageFile};
+use crate::stage::executor::{StageDispatch, StageFile, StageFileContent};
 
 /// A stage worker failure with a human-readable message.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -331,29 +332,57 @@ async fn publish_artifact(
     files: Vec<StageFile>,
 ) -> Result<StageArtifact, StageWorkerError> {
     let files = normalize(files)?;
+    let _cleanup = StagedFiles(
+        files
+            .iter()
+            .filter_map(|file| match &file.content {
+                StageFileContent::File { path, .. } => Some(path.clone()),
+                StageFileContent::Bytes(_) => None,
+            })
+            .collect(),
+    );
     let mut entries = Vec::with_capacity(files.len());
-    let mut seen: BTreeMap<Digest, Vec<u8>> = BTreeMap::new();
-    for file in files {
-        let sha256 = Digest::sha256(&file.bytes);
-        let bytes = file.bytes.len() as u64;
+    let mut seen = BTreeSet::new();
+    for file in &files {
+        let (bytes, sha256, key) = match &file.content {
+            StageFileContent::Bytes(bytes) => {
+                let sha256 = Digest::sha256(bytes);
+                (
+                    bytes.len() as u64,
+                    sha256.clone(),
+                    StageManifest::blob_key(&sha256),
+                )
+            }
+            StageFileContent::File {
+                path: _,
+                bytes,
+                sha256,
+            } => (*bytes, sha256.clone(), StageManifest::blob_key(sha256)),
+        };
         entries.push(quantrule_api::ArtifactRef {
-            name: file.name,
+            name: file.name.clone(),
             bytes,
             sha256: sha256.clone(),
         });
-        seen.entry(sha256).or_insert(file.bytes);
-    }
-    for (sha256, bytes) in seen {
-        let key = StageManifest::blob_key(&sha256);
+        if !seen.insert(sha256) {
+            continue;
+        }
         let present = objects
             .exists(&key)
             .await
             .map_err(|error| StageWorkerError(error.to_string()))?;
-        if !present {
-            objects
-                .put(&key, bytes)
+        if present {
+            continue;
+        }
+        match &file.content {
+            StageFileContent::Bytes(bytes) => objects
+                .put(&key, bytes.clone())
                 .await
-                .map_err(|error| StageWorkerError(error.to_string()))?;
+                .map_err(|error| StageWorkerError(error.to_string()))?,
+            StageFileContent::File { path, .. } => objects
+                .put_file(&key, path)
+                .await
+                .map_err(|error| StageWorkerError(error.to_string()))?,
         }
     }
     let artifact =
@@ -399,6 +428,24 @@ fn normalize(files: Vec<StageFile>) -> Result<Vec<StageFile>, StageWorkerError> 
         ));
     }
     Ok(sorted)
+}
+
+/// Remove the private files a model-stage executor staged.
+struct StagedFiles(Vec<PathBuf>);
+
+impl Drop for StagedFiles {
+    fn drop(&mut self) {
+        let mut parents = BTreeSet::new();
+        for path in &self.0 {
+            let _ = std::fs::remove_file(path);
+            if let Some(parent) = path.parent() {
+                parents.insert(parent.to_path_buf());
+            }
+        }
+        for parent in parents {
+            let _ = std::fs::remove_dir(parent);
+        }
+    }
 }
 
 async fn remove_manifest(objects: &Arc<dyn ObjectStore>, record: &StageRecord) {

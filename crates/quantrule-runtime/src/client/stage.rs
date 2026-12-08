@@ -13,6 +13,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 
 use quantrule_api::{Digest, ProfileId, StageArtifact, StageKind, StageRunId, StageState};
+
+use super::http::STAGE_COMPLETE_TIMEOUT;
 use quantrule_service_api::{
     NewStageRun, StageClaim, StageClaimOutcome, StageComputed, StageFailed, StageHeartbeat,
     StageHeartbeatOutcome, StageRecord,
@@ -181,10 +183,11 @@ impl StageClient for HttpServiceClient {
                 artifact,
             };
             client
-                .post_json(
+                .post_json_with_deadline(
                     Service::Evidence,
                     format!("/internal/v1/stages/{stage_run_id}/computed"),
                     &computed,
+                    STAGE_COMPLETE_TIMEOUT,
                 )
                 .await
         })

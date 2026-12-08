@@ -100,7 +100,7 @@ pub use run::{
     RunState, RunSummary, RunSummaryView, StageName, StageProgress, StageStatus, SubmitRunRequest,
     SubmitRunResponse,
 };
-pub use sha256::{sha256, sha256_hex};
+pub use sha256::{Sha256, sha256, sha256_hex};
 pub use signal::{SIGNAL_REQUEST_SCHEMA, SIGNAL_RESPONSE_SCHEMA, SignalRequest, SignalResponse};
 pub use simulation::{
     CreateSimulationRequest, ExitLab, ExitLabRow, ExitLabWindow, Mark, MarkAction, MarkOrigin,

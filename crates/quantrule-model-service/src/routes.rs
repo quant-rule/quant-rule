@@ -10,6 +10,7 @@
 //! compute, and the same [`ModelObject`] bytes.
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use axum::Router;
 use axum::extract::rejection::{JsonRejection, QueryRejection};
@@ -532,6 +533,12 @@ async fn compute_bundle(
     let build_version = data_version.clone();
     let build_hash = config_hash.clone();
     let build_image = state.version.image_digest.clone();
+    // A dropped request means the caller is gone; the guard tells the blocking
+    // compute to stop between timeframes. It stays alive through publication so
+    // a disconnect during the upload stops the next artifact too.
+    let cancelled = Arc::new(AtomicBool::new(false));
+    let _cancel_guard = CancelOnDrop(Arc::clone(&cancelled));
+    let cancel_for_build = Arc::clone(&cancelled);
     let built = tokio::task::spawn_blocking(move || {
         bundle::build(
             &config,
@@ -540,6 +547,7 @@ async fn compute_bundle(
             &build_version,
             &build_hash,
             build_image.as_ref(),
+            &|| cancel_for_build.load(Ordering::SeqCst),
         )
     })
     .await
@@ -556,10 +564,20 @@ async fn compute_bundle(
         data_version,
         config_id,
         config_hash,
+        Arc::clone(&cancelled),
     )
     .await
     .map_err(bundle_failure)?;
     Ok(Json(manifest))
+}
+
+/// Set a cancellation flag when the request future is dropped.
+struct CancelOnDrop(Arc<AtomicBool>);
+
+impl Drop for CancelOnDrop {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::SeqCst);
+    }
 }
 
 /// Map a bundle failure onto the public envelope.
@@ -572,6 +590,7 @@ fn bundle_failure(error: BundleError) -> ApiFailure {
         BundleError::Output(_) | BundleError::Store(_) => {
             failure(ErrorCode::Internal, error.to_string())
         }
+        BundleError::Cancelled => failure(ErrorCode::ServiceUnavailable, error.to_string()),
     }
 }
 

@@ -10,9 +10,10 @@
 //! worker computes the artifact identity, writes the CAS keys, and records the
 //! result.
 
+use std::path::PathBuf;
 use std::sync::Arc;
 
-use quantrule_api::{StageKind, StageState};
+use quantrule_api::{Digest, StageKind, StageState};
 use quantrule_runtime::adapters::BoxFuture;
 use quantrule_service_api::StageRecord;
 
@@ -33,8 +34,67 @@ impl std::error::Error for StageExecutorError {}
 pub struct StageFile {
     /// The relative artifact name, such as `results.json`.
     pub name: String,
-    /// The file bytes.
-    pub bytes: Vec<u8>,
+    /// The bytes or a private file that owns them.
+    pub content: StageFileContent,
+}
+
+/// Where one stage file's bytes live.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StageFileContent {
+    /// Bytes a small executor produced directly.
+    Bytes(Vec<u8>),
+    /// A file a model-stage executor streamed from the object store.
+    ///
+    /// The worker uploads it with `put_file` and removes it afterwards. The
+    /// model bundle is several gigabytes at the documented cap, so its stage
+    /// copy must not become one `Vec<u8>`.
+    File {
+        /// The private staging path.
+        path: PathBuf,
+        /// The byte count the manifest recorded.
+        bytes: u64,
+        /// The digest the manifest recorded.
+        sha256: Digest,
+    },
+}
+
+impl StageFile {
+    /// Build one in-memory file.
+    #[must_use]
+    pub fn bytes(name: impl Into<String>, bytes: impl Into<Vec<u8>>) -> Self {
+        Self {
+            name: name.into(),
+            content: StageFileContent::Bytes(bytes.into()),
+        }
+    }
+
+    /// Build one file staged on disk.
+    #[must_use]
+    pub fn file(name: impl Into<String>, path: PathBuf, bytes: u64, sha256: Digest) -> Self {
+        Self {
+            name: name.into(),
+            content: StageFileContent::File {
+                path,
+                bytes,
+                sha256,
+            },
+        }
+    }
+
+    /// The file bytes, read from the staged path when necessary.
+    ///
+    /// Production code uses the content variant so it can stream; tests and
+    /// small in-memory executors use this accessor.
+    ///
+    /// # Errors
+    ///
+    /// Returns the file error when a staged file has disappeared.
+    pub fn data(&self) -> std::io::Result<Vec<u8>> {
+        match &self.content {
+            StageFileContent::Bytes(bytes) => Ok(bytes.clone()),
+            StageFileContent::File { path, .. } => std::fs::read(path),
+        }
+    }
 }
 
 /// The files one executor produced.
@@ -45,14 +105,11 @@ pub struct StageOutput {
 }
 
 impl StageOutput {
-    /// Build an output from one file.
+    /// Build an output from one in-memory file.
     #[must_use]
     pub fn one(name: impl Into<String>, bytes: impl Into<Vec<u8>>) -> Self {
         Self {
-            files: vec![StageFile {
-                name: name.into(),
-                bytes: bytes.into(),
-            }],
+            files: vec![StageFile::bytes(name, bytes)],
         }
     }
 }

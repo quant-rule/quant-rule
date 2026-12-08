@@ -178,14 +178,8 @@ pub fn dispatch(executor: Arc<dyn StageExecutor>) -> StageDispatch {
 pub fn output() -> StageOutput {
     StageOutput {
         files: vec![
-            StageFile {
-                name: "summary.txt".to_owned(),
-                bytes: b"summary".to_vec(),
-            },
-            StageFile {
-                name: "results.json".to_owned(),
-                bytes: b"{\"coverage\":1}".to_vec(),
-            },
+            StageFile::bytes("summary.txt", b"summary".to_vec()),
+            StageFile::bytes("results.json", b"{\"coverage\":1}".to_vec()),
         ],
     }
 }
@@ -195,10 +189,13 @@ pub fn expected_artifact() -> StageArtifact {
     let files = output()
         .files
         .into_iter()
-        .map(|file| ArtifactRef {
-            name: file.name,
-            bytes: file.bytes.len() as u64,
-            sha256: Digest::sha256(&file.bytes),
+        .map(|file| {
+            let bytes = file.data().expect("stage file");
+            ArtifactRef {
+                name: file.name,
+                bytes: bytes.len() as u64,
+                sha256: Digest::sha256(&bytes),
+            }
         })
         .collect();
     StageArtifact::from_files(files).expect("artifact")

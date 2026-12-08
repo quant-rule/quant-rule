@@ -79,7 +79,7 @@
           "adx_slope_bars": 3
         },
         "compression_breakout": {
-          "enabled": false,
+          "enabled": true,
           "coiling_bars": 5,
           "break_atr": 0.2,
           "rvol_min": 1.2

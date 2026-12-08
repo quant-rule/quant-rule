@@ -12,7 +12,8 @@ use quantrule_service_api::ModelBundleManifest;
 
 use crate::adapters::BoxFuture;
 use crate::client::{
-    ClientError, HttpServiceClient, Service, ServiceClient, ServiceRequest, upstream_message,
+    ClientError, HttpServiceClient, MODEL_COMPUTE_TIMEOUT, Service, ServiceRequest,
+    upstream_message,
 };
 
 /// The model bundle the backtest worker consumes.
@@ -65,7 +66,9 @@ impl ModelClient for HttpServiceClient {
         let client = self.clone();
         Box::pin(async move {
             let request = bundle_request(&profile, &data_version, &config_id)?;
-            let response = <Self as ServiceClient>::send(&client, Service::Model, request).await?;
+            let response = client
+                .send_with_deadline(Service::Model, request, MODEL_COMPUTE_TIMEOUT)
+                .await?;
             match response.status {
                 200 => serde_json::from_slice(&response.body).map_err(|error| {
                     ClientError::InvalidResponse {
@@ -201,7 +204,7 @@ mod tests {
         let profile = ProfileId::parse("default").expect("profile");
         let started = tokio::time::Instant::now();
         let result = tokio::time::timeout(
-            crate::client::REQUEST_TIMEOUT * 2,
+            crate::client::MODEL_COMPUTE_TIMEOUT + crate::client::REQUEST_TIMEOUT,
             client.bundle(profile, Digest::sha256(b"data"), "cfg_1".to_owned()),
         )
         .await;
@@ -214,7 +217,7 @@ mod tests {
                 service: Service::Model
             }
         ));
-        assert!(started.elapsed() >= crate::client::REQUEST_TIMEOUT);
+        assert!(started.elapsed() >= crate::client::MODEL_COMPUTE_TIMEOUT);
     }
 
     #[tokio::test]

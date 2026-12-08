@@ -3,7 +3,10 @@
 //! Every service branches once, here, instead of in a route or a use case. The
 //! released backends are Postgres, an S3-compatible object store, and RabbitMQ.
 
+use std::path::Path;
 use std::sync::Arc;
+
+use quantrule_api::Digest;
 
 use crate::adapters::postgres::{PgDatabase, apply_migrations_in as apply_postgres_migrations};
 use crate::adapters::rabbitmq::RabbitQueue;
@@ -180,8 +183,20 @@ impl ObjectStore for Objects {
         self.store.put(key, bytes)
     }
 
+    fn put_file(&self, key: &str, path: &Path) -> BoxFuture<Result<(), StoreError>> {
+        self.store.put_file(key, path)
+    }
+
     fn get(&self, key: &str) -> BoxFuture<Result<Vec<u8>, StoreError>> {
         self.store.get(key)
+    }
+
+    fn hash(&self, key: &str) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+        self.store.hash(key)
+    }
+
+    fn get_file(&self, key: &str, path: &Path) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+        self.store.get_file(key, path)
     }
 
     fn exists(&self, key: &str) -> BoxFuture<Result<bool, StoreError>> {

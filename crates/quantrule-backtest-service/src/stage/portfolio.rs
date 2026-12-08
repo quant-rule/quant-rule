@@ -299,10 +299,7 @@ fn stage_file(root: &Path, prefix: &str, name: &str) -> Result<StageFile, StageE
     let bytes = std::fs::read(&path).map_err(|error| {
         StageExecutorError(format!("cannot read the {prefix} artifact {name}: {error}"))
     })?;
-    Ok(StageFile {
-        name: format!("{prefix}/{name}"),
-        bytes,
-    })
+    Ok(StageFile::bytes(format!("{prefix}/{name}"), bytes))
 }
 
 fn execution_error(error: ExecutionRunError) -> StageExecutorError {
