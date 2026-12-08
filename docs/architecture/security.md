@@ -1,6 +1,6 @@
 # Security
 
-- Status: Current; released as v0.9.0 on 2026-11-15 (prepared as v1.0.0); current in v1.9.4; multi-host overlay added 2026-11-20; internal TLS added 2026-11-23 (#1108); PLAT-002 ingress, PLAT-003 Patroni/etcd/HAProxy, PLAT-004 RabbitMQ, PLAT-005 MinIO object bootstrap/check rows/node-loss lab, PLAT-006 observability, PLAT-007 registry/signing/SBOM/CVE phases 1–2, and HA-013 phase 1a pgBackRest repository/age signal, phase 2 stage lease/outbox and queue rebuild, and phase 3 object archive/DR added 2026-11-24; approved 2026-11-12
+- Status: Current; released as v0.9.0 on 2026-11-15 (prepared as v1.0.0); current in v1.9.5; multi-host overlay added 2026-11-20; internal TLS added 2026-11-23 (#1108); PLAT-002 ingress, PLAT-003 Patroni/etcd/HAProxy, PLAT-004 RabbitMQ, PLAT-005 MinIO object bootstrap/check rows/node-loss lab, PLAT-006 observability, PLAT-007 registry/signing/SBOM/CVE phases 1–2, and HA-013 phase 1a pgBackRest repository/age signal, phase 2 stage lease/outbox and queue rebuild, and phase 3 object archive/DR added 2026-11-24; approved 2026-11-12
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-12-04-01`](../adr/2026-12-04/01-email-accounts-user-owned-profiles.md); supersedes `ADR-2026-11-12-03`
 - Claim type: Behaviour Claim
