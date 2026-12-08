@@ -15,7 +15,7 @@ Work-item documents use `docs/<kind>/<YYYY-MM-DD>/<file>.md`: the kind comes fir
 | Registry | The indicator, event, parameter, code, validation, and verification registry; `indicators.json` is the source of truth. | `docs/registry/README.md` |
 | Analytics (historical) | Retired research output contracts; `quantrule-research` is the current research domain. | `docs/analytics/<YYYY-MM-DD>/<file>.md` |
 | Configuration | The engine JSON configuration: files, fields, validation, and cross-config rules. | `docs/config/<YYYY-MM-DD>/<file>.md` |
-| Reports | Historical report bundles and verification records. | `docs/reports/<YYYY-MM-DD>/<file>.md` |
+| Reports | Report and verification records, including a committed evidence report for a run; raw artifacts stay external. | `docs/reports/<YYYY-MM-DD>/<file>.md` |
 | Releases | The release notes, the release index, and the tag rule. | `docs/releases/<YYYY-MM-DD>/<tag>.md`; `docs/releases/README.md` |
 | Architecture decision records | A decision, the alternatives considered, and the consequences. | `docs/adr/<YYYY-MM-DD>/<file>.md` |
 | Audits | Read-only findings, evidence, and remediation options. | `docs/audits/<YYYY-MM-DD>/<scope>-audit.md` |
@@ -58,9 +58,12 @@ The index is the single source of workflow status; this page does not repeat it.
 ## Local workspace
 
 `data/` is a local workspace. Only its README files and `partitions.json` are
-committed; candles, reports, and run artifacts stay local. The shell stores its
-default profile and, in accounts mode, its session and pending-login files under
-`QUANTRULE_HOME`; research memory lives in the evidence service.
+committed; candles, reports, and run artifacts stay local. `data/labs/` is
+retired historical data, not a current run path; current run artifacts live in
+the evidence service and object store, and a fetched copy is a run workspace.
+The shell stores its default profile and, in accounts mode, its session and
+pending-login files under `QUANTRULE_HOME`; research memory lives in the
+evidence service.
 
 ## Reading a work item
 

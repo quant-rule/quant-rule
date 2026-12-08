@@ -13,13 +13,16 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v1.9.3`. See
+> and records the version it was prepared as. The current tag is `v1.9.4`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
 
+## [1.9.4] - 2026-12-08
+
 ### Added
 
+- The accounts development overlay keeps Mailpit's SQLite database in a named `mailpit` volume, so the inbox survives `make accounts-down`; `make accounts-reset` deletes it.
 - The simulation run publishes a continuous candle series with a 500-bar marking window, a configurable context margin, and per-candle OHLCV, EMAs, panel value, absolute bar, time, window bar, context, and markable flags; `simulation series --json` and the browser candle table expose the same numbers.
 - `simulation chart` and the browser chart download produce the canonical numbered SVG from the server, with `data-bar`, `data-absolute-bar`, `data-time`, and `data-context` on every candle; `--stdout` prints the SVG text.
 - `simulation meta` and the browser meta panel expose the indicator-at-marks evaluation: labelled rows with their forward path, context cells, the candidate cell, the check, and the unmatched count over the continuous bundle.
@@ -34,6 +37,7 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The user manual now has a simulation chapter and a records chapter, and the glossary separates result, evidence, governed evidence, report, email, artifact, lab, run workspace, deployment lab, and simulation. Runtime distribution is documented: the same seven-service image runs single-host or multi-host; placement is configuration, not code.
 - The dev and test Cargo profiles keep line tables for development binaries and drop debug info for test binaries, so a full gate no longer accumulates a tens-of-gigabyte `target/gate` cache. Runtime behavior is unchanged.
 - The living docs record multi-user accounts as current: accounts mode supports browser and CLI clients on another machine over HTTPS; open and token mode remain same-host or lab/reference. ADR-2026-12-07-01 amends ADR-PC-001. No code or model behavior changed.
 - The simulation window default moves from 400 to 500 bars, and the series view can display fewer marking candles with read-only context on each side; the indicators remain the published continuous values and never restart at a window edge.
@@ -50,8 +54,13 @@ history is in Git and the pull requests.
 - A shell GET that exhausts its retries keeps the gateway's stable error code, so a `503 service.unavailable` still prints as that code.
 - The browser keeps the programme over-cap state instead of clamping it, sorts datasets and packs by the contract key, clears local Research, Packs, and Operations state on a profile switch, and requires the typed id before erasing an improvement run.
 
+### Removed
+
+- Removed the v2 experiment-matrix runner, the retired lab guide, and nine v0.3.0 lab tutorials that invoked the removed `backtest` and `lab` commands. The runnable v2/lab path is gone; historical configs and the last commit remain in the registry history.
+
 ### Fixed
 
+- `serde_json` is updated to 1.0.157, clearing three fixable High advisories before the v1.9.4 image gate.
 - No published metric prints six decimals, no screen prints a raw epoch second, and no component declares an off-token colour or re-declares a shared utility class.
 - A disabled server-owned action states why it is unavailable instead of going silent.
 - The private-key gate detects OpenSSH, encrypted PKCS#8, SSH2, PuTTY, and P8 key files, and allows reviewed documentation examples while still failing on an unlisted key.

@@ -46,9 +46,10 @@ the server derives the rest of the provenance.
 | Events | Type, subtype, source, timeframe, direction, occurred bar, available bar, measured values |
 | Coverage | Bars, expected bars, coverage share per timeframe |
 
-A v2 model spec can add condition, prediction, panel, or session files. The stage
-publishes the model bundle byte-for-byte; it does not relabel or recompute a
-reading.
+A model bundle may carry legacy `quantrule.model-spec/v2` files (condition,
+prediction, panel, or session). That is artifact compatibility; it does not make
+a `quantrule.run/v2` configuration runnable. The stage publishes the model bundle
+byte-for-byte; it does not relabel or recompute a reading.
 
 ### Occurred versus available
 

@@ -106,6 +106,12 @@ execution, its coupled run is linked, and a human recorded the decision against
 published numbers. The baseline is accepted evidence; a stage artifact remains
 diagnostic and is never a baseline.
 
+The committed `docs/improvement/` index and baseline registry are historical
+records. A `quantrule.run/v2` record there is not runnable through the current
+v3 research ledger. `research list`, `baseline list`, and `invalidation list`
+are the current read paths; a seeded historical baseline is comparison context,
+not a run you can replay.
+
 ## Failure
 
 | Code or symptom | Cause | Next action |

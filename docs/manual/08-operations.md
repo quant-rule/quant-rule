@@ -307,6 +307,11 @@ active profile, token, retention, cleanup, permanent evidence, and verification.
 deployment is reachable and evidence intact; two equivalent runs with the same
 digest are the reproducibility proof, not research evidence.
 
+The Operations screen states that only diagnostic stage artifacts expire. Run
+records, research records, and evidence are permanent in the evidence service
+and object store; a repository report is the written record, not the artifact
+bytes. See [Records](19-records.md).
+
 ## Failure
 
 | Code or symptom | Cause | Next action |

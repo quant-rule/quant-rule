@@ -47,6 +47,11 @@ historical evidence; the current shell does not load them.
 cutover and reference the retired strategy/analytics files. They are historical
 evidence, not a current run set.
 
+The `config/sr*/`, `config/compression*`, `config/model-v4/`, and
+`config/research/` trees carry `quantrule.run/v2` files. The current `run
+submit` accepts v4 and v5 and refuses v2; these trees are read-only evidence, not
+a run path. Do not convert or resubmit them as current evidence.
+
 The current portfolio contract is `quantrule.portfolio/v2`. The historical
 research configs retain `quantrule.portfolio/v1` and the retired `allow_short`
 field as evidence of the prior contract; the current shell does not load them.

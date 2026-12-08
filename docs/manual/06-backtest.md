@@ -132,6 +132,19 @@ The browser marks a frozen model artifact as `diagnostic input`. That badge is a
 warning, not a claim that the run is diagnostic: the coupled run is still
 evidence.
 
+## Result, evidence, and report
+
+| Term | Meaning |
+|---|---|
+| Result | The published numbers and artifact bytes of this run; not proof until the run succeeds and the hashes verify |
+| Evidence | The succeeded coupled run with provenance, a canonical digest, and verified artifact hashes |
+| Report | A human-readable rendering of the published metrics and monthly returns; not evidence |
+| Email | A delivery copy of the report and attachments; not evidence |
+
+The canonical bytes stay in the object store. A repository record names the run
+id, data version, config hash, image digest, and canonical digest; it does not
+copy the artifacts. See [Records](19-records.md).
+
 ## What it proves
 
 **Evidence.** A succeeded coupled run with a canonical digest and verifiable

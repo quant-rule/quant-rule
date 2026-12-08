@@ -1,5 +1,5 @@
 # 15. HA Deployment
-- Status: Current; v1.9.3; lab/reference profile, not a production deployment
+- Status: Current; v1.9.4; lab/reference profile, not a production deployment
 - Audience: operator rendering, bootstrapping, and checking the v3 lab/reference profile
 - Boundary: HA-012 owns the descriptor, render, check, jobs, and static tests.
   PLAT-001 owns bootstrap, labels, drift refusal, the drain order, the
@@ -213,4 +213,4 @@ Read the recorded set with `run lineage <run_id>`. The fast tier is static/golde
 - [Swarm control plane](../config/2026-11-23/swarm-control.md)
 - [HA architecture](../architecture/ha.md) and [observability](../config/2026-11-23/observability.md)
 - [File-backed secrets](../config/2026-11-23/secret-files.md) and [internal TLS](../config/2026-11-23/internal-tls.md)
-- [Operations](08-operations.md) and [Multi-host v2](14-multi-host.md)
+- [Operations](08-operations.md) and [Multi-host profile](14-multi-host.md)
