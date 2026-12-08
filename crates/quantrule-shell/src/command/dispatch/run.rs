@@ -221,25 +221,16 @@ pub(super) fn run_fetch(
         let segments = safe_segments(&artifact.name)?;
         let encoded: Vec<String> = segments.iter().map(|segment| encode(segment)).collect();
         let path = format!("/runs/{}/artifacts/{}", encode(run_id), encoded.join("/"));
-        let response = client.get(&path)?;
-        let digest = Digest::sha256(&response.body);
-        if digest != artifact.sha256 || response.body.len() as u64 != artifact.bytes {
-            return Err(RunError::Api {
-                code: String::from("internal"),
-                message: format!(
-                    "artifact {} does not match the run record; the download was refused",
-                    artifact.name
-                ),
-            });
-        }
         let target = segments
             .iter()
             .fold(directory.to_path_buf(), |path, segment| path.join(segment));
-        if let Some(parent) = target.parent() {
-            fs::create_dir_all(parent).map_err(|error| RunError::file(parent.display(), error))?;
-        }
-        fs::write(&target, &response.body)
-            .map_err(|error| RunError::file(target.display(), error))?;
+        client.download(
+            &path,
+            &target,
+            artifact.bytes,
+            &artifact.sha256,
+            &artifact.name,
+        )?;
         written.push((
             artifact.name.clone(),
             artifact.bytes,

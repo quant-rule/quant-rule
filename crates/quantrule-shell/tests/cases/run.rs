@@ -117,6 +117,46 @@ fn run_fetch_writes_every_artifact_and_verifies_its_digest() {
 }
 
 #[test]
+fn run_fetch_streams_an_artifact_larger_than_ten_megabytes() {
+    let bytes: Vec<u8> = (0..18 * 1024 * 1024)
+        .map(|index| (index % 251) as u8)
+        .collect();
+    let fixture = Fixture::start_with_artifact(bytes.clone());
+    let directory = fixture.home().join("large-artifacts");
+    let output = fixture.run(&[
+        "run",
+        "fetch",
+        &run_id(),
+        directory.to_str().expect("UTF-8 path"),
+    ]);
+    assert_success(&output);
+    let written = fs::read(directory.join("results.json")).expect("the artifact is written");
+    assert_eq!(written.len(), bytes.len());
+    assert_eq!(written, bytes);
+    let text = stdout(&output);
+    assert!(text.contains("artifact results.json: bytes="));
+    assert!(!directory.join(".results.json.part").exists());
+}
+
+#[test]
+fn run_fetch_refuses_a_mismatched_artifact_and_leaves_no_partial_file() {
+    let declared = vec![0x11; 100];
+    let served = vec![0x22; 200];
+    let fixture = Fixture::start_with_mismatched_artifact(declared, served);
+    let directory = fixture.home().join("mismatched-artifacts");
+    let output = fixture.run(&[
+        "run",
+        "fetch",
+        &run_id(),
+        directory.to_str().expect("UTF-8 path"),
+    ]);
+    assert_failure(&output);
+    assert!(stderr(&output).contains("refused"));
+    assert!(!directory.join("results.json").exists());
+    assert!(!directory.join(".results.json.part").exists());
+}
+
+#[test]
 fn run_cancel_prints_the_new_state() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "cancel", &run_id()]);
