@@ -1004,3 +1004,68 @@ test("shows the exit-lab refusal without inventing a table", async ({ page }) =>
   await expect(page.getByTestId("simulation-exit-lab-error")).toContainText("no selected windows");
   await expect(page.getByTestId("simulation-exit-lab-label")).toHaveCount(0);
 });
+
+test("a simulation route change opens the second run", async ({ page }) => {
+  const first = seededRun("draft");
+  first.sim_id = "sim_a";
+  first.premise = "premise A";
+  const second = seededRun("draft");
+  second.sim_id = "sim_b";
+  second.premise = "premise B";
+
+  await installFixture(page, {
+    routes: async (path: string, route: Route) => {
+      const decoded = decodeURIComponent(path);
+      const method = route.request().method();
+      if (decoded === "/simulation/runs" && method === "GET") {
+        await route.fulfill({ json: [summary(first), summary(second)] });
+        return true;
+      }
+      if (decoded === `/simulation/runs/${first.sim_id}` && method === "GET") {
+        await route.fulfill({ json: detail(first) });
+        return true;
+      }
+      if (decoded === `/simulation/runs/${second.sim_id}` && method === "GET") {
+        await route.fulfill({ json: detail(second) });
+        return true;
+      }
+      const run = decoded.startsWith(`/simulation/runs/${first.sim_id}/`)
+        ? first
+        : decoded.startsWith(`/simulation/runs/${second.sim_id}/`)
+          ? second
+          : null;
+      if (run !== null && decoded.endsWith("/windows") && method === "POST") {
+        await route.fulfill({ json: { windows: run.windows } });
+        return true;
+      }
+      if (run !== null && decoded.includes("/windows/") && decoded.endsWith("/series")) {
+        const chart = Number(decoded.split("/").at(-2));
+        await route.fulfill({ json: series(run, chart) });
+        return true;
+      }
+      if (run !== null && decoded.endsWith("/marks") && method === "GET") {
+        await route.fulfill({ json: { marks: run.marks } });
+        return true;
+      }
+      if (run !== null && decoded.endsWith("/check") && method === "GET") {
+        await route.fulfill({
+          status: 404,
+          json: {
+            error: { code: "simulation.check_absent", message: "the run has no stored check" },
+          },
+        });
+        return true;
+      }
+      return false;
+    },
+  });
+
+  await page.goto(`/#/simulation/${encodeURIComponent(first.sim_id)}`);
+  await expect(page.getByTestId("sim-run-meta")).toContainText("premise A");
+
+  await page.evaluate((id) => {
+    window.location.hash = `#/simulation/${encodeURIComponent(id)}`;
+  }, second.sim_id);
+  await expect(page.getByTestId("sim-run-meta")).toContainText("premise B");
+  await expect(page.getByTestId("sim-run-meta")).not.toContainText("premise A");
+});

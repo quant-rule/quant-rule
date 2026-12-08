@@ -268,3 +268,48 @@ test("a v2 deployment disables signal create with the same message", async ({ pa
   );
   await expect(page.getByTestId("signal-create")).toBeDisabled();
 });
+
+test("a pack route change opens the second pack", async ({ page }) => {
+  const ALPHA = "sha256:" + "a".repeat(64);
+  const BETA = "sha256:" + "b".repeat(64);
+  const pack = (id: string, name: string) => ({
+    ...summary("draft"),
+    pack_id: id,
+    name,
+  });
+  const detail = (id: string, name: string) => ({
+    summary: pack(id, name),
+    object_key: `packs/${name}`,
+    sha256: id,
+    validations: [],
+    events: [],
+    allowed_actions: [],
+  });
+  await installFixture(page, {
+    routes: async (rawPath, route) => {
+      const path = decodeURIComponent(rawPath);
+      if (path === "/catalog/packs" && route.request().method() === "GET") {
+        await route.fulfill({ json: [pack(ALPHA, "alpha-pack"), pack(BETA, "beta-pack")] });
+        return true;
+      }
+      if (path === `/catalog/packs/${ALPHA}`) {
+        await route.fulfill({ json: detail(ALPHA, "alpha-pack") });
+        return true;
+      }
+      if (path === `/catalog/packs/${BETA}`) {
+        await route.fulfill({ json: detail(BETA, "beta-pack") });
+        return true;
+      }
+      return false;
+    },
+  });
+
+  await page.goto(`/#/packs/${encodeURIComponent(ALPHA)}`);
+  await expect(page.getByTestId("pack-detail")).toContainText("alpha-pack");
+
+  await page.evaluate((id) => {
+    window.location.hash = `#/packs/${encodeURIComponent(id)}`;
+  }, BETA);
+  await expect(page.getByTestId("pack-detail")).toContainText("beta-pack");
+  await expect(page.getByTestId("pack-detail")).not.toContainText("alpha-pack");
+});
