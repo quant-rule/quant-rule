@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in v1.9.3; 98 commands generated from `contracts/client-surface.json`. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, and simulation slices were added later.
+- Status: Current in the working tree; 98 commands generated from `contracts/client-surface.json`. The v1.9.3 tag shipped 92 commands. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, and simulation slices were added later.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -71,7 +71,7 @@ enforces the distinction.
 | Command | Status | Input | Output |
 |---|---|---|---|
 | `overview` | Implemented | — | counts and the latest rows for each section |
-| `programme` | Implemented | — | programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, and profile-scoped links |
+| `programme` | Implemented | — | programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, iterations_used, and profile-scoped links |
 | `health` | Implemented | — | api version, aggregate state, queue depth, worker count, image digest, and one line per service |
 | `dataset list` | Implemented | — | one line per dataset: data_version, name, candles, first_bar, last_bar, bytes |
 | `dataset show` | Implemented | `data_version` | data_version, name, coverage, bytes, object_key, sha256, quality, created_at |
@@ -148,7 +148,7 @@ enforces the distinction.
 | `signal fetch` | Implemented | `signal_id`, `file` | the signal id, target file, byte count, and verified hash |
 | `run lineage` | Implemented | `run_id` | run_id, recorded_at, and one line per reference with kind, id, hash, and pack provenance |
 | `simulation show` | Implemented | `sim_id` | sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, timeframe_secs, created_at, counts, decision |
-| `version` | Implemented | — | product, api, image_digest, and one line per contract |
+| `version` | Implemented | — | product, api, image_digest, client_contract, and one line per contract |
 | `operations` | Implemented | — | stage_retention_days, stage_store, and the last cleanup or none |
 | `simulation series` | Implemented | `sim_id`, `--chart <integer>`; optional `--candles <integer>`, `--context-bars <integer>` | the continuous candle slice with context, plus timeframe, marking/context ranges, candles, moving averages, panel, events, and levels |
 | `simulation unmark` | Implemented | `sim_id`, `mark_id` | the simulation id and the deleted mark id |

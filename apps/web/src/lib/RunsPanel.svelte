@@ -17,7 +17,17 @@
   import RunDetailView from "./RunDetail.svelte";
   import { useRecordRoute } from "./recordRoute.svelte";
   import { navigate, route } from "./router.svelte";
-  import { compareRun, elapsed, shortId, submitted } from "./runs";
+  import {
+    WATCH_INTERVAL_MAX,
+    WATCH_INTERVAL_MIN,
+    WATCH_TIMEOUT_MAX,
+    WATCH_TIMEOUT_MIN,
+    clampWatch,
+    compareRun,
+    elapsed,
+    shortId,
+    submitted,
+  } from "./runs";
   import {
     cancel,
     clearSelection,
@@ -110,7 +120,7 @@
   // The shell's `run watch --interval --timeout` equivalent: the list poll is
   // configurable and can stop after a bounded window.
   let pollSeconds = $state(2);
-  let timeoutSeconds = $state(0);
+  let timeoutSeconds = $state(300);
   let watchStopped = $state(false);
   let watchStartedAt = 0;
   let lastUpdated = $state<string | null>(null);
@@ -509,9 +519,15 @@
         <span class="muted xs">Interval (s)</span>
         <input
           type="number"
-          min="1"
-          max="300"
+          min={WATCH_INTERVAL_MIN}
+          max={WATCH_INTERVAL_MAX}
           bind:value={pollSeconds}
+          onchange={() =>
+            (pollSeconds = clampWatch(
+              pollSeconds,
+              WATCH_INTERVAL_MIN,
+              WATCH_INTERVAL_MAX,
+            ))}
           aria-label="Poll interval seconds"
           data-field="interval"
           data-value={JSON.stringify(pollSeconds)}
@@ -521,9 +537,15 @@
         <span class="muted xs">Stop after (s)</span>
         <input
           type="number"
-          min="0"
-          max="86400"
+          min={WATCH_TIMEOUT_MIN}
+          max={WATCH_TIMEOUT_MAX}
           bind:value={timeoutSeconds}
+          onchange={() =>
+            (timeoutSeconds = clampWatch(
+              timeoutSeconds,
+              WATCH_TIMEOUT_MIN,
+              WATCH_TIMEOUT_MAX,
+            ))}
           aria-label="Poll timeout seconds"
           data-field="timeout"
           data-value={JSON.stringify(timeoutSeconds)}

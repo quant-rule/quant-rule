@@ -140,6 +140,11 @@ pub fn available() -> Vec<Migration> {
             name: "research_outbox",
             sql: include_str!("../migrations/0032_research_outbox.sql"),
         },
+        Migration {
+            version: 33,
+            name: "run-lease-epochs",
+            sql: include_str!("../migrations/0033_run_lease_epochs.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -184,7 +189,7 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31, 32
+                31, 32, 33
             ]
         );
     }
@@ -210,7 +215,7 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31, 32
+                30, 31, 32, 33
             ]
         );
     }

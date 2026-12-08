@@ -112,10 +112,10 @@ pub fn bundle(root: &Path) -> ConfigBundle {
     ConfigBundle {
         config_id: "cfg_valid_v4".to_owned(),
         references: Vec::new(),
+        config_hash: quantrule_app::config::fingerprint_bundle(&files, &[]).ok(),
         files,
         valid: true,
         message: None,
-        config_hash: Some(Digest::sha256(b"valid-v4")),
     }
 }
 

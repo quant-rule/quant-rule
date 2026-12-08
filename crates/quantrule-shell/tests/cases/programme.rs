@@ -23,6 +23,7 @@ fn programme_prints_the_record_cells_budget_and_links() {
         "{text}"
     );
     assert!(text.contains("cell CELL-01: primary=true"), "{text}");
+    assert!(text.contains("iterations_used: 1"), "{text}");
     assert!(text.contains("runs: 1"), "{text}");
     assert!(text.contains("baselines: 1"), "{text}");
     assert_eq!(fixture.last_request().path, "/programme");

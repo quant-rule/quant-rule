@@ -79,6 +79,7 @@ impl MemoryRuns {
             return Ok(record.clone());
         }
         record.status = RunState::Failed;
+        record.digest = None;
         record.error = Some(error);
         record.stages = stages;
         record.lease_holder = None;

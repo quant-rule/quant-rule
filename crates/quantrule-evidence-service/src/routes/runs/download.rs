@@ -8,7 +8,7 @@ use std::sync::Arc;
 use axum::extract::{Json, Path, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::IntoResponse;
-use quantrule_api::{Digest, ErrorCode, RunDigest};
+use quantrule_api::{Digest, ErrorCode, RunDigest, RunState};
 
 use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
@@ -70,6 +70,12 @@ pub(crate) async fn get_run_artifact(
         }
         Err(error) => return Err(failure(ErrorCode::Internal, error.to_string())),
     };
+    if record.status != RunState::Succeeded {
+        return Err(failure(
+            ErrorCode::RunNotFound,
+            format!("run {id} has no published artifact set"),
+        ));
+    }
     let artifact = record
         .artifacts
         .iter()
@@ -120,10 +126,17 @@ pub(crate) async fn get_run_digest(
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no run store is configured"))?;
     match runs.get(profile, id.clone()).await {
-        Ok(Some(record)) => Ok(Json(RunDigest {
-            run_id: record.run_id,
-            digest: record.digest,
-        })),
+        Ok(Some(record)) => {
+            let digest = if record.status == RunState::Succeeded {
+                record.digest
+            } else {
+                None
+            };
+            Ok(Json(RunDigest {
+                run_id: record.run_id,
+                digest,
+            }))
+        }
         Ok(None) => Err(failure(
             ErrorCode::RunNotFound,
             format!("run {id} is unknown"),

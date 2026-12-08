@@ -24,15 +24,11 @@
       : 0,
   );
   const used = $derived(
-    cap === 0
-      ? 0
-      : Math.min(
-          cap,
-          Math.max(0, Math.trunc(Number.isFinite(iterationsUsed) ? iterationsUsed : 0)),
-        ),
+    Math.max(0, Math.trunc(Number.isFinite(iterationsUsed) ? iterationsUsed : 0)),
   );
+  const over = $derived(cap > 0 && used > cap);
   const open = $derived(budget.holdout !== "closed");
-  const progressMax = $derived(cap === 0 ? 1 : cap);
+  const progressMax = $derived(cap === 0 ? 1 : Math.max(cap, used));
   const progressValue = $derived(cap === 0 ? 0 : used);
 </script>
 
@@ -59,11 +55,19 @@
     </div>
     <div>
       <dt>Iterations used</dt>
-      <dd class="mono" data-testid="programme-iteration-count">
+      <dd class="mono" class:warn={over} data-testid="programme-iteration-count">
         {formatInteger(used)} / {formatInteger(cap)}
       </dd>
     </div>
   </dl>
+
+  {#if over}
+    <p class="notice error" role="alert" data-testid="programme-over-cap">
+      The programme has used {formatInteger(used)} iterations against a cap of
+      {formatInteger(cap)}. The budget is overrun; no further iteration is
+      within the pre-registered protocol.
+    </p>
+  {/if}
 
   <div class="progress-block">
     <progress

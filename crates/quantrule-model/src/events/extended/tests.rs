@@ -47,6 +47,24 @@ fn distinct_threshold_crossings_on_one_bar_are_kept() {
 }
 
 #[test]
+fn an_outside_bar_emits_both_new_extreme_directions() {
+    let mut candles = Vec::new();
+    for index in 0..25 {
+        candles.push(candle(index, 100.0, 100.0, 100.0, 100.0, 1.0));
+    }
+    candles.push(candle(25, 100.0, 102.0, 98.0, 100.0, 1.0));
+    let events = compute(&candles);
+    let directions: Vec<i8> = events
+        .events()
+        .iter()
+        .filter(|event| event.event_code == codes::SIGNAL_EXTREME_NEW)
+        .map(|event| event.direction_code)
+        .collect();
+    assert!(directions.contains(&1), "{directions:?}");
+    assert!(directions.contains(&-1), "{directions:?}");
+}
+
+#[test]
 fn exact_duplicate_occurrences_are_removed() {
     let mut events = vec![mfi_event(20.0, 1), mfi_event(20.0, 1)];
     deduplicate_occurrences(&mut events);

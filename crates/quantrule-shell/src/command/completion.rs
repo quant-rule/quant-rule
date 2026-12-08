@@ -69,6 +69,48 @@ fn command_list() -> String {
         .join(", ")
 }
 
+/// Every option name, sorted and without duplicates, with a `--` prefix.
+fn all_options() -> Vec<String> {
+    let mut names: Vec<&str> = generated::COMMANDS
+        .iter()
+        .flat_map(|command| command.options.iter().map(|option| option.name))
+        .collect();
+    names.sort_unstable();
+    names.dedup();
+    names.into_iter().map(|name| format!("--{name}")).collect()
+}
+
+/// Every option name and its kind, sorted by name.
+fn all_option_kinds() -> Vec<(&'static str, &'static str)> {
+    let mut options: BTreeMap<&'static str, &'static str> = BTreeMap::new();
+    for command in generated::COMMANDS {
+        for option in command.options {
+            options.entry(option.name).or_insert(option.kind);
+        }
+    }
+    options.into_iter().collect()
+}
+
+/// The union of option names used by one command family.
+fn family_options() -> BTreeMap<&'static str, Vec<String>> {
+    let mut options: BTreeMap<&'static str, Vec<String>> = BTreeMap::new();
+    for command in generated::COMMANDS {
+        let family = command.name.split(' ').next().unwrap_or(command.name);
+        let entry = options.entry(family).or_default();
+        entry.extend(
+            command
+                .options
+                .iter()
+                .map(|option| format!("--{}", option.name)),
+        );
+    }
+    for entry in options.values_mut() {
+        entry.sort_unstable();
+        entry.dedup();
+    }
+    options
+}
+
 fn bash() -> String {
     let mut out = String::new();
     out.push_str("# bash completion for quantrule; generated from the command table.\n");
@@ -92,11 +134,17 @@ fn bash() -> String {
     out.push_str("    return 0\n  fi\n");
     out.push_str("  family=\"${COMP_WORDS[1]}\"\n");
     out.push_str("  case \"$family\" in\n");
+    let options = family_options();
     for (family, leaves) in families() {
-        let mut words = leaves.clone();
-        words.extend(["\"--json\"", "\"--profile\"", "\"--token\""]);
+        let mut words: Vec<String> = leaves.iter().map(|leaf| (*leaf).to_owned()).collect();
+        words.extend(options.get(family).cloned().unwrap_or_default());
+        words.extend(
+            ["--json", "--profile", "--token", "--help"]
+                .into_iter()
+                .map(str::to_owned),
+        );
         out.push_str(&format!(
-            "    {family}) COMPREPLY=( $(compgen -W \"{} --help\" -- \"$cur\") );;\n",
+            "    {family}) COMPREPLY=( $(compgen -W \"{}\" -- \"$cur\") );;\n",
             words.join(" ")
         ));
     }
@@ -123,6 +171,13 @@ fn zsh() -> String {
     }
     out.push_str("  )\n");
     out.push_str("  _describe 'command' commands\n");
+    out.push_str("  local -a options\n");
+    out.push_str("  options=(\n");
+    for option in all_options() {
+        out.push_str(&format!("    '{option}:command option'\n"));
+    }
+    out.push_str("  )\n");
+    out.push_str("  _describe 'option' options\n");
     out.push_str("}\n");
     out.push_str("compdef _quantrule quantrule\n");
     out
@@ -153,6 +208,12 @@ fn fish() -> String {
     out.push_str("complete -c quantrule -l json -d 'Print gateway JSON'\n");
     out.push_str("complete -c quantrule -l profile -r -d 'Profile id'\n");
     out.push_str("complete -c quantrule -l token -r -d 'Bearer token'\n");
+    for (name, kind) in all_option_kinds() {
+        let requires = if kind == "value" { " -r" } else { "" };
+        out.push_str(&format!(
+            "complete -c quantrule -l {name}{requires} -d 'Command option'\n"
+        ));
+    }
     out
 }
 
@@ -167,6 +228,9 @@ fn powershell() -> String {
         out.push_str(&format!("    '{}'\n", command.name.replace('\'', "''")));
     }
     out.push_str("    '--json', '--profile', '--token'\n");
+    for option in all_options() {
+        out.push_str(&format!("    '{option}'\n"));
+    }
     out.push_str("  )\n");
     out.push_str("  $values | Where-Object { $_ -like \"$wordToComplete*\" } | ForEach-Object {\n");
     out.push_str(
@@ -191,6 +255,18 @@ mod tests {
                     "{shell} completion misses {}",
                     command.name
                 );
+            }
+        }
+    }
+
+    #[test]
+    fn every_shell_script_lists_command_options() {
+        for shell in ["bash", "zsh", "fish", "powershell"] {
+            let text = script(shell).expect("a script");
+            for option in ["limit", "status", "note"] {
+                let present =
+                    text.contains(&format!("--{option}")) || text.contains(&format!("-l {option}"));
+                assert!(present, "{shell} completion misses {option}");
             }
         }
     }

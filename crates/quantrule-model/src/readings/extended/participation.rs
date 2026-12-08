@@ -2,6 +2,7 @@
 
 use super::shared::{mean_volume, volume};
 use super::{Candle, ExtendedConfig, Readings};
+use crate::kernel::sign;
 
 #[allow(clippy::type_complexity)]
 pub(super) fn participation_series(
@@ -51,7 +52,9 @@ pub(super) fn participation_series(
         {
             let slow_value = volume / slow_mean;
             slow[bar] = Some(slow_value);
-            ratio[bar] = Some(fast_value / slow_value);
+            if slow_value > 0.0 {
+                ratio[bar] = Some(fast_value / slow_value);
+            }
         }
         if let Some(long_mean) = mean_volume(candles, bar, config.volume_oscillator)
             && long_mean > 0.0
@@ -65,7 +68,7 @@ pub(super) fn participation_series(
         let range_atr = (candles[bar].high() - candles[bar].low()) / atr;
         if fast_value >= config.climax_volume && range_atr >= config.climax_range_atr {
             climax_flag[bar] = Some(1.0);
-            let direction = (candles[bar].close() - candles[bar].open()).signum();
+            let direction = sign(candles[bar].close() - candles[bar].open());
             climax_direction[bar] = Some(direction);
             climax_strength[bar] = Some(fast_value * range_atr);
         }
@@ -81,7 +84,7 @@ pub(super) fn participation_series(
             }
             if let Some((_, level)) = nearest {
                 absorption_flag[bar] = Some(1.0);
-                absorption_direction[bar] = Some((candles[bar].close() - level).signum());
+                absorption_direction[bar] = Some(sign(candles[bar].close() - level));
                 if range_atr > 0.0 {
                     absorption_strength[bar] = Some(fast_value / range_atr);
                 }

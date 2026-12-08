@@ -8,6 +8,7 @@
 use crate::events::EventRecord;
 use crate::events::EventType;
 use crate::events::codes;
+use crate::kernel::sign;
 use crate::readings::{ExtendedReadings, Readings};
 use quantrule_data::Candle;
 
@@ -30,7 +31,7 @@ pub(crate) fn compute(
     let timeframe = config.timeframe_secs();
     for bar in 0..candles.len() {
         let candle = candles[bar];
-        let direction = (candle.close() - candle.open()).signum() as i8;
+        let direction = sign(candle.close() - candle.open()) as i8;
         let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
         if cross_down_value(&extended.atr_ratio, bar, 0.7) {
             push(
@@ -583,6 +584,7 @@ pub(crate) fn compute(
                 Some(0.3),
             );
         }
+        let mut extreme_emitted = false;
         if extended.bars_since_high.get(bar) == Some(0.0) {
             push(
                 events,
@@ -596,7 +598,9 @@ pub(crate) fn compute(
                 Some(0.0),
                 Some(0.0),
             );
-        } else if extended.bars_since_low.get(bar) == Some(0.0) {
+            extreme_emitted = true;
+        }
+        if extended.bars_since_low.get(bar) == Some(0.0) {
             push(
                 events,
                 codes::SIGNAL_EXTREME_NEW,
@@ -609,7 +613,9 @@ pub(crate) fn compute(
                 Some(0.0),
                 Some(0.0),
             );
-        } else if config.path_window() > 0 {
+            extreme_emitted = true;
+        }
+        if !extreme_emitted && config.path_window() > 0 {
             let stale_at = (config.path_window() - 1) as f64;
             let stale_high = extended.bars_since_high.get(bar) == Some(stale_at);
             let stale_low = extended.bars_since_low.get(bar) == Some(stale_at);

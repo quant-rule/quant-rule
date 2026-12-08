@@ -6,6 +6,23 @@ export function isActive(status: RunState): boolean {
   return status === "queued" || status === "running";
 }
 
+/** The contract bounds for `run watch`. */
+export const WATCH_INTERVAL_MIN = 1;
+/** The contract upper bound for `run watch --interval`. */
+export const WATCH_INTERVAL_MAX = 60;
+/** The contract lower bound for `run watch --timeout`. */
+export const WATCH_TIMEOUT_MIN = 1;
+/** The contract upper bound for `run watch --timeout`. */
+export const WATCH_TIMEOUT_MAX = 3600;
+
+/** Clamp one user-entered watch value to the contract bounds. */
+export function clampWatch(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) {
+    return min;
+  }
+  return Math.min(max, Math.max(min, Math.trunc(value)));
+}
+
 /** The next poll delay: fast while a run is active, slow otherwise. */
 export function pollDelay(items: RunSummary[]): number {
   return items.some((item) => isActive(item.status)) ? 2_000 : 30_000;

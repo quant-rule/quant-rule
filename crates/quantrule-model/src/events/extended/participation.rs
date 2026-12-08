@@ -5,6 +5,7 @@ use super::{
     ExtendedEventConfig, ExtendedReadings, PivotKind, PivotScale, RVOL_SOURCE_CODE, Readings,
     VOLUME_OSCILLATOR_SOURCE_CODE, codes, cross_down_value, cross_up_value, push,
 };
+use crate::kernel::sign;
 pub(super) fn participation_events(
     candles: &[Candle],
     readings: &Readings,
@@ -15,7 +16,7 @@ pub(super) fn participation_events(
 ) {
     let candle = candles[bar];
     let close = candle.close();
-    let direction = (close - candle.open()).signum() as i8;
+    let direction = sign(close - candle.open()) as i8;
     let timeframe = config.timeframe_secs();
     if cross_up_value(&extended.rvol_fast, bar, 1.5) {
         push(

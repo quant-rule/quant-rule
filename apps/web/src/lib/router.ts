@@ -20,6 +20,15 @@ export function parseHash(hashValue: string): Route {
   const section = SECTIONS.some((item) => item.id === rawSection)
     ? (rawSection as Section)
     : DEFAULT_SECTION;
-  const id = rawId === undefined || rawId === "" ? null : decodeURIComponent(rawId);
+  let id: string | null = null;
+  if (rawId !== undefined && rawId !== "") {
+    try {
+      id = decodeURIComponent(rawId);
+    } catch {
+      // A malformed escape is not a reason to make the app unusable. Keep the
+      // literal segment and let the record read decide whether it exists.
+      id = rawId;
+    }
+  }
   return { section, id, query: new URLSearchParams(queryText) };
 }

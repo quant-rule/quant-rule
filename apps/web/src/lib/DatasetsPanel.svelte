@@ -3,6 +3,7 @@
   import { errorText } from "./api";
   import { datasetRecord } from "./datasets";
   import { useRecordRoute } from "./recordRoute.svelte";
+  import { byDataVersion } from "./recordOrder";
   import { datasets, load, upload } from "./datasets.svelte";
   import { formatEpochSeconds, formatInteger, formatTimestamp } from "./format";
   import { VIEWS } from "./generated/contract";
@@ -19,6 +20,7 @@
   import type { CoverageReport, DatasetRecord, DatasetSummary, QualityReport } from "./types";
 
   const view = $derived(datasets());
+  const sortedItems = $derived([...view.items].sort(byDataVersion));
   const uploadSpec = requireCommand("dataset.upload");
   let uploadValues = $state<FormValues>({});
   let uploadReset = $state(0);
@@ -78,7 +80,9 @@
 
   const detailTestIds = { "quality.skipped": "dataset-skipped" };
 
-  const routeState = useRecordRoute("datasets", (id) => void open(id), () => (selected = null));
+  const routeState = useRecordRoute("datasets", (id) => void open(id), closeDetail);
+
+  let openGeneration = 0;
 
   onMount(() => {
     void load();
@@ -142,6 +146,7 @@
   });
 
   async function open(dataVersion: string): Promise<void> {
+    const at = ++openGeneration;
     detailLoading = true;
     detailError = null;
     try {
@@ -149,6 +154,9 @@
         datasetRecord(dataVersion),
         inspectCoverage(dataVersion).catch(() => null),
       ]);
+      if (at !== openGeneration) {
+        return;
+      }
       selected = record;
       const prior = facts[dataVersion];
       facts = {
@@ -160,15 +168,23 @@
         },
       };
     } catch (error) {
+      if (at !== openGeneration) {
+        return;
+      }
       detailError = errorText(error);
       selected = null;
     } finally {
-      detailLoading = false;
+      if (at === openGeneration) {
+        detailLoading = false;
+      }
     }
   }
 
   function closeDetail(): void {
+    openGeneration += 1;
     selected = null;
+    detailLoading = false;
+    detailError = null;
   }
 
   async function submitUpload(payload: FormPayload): Promise<void> {
@@ -329,7 +345,7 @@
             </tr>
           </thead>
           <tbody>
-            {#each view.items as item (item.data_version)}
+            {#each sortedItems as item (item.data_version)}
               {@const fact = coverageOf(item)}
               <tr>
                 <td>

@@ -26,7 +26,7 @@
       "exceptions": [],
       "name": "programme",
       "options": [],
-      "output": "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, and profile-scoped links",
+      "output": "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, iterations_used, and profile-scoped links",
       "routes": [
         "GET /programme"
       ],
@@ -1386,7 +1386,7 @@
       "exceptions": [],
       "name": "version",
       "options": [],
-      "output": "product, api, image_digest, and one line per contract",
+      "output": "product, api, image_digest, client_contract, and one line per contract",
       "routes": [
         "GET /version"
       ],

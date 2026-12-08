@@ -35,7 +35,9 @@
   import RecordDetail from "./RecordDetail.svelte";
   import RecordTable from "./RecordTable.svelte";
   import type { Formatters, Labels } from "./recordView";
-  import { recordId } from "./router.svelte";
+  import { useRecordRoute } from "./recordRoute.svelte";
+  import { byPackId } from "./recordOrder";
+  import { scopeRevision } from "./profileScope.svelte";
   import { bytes, shortId, submitted } from "./runs";
   import { requireCommand } from "./screens";
   import { downloadSignal, type ArtifactRecord } from "./signals";
@@ -74,6 +76,7 @@
     ),
   );
   const selectedPack = $derived(packView.detail as PackRecordRow | null);
+  const sortedPacks = $derived([...packView.items].sort(byPackId));
   const selectedSignal = $derived(
     signalView.detail?.summary.artifact_id === signalView.selected
       ? signalView.detail
@@ -234,9 +237,39 @@
     "summary.created_at": (value) => submitted(String(value)),
   };
 
+  const routeState = useRecordRoute("packs", (id) => void selectPack(id));
+
+  let seenRevision = $state(scopeRevision());
+
+  // A profile switch ends every local form, selection, document, and lifecycle
+  // confirmation; the shared stores are reset by the profile scope itself.
+  $effect(() => {
+    const revision = scopeRevision();
+    if (revision === seenRevision) {
+      return;
+    }
+    seenRevision = revision;
+    tab = "packs";
+    packFilters = {};
+    signalFilters = {};
+    signalValues = {};
+    strategyPackId = "";
+    selectedPackFile = null;
+    registerOpen = false;
+    pendingLifecycle = null;
+    downloading = null;
+    saved = null;
+    downloadError = null;
+    signalId = "";
+    rememberedSignals = {};
+    documentText = {};
+    documentInputs = {};
+    documentErrors = {};
+    documentError = null;
+    readingSignals = {};
+  });
+
   onMount(() => {
-    const id = recordId();
-    if (id !== null) void selectPack(id);
     void loadPacks();
     void loadSignals();
   });
@@ -524,7 +557,7 @@
       <div data-testid="packs-table" aria-busy={packView.loading}>
         <RecordTable
           view={VIEWS.PackSummary}
-          rows={packView.items}
+          rows={sortedPacks}
           labels={packLabels}
           formatters={packFormatters}
           rowKey={(row) => (row as PackSummary).pack_id}
@@ -534,7 +567,7 @@
             <button
               class="link"
               aria-label={`Open pack ${item.pack_id}`}
-              onclick={() => void selectPack(item.pack_id)}
+              onclick={() => routeState.visited(item.pack_id)}
             >
               Open
             </button>

@@ -1,6 +1,7 @@
 //! Candle anatomy and path readings.
 
 use super::{Candle, ExtendedConfig, Readings};
+use crate::kernel::sign;
 pub(super) struct AnatomyReadings {
     pub(super) body_ratio: Vec<Option<f64>>,
     pub(super) upper_wick_ratio: Vec<Option<f64>>,
@@ -135,7 +136,7 @@ pub(super) fn anatomy_series(
             for index in (start + 1)..=bar {
                 let delta = candles[index].close() - candles[index - 1].close();
                 path += delta.abs();
-                let sign = delta.signum() as i8;
+                let sign = sign(delta) as i8;
                 if previous_sign != 0 && sign != 0 && sign != previous_sign {
                     changes += 1;
                 }

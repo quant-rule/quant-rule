@@ -4,6 +4,7 @@ use super::{
     Candle, EventRecord, EventType, ExtendedEventConfig, ExtendedReadings, PROFILE_SOURCE_CODE,
     Readings, codes, push,
 };
+use crate::kernel::sign;
 pub(super) fn profile_events(
     candles: &[Candle],
     readings: &Readings,
@@ -75,7 +76,8 @@ pub(super) fn profile_events(
                 candles.get(bar - 1).map(Candle::close),
             )
         {
-            if close > vah && previous_close <= previous_vah {
+            let previous_inside = previous_close >= previous_val && previous_close <= previous_vah;
+            if close > vah && previous_inside {
                 push(
                     events,
                     codes::LEVEL_PROFILE_VA_BREAK,
@@ -88,7 +90,7 @@ pub(super) fn profile_events(
                     Some(close),
                     Some(vah),
                 );
-            } else if close < val && previous_close >= previous_val {
+            } else if close < val && previous_inside {
                 push(
                     events,
                     codes::LEVEL_PROFILE_VA_BREAK,
@@ -171,7 +173,7 @@ pub(super) fn profile_events(
         if let (Some(skew), Some(previous)) = (
             extended.profile_skew.get(bar),
             extended.profile_skew.get(bar - 1),
-        ) && skew.signum() != previous.signum()
+        ) && sign(skew) != sign(previous)
         {
             push(
                 events,

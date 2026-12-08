@@ -252,11 +252,29 @@ async fn remove_expiry(
     expiry: &StageExpiry,
 ) -> Result<usize, RetentionError> {
     let mut removed = 0;
+    let mut live = false;
     for stage in &expiry.stages {
+        // A re-created content-addressed stage has the same id and a fresh row.
+        // A cited stage also keeps its row. In either case the old deletion
+        // event must not remove the live row's manifest or blob.
+        if stages
+            .get_any(stage.stage_run_id.to_string())
+            .await
+            .map_err(store_error)?
+            .is_some()
+        {
+            live = true;
+            continue;
+        }
         for key in StageManifest::keys(&stage.stage_run_id, stage.lease_term) {
             objects.delete(&key).await.map_err(object_error)?;
         }
         removed += 1;
+    }
+    if live {
+        // A live stage can own any of the shared hashes in this batch; leave
+        // the blobs to the next pass, when no live row remains.
+        return Ok(removed);
     }
     for sha256 in &expiry.artifact_hashes {
         if !stages
@@ -343,5 +361,96 @@ mod tests {
     fn a_pre_epoch_clock_is_refused() {
         let before = UNIX_EPOCH - Duration::from_secs(1);
         assert!(matches!(cutoff(before, 1), Err(RetentionError::Clock(_))));
+    }
+
+    #[tokio::test]
+    async fn a_recreated_stage_keeps_its_manifest_after_an_old_deletion() {
+        use quantrule_api::{
+            ArtifactRef, Digest, ProfileId, StageArtifact, StageInput, StageKind, StageProvenance,
+        };
+        use quantrule_runtime::adapters::memory::MemoryObjects;
+        use quantrule_service_api::{NewStageRun, StageManifest};
+
+        use crate::stage::{MemoryStages, StageDeleteOutcome, StageStore};
+
+        let store = MemoryStages::default();
+        let objects = MemoryObjects::default();
+        let profile = ProfileId::parse("retention-recreate").expect("profile");
+        let provenance = StageProvenance {
+            data_version: Digest::sha256(b"data"),
+            config_hash: Digest::sha256(b"config"),
+            model_version: "M1.3".to_owned(),
+            image_digest: Digest::sha256(b"image"),
+        };
+        let run = NewStageRun::new(
+            StageKind::Model,
+            "cfg".to_owned(),
+            StageInput::DataVersion {
+                data_version: provenance.data_version.clone(),
+            },
+            provenance,
+            "owner".to_owned(),
+            "2026-01-01T00:00:00Z".to_owned(),
+        );
+        let created = store
+            .create(profile.clone(), run.clone())
+            .await
+            .expect("create");
+        let id = created.record().stage_run_id.clone();
+        let claimed = match store
+            .claim(id.to_string(), "worker".to_owned(), None)
+            .await
+            .expect("claim")
+        {
+            crate::stage::StageClaimOutcome::Claimed(record) => record,
+            other => panic!("unexpected claim: {other:?}"),
+        };
+        let hash = Digest::sha256(b"artifact");
+        let artifact = StageArtifact::from_files(vec![ArtifactRef {
+            name: "results.json".to_owned(),
+            bytes: 2,
+            sha256: hash.clone(),
+        }])
+        .expect("artifact");
+        store
+            .complete(id.to_string(), claimed.lease_term, artifact)
+            .await
+            .expect("complete");
+        let deletion = match store
+            .delete(profile.clone(), id.to_string())
+            .await
+            .expect("delete")
+        {
+            StageDeleteOutcome::Deleted(deletion) => deletion,
+            other => panic!("unexpected delete: {other:?}"),
+        };
+        objects
+            .store(
+                &StageManifest::term_key(&id, claimed.lease_term),
+                b"{}".to_vec(),
+            )
+            .await
+            .expect("manifest");
+        objects
+            .store(&StageManifest::blob_key(&hash), b"{}".to_vec())
+            .await
+            .expect("blob");
+        // The same content identity is submitted again before the old deletion
+        // sweep runs. The live row must keep the manifest and the blob.
+        store.create(profile, run).await.expect("re-create");
+        let removed = remove_deleted(&store, &objects, None, None, &deletion)
+            .await
+            .expect("remove_deleted");
+        assert_eq!(removed, 0, "a live stage's objects were removed");
+        assert!(
+            objects
+                .read(&StageManifest::term_key(&id, claimed.lease_term))
+                .is_some(),
+            "the new stage's manifest was removed"
+        );
+        assert!(
+            objects.read(&StageManifest::blob_key(&hash)).is_some(),
+            "the new stage's blob was removed"
+        );
     }
 }

@@ -97,7 +97,6 @@ async fn v5_fixture(register_strategy: bool) -> (Fixture, String) {
     let mut f: Fixture = fixture().await;
     let profile = ProfileId::parse("default").expect("profile");
     let config_id = "cfg_v5_e2e";
-    let config_hash = Digest::sha256(b"v5-e2e");
 
     let strategy = canonical_json(&strategy_pack()).into_bytes();
     let execution = canonical_json(&execution_pack()).into_bytes();
@@ -142,6 +141,8 @@ async fn v5_fixture(register_strategy: bool) -> (Fixture, String) {
             f.config.files.get("model.json").expect("model").clone(),
         ),
     ]);
+    let config_hash =
+        quantrule_app::config::fingerprint_bundle(&files, &references).expect("the v5 identity");
     let bundle = ConfigBundle {
         config_id: config_id.to_owned(),
         references: references.clone(),

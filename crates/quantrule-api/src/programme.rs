@@ -53,6 +53,11 @@ pub struct ProgrammeLinks {
     pub runs: Vec<ImprovementRunSummary>,
     /// Accepted baselines for the programme tier.
     pub baselines: Vec<BaselineRecord>,
+    /// Every improvement run for the programme tier, including those outside
+    /// the display window. A client uses this field for the budget count and
+    /// never infers the count from the capped `runs` list.
+    #[serde(default)]
+    pub iterations_used: u64,
 }
 
 /// The read-only programme record.

@@ -13,6 +13,7 @@
     retentionWindow,
   } from "./operations";
   import { load, operations, reset } from "./operations.svelte";
+  import { scopeRevision } from "./profileScope.svelte";
   import { profiles } from "./profiles.svelte";
   import { jsonValue } from "./recordView";
   import type { Formatters, Labels } from "./recordView";
@@ -31,6 +32,28 @@
   let verified = $state<RunDigest | null>(null);
   let against = $state<RunDigest | null>(null);
   let verifyError = $state<string | null>(null);
+  let seenRevision = $state(scopeRevision());
+  let seenActive = $state<string | null>(null);
+
+  $effect(() => {
+    const revision = scopeRevision();
+    const active = profile.active;
+    if (seenActive === null) {
+      seenActive = active;
+      return;
+    }
+    if (revision === seenRevision && active === seenActive) {
+      return;
+    }
+    seenRevision = revision;
+    seenActive = active;
+    runId = "";
+    compareId = "";
+    verifying = false;
+    verified = null;
+    against = null;
+    verifyError = null;
+  });
 
   const labels: Labels = {
     stage_retention_days: "Retention window",

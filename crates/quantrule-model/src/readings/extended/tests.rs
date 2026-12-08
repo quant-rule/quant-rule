@@ -357,6 +357,17 @@ fn obv_accumulates_signed_volume() {
     assert_eq!(extended.obv.get(0), Some(0.0));
     assert_eq!(extended.obv.get(1), Some(2.0));
     assert_eq!(extended.obv.get(2), Some(-1.0));
+
+    let equal = [
+        candle(0, 10.0, 10.0, 10.0, 10.0, 1.0),
+        candle(1, 10.0, 10.0, 10.0, 10.0, 2.0),
+    ];
+    let extended = ExtendedReadings::compute(&equal, &readings(&equal), &ExtendedConfig::DEFAULT);
+    assert_eq!(
+        extended.obv.get(1),
+        Some(0.0),
+        "an equal close must not change OBV"
+    );
 }
 
 #[test]
@@ -443,10 +454,34 @@ fn a_measured_zero_volume_against_a_positive_baseline_is_zero() {
     ];
     let config = ExtendedConfig {
         rvol_fast: 2,
+        rvol_slow: 2,
         ..ExtendedConfig::DEFAULT
     };
     let extended = ExtendedReadings::compute(&candles, &readings(&candles), &config);
     assert_eq!(extended.rvol_fast.get(2), Some(0.0));
+    assert_eq!(
+        extended.rvol_ratio.get(2),
+        None,
+        "a zero slow value must not publish NaN"
+    );
+}
+
+#[test]
+fn a_zero_range_bar_leaves_money_flow_unavailable() {
+    let candles = [
+        candle(0, 10.0, 10.0, 10.0, 10.0, 10.0),
+        candle(1, 10.0, 10.0, 10.0, 10.0, 10.0),
+        candle(2, 10.0, 11.0, 10.0, 11.0, 10.0),
+    ];
+    let config = ExtendedConfig {
+        flow_window: 2,
+        ..ExtendedConfig::DEFAULT
+    };
+    let extended = ExtendedReadings::compute(&candles, &readings(&candles), &config);
+    assert_eq!(extended.ad_line.get(0), None);
+    assert_eq!(extended.ad_line.get(1), None);
+    assert_eq!(extended.cmf.get(1), None);
+    assert_eq!(extended.ad_line.get(2), None);
 }
 
 #[test]
@@ -661,7 +696,7 @@ fn volume_oscillator_reads_the_fast_slow_gap() {
 #[test]
 fn ad_line_accumulates_money_flow() {
     let candles = [
-        candle(0, 1.0, 1.0, 1.0, 1.0, 10.0),
+        candle(0, 1.0, 1.5, 0.5, 1.0, 10.0),
         candle(1, 1.0, 2.0, 1.0, 2.0, 10.0),
         candle(2, 2.0, 3.0, 2.0, 3.0, 5.0),
     ];

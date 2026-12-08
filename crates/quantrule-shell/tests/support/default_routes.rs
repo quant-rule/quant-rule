@@ -222,6 +222,7 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                 "charter": "docs/governance/2026-11-04/v5-program-charter.md",
                 "adr": "docs/adr/2026-12-02/1415-programme-view.md",
                 "links": {
+                    "iterations_used": 1,
                     "runs": [
                         {
                             "improvement_id": "MODEL-2026-11-17-01",

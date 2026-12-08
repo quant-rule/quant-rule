@@ -24,6 +24,16 @@ const SKIP: [&str; 9] = [
     "pki",
 ];
 
+/// Documentation files that may quote a PEM header as an example.
+///
+/// The raw-text header scan cannot tell a key from a sentence. These reviewed
+/// paths keep the prohibition documentable; the extension check still applies
+/// to every file, and any other file that quotes a header remains a finding.
+const DOCUMENTATION_ALLOWLIST: [&str; 2] = [
+    "docs/architecture/security.md",
+    "docs/audits/2026-12-07/full-project-audit.md",
+];
+
 /// Scan the repository for private-key file types and PEM blocks.
 #[must_use]
 pub fn check(root: &Path) -> Vec<Diagnostic> {
@@ -37,7 +47,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             .and_then(|name| name.to_str())
             .unwrap_or_default()
             .to_ascii_lowercase();
-        if [".key", ".p12", ".pfx", ".jks"]
+        if [".key", ".p12", ".pfx", ".jks", ".ppk", ".p8"]
             .iter()
             .any(|extension| name.ends_with(extension))
         {
@@ -61,10 +71,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         let Ok(text) = String::from_utf8(bytes) else {
             continue;
         };
-        if ["", "RSA ", "EC "]
-            .iter()
-            .any(|kind| text.contains(&format!("BEGIN {kind}PRIVATE KEY")))
-        {
+        if has_private_key_block(&text) && !is_documentation_example(root, &path) {
             diagnostics.push(Diagnostic::path(
                 "private-keys",
                 &path,
@@ -74,6 +81,26 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         }
     }
     diagnostics
+}
+
+/// Whether one line starts a PEM private-key block.
+///
+/// The header is `BEGIN <format> PRIVATE KEY`; matching the shape rather than
+/// three literals also catches OpenSSH, encrypted PKCS#8, and SSH2 blocks.
+fn has_private_key_block(text: &str) -> bool {
+    text.lines().any(|line| {
+        let line = line.trim();
+        line.starts_with("-----BEGIN ") && line.ends_with(" PRIVATE KEY-----")
+    })
+}
+
+fn is_documentation_example(root: &Path, path: &Path) -> bool {
+    let relative = path
+        .strip_prefix(root)
+        .unwrap_or(path)
+        .to_string_lossy()
+        .replace('\\', "/");
+    DOCUMENTATION_ALLOWLIST.contains(&relative.as_str())
 }
 
 fn collect(directory: &Path, found: &mut Vec<PathBuf>) {
@@ -130,6 +157,78 @@ mod tests {
             diagnostics
                 .iter()
                 .any(|diagnostic| diagnostic.message.contains("PEM")),
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn an_open_ssh_or_encrypted_key_is_reported() {
+        let root =
+            std::env::temp_dir().join(format!("qr-private-keys-open-ssh-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("keys")).expect("keys");
+        for (name, kind) in [("id_ed25519", "OPENSSH "), ("id_encrypted", "ENCRYPTED ")] {
+            fs::write(
+                root.join("keys").join(name),
+                format!("-----BEGIN {}PRIVATE KEY-----\nAAAA\n", kind),
+            )
+            .expect("key");
+        }
+        let diagnostics = check(&root);
+        assert_eq!(
+            diagnostics
+                .iter()
+                .filter(|diagnostic| diagnostic.message.contains("PEM"))
+                .count(),
+            2,
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_pkcs12_and_putty_key_file_is_reported() {
+        let root =
+            std::env::temp_dir().join(format!("qr-private-keys-extension-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("keys")).expect("keys");
+        for name in ["server.p12", "session.ppk", "apple.p8"] {
+            fs::write(root.join("keys").join(name), "not a real key").expect("key");
+        }
+        let diagnostics = check(&root);
+        assert_eq!(
+            diagnostics
+                .iter()
+                .filter(|diagnostic| diagnostic.message.contains("committed"))
+                .count(),
+            3,
+            "{diagnostics:?}"
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_documentation_example_is_allowed_only_on_the_reviewed_path() {
+        let root =
+            std::env::temp_dir().join(format!("qr-private-keys-docs-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/architecture")).expect("architecture");
+        fs::create_dir_all(root.join("docs/notes")).expect("notes");
+        let marker = format!("-----BEGIN {}PRIVATE KEY-----\nfixture\n", "RSA ");
+        fs::write(root.join("docs/architecture/security.md"), &marker).expect("allowed");
+        fs::write(root.join("docs/notes/example.md"), &marker).expect("unlisted");
+        let diagnostics = check(&root);
+        assert!(
+            !diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.path == "docs/architecture/security.md"),
+            "{diagnostics:?}"
+        );
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.path == "docs/notes/example.md"),
             "{diagnostics:?}"
         );
         fs::remove_dir_all(&root).expect("cleanup");

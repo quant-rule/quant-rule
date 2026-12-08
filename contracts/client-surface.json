@@ -48,7 +48,7 @@
       "name": "programme",
       "usage": "programme",
       "summary": "Read the current research programme and charter context.",
-      "output": "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, and profile-scoped links",
+      "output": "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, iterations_used, and profile-scoped links",
       "notes": [
         "The read model is read-only; it never changes a model or strategy value.",
         "The programme record is embedded from `contracts/programme.json`; links are composed from the research ledger.",
@@ -5711,9 +5711,9 @@
       "name": "version",
       "usage": "version",
       "summary": "Read what the gateway is and which contracts it speaks.",
-      "output": "product, api, image_digest, and one line per contract",
+      "output": "product, api, image_digest, client_contract, and one line per contract",
       "notes": [
-        "The gateway reports the product, API, image, and every contract version."
+        "The gateway reports the product, API, image, client contract, and every contract version."
       ],
       "family": "Gateway",
       "options": [],
@@ -13739,6 +13739,16 @@
           "format": null,
           "direction": null,
           "item_view": "BaselineRecord",
+          "view": null
+        },
+        {
+          "name": "iterations_used",
+          "type": "integer",
+          "nullable": false,
+          "values": [],
+          "format": null,
+          "direction": null,
+          "item_view": null,
           "view": null
         }
       ]

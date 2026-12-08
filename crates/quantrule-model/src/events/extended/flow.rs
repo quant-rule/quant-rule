@@ -6,6 +6,7 @@ use super::{
     ExtendedReadings, MFI_SOURCE_CODE, OBV_SOURCE_CODE, PivotKind, PivotScale, Readings, codes,
     cross_down_value, cross_up_value, push,
 };
+use crate::kernel::sign;
 
 pub(super) fn flow_events(
     candles: &[Candle],
@@ -16,7 +17,7 @@ pub(super) fn flow_events(
 ) {
     let timeframe = config.timeframe_secs();
     let close = candles[bar].close();
-    let direction = (close - candles[bar].open()).signum() as i8;
+    let direction = sign(close - candles[bar].open()) as i8;
     if cross_up_series(&extended.obv, &extended.obv_ma, bar) {
         push(
             events,
@@ -47,7 +48,7 @@ pub(super) fn flow_events(
     if bar > 0
         && let (Some(slope), Some(previous)) =
             (extended.obv_slope.get(bar), extended.obv_slope.get(bar - 1))
-        && slope.signum() != previous.signum()
+        && sign(slope) != sign(previous)
     {
         push(
             events,

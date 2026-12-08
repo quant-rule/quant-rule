@@ -71,3 +71,30 @@ fn an_unconfigured_timeframe_uses_the_default_readings() {
     assert_eq!(readings, ReadingsConfig::default());
     assert!(!config.is_overridden(Timeframe::H4));
 }
+
+#[test]
+fn the_default_config_publishes_macd() {
+    let candles = candles();
+    let input = TimeframeInput {
+        timeframe_secs: u64::from(Timeframe::M5.seconds()),
+        candles: &candles,
+    };
+    let model = TimeframeModel::compute(&input, &MarketStateConfig::default()).expect("M5");
+    assert!(
+        model.macd().line.get(29).is_some(),
+        "the default config disabled MACD"
+    );
+}
+
+#[test]
+fn a_reading_override_rebuilds_the_ema_pairs() {
+    let mut config = MarketStateConfig::default();
+    config.set_readings(Timeframe::M5, ReadingsConfig::new(3, 5, 8, 2, 3, 4));
+    assert_eq!(
+        config
+            .events_for(u64::from(Timeframe::M5.seconds()))
+            .signal
+            .ema_pairs,
+        [(3, 5), (5, 8), (3, 8)]
+    );
+}

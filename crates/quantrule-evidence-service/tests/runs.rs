@@ -5,7 +5,7 @@ mod common;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use common::body_bytes;
-use quantrule_api::{Digest, PROFILE_HEADER, RunDetail, RunState, SubmitRunResponse};
+use quantrule_api::{Digest, PROFILE_HEADER, RunDetail, RunDigest, RunState, SubmitRunResponse};
 use quantrule_evidence_service::router;
 use quantrule_evidence_service::runs::{MemoryRuns, RunStore};
 use std::sync::Arc;
@@ -564,6 +564,11 @@ async fn the_internal_lifecycle_serves_claim_read_computed_and_failed() {
     assert_eq!(response.status(), StatusCode::CONFLICT);
 
     let digest = Digest::sha256(b"canonical");
+    let artifact = quantrule_api::ArtifactRef {
+        name: "results.json".to_owned(),
+        bytes: 2,
+        sha256: Digest::sha256(b"{}"),
+    };
     let response = router(Arc::clone(&state))
         .oneshot(
             Request::post(format!("/internal/v1/runs/{id}/computed"))
@@ -573,7 +578,7 @@ async fn the_internal_lifecycle_serves_claim_read_computed_and_failed() {
                         "run_id": id,
                         "term": term,
                         "digest": digest,
-                        "artifacts": [],
+                        "artifacts": [artifact],
                         "stages": computed_stages(),
                     })
                     .to_string(),
@@ -587,7 +592,7 @@ async fn the_internal_lifecycle_serves_claim_read_computed_and_failed() {
         serde_json::from_slice(&body_bytes(response).await).expect("computed");
     assert_eq!(record.digest, Some(digest.clone()));
 
-    let response = router(state)
+    let response = router(Arc::clone(&state))
         .oneshot(
             Request::post(format!("/internal/v1/runs/{id}/failed"))
                 .header("content-type", "application/json")
@@ -608,8 +613,33 @@ async fn the_internal_lifecycle_serves_claim_read_computed_and_failed() {
     let record: quantrule_service_api::RunRecord =
         serde_json::from_slice(&body_bytes(response).await).expect("failed");
     assert_eq!(record.status, RunState::Failed);
-    assert_eq!(record.digest, Some(digest));
+    assert_eq!(record.digest, None);
+    assert_eq!(record.detail().artifacts.len(), 1);
     assert_eq!(record.error.as_deref(), Some("late failure"));
+
+    let response = router(Arc::clone(&state))
+        .oneshot(
+            Request::get(format!("/runs/{id}/digest"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let digest: RunDigest = serde_json::from_slice(&body_bytes(response).await).expect("digest");
+    assert_eq!(digest.digest, None);
+
+    let response = router(state)
+        .oneshot(
+            Request::get(format!("/runs/{id}/artifacts/results.json"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
 }
 
 #[tokio::test]
