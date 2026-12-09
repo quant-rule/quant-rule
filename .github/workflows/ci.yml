@@ -62,7 +62,16 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             base="origin/${{ github.base_ref }}"
-            mode="$(cargo run --quiet -p quantrule-governance -- gate plan --changed "$base...HEAD" --field mode)" || mode=full
+            # The classifier and its inputs are part of the change under test.
+            # Force the full gate when they change, or when the diff cannot be
+            # read, so a pull request cannot classify itself out of the Rust jobs.
+            if ! changed="$(git diff --name-only --no-renames "$base...HEAD")"; then
+              mode=full
+            elif printf '%s\n' "$changed" | grep -Eq '^(crates/quantrule-governance/src/gate\.rs|crates/quantrule-governance/src/checks/.*|\.github/workflows/ci\.yml|tools/gate\.sh)$'; then
+              mode=full
+            else
+              mode="$(cargo run --quiet -p quantrule-governance -- gate plan --changed "$base...HEAD" --field mode)" || mode=full
+            fi
           else
             mode=full
           fi

@@ -136,7 +136,7 @@ of the release under test.
 
 | Evidence | Expected |
 |---|---|
-| Product | The release under test; `1.9.6` for the 2026-12-09 run |
+| Product | The release under test (the annotated tag and workspace version) |
 | Image digest | The published digest for that annotated tag; a local fallback records the published digest `UNVERIFIED` and its own local image id separately |
 | v4 canonical digest | `sha256:7b52e4c9…`, unchanged when the release changes only tooling or docs |
 | v5 canonical digest | `sha256:f018e7df…`, under the same condition |

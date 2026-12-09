@@ -20,7 +20,9 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The current-release checker now covers `AGENTS.md`, nested config contracts, tutorials, and workflows; the release-table check is live again; and CI forces the full gate when the classifier, a checker source, the CI workflow, or the gate script changes.
 - The model stage now owns its private staging directory with a guard, so an executor failure, a cancellation, or a lost lease removes the multi-gigabyte bundle instead of leaving it in the temp directory; the model and backtest services also sweep stale staging directories at startup.
+- The v1.9.7 release note has a dated evidence addendum that distinguishes the v1.9.6 rerun from the v1.9.7 full-run report.
 
 ## [1.9.7] - 2026-12-09
 

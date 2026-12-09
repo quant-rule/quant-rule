@@ -153,49 +153,62 @@ pub(super) fn current_tags(
         }
         tags.insert(key.clone(), relative.to_owned());
     }
-    let table_start = text.find("### Renumbering (2026-11-15)");
-    let table_end = table_start.and_then(|start| {
-        text[start..]
-            .find("## 4. Historical tags")
-            .map(|offset| start + offset)
-    });
-    if let (Some(table_start), Some(table_end)) = (table_start, table_end) {
-        let table: BTreeSet<String> = text[table_start..table_end]
-            .lines()
-            .filter_map(|line| {
-                let rest = line.strip_prefix("| `")?;
-                let tag = rest.split('`').next()?;
-                is_tag(tag).then(|| tag.to_owned())
-            })
-            .collect();
-        let missing: Vec<_> = table
-            .difference(&tags.keys().cloned().collect())
-            .cloned()
-            .collect();
-        let extra: Vec<_> = tags
-            .keys()
-            .filter(|key| !table.contains(*key))
-            .cloned()
-            .collect();
-        if !missing.is_empty() {
-            diagnostics.push(Diagnostic::path(
-                "releases",
-                &path,
-                root,
-                format!("current-tag map is missing {}", missing.join(", ")),
-            ));
-        }
-        if !extra.is_empty() {
-            diagnostics.push(Diagnostic::path(
-                "releases",
-                &path,
-                root,
-                format!(
-                    "current-tag map names {}, which the renumbering table does not",
-                    extra.join(", ")
-                ),
-            ));
-        }
+    let Some(table_start) = text.find("### Renumbering (") else {
+        diagnostics.push(Diagnostic::path(
+            "releases",
+            &path,
+            root,
+            "the renumbering table is missing",
+        ));
+        return tags;
+    };
+    let Some(table_end) = text[table_start..]
+        .find("## 4. Historical tags")
+        .map(|offset| table_start + offset)
+    else {
+        diagnostics.push(Diagnostic::path(
+            "releases",
+            &path,
+            root,
+            "the renumbering table has no historical-tags terminator",
+        ));
+        return tags;
+    };
+    let table: BTreeSet<String> = text[table_start..table_end]
+        .lines()
+        .filter_map(|line| {
+            let rest = line.strip_prefix("| `")?;
+            let tag = rest.split('`').next()?;
+            is_tag(tag).then(|| tag.to_owned())
+        })
+        .collect();
+    let missing: Vec<_> = table
+        .difference(&tags.keys().cloned().collect())
+        .cloned()
+        .collect();
+    let extra: Vec<_> = tags
+        .keys()
+        .filter(|key| !table.contains(*key))
+        .cloned()
+        .collect();
+    if !missing.is_empty() {
+        diagnostics.push(Diagnostic::path(
+            "releases",
+            &path,
+            root,
+            format!("current-tag map is missing {}", missing.join(", ")),
+        ));
+    }
+    if !extra.is_empty() {
+        diagnostics.push(Diagnostic::path(
+            "releases",
+            &path,
+            root,
+            format!(
+                "current-tag map names {}, which the renumbering table does not",
+                extra.join(", ")
+            ),
+        ));
     }
     tags
 }

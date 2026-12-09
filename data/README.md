@@ -82,8 +82,9 @@ the full payload. The cleanup record is
 2. A source is `<SYMBOL>_<TF>_<start>_<end>.csv`.
 3. A source candle file is immutable. Everything regenerable is disposable;
    `scratch/` may be emptied at any time.
-4. `fetch` writes to `sources/`. `qr-governance improvement run-current` writes
-   to `data/improvement/<date>/<run-id>/`.
+4. `dataset upload` writes the source through the data service. The v3
+   `research` commands own the current research records; `data/improvement/`
+   is historical.
 5. Keep a run only while it is cited or still reproducible. Delete it otherwise.
 6. A run may cite only a partition and instrument declared in `partitions.json`.
 7. A data defect is fixed through the Audit Workflow and gets a new data version;

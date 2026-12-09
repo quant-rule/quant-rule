@@ -41,7 +41,7 @@ fn readme(mapping: &str, table: &[&str]) -> String {
         .collect::<Vec<_>>()
         .join("\n");
     format!(
-        "# Releases and Tags\n\n### Renumbering (2026-11-15)\n\n| Current tag | Commit | Was |\n|---|---|---|\n{rows}\n\n<!-- current-tags:start -->\n```json\n{mapping}\n```\n<!-- current-tags:end -->\n\n## 4. Historical tags\n"
+        "# Releases and Tags\n\n### Renumbering (2026-11-15 and 2026-11-16)\n\n| Current tag | Commit | Was |\n|---|---|---|\n{rows}\n\n<!-- current-tags:start -->\n```json\n{mapping}\n```\n<!-- current-tags:end -->\n\n## 4. Historical tags\n"
     )
 }
 #[test]
@@ -306,5 +306,28 @@ fn a_historical_note_without_supply_chain_fields_passes() {
         &supply_changelog("v1.5.2", "2026-11-21"),
     );
     assert!(check(&root).is_empty(), "{:?}", check(&root));
+    fs::remove_dir_all(&root).expect("cleanup");
+}
+
+#[test]
+fn a_missing_renumbering_table_is_reported() {
+    let root = fixture("renumbering");
+    note(
+        &root.join("docs/releases/2026-11-07/v0.6.0.md"),
+        "v0.6.0",
+        "2026-11-07",
+    );
+    write(
+        &root.join("CHANGELOG.md"),
+        &changelog("## [0.6.0] - 2026-11-07\n\n### Added\n\n- Release.\n"),
+    );
+    let text = readme(r#"{"v0.6.0":"2026-11-07/v0.6.0.md"}"#, &[])
+        .replace("### Renumbering (2026-11-15 and 2026-11-16)", "");
+    write(&root.join("docs/releases/README.md"), &text);
+    assert!(
+        check(&root)
+            .iter()
+            .any(|d| d.message.contains("renumbering table is missing"))
+    );
     fs::remove_dir_all(&root).expect("cleanup");
 }
