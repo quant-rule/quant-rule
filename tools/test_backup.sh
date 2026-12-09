@@ -8,12 +8,9 @@
 # project's volumes; restores; and compares every application row, every object,
 # and every run artifact byte-for-byte.
 #
-# The run row is seeded directly because the current gateway cannot submit or
-# read a run: the Postgres dataset row decodes `quality` and `created_at` in the
-# wrong order, and migration 0013 is not in the compiled migration list. Both
-# are pre-existing defects outside #671. The bytes and rows seeded here are the
-# same rows and objects the worker would publish; this test exercises the
-# backup and restore path, not the run path.
+# The run row is seeded directly to isolate the backup/restore path from run
+# submission. The bytes and rows seeded here are the same rows and objects the
+# worker would publish; normal run creation is covered by the gateway tests.
 #
 # Usage: tools/test_backup.sh [--keep] [--preview]
 #   --keep   leave the test stack and its work directory for inspection

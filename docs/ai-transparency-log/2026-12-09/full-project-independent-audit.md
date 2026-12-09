@@ -1,0 +1,131 @@
+# AI Transparency Log — Full Project Independent Audit
+
+- Date: 2026-12-09 (UTC)
+- Tool: OpenCode, DeepSeek V4.1 Flash 1017
+- Work item: full project independent audit
+- Record: [`docs/audits/2026-12-09/full-project-independent-audit.md`](../../audits/2026-12-09/full-project-independent-audit.md)
+- Branch: `main` (audit record only; no source change)
+- Claim type: audit; no model, strategy, or edge claim
+
+## Intent and boundary
+
+The human asked for a full project audit and explicitly asked not to use the old
+audits. The AI read the current tree, the living contracts, the release notes and
+reports, and the source under audit, but did not read any document under
+`docs/audits/` or `docs/refactors/`. The audit was read-only: no source, test,
+configuration, issue, branch, commit, or pull request was changed.
+
+The audit started from `eebfdece485d324899bc12b8a50f3e8556467c6b` on `main` with a
+clean working tree. Four AI reviewer passes ran in parallel over core engines,
+services and security, both clients, and documentation/deployment/governance.
+The orchestrator re-read the cited code and ran the checks below before recording
+a finding. These were AI passes, not independent human reviewers, and the
+findings are proposed evidence rather than accepted remediation.
+
+## Verification and evidence
+
+| Check | Result |
+|---|---|
+| Full workspace gate | `tools/gate.sh` exited 0 with `gate passed: full` |
+| Rust tests | 4,016 passed, 0 failed, 53 ignored by explicit external/manual annotations |
+| Formatting, clippy, rustdoc | Passed inside the full gate |
+| Governance checker set | `qr-governance check --all` printed `governance check ok` |
+| Release-marker checker | `qr-governance check --checker current-release` exited 0 while the stale markers were present |
+| Release-table checker | `qr-governance check --checker releases` exited 0 while the map/table drifted |
+| Browser type check | `bun run check` reported 0 errors and 0 warnings |
+| Browser unit tests | `bun test` reported 301 passed, 0 failed |
+| Browser build | `bun run build` succeeded; one 869.32 kB chunk warning |
+| Browser end-to-end | `bun run e2e` reported 167 passed, 1 skipped |
+| Command surface | Contract and generated table both count 98 commands |
+| Registry | 49 indicators, 150 active events, 199 validation claims |
+| Retired commands | `quantrule report model --help` and `quantrule fetch --help` both returned `unknown command` |
+| Audit boundary | No earlier audit/refactor document was read; no source or test file was edited |
+
+The audit did not start the Compose stack and did not execute the composed,
+multi-host, HA, backup/restore, published-image pull, or live RabbitMQ TLS
+checks. The 53 ignored tests are not counted as passes. The browser suite was
+run locally after `bun install --frozen-lockfile`.
+
+## Learning
+
+- A green full gate is not evidence of living-document consistency: the
+  `current-release` checker's scope omits `AGENTS.md`, the dated config contracts,
+  the tutorials, and the workflows, and the release-table checker is disabled by
+  a stale heading.
+- The v1.9.7 release note was prepared from the v1.9.6 rerun; the later v1.9.7
+  full-run report exists but is not linked from the release note.
+- The model service and stage verifier already stream large artifacts, but the
+  evidence run verifier, run/stage download endpoints, and strategy/portfolio
+  stage executors still materialise whole files. The streaming patch was not
+  applied to every large-artifact path.
+- The generated strategy registry reads the singular `source` field and drops
+  the registry's `sources` aliases; the strategy `Condition::Event` also omits
+  the unique event code, while several active events share a type/subtype/source
+  triple.
+- The browser download helper strips directories, so a bundle can save one
+  `provenance.json` where the manifest lists both `execution/` and `portfolio/`
+  entries. The printable report reads live gateway health rather than the run's
+  recorded image digest.
+- The RabbitMQ adapter passes the private CA as `cert_chain`, which the resolved
+  `tcp-stream`/`rustls-connector` chain treats as an additional root set, not a
+  replacement. No live broker handshake was performed.
+
+## Planner pass
+
+After the human approved proceeding, the Planner re-checked the cited code and
+published the audit: the document is `Status: Published`, all findings are
+`Triaged`, and the remediation plan is
+[`docs/execution-plans/2026-12-09/full-project-independent-audit-remediation.md`](../../execution-plans/2026-12-09/full-project-independent-audit-remediation.md).
+No finding was found stale or duplicate in this pass. The plan is `Proposed`;
+the human has not yet approved it, and no source, test, issue, branch, commit,
+or pull request was created.
+
+The plan lists the decisions that remain human-owned: the v1.9.7 evidence
+addendum versus a new full run, retirement versus rewriting of
+`improvement run-current`, the strategy event-code schema change, the RabbitMQ
+trust-store fix, the target pin, temp-file hardening, browser download naming,
+and the CI classifier fix. The strategy event-identity work is explicitly a
+Quant change, not a refactor, and requires the Quant Validator.
+
+## Phase 1 implementation
+
+The human approved proceeding with the remediation plan. Phase 1 is implemented
+in the dedicated worktree `quant-rule--audit-2026-12-09-release-gate` on branch
+`fix/audit-2026-12-09-release-gate`. No commit, push, or PR has been created.
+
+Changes made:
+
+- `current_release` now scans `AGENTS.md`, nested `docs/config` contracts,
+  tutorials, and workflows; it recognizes `Current in v...` and
+  `current release is v...`; the stale-marker tests cover AGENTS and a nested
+  config contract.
+- The release renumbering check no longer dies on a stale heading; it fails when
+  the table is absent, and the release table now includes `v1.9.0`–`v1.9.7`.
+- Living release markers were corrected across AGENTS, config contracts,
+  tutorials, the full-run workflow, port-parity, data, tools, the operations
+  manual, and the backup-test comment.
+- The v1.9.7 release note has a dated evidence addendum that distinguishes the
+  v1.9.6 rerun from the v1.9.7 full-run report and names its five `UNVERIFIED`
+  rows.
+- CI forces `full` when the classifier, a checker source, the CI workflow, or
+  `tools/gate.sh` changes, and when the changed-file diff cannot be read.
+- The `CHANGELOG.md` `[Unreleased]` section records the checker, CI, and release
+  evidence corrections.
+
+Verification so far:
+
+| Check | Result |
+|---|---|
+| `cargo test -p quantrule-governance` | 213 passed, 0 failed |
+| `cargo clippy -p quantrule-governance --all-targets -- -D warnings` | pass |
+| `cargo fmt --all -- --check` | pass |
+| `qr-governance check --checker current-release` | pass |
+| `qr-governance check --checker releases` | pass |
+| `qr-governance check --checker links` | pass |
+| Protected-path shell simulation | a checker path forces `full`; a docs path is classified |
+| Full workspace gate | `gate passed: full`; 4,019 passed, 0 failed, 53 ignored |
+
+The key learning is that the old current-release checker missed both the
+capitalized `Current in v...` form and nested config files; the new tests close
+both gaps. The audit still has an unverified CI run for the protected-path
+branch, and the worktree is intentionally uncommitted.

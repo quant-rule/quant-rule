@@ -71,7 +71,7 @@ The Rust workspace holds one crate per pipeline stage, a shared application serv
 
 The analytics research engine was retired in P3. Historical research output contracts remain under `docs/analytics/` as history; `quantrule-research` is the current research-domain crate, not the retired analytics engine.
 
-The distributed platform was first released as v0.9.0 (prepared as v1.0.0) under `DIST-000`; the current release is v1.9.3. The current tree implements the 98-command gateway surface in `docs/architecture/command-surface.md` section 3, which the shell `help` renders from the same registry. `run submit` also accepts the optional `--model-artifact <id>` flag for a promoted run. The stage contract and the discovery gate are in the same document.
+The distributed platform was first released as v0.9.0 (prepared as v1.0.0) under `DIST-000`; the current release is v1.9.7. The current tree implements the 98-command gateway surface in `docs/architecture/command-surface.md` section 3, which the shell `help` renders from the same registry. `run submit` also accepts the optional `--model-artifact <id>` flag for a promoted run. The stage contract and the discovery gate are in the same document.
 
 The research artifact surface is implemented: `pack create`, `pack list`, `pack show`, `pack validate`, `pack freeze`, `pack retire`, `pack fetch`, `signal create`, `signal list`, `signal show`, `signal fetch`, and `run lineage`. Packs are definitions, signals are computed alpha, and neither is evidence. A deployment without the strategy service answers signal create with `503 service.unavailable`; pack and signal reads still work.
 

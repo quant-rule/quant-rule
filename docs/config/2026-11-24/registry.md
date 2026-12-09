@@ -1,7 +1,7 @@
 # Image Registry, SBOM, and CVE Contract
 
 - Date: 2026-11-24 (UTC)
-- Status: Current for v1.9.3; the image is unsigned by design under
+- Status: Current for v1.9.7; the image is unsigned by design under
   [ADR-PC-001](../../adr/2026-11-29/1230-programme-boundary.md)
 - Issue: [#1120](https://github.com/quant-rule/quant-rule/issues/1120), [#1121](https://github.com/quant-rule/quant-rule/issues/1121)
 - Claim type: Behaviour Claim

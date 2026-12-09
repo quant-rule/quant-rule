@@ -27,7 +27,9 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         };
         for (marker, suffix) in [
             ("current in v", ""),
+            ("Current in v", ""),
             ("Current for v", ""),
+            ("current release is v", ""),
             ("product ", ","),
             ("current tag `v", "`"),
             ("current release tag is **v", "**"),
@@ -51,19 +53,41 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
 }
 
 fn living_documents(root: &Path) -> Vec<PathBuf> {
-    let mut paths = vec![root.join("README.md"), root.join("docs/config/README.md")];
-    for directory in [root.join("docs/architecture"), root.join("docs/manual")] {
-        let Ok(entries) = fs::read_dir(directory) else {
-            continue;
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if path.extension().is_some_and(|extension| extension == "md") {
-                paths.push(path);
-            }
+    const LIVING: [&str; 7] = [
+        "AGENTS.md",
+        "README.md",
+        "docs/config",
+        "docs/architecture",
+        "docs/manual",
+        "docs/tutorials",
+        "docs/workflows",
+    ];
+    let mut paths = Vec::new();
+    for entry in LIVING {
+        let path = root.join(entry);
+        if path.is_file() {
+            paths.push(path);
+        } else if path.is_dir() {
+            collect_markdown(&path, &mut paths);
         }
     }
+    paths.sort();
+    paths.dedup();
     paths
+}
+
+fn collect_markdown(directory: &Path, found: &mut Vec<PathBuf>) {
+    let Ok(entries) = fs::read_dir(directory) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            collect_markdown(&path, found);
+        } else if path.extension().is_some_and(|extension| extension == "md") {
+            found.push(path);
+        }
+    }
 }
 
 fn cargo_version(root: &Path) -> Option<String> {
@@ -125,12 +149,15 @@ mod tests {
         fs::create_dir_all(root.join("docs/architecture")).expect("tree");
         fs::create_dir_all(root.join("docs/manual")).expect("tree");
         fs::create_dir_all(root.join("docs/config")).expect("tree");
+        fs::create_dir_all(root.join("docs/tutorials")).expect("tree");
+        fs::create_dir_all(root.join("docs/workflows")).expect("tree");
         fs::write(
             root.join("Cargo.toml"),
             "[workspace.package]\nversion = \"1.8.0\"\n",
         )
         .expect("cargo");
         fs::write(root.join("README.md"), text).expect("readme");
+        fs::write(root.join("AGENTS.md"), "").expect("agents");
         fs::write(root.join("docs/config/README.md"), "").expect("config");
     }
 
@@ -153,5 +180,36 @@ mod tests {
             std::env::temp_dir().join(format!("qr-current-release-{}-current", std::process::id()));
         write(&root, "The current release tag is **v1.8.0**.\n");
         assert!(check(&root).is_empty());
+    }
+
+    #[test]
+    fn a_stale_agents_marker_is_reported() {
+        let root =
+            std::env::temp_dir().join(format!("qr-current-release-{}-agents", std::process::id()));
+        write(&root, "");
+        fs::write(root.join("AGENTS.md"), "The current release is v1.7.0.\n").expect("agents");
+        assert!(
+            check(&root)
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("1.8.0"))
+        );
+    }
+
+    #[test]
+    fn a_stale_nested_config_marker_is_reported() {
+        let root =
+            std::env::temp_dir().join(format!("qr-current-release-{}-nested", std::process::id()));
+        write(&root, "");
+        fs::create_dir_all(root.join("docs/config/2026-01-01")).expect("tree");
+        fs::write(
+            root.join("docs/config/2026-01-01/accounts.md"),
+            "- Status: Current in v1.7.0\n",
+        )
+        .expect("config");
+        assert!(
+            check(&root)
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("1.8.0"))
+        );
     }
 }

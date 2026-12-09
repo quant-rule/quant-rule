@@ -120,7 +120,7 @@ public deployment are not supported. In token mode the shell uses the same
 token when the gateway enforces one:
 
 ```bash
-export QUANTRULE_TOKEN='<token printed by make up>'
+export QUANTRULE_TOKEN='<token printed by make remote or tools/token.sh>'
 quantrule health
 ```
 

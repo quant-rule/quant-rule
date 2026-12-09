@@ -6,7 +6,6 @@
 - Contract: [`docs/workflows/release-operations.md`](../workflows/release-operations.md)
 - Changelog: [`CHANGELOG.md`](../../CHANGELOG.md)
 - Claim type: release and tag process; no model, strategy, or edge claim.
-
 ## 1. Purpose
 A release has three linked records:
 
@@ -89,7 +88,14 @@ historical heading and records the prepared version in a tag note.
 | `v1.6.3` | release merge | new 2026-11-29 (programme closure) |
 | `v1.7.0` | release merge | new 2026-12-01 (strict client parity) |
 | `v1.8.0` | `780cfe07` | new 2026-12-02 (full audit closure) |
-
+| `v1.9.0` | `4d29ddd0` | new 2026-12-04 (accounts release) |
+| `v1.9.1` | `9fea48fc` | new 2026-12-05 (superseded; no image or GitHub release) |
+| `v1.9.2` | `b74c1ab2` | new 2026-12-05 (accounts release) |
+| `v1.9.3` | `2185dfd4` | new 2026-12-05 (accounts records) |
+| `v1.9.4` | `346de4f9` | new 2026-12-08 (repository and development stack) |
+| `v1.9.5` | `c5d01a63` | new 2026-12-08 (libc allowlist and GHCR recovery) |
+| `v1.9.6` | `637f3e01` | new 2026-12-09 (preview terminology and full-run workflow) |
+| `v1.9.7` | `a3b1465c` | new 2026-12-09 (streaming model materialisation) |
 The GitHub release pages follow the current tag names; published asset and image
 names keep their original build versions. The `v1.0.0` desktop release was built
 as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was

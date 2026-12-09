@@ -27,7 +27,7 @@ gate and in CI.
 | Queue rebuild | Imports stored topology into an empty broker, recreates the app user/vhost, restarts evidence so the run and stage outboxes re-arm, and prints counts and the DLQ path; never purges, deletes, or publishes work. `--preview` is Docker/SSH/jq/secret-free and `--confirm` is required live. | `tools/queue-rebuild.sh` |
 | Object archive | Copies new/changed keys one way with `mc mirror --overwrite --summary` from the read-only `qr_archive_reader` source to the operator target, writes a per-key SHA-256 manifest and value-free evidence with a redacted target, and never deletes the source, watches it, or claims replication/version history. `--preview` is Docker/jq/mc/secret-free; `--restore` mirrors into a fresh scratch bucket. | `tools/object-archive.sh` |
 | Backup/DR drill | Restores a fresh scratch PGDATA and bucket, or the disposable lab in place with `--confirm` and a pre-restore backup, rebuilds the queue, reruns the same run/config, compares the canonical digest, and writes `quantrule.dr/v1` RPO/RTO evidence; `--preview` is Docker/SSH/jq/secret-free and every skip leaves its row `Unverified`. | `deploy/v3/dr.sh` |
-| Release evidence | Prints the offline release preview; generates the SPDX SBOM from an exact digest; gates Grype plus `cargo audit` with an expiring allowlist; signs a digest into a Sigstore bundle plus `cosign save` signed image and verifies it offline; writes an OCI bundle with the real bundles and saved image; pins a descriptor image without touching the 16 infrastructure pins. | `tools/release.sh` |
+| Release evidence | Prints the offline release preview; generates the SPDX SBOM from an exact digest; gates Grype plus `cargo audit` with an expiring allowlist; the current release path is unsigned under ADR-PC-001; historical `sign`/`verify`/`bundle` commands remain for old records; pins a descriptor image without touching the 16 infrastructure pins. | `tools/release.sh` |
 | Reviewer verification | Submits two equivalent runs through the gateway and prints one canonical digest; `--cacert`/`QUANTRULE_CA_CERT` trusts a private CA. | `tools/verify.sh` |
 | HA lab tier | Opt-in three-VM Swarm deploy, worker/manager/VIP loss, Patroni-primary pause, HAProxy pause, RTO, marker/digest/rejoin evidence, and the observability phase (probe/job baseline, promtool rule unit, manager/gateway alerts); `--preview` is Docker-free and a missing lab prints `UNVERIFIED`. | `deploy/v3/test.sh` |
 | Lab harness | Preflights release mode, provisions stateful -> swarm -> observability -> the remote/overlay/runtime check, runs the lab-only failure harness, and runs the client TLS/token phase; `--preview` is Docker/SSH/jq/secret-free, the app/MinIO fixtures stop it at the named field with `Unverified`, and evidence is value-free JSON. | `deploy/v3/lab.sh` |
@@ -58,7 +58,7 @@ not in the product image, and never reads a service.
 
 The historical Python checker, data, research, and improvement stacks are
 retired. The v2 experiment-matrix runner was removed on 2026-12-08; it invoked
-the retired local `backtest` command and cannot run against v1.9.3. Git history
+the retired local `backtest` command, which is not part of the current client surface. Git history
 is the recovery path. The boundary is recorded in
 [`tools/improvement/README.md`](improvement/README.md),
 [`tools/research/README.md`](research/README.md), and

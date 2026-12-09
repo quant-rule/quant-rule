@@ -27,12 +27,11 @@ and the record the gate checks.
 | Port parity | A golden fixture from the retired implementation, matched to `1e-9` | `tools/test_tiers.sh parity` | Registry check every pull request; comparison when a port is registered, and before release |
 
 The full policy is ADR-13. The registry check is part of every gate; the composed
-suite is opt-in, and the numerical comparison is required when a port is
-registered and before a release. `tools/test_tiers.sh parity` validates the
+suite is opt-in and runs against a running stack (`make up`, then
+`tools/test_tiers.sh composed`); the numerical comparison is required when a port
+is registered and before a release. `tools/test_tiers.sh parity` validates the
 registry; the comparison itself is the Rust test named in the entry, and it runs
-with the crate's test suite. The composed tier needs the stack and suite from
-#643/#644; until they land the command exits non-zero and names the missing
-prerequisite.
+with the crate's test suite.
 
 ## 3. Layout
 
@@ -178,5 +177,5 @@ reviewer finds it; the registry is how the gate checks it.
   and review stages.
 - The checker proves the fixture, marker, and test exist. It does not execute
   Rust or compare values; the test does that.
-- The composed tier is defined but not executable until #643/#644. This directory
-  records the policy, not a composed run.
+- The composed tier is implemented as `tools/test_tiers.sh composed`; this
+  directory records the policy and the registry, not a composed run.

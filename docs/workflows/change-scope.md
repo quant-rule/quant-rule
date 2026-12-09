@@ -33,6 +33,11 @@ Mixed rules:
 - `docs` + one code scope = that code scope.
 - `governance` + `web` = `full`.
 - Unknown path = `full`.
+- CI forces `full` when the classifier
+  (`crates/quantrule-governance/src/gate.rs`), any checker source
+  (`crates/quantrule-governance/src/checks/`), the CI workflow, or
+  `tools/gate.sh` changes. A pull request cannot classify itself out of the
+  required Rust jobs.
 
 ## 3. Path table
 
