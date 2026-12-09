@@ -80,8 +80,9 @@ this Planner pass.
   full `tools/gate.sh` passed with 4,016 passed, 0 failed, 53 ignored, 212
   suites, rustdoc, and `governance check ok`; `qr-governance check --all`
   passed after the `CHANGELOG.md` entry.
-- Committed locally as `88a0dd14` on
-  `fix/audit-2026-12-09-stage-staging`; pushed as PR
-  [#1593](https://github.com/quant-rule/quant-rule/pull/1593), with the records
-  in PR [#1592](https://github.com/quant-rule/quant-rule/pull/1592). The finding
-  remains `In progress` until merge.
+- Committed as `88a0dd14` on
+  `fix/audit-2026-12-09-stage-staging`; merged as PR
+  [#1593](https://github.com/quant-rule/quant-rule/pull/1593) (merge
+  `caa90d7e`), with the records in PR
+  [#1592](https://github.com/quant-rule/quant-rule/pull/1592). The finding is
+  `Fixed`; independent verification is pending.

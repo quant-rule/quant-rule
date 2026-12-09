@@ -165,7 +165,7 @@ Excluded:
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | Stage leak (01) | Cancel during execute and a second-artifact failure leave no staging directory | New stage tests; `rg` for the temp prefix | No `quantrule-stage-model-*` directory; stage failed/cancelled | Staging guard, startup sweep, and three regression tests; full gate passed 4,016/0/53 | Pass | Implementation (self-check) | 2026-12-09 | `fix/audit-2026-12-09-stage-staging`; Improvement Verifier pending |
+| V01 | Stage leak (01) | Cancel during execute and a second-artifact failure leave no staging directory | New stage tests; `rg` for the temp prefix | No `quantrule-stage-model-*` directory; stage failed/cancelled | Staging guard, startup sweep, and three regression tests; full gate passed 4,016/0/53 | Pass | Implementation (self-check) | 2026-12-09 | Merged #1593 (`caa90d7e`); Improvement Verifier pending |
 | V02 | Shell text path (03) | Over-cap artifact is explicit or full-year stream succeeds; sampled output identical | New shell test; `stage events` fixture | Clear error or correct filtered output; bytes unchanged | Pending | Pending | — | — | 470 MB recorded size |
 | V03 | Part race (08) | Two concurrent fetches cannot publish unverified bytes | New concurrency test | One fails or target matches the record | Pending | Pending | — | — | Fail-before/pass-after |
 | V04 | Bundle writer (07) | Failed write leaves no marker; retry accepted | New failure-injection test; bundle golden | No `report.json`; `ensure_available` passes | Pending | Pending | — | — | Production staging unchanged |
