@@ -1,9 +1,13 @@
 //! The registered event identities and their strategy roles.
 //!
-//! The table is generated at build time from `docs/registry/indicators.json`.
-//! The strategy engines use it to reject an unregistered event identity and to
+//! The tables are generated at build time from `docs/registry/indicators.json`.
+//! The strategy engines use them to reject an unregistered event identity and to
 //! keep a diagnostic event out of a decision. The registry remains the one
 //! definition; this module is only the compiled lookup.
+//!
+//! `EVENTS` is sorted by stable code. `KEYS` is sorted by
+//! `(event_type, subtype, source, code)`, so a source alias lookup and an
+//! ambiguity check are both a binary search plus a short scan.
 
 /// The role of a registered event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -19,6 +23,8 @@ pub enum EventRole {
 /// One registered event identity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EventIdentity {
+    /// The stable event code.
+    pub event_code: u16,
     /// The event type code: 1 level, 2 divergence, 3 signal.
     pub event_type: u8,
     /// The registered subtype code.
@@ -36,20 +42,70 @@ include!(concat!(env!("OUT_DIR"), "/strategy_registry.rs"));
 /// The compression-bracket engine reads the range from this event and no other.
 pub const COMPRESSION_RANGE_EVENT: (u8, u8, u16) = (3, 8, 5);
 
-/// Looks up one registered event identity.
+/// The stable code of the registered compression-range event.
+pub const COMPRESSION_RANGE_CODE: u16 = 18;
+
+/// Looks up one registered event by its stable code.
+#[must_use]
+pub fn lookup_code(event_code: u16) -> Option<EventIdentity> {
+    let index = EVENTS.binary_search_by_key(&event_code, |row| row.0).ok()?;
+    let (event_code, event_type, subtype, source, role) = EVENTS[index];
+    Some(EventIdentity {
+        event_code,
+        event_type,
+        subtype,
+        source,
+        role,
+    })
+}
+
+/// Looks up one registered identity by its exact type/subtype/source/code key.
+#[must_use]
+pub fn lookup_key(
+    event_type: u8,
+    subtype: u8,
+    source: u16,
+    event_code: u16,
+) -> Option<EventIdentity> {
+    let key = (event_type, subtype, source, event_code);
+    let index = KEYS
+        .binary_search_by_key(&key, |row| (row.0, row.1, row.2, row.3))
+        .ok()?;
+    let mut identity = lookup_code(KEYS[index].3)?;
+    identity.source = source;
+    Some(identity)
+}
+
+/// Looks up the first registered identity for a type/subtype/source key.
+///
+/// A key can name more than one event code. Callers that must accept exactly one
+/// event use [`identities`] and reject an ambiguous result.
 #[must_use]
 pub fn lookup(event_type: u8, subtype: u8, source: u16) -> Option<EventIdentity> {
     let key = (event_type, subtype, source);
-    let index = EVENTS
-        .binary_search_by_key(&key, |row| (row.0, row.1, row.2))
-        .ok()?;
-    let row = EVENTS[index];
-    Some(EventIdentity {
-        event_type: row.0,
-        subtype: row.1,
-        source: row.2,
-        role: row.3,
-    })
+    let start = KEYS.partition_point(|row| (row.0, row.1, row.2) < key);
+    let row = KEYS.get(start)?;
+    if (row.0, row.1, row.2) != key {
+        return None;
+    }
+    lookup_key(row.0, row.1, row.2, row.3)
+}
+
+/// Every registered identity for one type/subtype/source key, in code order.
+#[must_use]
+pub fn identities(event_type: u8, subtype: u8, source: u16) -> Vec<EventIdentity> {
+    let key = (event_type, subtype, source);
+    let start = KEYS.partition_point(|row| (row.0, row.1, row.2) < key);
+    let mut found = Vec::new();
+    for row in &KEYS[start..] {
+        if (row.0, row.1, row.2) != key {
+            break;
+        }
+        if let Some(identity) = lookup_key(row.0, row.1, row.2, row.3) {
+            found.push(identity);
+        }
+    }
+    found
 }
 
 /// Whether an event identity is registered.
@@ -66,7 +122,11 @@ pub const fn is_strategy_role(role: EventRole) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{COMPRESSION_RANGE_EVENT, EventRole, is_strategy_role, lookup};
+    use super::{
+        COMPRESSION_RANGE_EVENT, EventRole, identities, is_strategy_role, lookup, lookup_code,
+        lookup_key,
+    };
+    use quantrule_model::events::codes::FAMILIES;
 
     #[test]
     fn the_compression_range_event_is_registered_as_a_signal() {
@@ -76,6 +136,7 @@ mod tests {
             COMPRESSION_RANGE_EVENT.2,
         )
         .expect("the compression range event is registered");
+        assert_eq!(identity.event_code, 18);
         assert_eq!(identity.role, EventRole::Signal);
         assert!(is_strategy_role(identity.role));
     }
@@ -85,5 +146,46 @@ mod tests {
         let identity = lookup(3, 21, 41).expect("the diagnostic identity is registered");
         assert_eq!(identity.role, EventRole::Diagnostic);
         assert!(!is_strategy_role(identity.role));
+    }
+
+    #[test]
+    fn every_model_family_source_has_a_strategy_identity() {
+        for (code, event_type, subtype, sources) in FAMILIES {
+            for source in *sources {
+                assert!(
+                    lookup(*event_type, *subtype, *source).is_some(),
+                    "event code {code} source {source} is not registered for strategies"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_registered_source_alias_resolves_the_same_event_code() {
+        let identity = lookup(1, 1, 7).expect("level.test source 7 is registered");
+        assert_eq!(identity.event_code, 1);
+        assert_eq!(identity.source, 7);
+        assert!(lookup_key(1, 1, 7, 1).is_some());
+        assert!(lookup_key(1, 1, 7, 2).is_none());
+    }
+
+    #[test]
+    fn a_triple_can_hold_several_distinct_event_codes() {
+        let found = identities(3, 11, 6);
+        let codes: Vec<u16> = found.iter().map(|identity| identity.event_code).collect();
+        assert_eq!(codes, vec![43, 44, 45]);
+        assert_eq!(lookup_code(43).expect("code 43").role, EventRole::Signal);
+        assert_eq!(lookup_code(44).expect("code 44").role, EventRole::Context);
+        assert_eq!(lookup_code(45).expect("code 45").role, EventRole::Signal);
+    }
+
+    #[test]
+    fn a_candle_context_triple_holds_four_distinct_event_codes() {
+        let found = identities(3, 10, 37);
+        let codes: Vec<u16> = found.iter().map(|identity| identity.event_code).collect();
+        assert_eq!(codes, vec![106, 107, 108, 109]);
+        for identity in found {
+            assert_eq!(identity.role, EventRole::Context);
+        }
     }
 }

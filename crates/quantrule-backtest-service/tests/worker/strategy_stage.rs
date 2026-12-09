@@ -333,8 +333,8 @@ timeframe_secs,bar,timestamp,open,high,low,close,volume,ema_stack,rsi_zone,macd_
 
 const EVENTS: &str = "\
 timeframe_secs,event_code,event_type_code,event_subtype_code,source_code,occurred_bar_index,available_bar_index,direction_code,reference_code,primary_value,reference_value
-60,1,3,7,5,1,1,-1,,,
-60,2,3,7,5,3,3,-1,,,
+60,17,3,7,5,1,1,-1,,,
+60,17,3,7,5,3,3,-1,,,
 ";
 
 const PROVENANCE: &str = "{\"schema\":\"quantrule.provenance/v1\",\"report\":\"model\",\"data_version\":\"fixture\",\"config_hash\":\"h1\",\"requested_period\":{\"from\":null,\"to\":null}}\n";

@@ -71,7 +71,8 @@ from the same file by `qr-governance labels generate`; `qr-governance check
 | `code` | Stable positive event identity, unique across every event |
 | `event_type` | 1 Level, 2 Divergence, 3 Signal |
 | `subtype` | Numeric subtype |
-| `source` | Numeric source code |
+| `source` | Numeric primary source code |
+| `sources` | Optional source aliases; the model may emit the event on any listed source |
 | `indicator` | Owning indicator ID |
 | `role` | `signal`, `context`, or `diagnostic` |
 | `claim` | One falsifiable sentence, or `none` for a descriptive event |

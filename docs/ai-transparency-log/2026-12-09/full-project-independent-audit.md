@@ -129,3 +129,64 @@ The key learning is that the old current-release checker missed both the
 capitalized `Current in v...` form and nested config files; the new tests close
 both gaps. The audit still has an unverified CI run for the protected-path
 branch, and the worktree is intentionally uncommitted.
+
+## Phase 2 implementation
+
+Phase 2 is implemented in the worktree
+`quant-rule--audit-2026-12-09-strategy-identity` on branch
+`fix/audit-2026-12-09-strategy-identity`. The branch is based on `main` and does
+not yet contain the uncommitted Phase 1 tree; it must be rebased after Phase 1
+lands. No commit, push, or PR has been created.
+
+The Quant roles were performed as sequential AI passes, not independent agents
+or independent model judgments. The Quant Researcher role is represented by the
+approved plan's D3: add `event_code`, and keep a triple-only condition only when
+it resolves to exactly one registered event. The Quant Developer role
+implemented the change. The Quant Validator pass reproduced the targeted
+fixtures and the full gate, but it is not independent human validation.
+
+Changes made:
+
+- `build.rs` expands every registry `sources` alias into the compiled key table,
+  rejects an active event with no source, rejects a duplicate event code, and
+  asserts that every active event lists its primary source. The generated table
+  has 150 event rows and 166 source-key rows.
+- The registry module now exposes code lookup, exact-key lookup, and a list of
+  every identity for one triple. The compression-bracket engine also requires
+  the registered compression-range code, so a future same-triple event cannot
+  be read as the range event.
+- `Condition::Event` carries an optional `event_code`. Validation resolves an
+  omitted code to the unique registered event, rejects an ambiguous triple, a
+  code that does not match the triple, an unregistered code, and the coded and
+  uncoded spellings of the same event in one list.
+- Event matching, the strategy snapshot filter, and condition evidence use the
+  resolved code as well as the triple.
+- Six SR6 strategy configs now pin `signal.vwap_rejection` code 28; their
+  charters name that event, while the old triple also matched the reclaim and
+  slope events. The strategy and service fixtures that carried a wrong code
+  were corrected to codes 8, 17, and 110. The signal artifact golden digest was
+  regenerated deliberately from the corrected fixture.
+- The strategy schema document and the registry README document `event_code`
+  and `sources`; the changelog records the strategy identity fix.
+- The app strategy tests moved to `config/strategy/tests.rs` to keep the
+  implementation file under the 1,000-line limit.
+
+Verification:
+
+| Check | Result |
+|---|---|
+| `cargo test -p quantrule-backtest -p quantrule-app` | pass |
+| `cargo test -p quantrule-backtest-service --test worker` | 61 passed, 0 failed |
+| `cargo clippy --workspace --all-targets -- -D warnings` | pass |
+| `cargo fmt --all -- --check` | pass |
+| `tools/gate.sh` | `gate passed: full`; 4,029 passed, 0 failed, 53 ignored; `governance check ok` |
+
+The key learning is that a wrong event code can hide behind a unique triple: the
+signal fixture and the service fixtures carried codes that did not match their
+type/subtype/source, and the old matcher accepted them. Correcting the fixture
+changed the signal golden digest, so the golden identity was updated as an
+intentional data change. The collision test is the before/after strategy
+fixture: the ambiguous form is rejected, and the coded form matches only its
+code. The compression-bracket schema was left unchanged because it pins one
+unique triple; the engine now checks that event's code internally. A legacy path
+that ignored the code was rejected because it would preserve the defect.

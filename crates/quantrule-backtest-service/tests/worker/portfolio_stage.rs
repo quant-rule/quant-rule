@@ -494,6 +494,7 @@ async fn the_stage_and_the_coupled_fold_use_the_same_entry_policy() {
         "event_type": 3,
         "subtype": 10,
         "source": 38,
+        "event_code": 110,
         "direction": 1,
         "contrarian": false
     });

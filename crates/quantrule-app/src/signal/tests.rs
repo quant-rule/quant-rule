@@ -113,7 +113,9 @@ fn event(
     reference: Option<f64>,
 ) -> EventView {
     EventView {
-        event_code: 1,
+        event_code: quantrule_backtest::strategy::registry::lookup(event_type, subtype, source)
+            .expect("the test event is registered")
+            .event_code,
         event_type,
         subtype,
         source,

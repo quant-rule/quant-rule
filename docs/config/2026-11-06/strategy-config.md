@@ -1,6 +1,6 @@
 # Strategy Configuration and Decisions
 
-- Status: Current; implemented 2026-11-06; updated 2026-11-16 for the gateway run path; updated 2026-11-09 for the `vol_regime` and `structure_state` states
+- Status: Current; implemented 2026-11-06; updated 2026-11-16 for the gateway run path; updated 2026-11-09 for the `vol_regime` and `structure_state` states; updated 2026-12-09 for the optional `event_code` identity
 - Schema: `quantrule.strategy/v1`
 - Commands: `run submit`, `run status`, `run fetch`
 - Related: [`engine-artifacts.md`](engine-artifacts.md),
@@ -48,6 +48,7 @@ rejects a `strategy` field. The strategy file is not a separate command.
       "event_type": 3,
       "subtype": 1,
       "source": 4,
+      "event_code": 8,
       "direction": 1
     }
   ],
@@ -97,7 +98,7 @@ The event-composite engine reads a conjunction of entry conditions and a
 disjunction of exit conditions. Each condition names a published timeframe.
 
 ```json
-{ "kind": "event", "timeframe": "5m", "event_type": 3, "subtype": 1, "source": 4, "direction": 1 }
+{ "kind": "event", "timeframe": "5m", "event_type": 3, "subtype": 1, "source": 4, "event_code": 8, "direction": 1 }
 ```
 
 ```json
@@ -111,14 +112,16 @@ disjunction of exit conditions. Each condition names a published timeframe.
 | `event_type` | `1` Level, `2` Divergence, or `3` Signal. |
 | `subtype` | The registered subtype. The engine accepts any registered subtype, not only `1..=7`. |
 | `source` | The registered source code, `1..=57`. |
+| `event_code` | Optional stable event code. When present it must match the type/subtype/source; when absent the triple must resolve to exactly one registered event. A triple shared by several events requires the code. |
 | `direction` | `-1`, `0`, or `+1`. Zero matches either direction and takes the matched event's side. |
 | `contrarian` | Optional boolean on an event condition, default `false`. When `true`, the entry side is the opposite of the matched event direction; the event identity and evidence are unchanged. |
 | `field` | A published state field: `ema_stack`, `rsi_zone`, `macd_state`, `macd_histogram_state`, `adx_regime`, `adx_slope`, `di_state`, `rvol_regime`, `vol_regime`, `structure_state`, `progression_stage`, or `progression_leg_direction`. |
 | `value` | The exact state code the condition requires. |
 
-The parser rejects an event identity that is not in the registry, any
-identity whose registered role is `diagnostic`, and a `contrarian` field on a
-state condition or on the bracket engine.
+The parser rejects an event identity that is not in the registry, an ambiguous
+type/subtype/source triple without `event_code`, any identity whose registered
+role is `diagnostic`, and a `contrarian` field on a state condition or on the
+bracket engine.
 
 The event-composite engine accepts any registered event identity whose role is
 `signal` or `context`. It rejects an identity that is not in the registry and

@@ -206,7 +206,8 @@ impl CompressionBracketStrategy {
     fn range(&self, input: &CompressionBracketInput<'_>) -> Option<(f64, f64)> {
         let mut range = None;
         for event in input.events {
-            if event.event_type != self.config.event_type
+            if event.event_code != super::registry::COMPRESSION_RANGE_CODE
+                || event.event_type != self.config.event_type
                 || event.subtype != self.config.event_subtype
                 || event.source != self.config.event_source
                 || event.available_bar_index != input.execution_bar_index
@@ -251,9 +252,14 @@ mod tests {
         CompressionBracketConfig::new(60, 3, 8, 5, 1, 20).expect("a valid config")
     }
 
-    fn event(upper: Option<f64>, lower: Option<f64>, bar: usize) -> EventView {
+    fn event_with_code(
+        event_code: u16,
+        upper: Option<f64>,
+        lower: Option<f64>,
+        bar: usize,
+    ) -> EventView {
         EventView {
-            event_code: 18,
+            event_code,
             event_type: 3,
             subtype: 8,
             source: 5,
@@ -264,6 +270,10 @@ mod tests {
             primary_value: upper,
             reference_value: lower,
         }
+    }
+
+    fn event(upper: Option<f64>, lower: Option<f64>, bar: usize) -> EventView {
+        event_with_code(18, upper, lower, bar)
     }
 
     fn input(events: &'static [EventView]) -> CompressionBracketInput<'static> {
@@ -323,6 +333,13 @@ mod tests {
             crate::intent::TargetSpec::RewardToRisk { multiple: 1.5 }
         );
         assert_eq!(entry.intent.valid_for_bars, 1);
+    }
+
+    #[test]
+    fn a_same_triple_event_with_another_code_does_not_place_a_bracket() {
+        let strategy = CompressionBracketStrategy::new(config(), RiskPolicy::default(), true);
+        let events = Box::leak(Box::new([event_with_code(43, Some(105.0), Some(95.0), 10)]));
+        assert_eq!(strategy.decide(&input(events), flat()), Decision::Hold);
     }
 
     #[test]
