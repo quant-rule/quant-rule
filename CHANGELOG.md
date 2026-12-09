@@ -24,6 +24,12 @@ history is in Git and the pull requests.
 - Text-format logs apply the same URL-userinfo, bearer, and `password=` redaction as JSON logs.
 - Dataset uploads and run workspaces create a private `0700` directory with `O_EXCL` before writing, so a pre-created symlink cannot redirect a staged file.
 
+### Changed
+
+- `qr-governance improvement run-current` is retired; improvement runs use the v3 `research create` and `research submit` path, and `data/improvement/` is historical.
+- The release binaries build for `x86_64-unknown-linux-gnu`, assert the X86-64 machine, and the release workflow re-asserts every binary before packaging.
+- The tools index describes release signing as historical; the supported release path is unsigned under ADR-PC-001.
+
 ### Fixed
 
 - The current-release checker now covers `AGENTS.md`, nested config contracts, tutorials, and workflows; the release-table check is live again; and CI forces the full gate when the classifier, a checker source, the CI workflow, or the gate script changes.
@@ -36,6 +42,7 @@ history is in Git and the pull requests.
 - Shell `signal list` sends the contract default limit of 50, matching the browser.
 - The Backtests watch survives its timeout: Refresh reads once and a single Resume restarts polling; a failed report read is retried on Refresh; Run again uses the detail's config id instead of scanning the recent list; Operations verification drops a late response from the previous profile; and completion no longer advertises `--help`.
 - The Backtests list no longer renders a client-clock timestamp, so the same fixture produces the same DOM.
+- Backup and restore now fail with a nonzero exit when a service cannot restart, and a forced restore clears and verifies the object bucket before dropping tables, so an undeletable object is reported instead of hidden.
 - The model stage now owns its private staging directory with a guard, so an executor failure, a cancellation, or a lost lease removes the multi-gigabyte bundle instead of leaving it in the temp directory; the model and backtest services also sweep stale staging directories at startup.
 - The v1.9.7 release note has a dated evidence addendum that distinguishes the v1.9.6 rerun from the v1.9.7 full-run report.
 

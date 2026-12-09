@@ -81,8 +81,10 @@ cleanup() {
   trap - EXIT
   if [ -n "$restart_services" ]; then
     # Service names are Compose identifiers; word splitting is intended here.
-    backup_compose start $restart_services >/dev/null 2>&1 ||
-      backup_log "warning: could not restart: $restart_services"
+    if ! backup_compose start $restart_services >/dev/null 2>&1; then
+      backup_log "error: could not restart: $restart_services; start them manually"
+      status=1
+    fi
   fi
   rm -rf "$stage"
   exit "$status"

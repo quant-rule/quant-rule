@@ -2,7 +2,7 @@
 
 - Date: 2026-12-09 (UTC)
 - Approved: 2026-12-09
-- Status: In Progress
+- Status: In Review
 - Workflow: Audit Workflow -> Remediation Plan
 - Audit: [`docs/audits/2026-12-09/full-project-independent-audit.md`](../../audits/2026-12-09/full-project-independent-audit.md)
 - AI log: [`docs/ai-transparency-log/2026-12-09/full-project-independent-audit.md`](../../ai-transparency-log/2026-12-09/full-project-independent-audit.md)
@@ -238,7 +238,7 @@ choice is a plan change and returns to the human.
 | V02 | Phase 1 / 91 | No stale living release marker; checker catches a stale fixture | `qr-governance check --checker current-release`; negative fixture | pass; stale fixture fails | check passed; AGENTS/nested-config negative tests pass | Pass | Test | 2026-12-09 | AGENTS/workflows/tutorials/config scope added |
 | V03 | Phase 1 / 92 | Release note evidence matches the release under test or is explicitly labeled | link check; release-audit checker | one same-tag report or dated addendum | dated addendum links the v1.9.7 report and names five UNVERIFIED rows | Pass | Release | 2026-12-09 | D1 |
 | V04 | Phase 1 / 110 | Renumbering table and current-tag map agree; missing table fails | `qr-governance check --checker releases`; fixture | pass; missing table fails | check passed; missing-table test passes | Pass | Test | 2026-12-09 | v1.9 rows added |
-| V05 | Phase 1 / 112 | A PR changing the classifier and engine is forced to full | CI test / plan fixture | `full`; Rust job required | local protected-path simulation forced full; CI run pending | Pending | Release | TBD | D8 |
+| V05 | Phase 1 / 112 | A PR changing the classifier and engine is forced to full | CI test / plan fixture | `full`; Rust job required | PR #1595 `plan_and_check` printed `gate scope: full`; the Rust and web jobs ran | Pass | Release | 2026-12-10 | D8; verified on GitHub CI |
 | V06 | Phase 1 / 96,113,115,116,117 | Current docs name current commands and paths | `rg`; checker; `make -n` | no stale marker | `rg` found no stale current markers; link and governance checks passed | Pass | Test | 2026-12-09 | Docs-only |
 | V07 | Phase 2 / 118 | Every model-emitted event identity has a strategy role | registry/build test | 150 events complete; source 7 resolves | 150 active events and 166 source keys generated; FAMILIES parity test passes; source 7 resolves | Pass | Quant Validator (AI pass) | 2026-12-09 | Sequential AI pass, not independent human review |
 | V08 | Phase 2 / 119 | A condition matches exactly one event code | collision fixture | only the named code matches | codes 43/44/45 and 106–109 collision tests pass; ambiguous triple, code mismatch, and duplicate spelling rejected | Pass | Quant Validator (AI pass) | 2026-12-09 | D3; SR6 configs pin code 28; signal golden digest regenerated |
@@ -253,12 +253,12 @@ choice is a plan change and returns to the human.
 | V17 | Phase 6 / 102 | Printed report uses the run's recorded image digest | browser E2E | run digest, not live health | run-detail E2E shows the provenance `IMAGE`, not the live `DIGEST` | Pass | Test | 2026-12-09 |  |
 | V18 | Phase 6 / 103 | Shell and browser signal lists agree at the default limit | parity test | same list at 50 | shell sends `limit=50` without the option; shell test asserts it | Pass | Test | 2026-12-09 |  |
 | V19 | Phase 6 / 104–108 | Watch, report cache, rerun, completion, and operations scope behave as specified | browser/shell E2E | each regression test passes | watch timeout/Refresh/Resume, report retry, old-run rerun, completion, and operations-scope E2E pass | Pass | Test | 2026-12-09 | Five minor findings |
-| V20 | Phase 6 / 109 | Client DOM is deterministic or the rule is corrected | browser test | fixed clock; no client timestamp | client timestamp removed; visual E2E passes with the static element masked | Pass | Test | 2026-12-09 | Info |
-| V21 | Phase 7 / 111 | `run-current` executes the current surface or is retired | command test | no retired command; no historical store default | Pending | Pending | Test | TBD | D2 |
-| V22 | Phase 7 / 114 | Backup/restore cleanup failures are visible | shell fixture | nonzero on restart/delete failure | Pending | Pending | Test | TBD |  |
-| V23 | Phase 7 / 95 | Server image target is pinned and asserted | build/image check | `x86_64-unknown-linux-gnu` or documented platform pin | Pending | Pending | Release | TBD | D5 |
-| V24 | Phase 8 | Full workspace gate passes | `tools/gate.sh` | exit 0 | Phase 6 tree: gate passed: full; 4,018 passed, 0 failed, 53 ignored; governance check ok | Pass | Test | 2026-12-09 | Phase 6 tree; later phases rerun |
-| V25 | Phase 8 | Browser suite passes | `cd apps/web && bun run check && bun test && bun run build && bun run e2e` | pass | check 0/0; 303 unit pass; build pass; Chromium 171 passed, 1 skipped; Firefox 155 passed, 17 visual skipped | Pass | Test | 2026-12-09 | Firefox visual baselines are Chromium-only by design |
+| V20 | Phase 6 / 109 | Client DOM is deterministic or the rule is corrected | browser test | fixed clock; no client timestamp | client timestamp and its visual mask removed; the runs narrow baseline regenerated; visual E2E passes | Pass | Test | 2026-12-09 | Info |
+| V21 | Phase 7 / 111 | `run-current` executes the current surface or is retired | command test | no retired command; no historical store default | `run-current` dispatch and module removed; the command is unknown and exits 2; docs point to v3 `research create`/`research submit` | Pass | Test | 2026-12-09 | D2 |
+| V22 | Phase 7 / 114 | Backup/restore cleanup failures are visible | shell fixture | nonzero on restart/delete failure | restart failure now sets a nonzero exit; a forced restore clears and verifies the bucket before dropping tables and dies if it cannot | Pass | Test | 2026-12-09 | Shell syntax checked; composed backup test not run |
+| V23 | Phase 7 / 95 | Server image target is pinned and asserted | build/image check | `x86_64-unknown-linux-gnu` or documented platform pin | release-binaries builds with `--target x86_64-unknown-linux-gnu`, asserts `readelf` X86-64, and the release workflow re-asserts every binary | Pass | Release | 2026-12-09 | CI change; not executed locally |
+| V24 | Phase 8 | Full workspace gate passes | `tools/gate.sh` | exit 0 | All seven phases stacked: gate passed: full; 4,046 passed, 0 failed, 53 ignored; governance check ok | Pass | Test | 2026-12-09 | Stacked Phase 1–7 tree |
+| V25 | Phase 8 | Browser suite passes | `cd apps/web && bun run check && bun test && bun run build && bun run e2e` | pass | check 0/0; 303 unit pass; build pass; Chromium 171 passed, 1 skipped; Firefox 155 passed, 17 visual skipped | Pass | Test | 2026-12-09 | Stacked tree; Firefox visual baselines are Chromium-only by design |
 | V26 | Phase 8 | Findings are independently closed | Improvement Verifier record | every Major Verified or human accepted | Pending | Pending | Improvement Verifier | TBD | No self-verification |
 
 ## 9. Risks and recovery

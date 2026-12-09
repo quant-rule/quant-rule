@@ -127,8 +127,8 @@ Verification so far:
 
 The key learning is that the old current-release checker missed both the
 capitalized `Current in v...` form and nested config files; the new tests close
-both gaps. The audit still has an unverified CI run for the protected-path
-branch, and the worktree is intentionally uncommitted.
+both gaps. The protected-path branch was verified on PR #1595: the plan printed
+`gate scope: full` and the Rust and web jobs ran.
 
 ## Phase 2 implementation
 
@@ -347,8 +347,9 @@ Changes made:
   the detail's `config_id`; the recent-list scan was removed.
 - Operations verification captures the scope revision and drops a response from
   the previous profile. Bash completion no longer advertises `--help`. The
-  client-clock "Updated" timestamp was removed; the visual-mask element remains
-  as a static label so the checked-in screenshots keep their layout.
+  client-clock "Updated" timestamp was removed; the leftover watch label and
+  its visual mask were removed too, and the runs narrow baseline was
+  regenerated.
 - The changelog records the fixes.
 
 Verification:
@@ -372,3 +373,71 @@ remain distinct) is met without relying on a browser-specific sanitizer. The
 end-to-end test asserts the two per-file download names; the manifest's
 `saved_as` field is covered by the bundle code path and type check, not by a
 separate end-to-end manifest read.
+
+## Phase 7 implementation
+
+Phase 7 is implemented in the worktree
+`quant-rule--audit-2026-12-09-tooling` on branch
+`fix/audit-2026-12-09-tooling`. The branch is based on `main` and does not
+contain the uncommitted Phase 1–6 trees. No commit, push, or PR has been created.
+
+Changes made:
+
+- Retired `qr-governance improvement run-current`: the dispatch arm, module, and
+  v2-only store helpers are gone. The command is unknown and exits 2. The
+  improvement, data, and tools documentation points to the v3 `research create`
+  and `research submit` path; `data/improvement/` is historical.
+- Backup and restore cleanup now sets a nonzero exit when a service cannot
+  restart. A forced restore clears the object bucket, verifies it is empty, and
+  only then drops the database schemas, so an undeletable object is reported
+  before the destructive database step.
+- The release-binary CI job builds with `--target x86_64-unknown-linux-gnu` and
+  asserts the X86-64 machine with `readelf`; the release workflow re-asserts
+  every downloaded binary.
+- The tools index describes release signing as historical and the supported
+  path as unsigned.
+
+Verification:
+
+| Check | Result |
+|---|---|
+| `cargo test -p quantrule-governance` | 206 unit tests and all integration targets pass |
+| `cargo test -p quantrule-governance --lib the_retired_run_current_command_is_unknown` | pass |
+| `cargo clippy -p quantrule-governance --all-targets -- -D warnings` | pass |
+| `bash -n tools/backup.sh` / `bash -n tools/restore.sh` | pass |
+| `rg run-current tools data/README.md data/improvement/README.md` | no current reference |
+| `tools/gate.sh` | `gate passed: full`; 4,012 passed, 0 failed, 53 ignored; `governance check ok` |
+
+The key learning is that deleting `run-current` also removed the only caller of
+most of the historical v2 store helpers; keeping them would have left dead code
+and a warning-as-error gate failure. The store module now keeps only the schema
+constants and JSON/date helpers the historical index checks still read. The
+backup/restore changes were syntax-checked, but the composed backup round trip
+was not run; the target-pin CI change was not executed locally either.
+
+## Stacked verification
+
+The seven phase branches are now stacked in order. Each phase was committed on
+its branch and rebased onto the previous phase; the tooling branch is the tip of
+the stack. The combined tree passed the full Rust gate and the browser suite.
+
+| Check | Result |
+|---|---|
+| `tools/gate.sh` on the stacked tree | `gate passed: full`; 4,046 passed, 0 failed, 53 ignored; `governance check ok` |
+| `bun run check` | 0 errors, 0 warnings |
+| `bun test` | 303 passed, 0 failed |
+| `bun run build` | pass; one 869.52 kB chunk warning |
+| `bunx playwright test` | 326 passed, 18 skipped; Firefox visual baselines are Chromium-only by design |
+
+The stacked plan records V01–V25 as Pass, including the protected-path CI run
+verified on PR #1595. V26, the independent Improvement Verifier, remains pending
+because this work has not been merged and cannot verify itself.
+
+## Pull request state
+
+Seven stacked pull requests carry the remediation: #1595 through #1601. All
+required checks are green on each, including `Gate`, `rust`, `web`, `web-e2e`,
+`web-cross-browser`, and `plan_and_check`. PR #1595 printed `gate scope: full`,
+so V05 is verified. The audit findings are marked `Fixed` with their PR links;
+the plan is `In Review`. V26 remains pending until the stack is merged and the
+independent Improvement Verifier checks closure.

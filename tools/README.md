@@ -53,7 +53,7 @@ not in the product image, and never reads a service.
 | `qr-governance labels generate [--write]` | Check or rewrite the generated client label table |
 | `qr-governance guard python` | Refuse Python in the repository tree |
 | `qr-governance release note --tag <tag>` | Resolve a current tag to its release note |
-| `qr-governance improvement ...` | Validate, index, and run improvement records |
+| `qr-governance improvement ...` | Validate and index historical v2 records |
 | `qr-governance research ...` | Validate, run, and report research programs |
 
 The historical Python checker, data, research, and improvement stacks are
