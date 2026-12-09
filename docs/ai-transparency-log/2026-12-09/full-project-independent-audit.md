@@ -372,3 +372,44 @@ remain distinct) is met without relying on a browser-specific sanitizer. The
 end-to-end test asserts the two per-file download names; the manifest's
 `saved_as` field is covered by the bundle code path and type check, not by a
 separate end-to-end manifest read.
+
+## Phase 7 implementation
+
+Phase 7 is implemented in the worktree
+`quant-rule--audit-2026-12-09-tooling` on branch
+`fix/audit-2026-12-09-tooling`. The branch is based on `main` and does not
+contain the uncommitted Phase 1–6 trees. No commit, push, or PR has been created.
+
+Changes made:
+
+- Retired `qr-governance improvement run-current`: the dispatch arm, module, and
+  v2-only store helpers are gone. The command is unknown and exits 2. The
+  improvement, data, and tools documentation points to the v3 `research create`
+  and `research submit` path; `data/improvement/` is historical.
+- Backup and restore cleanup now sets a nonzero exit when a service cannot
+  restart. A forced restore clears the object bucket, verifies it is empty, and
+  only then drops the database schemas, so an undeletable object is reported
+  before the destructive database step.
+- The release-binary CI job builds with `--target x86_64-unknown-linux-gnu` and
+  asserts the X86-64 machine with `readelf`; the release workflow re-asserts
+  every downloaded binary.
+- The tools index describes release signing as historical and the supported
+  path as unsigned.
+
+Verification:
+
+| Check | Result |
+|---|---|
+| `cargo test -p quantrule-governance` | 206 unit tests and all integration targets pass |
+| `cargo test -p quantrule-governance --lib the_retired_run_current_command_is_unknown` | pass |
+| `cargo clippy -p quantrule-governance --all-targets -- -D warnings` | pass |
+| `bash -n tools/backup.sh` / `bash -n tools/restore.sh` | pass |
+| `rg run-current tools data/README.md data/improvement/README.md` | no current reference |
+| `tools/gate.sh` | `gate passed: full`; 4,012 passed, 0 failed, 53 ignored; `governance check ok` |
+
+The key learning is that deleting `run-current` also removed the only caller of
+most of the historical v2 store helpers; keeping them would have left dead code
+and a warning-as-error gate failure. The store module now keeps only the schema
+constants and JSON/date helpers the historical index checks still read. The
+backup/restore changes were syntax-checked, but the composed backup round trip
+was not run; the target-pin CI change was not executed locally either.

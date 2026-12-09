@@ -314,23 +314,6 @@ pub fn validate(manifest: &Value, repo_root: &Path) -> Vec<String> {
 /// # Errors
 ///
 /// Returns one message that lists every schema defect.
-pub fn load(path: &Path, repo_root: &Path) -> Result<Value, String> {
-    let manifest = store::read_json(path)?;
-    let errors = validate(&manifest, repo_root);
-    if errors.is_empty() {
-        return Ok(manifest);
-    }
-    let detail = errors
-        .iter()
-        .map(|error| format!("  {error}"))
-        .collect::<Vec<_>>()
-        .join("\n");
-    Err(format!(
-        "{}: invalid improvement manifest\n{detail}",
-        path.display()
-    ))
-}
-
 fn load_partitions(repo_root: &Path) -> Result<BTreeMap<String, Value>, String> {
     let path = repo_root.join("data/partitions.json");
     let document = store::read_json(&path)?;

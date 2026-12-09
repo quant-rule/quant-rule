@@ -47,8 +47,7 @@ use the v3 `research create` path in the evidence service, not this folder.
 These steps reproduce a pre-v3 record.
 
 1. `qr-governance improvement validate` accepts the manifest.
-2. `qr-governance improvement run-current` refuses a non-empty run folder, copies provenance, runs the shell,
-   and writes `results.json`.
+2. The v3 record is pre-registered with `research create` and linked with `research submit`; the retired v2 run store accepted no new run.
 3. `qr-governance improvement evidence` extracts the published numbers into `artifacts/evidence.json`.
 4. The reviewer completes `review.md` and `decision.md`; the verdict starts as
    `pending` and is replaced deliberately.

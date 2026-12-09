@@ -136,8 +136,10 @@ cleanup() {
   trap - EXIT
   if [ -n "${restart_services:-}" ]; then
     # Service names are Compose identifiers; word splitting is intended here.
-    backup_compose start $restart_services >/dev/null 2>&1 ||
-      backup_log "warning: could not restart: $restart_services"
+    if ! backup_compose start $restart_services >/dev/null 2>&1; then
+      backup_log "error: could not restart: $restart_services; start them manually"
+      status=1
+    fi
   fi
   rm -rf "$stage"
   exit "$status"
@@ -276,6 +278,18 @@ if [ "$tables" -ne 0 ] || [ "$objects" -ne 0 ]; then
     backup_die "the stack is not clean ($tables tables, $objects objects); use --force to replace it"
   fi
   backup_log "replacing $tables tables and $objects objects"
+  if [ "$objects" -ne 0 ]; then
+    if ! backup_minio_run 'mc rm --recursive --force "qr-backup/$QR_BACKUP_BUCKET"'; then
+      backup_die 'could not empty the object bucket; no table was dropped'
+    fi
+    remaining=$(backup_minio_run 'mc ls --recursive "qr-backup/$QR_BACKUP_BUCKET" | wc -l')
+    remaining=${remaining//[[:space:]]/}
+    case "$remaining" in
+      '' | *[!0-9]*) backup_die 'cannot count the bucket objects after the forced clear' ;;
+    esac
+    [ "$remaining" -eq 0 ] ||
+      backup_die "the object bucket still holds $remaining objects after the forced clear"
+  fi
   for database in $BACKUP_DATABASES; do
     case "$database" in
       qr_gateway) schemas='gateway' ;;
@@ -287,9 +301,6 @@ if [ "$tables" -ne 0 ] || [ "$objects" -ne 0 ]; then
     backup_compose exec -T postgres psql -v ON_ERROR_STOP=1 -U "$postgres_user" -d "$database" \
       -c "DROP SCHEMA IF EXISTS $schemas CASCADE" >/dev/null
   done
-  if [ "$objects" -ne 0 ]; then
-    backup_minio_run 'mc rm --recursive --force "qr-backup/$QR_BACKUP_BUCKET" >/dev/null 2>&1 || true'
-  fi
 fi
 
 # 5. Write. Objects first, then the rows that refer to them.

@@ -14,7 +14,6 @@ mod model_path;
 mod model_prediction;
 mod path_validation;
 mod report;
-mod run_current;
 pub(crate) mod store;
 
 /// Run `qr-governance improvement`.
@@ -35,7 +34,6 @@ pub fn run(args: &[String]) -> ExitCode {
         "feasibility" => feasibility_command(&args[1..]),
         "evidence" => evidence_command(&args[1..]),
         "index" => index_command(&args[1..]),
-        "run-current" => run_current_command(&args[1..]),
         "validate" => validate_command(&args[1..]),
         "model-condition" => match model_condition::run(&args[1..]) {
             Ok(()) => ExitCode::SUCCESS,
@@ -274,53 +272,6 @@ fn validate_command(args: &[String]) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn run_current_command(args: &[String]) -> ExitCode {
-    let Some(manifest_path) = args.first() else {
-        eprintln!("error: run-current needs a manifest path");
-        return ExitCode::from(2);
-    };
-    let mut qr = run_current::default_shell().display().to_string();
-    let mut repo_root = Path::new(".").to_path_buf();
-    let mut store_root = None;
-    let mut index = 1;
-    while index < args.len() {
-        match args[index].as_str() {
-            "--qr" => {
-                let Some(value) = value(args, &mut index, "--qr") else {
-                    return ExitCode::from(2);
-                };
-                qr = value;
-            }
-            "--repo-root" => {
-                let Some(value) = value(args, &mut index, "--repo-root") else {
-                    return ExitCode::from(2);
-                };
-                repo_root = Path::new(&value).to_path_buf();
-            }
-            "--store-root" => {
-                let Some(value) = value(args, &mut index, "--store-root") else {
-                    return ExitCode::from(2);
-                };
-                store_root = Some(Path::new(&value).to_path_buf());
-            }
-            other => {
-                eprintln!("error: unknown argument {other}");
-                return ExitCode::from(2);
-            }
-        }
-        index += 1;
-    }
-    let repo_root = repo_root.canonicalize().unwrap_or(repo_root);
-    let store_root = store_root.unwrap_or_else(|| repo_root.join("data/improvement"));
-    match run_current::run(Path::new(manifest_path), &qr, &repo_root, &store_root) {
-        Ok(()) => ExitCode::SUCCESS,
-        Err(error) => {
-            eprintln!("error: {error}");
-            ExitCode::FAILURE
-        }
-    }
-}
-
 fn cleanup_command(args: &[String]) -> ExitCode {
     let mut check = false;
     let mut paths = vec!["docs".to_owned(), "README.md".to_owned(), "data".to_owned()];
@@ -400,4 +351,16 @@ fn expand(value: &str) -> String {
         return format!("{home}/{rest}");
     }
     value.to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::process::ExitCode;
+
+    use super::run;
+
+    #[test]
+    fn the_retired_run_current_command_is_unknown() {
+        assert_eq!(run(&["run-current".to_owned()]), ExitCode::from(2));
+    }
 }
