@@ -1,10 +1,12 @@
 //! Shared fixtures and fakes for the diagnostic stage worker tests.
 
+use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use quantrule_api::{
     ArtifactRef, Digest, ProfileId, StageArtifact, StageInput, StageKind, StageProvenance,
 };
+use quantrule_backtest_service::stage::executor::StagedDirectory;
 use quantrule_backtest_service::stage::{
     StageDispatch, StageExecutor, StageExecutorError, StageFile, StageOutput, StageWorkerServices,
 };
@@ -165,6 +167,46 @@ impl StageExecutor for CancelDuring {
                 .await
                 .map_err(|error| StageExecutorError(error.to_string()))?;
             Ok(StageOutput::one("results.json", b"late".to_vec()))
+        })
+    }
+}
+
+/// An executor that cancels the stage and returns a staged file.
+///
+/// The worker checks cancellation after `execute` and never reaches
+/// `publish_artifact`; the file's directory guard must remove the private
+/// directory when the output is dropped.
+pub struct CancelStagedDuring {
+    pub evidence: MemoryStageClient,
+    pub stage_run_id: String,
+    pub directory: PathBuf,
+}
+
+impl StageExecutor for CancelStagedDuring {
+    fn execute(&self, _record: &StageRecord) -> BoxFuture<Result<StageOutput, StageExecutorError>> {
+        let evidence = self.evidence.clone();
+        let stage_run_id = self.stage_run_id.clone();
+        let directory = self.directory.clone();
+        Box::pin(async move {
+            evidence
+                .cancel(&profile(), stage_run_id)
+                .await
+                .map_err(|error| StageExecutorError(error.to_string()))?;
+            std::fs::create_dir_all(&directory)
+                .map_err(|error| StageExecutorError(error.to_string()))?;
+            let path = directory.join("results.json");
+            std::fs::write(&path, b"late")
+                .map_err(|error| StageExecutorError(error.to_string()))?;
+            let staging = Arc::new(StagedDirectory::new(directory));
+            Ok(StageOutput {
+                files: vec![StageFile::file(
+                    "results.json",
+                    path,
+                    4,
+                    Digest::sha256(b"late"),
+                    staging,
+                )],
+            })
         })
     }
 }

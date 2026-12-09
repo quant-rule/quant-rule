@@ -1,0 +1,156 @@
+//! Temporary-directory retention helpers for the service entry points.
+
+use std::fs;
+use std::io;
+use std::path::Path;
+use std::time::{Duration, SystemTime};
+
+/// Remove stale private directories under `root` whose name starts with
+/// `prefix` and whose modification time is older than `max_age`.
+///
+/// The service calls this once at startup. A staged model bundle is removed by
+/// its executor guard on every ordinary exit, but a `SIGKILL` cannot run
+/// `Drop`; this sweep reclaims those directories on the next start. A directory
+/// younger than `max_age` is left alone, so a second process on the same host
+/// does not lose an in-flight stage.
+///
+/// `now` is passed in rather than read here, so a test can prove the age rule
+/// without a clock or a sleep.
+///
+/// # Errors
+///
+/// Returns the first directory read or removal error. A missing `root` is not an
+/// error; it means there is nothing to sweep. An entry that cannot be inspected
+/// is skipped.
+pub fn sweep_stale_directories(
+    root: &Path,
+    prefix: &str,
+    max_age: Duration,
+    now: SystemTime,
+) -> io::Result<usize> {
+    let entries = match fs::read_dir(root) {
+        Ok(entries) => entries,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(0),
+        Err(error) => return Err(error),
+    };
+    let mut removed = 0;
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Some(name) = name.to_str() else {
+            continue;
+        };
+        if !name.starts_with(prefix) {
+            continue;
+        }
+        let Ok(file_type) = entry.file_type() else {
+            continue;
+        };
+        if !file_type.is_dir() {
+            continue;
+        }
+        let Ok(metadata) = entry.metadata() else {
+            continue;
+        };
+        let modified = metadata.modified().unwrap_or(SystemTime::UNIX_EPOCH);
+        let age = now.duration_since(modified).unwrap_or_default();
+        if age < max_age {
+            continue;
+        }
+        match fs::remove_dir_all(entry.path()) {
+            Ok(()) => removed += 1,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error),
+        }
+    }
+    Ok(removed)
+}
+
+#[cfg(test)]
+mod tests {
+    use std::fs;
+    use std::path::PathBuf;
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::time::{Duration, SystemTime};
+
+    use super::sweep_stale_directories;
+
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+
+    fn root(name: &str) -> PathBuf {
+        let path = std::env::temp_dir().join(format!(
+            "quantrule-temp-sweep-{name}-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let _ = fs::remove_dir_all(&path);
+        fs::create_dir_all(&path).expect("the fixture root");
+        path
+    }
+
+    fn set_modified(path: &std::path::Path, modified: SystemTime) {
+        let file = fs::File::open(path).expect("the directory opens");
+        file.set_modified(modified).expect("the mtime is set");
+    }
+
+    #[test]
+    fn an_old_prefixed_directory_is_removed_and_a_new_one_is_kept() {
+        let root = root("age");
+        let old = root.join("quantrule-stage-model-old");
+        let new = root.join("quantrule-stage-model-new");
+        fs::create_dir_all(&old).expect("old");
+        fs::create_dir_all(&new).expect("new");
+        let now = SystemTime::now();
+        set_modified(&old, now - Duration::from_secs(7_200));
+        set_modified(&new, now);
+        let removed = sweep_stale_directories(
+            &root,
+            "quantrule-stage-model-",
+            Duration::from_secs(3_600),
+            now,
+        )
+        .expect("sweep");
+        assert_eq!(removed, 1);
+        assert!(!old.exists());
+        assert!(new.exists());
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_different_prefix_and_a_file_are_left_alone() {
+        let root = root("prefix");
+        let other = root.join("another-prefix-old");
+        let file = root.join("quantrule-stage-model-file");
+        fs::create_dir_all(&other).expect("other");
+        fs::write(&file, b"not a directory").expect("file");
+        let now = SystemTime::now();
+        set_modified(&other, now - Duration::from_secs(7_200));
+        let removed = sweep_stale_directories(
+            &root,
+            "quantrule-stage-model-",
+            Duration::from_secs(3_600),
+            now,
+        )
+        .expect("sweep");
+        assert_eq!(removed, 0);
+        assert!(other.exists());
+        assert!(file.exists());
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_missing_root_is_not_an_error() {
+        let root = std::env::temp_dir().join(format!(
+            "quantrule-temp-sweep-missing-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let removed = sweep_stale_directories(
+            &root,
+            "quantrule-stage-model-",
+            Duration::from_secs(3_600),
+            SystemTime::now(),
+        )
+        .expect("missing root");
+        assert_eq!(removed, 0);
+    }
+}

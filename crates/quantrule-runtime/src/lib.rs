@@ -28,6 +28,7 @@ pub mod request_id;
 pub mod retry;
 pub mod serve;
 pub mod shutdown;
+pub mod temp;
 
 pub use config::Config;
 pub use error::RuntimeError;
