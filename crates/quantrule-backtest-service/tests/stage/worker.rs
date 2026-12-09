@@ -9,8 +9,8 @@ use quantrule_runtime::client::StageClient;
 use quantrule_service_api::StageManifest;
 
 use crate::support::{
-    CancelDuring, Failure, Fixture, Success, dispatch, expected_artifact, manifest_key, output,
-    services_with_manifest_failure,
+    CancelDuring, CancelStagedDuring, Failure, Fixture, Success, dispatch, expected_artifact,
+    manifest_key, output, services_with_manifest_failure,
 };
 
 #[tokio::test]
@@ -219,6 +219,36 @@ async fn a_cancel_before_the_first_cas_write_leaves_no_manifest() {
             .iter()
             .all(|key| !key.contains("/manifest")),
         "a cancelled stage exposed an artifact"
+    );
+}
+
+#[tokio::test]
+async fn a_cancelled_stage_removes_its_staged_files() {
+    let fixture = Fixture::new(b"cancel-staged").await;
+    let directory = std::env::temp_dir().join(format!(
+        "quantrule-stage-model-cancel-{}-{}",
+        std::process::id(),
+        "staged"
+    ));
+    let _ = std::fs::remove_dir_all(&directory);
+    let executor = CancelStagedDuring {
+        evidence: fixture.evidence.clone(),
+        stage_run_id: fixture.stage_run_id.clone(),
+        directory: directory.clone(),
+    };
+    let outcome = process_stage(
+        fixture.stage_run_id.clone(),
+        None,
+        false,
+        &fixture.services,
+        &dispatch(Arc::new(executor)),
+    )
+    .await
+    .expect("process");
+    assert_eq!(outcome, StageProcessOutcome::Skipped);
+    assert!(
+        !directory.exists(),
+        "a cancelled stage left its staged files"
     );
 }
 

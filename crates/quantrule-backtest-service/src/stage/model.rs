@@ -20,7 +20,9 @@ use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::client::{ClientError, ModelClient};
 use quantrule_service_api::{MODEL_BUNDLE_SCHEMA, ModelBundleManifest, StageRecord};
 
-use crate::stage::executor::{StageExecutor, StageExecutorError, StageFile, StageOutput};
+use crate::stage::executor::{
+    StageExecutor, StageExecutorError, StageFile, StageOutput, StagedDirectory,
+};
 
 static NEXT_STAGING: AtomicU64 = AtomicU64::new(1);
 
@@ -165,6 +167,9 @@ async fn load_artifacts(
             directory.display()
         ))
     })?;
+    // The guard owns the directory from the first byte; every early return,
+    // executor error, worker cancellation, or lease loss removes it.
+    let staging = Arc::new(StagedDirectory::new(directory.clone()));
     let mut files = Vec::with_capacity(manifest.artifacts.len());
     for (index, artifact) in manifest.artifacts.iter().enumerate() {
         let key = if prefix.is_empty() {
@@ -186,7 +191,13 @@ async fn load_artifacts(
                 artifact.name
             )));
         }
-        files.push(StageFile::file(artifact.name.clone(), path, bytes, sha256));
+        files.push(StageFile::file(
+            artifact.name.clone(),
+            path,
+            bytes,
+            sha256,
+            Arc::clone(&staging),
+        ));
     }
     files.sort_by(|left, right| left.name.cmp(&right.name));
     Ok(files)
@@ -298,6 +309,60 @@ mod tests {
                 }
             }
         }
+    }
+
+    fn staging_directories(record: &StageRecord) -> Vec<std::path::PathBuf> {
+        let prefix = format!("quantrule-stage-model-{}-", record.stage_run_id.0.as_hex());
+        std::fs::read_dir(std::env::temp_dir())
+            .expect("the temp directory is readable")
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| {
+                path.file_name()
+                    .and_then(std::ffi::OsStr::to_str)
+                    .is_some_and(|name| name.starts_with(&prefix))
+            })
+            .collect()
+    }
+
+    #[tokio::test]
+    async fn a_failed_download_leaves_no_staging_directory() {
+        let (record, model, objects, manifest) = fixture(b"failed-second-artifact").await;
+        let prefix = manifest
+            .manifest_key
+            .strip_suffix("/manifest.json")
+            .expect("prefix");
+        objects
+            .delete(&format!("{prefix}/report.json"))
+            .await
+            .expect("delete the second artifact");
+        let executor = ModelStageExecutor::new(Arc::new(model), Arc::new(objects));
+        assert!(executor.execute(&record).await.is_err());
+        assert!(
+            staging_directories(&record).is_empty(),
+            "the failed attempt left its staging directory"
+        );
+    }
+
+    #[tokio::test]
+    async fn dropping_the_output_removes_the_staging_directory() {
+        let (record, model, objects, _) = fixture(b"dropped-output").await;
+        let executor = ModelStageExecutor::new(Arc::new(model), Arc::new(objects));
+        let output = executor.execute(&record).await.expect("execute");
+        let path = match &output.files[0].content {
+            StageFileContent::File { path, .. } => path.clone(),
+            StageFileContent::Bytes(_) => panic!("the model output is staged on disk"),
+        };
+        let directory = path
+            .parent()
+            .expect("the staged file has a parent")
+            .to_path_buf();
+        assert!(directory.is_dir());
+        drop(output);
+        assert!(
+            !directory.exists(),
+            "dropping the output left the staging directory"
+        );
     }
 
     #[tokio::test]

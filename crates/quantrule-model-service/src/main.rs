@@ -7,6 +7,7 @@
 #![forbid(unsafe_code)]
 
 use std::sync::Arc;
+use std::time::{Duration, SystemTime};
 
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::backends::Objects;
@@ -25,6 +26,16 @@ use quantrule_model_service::{ModelServices, ModelState};
 async fn main() -> Result<(), RuntimeError> {
     let config = Config::from_env()?;
     logging::init("model", config.image_digest.as_ref())?;
+    if let Err(error) = quantrule_runtime::temp::sweep_stale_directories(
+        &std::env::temp_dir(),
+        "quantrule-model-bundle-",
+        // A model bundle is bounded by the 900-second compute deadline; one
+        // hour is safely older than any live attempt.
+        Duration::from_secs(3_600),
+        SystemTime::now(),
+    ) {
+        tracing::warn!(%error, "the stale model staging sweep failed");
+    }
 
     let (trigger, shutdown) = Shutdown::channel();
     let metrics = Metrics::new(

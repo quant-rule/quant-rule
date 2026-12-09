@@ -38,6 +38,33 @@ pub struct StageFile {
     pub content: StageFileContent,
 }
 
+/// A private directory that owns staged artifact files.
+///
+/// The directory is removed when the last [`StageFileContent::File`] that
+/// shares this guard is dropped. The guard is what makes an executor error, a
+/// worker cancellation, or a lost lease clean up the multi-gigabyte model
+/// bundle instead of leaving it in the temp directory. A process that is
+/// killed cannot run `Drop`; a stale-directory sweep at worker startup covers
+/// that case.
+#[derive(Debug, PartialEq, Eq)]
+pub struct StagedDirectory {
+    path: PathBuf,
+}
+
+impl StagedDirectory {
+    /// Take ownership of one private directory.
+    #[must_use]
+    pub fn new(path: PathBuf) -> Self {
+        Self { path }
+    }
+}
+
+impl Drop for StagedDirectory {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.path);
+    }
+}
+
 /// Where one stage file's bytes live.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StageFileContent {
@@ -45,7 +72,8 @@ pub enum StageFileContent {
     Bytes(Vec<u8>),
     /// A file a model-stage executor streamed from the object store.
     ///
-    /// The worker uploads it with `put_file` and removes it afterwards. The
+    /// The worker uploads it with `put_file`; the shared [`StagedDirectory`]
+    /// guard removes the private directory when the last file is dropped. The
     /// model bundle is several gigabytes at the documented cap, so its stage
     /// copy must not become one `Vec<u8>`.
     File {
@@ -55,6 +83,11 @@ pub enum StageFileContent {
         bytes: u64,
         /// The digest the manifest recorded.
         sha256: Digest,
+        /// The directory guard shared by every file in the same attempt.
+        ///
+        /// It removes the directory when the last file is dropped, including
+        /// when the worker never reaches `publish_artifact`.
+        staging: Arc<StagedDirectory>,
     },
 }
 
@@ -69,14 +102,24 @@ impl StageFile {
     }
 
     /// Build one file staged on disk.
+    ///
+    /// `staging` is shared with every file from the same attempt; the last
+    /// dropped file removes the private directory.
     #[must_use]
-    pub fn file(name: impl Into<String>, path: PathBuf, bytes: u64, sha256: Digest) -> Self {
+    pub fn file(
+        name: impl Into<String>,
+        path: PathBuf,
+        bytes: u64,
+        sha256: Digest,
+        staging: Arc<StagedDirectory>,
+    ) -> Self {
         Self {
             name: name.into(),
             content: StageFileContent::File {
                 path,
                 bytes,
                 sha256,
+                staging,
             },
         }
     }

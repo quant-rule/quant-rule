@@ -21,6 +21,7 @@
 #![forbid(unsafe_code)]
 
 use std::sync::Arc;
+use std::time::{Duration, SystemTime};
 
 use axum::Json;
 use axum::extract::State;
@@ -52,6 +53,16 @@ use serde_json::Value;
 async fn main() -> Result<(), RuntimeError> {
     let config = Config::from_env()?;
     logging::init("backtest", config.image_digest.as_ref())?;
+    if let Err(error) = quantrule_runtime::temp::sweep_stale_directories(
+        &std::env::temp_dir(),
+        "quantrule-stage-model-",
+        // A stage compute is bounded by the 900-second model deadline; one hour
+        // is safely older than any live attempt.
+        Duration::from_secs(3_600),
+        SystemTime::now(),
+    ) {
+        tracing::warn!(%error, "the stale stage staging sweep failed");
+    }
 
     // The worker serves no public HTTP API. The internal listener carries
     // `/metrics`, `/health` and `/ready`, and it is disabled unless

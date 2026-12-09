@@ -357,6 +357,7 @@ async fn publish_artifact(
                 path: _,
                 bytes,
                 sha256,
+                ..
             } => (*bytes, sha256.clone(), StageManifest::blob_key(sha256)),
         };
         entries.push(quantrule_api::ArtifactRef {
