@@ -107,6 +107,7 @@ fn a_registered_signal_subtype_above_seven_is_accepted() {
             event_type: 3,
             subtype: 14,
             source: 19,
+            event_code: Some(27),
             direction: 1,
             contrarian: false,
         }],
@@ -117,7 +118,12 @@ fn a_registered_signal_subtype_above_seven_is_accepted() {
 
 #[test]
 fn the_new_structure_events_are_registered_strategy_events() {
-    for (event_type, subtype, source) in [(1, 1, 56), (1, 1, 57), (3, 19, 55)] {
+    for (event_type, subtype, source, event_code) in [
+        (1, 1, 56, 149),
+        (1, 1, 57, 150),
+        (3, 19, 55, 147),
+        (3, 19, 55, 148),
+    ] {
         let result = EventCompositeConfig::new(
             3,
             0,
@@ -126,6 +132,7 @@ fn the_new_structure_events_are_registered_strategy_events() {
                 event_type,
                 subtype,
                 source,
+                event_code: Some(event_code),
                 direction: 1,
                 contrarian: false,
             }],
@@ -148,6 +155,7 @@ fn a_registered_diagnostic_subtype_is_rejected() {
             event_type: 3,
             subtype: 21,
             source: 41,
+            event_code: None,
             direction: 1,
             contrarian: false,
         }],
@@ -169,6 +177,115 @@ fn an_unregistered_event_condition_is_rejected() {
             event_type: 3,
             subtype: 1,
             source: 2,
+            event_code: None,
+            direction: 1,
+            contrarian: false,
+        }],
+        &[],
+    );
+    assert_eq!(
+        result,
+        Err(crate::strategy::StrategyConfigError::EventNotRegistered)
+    );
+}
+
+#[test]
+fn a_unique_triple_resolves_to_its_event_code() {
+    let config = EventCompositeConfig::new(
+        3,
+        0,
+        &[Condition::Event {
+            timeframe_secs: 900,
+            event_type: 3,
+            subtype: 1,
+            source: 4,
+            event_code: None,
+            direction: 1,
+            contrarian: false,
+        }],
+        &[],
+    )
+    .expect("the unique triple is accepted");
+    assert_eq!(
+        config.entry_conditions()[0],
+        Condition::Event {
+            timeframe_secs: 900,
+            event_type: 3,
+            subtype: 1,
+            source: 4,
+            event_code: Some(8),
+            direction: 1,
+            contrarian: false,
+        }
+    );
+}
+
+#[test]
+fn the_coded_and_uncoded_spellings_are_one_condition() {
+    let result = EventCompositeConfig::new(
+        3,
+        0,
+        &[
+            Condition::Event {
+                timeframe_secs: 900,
+                event_type: 3,
+                subtype: 1,
+                source: 4,
+                event_code: None,
+                direction: 1,
+                contrarian: false,
+            },
+            Condition::Event {
+                timeframe_secs: 900,
+                event_type: 3,
+                subtype: 1,
+                source: 4,
+                event_code: Some(8),
+                direction: 1,
+                contrarian: false,
+            },
+        ],
+        &[],
+    );
+    assert_eq!(
+        result,
+        Err(crate::strategy::StrategyConfigError::EventDuplicateCondition)
+    );
+}
+
+#[test]
+fn a_code_that_does_not_match_the_triple_is_rejected() {
+    let result = EventCompositeConfig::new(
+        3,
+        0,
+        &[Condition::Event {
+            timeframe_secs: 900,
+            event_type: 3,
+            subtype: 1,
+            source: 4,
+            event_code: Some(18),
+            direction: 1,
+            contrarian: false,
+        }],
+        &[],
+    );
+    assert_eq!(
+        result,
+        Err(crate::strategy::StrategyConfigError::EventCodeMismatch)
+    );
+}
+
+#[test]
+fn an_unregistered_event_code_is_rejected() {
+    let result = EventCompositeConfig::new(
+        3,
+        0,
+        &[Condition::Event {
+            timeframe_secs: 900,
+            event_type: 3,
+            subtype: 1,
+            source: 4,
+            event_code: Some(9_999),
             direction: 1,
             contrarian: false,
         }],
@@ -190,6 +307,7 @@ fn a_diagnostic_event_in_the_input_cannot_satisfy_the_rule() {
             event_type: 3,
             subtype: 1,
             source: 4,
+            event_code: None,
             direction: 1,
             contrarian: false,
         }],
@@ -226,6 +344,7 @@ fn a_directional_event_entry_opens_the_side() {
             event_type: 3,
             subtype: 6,
             source: 16,
+            event_code: None,
             direction: 1,
             contrarian: false,
         }],
@@ -234,7 +353,7 @@ fn a_directional_event_entry_opens_the_side() {
     .expect("the config is valid");
     let mut input = input();
     input.timeframes[0].events = vec![crate::strategy::event_input::EventView {
-        event_code: 0,
+        event_code: 16,
         event_type: 3,
         subtype: 6,
         source: 16,
@@ -263,6 +382,7 @@ fn a_contrarian_event_entry_opens_the_opposite_side() {
                 event_type: 3,
                 subtype: 6,
                 source: 16,
+                event_code: None,
                 direction: 0,
                 contrarian: true,
             }],
@@ -290,6 +410,7 @@ fn a_conflicting_entry_is_rejected() {
                 event_type: 3,
                 subtype: 6,
                 source: 16,
+                event_code: None,
                 direction: 1,
                 contrarian: false,
             },
@@ -298,6 +419,7 @@ fn a_conflicting_entry_is_rejected() {
                 event_type: 3,
                 subtype: 2,
                 source: 17,
+                event_code: None,
                 direction: -1,
                 contrarian: false,
             },
@@ -317,6 +439,7 @@ fn an_exit_condition_closes_the_position() {
             event_type: 3,
             subtype: 6,
             source: 16,
+            event_code: None,
             direction: 1,
             contrarian: false,
         }],
@@ -342,7 +465,7 @@ fn an_exit_condition_closes_the_position() {
 
 fn event(direction: i8) -> crate::strategy::event_input::EventView {
     crate::strategy::event_input::EventView {
-        event_code: 0,
+        event_code: 16,
         event_type: 3,
         subtype: 6,
         source: 16,
@@ -355,6 +478,107 @@ fn event(direction: i8) -> crate::strategy::event_input::EventView {
     }
 }
 
+fn colliding_event(event_code: u16, direction: i8) -> crate::strategy::event_input::EventView {
+    crate::strategy::event_input::EventView {
+        event_code,
+        event_type: 3,
+        subtype: 11,
+        source: 6,
+        direction,
+        occurred_bar_index: 10,
+        available_bar_index: 10,
+        reference_code: None,
+        primary_value: None,
+        reference_value: None,
+    }
+}
+
+#[test]
+fn an_event_code_selects_one_of_several_same_triple_events() {
+    let ambiguous = EventCompositeConfig::new(
+        3,
+        0,
+        &[Condition::Event {
+            timeframe_secs: 900,
+            event_type: 3,
+            subtype: 11,
+            source: 6,
+            event_code: None,
+            direction: 0,
+            contrarian: false,
+        }],
+        &[],
+    );
+    assert_eq!(
+        ambiguous,
+        Err(crate::strategy::StrategyConfigError::EventAmbiguous)
+    );
+
+    let config = EventCompositeConfig::new(
+        3,
+        0,
+        &[Condition::Event {
+            timeframe_secs: 900,
+            event_type: 3,
+            subtype: 11,
+            source: 6,
+            event_code: Some(43),
+            direction: 0,
+            contrarian: false,
+        }],
+        &[],
+    )
+    .expect("the event code identifies the signal");
+    let strategy = EventCompositeStrategy::new(config, RiskPolicy::default(), true);
+    let mut input = input();
+    input.timeframes[0].events = vec![colliding_event(45, -1), colliding_event(43, 1)];
+    let Decision::Enter(entry) = strategy.decide(&input, StrategyPosition::flat()) else {
+        panic!("the named event must fire");
+    };
+    assert_eq!(entry.side(), Side::Long);
+}
+
+fn candle_event(event_code: u16, direction: i8) -> crate::strategy::event_input::EventView {
+    crate::strategy::event_input::EventView {
+        event_code,
+        event_type: 3,
+        subtype: 10,
+        source: 37,
+        direction,
+        occurred_bar_index: 10,
+        available_bar_index: 10,
+        reference_code: None,
+        primary_value: None,
+        reference_value: None,
+    }
+}
+
+#[test]
+fn the_same_triple_can_hold_four_candle_context_codes() {
+    let config = EventCompositeConfig::new(
+        3,
+        0,
+        &[Condition::Event {
+            timeframe_secs: 900,
+            event_type: 3,
+            subtype: 10,
+            source: 37,
+            event_code: Some(108),
+            direction: 0,
+            contrarian: false,
+        }],
+        &[],
+    )
+    .expect("the event code identifies the context event");
+    let strategy = EventCompositeStrategy::new(config, RiskPolicy::default(), true);
+    let mut input = input();
+    input.timeframes[0].events = vec![candle_event(107, -1), candle_event(108, 1)];
+    let Decision::Enter(entry) = strategy.decide(&input, StrategyPosition::flat()) else {
+        panic!("the named event must fire");
+    };
+    assert_eq!(entry.side(), Side::Long);
+}
+
 fn zero_direction_config() -> EventCompositeConfig {
     EventCompositeConfig::new(
         3,
@@ -364,6 +588,7 @@ fn zero_direction_config() -> EventCompositeConfig {
             event_type: 3,
             subtype: 6,
             source: 16,
+            event_code: None,
             direction: 0,
             contrarian: false,
         }],
@@ -408,6 +633,7 @@ fn an_exact_direction_ignores_the_other_side() {
             event_type: 3,
             subtype: 6,
             source: 16,
+            event_code: None,
             direction: 1,
             contrarian: false,
         }],
@@ -445,6 +671,7 @@ fn a_time_stop_closes_the_position() {
             event_type: 3,
             subtype: 6,
             source: 16,
+            event_code: None,
             direction: 0,
             contrarian: false,
         }],

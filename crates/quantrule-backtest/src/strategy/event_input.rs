@@ -203,14 +203,15 @@ fn view(
 
 /// Whether an event may enter the strategy snapshot.
 ///
-/// The registry is the authority. An unregistered identity and a diagnostic
-/// identity are excluded; only a registered signal or context event reaches a
-/// strategy.
+/// The registry is the authority. An unregistered code, a code paired with a
+/// different type/subtype/source triple, and a diagnostic identity are
+/// excluded; only a registered signal or context event reaches a strategy.
 fn is_strategy_event(event: &EventRecord) -> bool {
-    super::registry::lookup(
+    super::registry::lookup_key(
         event.event_type.code(),
         event.event_subtype_code,
         event.source_code,
+        event.event_code,
     )
     .is_some_and(|identity| identity.role != super::registry::EventRole::Diagnostic)
 }
@@ -243,9 +244,9 @@ mod tests {
     use quantrule_model::input::{MarketStateConfig, TimeframeInput};
     use quantrule_model::run::ModelRun;
 
-    fn event(event_type: EventType, subtype: u8, source: u16) -> EventRecord {
+    fn event(event_type: EventType, subtype: u8, source: u16, event_code: u16) -> EventRecord {
         EventRecord {
-            event_code: 0,
+            event_code,
             event_type,
             event_subtype_code: subtype,
             source_code: source,
@@ -261,14 +262,16 @@ mod tests {
 
     #[test]
     fn a_diagnostic_event_is_filtered_from_the_strategy_snapshot() {
-        let signal = event(EventType::Signal, 1, 4);
-        let diagnostic = event(EventType::Signal, 22, 48);
-        let unregistered = event(EventType::Signal, 2, 4);
+        let signal = event(EventType::Signal, 1, 4, 8);
+        let diagnostic = event(EventType::Signal, 22, 48, 129);
+        let unregistered = event(EventType::Signal, 2, 4, 0);
+        let mismatched = event(EventType::Signal, 11, 6, 8);
         assert!(is_strategy_event(&signal));
         assert!(!is_strategy_event(&diagnostic));
         assert!(!is_strategy_event(&unregistered));
+        assert!(!is_strategy_event(&mismatched));
 
-        let views: Vec<_> = [diagnostic, unregistered, signal]
+        let views: Vec<_> = [diagnostic, unregistered, mismatched, signal]
             .iter()
             .filter(|event| is_strategy_event(event))
             .map(event_view)
@@ -402,6 +405,7 @@ mod tests {
                     event_type: 1,
                     subtype: 3,
                     source: 19,
+                    event_code: None,
                     direction: 1,
                     contrarian: false,
                 }],

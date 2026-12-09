@@ -144,7 +144,7 @@ fn the_fixture_artifact_has_the_golden_identity_and_rows() {
     // pack, model, row or serializer change fails here loudly.
     assert_eq!(
         artifact.id().to_wire(),
-        "sha256:2551537003307cd1c2b324e3eb006c1a7f14abef6ede728f0cf9510ffaaf7689"
+        "sha256:1d7cf6957529abc813f11a71fe9a2510729526aee6398bd6830bed98c88867ae"
     );
     for forbidden in ["quantity", "fee", "cash", "equity", "pnl", "edge"] {
         assert!(

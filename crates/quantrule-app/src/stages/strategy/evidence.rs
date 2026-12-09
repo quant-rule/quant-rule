@@ -75,6 +75,7 @@ fn condition_matches(condition: Condition, input: &EventStrategyInput) -> bool {
             event_type,
             subtype,
             source,
+            event_code,
             direction,
             contrarian: _,
         } => input
@@ -84,6 +85,7 @@ fn condition_matches(condition: Condition, input: &EventStrategyInput) -> bool {
                     event.event_type == event_type
                         && event.subtype == subtype
                         && event.source == u16::from(source)
+                        && event_code.is_none_or(|code| event.event_code == code)
                         && (direction == 0 || event.direction == direction)
                 })
             }),
@@ -107,6 +109,7 @@ fn condition_evidence(condition: Condition, input: &EventStrategyInput) -> Vec<V
             event_type,
             subtype,
             source,
+            event_code,
             direction,
             contrarian: _,
         } => input
@@ -118,6 +121,7 @@ fn condition_evidence(condition: Condition, input: &EventStrategyInput) -> Vec<V
                         event.event_type == event_type
                             && event.subtype == subtype
                             && event.source == u16::from(source)
+                            && event_code.is_none_or(|code| event.event_code == code)
                             && (direction == 0 || event.direction == direction)
                     })
                     .map(event_evidence)
@@ -249,7 +253,7 @@ mod tests {
 
     fn event() -> EventView {
         EventView {
-            event_code: 1,
+            event_code: 8,
             event_type: 3,
             subtype: 1,
             source: 4,
@@ -290,7 +294,7 @@ mod tests {
             evidence,
             vec![json!({
                 "kind": "event",
-                "event_code": 1,
+                "event_code": 8,
                 "event_type": 3,
                 "subtype": 1,
                 "source": 4,

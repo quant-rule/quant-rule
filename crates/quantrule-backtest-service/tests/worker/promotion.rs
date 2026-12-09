@@ -135,6 +135,7 @@ fn changed_strategy_config(fixture: &Fixture) -> ConfigBundle {
             "event_type": 3,
             "subtype": 10,
             "source": 38,
+            "event_code": 110,
             "direction": 0,
             "contrarian": false
         }

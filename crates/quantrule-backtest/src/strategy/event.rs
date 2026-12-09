@@ -94,7 +94,8 @@ impl StateField {
 /// One condition.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Condition {
-    /// A published event with the exact type, subtype, and source.
+    /// A published event with the exact type, subtype, source, and optional
+    /// stable event code.
     Event {
         /// The source timeframe in seconds.
         timeframe_secs: u32,
@@ -104,6 +105,9 @@ pub enum Condition {
         subtype: u8,
         /// The stable source code.
         source: u8,
+        /// The stable event code. When absent, the type/subtype/source triple
+        /// must resolve to exactly one registered event.
+        event_code: Option<u16>,
         /// The required direction. Zero matches either sign and takes the
         /// matched event's direction; a nonzero value filters exactly.
         direction: i8,
@@ -159,6 +163,7 @@ impl Condition {
             event_type,
             subtype,
             source,
+            event_code,
             direction,
             contrarian,
             ..
@@ -172,6 +177,7 @@ impl Condition {
                 event.event_type == event_type
                     && event.subtype == subtype
                     && event.source == u16::from(source)
+                    && event_code.is_none_or(|code| event.event_code == code)
                     && event.direction != 0
                     && (direction == 0 || event.direction == direction)
             })
@@ -237,8 +243,8 @@ impl EventCompositeConfig {
         let mut entry_side = 0_i8;
         let mut entry_events = 0_usize;
         for (index, condition) in entry.iter().copied().enumerate() {
-            validate_condition(condition)?;
-            if entry[..index].contains(&condition) {
+            let condition = validate_condition(condition)?;
+            if entry_conditions[..index].contains(&condition) {
                 return Err(StrategyConfigError::EventDuplicateCondition);
             }
             if let Condition::Event { direction, .. } = condition {
@@ -257,8 +263,8 @@ impl EventCompositeConfig {
             return Err(StrategyConfigError::EventEntryDirection);
         }
         for (index, condition) in exit.iter().copied().enumerate() {
-            validate_condition(condition)?;
-            if exit[..index].contains(&condition) {
+            let condition = validate_condition(condition)?;
+            if exit_conditions[..index].contains(&condition) {
                 return Err(StrategyConfigError::EventDuplicateCondition);
             }
             exit_conditions[index] = condition;
@@ -340,7 +346,14 @@ impl EventCompositeConfig {
     }
 }
 
-fn validate_condition(condition: Condition) -> Result<(), super::config::StrategyConfigError> {
+/// Validates one condition and resolves its event code.
+///
+/// The returned condition carries the stable code even when the caller omitted
+/// it, so two spellings of the same registered event compare equal and cannot
+/// both enter one list.
+fn validate_condition(
+    condition: Condition,
+) -> Result<Condition, super::config::StrategyConfigError> {
     use super::config::StrategyConfigError;
 
     match condition {
@@ -349,8 +362,9 @@ fn validate_condition(condition: Condition) -> Result<(), super::config::Strateg
             event_type,
             subtype,
             source,
+            event_code,
             direction,
-            contrarian: _,
+            contrarian,
         } => {
             if timeframe_secs == 0 {
                 return Err(StrategyConfigError::EventTimeframe);
@@ -364,9 +378,30 @@ fn validate_condition(condition: Condition) -> Result<(), super::config::Strateg
             if !(1..=57).contains(&source) {
                 return Err(StrategyConfigError::EventSource);
             }
-            let Some(identity) = super::registry::lookup(event_type, subtype, u16::from(source))
-            else {
-                return Err(StrategyConfigError::EventNotRegistered);
+            let identity = match event_code {
+                Some(code) => {
+                    let Some(identity) =
+                        super::registry::lookup_key(event_type, subtype, u16::from(source), code)
+                    else {
+                        if super::registry::lookup_code(code).is_some() {
+                            return Err(StrategyConfigError::EventCodeMismatch);
+                        }
+                        return Err(StrategyConfigError::EventNotRegistered);
+                    };
+                    identity
+                }
+                None => {
+                    // A triple that names several events is ambiguous. A
+                    // condition may omit the code only when it names exactly one
+                    // registered identity.
+                    let identities =
+                        super::registry::identities(event_type, subtype, u16::from(source));
+                    match identities.as_slice() {
+                        [] => return Err(StrategyConfigError::EventNotRegistered),
+                        [identity] => *identity,
+                        _ => return Err(StrategyConfigError::EventAmbiguous),
+                    }
+                }
             };
             if identity.role == super::registry::EventRole::Diagnostic {
                 // The registry is the authority on the exact identity and role;
@@ -377,6 +412,15 @@ fn validate_condition(condition: Condition) -> Result<(), super::config::Strateg
             if !(-1..=1).contains(&direction) {
                 return Err(StrategyConfigError::EventDirection);
             }
+            Ok(Condition::Event {
+                timeframe_secs,
+                event_type,
+                subtype,
+                source,
+                event_code: Some(identity.event_code),
+                direction,
+                contrarian,
+            })
         }
         Condition::State {
             timeframe_secs,
@@ -389,9 +433,13 @@ fn validate_condition(condition: Condition) -> Result<(), super::config::Strateg
             if !field.accepts(value) {
                 return Err(StrategyConfigError::EventStateValue);
             }
+            Ok(Condition::State {
+                timeframe_secs,
+                field,
+                value,
+            })
         }
     }
-    Ok(())
 }
 
 fn state_value(field: StateField, view: &EventTimeframeView) -> Option<i8> {

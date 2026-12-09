@@ -31,6 +31,10 @@ pub enum StrategyConfigError {
     EventSource,
     /// The event identity is not registered.
     EventNotRegistered,
+    /// A type/subtype/source triple names several events; use `event_code`.
+    EventAmbiguous,
+    /// The event code does not match the type, subtype, and source.
+    EventCodeMismatch,
     /// The event is registered as diagnostic and is not readable by a strategy.
     EventDiagnostic,
     /// The event direction is outside -1..1.
@@ -73,6 +77,14 @@ impl fmt::Display for StrategyConfigError {
             Self::EventNotRegistered => {
                 write!(formatter, "the event identity is not registered")
             }
+            Self::EventAmbiguous => write!(
+                formatter,
+                "the event triple names several registered events; set event_code"
+            ),
+            Self::EventCodeMismatch => write!(
+                formatter,
+                "the event code does not match the type, subtype, and source"
+            ),
             Self::EventDiagnostic => {
                 write!(
                     formatter,
