@@ -95,7 +95,7 @@ names keep their original build versions. The `v1.0.0` desktop release was built
 as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was
 reassigned to the 2026-11-16 release, and its digest is the stable reference.
 
-The current release is `v1.9.6` (2026-12-09), the preview terminology and full-run workflow patch ([note](2026-12-09/v1.9.6.md)); `v1.9.5` is the previous libc allowlist and GHCR recovery patch ([note](2026-12-08/v1.9.5.md)); `v1.9.4` is the repository and development-stack patch ([note](2026-12-08/v1.9.4.md)); `v1.9.3` is the accounts records patch ([note](2026-12-05/v1.9.3.md)); `v1.9.2` is the accounts release ([note](2026-12-05/v1.9.2.md)), and `v1.9.0`/`v1.9.1` are superseded tags with no image or GitHub release. The release before that is `v1.8.0` (2026-12-02), full audit closure ([note](2026-12-02/v1.8.0.md)); before that, `v1.7.0` (2026-12-01), strict client parity ([note](2026-12-01/v1.7.0.md)); before that, `v1.6.3` (2026-11-29), the programme closure ([note](2026-11-29/v1.6.3.md)).
+The current release is `v1.9.7` (2026-12-09), the streaming model materialisation patch ([note](2026-12-09/v1.9.7.md)); `v1.9.6` is the preview terminology and full-run workflow patch ([note](2026-12-09/v1.9.6.md)); `v1.9.5` is the libc allowlist and GHCR recovery patch ([note](2026-12-08/v1.9.5.md)); `v1.9.4` is the repository and development-stack patch ([note](2026-12-08/v1.9.4.md)); `v1.9.3` is the accounts records patch ([note](2026-12-05/v1.9.3.md)); `v1.9.2` is the accounts release ([note](2026-12-05/v1.9.2.md)), and `v1.9.0`/`v1.9.1` are superseded tags with no image or GitHub release. The release before that is `v1.8.0` (2026-12-02), full audit closure ([note](2026-12-02/v1.8.0.md)); before that, `v1.7.0` (2026-12-01), strict client parity ([note](2026-12-01/v1.7.0.md)); before that, `v1.6.3` (2026-11-29), the programme closure ([note](2026-11-29/v1.6.3.md)).
 `v1.6.2`
 (2026-11-29), the signal replay and portfolio policy patch; its note is
 [`v1.6.2`](2026-11-29/v1.6.2.md). The release before that is `v1.6.1`
@@ -150,7 +150,8 @@ above; the checker fails when the two drift.
   "v1.9.3": "2026-12-05/v1.9.3.md",
   "v1.9.4": "2026-12-08/v1.9.4.md",
   "v1.9.5": "2026-12-08/v1.9.5.md",
-  "v1.9.6": "2026-12-09/v1.9.6.md"
+  "v1.9.6": "2026-12-09/v1.9.6.md",
+  "v1.9.7": "2026-12-09/v1.9.7.md"
 }
 ```
 <!-- current-tags:end -->
@@ -186,14 +187,7 @@ keeps its historical heading and states the prepared version in a tag note.
   backfilled.
 - A correction to a released section is a new release or a dated addendum in the
   next release.
-- The current release section is `1.9.5`; `1.9.4` is the previous patch, `1.9.3` is the accounts records patch, `1.9.2` is the accounts release, `1.9.0` and `1.9.1` are superseded tags, and `1.7.0` is strict client parity,
-  `1.6.3` is the programme closure, `1.6.2` is the signal replay and portfolio
-  policy patch, `1.6.1` is the remediation and evidence closure, `1.6.0` is the
-  RA + HA edge research platform, `1.5.2` is the Windows fixture recovery, and
-  `1.5.0`/`1.5.1` are withdrawn. `1.4.2` is the second release recovery,
-  `1.4.0` and `1.4.1` are withdrawn, `1.3.0` is the stage execution surface,
-  `1.1.0` is the 1.1.0 alignment, `1.0.0` is the desktop release, and `0.9.0`
-  is the distributed platform.
+- The current release section is `1.9.7`; `1.9.6` is the preview terminology and full-run workflow patch, `1.9.5` the libc allowlist and GHCR recovery patch, `1.9.4` the repository and development-stack patch, `1.9.3` the accounts records patch, `1.9.2` the accounts release, `1.9.0`/`1.9.1` superseded tags, `1.7.0` strict client parity, `1.6.3` the programme closure, `1.6.2` the signal replay and portfolio policy patch, `1.6.1` the remediation and evidence closure, `1.6.0` the RA + HA edge research platform, `1.5.2` the Windows fixture recovery, `1.5.0`/`1.5.1` withdrawn, `1.4.2` the second release recovery, `1.4.0`/`1.4.1` withdrawn, `1.3.0` the stage execution surface, `1.1.0` the alignment, `1.0.0` the desktop release, and `0.9.0` the distributed platform.
 
 ## 6. Release note template
 ```markdown

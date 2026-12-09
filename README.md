@@ -5,13 +5,14 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v1.9.6** (2026-12-09), the preview
-> terminology and full-run workflow patch. The HA, deploy, release, stateful,
-> observability, queue, archive, soak, backup, accounts, and Patroni image tools
-> use `--preview` instead of the ambiguous `--plan`, and the full-run workflow
-> defines the ordered verification of every current surface. It carries no
-> model, strategy, execution, or portfolio behavior change. The current tree
-> exposes the 98-command client surface. **v1.9.5** is the previous patch;
+> **Status.** The current release tag is **v1.9.7** (2026-12-09), the streaming
+> model materialisation patch. The backtest worker streams model artifacts
+> instead of materialising whole files, and the full-run workflow records the
+> simulation label window, the check window, the capacity-gated full-year cell,
+> and the streaming row. It carries no model, strategy, execution, or portfolio
+> behavior change. The current tree exposes the 98-command client surface.
+> **v1.9.6** is the previous patch, the preview terminology and full-run workflow
+> release; **v1.9.5** is the libc allowlist and GHCR recovery patch;
 > **v1.9.4** is the repository and development-stack patch; **v1.9.3** is the
 > accounts records patch; **v1.9.2** is the accounts release; the v1.9.0 and
 > v1.9.1 tags are superseded and have no image or GitHub release. The final
@@ -26,8 +27,9 @@ multi-tenancy, no cloud provider, and no live trading.
 > ([portability](docs/architecture/portability.md)). Windows and
 > Linux are the supported browser and CLI platforms; macOS is unsupported. The
 > browser client and command shell share one `quantrule.api/v1` contract.
-> **v1.9.6** is the current release; **v1.9.5** is the previous patch;
-> **v1.9.4** is the repository and development-stack patch;
+> **v1.9.7** is the current release; **v1.9.6** is the preview terminology and
+> full-run workflow patch; **v1.9.5** is the libc allowlist and GHCR recovery
+> patch; **v1.9.4** is the repository and development-stack patch;
 > **v1.9.3** is the accounts records patch;
 > **v1.9.2** is the accounts release;
 > **v1.8.0** is the audit closure before the accounts line; **v1.7.0** is strict
@@ -36,7 +38,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > is the RA + HA edge research platform; **v1.5.2** is the release before that;
 > **v1.5.0** and **v1.5.1** are withdrawn because their Windows CLI gate failed.
 > Current note:
-> [`docs/releases/2026-12-09/v1.9.6.md`](docs/releases/2026-12-09/v1.9.6.md);
+> [`docs/releases/2026-12-09/v1.9.7.md`](docs/releases/2026-12-09/v1.9.7.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > remote accounts: [`ADR-2026-12-07-01`](docs/adr/2026-12-07/remote-accounts-client-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
@@ -70,7 +72,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v1.9.6 ready → http://localhost:8080
+QuantRule v1.9.7 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,
