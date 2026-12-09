@@ -5,7 +5,6 @@
   import { call, errorText } from "./api";
   import { optionLimit, optionText } from "./commandFilters";
   import { connection } from "./connection.svelte";
-  import { formatTimestamp } from "./format";
   import { VIEWS, type FieldSpec, type ViewSpec } from "./generated/contract";
   import OptionsBar from "./OptionsBar.svelte";
   import type { FormValues } from "./optionForm";
@@ -116,6 +115,7 @@
   let comparison = $state<RunComparison | null>(null);
   let reportCache = $state<Record<string, RunReport | null>>({});
   const requestedReports = new Set<string>();
+  const failedReports = new Set<string>();
   let paused = $state(false);
   // The shell's `run watch --interval --timeout` equivalent: the list poll is
   // configurable and can stop after a bounded window.
@@ -123,7 +123,6 @@
   let timeoutSeconds = $state(300);
   let watchStopped = $state(false);
   let watchStartedAt = 0;
-  let lastUpdated = $state<string | null>(null);
   let seenProfile = $state<string | null>(profiles().active);
   let seenRevision = $state(scopeRevision());
   let scopeGeneration = 0;
@@ -198,17 +197,24 @@
         return;
       }
       reportCache = { ...reportCache, [runId]: report };
+      failedReports.delete(runId);
     } catch {
       if (at !== scopeGeneration) {
         return;
       }
       reportCache = { ...reportCache, [runId]: null };
+      requestedReports.delete(runId);
+      failedReports.add(runId);
     }
   }
 
   $effect(() => {
     for (const row of page) {
-      if (row.status !== "succeeded" || requestedReports.has(row.run_id)) {
+      if (
+        row.status !== "succeeded" ||
+        requestedReports.has(row.run_id) ||
+        failedReports.has(row.run_id)
+      ) {
         continue;
       }
       requestedReports.add(row.run_id);
@@ -238,6 +244,7 @@
     cancelling = null;
     reportCache = {};
     requestedReports.clear();
+    failedReports.clear();
     filters = { limit: String(initial.pageSize) };
     pageSize = initial.pageSize;
     offset = 0;
@@ -355,7 +362,6 @@
       }
       comparison = null;
       await load();
-      lastUpdated = new Date().toISOString();
     } finally {
       if (at === scopeGeneration) {
         bulkBusy = false;
@@ -403,9 +409,6 @@
       if (selectedRun !== null) {
         await loadDetail(selectedRun);
       }
-      if (!disposed) {
-        lastUpdated = new Date().toISOString();
-      }
     } finally {
       refreshing = false;
     }
@@ -441,12 +444,22 @@
     scheduleNext();
   }
 
+  function retryFailedReports(): void {
+    const ids = [...failedReports];
+    failedReports.clear();
+    for (const id of ids) {
+      requestedReports.delete(id);
+      void readReport(id);
+    }
+  }
+
   function refreshNow(): void {
     if (timer !== undefined) {
       clearTimeout(timer);
       timer = undefined;
     }
-    if (paused) {
+    retryFailedReports();
+    if (paused || watchStopped) {
       void refresh();
     } else {
       void poll();
@@ -454,17 +467,18 @@
   }
 
   function togglePolling(): void {
-    paused = !paused;
-    watchStopped = false;
-    watchStartedAt = 0;
-    if (paused) {
-      if (timer !== undefined) {
-        clearTimeout(timer);
-        timer = undefined;
-      }
+    if (paused || watchStopped) {
+      paused = false;
+      watchStopped = false;
+      watchStartedAt = 0;
+      void poll();
       return;
     }
-    void poll();
+    paused = true;
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      timer = undefined;
+    }
   }
 
   function stopPolling(): void {
@@ -497,7 +511,6 @@
     if (cancelling === runId) {
       cancelling = null;
     }
-    lastUpdated = new Date().toISOString();
   }
 </script>
 
@@ -554,9 +567,6 @@
       <button type="button" aria-pressed={paused || watchStopped} onclick={togglePolling}>
         {paused || watchStopped ? "Resume" : "Pause"}
       </button>
-      <span class="muted small" data-testid="run-last-updated" aria-live="polite">
-        Updated {lastUpdated === null ? "—" : formatTimestamp(lastUpdated)}
-      </span>
     </div>
   </div>
 

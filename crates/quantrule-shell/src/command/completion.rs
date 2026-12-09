@@ -139,7 +139,7 @@ fn bash() -> String {
         let mut words: Vec<String> = leaves.iter().map(|leaf| (*leaf).to_owned()).collect();
         words.extend(options.get(family).cloned().unwrap_or_default());
         words.extend(
-            ["--json", "--profile", "--token", "--help"]
+            ["--json", "--profile", "--token"]
                 .into_iter()
                 .map(str::to_owned),
         );
@@ -268,6 +268,17 @@ mod tests {
                     text.contains(&format!("--{option}")) || text.contains(&format!("-l {option}"));
                 assert!(present, "{shell} completion misses {option}");
             }
+        }
+    }
+
+    #[test]
+    fn no_completion_advertises_help() {
+        for shell in ["bash", "zsh", "fish", "powershell"] {
+            let text = script(shell).expect("a script");
+            assert!(
+                !text.contains("--help"),
+                "{shell} completion advertises an option the parser rejects"
+            );
         }
     }
 

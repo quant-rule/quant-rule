@@ -64,12 +64,27 @@ export async function downloadArtifact(
   return bytes;
 }
 
+/** The relative name a verified artifact is offered under.
+ *
+ * Browsers cannot create directories from a download, so the nested path is
+ * encoded with `__` instead of `/`. The encoding keeps two same-basename
+ * artifacts distinct without relying on a browser-specific sanitizer.
+ */
+export function downloadName(name: string): string {
+  const segments = name
+    .split("/")
+    .filter((segment) => segment !== "" && segment !== "." && segment !== "..");
+  return segments.join("__") || "artifact";
+}
+
 /** Offer verified bytes to the browser as a file download. */
 export function saveArtifact(bytes: ArrayBuffer, name: string): void {
   const url = URL.createObjectURL(new Blob([bytes]));
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = name.split("/").pop() ?? "artifact";
+  // Preserve the artifact's relative path so two nested files with the same
+  // basename are distinct downloads; `downloadName` also refuses traversal.
+  anchor.download = downloadName(name);
   // The anchor must be in the document for a headless browser to follow it;
   // revoking the URL or removing the anchor in the same task can cancel the
   // download before it starts.

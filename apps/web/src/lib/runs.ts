@@ -73,9 +73,3 @@ export async function compareRun(
     `/runs/${encodeURIComponent(candidate)}/compare?baseline=${encodeURIComponent(baseline)}`,
   );
 }
-
-/** Find one run summary in the profile's recent list. */
-export async function findRunSummary(id: string): Promise<RunSummary | null> {
-  const rows = await call<RunSummary[]>("/runs?limit=200");
-  return rows.find((row) => row.run_id === id) ?? null;
-}

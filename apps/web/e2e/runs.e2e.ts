@@ -108,6 +108,78 @@ test("polls a queued run through running to succeeded", async ({ page }) => {
   await expect(page.getByRole("button", { name: /^Cancel/ })).toHaveCount(0);
 });
 
+test("refresh and one Resume continue after the watch timeout", async ({ page }) => {
+  await page.clock.install();
+  let reads = 0;
+
+  await page.route("**/api/v1/**", async (route) => {
+    if (await shell(route)) {
+      return;
+    }
+    const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
+    if (path === "/runs") {
+      reads += 1;
+      return route.fulfill({ json: [run("queued")] });
+    }
+    return route.fulfill({ status: 500, json: {} });
+  });
+
+  await openRuns(page);
+  await page.locator('[data-field="timeout"]').fill("1");
+  await page.clock.fastForward(2_100);
+  await expect(page.getByText(/Polling stopped after 1 s/)).toBeVisible();
+  const beforeRefresh = reads;
+
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect.poll(() => reads).toBeGreaterThan(beforeRefresh);
+
+  const beforeResume = reads;
+  await page.getByRole("button", { name: "Resume" }).click();
+  await expect(page.getByTestId("run-poll")).toContainText("Live polling");
+  await page.clock.fastForward(2_100);
+  await expect.poll(() => reads).toBeGreaterThan(beforeResume);
+});
+
+test("a failed report read is retried on Refresh", async ({ page }) => {
+  let reportReads = 0;
+
+  await page.route("**/api/v1/**", async (route) => {
+    if (await shell(route)) {
+      return;
+    }
+    const path = new URL(route.request().url()).pathname.replace("/api/v1", "");
+    if (path === "/runs") {
+      return route.fulfill({ json: [run("succeeded")] });
+    }
+    if (path === `/runs/${encodeURIComponent(RUN_ID)}/report`) {
+      reportReads += 1;
+      if (reportReads === 1) {
+        return route.fulfill({ status: 500, json: { code: "internal", message: "no" } });
+      }
+      return route.fulfill({
+        json: {
+          schema: "quantrule.run-report/v1",
+          run_id: RUN_ID,
+          status: "succeeded",
+          available: true,
+          metrics: {
+            total_return: 0.02,
+            max_drawdown: 0.01,
+            trades: 1,
+            profit_factor: 2,
+          },
+        },
+      });
+    }
+    return route.fulfill({ status: 500, json: {} });
+  });
+
+  await openRuns(page);
+  await expect.poll(() => reportReads).toBe(1);
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect.poll(() => reportReads).toBeGreaterThan(1);
+});
+
 test("cancels an active run and shows the server's new state", async ({ page }) => {
   let status: RunState = "queued";
 

@@ -184,10 +184,36 @@ test("submits, reads the published bundles, and downloads a nested artifact", as
   const pending = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download portfolio/metrics.json" }).click();
   const download = await pending;
-  expect(download.suggestedFilename()).toBe("metrics.json");
+  expect(download.suggestedFilename()).toBe("portfolio__metrics.json");
   await expect(
     page.getByText("portfolio/metrics.json matched the stage record and was saved."),
   ).toBeVisible();
+});
+
+test("download all saves same-basename nested artifacts distinctly", async ({ page }) => {
+  await mockPortfolio(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: /Diagnostics/ }).click();
+  await page.getByRole("tab", { name: "Portfolio" }).click();
+  await page.getByLabel("Decisions artifact id").fill(DECISIONS);
+  await page.getByLabel("Config id").fill("cfg_abc");
+  await page.getByRole("button", { name: "Run portfolio stage" }).click();
+  await page.getByRole("button", { name: `Open ${STAGE}` }).click();
+
+  const execution = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Download execution/provenance.json" })
+    .click();
+  expect((await execution).suggestedFilename()).toBe(
+    "execution__provenance.json",
+  );
+  const portfolio = page.waitForEvent("download");
+  await page
+    .getByRole("button", { name: "Download portfolio/provenance.json" })
+    .click();
+  expect((await portfolio).suggestedFilename()).toBe(
+    "portfolio__provenance.json",
+  );
 });
 
 test("a strategy stage does not leak into the portfolio tab", async ({ page }) => {

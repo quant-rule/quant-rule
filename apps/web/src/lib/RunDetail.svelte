@@ -2,7 +2,7 @@
   import { errorText } from "./api";
   import ActionButton from "./ActionButton.svelte";
   import { actionState } from "./actions";
-  import { downloadArtifact, saveArtifact } from "./artifacts";
+  import { downloadArtifact, downloadName, saveArtifact } from "./artifacts";
   import DataTable from "./DataTable.svelte";
   import { VIEWS } from "./generated/contract";
   import { verifyRun } from "./inspect";
@@ -18,7 +18,7 @@
   import RecordDetail from "./RecordDetail.svelte";
   import { navigate, route } from "./router.svelte";
   import type { Formatters, Labels } from "./recordView";
-  import { bytes, elapsed, findRunSummary, shortId } from "./runs";
+  import { bytes, elapsed, shortId } from "./runs";
   import StatusBadge from "./StatusBadge.svelte";
   import type {
     ArtifactRef,
@@ -180,13 +180,12 @@
     rerunBusy = true;
     rerunError = null;
     try {
-      const summary = await findRunSummary(detail.run_id);
-      if (summary === null) {
-        throw new Error("The run is not in the recent run list.");
+      if (detail.config_id === "") {
+        throw new Error("The run record has no config id.");
       }
       const query = new URLSearchParams({
         data_version: detail.provenance.data_version,
-        config_id: summary.config_id,
+        config_id: detail.config_id,
         from: detail.run_id,
       });
       if (detail.model_artifact_id !== null) {
@@ -275,7 +274,10 @@
         const manifest = {
           run_id: detail.run_id,
           digest: detail.digest,
-          artifacts: savedRefs,
+          artifacts: savedRefs.map((artifact) => ({
+            ...artifact,
+            saved_as: downloadName(artifact.name),
+          })),
         };
         const hex = detail.run_id.replace(/^sha256:/, "").slice(0, 16);
         const manifestName = `run-${hex}-manifest.json`;
@@ -430,7 +432,11 @@
 
     {#if tab === "report"}
       <div class="stack">
-        <RunReportView runId={detail.run_id} />
+        <RunReportView
+          runId={detail.run_id}
+          imageDigest={detail.provenance.image_digest}
+          imageDigestUnavailable={detail.provenance.image_digest_unavailable ?? null}
+        />
         <RunChart runId={detail.run_id} />
       </div>
     {:else if tab === "trades"}

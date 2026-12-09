@@ -46,6 +46,7 @@ function detail(status: string) {
     run_id: RUN,
     status,
     owner: "default",
+    config_id: "cfg_abc",
     stages: [
       { name: "data", state: status === "failed" ? "failed" : "done", elapsed_ms: 1_200 },
       { name: "model", state: status === "failed" ? "skipped" : "done", elapsed_ms: 2_400 },
@@ -480,6 +481,10 @@ test("renders the published portfolio report without downloading", async ({ page
   await expect(page.locator('[data-field="metrics.total_return"]')).toHaveText("2.00%");
   await expect(page.locator('[data-field="metrics.profit_factor"]')).toHaveText("2");
   await expect(page.getByTestId("run-report-monthly")).toContainText("2026-12");
+  await expect(page.locator('[data-field="report.image_digest"]')).toHaveText(
+    `Image digest ${IMAGE}`,
+  );
+  await expect(page.locator('[data-field="report.image_digest"]')).not.toContainText(DIGEST);
 });
 
 test("emails the published report once", async ({ page }) => {
@@ -604,14 +609,22 @@ test("exports the published report as Markdown and CSV", async ({ page }) => {
 
 test("prefills a new run from the current run", async ({ page }) => {
   await openDetail(page, "succeeded");
+  const before = page.url();
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
   await page.getByTestId("run-rerun").click();
   await expect.poll(() => new URL(page.url()).hash).toContain("#/configs?");
   const query = new URLSearchParams(new URL(page.url()).hash.split("?")[1] ?? "");
   expect(query.get("data_version")).toBe(DATA);
   expect(query.get("config_id")).toBe("cfg_abc");
   expect(query.get("model_artifact")).toBe(FROZEN);
+  expect(
+    requests.some((url) => url.includes("/runs?limit=200")),
+    "the rerun must use the detail config id, not a list scan",
+  ).toBe(false);
   await expect(page.getByTestId("rerun-prefill")).toContainText("cfg_abc");
   await expect(page.getByTestId("rerun-prefill")).toContainText("Prefilled from");
+  expect(before).not.toBe(page.url());
 });
 
 test("compares the current run to the previous succeeded run", async ({ page }) => {

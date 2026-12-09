@@ -70,6 +70,17 @@ fn signal_list_sends_the_limit_and_prints_metadata_only() {
 }
 
 #[test]
+fn signal_list_sends_the_contract_default_without_a_limit() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["signal", "list"]);
+    assert_success(&output);
+    let request = fixture.last_request();
+    assert_eq!(request.method, "GET");
+    assert_eq!(request.path, "/signals");
+    assert_eq!(request.query.get("limit").map(String::as_str), Some("50"));
+}
+
+#[test]
 fn signal_show_prints_one_record_and_json_prints_the_wire_type() {
     let fixture = Fixture::start();
     let output = fixture.run(&["--json", "signal", "show", &signal_id()]);
