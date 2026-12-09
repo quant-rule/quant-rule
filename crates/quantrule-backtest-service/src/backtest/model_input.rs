@@ -12,7 +12,7 @@ use quantrule_runtime::adapters::ObjectStore;
 use quantrule_service_api::{MODEL_BUNDLE_SCHEMA, ModelBundleManifest, RunRecord, StageManifest};
 
 use crate::backtest::Workspace;
-use crate::backtest::worker::{WorkerError, WorkerServices, terminal};
+use crate::backtest::worker::{WorkerServices, terminal};
 
 /// The verified model bytes a run consumes.
 ///
@@ -24,6 +24,7 @@ pub(super) struct ModelMaterial {
 }
 
 /// Why a model artifact could not be materialized.
+#[derive(Debug)]
 pub(super) enum ModelRead {
     /// The object store could not be read; retry it.
     Store(String),
@@ -109,23 +110,15 @@ pub(super) async fn load_promoted_model(
         artifacts: Vec::with_capacity(manifest.artifacts.len()),
     };
     for file in &manifest.artifacts {
-        let bytes = services
-            .objects
-            .get(&StageManifest::blob_key(&file.sha256))
-            .await
-            .map_err(|error| ModelRead::Store(error.to_string()))?;
-        if bytes.len() as u64 != file.bytes || Digest::sha256(&bytes) != file.sha256 {
-            return Err(ModelRead::Mismatch(format!(
-                "the model stage artifact {} does not match its manifest",
-                file.name
-            )));
-        }
+        let key = StageManifest::blob_key(&file.sha256);
         materialize_model_file(
             &services.objects,
             workspace,
             &mut material,
             file.name.clone(),
-            bytes,
+            &key,
+            file.bytes,
+            file.sha256.clone(),
         )
         .await?;
     }
@@ -173,29 +166,52 @@ pub(super) fn verify_manifest(
     Ok(())
 }
 
-/// Write one model artifact to the workspace and publish its content address.
+/// Stream one model artifact into the workspace and publish its content address.
+///
+/// The object store writes the file directly and hashes it while streaming, so
+/// the worker never holds a multi-gigabyte artifact in memory. The run's own
+/// content-addressed copy is streamed from the same file.
 async fn materialize_model_file(
     objects: &Arc<dyn ObjectStore>,
     workspace: &Workspace,
     material: &mut ModelMaterial,
     name: String,
-    bytes: Vec<u8>,
+    source_key: &str,
+    expected_bytes: u64,
+    expected_sha256: Digest,
 ) -> Result<(), ModelRead> {
-    workspace
-        .write_model_artifact(&name, &bytes)
+    let path = workspace
+        .model_artifact_path(&name)
         .map_err(|error| ModelRead::Store(error.to_string()))?;
-    let sha256 = put_blob(objects, &bytes)
+    let (bytes, sha256) = objects
+        .get_file(source_key, &path)
         .await
         .map_err(|error| ModelRead::Store(error.to_string()))?;
-    let is_provenance = name == "provenance.json";
+    if bytes != expected_bytes || sha256 != expected_sha256 {
+        return Err(ModelRead::Mismatch(format!(
+            "the model artifact {name} does not match its manifest"
+        )));
+    }
+    let run_key = quantrule_service_api::RunManifest::blob_key(&sha256);
+    let present = objects
+        .exists(&run_key)
+        .await
+        .map_err(|error| ModelRead::Store(error.to_string()))?;
+    if !present {
+        objects
+            .put_file(&run_key, &path)
+            .await
+            .map_err(|error| ModelRead::Store(error.to_string()))?;
+    }
+    if name == "provenance.json" {
+        material.provenance = std::fs::read(&path)
+            .map_err(|error| ModelRead::Store(format!("read the model provenance: {error}")))?;
+    }
     material.artifacts.push(ArtifactRef {
         name: name.clone(),
-        bytes: bytes.len() as u64,
+        bytes,
         sha256,
     });
-    if is_provenance {
-        material.provenance = bytes;
-    }
     Ok(())
 }
 
@@ -225,22 +241,14 @@ pub(super) async fn load_model_artifacts(
         } else {
             format!("{prefix}/{}", artifact.name)
         };
-        let bytes = objects
-            .get(&key)
-            .await
-            .map_err(|error| ModelRead::Store(error.to_string()))?;
-        if bytes.len() as u64 != artifact.bytes || Digest::sha256(&bytes) != artifact.sha256 {
-            return Err(ModelRead::Mismatch(format!(
-                "the model bundle artifact {} does not match its manifest",
-                artifact.name
-            )));
-        }
         materialize_model_file(
             objects,
             workspace,
             &mut material,
             artifact.name.clone(),
-            bytes,
+            &key,
+            artifact.bytes,
+            artifact.sha256.clone(),
         )
         .await?;
     }
@@ -253,19 +261,155 @@ pub(super) async fn load_model_artifacts(
     Ok(material)
 }
 
-/// Publish one content-addressed blob if it is not already present.
-async fn put_blob(objects: &Arc<dyn ObjectStore>, bytes: &[u8]) -> Result<Digest, WorkerError> {
-    let sha256 = Digest::sha256(bytes);
-    let key = quantrule_service_api::RunManifest::blob_key(&sha256);
-    let present = objects
-        .exists(&key)
-        .await
-        .map_err(|error| WorkerError(error.to_string()))?;
-    if !present {
-        objects
-            .put(&key, bytes.to_vec())
-            .await
-            .map_err(|error| WorkerError(error.to_string()))?;
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+    use std::sync::Mutex;
+    use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+
+    use quantrule_api::{ArtifactRef, Digest};
+    use quantrule_runtime::adapters::{Backend, BoxFuture, ObjectStore, StoreError};
+    use quantrule_service_api::{MODEL_BUNDLE_SCHEMA, ModelBundleManifest};
+
+    use super::{ModelMaterial, load_model_artifacts};
+    use crate::backtest::Workspace;
+
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+
+    struct StreamingStore {
+        files: Mutex<BTreeMap<String, Vec<u8>>>,
+        get_calls: AtomicUsize,
+        get_file_calls: AtomicUsize,
+        put_file_calls: AtomicUsize,
     }
-    Ok(sha256)
+
+    impl StreamingStore {
+        fn new(files: BTreeMap<String, Vec<u8>>) -> Self {
+            Self {
+                files: Mutex::new(files),
+                get_calls: AtomicUsize::new(0),
+                get_file_calls: AtomicUsize::new(0),
+                put_file_calls: AtomicUsize::new(0),
+            }
+        }
+    }
+
+    impl ObjectStore for StreamingStore {
+        fn backend(&self) -> Backend {
+            Backend::Filesystem
+        }
+
+        fn put(&self, _key: &str, _bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>> {
+            Box::pin(async { panic!("the model path must not use put") })
+        }
+
+        fn get(&self, _key: &str) -> BoxFuture<Result<Vec<u8>, StoreError>> {
+            self.get_calls.fetch_add(1, Ordering::Relaxed);
+            Box::pin(async { panic!("the model path must not use get") })
+        }
+
+        fn get_file(
+            &self,
+            key: &str,
+            path: &std::path::Path,
+        ) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+            self.get_file_calls.fetch_add(1, Ordering::Relaxed);
+            let bytes = self
+                .files
+                .lock()
+                .expect("store lock")
+                .get(key)
+                .cloned()
+                .ok_or_else(|| StoreError::missing(key));
+            let path = path.to_owned();
+            Box::pin(async move {
+                let bytes = bytes?;
+                std::fs::write(&path, &bytes).map_err(|error| StoreError(error.to_string()))?;
+                Ok((bytes.len() as u64, Digest::sha256(&bytes)))
+            })
+        }
+
+        fn put_file(&self, key: &str, path: &std::path::Path) -> BoxFuture<Result<(), StoreError>> {
+            self.put_file_calls.fetch_add(1, Ordering::Relaxed);
+            let result = std::fs::read(path)
+                .map_err(|error| StoreError(error.to_string()))
+                .map(|bytes| {
+                    self.files
+                        .lock()
+                        .expect("store lock")
+                        .insert(key.to_owned(), bytes);
+                });
+            Box::pin(async move { result })
+        }
+
+        fn exists(&self, key: &str) -> BoxFuture<Result<bool, StoreError>> {
+            let present = self.files.lock().expect("store lock").contains_key(key);
+            Box::pin(async move { Ok(present) })
+        }
+
+        fn delete(&self, _key: &str) -> BoxFuture<Result<(), StoreError>> {
+            Box::pin(async { Ok(()) })
+        }
+    }
+
+    #[tokio::test]
+    async fn model_artifacts_stream_and_never_load_a_whole_file() {
+        let expected = Digest::sha256(b"the expected model input");
+        let provenance = format!(r#"{{"config_hash":"{expected}"}}"#).into_bytes();
+        let readings = vec![7_u8; 1024 * 1024];
+        let provenance_sha = Digest::sha256(&provenance);
+        let readings_sha = Digest::sha256(&readings);
+        let manifest = ModelBundleManifest {
+            schema: MODEL_BUNDLE_SCHEMA.to_owned(),
+            data_version: Digest::sha256(b"data"),
+            config_id: "cfg_test".to_owned(),
+            config_hash: expected.clone(),
+            model_version: "M1.3".to_owned(),
+            ladder: vec!["1m".to_owned()],
+            manifest_key: "model/bundle/manifest.json".to_owned(),
+            artifacts: vec![
+                ArtifactRef {
+                    name: "provenance.json".to_owned(),
+                    bytes: provenance.len() as u64,
+                    sha256: provenance_sha,
+                },
+                ArtifactRef {
+                    name: "readings.csv".to_owned(),
+                    bytes: readings.len() as u64,
+                    sha256: readings_sha,
+                },
+            ],
+        };
+        let mut files = BTreeMap::new();
+        files.insert(
+            "model/bundle/provenance.json".to_owned(),
+            provenance.clone(),
+        );
+        files.insert("model/bundle/readings.csv".to_owned(), readings.clone());
+        let store = Arc::new(StreamingStore::new(files));
+        let objects: Arc<dyn ObjectStore> = store.clone();
+        let root = std::env::temp_dir().join(format!(
+            "qr-model-input-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir_all(&root).expect("test root");
+        let workspace = Workspace::for_test(root.join("workspace"));
+        let material: ModelMaterial =
+            load_model_artifacts(&objects, &manifest, &workspace, &expected)
+                .await
+                .expect("stream the model artifacts");
+
+        assert_eq!(store.get_calls.load(Ordering::Relaxed), 0);
+        assert_eq!(store.get_file_calls.load(Ordering::Relaxed), 2);
+        assert_eq!(store.put_file_calls.load(Ordering::Relaxed), 2);
+        assert_eq!(material.artifacts.len(), 2);
+        assert_eq!(material.provenance, provenance);
+        assert_eq!(
+            std::fs::read(workspace.model().join("readings.csv")).expect("readings"),
+            readings
+        );
+        let _ = std::fs::remove_dir_all(workspace.model().parent().expect("workspace root"));
+    }
 }

@@ -60,8 +60,8 @@ substitute a weaker check for a missing precondition.
 
 | Copy | Location | Authority |
 |---|---|---|
-| Raw evidence | `$QUANTRULE_DATA_ROOT/evidence/2026-12-09/all-runs/` | Working evidence for this run |
-| Committed report | `docs/reports/2026-12-09/all-runs-verification.md` | Reviewable summary |
+| Raw evidence | `$QUANTRULE_DATA_ROOT/evidence/<UTC-date>/all-runs/` | Working evidence for this run |
+| Committed report | `docs/reports/<UTC-date>/all-runs-verification.md` | Reviewable summary |
 | Manifest | `…/all-runs/manifest.sha256` | Integrity of the raw files |
 | Email inbox | `http://127.0.0.1:8025` → `admin@quantrule.test` | Delivery receipt |
 | Durable inbox | Docker volume `quantrule-accounts_mailpit` | Survives `make accounts-down` |
@@ -78,26 +78,38 @@ links the subdirectory, not a transient console line.
 
 | # | Phase | What runs | Evidence |
 |---:|---|---|---|
-| 0 | Release freeze | Pull and run `ghcr.io/quant-rule/quantrule-platform:v1.9.6` at its published digest; record `/version`, health, board state, tag, and digest | `00-preflight/` |
-| 1 | Static | Confirm the full gate; port parity; release, HA, stateful, observability, DR, queue, and soak previews | `01-static/` |
+| 0 | Release freeze | Pull the published digest for the annotated tag; if the registry refuses, build the same CI `release-binaries-<commit>` artifact locally and record the published digest `UNVERIFIED`. Record `/version`, health, board state, tag, and both digests | `00-preflight/` |
+| 1 | Static | Confirm the full gate; port parity; release, HA, stateful, observability, DR, queue, and soak previews; stage the host secrets or use a local descriptor so `swarm.sh validate` is real | `01-static/` |
 | 2 | Services | Ten long-running service health checks; one-shot jobs; queue, PostgreSQL, quorum, and DLQ checks | `02-services/` |
-| 3 | Data | `verify-mini`, duplicate upload, 7-day BTCUSD ladder, full-year 2024; candles, timeframes, coverage, and quality | `03-data/` |
+| 3 | Data | `verify-mini`, duplicate upload, 7-day BTCUSD ladder, full-year 2024, and a 2018 `strategy_dev` slice for simulation; candles, timeframes, coverage, and quality | `03-data/` |
 | 4 | Model | Current v4/v5 configs and the v3 diagnostic config; stage, events, fetch, rerun equality; full year separately | `04-model/` |
-| 5 | Strategy | `verify-mini` all-hold, v5, and the fixed `btcusd-2024-strategy` 7-day and full-year cases; explain and fetch | `05-strategy/` |
+| 5 | Strategy | `verify-mini` all-hold, v5, and the fixed `btcusd-2024-strategy` 7-day case; explain and fetch. The full-year coupled cell is phase 9 | `05-strategy/` |
 | 6 | Portfolio | Portfolio stage from the decisions artifact; ledger invariant, fills, trades, and equity | `06-portfolio/` |
 | 7 | Packs and signals | v5 pack lifecycle; `signal create/list/show/fetch`; `run lineage` | `07-packs-signals/` |
-| 8 | Simulation | One simulation per model bundle with seed 7; windows, series, chart, oracle, check, exit lab, meta; one mark and unmark | `08-simulation/` |
-| 9 | Coupled runs | Five current v4/v5 configs with fresh names; full and promoted runs; 29 artifacts; 18 MB fetch | `09-runs/` |
+| 8 | Simulation | One simulation over a 2018 `strategy_dev` bundle with seed 7; windows, series, chart, oracle, exit lab, meta; one mark and unmark. The label window is 2018-2019 and the check window is 2020-2022, so `check` needs a bundle spanning 2018-2022; a host that cannot build it records the check row `Unverified` with the measured bundle span. The 2024 bundle is refused by the partition rule | `08-simulation/` |
+| 9 | Coupled runs | Five fresh-name v4/v5 configs: `verify-mini`, `verify-mini-replica`, `verify-v5`, `verify-v5-replica`, and `btcusd-2024-strategy`; full and promoted runs; 29 artifacts; a named >10 MB artifact fetch; the full-year coupled cell runs separately after the host-capacity preflight | `09-runs/` |
 | 10 | Improvement | Registry read; one-cell model control only after `research validate`; no strategy or portfolio tier | `10-research/` |
 | 11 | End to end | v4 verify, v5 verify, composed tier, local multi-host, browser unit and E2E | `11-e2e/` |
-| 12 | HA and stateful | Preview-only checks plus the single-host Docker-in-Docker lab when its preflight passes; otherwise `UNVERIFIED` | `12-ha-preview/` |
+| 12 | HA and stateful | Preview-only checks plus the single-host Docker-in-Docker lab when its preflight passes; otherwise `UNVERIFIED`; `Simulated HA` is the maximum | `12-ha-preview/` |
 | 13 | Accounts and admin email | Start the accounts stack; create and verify `admin@quantrule.test`; opt in; submit the final runs as admin; `run email`; save the `.eml` | `13-accounts-email/` |
-| 14 | Report | Write and commit `docs/reports/2026-12-09/all-runs-verification.md`; hash the evidence; email the admin | `REPORT.md`, `manifest.sha256` |
+| 14 | Report | Write and commit `docs/reports/<UTC-date>/all-runs-verification.md`; a same-date rerun uses a distinct suffix; hash the evidence; email the admin | `REPORT.md`, `manifest.sha256` |
 
 ## 6. Phase rules
 
-- **One release.** Every phase uses the image digest recorded in phase 0. A
-  rebuilt local image is not a substitute.
+- **One release.** Every phase uses the image recorded in phase 0. The published
+  digest is the preferred identity; a local image built from the same CI
+  release-binaries artifact is a fallback only when the registry refuses access.
+  The fallback records the published digest `UNVERIFIED` and never presents the
+  local image id as the registry digest.
+- **Host capacity preflight.** Before the full-year coupled cell, record free
+  memory, free disk, and the measured model/fold peak. The cell runs only when
+  the host meets the recorded minimum; otherwise its row is `UNVERIFIED` with
+  the measured limit. A worker restart or `retry budget was exhausted` is a
+  finding, never a pass.
+- **Registry fallback.** A GHCR `unauthorized` response is an environment
+  limitation. The release workflow's digest/SBOM/CVE record is evidence of the
+  published image; a local pull remains `UNVERIFIED` until a reader with
+  `read:packages` repeats it.
 - **One evidence root.** A value that is not under the dated evidence root is not
   cited as this run's evidence.
 - **Preview is not execution.** `--preview` prints or validates the intended
@@ -125,19 +137,24 @@ of the release under test.
 | Evidence | Expected |
 |---|---|
 | Product | The release under test; `1.9.6` for the 2026-12-09 run |
-| Image digest | The published digest for that annotated tag, never inferred from a local build |
+| Image digest | The published digest for that annotated tag; a local fallback records the published digest `UNVERIFIED` and its own local image id separately |
 | v4 canonical digest | `sha256:7b52e4c9…`, unchanged when the release changes only tooling or docs |
 | v5 canonical digest | `sha256:f018e7df…`, under the same condition |
 | `verify-mini` data version | `sha256:83640c89…` |
 | Full versus promoted | The same 29 artifact names and hashes, and the same canonical digest |
 | Composed | `composed: gateway healthy, product <version>, queue isolation verified, quorum/DLQ verified, v4 and v5 run parity verified` |
 | Multi-host | The same canonical digest as the single-host run |
-| Simulation | New deterministic `sim_id`s from seed 7 |
-| Improvement | 0 current runs, 3 model baselines, no strategy or portfolio baseline |
+| Simulation | New deterministic `sim_id`s from seed 7 over a 2018 `strategy_dev` window; `check` is `Unverified` when the bundle does not span 2018-2022 |
+| Improvement | The registry read at the start of the run; an empty baseline set is recorded as a finding, never replaced by a hardcoded count |
 | Email | A receipt for `admin@quantrule.test` and a saved `.eml` |
 
 A value that differs is a finding, not a new expectation. The report names the
 phase, the expected value, the observed value, and the disposition.
+
+Baselines are profile-scoped. The `default` profile carries the three seeded
+model baselines; a fresh run profile legitimately has none. Record both the
+active profile's registry and the default reference. Do not seed a fresh profile
+to make its count match the default.
 
 ## 8. Verification checklist
 
@@ -152,7 +169,7 @@ without evidence is not a pass.
 | R04 | Release | Image scan | 0 Critical and 0 fixable High |
 | R05 | Release | Release record | The note records the digest, SBOM, and CVE result |
 | R06 | Release | Mailpit persistence | The message survives container recreate |
-| P01 | Preflight | Release image | `/version` names the expected product and digest |
+| P01 | Preflight | Release image | `/version` names the expected product; the published digest is verified or recorded `UNVERIFIED` with the local id |
 | P02 | Preflight | Services healthy | All ten long-running services are healthy |
 | P03 | Static | Port parity | The registry check passes |
 | P04 | Services | Queue, PostgreSQL, quorum | Every composed check passes |
@@ -168,13 +185,13 @@ without evidence is not a pass.
 | P14 | Packs and signals | Pack lifecycle | Frozen pack and verified bytes |
 | P15 | Packs and signals | Signal compute | Created, listed, shown, and fetched |
 | P16 | Simulation | Windows deterministic | The same seed produces the same windows |
-| P17 | Simulation | Oracle, check, exit lab | Published and readable |
+| P17 | Simulation | Oracle, check, exit lab | Published and readable; `check` is `Unverified` when the bundle does not cover the 2020-2022 check window |
 | P18 | Simulation | Chart | A non-empty SVG is written |
 | P19 | Coupled | Full run | Succeeded with four stages done |
 | P20 | Coupled | Promoted run | Succeeded with the same canonical digest |
 | P21 | Coupled | Artifact hashes | Every artifact verifies |
-| P22 | Coupled | Large fetch | The 18 MB artifact downloads and verifies |
-| P23 | Improvement | Registry snapshot | 0 runs and 3 model baselines |
+| P22 | Coupled | Large fetch | A named artifact larger than 10 MB downloads and verifies |
+| P23 | Improvement | Registry snapshot | The active profile's registry is recorded; the default profile's three seeded model baselines are the reference; a fresh profile's 0 is not a failure |
 | P24 | Improvement | One-cell control | `research validate` passes before create |
 | P25 | End to end | v4 verify | Two configs produce the expected digest |
 | P26 | End to end | v5 verify | Two configs produce the expected digest |
@@ -186,6 +203,8 @@ without evidence is not a pass.
 | P32 | Accounts | `.eml` archive | The raw message is saved in the evidence root |
 | P33 | Report | Committed record | The report is committed and pushed |
 | P34 | Report | Manifest | The SHA-256 manifest verifies |
+| P35 | Capacity | Full-year coupled cell | Succeeds within the recorded host minimum, or is `Unverified` with the measured limit |
+| P36 | Streaming | Model materialization | The backtest worker streams the model bundle; no whole-file `get` and no restart after the model return |
 
 ## 9. Stop conditions
 
@@ -195,6 +214,8 @@ Stop and record the blocker when:
 - the gate or a required static check fails;
 - the data or config is rejected;
 - a run fails or a stage does not reach `succeeded`;
+- a worker restarts during a run, or a run ends with `the retry budget was
+  exhausted`;
 - a canonical digest, artifact hash, or data version differs from the recorded
   expectation;
 - a research criterion is changed after a result is seen;
@@ -212,8 +233,17 @@ The report contains:
 - the phase table with the evidence directory for each phase;
 - the checklist with `Pass`, `Fail`, or `Unverified` and a short evidence link;
 - every observed value that differs from the expected table;
+- a findings table with each finding's ID, severity, class, evidence, status,
+  and follow-up link;
 - the limitations, including any `UNVERIFIED` HA or stateful row;
 - the manifest hash and the email receipt.
+
+A stopped report additionally records the first failure, the phases that ran,
+the phases that did not run, and why. A later rerun uses its own evidence root
+and a distinct report name; when the UTC date has not changed, the report
+carries a suffix such as `-rerun`, and the stopped report is never rewritten.
+A finding moves to `Verified` only through the owning workflow's verifier, not
+by editing the report.
 
 Closeout is complete only when the report is committed, the manifest verifies,
 the board has no open item for the run, and the task worktree and branches are
