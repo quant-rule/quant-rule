@@ -18,6 +18,14 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Changed
+
+- The full-run workflow names the simulation label window (2018-2019) and check window (2020-2022), records the capacity-gated full-year coupled cell, and documents the multi-host and HA preflight limits instead of treating an unexecuted row as a pass.
+
+### Fixed
+
+- The backtest worker streams each model artifact to the run workspace instead of loading the whole file into memory, so a full-year model return no longer spikes the worker. The full-year coupled fold remains capacity-gated on a 5.6 GiB host.
+
 ## [1.9.6] - 2026-12-09
 
 ### Added

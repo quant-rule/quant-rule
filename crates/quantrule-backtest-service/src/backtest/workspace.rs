@@ -129,22 +129,54 @@ impl Workspace {
         self.model.clone()
     }
 
-    /// Write one materialized model bundle artifact.
+    /// The destination of one materialized model bundle artifact.
     ///
-    /// The caller verifies the artifact against its manifest hash before this
-    /// write. A path outside the model directory is refused.
+    /// The caller streams the artifact into this path, so a multi-gigabyte
+    /// model file is never a single `Vec<u8>` in the worker. A path outside the
+    /// model directory is refused.
     ///
     /// # Errors
     ///
-    /// Returns [`WorkerError`] for an unsafe artifact name or an I/O failure.
-    pub fn write_model_artifact(&self, name: &str, bytes: &[u8]) -> Result<(), WorkerError> {
+    /// Returns [`WorkerError`] for an unsafe artifact name or a directory that
+    /// cannot be created.
+    pub fn model_artifact_path(&self, name: &str) -> Result<PathBuf, WorkerError> {
         safe_key(name)?;
         let path = self.model.join(name);
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)
                 .map_err(|error| WorkerError(format!("create {name}: {error}")))?;
         }
+        Ok(path)
+    }
+
+    /// Write one materialized model bundle artifact from bytes.
+    ///
+    /// The streaming path uses [`Self::model_artifact_path`]; this byte helper
+    /// remains for small fixtures and tests. A path outside the model directory
+    /// is refused.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`WorkerError`] for an unsafe artifact name or an I/O failure.
+    pub fn write_model_artifact(&self, name: &str, bytes: &[u8]) -> Result<(), WorkerError> {
+        let path = self.model_artifact_path(name)?;
         std::fs::write(&path, bytes).map_err(|error| WorkerError(format!("write {name}: {error}")))
+    }
+
+    /// A workspace with only the model and output directories, for unit tests
+    /// that exercise model materialisation without a config bundle.
+    #[cfg(test)]
+    pub(crate) fn for_test(root: PathBuf) -> Self {
+        let workspace = Self {
+            run: root.join("run.json"),
+            strategy: root.join("strategy.json"),
+            model: root.join("model"),
+            out: root.join("out"),
+            root,
+        };
+        std::fs::create_dir_all(&workspace.model).expect("create the test model directory");
+        std::fs::create_dir_all(&workspace.out).expect("create the test output directory");
+        workspace
     }
 
     /// The output root.
