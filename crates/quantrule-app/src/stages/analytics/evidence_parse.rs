@@ -227,7 +227,12 @@ pub fn parse_candles(
             number("high", fields[high_index])?,
             number("low", fields[low_index])?,
             number("close", fields[close_index])?,
-            Some(number("volume", fields[volume_index])?),
+            match fields[volume_index].trim() {
+                // The model bundle writes an absent volume as an empty field;
+                // a measured zero stays "0" and remains a value.
+                "" => None,
+                value => Some(number("volume", value)?),
+            },
         )
         .map_err(|error| {
             invalid(

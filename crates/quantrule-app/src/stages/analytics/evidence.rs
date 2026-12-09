@@ -540,15 +540,20 @@ pub fn row_count(text: &str) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
+    use std::fs;
+    use std::path::{Path, PathBuf};
+
+    use serde_json::{Value, json};
 
     use super::{
-        DecisionKind, DecisionReason, DecisionSide, EQUITY_HEADER, TRADES_HEADER,
-        parse_portfolio_metrics, row_count, validate_header,
+        AnalyticsEvidence, DecisionKind, DecisionReason, DecisionSide, EQUITY_HEADER,
+        FUNDING_HEADER, RISK_EVENTS_HEADER, TRADES_HEADER, parse_portfolio_metrics, row_count,
+        validate_header,
     };
     use crate::stages::analytics::evidence_parse::{
         dominant_readings_timeframe, parse_candles, parse_decisions, parse_trades,
     };
+    use crate::stages::analytics::{AnalyticsRequest, run};
 
     #[test]
     fn a_metrics_document_parses_with_nullable_metrics() {
@@ -632,6 +637,208 @@ mod tests {
         assert_eq!(candles.len(), 2);
         assert_eq!(candles[0].timestamp(), 120);
         assert_eq!(candles[1].timestamp(), 180);
+    }
+
+    #[test]
+    fn an_empty_volume_parses_as_absent() {
+        let text = concat!(
+            "timeframe_secs,bar,timestamp,open,high,low,close,volume\n",
+            "900,0,120,10,11,9,10.5,\n",
+        );
+        let candles = parse_candles(text, 900).expect("the absent volume parses");
+        assert_eq!(candles[0].volume(), None);
+    }
+
+    #[test]
+    fn a_measured_zero_volume_parses_as_zero() {
+        let text = concat!(
+            "timeframe_secs,bar,timestamp,open,high,low,close,volume\n",
+            "900,0,120,10,11,9,10.5,0\n",
+        );
+        let candles = parse_candles(text, 900).expect("the zero volume parses");
+        assert_eq!(candles[0].volume(), Some(0.0));
+    }
+
+    fn scratch_dir(label: &str) -> PathBuf {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("target")
+            .join(format!(
+                "analytics-evidence-{label}-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            ));
+        fs::create_dir_all(&root).expect("the scratch directory");
+        root
+    }
+
+    fn metrics_json() -> Value {
+        json!({
+            "schema": "quantrule.portfolio-metrics/v1",
+            "initial_cash": 10000.0,
+            "final_equity": 10000.0,
+            "total_return": 0.0,
+            "realized_pnl": 0.0,
+            "unrealized_pnl": 0.0,
+            "gross_pnl": 0.0,
+            "net_pnl": 0.0,
+            "execution_fees": 0.0,
+            "commission": 0.0,
+            "funding_paid": 0.0,
+            "funding_received": 0.0,
+            "max_drawdown": 0.0,
+            "max_drawdown_duration_bars": 0,
+            "trades": 0,
+            "wins": 0,
+            "losses": 0,
+            "win_rate": null,
+            "profit_factor": null,
+            "average_trade": null,
+            "average_hold_bars": null,
+            "exposure": null,
+            "halted": false,
+            "monthly_returns": []
+        })
+    }
+
+    /// Writes a minimal backtest bundle so the analytics reader has every
+    /// artifact it requires. `volume` is the CSV field for both candles.
+    fn write_bundle(root: &Path, volume: &str) {
+        let data_version = "data-v1";
+        let config_id = "cfg-1";
+        let strategy_config_id = "strategy-1";
+
+        fs::create_dir_all(root.join("model")).expect("the model directory");
+        fs::create_dir_all(root.join("strategy")).expect("the strategy directory");
+        fs::create_dir_all(root.join("portfolio")).expect("the portfolio directory");
+        let readings = format!(
+            "timeframe_secs,bar,timestamp,open,high,low,close,volume\n\
+             300,0,60,10,11,9,10.5,{volume}\n\
+             300,1,120,10.5,12,10,11,{volume}\n"
+        );
+        fs::write(root.join("model/readings.csv"), readings).expect("the readings");
+        fs::write(
+            root.join("strategy/decisions.ndjson"),
+            "{\"schema\":\"quantrule.strategy-decision/v1\",\"timeframe_secs\":300,\"decision\":\"hold\",\"side\":null,\"reason\":null}\n",
+        )
+        .expect("the decisions");
+        fs::write(
+            root.join("portfolio/metrics.json"),
+            serde_json::to_vec(&metrics_json()).expect("the metrics JSON"),
+        )
+        .expect("the metrics");
+        fs::write(
+            root.join("portfolio/trades.csv"),
+            format!("{TRADES_HEADER}\n"),
+        )
+        .expect("the trades");
+        fs::write(
+            root.join("portfolio/equity.csv"),
+            format!("{EQUITY_HEADER}\n"),
+        )
+        .expect("the equity");
+        fs::write(
+            root.join("portfolio/funding.csv"),
+            format!("{FUNDING_HEADER}\n"),
+        )
+        .expect("the funding");
+        fs::write(
+            root.join("portfolio/risk_events.csv"),
+            format!("{RISK_EVENTS_HEADER}\n"),
+        )
+        .expect("the risk events");
+
+        let model = serde_json::to_vec(&json!({
+            "schema": "quantrule.provenance/v1",
+            "data_version": data_version,
+            "config_hash": config_id
+        }))
+        .expect("the model provenance");
+        let strategy = serde_json::to_vec(&json!({
+            "schema": "quantrule.stage-provenance/v1",
+            "stage": "strategy",
+            "data_version": data_version,
+            "config_id": strategy_config_id
+        }))
+        .expect("the strategy provenance");
+        let execution = serde_json::to_vec(&json!({
+            "schema": "quantrule.stage-provenance/v1",
+            "stage": "execution",
+            "data_version": data_version,
+            "config_id": config_id
+        }))
+        .expect("the execution provenance");
+        let portfolio = serde_json::to_vec(&json!({
+            "schema": "quantrule.stage-provenance/v1",
+            "stage": "portfolio",
+            "data_version": data_version,
+            "config_id": config_id,
+            "portfolio": {"commission_rate": 0.0}
+        }))
+        .expect("the portfolio provenance");
+
+        let mut stages = Vec::new();
+        for (stage, bytes) in [
+            ("model", model),
+            ("strategy", strategy),
+            ("execution", execution),
+            ("portfolio", portfolio),
+        ] {
+            fs::create_dir_all(root.join(stage)).expect("the stage directory");
+            fs::write(root.join(stage).join("provenance.json"), &bytes)
+                .expect("the stage provenance");
+            stages.push(json!({
+                "stage": stage,
+                "path": stage,
+                "provenance": format!("{stage}/provenance.json"),
+                "provenance_hash": crate::fingerprint::fnv1a(&bytes)
+            }));
+        }
+        let manifest = json!({
+            "schema": "quantrule.backtest-manifest/v1",
+            "data_version": data_version,
+            "config_id": config_id,
+            "code_commit": "test",
+            "seed": null,
+            "period": {"from": null, "to": null},
+            "stage_order": ["model", "strategy", "execution", "portfolio"],
+            "stages": stages
+        });
+        fs::write(
+            root.join("manifest.json"),
+            serde_json::to_vec(&manifest).expect("the manifest JSON"),
+        )
+        .expect("the manifest");
+    }
+
+    #[test]
+    fn an_absent_volume_bundle_evaluates() {
+        let root = scratch_dir("absent-volume");
+        write_bundle(&root, "");
+        let evidence = AnalyticsEvidence::load(&root).expect("the bundle loads");
+        assert_eq!(evidence.candles.len(), 2);
+        assert_eq!(evidence.candles[0].volume(), None);
+        run(&AnalyticsRequest {
+            evidence: &root,
+            out: Some(&root.join("out")),
+        })
+        .expect("the analytics run completes");
+        fs::remove_dir_all(&root).ok();
+    }
+
+    #[test]
+    fn a_measured_zero_volume_bundle_evaluates() {
+        let root = scratch_dir("zero-volume");
+        write_bundle(&root, "0");
+        let evidence = AnalyticsEvidence::load(&root).expect("the bundle loads");
+        assert_eq!(evidence.candles[0].volume(), Some(0.0));
+        run(&AnalyticsRequest {
+            evidence: &root,
+            out: Some(&root.join("out")),
+        })
+        .expect("the analytics run completes");
+        fs::remove_dir_all(&root).ok();
     }
 
     #[test]

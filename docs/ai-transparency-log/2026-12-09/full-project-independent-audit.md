@@ -190,3 +190,34 @@ fixture: the ambiguous form is rejected, and the coded form matches only its
 code. The compression-bracket schema was left unchanged because it pins one
 unique triple; the engine now checks that event's code internally. A legacy path
 that ignored the code was rejected because it would preserve the defect.
+
+## Phase 3 implementation
+
+Phase 3 is implemented in the worktree
+`quant-rule--audit-2026-12-09-analytics-volume` on branch
+`fix/audit-2026-12-09-analytics-volume`. The branch is based on `main` and does
+not contain the uncommitted Phase 1 or Phase 2 trees. No commit, push, or PR has
+been created.
+
+Changes made:
+
+- `parse_candles` now maps an empty `volume` field to `None` and still parses a
+  non-empty field, so a measured zero remains `Some(0.0)`.
+- Two minimal backtest bundles exercise the reader: one with an empty volume
+  field and one with `0`. Both load and complete `analytics evaluate`.
+- The changelog records the analytics fix.
+
+Verification:
+
+| Check | Result |
+|---|---|
+| `cargo test -p quantrule-app stages::analytics` | 23 passed, 0 failed |
+| `cargo test -p quantrule-app` | pass |
+| `cargo clippy -p quantrule-app --all-targets -- -D warnings` | pass |
+| `tools/gate.sh` | `gate passed: full`; 4,020 passed, 0 failed, 53 ignored; `governance check ok` |
+
+The key learning is that `Candle::parse` already treated an empty volume as
+absent, but the analytics reader duplicated the numeric parsing and forced the
+field into `Some(...)`. The fix makes the analytics boundary match the data
+engine's existing rule. No model output or strategy decision changes, so no Quant
+Validator record is required for this phase.
