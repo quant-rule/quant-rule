@@ -34,9 +34,11 @@ The human remains the decision owner for the release and the final acceptance.
 | `--plan` refusal check | all 15 tools exited non-zero and named `--preview` |
 | Full gate | `gate passed: full` (exit 0) |
 | Governance checkers | `governance check ok` |
+| Release workflow | [v1.9.6 run 48191941366](https://github.com/quant-rule/quant-rule/actions/runs/48191941366): success |
+| GHCR image | `sha256:75686be7716792567387e62546d9f7318ee03fb9a61bf719af241154e49cfa7c` |
 
-The AI did not invent a passing gate or a published image. The release note keeps
-`pending` values until the release workflow records the actual digest and scan.
+The AI did not invent a passing gate or a published image. The release note now
+records the actual digest, SBOM hash, and CVE summary from the release workflow.
 
 ## Learning
 
