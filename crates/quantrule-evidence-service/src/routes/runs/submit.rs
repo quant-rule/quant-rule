@@ -216,10 +216,9 @@ pub(crate) async fn submit_validated_pipeline(
         .outbox
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no run outbox is configured"))?;
-    let queue = state
-        .queue
-        .as_ref()
-        .ok_or_else(|| failure(ErrorCode::QueueUnavailable, "no run queue is configured"))?;
+    // A queue-less deployment still commits the run row and its outbox intent.
+    // The publisher drains it when the broker is configured; refusing here
+    // would contradict the documented degraded path.
     // The dataset reference is registered before the run row exists. A crash
     // between the two leaves a blocking reference, not an unprotected dataset,
     // and the registration is idempotent on a retry.
@@ -328,8 +327,9 @@ pub(crate) async fn submit_validated_pipeline(
     // The run row and its intent committed together. A publish failure leaves
     // the intent pending for the reconciler, so the run is not lost and a
     // repeated submission still finds the same run record.
-    if let Err(error) =
-        crate::outbox::drain(outbox.as_ref(), queue.as_ref(), crate::outbox::DRAIN_LIMIT).await
+    if let Some(queue) = state.queue.as_ref()
+        && let Err(error) =
+            crate::outbox::drain(outbox.as_ref(), queue.as_ref(), crate::outbox::DRAIN_LIMIT).await
     {
         tracing::warn!(run_id = %record.run_id, %error, "the run notification will be retried");
     }

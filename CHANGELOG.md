@@ -18,12 +18,19 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Security
+
+- RabbitMQ TLS now trusts only the configured private CA; the runtime disables the platform-verifier feature and loads the CA bundle into an otherwise empty rustls root store.
+- Text-format logs apply the same URL-userinfo, bearer, and `password=` redaction as JSON logs.
+- Dataset uploads and run workspaces create a private `0700` directory with `O_EXCL` before writing, so a pre-created symlink cannot redirect a staged file.
+
 ### Fixed
 
 - The current-release checker now covers `AGENTS.md`, nested config contracts, tutorials, and workflows; the release-table check is live again; and CI forces the full gate when the classifier, a checker source, the CI workflow, or the gate script changes.
 - Strategy conditions can name the stable `event_code`; the compiled strategy registry expands the registry's `sources` aliases, so EMA and confirmed-pivot level events are readable and a same-triple condition is rejected unless its code disambiguates it.
 - Analytics reading parses an empty model-bundle volume as absent and keeps a measured zero distinct, so a run over candles without volume can be evaluated.
 - Evidence verifies run artifacts with the streaming object-store hasher and serves a download from a verified temporary file, so run finalisation and `run fetch`/`stage fetch` do not buffer a multi-gigabyte artifact. The strategy and portfolio stage executors stream each upstream bundle to a private staging directory.
+- A queue-less run submission commits the run row and its outbox intent and returns `202`, matching the documented degraded path; the publisher drains the intent when a queue is configured.
 - The model stage now owns its private staging directory with a guard, so an executor failure, a cancellation, or a lost lease removes the multi-gigabyte bundle instead of leaving it in the temp directory; the model and backtest services also sweep stale staging directories at startup.
 - The v1.9.7 release note has a dated evidence addendum that distinguishes the v1.9.6 rerun from the v1.9.7 full-run report.
 
