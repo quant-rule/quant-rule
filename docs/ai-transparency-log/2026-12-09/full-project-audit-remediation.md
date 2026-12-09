@@ -81,5 +81,7 @@ this Planner pass.
   suites, rustdoc, and `governance check ok`; `qr-governance check --all`
   passed after the `CHANGELOG.md` entry.
 - Committed locally as `88a0dd14` on
-  `fix/audit-2026-12-09-stage-staging`; no push or PR yet. The finding remains
-  `In progress` until merge.
+  `fix/audit-2026-12-09-stage-staging`; pushed as PR
+  [#1593](https://github.com/quant-rule/quant-rule/pull/1593), with the records
+  in PR [#1592](https://github.com/quant-rule/quant-rule/pull/1592). The finding
+  remains `In progress` until merge.

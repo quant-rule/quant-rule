@@ -7,9 +7,7 @@
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) (Stage 2),
   [Execution Plan](../../workflows/execution-plan.md)
 - Claim type: Behaviour Claim; no model, strategy, or edge claim
-- Issue: none yet; this plan proposes the slug `full-project-audit-remediation`
-  and a fix issue/sub-issue per work item. Approval of this plan covers the
-  filename and the issue creation.
+- Issue: AUD-01 is [#1591](https://github.com/quant-rule/quant-rule/issues/1591); the remaining fix issues follow the same pattern. Approval of this plan covers the filename and the issue creation.
 - Approval: human, 2026-12-09; execution started with AUD-2026-12-09-01; D6
   remains open for the release-gate work item
 
@@ -186,7 +184,7 @@ Excluded:
 
 | Finding | Proposed fix issue | Proposed PR | Regression guard | Verification |
 |---|---|---|---|---|
-| AUD-2026-12-09-01 | Full-project audit 01 — stage staging cleanup | `fix/audit-2026-12-09-stage-staging` | cancel/failure staging test | V01 |
+| AUD-2026-12-09-01 | [#1591](https://github.com/quant-rule/quant-rule/issues/1591) | [#1593](https://github.com/quant-rule/quant-rule/pull/1593) | cancel/failure staging test | V01 |
 | AUD-2026-12-09-02 | Full-project audit 02 — release audit closure | `fix/audit-2026-12-09-release-gate` | checker fixtures + v1.9.7 note | V05 |
 | AUD-2026-12-09-03 | Full-project audit 03 — shell stage events | `fix/audit-2026-12-09-stage-events` | over-cap/full-year test | V02 |
 | AUD-2026-12-09-04 | Full-project audit 04 — current release markers | `docs/audit-2026-12-09-current-release` | checker fixture | V06 |
