@@ -6,14 +6,11 @@
 
 use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use quantrule_api::ConfigOrigin;
 
 use crate::configs::ConfigRecord;
 use crate::configs::scan::record;
-
-static NEXT: AtomicU64 = AtomicU64::new(1);
 
 /// Why a bundle could not be catalogued.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -40,14 +37,9 @@ pub fn build(
     staging_root: &Path,
 ) -> Result<ConfigRecord, UploadError> {
     validate(name, files)?;
-    let root = staging_root.join(format!(
-        "quantrule-config-{}-{}",
-        std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    ));
-    let _staging = Staging(root.clone());
-    std::fs::create_dir_all(&root)
+    let root = crate::upload::private_directory(staging_root, "quantrule-config")
         .map_err(|error| UploadError(format!("create the staging directory: {error}")))?;
+    let _staging = Staging(root.clone());
     for (relative, body) in files {
         let path = root.join(relative);
         if let Some(parent) = path.parent() {

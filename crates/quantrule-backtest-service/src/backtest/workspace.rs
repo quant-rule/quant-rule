@@ -49,11 +49,8 @@ impl Workspace {
         for key in config.files.keys() {
             safe_key(key)?;
         }
-        let root = std::env::temp_dir().join(format!(
-            "quantrule-worker-{}-{}",
-            std::process::id(),
-            NEXT.fetch_add(1, Ordering::Relaxed)
-        ));
+        let root = private_directory(&std::env::temp_dir(), "quantrule-worker")
+            .map_err(|error| WorkerError(format!("create the workspace: {error}")))?;
         let strategy = strategy_key
             .map(|path| root.join(path))
             .unwrap_or_else(|| root.join("strategy.json"));
@@ -192,6 +189,31 @@ impl Drop for Workspace {
     }
 }
 
+/// Create a private workspace directory with mode 0700.
+///
+/// `create_dir` is the atomic `O_EXCL` step: a pre-created file or symlink at
+/// the generated name is refused instead of followed.
+fn private_directory(parent: &Path, prefix: &str) -> std::io::Result<PathBuf> {
+    std::fs::create_dir_all(parent)?;
+    let path = parent.join(format!(
+        "{prefix}-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    create_private_directory(&path)?;
+    Ok(path)
+}
+
+fn create_private_directory(path: &Path) -> std::io::Result<()> {
+    let mut builder = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    builder.create(path)
+}
+
 pub(crate) fn source_csv(dataset: &[u8]) -> Result<String, WorkerError> {
     let text = std::str::from_utf8(dataset)
         .map_err(|_| WorkerError("the dataset is not UTF-8".to_owned()))?;
@@ -242,6 +264,35 @@ mod tests {
     use quantrule_app::config::RunConfig;
     use std::collections::BTreeMap;
     use std::path::Path as StdPath;
+
+    #[test]
+    fn a_pre_created_workspace_name_is_refused_and_the_directory_is_private() {
+        let parent = std::env::temp_dir().join(format!(
+            "qr-workspace-private-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir_all(&parent).expect("test directory");
+        let target = parent.join("target");
+        std::fs::create_dir(&target).expect("target");
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(&target, parent.join("link")).expect("symlink");
+            assert!(create_private_directory(&parent.join("link")).is_err());
+            let created = parent.join("created");
+            create_private_directory(&created).expect("private directory");
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                std::fs::metadata(&created)
+                    .expect("created metadata")
+                    .permissions()
+                    .mode()
+                    & 0o777,
+                0o700
+            );
+        }
+        let _ = std::fs::remove_dir_all(&parent);
+    }
 
     /// Canonicalize a date-and-price CSV for a test, the way ingest does.
     fn canonical_csv(csv: &str) -> Vec<u8> {

@@ -47,7 +47,9 @@ endpoint or a Patroni primary without a new connector.
   host. It signs the intermediate only.
 - `ca.crt` is the intermediate followed by the root. A client trusts the bundle,
   so a leaf signed by either the old or the new intermediate verifies during an
-  overlap.
+  overlap. The queue adapter loads that bundle as its only rustls root; it does
+  not add the platform store, so a certificate from another CA fails the
+  handshake.
 - The CA private keys stay at mode 600 under `pki/ca/`; only `ca.crt` (mode 644)
   is copied to a service.
 - A root compromise requires a new root and re-issue of every leaf. A leaf

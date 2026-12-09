@@ -130,8 +130,7 @@ Every rejection returns a code a client can act on and a message a human can rea
   refuses a documented default and requires non-default values.
 ## 5. Data in transit
 
-- PostgreSQL, RabbitMQ and MinIO use TLS (`verify-full`/`amqps`/`https`) with a
-  private CA; etcd mTLS, Patroni REST auth; stateful/queue rows prove SANs and TLS.
+- PostgreSQL, RabbitMQ and MinIO use TLS (`verify-full`/`amqps`/`https`) with a private CA; the queue adapter builds its rustls store from only that CA, so a platform-root certificate cannot authenticate the broker; etcd mTLS, Patroni REST auth; stateful/queue rows prove SANs and TLS.
 - Internal HTTP stays plaintext on the encrypted overlay; ingress TLS 1.2+ terminates at Traefik behind a keepalived VIP, port 80 is closed, and HSTS is set. `qr-deploy check` proves the cert SAN/expiry, headers, port-80 closure, and ingress mounts; the shell trusts the private CA with `QUANTRULE_CA_CERT`, the browser through its OS trust store.
   From a client, TLS terminates at the ingress or the private network provides
   transport security; a bearer token without TLS is readable on the path.

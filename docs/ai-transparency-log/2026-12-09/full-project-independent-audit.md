@@ -269,3 +269,56 @@ manifest readers still use `get`; both are outside this finding's artifact path
 but remain candidates for a later change. The tests prove the artifact path uses
 `hash`/`get_file`, not `get`; no peak-RSS benchmark was run, so the bounded-memory
 claim rests on the streaming code path, not on a measured RSS number.
+
+## Phase 5 implementation
+
+Phase 5 is implemented in the worktree
+`quant-rule--audit-2026-12-09-security` on branch
+`fix/audit-2026-12-09-security`. The branch is based on `main` and does not
+contain the uncommitted Phase 1–4 trees. No commit, push, or PR has been created.
+The Security and Privacy Reviewer role was a sequential AI pass, not an
+independent human review.
+
+Changes made:
+
+- RabbitMQ TLS: `lapin` now uses only its `tokio` feature and
+  `amq-protocol-tcp` enables `rustls-common` without a platform, native, or
+  webpki root store. `cargo tree` no longer contains
+  `rustls-platform-verifier`; the configured CA bundle is the only root. A local
+  TLS fixture proves the private CA completes the handshake and an unrelated CA
+  is rejected as a certificate error.
+- Queue-less submission: the route no longer rejects before the transaction.
+  The run row and outbox intent commit, the route returns `202`, and the outbox
+  publisher drains the intent when a queue is configured. A test observes both
+  the row and one pending intent with `state.queue = None`.
+- Logging: the text formatter now applies the same URL-userinfo, bearer, and
+  `password=` redaction as JSON, and adds the service identity. A sentinel test
+  covers text mode and asserts it is not JSON.
+- Temporary files: dataset spooling and run workspaces create a private `0700`
+  directory with `create_dir` (`O_EXCL`) and write inside it. A pre-created
+  symlink at the target path is refused. Config-bundle staging uses the same
+  data-service helper.
+- The security architecture, internal TLS contract, and changelog record the
+  changes.
+
+Verification:
+
+| Check | Result |
+|---|---|
+| `cargo test -p quantrule-runtime --lib tls_tests` | 4 passed, 0 failed |
+| `cargo test -p quantrule-runtime --lib logging::tests` | 7 passed, 0 failed |
+| `cargo test -p quantrule-evidence-service` | pass |
+| `cargo test -p quantrule-data-service` | pass |
+| `cargo test -p quantrule-backtest-service` | pass |
+| `cargo clippy -p quantrule-runtime -p quantrule-data-service -p quantrule-backtest-service -p quantrule-evidence-service --all-targets -- -D warnings` | pass |
+| `tools/gate.sh` | `gate passed: full`; 4,021 passed, 0 failed, 53 ignored; `governance check ok` |
+
+The key learning is that the platform verifier was enabled transitively by
+`lapin`'s default `rustls` feature, not by the runtime code. Selecting
+`rustls-common` directly keeps the async TLS backend without any root store;
+the CA bundle then extends an empty store. The TLS test is a local handshake
+fixture, not a live RabbitMQ broker, so the AMQP declaration path after the
+handshake was not exercised. The temp-file hardening covers the dataset spool,
+config staging, and run workspace named by the audit; the stage staging
+directories added in Phase 4 still use predictable names under the service temp
+directory and remain a residual local-hardening item.

@@ -106,6 +106,31 @@ pub async fn harness() -> (Arc<EvidenceState>, MemoryQueue) {
     harness_with_image(Some(Digest::sha256(b"image"))).await
 }
 
+/// Build the same state without a queue, leaving the outbox populated.
+pub async fn harness_without_queue() -> Arc<EvidenceState> {
+    let (state, _queue) = harness().await;
+    let config = Config {
+        image_digest: Some(Digest::sha256(b"image")),
+        ..Config::default()
+    };
+    let runs = state.runs.clone().expect("runs");
+    let outbox = state.outbox.clone().expect("outbox");
+    let releases = state.releases.clone().expect("releases");
+    let data = state.data.clone().expect("data");
+    Arc::new(EvidenceState::with_services(
+        &config,
+        HealthRegistry::new(),
+        EvidenceServices {
+            data: Some(data),
+            runs: Some(runs),
+            outbox: Some(outbox),
+            releases: Some(releases),
+            queue: None,
+            ..EvidenceServices::default()
+        },
+    ))
+}
+
 pub async fn harness_with_image(image_digest: Option<Digest>) -> (Arc<EvidenceState>, MemoryQueue) {
     let queue = MemoryQueue::default();
     let data = MemoryDataClient::default();

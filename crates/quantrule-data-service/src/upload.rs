@@ -44,6 +44,7 @@ impl std::error::Error for SpoolError {}
 /// A spooled upload file, removed when it leaves scope.
 #[derive(Debug)]
 pub struct Spool {
+    directory: PathBuf,
     path: PathBuf,
     bytes: u64,
 }
@@ -64,8 +65,34 @@ impl Spool {
 
 impl Drop for Spool {
     fn drop(&mut self) {
-        let _ = std::fs::remove_file(&self.path);
+        let _ = std::fs::remove_dir_all(&self.directory);
     }
+}
+
+/// Create a private directory with an unpredictable-enough name and mode 0700.
+///
+/// `create_dir` is the atomic `O_EXCL` step: a pre-created file or symlink at
+/// the name is refused instead of followed. The mode keeps another local user
+/// from reading or replacing the staged bytes on a shared host.
+pub(crate) fn private_directory(parent: &Path, prefix: &str) -> std::io::Result<PathBuf> {
+    std::fs::create_dir_all(parent)?;
+    let path = parent.join(format!(
+        "{prefix}-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    create_private_directory(&path)?;
+    Ok(path)
+}
+
+fn create_private_directory(path: &Path) -> std::io::Result<()> {
+    let mut builder = std::fs::DirBuilder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    builder.create(path)
 }
 
 /// Spool one body into a private file under `directory`.
@@ -75,26 +102,37 @@ impl Drop for Spool {
 /// Returns [`SpoolError::TooLarge`] when the body passes `limit`, and a read or
 /// write error when the transport or the filesystem fails.
 pub async fn spool(body: Body, limit: u64, directory: &Path) -> Result<Spool, SpoolError> {
-    let path = directory.join(format!(
-        "quantrule-upload-{}-{}",
-        std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    ));
-    let file = tokio::fs::File::create(&path)
-        .await
+    let directory = private_directory(directory, "quantrule-upload")
         .map_err(|error| SpoolError::Write(error.to_string()))?;
+    let path = directory.join("body");
+    let file = match tokio::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)
+        .await
+    {
+        Ok(file) => file,
+        Err(error) => {
+            let _ = tokio::fs::remove_dir_all(&directory).await;
+            return Err(SpoolError::Write(error.to_string()));
+        }
+    };
     let mut file = tokio::io::BufWriter::new(file);
     let bytes = match spool_to(body, limit, &mut file).await {
         Ok(bytes) => bytes,
         Err(error) => {
-            let _ = tokio::fs::remove_file(&path).await;
+            let _ = tokio::fs::remove_dir_all(&directory).await;
             return Err(error);
         }
     };
     file.flush()
         .await
         .map_err(|error| SpoolError::Write(error.to_string()))?;
-    Ok(Spool { path, bytes })
+    Ok(Spool {
+        directory,
+        path,
+        bytes,
+    })
 }
 
 /// Write a body's chunks to one writer without buffering the whole body.
@@ -131,6 +169,37 @@ mod tests {
     use tokio::sync::Notify;
 
     use super::*;
+
+    #[test]
+    fn a_pre_created_path_is_refused_and_the_directory_is_private() {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        let parent = std::env::temp_dir().join(format!(
+            "qr-upload-private-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir_all(&parent).expect("test directory");
+        let target = parent.join("target");
+        std::fs::create_dir(&target).expect("target");
+        #[cfg(unix)]
+        {
+            std::os::unix::fs::symlink(&target, parent.join("link")).expect("symlink");
+            assert!(create_private_directory(&parent.join("link")).is_err());
+            let created = parent.join("created");
+            create_private_directory(&created).expect("private directory");
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                std::fs::metadata(&created)
+                    .expect("created metadata")
+                    .permissions()
+                    .mode()
+                    & 0o777,
+                0o700
+            );
+        }
+        let _ = std::fs::remove_dir_all(&parent);
+    }
 
     #[tokio::test]
     async fn the_first_chunk_is_written_before_the_producer_finishes() {

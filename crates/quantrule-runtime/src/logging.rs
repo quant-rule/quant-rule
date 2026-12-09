@@ -17,7 +17,7 @@ use quantrule_api::Digest;
 use serde_json::Value;
 use tracing::Subscriber;
 use tracing_subscriber::EnvFilter;
-use tracing_subscriber::fmt::format::{Format, FormatEvent, FormatFields, Json, Writer};
+use tracing_subscriber::fmt::format::{Format, FormatEvent, FormatFields, Full, Json, Writer};
 use tracing_subscriber::fmt::time::SystemTime;
 use tracing_subscriber::fmt::writer::MakeWriter;
 use tracing_subscriber::registry::LookupSpan;
@@ -207,6 +207,7 @@ where
                 .with_writer(writer)
                 .with_target(true)
                 .with_ansi(false)
+                .event_format(ServiceText::new(settings.service.clone()))
                 .finish(),
         ),
     };
@@ -385,6 +386,53 @@ where
     }
 }
 
+/// The text event formatter that adds process identity and applies redaction.
+struct ServiceText {
+    info: ServiceInfo,
+    inner: Format<Full, SystemTime>,
+}
+
+impl ServiceText {
+    fn new(info: ServiceInfo) -> Self {
+        let inner = tracing_subscriber::fmt::format()
+            .with_target(true)
+            .with_level(true)
+            .with_timer(SystemTime);
+        Self { info, inner }
+    }
+}
+
+impl<S, N> FormatEvent<S, N> for ServiceText
+where
+    S: Subscriber + for<'lookup> LookupSpan<'lookup>,
+    N: for<'writer> FormatFields<'writer> + 'static,
+{
+    fn format_event(
+        &self,
+        context: &tracing_subscriber::fmt::FmtContext<'_, S, N>,
+        mut writer: Writer<'_>,
+        event: &tracing::Event<'_>,
+    ) -> fmt::Result {
+        let mut line = format!(
+            "service={} version={} image_digest={} ",
+            self.info.service,
+            self.info.version,
+            self.info.image_digest.as_deref().unwrap_or_default()
+        );
+        if let Some(instance) = &self.info.instance {
+            line.push_str(&format!("instance={instance} "));
+        }
+        self.inner
+            .format_event(context, Writer::new(&mut line), event)?;
+        let line = redact(&line);
+        write!(writer, "{line}")?;
+        if !line.ends_with('\n') {
+            writeln!(writer)?;
+        }
+        Ok(())
+    }
+}
+
 fn redact_value(value: &mut Value) {
     match value {
         Value::String(text) => *text = redact(text),
@@ -526,6 +574,23 @@ mod tests {
         assert!(!text.contains(sentinel), "{text}");
         assert!(text.contains("<redacted>"), "{text}");
         assert!(!text.contains("user:"), "{text}");
+    }
+
+    #[test]
+    fn text_redaction_removes_the_same_markers() {
+        let sentinel = "SENTINEL-7f3c";
+        let text = capture(LogFormat::Text, || {
+            tracing::error!(
+                error = %format!(
+                    "postgres://user:{sentinel}@db:5432/qr_catalog authorization: Bearer {sentinel} password={sentinel}"
+                ),
+                "connection failed"
+            );
+        });
+        assert!(!text.contains(sentinel), "{text}");
+        assert!(text.contains("<redacted>"), "{text}");
+        assert!(!text.trim_start().starts_with('{'), "{text}");
+        assert!(text.contains("service=data"), "{text}");
     }
 
     #[test]

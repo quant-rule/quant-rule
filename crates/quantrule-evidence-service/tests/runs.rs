@@ -303,6 +303,32 @@ async fn an_unknown_status_filter_is_rejected() {
 }
 
 #[tokio::test]
+async fn a_queue_less_submission_commits_the_run_and_an_outbox_intent() {
+    let state = harness_without_queue().await;
+    let (data_version, config_id, _) = seed();
+    let response = submit(Arc::clone(&state), "default", &data_version, &config_id).await;
+    assert_eq!(response.status(), StatusCode::ACCEPTED);
+    let created: SubmitRunResponse =
+        serde_json::from_slice(&body_bytes(response).await).expect("submission");
+    let record = state
+        .runs
+        .as_ref()
+        .expect("runs")
+        .get_any(created.run_id.to_string())
+        .await
+        .expect("get");
+    assert!(record.is_some(), "the run row was not committed");
+    let pending = state
+        .outbox
+        .as_ref()
+        .expect("outbox")
+        .pending(10)
+        .await
+        .expect("pending");
+    assert_eq!(pending.len(), 1, "the outbox intent was not committed");
+}
+
+#[tokio::test]
 async fn a_run_artifact_is_served_by_its_recorded_hash() {
     let runs = MemoryRuns::default();
     let objects = common::MemoryObjects::default();
