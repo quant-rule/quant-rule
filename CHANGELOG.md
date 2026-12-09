@@ -22,6 +22,7 @@ history is in Git and the pull requests.
 
 - The current-release checker now covers `AGENTS.md`, nested config contracts, tutorials, and workflows; the release-table check is live again; and CI forces the full gate when the classifier, a checker source, the CI workflow, or the gate script changes.
 - Strategy conditions can name the stable `event_code`; the compiled strategy registry expands the registry's `sources` aliases, so EMA and confirmed-pivot level events are readable and a same-triple condition is rejected unless its code disambiguates it.
+- Analytics reading parses an empty model-bundle volume as absent and keeps a measured zero distinct, so a run over candles without volume can be evaluated.
 - The model stage now owns its private staging directory with a guard, so an executor failure, a cancellation, or a lost lease removes the multi-gigabyte bundle instead of leaving it in the temp directory; the model and backtest services also sweep stale staging directories at startup.
 - The v1.9.7 release note has a dated evidence addendum that distinguishes the v1.9.6 rerun from the v1.9.7 full-run report.
 

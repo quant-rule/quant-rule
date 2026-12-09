@@ -242,7 +242,7 @@ choice is a plan change and returns to the human.
 | V06 | Phase 1 / 96,113,115,116,117 | Current docs name current commands and paths | `rg`; checker; `make -n` | no stale marker | `rg` found no stale current markers; link and governance checks passed | Pass | Test | 2026-12-09 | Docs-only |
 | V07 | Phase 2 / 118 | Every model-emitted event identity has a strategy role | registry/build test | 150 events complete; source 7 resolves | 150 active events and 166 source keys generated; FAMILIES parity test passes; source 7 resolves | Pass | Quant Validator (AI pass) | 2026-12-09 | Sequential AI pass, not independent human review |
 | V08 | Phase 2 / 119 | A condition matches exactly one event code | collision fixture | only the named code matches | codes 43/44/45 and 106–109 collision tests pass; ambiguous triple, code mismatch, and duplicate spelling rejected | Pass | Quant Validator (AI pass) | 2026-12-09 | D3; SR6 configs pin code 28; signal golden digest regenerated |
-| V09 | Phase 3 / 120 | Empty volume parses as None; zero stays zero | analytics fixture | evaluation completes; null reason if needed | Pending | Pending | Test | TBD | No model change |
+| V09 | Phase 3 / 120 | Empty volume parses as None; zero stays zero | analytics fixture | evaluation completes; null reason if needed | parser returns None for empty and Some(0.0) for zero; two minimal bundles load and `analytics evaluate` completes | Pass | Test | 2026-12-09 | No model change |
 | V10 | Phase 4 / 93 | Run finalisation/download do not hold whole artifacts | fake store rejects `get`; large-file test | bounded memory; hash verified | Pending | Pending | Test | TBD | Evidence |
 | V11 | Phase 4 / 94 | Stage strategy/portfolio stream upstream artifacts | fake store + large fixture | no whole-file `get`; bounded memory | Pending | Pending | Test | TBD | Stage |
 | V12 | Phase 5 / 97 | Broker trusts only the private CA | TLS rejection/acceptance test | unrelated root rejected; private CA accepted | Pending | Pending | Security | TBD | D4; no live broker in audit |
@@ -257,7 +257,7 @@ choice is a plan change and returns to the human.
 | V21 | Phase 7 / 111 | `run-current` executes the current surface or is retired | command test | no retired command; no historical store default | Pending | Pending | Test | TBD | D2 |
 | V22 | Phase 7 / 114 | Backup/restore cleanup failures are visible | shell fixture | nonzero on restart/delete failure | Pending | Pending | Test | TBD |  |
 | V23 | Phase 7 / 95 | Server image target is pinned and asserted | build/image check | `x86_64-unknown-linux-gnu` or documented platform pin | Pending | Pending | Release | TBD | D5 |
-| V24 | Phase 8 | Full workspace gate passes | `tools/gate.sh` | exit 0 | Phase 2 tree: gate passed: full; 4,029 passed, 0 failed, 53 ignored; governance check ok | Pass | Test | 2026-12-09 | Phase 2 tree; later phases rerun |
+| V24 | Phase 8 | Full workspace gate passes | `tools/gate.sh` | exit 0 | Phase 3 tree: gate passed: full; 4,020 passed, 0 failed, 53 ignored; governance check ok | Pass | Test | 2026-12-09 | Phase 3 tree; later phases rerun |
 | V25 | Phase 8 | Browser suite passes | `cd apps/web && bun run check && bun test && bun run build && bun run e2e` | pass | Pending | Pending | Test | TBD |  |
 | V26 | Phase 8 | Findings are independently closed | Improvement Verifier record | every Major Verified or human accepted | Pending | Pending | Improvement Verifier | TBD | No self-verification |
 
