@@ -347,8 +347,9 @@ Changes made:
   the detail's `config_id`; the recent-list scan was removed.
 - Operations verification captures the scope revision and drops a response from
   the previous profile. Bash completion no longer advertises `--help`. The
-  client-clock "Updated" timestamp was removed; the visual-mask element remains
-  as a static label so the checked-in screenshots keep their layout.
+  client-clock "Updated" timestamp was removed; the leftover watch label and
+  its visual mask were removed too, and the runs narrow baseline was
+  regenerated.
 - The changelog records the fixes.
 
 Verification:
