@@ -127,8 +127,8 @@ Verification so far:
 
 The key learning is that the old current-release checker missed both the
 capitalized `Current in v...` form and nested config files; the new tests close
-both gaps. The audit still has an unverified CI run for the protected-path
-branch, and the worktree is intentionally uncommitted.
+both gaps. The protected-path branch was verified on PR #1595: the plan printed
+`gate scope: full` and the Rust and web jobs ran.
 
 ## Phase 2 implementation
 
@@ -429,7 +429,6 @@ the stack. The combined tree passed the full Rust gate and the browser suite.
 | `bun run build` | pass; one 869.52 kB chunk warning |
 | `bunx playwright test` | 326 passed, 18 skipped; Firefox visual baselines are Chromium-only by design |
 
-The stacked plan records V01–V25 as Pass except V05, the protected-path CI run,
-which remains pending until a pull request runs on GitHub, and V26, the
-independent Improvement Verifier, which remains pending because this work has
-not been merged and cannot verify itself.
+The stacked plan records V01–V25 as Pass, including the protected-path CI run
+verified on PR #1595. V26, the independent Improvement Verifier, remains pending
+because this work has not been merged and cannot verify itself.
