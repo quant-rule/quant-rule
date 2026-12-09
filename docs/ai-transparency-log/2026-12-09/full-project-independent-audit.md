@@ -432,3 +432,12 @@ the stack. The combined tree passed the full Rust gate and the browser suite.
 The stacked plan records V01–V25 as Pass, including the protected-path CI run
 verified on PR #1595. V26, the independent Improvement Verifier, remains pending
 because this work has not been merged and cannot verify itself.
+
+## Pull request state
+
+Seven stacked pull requests carry the remediation: #1595 through #1601. All
+required checks are green on each, including `Gate`, `rust`, `web`, `web-e2e`,
+`web-cross-browser`, and `plan_and_check`. PR #1595 printed `gate scope: full`,
+so V05 is verified. The audit findings are marked `Fixed` with their PR links;
+the plan is `In Review`. V26 remains pending until the stack is merged and the
+independent Improvement Verifier checks closure.
