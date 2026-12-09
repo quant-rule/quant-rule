@@ -567,9 +567,6 @@
       <button type="button" aria-pressed={paused || watchStopped} onclick={togglePolling}>
         {paused || watchStopped ? "Resume" : "Pause"}
       </button>
-      <span class="muted small" data-testid="run-last-updated" aria-live="polite">
-        Automatic refresh
-      </span>
     </div>
   </div>
 
