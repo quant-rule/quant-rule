@@ -413,3 +413,22 @@ and a warning-as-error gate failure. The store module now keeps only the schema
 constants and JSON/date helpers the historical index checks still read. The
 backup/restore changes were syntax-checked, but the composed backup round trip
 was not run; the target-pin CI change was not executed locally either.
+
+## Stacked verification
+
+The seven phase branches are now stacked in order. Each phase was committed on
+its branch and rebased onto the previous phase; the tooling branch is the tip of
+the stack. The combined tree passed the full Rust gate and the browser suite.
+
+| Check | Result |
+|---|---|
+| `tools/gate.sh` on the stacked tree | `gate passed: full`; 4,046 passed, 0 failed, 53 ignored; `governance check ok` |
+| `bun run check` | 0 errors, 0 warnings |
+| `bun test` | 303 passed, 0 failed |
+| `bun run build` | pass; one 869.52 kB chunk warning |
+| `bunx playwright test` | 326 passed, 18 skipped; Firefox visual baselines are Chromium-only by design |
+
+The stacked plan records V01–V25 as Pass except V05, the protected-path CI run,
+which remains pending until a pull request runs on GitHub, and V26, the
+independent Improvement Verifier, which remains pending because this work has
+not been merged and cannot verify itself.
