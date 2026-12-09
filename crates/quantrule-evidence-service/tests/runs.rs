@@ -335,6 +335,27 @@ async fn a_run_artifact_is_served_by_its_recorded_hash() {
 }
 
 #[tokio::test]
+async fn a_run_artifact_is_served_without_a_whole_file_get() {
+    let runs = MemoryRuns::default();
+    let objects = common::MemoryObjects::default();
+    let (id, _digest, bytes) = finished_run(&runs, &objects).await;
+    let response = router(state_with_objects(
+        runs,
+        Arc::new(common::NoGetObjects::new(&objects)),
+    ))
+    .oneshot(
+        Request::get(format!("/runs/{id}/artifacts/results.json"))
+            .header(PROFILE_HEADER, "default")
+            .body(Body::empty())
+            .expect("request"),
+    )
+    .await
+    .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(body_bytes(response).await, bytes);
+}
+
+#[tokio::test]
 async fn a_nested_run_artifact_is_served_by_its_recorded_hash() {
     let runs = MemoryRuns::default();
     let objects = common::MemoryObjects::default();

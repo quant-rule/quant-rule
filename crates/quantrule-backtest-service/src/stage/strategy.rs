@@ -115,7 +115,6 @@ async fn execute(
             "the strategy config hash changed after submission".to_owned(),
         ));
     }
-    let model_files = load_upstream_artifacts(objects, &upstream).await?;
     let config_files: Vec<(String, Vec<u8>)> = config
         .files
         .iter()
@@ -124,10 +123,10 @@ async fn execute(
     let strategy_relative = strategy_path(&config_files)?;
 
     let staging = Staging::new();
+    stage_upstream_artifacts(objects, &upstream, &staging.path().join("model")).await?;
     let out = staging.path().join("out");
     let data_version = record.provenance.data_version.to_string();
     let result = tokio::task::spawn_blocking(move || {
-        write_files(&staging.path().join("model"), &model_files)?;
         write_files(&staging.path().join("config"), &config_files)?;
         let strategy = staging.path().join("config").join(&strategy_relative);
         if !strategy.is_file() {
@@ -220,11 +219,16 @@ fn strategy_path(files: &[(String, Vec<u8>)]) -> Result<PathBuf, StageExecutorEr
     Ok(PathBuf::from(name))
 }
 
-/// Load the upstream stage manifest and every verified artifact blob.
-async fn load_upstream_artifacts(
+/// Stage the upstream model artifacts under a private root.
+///
+/// Each artifact is streamed with `get_file` and verified against the stage
+/// manifest. The model bundle can be several gigabytes; the strategy executor
+/// keeps it on disk and never builds one `Vec<u8>` for the whole bundle.
+async fn stage_upstream_artifacts(
     objects: &Arc<dyn ObjectStore>,
     upstream: &StageRecord,
-) -> Result<Vec<(String, Vec<u8>)>, StageExecutorError> {
+    root: &Path,
+) -> Result<(), StageExecutorError> {
     let manifest = read_stage_manifest(objects, upstream)
         .await
         .map_err(|error| match error {
@@ -250,10 +254,21 @@ async fn load_upstream_artifacts(
             "the upstream model manifest disagrees with the stage artifact".to_owned(),
         ));
     }
-    let mut files = Vec::with_capacity(manifest.artifacts.len());
+    std::fs::create_dir_all(root).map_err(|error| {
+        StageExecutorError(format!("cannot create {}: {error}", root.display()))
+    })?;
     for file in &manifest.artifacts {
-        let bytes = objects
-            .get(&StageManifest::blob_key(&file.sha256))
+        let segments = safe_segments(&file.name)?;
+        let target = segments
+            .iter()
+            .fold(root.to_path_buf(), |path, segment| path.join(segment));
+        if let Some(parent) = target.parent() {
+            std::fs::create_dir_all(parent).map_err(|error| {
+                StageExecutorError(format!("cannot create {}: {error}", parent.display()))
+            })?;
+        }
+        let (bytes, sha256) = objects
+            .get_file(&StageManifest::blob_key(&file.sha256), &target)
             .await
             .map_err(|error| {
                 StageExecutorError(format!(
@@ -261,16 +276,14 @@ async fn load_upstream_artifacts(
                     file.name
                 ))
             })?;
-        if bytes.len() as u64 != file.bytes || Digest::sha256(&bytes) != file.sha256 {
+        if bytes != file.bytes || sha256 != file.sha256 {
             return Err(StageExecutorError(format!(
                 "the upstream model artifact {} does not match its manifest",
                 file.name
             )));
         }
-        files.push((file.name.clone(), bytes));
     }
-    files.sort_by(|left, right| left.0.cmp(&right.0));
-    Ok(files)
+    Ok(())
 }
 
 /// Write relative files under a private root, refusing an escaping name.

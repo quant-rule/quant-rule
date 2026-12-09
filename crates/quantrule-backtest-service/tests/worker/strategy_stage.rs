@@ -12,7 +12,7 @@ use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::client::{MemoryStageClient, StageClient};
 use quantrule_service_api::{ConfigBundle, NewStageRun, StageManifest, StageRecord};
 
-use crate::support::{Fixture, fixture};
+use crate::support::{Fixture, NoGetObjects, fixture};
 
 fn profile() -> ProfileId {
     ProfileId::parse("default").expect("profile")
@@ -126,6 +126,22 @@ fn strategy_record(upstream: &StageRecord, fixture: &Fixture) -> StageRecord {
     record.state = StageState::Running;
     record.attempts = 1;
     record
+}
+
+#[tokio::test]
+async fn the_strategy_stage_streams_the_upstream_bundle() {
+    let fixture = fixture().await;
+    let (evidence, upstream) = upstream_stage(&fixture).await;
+    let record = strategy_record(&upstream, &fixture);
+    let executor = StrategyStageExecutor::new(
+        Arc::new(evidence),
+        Arc::clone(&fixture.services.data),
+        Arc::new(NoGetObjects::new(&fixture.objects)),
+    );
+    executor
+        .execute(&record)
+        .await
+        .expect("the streamed strategy stage");
 }
 
 #[tokio::test]

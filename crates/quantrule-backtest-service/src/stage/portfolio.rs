@@ -151,7 +151,6 @@ async fn execute(
         ));
     }
 
-    let decisions_files = load_upstream_artifacts(objects, &upstream).await?;
     let config_files: Vec<(String, Vec<u8>)> = config
         .files
         .iter()
@@ -160,8 +159,14 @@ async fn execute(
 
     let config_hash = record.provenance.config_hash.to_string();
     let data_version_digest = record.provenance.data_version.to_string();
+    let workspace =
+        tokio::task::spawn_blocking(move || Workspace::create(&config_files, &dataset_bytes))
+            .await
+            .map_err(|error| {
+                StageExecutorError(format!("the portfolio workspace task failed: {error}"))
+            })??;
+    stage_decisions(objects, &upstream, &workspace.decisions).await?;
     let result = tokio::task::spawn_blocking(move || {
-        let workspace = Workspace::create(&config_files, &dataset_bytes, &decisions_files)?;
         let execution = run_execution(&ExecutionRequest {
             config: &workspace.run,
             decisions: &workspace.decisions,
@@ -235,11 +240,16 @@ fn verify_upstream(
     Ok(())
 }
 
-/// Load and verify the upstream strategy stage manifest and every artifact.
-async fn load_upstream_artifacts(
+/// Stream the upstream strategy artifacts into the private decisions directory.
+///
+/// The decisions artifact can be large; the portfolio executor writes it to
+/// disk with `get_file` and passes the path to the workspace instead of
+/// collecting every file into one `Vec<u8>`.
+async fn stage_decisions(
     objects: &Arc<dyn ObjectStore>,
     upstream: &StageRecord,
-) -> Result<Vec<(String, Vec<u8>)>, StageExecutorError> {
+    root: &Path,
+) -> Result<(), StageExecutorError> {
     let manifest = read_stage_manifest(objects, upstream)
         .await
         .map_err(|error| match error {
@@ -264,10 +274,15 @@ async fn load_upstream_artifacts(
             "the upstream strategy manifest disagrees with the stage artifact".to_owned(),
         ));
     }
-    let mut files = Vec::with_capacity(manifest.artifacts.len());
+    std::fs::create_dir_all(root).map_err(workspace_io)?;
     for file in &manifest.artifacts {
-        let bytes = objects
-            .get(&StageManifest::blob_key(&file.sha256))
+        safe_key(&file.name).map_err(workspace_error)?;
+        let path = root.join(&file.name);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(workspace_io)?;
+        }
+        let (bytes, sha256) = objects
+            .get_file(&StageManifest::blob_key(&file.sha256), &path)
             .await
             .map_err(|error| {
                 StageExecutorError(format!(
@@ -275,23 +290,21 @@ async fn load_upstream_artifacts(
                     file.name
                 ))
             })?;
-        if bytes.len() as u64 != file.bytes || Digest::sha256(&bytes) != file.sha256 {
+        if bytes != file.bytes || sha256 != file.sha256 {
             return Err(StageExecutorError(format!(
                 "the upstream strategy artifact {} does not match its manifest",
                 file.name
             )));
         }
-        files.push((file.name.clone(), bytes));
     }
     for required in DECISIONS_FILES {
-        if !files.iter().any(|(name, _)| name == required) {
+        if !root.join(required).is_file() {
             return Err(StageExecutorError(format!(
                 "the upstream strategy artifact has no {required}"
             )));
         }
     }
-    files.sort_by(|left, right| left.0.cmp(&right.0));
-    Ok(files)
+    Ok(())
 }
 
 fn stage_file(root: &Path, prefix: &str, name: &str) -> Result<StageFile, StageExecutorError> {
@@ -323,11 +336,7 @@ struct Workspace {
 }
 
 impl Workspace {
-    fn create(
-        files: &[(String, Vec<u8>)],
-        dataset: &[u8],
-        decisions: &[(String, Vec<u8>)],
-    ) -> Result<Self, StageExecutorError> {
+    fn create(files: &[(String, Vec<u8>)], dataset: &[u8]) -> Result<Self, StageExecutorError> {
         let run_text = files
             .iter()
             .find(|(name, _)| name == "run.json")
@@ -348,9 +357,6 @@ impl Workspace {
         if let Some(strategy_key) = strategy_key {
             safe_key(strategy_key).map_err(workspace_error)?;
         }
-        for (name, _) in decisions {
-            safe_key(name).map_err(workspace_error)?;
-        }
 
         let root = std::env::temp_dir().join(format!(
             "quantrule-portfolio-stage-{}-{}",
@@ -365,7 +371,7 @@ impl Workspace {
         };
         std::fs::create_dir_all(&workspace.root).map_err(workspace_io)?;
         write_files(&workspace.root, files)?;
-        write_files(&workspace.decisions, decisions)?;
+        std::fs::create_dir_all(&workspace.decisions).map_err(workspace_io)?;
 
         let data_text = files
             .iter()

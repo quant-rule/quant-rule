@@ -197,6 +197,13 @@ pub async fn list(state: Arc<EvidenceState>, profile: &str) -> Vec<RunSummary> {
 }
 
 pub fn state_with(runs: MemoryRuns, objects: crate::common::MemoryObjects) -> Arc<EvidenceState> {
+    state_with_objects(runs, Arc::new(objects))
+}
+
+pub fn state_with_objects(
+    runs: MemoryRuns,
+    objects: Arc<dyn quantrule_runtime::adapters::ObjectStore>,
+) -> Arc<EvidenceState> {
     use quantrule_evidence_service::runs::RunStore;
     let config = Config {
         image_digest: Some(Digest::sha256(b"image")),
@@ -207,7 +214,7 @@ pub fn state_with(runs: MemoryRuns, objects: crate::common::MemoryObjects) -> Ar
         HealthRegistry::new(),
         EvidenceServices {
             runs: Some(Arc::new(runs) as Arc<dyn RunStore>),
-            objects: Some(Arc::new(objects)),
+            objects: Some(objects),
             ..EvidenceServices::default()
         },
     ))

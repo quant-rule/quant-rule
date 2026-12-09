@@ -6,6 +6,7 @@
 
 pub mod artifacts;
 pub mod finalize;
+pub(crate) mod staged;
 
 pub use artifacts::{digest, verify};
 pub use finalize::{EvidenceServices, FinalizeOutcome, finalize};

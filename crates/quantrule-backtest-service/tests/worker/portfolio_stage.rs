@@ -12,7 +12,7 @@ use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::client::{MemoryStageClient, StageClient};
 use quantrule_service_api::{ConfigBundle, NewStageRun, StageManifest, StageRecord};
 
-use crate::support::{Fixture, fixture};
+use crate::support::{Fixture, NoGetObjects, fixture};
 
 fn profile() -> ProfileId {
     ProfileId::parse("default").expect("profile")
@@ -306,6 +306,28 @@ fn executor(evidence: MemoryStageClient, fixture: &Fixture) -> PortfolioStageExe
         Arc::clone(&fixture.services.data),
         Arc::new(fixture.objects.clone()),
     )
+}
+
+fn streaming_executor(evidence: MemoryStageClient, fixture: &Fixture) -> PortfolioStageExecutor {
+    PortfolioStageExecutor::new(
+        Arc::new(evidence),
+        Arc::clone(&fixture.services.data),
+        Arc::new(NoGetObjects::new(&fixture.objects)),
+    )
+}
+
+#[tokio::test]
+async fn the_portfolio_stage_streams_the_decisions_bundle() {
+    let fixture = fixture().await;
+    let (evidence, upstream) = strategy_stage(&fixture, decisions(&fixture, "long", false)).await;
+    let config = config_bundle(&fixture, "cfg_portfolio", b"portfolio", true, false);
+    let config_hash = config.config_hash.clone().expect("hash");
+    fixture.data.add_config(&profile(), config);
+    let record = portfolio_record(&upstream, "cfg_portfolio", &config_hash).await;
+    streaming_executor(evidence, &fixture)
+        .execute(&record)
+        .await
+        .expect("the streamed portfolio stage");
 }
 
 #[tokio::test]

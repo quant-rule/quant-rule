@@ -75,6 +75,77 @@ impl MemoryQueue {
     }
 }
 
+/// An object store that refuses the whole-file `get` and exposes only the
+/// streaming methods a stage executor is allowed to use.
+#[derive(Clone)]
+pub struct NoGetObjects {
+    inner: common::MemoryObjects,
+}
+
+impl NoGetObjects {
+    /// Wrap one in-memory store.
+    #[must_use]
+    pub fn new(inner: &common::MemoryObjects) -> Self {
+        Self {
+            inner: inner.clone(),
+        }
+    }
+}
+
+impl ObjectStore for NoGetObjects {
+    fn backend(&self) -> Backend {
+        Backend::Filesystem
+    }
+
+    fn put(&self, key: &str, bytes: Vec<u8>) -> BoxFuture<Result<(), StoreError>> {
+        self.inner.put(key, bytes)
+    }
+
+    fn get(&self, key: &str) -> BoxFuture<Result<Vec<u8>, StoreError>> {
+        // The stage manifest and the catalogued dataset are control-plane
+        // documents; only a stage bundle artifact is forbidden from the
+        // whole-file path.
+        if (key.contains("manifest") && key.ends_with(".json")) || key.starts_with("datasets/") {
+            return self.inner.get(key);
+        }
+        panic!("the stage executor must not read a whole artifact")
+    }
+
+    fn hash(&self, key: &str) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+        let key = key.to_owned();
+        let bytes = match self.inner.read(&key) {
+            Some(bytes) => bytes,
+            None => return Box::pin(async move { Err(StoreError::missing(&key)) }),
+        };
+        Box::pin(async move { Ok((bytes.len() as u64, Digest::sha256(&bytes))) })
+    }
+
+    fn get_file(
+        &self,
+        key: &str,
+        path: &std::path::Path,
+    ) -> BoxFuture<Result<(u64, Digest), StoreError>> {
+        let key = key.to_owned();
+        let bytes = match self.inner.read(&key) {
+            Some(bytes) => bytes,
+            None => return Box::pin(async move { Err(StoreError::missing(&key)) }),
+        };
+        let path = path.to_owned();
+        Box::pin(async move {
+            std::fs::write(&path, &bytes).map_err(|error| StoreError(error.to_string()))?;
+            Ok((bytes.len() as u64, Digest::sha256(&bytes)))
+        })
+    }
+
+    fn exists(&self, key: &str) -> BoxFuture<Result<bool, StoreError>> {
+        self.inner.exists(key)
+    }
+
+    fn delete(&self, key: &str) -> BoxFuture<Result<(), StoreError>> {
+        self.inner.delete(key)
+    }
+}
+
 pub fn csv() -> Vec<u8> {
     let mut text = String::new();
     for offset in 0..250 {

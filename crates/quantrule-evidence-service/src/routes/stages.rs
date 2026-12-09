@@ -25,12 +25,14 @@ use quantrule_api::{
 use quantrule_runtime::client::DataClient;
 use quantrule_runtime::clock;
 use quantrule_runtime::queue::ROUTING_STAGE_CANCELLED;
-use quantrule_service_api::{NewStageRun, StageManifest};
+use quantrule_service_api::NewStageRun;
 use serde::Deserialize;
 
 use crate::actions::stage_actions;
 use crate::releases::ReferenceReleaseLog;
-use crate::routes::runs::{artifact_content_type, check_artifact_name, model_version};
+use crate::routes::runs::{
+    artifact_body, artifact_content_type, check_artifact_name, model_version,
+};
 use crate::routes::{ApiFailure, data_failure, failure, request_profile};
 use crate::runs::DatasetReferenceRelease;
 use crate::stage::{
@@ -643,16 +645,10 @@ pub(crate) async fn get_stage_artifact(
         .objects
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
-    let bytes = objects
-        .get(&StageManifest::blob_key(&file.sha256))
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if bytes.len() as u64 != file.bytes || Digest::sha256(&bytes) != file.sha256 {
-        return Err(failure(
-            ErrorCode::Internal,
-            "the stored stage artifact does not match the stage record",
-        ));
-    }
+    let staged =
+        crate::evidence::staged::stage_stage_blob(objects, &file.sha256, &file.name, file.bytes)
+            .await
+            .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let etag = format!("\"{}\"", file.sha256);
     Ok((
         StatusCode::OK,
@@ -663,7 +659,7 @@ pub(crate) async fn get_stage_artifact(
             ),
             (header::ETAG, etag),
         ],
-        bytes,
+        artifact_body(staged),
     ))
 }
 
