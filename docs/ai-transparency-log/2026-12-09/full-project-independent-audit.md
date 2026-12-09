@@ -221,3 +221,51 @@ absent, but the analytics reader duplicated the numeric parsing and forced the
 field into `Some(...)`. The fix makes the analytics boundary match the data
 engine's existing rule. No model output or strategy decision changes, so no Quant
 Validator record is required for this phase.
+
+## Phase 4 implementation
+
+Phase 4 is implemented in the worktree
+`quant-rule--audit-2026-12-09-streaming` on branch
+`fix/audit-2026-12-09-streaming`. The branch is based on `main` and does not
+contain the uncommitted Phase 1–3 trees. No commit, push, or PR has been created.
+
+Changes made:
+
+- Evidence verifies each run artifact with `ObjectStore::hash`, preserving the
+  legacy artifact-key fallback. It no longer reads the artifact through `get`.
+- Evidence serves a download by streaming the object with `get_file` into a
+  private `create_new` temporary file, verifying the byte count and SHA-256, and
+  returning a file-body stream; the staging guard removes the directory when the
+  body ends or the client disconnects. Stage downloads use the separate
+  `stages/blobs/` namespace.
+- The strategy stage streams every upstream model artifact into its private
+  staging directory and passes the path to the application use case.
+- The portfolio stage streams every upstream decisions artifact into the private
+  workspace decisions directory before execution and portfolio accounting.
+- `quantrule-evidence-service` now depends on `futures-util` for the response
+  stream. It is an existing workspace dependency used by the gateway, runtime,
+  and data service; it is not a new external crate.
+- Tests use a store that refuses `get` and implements `hash`/`get_file`:
+  evidence finalisation, run download, strategy stage, and portfolio stage.
+- The backtest and stage-surface contracts and the changelog record the streaming
+  behavior.
+
+Verification:
+
+| Check | Result |
+|---|---|
+| `cargo test -p quantrule-evidence-service` | pass |
+| `cargo test -p quantrule-backtest-service --test worker` | 63 passed, 0 failed |
+| `cargo clippy -p quantrule-evidence-service -p quantrule-backtest-service --all-targets -- -D warnings` | pass |
+| `cargo fmt --all -- --check` | pass |
+| `tools/gate.sh` | `gate passed: full`; 4,023 passed, 0 failed, 53 ignored; `governance check ok` |
+
+The key learning is that the streaming object-store methods already existed and
+the stage verifier already used them; the run finalizer and the strategy and
+portfolio executors still used the whole-file convenience path. The `read_blob`
+helper remains for small JSON reads such as the report and research artifacts.
+The portfolio executor still reads the catalogued dataset into memory, and the
+manifest readers still use `get`; both are outside this finding's artifact path
+but remain candidates for a later change. The tests prove the artifact path uses
+`hash`/`get_file`, not `get`; no peak-RSS benchmark was run, so the bounded-memory
+claim rests on the streaming code path, not on a measured RSS number.

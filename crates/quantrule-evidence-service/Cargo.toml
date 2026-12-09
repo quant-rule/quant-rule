@@ -13,6 +13,7 @@ path = "src/main.rs"
 
 [dependencies]
 axum = "0.8.9"
+futures-util = "0.3"
 quantrule-api = { path = "../quantrule-api" }
 quantrule-research = { path = "../quantrule-research" }
 quantrule-runtime = { path = "../quantrule-runtime" }

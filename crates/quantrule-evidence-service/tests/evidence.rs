@@ -387,6 +387,31 @@ impl Fixture {
     async fn finalize(&self) -> Result<FinalizeOutcome, EvidenceError> {
         finalize(self.run_id.clone(), &self.services(), self.leader_term).await
     }
+
+    async fn finalize_with_objects(
+        &self,
+        objects: Arc<dyn ObjectStore>,
+    ) -> Result<FinalizeOutcome, EvidenceError> {
+        let services = EvidenceServices {
+            runs: Arc::new(self.runs.clone()) as Arc<dyn RunStore>,
+            objects,
+            queue: None,
+        };
+        finalize(self.run_id.clone(), &services, self.leader_term).await
+    }
+}
+
+#[tokio::test]
+async fn a_computed_run_is_finalized_without_a_whole_file_get() {
+    let fixture = fixture("streamed-finalize").await;
+    let results = fixture.put("results.json", b"{\"profit\":1}").await;
+    let artifacts = vec![results];
+    fixture.publish(&artifacts, None, computed_stages()).await;
+    let outcome = fixture
+        .finalize_with_objects(Arc::new(common::NoGetObjects::new(&fixture.objects)))
+        .await
+        .expect("the streamed finalize");
+    assert_eq!(outcome, FinalizeOutcome::Succeeded);
 }
 
 #[tokio::test]

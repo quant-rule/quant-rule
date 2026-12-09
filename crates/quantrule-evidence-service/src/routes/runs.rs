@@ -19,7 +19,7 @@ mod validation;
 
 pub(crate) use self::annotations::{append as append_annotation, list as list_annotations};
 pub(crate) use self::download::{
-    artifact_content_type, check_artifact_name, get_run_artifact, get_run_digest,
+    artifact_body, artifact_content_type, check_artifact_name, get_run_artifact, get_run_digest,
 };
 
 /// The one artifact the published portfolio metrics live in.

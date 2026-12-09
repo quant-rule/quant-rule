@@ -2582,6 +2582,7 @@ name = "quantrule-evidence-service"
 version = "1.9.7"
 dependencies = [
  "axum",
+ "futures-util",
  "quantrule-api",
  "quantrule-research",
  "quantrule-runtime",

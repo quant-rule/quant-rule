@@ -5,11 +5,15 @@
 
 use std::sync::Arc;
 
+use axum::body::{Body, Bytes};
 use axum::extract::{Json, Path, State};
 use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::IntoResponse;
-use quantrule_api::{Digest, ErrorCode, RunDigest, RunState};
+use futures_util::stream;
+use quantrule_api::{ErrorCode, RunDigest, RunState};
+use tokio::io::AsyncReadExt;
 
+use crate::evidence::staged::StagedFile;
 use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
 
@@ -45,6 +49,31 @@ pub(crate) fn artifact_content_type(name: &str) -> &'static str {
         Some("txt" | "log") => "text/plain; charset=utf-8",
         _ => "application/octet-stream",
     }
+}
+
+/// Stream a verified temporary file as a response body.
+///
+/// The body owns the staging guard, so the directory is removed when the client
+/// finishes or disconnects. The file is never read into one `Vec<u8>`.
+pub(crate) fn artifact_body(staged: StagedFile) -> Body {
+    type Chunk = (Bytes, (Option<tokio::fs::File>, StagedFile));
+    let stream = stream::try_unfold(
+        (None::<tokio::fs::File>, staged),
+        |(file, staged)| async move {
+            let mut file = match file {
+                Some(file) => file,
+                None => staged.open().await?,
+            };
+            let mut buffer = vec![0_u8; 64 * 1024];
+            let read = file.read(&mut buffer).await?;
+            if read == 0 {
+                return Ok::<Option<Chunk>, std::io::Error>(None);
+            }
+            buffer.truncate(read);
+            Ok(Some((Bytes::from(buffer), (Some(file), staged))))
+        },
+    );
+    Body::from_stream(stream)
 }
 
 /// Serve one artifact by the hash the run recorded.
@@ -90,15 +119,14 @@ pub(crate) async fn get_run_artifact(
         .objects
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no object store is configured"))?;
-    let bytes = crate::evidence::artifacts::read_blob(objects, &artifact.sha256, &artifact.name)
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if bytes.len() as u64 != artifact.bytes || Digest::sha256(&bytes) != artifact.sha256 {
-        return Err(failure(
-            ErrorCode::Internal,
-            "the stored artifact does not match the run record",
-        ));
-    }
+    let staged = crate::evidence::staged::stage_blob(
+        objects,
+        &artifact.sha256,
+        &artifact.name,
+        artifact.bytes,
+    )
+    .await
+    .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let etag = format!("\"{}\"", artifact.sha256);
     Ok((
         StatusCode::OK,
@@ -109,7 +137,7 @@ pub(crate) async fn get_run_artifact(
             ),
             (header::ETAG, etag),
         ],
-        bytes,
+        artifact_body(staged),
     ))
 }
 

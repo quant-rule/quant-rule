@@ -66,10 +66,13 @@ pub async fn verify(
         ));
     }
     for artifact in &manifest.artifacts {
-        let blob = read_blob(objects, &artifact.sha256, &artifact.name).await?;
-        if blob.len() as u64 != artifact.bytes || Digest::sha256(&blob) != artifact.sha256 {
-            return Err(EvidenceError::Changed(artifact.name.clone()));
-        }
+        crate::evidence::staged::verify_blob(
+            objects,
+            &artifact.sha256,
+            &artifact.name,
+            artifact.bytes,
+        )
+        .await?;
     }
     Ok(digest)
 }

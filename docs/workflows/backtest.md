@@ -107,8 +107,11 @@ quantrule verify <run_id>
 
 `run fetch` streams every artifact to a `.part` file checking its size and
 SHA-256, and renames it only when both match, so a failed download leaves no
-target file and a large artifact is not buffered. `verify` prints the canonical
-digest the gateway recorded; it does not recompute it.
+target file and a large artifact is not buffered. The evidence service verifies
+each stored artifact with the streaming object-store hasher and serves a
+download from a verified temporary file; it never buffers the whole artifact.
+`verify` prints the canonical digest the gateway recorded; it does not recompute
+it.
 
 The canonical digest is SHA-256 over the sorted list of `(path, sha256)` for
 `results.json`, `*.csv`, every `metrics.json`, and `*.ndjson`, excluding
