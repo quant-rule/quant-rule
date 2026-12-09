@@ -8,7 +8,7 @@
  */
 
 import { fetchBytes } from "./api";
-import { sha256Hex } from "./artifacts";
+import { downloadName, sha256Hex } from "./artifacts";
 import type {
   ArtifactRef,
   Digest,
@@ -179,6 +179,7 @@ export async function downloadStageArtifact(
 /** One saved file in a stage bundle. */
 export interface StageBundleEntry {
   readonly name: string;
+  readonly saved_as: string;
   readonly bytes: number;
   readonly sha256: string;
 }
@@ -198,8 +199,13 @@ export async function downloadStageBundle(
   const saved: StageBundleEntry[] = [];
   for (const file of files) {
     const bytes = await downloadStageArtifact(stageRunId, file);
-    save(bytes, file.name.split("/").at(-1) ?? file.name);
-    saved.push({ name: file.name, bytes: file.bytes, sha256: file.sha256 });
+    save(bytes, file.name);
+    saved.push({
+      name: file.name,
+      saved_as: downloadName(file.name),
+      bytes: file.bytes,
+      sha256: file.sha256,
+    });
   }
   const manifest = {
     schema: "quantrule.stage-bundle/v1",

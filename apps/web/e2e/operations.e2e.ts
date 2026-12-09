@@ -86,6 +86,44 @@ test("shows the connection, profile, retention, and a verified digest", async ({
   await expect(page.getByText("not research evidence")).toBeVisible();
 });
 
+test("a late verify from the previous profile is dropped", async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let digests = 0;
+  await installFixture(page, {
+    profiles: [
+      { profile_id: "default", name: "Default", datasets: 0, runs: 1, simulations: 0 },
+      { profile_id: "alpha", name: "Alpha", datasets: 0, runs: 1, simulations: 0 },
+    ],
+    routes: async (path, route) => {
+      const decoded = decodeURIComponent(path);
+      if (decoded === "/operations") {
+        await route.fulfill({ json: report() });
+        return true;
+      }
+      if (decoded === `/runs/${RUN}/digest`) {
+        digests += 1;
+        await gate;
+        await route.fulfill({ json: { run_id: RUN, digest: DIGEST } });
+        return true;
+      }
+      return false;
+    },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Operations/ }).click();
+  const verify = page.getByTestId("operations-verify");
+  await verify.getByLabel("Run id to verify").fill(RUN);
+  await verify.getByRole("button", { name: "Verify digest" }).click();
+  await expect.poll(() => digests).toBe(1);
+
+  await page.getByLabel("Active profile").selectOption("alpha");
+  release();
+  await expect(page.getByTestId("operations-verify-digest")).toHaveCount(0);
+});
+
 test("shows a failed cleanup and a verify error instead of hiding them", async ({
   page,
 }) => {

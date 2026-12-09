@@ -178,6 +178,7 @@ export interface RunDetail {
   run_id: Digest;
   status: RunState;
   owner: string;
+  config_id: string;
   stages: StageProgress[];
   model_artifact_id: Digest | null;
   provenance: Provenance;

@@ -322,3 +322,53 @@ handshake was not exercised. The temp-file hardening covers the dataset spool,
 config staging, and run workspace named by the audit; the stage staging
 directories added in Phase 4 still use predictable names under the service temp
 directory and remain a residual local-hardening item.
+
+## Phase 6 implementation
+
+Phase 6 is implemented in the worktree
+`quant-rule--audit-2026-12-09-browser` on branch
+`fix/audit-2026-12-09-browser`. The branch is based on `main` and does not
+contain the uncommitted Phase 1–5 trees. No commit, push, or PR has been created.
+
+Changes made:
+
+- Browser downloads encode a nested artifact path with `__`, because a browser
+  cannot create a directory from a download. `execution/provenance.json` and
+  `portfolio/provenance.json` save as distinct files; the run and stage bundle
+  manifests record the saved name. Traversal and empty segments are refused.
+- The printable run report receives the run detail's recorded
+  `provenance.image_digest` and its unavailable reason instead of reading live
+  gateway health.
+- Shell `signal list` sends the contract default `limit=50` when the option is
+  omitted.
+- The Backtests watch treats Refresh as a read after a timeout and Resume as the
+  single click that clears the stop flag and restarts polling. A failed report
+  read is retried by Refresh instead of staying cached as `null`. Run again uses
+  the detail's `config_id`; the recent-list scan was removed.
+- Operations verification captures the scope revision and drops a response from
+  the previous profile. Bash completion no longer advertises `--help`. The
+  client-clock "Updated" timestamp was removed; the visual-mask element remains
+  as a static label so the checked-in screenshots keep their layout.
+- The changelog records the fixes.
+
+Verification:
+
+| Check | Result |
+|---|---|
+| `bun run check` | 0 errors, 0 warnings |
+| `bun test` | 303 passed, 0 failed |
+| `bun run build` | pass; one 869.52 kB chunk warning |
+| `bun run e2e` (Chromium) | 171 passed, 1 skipped |
+| `bunx playwright test` (Chromium + Firefox) | 326 passed, 18 skipped; Firefox visual baselines are Chromium-only by design |
+| `cargo test -p quantrule-shell` | pass |
+| `cargo clippy -p quantrule-shell --all-targets -- -D warnings` | pass |
+| `tools/gate.sh` | `gate passed: full`; 4,018 passed, 0 failed, 53 ignored; `governance check ok` |
+
+The key learning is that Chromium sanitizes a slash in the `download` attribute
+to an underscore instead of preserving a directory. Encoding the path with `__`
+in the client gives both browsers one deterministic name and lets the manifest
+record the same value; the plan's D7 intent (two nested same-basename artifacts
+remain distinct) is met without relying on a browser-specific sanitizer. The
+end-to-end test asserts the two per-file download names; the manifest's
+`saved_as` field is covered by the bundle code path and type check, not by a
+separate end-to-end manifest read.

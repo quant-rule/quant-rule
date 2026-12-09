@@ -181,6 +181,7 @@
     if (id === "" || verifying) {
       return;
     }
+    const at = scopeRevision();
     const compare = compareId.trim();
     verifying = true;
     verified = null;
@@ -192,12 +193,19 @@
         compare === "" ? Promise.resolve(null) : verifyRun(compare),
       ];
       const [first, second] = await Promise.all(reads);
+      if (at !== scopeRevision()) {
+        return;
+      }
       verified = first;
       against = second;
     } catch (error) {
-      verifyError = errorText(error);
+      if (at === scopeRevision()) {
+        verifyError = errorText(error);
+      }
     } finally {
-      verifying = false;
+      if (at === scopeRevision()) {
+        verifying = false;
+      }
     }
   }
 </script>

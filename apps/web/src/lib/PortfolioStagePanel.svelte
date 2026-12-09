@@ -177,7 +177,7 @@
     saved = null;
     try {
       const bytes = await downloadStageArtifact(detail.stage_run_id, artifact);
-      saveArtifact(bytes, artifact.name.split("/").at(-1) ?? artifact.name);
+      saveArtifact(bytes, artifact.name);
       saved = artifact.name;
     } catch (error) {
       downloadError = errorText(error);

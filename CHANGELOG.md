@@ -31,6 +31,11 @@ history is in Git and the pull requests.
 - Analytics reading parses an empty model-bundle volume as absent and keeps a measured zero distinct, so a run over candles without volume can be evaluated.
 - Evidence verifies run artifacts with the streaming object-store hasher and serves a download from a verified temporary file, so run finalisation and `run fetch`/`stage fetch` do not buffer a multi-gigabyte artifact. The strategy and portfolio stage executors stream each upstream bundle to a private staging directory.
 - A queue-less run submission commits the run row and its outbox intent and returns `202`, matching the documented degraded path; the publisher drains the intent when a queue is configured.
+- Browser bundle downloads encode the artifact's nested path in the saved filename, so `execution/provenance.json` and `portfolio/provenance.json` are distinct; the bundle manifest records the saved name.
+- The printable run report uses the run's recorded provenance image digest, not the live gateway health.
+- Shell `signal list` sends the contract default limit of 50, matching the browser.
+- The Backtests watch survives its timeout: Refresh reads once and a single Resume restarts polling; a failed report read is retried on Refresh; Run again uses the detail's config id instead of scanning the recent list; Operations verification drops a late response from the previous profile; and completion no longer advertises `--help`.
+- The Backtests list no longer renders a client-clock timestamp, so the same fixture produces the same DOM.
 - The model stage now owns its private staging directory with a guard, so an executor failure, a cancellation, or a lost lease removes the multi-gigabyte bundle instead of leaving it in the temp directory; the model and backtest services also sweep stale staging directories at startup.
 - The v1.9.7 release note has a dated evidence addendum that distinguishes the v1.9.6 rerun from the v1.9.7 full-run report.
 

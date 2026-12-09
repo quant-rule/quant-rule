@@ -184,9 +184,10 @@ pub(crate) fn signal_list(
     stdout: &mut impl Write,
     limit: Option<usize>,
 ) -> Result<(), RunError> {
-    let query: Vec<String> = limit
-        .map(|limit| vec![format!("limit={limit}")])
-        .unwrap_or_default();
+    // The contract default is 50; the browser sends it explicitly, so the
+    // shell sends the same value when the user omits the option.
+    let limit = limit.unwrap_or(50);
+    let query = vec![format!("limit={limit}")];
     let path = with_query("/signals", &query);
     let response = client.get(&path)?;
     let signals: Vec<ArtifactRecord> = decode!(Vec<ArtifactRecord>, response, &path)?;

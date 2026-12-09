@@ -1,6 +1,5 @@
 <script lang="ts">
   import { call, errorText } from "./api";
-  import { connection } from "./connection.svelte";
   import RawJson from "./RawJson.svelte";
   import ReportEmailAction from "./ReportEmailAction.svelte";
   import { VIEWS } from "./generated/contract";
@@ -9,7 +8,15 @@
   import { shortId } from "./runs";
   import type { RunReport } from "./types";
 
-  let { runId }: { runId: string } = $props();
+  let {
+    runId,
+    imageDigest,
+    imageDigestUnavailable,
+  }: {
+    runId: string;
+    imageDigest: string | null;
+    imageDigestUnavailable: string | null;
+  } = $props();
 
   type MetricKey = keyof NonNullable<RunReport["metrics"]>;
 
@@ -178,7 +185,11 @@
       <h1>QuantRule run report</h1>
       <p class="mono">Run {report.run_id}</p>
       <p class="mono">Canonical digest {report.digest ?? "none"}</p>
-      <p class="mono">Image digest {connection().health?.image_digest ?? "unavailable"}</p>
+      <p
+        class="mono"
+        data-field="report.image_digest"
+        data-value={JSON.stringify(imageDigest)}
+      >Image digest {imageDigest ?? imageDigestUnavailable ?? "unavailable"}</p>
       <p>Printed from the published report. No value is recomputed.</p>
     </div>
   {/if}
