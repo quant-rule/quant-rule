@@ -1,7 +1,7 @@
 # #1581 — Preview Rename and Full-Run Workflow
 
 - Date: 2026-12-09 (UTC)
-- Status: In Review
+- Status: Verified
 - Issue: [#1581](https://github.com/quant-rule/quant-rule/issues/1581)
 - Branch: `refactor/1581-preview-rename`
 - Claim type: Behaviour Claim
@@ -96,7 +96,7 @@ Explicit non-goals:
 | V06 | Duplicate aliases | Tooling no longer accepts `--dry-run` as a preview alias | `rg -n -- '--dry-run' tools deploy/v3 Makefile` | No tooling alias | No tooling alias | Pass | Test Engineer | 2026-12-09 | The product `history --dry-run` contract is separate |
 | V07 | Make targets | The two preview targets print a preview | `make release-preview`; `make observability-preview` | Exit 0 with a preview | Exit 0 with a preview | Pass | Test Engineer | 2026-12-09 | Old target names removed |
 | V08 | Full gate | The workspace gate passes on the release commit | `tools/gate.sh` | `gate passed: full` | `gate passed: full` (exit 0) | Pass | Test Engineer | 2026-12-09 | Includes fmt, clippy, tests, docs, and every checker |
-| V09 | Release | `v1.9.6` is published with a digest and assets | `gh release view v1.9.6` | Published | pending | Pending | Release Verifier | 2026-12-09 | Image digest is recorded after the release workflow |
+| V09 | Release | `v1.9.6` is published with a digest and assets | `gh release view v1.9.6` | Published | [v1.9.6](https://github.com/quant-rule/quant-rule/releases/tag/v1.9.6) published; image digest `sha256:75686be7716792567387e62546d9f7318ee03fb9a61bf719af241154e49cfa7c`; SBOM and CVE assets verified | Pass | Release Verifier | 2026-12-09 | Release workflow 48191941366 succeeded |
 
 ## 8. Risks and recovery
 
