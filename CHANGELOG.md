@@ -41,6 +41,7 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- `qr-governance worktree check` reports local Docker/Podman containers whose Compose project or bind mount references the worktree and refuses archive or removal until the stack is stopped; `make up`, `make accounts`, and `make remote` refuse a linked worktree unless `ALLOW_WORKTREE_STACK=1`, so a disposable checkout cannot leave a stack that fails after removal.
 - The queue adapter selects the ring rustls provider for its TLS transport, so a fresh image no longer panics when both ring and aws-lc are compiled; the S3 adapter keeps its explicit aws-lc provider.
 - The staged model reader derives the four state CSV columns from the model's `states_at`, the benchmark uses a fixed notional, and panel provenance uses the SHA-256 source identity.
 - The canonical digest documents the legacy `results.json` when present and states that the current `model/result.json` is excluded by design.

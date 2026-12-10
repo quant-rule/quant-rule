@@ -28,6 +28,8 @@ Tauri window, or macOS support in v1.9.7.
 | Delete a data directory without asking | It may hold the only local copy |
 | Change a port or `QR_BIND` without asking | It changes the deployment contract |
 | Run `make up` twice against the same host | It competes for `8080` |
+| Start the stack from a linked worktree | It ties the host singleton to a disposable checkout; `make up` refuses unless `ALLOW_WORKTREE_STACK=1` |
+| Remove a worktree while a stack from it runs | The containers keep bind mounts into the deleted checkout and cannot restart; `worktree check` blocks it |
 
 ## 3. Browser client
 
@@ -98,6 +100,7 @@ A remote accounts gateway needs no local Docker.
 | CLI `QUANTRULE_API_URL` invalid | Use an absolute HTTP(S) URL ending at `/api/v1` |
 | CLI has no default profile | Pass `--profile` or run `profile use` |
 | Port already in use | Stop the other stack; do not run two |
+| Stack created from a removed worktree | `make down && make up`; the named volumes are kept |
 | macOS package requested | Unsupported in v1.9.7 |
 
 ## 8. Related

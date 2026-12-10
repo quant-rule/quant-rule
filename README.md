@@ -109,6 +109,7 @@ one-shot database bootstrap, and four one-shot migration jobs; see
 |---|---|
 | `make help` | List every target |
 | `make up` / `make secrets` / `make pki` | Create missing secrets and PKI, build, start on `127.0.0.1:8080`, wait, print the URL |
+| `make stack-check` | Refuse to start the host singleton from a linked worktree (override: `ALLOW_WORKTREE_STACK=1`) |
 | `make down` | Stop, keep data |
 | `make reset` | Stop and delete volumes, after confirmation |
 | `make logs` / `make ps` | Observe |
