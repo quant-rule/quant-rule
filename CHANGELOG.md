@@ -41,6 +41,7 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The queue adapter selects the ring rustls provider for its TLS transport, so a fresh image no longer panics when both ring and aws-lc are compiled; the S3 adapter keeps its explicit aws-lc provider.
 - The staged model reader derives the four state CSV columns from the model's `states_at`, the benchmark uses a fixed notional, and panel provenance uses the SHA-256 source identity.
 - The canonical digest documents the legacy `results.json` when present and states that the current `model/result.json` is excluded by design.
 - The v1.9.4 release note carries a dated addendum, the release index lists every tag, `Full-Run` is in the workflow inventory and help, `research validate` is listed, and the record map includes simulation, verification, and programme records.
