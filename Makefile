@@ -16,16 +16,26 @@ CONFIG ?= config/examples/verify-mini/run.json
 REPLICA ?= config/examples/verify-mini-replica/run.json
 SECRETS_DIR ?= secrets
 PKI_DIR ?= pki
+ALLOW_WORKTREE_STACK ?= 0
 COMPOSE_ENV = QR_SECRETS_DIR="$(abspath $(SECRETS_DIR))" QR_PKI_DIR="$(abspath $(PKI_DIR))" $(COMPOSE) --env-file "$(abspath $(SECRETS_DIR))/compose.env"
 ACCOUNTS_PORT ?= 8081
 ACCOUNTS_COMPOSE = QR_ACCOUNTS_PORT="$(ACCOUNTS_PORT)" QR_SECRETS_DIR="$(abspath $(SECRETS_DIR))" QR_PKI_DIR="$(abspath $(PKI_DIR))" $(COMPOSE) -p quantrule-accounts --env-file "$(abspath $(SECRETS_DIR))/compose.env" -f compose.yaml -f compose.accounts.yaml
 
-.PHONY: help secrets pki up down reset logs ps scale gate verify test test-fast test-composed test-parity test-ha remote token compose-check backup restore dev-web accounts accounts-seed accounts-smoke accounts-down accounts-reset test-auth accounts-e2e swarm-validate swarm-render swarm-bootstrap swarm-status swarm-upgrade swarm-rollback swarm-verify stateful observability observability-preview release-preview release-pin release-verify
+.PHONY: help stack-check secrets pki up down reset logs ps scale gate verify test test-fast test-composed test-parity test-ha remote token compose-check backup restore dev-web accounts accounts-seed accounts-smoke accounts-down accounts-reset test-auth accounts-e2e swarm-validate swarm-render swarm-bootstrap swarm-status swarm-upgrade swarm-rollback swarm-verify stateful observability observability-preview release-preview release-pin release-verify
 
 help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "; printf "QuantRule make targets\n\n"} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@printf '\nWindows: run wsl bash tools/secrets.sh and wsl bash tools/pki.sh, then docker compose --env-file secrets\\compose.env up -d.\n'
 	@printf 'Fedora: make up COMPOSE="podman compose".\n'
+
+stack-check: ## Refuse to start the singleton stack from a linked worktree
+	@if [ -f .git ] && [ "$(ALLOW_WORKTREE_STACK)" != "1" ]; then \
+		echo "stack-check: this checkout is a linked worktree." >&2; \
+		echo "stack-check: the QuantRule stack is a host singleton; run it from the main checkout," >&2; \
+		echo "stack-check: or set ALLOW_WORKTREE_STACK=1 for an explicit branch-stack test." >&2; \
+		echo "stack-check: stop a branch stack with 'make down' before removing the worktree." >&2; \
+		exit 2; \
+	fi
 
 secrets: ## Create the local secret files (idempotent; FORCE=1 rotates)
 	@./tools/secrets.sh --out "$(abspath $(SECRETS_DIR))" $(if $(FORCE),--force,)
@@ -33,7 +43,7 @@ secrets: ## Create the local secret files (idempotent; FORCE=1 rotates)
 pki: ## Create the local internal PKI (idempotent; FORCE=1 regenerates)
 	@QR_PKI_DIR="$(abspath $(PKI_DIR))" ./tools/pki.sh --out "$(abspath $(PKI_DIR))" $(if $(FORCE),--force,)
 
-up: secrets pki ## Build and start the default stack, wait for health, print the URL
+up: stack-check secrets pki ## Build and start the default stack, wait for health, print the URL
 	@command -v curl >/dev/null || { echo "up: curl is required to check /health" >&2; exit 1; }
 	$(COMPOSE_ENV) build
 	$(COMPOSE_ENV) create gateway
@@ -51,7 +61,7 @@ up: secrets pki ## Build and start the default stack, wait for health, print the
 	fi; \
 	printf 'QuantRule v%s ready → %s\n' "$$version" "$(QR_URL)"
 
-accounts: secrets pki ## Start the disposable email-accounts stack and Mailpit
+accounts: stack-check secrets pki ## Start the disposable email-accounts stack and Mailpit
 	@command -v curl >/dev/null || { echo "accounts: curl is required to check /health" >&2; exit 1; }
 	@$(ACCOUNTS_COMPOSE) build
 	@$(ACCOUNTS_COMPOSE) create gateway
@@ -164,7 +174,7 @@ release-verify: ## Historical signed-digest verification (REF= reference@digest;
 	@if [ -z "$(REF)" ]; then echo "release-verify: set REF to reference@sha256:..."; exit 2; fi
 	./tools/release.sh verify "$(REF)"
 
-remote: ## Start with only :8080 published and a bearer token
+remote: stack-check ## Start with only :8080 published and a bearer token
 	QR_SECRETS_DIR="$(abspath $(SECRETS_DIR))" COMPOSE="$(COMPOSE)" ./tools/remote.sh
 
 token: ## Print a new bearer token

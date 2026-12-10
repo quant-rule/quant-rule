@@ -2,6 +2,11 @@
 //!
 //! The worktree's `data/` directory is ignored by Git and lives only on the
 //! operator's machine, so removal must archive it first and verify the copy.
+//! The check also asks the local container runtime whether a Compose stack
+//! still references the worktree; a removal would otherwise leave containers
+//! whose bind mounts point at a deleted checkout.
+
+mod containers;
 
 use std::fs;
 use std::io::Read;
@@ -120,10 +125,19 @@ fn argument(args: &[String], index: &mut usize, name: &str) -> Result<String, St
 
 /// Classify a worktree without deleting anything.
 ///
+/// The check classifies ignored local data, disposable caches, tracked changes,
+/// untracked blockers, and local containers that reference the worktree. A
+/// container blocker is a nonzero exit even when the Git tree is clean, because
+/// removing the worktree would leave that stack unable to restart.
+///
 /// # Errors
 ///
 /// Returns an error when the path is not a Git worktree or Git fails.
 pub fn inspect(worktree: &Path) -> Result<Value, String> {
+    inspect_with(worktree, containers::audit(worktree))
+}
+
+fn inspect_with(worktree: &Path, docker: containers::Audit) -> Result<Value, String> {
     if !worktree.is_dir() {
         return Err(format!("{} is not a directory", worktree.display()));
     }
@@ -165,7 +179,7 @@ pub fn inspect(worktree: &Path) -> Result<Value, String> {
     for group in &mut groups {
         group.sort();
     }
-    let status = if !groups[2].is_empty() || !groups[3].is_empty() {
+    let status = if !groups[2].is_empty() || !groups[3].is_empty() || docker.is_blocker() {
         "blocker"
     } else if !groups[0].is_empty() {
         "local_data"
@@ -192,6 +206,7 @@ pub fn inspect(worktree: &Path) -> Result<Value, String> {
     value.insert("disposable".to_owned(), json!(groups[1]));
     value.insert("tracked".to_owned(), json!(groups[2]));
     value.insert("blockers".to_owned(), json!(blockers));
+    value.insert("docker".to_owned(), docker.to_json());
     Ok(Value::Object(value))
 }
 
@@ -215,13 +230,57 @@ fn classify(path: &str, status: &str) -> usize {
     3
 }
 
+fn docker_blocker(check: &Value) -> Option<String> {
+    let docker = check.get("docker")?;
+    if docker.get("status").and_then(Value::as_str) != Some("blocker") {
+        return None;
+    }
+    let containers = docker
+        .get("containers")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    if containers.is_empty() {
+        return Some(
+            "a local container references this worktree; stop the stack before removal".to_owned(),
+        );
+    }
+    let items: Vec<String> = containers
+        .iter()
+        .map(|container| {
+            let name = container
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or("unknown");
+            match container.get("project").and_then(Value::as_str) {
+                Some(project) => format!("{name} (project {project})"),
+                None => name.to_owned(),
+            }
+        })
+        .collect();
+    Some(format!(
+        "local containers reference this worktree: {}; stop the stack (make down, make accounts-down, or docker compose -p <project> down) before removal",
+        items.join(", ")
+    ))
+}
+
 /// Copy local data to a dated archive and write a manifest. No deletion.
 ///
 /// # Errors
 ///
-/// Returns an error for blockers, unreadable files, or an existing target.
+/// Returns an error for blockers, a local container that references the
+/// worktree, unreadable files, or an existing target.
 pub fn archive(worktree: &Path, dest: &Path, label: Option<&str>) -> Result<Value, String> {
-    let check = inspect(worktree)?;
+    archive_with(worktree, dest, label, containers::audit(worktree))
+}
+
+fn archive_with(
+    worktree: &Path,
+    dest: &Path,
+    label: Option<&str>,
+    docker: containers::Audit,
+) -> Result<Value, String> {
+    let check = inspect_with(worktree, docker)?;
     let blockers = check
         .get("blockers")
         .and_then(Value::as_array)
@@ -233,6 +292,9 @@ pub fn archive(worktree: &Path, dest: &Path, label: Option<&str>) -> Result<Valu
             worktree.display(),
             blockers
         ));
+    }
+    if let Some(message) = docker_blocker(&check) {
+        return Err(message);
     }
     let local_data: Vec<String> = check
         .get("local_data")
@@ -393,8 +455,8 @@ pub fn verify_archive(manifest: &Value) -> Result<(), String> {
 ///
 /// # Errors
 ///
-/// Returns an error for missing `--yes`, blockers, an unmerged branch, or a
-/// failed Git operation.
+/// Returns an error for missing `--yes`, blockers, a local container that
+/// references the worktree, an unmerged branch, or a failed Git operation.
 pub fn remove(
     worktree: &Path,
     branch: &str,
@@ -403,6 +465,26 @@ pub fn remove(
     remote: Option<&str>,
     yes: bool,
 ) -> Result<Value, String> {
+    remove_with(
+        worktree,
+        branch,
+        archive_root,
+        main_branch,
+        remote,
+        yes,
+        containers::audit(worktree),
+    )
+}
+
+fn remove_with(
+    worktree: &Path,
+    branch: &str,
+    archive_root: &Path,
+    main_branch: &str,
+    remote: Option<&str>,
+    yes: bool,
+    docker: containers::Audit,
+) -> Result<Value, String> {
     if !yes {
         return Err("pass --yes to remove a worktree and branch".to_owned());
     }
@@ -410,7 +492,7 @@ pub fn remove(
     if resolve(worktree) == main {
         return Err("refusing to remove the main worktree".to_owned());
     }
-    let check = inspect(worktree)?;
+    let check = inspect_with(worktree, docker.clone())?;
     let blockers = check
         .get("blockers")
         .and_then(Value::as_array)
@@ -418,6 +500,9 @@ pub fn remove(
         .unwrap_or_default();
     if !blockers.is_empty() {
         return Err(format!("worktree has blockers: {:?}", blockers));
+    }
+    if let Some(message) = docker_blocker(&check) {
+        return Err(message);
     }
     if !branch_merged(&main, branch, main_branch) {
         return Err(format!("branch {branch} is not merged into {main_branch}"));
@@ -435,7 +520,7 @@ pub fn remove(
         let label = worktree
             .file_name()
             .map(|name| name.to_string_lossy().into_owned());
-        archive_value = archive(worktree, archive_root, label.as_deref())?;
+        archive_value = archive_with(worktree, archive_root, label.as_deref(), docker)?;
         verify_archive(&archive_value)?;
         remove_local_data(worktree, &local_data)?;
     }
@@ -657,15 +742,67 @@ mod tests {
         worktree
     }
 
+    fn clear() -> containers::Audit {
+        containers::Audit::clear_for_test()
+    }
+
     #[test]
     fn a_clean_worktree_is_clean() {
         let root = TempRoot::new("clean");
         let repo = repo(&root.0);
         let worktree = worktree(&repo, &root.0);
+        let check = inspect_with(&worktree, clear()).expect("check");
+        assert_eq!(check["status"].as_str(), Some("clean"));
+        assert_eq!(check["docker"]["status"].as_str(), Some("clear"));
+    }
+
+    #[test]
+    fn a_container_blocker_blocks_inspection_and_removal() {
+        let root = TempRoot::new("container-blocker");
+        let repo = repo(&root.0);
+        let worktree = worktree(&repo, &root.0);
+        let audit = containers::Audit::blocker_for_test(vec![containers::ContainerRef {
+            name: "quantrule-rabbitmq-1".to_owned(),
+            project: Some("quantrule".to_owned()),
+            state: "exited".to_owned(),
+            reference: format!(
+                "mount:{}/deploy/rabbitmq/rabbitmq.conf",
+                worktree.to_str().expect("path")
+            ),
+        }]);
+        let check = inspect_with(&worktree, audit.clone()).expect("check");
+        assert_eq!(check["status"].as_str(), Some("blocker"));
+        assert_eq!(check["docker"]["status"].as_str(), Some("blocker"));
         assert_eq!(
-            inspect(&worktree).expect("check")["status"].as_str(),
-            Some("clean")
+            check["docker"]["containers"][0]["name"].as_str(),
+            Some("quantrule-rabbitmq-1")
         );
+        assert!(
+            check["blockers"].as_array().expect("blockers").is_empty(),
+            "the file blockers list stays file-only"
+        );
+        assert!(
+            archive_with(
+                &worktree,
+                &root.0.join("archive"),
+                Some("task"),
+                audit.clone()
+            )
+            .is_err()
+        );
+        assert!(
+            remove_with(
+                &worktree,
+                "feat/task",
+                &root.0.join("archive"),
+                "main",
+                None,
+                true,
+                audit,
+            )
+            .is_err()
+        );
+        assert!(worktree.is_dir(), "a blocked removal leaves the worktree");
     }
 
     #[test]
@@ -674,9 +811,10 @@ mod tests {
         let repo = repo(&root.0);
         let worktree = worktree(&repo, &root.0);
         fs::write(worktree.join("data/local.txt"), "keep me\n").expect("local");
-        let check = inspect(&worktree).expect("check");
+        let check = inspect_with(&worktree, clear()).expect("check");
         assert_eq!(check["status"].as_str(), Some("local_data"));
-        let manifest = archive(&worktree, &root.0.join("archive"), Some("task")).expect("archive");
+        let manifest = archive_with(&worktree, &root.0.join("archive"), Some("task"), clear())
+            .expect("archive");
         assert_eq!(manifest["file_count"].as_u64(), Some(1));
         let archived =
             PathBuf::from(manifest["destination"].as_str().expect("path")).join("data/local.txt");
@@ -696,7 +834,7 @@ mod tests {
         fs::create_dir_all(worktree.join("tools/__pycache__")).expect("cache");
         fs::write(worktree.join("tools/__pycache__/x.pyc"), "cache").expect("pyc");
         assert_eq!(
-            inspect(&worktree).expect("check")["status"].as_str(),
+            inspect_with(&worktree, clear()).expect("check")["status"].as_str(),
             Some("clean")
         );
     }
@@ -707,9 +845,9 @@ mod tests {
         let repo = repo(&root.0);
         let worktree = worktree(&repo, &root.0);
         fs::write(worktree.join("notes.txt"), "unclassified\n").expect("notes");
-        let check = inspect(&worktree).expect("check");
+        let check = inspect_with(&worktree, clear()).expect("check");
         assert_eq!(check["status"].as_str(), Some("blocker"));
-        assert!(archive(&worktree, &root.0.join("archive"), Some("task")).is_err());
+        assert!(archive_with(&worktree, &root.0.join("archive"), Some("task"), clear()).is_err());
     }
 
     #[test]
@@ -721,13 +859,14 @@ mod tests {
         git_ok(&worktree, &["add", "work.txt"]);
         git_ok(&worktree, &["commit", "-m", "work"]);
         assert!(
-            remove(
+            remove_with(
                 &worktree,
                 "feat/task",
                 &root.0.join("archive"),
                 "main",
                 None,
                 true,
+                clear(),
             )
             .is_err()
         );
@@ -740,13 +879,14 @@ mod tests {
         let repo = repo(&root.0);
         let worktree = worktree(&repo, &root.0);
         fs::write(worktree.join("data/local.txt"), "keep me\n").expect("local");
-        let result = remove(
+        let result = remove_with(
             &worktree,
             "feat/task",
             &root.0.join("archive"),
             "main",
             None,
             true,
+            clear(),
         )
         .expect("remove");
         assert_eq!(result["status"].as_str(), Some("removed"));
@@ -769,13 +909,14 @@ mod tests {
         let worktree = worktree(&repo, &root.0);
         symlink(worktree.join("data/missing"), worktree.join("data/broken")).expect("symlink");
         assert!(
-            remove(
+            remove_with(
                 &worktree,
                 "feat/task",
                 &root.0.join("archive"),
                 "main",
                 None,
                 true,
+                clear(),
             )
             .is_err()
         );
@@ -795,7 +936,8 @@ mod tests {
         let repo = repo(&root.0);
         let worktree = worktree(&repo, &root.0);
         fs::write(worktree.join("data/local.txt"), "keep me\n").expect("local");
-        let manifest = archive(&worktree, &root.0.join("archive"), Some("task")).expect("archive");
+        let manifest = archive_with(&worktree, &root.0.join("archive"), Some("task"), clear())
+            .expect("archive");
         let archived =
             PathBuf::from(manifest["destination"].as_str().expect("path")).join("data/local.txt");
         fs::write(archived, "changed\n").expect("change");

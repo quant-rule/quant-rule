@@ -13,7 +13,7 @@ gate and in CI.
 | Checker set | Runs every registered repository checker. | `qr-governance check --all` |
 | Change-scope planner | Classifies a change range as docs, governance, web, or full. | `qr-governance gate plan` |
 | Scoped gate | Runs the full gate or one classified scope. | `tools/gate.sh --changed` |
-| Worktree cleanup guard | Classifies, archives, and removes a merged task worktree; required before `git worktree remove`. | `qr-governance worktree` |
+| Worktree cleanup guard | Classifies files and local containers, archives local data, and refuses removal while a Compose stack references the worktree; required before `git worktree remove`. | `qr-governance worktree` |
 | Verification manifest builder | Regenerates `verification.json` and both verification matrices from the registry and claims. | `qr-governance verification build` |
 | Registry generator | Rewrites the generated registry Markdown from `indicators.json`. | `qr-governance registry --write` |
 | Label table | Checks or rewrites the generated client label table. | `qr-governance labels generate [--write]` |
