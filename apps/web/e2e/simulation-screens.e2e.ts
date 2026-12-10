@@ -402,6 +402,31 @@ async function installServer(
       });
       return;
     }
+    if (path === `${base}/review` && request.method() === "GET") {
+      await route.fulfill({
+        json: {
+          sim_id: run.sim_id,
+          cells: [
+            { human: "good", oracle: "good", pairs: [] },
+            { human: "good", oracle: "bad", pairs: [] },
+            { human: "good", oracle: "neutral", pairs: [] },
+            { human: "bad", oracle: "good", pairs: [] },
+            { human: "bad", oracle: "bad", pairs: [] },
+            { human: "bad", oracle: "neutral", pairs: [] },
+            { human: "neutral", oracle: "good", pairs: [] },
+            { human: "neutral", oracle: "bad", pairs: [] },
+            { human: "neutral", oracle: "neutral", pairs: [] },
+          ],
+          matched: [],
+          agreed: [],
+          disagreed: [],
+          human_only: [],
+          oracle_only: [],
+          windows: [],
+        },
+      });
+      return;
+    }
     if (path === `${base}/marks` && request.method() === "GET") {
       await route.fulfill({ json: { marks: run.marks } });
       return;

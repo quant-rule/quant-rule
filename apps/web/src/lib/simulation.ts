@@ -18,6 +18,7 @@ import type {
   MarkDraft,
   MarkOrigin,
 } from "./chart/types";
+import type { ReviewMatrix, ReviewPair } from "./simulationReview";
 
 /** Where a simulation run is in the research loop. */
 export type SimulationStatus =
@@ -417,18 +418,20 @@ export async function fetchChartSvg(
 type ServerMark = Omit<ChartMark, "chart"> & { chart: number | string };
 type MarksBody = ServerMark[] | { marks?: ServerMark[] };
 
+function normalizeMark(row: ServerMark): ChartMark {
+  if (typeof row.mark_id !== "string" || row.mark_id.length === 0) {
+    throw new Error("the server returned a mark without a mark id");
+  }
+  const chart = typeof row.chart === "number" ? row.chart : Number(row.chart);
+  if (!Number.isInteger(chart) || chart < 0) {
+    throw new Error("the server returned a mark with an invalid window");
+  }
+  return { ...row, chart };
+}
+
 function markList(body: MarksBody): ChartMark[] {
   const rows = Array.isArray(body) ? body : (body.marks ?? []);
-  return rows.map((row) => {
-    if (typeof row.mark_id !== "string" || row.mark_id.length === 0) {
-      throw new Error("the server returned a mark without a mark id");
-    }
-    const chart = typeof row.chart === "number" ? row.chart : Number(row.chart);
-    if (!Number.isInteger(chart) || chart < 0) {
-      throw new Error("the server returned a mark with an invalid window");
-    }
-    return { ...row, chart };
-  });
+  return rows.map(normalizeMark);
 }
 
 /** Read the marks, optionally only one origin. */
@@ -439,6 +442,81 @@ export async function fetchMarks(
   const query = origin === undefined ? "" : `?origin=${encodeURIComponent(origin)}`;
   const body = await call<MarksBody>(`${marksPath(simulationId)}${query}`);
   return markList(body);
+}
+
+interface ServerReviewPair {
+  chart: number;
+  bar: number;
+  action: ReviewPair["action"];
+  side: ReviewPair["side"];
+  human: ServerMark;
+  oracle: ServerMark;
+  agree: boolean;
+}
+
+interface ServerReviewWindow {
+  chart: number;
+  human: number;
+  oracle: number;
+  matched: number;
+  agreed: number;
+  disagreed: number;
+  human_only: number;
+  oracle_only: number;
+}
+
+interface ServerReview {
+  sim_id: string;
+  cells: { human: string; oracle: string; pairs: ServerReviewPair[] }[];
+  matched: ServerReviewPair[];
+  agreed: ServerReviewPair[];
+  disagreed: ServerReviewPair[];
+  human_only: ServerMark[];
+  oracle_only: ServerMark[];
+  windows: ServerReviewWindow[];
+}
+
+function reviewPair(pair: ServerReviewPair): ReviewPair {
+  return {
+    chart: pair.chart,
+    bar: pair.bar,
+    action: pair.action,
+    side: pair.side,
+    human: normalizeMark(pair.human),
+    oracle: normalizeMark(pair.oracle),
+    agree: pair.agree,
+  };
+}
+
+/** Read the service's human-versus-oracle review. */
+export async function fetchReview(simulationId: string): Promise<ReviewMatrix> {
+  const path = `/simulation/runs/${encodeURIComponent(simulationId)}/review`;
+  const body = await call<ServerReview>(path);
+  if (typeof body.sim_id !== "string" || body.sim_id.length === 0) {
+    throw new Error("the server returned a review without a simulation id");
+  }
+  return {
+    cells: body.cells.map((cell) => ({
+      human: cell.human as ReviewMatrix["cells"][number]["human"],
+      oracle: cell.oracle as ReviewMatrix["cells"][number]["oracle"],
+      pairs: cell.pairs.map(reviewPair),
+    })),
+    matched: body.matched.map(reviewPair),
+    agreed: body.agreed.map(reviewPair),
+    disagreed: body.disagreed.map(reviewPair),
+    humanOnly: body.human_only.map(normalizeMark),
+    oracleOnly: body.oracle_only.map(normalizeMark),
+    windows: body.windows.map((window) => ({
+      chart: window.chart,
+      human: window.human,
+      oracle: window.oracle,
+      matched: window.matched,
+      agreed: window.agreed,
+      disagreed: window.disagreed,
+      humanOnly: window.human_only,
+      oracleOnly: window.oracle_only,
+    })),
+  };
 }
 
 /** Store one human mark and return its server-assigned id. */

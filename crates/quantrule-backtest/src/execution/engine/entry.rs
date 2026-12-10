@@ -239,6 +239,7 @@ impl ExecutionEngine {
         .with_entry_atr(pending.atr14);
         let fill_id = self.next_fill_id();
         self.position = PositionState::Open(position);
+        self.entry_bracket_intrabar = false;
         batch.orders.push(filled_record(
             pending.order_id,
             &pending.order,

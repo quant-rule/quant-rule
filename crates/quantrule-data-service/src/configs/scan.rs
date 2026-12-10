@@ -52,8 +52,9 @@ pub fn scan(root: &Path, now: &str) -> Result<Vec<ConfigRecord>, ScanError> {
 }
 
 fn find_runs(root: &Path) -> Result<Vec<PathBuf>, ScanError> {
+    let root = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
     let mut found = Vec::new();
-    let mut stack = vec![root.to_path_buf()];
+    let mut stack = vec![root.clone()];
     while let Some(directory) = stack.pop() {
         let entries = match std::fs::read_dir(&directory) {
             Ok(entries) => entries,
@@ -83,7 +84,25 @@ fn find_runs(root: &Path) -> Result<Vec<PathBuf>, ScanError> {
                 }
             };
             let path = entry.path();
-            if path.is_dir() {
+            let metadata = match std::fs::symlink_metadata(&path) {
+                Ok(metadata) => metadata,
+                Err(error) => {
+                    tracing::warn!(
+                        path = %path.display(),
+                        %error,
+                        "skipping an unreadable config entry"
+                    );
+                    continue;
+                }
+            };
+            if metadata.file_type().is_symlink() {
+                tracing::warn!(
+                    path = %path.display(),
+                    "skipping a symlinked config entry"
+                );
+                continue;
+            }
+            if metadata.is_dir() {
                 stack.push(path);
             } else if path.file_name().is_some_and(|name| name == "run.json") {
                 found.push(path);
@@ -303,6 +322,25 @@ mod tests {
         assert!(v5.files.contains_key("data.json"));
         assert!(v5.files.contains_key("model.json"));
         assert!(!v5.files.contains_key("strategy.json"));
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn a_symlinked_config_is_not_scanned() {
+        let target = std::env::temp_dir().join(format!(
+            "quantrule-scan-symlink-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("the clock")
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&target).expect("the temporary root");
+        std::os::unix::fs::symlink(root().join("valid-v4"), target.join("linked"))
+            .expect("the symlink");
+        let records = scan(&target, "2026-11-13T00:00:00Z").expect("scan");
+        assert!(records.is_empty(), "a symlinked config was catalogued");
+        let _ = std::fs::remove_dir_all(&target);
     }
 
     fn copy_tree(source: &Path, target: &Path) {

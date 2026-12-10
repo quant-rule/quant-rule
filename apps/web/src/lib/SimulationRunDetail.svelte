@@ -49,6 +49,9 @@
   const marks = $derived(view.marks);
   const marksLoading = $derived(view.marksLoading);
   const marksError = $derived(view.marksError);
+  const review = $derived(view.review);
+  const reviewLoading = $derived(view.reviewLoading);
+  const reviewError = $derived(view.reviewError);
   const oracleBusy = $derived(view.oracleBusy);
   const actionError = $derived(view.actionError);
   const actionStatus = $derived(view.actionStatus);
@@ -304,6 +307,7 @@
           }}
           {focus}
           title={run.premise}
+          origin={origin === "" ? "all" : origin}
           onApplyWindow={(candles, contextBars) => void applyWindow(candles, contextBars)}
         />
       {:else if seriesLoading}
@@ -355,6 +359,9 @@
         {marks}
         loading={marksLoading}
         error={marksError}
+        {review}
+        {reviewLoading}
+        {reviewError}
         windowIds={windows.map((window) => window.index)}
         onJump={(targetChart, bar) => void jumpTo(targetChart, bar)}
       />

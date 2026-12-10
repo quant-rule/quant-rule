@@ -14,13 +14,14 @@
 use std::io::Read;
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use quantrule_api::{ArtifactRef, Digest, Sha256};
 use quantrule_app::artifact::model_bundle::{ModelBundleError, model_bundle_from};
 use quantrule_app::config::RunConfig;
 use quantrule_app::pipeline;
 use quantrule_runtime::adapters::ObjectStore;
+use quantrule_runtime::temp::private_directory;
 use quantrule_service_api::{MODEL_BUNDLE_SCHEMA, ModelBundleManifest};
 
 use crate::model::ModelConfig;
@@ -30,7 +31,8 @@ use crate::model::series::{SeriesError, series};
 /// produced it.
 pub(crate) const MODEL_VERSION: &str = quantrule_model::REGISTRY_VERSION;
 
-static NEXT: AtomicU64 = AtomicU64::new(1);
+#[cfg(test)]
+static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 /// Why a model bundle could not be built or stored.
 #[derive(Debug)]
@@ -145,7 +147,7 @@ pub(crate) fn build(
         return Err(BundleError::Cancelled);
     }
 
-    let staging = Staging::new();
+    let staging = Staging::new()?;
     let output =
         model_bundle_from(run_config, staging.path(), &model).map_err(|error| match error {
             ModelBundleError::EmptyPeriod { .. } => BundleError::EmptyPeriod,
@@ -333,12 +335,10 @@ pub(crate) async fn publish(
 struct Staging(PathBuf);
 
 impl Staging {
-    fn new() -> Self {
-        Self(std::env::temp_dir().join(format!(
-            "quantrule-model-bundle-{}-{}",
-            std::process::id(),
-            NEXT.fetch_add(1, Ordering::Relaxed)
-        )))
+    fn new() -> Result<Self, BundleError> {
+        private_directory(&std::env::temp_dir(), "quantrule-model-bundle")
+            .map(Self)
+            .map_err(|error| BundleError::Store(error.to_string()))
     }
 
     fn path(&self) -> &std::path::Path {
@@ -442,7 +442,7 @@ mod tests {
 
     #[tokio::test]
     async fn publish_streams_artifacts_and_puts_only_the_manifest_in_memory() {
-        let staging = Staging::new();
+        let staging = Staging::new().expect("the staging directory");
         let root = staging.path().join("model");
         std::fs::create_dir_all(&root).expect("staging directory");
         std::fs::write(root.join("a.txt"), b"alpha").expect("a");

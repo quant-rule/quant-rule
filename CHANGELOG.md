@@ -23,9 +23,17 @@ history is in Git and the pull requests.
 - RabbitMQ TLS now trusts only the configured private CA; the runtime disables the platform-verifier feature and loads the CA bundle into an otherwise empty rustls root store.
 - Text-format logs apply the same URL-userinfo, bearer, and `password=` redaction as JSON logs.
 - Dataset uploads and run workspaces create a private `0700` directory with `O_EXCL` before writing, so a pre-created symlink cannot redirect a staged file.
+- The Docker build context excludes `secrets/` and `pki/`, and the build-context checker now fails when a private tree is not ignored.
+- Sign-in requests are checked and recorded in one transaction or lock, so a concurrent burst cannot pass the same limit; expired requests, tokens, sessions, and never-verified accounts are swept hourly.
+- Dataset ingest reads the spooled CSV one line at a time and serializes canonical parse work, so a large upload is not held as source text, candle vector, and canonical text at once.
+- Evidence, stage, model, and artifact staging uses a `0700` directory and `0600` `O_EXCL` files; the config scanner refuses symlinks and paths outside its root.
+- Strategy conditions and diagnostics are filtered by the exact registered event identity, and a condition naming an event absent from the model feed is refused before the fold.
 
 ### Changed
 
+- `simulation review <sim_id>` is a new command: the simulation service pairs the human and oracle marks and publishes the quality matrix, and the shell and browser render that document instead of recomputing it.
+- `signal.pattern_engulfing` requires the prior candle to be opposite and the current body to contain the prior body strictly; `level.gap_test` requires a nonzero gap; `level.vwap_test` is documented as a close-distance test.
+- A stop-entry bracket starts on the next bar after the intrabar trigger, so a low from earlier in the trigger bar cannot become a pre-entry stop fill.
 - `qr-governance improvement run-current` is retired; improvement runs use the v3 `research create` and `research submit` path, and `data/improvement/` is historical.
 - The release binaries build for `x86_64-unknown-linux-gnu`, assert the X86-64 machine, and the release workflow re-asserts every binary before packaging.
 - The tools index describes release signing as historical; the supported release path is unsigned under ADR-PC-001.
@@ -33,6 +41,10 @@ history is in Git and the pull requests.
 
 ### Fixed
 
+- The staged model reader derives the four state CSV columns from the model's `states_at`, the benchmark uses a fixed notional, and panel provenance uses the SHA-256 source identity.
+- The canonical digest documents the legacy `results.json` when present and states that the current `model/result.json` is excluded by design.
+- The v1.9.4 release note carries a dated addendum, the release index lists every tag, `Full-Run` is in the workflow inventory and help, `research validate` is listed, and the record map includes simulation, verification, and programme records.
+- `docs/manual/08-operations.md` is within the 330-line reference cap and the doc-length checker now scans the manual.
 - The current-release checker now covers `AGENTS.md`, nested config contracts, tutorials, and workflows; the release-table check is live again; and CI forces the full gate when the classifier, a checker source, the CI workflow, or the gate script changes.
 - Strategy conditions can name the stable `event_code`; the compiled strategy registry expands the registry's `sources` aliases, so EMA and confirmed-pivot level events are readable and a same-triple condition is rejected unless its code disambiguates it.
 - Analytics reading parses an empty model-bundle volume as absent and keeps a measured zero distinct, so a run over candles without volume can be evaluated.

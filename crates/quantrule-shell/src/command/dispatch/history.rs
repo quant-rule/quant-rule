@@ -110,7 +110,7 @@ pub(super) fn history_archive(
     if dry_run {
         return output::emit(
             globals.json,
-            serde_json::json!({"dry_run": true}),
+            serde_json::json!({"kind": kind.as_str(), "id": id, "dry_run": true, "bytes": null}),
             stdout,
             |writer| output::dry_run(writer, "archive", kind.as_str(), id),
         );
@@ -167,7 +167,7 @@ pub(super) fn history_erase(
     if dry_run {
         return output::emit(
             globals.json,
-            serde_json::json!({"dry_run": true}),
+            serde_json::json!({"kind": kind.as_str(), "id": id, "dry_run": true, "bytes": null}),
             stdout,
             |writer| output::dry_run(writer, "erase", kind.as_str(), id),
         );

@@ -93,13 +93,8 @@ server environment is a startup error. Application secrets are mode-600 files
 under `/run/secrets`; the entrypoint stages them for UID 10001 and drops
 privileges; `make secrets` creates the local set ([contract](../config/2026-11-23/secret-files.md)).
 
-The simplest rotation is a new operator value and `make remote` again:
-
-```bash
-export QR_BEARER_TOKEN="$(tools/token.sh)"
-make remote
-export QUANTRULE_TOKEN="$QR_BEARER_TOKEN"
-```
+The simplest rotation is a new operator value and `make remote` again;
+`tools/token.sh` writes it and `QUANTRULE_TOKEN` reuses it.
 
 To rotate from a file without starting the stack again, copy it into the staged
 path and signal the gateway:
@@ -224,11 +219,10 @@ leader's finalisation is refused and the run record does not change.
 
 ### Definitions backup and restore
 
-PLAT-004 exports the topology from a broker, strips `users`, `permissions`, and
-`topic_permissions`, verifies the four HA-005 queues, quorum, delivery limit 3,
-the DLX/DLQ, bindings, and no `runs.*`/`stages.*` policy, and stores it mode 600
-on every broker. HA-013 phase 2 adds `tools/queue-rebuild.sh` and the stage
-lease/outbox; the empty-broker drill is not executed and the queue is not archived.
+`tools/queue-definitions.sh export` strips users and permissions, verifies the
+four HA-005 queues, quorum, delivery limit 3, the DLX/DLQ, bindings, and no
+`runs.*`/`stages.*` policy, and stores the file mode 600 on every broker. The
+empty-broker drill is not executed and the queue is not archived.
 
 ```bash
 tools/queue-definitions.sh export
@@ -261,19 +255,18 @@ The queue is not archived; a lost queue is rebuilt from run and stage rows. Rest
 
 `tools/stateful.sh object-bootstrap` creates `quantrule`, enables versioning,
 creates `qr_app` and (when declared) the read-only `qr_archive_reader`, attaches
-the policies, and probes. One node loss keeps the write quorum; the lab re-reads the probe hash, heals to zero, and records `Simulated HA`.
-`tools/object-archive.sh --preview` is the one-way archive; `--confirm` copies to the operator target with no delete, watch, or replicate. `deploy/v3/dr.sh --preview`
+the policies, and probes. `tools/object-archive.sh --confirm` copies one way to
+the operator target with no delete, watch, or replicate. `deploy/v3/dr.sh --preview`
 prints the scratch or in-place drill; a live drill needs `--confirm`, and
 `--in-place` needs the disposable lab and a pre-restore backup. It reruns the
-same run/config and fails on a digest mismatch; RPO/RTO are measured, not the SLO. The 2026-11-25 in-place drill is `Measured`; object lock is not in v1.5.10.
+same run/config and fails on a digest mismatch; RPO/RTO are measured, not the SLO.
 
 ## Migrations
 
 `db-bootstrap` creates the four databases and roles. Then `gateway-migrate`,
 `data-migrate`, `evidence-migrate`, and `simulation-migrate` each apply one
-ledger with the owner role and exit. A service starts only after its job
-completes. The ledger is forward-only; a rollback changes the image, not the
-schema.
+forward-only ledger with the owner role and exit; a service starts only after its
+job completes. A rollback changes the image, not the schema.
 
 | Situation | Operator action |
 |---|---|

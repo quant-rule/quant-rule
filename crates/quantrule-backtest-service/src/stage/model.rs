@@ -12,19 +12,17 @@
 //! strategy, execution, or portfolio artifact.
 
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use quantrule_api::{ProfileId, StageKind};
 use quantrule_runtime::adapters::BoxFuture;
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::client::{ClientError, ModelClient};
+use quantrule_runtime::temp::private_directory;
 use quantrule_service_api::{MODEL_BUNDLE_SCHEMA, ModelBundleManifest, StageRecord};
 
 use crate::stage::executor::{
     StageExecutor, StageExecutorError, StageFile, StageOutput, StagedDirectory,
 };
-
-static NEXT_STAGING: AtomicU64 = AtomicU64::new(1);
 
 /// The model stage executor.
 pub struct ModelStageExecutor {
@@ -155,16 +153,13 @@ async fn load_artifacts(
         .ok_or_else(|| {
             StageExecutorError("the model bundle manifest key is not a bundle manifest".to_owned())
         })?;
-    let directory = std::env::temp_dir().join(format!(
-        "quantrule-stage-model-{}-{}",
-        record.stage_run_id.0.as_hex(),
-        NEXT_STAGING.fetch_add(1, Ordering::Relaxed)
-    ));
-    let _ = std::fs::remove_dir_all(&directory);
-    std::fs::create_dir_all(&directory).map_err(|error| {
+    let directory = private_directory(
+        &std::env::temp_dir(),
+        &format!("quantrule-stage-model-{}", record.stage_run_id.0.as_hex()),
+    )
+    .map_err(|error| {
         StageExecutorError(format!(
-            "cannot create the stage staging directory {}: {error}",
-            directory.display()
+            "cannot create the stage staging directory: {error}"
         ))
     })?;
     // The guard owns the directory from the first byte; every early return,

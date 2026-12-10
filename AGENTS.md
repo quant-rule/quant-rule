@@ -71,11 +71,11 @@ The Rust workspace holds one crate per pipeline stage, a shared application serv
 
 The analytics research engine was retired in P3. Historical research output contracts remain under `docs/analytics/` as history; `quantrule-research` is the current research-domain crate, not the retired analytics engine.
 
-The distributed platform was first released as v0.9.0 (prepared as v1.0.0) under `DIST-000`; the current release is v1.9.7. The current tree implements the 98-command gateway surface in `docs/architecture/command-surface.md` section 3, which the shell `help` renders from the same registry. `run submit` also accepts the optional `--model-artifact <id>` flag for a promoted run. The stage contract and the discovery gate are in the same document.
+The distributed platform was first released as v0.9.0 (prepared as v1.0.0) under `DIST-000`; the current release is v1.9.7. The current tree implements the 99-command gateway surface in `docs/architecture/command-surface.md` section 3, which the shell `help` renders from the same registry. `run submit` also accepts the optional `--model-artifact <id>` flag for a promoted run. The stage contract and the discovery gate are in the same document.
 
 The research artifact surface is implemented: `pack create`, `pack list`, `pack show`, `pack validate`, `pack freeze`, `pack retire`, `pack fetch`, `signal create`, `signal list`, `signal show`, `signal fetch`, and `run lineage`. Packs are definitions, signals are computed alpha, and neither is evidence. A deployment without the strategy service answers signal create with `503 service.unavailable`; pack and signal reads still work.
 
-The Research surface is implemented: `research create`, `research submit`, `research list`, `research show`, `research compare`, `research decide`, `baseline list`, `baseline show`, and `invalidation list`. An improvement run is a coupled pipeline run; the config must carry a strategy, a succeeded digest is linked lazily, and an accepted decision requires the digest. The operations surface is implemented: `GET /operations` reports the diagnostic stage retention window and the last cleanup, and the browser Operations screen shows health, retention, and run verification. The target architecture is [`docs/architecture/stage-surface.md`](docs/architecture/stage-surface.md).
+The Research surface is implemented: `research create`, `research validate`, `research submit`, `research list`, `research show`, `research compare`, `research decide`, `baseline list`, `baseline show`, and `invalidation list`. An improvement run is a coupled pipeline run; the config must carry a strategy, a succeeded digest is linked lazily, and an accepted decision requires the digest. The operations surface is implemented: `GET /operations` reports the diagnostic stage retention window and the last cleanup, and the browser Operations screen shows health, retention, and run verification. The target architecture is [`docs/architecture/stage-surface.md`](docs/architecture/stage-surface.md).
 
 The decision stack above the pipeline is one-way:
 
@@ -197,7 +197,7 @@ When principles appear to conflict, follow the project's explicit architectural 
   - `docs/audits/<YYYY-MM-DD>/<scope>-audit.md` — read-only findings, evidence, and remediation options. `docs/audits/README.md` is the index/template.
   - `docs/refactors/<YYYY-MM-DD>/<scope>-refactor.md` — read-only structural findings, evidence, and refactor options. `docs/refactors/README.md` is the index/template.
   - `docs/governance/<YYYY-MM-DD>/<file>.md` — the improvement charter, green criteria, autonomy, and stop conditions.
-  - `docs/workflows/<file>.md` — the living workflow contracts, indexed in [`docs/workflows/README.md`](docs/workflows/README.md): Audit, Refactor, Engine Execution, Backtest, End-to-End Verification, Improvement, Run Contract, Research Swarm, Model Research, Model Change, Strategy Research, Portfolio Research, Data Lifecycle, Requirements & Design, Change Scope, Release & Operations, Deprecation & Retirement, and Recordkeeping.
+  - `docs/workflows/<file>.md` — the living workflow contracts, indexed in [`docs/workflows/README.md`](docs/workflows/README.md): Audit, Refactor, Engine Execution, Backtest, End-to-End Verification, Full-Run, Improvement, Run Contract, Research Swarm, Model Research, Model Change, Strategy Research, Portfolio Research, Data Lifecycle, Requirements & Design, Change Scope, Release & Operations, Deprecation & Retirement, and Recordkeeping.
   - `docs/workflows/templates/<file>.md` — the workflow and record templates. The workflow template is the skeleton for a new workflow document; the record templates are data, release, deprecation, and requirements records.
   - `docs/manual/<file>.md` — the living user manual: one chapter per journey, command and GUI reference, glossary, and troubleshooting.
   - `docs/releases/README.md` — the release index and tag rule; `docs/releases/<YYYY-MM-DD>/<tag>.md` is the release note for one tagged release.
@@ -909,6 +909,7 @@ The workflow index is [`docs/workflows/README.md`](docs/workflows/README.md). Ch
 | Running one engine alone for diagnosis | [Engine Execution](docs/workflows/engine-execution.md) |
 | Producing a coupled backtest or an evidence run | [Backtest Workflow](docs/workflows/backtest.md) |
 | Verifying a clean deployment or a release candidate | [End-to-End Verification](docs/workflows/end-to-end-verification.md) |
+| Verifying every current surface of one release in one ordered run | [Full-Run Workflow](docs/workflows/full-run.md) |
 | A model measurement, event, or family hypothesis | [Model Research](docs/workflows/model-research.md) |
 | An indicator, event, or model implementation change | [Model Change](docs/workflows/model-change.md) |
 | A chart-first, hindsight-labeled hypothesis | [Simulation Research](docs/workflows/simulation-research.md) |
@@ -1130,7 +1131,7 @@ Plan approval authorizes only the work explicitly described in that plan. It doe
 QuantRule is a deterministic, rule-based system. A backtest that cannot be reproduced is a defect.
 
 - **Same input, same output.** The same input candles, the same configuration, and the same image digest must produce the same data artifacts, every time. This holds across repeated runs, across process restarts, across worker counts, and across changes in unrelated code.
-- **The claim boundary.** Determinism is compared by the **canonical digest**: SHA-256 over the sorted list of `(path, sha256)` for `results.json`, `*.csv`, every `metrics.json`, and `*.ndjson`, excluding `provenance.json`, logs, and any file that records where or when the run happened. A comparison that includes provenance fails for a correct system and is therefore not a determinism test.
+- **The claim boundary.** Determinism is compared by the **canonical digest**: SHA-256 over the sorted list of `(path, sha256)` for the legacy `results.json` when present, `*.csv`, every `metrics.json`, and `*.ndjson`, excluding `provenance.json`, logs, and any file that records where or when the run happened. A comparison that includes provenance fails for a correct system and is therefore not a determinism test.
 - **Cross-machine.** The invariant is enforced, not sampled: no transcendental or fused-multiply-add operation in the signal path, a pinned target triple, fixed accumulation order, and float-roundtrip serialization. Scale invariance is tested locally. End-to-end confirmation across two CPUs belongs to reviewer verification, and no document claims it was observed otherwise.
 - **No wall-clock time in the signal path.** Computation that determines a signal may not read the system clock. Time is a parameter, injected by the caller, and is normally derived from the data.
 - **No unseeded randomness.** Any random component takes an explicit seed, and the seed is part of the configuration that is recorded with the run.
@@ -1152,7 +1153,7 @@ Follow these stages in order for planned work.
 
 The human or the owning workflow defines the work. Select the workflow from
 [`docs/workflows/README.md`](docs/workflows/README.md): Audit, Refactor,
-Engine Execution, Backtest, End-to-End Verification, Improvement,
+Engine Execution, Backtest, End-to-End Verification, Full-Run, Improvement,
 Model Research, Model Change, Strategy Research, Portfolio Research,
 Simulation Research, Data Lifecycle, Requirements & Design, Execution Plan,
 Release & Operations, Deprecation & Retirement, Recordkeeping, or the Research

@@ -12,6 +12,7 @@ use crate::artifact::render_report;
 use crate::config::{RunConfig, StrategyConfig};
 use crate::stages::backtest::{BacktestOutcome, BacktestRunError, BundleFeed, run_stages};
 use crate::stages::strategy::{ModelBundle, validate_context};
+use quantrule_backtest::strategy::Condition;
 
 /// One staged backtest request.
 pub struct BacktestFromModelRequest<'a> {
@@ -31,6 +32,35 @@ pub struct BacktestFromModelRequest<'a> {
     /// The model bundle's provenance bytes, when the caller already holds the
     /// verified bundle and does not want it copied into the run directory.
     pub model_reference: Option<&'a [u8]>,
+}
+
+/// Refuse a strategy condition that names an event the model bundle does not
+/// publish.
+fn validate_event_availability(
+    strategy_config: &StrategyConfig,
+    bundle: &ModelBundle,
+) -> Result<(), BacktestRunError> {
+    for condition in strategy_config
+        .entry_conditions()
+        .iter()
+        .chain(strategy_config.exit_conditions())
+    {
+        if let Condition::Event {
+            timeframe_secs,
+            event_code: Some(event_code),
+            ..
+        } = *condition
+        {
+            let timeframe = u64::from(timeframe_secs);
+            if !bundle.contains_event(timeframe, event_code) {
+                return Err(BacktestRunError::MissingEvent {
+                    timeframe_secs: timeframe,
+                    event_code,
+                });
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Runs strategy, execution, and portfolio from a published model bundle.
@@ -61,6 +91,15 @@ pub fn run(request: &BacktestFromModelRequest<'_>) -> Result<BacktestOutcome, Ba
     )
 }
 
+/// Whether two data-version labels can name the same input.
+///
+/// A config may carry the caller's coverage label while a rewritten distributed
+/// config carries the catalog digest; one digest and one label are not a
+/// mismatch. Two labels, or two digests, must agree.
+fn labels_compatible(expected: &str, found: &str) -> bool {
+    expected == found || expected.starts_with("sha256:") != found.starts_with("sha256:")
+}
+
 /// Runs the staged backtest from an already-resolved run and strategy.
 ///
 /// The v5 worker resolves the pack and artifact references once, then calls
@@ -87,6 +126,17 @@ pub fn run_resolved(
     let execution = u64::from(config.execution.fill_timeframe.seconds());
     let bundle =
         ModelBundle::load(model).map_err(|error| BacktestRunError::Model(error.to_string()))?;
+    // The local staged path has only the config's data-version label to compare.
+    // A distributed worker passes the catalog digest and verifies the model
+    // manifest itself, so a differing human label is not a second identity.
+    if data_version_digest.is_none()
+        && !labels_compatible(&config.data.data_version, &bundle.data_version)
+    {
+        return Err(BacktestRunError::DataIdentity {
+            expected: config.data.data_version.clone(),
+            found: bundle.data_version.clone(),
+        });
+    }
     validate_context(strategy_config, Some(execution), |timeframe| {
         bundle.contains_timeframe(timeframe)
     })
@@ -96,6 +146,7 @@ pub fn run_resolved(
             timeframe_secs: execution,
         });
     }
+    validate_event_availability(strategy_config, &bundle)?;
     match model_reference {
         // The worker already verified and uploaded every model artifact. The
         // run records the bundle's provenance and content identity instead of

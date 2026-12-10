@@ -151,14 +151,15 @@ the internal HTTP services stay on the private network. A user who can reach
 ## 7. Accounts, sessions, and residual risk
 
 - Email possession is the only factor; a compromised mailbox is account takeover, and v1 has no second factor.
-- A browser session is an `HttpOnly`, `SameSite=Lax` cookie; it is `Secure` on
-  HTTPS. A CLI or agent token is stored at mode 600 on Unix (Windows uses the
-  user-profile ACL), or in the process environment, and is hashed at rest.
-- Link tokens and codes are single-use, time-limited, and rate-limited.
+- A browser session is an `HttpOnly`, `SameSite=Lax`, `Secure`-on-HTTPS
+  cookie; a CLI/agent token is mode 600 on Unix (Windows ACL) or the process
+  environment, hashed at rest. Links and codes are single-use and time-limited.
 - The gateway request log carries method, route, and status, not an email
   address; email addresses remain PII in the database and backups.
-- SMTP delivery is an operational dependency. The dev stack uses a loopback
-  Mailpit sink; a production deployment supplies an authenticated relay.
+- Login requests and tokens live one day past use, sessions one day past
+  expiry or revocation, and never-verified accounts thirty days; an hourly
+  sweep deletes only `gateway.*` rows.
+- SMTP delivery is an operational dependency; dev uses loopback Mailpit and production an authenticated relay.
 ## 8. What is explicitly not protected
 
 - The open and token modes are single-principal modes; they do not isolate users.

@@ -19,6 +19,7 @@ pub mod migrations;
 pub mod postgres;
 pub mod records;
 pub mod research;
+pub mod review;
 pub mod routes;
 pub mod state;
 pub mod store;

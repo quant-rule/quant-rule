@@ -5,9 +5,9 @@
 //! write, so a producer that outlives the limit is refused without reading the
 //! rest of the body into memory. The file is removed when the request ends.
 //!
-//! The canonical candle copy is still materialized by the ingest step because
-//! the object-store contract takes a byte vector; that limitation is recorded
-//! in the plan and is not a second body buffer.
+//! The ingest step then reads that file one line at a time and builds the
+//! canonical object bytes in place. The canonical copy is the one object-store
+//! payload; the source text and the candle vector are not retained.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};

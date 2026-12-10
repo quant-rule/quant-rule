@@ -29,7 +29,7 @@ describe("fetchRunLineage", () => {
     await expect(fetchRunLineage(RUN)).resolves.toEqual(lineage);
   });
 
-  it("turns a recorded absence into null", async () => {
+  it("refuses an absent lineage with the same code as the shell", async () => {
     respond(404, {
       v: "quantrule.api/v1",
       error: {
@@ -37,7 +37,9 @@ describe("fetchRunLineage", () => {
         message: `run ${RUN} has no recorded lineage`,
       },
     });
-    await expect(fetchRunLineage(RUN)).resolves.toBeNull();
+    await expect(fetchRunLineage(RUN)).rejects.toMatchObject({
+      code: "run.lineage_not_found",
+    });
   });
 
   it("keeps every other failure visible", async () => {

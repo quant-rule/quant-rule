@@ -2,8 +2,53 @@
 
 use std::fs;
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime};
+
+static NEXT: AtomicU64 = AtomicU64::new(1);
+
+/// Create a private directory with mode 0700 under `parent`.
+///
+/// `create_dir` is the atomic `O_EXCL` step: a pre-created file or symlink at
+/// the generated name is refused instead of followed. The generated name uses
+/// the process id and a process-local counter, so two services do not collide.
+///
+/// # Errors
+///
+/// Returns the parent-creation or directory-creation error.
+pub fn private_directory(parent: &Path, prefix: &str) -> io::Result<PathBuf> {
+    fs::create_dir_all(parent)?;
+    let path = parent.join(format!(
+        "{prefix}-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let mut builder = fs::DirBuilder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::DirBuilderExt;
+        builder.mode(0o700);
+    }
+    builder.create(&path)?;
+    Ok(path)
+}
+
+/// Create a new file with mode 0600 and refuse an existing path.
+///
+/// # Errors
+///
+/// Returns the creation error; `AlreadyExists` means the path was pre-created.
+pub fn private_file(path: &Path) -> io::Result<fs::File> {
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    options.open(path)
+}
 
 /// Remove stale private directories under `root` whose name starts with
 /// `prefix` and whose modification time is older than `max_age`.
@@ -90,6 +135,33 @@ mod tests {
     fn set_modified(path: &std::path::Path, modified: SystemTime) {
         let file = fs::File::open(path).expect("the directory opens");
         file.set_modified(modified).expect("the mtime is set");
+    }
+
+    #[test]
+    fn a_private_directory_and_file_use_owner_only_modes() {
+        let root = root("private");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let directory = super::private_directory(&root, "staging").expect("directory");
+            let mode = fs::metadata(&directory)
+                .expect("metadata")
+                .permissions()
+                .mode()
+                & 0o777;
+            assert_eq!(mode, 0o700);
+
+            let path = directory.join("file");
+            let mut file = super::private_file(&path).expect("file");
+            std::io::Write::write_all(&mut file, b"bytes").expect("write");
+            let mode = fs::metadata(&path).expect("metadata").permissions().mode() & 0o777;
+            assert_eq!(mode, 0o600);
+            assert!(
+                super::private_file(&path).is_err(),
+                "a second create must not follow or replace the first file"
+            );
+        }
+        fs::remove_dir_all(&root).expect("cleanup");
     }
 
     #[test]

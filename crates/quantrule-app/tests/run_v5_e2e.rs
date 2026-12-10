@@ -15,6 +15,7 @@ use quantrule_app::config::{RUN_SCHEMA_V5, RunConfig};
 use quantrule_app::pack::{MemoryReferences, ReferenceKind, canonical_json};
 use quantrule_app::pipeline;
 use quantrule_app::service::AppService;
+use quantrule_app::stages::backtest::BacktestRunError;
 use serde_json::{Value, json};
 
 const DATA_JSON: &str = include_str!("fixtures/run-v5/data.json");
@@ -135,8 +136,8 @@ fn strategy_pack() -> Value {
             "require_contiguous": true,
             "risk": {"stop_atr_multiple": 2.0, "reward_to_risk": 1.5},
             "entry": [
-                {"kind": "event", "timeframe": "5m", "event_type": 3, "subtype": 7,
-                 "source": 5, "direction": 0, "contrarian": true}
+                {"kind": "event", "timeframe": "5m", "event_type": 3, "subtype": 14,
+                 "source": 19, "event_code": 28, "direction": 0, "contrarian": true}
             ],
             "exit": []
         }
@@ -261,6 +262,49 @@ fn a_v5_run_matches_its_golden_digest() {
         digest.to_string(),
         GOLDEN_DIGEST.trim(),
         "regenerate the golden only for a deliberate model or fold change"
+    );
+}
+
+#[test]
+fn a_mismatched_local_data_label_is_refused() {
+    let fixture = Fixture::new();
+    let mut config = fixture.load();
+    let model = fixture.model_bundle(&config);
+    config.data.data_version = "a different source label".to_owned();
+    let strategy = config.strategy.clone().expect("the strategy");
+    let strategy_id = config
+        .v5
+        .as_ref()
+        .expect("v5")
+        .references
+        .strategy_pack
+        .hash
+        .to_string();
+    let out = fixture.root.join("mismatch");
+    let result = AppService::run_backtest_from_model_resolved(
+        &config,
+        &strategy,
+        &strategy_id,
+        &model,
+        Some(&out),
+        None,
+        None,
+    );
+    let error = match result {
+        Ok(_) => panic!("the local data label differs from the model bundle"),
+        Err(error) => error,
+    };
+    assert!(
+        matches!(error, BacktestRunError::DataIdentity { .. }),
+        "unexpected refusal: {error}"
+    );
+    assert!(
+        matches!(error, BacktestRunError::DataIdentity { .. }),
+        "unexpected refusal: {error}"
+    );
+    assert!(
+        !out.join("backtest").exists(),
+        "no staged evidence is written"
     );
 }
 

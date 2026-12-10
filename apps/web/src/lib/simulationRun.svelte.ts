@@ -13,6 +13,7 @@ import {
   deleteMark,
   fetchCheck,
   fetchMarks,
+  fetchReview,
   fetchRun,
   fetchSeries,
   postCheck,
@@ -25,6 +26,7 @@ import {
   type SimulationRun,
   type SimulationWindow,
 } from "./simulation";
+import type { ReviewMatrix } from "./simulationReview";
 
 /** What the simulation run detail screen knows. */
 export interface SimulationRunView {
@@ -41,6 +43,9 @@ export interface SimulationRunView {
   marks: ChartMark[];
   marksLoading: boolean;
   marksError: string | null;
+  review: ReviewMatrix | null;
+  reviewLoading: boolean;
+  reviewError: string | null;
   oracleBusy: boolean;
   checkBusy: boolean;
   checkResult: SimulationCheck | null;
@@ -66,6 +71,9 @@ function initial(): SimulationRunView {
     marks: [],
     marksLoading: false,
     marksError: null,
+    review: null,
+    reviewLoading: false,
+    reviewError: null,
     oracleBusy: false,
     checkBusy: false,
     checkResult: null,
@@ -91,6 +99,9 @@ let windowRequest = 0;
 /** A counter that makes an in-flight marks read stale. */
 let marksRequest = 0;
 
+/** A counter that makes an in-flight review read stale. */
+let reviewRequest = 0;
+
 /** Read the current run state. */
 export function simulationRun(): SimulationRunView {
   return current;
@@ -107,6 +118,7 @@ export function reset(): void {
   requestedSimId = null;
   windowRequest += 1;
   marksRequest += 1;
+  reviewRequest += 1;
   current = initial();
 }
 
@@ -250,6 +262,33 @@ export async function loadMarks(simId: string, origin?: MarkOrigin): Promise<voi
   } finally {
     if (request === marksRequest && isCurrent(simId, run)) {
       current = { ...current, marksLoading: false };
+    }
+  }
+  if (request === marksRequest && isCurrent(simId, run)) {
+    await loadReview(simId);
+  }
+}
+
+/** Read the service's review; the client never pairs the marks itself. */
+export async function loadReview(simId: string): Promise<void> {
+  const request = (reviewRequest += 1);
+  const run = runRequest;
+  if (!isCurrent(simId, run)) {
+    return;
+  }
+  current = { ...current, reviewLoading: true, reviewError: null };
+  try {
+    const review = await fetchReview(simId);
+    if (request === reviewRequest && isCurrent(simId, run)) {
+      current = { ...current, review };
+    }
+  } catch (error) {
+    if (request === reviewRequest && isCurrent(simId, run)) {
+      current = { ...current, review: null, reviewError: errorText(error) };
+    }
+  } finally {
+    if (request === reviewRequest && isCurrent(simId, run)) {
+      current = { ...current, reviewLoading: false };
     }
   }
 }

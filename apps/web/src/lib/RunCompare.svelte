@@ -166,6 +166,12 @@
         {comparison.note ?? "The comparison is unavailable."}
       </div>
     {:else}
+      <dl class="compare-identities" data-testid="run-compare-identities">
+        <div><dt>Candidate run</dt><dd class="mono" data-field="candidate_run_id" data-value={JSON.stringify(comparison.candidate_run_id)}>{comparison.candidate_run_id}</dd></div>
+        <div><dt>Baseline run</dt><dd class="mono" data-field="baseline_run_id" data-value={JSON.stringify(comparison.baseline_run_id)}>{comparison.baseline_run_id}</dd></div>
+        <div><dt>Candidate status</dt><dd data-field="candidate_status" data-value={JSON.stringify(comparison.candidate_status)}>{comparison.candidate_status}</dd></div>
+        <div><dt>Baseline status</dt><dd data-field="baseline_status" data-value={JSON.stringify(comparison.baseline_status)}>{comparison.baseline_status}</dd></div>
+      </dl>
       <table data-testid="run-compare-table">
         <caption class="muted small">
           Every value is read through the published metric's own unit. Direction
@@ -215,4 +221,13 @@
 <style>
   section { max-width: 80rem; gap: 0.8rem; }
   h3 { margin: 0; }
+  .compare-identities {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.4rem 1rem;
+    margin: 0;
+  }
+  .compare-identities div { display: grid; gap: 0.1rem; }
+  .compare-identities dt { color: var(--muted); font-size: var(--text-xs); }
+  .compare-identities dd { margin: 0; overflow-wrap: anywhere; }
 </style>

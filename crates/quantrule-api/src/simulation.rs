@@ -110,6 +110,85 @@ pub struct Mark {
     pub note: String,
 }
 
+/// One human mark paired with an oracle mark on the same anchor.
+///
+/// The anchor is the window, bar, action, and side. `agree` compares the two
+/// recorded qualities; the pair is a presentation of two published records, not
+/// a model measurement.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SimulationReviewPair {
+    /// The zero-based window.
+    pub chart: u64,
+    /// The bar position inside the window.
+    pub bar: u64,
+    /// Entry or exit.
+    pub action: MarkAction,
+    /// Long or short.
+    pub side: Side,
+    /// The human mark.
+    pub human: Mark,
+    /// The oracle mark.
+    pub oracle: Mark,
+    /// Whether the two qualities agree.
+    pub agree: bool,
+}
+
+/// One cell of the human-versus-oracle quality matrix.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SimulationReviewCell {
+    /// The human quality.
+    pub human: MarkQuality,
+    /// The oracle quality.
+    pub oracle: MarkQuality,
+    /// Pairs in this cell, in anchor order.
+    pub pairs: Vec<SimulationReviewPair>,
+}
+
+/// Per-window agreement counts for the review breakdown.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SimulationReviewWindow {
+    /// The zero-based window.
+    pub chart: u64,
+    /// Human marks in the window.
+    pub human: u64,
+    /// Oracle marks in the window.
+    pub oracle: u64,
+    /// Pairs matched in the window.
+    pub matched: u64,
+    /// Pairs that agree.
+    pub agreed: u64,
+    /// Pairs that disagree.
+    pub disagreed: u64,
+    /// Human marks with no oracle counterpart.
+    pub human_only: u64,
+    /// Oracle marks with no human counterpart.
+    pub oracle_only: u64,
+}
+
+/// The deterministic comparison of one run's human and oracle marks.
+///
+/// The matrix is a research-plane presentation: it has no model reading, no
+/// canonical digest, and no route into the signal path.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SimulationReview {
+    /// The simulation run.
+    pub sim_id: SimulationId,
+    /// The nine quality cells, in quality order.
+    pub cells: Vec<SimulationReviewCell>,
+    /// Every matched pair, in anchor order.
+    pub matched: Vec<SimulationReviewPair>,
+    /// The matched pairs that agree.
+    pub agreed: Vec<SimulationReviewPair>,
+    /// The matched pairs that disagree.
+    pub disagreed: Vec<SimulationReviewPair>,
+    /// Human marks with no oracle counterpart.
+    pub human_only: Vec<Mark>,
+    /// Oracle marks with no human counterpart.
+    pub oracle_only: Vec<Mark>,
+    /// The per-window breakdown.
+    pub windows: Vec<SimulationReviewWindow>,
+}
+
 /// A simulation run in a list.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SimulationSummary {

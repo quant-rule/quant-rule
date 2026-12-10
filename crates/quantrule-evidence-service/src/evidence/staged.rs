@@ -7,16 +7,13 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use quantrule_api::Digest;
 use quantrule_runtime::adapters::ObjectStore;
+use quantrule_runtime::temp::{private_directory, private_file};
 use quantrule_service_api::RunManifest;
 
 use crate::evidence::EvidenceError;
-
-/// A counter that keeps two temporary directories in one process distinct.
-static NEXT: AtomicU64 = AtomicU64::new(1);
 
 /// One verified artifact on a private temporary file.
 ///
@@ -126,25 +123,20 @@ async fn stage_blob_keys(
     name: &str,
     bytes: u64,
 ) -> Result<StagedFile, EvidenceError> {
-    let directory = unique_directory();
-    std::fs::create_dir(&directory).map_err(|error| {
-        EvidenceError::Store(format!(
-            "cannot create the artifact staging directory {}: {error}",
-            directory.display()
-        ))
-    })?;
-    let staged = StagedFile { directory };
-    let path = staged.path();
-    std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(&path)
+    let directory = private_directory(&std::env::temp_dir(), "quantrule-evidence-artifact")
         .map_err(|error| {
             EvidenceError::Store(format!(
-                "cannot create the artifact staging file {}: {error}",
-                path.display()
+                "cannot create the artifact staging directory: {error}"
             ))
         })?;
+    let staged = StagedFile { directory };
+    let path = staged.path();
+    private_file(&path).map_err(|error| {
+        EvidenceError::Store(format!(
+            "cannot create the artifact staging file {}: {error}",
+            path.display()
+        ))
+    })?;
     let mut store_error = None;
     for key in keys {
         match objects.get_file(key, &path).await {
@@ -162,14 +154,6 @@ async fn stage_blob_keys(
         Some(error) => Err(EvidenceError::Store(error)),
         None => Err(EvidenceError::Missing(name.to_owned())),
     }
-}
-
-fn unique_directory() -> PathBuf {
-    std::env::temp_dir().join(format!(
-        "quantrule-evidence-artifact-{}-{}",
-        std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    ))
 }
 
 #[cfg(test)]

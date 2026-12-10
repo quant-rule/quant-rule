@@ -48,7 +48,6 @@
   let decisionKind = $state<SimulationDecisionKind>("test");
   let noteValues = $state<FormValues>({ note: "" });
   let noteReset = $state(0);
-  let noteError = $state<string | null>(null);
   let confirming = $state(false);
 
   const selectedOutcome = $derived(
@@ -56,22 +55,11 @@
   );
 
   function requestConfirm(): void {
-    const note = String(noteValues.note ?? "");
-    if (note.trim() === "") {
-      noteError = "A decision note is required.";
-      return;
-    }
-    noteError = null;
     confirming = true;
   }
 
   async function record(): Promise<void> {
     const note = String(noteValues.note ?? "");
-    if (note.trim() === "") {
-      confirming = false;
-      noteError = "A decision note is required.";
-      return;
-    }
     if (await submitDecision(simId, decisionKind, note)) {
       noteValues = { note: "" };
       noteReset += 1;
@@ -134,11 +122,6 @@
         resetKey={noteReset}
       />
 
-      {#if noteError}
-        <div class="notice error" role="alert" data-testid="sim-decision-note-error">
-          {noteError}
-        </div>
-      {/if}
 
       {#if view.decisionError}
         <div class="notice error" role="alert" data-testid="sim-decision-error">

@@ -16,7 +16,7 @@ is the point.
 | Backtest | The coupled evidence path: one run of data, model, strategy, execution, portfolio, and evidence. |
 | Run | One coupled execution of data, model, strategy, execution, portfolio, and evidence. |
 | Run id | The content identity of a run, derived from data, config, model version, and image digest, plus the frozen model artifact id for a promoted run. |
-| Canonical digest | The SHA-256 over the sorted `(path, sha256)` list for `results.json`, `*.csv`, every `metrics.json`, and `*.ndjson`. |
+| Canonical digest | The SHA-256 over the sorted `(path, sha256)` list for the legacy `results.json` when present, `*.csv`, every `metrics.json`, and `*.ndjson`. |
 | Canonical artifact set | The result files a canonical digest covers, excluding provenance, manifests, logs, and timestamps. |
 | Evidence | A succeeded coupled run whose artifacts and canonical digest are intact. |
 | Result | The published numbers and artifact bytes of one run, before the evidence check is complete. |

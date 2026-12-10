@@ -75,10 +75,12 @@
 //! [`RejectReason::UnsupportedEntryStyle`], [`RejectReason::ExpiredIntent`], and
 //! [`RejectReason::SlippageLimit`]. A rejection leaves the position unchanged.
 //!
-//! The bracket is live from the entry bar onward, so one bar can fill the entry
-//! at its open and trigger the stop or target later in the same bar. A gap at
-//! the open is resolved first; if the open is between both levels and both are
-//! touched, the stop wins.
+//! A market entry or a stop entry that gaps through its boundary is live from
+//! the entry bar onward, so one bar can fill the entry at its open and trigger
+//! the stop or target later in the same bar. A gap at the open is resolved
+//! first; if the open is between both levels and both are touched, the stop
+//! wins. An intrabar stop entry starts its bracket on the next bar, because OHLC
+//! cannot order the trigger against the bar's high or low.
 //!
 //! A bar with zero volume cannot fill a market order or trigger a bracket.
 //! A zero-volume next bar rejects the pending market order with
@@ -193,6 +195,9 @@ pub struct ExecutionEngine {
     position: PositionState,
     /// Whether the open position's protective stop is guaranteed at its price.
     position_guaranteed_stop: bool,
+    /// Whether the position was entered by an intrabar stop trigger, so the
+    /// protective bracket starts on the next bar rather than the entry bar.
+    entry_bracket_intrabar: bool,
     pending: Option<PendingOrder>,
     pending_bracket: Option<PendingBracket>,
     next_order_id: u64,
@@ -223,6 +228,7 @@ impl ExecutionEngine {
             last_close: None,
             position: PositionState::Flat,
             position_guaranteed_stop: false,
+            entry_bracket_intrabar: false,
             pending: None,
             pending_bracket: None,
             next_order_id: 0,

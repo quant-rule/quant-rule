@@ -364,7 +364,7 @@ pub fn random_trade_paths(
             let Some(exit) = candles.get(exit_bar) else {
                 break;
             };
-            let notional = equity.min(config.initial_cash).max(0.0);
+            let notional = config.initial_cash;
             let quantity = notional / entry.open();
             let gross = (exit_price - entry.open()) * quantity * side;
             let entry_commission = config.commission_rate * equity.max(0.0);

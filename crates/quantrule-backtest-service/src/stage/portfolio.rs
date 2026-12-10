@@ -12,7 +12,6 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use quantrule_api::{Digest, ProfileId, StageKind, StageState};
 use quantrule_app::stages::execution::{
@@ -24,6 +23,7 @@ use quantrule_app::stages::portfolio::{
 use quantrule_runtime::adapters::BoxFuture;
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::client::{ClientError, DataClient, StageClient};
+use quantrule_runtime::temp::{private_directory, private_file};
 use quantrule_service_api::{StageManifest, StageRecord};
 use serde_json::Value;
 
@@ -33,9 +33,6 @@ use crate::stage::manifest::{ManifestRead, read_stage_manifest};
 
 /// The decisions files a portfolio stage consumes.
 const DECISIONS_FILES: [&str; 3] = ["decisions.ndjson", "provenance.json", "summary.txt"];
-
-/// A counter that keeps two staging directories in one process distinct.
-static NEXT: AtomicU64 = AtomicU64::new(1);
 
 /// The portfolio stage executor.
 pub struct PortfolioStageExecutor {
@@ -358,18 +355,14 @@ impl Workspace {
             safe_key(strategy_key).map_err(workspace_error)?;
         }
 
-        let root = std::env::temp_dir().join(format!(
-            "quantrule-portfolio-stage-{}-{}",
-            std::process::id(),
-            NEXT.fetch_add(1, Ordering::Relaxed)
-        ));
+        let root = private_directory(&std::env::temp_dir(), "quantrule-portfolio-stage")
+            .map_err(workspace_io)?;
         let workspace = Self {
             run: root.join("run.json"),
             decisions: root.join("decisions"),
             out: root.join("out"),
             root,
         };
-        std::fs::create_dir_all(&workspace.root).map_err(workspace_io)?;
         write_files(&workspace.root, files)?;
         std::fs::create_dir_all(&workspace.decisions).map_err(workspace_io)?;
 
@@ -427,13 +420,16 @@ impl Drop for Workspace {
 }
 
 fn write_files(root: &Path, files: &[(String, Vec<u8>)]) -> Result<(), StageExecutorError> {
+    use std::io::Write;
+
     std::fs::create_dir_all(root).map_err(workspace_io)?;
     for (name, bytes) in files {
         let path = root.join(name);
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(workspace_io)?;
         }
-        std::fs::write(&path, bytes).map_err(workspace_io)?;
+        let mut file = private_file(&path).map_err(workspace_io)?;
+        file.write_all(bytes).map_err(workspace_io)?;
     }
     Ok(())
 }

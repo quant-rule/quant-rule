@@ -23,7 +23,8 @@ in [`docs/README.md`](../README.md). This index records workflow status only.
 The shell's `help workflows` topic is the in-shell selection guide. It maps an
 intention to a workflow and its first command; the full contracts are here.
 
-Historical records are indexed by [`docs/README.md`](../README.md). The change
+Historical records are indexed by
+[`docs/architecture/README.md`](../architecture/README.md#history). The change
 history is in [`CHANGELOG.md`](../../CHANGELOG.md).
 
 ## Distributed target

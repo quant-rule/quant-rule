@@ -634,6 +634,18 @@ fn candle_pattern_flags_an_engulfing_bar() {
 }
 
 #[test]
+fn candle_pattern_rejects_a_same_colour_overlap() {
+    let candles = [
+        candle(0, 100.0, 109.6, 99.9, 109.5, 10.0),
+        candle(1, 100.0, 109.3, 99.8, 109.2, 10.0),
+    ];
+    let extended =
+        ExtendedReadings::compute(&candles, &readings(&candles), &ExtendedConfig::DEFAULT);
+    assert_ne!(extended.pattern_code.get(1), Some(1.0));
+    assert_ne!(extended.pattern_code.get(1), Some(2.0));
+}
+
+#[test]
 fn gap_reads_the_open_jump() {
     let candles = [
         candle(0, 100.0, 100.5, 99.5, 100.0, 10.0),

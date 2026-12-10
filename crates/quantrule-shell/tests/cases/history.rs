@@ -124,6 +124,33 @@ fn history_dry_run_calls_nothing() {
 }
 
 #[test]
+fn history_dry_run_json_carries_the_declared_result_shape() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&[
+        "--json",
+        "history",
+        "archive",
+        "--kind",
+        "run",
+        "--id",
+        &run_id(),
+        "--dry-run",
+    ]);
+    assert_success(&output);
+    let value: serde_json::Value =
+        serde_json::from_str(stdout(&output).trim()).expect("the dry-run JSON");
+    assert_eq!(
+        value,
+        serde_json::json!({
+            "kind": "run",
+            "id": run_id(),
+            "dry_run": true,
+            "bytes": null
+        })
+    );
+}
+
+#[test]
 fn history_archive_refuses_a_stage() {
     let fixture = Fixture::start();
     let output = fixture.run(&["history", "archive", "--kind", "stage", "--id", "x"]);

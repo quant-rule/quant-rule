@@ -59,6 +59,13 @@ pub fn lookup_code(event_code: u16) -> Option<EventIdentity> {
     })
 }
 
+/// Looks up one registered event by its registry identifier.
+#[must_use]
+pub fn lookup_id(id: &str) -> Option<EventIdentity> {
+    let index = IDS.binary_search_by_key(&id, |(name, _)| *name).ok()?;
+    lookup_code(IDS[index].1)
+}
+
 /// Looks up one registered identity by its exact type/subtype/source/code key.
 #[must_use]
 pub fn lookup_key(

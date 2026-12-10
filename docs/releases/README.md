@@ -168,7 +168,9 @@ date. `v0.3.0` is the release commit itself and resolves to the same note.
 
 ### Release notes
 
-See the [release notes index](notes.md).
+The tag table above is the current release index. `notes.md` is a historical
+pre-v1.9 index retained for the old release records; it is not the current
+index.
 
 ## 4. Historical tags
 
@@ -312,14 +314,12 @@ gh workflow run release.yml --ref main -f release_tag=v1.9.6
 ```
 
 Every job checks out that tag, the gate repeats the tag check, and the image job
-pushes the same version tag to the registry after the SBOM and scan pass. The
-release is created for the existing tag with `gh release create --verify-tag`,
-so the step cannot create, move, or delete a tag. A rerun for a tag whose release
-already exists updates that release and replaces its assets instead of creating
-a second one. `release_tag` and `publish_snapshot` are mutually exclusive.
+pushes the same version tag after the SBOM and scan pass. The release is created
+with `gh release create --verify-tag`, so it cannot create, move, or delete a
+tag. A rerun updates an existing release instead of creating a second one.
+`release_tag` and `publish_snapshot` are mutually exclusive.
 
 ## 8. Checker
-
 The release checker contract is in [checker.md](checker.md).
 
 ## 9. Related documents

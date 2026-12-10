@@ -210,6 +210,11 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
             let usage = line.as_str();
             single(rest, usage).map(|sim_id| Command::SimulationOracle { sim_id })
         }
+        "review" => {
+            let line = usage("simulation review");
+            let usage = line.as_str();
+            single(rest, usage).map(|sim_id| Command::SimulationReview { sim_id })
+        }
         "check" => {
             if rest.first().map(String::as_str) == Some("show") {
                 let line = usage("simulation check show");

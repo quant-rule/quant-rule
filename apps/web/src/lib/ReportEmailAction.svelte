@@ -49,6 +49,16 @@
         ? `Sent to ${receipt.recipient}`
         : `Already sent to ${receipt.recipient}`}
     </span>
+    {#if receipt.email_id !== null}
+      <span class="muted xs mono" data-testid="report-email-id" data-field="email_id" data-value={JSON.stringify(receipt.email_id)}>
+        {receipt.email_id}
+      </span>
+    {/if}
+    {#if receipt.sent_at !== null}
+      <span class="muted xs" data-testid="report-email-sent-at" data-field="sent_at" data-value={JSON.stringify(receipt.sent_at)}>
+        {receipt.sent_at}
+      </span>
+    {/if}
   {/if}
   {#if disabledReason}
     <span class="muted xs">{disabledReason}</span>

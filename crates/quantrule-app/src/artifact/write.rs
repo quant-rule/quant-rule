@@ -5,9 +5,12 @@
 //! the requested name.
 
 use std::fmt;
-use std::fs::{self, File};
+use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static NEXT_TEMP: AtomicU64 = AtomicU64::new(1);
 
 /// A file could not be written atomically.
 #[derive(Debug)]
@@ -70,10 +73,16 @@ impl std::error::Error for AtomicWriteError {
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), AtomicWriteError> {
     ensure_parent(path)?;
     let temp = temp_path(path);
-    let mut file = match File::create(&temp) {
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = match options.open(&temp) {
         Ok(file) => file,
         Err(source) => {
-            let _ = fs::remove_file(&temp);
             return Err(AtomicWriteError::Create {
                 path: path.to_path_buf(),
                 source,
@@ -115,13 +124,17 @@ fn ensure_parent(path: &Path) -> Result<(), AtomicWriteError> {
 
 fn temp_path(path: &Path) -> PathBuf {
     let mut temp = path.as_os_str().to_os_string();
-    temp.push(format!(".tmp.{}", std::process::id()));
+    temp.push(format!(
+        ".tmp.{}.{}",
+        std::process::id(),
+        NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
+    ));
     PathBuf::from(temp)
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{temp_path, write_atomic};
+    use super::write_atomic;
     use std::fs;
     use std::path::PathBuf;
 
@@ -145,7 +158,29 @@ mod tests {
             fs::read(&path).expect("the target is readable"),
             b"new bytes"
         );
-        assert!(!temp_path(&path).exists());
+        let leftovers: Vec<_> = fs::read_dir(path.parent().expect("the parent"))
+            .expect("the artifact directory")
+            .flatten()
+            .filter(|entry| {
+                entry
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with("atomic.bin.tmp.")
+            })
+            .collect();
+        assert!(leftovers.is_empty(), "the temporary sibling remains");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                fs::metadata(&path)
+                    .expect("the target metadata")
+                    .permissions()
+                    .mode()
+                    & 0o777,
+                0o600
+            );
+        }
 
         fs::remove_file(path).expect("the artifact is removed");
     }

@@ -30,7 +30,7 @@ use crate::actions::dataset_actions;
 use crate::ingest::{Ingested, ingest_file};
 use crate::ladder_cache;
 use crate::state::DataState;
-use crate::tolerant::{TolerantIngested, ingest_tolerant};
+use crate::tolerant::TolerantIngested;
 use crate::upload::{Spool, SpoolError, spool};
 
 /// The name an upload carries.
@@ -48,6 +48,7 @@ pub(super) async fn create_dataset(
     let (profile, name) = upload_parts(&headers, query)?;
     let body = spool_upload(&state, request.into_body()).await?;
     let path = body.path().to_path_buf();
+    let _ingest = ingest_permit(&state).await?;
     let ingested = tokio::task::spawn_blocking(move || ingest_file(&name, &path))
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
@@ -64,6 +65,7 @@ pub(super) async fn create_dataset_tolerant(
     let (profile, name) = upload_parts(&headers, query)?;
     let body = spool_upload(&state, request.into_body()).await?;
     let path = body.path().to_path_buf();
+    let _ingest = ingest_permit(&state).await?;
     let ingested = tokio::task::spawn_blocking(move || ingest_tolerant_file(&name, &path))
         .await
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
@@ -107,13 +109,21 @@ async fn spool_upload(state: &DataState, body: Body) -> Result<Spool, ApiFailure
         })
 }
 
+async fn ingest_permit(state: &DataState) -> Result<tokio::sync::SemaphorePermit<'_>, ApiFailure> {
+    state
+        .ingest_gate
+        .acquire()
+        .await
+        .map_err(|_| failure(ErrorCode::Internal, "the ingest gate is closed"))
+}
+
 fn ingest_tolerant_file(
     name: &str,
     path: &std::path::Path,
 ) -> Result<TolerantIngested, crate::ingest::IngestError> {
-    let bytes =
-        std::fs::read(path).map_err(|error| crate::ingest::IngestError::Io(error.to_string()))?;
-    ingest_tolerant(name, &bytes)
+    let file = std::fs::File::open(path)
+        .map_err(|error| crate::ingest::IngestError::Io(error.to_string()))?;
+    crate::tolerant::ingest_tolerant_reader(name, std::io::BufReader::new(file))
 }
 
 async fn store_dataset(

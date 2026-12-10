@@ -67,6 +67,7 @@ import {
 import {
   createRun as createSimulation,
   fetchMarks,
+  fetchReview,
   listRuns as listSimulations,
   postCheck,
   postDecision,
@@ -466,6 +467,28 @@ function install(fixture: ApiFixture): Seen[] {
         ],
       });
     }
+    if (path === "/simulation/runs/sim-1/review" && method === "GET") {
+      return respond({
+        sim_id: "sim-1",
+        cells: [
+          { human: "good", oracle: "good", pairs: [] },
+          { human: "good", oracle: "bad", pairs: [] },
+          { human: "good", oracle: "neutral", pairs: [] },
+          { human: "bad", oracle: "good", pairs: [] },
+          { human: "bad", oracle: "bad", pairs: [] },
+          { human: "bad", oracle: "neutral", pairs: [] },
+          { human: "neutral", oracle: "good", pairs: [] },
+          { human: "neutral", oracle: "bad", pairs: [] },
+          { human: "neutral", oracle: "neutral", pairs: [] },
+        ],
+        matched: [],
+        agreed: [],
+        disagreed: [],
+        human_only: [],
+        oracle_only: [],
+        windows: [],
+      });
+    }
     if (path === "/simulation/runs/sim-1/oracle" && method === "POST") {
       return respond({
         sim_id: "sim-1",
@@ -833,7 +856,7 @@ describe("client parity", () => {
     }
   });
 
-  it("exercises every command at the browser boundary", async () => {
+  it("samples command routes at the browser boundary", async () => {
     const seen = install(API);
     const upload = new File(["1704067200,1,2,0.5,1.5,10\n"], "upload.csv");
     await uploadDataset(upload, {});
@@ -865,6 +888,7 @@ describe("client parity", () => {
       note: "the parity mark",
     });
     await fetchMarks("sim-1", "human");
+    await fetchReview("sim-1");
     await postOracle("sim-1");
     await postCheck("sim-1");
     await postDecision("sim-1", "test", "the parity note");
@@ -873,7 +897,7 @@ describe("client parity", () => {
     await eraseHistory("run", API.run_id, API.run_id);
 
     expect(currentProfile()).toBe("parity");
-    expect(GENERATED_COMMANDS.length).toBe(98);
+    expect(GENERATED_COMMANDS.length).toBe(99);
     expect(seen.map((request) => request.path)).toEqual(
       expect.arrayContaining([
         "/catalog/datasets",
@@ -883,11 +907,61 @@ describe("client parity", () => {
         "/simulation/runs",
         "/simulation/runs/sim-1/windows",
         "/simulation/runs/sim-1/marks",
+        "/simulation/runs/sim-1/review",
         "/simulation/runs/sim-1/oracle",
         "/simulation/runs/sim-1/check",
         "/simulation/runs/sim-1/decision",
       ]),
     );
+  });
+
+  it("declares a route and browser binding for every command", () => {
+    for (const command of GENERATED_COMMANDS) {
+      expect(command.browser.test_id.length).toBeGreaterThan(0);
+      expect(command.browser.section.length).toBeGreaterThan(0);
+      if (command.ops.length === 0) {
+        expect(command.name).toBe("help");
+      }
+    }
+  });
+
+  it("invokes every declared command route", async () => {
+    const seen: string[] = [];
+    globalThis.fetch = (async (input: Parameters<typeof fetch>[0]) => {
+      const url = String(input);
+      seen.push(decodeURIComponent(url.split("?")[0]!.replace(/^\/api\/v1/, "")));
+      return respond({});
+    }) as typeof fetch;
+    setProfile(DEFAULT_PROFILE);
+
+    const ids: Record<string, string> = {
+      run_id: API.run_id,
+      config_id: API.config_id,
+      data_version: API.dataset_id,
+      pack_id: API.pack_id,
+      signal_id: API.signal_id,
+      stage_run_id: API.stage_id,
+      mark_id: "mark-1",
+      session_id: "session-cli",
+      sim_id: "sim-1",
+      improvement_id: "IMPROVEMENT-2026-01-01-01",
+      candidate_run_id: API.run_id,
+      tier: "model",
+      chart: "0",
+      name: "parity",
+    };
+    const route = (path: string): string =>
+      path.replace(/\{([^}]+)\}/g, (_, name: string) => ids[name] ?? "x");
+
+    for (const command of GENERATED_COMMANDS) {
+      const expected = command.ops.map((op) => route(op.path));
+      for (const op of command.ops) {
+        await call<unknown>(route(op.path), { method: op.method });
+      }
+      for (const path of expected) {
+        expect(seen).toContain(path);
+      }
+    }
   });
 
   it("the fixture artifact matches its recorded size and digest", async () => {

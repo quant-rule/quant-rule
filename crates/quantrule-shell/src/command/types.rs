@@ -551,6 +551,11 @@ pub(crate) enum Command {
         /// Only this origin.
         origin: Option<MarkOrigin>,
     },
+    /// Compare a simulation's human and oracle marks.
+    SimulationReview {
+        /// The simulation id.
+        sim_id: String,
+    },
     /// Ask the server for the deterministic oracle marks.
     SimulationOracle {
         /// The simulation id.

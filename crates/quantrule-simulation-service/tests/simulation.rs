@@ -183,6 +183,26 @@ async fn the_eleven_endpoints_answer_in_order() {
     );
     assert!(!oracle.as_array().expect("oracle").is_empty());
 
+    // GET /simulation/runs/{id}/review
+    let (status, body) = request(
+        Arc::clone(&service),
+        "GET",
+        &format!("/simulation/runs/{id}/review"),
+        "default",
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{}", String::from_utf8_lossy(&body));
+    let review = json(&body);
+    assert_eq!(review["sim_id"], id);
+    assert_eq!(review["cells"].as_array().expect("cells").len(), 9);
+    assert_eq!(
+        review["matched"].as_array().expect("matched").len(),
+        review["agreed"].as_array().expect("agreed").len()
+            + review["disagreed"].as_array().expect("disagreed").len()
+    );
+    assert!(review["windows"].is_array());
+
     // GET the stored check before it has run.
     let (status, body) = request(
         Arc::clone(&service),

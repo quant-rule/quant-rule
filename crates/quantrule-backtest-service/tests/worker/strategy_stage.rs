@@ -385,10 +385,12 @@ fn write_config(root: &std::path::Path) -> (std::path::PathBuf, std::path::PathB
         std::fs::copy(source.join(name), root.join(name)).expect("the config file");
     }
     let data = std::fs::read_to_string(root.join("data.json")).expect("the data config");
-    let data = data.replace(
-        "../../../data/sources/BTCUSD_M1_2024-01-01_2024-12-31.csv",
-        "../candles.csv",
-    );
+    let data = data
+        .replace(
+            "../../../data/sources/BTCUSD_M1_2024-01-01_2024-12-31.csv",
+            "../candles.csv",
+        )
+        .replace("dukascopy-bid-btcusd-m1-2024-01-01_2024-12-31", "fixture");
     std::fs::write(root.join("data.json"), data).expect("the data config");
     std::fs::write(root.join("../candles.csv"), CANDLES).expect("the candle source");
     (root.join("run.json"), root.join("strategy.json"))

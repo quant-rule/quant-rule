@@ -56,6 +56,7 @@ fn main() {
     // One merged role per source key, used by the build-time assertion and
     // the existing triple lookup.
     let mut source_roles: BTreeMap<(u8, u8, u16), &'static str> = BTreeMap::new();
+    let mut ids: BTreeMap<String, u16> = BTreeMap::new();
     let mut active_events = 0_usize;
 
     for event in events {
@@ -101,6 +102,12 @@ fn main() {
             other => panic!("unknown event role {other:?}"),
         };
         let code = u16::try_from(code).expect("the event code fits u16");
+        let id = event
+            .get("id")
+            .and_then(serde_json::Value::as_str)
+            .expect("an event has an id")
+            .to_owned();
+        ids.insert(id, code);
         let event_type = u8::try_from(event_type).expect("the event type fits u8");
         let subtype = u8::try_from(subtype).expect("the subtype fits u8");
         let source = u16::try_from(source).expect("the source fits u16");
@@ -147,6 +154,11 @@ fn main() {
         generated.push_str(&format!(
             "    ({code}, {event_type}, {subtype}, {source}, EventRole::{role}),\n"
         ));
+    }
+    generated.push_str("];\n");
+    generated.push_str("pub(crate) const IDS: &[(&str, u16)] = &[\n");
+    for (id, code) in &ids {
+        generated.push_str(&format!("    ({id:?}, {code}),\n"));
     }
     generated.push_str("];\n");
     generated.push_str("pub(crate) const KEYS: &[(u8, u8, u16, u16)] = &[\n");

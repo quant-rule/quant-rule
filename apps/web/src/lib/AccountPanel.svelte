@@ -371,6 +371,7 @@
             <th>Id</th>
             <th>Kind</th>
             <th>Label</th>
+            <th>Created</th>
             <th>Expires</th>
             <th>Last used</th>
             <th>Status</th>
@@ -383,6 +384,11 @@
               <td class="mono">{session.session_id}</td>
               <td>{session.kind}</td>
               <td>{session.label ?? "—"}</td>
+              <td>
+                <span class="mono small" data-field="created_at" data-value={jsonValue(session.created_at)}>
+                  {session.created_at}
+                </span>
+              </td>
               <td>
                 <div
                   class="stack tight"
@@ -422,7 +428,7 @@
               </td>
             </tr>
           {:else}
-            <tr><td colspan="7" class="muted">No sessions.</td></tr>
+            <tr><td colspan="8" class="muted">No sessions.</td></tr>
           {/each}
         </tbody>
       </table>

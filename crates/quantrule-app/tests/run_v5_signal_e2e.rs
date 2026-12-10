@@ -69,8 +69,8 @@ impl Fixture {
                 "require_contiguous": true,
                 "risk": {"stop_atr_multiple": 2.0, "reward_to_risk": 1.5},
                 "entry": [
-                    {"kind": "event", "timeframe": "5m", "event_type": 3, "subtype": 7,
-                     "source": 5, "direction": 0, "contrarian": true}
+                    {"kind": "event", "timeframe": "5m", "event_type": 3, "subtype": 14,
+                     "source": 19, "event_code": 28, "direction": 0, "contrarian": true}
                 ],
                 "exit": []
             }

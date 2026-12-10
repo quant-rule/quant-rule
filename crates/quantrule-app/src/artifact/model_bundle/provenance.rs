@@ -197,7 +197,7 @@ pub fn panel_provenance(
                 let source = parsed.panel_sources.get(name).map_or("", String::as_str);
                 let path = resolve_spec_path(spec_path, source);
                 let hash = fs::read(&path)
-                    .map(|bytes| crate::fingerprint::fnv1a(&bytes))
+                    .map(|bytes| quantrule_api::Digest::sha256(&bytes).to_string())
                     .unwrap_or_default();
                 json!({
                     "instrument": name,

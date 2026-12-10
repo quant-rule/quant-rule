@@ -16,6 +16,28 @@ use super::model::{LoginGrant, LoginRecord, SessionGrant, SessionRecord, UserRec
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuthStoreError(pub String);
 
+/// The result of an atomic sign-in request check.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LoginRequestOutcome {
+    /// The request was recorded.
+    Recorded,
+    /// The global or per-email limit was reached.
+    RateLimited,
+}
+
+/// What one authentication-retention sweep removed.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct AuthSweep {
+    /// Login-request rows deleted.
+    pub login_requests: u64,
+    /// Login-token rows deleted.
+    pub login_tokens: u64,
+    /// Session rows deleted.
+    pub sessions: u64,
+    /// Never-verified user rows deleted.
+    pub users: u64,
+}
+
 impl std::fmt::Display for AuthStoreError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter.write_str(&self.0)
@@ -74,6 +96,36 @@ pub trait AuthStore: Send + Sync {
 
     /// Record one sign-in request.
     fn record_request(&self, email: &str, at: &str) -> BoxFuture<Result<(), AuthStoreError>>;
+
+    /// Atomically check the global and per-email sign-in limits and record the
+    /// request when both pass.
+    ///
+    /// The implementation uses one transaction or one lock, so concurrent
+    /// requests cannot all pass the same check.
+    fn record_request_if_allowed(
+        &self,
+        email: &str,
+        at: &str,
+        global_since: &str,
+        recent_since: &str,
+        global_limit: u64,
+    ) -> BoxFuture<Result<LoginRequestOutcome, AuthStoreError>>;
+
+    /// Delete expired authentication rows older than the supplied cutoffs.
+    ///
+    /// Login requests and consumed or expired login tokens are removed before
+    /// `request_before` and `token_before`; expired or revoked sessions before
+    /// `session_before`; never-verified users created before `user_before` when
+    /// they have no live session and no live login token. The cutoff is an
+    /// explicit parameter so the caller reads the clock once and a test needs
+    /// no sleep.
+    fn sweep_expired(
+        &self,
+        request_before: &str,
+        token_before: &str,
+        session_before: &str,
+        user_before: &str,
+    ) -> BoxFuture<Result<AuthSweep, AuthStoreError>>;
 
     /// Insert one session.
     fn create_session(&self, session: SessionRecord) -> BoxFuture<Result<(), AuthStoreError>>;
@@ -368,6 +420,114 @@ impl AuthStore for MemoryAuthStore {
         })
     }
 
+    fn record_request_if_allowed(
+        &self,
+        email: &str,
+        at: &str,
+        global_since: &str,
+        recent_since: &str,
+        global_limit: u64,
+    ) -> BoxFuture<Result<LoginRequestOutcome, AuthStoreError>> {
+        let email = email.to_owned();
+        let at = at.to_owned();
+        let global_since = global_since.to_owned();
+        let recent_since = recent_since.to_owned();
+        let store = self.clone();
+        Box::pin(async move {
+            let mut inner = store.lock()?;
+            let global = inner
+                .requests
+                .iter()
+                .filter(|(_, requested_at)| requested_at.as_str() >= global_since.as_str())
+                .count();
+            if u64::try_from(global).unwrap_or(u64::MAX) >= global_limit {
+                return Ok(LoginRequestOutcome::RateLimited);
+            }
+            let recent = inner.requests.iter().any(|(requested, requested_at)| {
+                requested == &email && requested_at.as_str() >= recent_since.as_str()
+            });
+            if recent {
+                return Ok(LoginRequestOutcome::RateLimited);
+            }
+            inner.requests.push((email, at));
+            Ok(LoginRequestOutcome::Recorded)
+        })
+    }
+
+    fn sweep_expired(
+        &self,
+        request_before: &str,
+        token_before: &str,
+        session_before: &str,
+        user_before: &str,
+    ) -> BoxFuture<Result<AuthSweep, AuthStoreError>> {
+        let request_before = request_before.to_owned();
+        let token_before = token_before.to_owned();
+        let session_before = session_before.to_owned();
+        let user_before = user_before.to_owned();
+        let store = self.clone();
+        Box::pin(async move {
+            let mut inner = store.lock()?;
+            let requests_before = inner.requests.len();
+            inner
+                .requests
+                .retain(|(_, at)| at.as_str() >= request_before.as_str());
+            let login_requests = requests_before.saturating_sub(inner.requests.len());
+
+            let tokens_before = inner.logins.len();
+            inner.logins.retain(|_, login| {
+                let expired = login.expires_at.as_str() < token_before.as_str();
+                let consumed = login
+                    .consumed_at
+                    .as_deref()
+                    .is_some_and(|at| at < token_before.as_str());
+                !(expired || consumed)
+            });
+            let login_tokens = tokens_before.saturating_sub(inner.logins.len());
+
+            let sessions_before = inner.sessions.len();
+            inner.sessions.retain(|_, session| {
+                let expired = session.expires_at.as_str() < session_before.as_str();
+                let revoked = session
+                    .revoked_at
+                    .as_deref()
+                    .is_some_and(|at| at < session_before.as_str());
+                !(expired || revoked)
+            });
+            let sessions = sessions_before.saturating_sub(inner.sessions.len());
+
+            let users: Vec<String> = inner
+                .users_by_id
+                .values()
+                .filter(|user| {
+                    user.email_verified_at.is_none()
+                        && user.created_at.as_str() < user_before.as_str()
+                        && !inner
+                            .sessions
+                            .values()
+                            .any(|session| session.user_id == user.user_id)
+                        && !inner.logins.values().any(|login| {
+                            login.user_id.as_deref() == Some(user.user_id.as_str())
+                                && login.expires_at.as_str() >= token_before.as_str()
+                        })
+                })
+                .map(|user| user.user_id.clone())
+                .collect();
+            for user_id in &users {
+                if let Some(user) = inner.users_by_id.remove(user_id) {
+                    inner.users_by_email.remove(&user.email);
+                }
+                inner.preferences.remove(user_id);
+            }
+            Ok(AuthSweep {
+                login_requests: u64::try_from(login_requests).unwrap_or(u64::MAX),
+                login_tokens: u64::try_from(login_tokens).unwrap_or(u64::MAX),
+                sessions: u64::try_from(sessions).unwrap_or(u64::MAX),
+                users: u64::try_from(users.len()).unwrap_or(u64::MAX),
+            })
+        })
+    }
+
     fn create_session(&self, session: SessionRecord) -> BoxFuture<Result<(), AuthStoreError>> {
         let store = self.clone();
         Box::pin(async move {
@@ -598,325 +758,5 @@ pub fn parse_session_kind(value: &str) -> SessionKind {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::auth::token::hash_secret;
-
-    fn user(id: &str, email: &str) -> UserRecord {
-        UserRecord {
-            user_id: id.to_owned(),
-            email: email.to_owned(),
-            status: "active".to_owned(),
-            created_at: "2026-12-04T00:00:00Z".to_owned(),
-            email_verified_at: None,
-        }
-    }
-
-    #[tokio::test]
-    async fn a_user_round_trips_and_duplicate_email_is_refused() {
-        let store = MemoryAuthStore::default();
-        store
-            .create_user(user("u1", "a@quantrule.test"))
-            .await
-            .expect("create");
-        assert_eq!(
-            store
-                .find_user_by_email("a@quantrule.test")
-                .await
-                .expect("find"),
-            Some(user("u1", "a@quantrule.test"))
-        );
-        assert!(
-            store
-                .create_user(user("u2", "a@quantrule.test"))
-                .await
-                .is_err()
-        );
-    }
-
-    #[tokio::test]
-    async fn a_code_is_consumed_once_and_expires_after_five_attempts() {
-        let store = MemoryAuthStore::default();
-        store
-            .create_login(LoginRecord {
-                login_id: "l1".to_owned(),
-                email: "a@quantrule.test".to_owned(),
-                user_id: Some("u1".to_owned()),
-                link_hash: hash_secret("link"),
-                code_hash: hash_secret("CODE"),
-                purpose: "login".to_owned(),
-                created_at: "2026-12-04T00:00:00Z".to_owned(),
-                expires_at: "2026-12-04T00:15:00Z".to_owned(),
-                consumed_at: None,
-                attempts: 0,
-            })
-            .await
-            .expect("login");
-        let grant = store
-            .consume_login(
-                Some("a@quantrule.test"),
-                None,
-                Some(&hash_secret("CODE")),
-                "2026-12-04T00:01:00Z",
-            )
-            .await
-            .expect("consume")
-            .expect("grant");
-        assert_eq!(grant.email, "a@quantrule.test");
-        assert!(
-            store
-                .consume_login(
-                    Some("a@quantrule.test"),
-                    None,
-                    Some(&hash_secret("CODE")),
-                    "2026-12-04T00:02:00Z",
-                )
-                .await
-                .expect("second")
-                .is_none()
-        );
-    }
-
-    #[tokio::test]
-    async fn a_failed_email_can_be_claimed_again_but_a_sent_one_cannot() {
-        let store = MemoryAuthStore::default();
-        assert!(
-            store
-                .claim_email(
-                    "e1",
-                    "u1",
-                    "run_succeeded",
-                    "r1",
-                    "2026-12-04T00:00:00Z",
-                    "2026-12-03T23:50:00Z",
-                )
-                .await
-                .expect("claim")
-        );
-        store
-            .finish_email("e1", "failed", Some("relay down"), "2026-12-04T00:01:00Z")
-            .await
-            .expect("finish");
-        assert!(
-            store
-                .claim_email(
-                    "e2",
-                    "u1",
-                    "run_succeeded",
-                    "r1",
-                    "2026-12-04T00:02:00Z",
-                    "2026-12-03T23:52:00Z",
-                )
-                .await
-                .expect("retry")
-        );
-        store
-            .finish_email(
-                "e2",
-                "failed",
-                Some("relay still down"),
-                "2026-12-04T00:03:00Z",
-            )
-            .await
-            .expect("second failure");
-        assert!(
-            store
-                .claim_email(
-                    "e3",
-                    "u1",
-                    "run_succeeded",
-                    "r1",
-                    "2026-12-04T00:04:00Z",
-                    "2026-12-03T23:54:00Z",
-                )
-                .await
-                .expect("third attempt")
-        );
-        store
-            .finish_email("e3", "sent", None, "2026-12-04T00:05:00Z")
-            .await
-            .expect("finish");
-        assert!(
-            !store
-                .claim_email(
-                    "e4",
-                    "u1",
-                    "run_succeeded",
-                    "r1",
-                    "2026-12-04T00:06:00Z",
-                    "2026-12-03T23:56:00Z",
-                )
-                .await
-                .expect("duplicate")
-        );
-    }
-
-    #[tokio::test]
-    async fn a_live_pending_email_claim_is_not_reclaimed_but_a_stale_one_is() {
-        let store = MemoryAuthStore::default();
-        assert!(
-            store
-                .claim_email(
-                    "e1",
-                    "u1",
-                    "run_succeeded",
-                    "r1",
-                    "2026-12-04T00:00:00Z",
-                    "2026-12-03T23:50:00Z",
-                )
-                .await
-                .expect("claim")
-        );
-        // A redelivery while the first consumer is still sending must not send
-        // the same email twice.
-        assert!(
-            !store
-                .claim_email(
-                    "e2",
-                    "u1",
-                    "run_succeeded",
-                    "r1",
-                    "2026-12-04T00:05:00Z",
-                    "2026-12-03T23:55:00Z",
-                )
-                .await
-                .expect("live claim")
-        );
-        // Once the lease has expired, the row is a crashed claim and may be
-        // reclaimed by the redelivery.
-        assert!(
-            store
-                .claim_email(
-                    "e3",
-                    "u1",
-                    "run_succeeded",
-                    "r1",
-                    "2026-12-04T00:10:01Z",
-                    "2026-12-04T00:00:01Z",
-                )
-                .await
-                .expect("stale claim")
-        );
-    }
-
-    #[tokio::test]
-    async fn an_email_claim_stops_at_five_attempts() {
-        let store = MemoryAuthStore::default();
-        for attempt in 0..5 {
-            let now = format!("2026-12-04T00:0{attempt}:00Z");
-            let stale_before = format!("2026-12-03T23:5{attempt}:00Z");
-            assert!(
-                store
-                    .claim_email("e1", "u1", "run_succeeded", "r1", &now, &stale_before)
-                    .await
-                    .expect("claim")
-            );
-            store
-                .finish_email("e1", "failed", Some("relay down"), &now)
-                .await
-                .expect("finish");
-        }
-        assert!(
-            !store
-                .claim_email(
-                    "e6",
-                    "u1",
-                    "run_succeeded",
-                    "r1",
-                    "2026-12-04T01:00:00Z",
-                    "2026-12-04T00:50:00Z",
-                )
-                .await
-                .expect("sixth attempt")
-        );
-    }
-
-    #[tokio::test]
-    async fn a_session_refreshes_its_last_used_time() {
-        let store = MemoryAuthStore::default();
-        store
-            .create_user(user("u1", "a@quantrule.test"))
-            .await
-            .expect("user");
-        let token_hash = hash_secret("session-token");
-        store
-            .create_session(SessionRecord {
-                session_id: "s1".to_owned(),
-                user_id: "u1".to_owned(),
-                token_hash: token_hash.clone(),
-                kind: SessionKind::Cli,
-                label: None,
-                created_at: "2026-12-04T00:00:00Z".to_owned(),
-                last_used_at: None,
-                expires_at: "2026-12-05T00:00:00Z".to_owned(),
-                revoked_at: None,
-            })
-            .await
-            .expect("session");
-        let first = store
-            .session_for_token(&token_hash, "2026-12-04T00:00:10Z")
-            .await
-            .expect("first use")
-            .expect("grant");
-        assert_eq!(
-            first.session.last_used_at.as_deref(),
-            Some("2026-12-04T00:00:10Z")
-        );
-        let second = store
-            .session_for_token(&token_hash, "2026-12-04T00:00:20Z")
-            .await
-            .expect("second use")
-            .expect("grant");
-        assert_eq!(
-            second.session.last_used_at.as_deref(),
-            Some("2026-12-04T00:00:20Z")
-        );
-        let listed = store.list_sessions("u1").await.expect("list");
-        assert_eq!(
-            listed[0].last_used_at.as_deref(),
-            Some("2026-12-04T00:00:20Z")
-        );
-    }
-
-    #[tokio::test]
-    async fn five_wrong_codes_consume_the_row() {
-        let store = MemoryAuthStore::default();
-        store
-            .create_login(LoginRecord {
-                login_id: "l1".to_owned(),
-                email: "a@quantrule.test".to_owned(),
-                user_id: Some("u1".to_owned()),
-                link_hash: hash_secret("link"),
-                code_hash: hash_secret("CODE"),
-                purpose: "login".to_owned(),
-                created_at: "2026-12-04T00:00:00Z".to_owned(),
-                expires_at: "2026-12-04T00:15:00Z".to_owned(),
-                consumed_at: None,
-                attempts: 0,
-            })
-            .await
-            .expect("login");
-        for attempt in 0..5 {
-            let grant = store
-                .consume_login(
-                    Some("a@quantrule.test"),
-                    None,
-                    Some(&hash_secret(&format!("WRONG{attempt}"))),
-                    "2026-12-04T00:01:00Z",
-                )
-                .await
-                .expect("wrong code");
-            assert!(grant.is_none());
-        }
-        let grant = store
-            .consume_login(
-                Some("a@quantrule.test"),
-                None,
-                Some(&hash_secret("CODE")),
-                "2026-12-04T00:02:00Z",
-            )
-            .await
-            .expect("correct code");
-        assert!(grant.is_none(), "the fifth failure consumed the row");
-    }
-}
+#[path = "store_tests.rs"]
+mod tests;

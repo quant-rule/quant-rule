@@ -668,6 +668,29 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                 ],
             }),
         ),
+        ("GET", ["simulation", "runs", _, "review"]) => Response::json(
+            200,
+            &json!({
+                "sim_id": "sim-1",
+                "cells": [
+                    {"human": "good", "oracle": "good", "pairs": []},
+                    {"human": "good", "oracle": "bad", "pairs": []},
+                    {"human": "good", "oracle": "neutral", "pairs": []},
+                    {"human": "bad", "oracle": "good", "pairs": []},
+                    {"human": "bad", "oracle": "bad", "pairs": []},
+                    {"human": "bad", "oracle": "neutral", "pairs": []},
+                    {"human": "neutral", "oracle": "good", "pairs": []},
+                    {"human": "neutral", "oracle": "bad", "pairs": []},
+                    {"human": "neutral", "oracle": "neutral", "pairs": []}
+                ],
+                "matched": [],
+                "agreed": [],
+                "disagreed": [],
+                "human_only": [],
+                "oracle_only": [],
+                "windows": []
+            }),
+        ),
         ("GET", ["simulation", "runs", _, "check"]) => Response::json(
             200,
             &json!({

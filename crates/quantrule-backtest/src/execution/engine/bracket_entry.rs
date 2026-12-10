@@ -59,6 +59,7 @@ impl super::ExecutionEngine {
         let upper = bracket.intent.upper_price;
         let lower = bracket.intent.lower_price;
         let open = bar.open();
+        let intrabar_entry = open < upper && open > lower;
         let (
             side,
             reference,
@@ -147,7 +148,7 @@ impl super::ExecutionEngine {
             time,
             RejectReason::OcoCancelled,
         );
-        self.fill_bracket_leg(
+        let result = self.fill_bracket_leg(
             bracket,
             side,
             reference,
@@ -155,7 +156,11 @@ impl super::ExecutionEngine {
             index,
             time,
             batch,
-        )
+        );
+        if self.position.is_open() {
+            self.entry_bracket_intrabar = intrabar_entry;
+        }
+        result
     }
 
     // A fill is a flat record; the arguments are its fields and adding a
