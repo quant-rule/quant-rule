@@ -18,7 +18,7 @@ http-body-util = "0.1.5"
 hyper = { version = "1.12.0", features = ["client", "http1"] }
 hyper-util = { version = "0.1.21", features = ["client-legacy", "tokio"] }
 lapin = { version = "4.12.3", default-features = false, features = ["tokio"] }
-amq-protocol-tcp = { version = "=10.7.0", default-features = false, features = ["rustls-common", "tokio"] }
+amq-protocol-tcp = { version = "=10.7.0", default-features = false, features = ["rustls-common", "rustls--ring", "tokio"] }
 quantrule-api = { path = "../quantrule-api" }
 quantrule-service-api = { path = "../quantrule-service-api" }
 serde = { version = "1", features = ["derive"] }
