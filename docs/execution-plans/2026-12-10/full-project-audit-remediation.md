@@ -1,6 +1,6 @@
 # Full Project Audit Remediation — 2026-12-10
 
-- Status: In Progress; approved by the human on 2026-12-10.
+- Status: In Review; approved by the human on 2026-12-10; PR #1604 is open with green checks. Independent verification is pending.
 - Baseline: `79a51121da23a075801d3674e5be49cfc2abb8ac`
 - Audit: [`docs/audits/2026-12-10/full-project-audit.md`](../../audits/2026-12-10/full-project-audit.md)
 - AI log: [`docs/ai-transparency-log/2026-12-10/full-project-audit-remediation.md`](../../ai-transparency-log/2026-12-10/full-project-audit-remediation.md)
@@ -276,7 +276,7 @@ or the human records an accepted exception.
 | P-24 | WP-6 full gate | Engine/shared changes pass | `tools/gate.sh` | Pass | `gate passed: full` with worktree target; 4,069 tests passed, 0 failed | Pass | Test Engineer | 2026-12-10 | 4,069 tests; 0 failed |
 | P-25 | WP-6 web/parity | Web and port parity pass | `bun run check/test/e2e`; `tools/test_tiers.sh parity` | Pass | check 0 errors; 307 unit tests; 171 e2e passed, 1 skipped; port parity in gate | Pass | Test Engineer | 2026-12-10 | Both clients |
 | P-26 | WP-6 composed | Release candidate parity | `tools/test_tiers.sh composed` | One digest | Not run; the live stack is the v1.9.7 image, not HEAD | Pending | Release verifier | 2026-12-10 | Before release only |
-| P-27 | WP-6 closure | Findings Fixed/Verified | Audit table statuses | No Open Major | Findings are In progress; no PR or independent verifier yet | Pending | Improvement Verifier | 2026-12-10 | Cannot self-verify |
+| P-27 | WP-6 closure | Findings Fixed/Verified | Audit table statuses | No Open Major | 26 findings `Fixed`; PR #1604 checks green; independent verifier pending | Pending | Improvement Verifier | 2026-12-10 | Cannot self-verify |
 
 ## 9. Risks and recovery
 

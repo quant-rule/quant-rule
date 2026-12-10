@@ -56,8 +56,8 @@ release, tag, or deployment was made. The human remains the approval authority.
 - `bun run e2e`: 171 passed, 1 skipped.
 - The composed tier was not run; the live stack is the v1.9.7 release image, not
   HEAD. P-26 remains pending.
-- Findings are `In progress`, not `Fixed` or `Verified`: no PR exists and the
-  Improvement Verifier has not run. P-01–P-06 and P-20–P-21 also wait for the
+- Findings are `Fixed` in PR #1604; the Improvement Verifier has not run, so no
+  finding is `Verified`. P-01–P-06 and P-20–P-21 also wait for the
   independent Quant Validator or human wording approval.
 
 ## Learning
