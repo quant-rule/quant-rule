@@ -498,7 +498,30 @@ fn level_gap_fill_row_contract() {
 
 #[test]
 fn level_gap_test_row_contract() {
-    assert_row(Family::Extended, codes::LEVEL_GAP_TEST);
+    // The shared regression fixture contains a continuous open, so after the
+    // gap-test correction it carries no code 83. Exercise the exact code on a
+    // crafted nonzero gap that is inside the test band.
+    let mut candles = load_candles();
+    let previous = candles[129];
+    let open = previous.close() + 0.01;
+    candles[130] = Candle::new(
+        130,
+        previous.timestamp() + 300,
+        open,
+        open + 0.5,
+        open - 0.5,
+        open + 0.01,
+        Some(10.0),
+    )
+    .expect("the crafted candle is valid");
+
+    let events = compute(Family::Extended, &candles);
+    let event = events
+        .iter()
+        .find(|event| event.event_code == codes::LEVEL_GAP_TEST)
+        .expect("a nonzero gap inside the test band emits code 83");
+    assert!(event.available_bar_index >= event.occurred_bar_index);
+    assert!(event.primary_value.is_some());
 }
 
 #[test]
@@ -568,7 +591,30 @@ fn signal_candle_doji_row_contract() {
 
 #[test]
 fn signal_pattern_engulfing_row_contract() {
-    assert_row(Family::Extended, codes::SIGNAL_PATTERN_ENGULFING);
+    // The shared regression fixture has no strict body engulfing after the
+    // correction. Exercise the exact code on a crafted prior-bearish and
+    // current-bullish pair whose body strictly contains the prior body.
+    let mut candles = load_candles();
+    let previous = candles[1];
+    let timestamp = previous.timestamp() + 300;
+    candles[1] = Candle::new(
+        1,
+        previous.timestamp(),
+        101.0,
+        101.4,
+        99.6,
+        100.2,
+        Some(10.0),
+    )
+    .expect("the crafted prior candle is valid");
+    candles[2] = Candle::new(2, timestamp, 99.9, 101.3, 99.8, 101.2, Some(10.0))
+        .expect("the crafted engulfing candle is valid");
+    let events = compute(Family::Extended, &candles);
+    let event = events
+        .iter()
+        .find(|event| event.event_code == codes::SIGNAL_PATTERN_ENGULFING)
+        .expect("a strict body engulfing emits code 110");
+    assert!(event.available_bar_index >= event.occurred_bar_index);
 }
 
 #[test]

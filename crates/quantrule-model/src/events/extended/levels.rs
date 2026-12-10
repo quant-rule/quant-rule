@@ -295,6 +295,7 @@ pub(super) fn level_extended_events(
             Some(0.0),
         );
     } else if let Some(gap) = extended.gap_atr.get(bar)
+        && gap.abs() > 0.0
         && gap.abs() <= 0.2
     {
         push(

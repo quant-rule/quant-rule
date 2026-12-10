@@ -110,7 +110,7 @@ covered. The registry never invents a meaningless event to fill a cell.
 | Code | Indicator | Reading formula | Level event | Divergence event | Signal event | Role |
 |---:|---|---|---|---|---|---|
 | 29 | `candle_anatomy` | `R=H-L`; `B=abs(C-O)`; `UW=H-max(O,C)`; `LW=min(O,C)-L`; `CP=(C-L)/R`; `BR=B/R`; `UWR=UW/R`; `LWR=LW/R` | `UWR>=0.6 && test(H,L)`; `LWR>=0.6 && test(L,L)` | none | `R>=1.5ATR && BR>=0.7 && CP>=0.8`; `UWR>=0.6 && C<O`; `BR<=0.1`; `BR>=0.9` | context/signal |
-| 30 | `candle_pattern` | engulfing: `C>O && O<=C_prev && C>=O_prev`; inside: `H<=H_prev && L>=L_prev`; outside: `H>H_prev && L<L_prev`; hammer: `LW>=2B && UW<=0.1R && CP>=0.7`; star: `UW>=2B && LW<=0.1R && CP<=0.3` | none | none | pattern flags | context/signal |
+| 30 | `candle_pattern` | engulfing: prior bearish and `C>O && O<C_prev && C>O_prev`, or prior bullish and `C<O && O>C_prev && C<O_prev`; inside: `H<=H_prev && L>=L_prev`; outside: `H>H_prev && L<L_prev`; hammer: `LW>=2B && UW<=0.1R && CP>=0.7`; star: `UW>=2B && LW<=0.1R && CP<=0.3` | none | none | pattern flags | context/signal |
 | 31 | `gap` | `G=O-C_prev`; `GA=G/ATR` | fill: `C` returns to `C_prev`; `abs(G)<=0.2ATR` | none | continuation: `GA>=0.5 && C>O`; fade: `GA<=-0.5 && C<O` | context/signal |
 
 ## 10. Area 8 — Path and duration (10/10)

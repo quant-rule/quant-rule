@@ -62,10 +62,14 @@ pub(super) fn readings_csv(run: &ModelRun, ladder: &[u64]) -> String {
                 optional(adx.adx.get(bar)),
                 optional(adx.di_plus.get(bar)),
                 optional(adx.di_minus.get(bar)),
-                optional(ema_stack(ema_fast, ema_mid, ema_slow).map(f64::from)),
-                optional(rsi.map(rsi_zone).map(f64::from)),
-                optional(macd_state(macd_line, macd_signal).map(f64::from)),
-                optional(histogram_state(macd.histogram.get(bar)).map(f64::from)),
+                optional(states.and_then(|states| states.ema_stack).map(f64::from)),
+                optional(states.and_then(|states| states.rsi_zone).map(f64::from)),
+                optional(states.and_then(|states| states.macd_state).map(f64::from)),
+                optional(
+                    states
+                        .and_then(|states| states.macd_histogram_state)
+                        .map(f64::from),
+                ),
                 optional(adx_state.adx_regime.map(f64::from)),
                 optional(adx_state.adx_slope.map(f64::from)),
                 optional(adx_state.di_state.map(f64::from)),
@@ -416,49 +420,6 @@ pub(super) fn event_completeness(event: &EventRecord) -> Option<f64> {
     let present =
         u8::from(event.primary_value.is_some()) + u8::from(event.reference_value.is_some());
     Some(f64::from(present.min(required)) / f64::from(required))
-}
-
-pub(super) fn ema_stack(fast: Option<f64>, mid: Option<f64>, slow: Option<f64>) -> Option<i8> {
-    let (fast, mid, slow) = (fast?, mid?, slow?);
-    if fast > mid && mid > slow {
-        Some(1)
-    } else if fast < mid && mid < slow {
-        Some(-1)
-    } else {
-        Some(0)
-    }
-}
-
-pub(super) fn rsi_zone(rsi: f64) -> i8 {
-    if rsi < 30.0 {
-        -1
-    } else if rsi > 70.0 {
-        1
-    } else {
-        0
-    }
-}
-
-fn macd_state(line: Option<f64>, signal: Option<f64>) -> Option<i8> {
-    let (line, signal) = (line?, signal?);
-    if line > signal {
-        Some(1)
-    } else if line < signal {
-        Some(-1)
-    } else {
-        Some(0)
-    }
-}
-
-fn histogram_state(histogram: Option<f64>) -> Option<i8> {
-    let histogram = histogram?;
-    if histogram > 0.0 {
-        Some(1)
-    } else if histogram < 0.0 {
-        Some(-1)
-    } else {
-        Some(0)
-    }
 }
 
 /// The per-bar condition values for a spec run.

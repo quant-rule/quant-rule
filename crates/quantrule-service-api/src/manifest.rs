@@ -211,9 +211,11 @@ impl RunManifest {
 
 /// The canonical digest over the data artifacts in a set.
 ///
-/// `results.json`, every `metrics.json`, `*.csv`, and `*.ndjson` are included;
-/// provenance, logs, and any file that records where or when the run happened
-/// are excluded.
+/// The legacy `results.json` when present, every `metrics.json`, `*.csv`, and
+/// `*.ndjson` are included. Provenance, manifests, logs, and any file that
+/// records where or when the run happened are excluded. The current model
+/// writes `model/result.json`, not `results.json`, so that report is excluded
+/// by design.
 #[must_use]
 pub fn canonical_digest(artifacts: &[ArtifactRef]) -> Digest {
     let entries: Vec<(String, Digest)> = artifacts

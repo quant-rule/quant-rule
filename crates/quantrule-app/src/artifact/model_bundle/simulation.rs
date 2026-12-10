@@ -13,7 +13,7 @@ use quantrule_model::readings::{PivotKind, PivotScale};
 use quantrule_model::run::ModelRun;
 use serde_json::json;
 
-use super::artifacts::{ema_stack, event_completeness, rsi_zone};
+use super::artifacts::event_completeness;
 use crate::artifact::labels::event_name;
 
 /// Whether one ladder timeframe can produce a simulation bundle.
@@ -94,6 +94,7 @@ pub(super) fn write_simulation_json<W: Write>(
         let ema_slow = readings.ema200.get(bar);
         let rsi = readings.rsi14.get(bar);
         let context = timeframe.context().get(bar);
+        let states = timeframe.states_at(bar);
         serde_json::to_writer(
             &mut *writer,
             &json!({
@@ -111,8 +112,8 @@ pub(super) fn write_simulation_json<W: Write>(
                 "rsi": rsi,
                 "rvol": readings.rvol20.get(bar),
                 "adx": adx.adx.get(bar),
-                "ema_stack": ema_stack(ema_fast, ema_mid, ema_slow).map(i32::from),
-                "rsi_zone": rsi.map(rsi_zone).map(i32::from),
+                "ema_stack": states.and_then(|states| states.ema_stack).map(i32::from),
+                "rsi_zone": states.and_then(|states| states.rsi_zone).map(i32::from),
                 "atr_ratio": context.and_then(|context| context.atr_ratio),
                 "close_position": extended.close_position.get(bar),
                 "upper_wick": extended.upper_wick_ratio.get(bar),

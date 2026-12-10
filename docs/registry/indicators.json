@@ -2220,7 +2220,7 @@
       "source": 19,
       "indicator": "vwap",
       "role": "context",
-      "claim": "A bar range that intersects the session VWAP marks a test of the volume-weighted price.",
+      "claim": "A close within the test band of the session VWAP marks a test of the volume-weighted price.",
       "formula": "abs(C - VWAP) <= 0.2*ATR",
       "parameters": [],
       "tests": [
@@ -3841,7 +3841,7 @@
       "indicator": "candle_pattern",
       "role": "context",
       "claim": "A bar that engulfs the prior body marks an engulfing pattern.",
-      "formula": "pattern_code 1 or 2",
+      "formula": "prior candle opposite and current body strictly contains it; pattern_code 1 or 2",
       "parameters": [],
       "tests": [
         "event",

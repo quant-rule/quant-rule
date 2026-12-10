@@ -81,7 +81,7 @@
 | `signal.compression_breakout` | 17 | 3 | 7 | 5 | context | signal | active | A coiling context followed by a close beyond the compression range with RVOL confirmation predicts a larger forward range than coiling alone, not direction. |
 | `signal.compression_range` | 18 | 3 | 8 | 5 | context | signal | active | A completed coiling window publishes its high and low at the last coiling bar; the next bar touches at least one boundary more often than a matched non-coiling window completion. The event is neutral and does not claim direction. |
 | `signal.compression_range_onset` | 19 | 3 | 9 | 5 | context | signal | active | The first completed coiling window after a known non-coiling bar publishes its high and low at the last coiling bar; the next bar touches at least one boundary more often than a matched non-coiling window completion. The event is neutral and does not claim direction. |
-| `level.vwap_test` | 20 | 1 | 1 | 19 | vwap | context | active | A bar range that intersects the session VWAP marks a test of the volume-weighted price. |
+| `level.vwap_test` | 20 | 1 | 1 | 19 | vwap | context | active | A close within the test band of the session VWAP marks a test of the volume-weighted price. |
 | `level.vwap_cross` | 21 | 1 | 2 | 19 | vwap | context | active | A close crossing the VWAP marks a change in side relative to the volume-weighted price. |
 | `level.vwap_break` | 22 | 1 | 3 | 19 | vwap | context | active | A close that clears the VWAP by the break distance marks a break of the volume-weighted price. |
 | `divergence.vwap_regular_bullish` | 23 | 2 | 1 | 19 | vwap | signal | active | A lower price low with a higher VWAP distance marks absorption. |

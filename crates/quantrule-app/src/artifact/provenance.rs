@@ -24,6 +24,9 @@ pub struct StageProvenance {
     pub data_version: String,
     /// The content identity of the input candle series, when the writer knew it.
     pub data_version_digest: Option<String>,
+    /// The event identifiers the model artifact declares active, when it
+    /// publishes an explicit set.
+    pub active_events: Option<Vec<String>>,
     /// The stable configuration identity.
     pub config_id: String,
     /// The requested period start, as written.
@@ -122,6 +125,7 @@ pub fn load_model_bytes(bytes: &[u8], path: &Path) -> Result<StageProvenance, Pr
     Ok(StageProvenance {
         data_version,
         data_version_digest: optional_string(&object, "data_version_digest"),
+        active_events: string_array(&object, "active_events"),
         config_id,
         period_from,
         period_to,
@@ -168,6 +172,7 @@ pub fn load_stage(
     Ok(StageProvenance {
         data_version,
         data_version_digest: optional_string(&object, "data_version_digest"),
+        active_events: None,
         config_id,
         period_from,
         period_to,
@@ -180,6 +185,17 @@ fn optional_string(object: &serde_json::Map<String, Value>, field: &str) -> Opti
         .and_then(Value::as_str)
         .filter(|value| !value.is_empty())
         .map(str::to_owned)
+}
+
+fn string_array(object: &serde_json::Map<String, Value>, field: &str) -> Option<Vec<String>> {
+    object.get(field).and_then(Value::as_array).map(|values| {
+        values
+            .iter()
+            .filter_map(Value::as_str)
+            .filter(|value| !value.is_empty())
+            .map(str::to_owned)
+            .collect()
+    })
 }
 
 /// Reads one UTF-8 JSON artifact.

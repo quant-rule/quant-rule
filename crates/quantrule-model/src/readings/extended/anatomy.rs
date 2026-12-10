@@ -56,12 +56,16 @@ pub(super) fn anatomy_series(
         }
         if bar >= 1 {
             let previous = candles[bar - 1];
-            let bullish_engulf = candle.close() > candle.open()
-                && candle.open() <= previous.close()
-                && candle.close() >= previous.open();
-            let bearish_engulf = candle.close() < candle.open()
-                && candle.open() >= previous.close()
-                && candle.close() <= previous.open();
+            let previous_bearish = previous.close() < previous.open();
+            let previous_bullish = previous.close() > previous.open();
+            let bullish_engulf = previous_bearish
+                && candle.close() > candle.open()
+                && candle.open() < previous.close()
+                && candle.close() > previous.open();
+            let bearish_engulf = previous_bullish
+                && candle.close() < candle.open()
+                && candle.open() > previous.close()
+                && candle.close() < previous.open();
             let inside = candle.high() <= previous.high() && candle.low() >= previous.low();
             let outside = candle.high() > previous.high() && candle.low() < previous.low();
             let three_soldiers = bar >= 2 && {
