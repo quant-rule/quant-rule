@@ -29,6 +29,7 @@ history is in Git and the pull requests.
 - `qr-governance improvement run-current` is retired; improvement runs use the v3 `research create` and `research submit` path, and `data/improvement/` is historical.
 - The release binaries build for `x86_64-unknown-linux-gnu`, assert the X86-64 machine, and the release workflow re-asserts every binary before packaging.
 - The tools index describes release signing as historical; the supported release path is unsigned under ADR-PC-001.
+- The `queue.unavailable` error now means no queue is configured: `run submit` no longer declares it because a queue-less run returns `202` on its outbox intent, while a queue-less stage submission commits its row and intent before returning `503`.
 
 ### Fixed
 

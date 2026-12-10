@@ -585,7 +585,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     response: "SubmitRunResponse",
     view: "SubmitRunResponse",
     actions: [],
-    errors: ["run.invalid", "run.model_artifact_invalid", "config.invalid", "dataset.not_found", "queue.unavailable", "service.unavailable"],
+    errors: ["run.invalid", "run.model_artifact_invalid", "config.invalid", "dataset.not_found", "service.unavailable"],
     browser: { section: "configs", component: "ConfigsPanel.svelte", control: "Submit action", test_id: "run-submit" },
   },
   {
@@ -5339,7 +5339,7 @@ export const ERRORS: Readonly<Record<string, ErrorSpec>> = {
   "research.invalid": { code: "research.invalid", status: 400, message: "the improvement-run request is invalid", hint: "check the tier, partition, green criteria, and references" },
   "research.conflict": { code: "research.conflict", status: 409, message: "the improvement-run transition is not allowed", hint: "refresh the improvement run before retrying" },
   "upload.too_large": { code: "upload.too_large", status: 413, message: "the upload exceeds the configured limit", hint: "split the CSV or raise the configured limit" },
-  "queue.unavailable": { code: "queue.unavailable", status: 503, message: "the broker is unreachable", hint: "retry after the queue recovers" },
+  "queue.unavailable": { code: "queue.unavailable", status: 503, message: "no queue is configured", hint: "configure the queue; a stage submission is refused after its row and intent commit" },
   "service.unavailable": { code: "service.unavailable", status: 503, message: "a downstream service is unreachable or refused the call", hint: "retry after the service reports healthy" },
   "simulation.not_found": { code: "simulation.not_found", status: 404, message: "the simulation run is unknown", hint: "list simulations and use a returned sim_id" },
   "simulation.mark_invalid": { code: "simulation.mark_invalid", status: 400, message: "the mark is outside its window or violates the schema", hint: "use a bar inside the selected window and a valid mark class" },
@@ -5401,7 +5401,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:bd0838275b48545d6301a301cdba5ae24fc6334d83c69125b4a8d31139499e0d";
+export const CONTRACT_HASH = "sha256:6fb1bd7de12720bb12224fc8ffff9a6e4106859ef7b40c9d3894a9f128528bf5";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

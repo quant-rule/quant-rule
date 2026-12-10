@@ -214,7 +214,7 @@ test("an error clears the rows instead of showing stale runs", async ({ page }) 
     if (path === "/runs") {
       return route.fulfill({
         status: 503,
-        json: { error: { code: "queue.unavailable", message: "broker down" } },
+        json: { error: { code: "queue.unavailable", message: "no queue is configured" } },
       });
     }
     return route.fulfill({ status: 500, json: {} });

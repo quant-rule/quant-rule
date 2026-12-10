@@ -115,7 +115,7 @@ a fold over time. Claiming otherwise would be false.
 | `evidence` down after compute | Artifacts exist but the run stays `running`; finalization retries |
 | `strategy` down | New signals fail fast; existing signals and runs are unaffected |
 | object store down | The run fails; no partial bundle becomes visible |
-| queue down | Submission fails fast; nothing is silently dropped |
+| queue down or absent | The run or stage row and its outbox intent commit; a run returns 202, a queue-less stage returns 503, and the publisher retries |
 
 ## 6. What no service may do
 

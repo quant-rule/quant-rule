@@ -441,3 +441,66 @@ required checks are green on each, including `Gate`, `rust`, `web`, `web-e2e`,
 so V05 is verified. The audit findings are marked `Fixed` with their PR links;
 the plan is `In Review`. V26 remains pending until the stack is merged and the
 independent Improvement Verifier checks closure.
+
+## Closure pass after independent verification
+
+Date: 2026-12-10 (UTC). Tool: OpenCode, DeepSeek V4.1 Flash 1017. The
+independent Improvement Verifier confirmed 29 findings and rejected
+`AUD-2026-12-09-98` because the code and its unit test passed while the contract
+and manuals still described a fail-fast run submission. It also named four weak
+regression guards and two stale records. This pass closes those gaps; it does
+not move any finding to `Verified`.
+
+Changes made:
+
+- The queue contract now names one behavior. `run submit` no longer declares
+  `queue.unavailable`; the error definition means "no queue is configured", not
+  "the broker is unreachable". The services, HTTP API, command reference,
+  backtest, operations, and troubleshooting documents state that a queue-less
+  run returns 202 on its committed outbox intent, while a queue-less stage
+  returns 503 after committing its row and intent. The generated contract,
+  shell table, browser table, and command reference were regenerated.
+- The audit footer now records `Fixed` findings and an `In Review` plan, and the
+  GUI reference no longer advertises the removed `run-last-updated` test id.
+- `AUD-111`: the retirement guard passes a manifest argument, so the old
+  dispatch would have tried to load it and exited 1; the current dispatch
+  rejects the name with 2.
+- `AUD-110`: the release checker has missing-tag and extra-tag negative fixtures
+  in addition to the missing-table fixture.
+- `AUD-101`: the browser E2E clicks **Download all** over two same-basename
+  nested artifacts, asserts the two distinct saved names and the manifest, and
+  reads the manifest's `saved_as` set directly.
+- `AUD-103`: the shell reads the `signal list` default from the generated
+  contract instead of a second `50` literal; a unit test pins the generated
+  default and the existing shell test pins the request.
+- `AUD-93`: a stage download test uses the same `NoGetObjects` fake as the run
+  download, proving the stage route streams through `hash`/`get_file`.
+
+Verification:
+
+| Check | Result |
+|---|---|
+| `cargo test -p quantrule-governance current_tag` | 3 passed; missing and extra tag fixtures report |
+| `cargo test -p quantrule-governance retired_run_current` | 1 passed |
+| `cargo test -p quantrule-evidence-service --test stages a_stage_artifact` | 3 passed, including the no-whole-file-get case |
+| `cargo test -p quantrule-evidence-service --test runs a_queue_less_submission` | 1 passed |
+| `cargo test -p quantrule-shell --test http_commands signal_list` | 2 passed |
+| `tools/gate.sh` | `gate passed: full`; 4,050 passed, 0 failed, 53 ignored; `governance check ok` |
+| `cd apps/web && bun run check` | 0 errors, 0 warnings |
+| `cd apps/web && bun test` | 303 passed, 0 failed |
+| `cd apps/web && bun run build` | pass |
+| Chromium Playwright, full suite | 171 passed, 1 skipped |
+| Firefox Playwright, portfolio-stage spec | 3 passed |
+
+Limitation observed: Chromium permits only ten automatic downloads per page
+load in this harness. A twelve-file stage bundle therefore stopped after ten
+files even though the UI reported success. The E2E fixture for `AUD-101` uses
+the two colliding files the finding names, plus the manifest, so the regression
+is tested without crossing that browser budget. The product still saves bundles
+as one download per file; a bundle larger than the browser budget needs a
+follow-up decision (for example, a single archive) and is not part of this
+audit finding.
+
+The independent verifier's rejection is addressed in the working tree, but V26
+remains Pending until the verifier re-runs against the closure commit and the
+human accepts the result.

@@ -361,6 +361,12 @@ mod tests {
 
     #[test]
     fn the_retired_run_current_command_is_unknown() {
-        assert_eq!(run(&["run-current".to_owned()]), ExitCode::from(2));
+        // The retired command accepted a manifest path. Passing one makes this
+        // guard fail on the pre-retirement tree, which tried to load the file
+        // and exited 1, while the current dispatch rejects the name with 2.
+        assert_eq!(
+            run(&["run-current".to_owned(), "retired-run.json".to_owned()]),
+            ExitCode::from(2)
+        );
     }
 }

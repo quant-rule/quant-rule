@@ -157,6 +157,27 @@ pub(crate) fn harness() -> Harness {
     }
 }
 
+/// A state that refuses whole-file object reads, so only the streaming
+/// `hash` and `get_file` methods can serve a stage download.
+pub(crate) fn state_without_whole_file_get(harness: &Harness) -> Arc<EvidenceState> {
+    let config = Config {
+        image_digest: Some(Digest::sha256(b"no-image-digest")),
+        ..Config::default()
+    };
+    Arc::new(EvidenceState::with_services(
+        &config,
+        HealthRegistry::new(),
+        EvidenceServices {
+            data: Some(Arc::new(harness.data.clone())),
+            stages: Some(Arc::new(harness.stages.clone())),
+            stage_outbox: Some(Arc::new(harness.stages.clone())),
+            queue: Some(Arc::new(harness.queue.clone())),
+            objects: Some(Arc::new(crate::common::NoGetObjects::new(&harness.objects))),
+            ..EvidenceServices::default()
+        },
+    ))
+}
+
 pub(crate) fn model_body(data_version: &Digest) -> serde_json::Value {
     serde_json::json!({
         "kind": "model",

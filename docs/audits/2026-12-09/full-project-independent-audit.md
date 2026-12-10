@@ -532,11 +532,12 @@ without a second audit. In summary:
 - Audit workflow: [docs/workflows/audit-workflow.md](../../workflows/audit-workflow.md)
 - Remediation plan: [full-project independent audit remediation](../../execution-plans/2026-12-09/full-project-independent-audit-remediation.md)
 - AI transparency: [full-project independent audit log](../../ai-transparency-log/2026-12-09/full-project-independent-audit.md)
-- Planner action: the remediation plan is `In Progress`; findings remain
-  `Triaged` until their fix PR lands and the Improvement Verifier closes them.
+- Planner action: the remediation plan is `In Review`; findings are `Fixed`
+  with their PR links and remain `Fixed` until the Improvement Verifier closes
+  them.
 
 ---
 
-*Published audit. Findings are Triaged; the remediation plan is
+*Published audit. Findings are Fixed; the remediation plan is
 [`docs/execution-plans/2026-12-09/full-project-independent-audit-remediation.md`](../../execution-plans/2026-12-09/full-project-independent-audit-remediation.md).
 No document in this folder is a remediation plan.*

@@ -170,6 +170,47 @@ fn an_invalid_map_is_reported() {
     fs::remove_dir_all(&root).expect("cleanup");
 }
 
+#[test]
+fn a_current_tag_missing_from_the_map_is_reported() {
+    let root = fixture("missing-current-tag");
+    write(
+        &root.join("docs/releases/README.md"),
+        &readme("{}", &["v0.9.9"]),
+    );
+    let mut diagnostics = Vec::new();
+    let _ = current_tags(&root, &mut diagnostics);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|d| d.message.contains("current-tag map is missing v0.9.9")),
+        "{diagnostics:?}"
+    );
+    fs::remove_dir_all(&root).expect("cleanup");
+}
+
+#[test]
+fn an_extra_current_tag_is_reported() {
+    let root = fixture("extra-current-tag");
+    note(
+        &root.join("docs/releases/2026-10-30/v0.9.9.md"),
+        "v0.9.9",
+        "2026-10-30",
+    );
+    write(
+        &root.join("docs/releases/README.md"),
+        &readme(r#"{"v0.9.9": "2026-10-30/v0.9.9.md"}"#, &[]),
+    );
+    let mut diagnostics = Vec::new();
+    let _ = current_tags(&root, &mut diagnostics);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|d| d.message.contains("current-tag map names v0.9.9")),
+        "{diagnostics:?}"
+    );
+    fs::remove_dir_all(&root).expect("cleanup");
+}
+
 const DIGEST: &str = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
 fn supply_note(tag: &str, date: &str, status: &str, signature: &str) -> String {

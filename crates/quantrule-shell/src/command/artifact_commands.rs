@@ -184,9 +184,12 @@ pub(crate) fn signal_list(
     stdout: &mut impl Write,
     limit: Option<usize>,
 ) -> Result<(), RunError> {
-    // The contract default is 50; the browser sends it explicitly, so the
-    // shell sends the same value when the user omits the option.
-    let limit = limit.unwrap_or(50);
+    // The browser sends the generated contract default explicitly, so the
+    // shell reads the same value instead of keeping a second literal.
+    let limit = match limit {
+        Some(limit) => limit,
+        None => signal_list_default_limit()?,
+    };
     let query = vec![format!("limit={limit}")];
     let path = with_query("/signals", &query);
     let response = client.get(&path)?;
@@ -194,6 +197,23 @@ pub(crate) fn signal_list(
     output::emit(globals.json, json_view!(&signals)?, stdout, |writer| {
         output::signal_list(writer, &signals)
     })
+}
+
+/// The generated contract's default page size for `signal list`.
+fn signal_list_default_limit() -> Result<usize, RunError> {
+    let command = crate::command::generated::command("signal list")
+        .ok_or_else(|| RunError::Usage("the contract does not register signal list".to_owned()))?;
+    command
+        .options
+        .iter()
+        .find(|option| option.name == "limit")
+        .and_then(|option| option.default)
+        .and_then(|default| default.parse().ok())
+        .ok_or_else(|| {
+            RunError::Usage(
+                "the contract has no integer --limit default for signal list".to_owned(),
+            )
+        })
 }
 
 pub(crate) fn signal_show(
@@ -294,8 +314,16 @@ fn with_query(path: &str, query: &[String]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::write_verified;
+    use super::{signal_list_default_limit, write_verified};
     use quantrule_api::Digest;
+
+    #[test]
+    fn the_signal_list_default_comes_from_the_generated_contract() {
+        assert_eq!(
+            signal_list_default_limit().expect("the contract default"),
+            50
+        );
+    }
 
     #[test]
     fn a_download_that_does_not_match_its_id_is_not_written() {
