@@ -89,7 +89,7 @@ pub enum ErrorCode {
     /// The upload exceeded the configured limit.
     #[serde(rename = "upload.too_large")]
     UploadTooLarge,
-    /// The broker is unreachable.
+    /// No queue is configured.
     #[serde(rename = "queue.unavailable")]
     QueueUnavailable,
     /// A downstream service is unreachable or refused the proxied call.

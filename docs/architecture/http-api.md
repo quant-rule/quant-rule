@@ -130,7 +130,7 @@ manifest carries the registry version (`2026-11-10.2`). A legacy row omits
 | `research.invalid` | 400 | Bad pre-registration, config, dataset, or note |
 | `research.conflict` | 409 | Duplicate submit/decision, or accepted without a succeeded digest |
 | `upload.too_large` | 413 | Over the configured limit |
-| `queue.unavailable` | 503 | No queue is configured; a run submission still commits its outbox intent |
+| `queue.unavailable` | 503 | No queue is configured; a stage submission returns it after committing its row and intent, while a run submission returns 202 on its outbox intent |
 | `service.unavailable` | 503 | A downstream service is unreachable or refused the proxied call |
 | `route.not_found` | 404 | A proxy path guard refused an unknown route |
 | `internal` | 500 | Unclassified; the message is returned without a stack trace |

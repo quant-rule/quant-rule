@@ -85,7 +85,7 @@ pub struct EvidenceState {
     pub annotations: Option<Arc<dyn AnnotationStore>>,
     /// Where artifact bytes live; absent when no object store is configured.
     pub objects: Option<Arc<dyn ObjectStore>>,
-    /// The control-plane queue; absent when the broker is unreachable.
+    /// The control-plane queue; absent when no queue is configured.
     pub queue: Option<Arc<dyn Queue>>,
     /// The data service's typed reads; absent in a test that does not submit.
     pub data: Option<Arc<dyn DataClient>>,

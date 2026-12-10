@@ -11,7 +11,7 @@ use quantrule_service_api::StageManifest;
 use tower::ServiceExt;
 
 use crate::common::body_bytes;
-use crate::stage_support::{completed_stage, digest, harness, json};
+use crate::stage_support::{completed_stage, digest, harness, json, state_without_whole_file_get};
 #[tokio::test]
 async fn a_stage_artifact_is_downloaded_by_its_recorded_hash() {
     let harness = harness();
@@ -81,6 +81,31 @@ async fn a_stage_artifact_is_downloaded_by_its_recorded_hash() {
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
     let envelope: ErrorEnvelope = json(response).await;
     assert_eq!(envelope.error.code, ErrorCode::RunNotFound);
+}
+
+#[tokio::test]
+async fn a_stage_artifact_is_served_without_a_whole_file_get() {
+    let harness = harness();
+    let (id, artifact) = completed_stage(&harness, &[("events.csv", b"a\n")]).await;
+    let response = router(state_without_whole_file_get(&harness))
+        .oneshot(
+            Request::get(format!("/stages/runs/{id}/artifacts/events.csv"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let expected_etag = format!("\"{}\"", artifact.files[0].sha256);
+    assert_eq!(
+        response
+            .headers()
+            .get("etag")
+            .and_then(|value| value.to_str().ok()),
+        Some(expected_etag.as_str())
+    );
+    assert_eq!(body_bytes(response).await, b"a\n");
 }
 
 #[tokio::test]

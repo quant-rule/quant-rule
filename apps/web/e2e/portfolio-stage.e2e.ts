@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Page, Route } from "@playwright/test";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 const DIGEST = "sha256:" + "a".repeat(64);
 const DATA = "sha256:" + "c".repeat(64);
@@ -37,15 +38,15 @@ const FILES: Record<string, string> = {
     '{"schema":"quantrule.stage-provenance/v1","stage":"portfolio","artifact":"portfolio"}\n',
 };
 
-function artifactFiles() {
-  return Object.entries(FILES).map(([name, body]) => ({
+function artifactFiles(files: Record<string, string>) {
+  return Object.entries(files).map(([name, body]) => ({
     name,
     bytes: Buffer.byteLength(body),
     sha256: "sha256:" + createHash("sha256").update(body).digest("hex"),
   }));
 }
 
-function detail() {
+function detail(files: Record<string, string>) {
   return {
     stage_run_id: STAGE,
     kind: "portfolio",
@@ -59,7 +60,7 @@ function detail() {
       model_version: "M1.0",
       image_digest: IMAGE,
     },
-    artifact: { artifact_id: DIGEST, files: artifactFiles() },
+    artifact: { artifact_id: DIGEST, files: artifactFiles(files) },
     submitted_at: "2026-11-17T00:00:02Z",
     error: null,
     attempts: 1,
@@ -98,7 +99,7 @@ async function shell(route: Route): Promise<boolean> {
   return false;
 }
 
-async function mockPortfolio(page: Page): Promise<void> {
+async function mockPortfolio(page: Page, files: Record<string, string> = FILES): Promise<void> {
   await page.route("**/api/v1/**", async (route) => {
     if (await shell(route)) {
       return;
@@ -138,9 +139,9 @@ async function mockPortfolio(page: Page): Promise<void> {
       });
     }
     if (path === `/stages/runs/${STAGE}` && request.method() === "GET") {
-      return route.fulfill({ json: detail() });
+      return route.fulfill({ json: detail(files) });
     }
-    const artifact = Object.entries(FILES).find(
+    const artifact = Object.entries(files).find(
       ([name]) => path === `/stages/runs/${STAGE}/artifacts/${name}`,
     );
     if (artifact !== undefined) {
@@ -191,7 +192,14 @@ test("submits, reads the published bundles, and downloads a nested artifact", as
 });
 
 test("download all saves same-basename nested artifacts distinctly", async ({ page }) => {
-  await mockPortfolio(page);
+  // The finding is about two nested files that share a basename. Keep the
+  // fixture to those two so the browser's automatic-download budget does not
+  // turn this regression into a page-load test.
+  const collisionFiles = {
+    "execution/provenance.json": FILES["execution/provenance.json"],
+    "portfolio/provenance.json": FILES["portfolio/provenance.json"],
+  };
+  await mockPortfolio(page, collisionFiles);
   await page.goto("/");
   await page.getByRole("button", { name: /Diagnostics/ }).click();
   await page.getByRole("tab", { name: "Portfolio" }).click();
@@ -200,20 +208,36 @@ test("download all saves same-basename nested artifacts distinctly", async ({ pa
   await page.getByRole("button", { name: "Run portfolio stage" }).click();
   await page.getByRole("button", { name: `Open ${STAGE}` }).click();
 
-  const execution = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Download execution/provenance.json" })
-    .click();
-  expect((await execution).suggestedFilename()).toBe(
+  const downloads: string[] = [];
+  page.on("download", (download) => downloads.push(download.suggestedFilename()));
+  const manifestDownload = page.waitForEvent("download", {
+    predicate: (download) => download.suggestedFilename().endsWith("-manifest.json"),
+  });
+  await page.getByTestId("portfolio-fetch-all").click();
+  await expect(
+    page.getByText(/2 artifacts matched the record and were saved with a manifest/),
+  ).toBeVisible();
+  await expect.poll(() => downloads.length).toBe(3);
+
+  // Two verified files plus one manifest, with the nested provenance files
+  // kept apart by their relative path rather than collapsed to one basename.
+  expect(new Set(downloads).size).toBe(3);
+  expect(downloads).toContain("execution__provenance.json");
+  expect(downloads).toContain("portfolio__provenance.json");
+  expect(downloads).toContain("stage-666666666666-manifest.json");
+
+  const manifestPath = await (await manifestDownload).path();
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+    files: { name: string; saved_as: string }[];
+  };
+  expect(manifest.files.map((file) => file.name)).toEqual([
+    "execution/provenance.json",
+    "portfolio/provenance.json",
+  ]);
+  expect(manifest.files.map((file) => file.saved_as)).toEqual([
     "execution__provenance.json",
-  );
-  const portfolio = page.waitForEvent("download");
-  await page
-    .getByRole("button", { name: "Download portfolio/provenance.json" })
-    .click();
-  expect((await portfolio).suggestedFilename()).toBe(
     "portfolio__provenance.json",
-  );
+  ]);
 });
 
 test("a strategy stage does not leak into the portfolio tab", async ({ page }) => {

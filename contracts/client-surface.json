@@ -623,7 +623,6 @@
         "run.model_artifact_invalid",
         "config.invalid",
         "dataset.not_found",
-        "queue.unavailable",
         "service.unavailable"
       ],
       "browser": {
@@ -15336,8 +15335,8 @@
     {
       "code": "queue.unavailable",
       "status": 503,
-      "message": "the broker is unreachable",
-      "hint": "retry after the queue recovers"
+      "message": "no queue is configured",
+      "hint": "configure the queue; a stage submission is refused after its row and intent commit"
     },
     {
       "code": "service.unavailable",

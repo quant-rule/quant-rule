@@ -323,7 +323,7 @@ bytes. See [Records](19-records.md).
 | `account.invalid` | The account update body failed validation | Send only the three boolean notification preferences |
 | `run.not_found` | The digest form names an unknown run | Re-read the run list |
 | `service.unavailable` | A service is unreachable, restarting, or draining | Read `health`; wait for `/ready`; a GET retries to its budget, a mutation is not retried |
-| `queue.unavailable` | The broker or the service queue is unavailable | Read `health`; run and stage submissions are retried from the outbox, so do not resubmit a run |
+| `queue.unavailable` | No queue is configured | Read `health`; a run submission is accepted on its outbox row, so fix the configuration rather than resubmitting; a stage submission is refused after its row and intent commit |
 | `pki-init` failed | `make pki` was not run or a mount is wrong | Run `make pki`, then `make down && make up` |
 | `must use sslmode=verify-full` | A database URL uses `prefer`, `require` or `verify-ca` | Fix the URL; do not weaken the mode |
 | TLS handshake/CA error | Wrong CA, SAN, or expired leaf | Run `openssl verify`; re-issue with `make pki FORCE=1` and restart |
