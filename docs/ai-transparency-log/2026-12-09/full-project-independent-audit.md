@@ -501,6 +501,53 @@ as one download per file; a bundle larger than the browser budget needs a
 follow-up decision (for example, a single archive) and is not part of this
 audit finding.
 
-The independent verifier's rejection is addressed in the working tree, but V26
-remains Pending until the verifier re-runs against the closure commit and the
-human accepts the result.
+The independent verifier's rejection was addressed in PR #1602, merged as
+`b4de3c9a`. A second independent verifier pass confirmed all 30 findings on
+2026-12-10; V26 is Pass. No finding was moved to `Verified` by the implementing
+agent.
+
+## Independent verification
+
+Date: 2026-12-10 (UTC). A fresh read-only Improvement Verifier session ran
+against merged `main` at `b4de3c9a` (PR #1602). The session did not modify,
+stage, commit, push, or create a repository file. It read the audit, plan, and
+this log, inspected the full `fb60db75..b4de3c9a` closure diff and the pre-audit
+diff, and reran the applicable checks.
+
+| Check | Result |
+|---|---|
+| `tools/gate.sh` | `gate passed: full`; 4,050 passed, 0 failed, 53 ignored; `governance check ok` |
+| `cargo test -p quantrule-governance` | pass |
+| `qr-governance check --all` | `governance check ok` |
+| `cd apps/web && bun run check` | 0 errors, 0 warnings |
+| `cd apps/web && bun test` | 303 passed |
+| Chromium Playwright, full suite | 171 passed, 1 skipped |
+| Firefox Playwright, portfolio-stage spec | 3 passed |
+| `git status --short --branch` | clean at `b4de3c9a` |
+
+Verdict: **30 of 30 findings Verified**. AUD-98 now passes on the contract,
+manual, and route inspection: a queue-less run commits its row and outbox
+intent and returns 202, while a queue-less stage commits its row and intent and
+then returns 503. The closure diff contains no unrelated production change and
+no weakened test; the only deleted source file is the retired
+`improvement/run_current.rs`, and the test count rose from 4,016 to 4,050.
+
+Residual risks and limitations recorded by the verifier:
+
+- AUD-95, AUD-112, and AUD-114 are verified by code and CI inspection; the
+  hosted release build, hosted classifier run, and composed backup/restore stack
+  were not rerun locally.
+- AUD-93 and AUD-94 have no peak-RSS benchmark; the fake store proves the
+  whole-file `get` is not called.
+- AUD-97 uses a local TLS fixture, not a live RabbitMQ broker handshake.
+- AUD-101 uses the two colliding artifacts the finding names; Chromium's
+  ten-automatic-download budget means a large bundle's download-all path is a
+  separate product follow-up, not an AUD-101 failure.
+- The full Firefox suite was not rerun; the portfolio-stage spec passed 3/3.
+- AUD-118 and AUD-119 were implemented and checked in sequential AI Quant
+  Validator passes, not human-independent validation.
+
+This was an independent AI verifier session, not human acceptance. The
+orchestrator recorded the verdict in the audit and plan; the human remains
+responsible for final acceptance. The plan's Phase 0 and V01 rows remain
+baseline-state records, and the plan now says so.

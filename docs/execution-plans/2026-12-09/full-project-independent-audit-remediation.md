@@ -2,7 +2,7 @@
 
 - Date: 2026-12-09 (UTC)
 - Approved: 2026-12-09
-- Status: In Review
+- Status: Verified
 - Workflow: Audit Workflow -> Remediation Plan
 - Audit: [`docs/audits/2026-12-09/full-project-independent-audit.md`](../../audits/2026-12-09/full-project-independent-audit.md)
 - AI log: [`docs/ai-transparency-log/2026-12-09/full-project-independent-audit.md`](../../ai-transparency-log/2026-12-09/full-project-independent-audit.md)
@@ -259,14 +259,19 @@ choice is a plan change and returns to the human.
 | V23 | Phase 7 / 95 | Server image target is pinned and asserted | build/image check | `x86_64-unknown-linux-gnu` or documented platform pin | release-binaries builds with `--target x86_64-unknown-linux-gnu`, asserts `readelf` X86-64, and the release workflow re-asserts every binary | Pass | Release | 2026-12-09 | CI change; not executed locally |
 | V24 | Phase 8 | Full workspace gate passes | `tools/gate.sh` | exit 0 | All seven phases stacked: gate passed: full; 4,046 passed, 0 failed, 53 ignored; governance check ok | Pass | Test | 2026-12-09 | Stacked Phase 1–7 tree |
 | V25 | Phase 8 | Browser suite passes | `cd apps/web && bun run check && bun test && bun run build && bun run e2e` | pass | check 0/0; 303 unit pass; build pass; Chromium 171 passed, 1 skipped; Firefox 155 passed, 17 visual skipped | Pass | Test | 2026-12-09 | Stacked tree; Firefox visual baselines are Chromium-only by design |
-| V26 | Phase 8 | Findings are independently closed | Improvement Verifier record | every Major Verified or human accepted | Pending | Pending | Improvement Verifier | TBD | No self-verification |
+| V26 | Phase 8 | Findings are independently closed | Improvement Verifier record | every Major Verified or human accepted | Independent verifier confirmed all 30 findings on `b4de3c9a` (29 on `fb60db75` plus AUD-98 after the closure) | Pass | Improvement Verifier | 2026-12-10 | Independent AI pass, not human acceptance; residual risks recorded |
 
 The first independent verifier pass confirmed 29 findings and rejected
 `AUD-2026-12-09-98` because the contract and manuals still named a fail-fast run
 submission. A closure pass reconciled that cluster and strengthened the
-`AUD-2026-12-09-101`, `-103`, `-110`, and `-111` guards. V26 remains Pending
-until the independent verifier re-runs against the closure commit. No finding is
-moved to `Verified` by the implementing agent.
+`AUD-2026-12-09-101`, `-103`, `-110`, and `-111` guards. The closure merged as
+PR #1602 at `b4de3c9a`. A second independent verifier pass confirmed all 30
+findings on that commit; V26 is `Pass`. No finding was moved to `Verified` by
+the implementing agent.
+
+The Phase 0 and V01 rows record the plan-time baseline, when the findings were
+`Triaged`. The live status is the `Verified` line above and the audit's
+`Verified` table.
 
 ## 9. Risks and recovery
 
