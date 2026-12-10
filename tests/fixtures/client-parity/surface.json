@@ -1006,6 +1006,22 @@
     },
     {
       "browser": {
+        "component": "SimulationReviewPanel.svelte",
+        "control": "Review matrix",
+        "section": "simulation",
+        "test_id": "sim-review-detail"
+      },
+      "exceptions": [],
+      "name": "simulation review",
+      "options": [],
+      "output": "the review document",
+      "routes": [
+        "GET /simulation/runs/{sim_id}/review"
+      ],
+      "usage": "simulation review <sim_id>"
+    },
+    {
+      "browser": {
         "component": "SimulationRunDetail.svelte",
         "control": "Oracle result",
         "section": "simulation",

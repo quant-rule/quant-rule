@@ -107,7 +107,8 @@ pub use simulation::{
     MarkQuality, Side, SimulationCounts, SimulationDecisionKind, SimulationDecisionView,
     SimulationDetailView, SimulationEraseResponse, SimulationId, SimulationMeta,
     SimulationMetaCell, SimulationMetaCheck, SimulationMetaHalfYear, SimulationMetaRow,
-    SimulationMetaStats, SimulationMetaWindow, SimulationStatus, SimulationSummary,
+    SimulationMetaStats, SimulationMetaWindow, SimulationReview, SimulationReviewCell,
+    SimulationReviewPair, SimulationReviewWindow, SimulationStatus, SimulationSummary,
     SimulationSummaryView,
 };
 pub use stage::{

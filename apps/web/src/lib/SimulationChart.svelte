@@ -49,6 +49,8 @@
     focus?: ChartFocus | null;
     /** The run premise, used by the screen title and the exported SVG. */
     title?: string;
+    /** The origin filter the screen currently shows. */
+    origin?: "human" | "oracle" | "all";
     /** Apply a new candle/context display window. */
     onApplyWindow?: (candles: number, contextBars: number) => void;
   }
@@ -62,6 +64,7 @@
     onMarkPosted,
     focus = null,
     title = "Simulation chart",
+    origin = "all",
     onApplyWindow,
   }: Props = $props();
 
@@ -215,7 +218,7 @@
       const blob = await fetchChartSvg(simulationId, series.chart, {
         candles: markingCount,
         contextBars: series.context_bars,
-        origin: "all",
+        origin,
       });
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");

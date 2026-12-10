@@ -1,22 +1,16 @@
 /**
  * Run lineage transport.
  *
- * A run with no recorded lineage is an empty state, not a broken run. Only the
- * stable `run.lineage_not_found` code becomes null; every other failure is
- * reported, because a substituted or unavailable record must not look empty.
+ * A run with no recorded lineage is refused with the stable
+ * `run.lineage_not_found` code, the same result the shell prints. The browser
+ * shows that refusal instead of inventing an empty record; a substituted or
+ * unavailable record must not look empty either.
  */
 
-import { ApiError, call } from "./api";
+import { call } from "./api";
 import type { Digest, RunLineage } from "./types";
 
-/** Read one run's recorded references, or null when none were recorded. */
-export async function fetchRunLineage(runId: Digest): Promise<RunLineage | null> {
-  try {
-    return await call<RunLineage>(`/runs/${encodeURIComponent(runId)}/lineage`);
-  } catch (error) {
-    if (error instanceof ApiError && error.code === "run.lineage_not_found") {
-      return null;
-    }
-    throw error;
-  }
+/** Read one run's recorded references. */
+export async function fetchRunLineage(runId: Digest): Promise<RunLineage> {
+  return await call<RunLineage>(`/runs/${encodeURIComponent(runId)}/lineage`);
 }

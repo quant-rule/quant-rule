@@ -442,6 +442,7 @@ fn the_core_workflow_and_account_commands_are_exercised() {
         &fixture,
         &["simulation", "marks", "sim-1", "--origin", "human"],
     );
+    command(&fixture, &["simulation", "review", "sim-1"]);
     command(&fixture, &["simulation", "unmark", "sim-1", "mark-1"]);
     command(&fixture, &["simulation", "oracle", "sim-1"]);
     command(&fixture, &["simulation", "check", "sim-1"]);
@@ -515,7 +516,7 @@ fn the_core_workflow_and_account_commands_are_exercised() {
             "the account command did not reach {path}; saw {paths:?}"
         );
     }
-    assert_eq!(shell_commands(&fixture).len(), 98);
+    assert_eq!(shell_commands(&fixture).len(), 99);
 }
 
 #[test]

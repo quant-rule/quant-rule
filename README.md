@@ -10,7 +10,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > instead of materialising whole files, and the full-run workflow records the
 > simulation label window, the check window, the capacity-gated full-year cell,
 > and the streaming row. It carries no model, strategy, execution, or portfolio
-> behavior change. The current tree exposes the 98-command client surface.
+> behavior change. The current tree exposes the 99-command client surface.
 > **v1.9.6** is the previous patch, the preview terminology and full-run workflow
 > release; **v1.9.5** is the libc allowlist and GHCR recovery patch;
 > **v1.9.4** is the repository and development-stack patch; **v1.9.3** is the
@@ -326,6 +326,7 @@ browser control for every command; the table below is the command index.
 | `simulation windows` | Research | Select the simulation windows deterministically from its seed. |
 | `simulation mark` | Research | Add one human mark to a simulation window. |
 | `simulation marks` | Research | List a simulation's human and oracle marks. |
+| `simulation review` | Research | Compare a simulation's human and oracle marks. |
 | `simulation oracle` | Research | Ask the gateway for the deterministic oracle marks. |
 | `simulation check` | Research | Run the event study over the unmarked window. |
 | `simulation decide` | Research | Record the research decision and close marking. |

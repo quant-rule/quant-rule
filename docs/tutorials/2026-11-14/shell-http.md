@@ -142,6 +142,7 @@ quantrule simulation meta <sim_id> --origin human
 quantrule simulation mark <sim_id> --chart 0 --bar 80 \
   --action entry --quality good --side long --note "higher low"
 quantrule simulation marks <sim_id> --origin human
+quantrule simulation review <sim_id>
 quantrule simulation unmark <sim_id> <mark_id>
 quantrule simulation oracle <sim_id>
 quantrule simulation check <sim_id>
@@ -149,10 +150,9 @@ quantrule simulation check show <sim_id>
 quantrule simulation exit-lab <sim_id> --horizon-bars 60 --cost-bps 6
 quantrule simulation decide <sim_id> test --note "the rule is testable"
 ```
-The `--bundle` is the `simulation-1m.json` sha256; the same premise, inputs, seed, and criteria produce the same `inputs_digest`; a decision closes marking.
-The bundle is continuous: the marking window is a viewport and context is
-read-only. `simulation chart` writes the numbered SVG; `simulation meta` prints
-the rows, cells, candidate, and check. The exit lab is descriptive, never an edge.
+The `--bundle` is the `simulation-1m.json` sha256; the same premise, inputs, seed, and criteria produce the same `inputs_digest`; a decision closes marking. The bundle is continuous: the marking window
+is a viewport and context is read-only. `simulation chart` writes the numbered
+SVG; `simulation meta` prints the rows and cells; the exit lab describes, never an edge.
 ## 8. Research ledger
 ```bash
 quantrule research validate --tier model --hypothesis "a retest holds" --partition model_dev \

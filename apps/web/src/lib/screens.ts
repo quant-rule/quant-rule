@@ -100,6 +100,7 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "simulation.windows": { command: "simulation.windows", section: "simulation", component: "SimulationRunDetail.svelte", control: "Window table", testId: "sim-windows" },
   "simulation.mark": { command: "simulation.mark", section: "simulation", component: "SimulationChart.svelte", control: "Mark form", testId: "sim-mark" },
   "simulation.marks": { command: "simulation.marks", section: "simulation", component: "SimulationMarksTable.svelte", control: "Marks table", testId: "sim-marks" },
+  "simulation.review": { command: "simulation.review", section: "simulation", component: "SimulationReviewPanel.svelte", control: "Review matrix", testId: "sim-review-detail" },
   "simulation.oracle": { command: "simulation.oracle", section: "simulation", component: "SimulationRunDetail.svelte", control: "Oracle result", testId: "sim-oracle" },
   "simulation.check": { command: "simulation.check", section: "simulation", component: "SimulationCheckPanel.svelte", control: "Check action", testId: "sim-check" },
   "simulation.exit-lab": { command: "simulation.exit-lab", section: "simulation", component: "SimulationExitLab.svelte", control: "Exit lab result", testId: "simulation-exit-lab" },

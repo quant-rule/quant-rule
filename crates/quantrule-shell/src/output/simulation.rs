@@ -146,6 +146,81 @@ pub(crate) fn simulation_exit_lab(writer: &mut dyn Write, value: &Value) -> io::
     Ok(())
 }
 
+/// Render the human-versus-oracle review counts.
+///
+/// The matrix is a presentation of two published mark sets. The shell prints
+/// the counts and the per-window rows; `--json` prints the server document.
+pub(crate) fn simulation_review(writer: &mut dyn Write, value: &Value) -> io::Result<()> {
+    let count = |name: &str| {
+        value
+            .get(name)
+            .and_then(Value::as_array)
+            .map_or(0, Vec::len)
+    };
+    writeln!(
+        writer,
+        "sim_id: {}",
+        value
+            .get("sim_id")
+            .and_then(Value::as_str)
+            .unwrap_or("none")
+    )?;
+    writeln!(
+        writer,
+        "matched: {} agreed: {} disagreed: {} human_only: {} oracle_only: {}",
+        count("matched"),
+        count("agreed"),
+        count("disagreed"),
+        count("human_only"),
+        count("oracle_only")
+    )?;
+    for cell in value
+        .get("cells")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let pairs = cell
+            .get("pairs")
+            .and_then(Value::as_array)
+            .map_or(0, Vec::len);
+        if pairs == 0 {
+            continue;
+        }
+        writeln!(
+            writer,
+            "cell human={} oracle={} pairs={pairs}",
+            cell.get("human").and_then(Value::as_str).unwrap_or("none"),
+            cell.get("oracle").and_then(Value::as_str).unwrap_or("none")
+        )?;
+    }
+    for window in value
+        .get("windows")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let field = |name: &str| {
+            window
+                .get(name)
+                .map_or_else(|| String::from("none"), Value::to_string)
+        };
+        writeln!(
+            writer,
+            "window chart={} human={} oracle={} matched={} agreed={} disagreed={} human_only={} oracle_only={}",
+            field("chart"),
+            field("human"),
+            field("oracle"),
+            field("matched"),
+            field("agreed"),
+            field("disagreed"),
+            field("human_only"),
+            field("oracle_only")
+        )?;
+    }
+    Ok(())
+}
+
 pub(crate) fn simulation_check(writer: &mut dyn Write, value: &Value) -> io::Result<()> {
     let field = |name: &str| match value.get(name) {
         None | Some(Value::Null) => String::from("none"),

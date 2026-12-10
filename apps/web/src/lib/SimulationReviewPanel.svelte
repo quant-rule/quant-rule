@@ -11,7 +11,7 @@
   import {
     countMarks,
     MARK_QUALITIES,
-    reviewMatrix,
+    type ReviewMatrix,
     type ReviewWindow,
   } from "./simulationReview";
 
@@ -19,19 +19,40 @@
     marks,
     loading,
     error,
+    review,
+    reviewLoading,
+    reviewError,
     windowIds = [],
     onJump,
   }: {
     marks: ChartMark[];
     loading: boolean;
     error: string | null;
+    review: ReviewMatrix | null;
+    reviewLoading: boolean;
+    reviewError: string | null;
     windowIds?: readonly number[];
     onJump?: (chart: number, bar: number) => void;
   } = $props();
 
   const human = $derived(countMarks(marks, "human"));
   const oracle = $derived(countMarks(marks, "oracle"));
-  const matrix = $derived(reviewMatrix(marks));
+  const emptyReview = (): ReviewMatrix => ({
+    cells: MARK_QUALITIES.flatMap((humanQuality) =>
+      MARK_QUALITIES.map((oracleQuality) => ({
+        human: humanQuality,
+        oracle: oracleQuality,
+        pairs: [],
+      })),
+    ),
+    matched: [],
+    agreed: [],
+    disagreed: [],
+    humanOnly: [],
+    oracleOnly: [],
+    windows: [],
+  });
+  const matrix = $derived(review ?? emptyReview());
   const windowRows = $derived.by(() => {
     const byChart = new Map<number, ReviewWindow>(
       matrix.windows.map((window) => [window.chart, window]),
@@ -125,7 +146,15 @@
       </div>
     </div>
 
-    {#if human.total === 0 && oracle.total === 0}
+    {#if reviewError}
+      <div class="notice error" role="alert" data-testid="sim-review-error">{reviewError}</div>
+    {/if}
+
+    {#if review === null}
+      <div class="notice" data-testid="sim-review-loading">
+        {reviewLoading ? "Loading review…" : "No review available."}
+      </div>
+    {:else if human.total === 0 && oracle.total === 0}
       <div class="notice" data-testid="sim-review-empty">No marks to review.</div>
     {:else if oracle.total === 0}
       <div class="notice" data-testid="sim-review-waiting">
@@ -201,7 +230,11 @@
           </span>
         </div>
 
-        {#if matrix.disagreed.length === 0}
+        {#if matrix.matched.length === 0}
+          <p class="muted small" data-testid="sim-review-no-pairs">
+            No anchored human/oracle pairs were matched.
+          </p>
+        {:else if matrix.disagreed.length === 0}
           <p class="muted small" data-testid="sim-review-agreement">
             Every anchored human mark agrees with the oracle.
           </p>

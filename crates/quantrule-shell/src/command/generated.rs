@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:6fb1bd7de12720bb12224fc8ffff9a6e4106859ef7b40c9d3894a9f128528bf5";
+pub const CONTRACT_HASH: &str = "sha256:b6eebea8ce4557d9dc75b9746f7e451d4139f164d6279ea86738444b8796e0e1";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -3439,6 +3439,49 @@ pub const COMMANDS: &[CommandSpec] = &[
         },
     },
     CommandSpec {
+        id: "simulation.review",
+        name: "simulation review",
+        usage: "simulation review <sim_id>",
+        summary: "Compare a simulation's human and oracle marks.",
+        output: "the review document",
+        notes: &["An empty pair set reports zero matches and never claims agreement.", "The service pairs the marks; a client renders the document."],
+        family: "Research",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "sim_id",
+                value_type: "id",
+                required: true,
+                values: &[],
+                lookup: None,
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "review",
+                method: "GET",
+                path: "/simulation/runs/{sim_id}/review",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "SimulationReview",
+        view: "SimulationReview",
+        actions: &[],
+        errors: &["simulation.not_found", "service.unavailable"],
+        browser: BrowserSpec {
+            section: "simulation",
+            component: "SimulationReviewPanel.svelte",
+            control: "Review matrix",
+            test_id: "sim-review-detail",
+        },
+    },
+    CommandSpec {
         id: "simulation.oracle",
         name: "simulation oracle",
         usage: "simulation oracle <sim_id>",
@@ -5851,6 +5894,7 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "simulation windows" => &[],
         "simulation mark" => &["chart", "bar", "action", "quality", "side", "note"],
         "simulation marks" => &["origin"],
+        "simulation review" => &[],
         "simulation oracle" => &[],
         "simulation check" => &[],
         "simulation decide" => &["note"],
@@ -5958,6 +6002,7 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "simulation windows" => &[],
         "simulation mark" => &[],
         "simulation marks" => &[],
+        "simulation review" => &[],
         "simulation oracle" => &[],
         "simulation check" => &[],
         "simulation decide" => &[],
@@ -6054,6 +6099,7 @@ pub const WORKFLOWS: &[(&str, &str, &str)] = &[
     ("Inspect events or the model report", "Model Research", "inspect events, run submit"),
     ("Test a strategy hypothesis", "Strategy Research", "run submit"),
     ("Test execution or portfolio mechanics", "Portfolio Research", "run submit"),
+    ("Verify every current surface of one release", "Full-Run", "full-run workflow, then the ordered phases"),
     ("Explore historical charts", "Simulation", "simulation create"),
     ("Change a data source or partition", "Data Lifecycle", "dataset upload, data/partitions.json"),
     ("Add a command or report", "Requirements & Design", "requirements record, then plan"),

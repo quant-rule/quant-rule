@@ -59,6 +59,7 @@ export type CommandId =
   | "simulation.windows"
   | "simulation.mark"
   | "simulation.marks"
+  | "simulation.review"
   | "simulation.oracle"
   | "simulation.check"
   | "simulation.decide"
@@ -2275,6 +2276,38 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["simulation.not_found", "service.unavailable"],
     browser: { section: "simulation", component: "SimulationMarksTable.svelte", control: "Marks table", test_id: "sim-marks" },
+  },
+  {
+    id: "simulation.review",
+    name: "simulation review",
+    usage: "simulation review <sim_id>",
+    summary: "Compare a simulation's human and oracle marks.",
+    output: "the review document",
+    notes: ["An empty pair set reports zero matches and never claims agreement.", "The service pairs the marks; a client renders the document."],
+    family: "Research",
+    options: [],
+    positionals: [
+            { name: "sim_id", type: "id", required: true, values: [], lookup: null },
+    ],
+    ops: [
+            {
+        id: "review",
+        method: "GET",
+        path: "/simulation/runs/{sim_id}/review",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "SimulationReview",
+    view: "SimulationReview",
+    actions: [],
+    errors: ["simulation.not_found", "service.unavailable"],
+    browser: { section: "simulation", component: "SimulationReviewPanel.svelte", control: "Review matrix", test_id: "sim-review-detail" },
   },
   {
     id: "simulation.oracle",
@@ -5042,6 +5075,52 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "to", type: "string", nullable: false, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
     ],
   },
+  "SimulationReview": {
+    name: "SimulationReview",
+    fields: [
+      { name: "sim_id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "cells", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "SimulationReviewCell", view: null },
+      { name: "matched", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "SimulationReviewPair", view: null },
+      { name: "agreed", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "SimulationReviewPair", view: null },
+      { name: "disagreed", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "SimulationReviewPair", view: null },
+      { name: "human_only", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "Mark", view: null },
+      { name: "oracle_only", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "Mark", view: null },
+      { name: "windows", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "SimulationReviewWindow", view: null },
+    ],
+  },
+  "SimulationReviewCell": {
+    name: "SimulationReviewCell",
+    fields: [
+      { name: "human", type: "enum", nullable: false, values: ["good", "bad", "neutral"], format: null, direction: null, item_view: null, view: null },
+      { name: "oracle", type: "enum", nullable: false, values: ["good", "bad", "neutral"], format: null, direction: null, item_view: null, view: null },
+      { name: "pairs", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "SimulationReviewPair", view: null },
+    ],
+  },
+  "SimulationReviewPair": {
+    name: "SimulationReviewPair",
+    fields: [
+      { name: "chart", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "bar", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "action", type: "enum", nullable: false, values: ["entry", "exit"], format: null, direction: null, item_view: null, view: null },
+      { name: "side", type: "enum", nullable: false, values: ["long", "short"], format: null, direction: null, item_view: null, view: null },
+      { name: "human", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "Mark" },
+      { name: "oracle", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "Mark" },
+      { name: "agree", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "SimulationReviewWindow": {
+    name: "SimulationReviewWindow",
+    fields: [
+      { name: "chart", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "human", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "oracle", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "matched", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "agreed", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "disagreed", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "human_only", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "oracle_only", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
   "SimulationSeries": {
     name: "SimulationSeries",
     fields: [
@@ -5392,6 +5471,7 @@ export const HELP_TOPICS: HelpTopics = {
       { intention: "Inspect events or the model report", workflow: "Model Research", start: "inspect events, run submit" },
       { intention: "Test a strategy hypothesis", workflow: "Strategy Research", start: "run submit" },
       { intention: "Test execution or portfolio mechanics", workflow: "Portfolio Research", start: "run submit" },
+      { intention: "Verify every current surface of one release", workflow: "Full-Run", start: "full-run workflow, then the ordered phases" },
       { intention: "Explore historical charts", workflow: "Simulation", start: "simulation create" },
       { intention: "Change a data source or partition", workflow: "Data Lifecycle", start: "dataset upload, data/partitions.json" },
       { intention: "Add a command or report", workflow: "Requirements & Design", start: "requirements record, then plan" },
@@ -5401,7 +5481,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:6fb1bd7de12720bb12224fc8ffff9a6e4106859ef7b40c9d3894a9f128528bf5";
+export const CONTRACT_HASH = "sha256:b6eebea8ce4557d9dc75b9746f7e451d4139f164d6279ea86738444b8796e0e1";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

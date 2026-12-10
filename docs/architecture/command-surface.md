@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in the working tree; 98 commands generated from `contracts/client-surface.json`. The v1.9.3 tag shipped 92 commands. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, and simulation slices were added later.
+- Status: Current in the working tree; 99 commands generated from `contracts/client-surface.json`. The v1.9.3 tag shipped 92 commands. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, and simulation slices were added later.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -127,6 +127,7 @@ enforces the distinction.
 | `simulation windows` | Implemented | `sim_id` | the window selection the gateway returns |
 | `simulation mark` | Implemented | `sim_id`, `--chart <text>`, `--bar <integer>`, `--action <enum>`, `--quality <enum>`, `--side <enum>`; optional `--note <text>` | the server-assigned mark identity |
 | `simulation marks` | Implemented | `sim_id`; optional `--origin <enum>` | one JSON mark record per line |
+| `simulation review` | Implemented | `sim_id` | the review document |
 | `simulation oracle` | Implemented | `sim_id` | one JSON mark record per line |
 | `simulation check` | Implemented | `sim_id` | the check table and verdict |
 | `simulation decide` | Implemented | `sim_id`, `decision`; optional `--note <text>` | the decision record |

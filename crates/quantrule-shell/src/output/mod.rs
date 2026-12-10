@@ -126,7 +126,7 @@ pub(crate) use self::run::{
 pub(crate) use self::signal::{signal_created, signal_fetched, signal_list, signal_record};
 pub(crate) use self::simulation::{
     simulation_chart, simulation_check, simulation_exit_lab, simulation_list, simulation_meta,
-    simulation_series, simulation_show,
+    simulation_review, simulation_series, simulation_show,
 };
 pub(crate) use self::stage::{
     stage_deleted, stage_detail, stage_events, stage_explain, stage_fetched, stage_list,

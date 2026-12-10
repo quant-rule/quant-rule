@@ -434,6 +434,9 @@ fn run(
         Command::SimulationMarks { sim_id, origin } => {
             simulation_marks(&client, globals, stdout, &sim_id, origin)
         }
+        Command::SimulationReview { sim_id } => {
+            simulation_review(&client, globals, stdout, &sim_id)
+        }
         Command::SimulationOracle { sim_id } => {
             simulation_oracle(&client, globals, stdout, &sim_id)
         }
@@ -542,6 +545,7 @@ use self::simulation::{
     ExitLabOptions, MarkInput, SimulationChartInput, SimulationInput, simulation_chart,
     simulation_check, simulation_check_show, simulation_create, simulation_decide,
     simulation_exit_lab, simulation_list, simulation_mark, simulation_marks, simulation_meta,
-    simulation_oracle, simulation_series, simulation_show, simulation_unmark, simulation_windows,
+    simulation_oracle, simulation_review, simulation_series, simulation_show, simulation_unmark,
+    simulation_windows,
 };
 use self::verify::verify;

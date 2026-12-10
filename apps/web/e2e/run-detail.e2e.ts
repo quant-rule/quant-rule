@@ -458,11 +458,10 @@ test("the lineage block shows the recorded references", async ({ page }) => {
   await expect(lineage).toContainText("recorded references");
 });
 
-test("a run without lineage shows an empty state, not a run error", async ({ page }) => {
+test("a run without lineage shows the same refusal as the shell", async ({ page }) => {
   await openDetail(page, "succeeded", ARTIFACT_BODY, false);
 
-  await expect(page.getByText("No recorded lineage")).toBeVisible();
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("alert")).toContainText("run.lineage_not_found");
   await expect(page.getByText("Run detail")).toBeVisible();
 });
 
