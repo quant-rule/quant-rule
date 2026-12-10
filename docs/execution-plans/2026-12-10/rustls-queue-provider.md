@@ -1,11 +1,12 @@
 # Rustls Queue Provider — 2026-12-10
 
-- Status: In Progress; hotfix committed; pull request awaits human authorization
+- Status: In Review; PR #1605 open; all required checks green
 - Date: 2026-12-10
 - Baseline: `9a18992a` (`main`)
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) stage 3 (defect remediation)
 - Claim type: Behaviour Claim
 - Issue: none; the work item uses the slug `rustls-queue-provider`
+- PR: [#1605](https://github.com/quant-rule/quant-rule/pull/1605)
 - Branch / worktree: `fix/rustls-queue-provider` in `../quant-rule--rustls-queue-provider`
 - AI log: [`docs/ai-transparency-log/2026-12-10/rustls-queue-provider.md`](../../ai-transparency-log/2026-12-10/rustls-queue-provider.md)
 

@@ -26,7 +26,9 @@ provider, the queue protocol, and every model/strategy behavior stay unchanged.
 - Added the feature to `crates/quantrule-runtime/Cargo.toml`.
 - Ran the runtime tests, the full gate, built the image, started the stack from
   the main checkout with the fresh image, and verified health and run parity.
-- Wrote the execution plan and this log; committed the change.
+- Wrote the execution plan and this log; committed the change and opened
+  [#1605](https://github.com/quant-rule/quant-rule/pull/1605), where every
+  required check passed.
 
 ## Verification and evidence
 
