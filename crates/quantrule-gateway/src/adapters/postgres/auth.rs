@@ -9,7 +9,7 @@ use quantrule_runtime::adapters::BoxFuture;
 use sqlx::PgPool;
 
 use crate::auth::model::{LoginGrant, LoginRecord, SessionGrant, SessionRecord, UserRecord};
-use crate::auth::store::{AuthStore, AuthStoreError};
+use crate::auth::store::{AuthStore, AuthStoreError, AuthSweep, LoginRequestOutcome};
 
 /// An account store backed by Postgres.
 #[derive(Debug, Clone)]
@@ -365,6 +365,135 @@ impl AuthStore for PgAuthStore {
             .await
             .map_err(store_error)?;
             Ok(())
+        })
+    }
+
+    fn record_request_if_allowed(
+        &self,
+        email: &str,
+        at: &str,
+        global_since: &str,
+        recent_since: &str,
+        global_limit: u64,
+    ) -> BoxFuture<Result<LoginRequestOutcome, AuthStoreError>> {
+        let pool = self.pool.clone();
+        let email = email.to_owned();
+        let at = at.to_owned();
+        let global_since = global_since.to_owned();
+        let recent_since = recent_since.to_owned();
+        let limit = i64::try_from(global_limit).unwrap_or(i64::MAX);
+        Box::pin(async move {
+            let mut transaction = pool.begin().await.map_err(store_error)?;
+            sqlx::query(
+                "SELECT pg_advisory_xact_lock(hashtextextended('gateway.login_requests', 0))",
+            )
+            .execute(&mut *transaction)
+            .await
+            .map_err(store_error)?;
+            let global: (i64,) = sqlx::query_as(
+                "SELECT count(*) FROM gateway.login_requests
+                  WHERE requested_at >= $1::timestamptz",
+            )
+            .bind(&global_since)
+            .fetch_one(&mut *transaction)
+            .await
+            .map_err(store_error)?;
+            if global.0 >= limit {
+                let _ = transaction.rollback().await;
+                return Ok(LoginRequestOutcome::RateLimited);
+            }
+            let recent: (i64,) = sqlx::query_as(
+                "SELECT count(*) FROM gateway.login_requests
+                  WHERE email_normalized = $1 AND requested_at >= $2::timestamptz",
+            )
+            .bind(&email)
+            .bind(&recent_since)
+            .fetch_one(&mut *transaction)
+            .await
+            .map_err(store_error)?;
+            if recent.0 > 0 {
+                let _ = transaction.rollback().await;
+                return Ok(LoginRequestOutcome::RateLimited);
+            }
+            sqlx::query(
+                "INSERT INTO gateway.login_requests (email_normalized, requested_at)
+                 VALUES ($1, $2::timestamptz)",
+            )
+            .bind(email)
+            .bind(at)
+            .execute(&mut *transaction)
+            .await
+            .map_err(store_error)?;
+            transaction.commit().await.map_err(store_error)?;
+            Ok(LoginRequestOutcome::Recorded)
+        })
+    }
+
+    fn sweep_expired(
+        &self,
+        request_before: &str,
+        token_before: &str,
+        session_before: &str,
+        user_before: &str,
+    ) -> BoxFuture<Result<AuthSweep, AuthStoreError>> {
+        let pool = self.pool.clone();
+        let request_before = request_before.to_owned();
+        let token_before = token_before.to_owned();
+        let session_before = session_before.to_owned();
+        let user_before = user_before.to_owned();
+        Box::pin(async move {
+            let mut transaction = pool.begin().await.map_err(store_error)?;
+            let requests = sqlx::query(
+                "DELETE FROM gateway.login_requests
+                  WHERE requested_at < $1::timestamptz",
+            )
+            .bind(&request_before)
+            .execute(&mut *transaction)
+            .await
+            .map_err(store_error)?;
+            let tokens = sqlx::query(
+                "DELETE FROM gateway.login_tokens
+                  WHERE expires_at < $1::timestamptz
+                     OR (consumed_at IS NOT NULL AND consumed_at < $1::timestamptz)",
+            )
+            .bind(&token_before)
+            .execute(&mut *transaction)
+            .await
+            .map_err(store_error)?;
+            let sessions = sqlx::query(
+                "DELETE FROM gateway.sessions
+                  WHERE expires_at < $1::timestamptz
+                     OR (revoked_at IS NOT NULL AND revoked_at < $1::timestamptz)",
+            )
+            .bind(&session_before)
+            .execute(&mut *transaction)
+            .await
+            .map_err(store_error)?;
+            let users = sqlx::query(
+                "DELETE FROM gateway.users u
+                  WHERE u.email_verified_at IS NULL
+                    AND u.created_at < $2::timestamptz
+                    AND NOT EXISTS (
+                        SELECT 1 FROM gateway.sessions s WHERE s.user_id = u.user_id
+                    )
+                    AND NOT EXISTS (
+                        SELECT 1 FROM gateway.login_tokens t
+                         WHERE t.user_id = u.user_id
+                           AND t.expires_at >= $1::timestamptz
+                    )",
+            )
+            .bind(&token_before)
+            .bind(&user_before)
+            .execute(&mut *transaction)
+            .await
+            .map_err(store_error)?;
+            transaction.commit().await.map_err(store_error)?;
+            Ok(AuthSweep {
+                login_requests: requests.rows_affected(),
+                login_tokens: tokens.rows_affected(),
+                sessions: sessions.rows_affected(),
+                users: users.rows_affected(),
+            })
         })
     }
 

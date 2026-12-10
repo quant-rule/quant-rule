@@ -11,7 +11,11 @@ use std::path::{Component, Path, PathBuf};
 
 use crate::report::Diagnostic;
 
-/// Check every embedded source path against the Dockerfile context.
+/// The local secret and PKI trees that must never enter the build context.
+const PRIVATE_CONTEXT_PATHS: [&str; 4] = ["secrets", "pki", "deploy/v3/secrets", "deploy/v3/pki"];
+
+/// Check every embedded source path against the Dockerfile context, and check
+/// that the ignore file excludes the local secret and PKI trees.
 #[must_use]
 pub fn check(root: &Path) -> Vec<Diagnostic> {
     let root = &normalize(root);
@@ -24,8 +28,25 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             "the Dockerfile is missing",
         )];
     };
-    let copies = copy_sources(&dockerfile);
+    let ignore_path = root.join(".dockerignore");
+    let ignore = fs::read_to_string(&ignore_path).unwrap_or_default();
     let mut diagnostics = Vec::new();
+    for required in PRIVATE_CONTEXT_PATHS {
+        if !ignore.lines().any(|line| {
+            line.trim()
+                .trim_start_matches('/')
+                .trim_end_matches('/')
+                .eq_ignore_ascii_case(required)
+        }) {
+            diagnostics.push(Diagnostic::path(
+                "build-context",
+                &ignore_path,
+                root,
+                format!("the build context does not exclude the private tree {required}"),
+            ));
+        }
+    }
+    let copies = copy_sources(&dockerfile);
     for source in rust_sources(root) {
         let Ok(text) = fs::read_to_string(&source) else {
             continue;
@@ -217,6 +238,11 @@ mod tests {
         fs::write(root.join("contracts/programme.json"), "{}").expect("contract");
         fs::write(root.join("Dockerfile"), dockerfile).expect("dockerfile");
         fs::write(
+            root.join(".dockerignore"),
+            "secrets\npki\ndeploy/v3/secrets\ndeploy/v3/pki\n",
+        )
+        .expect("dockerignore");
+        fs::write(
             root.join("crates/demo/src/lib.rs"),
             format!("const X: &str = include_str!(\"{embedded}\");\n"),
         )
@@ -248,6 +274,24 @@ mod tests {
             "../../../contracts/programme.json",
         );
         assert!(check(&root).is_empty());
+    }
+
+    #[test]
+    fn a_private_tree_missing_from_the_ignore_file_is_reported() {
+        let root = root("private");
+        write(
+            &root,
+            "FROM scratch\nCOPY crates ./crates\nCOPY contracts ./contracts\n",
+            "../../../contracts/programme.json",
+        );
+        fs::write(root.join(".dockerignore"), "secrets\npki\n").expect("dockerignore");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("deploy/v3/secrets")),
+            "{diagnostics:?}"
+        );
     }
 
     #[test]

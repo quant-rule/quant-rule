@@ -82,6 +82,20 @@ pub enum BacktestRunError {
         /// The timeframe in seconds.
         timeframe_secs: u64,
     },
+    /// A strategy names an event the model bundle does not publish.
+    MissingEvent {
+        /// The source timeframe in seconds.
+        timeframe_secs: u64,
+        /// The stable event code.
+        event_code: u16,
+    },
+    /// The model bundle and the run config name different data identities.
+    DataIdentity {
+        /// The config's data version.
+        expected: String,
+        /// The model bundle's data version.
+        found: String,
+    },
     /// The writer failed.
     Output(io::Error),
 }
@@ -113,6 +127,17 @@ impl fmt::Display for BacktestRunError {
                 formatter,
                 "the model does not publish the execution timeframe {timeframe_secs}s"
             ),
+            Self::MissingEvent {
+                timeframe_secs,
+                event_code,
+            } => write!(
+                formatter,
+                "the model bundle does not publish event {event_code} on the {timeframe_secs}s timeframe"
+            ),
+            Self::DataIdentity { expected, found } => write!(
+                formatter,
+                "the model bundle data version {found} does not match the run config {expected}"
+            ),
             Self::Output(error) => write!(formatter, "cannot write output: {error}"),
         }
     }
@@ -135,7 +160,10 @@ impl std::error::Error for BacktestRunError {
             Self::Bundle(error) => Some(error),
             Self::Export(error) => Some(error),
             Self::Json(error) => Some(error),
-            Self::Manifest { .. } | Self::MissingTimeframe { .. } => None,
+            Self::Manifest { .. }
+            | Self::MissingTimeframe { .. }
+            | Self::MissingEvent { .. }
+            | Self::DataIdentity { .. } => None,
             Self::Output(error) => Some(error),
         }
     }

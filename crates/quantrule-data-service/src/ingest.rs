@@ -142,27 +142,47 @@ impl std::error::Error for IngestError {}
 /// Returns [`IngestError::Io`] when the spool cannot be read, and every
 /// [`IngestError`] that [`ingest`] returns for the content.
 pub fn ingest_file(name: &str, path: &std::path::Path) -> Result<Ingested, IngestError> {
-    let source = std::fs::read(path).map_err(|error| IngestError::Io(error.to_string()))?;
-    ingest(name, &source)
+    let file = std::fs::File::open(path).map_err(|error| IngestError::Io(error.to_string()))?;
+    ingest_reader(name, std::io::BufReader::new(file))
 }
 
-/// Parse, validate, and identify a CSV upload.
+/// Parse, validate, and identify a CSV upload from a buffered reader.
+///
+/// The reader is consumed one line at a time and the canonical bytes are built
+/// in place, so the upload size does not become a second or third in-memory
+/// copy. The returned content is still the one object-store payload.
 ///
 /// # Errors
 ///
-/// Returns [`IngestError`] when the name is blank, the bytes are not UTF-8, no
-/// candle remains, a line is short, or the engine rejects a candle.
-pub fn ingest(name: &str, source: &[u8]) -> Result<Ingested, IngestError> {
+/// Returns [`IngestError::Io`] when a line cannot be read, and every
+/// [`IngestError`] that [`ingest`] returns for the content.
+pub fn ingest_reader<R: std::io::BufRead>(
+    name: &str,
+    mut reader: R,
+) -> Result<Ingested, IngestError> {
     if name.trim().is_empty() {
         return Err(IngestError::EmptyName);
     }
-    let text = std::str::from_utf8(source).map_err(|_| IngestError::NotUtf8)?;
 
-    let mut candles = Vec::new();
+    let mut content = Vec::new();
+    let mut candles = 0_u64;
+    let mut first_bar = 0_u64;
+    let mut last_bar = 0_u64;
     let mut cadence = SourceCadence::new();
     let mut previous: Option<i64> = None;
     let mut shape = CsvShape::new();
-    for (index, line) in text.lines().enumerate() {
+    let mut buffer = Vec::new();
+    let mut line_number = 0_usize;
+    loop {
+        buffer.clear();
+        let read = reader
+            .read_until(b'\n', &mut buffer)
+            .map_err(|error| IngestError::Io(error.to_string()))?;
+        if read == 0 {
+            break;
+        }
+        line_number += 1;
+        let line = std::str::from_utf8(&buffer).map_err(|_| IngestError::NotUtf8)?;
         let line = line.trim();
         if line.is_empty() {
             continue;
@@ -172,13 +192,13 @@ pub fn ingest(name: &str, source: &[u8]) -> Result<Ingested, IngestError> {
             Ok(true) => continue,
             Ok(false) => {}
             Err(ShapeError::BadHeader) => {
-                return Err(IngestError::BadHeader { line: index + 1 });
+                return Err(IngestError::BadHeader { line: line_number });
             }
             Err(ShapeError::BadFields) => {
-                return Err(IngestError::BadFields { line: index + 1 });
+                return Err(IngestError::BadFields { line: line_number });
             }
             Err(ShapeError::UnexpectedHeader) => {
-                return Err(IngestError::UnexpectedHeader { line: index + 1 });
+                return Err(IngestError::UnexpectedHeader { line: line_number });
             }
         }
         let raw = RawCandle {
@@ -189,28 +209,27 @@ pub fn ingest(name: &str, source: &[u8]) -> Result<Ingested, IngestError> {
             close: fields[4],
             volume: fields.get(5).copied(),
         };
-        let candle =
-            Candle::parse(candles.len() as u64, raw).map_err(|source| IngestError::Candle {
-                line: index + 1,
-                source,
-            })?;
+        let candle = Candle::parse(candles, raw).map_err(|source| IngestError::Candle {
+            line: line_number,
+            source,
+        })?;
         let timestamp = candle.timestamp();
         if timestamp.rem_euclid(60) != 0 {
             return Err(IngestError::Misaligned {
-                line: index + 1,
+                line: line_number,
                 timestamp,
             });
         }
         if let Some(previous) = previous {
             if timestamp == previous {
                 return Err(IngestError::Duplicate {
-                    line: index + 1,
+                    line: line_number,
                     timestamp,
                 });
             }
             if timestamp < previous {
                 return Err(IngestError::OutOfOrder {
-                    line: index + 1,
+                    line: line_number,
                     timestamp,
                     previous,
                 });
@@ -218,38 +237,46 @@ pub fn ingest(name: &str, source: &[u8]) -> Result<Ingested, IngestError> {
         }
         cadence.observe(timestamp);
         previous = Some(timestamp);
-        candles.push(candle);
+        if content.is_empty() {
+            first_bar = timestamp as u64;
+        }
+        last_bar = timestamp as u64;
+        candles = candles.saturating_add(1);
+        if candles > 1 {
+            content.push(b'\n');
+        }
+        content.extend_from_slice(candle.canonical_line().as_bytes());
     }
 
-    if candles.is_empty() {
+    if candles == 0 {
         return Err(IngestError::NoCandles);
     }
     if let Err(TimeframeError::SourceCadence { observed_seconds }) = cadence.require_m1() {
         return Err(IngestError::Cadence { observed_seconds });
     }
 
-    let canonical = candles
-        .iter()
-        .map(Candle::canonical_line)
-        .collect::<Vec<_>>()
-        .join("\n");
-    let content = canonical.into_bytes();
     let data_version = Digest::sha256(&content);
-    let first_bar = candles
-        .first()
-        .map_or(0, |candle| candle.timestamp() as u64);
-    let last_bar = candles.last().map_or(0, |candle| candle.timestamp() as u64);
     let bytes = content.len() as u64;
 
     Ok(Ingested {
         data_version,
         name: name.trim().to_owned(),
-        candles: candles.len() as u64,
+        candles,
         first_bar,
         last_bar,
         bytes,
         content,
     })
+}
+
+/// Parse, validate, and identify a CSV upload held in memory.
+///
+/// # Errors
+///
+/// Returns [`IngestError`] when the name is blank, the bytes are not UTF-8, no
+/// candle remains, a line is short, or the engine rejects a candle.
+pub fn ingest(name: &str, source: &[u8]) -> Result<Ingested, IngestError> {
+    ingest_reader(name, std::io::Cursor::new(source))
 }
 
 /// Why a line does not match the CSV shape.
@@ -555,5 +582,33 @@ null,100,101,99,100.5,10\n";
 2024-01-01 00:10:00+00:00,100,101,99,100.5,10\n";
         let dataset = ingest("x.csv", csv.as_bytes()).expect("a sparse M1 source is valid");
         assert_eq!(dataset.candles, 3);
+    }
+
+    #[test]
+    fn a_streamed_upload_matches_the_in_memory_identity() {
+        let mut csv = String::from("date,open,high,low,close,volume\n");
+        for offset in 0..10_000 {
+            let day = offset / 1_440 + 1;
+            let hour = (offset % 1_440) / 60;
+            let minute = offset % 60;
+            csv.push_str(&format!(
+                "2024-01-{day:02} {hour:02}:{minute:02}:00+00:00,100,101,99,100.5,10\n"
+            ));
+        }
+        let streamed = ingest_reader("large.csv", std::io::Cursor::new(csv.as_bytes()))
+            .expect("the streamed upload");
+        let held = ingest("large.csv", csv.as_bytes()).expect("the in-memory upload");
+        assert_eq!(streamed.data_version, held.data_version);
+        assert_eq!(streamed.content, held.content);
+        assert_eq!(streamed.candles, 10_000);
+    }
+
+    #[test]
+    fn a_streamed_upload_still_refuses_invalid_utf8() {
+        let bytes = b"2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n\xff\n";
+        assert_eq!(
+            ingest_reader("bad.csv", std::io::Cursor::new(bytes)),
+            Err(IngestError::NotUtf8)
+        );
     }
 }

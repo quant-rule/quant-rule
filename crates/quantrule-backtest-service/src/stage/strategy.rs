@@ -12,20 +12,17 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use quantrule_api::{Digest, ProfileId, StageKind, StageState};
 use quantrule_app::stages::strategy::{StrategyRunError, StrategyRunRequest, run};
 use quantrule_runtime::adapters::BoxFuture;
 use quantrule_runtime::adapters::ObjectStore;
 use quantrule_runtime::client::{ClientError, DataClient, StageClient};
+use quantrule_runtime::temp::{private_directory, private_file};
 use quantrule_service_api::{StageManifest, StageRecord};
 
 use crate::stage::executor::{StageExecutor, StageExecutorError, StageFile, StageOutput};
 use crate::stage::manifest::{ManifestRead, read_stage_manifest};
-
-/// A counter that keeps two staging directories in one process distinct.
-static NEXT: AtomicU64 = AtomicU64::new(1);
 
 /// The strategy stage executor.
 pub struct StrategyStageExecutor {
@@ -122,7 +119,7 @@ async fn execute(
         .collect();
     let strategy_relative = strategy_path(&config_files)?;
 
-    let staging = Staging::new();
+    let staging = Staging::new()?;
     stage_upstream_artifacts(objects, &upstream, &staging.path().join("model")).await?;
     let out = staging.path().join("out");
     let data_version = record.provenance.data_version.to_string();
@@ -288,6 +285,8 @@ async fn stage_upstream_artifacts(
 
 /// Write relative files under a private root, refusing an escaping name.
 fn write_files(root: &Path, files: &[(String, Vec<u8>)]) -> Result<(), StageExecutorError> {
+    use std::io::Write;
+
     std::fs::create_dir_all(root).map_err(|error| {
         StageExecutorError(format!("cannot create {}: {error}", root.display()))
     })?;
@@ -303,7 +302,10 @@ fn write_files(root: &Path, files: &[(String, Vec<u8>)]) -> Result<(), StageExec
         let target = segments
             .iter()
             .fold(root.to_path_buf(), |path, segment| path.join(segment));
-        std::fs::write(&target, bytes).map_err(|error| {
+        let mut file = private_file(&target).map_err(|error| {
+            StageExecutorError(format!("cannot create {}: {error}", target.display()))
+        })?;
+        file.write_all(bytes).map_err(|error| {
             StageExecutorError(format!("cannot write {}: {error}", target.display()))
         })?;
     }
@@ -345,12 +347,14 @@ fn client_error(error: ClientError) -> StageExecutorError {
 struct Staging(PathBuf);
 
 impl Staging {
-    fn new() -> Self {
-        Self(std::env::temp_dir().join(format!(
-            "quantrule-strategy-stage-{}-{}",
-            std::process::id(),
-            NEXT.fetch_add(1, Ordering::Relaxed)
-        )))
+    fn new() -> Result<Self, StageExecutorError> {
+        private_directory(&std::env::temp_dir(), "quantrule-strategy-stage")
+            .map(Self)
+            .map_err(|error| {
+                StageExecutorError(format!(
+                    "cannot create the strategy staging directory: {error}"
+                ))
+            })
     }
 
     fn path(&self) -> &Path {

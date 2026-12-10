@@ -8,6 +8,7 @@
 pub mod mailer;
 pub mod middleware;
 pub mod model;
+pub mod retention;
 pub mod routes;
 pub mod store;
 pub mod token;

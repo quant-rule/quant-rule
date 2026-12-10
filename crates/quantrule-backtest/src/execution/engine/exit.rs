@@ -18,11 +18,18 @@ impl ExecutionEngine {
             return Ok(());
         }
 
-        // On the entry bar OHLC cannot prove whether the bar's low or high
-        // occurred before or after the entry trigger. The conservative
-        // convention treats the bracket as live for the whole entry bar: a
-        // range that crosses the stop records a stop-out. This can reject a
-        // candidate but cannot invent a fill, and it is the documented rule.
+        // A stop entry that triggered inside the bar did not exist before the
+        // trigger. OHLC cannot order the trigger against the bar's high/low,
+        // so the protective bracket starts on the next bar instead of inventing
+        // a same-bar stop or target.
+        if index == position.entry_bar && self.entry_bracket_intrabar {
+            return Ok(());
+        }
+
+        // On the entry bar of a market or gap entry, OHLC cannot prove whether
+        // the bar's low or high occurred before or after the open. The
+        // conservative convention treats the bracket as live for the whole
+        // entry bar: a range that crosses the stop records a stop-out.
         let (reference, reason, trigger_price, side) = if index == position.entry_bar {
             match position.side {
                 Side::Long => {

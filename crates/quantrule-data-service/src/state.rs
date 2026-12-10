@@ -91,6 +91,11 @@ pub struct DataState {
     /// replicas the catalog's object guard orders the upload and erase; this
     /// gate is a local fast path and is never the cross-replica authority.
     pub dataset_gate: Arc<tokio::sync::Mutex<()>>,
+    /// Bounds parse work that holds one canonical upload copy in memory.
+    ///
+    /// The body is already spooled to disk; one permit keeps concurrent
+    /// uploads from each materializing a canonical copy at the same time.
+    pub ingest_gate: Arc<tokio::sync::Semaphore>,
     /// Serialises pack registration and lifecycle inside this process.
     ///
     /// Across replicas the unique pack and label keys are the authority; this
@@ -119,6 +124,7 @@ impl std::fmt::Debug for DataState {
             .field("config_scans", &"process-local")
             .field("max_upload", &self.max_upload)
             .field("dataset_gate", &Arc::strong_count(&self.dataset_gate))
+            .field("ingest_gate", &self.ingest_gate.available_permits())
             .field("pack_gate", &Arc::strong_count(&self.pack_gate))
             .field("artifact_gate", &Arc::strong_count(&self.artifact_gate))
             .field("artifact_object_gate", &"configured")
@@ -142,6 +148,7 @@ impl DataState {
             config_scans: tokio::sync::Mutex::new(ConfigScanCache::default()),
             max_upload: config.upload_limit_bytes,
             dataset_gate: Arc::new(tokio::sync::Mutex::new(())),
+            ingest_gate: Arc::new(tokio::sync::Semaphore::new(1)),
             pack_gate: Arc::new(tokio::sync::Mutex::new(())),
             artifact_gate: Arc::new(tokio::sync::Mutex::new(())),
             artifact_object_gate: services

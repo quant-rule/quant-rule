@@ -7,7 +7,7 @@
 //! this reader, so the strategy decision and the signal row see one published
 //! model snapshot.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::fs;
 use std::io;
@@ -103,6 +103,7 @@ pub struct ModelBundle {
     pub period_to: Option<String>,
     bars: BTreeMap<u64, Vec<BarRow>>,
     events: BTreeMap<u64, Vec<EventView>>,
+    active_event_codes: Option<BTreeSet<u16>>,
 }
 
 impl ModelBundle {
@@ -164,6 +165,14 @@ impl ModelBundle {
         events_path: &Path,
     ) -> Result<Self, StrategyBundleError> {
         let provenance = parse_provenance(provenance, provenance_path)?;
+        let active_event_codes = provenance.active_events.as_ref().map(|ids| {
+            ids.iter()
+                .filter_map(|id| {
+                    quantrule_backtest::strategy::registry::lookup_id(id)
+                        .map(|identity| identity.event_code)
+                })
+                .collect::<BTreeSet<u16>>()
+        });
         let bars = parse_readings(readings, readings_path)?;
         let events = parse_events(events, events_path)?;
         if bars.is_empty() {
@@ -187,6 +196,7 @@ impl ModelBundle {
             period_to: provenance.period_to,
             bars,
             events,
+            active_event_codes,
         })
     }
 
@@ -194,6 +204,24 @@ impl ModelBundle {
     #[must_use]
     pub fn contains_timeframe(&self, timeframe_secs: u64) -> bool {
         self.bars.contains_key(&timeframe_secs)
+    }
+
+    /// Whether the model artifact can publish one exact event code on a
+    /// timeframe.
+    ///
+    /// An artifact with a declared active set answers from that set, so a valid
+    /// event that simply did not occur in this period is still available. A
+    /// legacy artifact declares no set; its feed exposed every registered
+    /// non-diagnostic identity, and the exact-key filter has already removed a
+    /// diagnostic, so availability is not guessed from occurrence rows.
+    #[must_use]
+    pub fn contains_event(&self, timeframe_secs: u64, event_code: u16) -> bool {
+        if !self.bars.contains_key(&timeframe_secs) {
+            return false;
+        }
+        self.active_event_codes
+            .as_ref()
+            .is_none_or(|codes| codes.contains(&event_code))
     }
 
     /// Builds a bundle directly from published rows.
@@ -236,6 +264,7 @@ impl ModelBundle {
             period_to,
             bars,
             events,
+            active_event_codes: None,
         }
     }
 
@@ -488,9 +517,12 @@ fn parse_events(
         let source = table.u16(row, source, index)?;
         // The registry is the authority: an unregistered identity and a
         // diagnostic identity are not part of the strategy snapshot.
-        if !quantrule_backtest::strategy::registry::lookup(event_type, subtype, source).is_some_and(
-            |identity| identity.role != quantrule_backtest::strategy::EventRole::Diagnostic,
-        ) {
+        if !quantrule_backtest::strategy::registry::lookup_key(
+            event_type, subtype, source, event_code,
+        )
+        .is_some_and(|identity| {
+            identity.role != quantrule_backtest::strategy::EventRole::Diagnostic
+        }) {
             continue;
         }
         let view = EventView {
@@ -758,6 +790,49 @@ mod tests {
         assert_eq!(loaded.period_to, from_files.period_to);
         assert_eq!(loaded.bars, from_files.bars);
         assert_eq!(loaded.events, from_files.events);
+    }
+
+    #[test]
+    fn a_declared_active_set_answers_availability_without_an_occurrence() {
+        let root = fixture();
+        let mut provenance: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(root.join("provenance.json")).expect("provenance"),
+        )
+        .expect("provenance JSON");
+        provenance["active_events"] = serde_json::json!(["signal.vwap_rejection"]);
+        let readings = std::fs::read(root.join("readings.csv")).expect("readings");
+        let events = std::fs::read(root.join("events.csv")).expect("events");
+        let bundle = ModelBundle::from_files(
+            &serde_json::to_vec(&provenance).expect("provenance bytes"),
+            &readings,
+            &events,
+        )
+        .expect("the fixture bytes");
+        assert!(
+            bundle.contains_event(300, 28),
+            "a declared active event is available even when it did not occur"
+        );
+        assert!(
+            !bundle.contains_event(300, 17),
+            "an event outside the declared active set is refused"
+        );
+    }
+
+    #[test]
+    fn a_diagnostic_code_on_a_signal_triple_is_filtered() {
+        let root = fixture();
+        let provenance = std::fs::read(root.join("provenance.json")).expect("provenance");
+        let readings = std::fs::read(root.join("readings.csv")).expect("readings");
+        let mut events = std::fs::read(root.join("events.csv")).expect("events");
+        events.extend_from_slice(b"300,97,3,1,4,2,2,1,,101.0,\n");
+        let bundle =
+            ModelBundle::from_files(&provenance, &readings, &events).expect("the fixture bytes");
+        let input = bundle.input(300, 2, 5, &[]).expect("the fixture has bars");
+        let view = input.timeframe(300).expect("the execution timeframe");
+        assert!(
+            view.events.iter().all(|event| event.event_code != 97),
+            "a diagnostic code entered the strategy snapshot"
+        );
     }
 
     #[test]

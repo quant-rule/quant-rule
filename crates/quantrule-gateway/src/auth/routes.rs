@@ -21,6 +21,7 @@ use quantrule_api::{
 
 use super::mailer::login_message;
 use super::model::{LoginRecord, SessionRecord, UserRecord};
+use super::store::LoginRequestOutcome;
 use super::token::{hash_code, hash_secret, normalize_code};
 use super::{CurrentUser, SESSION_COOKIE, email_local_part, now_seconds, shifted};
 use crate::config::{is_legacy_owner, normalize_email};
@@ -64,28 +65,26 @@ pub async fn request_login(
         .map_err(|error| failure(ErrorCode::AuthEmailInvalid, error.to_string()))?;
     let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;
     let global_since = shifted(now, -60);
-    let global = auth
-        .store
-        .count_all_requests_since(&global_since)
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if global >= u64::from(auth.config.login_global_per_minute) {
-        return Err(failure(
-            ErrorCode::AuthRateLimited,
-            "too many sign-in requests; try again shortly",
-        ));
-    }
     let since = shifted(now, -(auth.config.login_cooldown.as_secs() as i64));
-    let recent = auth
+    match auth
         .store
-        .count_requests_since(&email.0, &since)
+        .record_request_if_allowed(
+            &email.0,
+            &rfc3339(now),
+            &global_since,
+            &since,
+            u64::from(auth.config.login_global_per_minute),
+        )
         .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
-    if recent > 0 {
-        return Err(failure(
-            ErrorCode::AuthRateLimited,
-            "a sign-in email was sent recently; wait before requesting another",
-        ));
+        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?
+    {
+        LoginRequestOutcome::Recorded => {}
+        LoginRequestOutcome::RateLimited => {
+            return Err(failure(
+                ErrorCode::AuthRateLimited,
+                "too many sign-in requests; try again shortly",
+            ));
+        }
     }
     let existing = auth
         .store
@@ -100,11 +99,6 @@ pub async fn request_login(
         }
         None => auth.config.registration == Registration::Open,
     };
-    // Record the request before sending so a retry cannot multiply emails.
-    auth.store
-        .record_request(&email.0, &rfc3339(now))
-        .await
-        .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     if !allowed {
         // The response is deliberately indistinguishable from a delivered one.
         return Ok((

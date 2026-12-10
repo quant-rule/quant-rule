@@ -172,6 +172,12 @@ async fn main() -> Result<(), RuntimeError> {
     ));
 
     if auth_mode == AuthMode::Accounts {
+        if let Some(auth) = state.auth.as_ref() {
+            let _retention = tokio::spawn(quantrule_gateway::auth::retention::sweep(
+                Arc::clone(&auth.store),
+                shutdown.clone(),
+            ));
+        }
         match ControlQueue::open(&config).await {
             Ok(queue) => {
                 let names = queue.names().clone();

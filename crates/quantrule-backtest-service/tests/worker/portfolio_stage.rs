@@ -508,15 +508,16 @@ async fn the_stage_and_the_coupled_fold_use_the_same_entry_policy() {
     let mut strategy: serde_json::Value =
         serde_json::from_str(config.files.get("strategy.json").expect("strategy.json"))
             .expect("strategy JSON");
-    // The fixture model publishes event type 3/subtype 10/source 38 in the
-    // entering direction from bar 1, so this configuration actually trades.
+    // The fixture model publishes the three-soldiers context event
+    // 3/10/38 in the entering direction from bar 1, so this configuration
+    // actually trades.
     strategy["entry"][0] = serde_json::json!({
         "kind": "event",
         "timeframe": "1m",
         "event_type": 3,
         "subtype": 10,
         "source": 38,
-        "event_code": 110,
+        "event_code": 115,
         "direction": 1,
         "contrarian": false
     });

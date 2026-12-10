@@ -17,38 +17,58 @@ pub struct TolerantIngested {
     pub quality: QualityReport,
 }
 
-/// Parse a CSV, skipping a bad row instead of failing the upload.
+/// Parse a CSV from a buffered reader, skipping a bad row instead of failing
+/// the upload.
 ///
-/// A row-level failure increments the report. A blank name, non-UTF-8 bytes, no
-/// accepted candle, or a source coarser than M1 still fails the whole upload.
+/// The reader is consumed one line at a time and the canonical bytes are built
+/// in place, so a large upload is not held as source text, candle vector, and
+/// canonical text at once.
 ///
 /// # Errors
 ///
 /// Returns [`IngestError`] for the whole-file failures above.
-pub fn ingest_tolerant(name: &str, source: &[u8]) -> Result<TolerantIngested, IngestError> {
+pub fn ingest_tolerant_reader<R: std::io::BufRead>(
+    name: &str,
+    mut reader: R,
+) -> Result<TolerantIngested, IngestError> {
     if name.trim().is_empty() {
         return Err(IngestError::EmptyName);
     }
-    let text = std::str::from_utf8(source).map_err(|_| IngestError::NotUtf8)?;
 
-    let mut candles = Vec::new();
+    let mut content = Vec::new();
+    let mut candles = 0_u64;
+    let mut first_bar = 0_u64;
+    let mut last_bar = 0_u64;
     let mut quality = QualityReport::default();
     let mut cadence = SourceCadence::new();
     let mut previous: Option<i64> = None;
     let mut shape = CsvShape::new();
+    let mut buffer = Vec::new();
+    let mut line_number = 0_usize;
 
-    for (index, line) in text.lines().enumerate() {
+    loop {
+        buffer.clear();
+        let read = reader
+            .read_until(b'\n', &mut buffer)
+            .map_err(|error| IngestError::Io(error.to_string()))?;
+        if read == 0 {
+            break;
+        }
+        line_number += 1;
+        let line = std::str::from_utf8(&buffer).map_err(|_| IngestError::NotUtf8)?;
         let line = line.trim();
         if line.is_empty() {
             continue;
         }
         let fields: Vec<&str> = line.split(',').map(str::trim).collect();
-        let line_number = index as u64 + 1;
+        let line_number = line_number as u64;
         match shape.classify(&fields) {
             Ok(true) => continue,
             Ok(false) => {}
             Err(ShapeError::BadHeader) => {
-                return Err(IngestError::BadHeader { line: index + 1 });
+                return Err(IngestError::BadHeader {
+                    line: line_number as usize,
+                });
             }
             Err(ShapeError::BadFields) => {
                 quality.rows_read += 1;
@@ -75,7 +95,7 @@ pub fn ingest_tolerant(name: &str, source: &[u8]) -> Result<TolerantIngested, In
             close: fields[4],
             volume: fields.get(5).copied(),
         };
-        let candle = match Candle::parse(candles.len() as u64, raw) {
+        let candle = match Candle::parse(candles, raw) {
             Ok(candle) => candle,
             Err(_) => {
                 skip(&mut quality, line_number, "invalid", Kind::Invalid);
@@ -99,36 +119,34 @@ pub fn ingest_tolerant(name: &str, source: &[u8]) -> Result<TolerantIngested, In
         }
         cadence.observe(timestamp);
         previous = Some(timestamp);
-        candles.push(candle);
+        if candles == 0 {
+            first_bar = timestamp as u64;
+        }
+        last_bar = timestamp as u64;
+        if candles > 0 {
+            content.push(b'\n');
+        }
+        content.extend_from_slice(candle.canonical_line().as_bytes());
+        candles = candles.saturating_add(1);
     }
 
-    if candles.is_empty() {
+    if candles == 0 {
         return Err(IngestError::NoCandles);
     }
     if let Err(TimeframeError::SourceCadence { observed_seconds }) = cadence.require_m1() {
         return Err(IngestError::Cadence { observed_seconds });
     }
 
-    quality.accepted = candles.len() as u64;
+    quality.accepted = candles;
     quality.rejected = quality.skipped.len() as u64;
-    let canonical = candles
-        .iter()
-        .map(Candle::canonical_line)
-        .collect::<Vec<_>>()
-        .join("\n");
-    let content = canonical.into_bytes();
     let data_version = quantrule_api::Digest::sha256(&content);
-    let first_bar = candles
-        .first()
-        .map_or(0, |candle| candle.timestamp() as u64);
-    let last_bar = candles.last().map_or(0, |candle| candle.timestamp() as u64);
     let bytes = content.len() as u64;
 
     Ok(TolerantIngested {
         dataset: Ingested {
             data_version,
             name: name.trim().to_owned(),
-            candles: candles.len() as u64,
+            candles,
             first_bar,
             last_bar,
             bytes,
@@ -136,6 +154,29 @@ pub fn ingest_tolerant(name: &str, source: &[u8]) -> Result<TolerantIngested, In
         },
         quality,
     })
+}
+
+/// Parse a CSV file, skipping a bad row instead of failing the upload.
+///
+/// # Errors
+///
+/// Returns [`IngestError::Io`] when the file cannot be read, and every
+/// [`IngestError`] that [`ingest_tolerant`] returns for the content.
+pub fn ingest_tolerant_file(
+    name: &str,
+    path: &std::path::Path,
+) -> Result<TolerantIngested, IngestError> {
+    let file = std::fs::File::open(path).map_err(|error| IngestError::Io(error.to_string()))?;
+    ingest_tolerant_reader(name, std::io::BufReader::new(file))
+}
+
+/// Parse a CSV held in memory, skipping a bad row instead of failing the upload.
+///
+/// # Errors
+///
+/// Returns [`IngestError`] for the whole-file failures above.
+pub fn ingest_tolerant(name: &str, source: &[u8]) -> Result<TolerantIngested, IngestError> {
+    ingest_tolerant_reader(name, std::io::Cursor::new(source))
 }
 
 enum Kind {

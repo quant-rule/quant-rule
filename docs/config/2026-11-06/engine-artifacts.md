@@ -213,12 +213,13 @@ carries `event_condition`, `time_stop`, or `giveback`. The strategy never sets a
 fill price.
 
 On the entry bar, OHLC cannot prove whether the bar's low or high occurred
-before or after the entry trigger. The execution contract uses the conservative
-convention: the bracket is live for the whole entry bar, so a bar range that
-crosses the stop records a stop-out; a range that reaches the target without
-crossing the stop records a take-profit. The convention applies
-to market and stop entries. It can reject a candidate, but it never invents a
-fill or claims the intrabar order was observed.
+before or after the entry trigger. A market entry or a stop entry that gaps
+through its boundary is live for the whole entry bar: a bar range that crosses
+the stop records a stop-out; a range that reaches the target without crossing
+the stop records a take-profit. An intrabar stop entry starts its bracket on the
+next bar, because the trigger itself is intrabar and the bar range cannot order
+it against the trigger. The convention can reject a candidate, but it never
+invents a fill or claims the intrabar order was observed.
 
 The evidence list carries only published signal/context inputs:
 
