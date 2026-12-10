@@ -44,6 +44,8 @@ Rustls provider regression are outside this boundary.
   and exit 0.
 - `make stack-check` in this linked worktree exited 2; with
   `ALLOW_WORKTREE_STACK=1` it exited 0.
+- Opened [#1606](https://github.com/quant-rule/quant-rule/pull/1606); every
+  required check passed.
 - The fresh `make up` failure is real and reproducible: `evidence` panicked with
   `Could not automatically determine the process-level CryptoProvider from
   Rustls crate features`. It is reported as a separate finding, not fixed here.

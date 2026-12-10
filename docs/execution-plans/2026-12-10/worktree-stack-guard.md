@@ -1,11 +1,12 @@
 # Worktree Stack Guard — 2026-12-10
 
-- Status: In Progress; P0–P2 committed; pull request awaits human authorization
+- Status: In Review; PR #1606 open; all required checks green
 - Date: 2026-12-10
 - Baseline: `9a18992a` (`main`)
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) stages 2–3 (defect remediation)
 - Claim type: Behaviour Claim
 - Issue: none; the work item uses the slug `worktree-stack-guard`
+- PR: [#1606](https://github.com/quant-rule/quant-rule/pull/1606)
 - Branch / worktree: `fix/worktree-stack-guard` in `../quant-rule--worktree-stack-guard`
 - AI log: [`docs/ai-transparency-log/2026-12-10/worktree-stack-guard.md`](../../ai-transparency-log/2026-12-10/worktree-stack-guard.md)
 
