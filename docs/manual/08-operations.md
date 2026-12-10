@@ -317,7 +317,7 @@ bytes. See [Records](19-records.md).
 | `run.not_found` | The digest form names an unknown run | Re-read the run list |
 | `service.unavailable` | A service is unreachable, restarting, or draining | Read `health`; wait for `/ready`; a GET retries to its budget, a mutation is not retried |
 | `queue.unavailable` | No queue is configured | Read `health`; a run submission is accepted on its outbox row, so fix the configuration rather than resubmitting; a stage submission is refused after its row and intent commit |
-| `pki-init` failed | `make pki` was not run or a mount is wrong | Run `make pki`, then `make down && make up` |
+| `pki-init` failed, or the stack was created from a removed worktree | A mount is wrong, or containers keep bind mounts into a deleted checkout | Run `make pki`, then `make down && make up`; the named volumes are kept. `qr-governance worktree check` blocks removing such a worktree |
 | `must use sslmode=verify-full` | A database URL uses `prefer`, `require` or `verify-ca` | Fix the URL; do not weaken the mode |
 | TLS handshake/CA error | Wrong CA, SAN, or expired leaf | Run `openssl verify`; re-issue with `make pki FORCE=1` and restart |
 | Retention error | The last cleanup failed | Read the error; do not delete evidence by hand |
