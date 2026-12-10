@@ -56,7 +56,7 @@ reference tables.
 
 A table carries the same information more clearly than prose, and
 `qr-governance check --checker manual` enforces the chapter table, the
-98 command rows, the screen and tab rows, and the six-section shape for chapters
+99 command rows, the screen and tab rows, and the six-section shape for chapters
 1–8.
 
 ## 4. Evidence labels

@@ -1,4 +1,7 @@
-# Release Notes Index
+# Historical Release Notes Index (pre-v1.9)
+
+- Status: Historical; the current release index is the tag table in
+  [`README.md`](README.md).
 
 | Release | Tag | Notes |
 |---|---|---|

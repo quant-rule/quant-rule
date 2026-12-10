@@ -53,6 +53,15 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             }
         }
     }
+    let manual = root.join("docs/manual");
+    if manual.is_dir() {
+        let mut paths = Vec::new();
+        collect_markdown(&manual, &mut paths);
+        paths.sort();
+        for path in paths {
+            targets.push((path, INDEX_CAP));
+        }
+    }
     let mut diagnostics = Vec::new();
     for (path, cap) in targets {
         let Ok(text) = fs::read_to_string(&path) else {
@@ -117,6 +126,25 @@ mod tests {
         let diagnostics = check(&root);
         assert_eq!(diagnostics.len(), 1);
         assert!(diagnostics[0].message.contains("cap 170"));
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_manual_chapter_over_the_reference_cap_is_reported() {
+        let root = std::env::temp_dir().join(format!(
+            "qr-governance-doc-length-manual-{}",
+            std::process::id()
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/manual")).expect("tree");
+        fs::write(
+            root.join("docs/manual/long.md"),
+            "line\n".repeat(INDEX_CAP + 1),
+        )
+        .expect("fixture");
+        let diagnostics = check(&root);
+        assert_eq!(diagnostics.len(), 1);
+        assert!(diagnostics[0].message.contains("cap 330"));
         fs::remove_dir_all(&root).expect("cleanup");
     }
 

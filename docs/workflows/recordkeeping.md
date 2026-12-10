@@ -26,10 +26,12 @@ to the original.
 | Security review | `docs/audits/<date>/<scope>-security-review.md` | review-scoped `D`/`SEC` ID, plus a dated status addendum | Security and Privacy Reviewer | Open, Fixed, Verified, Won't fix |
 | Refactor | `docs/refactors/<date>/<scope>-refactor.md` | `REF-<date>-NN` | Structure Auditor | Open, Triaged, Planned, In progress, Refactored, Verified, Deferred, Won't refactor, Duplicate, Stale |
 | Improvement run | `research.improvement_runs` (v3); historical v2 `data/improvement/<date>/<run-id>/` | `MODEL-/STRATEGY-/PORTFOLIO-<date>-NN` | Loop Governor | created, submitted, decided; accepted, rejected, no-edge, invalidated, new-hypothesis |
+| Simulation | `simulation` schema in `qr_simulation` | `sim_id` | Simulation service | created, windows, marked, checked, decided |
+| Verification | `docs/reports/<date>/<file>.md` | verification-scoped ID or report path | Release / Operations | Recorded, Verified, Unverified |
 | Programme | `docs/governance/<date>/<PROGRAM-ID>.md` | `PROGRAM-<date>-NN` | Human + Coordinator | Proposed, Approved, Stopped, Closed; verdict `no_edge`, `development_only`, `candidate`, `accepted` |
 | Policy change | `docs/config/` + policy-change record | `POL-<date>-NN` | Human + Planner | Proposed, Approved, Applied, Superseded, Rejected |
 | Data change | `docs/config/` + `data/partitions.json` | `DATA-<date>-NN` | Data Steward | Proposed, Validated, Active, Superseded, Invalidated |
-| Release | `docs/releases/<date>/<tag>.md` | tag | Release Verifier | Planned, Ready, Released, Rolled back, Superseded |
+| Release | `docs/releases/<date>/<tag>.md` | tag | Release Verifier | Prepared, Tagged, Released, Withdrawn, Rolled back, Superseded |
 | Deprecation | `docs/registry/history.md` + deprecation record | `DEP-<date>-NN` | Planner | Proposed, Approved, Deprecated, Removed, Superseded |
 | Execution plan | `docs/execution-plans/<date>/<issue>-<slug>.md` | issue/slug | Planner | Proposed, Approved, In Progress, In Review, Verified, Superseded |
 | AI transparency | `docs/ai-transparency-log/<date>/<issue>-<slug>.md` | work item | Orchestrator | append-only |
