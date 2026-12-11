@@ -286,3 +286,63 @@ Verification for the follow-up tree: `cargo fmt --all -- --check`,
 Implement W1–W7, run both clients, capture wide and narrow screenshots, inspect
 them, fix mismatches, run the full gate, tag `v2.0.0`, close the board item, and
 remove the task worktree and branches.
+
+## Final verification table (v2.0.7)
+
+All rows were re-checked on the v2.0.7 tree. The earlier table is retained as
+history; this table is the authoritative checklist.
+
+| ID | Plan item | Acceptance criterion | Evidence / command | Observed | Status |
+|---|---|---|---|---|---|
+| W0-01 | Plan of record | Plan is approved and committed | `test -f`; plan Status | `1607-frontend-research-workstation.md` exists, Status `Verified` | Pass |
+| W0-02 | Decisions | D1–D9 recorded with the human choice | Plan section 5 + v2.0.5 addendum | D1–D9 recorded; D8 seven-slice deviation accepted; D9 v1.10.0 superseded by v2.0.5 | Pass |
+| W0-03 | AI log | AI log exists and matches the slug | `test -f` | `docs/ai-transparency-log/2026-12-11/1607-frontend-research-workstation.md` exists | Pass |
+| W1-01 | Contract topics | Navigation, panels, metrics, charts, colours, layout in the contract | `qr-governance contract check` | 101 commands, 131 metrics, 18 panels, 15 charts, 7 colours, 16 screens, 7 groups | Pass |
+| W1-02 | Generation | Generated Rust, TS, and docs are current | `contract generate --write`; `contract check` | no generation error; contract check ok | Pass |
+| W1-03 | Navigation source | Shell and browser derive from one table | `bun test src/lib/navigation.test.ts` | contract, browser, and shell groups/screens/hints match | Pass |
+| W1-04 | Help-surface checker | Missing entry fails the checker | `check --checker help-surface`; mutation tests | tree ok; removed-emission and tuple-id mutations fail | Pass |
+| W1-05 | Manual foundation | Chapters 20–22 Current and within caps | `check --checker manual`; `--checker doc-length` | governance ok; caps pass | Pass |
+| W2-01 | API types | RunAnalysis round-trips through serde | `cargo test -p quantrule-api analysis` | round-trip keeps null value and reason | Pass |
+| W2-02 | Trade formulas | Worked fixture matches formulas | `cargo test -p quantrule-research analysis` | win rate, average win/loss, R/R, expectancy, profit factor match | Pass |
+| W2-03 | Returns/risk | Total return, CAGR, benchmark, Ulcer, Calmar match worked fixture | `cargo test -p quantrule-research analysis` | all assertions pass to 1e-9 | Pass |
+| W2-04 | Benchmark/statistics | Benchmark and statistics deterministic | `cargo test -p quantrule-research analysis`; route fixture | benchmark return matches; bootstrap/Monte Carlo seed 0; metrics finite | Pass |
+| W2-05 | Edge cases | Empty, one trade, no losses, one point, constant equity, missing candles, NaN | `cargo test -p quantrule-research analysis` | no panic; stable reasons; one-trade percentile `insufficient_observations` | Pass |
+| W2-06 | Determinism | Identical analyses produce identical bytes | `cargo test -p quantrule-research analysis`; route test | metrics/checks/returns identical; route JSON byte-identical | Pass |
+| W2-07 | Evidence route | Available/unavailable/404/profile scope | `cargo test -p quantrule-evidence-service --test analysis_routes` | 131 metrics; 404 for unknown/other profile; unavailable note | Pass |
+| W2-08 | Run analysis slice | Contract, shell, browser, docs, tests together | `contract check`; shell test; Playwright analysis | 101 commands; both clients reach it; no stub | Pass |
+| W2-09 | CLI analysis | Every section, `--section`, JSON unchanged | `cargo test -p quantrule-shell --test http_commands` | full/summary/risk and byte-repeat pass | Pass |
+| W2-10 | Browser analysis | Metrics with unit, source, status, definition | Playwright `analysis-charts-routes` | values match API; definition card opens | Pass |
+| W3-01 | Chart manifest/SVG | 15 ids, valid deterministic SVG, unknown 404 | `cargo test -p quantrule-evidence-service --test analysis_routes` | 15 ids; SVG/title/desc; repeat bytes; 404 `chart.not_found` | Pass |
+| W3-02 | ZIP | Canonical files, fixed order, safe paths | same route test | ZIP repeat byte-identical; manifest/README present | Pass |
+| W3-03 | Gateway | Proxies analysis/charts without engines | `cargo test -p quantrule-gateway --test evidence_proxy` | analysis, charts, SVG, ZIP proxied with profile | Pass |
+| W3-04 | CLI charts | Folder, manifest, README, index, safe | `cargo test -p quantrule-shell --test http_commands` | folder/index written; definitions rendered; no escape | Pass |
+| W3-05 | Browser charts | Gallery, filter, single/all download | Playwright `analysis-charts-routes` | gallery renders; SVG and ZIP downloads | Pass |
+| W3-06 | Presentation exception | Approved presentation-only entry | `contract check` | `run.chart.svg_export`, Human, 2026-12-11 | Pass |
+| W4-01 | Tokens | Semantic roles, no literals outside tokens | `bun test src/lib/tokens.test.ts` | 0 violations | Pass |
+| W4-02 | Brutalist | No radius/shadow/gradient outside token sheet | `bun test src/lib/brutalist.test.ts` | 0 violations; solid pulse; sticky/inverted tables | Pass |
+| W4-03 | Rail | Global block, chip, switcher, status, theme, legend, accordion | Playwright `workstation`/`connection` | keyboard accessible; groups persist; badges correct | Pass |
+| W4-04 | Breadcrumbs/tabs | URL-backed, reload/back/forward | `bun test router`; Playwright `routing` | record id and tab in breadcrumb; deep link works | Pass |
+| W4-05 | Guide drawer | Every panel has a guide; `?` opens current | `help-surface`; `docs.test`; Playwright | 18/18 panels; tab-aware `guideFor` | Pass |
+| W4-06 | Profile hub | Identity, profiles, sessions, notifications, redirects | Playwright `auth`/`workstation`; router test | tabs render; default/active badges; old routes redirect | Pass |
+| W4-07 | Visuals/a11y | Snapshots, contrast, status not colour-only | `bun run e2e`; `contrast.test` | 18 visual tests pass; AA; word+glyph+tone | Pass |
+| W5-01 | Dashboard | Latest/selected run, 12 KPIs, empty state | Playwright `dashboard-data` | 12 KPIs; picker; empty state | Pass |
+| W5-02 | Full analysis | Sections, definitions, source/status/reason, tables | Playwright `analysis-charts-routes` | Summary + sections; monthly/yearly/regime | Pass |
+| W5-03 | Chart gallery | Filter, cards, captions, downloads | Playwright `analysis-charts-routes` | read/source lines; single and ZIP | Pass |
+| W5-04 | Existing run views | Report/trades/equity/compare still work | Playwright `run-detail`/`routing` | tabs and links pass | Pass |
+| W5-05 | Help | Tabs and search | Playwright `help` | commands/panels/metrics/charts/colours/glossary/workflows/layout | Pass |
+| W5-06 | Palette | New commands, panels, metrics | Playwright `palette` | entries present; navigation correct | Pass |
+| W6-01 | Panel docs | Every screen has purpose/read/actions/evidence | `help-surface`; manual | 18/18 | Pass |
+| W6-02 | Metric docs | Every id has definition/formula/unit/direction/source/availability | `help-surface`; manual | 131/131 | Pass |
+| W6-03 | Colour docs | Every token has use/avoid/contrast | `help-surface`; help colors | 7/7 | Pass |
+| W6-04 | Surface docs | README, command surface, manual, tutorials agree | `check --checker command-surface`; manual; command-count | 101 commands; 0 drift | Pass |
+| W6-05 | Parity | Same analysis fixture values and chart bytes | `bun test clientParity`; shell parity | shared `tests/fixtures/client-parity/analysis.json`; same SVG route | Pass |
+| W6-06 | Records | Changelog, AI log, plan, issues | `CHANGELOG.md`; plan; AI log | v2.0.7 section; plan addendum; AI log; PRs #1624–#1627 | Pass |
+| W7-01 | Format/lint | fmt and clippy clean | `cargo fmt --check`; `cargo clippy --all-targets` | clean | Pass |
+| W7-02 | Full gate | Full workspace gate | `tools/gate.sh` | `gate passed: full` on v2.0.7 and post-tag rerun | Pass |
+| W7-03 | Web suite | check, unit, e2e | `bun run check`; `bun test`; `bun run e2e` | 0 errors; 323 pass; 180 pass/1 skip | Pass |
+| W7-04 | Governance | All checkers | `qr-governance check --all` | ok | Pass |
+| W7-05 | Performance | Analysis <2s; SVG <1s; ZIP <5s | release benchmark/route test | 475 ms; 0 ms; 1 ms | Pass |
+| W7-06 | Security | Traversal, profile, ZIP, SVG, secrets | route tests; security review | no findings; residual risk recorded | Pass |
+| W7-07 | Release | Note and changelog agree | `CHANGELOG.md`; release note | v2.0.7 released with image/SBOM/CVE | Pass |
+| W7-08 | Cleanup | No task worktree/branch; board kept | `git worktree list`; `git branch -a` | only main; task branches removed | Pass |
+| W7-09 | Acceptance | Human accepts merged work | review record | accepted by the human; this table | Pass |
