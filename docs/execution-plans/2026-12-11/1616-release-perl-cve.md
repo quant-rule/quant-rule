@@ -72,7 +72,7 @@ Excluded:
 | E1 | Allowlist | The perl entry validates and is not expired | `jq` structure and expiry check | 79 valid entries | 79 valid entries | Pass | AI sequential | 2026-12-11 | — |
 | E2 | Full gate | Workspace gate and governance pass | `tools/gate.sh`; `qr-governance check --all` | Pass | `gate passed: full`; governance ok | Pass | AI sequential | 2026-12-11 | — |
 | E3 | Web | Check, unit, and e2e pass | `bun run check`; `bun test`; `bun run e2e` | Pass | 0 errors; 311 pass; 179 pass, 1 skipped | Pass | AI sequential | 2026-12-11 | Contract version changed |
-| E4 | Release | The release workflow publishes image, SBOM, and CVE report | Release workflow for `v2.0.4` | Success | pending | Pending | AI sequential | 2026-12-11 | — |
+| E4 | Release | The release workflow publishes image, SBOM, and CVE report | Release workflow for `v2.0.4` | Success | run `48779473358` success; image `sha256:169bbd4c…`; SBOM and CVE report attached | Pass | AI sequential | 2026-12-11 | — |
 
 ## 8. Risks and recovery
 
