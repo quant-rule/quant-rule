@@ -1,7 +1,7 @@
 # QuantRule User Manual
 
 - Date: 2026-11-23 (UTC)
-- Status: Current in v1.9.7; 19 chapters
+- Status: Current in v2.0.0; 19 chapters
 - Audience: operator, quant researcher, reviewer
 - Scope: the end-to-end use of the product through the CLI and the browser
 - Claim type: Behaviour Claim
@@ -56,7 +56,7 @@ reference tables.
 
 A table carries the same information more clearly than prose, and
 `qr-governance check --checker manual` enforces the chapter table, the
-99 command rows, the screen and tab rows, and the six-section shape for chapters
+101 command rows, the screen and tab rows, and the six-section shape for chapters
 1–8.
 
 ## 4. Evidence labels

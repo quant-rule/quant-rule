@@ -89,7 +89,7 @@ pub(crate) async fn get_run_trades(
     }))
 }
 
-fn parse_trades(bytes: &[u8]) -> Result<(Vec<RunTrade>, usize), String> {
+pub(super) fn parse_trades(bytes: &[u8]) -> Result<(Vec<RunTrade>, usize), String> {
     let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
     let mut lines = text.lines().filter(|line| !line.is_empty());
     let header = lines

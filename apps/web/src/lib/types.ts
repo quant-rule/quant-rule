@@ -234,6 +234,101 @@ export interface RunReport {
   metrics: RunMetrics | null;
 }
 
+/** One derived metric row. */
+export interface AnalysisMetric {
+  id: string;
+  section: string;
+  value: number | null;
+  unit: string;
+  direction: "higher" | "lower" | "neutral";
+  source: "published" | "derived" | "linked";
+  status: "available" | "unavailable" | "not_applicable";
+  reason: string | null;
+  observations: number | null;
+}
+
+/** One robustness or process check. */
+export interface AnalysisCheck {
+  id: string;
+  status: string;
+  reason: string | null;
+}
+
+/** The evaluation constants of one analysis. */
+export interface AnalysisAssumptions {
+  risk_free_rate: number;
+  confidence: number;
+  bootstrap_resamples: number;
+  monte_carlo_paths: number;
+  seed: number;
+  periods_per_year: number | null;
+  benchmark_basis: string;
+  regime_rule: string;
+}
+
+/** The actual period of one analysis. */
+export interface AnalysisPeriod {
+  from: string | null;
+  to: string | null;
+  days: number;
+  observations: number;
+}
+
+/** One source artifact behind an analysis. */
+export interface AnalysisSource {
+  name: string;
+  sha256: Digest;
+}
+
+/** One yearly return. */
+export interface AnalysisYearReturn {
+  year: number;
+  return_fraction: number | null;
+}
+
+/** One regime row. */
+export interface AnalysisRegime {
+  regime: string;
+  days: number;
+  return_fraction: number | null;
+  trades: number;
+  win_rate: number | null;
+}
+
+/** One run's derived evaluation. */
+export interface RunAnalysis {
+  schema: string;
+  run_id: Digest;
+  status: RunState;
+  available: boolean;
+  note: string | null;
+  source_digest: Digest | null;
+  sources: AnalysisSource[];
+  period: AnalysisPeriod;
+  assumptions: AnalysisAssumptions;
+  metrics: AnalysisMetric[];
+  checks: AnalysisCheck[];
+  monthly_returns: MonthlyReturn[];
+  yearly_returns: AnalysisYearReturn[];
+  regimes: AnalysisRegime[];
+}
+
+/** One chart manifest entry. */
+export interface RunChartRef {
+  id: string;
+  section: string;
+  available: boolean;
+  reason: string | null;
+}
+
+/** The chart manifest of one run. */
+export interface RunChartManifest {
+  run_id: Digest;
+  available: boolean;
+  note: string | null;
+  charts: RunChartRef[];
+}
+
 /** One published closed trade. */
 export interface RunTrade {
   trade_id: number;

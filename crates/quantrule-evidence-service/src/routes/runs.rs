@@ -4,8 +4,10 @@
 //! re-exports the handlers the route table names. Submission, the run
 //! lifecycle, and artifact serving are separate modules.
 
+mod analysis;
 mod annotations;
 mod artifact;
+mod charts;
 pub(crate) mod compare;
 mod download;
 pub(crate) mod equity;
@@ -17,7 +19,9 @@ mod submit;
 pub(crate) mod trades;
 mod validation;
 
+pub(crate) use self::analysis::get_run_analysis;
 pub(crate) use self::annotations::{append as append_annotation, list as list_annotations};
+pub(crate) use self::charts::{get_run_chart, get_run_chart_zip, get_run_charts};
 pub(crate) use self::download::{
     artifact_body, artifact_content_type, check_artifact_name, get_run_artifact, get_run_digest,
 };

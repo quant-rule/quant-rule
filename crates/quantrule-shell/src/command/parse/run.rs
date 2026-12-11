@@ -112,6 +112,19 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
             let usage = line.as_str();
             single(rest, usage).map(|run_id| Command::RunReport { run_id })
         }
+        "analysis" => {
+            let line = usage("run analysis");
+            let usage = line.as_str();
+            single(rest, usage).map(|run_id| Command::RunAnalysis { run_id })
+        }
+        "charts" => {
+            let line = usage("run charts");
+            let usage = line.as_str();
+            pair(rest, usage).map(|(run_id, directory)| Command::RunCharts {
+                run_id,
+                directory: directory.into(),
+            })
+        }
         "email" => {
             let line = usage("run email");
             let usage = line.as_str();

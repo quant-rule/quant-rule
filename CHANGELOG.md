@@ -18,6 +18,22 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-11
+
+### Added
+
+- The browser and shell now expose one research workstation: a global rail, accordion navigation, breadcrumbs, record tabs, a profile hub, and in-app panel, metric, chart, colour, and layout guides.
+- `run analysis <run_id>` and `GET /runs/{id}/analysis` publish a derived evaluation over the immutable run artifacts: trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with a source, status, and stable unavailable reason.
+- `run charts <run_id> <directory>` and `GET /runs/{id}/charts`, `/charts/{chart}.svg`, and `/charts.zip` export deterministic paper SVGs, a manifest, a README, and a standalone gallery.
+- The browser Dashboard and the run Analysis and Charts tabs expose the portfolio KPIs, the published report, the chart gallery, and the robustness checklist without recomputing a value.
+- `help panels`, `help metrics`, `help charts`, `help colors`, `help layout`, and `help user` print the same reference topics the browser Help screen renders.
+
+### Changed
+
+- The CLI has a shared structured layout with breadcrumbs, fixed-width sections, semantic colour behind `--color`, `--plain`, and deterministic next actions; `--json` remains byte-identical to the gateway response.
+- The visual system is a neutral brutalist palette: black, white, and grey structure with green, red, yellow, blue, orange, and purple used only as documented semantic roles.
+- The workspace, web client, and client contract are version 2.0.0, and the contract surface is 101 commands.
+
 ### Security
 
 - RabbitMQ TLS now trusts only the configured private CA; the runtime disables the platform-verifier feature and loads the CA bundle into an otherwise empty rustls root store.

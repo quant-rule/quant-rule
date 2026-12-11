@@ -237,6 +237,38 @@
     },
     {
       "browser": {
+        "component": "RunAnalysisPanel.svelte",
+        "control": "Run analysis",
+        "section": "runs",
+        "test_id": "run-analysis"
+      },
+      "exceptions": [],
+      "name": "run analysis",
+      "options": [],
+      "output": "trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with status and reason",
+      "routes": [
+        "GET /runs/{run_id}/analysis"
+      ],
+      "usage": "run analysis <run_id>"
+    },
+    {
+      "browser": {
+        "component": "RunChartsPanel.svelte",
+        "control": "Run chart export",
+        "section": "runs",
+        "test_id": "run-charts"
+      },
+      "exceptions": [],
+      "name": "run charts",
+      "options": [],
+      "output": "the run id, the target directory, and one line per written file",
+      "routes": [
+        "GET /runs/{run_id}/charts.zip"
+      ],
+      "usage": "run charts <run_id> <directory>"
+    },
+    {
+      "browser": {
         "component": "ReportEmailAction.svelte",
         "control": "Report email action",
         "section": "runs",
@@ -1156,7 +1188,7 @@
       "routes": [
         "local"
       ],
-      "usage": "help [<command>|all|groups|glossary|workflows]"
+      "usage": "help [<command>|all|groups|glossary|workflows|panels|metrics|charts|colors|layout|user]"
     },
     {
       "browser": {

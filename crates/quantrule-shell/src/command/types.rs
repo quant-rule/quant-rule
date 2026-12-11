@@ -26,6 +26,10 @@ pub(crate) struct GlobalOptions {
     pub(crate) token: Option<BearerToken>,
     /// Print the gateway JSON instead of the human rendering.
     pub(crate) json: bool,
+    /// Emit ANSI colour in the human rendering.
+    pub(crate) color: bool,
+    /// Force ASCII and no colour.
+    pub(crate) plain: bool,
 }
 
 /// One parsed invocation.
@@ -232,6 +236,18 @@ pub(crate) enum Command {
     RunReport {
         /// The run id.
         run_id: String,
+    },
+    /// Read one run's derived evaluation.
+    RunAnalysis {
+        /// The run id.
+        run_id: String,
+    },
+    /// Download one run's canonical chart export.
+    RunCharts {
+        /// The run id.
+        run_id: String,
+        /// The local target directory.
+        directory: PathBuf,
     },
     /// Email one run's published report to the signed-in account.
     RunEmail {
@@ -743,6 +759,18 @@ pub(crate) enum HelpTopic {
     Workflows,
     /// The trader-first navigation groups.
     Groups,
+    /// The panel guide.
+    Panels,
+    /// The metric dictionary.
+    Metrics,
+    /// The chart dictionary.
+    Charts,
+    /// The semantic colour legend.
+    Colors,
+    /// The CLI layout guide.
+    Layout,
+    /// The user/profile guide.
+    User,
     /// One command, named by one or two words.
     Command(String),
 }

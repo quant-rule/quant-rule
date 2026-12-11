@@ -1,0 +1,157 @@
+use super::*;
+
+fn fixture() -> AnalysisInput {
+    AnalysisInput {
+        trades: vec![
+            Trade {
+                net_pnl: 100.0,
+                return_fraction: Some(0.01),
+                entry_time: 1_700_000_000,
+                exit_time: 1_700_086_400,
+                hold_bars: 2,
+            },
+            Trade {
+                net_pnl: -50.0,
+                return_fraction: Some(-0.005),
+                entry_time: 1_700_172_800,
+                exit_time: 1_700_259_200,
+                hold_bars: 3,
+            },
+            Trade {
+                net_pnl: 200.0,
+                return_fraction: Some(0.02),
+                entry_time: 1_700_345_600,
+                exit_time: 1_700_432_000,
+                hold_bars: 4,
+            },
+            Trade {
+                net_pnl: -100.0,
+                return_fraction: Some(-0.01),
+                entry_time: 1_700_518_400,
+                exit_time: 1_700_604_800,
+                hold_bars: 5,
+            },
+        ],
+        equity: vec![
+            EquityPoint {
+                date: 1_699_920_000,
+                equity: 10_000.0,
+                peak_equity: 10_000.0,
+                drawdown: 0.0,
+                position_value: 0.0,
+            },
+            EquityPoint {
+                date: 1_700_006_400,
+                equity: 10_100.0,
+                peak_equity: 10_100.0,
+                drawdown: 0.0,
+                position_value: 1_000.0,
+            },
+            EquityPoint {
+                date: 1_700_092_800,
+                equity: 10_050.0,
+                peak_equity: 10_100.0,
+                drawdown: 0.004_950_495,
+                position_value: 500.0,
+            },
+        ],
+        candles: vec![
+            Candle {
+                time: 1_699_920_000,
+                close: 100.0,
+            },
+            Candle {
+                time: 1_700_006_400,
+                close: 101.0,
+            },
+            Candle {
+                time: 1_700_092_800,
+                close: 100.5,
+            },
+        ],
+        costs: Costs {
+            initial_cash: 10_000.0,
+            execution_fees: 5.0,
+            commission: 5.0,
+            funding_paid: 0.0,
+            funding_received: 0.0,
+            gross_pnl: 175.0,
+            net_pnl: 150.0,
+            per_trade_risk: Some(0.01),
+            max_exposure: Some(0.5),
+            leverage: Some(1.0),
+            slippage_cost: 2.0,
+            turnover_notional: 20_000.0,
+            fill_count: 8,
+            rejection_count: 2,
+        },
+    }
+}
+
+fn metric<'a>(analysis: &'a Analysis, id: &str) -> &'a Metric {
+    analysis
+        .metrics
+        .iter()
+        .find(|metric| metric.id == id)
+        .unwrap_or_else(|| panic!("missing {id}"))
+}
+
+#[test]
+fn the_trade_formulas_match_the_worked_example() {
+    let analysis = evaluate(&fixture());
+    assert!((metric(&analysis, "win_rate").value.unwrap() - 0.5).abs() < 1e-12);
+    assert!((metric(&analysis, "average_win").value.unwrap() - 150.0).abs() < 1e-12);
+    assert!((metric(&analysis, "average_loss").value.unwrap() + 75.0).abs() < 1e-12);
+    assert!((metric(&analysis, "average_risk_reward").value.unwrap() - 2.0).abs() < 1e-12);
+    assert!((metric(&analysis, "expectancy").value.unwrap() - 37.5).abs() < 1e-12);
+    assert!((metric(&analysis, "profit_factor").value.unwrap() - 2.0).abs() < 1e-12);
+}
+
+#[test]
+fn the_same_input_gives_the_same_metrics() {
+    let first = evaluate(&fixture());
+    let second = evaluate(&fixture());
+    assert_eq!(first.metrics, second.metrics);
+    assert_eq!(first.checks, second.checks);
+    assert_eq!(first.monthly_returns, second.monthly_returns);
+}
+
+#[test]
+fn an_empty_run_is_unavailable_without_panicking() {
+    let analysis = evaluate(&AnalysisInput::default());
+    assert!(!analysis.metrics.is_empty());
+    assert_eq!(metric(&analysis, "win_rate").status, "unavailable");
+    assert_eq!(metric(&analysis, "win_rate").reason, Some("no_trades"));
+    assert_eq!(analysis.period.days, 0);
+    assert_eq!(analysis.regimes.len(), 0);
+}
+
+#[test]
+fn a_missing_benchmark_is_a_reason_not_zero() {
+    let mut input = fixture();
+    input.candles.clear();
+    let analysis = evaluate(&input);
+    let benchmark = metric(&analysis, "benchmark_return");
+    assert_eq!(benchmark.status, "unavailable");
+    assert_eq!(benchmark.reason, Some("benchmark_not_published"));
+    assert_eq!(benchmark.value, None);
+}
+
+#[test]
+fn monthly_and_yearly_returns_are_published() {
+    let analysis = evaluate(&fixture());
+    assert_eq!(analysis.monthly_returns.len(), 1);
+    assert_eq!(analysis.yearly_returns.len(), 1);
+    assert!(analysis.monthly_returns[0].return_fraction.is_some());
+    assert!(analysis.yearly_returns[0].return_fraction.is_some());
+}
+
+#[test]
+fn the_analysis_never_returns_a_non_finite_value() {
+    let analysis = evaluate(&fixture());
+    for metric in &analysis.metrics {
+        if let Some(value) = metric.value {
+            assert!(value.is_finite(), "{} is not finite", metric.id);
+        }
+    }
+}

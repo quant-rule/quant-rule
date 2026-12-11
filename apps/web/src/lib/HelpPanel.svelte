@@ -1,5 +1,6 @@
 <script lang="ts">
   import { SECTIONS } from "./capabilities";
+  import { CHART_DOCS, COLOR_LEGEND, METRIC_DOCS, PANEL_GUIDES } from "./docs";
   import {
     COMMANDS,
     HELP_TOPICS,
@@ -158,6 +159,56 @@
     option types and defaults, the output, and the screen that reaches the use
     case here. Stable error codes are listed in the manual troubleshooting chapter.
   </p>
+
+  <section class="card" data-testid="help-panels">
+    <div class="row"><h3>Panel guide</h3><span class="spacer"></span><span class="badge">{PANEL_GUIDES.length} panels</span></div>
+    <p class="muted small">What each screen shows, how to read it, what its actions do, and whether it is a measurement or a presentation.</p>
+    <div class="doc-grid">
+      {#each PANEL_GUIDES as panel (panel.id)}
+        <article class="doc-card">
+          <div class="row"><strong>{panel.title}</strong><span class="spacer"></span><span class="badge neutral">{panel.group}</span></div>
+          <p class="small">{panel.purpose}</p>
+          <p class="muted small"><strong>Read:</strong> {panel.reading}</p>
+          <p class="muted small"><strong>Actions:</strong> {panel.actions}</p>
+          <p class="muted small"><strong>Evidence:</strong> {panel.evidence}</p>
+          <a href={`#/${panel.id}`}>Open {panel.title}</a>
+        </article>
+      {/each}
+    </div>
+  </section>
+
+  <section class="card" data-testid="help-metrics">
+    <div class="row"><h3>Metric dictionary</h3><span class="spacer"></span><span class="badge">{Object.keys(METRIC_DOCS).length} definitions</span></div>
+    <p class="muted small">Every metric row in the Analysis tab is defined here: what it measures, its unit, and how to read its direction.</p>
+    <div class="doc-grid">
+      {#each Object.entries(METRIC_DOCS) as [id, doc] (id)}
+        <article class="doc-card">
+          <div class="row"><strong>{doc.label}</strong><span class="spacer"></span><span class="badge evaluation">{doc.section}</span></div>
+          <span class="mono xs">{id} · {doc.unit}</span>
+          <p class="small">{doc.definition}</p>
+        </article>
+      {/each}
+    </div>
+  </section>
+
+  <section class="card" data-testid="help-charts">
+    <div class="row"><h3>Chart dictionary</h3><span class="spacer"></span><span class="badge">{CHART_DOCS.length} charts</span></div>
+    <div class="doc-grid">
+      {#each CHART_DOCS as chart (chart.id)}
+        <article class="doc-card"><div class="row"><strong>{chart.title}</strong><span class="spacer"></span><span class="badge info">{chart.section}</span></div><span class="mono xs">{chart.id}</span><p class="small">{chart.definition}</p></article>
+      {/each}
+    </div>
+  </section>
+
+  <section class="card" data-testid="help-colors">
+    <div class="row"><h3>Colour legend</h3><span class="spacer"></span><span class="badge">{COLOR_LEGEND.length} roles</span></div>
+    <p class="muted small">Every colour has one meaning. Text and glyphs carry the same information, so colour is never the only signal.</p>
+    <div class="doc-grid">
+      {#each COLOR_LEGEND as role (role.role)}
+        <article class="doc-card tone-{role.role}"><div class="row"><strong>{role.role}</strong><span class="spacer"></span><span class="mono xs">{role.token}</span></div><p class="small">{role.meaning}</p></article>
+      {/each}
+    </div>
+  </section>
 
   <div class="row search-row">
     <label class="search">
@@ -369,4 +420,13 @@
   .shortcut dd {
     margin: 0;
   }
+  .doc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0.65rem; margin-top: 0.65rem; }
+  .doc-card { border: 1px solid var(--line); padding: 0.7rem; display: grid; gap: 0.35rem; align-content: start; }
+  .doc-card.tone-positive { border-left: 3px solid var(--positive); }
+  .doc-card.tone-negative { border-left: 3px solid var(--negative); }
+  .doc-card.tone-caution { border-left: 3px solid var(--caution); }
+  .doc-card.tone-info { border-left: 3px solid var(--info); }
+  .doc-card.tone-cost { border-left: 3px solid var(--cost); }
+  .doc-card.tone-evaluation { border-left: 3px solid var(--evaluation); }
+  .doc-card.tone-neutral { border-left: 3px solid var(--line-strong); }
 </style>

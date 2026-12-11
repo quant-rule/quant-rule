@@ -1,7 +1,7 @@
 # Stage, Research, and Operations Surface
 
 - Date: 2026-11-17 (UTC)
-- Status: Current; released as v1.3.0; current in v1.9.7. A stage lease/outbox was added in HA-013 phase 2. The stage contract and schema are merged (#850), the worker and gateway landed in #851, the model stage and Workbench Data/Model tabs landed in #852, the strategy stage and Workbench Strategy tab landed in #853, the portfolio stage and Workbench Portfolio tab landed in #854, backtest promotion landed in #855, the research ledger and manifest v3 landed in #856, the research commands and Research screen landed in #857, the operations surface and end-to-end verification landed in #858, and the user manual landed in #859 (accounts chapter #1438)
+- Status: Current; released as v1.3.0; current in v2.0.0. A stage lease/outbox was added in HA-013 phase 2. The stage contract and schema are merged (#850), the worker and gateway landed in #851, the model stage and Workbench Data/Model tabs landed in #852, the strategy stage and Workbench Strategy tab landed in #853, the portfolio stage and Workbench Portfolio tab landed in #854, backtest promotion landed in #855, the research ledger and manifest v3 landed in #856, the research commands and Research screen landed in #857, the operations surface and end-to-end verification landed in #858, and the user manual landed in #859 (accounts chapter #1438)
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 - Decision: [ADR-2026-11-16-01](../adr/2026-11-16/01-stage-execution-and-evidence-boundary.md)
@@ -64,7 +64,7 @@ provenance; an unknown or non-strategy artifact returns `stage.not_found`, and a
 The gateway proxies `/stages/*`, `/research/*`, and `/operations` with the same profile header, bearer token, path allowlist, and error envelope; it never reaches an engine.
 ## 4. Command surface
 
-The current working tree has 99 commands in [`command-surface.md`](command-surface.md); the v1.9.3 tag shipped 92. Pack,
+The current working tree has 101 commands in [`command-surface.md`](command-surface.md); the v1.9.3 tag shipped 92. Pack,
 signal and lineage are in [`research-artifacts.md`](research-artifacts.md). The
 model, strategy and portfolio stage commands (`stage run model`, `stage list`,
 `stage show`, `stage events`, `stage fetch`, `stage cancel`, `stage delete`,

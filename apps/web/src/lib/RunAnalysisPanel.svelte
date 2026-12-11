@@ -1,0 +1,232 @@
+<script lang="ts">
+  import { call, errorText } from "./api";
+  import { metricDoc } from "./docs";
+  import { formatDecimal, formatInteger, formatPercent } from "./format";
+  import StatTile from "./StatTile.svelte";
+  import type { AnalysisMetric, RunAnalysis } from "./types";
+
+  let { runId }: { runId: string } = $props();
+  let analysis = $state<RunAnalysis | null>(null);
+  let error = $state<string | null>(null);
+  let loading = $state(true);
+  let section = $state("all");
+
+  const SECTIONS = [
+    "trades",
+    "returns",
+    "risk",
+    "risk_adjusted",
+    "benchmark",
+    "costs",
+    "statistics",
+    "exposure",
+    "regime",
+  ] as const;
+
+  const SECTION_LABELS: Record<string, string> = {
+    trades: "Trade performance",
+    returns: "Returns and profitability",
+    risk: "Risk",
+    risk_adjusted: "Risk-adjusted performance",
+    benchmark: "Benchmark comparison",
+    costs: "Execution and costs",
+    statistics: "Statistical reliability",
+    exposure: "Market exposure",
+    regime: "Market regime",
+  };
+
+  const HEADLINE = [
+    "total_return",
+    "win_rate",
+    "profit_factor",
+    "average_risk_reward",
+    "expectancy",
+    "max_drawdown",
+    "sharpe_ratio",
+    "sortino_ratio",
+    "calmar_ratio",
+    "total_trades",
+    "max_exposure_observed",
+    "expectancy_return",
+  ] as const;
+
+  $effect(() => {
+    let live = true;
+    analysis = null;
+    error = null;
+    loading = true;
+    section = "all";
+    void call<RunAnalysis>(`/runs/${encodeURIComponent(runId)}/analysis`)
+      .then((value) => { if (live) analysis = value; })
+      .catch((failure) => { if (live) error = errorText(failure); })
+      .finally(() => { if (live) loading = false; });
+    return () => { live = false; };
+  });
+
+  const visible = $derived(
+    (analysis?.metrics ?? []).filter((metric) => section === "all" || metric.section === section),
+  );
+
+  function metric(id: string): AnalysisMetric | undefined {
+    return analysis?.metrics.find((item) => item.id === id);
+  }
+
+  function value(metric: AnalysisMetric): string {
+    if (metric.value === null) return "—";
+    switch (metric.unit) {
+      case "fraction": return formatPercent(metric.value);
+      case "currency": return formatDecimal(metric.value, 2);
+      case "count": return formatInteger(metric.value);
+      case "days": return `${formatInteger(metric.value)}d`;
+      case "bars": return `${formatInteger(metric.value)} bars`;
+      case "bps": return `${formatDecimal(metric.value, 2)} bps`;
+      case "ratio": return formatDecimal(metric.value, 3);
+      default: return formatDecimal(metric.value, 3);
+    }
+  }
+
+  function tone(metric: AnalysisMetric): "neutral" | "positive" | "negative" | "caution" | "info" | "cost" | "evaluation" {
+    if (metric.status !== "available" || metric.value === null) return "neutral";
+    if (metric.section === "risk_adjusted" || metric.section === "statistics" || metric.section === "benchmark") return "evaluation";
+    if (metric.section === "costs") return "cost";
+    if (metric.unit === "fraction" && metric.id.includes("drawdown")) return "negative";
+    if (metric.direction === "higher") return metric.value >= 0 ? "positive" : "negative";
+    if (metric.direction === "lower" && metric.id.includes("loss")) return "negative";
+    return "info";
+  }
+
+  function headlineTone(id: string): "neutral" | "positive" | "negative" | "caution" | "info" | "evaluation" {
+    const item = metric(id);
+    if (item === undefined || item.value === null) return "neutral";
+    if (id === "total_return" || id === "expectancy" || id === "expectancy_return") {
+      return item.value > 0 ? "positive" : item.value < 0 ? "negative" : "neutral";
+    }
+    if (id === "max_drawdown" || id === "max_exposure_observed") return "caution";
+    if (id === "sharpe_ratio" || id === "sortino_ratio" || id === "calmar_ratio") return "evaluation";
+    return "info";
+  }
+
+  function headlineValue(id: string): string {
+    const item = metric(id);
+    return item === undefined ? "—" : value(item);
+  }
+</script>
+
+<section class="stack" data-testid="run-analysis">
+  <div class="row">
+    <div class="stack tight">
+      <h3>Research analysis</h3>
+      <p class="muted small">
+        Derived from the published run artifacts. The assumptions and every unavailable
+        reason are recorded; the client never recomputes a metric.
+      </p>
+    </div>
+    <span class="spacer"></span>
+    <span class="badge evaluation">derived · not evidence</span>
+    {#if analysis}
+      <label class="row tight">
+        <span class="muted small">Section</span>
+        <select bind:value={section} data-testid="analysis-section">
+          <option value="all">All sections</option>
+          {#each SECTIONS as id (id)}<option value={id}>{SECTION_LABELS[id]}</option>{/each}
+        </select>
+      </label>
+    {/if}
+  </div>
+
+  {#if error}
+    <div class="notice error" role="alert">{error}</div>
+  {:else if loading}
+    <div class="notice">Loading the derived analysis…</div>
+  {:else if analysis}
+    {#if !analysis.available}
+      <div class="notice" data-testid="analysis-note">{analysis.note ?? "No analysis is available."}</div>
+    {:else}
+      <div class="grid kpis" data-testid="analysis-kpis">
+        {#each HEADLINE as id (id)}
+          <StatTile label={metricDoc(id).label} value={headlineValue(id)} tone={headlineTone(id)} hint={metric(id)?.status === "available" ? "published / derived" : metric(id)?.reason ?? "unavailable"} />
+        {/each}
+      </div>
+
+      <div class="row meta">
+        <span class="mono">period {analysis.period.from ?? "—"} → {analysis.period.to ?? "—"}</span>
+        <span class="mono">{analysis.period.days} days · {analysis.period.observations} equity points</span>
+        <span class="mono">risk-free {formatPercent(analysis.assumptions.risk_free_rate)}</span>
+        <span class="mono">confidence {formatPercent(analysis.assumptions.confidence)}</span>
+        <span class="mono">resamples {analysis.assumptions.bootstrap_resamples}</span>
+        <span class="mono">seed {analysis.assumptions.seed}</span>
+      </div>
+
+      <div class="table-scroll">
+        <table data-testid="analysis-table">
+          <thead>
+            <tr><th scope="col">Metric</th><th scope="col">Section</th><th scope="col" class="num">Value</th><th scope="col">Unit</th><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Reason</th></tr>
+          </thead>
+          <tbody>
+            {#each visible as item (item.id)}
+              <tr>
+                <th scope="row">
+                  <span>{metricDoc(item.id).label}</span>
+                  <small class="mono block">{item.id}</small>
+                </th>
+                <td>{SECTION_LABELS[item.section] ?? item.section}</td>
+                <td class="num" class:positive={tone(item) === "positive"} class:negative={tone(item) === "negative"} class:cost={tone(item) === "cost"} class:evaluation={tone(item) === "evaluation"}>{value(item)}</td>
+                <td>{item.unit}</td>
+                <td>{item.source}</td>
+                <td><span class="badge {item.status === "available" ? "positive" : "neutral"}">{item.status}</span></td>
+                <td class="mono small">{item.reason ?? "—"}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+
+      <details class="card">
+        <summary><strong>Metric definitions</strong> <span class="muted small">what each row measures and how to read it</span></summary>
+        <div class="defs">
+          {#each visible as item (item.id)}
+            <div class="def">
+              <strong>{metricDoc(item.id).label}</strong>
+              <span class="mono small">{item.id} · {item.unit} · {item.direction}</span>
+              <p class="small">{metricDoc(item.id).definition}</p>
+            </div>
+          {/each}
+        </div>
+      </details>
+
+      <section class="card" data-testid="analysis-checks">
+        <div class="row"><h4>Robustness and process checks</h4><span class="spacer"></span><span class="muted small">recorded, computed, or explicitly unavailable</span></div>
+        <div class="checks">
+          {#each analysis.checks as check (check.id)}
+            <div class="check" class:pass={check.status === "pass"} class:warn={check.status === "not_recorded" || check.status === "unavailable"}>
+              <strong class="mono">{check.id.replaceAll("_", " ")}</strong>
+              <span>{check.status}</span>
+              <small>{check.reason ?? "—"}</small>
+            </div>
+          {/each}
+        </div>
+      </section>
+    {/if}
+  {:else}
+    <div class="notice">No analysis is available.</div>
+  {/if}
+</section>
+
+<style>
+  select { min-width: 13rem; }
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+  .meta { gap: 0.35rem 1rem; color: var(--muted); font-size: var(--text-xs); }
+  th small { display: block; color: var(--muted); font-weight: 400; }
+  td.positive { color: var(--positive); }
+  td.negative { color: var(--negative); }
+  td.cost { color: var(--cost); }
+  td.evaluation { color: var(--evaluation); }
+  .defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+  .def { border-left: 2px solid var(--line-strong); padding-left: 0.65rem; display: grid; gap: 0.2rem; }
+  .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.35rem; margin-top: 0.75rem; }
+  .check { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.5rem; border: 1px solid var(--line); padding: 0.55rem; }
+  .check small { grid-column: 1 / -1; color: var(--muted); font-family: var(--mono); font-size: 0.7rem; }
+  .check.pass { border-left: 3px solid var(--positive); }
+  .check.warn { border-left: 3px solid var(--caution); }
+  .block { display: block; }
+</style>

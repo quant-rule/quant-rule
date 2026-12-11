@@ -12,6 +12,7 @@
 #![forbid(unsafe_code)]
 
 pub mod action;
+pub mod analysis;
 pub mod annotation;
 mod artifact;
 pub mod auth;
@@ -40,6 +41,10 @@ pub mod stage;
 pub mod version;
 
 pub use action::ActionId;
+pub use analysis::{
+    ANALYSIS_SCHEMA, AnalysisAssumptions, AnalysisCheck, AnalysisMetric, AnalysisPeriod,
+    AnalysisRegime, AnalysisSource, AnalysisYearReturn, RunAnalysis, RunChartManifest, RunChartRef,
+};
 pub use annotation::{
     ANNOTATION_NOTE_MAX, ANNOTATION_TAG_MAX, ANNOTATION_TAGS_MAX, AnnotateRunRequest,
     RunAnnotation, RunAnnotations,

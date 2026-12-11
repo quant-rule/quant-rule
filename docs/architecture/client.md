@@ -1,10 +1,9 @@
 # Web Client
 
-- Status: Current; product 1.9.7, current tag `v1.9.7`; approved 2026-11-12
+- Status: Current; product 2.0.0, current tag `v2.0.0`; approved 2026-11-12
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-11-12-05`](../adr/2026-11-12/05-svelte-only-web-client.md)
 - Claim type: Behaviour Claim
-
 The client is a Svelte 5 single-page application served by the gateway at the same origin as the API; it holds no domain logic and no source of truth.
 The gateway serves the built assets from `QR_STATIC_DIR`. A path outside that
 root is refused, an unknown page falls back to `index.html`, an `/assets/` path
@@ -22,8 +21,9 @@ returns 404, and an `/api/*` path never falls back to the client.
 | Datasets | `DatasetsPanel.svelte` | `data_version`, candles, first and last bar, upload with bytes progress, coverage and quality inline, record detail with object key, hash, quality, every skipped row, and created time | "No datasets. Upload a CSV." |
 | Configs | `ConfigsPanel.svelte` | Search, validity filter, paging, origin, parser message, a structured section view, a diff between two configs, bundle upload for files or a directory, and a submit card that names the dataset and its published partition windows | "No configs on the server." |
 | Backtests | `RunsPanel.svelte` | Published metrics per run, status, config, data version, submitted, duration, a live-poll indicator with pause, bulk archive progress, an explicit candidate and baseline, and cancel | "No runs. Submit one from Configs." |
+| Dashboard | `DashboardPanel.svelte` | Latest succeeded result or a chosen run: 12 KPI tiles, equity/drawdown, published report, and the robustness checklist from the derived analysis | "No succeeded result is available." |
 | Run detail | `RunDetail.svelte` | A compact header with the canonical digest, copy, permalink, two-run verify, and run again; URL-backed tabs; a stage timeline; provenance; lineage references that link to their pack; an artifact table with one verified download and a manifest; and notes | Only for a known run |
-| Run report | `RunReport.svelte` | Published portfolio metrics, a published-cost card, a year-by-month heatmap, Markdown/CSV export, a report-email action, and a print-to-PDF view with the run id, canonical digest, and image digest; the run detail also owns the Trades and Equity tabs (`RunTrades.svelte`, `RunEquity.svelte`) | Only for a known run |
+| Run report | `RunReport.svelte` | Published portfolio metrics, a published-cost card, a year-by-month heatmap, Markdown/CSV export, a report-email action, and a print-to-PDF view with the run id, canonical digest, and image digest; the run detail also owns the Analysis, Charts, Trades, and Equity tabs (`RunAnalysisPanel.svelte`, `RunChartsPanel.svelte`, `RunTrades.svelte`, `RunEquity.svelte`) | Only for a known run |
 | Run chart | `RunChart.svelte` | Two deterministic panels from the published series: equity with a date axis, gridlines, and units, and an underwater drawdown panel with its own axis; entry/exit markers with a keyboard order, a legend and title inside the exported SVG, and a selected-trade evidence card | Only for a known run with an equity series |
 | Packs | `PacksPanel.svelte` | Packs and Signals tabs: pack list/filter/create/validate/freeze/retire/download, signal metadata/create/download, and the v2 create gap | "No packs. Register one above." / "No signals. Create one above." |
 | Programme | `ProgrammePanel.svelte` | Read-only programme record: premise, rationale, tier, frozen inputs, partitions, budget/holdout, cells, and profile-scoped links | No programme record is configured |
@@ -33,7 +33,7 @@ returns 404, and an `/api/*` path never falls back to the client.
 | Simulation | `SimulationRunsPanel.svelte` | `sim_id`, premise, bundle, windows, marked/unmarked, status | "No simulation runs." |
 | Simulation run | `SimulationRunDetail.svelte` | Run state and requests from `simulationRun.svelte.ts`; window navigator, chart, review, and the marks, check, exit-lab, and decision panels | Only for a known run |
 | History | `HistoryPanel.svelte` | Kind tabs, archived filter, archive, and typed-confirmation erase | "No run records." |
-| Help | `HelpPanel.svelte` | The 99 registered commands and the screen that reaches each use case | — |
+| Help | `HelpPanel.svelte` | Commands, panel/metric/chart dictionaries, colour legend, glossary, workflows; search and links | — |
 
 Every screen is owned by one component. The browser and the command shell reach one HTTP contract; the generated contract, the explicit screen binding, and the conformance tests enforce one command source and one browser control per command.
 ## 2. Stores

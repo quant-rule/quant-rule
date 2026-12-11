@@ -12,7 +12,7 @@
 
 /** One navigation group in the browser sidebar. */
 export const GROUPS = [
-  "Overview",
+  "Home",
   "Data",
   "Design",
   "Backtest",
@@ -23,7 +23,8 @@ export const GROUPS = [
 
 /** One screen in the browser client. */
 export const SECTIONS = [
-  { id: "overview", label: "Overview", hint: "What to work on now", group: "Overview" },
+  { id: "overview", label: "Overview", hint: "What to work on now", group: "Home" },
+  { id: "dashboard", label: "Dashboard", hint: "Latest result, KPIs, charts", group: "Home" },
   { id: "datasets", label: "Datasets", hint: "Candles by content", group: "Data" },
   { id: "inspect", label: "Inspect", hint: "Candles, ladders, coverage, events", group: "Data" },
   { id: "configs", label: "Configs", hint: "Hypotheses and run bundles", group: "Design" },

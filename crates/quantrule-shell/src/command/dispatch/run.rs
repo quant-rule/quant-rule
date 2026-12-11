@@ -5,9 +5,9 @@ use std::io::Write;
 use std::path::Path;
 
 use quantrule_api::{
-    AnnotateRunRequest, Digest, ReportEmailReceipt, RunAnnotation, RunAnnotations, RunComparison,
-    RunDetail, RunEquity, RunReport, RunState, RunSummary, RunTrades, SubmitRunRequest,
-    SubmitRunResponse,
+    AnnotateRunRequest, Digest, ReportEmailReceipt, RunAnalysis, RunAnnotation, RunAnnotations,
+    RunComparison, RunDetail, RunEquity, RunReport, RunState, RunSummary, RunTrades,
+    SubmitRunRequest, SubmitRunResponse,
 };
 use serde_json::json;
 
@@ -75,6 +75,59 @@ pub(super) fn run_report(
     let report: RunReport = decode_json!(RunReport, response, &path);
     output::emit(globals.json, json_view!(&report), stdout, |writer| {
         output::run_report(writer, &report)
+    })
+}
+
+pub(super) fn run_analysis(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    run_id: &str,
+) -> Result<(), RunError> {
+    let path = format!("/runs/{}/analysis", encode(run_id));
+    let response = client.get(&path)?;
+    let analysis: RunAnalysis = decode_json!(RunAnalysis, response, &path);
+    output::emit(globals.json, json_view!(&analysis), stdout, |writer| {
+        output::run_analysis(writer, &analysis, globals.color)
+    })
+}
+
+pub(super) fn run_charts(
+    client: &Client,
+    globals: &GlobalOptions,
+    stdout: &mut impl Write,
+    run_id: &str,
+    directory: &Path,
+) -> Result<(), RunError> {
+    let path = format!("/runs/{}/charts.zip", encode(run_id));
+    let response = client.get(&path)?;
+    let mut files = super::zip::extract(&response.body, directory)?;
+    let index = chart_index(run_id, &files);
+    fs::write(directory.join("index.html"), index.as_bytes())
+        .map_err(|error| RunError::file(directory.join("index.html").display(), error))?;
+    files.push(super::zip::Extracted {
+        name: "index.html".to_owned(),
+        bytes: index.len() as u64,
+    });
+    let view = json!({
+        "run_id": run_id,
+        "directory": directory.display().to_string(),
+        "files": files.iter().map(|file| json!({
+            "name": file.name,
+            "bytes": file.bytes,
+        })).collect::<Vec<_>>(),
+    });
+    output::emit(globals.json, view, stdout, |writer| {
+        output::run_charts(
+            writer,
+            run_id,
+            &directory.display().to_string(),
+            &files
+                .iter()
+                .map(|file| (file.name.clone(), file.bytes))
+                .collect::<Vec<_>>(),
+            globals.color,
+        )
     })
 }
 
@@ -260,6 +313,34 @@ pub(super) fn run_fetch(
             &written,
         )
     })
+}
+
+/// One deterministic gallery for the extracted chart folder.
+fn chart_index(run_id: &str, files: &[super::zip::Extracted]) -> String {
+    let mut html = String::from(
+        "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>QuantRule charts</title>         <style>body{background:#f7f7f4;color:#111;font:14px/1.5 ui-monospace,monospace;margin:2rem}         h1{font-size:1.1rem;text-transform:uppercase;letter-spacing:.08em;border-bottom:2px solid #111;padding-bottom:.5rem}         a{color:#1f4fd8;text-decoration:none}a:hover{text-decoration:underline}         li{margin:.35rem 0}small{color:#5f5f5a}</style>         <h1>QuantRule chart export</h1><p><small>run <span>",
+    );
+    html.push_str(&escape_html(run_id));
+    html.push_str("</span></small></p><ul>");
+    for file in files {
+        if file.name.ends_with(".svg") {
+            html.push_str("<li><a href=\"");
+            html.push_str(&escape_html(&file.name));
+            html.push_str("\">");
+            html.push_str(&escape_html(&file.name));
+            html.push_str("</a></li>");
+        }
+    }
+    html.push_str("</ul><p><small>Presentation only. Source values remain in the run artifacts and analysis.</small></p></html>\n");
+    html
+}
+
+fn escape_html(value: &str) -> String {
+    value
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
 }
 
 pub(super) fn run_cancel(
