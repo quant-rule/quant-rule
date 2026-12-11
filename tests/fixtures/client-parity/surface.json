@@ -894,7 +894,7 @@
       "browser": {
         "component": "ProfilesPanel.svelte",
         "control": "Profile table",
-        "section": "profiles",
+        "section": "profile",
         "test_id": "profile-table"
       },
       "exceptions": [],
@@ -910,7 +910,7 @@
       "browser": {
         "component": "ProfilesPanel.svelte",
         "control": "Create profile form",
-        "section": "profiles",
+        "section": "profile",
         "test_id": "profile-create"
       },
       "exceptions": [],
@@ -928,7 +928,7 @@
       "browser": {
         "component": "ProfileSwitcher.svelte",
         "control": "Profile switcher",
-        "section": "profiles",
+        "section": "profile",
         "test_id": "profile-use"
       },
       "exceptions": [],
@@ -1577,7 +1577,7 @@
       "browser": {
         "component": "AccountPanel.svelte",
         "control": "Account mode and registration",
-        "section": "account",
+        "section": "profile",
         "test_id": "auth-status"
       },
       "exceptions": [],
@@ -1593,7 +1593,7 @@
       "browser": {
         "component": "LoginPanel.svelte",
         "control": "Email sign-in form",
-        "section": "account",
+        "section": "profile",
         "test_id": "auth-login"
       },
       "exceptions": [],
@@ -1609,7 +1609,7 @@
       "browser": {
         "component": "LoginPanel.svelte",
         "control": "Code verification form",
-        "section": "account",
+        "section": "profile",
         "test_id": "auth-verify"
       },
       "exceptions": [],
@@ -1625,7 +1625,7 @@
       "browser": {
         "component": "AccountPanel.svelte",
         "control": "Sign out",
-        "section": "account",
+        "section": "profile",
         "test_id": "auth-logout"
       },
       "exceptions": [],
@@ -1641,7 +1641,7 @@
       "browser": {
         "component": "AccountPanel.svelte",
         "control": "Signed-in account",
-        "section": "account",
+        "section": "profile",
         "test_id": "auth-whoami"
       },
       "exceptions": [],
@@ -1657,7 +1657,7 @@
       "browser": {
         "component": "AccountPanel.svelte",
         "control": "Session table",
-        "section": "account",
+        "section": "profile",
         "test_id": "auth-session-list"
       },
       "exceptions": [],
@@ -1673,7 +1673,7 @@
       "browser": {
         "component": "AccountPanel.svelte",
         "control": "Revoke session",
-        "section": "account",
+        "section": "profile",
         "test_id": "auth-session-revoke"
       },
       "exceptions": [],
@@ -1689,7 +1689,7 @@
       "browser": {
         "component": "AccountPanel.svelte",
         "control": "Create agent token form",
-        "section": "account",
+        "section": "profile",
         "test_id": "auth-token-create"
       },
       "exceptions": [],
@@ -1707,7 +1707,7 @@
       "browser": {
         "component": "AccountPanel.svelte",
         "control": "Agent token list",
-        "section": "account",
+        "section": "profile",
         "test_id": "auth-token-list"
       },
       "exceptions": [],
@@ -1723,7 +1723,7 @@
       "browser": {
         "component": "AccountPanel.svelte",
         "control": "Revoke agent token",
-        "section": "account",
+        "section": "profile",
         "test_id": "auth-token-revoke"
       },
       "exceptions": [],
@@ -1739,7 +1739,7 @@
       "browser": {
         "component": "AccountPanel.svelte",
         "control": "Account detail",
-        "section": "account",
+        "section": "profile",
         "test_id": "account-show"
       },
       "exceptions": [],
@@ -1755,7 +1755,7 @@
       "browser": {
         "component": "AccountPanel.svelte",
         "control": "Result email preferences",
-        "section": "account",
+        "section": "profile",
         "test_id": "account-notify"
       },
       "exceptions": [],

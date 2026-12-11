@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import AccountPanel from "./lib/AccountPanel.svelte";
   import CommandPalette from "./lib/CommandPalette.svelte";
   import ConfigsPanel from "./lib/ConfigsPanel.svelte";
   import ConnectionPanel from "./lib/ConnectionPanel.svelte";
   import DashboardPanel from "./lib/DashboardPanel.svelte";
   import GuideDrawer from "./lib/GuideDrawer.svelte";
+  import { closeGuide, guide, openGuide } from "./lib/guide.svelte";
   import DatasetsPanel from "./lib/DatasetsPanel.svelte";
   import LoginPanel from "./lib/LoginPanel.svelte";
   import HelpPanel from "./lib/HelpPanel.svelte";
@@ -14,7 +14,6 @@
   import OperationsPanel from "./lib/OperationsPanel.svelte";
   import OverviewPanel from "./lib/OverviewPanel.svelte";
   import PacksPanel from "./lib/PacksPanel.svelte";
-  import ProfilesPanel from "./lib/ProfilesPanel.svelte";
   import ProgrammePanel from "./lib/ProgrammePanel.svelte";
   import ResearchPanel from "./lib/ResearchPanel.svelte";
   import RunsPanel from "./lib/RunsPanel.svelte";
@@ -44,10 +43,9 @@
   let openId = $state("");
   let paletteOpen = $state(false);
   let authReady = $state(false);
-  let guideOpen = $state(false);
   let theme = $state<"ink" | "paper">("ink");
   let openGroups = $state<Record<string, boolean>>({
-    Overview: true,
+    Home: true,
     Data: true,
     Design: true,
     Backtest: true,
@@ -105,7 +103,8 @@
       (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT");
     if (event.key === "?" && !typing && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
-      guideOpen = !guideOpen;
+      if (guide.open) closeGuide();
+      else openGuide(section);
     }
   }
 
@@ -270,7 +269,7 @@
         <input bind:value={openId} placeholder="Open record by id" aria-label="Open record by id" spellcheck="false" class="mono" />
         <button type="submit" disabled={openId.trim() === ""}>Open</button>
       </form>
-      <button type="button" data-testid="panel-guide-open" aria-keyshortcuts="?" onclick={() => (guideOpen = true)}>
+      <button type="button" data-testid="panel-guide-open" aria-keyshortcuts="?" onclick={() => openGuide(section)}>
         Guide
       </button>
       <button type="button" data-testid="theme-toggle" onclick={toggleTheme}>
@@ -290,10 +289,6 @@
         <ConnectionPanel />
       {:else if section === "profile"}
         <ProfileHubPanel />
-      {:else if section === "account"}
-        <AccountPanel />
-      {:else if section === "profiles"}
-        <ProfilesPanel />
       {:else if section === "workbench"}
         <WorkbenchPanel />
       {:else if section === "datasets"}
@@ -323,7 +318,7 @@
   </main>
 </div>
 <CommandPalette open={paletteOpen} onClose={() => (paletteOpen = false)} />
-<GuideDrawer section={section} open={guideOpen} onClose={() => (guideOpen = false)} />
+<GuideDrawer panel={guide.panel} open={guide.open} onClose={closeGuide} />
 <Toasts />
 {/if}
 

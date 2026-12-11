@@ -45,6 +45,15 @@ pub(crate) fn execute(
     stdout: &mut impl Write,
     stderr: &mut impl Write,
 ) -> i32 {
+    if invocation.globals.plain && !invocation.globals.json {
+        let mut writer = crate::output::AsciiWriter::new(stdout);
+        execute_inner(invocation, &mut writer, stderr)
+    } else {
+        execute_inner(invocation, stdout, stderr)
+    }
+}
+
+fn execute_inner<W: Write>(invocation: Invocation, stdout: &mut W, stderr: &mut dyn Write) -> i32 {
     let Invocation { globals, command } = invocation;
     // `help` and `quit` are local: a missing or malformed token must not stop
     // the operator from reading the command map.

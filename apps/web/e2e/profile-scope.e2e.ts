@@ -755,7 +755,8 @@ test("a late profile list from the previous scope is dropped", async ({
   };
   await install(page, server);
   await page.goto("/");
-  await page.getByRole("button", { name: /^Profiles/ }).click();
+  await page.getByTestId("user-chip").click();
+  await page.getByRole("tab", { name: "Research profiles" }).click();
   await expect(page.getByTestId("profile-table")).toContainText("Default");
 
   server.holds = [{ path: "/profiles", profile: "default", gate }];

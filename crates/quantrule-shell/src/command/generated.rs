@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:edc7f888db6bd9358cc196459bf89841fbf416982b631e934c306b60bcfd968c";
+pub const CONTRACT_HASH: &str = "sha256:c6ec8822511c1c651b9dedea11f4f31059575055539f8670e66ec5f468aa18aa";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -147,6 +147,86 @@ pub struct CommandHelp {
     pub output: &'static str,
     /// The short contract notes.
     pub notes: &'static [&'static str],
+}
+
+/// One navigation screen.
+#[derive(Debug, Clone, Copy)]
+pub struct NavigationScreen {
+    /// The screen id.
+    pub id: &'static str,
+    /// The label shown in the rail and breadcrumb.
+    pub label: &'static str,
+    /// The one-line hint.
+    pub hint: &'static str,
+    /// The navigation group.
+    pub group: &'static str,
+}
+
+/// One panel guide entry.
+#[derive(Debug, Clone, Copy)]
+pub struct PanelSpec {
+    /// The screen or record-tab id.
+    pub id: &'static str,
+    /// The navigation group.
+    pub group: &'static str,
+    /// The panel title.
+    pub title: &'static str,
+    /// What the panel is for.
+    pub purpose: &'static str,
+    /// How to read it.
+    pub reading: &'static str,
+    /// What its actions do.
+    pub actions: &'static str,
+    /// The evidence boundary.
+    pub evidence: &'static str,
+}
+
+/// One metric dictionary entry.
+#[derive(Debug, Clone, Copy)]
+pub struct MetricSpec {
+    /// The metric id published by the analysis.
+    pub id: &'static str,
+    /// The human label.
+    pub label: &'static str,
+    /// The section title.
+    pub section: &'static str,
+    /// The definition.
+    pub definition: &'static str,
+    /// The unit label.
+    pub unit: &'static str,
+}
+
+/// One chart dictionary entry.
+#[derive(Debug, Clone, Copy)]
+pub struct ChartSpec {
+    /// The chart id.
+    pub id: &'static str,
+    /// The human title.
+    pub title: &'static str,
+    /// The chart section.
+    pub section: &'static str,
+    /// The definition.
+    pub definition: &'static str,
+}
+
+/// One semantic colour role.
+#[derive(Debug, Clone, Copy)]
+pub struct ColorSpec {
+    /// The role token.
+    pub role: &'static str,
+    /// What the role means.
+    pub meaning: &'static str,
+    /// The palette name.
+    pub token: &'static str,
+}
+
+/// One CLI layout rule.
+#[derive(Debug, Clone, Copy)]
+pub struct LayoutSpec {
+    /// The layout element.
+    pub label: &'static str,
+    /// The rule or example.
+    pub value: &'static str,
 }
 
 /// Every command, in the order the shell lists it.
@@ -3061,7 +3141,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["auth.unauthorized", "service.unavailable"],
         browser: BrowserSpec {
-            section: "profiles",
+            section: "profile",
             component: "ProfilesPanel.svelte",
             control: "Profile table",
             test_id: "profile-table",
@@ -3119,7 +3199,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["profile.invalid", "auth.unauthorized", "service.unavailable"],
         browser: BrowserSpec {
-            section: "profiles",
+            section: "profile",
             component: "ProfilesPanel.svelte",
             control: "Create profile form",
             test_id: "profile-create",
@@ -3162,7 +3242,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["profile.not_found", "profile.invalid", "auth.unauthorized"],
         browser: BrowserSpec {
-            section: "profiles",
+            section: "profile",
             component: "ProfileSwitcher.svelte",
             control: "Profile switcher",
             test_id: "profile-use",
@@ -5441,7 +5521,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["service.unavailable", "internal"],
         browser: BrowserSpec {
-            section: "account",
+            section: "profile",
             component: "AccountPanel.svelte",
             control: "Account mode and registration",
             test_id: "auth-status",
@@ -5486,7 +5566,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["auth.email_invalid", "auth.rate_limited", "auth.mode_disabled", "mail.unavailable", "service.unavailable", "internal"],
         browser: BrowserSpec {
-            section: "account",
+            section: "profile",
             component: "LoginPanel.svelte",
             control: "Email sign-in form",
             test_id: "auth-login",
@@ -5531,7 +5611,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["auth.invalid", "auth.email_invalid", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
-            section: "account",
+            section: "profile",
             component: "LoginPanel.svelte",
             control: "Code verification form",
             test_id: "auth-verify",
@@ -5566,7 +5646,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
-            section: "account",
+            section: "profile",
             component: "AccountPanel.svelte",
             control: "Sign out",
             test_id: "auth-logout",
@@ -5601,7 +5681,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
-            section: "account",
+            section: "profile",
             component: "AccountPanel.svelte",
             control: "Signed-in account",
             test_id: "auth-whoami",
@@ -5636,7 +5716,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
-            section: "account",
+            section: "profile",
             component: "AccountPanel.svelte",
             control: "Session table",
             test_id: "auth-session-list",
@@ -5679,7 +5759,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["auth.required", "auth.mode_disabled", "session.not_found", "service.unavailable", "internal"],
         browser: BrowserSpec {
-            section: "account",
+            section: "profile",
             component: "AccountPanel.svelte",
             control: "Revoke session",
             test_id: "auth-session-revoke",
@@ -5737,7 +5817,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["auth.required", "auth.invalid", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
-            section: "account",
+            section: "profile",
             component: "AccountPanel.svelte",
             control: "Create agent token form",
             test_id: "auth-token-create",
@@ -5772,7 +5852,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
-            section: "account",
+            section: "profile",
             component: "AccountPanel.svelte",
             control: "Agent token list",
             test_id: "auth-token-list",
@@ -5815,7 +5895,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["auth.required", "auth.mode_disabled", "token.not_found", "service.unavailable", "internal"],
         browser: BrowserSpec {
-            section: "account",
+            section: "profile",
             component: "AccountPanel.svelte",
             control: "Revoke agent token",
             test_id: "auth-token-revoke",
@@ -5850,7 +5930,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
-            section: "account",
+            section: "profile",
             component: "AccountPanel.svelte",
             control: "Account detail",
             test_id: "account-show",
@@ -5923,7 +6003,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         actions: &[],
         errors: &["auth.required", "account.invalid", "auth.mode_disabled", "service.unavailable", "internal"],
         browser: BrowserSpec {
-            section: "account",
+            section: "profile",
             component: "AccountPanel.svelte",
             control: "Result email preferences",
             test_id: "account-notify",
@@ -6214,4 +6294,249 @@ pub const WORKFLOWS: &[(&str, &str, &str)] = &[
     ("Add a command or report", "Requirements & Design", "requirements record, then plan"),
     ("Release or tag", "Release & Operations", "release note, then gate"),
     ("Retire a model or command", "Deprecation & Retirement", "retirement record"),
+];
+
+/// The navigation title.
+#[rustfmt::skip]
+pub const NAVIGATION_TITLE: &str = "Workstation navigation";
+
+/// The navigation groups, in rail order.
+#[rustfmt::skip]
+pub const NAVIGATION_GROUPS: &[&str] = &["Home", "Data", "Design", "Backtest", "Results", "Research", "System"];
+
+/// The navigation screens, in rail order.
+#[rustfmt::skip]
+pub const NAVIGATION_SCREENS: &[NavigationScreen] = &[
+    NavigationScreen { id: "overview", label: "Overview", hint: "What to work on now", group: "Home" },
+    NavigationScreen { id: "dashboard", label: "Dashboard", hint: "Latest result, KPIs, distributions, charts", group: "Home" },
+    NavigationScreen { id: "datasets", label: "Datasets", hint: "Candles by content", group: "Data" },
+    NavigationScreen { id: "inspect", label: "Inspect", hint: "Candles, ladders, coverage, events", group: "Data" },
+    NavigationScreen { id: "configs", label: "Configs", hint: "Hypotheses and run bundles", group: "Design" },
+    NavigationScreen { id: "packs", label: "Packs", hint: "Definitions and computed alpha", group: "Design" },
+    NavigationScreen { id: "workbench", label: "Diagnostics", hint: "Model, strategy, and portfolio stages", group: "Backtest" },
+    NavigationScreen { id: "runs", label: "Backtests", hint: "Queued and finished results", group: "Results" },
+    NavigationScreen { id: "simulation", label: "Simulation", hint: "Chart-first research", group: "Results" },
+    NavigationScreen { id: "programme", label: "Programme", hint: "Premise, cells, budget, holdout", group: "Research" },
+    NavigationScreen { id: "research", label: "Research", hint: "Pre-registration and decisions", group: "Research" },
+    NavigationScreen { id: "connection", label: "Connection", hint: "Gateway and services", group: "System" },
+    NavigationScreen { id: "profile", label: "Profile", hint: "User, sessions, research profiles", group: "System" },
+    NavigationScreen { id: "operations", label: "Operations", hint: "Health, retention, verification", group: "System" },
+    NavigationScreen { id: "history", label: "History", hint: "Archive and erase", group: "System" },
+    NavigationScreen { id: "help", label: "Help", hint: "Commands, panels, metrics, charts", group: "System" },
+];
+
+/// The panel-guide title.
+#[rustfmt::skip]
+pub const PANEL_TITLE: &str = "Panel guide";
+
+/// The panel guide, in contract order.
+#[rustfmt::skip]
+pub const PANELS: &[PanelSpec] = &[
+    PanelSpec { id: "overview", group: "Home", title: "Now", purpose: "What to work on next: active backtests, recent results, pending research decisions, baselines, and the freshest data.", reading: "Counts are server read models. A result row links to its record; the newest result carries a published-equity sparkline.", actions: "Open a record, refresh the read model, or follow the next-action card.", evidence: "Read model; no metric is recomputed." },
+    PanelSpec { id: "dashboard", group: "Home", title: "Dashboard", purpose: "The latest succeeded result as one page: headline metrics, equity, drawdown, trade and benchmark distributions, the published report, and the robustness checklist.", reading: "KPI tiles use the generated metric dictionary. A dash means the artifact cannot support the metric; the reason is shown in the Analysis tab.", actions: "Pick a result, open the full report, or inspect the analysis and chart tabs.", evidence: "Derived evaluation; not evidence." },
+    PanelSpec { id: "datasets", group: "Data", title: "Datasets", purpose: "Dataset identity, coverage, quality, upload, and the record detail.", reading: "A data version is content identity, not a path. Quality rows explain every skipped input row.", actions: "Upload a CSV, open a record, or inspect candles and coverage.", evidence: "Data preparation; a dataset is not a result." },
+    PanelSpec { id: "inspect", group: "Data", title: "Inspect", purpose: "Candles, the timeframe ladder, coverage and partition context, and a filtered event batch.", reading: "Read-only inspection; coverage and events are diagnostic, not evidence.", actions: "Pick a dataset, a timeframe, or an event filter.", evidence: "Diagnostic." },
+    PanelSpec { id: "configs", group: "Design", title: "Configs", purpose: "Configuration records, sections, diff, upload, and run submission.", reading: "Strategy is human-owned; model, execution, and portfolio are technical contracts. A config names its dataset and partition windows.", actions: "Search, filter, diff two configs, upload a bundle, or submit a run.", evidence: "Configuration record." },
+    PanelSpec { id: "packs", group: "Design", title: "Packs", purpose: "Strategy, execution, and portfolio definitions, plus computed signal metadata.", reading: "A pack is a definition; a signal is computed alpha. Neither is evidence.", actions: "Create, validate, freeze, retire, or download a pack; create or download a signal.", evidence: "Definition, not evidence." },
+    PanelSpec { id: "workbench", group: "Backtest", title: "Diagnostics", purpose: "Model, strategy, and portfolio diagnostic stages with their events, explanations, and published bundles.", reading: "Diagnostic stages are never evidence and never enter a run digest.", actions: "Submit a stage, inspect events, explain one strategy bar, or download a bundle.", evidence: "Diagnostic." },
+    PanelSpec { id: "runs", group: "Results", title: "Backtests", purpose: "List and open coupled runs. The run detail owns the record, report, analysis, charts, trades, equity, and comparison tabs.", reading: "Status glyphs: succeeded, failed, queued, running, cancelled. Return and drawdown carry their own tones.", actions: "Submit from Configs, cancel, compare, archive, fetch artifacts, or open the chart export.", evidence: "A succeeded run has a canonical digest; the published report is a presentation of its portfolio metrics." },
+    PanelSpec { id: "analysis", group: "Results", title: "Analysis", purpose: "The derived evaluation of one run across trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness sections.", reading: "Each row names its source, status, unit, and reason when unavailable. Green is positive, red negative, orange cost, purple evaluation, yellow caution.", actions: "Filter by section, open a metric definition, compare runs, or export charts.", evidence: "Derived evaluation; not evidence. The canonical digest stays on the run record." },
+    PanelSpec { id: "charts", group: "Results", title: "Charts", purpose: "Deterministic SVG export for equity, drawdown, returns, trades, exposure, risk, benchmark, costs, and regimes.", reading: "Each card names its source and colour role. The file is a paper chart; the app never computes chart numbers.", actions: "Download one SVG or the whole ZIP; the shell `run charts` writes the same folder plus a gallery.", evidence: "Presentation only; the source values are in the run artifacts and the analysis." },
+    PanelSpec { id: "simulation", group: "Results", title: "Simulation", purpose: "Chart-first hindsight research: windows, marks, review, check, exit lab, and decision.", reading: "Human marks are judgment, not computation. A simulation run has no output digest and never feeds the signal path.", actions: "Create a simulation, mark a window, run the oracle or check, or record a decision.", evidence: "Research plane; hindsight by design." },
+    PanelSpec { id: "programme", group: "Research", title: "Programme", purpose: "The human-owned programme record: premise, rationale, tier, frozen inputs, partitions, budget, cells, and holdout.", reading: "The protocol is approved before the first run and is not changed after seeing a result.", actions: "Read the record and follow its profile-scoped links.", evidence: "Programme record." },
+    PanelSpec { id: "research", group: "Research", title: "Research", purpose: "Pre-registration, validation, submission, comparison, decisions, baselines, and invalidations.", reading: "An accepted decision needs a canonical digest. A failed hypothesis is not re-pre-registered as a variant.", actions: "Create or validate a run, submit it, compare, decide, or open a baseline.", evidence: "Governed evidence." },
+    PanelSpec { id: "connection", group: "System", title: "Connection", purpose: "Gateway state, product and API version, image digest, service health, and account mode.", reading: "Degraded keeps the stack reachable; down does not.", actions: "Refresh health or open the operations view.", evidence: "Operations." },
+    PanelSpec { id: "profile", group: "System", title: "Profile", purpose: "The signed-in user, active research profile, sessions, agent tokens, and result-email preferences in one hub.", reading: "A profile is an organisational scope; the user and session token are the security boundary. Single-user mode has no account rows.", actions: "Switch or create a research profile, create or revoke a session or agent token, set notification preferences, or sign out.", evidence: "Account state and preferences; no market measurement." },
+    PanelSpec { id: "operations", group: "System", title: "Operations", purpose: "Retention, cleanup, run verification, health, and the published version.", reading: "Runs and research memory are permanent; retention applies to diagnostic stages.", actions: "Refresh retention or verify a run digest.", evidence: "Operations." },
+    PanelSpec { id: "history", group: "System", title: "History", purpose: "Archive and typed-confirmation erase across runs, stages, research, simulations, and datasets.", reading: "A protected record refuses erase; an archived record stays visible in its archive view.", actions: "Filter by kind, archive a record, or erase with the typed confirmation.", evidence: "Record lifecycle." },
+    PanelSpec { id: "help", group: "System", title: "Help", purpose: "The command reference, panel guide, metric dictionary, chart definitions, colour legend, glossary, workflows, layout, and shortcuts.", reading: "Search by command, panel, metric, chart, colour, or term. Every screen links to its guide.", actions: "Open a screen, read a definition, or copy a command.", evidence: "Reference; it never changes a record." },
+];
+
+/// The metric-dictionary title.
+#[rustfmt::skip]
+pub const METRIC_TITLE: &str = "Metric dictionary";
+
+/// The metric dictionary, in contract order.
+#[rustfmt::skip]
+pub const METRICS: &[MetricSpec] = &[
+    MetricSpec { id: "win_rate", label: "Win rate", section: "Trades", definition: "Winning closed trades divided by all closed trades.", unit: "percent" },
+    MetricSpec { id: "loss_rate", label: "Loss rate", section: "Trades", definition: "Losing closed trades divided by all closed trades.", unit: "percent" },
+    MetricSpec { id: "win_count", label: "Winning trades", section: "Trades", definition: "Closed trades with positive net P&L.", unit: "count" },
+    MetricSpec { id: "loss_count", label: "Losing trades", section: "Trades", definition: "Closed trades with non-positive net P&L.", unit: "count" },
+    MetricSpec { id: "average_win", label: "Average win", section: "Trades", definition: "Mean net P&L of the winning closed trades.", unit: "currency" },
+    MetricSpec { id: "average_loss", label: "Average loss", section: "Trades", definition: "Mean net P&L of the losing closed trades; shown signed.", unit: "currency" },
+    MetricSpec { id: "average_risk_reward", label: "Average risk/reward", section: "Trades", definition: "Average win divided by the absolute average loss.", unit: "ratio" },
+    MetricSpec { id: "expectancy", label: "Expectancy", section: "Trades", definition: "Mean net P&L per closed trade: win rate × average win minus loss rate × absolute average loss.", unit: "currency" },
+    MetricSpec { id: "expectancy_return", label: "Expectancy return", section: "Trades", definition: "Mean published return fraction per closed trade.", unit: "percent" },
+    MetricSpec { id: "profit_factor", label: "Profit factor", section: "Trades", definition: "Gross profit divided by the absolute gross loss.", unit: "ratio" },
+    MetricSpec { id: "total_trades", label: "Total trades", section: "Trades", definition: "Closed trades in the run.", unit: "count" },
+    MetricSpec { id: "max_consecutive_wins", label: "Max consecutive wins", section: "Trades", definition: "Longest run of winning trades in portfolio order.", unit: "count" },
+    MetricSpec { id: "max_consecutive_losses", label: "Max consecutive losses", section: "Trades", definition: "Longest run of losing trades in portfolio order.", unit: "count" },
+    MetricSpec { id: "average_holding_bars", label: "Average holding (bars)", section: "Trades", definition: "Mean strategy bars held per closed trade.", unit: "bars" },
+    MetricSpec { id: "average_holding_days", label: "Average holding (days)", section: "Trades", definition: "Mean calendar days held per closed trade.", unit: "days" },
+    MetricSpec { id: "largest_win", label: "Largest win", section: "Trades", definition: "Largest positive net P&L among closed trades.", unit: "currency" },
+    MetricSpec { id: "largest_loss", label: "Largest loss", section: "Trades", definition: "Largest negative net P&L among closed trades; shown signed.", unit: "currency" },
+    MetricSpec { id: "median_trade_return", label: "Median trade return", section: "Trades", definition: "Median published return fraction per closed trade.", unit: "percent" },
+    MetricSpec { id: "trade_frequency_per_day", label: "Trades per day", section: "Trades", definition: "Closed trades per calendar day over the observed period.", unit: "ratio" },
+    MetricSpec { id: "trade_frequency_per_week", label: "Trades per week", section: "Trades", definition: "Closed trades per seven calendar days.", unit: "ratio" },
+    MetricSpec { id: "trade_frequency_per_month", label: "Trades per month", section: "Trades", definition: "Closed trades per thirty calendar days.", unit: "ratio" },
+    MetricSpec { id: "gross_profit", label: "Gross profit", section: "Trades", definition: "Sum of positive net P&L across closed trades.", unit: "currency" },
+    MetricSpec { id: "gross_loss", label: "Gross loss", section: "Trades", definition: "Sum of negative net P&L across closed trades; shown signed.", unit: "currency" },
+    MetricSpec { id: "total_return", label: "Net return", section: "Returns", definition: "Final equity divided by starting cash, minus one. Includes every published cost.", unit: "percent" },
+    MetricSpec { id: "annualized_return", label: "Annualized return", section: "Returns", definition: "Simple total return scaled to 365 calendar days.", unit: "percent" },
+    MetricSpec { id: "cagr", label: "CAGR", section: "Returns", definition: "Compound annual growth rate over the calendar-day period.", unit: "percent" },
+    MetricSpec { id: "daily_return_mean", label: "Daily return mean", section: "Returns", definition: "Mean close-to-close daily return of published equity.", unit: "percent" },
+    MetricSpec { id: "daily_return_stdev", label: "Daily return σ", section: "Returns", definition: "Standard deviation of daily equity returns.", unit: "percent" },
+    MetricSpec { id: "weekly_return_mean", label: "Weekly return mean", section: "Returns", definition: "Mean return between the last equity point of consecutive UTC weeks.", unit: "percent" },
+    MetricSpec { id: "weekly_return_stdev", label: "Weekly return σ", section: "Returns", definition: "Standard deviation of weekly returns.", unit: "percent" },
+    MetricSpec { id: "monthly_return_mean", label: "Monthly return mean", section: "Returns", definition: "Mean return between the last equity point of consecutive UTC months.", unit: "percent" },
+    MetricSpec { id: "monthly_return_stdev", label: "Monthly return σ", section: "Returns", definition: "Standard deviation of monthly returns.", unit: "percent" },
+    MetricSpec { id: "best_month", label: "Best month", section: "Returns", definition: "Best UTC calendar-month return.", unit: "percent" },
+    MetricSpec { id: "worst_month", label: "Worst month", section: "Returns", definition: "Worst UTC calendar-month return.", unit: "percent" },
+    MetricSpec { id: "best_year", label: "Best year", section: "Returns", definition: "Best UTC calendar-year return.", unit: "percent" },
+    MetricSpec { id: "worst_year", label: "Worst year", section: "Returns", definition: "Worst UTC calendar-year return.", unit: "percent" },
+    MetricSpec { id: "positive_month_share", label: "Positive months", section: "Returns", definition: "Share of UTC calendar months with a positive return.", unit: "percent" },
+    MetricSpec { id: "positive_year_share", label: "Positive years", section: "Returns", definition: "Share of UTC calendar years with a positive return.", unit: "percent" },
+    MetricSpec { id: "return_consistency", label: "Return consistency", section: "Returns", definition: "Standard deviation of monthly returns; lower is more consistent.", unit: "percent" },
+    MetricSpec { id: "max_drawdown", label: "Max drawdown", section: "Risk", definition: "Largest peak-to-trough fall of published equity.", unit: "percent" },
+    MetricSpec { id: "average_drawdown", label: "Average drawdown", section: "Risk", definition: "Mean underwater fraction across published equity points.", unit: "percent" },
+    MetricSpec { id: "max_drawdown_duration_bars", label: "Max drawdown duration (bars)", section: "Risk", definition: "Published longest run of strategy bars below the running equity peak.", unit: "bars" },
+    MetricSpec { id: "max_drawdown_duration_days", label: "Max drawdown duration (days)", section: "Risk", definition: "Longest run of dates below the running equity peak.", unit: "days" },
+    MetricSpec { id: "max_drawdown_recovery_days", label: "Recovery time", section: "Risk", definition: "Calendar days from the max-drawdown trough back to the prior peak; empty when not recovered.", unit: "days" },
+    MetricSpec { id: "volatility_annualized", label: "Volatility", section: "Risk", definition: "Standard deviation of daily returns, annualized from the observed return frequency.", unit: "percent" },
+    MetricSpec { id: "downside_deviation_annualized", label: "Downside deviation", section: "Risk", definition: "Annualized root-mean-square of negative daily returns.", unit: "percent" },
+    MetricSpec { id: "var_95_daily", label: "VaR 95", section: "Risk", definition: "Historical daily loss threshold at the 95% confidence level, reported as a positive magnitude.", unit: "percent" },
+    MetricSpec { id: "cvar_95_daily", label: "CVaR 95", section: "Risk", definition: "Mean loss beyond the historical 95% VaR threshold.", unit: "percent" },
+    MetricSpec { id: "var_99_daily", label: "VaR 99", section: "Risk", definition: "Historical daily loss threshold at the 99% confidence level, reported as a positive magnitude.", unit: "percent" },
+    MetricSpec { id: "cvar_99_daily", label: "CVaR 99", section: "Risk", definition: "Mean loss beyond the historical 99% VaR threshold.", unit: "percent" },
+    MetricSpec { id: "largest_daily_loss", label: "Largest daily loss", section: "Risk", definition: "Worst close-to-close daily equity return.", unit: "percent" },
+    MetricSpec { id: "largest_monthly_loss", label: "Largest monthly loss", section: "Risk", definition: "Worst UTC calendar-month return.", unit: "percent" },
+    MetricSpec { id: "configured_risk_per_trade", label: "Configured risk per trade", section: "Risk", definition: "Configured per-trade risk fraction.", unit: "percent" },
+    MetricSpec { id: "largest_loss_fraction_of_initial_cash", label: "Largest loss / initial cash", section: "Risk", definition: "Largest closed-trade loss divided by starting cash.", unit: "percent" },
+    MetricSpec { id: "max_exposure_observed", label: "Max exposure observed", section: "Risk", definition: "Largest absolute position value divided by equity.", unit: "percent" },
+    MetricSpec { id: "configured_max_exposure", label: "Configured max exposure", section: "Risk", definition: "Configured maximum exposure fraction.", unit: "percent" },
+    MetricSpec { id: "configured_leverage", label: "Configured leverage", section: "Risk", definition: "Configured leverage ratio.", unit: "ratio" },
+    MetricSpec { id: "max_leverage_observed", label: "Max leverage observed", section: "Risk", definition: "Largest absolute position value divided by equity, as a leverage ratio.", unit: "ratio" },
+    MetricSpec { id: "sharpe_ratio", label: "Sharpe", section: "Risk-adjusted", definition: "Mean daily return divided by daily volatility, annualized; risk-free rate is zero.", unit: "ratio" },
+    MetricSpec { id: "sortino_ratio", label: "Sortino", section: "Risk-adjusted", definition: "Mean daily return divided by downside deviation, annualized.", unit: "ratio" },
+    MetricSpec { id: "calmar_ratio", label: "Calmar", section: "Risk-adjusted", definition: "CAGR divided by the absolute maximum drawdown.", unit: "ratio" },
+    MetricSpec { id: "return_to_max_drawdown", label: "Return / max drawdown", section: "Risk-adjusted", definition: "Total return divided by the absolute maximum drawdown.", unit: "ratio" },
+    MetricSpec { id: "return_to_volatility", label: "Return / volatility", section: "Risk-adjusted", definition: "Annualized return divided by annualized volatility.", unit: "ratio" },
+    MetricSpec { id: "recovery_factor", label: "Recovery factor", section: "Risk-adjusted", definition: "Net P&L divided by the maximum drawdown in currency.", unit: "ratio" },
+    MetricSpec { id: "ulcer_index", label: "Ulcer Index", section: "Risk-adjusted", definition: "Root mean square of the published drawdown series.", unit: "percent" },
+    MetricSpec { id: "benchmark_return", label: "Benchmark return", section: "Benchmark", definition: "Execution-timeframe close-to-close price return, without costs.", unit: "percent" },
+    MetricSpec { id: "excess_return", label: "Excess return", section: "Benchmark", definition: "Strategy total return minus benchmark return.", unit: "percent" },
+    MetricSpec { id: "alpha_annualized", label: "Alpha", section: "Benchmark", definition: "Annualized alpha from the strategy and benchmark daily returns.", unit: "percent" },
+    MetricSpec { id: "beta", label: "Beta", section: "Benchmark", definition: "Sensitivity of strategy daily returns to benchmark daily returns.", unit: "ratio" },
+    MetricSpec { id: "correlation", label: "Correlation", section: "Benchmark", definition: "Pearson correlation of strategy and benchmark daily returns.", unit: "ratio" },
+    MetricSpec { id: "information_ratio", label: "Information ratio", section: "Benchmark", definition: "Mean active return divided by active-return volatility, annualized.", unit: "ratio" },
+    MetricSpec { id: "upside_capture", label: "Upside capture", section: "Benchmark", definition: "Mean strategy return on benchmark-positive days divided by the mean benchmark return on those days.", unit: "ratio" },
+    MetricSpec { id: "downside_capture", label: "Downside capture", section: "Benchmark", definition: "Mean strategy return on benchmark-negative days divided by the mean benchmark return on those days.", unit: "ratio" },
+    MetricSpec { id: "commission", label: "Commission", section: "Costs", definition: "Commission paid on every fill.", unit: "currency" },
+    MetricSpec { id: "execution_fees", label: "Execution fees", section: "Costs", definition: "Exchange or execution fee paid on every fill.", unit: "currency" },
+    MetricSpec { id: "funding_paid", label: "Funding paid", section: "Costs", definition: "Funding paid on open positions.", unit: "currency" },
+    MetricSpec { id: "funding_received", label: "Funding received", section: "Costs", definition: "Funding received on open positions.", unit: "currency" },
+    MetricSpec { id: "net_costs", label: "Net costs", section: "Costs", definition: "Execution fees plus commission plus funding paid minus funding received.", unit: "currency" },
+    MetricSpec { id: "slippage_cost", label: "Slippage cost", section: "Costs", definition: "Per-unit adverse price adjustment times filled quantity.", unit: "currency" },
+    MetricSpec { id: "slippage_bps", label: "Slippage (bps)", section: "Costs", definition: "Slippage cost divided by filled notional, in basis points.", unit: "bps" },
+    MetricSpec { id: "turnover_total", label: "Turnover", section: "Costs", definition: "Filled notional divided by average equity.", unit: "ratio" },
+    MetricSpec { id: "turnover_annualized", label: "Turnover annualized", section: "Costs", definition: "Turnover scaled to a 365-day year.", unit: "ratio" },
+    MetricSpec { id: "gross_return", label: "Gross return", section: "Costs", definition: "Return before costs: gross P&L divided by starting cash.", unit: "percent" },
+    MetricSpec { id: "net_return", label: "Net return after costs", section: "Costs", definition: "Return after costs: net P&L divided by starting cash.", unit: "percent" },
+    MetricSpec { id: "fill_rate", label: "Fill rate", section: "Costs", definition: "Filled orders divided by filled plus rejected orders.", unit: "percent" },
+    MetricSpec { id: "order_count", label: "Order count", section: "Costs", definition: "Orders submitted to execution.", unit: "count" },
+    MetricSpec { id: "fill_count", label: "Fill count", section: "Costs", definition: "Orders filled by execution.", unit: "count" },
+    MetricSpec { id: "rejection_count", label: "Rejection count", section: "Costs", definition: "Orders rejected by execution.", unit: "count" },
+    MetricSpec { id: "cost_drag_bps", label: "Cost drag (bps)", section: "Costs", definition: "Net costs divided by average equity, in basis points.", unit: "bps" },
+    MetricSpec { id: "cost_share_of_gross_profit", label: "Cost share of gross profit", section: "Costs", definition: "Net costs divided by gross profit.", unit: "ratio" },
+    MetricSpec { id: "observations_trades", label: "Trade observations", section: "Statistics", definition: "Closed trades with a published return fraction.", unit: "count" },
+    MetricSpec { id: "standard_error_trade_return", label: "Standard error", section: "Statistics", definition: "Standard deviation of trade returns divided by the square root of the sample size.", unit: "percent" },
+    MetricSpec { id: "confidence_interval_low", label: "CI low", section: "Statistics", definition: "Lower bound of the 95% bootstrap interval for the mean trade return.", unit: "percent" },
+    MetricSpec { id: "confidence_interval_high", label: "CI high", section: "Statistics", definition: "Upper bound of the 95% bootstrap interval for the mean trade return.", unit: "percent" },
+    MetricSpec { id: "t_statistic", label: "t-statistic", section: "Statistics", definition: "Mean trade return divided by its standard error.", unit: "ratio" },
+    MetricSpec { id: "bootstrap_p_value", label: "Bootstrap p-value", section: "Statistics", definition: "One-sided bootstrap probability of a mean at or below zero; 5000 resamples, seed 0.", unit: "percent" },
+    MetricSpec { id: "skewness", label: "Skewness", section: "Statistics", definition: "Third standardized moment of the trade-return sample.", unit: "ratio" },
+    MetricSpec { id: "excess_kurtosis", label: "Excess kurtosis", section: "Statistics", definition: "Fourth standardized moment minus three.", unit: "ratio" },
+    MetricSpec { id: "autocorrelation_lag1", label: "Autocorrelation", section: "Statistics", definition: "Lag-one correlation of daily returns.", unit: "ratio" },
+    MetricSpec { id: "outlier_expectancy_delta", label: "Outlier expectancy delta", section: "Statistics", definition: "Change in expectancy when the largest absolute trade return is removed.", unit: "currency" },
+    MetricSpec { id: "outlier_profit_factor_delta", label: "Outlier profit-factor delta", section: "Statistics", definition: "Change in profit factor when the largest absolute trade return is removed.", unit: "ratio" },
+    MetricSpec { id: "monte_carlo_return_p05", label: "Monte Carlo p05", section: "Statistics", definition: "Fifth percentile of final return across 5000 seeded trade-order reshuffles.", unit: "percent" },
+    MetricSpec { id: "monte_carlo_return_p50", label: "Monte Carlo p50", section: "Statistics", definition: "Median final return across 5000 seeded trade-order reshuffles.", unit: "percent" },
+    MetricSpec { id: "monte_carlo_return_p95", label: "Monte Carlo p95", section: "Statistics", definition: "Ninety-fifth percentile of final return across 5000 seeded trade-order reshuffles.", unit: "percent" },
+    MetricSpec { id: "monte_carlo_max_drawdown_p95", label: "Monte Carlo max drawdown p95", section: "Statistics", definition: "Ninety-fifth percentile of maximum drawdown across 5000 seeded trade-order reshuffles.", unit: "percent" },
+    MetricSpec { id: "long_exposure_avg", label: "Long exposure", section: "Exposure", definition: "Mean positive position value divided by equity.", unit: "percent" },
+    MetricSpec { id: "short_exposure_avg", label: "Short exposure", section: "Exposure", definition: "Mean absolute negative position value divided by equity.", unit: "percent" },
+    MetricSpec { id: "net_exposure_avg", label: "Net exposure", section: "Exposure", definition: "Mean signed position value divided by equity.", unit: "percent" },
+    MetricSpec { id: "gross_exposure_avg", label: "Gross exposure", section: "Exposure", definition: "Mean absolute position value divided by equity.", unit: "percent" },
+    MetricSpec { id: "gross_exposure_max", label: "Max gross exposure", section: "Exposure", definition: "Largest gross exposure across published equity points.", unit: "percent" },
+    MetricSpec { id: "time_in_market", label: "Time in market", section: "Exposure", definition: "Share of published equity dates with a non-zero position.", unit: "percent" },
+    MetricSpec { id: "position_concentration", label: "Position concentration", section: "Exposure", definition: "Mean absolute position value divided by gross position value; zero when flat.", unit: "percent" },
+    MetricSpec { id: "regime_bull_return", label: "Bull return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark return is above +2%.", unit: "percent" },
+    MetricSpec { id: "regime_bear_return", label: "Bear return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark return is below -2%.", unit: "percent" },
+    MetricSpec { id: "regime_sideways_return", label: "Sideways return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark return is between -2% and +2%.", unit: "percent" },
+    MetricSpec { id: "regime_high_volatility_return", label: "High-volatility return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark volatility is above its median.", unit: "percent" },
+    MetricSpec { id: "regime_low_volatility_return", label: "Low-volatility return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark volatility is at or below its median.", unit: "percent" },
+];
+
+/// The chart-dictionary title.
+#[rustfmt::skip]
+pub const CHART_TITLE: &str = "Chart dictionary";
+
+/// The chart dictionary, in contract order.
+#[rustfmt::skip]
+pub const CHARTS: &[ChartSpec] = &[
+    ChartSpec { id: "equity", title: "Equity", section: "returns", definition: "Published equity at each UTC date." },
+    ChartSpec { id: "drawdown", title: "Drawdown", section: "risk", definition: "Underwater curve from the running equity peak." },
+    ChartSpec { id: "monthly_returns", title: "Monthly returns", section: "returns", definition: "Return per UTC calendar month." },
+    ChartSpec { id: "yearly_returns", title: "Yearly returns", section: "returns", definition: "Return per UTC calendar year." },
+    ChartSpec { id: "trade_pnl", title: "Trade net P&L", section: "trades", definition: "Distribution of net P&L per closed trade." },
+    ChartSpec { id: "trade_return", title: "Trade return", section: "trades", definition: "Distribution of return fraction per closed trade." },
+    ChartSpec { id: "cumulative_trade_pnl", title: "Cumulative trade P&L", section: "trades", definition: "Closed-trade P&L accumulated in portfolio order." },
+    ChartSpec { id: "exposure", title: "Exposure", section: "exposure", definition: "Signed position value divided by equity." },
+    ChartSpec { id: "rolling_sharpe", title: "Rolling Sharpe", section: "statistics", definition: "Thirty-observation rolling annualized Sharpe." },
+    ChartSpec { id: "rolling_volatility", title: "Rolling volatility", section: "risk", definition: "Thirty-observation rolling annualized volatility." },
+    ChartSpec { id: "benchmark", title: "Benchmark", section: "benchmark", definition: "Execution-timeframe close, price return without costs." },
+    ChartSpec { id: "trade_frequency", title: "Trade frequency", section: "trades", definition: "Closed trades by entry month." },
+    ChartSpec { id: "cost_breakdown", title: "Cost breakdown", section: "costs", definition: "Published commission, fees, and funding." },
+    ChartSpec { id: "regime_performance", title: "Regime performance", section: "regime", definition: "Strategy return by trailing regime class." },
+    ChartSpec { id: "monte_carlo", title: "Monte Carlo final return", section: "statistics", definition: "Seeded trade-order reshuffle distribution: p05, p50, and p95 final return." },
+];
+
+/// The colour-legend title.
+#[rustfmt::skip]
+pub const COLOR_TITLE: &str = "Colour legend";
+
+/// The semantic colour roles, in contract order.
+#[rustfmt::skip]
+pub const COLORS: &[ColorSpec] = &[
+    ColorSpec { role: "neutral", meaning: "Structure, neutral data, benchmark, unavailable", token: "grey" },
+    ColorSpec { role: "positive", meaning: "Profit, win, pass, long, success", token: "green" },
+    ColorSpec { role: "negative", meaning: "Loss, fail, short, drawdown, error", token: "red" },
+    ColorSpec { role: "caution", meaning: "Pending, running, stale, incomplete", token: "yellow" },
+    ColorSpec { role: "info", meaning: "Information, link, selection, equity line", token: "blue" },
+    ColorSpec { role: "cost", meaning: "Fees, commission, funding, slippage, exit", token: "orange" },
+    ColorSpec { role: "evaluation", meaning: "Statistics, evaluation, model diagnostics", token: "purple" },
+];
+
+/// The CLI layout title.
+#[rustfmt::skip]
+pub const LAYOUT_TITLE: &str = "CLI layout";
+
+/// The CLI layout introduction.
+#[rustfmt::skip]
+pub const LAYOUT_INTRO: &str = "Structured, deterministic text. The shell never queries the terminal width, the clock, or a random source.";
+
+/// The CLI layout note.
+#[rustfmt::skip]
+pub const LAYOUT_NOTE: &str = "--color emits ANSI semantic colour; --plain forces ASCII and no colour; --json prints the gateway JSON and no ANSI.";
+
+/// The CLI layout rules, in contract order.
+#[rustfmt::skip]
+pub const LAYOUT: &[LayoutSpec] = &[
+    LayoutSpec { label: "header", value: "QUANTRULE / GROUP / SECTION / COMMAND" },
+    LayoutSpec { label: "sections", value: "uppercase headings with a fixed-width table" },
+    LayoutSpec { label: "status", value: "succeeded, failed, running, queued, cancelled" },
+    LayoutSpec { label: "views", value: "the record tabs, printed as commands" },
+    LayoutSpec { label: "next", value: "one deterministic next action" },
+    LayoutSpec { label: "help", value: "one documentation topic" },
 ];

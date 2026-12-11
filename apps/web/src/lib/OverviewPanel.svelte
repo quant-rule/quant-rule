@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   /**
    * The trader landing screen.
    *
@@ -165,6 +166,7 @@
 <section class="stack" data-testid="overview">
   <div class="row">
     <h2>Overview</h2>
+    <PanelGuide panel="overview" />
     <button class="ghost" onclick={() => void load()} disabled={loading}>Refresh</button>
     {#if data}<span class="badge">{data.counts.datasets} datasets</span>{/if}
   </div>

@@ -302,7 +302,7 @@
     width: 34px;
     height: 34px;
     border-radius: var(--radius-2);
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    background: var(--accent);
     color: var(--on-accent);
     display: grid;
     place-items: center;

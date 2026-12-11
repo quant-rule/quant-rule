@@ -1,15 +1,14 @@
 <script lang="ts">
   import { panelGuide } from "./docs";
   import { navigate } from "./router.svelte";
-  import type { Section } from "./capabilities";
 
   let {
-    section,
+    panel,
     open,
     onClose,
-  }: { section: Section; open: boolean; onClose: () => void } = $props();
+  }: { panel: string; open: boolean; onClose: () => void } = $props();
 
-  const guide = $derived(panelGuide(section));
+  const guide = $derived(panelGuide(panel));
 </script>
 
 {#if open && guide}

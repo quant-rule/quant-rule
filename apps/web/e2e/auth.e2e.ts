@@ -35,7 +35,7 @@ test("an email code signs in and a sign-out returns to the login screen", async 
   ).toBeVisible();
   await expect(page.getByText("alice@quantrule.test")).toBeVisible();
 
-  await page.getByRole("button", { name: /^Account/ }).click();
+  await page.getByTestId("user-chip").click();
   await expect(page.getByTestId("account-show")).toBeVisible();
   await expect(page.getByTestId("auth-whoami")).toContainText(
     "alice@quantrule.test",
@@ -66,7 +66,7 @@ test("a failed sign-out keeps the session and shows a retryable error", async ({
   await page.getByRole("button", { name: "Send sign-in link" }).click();
   await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByRole("button", { name: /^Account/ }).click();
+  await page.getByTestId("user-chip").click();
   await expect(page.getByTestId("account-show")).toBeVisible();
 
   await page.route("**/api/v1/auth/logout", (route) => route.abort());
@@ -117,7 +117,7 @@ test("sessions are listed and revoked, and a token carries an explicit expiry", 
   await page.getByRole("button", { name: "Send sign-in link" }).click();
   await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByRole("button", { name: /^Account/ }).click();
+  await page.getByTestId("user-chip").click();
 
   await expect(page.getByTestId("auth-status-registration")).toHaveAttribute(
     "data-value",
@@ -127,6 +127,7 @@ test("sessions are listed and revoked, and a token carries an explicit expiry", 
     "data-value",
     "configured",
   );
+  await page.getByRole("tab", { name: "Sessions" }).click();
   await expect(page.getByTestId("auth-session-list")).toContainText(
     "session-browser",
   );
@@ -164,8 +165,9 @@ test("a failed preference update reverts the checkbox", async ({ page }) => {
   await page.getByRole("button", { name: "Send sign-in link" }).click();
   await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByRole("button", { name: /^Account/ }).click();
+  await page.getByTestId("user-chip").click();
   await expect(page.getByTestId("account-show")).toBeVisible();
+  await page.getByRole("tab", { name: "Notifications" }).click();
 
   await page.route("**/api/v1/account", async (route) => {
     if (route.request().method() === "PATCH") {
@@ -199,8 +201,9 @@ test("a late account read cannot overwrite a newer preference update", async ({
   await page.getByRole("button", { name: "Send sign-in link" }).click();
   await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByRole("button", { name: /^Account/ }).click();
+  await page.getByTestId("user-chip").click();
   await expect(page.getByTestId("account-show")).toBeVisible();
+  await page.getByRole("tab", { name: "Notifications" }).click();
 
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {

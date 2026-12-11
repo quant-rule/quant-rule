@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import { datasets, load as loadDatasets } from "./datasets.svelte";
@@ -204,6 +205,7 @@
 <section class="stack">
   <div class="row">
     <h2>Inspect</h2>
+    <PanelGuide panel="inspect" />
     <span class="badge">read-only</span>
   </div>
   <p class="muted small">

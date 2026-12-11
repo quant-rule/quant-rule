@@ -174,6 +174,24 @@ metric, `run analysis --section`, `help --json`, deterministic error remedies,
 and manual chapters 20–22. The merge and tag evidence for this addendum is
 recorded in `docs/releases/2026-12-11/v2.0.1.md`.
 
+## Gap-closure addendum (v2.0.2)
+
+Records: issue #1612 and release `v2.0.2`. The v2.0.1 completion table marked the rows below `Pass` on the released subset.
+The v2.0.2 gap-closure patch supplies the missing contract, help, route, and
+test evidence. This addendum is the authoritative evidence for those rows.
+
+| Row | Gap closed | Evidence |
+|---|---|---|
+| W1-01, W1-03, W1-04 | Panels, metrics, charts, colours, layout, and navigation are generated from `contracts/client-surface.json`; the shell topics and browser Help read the generated tables | `qr-governance contract generate --write`; `qr-governance check --checker help-surface` |
+| W1-02 | Generated Rust, TS, fixture, hash, README, command surface, and manual table are current | `qr-governance check --checker contract` |
+| W3-06 | The canonical run-chart SVG/ZIP has an explicit `run.chart.svg_export` presentation-only entry | `qr-governance check --checker contract` |
+| W4-02, W4-03 | `run analysis --section` has a golden output test; `--plain` forces ASCII at the output boundary | `cargo test -p quantrule-shell --bin quantrule output::run::tests`; `output::ascii::tests` |
+| W5-01 | The brutalist guard rejects a non-token radius, shadow, or gradient | `bun test src/lib/brutalist.test.ts` |
+| W5-03, W5-05, W5-06 | Every panel header has a Guide button; Help is tabbed; the palette searches panels and metrics | `bun run e2e -- e2e/workstation.e2e.ts e2e/help.e2e.ts e2e/palette.e2e.ts` |
+| W5-07 | Profile is split into Identity, Research profiles, Sessions, and Notifications; old routes redirect | `bun run e2e -- e2e/workstation.e2e.ts e2e/auth.e2e.ts`; `bun test src/lib/router.test.ts` |
+| W3-01, W3-02, W3-05 | Dedicated Rust tests cover the analysis route, chart manifest, every SVG, ZIP entries, and profile isolation; browser tests cover the Analysis and Charts tabs and both downloads | `cargo test -p quantrule-evidence-service --test analysis_routes`; `bun run e2e -- e2e/analysis-charts-routes.e2e.ts` |
+| W7-05 | A deterministic release benchmark covers 10,000 trades, 5,000 equity points, and 5,000 candles | `cargo run --release -p quantrule-research --example analysis_benchmark` → `elapsed_ms=619 metrics=123` |
+
 ## Verification table
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |

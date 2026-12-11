@@ -251,7 +251,7 @@
     height: auto;
     background: var(--chart-surface);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-2);
   }
   .chart-title { fill: var(--text); font-size: 16px; font-weight: 650; }
   .axis-note { fill: var(--muted); font-size: 12px; }

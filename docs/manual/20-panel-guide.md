@@ -1,17 +1,17 @@
 # 20. Panel Guide
 
-- Status: Current in v2.0.1
+- Status: Current in v2.0.2
 - Audience: human reading the browser or the shell
 - Scope: what each panel shows, how to read it, what its actions do, and its evidence boundary
 
-The in-app Help screen renders the same guide from `apps/web/src/lib/docs.ts`; the
-shell `help panels` prints the same topics. A panel is presentation only: the
+The in-app Help screen renders the same generated guide from the client contract;
+the shell `help panels` prints the same topics. A panel is presentation only: the
 client never computes an indicator, a fill, or a metric.
 
 | Panel | Purpose | How to read it | Evidence |
 |---|---|---|---|
 | Now | Active runs, recent results, pending decisions, baselines, freshest data | Counts are server read models; a result row opens its record | Read model |
-| Dashboard | Latest or chosen succeeded run: 12 KPIs, equity, monthly returns, robustness | Green positive, red negative, yellow caution, purple evaluation; dash means unavailable | Derived evaluation, not evidence |
+| Dashboard | Latest or chosen succeeded run: 12 KPIs, equity, trade distributions, benchmark, monthly returns, robustness | Green positive, red negative, yellow caution, purple evaluation; dash means unavailable | Derived evaluation, not evidence |
 | Datasets | Dataset identity, coverage, quality, upload | `data_version` is content identity; quality rows explain skipped input | Data preparation |
 | Inspect | Candles, timeframe ladder, coverage, events | Read-only inspection; coverage is diagnostic | Diagnostic |
 | Configs | Configuration records, sections, diff, submit | Strategy is human-owned; model, execution, and portfolio are contracts | Configuration |
@@ -23,17 +23,17 @@ client never computes an indicator, a fill, or a metric.
 | Simulation | Chart-first hindsight research | Human marks are judgment; the run has no output digest | Research plane |
 | Programme | Premise, budget, partitions, cells, holdout | The human approves the protocol before a run | Programme record |
 | Research | Pre-registration, comparison, decision, baselines | An accepted decision needs a canonical digest | Governed evidence |
-| Profile | User, active profile, sessions, tokens, notifications | Profile is organisational; the user/session is the security boundary | Account state |
+| Profile | Identity, research profiles, sessions and tokens, notifications | Profile is organisational; the user/session is the security boundary | Account state |
 | Connection | Gateway, services, version, image digest | Degraded keeps the stack reachable; down does not | Operations |
 | Operations | Retention, cleanup, run verification | Runs and research memory are permanent | Operations |
 | History | Archive and typed-confirmation erase | A protected record refuses erase | Record lifecycle |
-| Help | Commands, panels, metrics, charts, colours, glossary, workflows | Search the command table and the guide | Reference |
+| Help | Tabbed commands, panels, metrics, charts, colours, glossary, workflows, CLI layout, shortcuts | Search the command table and the guide | Reference |
 
 ## Screen rules
 
 | Rule | Meaning |
 |---|---|
-| Guide | Every panel has a `Guide` button or `?` shortcut; Help carries the full reference |
+| Guide | Every panel header has a `Guide` button; `?` opens the current panel; Help carries the full reference |
 | Colour | Colour is never the only signal; a status also has a word and a glyph |
 | Numbers | The gateway publishes numbers; the client maps units and labels |
 | Unavailable | A missing value is null with a stable reason, never zero |

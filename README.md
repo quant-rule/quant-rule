@@ -5,39 +5,27 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v2.0.1** (2026-12-11), the research workstation release.
-> The browser and shell share one global rail, accordion navigation, dashboard,
-> derived analysis, chart export, profile hub, and in-app documentation surface.
-> It carries no model, strategy, execution, or portfolio behavior change. The
-> current tree exposes the 101-command client surface.
-> **v1.9.6** is the previous patch, the preview terminology and full-run workflow
-> release; **v1.9.5** is the libc allowlist and GHCR recovery patch;
-> **v1.9.4** is the repository and development-stack patch; **v1.9.3** is the
-> accounts records patch; **v1.9.2** is the accounts release; the v1.9.0 and
-> v1.9.1 tags are superseded and have no image or GitHub release. The final
-> boundary is research-only: the image is published by digest and unsigned, HA
-> evidence stops at `Simulated HA` on the single-host lab, the soak is 48 hours,
-> the supported deployment is single-host, and accounts mode supports clients on
-> another machine over HTTPS.
-> Permanent non-goals: signed image; Real HA; second-machine client in open and token mode; a public CA and public deployment; 72-hour soak; v3 production deployment; v3 rolling update; service-to-service HTTP mTLS. The desktop distribution is retired, Python is removed from the
-> repository, and the browser and headless CLI are the only clients. One image
-> and seven services serve the server profile. The same image runs on one
-> machine or across hosts; placement is configuration, not code
-> ([portability](docs/architecture/portability.md)). Windows and
-> Linux are the supported browser and CLI platforms; macOS is unsupported. The
-> browser client and command shell share one `quantrule.api/v1` contract.
-> **v1.9.7** is the previous release; **v1.9.6** is the preview terminology and
-> full-run workflow patch; **v1.9.5** is the libc allowlist and GHCR recovery
-> patch; **v1.9.4** is the repository and development-stack patch;
-> **v1.9.3** is the accounts records patch;
-> **v1.9.2** is the accounts release;
-> **v1.8.0** is the audit closure before the accounts line; **v1.7.0** is strict
-> client parity; **v1.6.3** is the programme closure; **v1.6.2** is the signal replay
-> and portfolio policy patch; **v1.6.1** is the remediation release; **v1.6.0**
-> is the RA + HA edge research platform; **v1.5.2** is the release before that;
-> **v1.5.0** and **v1.5.1** are withdrawn because their Windows CLI gate failed.
+> **Status.** The current release tag is **v2.0.2** (2026-12-11), the research
+> workstation gap-closure patch. **v2.0.1** is the completion patch, **v2.0.0**
+> is the research workstation release, and **v1.9.7** is the streaming model
+> materialisation patch. The browser and shell share one global rail, accordion
+> navigation, dashboard, derived analysis, chart export, profile hub, and in-app
+> documentation surface. It carries no model, strategy, execution, or portfolio
+> behavior change. The current tree exposes the 101-command client surface.
+> The final boundary is research-only: the image is published by digest and
+> unsigned, HA evidence stops at `Simulated HA` on the single-host lab, the soak
+> is 48 hours, the supported deployment is single-host, and accounts mode
+> supports clients on another machine over HTTPS.
+> Permanent non-goals: signed image; Real HA; second-machine client in open and token mode; a public CA and public deployment; 72-hour soak; v3 production deployment; v3 rolling update; service-to-service HTTP mTLS. The desktop
+> distribution is retired, Python is removed from the repository, and the
+> browser and headless CLI are the only clients. One image and seven services
+> serve the server profile. The same image runs on one machine or across hosts;
+> placement is configuration, not code
+> ([portability](docs/architecture/portability.md)). Windows and Linux are the
+> supported browser and CLI platforms; macOS is unsupported. The browser client
+> and command shell share one `quantrule.api/v1` contract.
 > Current note:
-> [`docs/releases/2026-12-11/v2.0.1.md`](docs/releases/2026-12-11/v2.0.1.md);
+> [`docs/releases/2026-12-11/v2.0.2.md`](docs/releases/2026-12-11/v2.0.2.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > remote accounts: [`ADR-2026-12-07-01`](docs/adr/2026-12-07/remote-accounts-client-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
@@ -71,7 +59,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v2.0.1 ready → http://localhost:8080
+QuantRule v2.0.2 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,

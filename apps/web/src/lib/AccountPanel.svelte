@@ -39,6 +39,7 @@
   let revokeError = $state<string | null>(null);
   let now = $state(Date.now());
   let revision = 0;
+  let { section = "all" }: { section?: "identity" | "sessions" | "notifications" | "all" } = $props();
   const view = $derived(auth());
   const busy = $derived(
     savingPreference !== null || creatingToken || signingOut || revokeBusy,
@@ -262,7 +263,13 @@
 
 <section class="stack" data-testid="account-show">
   <div class="row">
-    <h2>Account</h2>
+    <h2>{section === "identity"
+        ? "Identity"
+        : section === "sessions"
+          ? "Sessions"
+          : section === "notifications"
+            ? "Notifications"
+            : "Account"}</h2>
     <span class="badge" data-testid="auth-whoami">
       {view.session?.user.email ?? account?.user.email ?? "signed out"}
     </span>
@@ -284,6 +291,7 @@
   {/if}
 
   {#if account}
+    {#if section === "all" || section === "identity"}
     <div class="card">
       <div class="row">
         <strong>{account.user.email}</strong>
@@ -318,7 +326,9 @@
         an HttpOnly session cookie; no token is stored in localStorage.
       </p>
     </div>
+    {/if}
 
+    {#if section === "all" || section === "notifications"}
     <div class="card">
       <h3>Result emails</h3>
       <p class="muted small">
@@ -357,7 +367,9 @@
         {/each}
       </div>
     </div>
+    {/if}
 
+    {#if section === "all" || section === "sessions"}
     <div class="card">
       <div class="row">
         <h3>Sessions</h3>
@@ -505,7 +517,9 @@
         </ul>
       </details>
     </div>
+    {/if}
 
+    {#if section === "all"}
     <div class="card">
       <h3>Profiles</h3>
       <ul>
@@ -514,6 +528,7 @@
         {/each}
       </ul>
     </div>
+    {/if}
   {:else if accountsDisabled}
     <div class="notice" role="status">
       No account is required on this deployment.

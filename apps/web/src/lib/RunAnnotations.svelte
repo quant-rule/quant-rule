@@ -160,10 +160,10 @@
 
 <style>
   h3, h4 { margin: 0; }
-  .tag { border: 1px solid var(--line); border-radius: 999px; padding: 0.1rem 0.45rem; font-size: 0.78rem; }
+  .tag { border: 1px solid var(--line); border-radius: var(--radius-2); padding: 0.1rem 0.45rem; font-size: 0.78rem; }
   .form { display: grid; gap: 0.5rem; max-width: 44rem; }
   label { display: grid; gap: 0.25rem; }
-  textarea, input { font: inherit; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.55rem; }
+  textarea, input { font: inherit; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: var(--radius-2); padding: 0.45rem 0.55rem; }
   textarea { resize: vertical; }
   .notice.error { color: var(--error-text); }
 </style>

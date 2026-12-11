@@ -8,6 +8,7 @@
    * exact control the generated binding names.
    */
   import { SECTIONS, type Section } from "./capabilities";
+  import { METRIC_DOCS, PANEL_GUIDES, type MetricDoc, type PanelGuide } from "./docs";
   import { COMMANDS, type CommandSpec } from "./generated/contract";
   import type { RecentRecord } from "./router.svelte";
   import { navigate, recentRecords } from "./router.svelte";
@@ -15,7 +16,11 @@
 
   type PaletteItem =
     | { kind: "command"; command: CommandSpec }
+    | { kind: "panel"; panel: PanelGuide }
+    | { kind: "metric"; metric: MetricDoc }
     | { kind: "recent"; record: RecentRecord };
+
+  const SCREEN_IDS = new Set<string>(SECTIONS.map((section) => section.id));
 
   const SECTION_LABELS = new Map(
     SECTIONS.map((section) => [section.id, section.label]),
@@ -68,6 +73,30 @@
     );
   });
 
+  const panels = $derived.by<PanelGuide[]>(() => {
+    const needle = query.trim().toLowerCase();
+    return PANEL_GUIDES.filter((panel) => SCREEN_IDS.has(panel.id)).filter(
+      (panel) =>
+        needle === "" ||
+        [panel.id, panel.title, panel.group, panel.purpose, panel.reading, panel.actions]
+          .join(" ")
+          .toLowerCase()
+          .includes(needle),
+    );
+  });
+
+  const metrics = $derived.by<MetricDoc[]>(() => {
+    const needle = query.trim().toLowerCase();
+    return Object.values(METRIC_DOCS).filter(
+      (metric) =>
+        needle === "" ||
+        [metric.id, metric.label, metric.section, metric.definition, metric.unit]
+          .join(" ")
+          .toLowerCase()
+          .includes(needle),
+    );
+  });
+
   const recent = $derived.by<RecentRecord[]>(() => {
     if (!open) return [];
     const needle = query.trim().toLowerCase();
@@ -81,8 +110,19 @@
 
   const items = $derived.by<PaletteItem[]>(() => [
     ...commands.map((command): PaletteItem => ({ kind: "command", command })),
+    ...panels.map((panel): PaletteItem => ({ kind: "panel", panel })),
+    ...metrics.map((metric): PaletteItem => ({ kind: "metric", metric })),
     ...recent.map((record): PaletteItem => ({ kind: "recent", record })),
   ]);
+
+  function itemKey(item: PaletteItem): string {
+    switch (item.kind) {
+      case "command": return item.command.id;
+      case "panel": return `panel:${item.panel.id}`;
+      case "metric": return `metric:${item.metric.id}`;
+      case "recent": return `${item.record.section}:${item.record.id}`;
+    }
+  }
 
   const activeIndex = $derived(
     items.length === 0 ? -1 : Math.min(cursor, items.length - 1),
@@ -96,8 +136,9 @@
       query.trim() === ""
         ? `${commands.length} ${noun}`
         : `${commands.length} of ${COMMANDS.length} commands`;
-    if (recent.length === 0) return commandCount;
-    return `${commandCount} · ${recent.length} recent ${recent.length === 1 ? "record" : "records"}`;
+    const extra = `${panels.length} panels · ${metrics.length} metrics`;
+    if (recent.length === 0) return `${commandCount} · ${extra}`;
+    return `${commandCount} · ${extra} · ${recent.length} recent ${recent.length === 1 ? "record" : "records"}`;
   });
 
   $effect(() => {
@@ -154,6 +195,12 @@
       navigate(binding.section);
       onClose();
       focusControl(binding.testId);
+    } else if (item.kind === "panel") {
+      navigate(SCREEN_IDS.has(item.panel.id) ? (item.panel.id as Section) : "runs");
+      onClose();
+    } else if (item.kind === "metric") {
+      navigate("help", undefined, new URLSearchParams({ tab: "metrics" }));
+      onClose();
     } else {
       navigate(item.record.section, item.record.id);
       onClose();
@@ -217,22 +264,22 @@
         bind:value={query}
         oninput={() => (cursor = 0)}
         role="combobox"
-        aria-label="Search commands"
+        aria-label="Search commands, panels, and metrics"
         aria-controls="palette-results"
         aria-expanded="true"
         aria-haspopup="listbox"
         aria-autocomplete="list"
         aria-activedescendant={activeId}
         data-testid="command-palette-search"
-        placeholder="Search by usage, family, or screen…"
+        placeholder="Search commands, panels, or metrics…"
         spellcheck="false"
         autocomplete="off"
       />
       <p class="muted small count" data-testid="command-palette-count" role="status" aria-live="polite">
         {count}
       </p>
-      <div id="palette-results" class="list" role="listbox" aria-label="Commands and recent records">
-        {#each items as item, index (item.kind === "command" ? item.command.id : `${item.record.section}:${item.record.id}`)}
+      <div id="palette-results" class="list" role="listbox" aria-label="Commands, panels, metrics, and recent records">
+        {#each items as item, index (itemKey(item))}
           <button
             type="button"
             role="option"
@@ -249,6 +296,12 @@
               <span class="muted small">
                 {item.command.family} · {sectionLabel(SCREEN_BINDINGS[item.command.id].section)}
               </span>
+            {:else if item.kind === "panel"}
+              <span class="mono">{item.panel.title}</span>
+              <span class="muted small">Panel · {item.panel.group} · {item.panel.purpose}</span>
+            {:else if item.kind === "metric"}
+              <span class="mono">{item.metric.label}</span>
+              <span class="muted small">Metric · {item.metric.section} · {item.metric.definition}</span>
             {:else}
               <span class="mono">{item.record.id}</span>
               <span class="muted small">Recent record · {sectionLabel(item.record.section)}</span>
@@ -256,7 +309,7 @@
           </button>
         {/each}
         {#if items.length === 0}
-          <p class="muted">No matching command. Search by name, usage, family, or screen label.</p>
+          <p class="muted">No matching command, panel, or metric. Search by name, usage, family, screen, panel, or metric.</p>
         {/if}
       </div>
       <p class="muted small">↑↓ move · Enter open · Esc close · Cmd/Ctrl+K toggles</p>
@@ -278,7 +331,7 @@
     width: min(44rem, calc(100vw - 2rem));
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: var(--radius-2);
     padding: 0.9rem;
     display: grid;
     gap: 0.6rem;
@@ -289,7 +342,7 @@
     color: inherit;
     background: var(--field);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     padding: 0.55rem 0.65rem;
   }
   .count { margin: 0; }

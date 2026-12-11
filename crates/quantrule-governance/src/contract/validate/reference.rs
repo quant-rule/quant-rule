@@ -13,7 +13,59 @@ pub(super) fn check_help_topics(value: Option<&Value>, errors: &mut Vec<String>)
         errors.push(String::from("the contract has no help_topics object"));
         return;
     };
-    let Some(glossary) = topics.get("glossary").and_then(Value::as_object) else {
+    check_glossary(topics.get("glossary"), errors);
+    check_workflows(topics.get("workflows"), errors);
+    let groups = check_navigation(topics.get("navigation"), errors);
+    let panels = check_section(
+        topics.get("panels"),
+        "panel guide",
+        "entries",
+        &[
+            "id", "group", "title", "purpose", "reading", "actions", "evidence",
+        ],
+        errors,
+    );
+    check_section(
+        topics.get("metrics"),
+        "metric dictionary",
+        "entries",
+        &["id", "label", "section", "definition", "unit"],
+        errors,
+    );
+    check_section(
+        topics.get("charts"),
+        "chart dictionary",
+        "entries",
+        &["id", "title", "section", "definition"],
+        errors,
+    );
+    check_section(
+        topics.get("colors"),
+        "colour legend",
+        "entries",
+        &["role", "meaning", "token"],
+        errors,
+    );
+    check_section(
+        topics.get("layout"),
+        "CLI layout",
+        "entries",
+        &["label", "value"],
+        errors,
+    );
+    for panel in panels {
+        let group = panel.get("group").and_then(Value::as_str).unwrap_or("");
+        if !groups.contains(group) {
+            errors.push(format!(
+                "the panel {:?} names unknown navigation group {group:?}",
+                panel.get("id").and_then(Value::as_str).unwrap_or("")
+            ));
+        }
+    }
+}
+
+fn check_glossary(value: Option<&Value>, errors: &mut Vec<String>) {
+    let Some(glossary) = value.and_then(Value::as_object) else {
         errors.push(String::from("the help topics have no glossary"));
         return;
     };
@@ -40,7 +92,10 @@ pub(super) fn check_help_topics(value: Option<&Value>, errors: &mut Vec<String>)
         }
         _ => errors.push(String::from("the glossary has no entries")),
     }
-    let Some(workflows) = topics.get("workflows").and_then(Value::as_object) else {
+}
+
+fn check_workflows(value: Option<&Value>, errors: &mut Vec<String>) {
+    let Some(workflows) = value.and_then(Value::as_object) else {
         errors.push(String::from("the help topics have no workflows"));
         return;
     };
@@ -67,6 +122,123 @@ pub(super) fn check_help_topics(value: Option<&Value>, errors: &mut Vec<String>)
         }
         _ => errors.push(String::from("the workflow help has no rows")),
     }
+}
+
+/// Validate the navigation groups and screens, returning the group names.
+fn check_navigation(value: Option<&Value>, errors: &mut Vec<String>) -> BTreeSet<String> {
+    let Some(navigation) = value.and_then(Value::as_object) else {
+        errors.push(String::from("the help topics have no navigation"));
+        return BTreeSet::new();
+    };
+    if navigation
+        .get("title")
+        .and_then(Value::as_str)
+        .is_none_or(str::is_empty)
+    {
+        errors.push(String::from("the navigation has no title"));
+    }
+    let mut groups = BTreeSet::new();
+    match navigation.get("groups").and_then(Value::as_array) {
+        Some(values) if !values.is_empty() => {
+            for value in values {
+                match value.as_str() {
+                    Some(group) if !group.is_empty() => {
+                        if !groups.insert(group.to_owned()) {
+                            errors.push(format!("the navigation group {group:?} is listed twice"));
+                        }
+                    }
+                    _ => errors.push(String::from("a navigation group is empty")),
+                }
+            }
+        }
+        _ => errors.push(String::from("the navigation has no groups")),
+    }
+    let mut ids = BTreeSet::new();
+    match navigation.get("screens").and_then(Value::as_array) {
+        Some(screens) if !screens.is_empty() => {
+            for screen in screens {
+                for field in ["id", "label", "hint", "group"] {
+                    if screen
+                        .get(field)
+                        .and_then(Value::as_str)
+                        .is_none_or(str::is_empty)
+                    {
+                        errors.push(format!("a navigation screen has no {field}"));
+                    }
+                }
+                let id = screen.get("id").and_then(Value::as_str).unwrap_or("");
+                if !ids.insert(id.to_owned()) {
+                    errors.push(format!("the navigation screen {id:?} is listed twice"));
+                }
+                let group = screen.get("group").and_then(Value::as_str).unwrap_or("");
+                if !groups.contains(group) {
+                    errors.push(format!(
+                        "the navigation screen {id:?} names unknown group {group:?}"
+                    ));
+                }
+            }
+        }
+        _ => errors.push(String::from("the navigation has no screens")),
+    }
+    groups
+}
+
+/// Validate one titled help section and return its entries.
+fn check_section<'a>(
+    value: Option<&'a Value>,
+    name: &str,
+    entries_key: &str,
+    fields: &[&str],
+    errors: &mut Vec<String>,
+) -> &'a [Value] {
+    let Some(section) = value.and_then(Value::as_object) else {
+        errors.push(format!("the help topics have no {name}"));
+        return &[];
+    };
+    if section
+        .get("title")
+        .and_then(Value::as_str)
+        .is_none_or(str::is_empty)
+    {
+        errors.push(format!("the {name} has no title"));
+    }
+    if name == "CLI layout"
+        && section
+            .get("intro")
+            .and_then(Value::as_str)
+            .is_none_or(str::is_empty)
+    {
+        errors.push(String::from("the CLI layout has no intro"));
+    }
+    let Some(entries) = section.get(entries_key).and_then(Value::as_array) else {
+        errors.push(format!("the {name} has no {entries_key}"));
+        return &[];
+    };
+    if entries.is_empty() {
+        errors.push(format!("the {name} has no entries"));
+    }
+    let mut ids = BTreeSet::new();
+    for entry in entries {
+        for field in fields {
+            if entry
+                .get(field)
+                .and_then(Value::as_str)
+                .is_none_or(str::is_empty)
+            {
+                errors.push(format!("a {name} entry has no {field}"));
+            }
+        }
+        let id = entry
+            .get("id")
+            .or_else(|| entry.get("role"))
+            .or_else(|| entry.get("label"))
+            .and_then(Value::as_str)
+            .unwrap_or("");
+        if !ids.insert(id.to_owned()) {
+            errors.push(format!("the {name} entry {id:?} is listed twice"));
+        }
+    }
+    entries
 }
 
 pub(super) fn check_presentation_only(value: Option<&Value>, errors: &mut Vec<String>) {

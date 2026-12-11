@@ -120,10 +120,15 @@ test("dashboard renders a published result and a derived analysis", async ({ pag
         return true;
       }
       if (path === `/runs/${RUN}/charts`) {
-        await route.fulfill({ json: { run_id: RUN, available: true, note: null, charts: [{ id: "equity", section: "returns", available: true, reason: null }] } });
+        await route.fulfill({ json: { run_id: RUN, available: true, note: null, charts: [
+          { id: "equity", section: "returns", available: true, reason: null },
+          { id: "trade_pnl", section: "trades", available: true, reason: null },
+          { id: "trade_return", section: "trades", available: true, reason: null },
+          { id: "benchmark", section: "benchmark", available: true, reason: null },
+        ] } });
         return true;
       }
-      if (path === `/runs/${RUN}/charts/equity.svg`) {
+      if (path.startsWith(`/runs/${RUN}/charts/`) && path.endsWith(".svg")) {
         await route.fulfill({ contentType: "image/svg+xml", body: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><rect width="960" height="540" fill="#f7f7f4"/><path d="M72 400 L480 300 L928 180" fill="none" stroke="#1f4fd8" stroke-width="3"/></svg>` });
         return true;
       }
@@ -139,5 +144,9 @@ test("dashboard renders a published result and a derived analysis", async ({ pag
   await expect(page.getByTestId("dashboard-kpis")).toContainText("Win rate");
   await expect(page.getByTestId("dashboard-kpis")).toContainText("54.80%");
   await expect(page.getByTestId("dashboard-kpis")).toContainText("Profit factor");
+  await expect(page.getByTestId("dashboard-distributions")).toBeVisible();
+  await expect(page.getByTestId("dashboard-chart-trade_pnl")).toContainText("Trade net P&L");
+  await expect(page.getByTestId("dashboard-chart-trade_return")).toContainText("Trade return");
+  await expect(page.getByTestId("dashboard-chart-benchmark")).toContainText("Benchmark");
   await page.screenshot({ path: "test-results/dashboard-data-wide.png", fullPage: true });
 });

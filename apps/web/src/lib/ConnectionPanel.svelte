@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import { auth } from "./auth.svelte";
   import ConnectionBadge from "./ConnectionBadge.svelte";
   import ConnectionRemedy from "./ConnectionRemedy.svelte";
@@ -48,6 +49,7 @@
 <section class="stack">
   <div class="row">
     <h2>Connection</h2>
+    <PanelGuide panel="connection" />
     <ConnectionBadge state={view.state} testId="connection-state" />
     <button onclick={refresh} disabled={saving}>Refresh</button>
   </div>

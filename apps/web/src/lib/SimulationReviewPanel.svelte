@@ -304,7 +304,7 @@
 
   .review-card {
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-2);
     background: var(--panel);
     padding: 0.6rem 0.75rem;
   }

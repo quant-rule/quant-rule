@@ -7,6 +7,10 @@
 
 use std::collections::BTreeSet;
 
+mod ts;
+
+pub use ts::generated_ts;
+
 use serde_json::{Map, Value, json};
 
 /// The marker that opens the generated command table in a document.
@@ -262,6 +266,12 @@ pub fn generated_rust(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str("/// The browser control that reaches a command.\n#[derive(Debug, Clone, Copy)]\npub struct BrowserSpec {\n    /// The browser screen id.\n    pub section: &'static str,\n    /// The Svelte component that owns the control.\n    pub component: &'static str,\n    /// The human control label.\n    pub control: &'static str,\n    /// The stable test id on the control.\n    pub test_id: &'static str,\n}\n\n");
     out.push_str("/// One command contract.\n#[derive(Debug, Clone, Copy)]\npub struct CommandSpec {\n    /// The stable command id.\n    pub id: &'static str,\n    /// The registered command name.\n    pub name: &'static str,\n    /// The full usage line.\n    pub usage: &'static str,\n    /// One line describing the command.\n    pub summary: &'static str,\n    /// The shape of the command output.\n    pub output: &'static str,\n    /// The short contract notes: caps, errors, and boundaries.\n    pub notes: &'static [&'static str],\n    /// The command family shown in the README.\n    pub family: &'static str,\n    /// The command options, in usage order.\n    pub options: &'static [OptionSpec],\n    /// The command positionals, in usage order.\n    pub positionals: &'static [PositionalSpec],\n    /// The gateway operations the command reaches, in call order.\n    pub ops: &'static [OpSpec],\n    /// `object` or `array`.\n    pub response_kind: &'static str,\n    /// The response view name.\n    pub response: &'static str,\n    /// The rendered record view name.\n    pub view: &'static str,\n    /// The conditional actions the record may allow.\n    pub actions: &'static [&'static str],\n    /// The stable error codes the command can display.\n    pub errors: &'static [&'static str],\n    /// The browser control that reaches the command.\n    pub browser: BrowserSpec,\n}\n\n");
     out.push_str("/// One help entry, shaped like the shell's printed contract.\n#[derive(Debug, Clone, Copy)]\npub struct CommandHelp {\n    /// The command name.\n    pub name: &'static str,\n    /// The full usage line.\n    pub usage: &'static str,\n    /// One line describing the command.\n    pub summary: &'static str,\n    /// The shape of the command output.\n    pub output: &'static str,\n    /// The short contract notes.\n    pub notes: &'static [&'static str],\n}\n\n");
+    out.push_str("/// One navigation screen.\n#[derive(Debug, Clone, Copy)]\npub struct NavigationScreen {\n    /// The screen id.\n    pub id: &'static str,\n    /// The label shown in the rail and breadcrumb.\n    pub label: &'static str,\n    /// The one-line hint.\n    pub hint: &'static str,\n    /// The navigation group.\n    pub group: &'static str,\n}\n\n");
+    out.push_str("/// One panel guide entry.\n#[derive(Debug, Clone, Copy)]\npub struct PanelSpec {\n    /// The screen or record-tab id.\n    pub id: &'static str,\n    /// The navigation group.\n    pub group: &'static str,\n    /// The panel title.\n    pub title: &'static str,\n    /// What the panel is for.\n    pub purpose: &'static str,\n    /// How to read it.\n    pub reading: &'static str,\n    /// What its actions do.\n    pub actions: &'static str,\n    /// The evidence boundary.\n    pub evidence: &'static str,\n}\n\n");
+    out.push_str("/// One metric dictionary entry.\n#[derive(Debug, Clone, Copy)]\npub struct MetricSpec {\n    /// The metric id published by the analysis.\n    pub id: &'static str,\n    /// The human label.\n    pub label: &'static str,\n    /// The section title.\n    pub section: &'static str,\n    /// The definition.\n    pub definition: &'static str,\n    /// The unit label.\n    pub unit: &'static str,\n}\n\n");
+    out.push_str("/// One chart dictionary entry.\n#[derive(Debug, Clone, Copy)]\npub struct ChartSpec {\n    /// The chart id.\n    pub id: &'static str,\n    /// The human title.\n    pub title: &'static str,\n    /// The chart section.\n    pub section: &'static str,\n    /// The definition.\n    pub definition: &'static str,\n}\n\n");
+    out.push_str("/// One semantic colour role.\n#[derive(Debug, Clone, Copy)]\npub struct ColorSpec {\n    /// The role token.\n    pub role: &'static str,\n    /// What the role means.\n    pub meaning: &'static str,\n    /// The palette name.\n    pub token: &'static str,\n}\n\n");
+    out.push_str("/// One CLI layout rule.\n#[derive(Debug, Clone, Copy)]\npub struct LayoutSpec {\n    /// The layout element.\n    pub label: &'static str,\n    /// The rule or example.\n    pub value: &'static str,\n}\n\n");
     out.push_str("/// Every command, in the order the shell lists it.\n#[rustfmt::skip]\npub const COMMANDS: &[CommandSpec] = &[\n");
     for command in commands {
         let context = format!(
@@ -374,289 +384,124 @@ pub fn generated_rust(value: &Value, hash: &str) -> Result<String, String> {
             rust_string(text(row, "start", "a workflow row")?)
         ));
     }
-    out.push_str("];\n");
-    Ok(out)
-}
+    out.push_str("];\n\n");
 
-fn ts_string(value: &str) -> String {
-    serde_json::to_string(value).unwrap_or_else(|_| String::from("\"\""))
-}
-
-fn ts_array(values: &[String]) -> String {
-    format!(
-        "[{}]",
-        values
-            .iter()
-            .map(|value| ts_string(value))
-            .collect::<Vec<_>>()
-            .join(", ")
-    )
-}
-
-fn ts_optional_string(value: Option<String>) -> String {
-    value
-        .as_ref()
-        .map_or_else(|| String::from("null"), |value| ts_string(value))
-}
-
-fn ts_optional_integer(value: Option<i64>) -> String {
-    value.map_or_else(|| String::from("null"), |value| value.to_string())
-}
-
-fn ts_binding(binding: &Value, context: &str) -> Result<String, String> {
-    Ok(format!(
-        "{{ name: {}, source: {} }}",
-        ts_string(text(binding, "name", context)?),
-        ts_string(text(binding, "source", context)?)
-    ))
-}
-
-fn ts_when(condition: &Value, context: &str) -> Result<String, String> {
-    Ok(format!(
-        "{{ name: {}, equals: {} }}",
-        ts_string(text(condition, "name", context)?),
-        ts_string(text(condition, "equals", context)?)
-    ))
-}
-
-fn ts_array_of(items: &[String]) -> String {
-    if items.is_empty() {
-        return String::from("[]");
-    }
-    let cleaned = items
-        .iter()
-        .map(|item| item.trim_end().trim_end_matches(',').to_owned())
-        .collect::<Vec<_>>();
-    format!("[\n      {},\n    ]", cleaned.join(",\n      "))
-}
-
-fn ts_field(field: &Value, context: &str) -> Result<String, String> {
-    let item_view = match field.get("item_view") {
-        Some(Value::String(value)) => ts_string(value),
-        _ => String::from("null"),
-    };
-    let view = match field.get("view") {
-        Some(Value::String(value)) => ts_string(value),
-        _ => String::from("null"),
-    };
-    let format = match field.get("format") {
-        Some(Value::String(value)) => ts_string(value),
-        _ => String::from("null"),
-    };
-    let direction = match field.get("direction") {
-        Some(Value::String(value)) => ts_string(value),
-        _ => String::from("null"),
-    };
-    Ok(format!(
-        "{{ name: {}, type: {}, nullable: {}, values: {}, format: {}, direction: {}, item_view: {}, view: {} }},",
-        ts_string(text(field, "name", context)?),
-        ts_string(text(field, "type", context)?),
-        boolean(field, "nullable", context)?,
-        ts_array(&strings(field, "values", context)?),
-        format,
-        direction,
-        item_view,
-        view,
-    ))
-}
-
-fn ts_command(command: &Value, context: &str) -> Result<String, String> {
-    let options = array(command, "options", context)?
-        .iter()
-        .map(|option| {
-            Ok(format!(
-                "      {{ name: {}, kind: {}, type: {}, required: {}, default: {}, values: {}, min: {}, max: {}, lookup: {} }},",
-                ts_string(text(option, "name", context)?),
-                ts_string(text(option, "kind", context)?),
-                ts_string(text(option, "type", context)?),
-                boolean(option, "required", context)?,
-                ts_optional_string(option_default(option, context)?),
-                ts_array(&strings(option, "values", context)?),
-                ts_optional_integer(integer(option, "min", context)?),
-                ts_optional_integer(integer(option, "max", context)?),
-                ts_optional_string(lookup(option, context)?),
-            ))
-        })
-        .collect::<Result<Vec<_>, String>>()?;
-    let positionals = array(command, "positionals", context)?
-        .iter()
-        .map(|positional| {
-            Ok(format!(
-                "      {{ name: {}, type: {}, required: {}, values: {}, lookup: {} }},",
-                ts_string(text(positional, "name", context)?),
-                ts_string(text(positional, "type", context)?),
-                boolean(positional, "required", context)?,
-                ts_array(&strings(positional, "values", context)?),
-                ts_optional_string(lookup(positional, context)?),
-            ))
-        })
-        .collect::<Result<Vec<_>, String>>()?;
-    let ops = array(command, "ops", context)?
-        .iter()
-        .map(|operation| {
-            let query = array(operation, "query", context)?
-                .iter()
-                .map(|binding| ts_binding(binding, context))
-                .collect::<Result<Vec<_>, _>>()?;
-            let body = array(operation, "body", context)?
-                .iter()
-                .map(|binding| ts_binding(binding, context))
-                .collect::<Result<Vec<_>, _>>()?;
-            let path_bindings = array(operation, "path_bindings", context)?
-                .iter()
-                .map(|binding| ts_binding(binding, context))
-                .collect::<Result<Vec<_>, _>>()?;
-            let conditions = array(operation, "when", context)?
-                .iter()
-                .map(|condition| ts_when(condition, context))
-                .collect::<Result<Vec<_>, _>>()?;
-            let select = match operation.get("select") {
-                Some(Value::String(value)) => ts_string(value),
-                _ => String::from("null"),
-            };
-            Ok(format!(
-                "      {{\n        id: {},\n        method: {},\n        path: {},\n        query: {},\n        body: {},\n        local: {},\n        path_bindings: {},\n        when: {},\n        select: {},\n      }},",
-                ts_string(text(operation, "id", context)?),
-                ts_string(text(operation, "method", context)?),
-                ts_string(text(operation, "path", context)?),
-                ts_array_of(&query),
-                ts_array_of(&body),
-                ts_array(&strings(operation, "local", context)?),
-                ts_array_of(&path_bindings),
-                ts_array_of(&conditions),
-                select,
-            ))
-        })
-        .collect::<Result<Vec<_>, String>>()?;
-    let browser = object(command, "browser", context)?;
-    let browser = Value::Object(browser.clone());
-    Ok(format!(
-        "  {{\n    id: {},\n    name: {},\n    usage: {},\n    summary: {},\n    output: {},\n    notes: {},\n    family: {},\n    options: {},\n    positionals: {},\n    ops: {},\n    response_kind: {},\n    response: {},\n    view: {},\n    actions: {},\n    errors: {},\n    browser: {{ section: {}, component: {}, control: {}, test_id: {} }},\n  }},",
-        ts_string(text(command, "id", context)?),
-        ts_string(text(command, "name", context)?),
-        ts_string(text(command, "usage", context)?),
-        ts_string(text(command, "summary", context)?),
-        ts_string(text(command, "output", context)?),
-        ts_array(&strings(command, "notes", context)?),
-        ts_string(text(command, "family", context)?),
-        ts_array_of(&options),
-        ts_array_of(&positionals),
-        ts_array_of(&ops),
-        ts_string(text(command, "response_kind", context)?),
-        ts_string(text(command, "response", context)?),
-        ts_string(text(command, "view", context)?),
-        ts_array(&strings(command, "actions", context)?),
-        ts_array(&strings(command, "errors", context)?),
-        ts_string(text(&browser, "section", context)?),
-        ts_string(text(&browser, "component", context)?),
-        ts_string(text(&browser, "control", context)?),
-        ts_string(text(&browser, "test_id", context)?),
-    ))
-}
-
-/// Render `apps/web/src/lib/generated/contract.ts`.
-///
-/// # Errors
-///
-/// Returns a message when a validated field is absent.
-pub fn generated_ts(value: &Value, hash: &str) -> Result<String, String> {
-    let commands = array(value, "commands", "the contract")?;
-    let ids = commands
-        .iter()
-        .map(|command| text(command, "id", "a command").map(ts_string))
-        .collect::<Result<Vec<_>, _>>()?;
-    let mut out = String::new();
+    let navigation = Value::Object(object(&topics, "navigation", "the help topics")?.clone());
     out.push_str(
-        "// Generated by qr-governance contract generate from contracts/client-surface.json.\n",
+        "/// The navigation title.\n#[rustfmt::skip]\npub const NAVIGATION_TITLE: &str = ",
     );
-    out.push_str("// Do not edit by hand; run `qr-governance contract generate --write`.\n\n");
-    out.push_str("export type CommandId =\n  ");
-    out.push_str(&ids.join("\n  | "));
-    out.push_str(";\n\n");
-    out.push_str("export interface OptionSpec {\n  readonly name: string;\n  readonly kind: \"value\" | \"flag\";\n  readonly type: string;\n  readonly required: boolean;\n  readonly default: string | null;\n  readonly values: readonly string[];\n  readonly min: number | null;\n  readonly max: number | null;\n  readonly lookup: string | null;\n}\n\n");
-    out.push_str("export interface PositionalSpec {\n  readonly name: string;\n  readonly type: string;\n  readonly required: boolean;\n  readonly values: readonly string[];\n  readonly lookup: string | null;\n}\n\n");
-    out.push_str("export interface BindingSpec {\n  readonly name: string;\n  readonly source: string;\n}\n\n");
-    out.push_str(
-        "export interface WhenSpec {\n  readonly name: string;\n  readonly equals: string;\n}\n\n",
-    );
-    out.push_str("export interface OpSpec {\n  readonly id: string;\n  readonly method: string;\n  readonly path: string;\n  readonly query: readonly BindingSpec[];\n  readonly body: readonly BindingSpec[];\n  readonly local: readonly string[];\n  readonly path_bindings: readonly BindingSpec[];\n  readonly when: readonly WhenSpec[];\n  readonly select: string | null;\n}\n\n");
-    out.push_str("export interface BrowserSpec {\n  readonly section: string;\n  readonly component: string;\n  readonly control: string;\n  readonly test_id: string;\n}\n\n");
-    out.push_str("export interface CommandSpec {\n  readonly id: CommandId;\n  readonly name: string;\n  readonly usage: string;\n  readonly summary: string;\n  readonly output: string;\n  readonly notes: readonly string[];\n  readonly family: string;\n  readonly options: readonly OptionSpec[];\n  readonly positionals: readonly PositionalSpec[];\n  readonly ops: readonly OpSpec[];\n  readonly response_kind: \"object\" | \"array\";\n  readonly response: string;\n  readonly view: string;\n  readonly actions: readonly string[];\n  readonly errors: readonly string[];\n  readonly browser: BrowserSpec;\n}\n\n");
-    out.push_str("export interface FieldSpec {\n  readonly name: string;\n  readonly type: string;\n  readonly nullable: boolean;\n  readonly values: readonly string[];\n  readonly format: string | null;\n  readonly direction: string | null;\n  readonly item_view: string | null;\n  readonly view: string | null;\n}\n\n");
-    out.push_str("export interface ViewSpec {\n  readonly name: string;\n  readonly fields: readonly FieldSpec[];\n}\n\n");
-    out.push_str("export interface ErrorSpec {\n  readonly code: string;\n  readonly status: number;\n  readonly message: string;\n  readonly hint: string;\n}\n\n");
-    out.push_str("export interface HelpTopicEntry {\n  readonly term: string;\n  readonly definition: string;\n}\n\n");
-    out.push_str("export interface WorkflowRow {\n  readonly intention: string;\n  readonly workflow: string;\n  readonly start: string;\n}\n\n");
-    out.push_str("export interface HelpTopics {\n  readonly glossary: { readonly title: string; readonly entries: readonly HelpTopicEntry[] };\n  readonly workflows: { readonly title: string; readonly intro: string; readonly rows: readonly WorkflowRow[] };\n}\n\n");
-    out.push_str("export const COMMANDS: readonly CommandSpec[] = [\n");
-    for command in commands {
-        out.push_str(&ts_command(command, "a command")?);
-        out.push('\n');
+    out.push_str(&rust_string(text(&navigation, "title", "the navigation")?));
+    out.push_str(";\n\n/// The navigation groups, in rail order.\n#[rustfmt::skip]\npub const NAVIGATION_GROUPS: &[&str] = ");
+    out.push_str(&rust_slice(&strings(
+        &navigation,
+        "groups",
+        "the navigation",
+    )?));
+    out.push_str(";\n\n/// The navigation screens, in rail order.\n#[rustfmt::skip]\npub const NAVIGATION_SCREENS: &[NavigationScreen] = &[\n");
+    for screen in array(&navigation, "screens", "the navigation")? {
+        out.push_str(&format!(
+            "    NavigationScreen {{ id: {}, label: {}, hint: {}, group: {} }},\n",
+            rust_string(text(screen, "id", "a navigation screen")?),
+            rust_string(text(screen, "label", "a navigation screen")?),
+            rust_string(text(screen, "hint", "a navigation screen")?),
+            rust_string(text(screen, "group", "a navigation screen")?)
+        ));
     }
     out.push_str("];\n\n");
-    out.push_str("export const VIEWS: Readonly<Record<string, ViewSpec>> = {\n");
-    for (name, view) in object(value, "views", "the contract")? {
-        let fields = array(view, "fields", "a view")?
-            .iter()
-            .map(|field| ts_field(field, "a field"))
-            .collect::<Result<Vec<_>, _>>()?;
+
+    let panels = Value::Object(object(&topics, "panels", "the help topics")?.clone());
+    out.push_str("/// The panel-guide title.\n#[rustfmt::skip]\npub const PANEL_TITLE: &str = ");
+    out.push_str(&rust_string(text(&panels, "title", "the panel guide")?));
+    out.push_str(";\n\n/// The panel guide, in contract order.\n#[rustfmt::skip]\npub const PANELS: &[PanelSpec] = &[\n");
+    for entry in array(&panels, "entries", "the panel guide")? {
         out.push_str(&format!(
-            "  {}: {{\n    name: {},\n    fields: {},\n  }},\n",
-            ts_string(name),
-            ts_string(text(view, "name", "a view")?),
-            ts_array_of(&fields)
+            "    PanelSpec {{ id: {}, group: {}, title: {}, purpose: {}, reading: {}, actions: {}, evidence: {} }},\n",
+            rust_string(text(entry, "id", "a panel entry")?),
+            rust_string(text(entry, "group", "a panel entry")?),
+            rust_string(text(entry, "title", "a panel entry")?),
+            rust_string(text(entry, "purpose", "a panel entry")?),
+            rust_string(text(entry, "reading", "a panel entry")?),
+            rust_string(text(entry, "actions", "a panel entry")?),
+            rust_string(text(entry, "evidence", "a panel entry")?)
         ));
     }
-    out.push_str("};\n\n");
-    out.push_str("export const ERRORS: Readonly<Record<string, ErrorSpec>> = {\n");
-    for error in array(value, "errors", "the contract")? {
+    out.push_str("];\n\n");
+
+    let metrics = Value::Object(object(&topics, "metrics", "the help topics")?.clone());
+    out.push_str(
+        "/// The metric-dictionary title.\n#[rustfmt::skip]\npub const METRIC_TITLE: &str = ",
+    );
+    out.push_str(&rust_string(text(
+        &metrics,
+        "title",
+        "the metric dictionary",
+    )?));
+    out.push_str(";\n\n/// The metric dictionary, in contract order.\n#[rustfmt::skip]\npub const METRICS: &[MetricSpec] = &[\n");
+    for entry in array(&metrics, "entries", "the metric dictionary")? {
         out.push_str(&format!(
-            "  {}: {{ code: {}, status: {}, message: {}, hint: {} }},\n",
-            ts_string(text(error, "code", "an error")?),
-            ts_string(text(error, "code", "an error")?),
-            error.get("status").and_then(Value::as_u64).unwrap_or(0),
-            ts_string(text(error, "message", "an error")?),
-            ts_string(text(error, "hint", "an error")?),
+            "    MetricSpec {{ id: {}, label: {}, section: {}, definition: {}, unit: {} }},\n",
+            rust_string(text(entry, "id", "a metric entry")?),
+            rust_string(text(entry, "label", "a metric entry")?),
+            rust_string(text(entry, "section", "a metric entry")?),
+            rust_string(text(entry, "definition", "a metric entry")?),
+            rust_string(text(entry, "unit", "a metric entry")?)
         ));
     }
-    out.push_str("};\n\n");
-    out.push_str("export const ACTIONS: readonly string[] = ");
-    out.push_str(&ts_array(&strings(value, "actions", "the contract")?));
-    out.push_str(";\n\n");
-    let topics = object(value, "help_topics", "the contract")?;
-    let topics = Value::Object(topics.clone());
-    let glossary = object(&topics, "glossary", "the help topics")?;
-    let glossary = Value::Object(glossary.clone());
-    let workflows = object(&topics, "workflows", "the help topics")?;
-    let workflows = Value::Object(workflows.clone());
-    out.push_str("export const HELP_TOPICS: HelpTopics = {\n  glossary: {\n    title: ");
-    out.push_str(&ts_string(text(&glossary, "title", "the glossary")?));
-    out.push_str(",\n    entries: [\n");
-    for entry in array(&glossary, "entries", "the glossary")? {
+    out.push_str("];\n\n");
+
+    let charts = Value::Object(object(&topics, "charts", "the help topics")?.clone());
+    out.push_str(
+        "/// The chart-dictionary title.\n#[rustfmt::skip]\npub const CHART_TITLE: &str = ",
+    );
+    out.push_str(&rust_string(text(
+        &charts,
+        "title",
+        "the chart dictionary",
+    )?));
+    out.push_str(";\n\n/// The chart dictionary, in contract order.\n#[rustfmt::skip]\npub const CHARTS: &[ChartSpec] = &[\n");
+    for entry in array(&charts, "entries", "the chart dictionary")? {
         out.push_str(&format!(
-            "      {{ term: {}, definition: {} }},\n",
-            ts_string(text(entry, "term", "a glossary entry")?),
-            ts_string(text(entry, "definition", "a glossary entry")?),
+            "    ChartSpec {{ id: {}, title: {}, section: {}, definition: {} }},\n",
+            rust_string(text(entry, "id", "a chart entry")?),
+            rust_string(text(entry, "title", "a chart entry")?),
+            rust_string(text(entry, "section", "a chart entry")?),
+            rust_string(text(entry, "definition", "a chart entry")?)
         ));
     }
-    out.push_str("    ],\n  },\n  workflows: {\n    title: ");
-    out.push_str(&ts_string(text(&workflows, "title", "the workflow help")?));
-    out.push_str(",\n    intro: ");
-    out.push_str(&ts_string(text(&workflows, "intro", "the workflow help")?));
-    out.push_str(",\n    rows: [\n");
-    for row in array(&workflows, "rows", "the workflow help")? {
+    out.push_str("];\n\n");
+
+    let colors = Value::Object(object(&topics, "colors", "the help topics")?.clone());
+    out.push_str("/// The colour-legend title.\n#[rustfmt::skip]\npub const COLOR_TITLE: &str = ");
+    out.push_str(&rust_string(text(&colors, "title", "the colour legend")?));
+    out.push_str(";\n\n/// The semantic colour roles, in contract order.\n#[rustfmt::skip]\npub const COLORS: &[ColorSpec] = &[\n");
+    for entry in array(&colors, "entries", "the colour legend")? {
         out.push_str(&format!(
-            "      {{ intention: {}, workflow: {}, start: {} }},\n",
-            ts_string(text(row, "intention", "a workflow row")?),
-            ts_string(text(row, "workflow", "a workflow row")?),
-            ts_string(text(row, "start", "a workflow row")?),
+            "    ColorSpec {{ role: {}, meaning: {}, token: {} }},\n",
+            rust_string(text(entry, "role", "a colour entry")?),
+            rust_string(text(entry, "meaning", "a colour entry")?),
+            rust_string(text(entry, "token", "a colour entry")?)
         ));
     }
-    out.push_str("    ],\n  },\n};\n\n");
-    out.push_str("export const CONTRACT_HASH = ");
-    out.push_str(&ts_string(hash));
-    out.push_str(";\n\n");
-    out.push_str("export function commandById(id: CommandId): CommandSpec | undefined {\n  return COMMANDS.find((command) => command.id === id);\n}\n");
+    out.push_str("];\n\n");
+
+    let layout = Value::Object(object(&topics, "layout", "the help topics")?.clone());
+    out.push_str("/// The CLI layout title.\n#[rustfmt::skip]\npub const LAYOUT_TITLE: &str = ");
+    out.push_str(&rust_string(text(&layout, "title", "the CLI layout")?));
+    out.push_str(
+        ";\n\n/// The CLI layout introduction.\n#[rustfmt::skip]\npub const LAYOUT_INTRO: &str = ",
+    );
+    out.push_str(&rust_string(text(&layout, "intro", "the CLI layout")?));
+    out.push_str(";\n\n/// The CLI layout note.\n#[rustfmt::skip]\npub const LAYOUT_NOTE: &str = ");
+    out.push_str(&rust_string(text(&layout, "note", "the CLI layout")?));
+    out.push_str(";\n\n/// The CLI layout rules, in contract order.\n#[rustfmt::skip]\npub const LAYOUT: &[LayoutSpec] = &[\n");
+    for entry in array(&layout, "entries", "the CLI layout")? {
+        out.push_str(&format!(
+            "    LayoutSpec {{ label: {}, value: {} }},\n",
+            rust_string(text(entry, "label", "a layout entry")?),
+            rust_string(text(entry, "value", "a layout entry")?)
+        ));
+    }
+    out.push_str("];\n");
     Ok(out)
 }
 

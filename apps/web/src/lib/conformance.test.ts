@@ -97,7 +97,7 @@ describe("client conformance", () => {
   });
 
   it("places every screen in one trader-first navigation group", () => {
-    expect(SECTIONS).toHaveLength(18);
+    expect(SECTIONS).toHaveLength(16);
     const groups = new Set<string>(GROUPS);
     const ids = new Set(SECTIONS.map((section) => section.id));
     expect(ids.size).toBe(SECTIONS.length);

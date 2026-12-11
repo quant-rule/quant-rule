@@ -263,7 +263,7 @@
   .verdict-card {
     border: 1px solid var(--line);
     border-left: 4px solid var(--accent-2);
-    border-radius: 10px;
+    border-radius: var(--radius-2);
     background: var(--panel);
     padding: 0.6rem 0.75rem;
     display: grid;
@@ -284,7 +284,7 @@
     gap: 0.5rem;
     align-items: baseline;
     padding: 0.2rem 0.35rem;
-    border-radius: 6px;
+    border-radius: var(--radius-2);
   }
 
   .legend-row.current {
@@ -294,7 +294,7 @@
 
   .side {
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-2);
     padding: 0.5rem 0.65rem;
     margin-top: 0.5rem;
   }

@@ -43,6 +43,20 @@ work; a row marked `Pending` is not evidence.
   `help --json`, error remedies, and manual chapters 20–22.
 - The browser e2e suite and visual snapshots were rerun after the addendum.
 
+## Gap-closure addendum (v2.0.2)
+
+- The v2.0.2 patch (issue #1612) moves the panel, metric, chart, colour, layout, and navigation
+  tables into the client contract and adds the `help-surface` checker. The shell
+  `help` topics and the browser Help tabs now read the generated tables.
+- It adds the presentation-only run-chart entry, the tabbed Help surface, a Guide
+  button in every panel header, the four-tab Profile hub with old-route
+  redirects, the Dashboard distribution and benchmark charts, dedicated route
+  tests, ASCII `--plain`, panel/metric palette search, and the brutalist guard.
+- The release benchmark was run on the gap-closure tree; the observed value is
+  recorded in the v2.0.2 release note and the plan addendum.
+- Verification evidence is the commands and observed results recorded in the
+  plan addendum and the release note; no claim is made for an unrun command.
+
 ## Learning
 
 - The existing run artifacts already carry trades, equity, fills, orders, candles,

@@ -70,3 +70,21 @@ test("lists a recent record and reopens it", async ({ page }) => {
   await item.click();
   await expect.poll(() => new URL(page.url()).hash).toBe(`#/runs/${encodeURIComponent(run)}`);
 });
+
+test("searches panels and metrics, not only commands", async ({ page }) => {
+  await mock(page);
+  await page.goto("/");
+  await page.keyboard.press("Control+k");
+  await page.getByTestId("command-palette-search").fill("dashboard");
+  const panel = page.getByTestId("command-palette-item").filter({ hasText: "Panel · Home" }).first();
+  await expect(panel).toContainText("Dashboard");
+  await panel.click();
+  await expect.poll(() => new URL(page.url()).hash).toBe("#/dashboard");
+
+  await page.keyboard.press("Control+k");
+  await page.getByTestId("command-palette-search").fill("sharpe");
+  const metric = page.getByTestId("command-palette-item").filter({ hasText: "Metric · Risk-adjusted" }).first();
+  await expect(metric).toContainText("Sharpe");
+  await metric.click();
+  await expect.poll(() => new URL(page.url()).hash).toContain("#/help?tab=metrics");
+});

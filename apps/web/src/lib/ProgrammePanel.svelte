@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import { errorText } from "./api";
   import { formatTimestamp } from "./format";
   import ProgrammeBudget from "./ProgrammeBudget.svelte";
@@ -148,6 +149,7 @@
 <section class="stack" data-testid="programme">
   <div class="row">
     <h2>Programme</h2>
+    <PanelGuide panel="programme" />
     <span class="spacer"></span>
     <button class="ghost" onclick={() => void load()} disabled={loading}>Refresh</button>
     {#if data}<span class="badge">{data.status}</span>{/if}

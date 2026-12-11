@@ -20,6 +20,7 @@ pub mod event_emitters;
 pub mod execution_plans;
 pub mod file_size;
 pub mod ha_matrix;
+pub mod help_surface;
 pub mod labels;
 pub mod legacy;
 pub mod links;
@@ -124,6 +125,10 @@ pub const CHECKERS: &[Checker] = &[
     Checker {
         name: "ha-matrix",
         run: ha_matrix::check,
+    },
+    Checker {
+        name: "help-surface",
+        run: help_surface::check,
     },
     Checker {
         name: "labels",
@@ -246,7 +251,7 @@ mod tests {
 
     #[test]
     fn the_registry_has_one_unique_name_per_checker() {
-        assert_eq!(CHECKERS.len(), 36);
+        assert_eq!(CHECKERS.len(), 37);
         let names: BTreeSet<_> = CHECKERS.iter().map(|checker| checker.name).collect();
         assert_eq!(names.len(), CHECKERS.len());
     }

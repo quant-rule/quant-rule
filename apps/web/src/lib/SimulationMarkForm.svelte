@@ -125,7 +125,7 @@
     align-items: end;
     gap: 0.5rem;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     padding: 0.5rem 0.6rem;
   }
 
@@ -141,7 +141,7 @@
     color: inherit;
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     padding: 0.3rem 0.5rem;
   }
 

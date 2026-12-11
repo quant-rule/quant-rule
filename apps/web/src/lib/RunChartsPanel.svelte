@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import { call, errorText, fetchBytes } from "./api";
   import { CHART_DOCS } from "./docs";
   import type { RunChartManifest, RunChartRef } from "./types";
@@ -21,12 +22,13 @@
     error = null;
     loading = true;
     section = "all";
-    clearUrls();
+    urls = {};
+    const created: Record<string, string> = {};
     void call<RunChartManifest>(`/runs/${encodeURIComponent(id)}/charts`)
       .then((value) => {
         if (at !== generation) return;
         manifest = value;
-        void loadImages(id, value.charts, at);
+        void loadImages(id, value.charts, at, created);
       })
       .catch((failure) => {
         if (at === generation) error = errorText(failure);
@@ -36,28 +38,27 @@
       });
     return () => {
       generation += 1;
-      clearUrls();
+      for (const url of Object.values(created)) URL.revokeObjectURL(url);
     };
   });
 
-  function clearUrls(): void {
-    for (const url of Object.values(urls)) URL.revokeObjectURL(url);
-    urls = {};
-  }
-
-  async function loadImages(id: string, charts: RunChartRef[], at: number): Promise<void> {
-    const next: Record<string, string> = {};
+  async function loadImages(
+    id: string,
+    charts: RunChartRef[],
+    at: number,
+    created: Record<string, string>,
+  ): Promise<void> {
     for (const chart of charts) {
       if (!chart.available) continue;
       try {
         const bytes = await fetchBytes(`/runs/${encodeURIComponent(id)}/charts/${chart.id}.svg`);
         if (at !== generation) return;
-        next[chart.id] = URL.createObjectURL(new Blob([bytes], { type: "image/svg+xml" }));
+        created[chart.id] = URL.createObjectURL(new Blob([bytes], { type: "image/svg+xml" }));
       } catch {
         // One missing chart must not hide the rest of the gallery.
       }
     }
-    if (at === generation) urls = next;
+    if (at === generation) urls = created;
   }
 
   function doc(id: string) {
@@ -99,6 +100,7 @@
     </div>
     <span class="spacer"></span>
     <span class="badge evaluation">presentation · not evidence</span>
+    <PanelGuide panel="charts" />
     {#if manifest?.available}
       <label class="row tight">
         <span class="muted small">Section</span>
