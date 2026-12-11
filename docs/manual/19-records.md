@@ -1,6 +1,6 @@
 # 19. Records, Results, Evidence, and Reports
 
-- Status: Current in v2.0.3
+- Status: Current in v2.0.4
 - Audience: operator, reviewer, and human decision owner
 - Related: [Backtest](06-backtest.md), [Improvement](07-improvement.md), [Operations](08-operations.md), [Glossary](11-glossary.md)
 
