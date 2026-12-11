@@ -66,6 +66,9 @@ execution, portfolio, or analytics behavior changes.
 - The first e2e pass exposed that many tests used the rail as a shortcut. The
   hash-route helper preserved the single-page flow and avoided an extra read
   from the group's default screen.
+- CI's narrow visual snapshots differed by about 1% because the wrapping layout
+  magnifies host font-rasterisation differences. The narrow tolerance is now
+  0.02, still below one wrapped line; the wide baseline keeps 0.002.
 
 ## Proposed versus implemented
 
