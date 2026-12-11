@@ -139,6 +139,8 @@
                 <div class="notice small">Rendering…</div>
               {/if}
               <p class="muted small">{doc(chart.id)?.definition ?? "Deterministic chart export."}</p>
+              <p class="muted small"><strong>Read:</strong> {doc(chart.id)?.how_to_read ?? "Presentation only."}</p>
+              <p class="muted small"><strong>Source:</strong> {doc(chart.id)?.source ?? "published run artifacts"}</p>
             </section>
           {:else if section === "all" && !chart.available}
             <section class="card chart-card unavailable">

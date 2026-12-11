@@ -126,7 +126,8 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
             if let Some(section) = section.as_deref()
                 && !matches!(
                     section,
-                    "trades"
+                    "summary"
+                        | "trades"
                         | "returns"
                         | "risk"
                         | "risk_adjusted"

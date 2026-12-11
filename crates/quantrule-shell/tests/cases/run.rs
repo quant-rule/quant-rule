@@ -58,6 +58,7 @@ fn run_analysis_prints_the_rich_report_and_a_stable_section_filter() {
     let text = stdout(&full);
     assert!(text.starts_with("QUANTRULE / RESULTS / RUN "), "{text}");
     assert!(text.contains("/ ANALYSIS"), "{text}");
+    assert!(text.contains("PROFILE              default"), "{text}");
     assert!(text.contains("HEADLINE"), "{text}");
     assert!(text.contains("TOTAL RETURN"), "{text}");
     assert!(text.contains("12.40%"), "{text}");
@@ -67,6 +68,16 @@ fn run_analysis_prints_the_rich_report_and_a_stable_section_filter() {
     assert!(
         text.contains('▁') || text.contains('▂') || text.contains('▃'),
         "the sparkline is missing: {text}"
+    );
+
+    let summary = fixture.run(&["run", "analysis", &run_id(), "--section", "summary"]);
+    assert_success(&summary);
+    let summary_text = stdout(&summary);
+    assert!(summary_text.contains("HEADLINE"), "{summary_text}");
+    assert!(summary_text.contains("ROBUSTNESS"), "{summary_text}");
+    assert!(
+        !summary_text.contains("TRADE PERFORMANCE"),
+        "{summary_text}"
     );
 
     let risk = fixture.run(&["run", "analysis", &run_id(), "--section", "risk"]);
@@ -109,6 +120,7 @@ fn run_charts_extracts_the_gallery_and_writes_a_safe_index() {
     assert_success(&output);
     let text = stdout(&output);
     assert!(text.contains("WRITTEN"), "{text}");
+    assert!(text.contains("PROFILE              default"), "{text}");
     assert!(text.contains("DIRECTORY"), "{text}");
     assert!(text.contains("index.html"), "{text}");
     assert_eq!(
@@ -117,6 +129,8 @@ fn run_charts_extracts_the_gallery_and_writes_a_safe_index() {
     );
     let index = fs::read_to_string(directory.join("index.html")).expect("the gallery index");
     assert!(index.contains("href=\"equity.svg\""), "{index}");
+    assert!(index.contains("Equity"), "{index}");
+    assert!(index.contains("Published equity"), "{index}");
     assert!(!index.contains("manifest.json\""), "{index}");
     for name in ["equity.svg", "manifest.json", "README.txt"] {
         assert!(directory.join(name).is_file(), "{name} was not extracted");

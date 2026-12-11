@@ -128,6 +128,8 @@ test("the open tab is addressable", async ({ page }) => {
   await page.goto(`/#/runs/${encodeURIComponent(RUN)}?tab=equity`);
   await expect(page.getByTestId("run-equity")).toBeVisible();
   await expect(page.getByTestId("run-report")).toHaveCount(0);
+  await expect(page.getByTestId("breadcrumb")).toContainText("bbbbbbbb");
+  await expect(page.getByTestId("breadcrumb")).toContainText("equity");
 });
 
 test("a direct link to another section opens that record", async ({ page }) => {

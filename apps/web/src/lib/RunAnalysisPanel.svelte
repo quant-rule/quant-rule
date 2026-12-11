@@ -1,7 +1,7 @@
 <script lang="ts">
   import PanelGuide from "./PanelGuide.svelte";
   import { call, errorText } from "./api";
-  import { metricDoc } from "./docs";
+  import { METRIC_HEADLINE, metricDoc } from "./docs";
   import { formatDecimal, formatInteger, formatPercent } from "./format";
   import StatTile from "./StatTile.svelte";
   import type { AnalysisMetric, RunAnalysis } from "./types";
@@ -10,7 +10,7 @@
   let analysis = $state<RunAnalysis | null>(null);
   let error = $state<string | null>(null);
   let loading = $state(true);
-  let section = $state("all");
+  let section = $state("summary");
 
   const SECTIONS = [
     "trades",
@@ -36,27 +36,14 @@
     regime: "Market regime",
   };
 
-  const HEADLINE = [
-    "total_return",
-    "win_rate",
-    "profit_factor",
-    "average_risk_reward",
-    "expectancy",
-    "max_drawdown",
-    "sharpe_ratio",
-    "sortino_ratio",
-    "calmar_ratio",
-    "total_trades",
-    "max_exposure_observed",
-    "expectancy_return",
-  ] as const;
+  const HEADLINE = METRIC_HEADLINE;
 
   $effect(() => {
     let live = true;
     analysis = null;
     error = null;
     loading = true;
-    section = "all";
+    section = "summary";
     void call<RunAnalysis>(`/runs/${encodeURIComponent(runId)}/analysis`)
       .then((value) => { if (live) analysis = value; })
       .catch((failure) => { if (live) error = errorText(failure); })
@@ -65,8 +52,11 @@
   });
 
   const visible = $derived(
-    (analysis?.metrics ?? []).filter((metric) => section === "all" || metric.section === section),
+    (analysis?.metrics ?? []).filter(
+      (metric) => section !== "summary" && metric.section === section,
+    ),
   );
+  const showTable = $derived(section !== "summary");
 
   function metric(id: string): AnalysisMetric | undefined {
     return analysis?.metrics.find((item) => item.id === id);
@@ -129,7 +119,7 @@
       <label class="row tight">
         <span class="muted small">Section</span>
         <select bind:value={section} data-testid="analysis-section">
-          <option value="all">All sections</option>
+          <option value="summary">Summary</option>
           {#each SECTIONS as id (id)}<option value={id}>{SECTION_LABELS[id]}</option>{/each}
         </select>
       </label>
@@ -159,6 +149,7 @@
         <span class="mono">seed {analysis.assumptions.seed}</span>
       </div>
 
+      {#if showTable}
       <div class="table-scroll">
         <table data-testid="analysis-table">
           <thead>
@@ -182,8 +173,11 @@
           </tbody>
         </table>
       </div>
+      {:else}
+        <div class="notice" data-testid="analysis-summary-note">Summary shows the headline, monthly and yearly returns, regimes, and robustness. Choose a section to inspect every metric row.</div>
+      {/if}
 
-      {#if section === "all" || section === "returns"}
+      {#if section === "summary" || section === "returns"}
         <div class="grid two">
           <section class="card" data-testid="analysis-monthly">
             <div class="row"><h4>Monthly returns</h4><span class="spacer"></span><span class="badge">published portfolio metrics</span></div>
@@ -218,7 +212,7 @@
         </div>
       {/if}
 
-      {#if section === "all" || section === "regime"}
+      {#if section === "summary" || section === "regime"}
         <section class="card" data-testid="analysis-regimes">
           <div class="row"><h4>Market regimes</h4><span class="spacer"></span><span class="badge evaluation">derived evaluation</span></div>
           <p class="muted small">A regime row exists only where the benchmark and strategy series overlap; a missing regime is reported as an unavailable metric, never as zero.</p>

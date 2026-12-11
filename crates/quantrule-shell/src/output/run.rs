@@ -162,6 +162,7 @@ pub(crate) fn run_analysis(
     analysis: &RunAnalysis,
     color: bool,
     section_filter: Option<&str>,
+    profile: &str,
 ) -> io::Result<()> {
     let paint = super::layout::Painter::new(color);
     paint.breadcrumb(
@@ -174,6 +175,7 @@ pub(crate) fn run_analysis(
             "ANALYSIS",
         ],
     )?;
+    paint.field(writer, "PROFILE", profile)?;
     paint.status(
         writer,
         "STATUS",
@@ -229,11 +231,12 @@ pub(crate) fn run_analysis(
         "calmar_ratio",
         "total_trades",
     ];
-    if section_filter.is_none() {
+    let summary = section_filter.is_none() || section_filter == Some("summary");
+    if summary {
         paint.heading(writer, "HEADLINE")?;
     }
     for id in headline {
-        if section_filter.is_some() {
+        if !summary {
             break;
         }
         if let Some(metric) = analysis.metrics.iter().find(|metric| metric.id == id) {
@@ -298,7 +301,7 @@ pub(crate) fn run_analysis(
         }
     }
 
-    if section_filter.is_none() || section_filter == Some("robustness") {
+    if summary || section_filter == Some("robustness") {
         paint.heading(writer, "ROBUSTNESS")?;
         for check in &analysis.checks {
             let role = match check.status.as_str() {
@@ -403,12 +406,14 @@ pub(crate) fn run_charts(
     directory: &str,
     files: &[(String, u64)],
     color: bool,
+    profile: &str,
 ) -> io::Result<()> {
     let paint = super::layout::Painter::new(color);
     paint.breadcrumb(
         writer,
         &["QUANTRULE", "RESULTS", "RUN", &short_id(run_id), "CHARTS"],
     )?;
+    paint.field(writer, "PROFILE", profile)?;
     paint.status(
         writer,
         "WRITTEN",
@@ -804,7 +809,7 @@ mod tests {
     #[test]
     fn the_section_filter_prints_only_the_named_section() {
         let mut out = Vec::new();
-        run_analysis(&mut out, &analysis(), false, Some("risk")).expect("render");
+        run_analysis(&mut out, &analysis(), false, Some("risk"), "default").expect("render");
         let text = String::from_utf8(out).expect("utf8");
         assert!(text.contains("RISK"));
         assert!(text.contains("max_drawdown"));
@@ -818,7 +823,7 @@ mod tests {
         let mut out = Vec::new();
         {
             let mut writer = super::super::AsciiWriter::new(&mut out);
-            run_analysis(&mut writer, &analysis(), false, None).expect("render");
+            run_analysis(&mut writer, &analysis(), false, None, "default").expect("render");
         }
         let text = String::from_utf8(out).expect("utf8");
         assert!(
