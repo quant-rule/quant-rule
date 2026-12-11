@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Route } from "@playwright/test";
 import { installFixture } from "./fixtures";
 
@@ -57,7 +58,7 @@ async function openHistory(
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^History/ }).click();
+  await openScreen(page, "History");
 }
 
 test("archives and erases a run with typed confirmation", async ({ page }) => {
@@ -110,7 +111,7 @@ test("previews archive and erase without calling the server", async ({ page }) =
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^History/ }).click();
+  await openScreen(page, "History");
 
   await page.getByTestId("history-preview-archive").click();
   const preview = page.getByTestId("history-preview");
@@ -135,7 +136,7 @@ test("defaults to the shell limit and excludes archived records", async ({ page 
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^History/ }).click();
+  await openScreen(page, "History");
 
   await expect.poll(() => queries.at(-1)?.get("limit")).toBe("50");
   expect(queries.at(-1)?.get("include_archived")).toBeNull();
@@ -170,7 +171,7 @@ test("the stage tab has no archive and no archive filter", async ({ page }) => {
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^History/ }).click();
+  await openScreen(page, "History");
   await page.getByTestId("history-tab-stage").click();
   await expect(page.getByTestId("history-table")).toContainText("succeeded");
   await expect(page.getByTestId("history-archive")).toHaveCount(0);
@@ -217,7 +218,7 @@ test("a profile switch clears and reloads history without Refresh", async ({ pag
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^History/ }).click();
+  await openScreen(page, "History");
   await expect(page.getByTestId("history-table")).toContainText("11111111");
 
   await page.getByLabel("Active profile").selectOption("alpha");
@@ -266,7 +267,7 @@ test("erases a stage after typed confirmation", async ({ page }) => {
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^History/ }).click();
+  await openScreen(page, "History");
   await page.getByTestId("history-tab-stage").click();
   await expect(page.getByTestId("history-archive")).toHaveCount(0);
 
@@ -319,7 +320,7 @@ test("shows a protected refusal instead of hiding it", async ({ page }) => {
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^History/ }).click();
+  await openScreen(page, "History");
   await page.getByTestId("history-erase").click();
   await page.getByTestId("history-confirm-input").fill(protectedId);
   await page.getByTestId("history-confirm-erase").click();

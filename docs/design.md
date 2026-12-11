@@ -68,7 +68,7 @@ The primary navigation is the same seven groups in the same order:
 HOME  DATA  DESIGN  BACKTEST  RESULTS*  RESEARCH  SYSTEM
 ```
 
-The GUI expresses these groups as a horizontal tab bar over the screens in each group. The CLI expresses the same groups in its breadcrumb and `quantrule help groups`, and may render the compact strip in screen-like human output. The current grouped left rail is a transitional presentation; replacing it must not change the group names, order, or active-section semantics. Show only real destinations, and always make the active section identifiable without relying on colour.
+The GUI expresses these groups as a horizontal group tab bar, with a second strip for the screens in the active group. The CLI expresses the same groups in its breadcrumb and `quantrule help groups`, and may render the compact strip in screen-like human output. The tab strips wrap at narrow widths; they never hide a destination. Show only real destinations, and always make the active section identifiable without relying on colour.
 
 ### 4.2 Breadcrumbs
 

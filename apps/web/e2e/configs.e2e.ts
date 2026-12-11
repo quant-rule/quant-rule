@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Route } from "@playwright/test";
 
 const DIGEST = "sha256:" + "a".repeat(64);
@@ -115,7 +116,7 @@ test("a valid config submits the chosen dataset and opens the run list", async (
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: /Configs/ }).click();
+  await openScreen(page, "Configs");
 
   await expect(page.getByRole("cell", { name: "valid/run.json", exact: true })).toBeVisible();
   await expect(page.getByRole("cell", { name: "invalid/run.json", exact: true })).toBeVisible();
@@ -172,7 +173,7 @@ test("a config row opens its catalog record", async ({ page }) => {
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: /Configs/ }).click();
+  await openScreen(page, "Configs");
 
   const row = page.getByTestId("config-table").locator('[data-field="config_id"]').first();
   await expect(row).toHaveAttribute("data-value", JSON.stringify("cfg_valid"));
@@ -216,7 +217,7 @@ test("without a dataset every submit is disabled", async ({ page }) => {
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: /Configs/ }).click();
+  await openScreen(page, "Configs");
 
   await expect(page.getByText("Upload a dataset before submitting.")).toBeVisible();
   await expect(
@@ -244,7 +245,7 @@ test("uploads a config bundle as a relative file map", async ({ page }) => {
     return route.fulfill({ status: 500, json: {} });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /Configs/ }).click();
+  await openScreen(page, "Configs");
   await page.getByLabel("Config name").fill("my-config");
   await page.getByLabel("Config bundle files").setInputFiles([
     { name: "run.json", mimeType: "application/json", buffer: Buffer.from("{\"schema\":\"quantrule.run/v4\"}") },

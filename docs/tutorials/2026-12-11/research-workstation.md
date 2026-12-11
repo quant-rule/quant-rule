@@ -48,7 +48,7 @@ quantrule run charts <run_id> ./charts
 Open `./charts/index.html` in a browser or inspect one SVG.
 
 5. In the browser, open **Results → Backtests**, select the run, and use the
-   **Analysis** and **Charts** tabs. The left rail keeps the active profile and
+   **Analysis** and **Charts** tabs. The masthead keeps the active profile and
    the same navigation groups; **Help** contains the panel guide, metric
    dictionary, chart dictionary, colour legend, and command reference.
 

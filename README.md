@@ -10,8 +10,8 @@ multi-tenancy, no cloud provider, and no live trading.
 > **v2.0.4** is the release CVE closure, **v2.0.3** the first CVE-closure patch,
 > **v2.0.2** the research workstation gap-closure patch, **v2.0.1** the
 > completion patch, **v2.0.0** the research workstation release, and **v1.9.7**
-> the streaming model materialisation patch. The browser and shell share one global rail, accordion
-> navigation, dashboard, derived analysis, chart export, profile hub, and in-app
+> the streaming model materialisation patch. The browser and shell share one masthead, group and
+> screen tabs, dashboard, derived analysis, chart export, profile hub, and in-app
 > documentation surface. It carries no model, strategy, execution, or portfolio
 > behavior change. The current tree exposes the 101-command client surface.
 > The final boundary is research-only: the image is published by digest and

@@ -22,6 +22,10 @@ history is in Git and the pull requests.
 
 - `docs/design.md` records the cross-interface design contract, and `AGENTS.md` section 15 requires it for user-facing CLI and GUI work.
 
+### Changed
+
+- The browser replaces the grouped left rail with horizontal group and screen tabs; badges, breadcrumbs, keyboard navigation, and the command palette are preserved.
+
 ## [2.0.7] - 2026-12-11
 
 ### Added

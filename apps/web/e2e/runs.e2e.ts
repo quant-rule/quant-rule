@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Page, Route } from "@playwright/test";
 
 type RunState = "queued" | "running" | "succeeded" | "failed" | "cancelled";
@@ -75,7 +76,7 @@ async function shell(route: Route): Promise<boolean> {
 
 async function openRuns(page: Page): Promise<void> {
   await page.goto("/");
-  await page.getByRole("button", { name: /Backtests/ }).click();
+  await openScreen(page, "Backtests");
 }
 
 test("polls a queued run through running to succeeded", async ({ page }) => {
@@ -241,7 +242,7 @@ test("the list survives a reload because the server is the truth", async ({ page
   await expect(page.getByTestId("run-table").getByText("succeeded", { exact: true })).toBeVisible();
 
   await page.reload();
-  await page.getByRole("button", { name: /Backtests/ }).click();
+  await openScreen(page, "Backtests");
   await expect(page.getByTestId("run-table").getByText("succeeded", { exact: true })).toBeVisible();
 });
 
@@ -340,7 +341,7 @@ test("sorts, pages, restores filters, hides columns, and acts on a selection", a
   });
 
   await page.goto("/#/runs?status=failed");
-  await page.getByRole("button", { name: /Backtests/ }).click();
+  await openScreen(page, "Backtests");
   await expect(page.getByLabel("Run status")).toHaveValue("failed");
   await expect(page.getByTestId("run-table")).toContainText("failed");
   await expect(page.getByTestId("run-table")).not.toContainText("succeeded");

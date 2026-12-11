@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Page, Route } from "@playwright/test";
 
 /**
@@ -426,7 +427,7 @@ test("a profile switch clears runs and simulations before the new read", async (
   await install(page, server);
   await page.goto("/");
 
-  await page.getByRole("button", { name: /Simulation/ }).click();
+  await openScreen(page, "Simulation");
   await expect(page.getByText("default premise")).toBeVisible();
 
   await page.getByLabel("Active profile").selectOption("alpha");
@@ -437,7 +438,7 @@ test("a profile switch clears runs and simulations before the new read", async (
   openGate();
   await expect(page.getByText("alpha premise")).toBeVisible();
 
-  await page.getByRole("button", { name: /Backtests/ }).click();
+  await openScreen(page, "Backtests");
   await expect(page.getByRole("row", { name: /dddddddd/ })).toBeVisible();
   await expect(page.getByText(/cccccccc/)).toHaveCount(0);
 });
@@ -447,7 +448,7 @@ test("a profile switch clears the open config detail", async ({ page }) => {
   await install(page, server);
   await page.goto("/");
 
-  await page.getByRole("button", { name: /Configs/ }).click();
+  await openScreen(page, "Configs");
   await expect(page.getByTestId("config-table")).toContainText(
     "default/run.json",
   );
@@ -466,7 +467,7 @@ test("a profile switch clears and reloads stage rows", async ({ page }) => {
   await install(page, server);
   await page.goto("/");
 
-  await page.getByRole("button", { name: /Diagnostics/ }).click();
+  await openScreen(page, "Diagnostics");
   await page.getByRole("tab", { name: "Model" }).click();
   await expect(page.getByTestId("stage-table")).toContainText("111111");
 
@@ -482,7 +483,7 @@ test("a profile switch clears and reloads research rows and registries", async (
   await install(page, server);
   await page.goto("/");
 
-  await page.getByRole("button", { name: /^Research/ }).click();
+  await openScreen(page, "Research");
   await expect(page.getByTestId("research-table")).toContainText(
     "MODEL-DEFAULT-01",
   );
@@ -517,15 +518,15 @@ test("disconnection clears the open run detail", async ({ page }) => {
   await install(page, server);
   await page.goto("/");
 
-  await page.getByRole("button", { name: /Backtests/ }).click();
+  await openScreen(page, "Backtests");
   await page.getByRole("button", { name: `Open ${DEFAULT_RUN}` }).click();
   await expect(page.getByRole("heading", { name: "Run detail" })).toBeVisible();
 
   server.online = false;
-  await page.getByRole("button", { name: /Connection/ }).click();
+  await openScreen(page, "Connection");
   await page.getByRole("button", { name: "Refresh" }).click();
 
-  await page.getByRole("button", { name: /Backtests/ }).click();
+  await openScreen(page, "Backtests");
   await expect(
     page.getByText("Disconnected. The run list is not shown."),
   ).toBeVisible();
@@ -587,7 +588,7 @@ test("a late programme response from the previous profile is dropped", async ({
   };
   await install(page, server);
   await page.goto("/");
-  await page.getByRole("button", { name: /Programme/ }).click();
+  await openScreen(page, "Programme");
   await expect(page.getByText("Loading the programme…")).toBeVisible();
 
   await page.getByLabel("Active profile").selectOption("alpha");
@@ -622,7 +623,7 @@ test("a late inspection from the previous profile is dropped", async ({
   };
   await install(page, server);
   await page.goto("/");
-  await page.getByRole("button", { name: /^Inspect/ }).click();
+  await openScreen(page, "Inspect");
   await expect(page.getByLabel("Data version")).toHaveValue(DEFAULT_DATA);
 
   await page
@@ -667,7 +668,7 @@ test("a late config inspection from the previous profile is dropped", async ({
   };
   await install(page, server);
   await page.goto("/");
-  await page.getByRole("button", { name: /Configs/ }).click();
+  await openScreen(page, "Configs");
   await expect(page.getByTestId("config-table")).toContainText(
     "default/run.json",
   );
@@ -710,7 +711,7 @@ test("a bulk archive stops when the profile changes", async ({ page }) => {
   };
   await install(page, server);
   await page.goto("/");
-  await page.getByRole("button", { name: /Backtests/ }).click();
+  await openScreen(page, "Backtests");
   await expect(page.getByTestId("run-table")).toContainText("cccccccc");
 
   const firstArchive = page.waitForRequest(
@@ -783,7 +784,7 @@ test("a profile switch clears the research pre-registration form", async ({ page
   await install(page, server);
   await page.goto("/");
 
-  await page.getByRole("button", { name: /^Research/ }).click();
+  await openScreen(page, "Research");
   await page.getByLabel("Hypothesis").fill("the default profile hypothesis");
   await page.getByLabel("Data version").fill(DATA);
   await page.getByLabel("Config id").fill("cfg_default");
@@ -805,7 +806,7 @@ test("a profile switch returns the research artifacts screen to Packs", async ({
   await install(page, server);
   await page.goto("/");
 
-  await page.getByRole("button", { name: /^Packs/ }).click();
+  await openScreen(page, "Packs");
   await page.getByRole("tab", { name: "Signals" }).click();
   await expect(page.getByRole("tab", { name: "Signals" })).toHaveAttribute("aria-selected", "true");
 
@@ -819,7 +820,7 @@ test("a profile switch clears the operations verification state", async ({ page 
   await install(page, server);
   await page.goto("/");
 
-  await page.getByRole("button", { name: /Operations/ }).click();
+  await openScreen(page, "Operations");
   await page.getByLabel("Run id to verify").fill(DEFAULT_RUN);
   await page.getByRole("button", { name: "Verify digest" }).click();
   await expect(page.getByTestId("operations-verify-digest")).toBeVisible();

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Page, Route } from "@playwright/test";
 import { installFixture } from "./fixtures";
 
@@ -550,7 +551,7 @@ async function installServer(
 
 async function openSimulation(page: Page): Promise<void> {
   await page.goto("/");
-  await page.getByRole("button", { name: /Simulation/ }).first().click();
+  await openScreen(page, "Simulation");
   await expect(page.getByTestId("simulation-runs")).toBeVisible();
 }
 

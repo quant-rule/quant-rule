@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Page } from "@playwright/test";
 
 interface Profile {
@@ -136,7 +137,7 @@ test("creates a profile and selects it", async ({ page }) => {
 test("switching a profile changes the dataset list without a page reload", async ({ page }) => {
   const mock = seed();
   await open(page, mock);
-  await page.getByRole("button", { name: /Datasets/ }).click();
+  await openScreen(page, "Datasets");
   await expect(page.getByRole("cell", { name: "btc.csv" })).toBeVisible();
 
   await page.evaluate(() => {
@@ -158,7 +159,7 @@ test("the active profile survives a reload", async ({ page }) => {
   await page.reload();
 
   await expect(page.getByLabel("Active profile")).toHaveValue("alpha");
-  await page.getByRole("button", { name: /Datasets/ }).click();
+  await openScreen(page, "Datasets");
   await expect(page.getByRole("cell", { name: "eth.csv" })).toBeVisible();
 });
 
@@ -173,7 +174,7 @@ test("an unknown stored profile shows the error", async ({ page }) => {
   await expect(page.getByLabel("Active profile")).toHaveValue("ghost");
   await expect(page.getByText("profile error", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: /Datasets/ }).click();
+  await openScreen(page, "Datasets");
   await expect(page.getByText(/profile\.not_found/)).toBeVisible();
 });
 

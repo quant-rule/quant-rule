@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import { createHash } from "node:crypto";
 import { installFixture } from "./fixtures";
 
@@ -104,7 +105,7 @@ test("a pack moves through validate, freeze, retire and downloads", async ({ pag
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Packs/ }).click();
+  await openScreen(page, "Packs");
   await expect(page.getByTestId("packs-table")).toContainText("parity-pack");
   await page.getByRole("button", { name: `Open pack ${PACK}` }).click();
   await expect(page.getByTestId("pack-detail")).toContainText("State");
@@ -147,7 +148,7 @@ test("a pack is registered from a local file", async ({ page }) => {
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Packs/ }).click();
+  await openScreen(page, "Packs");
   await page.getByTestId("pack-create").setInputFiles({
     name: "parity-pack.json",
     mimeType: "application/json",
@@ -203,7 +204,7 @@ test("signal create computes alpha and the download is the document", async ({ p
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Packs/ }).click();
+  await openScreen(page, "Packs");
   await page.getByRole("tab", { name: "Signals" }).click();
   await expect.poll(() => signalQueries.at(-1)?.get("limit")).toBe("50");
   await page.getByTestId("signal-limit").fill("20");
@@ -256,7 +257,7 @@ test("a v2 deployment disables signal create with the same message", async ({ pa
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Packs/ }).click();
+  await openScreen(page, "Packs");
   await page.getByRole("tab", { name: "Signals" }).click();
   await page.getByLabel("Model artifact id").fill(MODEL);
   await page.getByLabel("Data version").fill(DATA);

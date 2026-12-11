@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import { installFixture } from "./fixtures";
 
 test("an email code signs in and a sign-out returns to the login screen", async ({
@@ -31,7 +32,7 @@ test("an email code signs in and a sign-out returns to the login screen", async 
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(
-    page.getByRole("navigation", { name: "Sections" }),
+    page.getByTestId("nav-primary"),
   ).toBeVisible();
   await expect(page.getByText("alice@quantrule.test")).toBeVisible();
 
@@ -85,13 +86,13 @@ test("a link fragment completes the sign-in without a code", async ({
 
   await page.goto("/#token=fixture-link-token");
   await expect(page.getByTestId("auth-link-confirm")).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Sections" })).toHaveCount(
+  await expect(page.getByTestId("nav-primary")).toHaveCount(
     0,
   );
 
   await page.getByRole("button", { name: "Continue with link" }).click();
   await expect(
-    page.getByRole("navigation", { name: "Sections" }),
+    page.getByTestId("nav-primary"),
   ).toBeVisible();
   await expect(page.getByText("alice@quantrule.test")).toBeVisible();
 });
@@ -272,7 +273,7 @@ test("a later 401 clears the session and returns to the login screen", async ({
   await page.getByRole("button", { name: "Send sign-in link" }).click();
   await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.getByRole("button", { name: /^Backtests/ }).click();
+  await openScreen(page, "Backtests");
   await expect(page.getByRole("heading", { name: "Backtests" }).first()).toBeVisible();
 
   await page.route("**/api/v1/overview", (route) =>
@@ -284,7 +285,7 @@ test("a later 401 clears the session and returns to the login screen", async ({
       },
     }),
   );
-  await page.getByRole("button", { name: /^Overview/ }).click();
+  await openScreen(page, "Overview");
   await expect(page.getByTestId("auth-login")).toBeVisible();
   await expect(page.getByTestId("account-show")).toHaveCount(0);
   await expect(page.getByTestId("run-table")).toHaveCount(0);

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Page, Route } from "@playwright/test";
 import { createHash } from "node:crypto";
 
@@ -180,7 +181,7 @@ async function mockStrategy(page: Page): Promise<void> {
 test("submits, explains, downloads, and shows the no-P&L boundary", async ({ page }) => {
   await mockStrategy(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Diagnostics/ }).click();
+  await openScreen(page, "Diagnostics");
   await page.getByRole("tab", { name: "Strategy" }).click();
 
   await expect(
@@ -214,7 +215,7 @@ test("submits, explains, downloads, and shows the no-P&L boundary", async ({ pag
 test("a model stage does not leak into the strategy tab", async ({ page }) => {
   await mockStrategy(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Diagnostics/ }).click();
+  await openScreen(page, "Diagnostics");
   await page.getByRole("tab", { name: "Model" }).click();
 
   await expect(page.getByTestId("stage-table")).toBeVisible();
@@ -353,7 +354,7 @@ async function mockTwoStrategyStages(
 test("a late explanation for the previous stage is dropped", async ({ page }) => {
   const server = await mockTwoStrategyStages(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Diagnostics/ }).click();
+  await openScreen(page, "Diagnostics");
   await page.getByRole("tab", { name: "Strategy" }).click();
 
   await page.getByRole("button", { name: `Open ${STAGE_A}` }).click();

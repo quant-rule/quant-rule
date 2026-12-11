@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Route } from "@playwright/test";
 import { DIGEST, installFixture } from "./fixtures";
 
@@ -53,7 +54,7 @@ async function openOperations(
     routes: (path, route) => mockOperations(path, route, value),
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Operations/ }).click();
+  await openScreen(page, "Operations");
 }
 
 test("shows the connection, profile, retention, and a verified digest", async ({
@@ -113,7 +114,7 @@ test("a late verify from the previous profile is dropped", async ({ page }) => {
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Operations/ }).click();
+  await openScreen(page, "Operations");
   const verify = page.getByTestId("operations-verify");
   await verify.getByLabel("Run id to verify").fill(RUN);
   await verify.getByRole("button", { name: "Verify digest" }).click();

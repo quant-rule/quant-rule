@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Page } from "@playwright/test";
 import { installFixture } from "./fixtures";
 
@@ -136,12 +137,12 @@ test("lands on the overview and opens the work it names", async ({ page }) => {
   await page.getByTestId("overview-active").getByRole("button").first().click();
   await expect.poll(() => new URL(page.url()).hash).toBe(`#/runs/${encodeURIComponent(RUN)}`);
 
-  await page.getByRole("button", { name: /Overview/ }).click();
+  await openScreen(page, "Overview");
   await expect(page.getByTestId("overview-decisions")).toContainText(IMPROVEMENT);
   await page.getByTestId("overview-decisions").getByRole("button").first().click();
   await expect.poll(() => new URL(page.url()).hash.split("?")[0]).toBe(`#/research/${encodeURIComponent(IMPROVEMENT)}`);
 
-  await page.getByRole("button", { name: /Overview/ }).click();
+  await openScreen(page, "Overview");
   await expect(page.getByTestId("overview-data")).toContainText("candles.csv");
   await page.getByTestId("overview-data").getByRole("button").first().click();
   await expect.poll(() => new URL(page.url()).hash).toBe(`#/datasets/${encodeURIComponent(DATA)}`);
