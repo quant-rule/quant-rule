@@ -165,12 +165,33 @@
         hit(panel.id, panel.group, panel.title, panel.purpose, panel.reading, panel.actions, panel.evidence),
       ),
       metrics: Object.entries(METRIC_DOCS).filter(([id, doc]) =>
-        hit(id, doc.label, doc.section, doc.definition, doc.unit),
+        hit(
+          id,
+          doc.label,
+          doc.section,
+          doc.definition,
+          doc.unit,
+          doc.formula,
+          doc.direction,
+          doc.source,
+          doc.availability,
+        ),
       ),
       charts: CHART_DOCS.filter((chart) =>
-        hit(chart.id, chart.title, chart.section, chart.definition),
+        hit(
+          chart.id,
+          chart.title,
+          chart.section,
+          chart.definition,
+          chart.how_to_read,
+          chart.source,
+          chart.unavailable_reason,
+          chart.color_role,
+        ),
       ),
-      colors: COLOR_LEGEND.filter((role) => hit(role.role, role.meaning, role.token)),
+      colors: COLOR_LEGEND.filter((role) =>
+        hit(role.role, role.meaning, role.token, role.use_case, role.avoid, role.contrast),
+      ),
       glossary: GLOSSARY.filter((entry) => hit(entry.term, entry.definition)),
       workflows: HELP_TOPICS.workflows.rows.filter((row) =>
         hit(row.intention, row.workflow, row.start),
@@ -287,7 +308,11 @@
                   {@const binding = SCREEN_BINDINGS[item.id]}
                   <tr>
                     <td class="mono">{item.name}</td>
-                    <td class="mono usage">{item.usage}</td>
+                    <td class="mono usage">
+                      {item.usage}
+                      <small class="block">{item.example}</small>
+                      <small class="block muted">related: {item.related.join(", ")}</small>
+                    </td>
                     <td class="options">
                       {#each item.options as option (option.name)}
                         <span class="option mono">{optionText(option)}</span>
@@ -304,7 +329,10 @@
                         {screenLabel(binding.section)}
                       </a>
                     </td>
-                    <td class="muted small">{binding.control}</td>
+                    <td class="muted small">
+                      {binding.control}
+                      <a class="block" href={item.docs}>docs</a>
+                    </td>
                   </tr>
                 {/each}
               </tbody>
@@ -324,6 +352,10 @@
               <p class="muted small"><strong>Read:</strong> {panel.reading}</p>
               <p class="muted small"><strong>Actions:</strong> {panel.actions}</p>
               <p class="muted small"><strong>Evidence:</strong> {panel.evidence}</p>
+              <p class="muted small"><strong>Empty:</strong> {panel.empty_state}</p>
+              <p class="muted small"><strong>Error:</strong> {panel.error_state}</p>
+              <p class="muted small"><strong>Related:</strong> {panel.related.join(", ")}</p>
+              <span class="mono xs">tests: {panel.test_ids.join(", ")}</span>
               <a href={panelHref(panel.id)}>Open {panel.title}</a>
             </article>
           {/each}
@@ -337,8 +369,9 @@
           {#each guide.metrics as [id, doc] (id)}
             <article class="doc-card">
               <div class="row"><strong>{doc.label}</strong><span class="spacer"></span><span class="badge evaluation">{doc.section}</span></div>
-              <span class="mono xs">{id} · {doc.unit}</span>
+              <span class="mono xs">{id} · {doc.unit} · {doc.direction} · {doc.source} · {doc.availability}</span>
               <p class="small">{doc.definition}</p>
+              <p class="mono xs">{doc.formula}</p>
             </article>
           {/each}
         </div>
@@ -348,7 +381,7 @@
         <div class="row"><h3>{HELP_TOPICS.charts.title}</h3><span class="spacer"></span><span class="badge">{guide.charts.length} of {CHART_DOCS.length} charts</span></div>
         <div class="doc-grid">
           {#each guide.charts as chart (chart.id)}
-            <article class="doc-card"><div class="row"><strong>{chart.title}</strong><span class="spacer"></span><span class="badge info">{chart.section}</span></div><span class="mono xs">{chart.id}</span><p class="small">{chart.definition}</p></article>
+            <article class="doc-card"><div class="row"><strong>{chart.title}</strong><span class="spacer"></span><span class="badge info">{chart.section}</span></div><span class="mono xs">{chart.id} · {chart.color_role}</span><p class="small">{chart.definition}</p><p class="small"><strong>Read:</strong> {chart.how_to_read}</p><p class="muted small"><strong>Source:</strong> {chart.source}</p><p class="muted small"><strong>Unavailable:</strong> {chart.unavailable_reason}</p></article>
           {/each}
         </div>
       </section>
@@ -358,7 +391,7 @@
         <p class="muted small">Every colour has one meaning. Text and glyphs carry the same information, so colour is never the only signal.</p>
         <div class="doc-grid">
           {#each guide.colors as role (role.role)}
-            <article class="doc-card tone-{role.role}"><div class="row"><strong>{role.role}</strong><span class="spacer"></span><span class="mono xs">{role.token}</span></div><p class="small">{role.meaning}</p></article>
+            <article class="doc-card tone-{role.role}"><div class="row"><strong>{role.role}</strong><span class="spacer"></span><span class="mono xs">{role.token}</span></div><p class="small">{role.meaning}</p><p class="muted small"><strong>Use:</strong> {role.use_case}</p><p class="muted small"><strong>Avoid:</strong> {role.avoid}</p><p class="muted small"><strong>Contrast:</strong> {role.contrast}</p></article>
           {/each}
         </div>
       </section>

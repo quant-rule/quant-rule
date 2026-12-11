@@ -225,8 +225,23 @@ async fn the_analysis_route_publishes_the_derived_metrics() {
             .all(|metric| metric.value.is_none_or(f64::is_finite))
     );
 
-    let response = get(state, &format!("/runs/{id}/analysis")).await;
-    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(analysis.metrics.len(), 131);
+    for id in [
+        "liquidity_regime",
+        "timeframe_consistency",
+        "asset_consistency",
+        "trade_return_p05",
+        "trade_return_p50",
+        "trade_return_p95",
+    ] {
+        assert!(metric(id).is_some(), "the analysis is missing {id}");
+    }
+
+    // The read model is byte-deterministic: two reads of the same run return
+    // the same JSON bytes, so a client can compare and cache it.
+    let first = body_bytes(get(state.clone(), &format!("/runs/{id}/analysis")).await).await;
+    let second = body_bytes(get(state, &format!("/runs/{id}/analysis")).await).await;
+    assert_eq!(first, second, "the analysis JSON is not byte-identical");
 }
 
 #[tokio::test]
@@ -279,9 +294,23 @@ async fn every_manifest_chart_has_an_svg_and_the_zip_contains_it() {
     }
 
     let response = get(state.clone(), &format!("/runs/{id}/charts/not_a_chart")).await;
-    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    let body = String::from_utf8(body_bytes(response).await).expect("utf8");
+    assert!(body.contains("chart.not_found"), "{body}");
 
-    let response = get(state, &format!("/runs/{id}/charts.zip")).await;
+    let equity =
+        body_bytes(get(state.clone(), &format!("/runs/{id}/charts/equity.svg")).await).await;
+    let equity_text = String::from_utf8(equity).expect("the equity SVG is UTF-8");
+    assert!(equity_text.contains(">Equity<"), "{equity_text}");
+    assert!(equity_text.contains(">Peak<"), "{equity_text}");
+    assert!(equity_text.contains(">Benchmark<"), "{equity_text}");
+    assert_eq!(
+        equity_text.matches("<path").count(),
+        3,
+        "the equity chart has three series"
+    );
+
+    let response = get(state.clone(), &format!("/runs/{id}/charts.zip")).await;
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(
         response
@@ -292,6 +321,8 @@ async fn every_manifest_chart_has_an_svg_and_the_zip_contains_it() {
     );
     let body = body_bytes(response).await;
     assert!(body.starts_with(b"PK\x03\x04"));
+    let again = body_bytes(get(state.clone(), &format!("/runs/{id}/charts.zip")).await).await;
+    assert_eq!(body, again, "the chart ZIP is not byte-identical");
     for name in ["manifest.json", "README.txt"] {
         assert!(
             body.windows(name.len())
@@ -307,6 +338,52 @@ async fn every_manifest_chart_has_an_svg_and_the_zip_contains_it() {
             "the ZIP is missing {name}"
         );
     }
+}
+
+#[tokio::test]
+async fn the_analysis_and_canonical_charts_stay_within_the_release_budget() {
+    let runs = MemoryRuns::default();
+    let objects = common::MemoryObjects::default();
+    let trades = TRADES.as_bytes().to_vec();
+    let equity = equity_csv();
+    let readings = readings_csv();
+    let (id, _) = finished_with(
+        &runs,
+        &objects,
+        &[
+            ("portfolio/metrics.json", METRICS.as_bytes()),
+            ("portfolio/trades.csv", &trades),
+            ("portfolio/equity.csv", equity.as_bytes()),
+            ("portfolio/provenance.json", PROVENANCE.as_bytes()),
+            ("model/readings.csv", readings.as_bytes()),
+        ],
+    )
+    .await;
+    let state = state_with(runs, objects);
+
+    let started = std::time::Instant::now();
+    let response = get(state.clone(), &format!("/runs/{id}/analysis")).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let _ = body_bytes(response).await;
+    let analysis_ms = started.elapsed().as_millis();
+    assert!(analysis_ms < 2_000, "the analysis took {analysis_ms} ms");
+    eprintln!("analysis: {analysis_ms} ms");
+
+    let started = std::time::Instant::now();
+    let response = get(state.clone(), &format!("/runs/{id}/charts/equity.svg")).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let _ = body_bytes(response).await;
+    let svg_ms = started.elapsed().as_millis();
+    assert!(svg_ms < 1_000, "the SVG took {svg_ms} ms");
+    eprintln!("svg: {svg_ms} ms");
+
+    let started = std::time::Instant::now();
+    let response = get(state, &format!("/runs/{id}/charts.zip")).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let _ = body_bytes(response).await;
+    let zip_ms = started.elapsed().as_millis();
+    assert!(zip_ms < 5_000, "the ZIP took {zip_ms} ms");
+    eprintln!("zip: {zip_ms} ms");
 }
 
 #[tokio::test]

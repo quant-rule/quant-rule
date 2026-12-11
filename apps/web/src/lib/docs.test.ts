@@ -1,0 +1,34 @@
+import { describe, expect, it } from "bun:test";
+import { CHART_DOCS, COLOR_LEGEND, METRIC_DOCS, METRIC_HEADLINE, metricDoc } from "./docs";
+import { HELP_TOPICS } from "./generated/contract";
+
+describe("the generated reference", () => {
+  it("publishes the documented counts", () => {
+    expect(Object.keys(METRIC_DOCS).length).toBe(131);
+    expect(CHART_DOCS.length).toBe(15);
+    expect(COLOR_LEGEND.length).toBe(7);
+    expect(HELP_TOPICS.panels.entries.length).toBe(18);
+  });
+
+  it("keeps the headline inside the metric dictionary", () => {
+    expect(METRIC_HEADLINE.length).toBeGreaterThan(0);
+    for (const id of METRIC_HEADLINE) {
+      expect(METRIC_DOCS[id], id).toBeDefined();
+    }
+  });
+
+  it("carries a formula, direction, source, and availability on every metric", () => {
+    for (const entry of Object.values(METRIC_DOCS)) {
+      expect(entry.formula.length, entry.id).toBeGreaterThan(0);
+      expect(["higher", "lower", "neutral"], entry.id).toContain(entry.direction);
+      expect(["published", "derived", "linked"], entry.id).toContain(entry.source);
+      expect(["conditional", "unavailable", "not_applicable"], entry.id).toContain(entry.availability);
+    }
+  });
+
+  it("falls back without inventing a definition", () => {
+    const unknown = metricDoc("not_a_metric");
+    expect(unknown.id).toBe("not_a_metric");
+    expect(unknown.definition).toContain("no entry");
+  });
+});

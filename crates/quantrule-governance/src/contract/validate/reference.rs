@@ -21,7 +21,15 @@ pub(super) fn check_help_topics(value: Option<&Value>, errors: &mut Vec<String>)
         "panel guide",
         "entries",
         &[
-            "id", "group", "title", "purpose", "reading", "actions", "evidence",
+            "id",
+            "group",
+            "title",
+            "purpose",
+            "reading",
+            "actions",
+            "evidence",
+            "empty_state",
+            "error_state",
         ],
         errors,
     );
@@ -29,21 +37,40 @@ pub(super) fn check_help_topics(value: Option<&Value>, errors: &mut Vec<String>)
         topics.get("metrics"),
         "metric dictionary",
         "entries",
-        &["id", "label", "section", "definition", "unit"],
+        &[
+            "id",
+            "label",
+            "section",
+            "definition",
+            "unit",
+            "formula",
+            "direction",
+            "source",
+            "availability",
+        ],
         errors,
     );
     check_section(
         topics.get("charts"),
         "chart dictionary",
         "entries",
-        &["id", "title", "section", "definition"],
+        &[
+            "id",
+            "title",
+            "section",
+            "definition",
+            "how_to_read",
+            "source",
+            "unavailable_reason",
+            "color_role",
+        ],
         errors,
     );
     check_section(
         topics.get("colors"),
         "colour legend",
         "entries",
-        &["role", "meaning", "token"],
+        &["role", "meaning", "token", "use", "avoid", "contrast"],
         errors,
     );
     check_section(
@@ -61,6 +88,46 @@ pub(super) fn check_help_topics(value: Option<&Value>, errors: &mut Vec<String>)
                 panel.get("id").and_then(Value::as_str).unwrap_or("")
             ));
         }
+        for field in ["related", "test_ids"] {
+            match panel.get(field).and_then(Value::as_array) {
+                Some(values) if !values.is_empty() => {
+                    if values
+                        .iter()
+                        .any(|value| value.as_str().is_none_or(str::is_empty))
+                    {
+                        errors.push(format!("a panel entry has an empty {field} member"));
+                    }
+                }
+                _ => errors.push(format!("a panel entry has no {field} list")),
+            }
+        }
+    }
+    let metrics = topics
+        .get("metrics")
+        .and_then(Value::as_object)
+        .and_then(|metrics| metrics.get("headline"))
+        .and_then(Value::as_array);
+    match metrics {
+        Some(entries) if !entries.is_empty() => {
+            let ids: BTreeSet<&str> = topics
+                .get("metrics")
+                .and_then(|metrics| metrics.get("entries"))
+                .and_then(Value::as_array)
+                .map(|entries| {
+                    entries
+                        .iter()
+                        .filter_map(|entry| entry.get("id").and_then(Value::as_str))
+                        .collect()
+                })
+                .unwrap_or_default();
+            for entry in entries {
+                let id = entry.as_str().unwrap_or("");
+                if !ids.contains(id) {
+                    errors.push(format!("the metric headline names unknown metric {id:?}"));
+                }
+            }
+        }
+        _ => errors.push(String::from("the metric dictionary has no headline list")),
     }
 }
 

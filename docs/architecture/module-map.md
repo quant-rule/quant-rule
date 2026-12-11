@@ -1,6 +1,6 @@
 # Code Module Map
 
-- Status: Current; released as v1.5.0; current in v2.0.4; desktop distribution retired
+- Status: Current; released as v1.5.0; current in v2.0.5; desktop distribution retired
 - Part of: [`docs/architecture/README.md`](README.md)
 - Normative rules: [`AGENTS.md`](../../AGENTS.md) section 2
 - Claim type: Behaviour Claim

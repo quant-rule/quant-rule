@@ -245,11 +245,12 @@ fn help_groups_lists_the_trader_first_navigation() {
     assert_success(&output);
     let text = stdout(&output);
     for group in [
-        "Overview", "Data", "Design", "Backtest", "Results", "Research", "System",
+        "Home", "Data", "Design", "Backtest", "Results", "Research", "System",
     ] {
         assert!(text.contains(group), "{group} missing from {text}");
     }
-    assert!(text.contains("overview"), "{text}");
+    assert!(text.contains("Overview"), "{text}");
+    assert!(text.contains("generated navigation table"), "{text}");
 }
 
 #[test]

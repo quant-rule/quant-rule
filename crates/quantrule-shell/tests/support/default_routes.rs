@@ -517,6 +517,10 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
             &json!({ "run_id": run_id(), "digest": canonical_digest() }),
         ),
         ("GET", ["runs", _, "report"]) => Response::json(200, &run_report()),
+        ("GET", ["runs", _, "analysis"]) => Response::json(200, &run_analysis_body()),
+        ("GET", ["runs", _, "charts.zip"]) => {
+            Response::bytes(200, "application/zip", super::chart_archive::charts_zip())
+        }
         ("POST", ["runs", _, "email"]) => Response::json(
             200,
             &json!({
@@ -895,6 +899,13 @@ fn coverage_report() -> Value {
         "holdout_covered": false,
         "excluded_2023": false
     })
+}
+
+fn run_analysis_body() -> Value {
+    serde_json::from_str(include_str!(
+        "../../../../tests/fixtures/client-parity/analysis.json"
+    ))
+    .expect("the shared analysis fixture")
 }
 
 fn run_report() -> Value {

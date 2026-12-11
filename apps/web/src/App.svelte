@@ -1,7 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import ColorLegend from "./lib/ColorLegend.svelte";
   import CommandPalette from "./lib/CommandPalette.svelte";
   import ConfigsPanel from "./lib/ConfigsPanel.svelte";
+  import ConnectionBadge from "./lib/ConnectionBadge.svelte";
   import ConnectionPanel from "./lib/ConnectionPanel.svelte";
   import DashboardPanel from "./lib/DashboardPanel.svelte";
   import GuideDrawer from "./lib/GuideDrawer.svelte";
@@ -23,10 +25,10 @@
   import Toasts from "./lib/Toasts.svelte";
   import WorkbenchPanel from "./lib/WorkbenchPanel.svelte";
   import { GROUPS, SECTIONS } from "./lib/capabilities";
-  import { auth, clear as clearAuth, loadSession, loadStatus } from "./lib/auth.svelte";
+  import { auth, clear as clearAuth, loadSession, loadStatus, logout } from "./lib/auth.svelte";
   import { onUnauthorized, setToken } from "./lib/api";
   import { clearProfileScope } from "./lib/profileScope.svelte";
-  import { initialise } from "./lib/connection.svelte";
+  import { connection, initialise } from "./lib/connection.svelte";
   import { load as loadProfiles, profiles, select as selectProfile } from "./lib/profiles.svelte";
   import { rememberToken } from "./lib/token";
   import { navigate, route } from "./lib/router.svelte";
@@ -42,6 +44,8 @@
   const authView = $derived(auth());
   let openId = $state("");
   let paletteOpen = $state(false);
+  let legendOpen = $state(false);
+  let accountMenu = $state(false);
   let authReady = $state(false);
   let theme = $state<"ink" | "paper">("ink");
   let openGroups = $state<Record<string, boolean>>({
@@ -56,6 +60,8 @@
   const activeProfile = $derived(
     profiles().items.find((item) => item.profile_id === profiles().active),
   );
+  const link = $derived(connection());
+  const accounts = $derived(auth().status?.mode === "accounts");
   const userLabel = $derived(
     authView.session?.user.email ?? "single-user deployment",
   );
@@ -68,6 +74,28 @@
   );
   function toggleGroup(group: string): void {
     openGroups = { ...openGroups, [group]: !openGroups[group] };
+  }
+
+  /** The generated navigation badge for one screen. */
+  function navBadge(id: string): string | null {
+    const profile = activeProfile;
+    if (profile === undefined) return null;
+    const count =
+      id === "datasets"
+        ? profile.datasets
+        : id === "runs"
+          ? profile.runs
+          : id === "simulation"
+            ? profile.simulations
+            : null;
+    return count !== null && count > 0 ? String(count) : null;
+  }
+
+  async function signOut(): Promise<void> {
+    await logout();
+    clearAuth();
+    clearProfileScope();
+    accountMenu = false;
   }
   $effect(() => {
     if (activeSection !== undefined && !openGroups[activeSection.group]) {
@@ -175,19 +203,45 @@
       </div>
     </div>
 
-    <button
-      class="user-chip"
-      type="button"
-      data-testid="user-chip"
-      onclick={() => navigate("profile")}
-      title="Open the account and profile hub"
-    >
-      <span class="avatar">{(userLabel[0] ?? "Q").toUpperCase()}</span>
-      <span class="user-copy">
-        <strong>{userLabel}</strong>
-        <small>{profileLabel} · {authView.status?.mode === "accounts" ? "account" : "single-user"}</small>
-      </span>
-    </button>
+    <div class="user-menu">
+      <div class="user-chip">
+        <button
+          class="user-main"
+          type="button"
+          data-testid="user-chip"
+          onclick={() => navigate("profile")}
+          title="Open the account and profile hub"
+        >
+          <span class="avatar">{(userLabel[0] ?? "Q").toUpperCase()}</span>
+          <span class="user-copy">
+            <strong>{userLabel}</strong>
+            <small>{profileLabel} · {accounts ? "account" : "single-user"}</small>
+          </span>
+        </button>
+        <button
+          class="caret-button"
+          type="button"
+          data-testid="user-menu-open"
+          aria-expanded={accountMenu}
+          aria-haspopup="menu"
+          onclick={() => (accountMenu = !accountMenu)}
+          title="Account menu"
+        >
+          <span aria-hidden="true">{accountMenu ? "−" : "+"}</span>
+        </button>
+      </div>
+      {#if accountMenu}
+        <div class="user-dropdown" role="menu" data-testid="user-menu">
+          <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile"); }}>Profile hub</button>
+          <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "identity" })); }}>Identity</button>
+          <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "sessions" })); }}>Sessions</button>
+          <button type="button" role="menuitem" onclick={() => { accountMenu = false; legendOpen = true; }}>Colour legend</button>
+          {#if accounts}
+            <button type="button" role="menuitem" data-testid="user-signout" onclick={() => void signOut()}>Sign out</button>
+          {/if}
+        </div>
+      {/if}
+    </div>
 
     <div class="global-block">
       <ProfileSwitcher />
@@ -218,7 +272,10 @@
                 aria-current={section === item.id ? "page" : undefined}
                 onclick={() => navigate(item.id)}
               >
-                <span>{item.label}</span>
+                <span class="nav-label">
+                  <span>{item.label}</span>
+                  {#if navBadge(item.id)}<span class="nav-badge" data-testid={`nav-badge-${item.id}`}>{navBadge(item.id)}</span>{/if}
+                </span>
                 <small>{item.hint}</small>
               </button>
             {/each}
@@ -228,12 +285,22 @@
     </nav>
 
     <div class="foot">
-      <div class="muted small">
-        {#if authView.status?.mode === "accounts"}
-          Private profiles · account session
-        {:else}
-          Single-user deployment · accounts disabled
-        {/if}
+      {#if section !== "connection"}
+        <button type="button" class="rail-status" data-testid="rail-status" onclick={() => navigate("connection")} title={link.error ?? "Gateway connection"}>
+          <ConnectionBadge state={link.state} testId="rail-gateway" value="label" />
+          <small class="muted">{link.error ?? "Gateway reachable; contract checked on connect."}</small>
+        </button>
+      {/if}
+      <div class="row tight">
+        <button type="button" class="ghost" data-testid="color-legend-open" onclick={() => (legendOpen = true)}>Colour legend</button>
+        <span class="spacer"></span>
+        <span class="muted small">
+          {#if accounts}
+            Private profiles · account session
+          {:else}
+            Single-user · accounts disabled
+          {/if}
+        </span>
       </div>
     </div>
   </aside>
@@ -318,6 +385,7 @@
   </main>
 </div>
 <CommandPalette open={paletteOpen} onClose={() => (paletteOpen = false)} />
+<ColorLegend open={legendOpen} onClose={() => (legendOpen = false)} />
 <GuideDrawer panel={guide.panel} open={guide.open} onClose={closeGuide} />
 <Toasts />
 {/if}
@@ -357,14 +425,48 @@
     font-weight: 800;
   }
 
+  .user-menu { position: relative; }
   .user-chip {
+    display: flex;
+    align-items: stretch;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+  .user-main {
     display: flex;
     align-items: center;
     gap: 0.6rem;
     text-align: left;
-    background: var(--panel);
+    background: transparent;
+    border-color: transparent;
     padding: 0.55rem;
+    flex: 1;
+    min-width: 0;
   }
+  .caret-button {
+    background: transparent;
+    border-color: transparent;
+    border-left: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--mono);
+    padding: 0 0.5rem;
+  }
+  .user-dropdown {
+    position: absolute;
+    inset: calc(100% + 0.25rem) 0 auto 0;
+    z-index: 20;
+    display: grid;
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    padding: 0.25rem;
+  }
+  .user-dropdown button {
+    text-align: left;
+    background: transparent;
+    border-color: transparent;
+    padding: 0.45rem 0.55rem;
+  }
+  .user-dropdown button:hover { background: var(--surface-sunken); }
 
   .avatar {
     width: 32px;
@@ -414,6 +516,8 @@
   }
 
   nav .group-items button small { color: var(--muted); }
+  .nav-label { display: flex; align-items: center; gap: 0.4rem; }
+  .nav-badge { border: 1px solid var(--line-strong); padding: 0 0.3rem; font-family: var(--mono); font-size: 0.65rem; color: var(--text); }
   nav .group-items button.active { background: var(--panel); border-color: var(--line); border-left-color: var(--text); }
   nav .group-items button.active span { font-weight: 700; }
 
@@ -421,7 +525,19 @@
     margin-top: auto;
     border-top: 1px solid var(--line);
     padding-top: 0.8rem;
+    display: grid;
+    gap: 0.5rem;
   }
+  .rail-status {
+    display: grid;
+    gap: 0.15rem;
+    justify-items: start;
+    text-align: left;
+    background: transparent;
+    border-color: transparent;
+    padding: 0.2rem;
+  }
+  .rail-status small { text-align: left; }
 
   main { min-width: 0; display: flex; flex-direction: column; }
 

@@ -12,9 +12,10 @@ fn profile_list_marks_the_active_profile() {
     assert_success(&output);
     assert_eq!(
         stdout(&output),
-        "active: default\nprofiles: 2\n\
-         alpha name=Alpha datasets=1 runs=0 simulations=0\n\
-         default name=Default datasets=1 runs=1 simulations=1\n"
+        "PROFILES\n  ID                 NAME                     DATASETS   RUNS  SIMULATIONS\n\
+         \x20 alpha Alpha                           1      0            0\n\
+         * default Default                         1      1            1\n\
+         \x20 active: default\n"
     );
 }
 

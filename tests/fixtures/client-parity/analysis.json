@@ -1,0 +1,60 @@
+{
+  "schema": "quantrule.run-analysis/v1",
+  "run_id": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "status": "succeeded",
+  "available": true,
+  "note": null,
+  "source_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "sources": [
+    { "name": "portfolio/metrics.json", "sha256": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }
+  ],
+  "period": {
+    "from": "2025-01-01T00:00:00Z",
+    "to": "2025-12-31T00:00:00Z",
+    "days": 365,
+    "observations": 252
+  },
+  "assumptions": {
+    "risk_free_rate": 0.0,
+    "confidence": 0.95,
+    "bootstrap_resamples": 5000,
+    "monte_carlo_paths": 5000,
+    "seed": 0,
+    "periods_per_year": 252.0,
+    "benchmark_basis": "price_return_no_costs",
+    "regime_rule": "trailing_20d_2pct_median_vol"
+  },
+  "metrics": [
+    { "id": "total_return", "section": "returns", "value": 0.124, "unit": "fraction", "direction": "higher", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "win_rate", "section": "trades", "value": 0.548, "unit": "fraction", "direction": "higher", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "profit_factor", "section": "trades", "value": 1.82, "unit": "ratio", "direction": "higher", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "average_risk_reward", "section": "trades", "value": 1.45, "unit": "ratio", "direction": "higher", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "expectancy", "section": "trades", "value": 42.1, "unit": "currency", "direction": "higher", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "expectancy_return", "section": "trades", "value": 0.0042, "unit": "fraction", "direction": "higher", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "total_trades", "section": "trades", "value": 142.0, "unit": "count", "direction": "neutral", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "average_win", "section": "trades", "value": 180.0, "unit": "currency", "direction": "higher", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "average_loss", "section": "trades", "value": -120.0, "unit": "currency", "direction": "lower", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "cagr", "section": "returns", "value": 0.124, "unit": "fraction", "direction": "higher", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "max_drawdown", "section": "risk", "value": 0.084, "unit": "fraction", "direction": "lower", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "volatility_annualized", "section": "risk", "value": 0.102, "unit": "fraction", "direction": "lower", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "var_95_daily", "section": "risk", "value": 0.018, "unit": "fraction", "direction": "lower", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "sharpe_ratio", "section": "risk_adjusted", "value": 1.21, "unit": "ratio", "direction": "higher", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "sortino_ratio", "section": "risk_adjusted", "value": 1.73, "unit": "ratio", "direction": "higher", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "calmar_ratio", "section": "risk_adjusted", "value": 1.47, "unit": "ratio", "direction": "higher", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "benchmark_return", "section": "benchmark", "value": 0.071, "unit": "fraction", "direction": "higher", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "beta", "section": "benchmark", "value": 0.81, "unit": "ratio", "direction": "neutral", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "net_costs", "section": "costs", "value": 128.4, "unit": "currency", "direction": "lower", "source": "derived", "status": "available", "reason": null, "observations": 252 },
+    { "id": "liquidity_regime", "section": "regime", "value": null, "unit": "fraction", "direction": "higher", "source": "derived", "status": "unavailable", "reason": "liquidity_model_not_published", "observations": null }
+  ],
+  "checks": [
+    { "id": "look_ahead_bias", "status": "covered_by_test_suite", "reason": "workspace_causality_tests" },
+    { "id": "monte_carlo_trade_order", "status": "pass", "reason": "seed_0_5000_paths" }
+  ],
+  "monthly_returns": [
+    { "year": 2025, "month": 1, "return_fraction": 0.02 },
+    { "year": 2025, "month": 2, "return_fraction": 0.03 },
+    { "year": 2025, "month": 3, "return_fraction": -0.01 }
+  ],
+  "yearly_returns": [{ "year": 2025, "return_fraction": 0.124 }],
+  "regimes": []
+}

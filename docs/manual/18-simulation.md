@@ -1,6 +1,6 @@
 # 18. Simulation
 
-- Status: Current in v2.0.4
+- Status: Current in v2.0.5
 - Audience: operator exploring a chart-first hypothesis
 - Related: [Simulation Research workflow](../workflows/simulation-research.md), [Records](19-records.md)
 

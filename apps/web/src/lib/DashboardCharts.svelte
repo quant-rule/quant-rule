@@ -12,7 +12,7 @@
 
   let { runId }: { runId: string } = $props();
 
-  const IDS = ["trade_pnl", "trade_return", "benchmark"] as const;
+  const IDS = ["equity", "trade_pnl", "trade_return", "benchmark"] as const;
   let manifest = $state<RunChartManifest | null>(null);
   let urls = $state<Record<string, string>>({});
   let error = $state<string | null>(null);
@@ -59,8 +59,8 @@
 <section class="card" data-testid="dashboard-distributions">
   <div class="row">
     <div class="stack tight">
-      <h3>Trade distribution and benchmark</h3>
-      <p class="muted small">The same canonical SVGs as the Charts tab: net P&L and return distributions per closed trade, and the execution-timeframe benchmark. Presentation only.</p>
+      <h3>Equity, trade distribution, and benchmark</h3>
+      <p class="muted small">The same canonical SVGs as the Charts tab: published equity with its running peak and normalized benchmark, net P&L and return distributions per closed trade, and the execution-timeframe benchmark. Presentation only.</p>
     </div>
     <span class="spacer"></span>
     <span class="badge evaluation">presentation · not evidence</span>

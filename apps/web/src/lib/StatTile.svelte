@@ -21,13 +21,13 @@
 </script>
 
 {#if onclick}
-  <button type="button" class="stat {tone}" {onclick}>
+  <button type="button" class="stat {tone}" title={hint} {onclick}>
     <span class="stat-value">{value}</span>
     <span class="stat-label">{label}</span>
     {#if hint}<span class="stat-hint">{hint}</span>{/if}
   </button>
 {:else}
-  <div class="stat {tone}">
+  <div class="stat {tone}" title={hint}>
     <span class="stat-value">{value}</span>
     <span class="stat-label">{label}</span>
     {#if hint}<span class="stat-hint">{hint}</span>{/if}

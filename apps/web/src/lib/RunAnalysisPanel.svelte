@@ -183,6 +183,66 @@
         </table>
       </div>
 
+      {#if section === "all" || section === "returns"}
+        <div class="grid two">
+          <section class="card" data-testid="analysis-monthly">
+            <div class="row"><h4>Monthly returns</h4><span class="spacer"></span><span class="badge">published portfolio metrics</span></div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th scope="col">Month</th><th scope="col" class="num">Return</th></tr></thead>
+                <tbody>
+                  {#each analysis.monthly_returns as month (month.year + "-" + month.month)}
+                    <tr><th scope="row" class="mono">{month.year}-{String(month.month).padStart(2, "0")}</th><td class="num">{month.return_fraction === null ? "—" : formatPercent(month.return_fraction)}</td></tr>
+                  {:else}
+                    <tr><td colspan="2" class="muted">No monthly return is published.</td></tr>
+                  {/each}
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="card" data-testid="analysis-yearly">
+            <div class="row"><h4>Yearly returns</h4><span class="spacer"></span><span class="badge">derived from the published equity</span></div>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th scope="col">Year</th><th scope="col" class="num">Return</th></tr></thead>
+                <tbody>
+                  {#each analysis.yearly_returns as year (year.year)}
+                    <tr><th scope="row" class="mono">{year.year}</th><td class="num">{year.return_fraction === null ? "—" : formatPercent(year.return_fraction)}</td></tr>
+                  {:else}
+                    <tr><td colspan="2" class="muted">No yearly return is published.</td></tr>
+                  {/each}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      {/if}
+
+      {#if section === "all" || section === "regime"}
+        <section class="card" data-testid="analysis-regimes">
+          <div class="row"><h4>Market regimes</h4><span class="spacer"></span><span class="badge evaluation">derived evaluation</span></div>
+          <p class="muted small">A regime row exists only where the benchmark and strategy series overlap; a missing regime is reported as an unavailable metric, never as zero.</p>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th scope="col">Regime</th><th scope="col" class="num">Days</th><th scope="col" class="num">Return</th><th scope="col" class="num">Trades</th><th scope="col" class="num">Win rate</th></tr></thead>
+              <tbody>
+                {#each analysis.regimes as row (row.regime)}
+                  <tr>
+                    <th scope="row">{row.regime.replaceAll("_", " ")}</th>
+                    <td class="num">{formatInteger(row.days)}</td>
+                    <td class="num">{row.return_fraction === null ? "—" : formatPercent(row.return_fraction)}</td>
+                    <td class="num">{formatInteger(row.trades)}</td>
+                    <td class="num">{row.win_rate === null ? "—" : formatPercent(row.win_rate)}</td>
+                  </tr>
+                {:else}
+                  <tr><td colspan="5" class="muted">No regime is observed in this run.</td></tr>
+                {/each}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {/if}
+
       <details class="card">
         <summary><strong>Metric definitions</strong> <span class="muted small">what each row measures and how to read it</span></summary>
         <div class="defs">

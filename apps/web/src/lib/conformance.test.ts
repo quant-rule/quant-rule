@@ -166,7 +166,7 @@ describe("client conformance", () => {
         expect(actionSet.has(action), `${command.name} ${action}`).toBe(true);
       }
     }
-    expect(Object.keys(ERRORS).length).toBe(48);
+    expect(Object.keys(ERRORS).length).toBe(49);
     expect(ACTIONS.length).toBe(15);
   });
 

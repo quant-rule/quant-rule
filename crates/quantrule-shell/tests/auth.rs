@@ -198,5 +198,10 @@ fn account_show_lists_the_owned_profiles() {
         "{}",
         String::from_utf8_lossy(&show.stderr)
     );
-    assert!(text(&show).contains("profile: default (Default)"));
+    let rendered = text(&show);
+    assert!(rendered.contains("ACCOUNT"), "{rendered}");
+    assert!(rendered.contains("PROFILES"), "{rendered}");
+    assert!(rendered.contains("default"), "{rendered}");
+    assert!(rendered.contains("Default"), "{rendered}");
+    assert!(rendered.contains("run_succeeded"), "{rendered}");
 }

@@ -189,7 +189,11 @@ pub(super) fn auth_whoami(
     let current: VerifyLoginResponse =
         serde_json::from_slice::<VerifyLoginResponse>(&response.body)
             .map_err(|error| RunError::decode("/auth/session", error))?;
+    let status_response = client.get("/auth/status")?;
+    let status: AuthStatus = serde_json::from_slice::<AuthStatus>(&status_response.body)
+        .map_err(|error| RunError::decode("/auth/status", error))?;
     let active = session.profile()?.to_string();
+    let default_profile = current.default_profile.to_string();
     output::emit(
         globals.json,
         serde_json::to_value(&current)
@@ -198,11 +202,15 @@ pub(super) fn auth_whoami(
         |writer| {
             output::whoami(
                 writer,
-                &current.user.email,
-                &current.user.user_id,
-                &active,
-                &current.profiles,
-                globals.color,
+                &output::Whoami {
+                    email: &current.user.email,
+                    user_id: &current.user.user_id,
+                    mode: status.mode.as_str(),
+                    default_profile: &default_profile,
+                    active: &active,
+                    profiles: &current.profiles,
+                    color: globals.color,
+                },
             )
         },
     )
@@ -371,21 +379,22 @@ pub(super) fn account_show(
             .map_err(|error| RunError::decode("the local JSON view", error))?,
         stdout,
         |writer| {
-            writeln!(writer, "email: {}", account.user.email)?;
-            writeln!(writer, "user: {}", account.user.user_id)?;
-            writeln!(
-                writer,
-                "run_succeeded: {}",
-                account.preferences.run_succeeded
-            )?;
-            writeln!(writer, "run_failed: {}", account.preferences.run_failed)?;
-            writeln!(
-                writer,
-                "research_decided: {}",
-                account.preferences.research_decided
-            )?;
+            writeln!(writer, "ACCOUNT")?;
+            writeln!(writer, "  {:<20} {}", "EMAIL", account.user.email)?;
+            writeln!(writer, "  {:<20} {}", "USER", account.user.user_id)?;
+            writeln!(writer, "PREFERENCES")?;
+            writeln!(writer, "  {:<20} {:<8}", "PREFERENCE", "VALUE")?;
+            for (name, value) in [
+                ("run_succeeded", account.preferences.run_succeeded),
+                ("run_failed", account.preferences.run_failed),
+                ("research_decided", account.preferences.research_decided),
+            ] {
+                writeln!(writer, "  {name:<20} {value:<8}")?;
+            }
+            writeln!(writer, "PROFILES")?;
+            writeln!(writer, "  {:<20} NAME", "ID")?;
             for profile in &account.profiles {
-                writeln!(writer, "profile: {} ({})", profile.profile_id, profile.name)?;
+                writeln!(writer, "  {:<20} {}", profile.profile_id, profile.name)?;
             }
             Ok(())
         },

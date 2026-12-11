@@ -100,6 +100,33 @@ impl Painter {
     }
 }
 
+/// A deterministic Unicode sparkline for a numeric series.
+pub(crate) fn sparkline(values: &[f64]) -> String {
+    const BLOCKS: [char; 7] = ['▁', '▂', '▃', '▄', '▅', '▆', '▇'];
+    let values: Vec<f64> = values
+        .iter()
+        .copied()
+        .filter(|value| value.is_finite())
+        .collect();
+    if values.len() < 2 {
+        return String::new();
+    }
+    let min = values.iter().copied().fold(f64::INFINITY, f64::min);
+    let max = values.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let span = max - min;
+    values
+        .iter()
+        .map(|value| {
+            let fraction = if span > 0.0 {
+                (value - min) / span
+            } else {
+                0.5
+            };
+            BLOCKS[((fraction * 6.0).round() as usize).min(6)]
+        })
+        .collect()
+}
+
 /// A status glyph for a run state.
 pub(crate) fn state_glyph(state: &str) -> &'static str {
     match state {

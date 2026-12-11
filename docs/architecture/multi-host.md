@@ -1,6 +1,6 @@
 # Multi-Host Deployment
 
-- Status: Current in v2.0.4; lab/reference only; the v3 Patroni/etcd/HAProxy tier, check rows, RabbitMQ broker/checks/definitions, MinIO erasure/check rows/node-loss lab, running-task image and all-service digest checks, pgBackRest/Compose archive, stage lease/outbox, queue rebuild, object archive/DR/lab integration are current; the 2026-11-25 in-place DR is `Measured`; multi-host production, Real HA, a second-machine client in open/token mode, and HTTP mTLS are permanent non-goals under [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md); accounts mode supports remote clients over HTTPS under [ADR-2026-12-07-01](../adr/2026-12-07/remote-accounts-client-boundary.md)
+- Status: Current in v2.0.5; lab/reference only; the v3 Patroni/etcd/HAProxy tier, check rows, RabbitMQ broker/checks/definitions, MinIO erasure/check rows/node-loss lab, running-task image and all-service digest checks, pgBackRest/Compose archive, stage lease/outbox, queue rebuild, object archive/DR/lab integration are current; the 2026-11-25 in-place DR is `Measured`; multi-host production, Real HA, a second-machine client in open/token mode, and HTTP mTLS are permanent non-goals under [ADR-PC-001](../adr/2026-11-29/1230-programme-boundary.md); accounts mode supports remote clients over HTTPS under [ADR-2026-12-07-01](../adr/2026-12-07/remote-accounts-client-boundary.md)
 - Part of: [`README.md`](README.md)
 - Decision: [ADR-2026-11-20-01](../adr/2026-11-20/958-multi-host-deployment.md)
 - Claim type: Behaviour Claim

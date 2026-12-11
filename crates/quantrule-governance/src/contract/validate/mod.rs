@@ -313,7 +313,7 @@ fn check_command(
     if !command_names.insert(name.to_owned()) {
         errors.push(format!("the command name {name:?} is listed twice"));
     }
-    for field in ["usage", "summary", "output", "family"] {
+    for field in ["usage", "summary", "output", "family", "example", "docs"] {
         if command
             .get(field)
             .and_then(Value::as_str)
@@ -321,6 +321,17 @@ fn check_command(
         {
             errors.push(format!("the command {name:?} has no {field}"));
         }
+    }
+    match command.get("related").and_then(Value::as_array) {
+        Some(values) if !values.is_empty() => {
+            if values
+                .iter()
+                .any(|value| value.as_str().is_none_or(str::is_empty))
+            {
+                errors.push(format!("the command {name:?} has an empty related member"));
+            }
+        }
+        _ => errors.push(format!("the command {name:?} has no related list")),
     }
     match command.get("notes").and_then(Value::as_array) {
         Some(notes)

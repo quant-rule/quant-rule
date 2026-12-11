@@ -178,7 +178,7 @@ a { color: var(--accent-2); }
 
 :focus-visible {
   outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 0;
   border-radius: var(--radius-1);
 }
 
@@ -262,15 +262,23 @@ th, td {
 }
 
 th {
-  color: var(--muted);
-  font-weight: 600;
+  color: var(--bg);
+  background: var(--text);
+  font-weight: 700;
   font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;
   position: sticky;
   top: 0;
+  z-index: 1;
+}
+
+tbody th {
+  position: sticky;
+  left: 0;
   background: var(--panel);
+  color: var(--text);
   z-index: 1;
 }
 
@@ -384,15 +392,14 @@ td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numer
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--surface-raised), var(--line), var(--surface-raised));
-  background-size: 200% 100%;
+  background: var(--surface-raised);
   border-radius: var(--radius-2);
-  animation: shimmer 1.4s var(--ease) infinite;
+  animation: pulse 1.4s var(--ease) infinite;
 }
 
-@keyframes shimmer {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
 }
 
 @media (prefers-reduced-motion: reduce) {
