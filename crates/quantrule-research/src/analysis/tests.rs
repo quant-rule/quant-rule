@@ -108,6 +108,53 @@ fn the_trade_formulas_match_the_worked_example() {
     assert!((metric(&analysis, "profit_factor").value.unwrap() - 2.0).abs() < 1e-12);
 }
 
+fn assert_close(observed: f64, expected: f64, label: &str) {
+    assert!(
+        (observed - expected).abs() < 1e-9,
+        "{label}: observed {observed}, expected {expected}"
+    );
+}
+
+#[test]
+fn the_return_risk_and_benchmark_formulas_match_the_worked_example() {
+    let analysis = evaluate(&fixture());
+    let days = analysis.period.days as f64;
+    let total = 10_050.0 / 10_000.0 - 1.0;
+    assert_close(
+        metric(&analysis, "total_return").value.unwrap(),
+        total,
+        "total_return",
+    );
+    assert_close(
+        metric(&analysis, "annualized_return").value.unwrap(),
+        total * 365.0 / days,
+        "annualized_return",
+    );
+    assert_close(
+        metric(&analysis, "cagr").value.unwrap(),
+        (10_050.0_f64 / 10_000.0).powf(365.0 / days) - 1.0,
+        "cagr",
+    );
+    assert_close(
+        metric(&analysis, "benchmark_return").value.unwrap(),
+        100.5 / 100.0 - 1.0,
+        "benchmark_return",
+    );
+    let drawdowns = [0.0, 0.0, 0.004_950_495];
+    let ulcer = (drawdowns.iter().map(|value| value * value).sum::<f64>() / 3.0).sqrt();
+    assert_close(
+        metric(&analysis, "ulcer_index").value.unwrap(),
+        ulcer,
+        "ulcer_index",
+    );
+    let max_drawdown = metric(&analysis, "max_drawdown").value.unwrap();
+    assert_close(
+        metric(&analysis, "calmar_ratio").value.unwrap(),
+        ((10_050.0_f64 / 10_000.0).powf(365.0 / days) - 1.0) / max_drawdown.abs(),
+        "calmar_ratio",
+    );
+}
+
 #[test]
 fn the_same_input_gives_the_same_metrics() {
     let first = evaluate(&fixture());
@@ -155,6 +202,45 @@ fn the_analysis_never_returns_a_non_finite_value() {
             assert!(value.is_finite(), "{} is not finite", metric.id);
         }
     }
+}
+
+#[test]
+fn one_trade_no_losses_constant_equity_and_missing_candles_are_explicit() {
+    let mut input = fixture();
+    input.trades = vec![Trade {
+        net_pnl: 25.0,
+        return_fraction: Some(0.0025),
+        entry_time: 1_700_000_000,
+        exit_time: 1_700_086_400,
+        hold_bars: 2,
+    }];
+    input.equity = vec![EquityPoint {
+        date: 1_700_000_000,
+        equity: 10_000.0,
+        peak_equity: 10_000.0,
+        drawdown: 0.0,
+        position_value: 0.0,
+    }];
+    input.candles.clear();
+    let analysis = evaluate(&input);
+    assert_eq!(metric(&analysis, "total_trades").value, Some(1.0));
+    assert_eq!(metric(&analysis, "profit_factor").status, "unavailable");
+    assert_eq!(metric(&analysis, "profit_factor").reason, Some("no_losses"));
+    assert_eq!(
+        metric(&analysis, "average_risk_reward").reason,
+        Some("no_losses")
+    );
+    assert_eq!(metric(&analysis, "max_drawdown").value, Some(0.0));
+    assert_eq!(
+        metric(&analysis, "benchmark_return").reason,
+        Some("benchmark_not_published")
+    );
+    assert!(
+        analysis
+            .metrics
+            .iter()
+            .all(|metric| metric.value.is_none_or(f64::is_finite))
+    );
 }
 
 #[test]

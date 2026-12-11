@@ -29,6 +29,8 @@
   import { onUnauthorized, setToken } from "./lib/api";
   import { clearProfileScope } from "./lib/profileScope.svelte";
   import { connection, initialise } from "./lib/connection.svelte";
+  import { fetchOverview, type OverviewCounts } from "./lib/overview";
+  import { guideFor } from "./lib/docs";
   import { load as loadProfiles, profiles, select as selectProfile } from "./lib/profiles.svelte";
   import { rememberToken } from "./lib/token";
   import { navigate, route } from "./lib/router.svelte";
@@ -41,11 +43,15 @@
 
   const section = $derived(route().section);
   const activeSection = $derived(SECTIONS.find((item) => item.id === section));
+  const recordId = $derived(route().id);
+  const recordTab = $derived(route().query.get("tab"));
   const authView = $derived(auth());
   let openId = $state("");
   let paletteOpen = $state(false);
   let legendOpen = $state(false);
   let accountMenu = $state(false);
+  let counts = $state<OverviewCounts | null>(null);
+  let loadedProfile = $state("");
   let authReady = $state(false);
   let theme = $state<"ink" | "paper">("ink");
   let openGroups = $state<Record<string, boolean>>({
@@ -62,6 +68,12 @@
   );
   const link = $derived(connection());
   const accounts = $derived(auth().status?.mode === "accounts");
+  const unhealthy = $derived(
+    (link.health !== null && link.health.state !== "healthy") ||
+      ["degraded", "unreachable", "mismatch", "contract_mismatch", "unauthorized"].includes(
+        link.state,
+      ),
+  );
   const userLabel = $derived(
     authView.session?.user.email ?? "single-user deployment",
   );
@@ -74,21 +86,41 @@
   );
   function toggleGroup(group: string): void {
     openGroups = { ...openGroups, [group]: !openGroups[group] };
+    saveGroups();
   }
 
-  /** The generated navigation badge for one screen. */
-  function navBadge(id: string): string | null {
-    const profile = activeProfile;
-    if (profile === undefined) return null;
-    const count =
-      id === "datasets"
-        ? profile.datasets
-        : id === "runs"
-          ? profile.runs
-          : id === "simulation"
-            ? profile.simulations
-            : null;
-    return count !== null && count > 0 ? String(count) : null;
+  /** The generated group badge: running work, pending decisions, or health. */
+  function groupBadge(group: string): string | null {
+    if (group === "Backtest" && (counts?.active_runs ?? 0) > 0) {
+      return String(counts?.active_runs);
+    }
+    if (group === "Research" && (counts?.pending_decisions ?? 0) > 0) {
+      return String(counts?.pending_decisions);
+    }
+    if (group === "System" && unhealthy) return "!";
+    return null;
+  }
+
+  async function loadCounts(): Promise<void> {
+    try {
+      counts = (await fetchOverview()).counts;
+    } catch {
+      // A badge is decoration; the screen keeps its own error state.
+      counts = null;
+    }
+  }
+
+  /** The guide for the active screen or record tab. */
+  function guidePanel(): string {
+    return guideFor(section, route().query.get("tab"));
+  }
+
+  function saveGroups(): void {
+    try {
+      localStorage.setItem("quantrule.nav.groups", JSON.stringify(openGroups));
+    } catch {
+      // A private or full store keeps the groups for this session only.
+    }
   }
 
   async function signOut(): Promise<void> {
@@ -105,6 +137,13 @@
   $effect(() => {
     document.documentElement.dataset.theme = theme === "paper" ? "light" : "ink";
   });
+  $effect(() => {
+    const active = profiles().active;
+    if (active !== "" && active !== loadedProfile) {
+      loadedProfile = active;
+      void loadCounts();
+    }
+  });
   const fixture = __FIXTURE_HOST__
     ? new URLSearchParams(window.location.search).get("fixture")
     : null;
@@ -116,6 +155,7 @@
     }
     await initialise();
     await loadProfiles();
+    await loadCounts();
     authReady = true;
   }
 
@@ -132,7 +172,7 @@
     if (event.key === "?" && !typing && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
       if (guide.open) closeGuide();
-      else openGuide(section);
+      else openGuide(guidePanel());
     }
   }
 
@@ -149,8 +189,13 @@
     try {
       const stored = localStorage.getItem("quantrule.theme");
       if (stored === "paper") theme = "paper";
+      const groups = localStorage.getItem("quantrule.nav.groups");
+      if (groups !== null) {
+        const parsed = JSON.parse(groups) as Record<string, boolean>;
+        openGroups = { ...openGroups, ...parsed };
+      }
     } catch {
-      // Keep the default Ink theme.
+      // Keep the default Ink theme and the default open groups.
     }
     if (fixture === "simulation-chart") {
       return;
@@ -261,7 +306,12 @@
           data-testid={`nav-group-${group.group.toLowerCase()}`}
           onclick={() => toggleGroup(group.group)}
         >
-          <span>{group.group}</span>
+          <span class="nav-label">
+            <span>{group.group}</span>
+            {#if groupBadge(group.group)}
+              <span class="nav-badge" data-testid={`nav-group-badge-${group.group.toLowerCase()}`}>{groupBadge(group.group)}</span>
+            {/if}
+          </span>
           <span class="glyph">{openGroups[group.group] ? "−" : "+"}</span>
         </button>
         {#if openGroups[group.group]}
@@ -272,10 +322,7 @@
                 aria-current={section === item.id ? "page" : undefined}
                 onclick={() => navigate(item.id)}
               >
-                <span class="nav-label">
-                  <span>{item.label}</span>
-                  {#if navBadge(item.id)}<span class="nav-badge" data-testid={`nav-badge-${item.id}`}>{navBadge(item.id)}</span>{/if}
-                </span>
+                <span>{item.label}</span>
                 <small>{item.hint}</small>
               </button>
             {/each}
@@ -320,7 +367,15 @@
           <span>/</span>
           <span>{activeSection?.group ?? "System"}</span>
           <span>/</span>
-          <strong>{activeSection?.label ?? section}</strong>
+          {#if recordId}
+            <span>{activeSection?.label ?? section}</span>
+            <span>/</span>
+            <span class="mono">{recordId.replace(/^sha256:/, "").slice(0, 8)}</span>
+            <span>/</span>
+            <strong>{(recordTab ?? "record").replaceAll("_", " ")}</strong>
+          {:else}
+            <strong>{activeSection?.label ?? section}</strong>
+          {/if}
         </nav>
         <h1>{activeSection?.label ?? section}</h1>
       </div>
@@ -336,7 +391,7 @@
         <input bind:value={openId} placeholder="Open record by id" aria-label="Open record by id" spellcheck="false" class="mono" />
         <button type="submit" disabled={openId.trim() === ""}>Open</button>
       </form>
-      <button type="button" data-testid="panel-guide-open" aria-keyshortcuts="?" onclick={() => openGuide(section)}>
+      <button type="button" data-testid="panel-guide-open" aria-keyshortcuts="?" onclick={() => openGuide(guidePanel())}>
         Guide
       </button>
       <button type="button" data-testid="theme-toggle" onclick={toggleTheme}>

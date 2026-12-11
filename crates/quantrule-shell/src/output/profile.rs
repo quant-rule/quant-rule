@@ -78,6 +78,7 @@ pub(crate) fn whoami(writer: &mut dyn Write, view: &Whoami<'_>) -> io::Result<()
     } = *view;
     let paint = super::layout::Painter::new(color);
     paint.breadcrumb(writer, &["QUANTRULE", "PROFILE", "USER"])?;
+    paint.field(writer, "PROFILE", active)?;
     paint.field(writer, "MODE", mode)?;
     paint.status(writer, "SIGNED IN", email, super::layout::Role::Positive)?;
     paint.field(writer, "USER", user_id)?;

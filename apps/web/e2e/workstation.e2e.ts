@@ -5,14 +5,39 @@ const PROFILES = [
   { profile_id: "default", name: "Default", datasets: 3, runs: 2, simulations: 1 },
 ];
 
-test("the rail shows gateway state, navigation badges, and the colour legend", async ({ page }) => {
-  await installFixture(page, { profiles: PROFILES });
+test("the rail shows gateway state, group badges, and the colour legend", async ({ page }) => {
+  await installFixture(page, {
+    profiles: PROFILES,
+    health: { state: "degraded" },
+    routes: async (path, route) => {
+      if (path === "/overview") {
+        await route.fulfill({
+          json: {
+            counts: {
+              active_runs: 2,
+              recent_results: 4,
+              pending_decisions: 3,
+              baselines: 1,
+              datasets: 3,
+            },
+            active_runs: [],
+            recent_results: [],
+            pending_decisions: [],
+            baselines: [],
+            latest_datasets: [],
+          },
+        });
+        return true;
+      }
+      return false;
+    },
+  });
   await page.goto("/#/overview");
 
-  await expect(page.getByTestId("rail-status")).toContainText("connected");
-  await expect(page.getByTestId("nav-badge-datasets")).toHaveText("3");
-  await expect(page.getByTestId("nav-badge-runs")).toHaveText("2");
-  await expect(page.getByTestId("nav-badge-simulation")).toHaveText("1");
+  await expect(page.getByTestId("rail-status")).toContainText("degraded");
+  await expect(page.getByTestId("nav-group-badge-backtest")).toHaveText("2");
+  await expect(page.getByTestId("nav-group-badge-research")).toHaveText("3");
+  await expect(page.getByTestId("nav-group-badge-system")).toHaveText("!");
 
   await page.getByTestId("color-legend-open").click();
   const legend = page.getByTestId("color-legend");
@@ -24,6 +49,16 @@ test("the rail shows gateway state, navigation badges, and the colour legend", a
   await expect(legend.getByTestId("color-legend-table")).toContainText("AA on panel and background");
   await page.keyboard.press("Escape");
   await expect(legend).toHaveCount(0);
+});
+
+test("a collapsed navigation group survives a reload", async ({ page }) => {
+  await installFixture(page);
+  await page.goto("/#/overview");
+  await expect(page.getByTestId("nav-group-data")).toHaveAttribute("aria-expanded", "true");
+  await page.getByTestId("nav-group-data").click();
+  await expect(page.getByTestId("nav-group-data")).toHaveAttribute("aria-expanded", "false");
+  await page.reload();
+  await expect(page.getByTestId("nav-group-data")).toHaveAttribute("aria-expanded", "false");
 });
 
 test("a status badge carries a word, a glyph, and a tone", async ({ page }) => {

@@ -148,10 +148,17 @@ pub(crate) async fn get_run_chart_zip(
     let manifest_json = serde_json::to_vec_pretty(&manifest)
         .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     files.push(("manifest.json".to_owned(), manifest_json));
+    let chart_lines = manifest
+        .charts
+        .iter()
+        .filter(|chart| chart.available)
+        .map(|chart| format!("- {} ({})\n", chart.id, chart.section))
+        .collect::<String>();
     let readme = format!(
-        "QuantRule chart export\nrun: {}\ncharts: {}\nsource: published run artifacts\n",
+        "QuantRule chart export\nrun: {}\ncharts: {}\nsource: published run artifacts\n\n{}",
         record.run_id,
-        files.len().saturating_sub(1)
+        files.len().saturating_sub(1),
+        chart_lines
     );
     files.push(("README.txt".to_owned(), readme.into_bytes()));
     let bytes = zip(&files).map_err(|message| failure(ErrorCode::Internal, message))?;
@@ -507,21 +514,36 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
             })
         }
         "benchmark" => {
-            let points = data
+            if data.candles.is_empty() || data.equity.is_empty() {
+                return None;
+            }
+            let first_equity = data.equity[0].equity;
+            let first_close = data.candles[0].close;
+            if first_close == 0.0 {
+                return None;
+            }
+            let strategy = data
+                .equity
+                .iter()
+                .enumerate()
+                .map(|(index, point)| (index as f64, point.equity))
+                .collect::<Vec<_>>();
+            let factor = first_equity / first_close;
+            let benchmark = data
                 .candles
                 .iter()
                 .enumerate()
-                .map(|(index, candle)| (index as f64, candle.close))
+                .map(|(index, candle)| (index as f64, candle.close * factor))
                 .collect::<Vec<_>>();
-            (!points.is_empty()).then(|| {
-                svg::line(
-                    "Benchmark",
-                    "Execution-timeframe close, price return without costs.",
-                    &points,
-                    svg::color("neutral"),
-                    source,
-                )
-            })
+            Some(svg::multi_line(
+                "Benchmark",
+                "Strategy equity against the execution-timeframe close, both normalized to the first equity point.",
+                &[
+                    ("Strategy", strategy.as_slice(), svg::color("info")),
+                    ("Buy and hold", benchmark.as_slice(), svg::color("neutral")),
+                ],
+                source,
+            ))
         }
         "trade_frequency" => {
             let mut counts: BTreeMap<(i32, u8), f64> = BTreeMap::new();

@@ -2503,7 +2503,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-api"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "serde",
  "serde_json",
@@ -2511,7 +2511,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-app"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "quantrule-api",
  "quantrule-backtest",
@@ -2522,7 +2522,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-backtest"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "quantrule-data",
  "quantrule-model",
@@ -2531,7 +2531,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-backtest-service"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "axum",
  "quantrule-api",
@@ -2546,11 +2546,11 @@ dependencies = [
 
 [[package]]
 name = "quantrule-data"
-version = "2.0.5"
+version = "2.0.6"
 
 [[package]]
 name = "quantrule-data-service"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "axum",
  "futures-util",
@@ -2569,7 +2569,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-deploy"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "quantrule-api",
  "serde",
@@ -2579,7 +2579,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-evidence-service"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "axum",
  "futures-util",
@@ -2597,7 +2597,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-gateway"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "axum",
  "base64 0.22.1",
@@ -2617,7 +2617,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-governance"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "serde_json",
  "sha2 0.10.9",
@@ -2625,14 +2625,14 @@ dependencies = [
 
 [[package]]
 name = "quantrule-model"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "quantrule-data",
 ]
 
 [[package]]
 name = "quantrule-model-service"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "axum",
  "quantrule-api",
@@ -2650,7 +2650,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-research"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "serde",
  "serde_json",
@@ -2658,7 +2658,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-runtime"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "amq-protocol-tcp",
  "aws-sdk-s3",
@@ -2687,7 +2687,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-service-api"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "quantrule-api",
  "serde",
@@ -2696,7 +2696,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-shell"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "quantrule-api",
  "serde_json",
@@ -2705,7 +2705,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-simulation"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "serde",
  "serde_json",
@@ -2713,7 +2713,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-simulation-service"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "axum",
  "quantrule-api",
@@ -2729,7 +2729,7 @@ dependencies = [
 
 [[package]]
 name = "quantrule-strategy-service"
-version = "2.0.5"
+version = "2.0.6"
 dependencies = [
  "axum",
  "quantrule-api",

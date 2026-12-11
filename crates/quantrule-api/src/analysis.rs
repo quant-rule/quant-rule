@@ -173,3 +173,84 @@ pub struct RunChartManifest {
     /// One entry per chart, in contract order.
     pub charts: Vec<RunChartRef>,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample() -> RunAnalysis {
+        RunAnalysis {
+            schema: ANALYSIS_SCHEMA.to_owned(),
+            run_id: RunId(Digest::sha256(b"analysis-run")),
+            status: RunState::Succeeded,
+            available: true,
+            note: None,
+            source_digest: Some(Digest::sha256(b"analysis-digest")),
+            sources: vec![AnalysisSource {
+                name: "portfolio/metrics.json".to_owned(),
+                sha256: Digest::sha256(b"metrics"),
+            }],
+            period: AnalysisPeriod {
+                from: Some("2025-01-01T00:00:00Z".to_owned()),
+                to: Some("2025-12-31T00:00:00Z".to_owned()),
+                days: 365,
+                observations: 252,
+            },
+            assumptions: AnalysisAssumptions {
+                risk_free_rate: 0.0,
+                confidence: 0.95,
+                bootstrap_resamples: 5_000,
+                monte_carlo_paths: 5_000,
+                seed: 0,
+                periods_per_year: Some(252.0),
+                benchmark_basis: "price_return_no_costs".to_owned(),
+                regime_rule: "trailing_20d_2pct_median_vol".to_owned(),
+            },
+            metrics: vec![
+                AnalysisMetric {
+                    id: "total_return".to_owned(),
+                    section: "returns".to_owned(),
+                    value: Some(0.124),
+                    unit: "fraction".to_owned(),
+                    direction: "higher".to_owned(),
+                    source: "derived".to_owned(),
+                    status: "available".to_owned(),
+                    reason: None,
+                    observations: Some(252),
+                },
+                AnalysisMetric {
+                    id: "liquidity_regime".to_owned(),
+                    section: "regime".to_owned(),
+                    value: None,
+                    unit: "fraction".to_owned(),
+                    direction: "higher".to_owned(),
+                    source: "derived".to_owned(),
+                    status: "unavailable".to_owned(),
+                    reason: Some("liquidity_model_not_published".to_owned()),
+                    observations: None,
+                },
+            ],
+            checks: vec![AnalysisCheck {
+                id: "look_ahead_bias".to_owned(),
+                status: "covered_by_test_suite".to_owned(),
+                reason: Some("workspace_causality_tests".to_owned()),
+            }],
+            monthly_returns: Vec::new(),
+            yearly_returns: Vec::new(),
+            regimes: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn the_analysis_contract_round_trips_and_keeps_null_and_reason() {
+        let value = sample();
+        let text = serde_json::to_string(&value).expect("serialize");
+        let decoded: RunAnalysis = serde_json::from_str(&text).expect("deserialize");
+        assert_eq!(decoded, value);
+        assert_eq!(decoded.metrics[1].value, None);
+        assert_eq!(
+            decoded.metrics[1].reason.as_deref(),
+            Some("liquidity_model_not_published")
+        );
+    }
+}

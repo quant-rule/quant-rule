@@ -310,6 +310,20 @@ async fn every_manifest_chart_has_an_svg_and_the_zip_contains_it() {
         "the equity chart has three series"
     );
 
+    let benchmark =
+        body_bytes(get(state.clone(), &format!("/runs/{id}/charts/benchmark.svg")).await).await;
+    let benchmark_text = String::from_utf8(benchmark).expect("the benchmark SVG is UTF-8");
+    assert!(benchmark_text.contains(">Strategy<"), "{benchmark_text}");
+    assert!(
+        benchmark_text.contains(">Buy and hold<"),
+        "{benchmark_text}"
+    );
+    assert_eq!(
+        benchmark_text.matches("<path").count(),
+        2,
+        "the benchmark chart compares two series"
+    );
+
     let response = get(state.clone(), &format!("/runs/{id}/charts.zip")).await;
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(
@@ -323,6 +337,8 @@ async fn every_manifest_chart_has_an_svg_and_the_zip_contains_it() {
     assert!(body.starts_with(b"PK\x03\x04"));
     let again = body_bytes(get(state.clone(), &format!("/runs/{id}/charts.zip")).await).await;
     assert_eq!(body, again, "the chart ZIP is not byte-identical");
+    let readme = String::from_utf8_lossy(&body);
+    assert!(readme.contains("- equity (returns)"), "{readme}");
     for name in ["manifest.json", "README.txt"] {
         assert!(
             body.windows(name.len())

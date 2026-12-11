@@ -1,5 +1,12 @@
 import { describe, expect, it } from "bun:test";
-import { CHART_DOCS, COLOR_LEGEND, METRIC_DOCS, METRIC_HEADLINE, metricDoc } from "./docs";
+import {
+  CHART_DOCS,
+  COLOR_LEGEND,
+  METRIC_DOCS,
+  METRIC_HEADLINE,
+  guideFor,
+  metricDoc,
+} from "./docs";
 import { HELP_TOPICS } from "./generated/contract";
 
 describe("the generated reference", () => {
@@ -24,6 +31,13 @@ describe("the generated reference", () => {
       expect(["published", "derived", "linked"], entry.id).toContain(entry.source);
       expect(["conditional", "unavailable", "not_applicable"], entry.id).toContain(entry.availability);
     }
+  });
+
+  it("opens the record-tab guide when the tab has one", () => {
+    expect(guideFor("runs", "analysis")).toBe("analysis");
+    expect(guideFor("runs", "charts")).toBe("charts");
+    expect(guideFor("runs", "report")).toBe("runs");
+    expect(guideFor("help", null)).toBe("help");
   });
 
   it("falls back without inventing a definition", () => {

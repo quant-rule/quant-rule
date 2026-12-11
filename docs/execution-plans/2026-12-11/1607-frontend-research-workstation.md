@@ -192,6 +192,48 @@ test evidence. This addendum is the authoritative evidence for those rows.
 | W3-01, W3-02, W3-05 | Dedicated Rust tests cover the analysis route, chart manifest, every SVG, ZIP entries, and profile isolation; browser tests cover the Analysis and Charts tabs and both downloads | `cargo test -p quantrule-evidence-service --test analysis_routes`; `bun run e2e -- e2e/analysis-charts-routes.e2e.ts` |
 | W7-05 | A deterministic release benchmark covers 10,000 trades, 5,000 equity points, and 5,000 candles | `cargo run --release -p quantrule-research --example analysis_benchmark` → `elapsed_ms=619 metrics=123` |
 
+## v2.0.5 verification addendum (2026-12-11)
+
+Records: issue #1620 and release `v2.0.5`; PRs #1621 (implementation), #1622
+(release evidence), and #1623 (checklist). The delivered release is `v2.0.5`,
+not `v2.0.0`: the workstation programme was completed across the v2.0.0–v2.0.4
+line and closed as a patch release.
+
+Delivery deviation (D8): the plan approved seven vertical PRs. The work shipped
+through three PRs because the implementation surfaces were already integrated on
+`main`; the deviation was recorded for the human and accepted. D9 is resolved as
+the human-authorized `v2.0.5` release.
+
+The full proposed checklist was re-run against the shipped tree. These gaps were
+found and fixed in the follow-up verification patch:
+
+| Area | Gap found | Fix | Evidence |
+|---|---|---|---|
+| W1-03 | No cross-client navigation test | Added `apps/web/src/lib/navigation.test.ts` comparing the contract, browser, and shell groups | `bun test src/lib/navigation.test.ts` |
+| W2-01 | No analysis contract round-trip test | Added the serde round-trip test in `quantrule-api` | `cargo test -p quantrule-api analysis` |
+| W3-03 | Gateway proxy test omitted analysis/charts | Added the four routes to the evidence proxy test | `cargo test -p quantrule-gateway --test evidence_proxy` |
+| W5-02 | Section filter said “All sections”, not “Summary” | Summary is the default; the full metric table is hidden until a section is chosen; `--section summary` is accepted | shell analysis test; analysis e2e |
+| W5-03 | Group badges did not show running/pending/unhealthy | Backtest/Research/System group badges come from `/overview` and health | workstation e2e |
+| W5-08 | Standalone benchmark chart drew only the benchmark | It now draws strategy and buy-and-hold, normalized to the first equity point | chart route test |
+| W4-03 | Accordion state was not persisted | The open-group map is stored in `localStorage` | workstation e2e reload test |
+| W5-03 | Keyboard `?` used the screen, not the record tab | `guideFor(section, tab)` selects the tab guide when one exists | docs test |
+| W2-03 | No worked-fixture check for returns, risk, and benchmark | Added total return, annualized, CAGR, benchmark, Ulcer, and Calmar assertions | `cargo test -p quantrule-research the_return_risk_and_benchmark` |
+| W2-05 | One-trade/no-loss/constant-equity/missing-candle edge case was not explicit | Added the edge test | `cargo test -p quantrule-research one_trade_no_losses` |
+| W5-01 | Analysis headline ids were a second copy | It now reads `METRIC_HEADLINE` from the contract | source review; docs test |
+| W4-02 | Record breadcrumbs stopped at the screen | They now include the short record id and tab | routing e2e |
+| W5-06 | Chart cards omitted the source and reading guide | Both render from the chart dictionary | chart e2e; source review |
+| W3-04 | Chart index had no chart definitions | The index and ZIP README list the generated chart title/definition and ids | shell chart test; route test |
+| W4-04 | Rich analysis/charts headers omitted PROFILE | Both print `PROFILE <id>` from local state | shell integration test |
+
+The follow-up fixes ship in `v2.0.6`, the workstation verification patch, because
+the `v2.0.5` tag is immutable and does not contain them.
+
+Verification for the follow-up tree: `cargo fmt --all -- --check`,
+`cargo clippy --all-targets`, the scoped Rust tests, `bun run check`,
+`bun test` (323 pass), `bun run e2e` (180 pass, 1 skipped), and
+`cargo run --release -p quantrule-research --example analysis_benchmark` →
+`elapsed_ms=475 metrics=131`.
+
 ## Verification table
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
@@ -227,7 +269,7 @@ test evidence. This addendum is the authoritative evidence for those rows.
 | W7-02 | W7 gate | Full gate passes | `tools/gate.sh` | Pass | see completion report | Pass | AI sequential | 2026-12-11 | — |
 | W7-03 | W7 web | Unit, check, and e2e pass | `bun test`; `bun run check`; `bun run e2e` | Pass | see completion report | Pass | AI sequential | 2026-12-11 | — |
 | W7-04 | W7 governance | Contract, command, manual, count, length checkers pass | `qr-governance ...` | 0 errors | see completion report | Pass | AI sequential | 2026-12-11 | — |
-| W7-05 | W7 release | `v2.0.0` tag is created from main after the gate | `git tag -n`; `git ls-remote --tags` | Annotated tag exists | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W7-05 | W7 release | `v2.0.5` tag is created from main after the gate | `git tag -n`; `git ls-remote --tags` | Annotated tag exists | `v2.0.5` on `b4d14e65`; image `sha256:f9fd4be9…` | Pass | AI sequential | 2026-12-11 | See the v2.0.5 addendum |
 | W7-06 | W7 board | Board items are Done | `gh project item-list` | All task items Done | see completion report | Pass | AI sequential | 2026-12-11 | — |
 | W7-07 | W7 cleanup | Worktree and local/remote branches removed | `git worktree list`; `git branch -a` | No task worktree/branch | see completion report | Pass | AI sequential | 2026-12-11 | — |
 

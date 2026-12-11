@@ -99,7 +99,10 @@ test("the analysis tab reads the derived route and filters by section", async ({
   });
   await page.goto(`/#/runs/${RUN}?tab=analysis`);
   await expect(page.getByTestId("run-analysis")).toBeVisible();
-  await expect(page.getByTestId("analysis-table")).toContainText("win_rate");
+  await expect(page.getByTestId("analysis-section")).toHaveValue("summary");
+  await expect(page.getByTestId("analysis-summary-note")).toBeVisible();
+  await expect(page.getByTestId("analysis-table")).toHaveCount(0);
+  await expect(page.getByTestId("analysis-kpis")).toContainText("Win rate");
   await page.getByTestId("analysis-section").selectOption("risk");
   await expect(page.getByTestId("analysis-table")).toContainText("max_drawdown");
   await expect(page.getByTestId("analysis-table")).not.toContainText("win_rate");

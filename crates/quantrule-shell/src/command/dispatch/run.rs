@@ -13,6 +13,7 @@ use serde_json::json;
 
 use super::path::{safe_segments, with_query};
 use crate::client::{Client, encode};
+use crate::command::generated;
 use crate::command::types::GlobalOptions;
 use crate::error::RunError;
 use crate::output;
@@ -84,12 +85,13 @@ pub(super) fn run_analysis(
     stdout: &mut impl Write,
     run_id: &str,
     section: Option<&str>,
+    profile: &str,
 ) -> Result<(), RunError> {
     let path = format!("/runs/{}/analysis", encode(run_id));
     let response = client.get(&path)?;
     let analysis: RunAnalysis = decode_json!(RunAnalysis, response, &path);
     output::emit(globals.json, json_view!(&analysis), stdout, |writer| {
-        output::run_analysis(writer, &analysis, globals.color, section)
+        output::run_analysis(writer, &analysis, globals.color, section, profile)
     })
 }
 
@@ -99,6 +101,7 @@ pub(super) fn run_charts(
     stdout: &mut impl Write,
     run_id: &str,
     directory: &Path,
+    profile: &str,
 ) -> Result<(), RunError> {
     let path = format!("/runs/{}/charts.zip", encode(run_id));
     let response = client.get(&path)?;
@@ -128,6 +131,7 @@ pub(super) fn run_charts(
                 .map(|file| (file.name.clone(), file.bytes))
                 .collect::<Vec<_>>(),
             globals.color,
+            profile,
         )
     })
 }
@@ -325,11 +329,19 @@ fn chart_index(run_id: &str, files: &[super::zip::Extracted]) -> String {
     html.push_str("</span></small></p><ul>");
     for file in files {
         if file.name.ends_with(".svg") {
+            let id = file.name.trim_end_matches(".svg");
+            let chart = generated::CHARTS.iter().find(|chart| chart.id == id);
             html.push_str("<li><a href=\"");
             html.push_str(&escape_html(&file.name));
             html.push_str("\">");
-            html.push_str(&escape_html(&file.name));
-            html.push_str("</a></li>");
+            html.push_str(&escape_html(chart.map_or(id, |chart| chart.title)));
+            html.push_str("</a>");
+            if let Some(chart) = chart {
+                html.push_str("<br><small>");
+                html.push_str(&escape_html(chart.definition));
+                html.push_str("</small>");
+            }
+            html.push_str("</li>");
         }
     }
     html.push_str("</ul><p><small>Presentation only. Source values remain in the run artifacts and analysis.</small></p></html>\n");

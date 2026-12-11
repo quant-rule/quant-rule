@@ -18,6 +18,25 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+## [2.0.6] - 2026-12-11
+
+### Fixed
+
+- The rail group badges show running backtests, pending research decisions, and an unhealthy or unreachable gateway instead of profile record counts.
+- The analysis section filter defaults to Summary, exposes every section, and the shell accepts `--section summary`.
+- The standalone benchmark chart compares strategy equity with buy-and-hold, normalized to the first equity point.
+- The accordion group state persists across reloads; breadcrumbs include the short record id and active tab; `?` opens the active record-tab guide.
+- The analysis and chart headers print `PROFILE <id>`; chart cards show the reading guide and source; the chart index and ZIP README list the generated chart titles and definitions.
+
+### Added
+
+- Cross-client navigation, analysis contract round-trip, gateway analysis/chart proxy, worked-formula, and one-trade/no-loss edge tests.
+- The full-size release benchmark result (10,000 trades, 5,000 equity points, 5,000 candles) is recorded in the performance evidence.
+
+### Changed
+
+- The version is 2.0.6 across Cargo, the web package, and the client contract.
+
 ## [2.0.5] - 2026-12-11
 
 ### Added

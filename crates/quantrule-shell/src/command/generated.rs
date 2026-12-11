@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:5a1d14fa26869819c611bbe5696896dcaed688ca3e2737046693dc312a22c367";
+pub const CONTRACT_HASH: &str = "sha256:3bacd955c3c350b7baf21b7fa4c7a876ac087a581a75de159236d3eece2494cf";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -996,7 +996,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 value_type: "enum",
                 required: false,
                 default: None,
-                values: &["trades", "returns", "risk", "risk_adjusted", "benchmark", "costs", "statistics", "exposure", "regime", "robustness"],
+                values: &["summary", "trades", "returns", "risk", "risk_adjusted", "benchmark", "costs", "statistics", "exposure", "regime", "robustness"],
                 min: None,
                 max: None,
                 lookup: None,

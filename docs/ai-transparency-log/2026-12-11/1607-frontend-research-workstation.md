@@ -57,6 +57,22 @@ work; a row marked `Pending` is not evidence.
 - Verification evidence is the commands and observed results recorded in the
   plan addendum and the release note; no claim is made for an unrun command.
 
+## v2.0.5 verification addendum
+
+- The full proposed checklist was re-audited against the shipped `v2.0.5` tree.
+  Gaps found: missing cross-client navigation test, missing API analysis
+  round-trip test, missing gateway analysis/chart proxy assertions, a “Summary”
+  label and `--section summary` mismatch, group badges that showed profile counts
+  instead of running/pending/unhealthy work, a benchmark chart that drew only the
+  benchmark, accordion state that was not persisted, and a keyboard `?` that used
+  the screen instead of the active record tab.
+- These were fixed and verified with `bun test` (323 pass), `bun run e2e`
+  (180 pass, 1 skipped), the scoped Rust tests, and the 10k/5k release benchmark
+  (`elapsed_ms=475 metrics=131`).
+- D8 is recorded as a three-PR delivery deviation from the seven-slice plan; D9
+  is resolved as the human-authorized `v2.0.5` patch release, not v2.0.0. The
+  follow-up fixes ship in `v2.0.6` because the `v2.0.5` tag is immutable.
+
 ## Learning
 
 - The existing run artifacts already carry trades, equity, fills, orders, candles,

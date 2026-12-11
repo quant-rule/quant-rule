@@ -56,3 +56,13 @@ export function metricDoc(id: string): MetricDoc {
 export function panelGuide(id: string): PanelGuide | undefined {
   return PANEL_GUIDES.find((panel) => panel.id === id);
 }
+
+/**
+ * The guide id for the active screen and its URL-backed record tab.
+ *
+ * A tab with its own panel guide wins; a report, trades, equity, or compare
+ * tab falls back to the record screen's guide instead of inventing a topic.
+ */
+export function guideFor(section: string, tab: string | null): string {
+  return tab !== null && panelGuide(tab) !== undefined ? tab : section;
+}

@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.client-contract/v2",
-  "contract_version": "2.0.5",
+  "contract_version": "2.0.6",
   "commands": [
     {
       "id": "overview",
@@ -950,6 +950,7 @@
           "required": false,
           "default": null,
           "values": [
+            "summary",
             "trades",
             "returns",
             "risk",

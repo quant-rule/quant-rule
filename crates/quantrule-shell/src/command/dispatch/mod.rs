@@ -164,12 +164,22 @@ fn run(
         }
         Command::RunAnnotations { run_id } => run_annotations(&client, globals, stdout, &run_id),
         Command::RunReport { run_id } => run_report(&client, globals, stdout, &run_id),
-        Command::RunAnalysis { run_id, section } => {
-            run_analysis(&client, globals, stdout, &run_id, section.as_deref())
-        }
-        Command::RunCharts { run_id, directory } => {
-            run_charts(&client, globals, stdout, &run_id, &directory)
-        }
+        Command::RunAnalysis { run_id, section } => run_analysis(
+            &client,
+            globals,
+            stdout,
+            &run_id,
+            section.as_deref(),
+            &session.profile()?.to_string(),
+        ),
+        Command::RunCharts { run_id, directory } => run_charts(
+            &client,
+            globals,
+            stdout,
+            &run_id,
+            &directory,
+            &session.profile()?.to_string(),
+        ),
         Command::RunEmail { run_id } => run_email(&client, globals, stdout, &run_id),
         Command::RunTrades { run_id, limit } => {
             run_trades(&client, globals, stdout, &run_id, limit)

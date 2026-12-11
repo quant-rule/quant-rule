@@ -817,7 +817,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     example: "quantrule run analysis <run_id> [--section <section>]",
     docs: "docs/manual/09-command-reference.md",
     options: [
-            { name: "section", kind: "value", type: "enum", required: false, default: null, values: ["trades", "returns", "risk", "risk_adjusted", "benchmark", "costs", "statistics", "exposure", "regime", "robustness"], min: null, max: null, lookup: null },
+            { name: "section", kind: "value", type: "enum", required: false, default: null, values: ["summary", "trades", "returns", "risk", "risk_adjusted", "benchmark", "costs", "statistics", "exposure", "regime", "robustness"], min: null, max: null, lookup: null },
     ],
     positionals: [
             { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
@@ -6279,7 +6279,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:5a1d14fa26869819c611bbe5696896dcaed688ca3e2737046693dc312a22c367";
+export const CONTRACT_HASH = "sha256:3bacd955c3c350b7baf21b7fa4c7a876ac087a581a75de159236d3eece2494cf";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);
