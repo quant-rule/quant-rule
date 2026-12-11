@@ -1,6 +1,6 @@
 # Accounts, Sessions, and Result Emails
 
-- Status: Current in v2.0.1
+- Status: Current in v2.0.2
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 

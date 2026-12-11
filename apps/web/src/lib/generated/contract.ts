@@ -206,9 +206,64 @@ export interface WorkflowRow {
   readonly start: string;
 }
 
+export interface NavigationScreen {
+  readonly id: string;
+  readonly label: string;
+  readonly hint: string;
+  readonly group: string;
+}
+
+export interface Navigation {
+  readonly title: string;
+  readonly groups: readonly string[];
+  readonly screens: readonly NavigationScreen[];
+}
+
+export interface PanelSpec {
+  readonly id: string;
+  readonly group: string;
+  readonly title: string;
+  readonly purpose: string;
+  readonly reading: string;
+  readonly actions: string;
+  readonly evidence: string;
+}
+
+export interface MetricSpec {
+  readonly id: string;
+  readonly label: string;
+  readonly section: string;
+  readonly definition: string;
+  readonly unit: string;
+}
+
+export interface ChartSpec {
+  readonly id: string;
+  readonly title: string;
+  readonly section: string;
+  readonly definition: string;
+}
+
+export interface ColorSpec {
+  readonly role: string;
+  readonly meaning: string;
+  readonly token: string;
+}
+
+export interface LayoutSpec {
+  readonly label: string;
+  readonly value: string;
+}
+
 export interface HelpTopics {
   readonly glossary: { readonly title: string; readonly entries: readonly HelpTopicEntry[] };
   readonly workflows: { readonly title: string; readonly intro: string; readonly rows: readonly WorkflowRow[] };
+  readonly navigation: Navigation;
+  readonly panels: { readonly title: string; readonly entries: readonly PanelSpec[] };
+  readonly metrics: { readonly title: string; readonly entries: readonly MetricSpec[] };
+  readonly charts: { readonly title: string; readonly entries: readonly ChartSpec[] };
+  readonly colors: { readonly title: string; readonly entries: readonly ColorSpec[] };
+  readonly layout: { readonly title: string; readonly intro: string; readonly note: string; readonly entries: readonly LayoutSpec[] };
 }
 
 export const COMMANDS: readonly CommandSpec[] = [
@@ -2083,7 +2138,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "ProfileSummary",
     actions: [],
     errors: ["auth.unauthorized", "service.unavailable"],
-    browser: { section: "profiles", component: "ProfilesPanel.svelte", control: "Profile table", test_id: "profile-table" },
+    browser: { section: "profile", component: "ProfilesPanel.svelte", control: "Profile table", test_id: "profile-table" },
   },
   {
     id: "profile.create",
@@ -2120,7 +2175,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "ProfileSummary",
     actions: [],
     errors: ["profile.invalid", "auth.unauthorized", "service.unavailable"],
-    browser: { section: "profiles", component: "ProfilesPanel.svelte", control: "Create profile form", test_id: "profile-create" },
+    browser: { section: "profile", component: "ProfilesPanel.svelte", control: "Create profile form", test_id: "profile-create" },
   },
   {
     id: "profile.use",
@@ -2152,7 +2207,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "ActiveProfile",
     actions: [],
     errors: ["profile.not_found", "profile.invalid", "auth.unauthorized"],
-    browser: { section: "profiles", component: "ProfileSwitcher.svelte", control: "Profile switcher", test_id: "profile-use" },
+    browser: { section: "profile", component: "ProfileSwitcher.svelte", control: "Profile switcher", test_id: "profile-use" },
   },
   {
     id: "simulation.list",
@@ -3607,7 +3662,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "AuthStatus",
     actions: [],
     errors: ["service.unavailable", "internal"],
-    browser: { section: "account", component: "AccountPanel.svelte", control: "Account mode and registration", test_id: "auth-status" },
+    browser: { section: "profile", component: "AccountPanel.svelte", control: "Account mode and registration", test_id: "auth-status" },
   },
   {
     id: "auth.login",
@@ -3641,7 +3696,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "LoginResponse",
     actions: [],
     errors: ["auth.email_invalid", "auth.rate_limited", "auth.mode_disabled", "mail.unavailable", "service.unavailable", "internal"],
-    browser: { section: "account", component: "LoginPanel.svelte", control: "Email sign-in form", test_id: "auth-login" },
+    browser: { section: "profile", component: "LoginPanel.svelte", control: "Email sign-in form", test_id: "auth-login" },
   },
   {
     id: "auth.verify",
@@ -3675,7 +3730,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "VerifyLoginResponse",
     actions: [],
     errors: ["auth.invalid", "auth.email_invalid", "auth.mode_disabled", "service.unavailable", "internal"],
-    browser: { section: "account", component: "LoginPanel.svelte", control: "Code verification form", test_id: "auth-verify" },
+    browser: { section: "profile", component: "LoginPanel.svelte", control: "Code verification form", test_id: "auth-verify" },
   },
   {
     id: "auth.logout",
@@ -3705,7 +3760,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "SignedOut",
     actions: [],
     errors: ["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
-    browser: { section: "account", component: "AccountPanel.svelte", control: "Sign out", test_id: "auth-logout" },
+    browser: { section: "profile", component: "AccountPanel.svelte", control: "Sign out", test_id: "auth-logout" },
   },
   {
     id: "auth.whoami",
@@ -3735,7 +3790,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "VerifyLoginResponse",
     actions: [],
     errors: ["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
-    browser: { section: "account", component: "AccountPanel.svelte", control: "Signed-in account", test_id: "auth-whoami" },
+    browser: { section: "profile", component: "AccountPanel.svelte", control: "Signed-in account", test_id: "auth-whoami" },
   },
   {
     id: "auth.session.list",
@@ -3765,7 +3820,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "SessionList",
     actions: [],
     errors: ["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
-    browser: { section: "account", component: "AccountPanel.svelte", control: "Session table", test_id: "auth-session-list" },
+    browser: { section: "profile", component: "AccountPanel.svelte", control: "Session table", test_id: "auth-session-list" },
   },
   {
     id: "auth.session.revoke",
@@ -3797,7 +3852,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "Revoked",
     actions: [],
     errors: ["auth.required", "auth.mode_disabled", "session.not_found", "service.unavailable", "internal"],
-    browser: { section: "account", component: "AccountPanel.svelte", control: "Revoke session", test_id: "auth-session-revoke" },
+    browser: { section: "profile", component: "AccountPanel.svelte", control: "Revoke session", test_id: "auth-session-revoke" },
   },
   {
     id: "auth.token.create",
@@ -3834,7 +3889,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "CreatedToken",
     actions: [],
     errors: ["auth.required", "auth.invalid", "auth.mode_disabled", "service.unavailable", "internal"],
-    browser: { section: "account", component: "AccountPanel.svelte", control: "Create agent token form", test_id: "auth-token-create" },
+    browser: { section: "profile", component: "AccountPanel.svelte", control: "Create agent token form", test_id: "auth-token-create" },
   },
   {
     id: "auth.token.list",
@@ -3864,7 +3919,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "SessionList",
     actions: [],
     errors: ["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
-    browser: { section: "account", component: "AccountPanel.svelte", control: "Agent token list", test_id: "auth-token-list" },
+    browser: { section: "profile", component: "AccountPanel.svelte", control: "Agent token list", test_id: "auth-token-list" },
   },
   {
     id: "auth.token.revoke",
@@ -3896,7 +3951,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "Revoked",
     actions: [],
     errors: ["auth.required", "auth.mode_disabled", "token.not_found", "service.unavailable", "internal"],
-    browser: { section: "account", component: "AccountPanel.svelte", control: "Revoke agent token", test_id: "auth-token-revoke" },
+    browser: { section: "profile", component: "AccountPanel.svelte", control: "Revoke agent token", test_id: "auth-token-revoke" },
   },
   {
     id: "account.show",
@@ -3926,7 +3981,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "AccountView",
     actions: [],
     errors: ["auth.required", "auth.mode_disabled", "service.unavailable", "internal"],
-    browser: { section: "account", component: "AccountPanel.svelte", control: "Account detail", test_id: "account-show" },
+    browser: { section: "profile", component: "AccountPanel.svelte", control: "Account detail", test_id: "account-show" },
   },
   {
     id: "account.notify",
@@ -3964,7 +4019,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     view: "AccountView",
     actions: [],
     errors: ["auth.required", "account.invalid", "auth.mode_disabled", "service.unavailable", "internal"],
-    browser: { section: "account", component: "AccountPanel.svelte", control: "Result email preferences", test_id: "account-notify" },
+    browser: { section: "profile", component: "AccountPanel.svelte", control: "Result email preferences", test_id: "account-notify" },
   },
 ];
 
@@ -5626,6 +5681,29 @@ export const ERRORS: Readonly<Record<string, ErrorSpec>> = {
 
 export const ACTIONS: readonly string[] = ["cancel", "archive", "erase", "fetch", "delete", "submit", "decide", "validate", "freeze", "retire", "mark", "unmark", "oracle", "check", "compare"];
 
+export const NAVIGATION = {
+  title: "Workstation navigation",
+  groups: ["Home", "Data", "Design", "Backtest", "Results", "Research", "System"],
+  screens: [
+    { id: "overview", label: "Overview", hint: "What to work on now", group: "Home" },
+    { id: "dashboard", label: "Dashboard", hint: "Latest result, KPIs, distributions, charts", group: "Home" },
+    { id: "datasets", label: "Datasets", hint: "Candles by content", group: "Data" },
+    { id: "inspect", label: "Inspect", hint: "Candles, ladders, coverage, events", group: "Data" },
+    { id: "configs", label: "Configs", hint: "Hypotheses and run bundles", group: "Design" },
+    { id: "packs", label: "Packs", hint: "Definitions and computed alpha", group: "Design" },
+    { id: "workbench", label: "Diagnostics", hint: "Model, strategy, and portfolio stages", group: "Backtest" },
+    { id: "runs", label: "Backtests", hint: "Queued and finished results", group: "Results" },
+    { id: "simulation", label: "Simulation", hint: "Chart-first research", group: "Results" },
+    { id: "programme", label: "Programme", hint: "Premise, cells, budget, holdout", group: "Research" },
+    { id: "research", label: "Research", hint: "Pre-registration and decisions", group: "Research" },
+    { id: "connection", label: "Connection", hint: "Gateway and services", group: "System" },
+    { id: "profile", label: "Profile", hint: "User, sessions, research profiles", group: "System" },
+    { id: "operations", label: "Operations", hint: "Health, retention, verification", group: "System" },
+    { id: "history", label: "History", hint: "Archive and erase", group: "System" },
+    { id: "help", label: "Help", hint: "Commands, panels, metrics, charts", group: "System" },
+  ],
+} as const;
+
 export const HELP_TOPICS: HelpTopics = {
   glossary: {
     title: "Glossary",
@@ -5661,9 +5739,200 @@ export const HELP_TOPICS: HelpTopics = {
       { intention: "Retire a model or command", workflow: "Deprecation & Retirement", start: "retirement record" },
     ],
   },
+  navigation: NAVIGATION,
+  panels: {
+    title: "Panel guide",
+    entries: [
+      { id: "overview", group: "Home", title: "Now", purpose: "What to work on next: active backtests, recent results, pending research decisions, baselines, and the freshest data.", reading: "Counts are server read models. A result row links to its record; the newest result carries a published-equity sparkline.", actions: "Open a record, refresh the read model, or follow the next-action card.", evidence: "Read model; no metric is recomputed." },
+      { id: "dashboard", group: "Home", title: "Dashboard", purpose: "The latest succeeded result as one page: headline metrics, equity, drawdown, trade and benchmark distributions, the published report, and the robustness checklist.", reading: "KPI tiles use the generated metric dictionary. A dash means the artifact cannot support the metric; the reason is shown in the Analysis tab.", actions: "Pick a result, open the full report, or inspect the analysis and chart tabs.", evidence: "Derived evaluation; not evidence." },
+      { id: "datasets", group: "Data", title: "Datasets", purpose: "Dataset identity, coverage, quality, upload, and the record detail.", reading: "A data version is content identity, not a path. Quality rows explain every skipped input row.", actions: "Upload a CSV, open a record, or inspect candles and coverage.", evidence: "Data preparation; a dataset is not a result." },
+      { id: "inspect", group: "Data", title: "Inspect", purpose: "Candles, the timeframe ladder, coverage and partition context, and a filtered event batch.", reading: "Read-only inspection; coverage and events are diagnostic, not evidence.", actions: "Pick a dataset, a timeframe, or an event filter.", evidence: "Diagnostic." },
+      { id: "configs", group: "Design", title: "Configs", purpose: "Configuration records, sections, diff, upload, and run submission.", reading: "Strategy is human-owned; model, execution, and portfolio are technical contracts. A config names its dataset and partition windows.", actions: "Search, filter, diff two configs, upload a bundle, or submit a run.", evidence: "Configuration record." },
+      { id: "packs", group: "Design", title: "Packs", purpose: "Strategy, execution, and portfolio definitions, plus computed signal metadata.", reading: "A pack is a definition; a signal is computed alpha. Neither is evidence.", actions: "Create, validate, freeze, retire, or download a pack; create or download a signal.", evidence: "Definition, not evidence." },
+      { id: "workbench", group: "Backtest", title: "Diagnostics", purpose: "Model, strategy, and portfolio diagnostic stages with their events, explanations, and published bundles.", reading: "Diagnostic stages are never evidence and never enter a run digest.", actions: "Submit a stage, inspect events, explain one strategy bar, or download a bundle.", evidence: "Diagnostic." },
+      { id: "runs", group: "Results", title: "Backtests", purpose: "List and open coupled runs. The run detail owns the record, report, analysis, charts, trades, equity, and comparison tabs.", reading: "Status glyphs: succeeded, failed, queued, running, cancelled. Return and drawdown carry their own tones.", actions: "Submit from Configs, cancel, compare, archive, fetch artifacts, or open the chart export.", evidence: "A succeeded run has a canonical digest; the published report is a presentation of its portfolio metrics." },
+      { id: "analysis", group: "Results", title: "Analysis", purpose: "The derived evaluation of one run across trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness sections.", reading: "Each row names its source, status, unit, and reason when unavailable. Green is positive, red negative, orange cost, purple evaluation, yellow caution.", actions: "Filter by section, open a metric definition, compare runs, or export charts.", evidence: "Derived evaluation; not evidence. The canonical digest stays on the run record." },
+      { id: "charts", group: "Results", title: "Charts", purpose: "Deterministic SVG export for equity, drawdown, returns, trades, exposure, risk, benchmark, costs, and regimes.", reading: "Each card names its source and colour role. The file is a paper chart; the app never computes chart numbers.", actions: "Download one SVG or the whole ZIP; the shell `run charts` writes the same folder plus a gallery.", evidence: "Presentation only; the source values are in the run artifacts and the analysis." },
+      { id: "simulation", group: "Results", title: "Simulation", purpose: "Chart-first hindsight research: windows, marks, review, check, exit lab, and decision.", reading: "Human marks are judgment, not computation. A simulation run has no output digest and never feeds the signal path.", actions: "Create a simulation, mark a window, run the oracle or check, or record a decision.", evidence: "Research plane; hindsight by design." },
+      { id: "programme", group: "Research", title: "Programme", purpose: "The human-owned programme record: premise, rationale, tier, frozen inputs, partitions, budget, cells, and holdout.", reading: "The protocol is approved before the first run and is not changed after seeing a result.", actions: "Read the record and follow its profile-scoped links.", evidence: "Programme record." },
+      { id: "research", group: "Research", title: "Research", purpose: "Pre-registration, validation, submission, comparison, decisions, baselines, and invalidations.", reading: "An accepted decision needs a canonical digest. A failed hypothesis is not re-pre-registered as a variant.", actions: "Create or validate a run, submit it, compare, decide, or open a baseline.", evidence: "Governed evidence." },
+      { id: "connection", group: "System", title: "Connection", purpose: "Gateway state, product and API version, image digest, service health, and account mode.", reading: "Degraded keeps the stack reachable; down does not.", actions: "Refresh health or open the operations view.", evidence: "Operations." },
+      { id: "profile", group: "System", title: "Profile", purpose: "The signed-in user, active research profile, sessions, agent tokens, and result-email preferences in one hub.", reading: "A profile is an organisational scope; the user and session token are the security boundary. Single-user mode has no account rows.", actions: "Switch or create a research profile, create or revoke a session or agent token, set notification preferences, or sign out.", evidence: "Account state and preferences; no market measurement." },
+      { id: "operations", group: "System", title: "Operations", purpose: "Retention, cleanup, run verification, health, and the published version.", reading: "Runs and research memory are permanent; retention applies to diagnostic stages.", actions: "Refresh retention or verify a run digest.", evidence: "Operations." },
+      { id: "history", group: "System", title: "History", purpose: "Archive and typed-confirmation erase across runs, stages, research, simulations, and datasets.", reading: "A protected record refuses erase; an archived record stays visible in its archive view.", actions: "Filter by kind, archive a record, or erase with the typed confirmation.", evidence: "Record lifecycle." },
+      { id: "help", group: "System", title: "Help", purpose: "The command reference, panel guide, metric dictionary, chart definitions, colour legend, glossary, workflows, layout, and shortcuts.", reading: "Search by command, panel, metric, chart, colour, or term. Every screen links to its guide.", actions: "Open a screen, read a definition, or copy a command.", evidence: "Reference; it never changes a record." },
+    ],
+  },
+  metrics: {
+    title: "Metric dictionary",
+    entries: [
+      { id: "win_rate", label: "Win rate", section: "Trades", definition: "Winning closed trades divided by all closed trades.", unit: "percent" },
+      { id: "loss_rate", label: "Loss rate", section: "Trades", definition: "Losing closed trades divided by all closed trades.", unit: "percent" },
+      { id: "win_count", label: "Winning trades", section: "Trades", definition: "Closed trades with positive net P&L.", unit: "count" },
+      { id: "loss_count", label: "Losing trades", section: "Trades", definition: "Closed trades with non-positive net P&L.", unit: "count" },
+      { id: "average_win", label: "Average win", section: "Trades", definition: "Mean net P&L of the winning closed trades.", unit: "currency" },
+      { id: "average_loss", label: "Average loss", section: "Trades", definition: "Mean net P&L of the losing closed trades; shown signed.", unit: "currency" },
+      { id: "average_risk_reward", label: "Average risk/reward", section: "Trades", definition: "Average win divided by the absolute average loss.", unit: "ratio" },
+      { id: "expectancy", label: "Expectancy", section: "Trades", definition: "Mean net P&L per closed trade: win rate × average win minus loss rate × absolute average loss.", unit: "currency" },
+      { id: "expectancy_return", label: "Expectancy return", section: "Trades", definition: "Mean published return fraction per closed trade.", unit: "percent" },
+      { id: "profit_factor", label: "Profit factor", section: "Trades", definition: "Gross profit divided by the absolute gross loss.", unit: "ratio" },
+      { id: "total_trades", label: "Total trades", section: "Trades", definition: "Closed trades in the run.", unit: "count" },
+      { id: "max_consecutive_wins", label: "Max consecutive wins", section: "Trades", definition: "Longest run of winning trades in portfolio order.", unit: "count" },
+      { id: "max_consecutive_losses", label: "Max consecutive losses", section: "Trades", definition: "Longest run of losing trades in portfolio order.", unit: "count" },
+      { id: "average_holding_bars", label: "Average holding (bars)", section: "Trades", definition: "Mean strategy bars held per closed trade.", unit: "bars" },
+      { id: "average_holding_days", label: "Average holding (days)", section: "Trades", definition: "Mean calendar days held per closed trade.", unit: "days" },
+      { id: "largest_win", label: "Largest win", section: "Trades", definition: "Largest positive net P&L among closed trades.", unit: "currency" },
+      { id: "largest_loss", label: "Largest loss", section: "Trades", definition: "Largest negative net P&L among closed trades; shown signed.", unit: "currency" },
+      { id: "median_trade_return", label: "Median trade return", section: "Trades", definition: "Median published return fraction per closed trade.", unit: "percent" },
+      { id: "trade_frequency_per_day", label: "Trades per day", section: "Trades", definition: "Closed trades per calendar day over the observed period.", unit: "ratio" },
+      { id: "trade_frequency_per_week", label: "Trades per week", section: "Trades", definition: "Closed trades per seven calendar days.", unit: "ratio" },
+      { id: "trade_frequency_per_month", label: "Trades per month", section: "Trades", definition: "Closed trades per thirty calendar days.", unit: "ratio" },
+      { id: "gross_profit", label: "Gross profit", section: "Trades", definition: "Sum of positive net P&L across closed trades.", unit: "currency" },
+      { id: "gross_loss", label: "Gross loss", section: "Trades", definition: "Sum of negative net P&L across closed trades; shown signed.", unit: "currency" },
+      { id: "total_return", label: "Net return", section: "Returns", definition: "Final equity divided by starting cash, minus one. Includes every published cost.", unit: "percent" },
+      { id: "annualized_return", label: "Annualized return", section: "Returns", definition: "Simple total return scaled to 365 calendar days.", unit: "percent" },
+      { id: "cagr", label: "CAGR", section: "Returns", definition: "Compound annual growth rate over the calendar-day period.", unit: "percent" },
+      { id: "daily_return_mean", label: "Daily return mean", section: "Returns", definition: "Mean close-to-close daily return of published equity.", unit: "percent" },
+      { id: "daily_return_stdev", label: "Daily return σ", section: "Returns", definition: "Standard deviation of daily equity returns.", unit: "percent" },
+      { id: "weekly_return_mean", label: "Weekly return mean", section: "Returns", definition: "Mean return between the last equity point of consecutive UTC weeks.", unit: "percent" },
+      { id: "weekly_return_stdev", label: "Weekly return σ", section: "Returns", definition: "Standard deviation of weekly returns.", unit: "percent" },
+      { id: "monthly_return_mean", label: "Monthly return mean", section: "Returns", definition: "Mean return between the last equity point of consecutive UTC months.", unit: "percent" },
+      { id: "monthly_return_stdev", label: "Monthly return σ", section: "Returns", definition: "Standard deviation of monthly returns.", unit: "percent" },
+      { id: "best_month", label: "Best month", section: "Returns", definition: "Best UTC calendar-month return.", unit: "percent" },
+      { id: "worst_month", label: "Worst month", section: "Returns", definition: "Worst UTC calendar-month return.", unit: "percent" },
+      { id: "best_year", label: "Best year", section: "Returns", definition: "Best UTC calendar-year return.", unit: "percent" },
+      { id: "worst_year", label: "Worst year", section: "Returns", definition: "Worst UTC calendar-year return.", unit: "percent" },
+      { id: "positive_month_share", label: "Positive months", section: "Returns", definition: "Share of UTC calendar months with a positive return.", unit: "percent" },
+      { id: "positive_year_share", label: "Positive years", section: "Returns", definition: "Share of UTC calendar years with a positive return.", unit: "percent" },
+      { id: "return_consistency", label: "Return consistency", section: "Returns", definition: "Standard deviation of monthly returns; lower is more consistent.", unit: "percent" },
+      { id: "max_drawdown", label: "Max drawdown", section: "Risk", definition: "Largest peak-to-trough fall of published equity.", unit: "percent" },
+      { id: "average_drawdown", label: "Average drawdown", section: "Risk", definition: "Mean underwater fraction across published equity points.", unit: "percent" },
+      { id: "max_drawdown_duration_bars", label: "Max drawdown duration (bars)", section: "Risk", definition: "Published longest run of strategy bars below the running equity peak.", unit: "bars" },
+      { id: "max_drawdown_duration_days", label: "Max drawdown duration (days)", section: "Risk", definition: "Longest run of dates below the running equity peak.", unit: "days" },
+      { id: "max_drawdown_recovery_days", label: "Recovery time", section: "Risk", definition: "Calendar days from the max-drawdown trough back to the prior peak; empty when not recovered.", unit: "days" },
+      { id: "volatility_annualized", label: "Volatility", section: "Risk", definition: "Standard deviation of daily returns, annualized from the observed return frequency.", unit: "percent" },
+      { id: "downside_deviation_annualized", label: "Downside deviation", section: "Risk", definition: "Annualized root-mean-square of negative daily returns.", unit: "percent" },
+      { id: "var_95_daily", label: "VaR 95", section: "Risk", definition: "Historical daily loss threshold at the 95% confidence level, reported as a positive magnitude.", unit: "percent" },
+      { id: "cvar_95_daily", label: "CVaR 95", section: "Risk", definition: "Mean loss beyond the historical 95% VaR threshold.", unit: "percent" },
+      { id: "var_99_daily", label: "VaR 99", section: "Risk", definition: "Historical daily loss threshold at the 99% confidence level, reported as a positive magnitude.", unit: "percent" },
+      { id: "cvar_99_daily", label: "CVaR 99", section: "Risk", definition: "Mean loss beyond the historical 99% VaR threshold.", unit: "percent" },
+      { id: "largest_daily_loss", label: "Largest daily loss", section: "Risk", definition: "Worst close-to-close daily equity return.", unit: "percent" },
+      { id: "largest_monthly_loss", label: "Largest monthly loss", section: "Risk", definition: "Worst UTC calendar-month return.", unit: "percent" },
+      { id: "configured_risk_per_trade", label: "Configured risk per trade", section: "Risk", definition: "Configured per-trade risk fraction.", unit: "percent" },
+      { id: "largest_loss_fraction_of_initial_cash", label: "Largest loss / initial cash", section: "Risk", definition: "Largest closed-trade loss divided by starting cash.", unit: "percent" },
+      { id: "max_exposure_observed", label: "Max exposure observed", section: "Risk", definition: "Largest absolute position value divided by equity.", unit: "percent" },
+      { id: "configured_max_exposure", label: "Configured max exposure", section: "Risk", definition: "Configured maximum exposure fraction.", unit: "percent" },
+      { id: "configured_leverage", label: "Configured leverage", section: "Risk", definition: "Configured leverage ratio.", unit: "ratio" },
+      { id: "max_leverage_observed", label: "Max leverage observed", section: "Risk", definition: "Largest absolute position value divided by equity, as a leverage ratio.", unit: "ratio" },
+      { id: "sharpe_ratio", label: "Sharpe", section: "Risk-adjusted", definition: "Mean daily return divided by daily volatility, annualized; risk-free rate is zero.", unit: "ratio" },
+      { id: "sortino_ratio", label: "Sortino", section: "Risk-adjusted", definition: "Mean daily return divided by downside deviation, annualized.", unit: "ratio" },
+      { id: "calmar_ratio", label: "Calmar", section: "Risk-adjusted", definition: "CAGR divided by the absolute maximum drawdown.", unit: "ratio" },
+      { id: "return_to_max_drawdown", label: "Return / max drawdown", section: "Risk-adjusted", definition: "Total return divided by the absolute maximum drawdown.", unit: "ratio" },
+      { id: "return_to_volatility", label: "Return / volatility", section: "Risk-adjusted", definition: "Annualized return divided by annualized volatility.", unit: "ratio" },
+      { id: "recovery_factor", label: "Recovery factor", section: "Risk-adjusted", definition: "Net P&L divided by the maximum drawdown in currency.", unit: "ratio" },
+      { id: "ulcer_index", label: "Ulcer Index", section: "Risk-adjusted", definition: "Root mean square of the published drawdown series.", unit: "percent" },
+      { id: "benchmark_return", label: "Benchmark return", section: "Benchmark", definition: "Execution-timeframe close-to-close price return, without costs.", unit: "percent" },
+      { id: "excess_return", label: "Excess return", section: "Benchmark", definition: "Strategy total return minus benchmark return.", unit: "percent" },
+      { id: "alpha_annualized", label: "Alpha", section: "Benchmark", definition: "Annualized alpha from the strategy and benchmark daily returns.", unit: "percent" },
+      { id: "beta", label: "Beta", section: "Benchmark", definition: "Sensitivity of strategy daily returns to benchmark daily returns.", unit: "ratio" },
+      { id: "correlation", label: "Correlation", section: "Benchmark", definition: "Pearson correlation of strategy and benchmark daily returns.", unit: "ratio" },
+      { id: "information_ratio", label: "Information ratio", section: "Benchmark", definition: "Mean active return divided by active-return volatility, annualized.", unit: "ratio" },
+      { id: "upside_capture", label: "Upside capture", section: "Benchmark", definition: "Mean strategy return on benchmark-positive days divided by the mean benchmark return on those days.", unit: "ratio" },
+      { id: "downside_capture", label: "Downside capture", section: "Benchmark", definition: "Mean strategy return on benchmark-negative days divided by the mean benchmark return on those days.", unit: "ratio" },
+      { id: "commission", label: "Commission", section: "Costs", definition: "Commission paid on every fill.", unit: "currency" },
+      { id: "execution_fees", label: "Execution fees", section: "Costs", definition: "Exchange or execution fee paid on every fill.", unit: "currency" },
+      { id: "funding_paid", label: "Funding paid", section: "Costs", definition: "Funding paid on open positions.", unit: "currency" },
+      { id: "funding_received", label: "Funding received", section: "Costs", definition: "Funding received on open positions.", unit: "currency" },
+      { id: "net_costs", label: "Net costs", section: "Costs", definition: "Execution fees plus commission plus funding paid minus funding received.", unit: "currency" },
+      { id: "slippage_cost", label: "Slippage cost", section: "Costs", definition: "Per-unit adverse price adjustment times filled quantity.", unit: "currency" },
+      { id: "slippage_bps", label: "Slippage (bps)", section: "Costs", definition: "Slippage cost divided by filled notional, in basis points.", unit: "bps" },
+      { id: "turnover_total", label: "Turnover", section: "Costs", definition: "Filled notional divided by average equity.", unit: "ratio" },
+      { id: "turnover_annualized", label: "Turnover annualized", section: "Costs", definition: "Turnover scaled to a 365-day year.", unit: "ratio" },
+      { id: "gross_return", label: "Gross return", section: "Costs", definition: "Return before costs: gross P&L divided by starting cash.", unit: "percent" },
+      { id: "net_return", label: "Net return after costs", section: "Costs", definition: "Return after costs: net P&L divided by starting cash.", unit: "percent" },
+      { id: "fill_rate", label: "Fill rate", section: "Costs", definition: "Filled orders divided by filled plus rejected orders.", unit: "percent" },
+      { id: "order_count", label: "Order count", section: "Costs", definition: "Orders submitted to execution.", unit: "count" },
+      { id: "fill_count", label: "Fill count", section: "Costs", definition: "Orders filled by execution.", unit: "count" },
+      { id: "rejection_count", label: "Rejection count", section: "Costs", definition: "Orders rejected by execution.", unit: "count" },
+      { id: "cost_drag_bps", label: "Cost drag (bps)", section: "Costs", definition: "Net costs divided by average equity, in basis points.", unit: "bps" },
+      { id: "cost_share_of_gross_profit", label: "Cost share of gross profit", section: "Costs", definition: "Net costs divided by gross profit.", unit: "ratio" },
+      { id: "observations_trades", label: "Trade observations", section: "Statistics", definition: "Closed trades with a published return fraction.", unit: "count" },
+      { id: "standard_error_trade_return", label: "Standard error", section: "Statistics", definition: "Standard deviation of trade returns divided by the square root of the sample size.", unit: "percent" },
+      { id: "confidence_interval_low", label: "CI low", section: "Statistics", definition: "Lower bound of the 95% bootstrap interval for the mean trade return.", unit: "percent" },
+      { id: "confidence_interval_high", label: "CI high", section: "Statistics", definition: "Upper bound of the 95% bootstrap interval for the mean trade return.", unit: "percent" },
+      { id: "t_statistic", label: "t-statistic", section: "Statistics", definition: "Mean trade return divided by its standard error.", unit: "ratio" },
+      { id: "bootstrap_p_value", label: "Bootstrap p-value", section: "Statistics", definition: "One-sided bootstrap probability of a mean at or below zero; 5000 resamples, seed 0.", unit: "percent" },
+      { id: "skewness", label: "Skewness", section: "Statistics", definition: "Third standardized moment of the trade-return sample.", unit: "ratio" },
+      { id: "excess_kurtosis", label: "Excess kurtosis", section: "Statistics", definition: "Fourth standardized moment minus three.", unit: "ratio" },
+      { id: "autocorrelation_lag1", label: "Autocorrelation", section: "Statistics", definition: "Lag-one correlation of daily returns.", unit: "ratio" },
+      { id: "outlier_expectancy_delta", label: "Outlier expectancy delta", section: "Statistics", definition: "Change in expectancy when the largest absolute trade return is removed.", unit: "currency" },
+      { id: "outlier_profit_factor_delta", label: "Outlier profit-factor delta", section: "Statistics", definition: "Change in profit factor when the largest absolute trade return is removed.", unit: "ratio" },
+      { id: "monte_carlo_return_p05", label: "Monte Carlo p05", section: "Statistics", definition: "Fifth percentile of final return across 5000 seeded trade-order reshuffles.", unit: "percent" },
+      { id: "monte_carlo_return_p50", label: "Monte Carlo p50", section: "Statistics", definition: "Median final return across 5000 seeded trade-order reshuffles.", unit: "percent" },
+      { id: "monte_carlo_return_p95", label: "Monte Carlo p95", section: "Statistics", definition: "Ninety-fifth percentile of final return across 5000 seeded trade-order reshuffles.", unit: "percent" },
+      { id: "monte_carlo_max_drawdown_p95", label: "Monte Carlo max drawdown p95", section: "Statistics", definition: "Ninety-fifth percentile of maximum drawdown across 5000 seeded trade-order reshuffles.", unit: "percent" },
+      { id: "long_exposure_avg", label: "Long exposure", section: "Exposure", definition: "Mean positive position value divided by equity.", unit: "percent" },
+      { id: "short_exposure_avg", label: "Short exposure", section: "Exposure", definition: "Mean absolute negative position value divided by equity.", unit: "percent" },
+      { id: "net_exposure_avg", label: "Net exposure", section: "Exposure", definition: "Mean signed position value divided by equity.", unit: "percent" },
+      { id: "gross_exposure_avg", label: "Gross exposure", section: "Exposure", definition: "Mean absolute position value divided by equity.", unit: "percent" },
+      { id: "gross_exposure_max", label: "Max gross exposure", section: "Exposure", definition: "Largest gross exposure across published equity points.", unit: "percent" },
+      { id: "time_in_market", label: "Time in market", section: "Exposure", definition: "Share of published equity dates with a non-zero position.", unit: "percent" },
+      { id: "position_concentration", label: "Position concentration", section: "Exposure", definition: "Mean absolute position value divided by gross position value; zero when flat.", unit: "percent" },
+      { id: "regime_bull_return", label: "Bull return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark return is above +2%.", unit: "percent" },
+      { id: "regime_bear_return", label: "Bear return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark return is below -2%.", unit: "percent" },
+      { id: "regime_sideways_return", label: "Sideways return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark return is between -2% and +2%.", unit: "percent" },
+      { id: "regime_high_volatility_return", label: "High-volatility return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark volatility is above its median.", unit: "percent" },
+      { id: "regime_low_volatility_return", label: "Low-volatility return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark volatility is at or below its median.", unit: "percent" },
+    ],
+  },
+  charts: {
+    title: "Chart dictionary",
+    entries: [
+      { id: "equity", title: "Equity", section: "returns", definition: "Published equity at each UTC date." },
+      { id: "drawdown", title: "Drawdown", section: "risk", definition: "Underwater curve from the running equity peak." },
+      { id: "monthly_returns", title: "Monthly returns", section: "returns", definition: "Return per UTC calendar month." },
+      { id: "yearly_returns", title: "Yearly returns", section: "returns", definition: "Return per UTC calendar year." },
+      { id: "trade_pnl", title: "Trade net P&L", section: "trades", definition: "Distribution of net P&L per closed trade." },
+      { id: "trade_return", title: "Trade return", section: "trades", definition: "Distribution of return fraction per closed trade." },
+      { id: "cumulative_trade_pnl", title: "Cumulative trade P&L", section: "trades", definition: "Closed-trade P&L accumulated in portfolio order." },
+      { id: "exposure", title: "Exposure", section: "exposure", definition: "Signed position value divided by equity." },
+      { id: "rolling_sharpe", title: "Rolling Sharpe", section: "statistics", definition: "Thirty-observation rolling annualized Sharpe." },
+      { id: "rolling_volatility", title: "Rolling volatility", section: "risk", definition: "Thirty-observation rolling annualized volatility." },
+      { id: "benchmark", title: "Benchmark", section: "benchmark", definition: "Execution-timeframe close, price return without costs." },
+      { id: "trade_frequency", title: "Trade frequency", section: "trades", definition: "Closed trades by entry month." },
+      { id: "cost_breakdown", title: "Cost breakdown", section: "costs", definition: "Published commission, fees, and funding." },
+      { id: "regime_performance", title: "Regime performance", section: "regime", definition: "Strategy return by trailing regime class." },
+      { id: "monte_carlo", title: "Monte Carlo final return", section: "statistics", definition: "Seeded trade-order reshuffle distribution: p05, p50, and p95 final return." },
+    ],
+  },
+  colors: {
+    title: "Colour legend",
+    entries: [
+      { role: "neutral", meaning: "Structure, neutral data, benchmark, unavailable", token: "grey" },
+      { role: "positive", meaning: "Profit, win, pass, long, success", token: "green" },
+      { role: "negative", meaning: "Loss, fail, short, drawdown, error", token: "red" },
+      { role: "caution", meaning: "Pending, running, stale, incomplete", token: "yellow" },
+      { role: "info", meaning: "Information, link, selection, equity line", token: "blue" },
+      { role: "cost", meaning: "Fees, commission, funding, slippage, exit", token: "orange" },
+      { role: "evaluation", meaning: "Statistics, evaluation, model diagnostics", token: "purple" },
+    ],
+  },
+  layout: {
+    title: "CLI layout",
+    intro: "Structured, deterministic text. The shell never queries the terminal width, the clock, or a random source.",
+    note: "--color emits ANSI semantic colour; --plain forces ASCII and no colour; --json prints the gateway JSON and no ANSI.",
+    entries: [
+      { label: "header", value: "QUANTRULE / GROUP / SECTION / COMMAND" },
+      { label: "sections", value: "uppercase headings with a fixed-width table" },
+      { label: "status", value: "succeeded, failed, running, queued, cancelled" },
+      { label: "views", value: "the record tabs, printed as commands" },
+      { label: "next", value: "one deterministic next action" },
+      { label: "help", value: "one documentation topic" },
+    ],
+  },
 };
 
-export const CONTRACT_HASH = "sha256:edc7f888db6bd9358cc196459bf89841fbf416982b631e934c306b60bcfd968c";
+export const CONTRACT_HASH = "sha256:c6ec8822511c1c651b9dedea11f4f31059575055539f8670e66ec5f468aa18aa";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

@@ -160,7 +160,7 @@
     color: inherit;
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     padding: 0.35rem 0.5rem;
     width: 100%;
   }

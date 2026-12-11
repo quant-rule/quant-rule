@@ -13,10 +13,30 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v1.9.7`. See
+> and records the version it was prepared as. The current tag is `v2.0.2`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [2.0.2] - 2026-12-11
+
+### Added
+
+- The panel, metric, chart, colour, layout, and navigation tables are generated from `contracts/client-surface.json`; the shell `help panels|metrics|charts|colors|layout` topics and the browser Help tabs read the same tables.
+- A `help-surface` governance checker fails when an emitted metric or rendered chart has no dictionary entry, when a navigation screen has no panel entry, or when the shell/browser stop reading the generated surface.
+- The canonical run-chart SVG and ZIP carry an explicit `run.chart.svg_export` presentation-only entry.
+- The browser Help surface is tabbed (Commands, Panels, Metrics, Charts, Colours, Glossary, Workflows, CLI layout, Shortcuts), and every panel header has a Guide button.
+- The Profile hub is split into Identity, Research profiles, Sessions, and Notifications; `#/account` and `#/profiles` redirect to `#/profile`.
+- The Dashboard shows trade-P&L and trade-return distributions and the benchmark chart from the canonical export.
+- Dedicated Rust route tests cover `/runs/{id}/analysis`, the chart manifest, every SVG, the ZIP entries, and profile isolation; dedicated browser tests cover the Analysis and Charts tabs and both downloads.
+- The command palette searches panels and metrics, not only commands.
+- A deterministic release benchmark covers 10,000 trades, 5,000 equity points, and 5,000 candles.
+
+### Changed
+
+- `--plain` now forces ASCII by mapping the shell glyphs and typographic punctuation at the output boundary; `--json` remains unchanged.
+- The browser navigation is generated from the contract; the retired Account and Profiles screens are tabs inside Profile.
+- The version is 2.0.2 across Cargo, the web package, and the client contract.
 
 ## [2.0.1] - 2026-12-11
 

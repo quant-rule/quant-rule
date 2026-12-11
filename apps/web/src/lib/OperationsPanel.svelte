@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import ConnectionBadge from "./ConnectionBadge.svelte";
@@ -213,6 +214,7 @@
 <section class="stack">
   <div class="row">
     <h2>Operations</h2>
+    <PanelGuide panel="operations" />
     <button onclick={() => void load()} disabled={view.loading}>
       {view.loading ? "Reading…" : "Refresh"}
     </button>

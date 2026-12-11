@@ -83,13 +83,21 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         ));
     } else {
         let text = fs::read_to_string(&capabilities_path).unwrap_or_default();
-        let labels = section_labels(&text);
+        if !text.contains("SECTIONS = NAVIGATION.screens") {
+            diagnostics.push(Diagnostic::path(
+                "client-docs",
+                &capabilities_path,
+                root,
+                "the navigation is not read from the generated contract",
+            ));
+        }
+        let labels = navigation_labels(root);
         if labels.is_empty() {
             diagnostics.push(Diagnostic::path(
                 "client-docs",
                 &capabilities_path,
                 root,
-                "the SECTIONS table is missing",
+                "the contract navigation has no screens",
             ));
         }
         for label in labels {
@@ -220,33 +228,24 @@ fn check_view_count(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
     }
 }
 
-fn section_labels(text: &str) -> Vec<String> {
-    let Some(start) = text.find("export const SECTIONS = [") else {
+fn navigation_labels(root: &Path) -> Vec<String> {
+    let Ok(text) = fs::read_to_string(root.join("contracts/client-surface.json")) else {
         return Vec::new();
     };
-    let end = text[start..]
-        .find("] as const;")
-        .map_or(text.len(), |offset| start + offset);
-    labels(&text[start..end])
-}
-
-fn labels(text: &str) -> Vec<String> {
-    let mut found = Vec::new();
-    let mut rest = text;
-    while let Some(index) = rest.find("label:") {
-        let after = &rest[index + 6..];
-        if let Some(value) = quoted(after) {
-            found.push(value);
-        }
-        rest = &after[1..];
-    }
-    found
-}
-
-fn quoted(text: &str) -> Option<String> {
-    let start = text.find('"')? + 1;
-    let end = text[start..].find('"')? + start;
-    Some(text[start..end].to_owned())
+    let Ok(value) = serde_json::from_str::<Value>(&text) else {
+        return Vec::new();
+    };
+    value
+        .pointer("/help_topics/navigation/screens")
+        .and_then(Value::as_array)
+        .map(|screens| {
+            screens
+                .iter()
+                .filter_map(|screen| screen.get("label").and_then(Value::as_str))
+                .map(str::to_owned)
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 fn title_case(value: &str) -> String {

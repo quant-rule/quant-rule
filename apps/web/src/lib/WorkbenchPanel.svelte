@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import DatasetsPanel from "./DatasetsPanel.svelte";
   import ModelStagePanel from "./ModelStagePanel.svelte";
   import PortfolioStagePanel from "./PortfolioStagePanel.svelte";
@@ -38,6 +39,7 @@
 </script>
 
 <section class="stack">
+  <div class="row"><h2>Diagnostics</h2><span class="spacer"></span><PanelGuide panel="workbench" /></div>
   <div class="row" role="tablist" aria-label="Diagnostic stage tabs">
     <button
       role="tab"

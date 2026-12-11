@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import ActionButton from "./ActionButton.svelte";
@@ -461,6 +462,7 @@
 <section class="stack">
   <div class="row">
     <h2>Research artifacts</h2>
+    <PanelGuide panel="packs" />
     <span class="badge">packs are definitions · not evidence</span>
     <span class="badge">signals are computed alpha · not evidence</span>
   </div>

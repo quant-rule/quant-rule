@@ -122,7 +122,8 @@ test("creates a profile and selects it", async ({ page }) => {
   const mock = seed();
   await open(page, mock);
 
-  await page.getByRole("button", { name: /Profiles/ }).click();
+  await page.getByTestId("user-chip").click();
+  await page.getByRole("tab", { name: "Research profiles" }).click();
   await page.getByLabel("New profile id").fill("research");
   await page.getByLabel("New profile name").fill("Research");
   await page.getByRole("button", { name: "Create profile" }).click();
@@ -180,7 +181,8 @@ test("derives a profile id from the name when the id is blank", async ({ page })
   const mock = seed();
   await open(page, mock);
 
-  await page.getByRole("button", { name: /Profiles/ }).click();
+  await page.getByTestId("user-chip").click();
+  await page.getByRole("tab", { name: "Research profiles" }).click();
   await page.getByLabel("New profile name").fill("Research Lab");
   await page.getByRole("button", { name: "Create profile" }).click();
 

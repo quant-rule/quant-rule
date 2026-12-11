@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   /**
    * The research screen.
    *
@@ -342,6 +343,7 @@
   <header class="intro">
     <div>
       <h2>Research</h2>
+      <PanelGuide panel="research" />
       <p class="muted">
         Pre-registration, coupled submission, published-number comparison, and
         the explicit human decision.

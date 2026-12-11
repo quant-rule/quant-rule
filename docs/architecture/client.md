@@ -1,6 +1,6 @@
 # Web Client
 
-- Status: Current; product 2.0.1, current tag `v2.0.1`; approved 2026-11-12
+- Status: Current; product 2.0.2, current tag `v2.0.2`; approved 2026-11-12
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-11-12-05`](../adr/2026-11-12/05-svelte-only-web-client.md)
 - Claim type: Behaviour Claim
@@ -13,14 +13,12 @@ The gateway serves the built assets from `QR_STATIC_DIR`; a path outside that ro
 | Overview | `OverviewPanel.svelte` | Counts, a next-action card, and the latest active runs, recent results with published return/drawdown/trades/profit factor, pending decisions, baselines, and datasets from one server read model; every row opens its record and the newest result carries a published-equity sparkline | "No queued or running backtests." |
 | Sign in | `LoginPanel.svelte` | Email request, code entry, link exchange, and errors | A signed-out account deployment |
 | Connection | `ConnectionPanel.svelte` | Gateway state, version, image digest, service health, account mode | `unreachable` or `token required` with a retry |
-| Profile | `ProfileHubPanel.svelte` | Identity, sessions and agent tokens, notification preferences, and research profiles in one tabbed hub; the rail user chip and profile switcher open it | Signed-out or single-user mode |
-| Account | `AccountPanel.svelte` | Email, sessions, agent tokens, result-email preferences, sign out | Signed-out or loading |
-| Profiles | `ProfilesPanel.svelte` | Profile list, counts, create; the top-bar `ProfileSwitcher.svelte` selects the active profile | "No profiles. Create one." |
+| Profile | `ProfileHubPanel.svelte` | Four tabs: Identity (`AccountPanel.svelte`), Research profiles (`ProfilesPanel.svelte`), Sessions and agent tokens, and notification preferences; the rail user chip and profile switcher open it; `#/account` and `#/profiles` redirect here | Signed-out or single-user mode |
 | Diagnostics | `WorkbenchPanel.svelte` | Diagnostic stage tabs: Data, Model, Strategy, and Portfolio, with a URL-backed tab; labelled and filtered events, readable strategy evidence and one-bar explanations, typed portfolio tables and a published-equity chart, and a confirmation on every destructive action | "No stage runs. Submit a model stage above." |
 | Datasets | `DatasetsPanel.svelte` | `data_version`, candles, first and last bar, upload with bytes progress, coverage and quality inline, record detail with object key, hash, quality, every skipped row, and created time | "No datasets. Upload a CSV." |
 | Configs | `ConfigsPanel.svelte` | Search, validity filter, paging, origin, parser message, a structured section view, a diff between two configs, bundle upload for files or a directory, and a submit card that names the dataset and its published partition windows | "No configs on the server." |
 | Backtests | `RunsPanel.svelte` | Published metrics per run, status, config, data version, submitted, duration, a live-poll indicator with pause, bulk archive progress, an explicit candidate and baseline, and cancel | "No runs. Submit one from Configs." |
-| Dashboard | `DashboardPanel.svelte` | Latest succeeded result or a chosen run: 12 KPI tiles, equity/drawdown, published report, and the robustness checklist from the derived analysis | "No succeeded result is available." |
+| Dashboard | `DashboardPanel.svelte` | Latest succeeded result or a chosen run: 12 KPI tiles, equity/drawdown, trade-P&L/return distributions, the benchmark chart, monthly returns, and the robustness checklist from the derived analysis | "No succeeded result is available." |
 | Run detail | `RunDetail.svelte` | A compact header with the canonical digest, copy, permalink, two-run verify, and run again; URL-backed tabs; a stage timeline; provenance; lineage references that link to their pack; an artifact table with one verified download and a manifest; and notes | Only for a known run |
 | Run report | `RunReport.svelte` | Published portfolio metrics, a published-cost card, a year-by-month heatmap, Markdown/CSV export, a report-email action, and a print-to-PDF view with the run id, canonical digest, and image digest; the run detail also owns the Analysis, Charts, Trades, and Equity tabs (`RunAnalysisPanel.svelte`, `RunChartsPanel.svelte`, `RunTrades.svelte`, `RunEquity.svelte`) | Only for a known run |
 | Run chart | `RunChart.svelte` | Two deterministic panels from the published series: equity with a date axis, gridlines, and units, and an underwater drawdown panel with its own axis; entry/exit markers with a keyboard order, a legend and title inside the exported SVG, and a selected-trade evidence card | Only for a known run with an equity series |
@@ -32,7 +30,7 @@ The gateway serves the built assets from `QR_STATIC_DIR`; a path outside that ro
 | Simulation | `SimulationRunsPanel.svelte` | `sim_id`, premise, bundle, windows, marked/unmarked, status | "No simulation runs." |
 | Simulation run | `SimulationRunDetail.svelte` | Run state and requests from `simulationRun.svelte.ts`; window navigator, chart, review, and the marks, check, exit-lab, and decision panels | Only for a known run |
 | History | `HistoryPanel.svelte` | Kind tabs, archived filter, archive, and typed-confirmation erase | "No run records." |
-| Help | `HelpPanel.svelte` | Commands, panel/metric/chart dictionaries, colour legend, glossary, workflows; search and links | — |
+| Help | `HelpPanel.svelte` | Tabbed reference: Commands, Panels, Metrics, Charts, Colours, Glossary, Workflows, CLI layout, and Shortcuts, all generated from the client contract; guide search and links | — |
 
 Every screen is owned by one component. The browser and the command shell reach one HTTP contract; the generated contract, the explicit screen binding, and the conformance tests enforce one command source and one browser control per command.
 ## 2. Stores

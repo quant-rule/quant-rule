@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import { onMount } from "svelte";
   import ActionButton from "./ActionButton.svelte";
   import { actionState } from "./actions";
@@ -517,6 +518,7 @@
 <section class="stack">
   <div class="row">
     <h2>Backtests</h2>
+    <PanelGuide panel="runs" />
     <span class="badge">{sortedRows.length} total</span>
     <button onclick={refreshNow} disabled={view.loading}>Refresh</button>
     <div class="row live" data-testid="run-poll">

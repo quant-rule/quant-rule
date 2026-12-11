@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import { onMount } from "svelte";
   import { errorText } from "./api";
   import type { Section } from "./capabilities";
@@ -267,6 +268,7 @@
 <section class="stack">
   <div class="row">
     <h2>History</h2>
+    <PanelGuide panel="history" />
     <span class="badge">{entries.length} rows</span>
     <button onclick={() => void load()} disabled={loading}>Refresh</button>
   </div>

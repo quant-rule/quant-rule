@@ -1,7 +1,9 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import { call, errorText } from "./api";
   import { formatDecimal, formatInteger, formatPercent } from "./format";
   import { navigate } from "./router.svelte";
+  import DashboardCharts from "./DashboardCharts.svelte";
   import RunChart from "./RunChart.svelte";
   import StatTile from "./StatTile.svelte";
   import type { AnalysisMetric, RunAnalysis, RunSummary } from "./types";
@@ -117,6 +119,7 @@
       <p class="muted small">Latest succeeded result, published metrics, derived evaluation, and the canonical chart export. The client displays; it never computes a metric.</p>
     </div>
     <span class="spacer"></span>
+    <PanelGuide panel="dashboard" />
     <label class="row tight">
       <span class="muted small">Result</span>
       <select bind:value={selected} aria-label="Dashboard result" data-testid="dashboard-run-picker">
@@ -166,6 +169,8 @@
           </div>
         </section>
       </div>
+
+      <DashboardCharts runId={selected} />
 
       <section class="card" data-testid="dashboard-monthly">
         <div class="row"><h3>Monthly returns</h3><span class="spacer"></span><span class="badge">published portfolio metrics</span></div>

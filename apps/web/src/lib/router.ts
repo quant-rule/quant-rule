@@ -12,13 +12,20 @@ export interface Route {
 
 const DEFAULT_SECTION: Section = "overview";
 
+/** Old section links that now live inside the Profile hub. */
+const REDIRECTS: Readonly<Record<string, Section>> = {
+  account: "profile",
+  profiles: "profile",
+};
+
 /** Parse one hash value; a section id outside the table falls back to Overview. */
 export function parseHash(hashValue: string): Route {
   const hash = hashValue.replace(/^#\/?/, "");
   const [path, queryText = ""] = hash.split("?");
   const [rawSection, rawId] = (path ?? "").split("/");
-  const section = SECTIONS.some((item) => item.id === rawSection)
-    ? (rawSection as Section)
+  const target = REDIRECTS[rawSection] ?? rawSection;
+  const section = SECTIONS.some((item) => item.id === target)
+    ? (target as Section)
     : DEFAULT_SECTION;
   let id: string | null = null;
   if (rawId !== undefined && rawId !== "") {

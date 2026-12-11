@@ -60,7 +60,7 @@
     gap: 0.55rem 0.9rem;
     align-items: center;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     padding: 0.4rem 0.6rem;
     background: var(--panel);
   }

@@ -178,7 +178,7 @@
     display: grid;
     gap: 0.25rem;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     padding: 0.45rem 0.6rem;
     max-width: 24rem;
   }
@@ -200,7 +200,7 @@
     color: inherit;
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     padding: 0.45rem 0.6rem;
   }
 

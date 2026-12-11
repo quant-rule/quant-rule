@@ -1,4 +1,6 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
+  import Tabs from "./Tabs.svelte";
   import { SECTIONS } from "./capabilities";
   import { CHART_DOCS, COLOR_LEGEND, METRIC_DOCS, PANEL_GUIDES } from "./docs";
   import {
@@ -7,6 +9,7 @@
     type CommandSpec,
     type OptionSpec,
   } from "./generated/contract";
+  import { navigate, route } from "./router.svelte";
   import { SCREEN_BINDINGS } from "./screens";
 
   interface GlossaryEntry {
@@ -82,6 +85,10 @@
     return SECTIONS.find((item) => item.id === section)?.label ?? section;
   }
 
+  function panelHref(id: string): string {
+    return SECTIONS.some((item) => item.id === id) ? `#/${id}` : "#/runs";
+  }
+
   function searchText(command: CommandSpec): string {
     const binding = SCREEN_BINDINGS[command.id];
     return [
@@ -124,6 +131,29 @@
     return `--${option.name} <${option.type}>${suffix}`;
   }
 
+  type HelpTab =
+    | "commands"
+    | "panels"
+    | "metrics"
+    | "charts"
+    | "colors"
+    | "glossary"
+    | "workflows"
+    | "layout"
+    | "shortcuts";
+  const tabs: readonly { id: HelpTab; label: string }[] = [
+    { id: "commands", label: "Commands" },
+    { id: "panels", label: "Panels" },
+    { id: "metrics", label: "Metrics" },
+    { id: "charts", label: "Charts" },
+    { id: "colors", label: "Colours" },
+    { id: "glossary", label: "Glossary" },
+    { id: "workflows", label: "Workflows" },
+    { id: "layout", label: "CLI layout" },
+    { id: "shortcuts", label: "Shortcuts" },
+  ];
+  const initialTab = (route().query.get("tab") ?? "") as HelpTab;
+  let tab = $state<HelpTab>(tabs.some((item) => item.id === initialTab) ? initialTab : "commands");
   let query = $state("");
   let guideQuery = $state("");
   const guide = $derived.by(() => {
@@ -141,6 +171,10 @@
         hit(chart.id, chart.title, chart.section, chart.definition),
       ),
       colors: COLOR_LEGEND.filter((role) => hit(role.role, role.meaning, role.token)),
+      glossary: GLOSSARY.filter((entry) => hit(entry.term, entry.definition)),
+      workflows: HELP_TOPICS.workflows.rows.filter((row) =>
+        hit(row.intention, row.workflow, row.start),
+      ),
     };
   });
 
@@ -163,205 +197,246 @@
   const matchCount = $derived(
     groups.reduce((count, group) => count + group.commands.length, 0),
   );
+
+  function selectTab(id: string): void {
+    tab = id as HelpTab;
+    const next = new URLSearchParams(route().query);
+    if (tab === "commands") next.delete("tab");
+    else next.set("tab", tab);
+    navigate("help", undefined, next);
+  }
 </script>
 
-<section class="stack">
+<section class="stack" data-testid="help">
   <div class="row">
-    <h2>Command reference</h2>
+    <div class="stack tight">
+      <h2>Help</h2>
+      <p class="muted small">
+        The command shell and this browser reach the same generated contract. The
+        reference is tabbed; search commands by name, usage, family, screen, or
+        what they do, and search the guide by panel, metric, chart, colour, term,
+        or workflow.
+      </p>
+    </div>
+    <PanelGuide panel="help" />
     <span class="badge">{COMMANDS.length} commands</span>
-    <span class="badge">{GLOSSARY.length} glossary terms</span>
-  </div>
-  <p class="muted small">
-    The command shell and this browser reach the same generated contract. Search by
-    name, usage, family, screen, or what the command does. Each row names the
-    option types and defaults, the output, and the screen that reaches the use
-    case here. Stable error codes are listed in the manual troubleshooting chapter.
-  </p>
-
-  <div class="row search-row">
-    <label class="search">
-      <span class="visually-hidden">Search the panel, metric, chart, and colour guide</span>
-      <input type="search" bind:value={guideQuery} placeholder="Search the guide: panel, metric, chart, or colour…" spellcheck="false" data-testid="help-guide-search" />
-    </label>
-    <span class="badge" role="status" aria-live="polite">{guide.panels.length} panels · {guide.metrics.length} metrics · {guide.charts.length} charts</span>
-    {#if guideQuery.trim() !== ""}<button type="button" onclick={() => (guideQuery = "")}>Clear</button>{/if}
+    <span class="badge">{PANEL_GUIDES.length} panels</span>
+    <span class="badge">{Object.keys(METRIC_DOCS).length} metrics</span>
+    <span class="badge">{CHART_DOCS.length} charts</span>
   </div>
 
-  <section class="card" data-testid="help-panels">
-    <div class="row"><h3>Panel guide</h3><span class="spacer"></span><span class="badge">{guide.panels.length} of {PANEL_GUIDES.length} panels</span></div>
-    <p class="muted small">What each screen shows, how to read it, what its actions do, and whether it is a measurement or a presentation.</p>
-    <div class="doc-grid">
-      {#each guide.panels as panel (panel.id)}
-        <article class="doc-card">
-          <div class="row"><strong>{panel.title}</strong><span class="spacer"></span><span class="badge neutral">{panel.group}</span></div>
-          <p class="small">{panel.purpose}</p>
-          <p class="muted small"><strong>Read:</strong> {panel.reading}</p>
-          <p class="muted small"><strong>Actions:</strong> {panel.actions}</p>
-          <p class="muted small"><strong>Evidence:</strong> {panel.evidence}</p>
-          <a href={`#/${panel.id}`}>Open {panel.title}</a>
-        </article>
-      {/each}
-    </div>
-  </section>
+  <Tabs {tabs} active={tab} onSelect={selectTab} panel={`help-${tab}`} label="Help sections" />
 
-  <section class="card" data-testid="help-metrics">
-    <div class="row"><h3>Metric dictionary</h3><span class="spacer"></span><span class="badge">{guide.metrics.length} of {Object.keys(METRIC_DOCS).length} definitions</span></div>
-    <p class="muted small">Every metric row in the Analysis tab is defined here: what it measures, its unit, and how to read its direction.</p>
-    <div class="doc-grid">
-      {#each guide.metrics as [id, doc] (id)}
-        <article class="doc-card">
-          <div class="row"><strong>{doc.label}</strong><span class="spacer"></span><span class="badge evaluation">{doc.section}</span></div>
-          <span class="mono xs">{id} · {doc.unit}</span>
-          <p class="small">{doc.definition}</p>
-        </article>
-      {/each}
-    </div>
-  </section>
-
-  <section class="card" data-testid="help-charts">
-    <div class="row"><h3>Chart dictionary</h3><span class="spacer"></span><span class="badge">{guide.charts.length} of {CHART_DOCS.length} charts</span></div>
-    <div class="doc-grid">
-      {#each guide.charts as chart (chart.id)}
-        <article class="doc-card"><div class="row"><strong>{chart.title}</strong><span class="spacer"></span><span class="badge info">{chart.section}</span></div><span class="mono xs">{chart.id}</span><p class="small">{chart.definition}</p></article>
-      {/each}
-    </div>
-  </section>
-
-  <section class="card" data-testid="help-colors">
-    <div class="row"><h3>Colour legend</h3><span class="spacer"></span><span class="badge">{guide.colors.length} of {COLOR_LEGEND.length} roles</span></div>
-    <p class="muted small">Every colour has one meaning. Text and glyphs carry the same information, so colour is never the only signal.</p>
-    <div class="doc-grid">
-      {#each guide.colors as role (role.role)}
-        <article class="doc-card tone-{role.role}"><div class="row"><strong>{role.role}</strong><span class="spacer"></span><span class="mono xs">{role.token}</span></div><p class="small">{role.meaning}</p></article>
-      {/each}
-    </div>
-  </section>
-
-  <div class="row search-row">
-    <label class="search">
-      <span class="visually-hidden">Search commands</span>
-      <input
-        type="search"
-        bind:value={query}
-        placeholder="Search commands by name, family, screen, or what they do…"
-        spellcheck="false"
-        data-testid="help-search"
-        aria-describedby="help-search-help"
-      />
-    </label>
-    <span class="badge" role="status" aria-live="polite">{matchCount} of {COMMANDS.length} shown</span>
-    {#if query.trim() !== ""}
-      <button type="button" onclick={() => (query = "")}>Clear</button>
-    {/if}
-  </div>
-  <p class="muted small" id="help-search-help">
-    Press Cmd/Ctrl+K from any screen to open the command palette, then search the
-    same names, usage, families, and screen labels.
-  </p>
-
-  {#if groups.length === 0}
-    <div class="notice">
-      No command matches “{query.trim()}”. Search the command name, its usage,
-      its family, its screen label, or what it does.
-    </div>
-  {:else}
-    <div class="scroll">
-      <table data-testid="help-table">
-        <thead>
-          <tr><th>Command</th><th>Usage</th><th>Options</th><th>Output</th><th>Screen</th><th>Control</th></tr>
-        </thead>
-        {#each groups as group (group.family)}
-          <tbody>
-            <tr class="family-row">
-              <th colspan="6" scope="colgroup">
-                {group.family}
-                <span class="badge">{group.commands.length}</span>
-              </th>
-            </tr>
-            {#each group.commands as item (item.id)}
-              {@const binding = SCREEN_BINDINGS[item.id]}
-              <tr>
-                <td class="mono">{item.name}</td>
-                <td class="mono usage">{item.usage}</td>
-                <td class="options">
-                  {#each item.options as option (option.name)}
-                    <span class="option mono">{optionText(option)}</span>
-                  {:else}
-                    <span class="muted">none</span>
-                  {/each}
-                </td>
-                <td>{item.output}</td>
-                <td>
-                  <a
-                    href={`#/${binding.section}`}
-                    title={`${binding.control} (${binding.testId})`}
-                  >
-                    {screenLabel(binding.section)}
-                  </a>
-                </td>
-                <td class="muted small">{binding.control}</td>
-              </tr>
-            {/each}
-          </tbody>
-        {/each}
-      </table>
+  {#if tab !== "commands" && tab !== "shortcuts"}
+    <div class="row search-row">
+      <label class="search">
+        <span class="visually-hidden">Search the panel, metric, chart, colour, glossary, and workflow guide</span>
+        <input type="search" bind:value={guideQuery} placeholder="Search the guide…" spellcheck="false" data-testid="help-guide-search" />
+      </label>
+      <span class="badge" role="status" aria-live="polite">
+        {guide.panels.length} panels · {guide.metrics.length} metrics · {guide.charts.length} charts · {guide.glossary.length} terms
+      </span>
+      {#if guideQuery.trim() !== ""}<button type="button" onclick={() => (guideQuery = "")}>Clear</button>{/if}
     </div>
   {/if}
 
-  <section data-testid="help-glossary">
-    <h3>{HELP_TOPICS.glossary.title}</h3>
-    <dl class="glossary">
-      {#each GLOSSARY as entry (entry.term)}
-        <dt>{entry.term}</dt>
-        <dd>{entry.definition}</dd>
-      {/each}
-    </dl>
-  </section>
+  <div id={`help-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} class="stack">
+    {#if tab === "commands"}
+      <div class="row search-row">
+        <label class="search">
+          <span class="visually-hidden">Search commands</span>
+          <input
+            type="search"
+            bind:value={query}
+            placeholder="Search commands by name, family, screen, or what they do…"
+            spellcheck="false"
+            data-testid="help-search"
+            aria-describedby="help-search-help"
+          />
+        </label>
+        <span class="badge" role="status" aria-live="polite">{matchCount} of {COMMANDS.length} shown</span>
+        {#if query.trim() !== ""}
+          <button type="button" onclick={() => (query = "")}>Clear</button>
+        {/if}
+      </div>
+      <p class="muted small" id="help-search-help">
+        Press Cmd/Ctrl+K from any screen to open the command palette, then search
+        the same names, usage, families, and screen labels.
+      </p>
 
-  <section data-testid="help-shortcuts">
-    <h3>Keyboard shortcuts</h3>
-    <dl class="shortcuts">
-      <div class="shortcut">
-        <dt>Cmd/Ctrl+K</dt>
-        <dd>Open or close the command palette from any screen.</dd>
-      </div>
-      <div class="shortcut">
-        <dt>↑ / ↓</dt>
-        <dd>Move the palette cursor without leaving the search box.</dd>
-      </div>
-      <div class="shortcut">
-        <dt>Enter</dt>
-        <dd>Open the highlighted command's screen and focus its control when it is on the page.</dd>
-      </div>
-      <div class="shortcut">
-        <dt>Esc</dt>
-        <dd>Close the palette or the open dialog.</dd>
-      </div>
-      <div class="shortcut">
-        <dt>Tab / Shift+Tab</dt>
-        <dd>Stay inside the palette until it is closed, so focus never escapes to the page behind it.</dd>
-      </div>
-    </dl>
-  </section>
-
-  <section data-testid="help-workflows">
-    <h3>{HELP_TOPICS.workflows.title}</h3>
-    <p class="muted small">{HELP_TOPICS.workflows.intro}</p>
-    <table>
-      <thead>
-        <tr><th>Intention</th><th>Workflow</th><th>Start</th></tr>
-      </thead>
-      <tbody>
-        {#each HELP_TOPICS.workflows.rows as row (row.intention)}
-          <tr>
-            <td>{row.intention}</td>
-            <td>{row.workflow}</td>
-            <td>{row.start}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </section>
+      {#if groups.length === 0}
+        <div class="notice">
+          No command matches “{query.trim()}”. Search the command name, its usage,
+          its family, its screen label, or what it does.
+        </div>
+      {:else}
+        <div class="scroll">
+          <table data-testid="help-table">
+            <thead>
+              <tr><th>Command</th><th>Usage</th><th>Options</th><th>Output</th><th>Screen</th><th>Control</th></tr>
+            </thead>
+            {#each groups as group (group.family)}
+              <tbody>
+                <tr class="family-row">
+                  <th colspan="6" scope="colgroup">
+                    {group.family}
+                    <span class="badge">{group.commands.length}</span>
+                  </th>
+                </tr>
+                {#each group.commands as item (item.id)}
+                  {@const binding = SCREEN_BINDINGS[item.id]}
+                  <tr>
+                    <td class="mono">{item.name}</td>
+                    <td class="mono usage">{item.usage}</td>
+                    <td class="options">
+                      {#each item.options as option (option.name)}
+                        <span class="option mono">{optionText(option)}</span>
+                      {:else}
+                        <span class="muted">none</span>
+                      {/each}
+                    </td>
+                    <td>{item.output}</td>
+                    <td>
+                      <a
+                        href={`#/${binding.section}`}
+                        title={`${binding.control} (${binding.testId})`}
+                      >
+                        {screenLabel(binding.section)}
+                      </a>
+                    </td>
+                    <td class="muted small">{binding.control}</td>
+                  </tr>
+                {/each}
+              </tbody>
+            {/each}
+          </table>
+        </div>
+      {/if}
+    {:else if tab === "panels"}
+      <section class="card" data-testid="help-panels">
+        <div class="row"><h3>{HELP_TOPICS.panels.title}</h3><span class="spacer"></span><span class="badge">{guide.panels.length} of {PANEL_GUIDES.length} panels</span></div>
+        <p class="muted small">What each screen shows, how to read it, what its actions do, and whether it is a measurement or a presentation.</p>
+        <div class="doc-grid">
+          {#each guide.panels as panel (panel.id)}
+            <article class="doc-card">
+              <div class="row"><strong>{panel.title}</strong><span class="spacer"></span><span class="badge neutral">{panel.group}</span></div>
+              <p class="small">{panel.purpose}</p>
+              <p class="muted small"><strong>Read:</strong> {panel.reading}</p>
+              <p class="muted small"><strong>Actions:</strong> {panel.actions}</p>
+              <p class="muted small"><strong>Evidence:</strong> {panel.evidence}</p>
+              <a href={panelHref(panel.id)}>Open {panel.title}</a>
+            </article>
+          {/each}
+        </div>
+      </section>
+    {:else if tab === "metrics"}
+      <section class="card" data-testid="help-metrics">
+        <div class="row"><h3>{HELP_TOPICS.metrics.title}</h3><span class="spacer"></span><span class="badge">{guide.metrics.length} of {Object.keys(METRIC_DOCS).length} definitions</span></div>
+        <p class="muted small">Every metric row in the Analysis tab is defined here: what it measures, its unit, and how to read its direction.</p>
+        <div class="doc-grid">
+          {#each guide.metrics as [id, doc] (id)}
+            <article class="doc-card">
+              <div class="row"><strong>{doc.label}</strong><span class="spacer"></span><span class="badge evaluation">{doc.section}</span></div>
+              <span class="mono xs">{id} · {doc.unit}</span>
+              <p class="small">{doc.definition}</p>
+            </article>
+          {/each}
+        </div>
+      </section>
+    {:else if tab === "charts"}
+      <section class="card" data-testid="help-charts">
+        <div class="row"><h3>{HELP_TOPICS.charts.title}</h3><span class="spacer"></span><span class="badge">{guide.charts.length} of {CHART_DOCS.length} charts</span></div>
+        <div class="doc-grid">
+          {#each guide.charts as chart (chart.id)}
+            <article class="doc-card"><div class="row"><strong>{chart.title}</strong><span class="spacer"></span><span class="badge info">{chart.section}</span></div><span class="mono xs">{chart.id}</span><p class="small">{chart.definition}</p></article>
+          {/each}
+        </div>
+      </section>
+    {:else if tab === "colors"}
+      <section class="card" data-testid="help-colors">
+        <div class="row"><h3>{HELP_TOPICS.colors.title}</h3><span class="spacer"></span><span class="badge">{guide.colors.length} of {COLOR_LEGEND.length} roles</span></div>
+        <p class="muted small">Every colour has one meaning. Text and glyphs carry the same information, so colour is never the only signal.</p>
+        <div class="doc-grid">
+          {#each guide.colors as role (role.role)}
+            <article class="doc-card tone-{role.role}"><div class="row"><strong>{role.role}</strong><span class="spacer"></span><span class="mono xs">{role.token}</span></div><p class="small">{role.meaning}</p></article>
+          {/each}
+        </div>
+      </section>
+    {:else if tab === "glossary"}
+      <section data-testid="help-glossary">
+        <h3>{HELP_TOPICS.glossary.title}</h3>
+        <dl class="glossary">
+          {#each guide.glossary as entry (entry.term)}
+            <dt>{entry.term}</dt>
+            <dd>{entry.definition}</dd>
+          {/each}
+        </dl>
+      </section>
+    {:else if tab === "workflows"}
+      <section data-testid="help-workflows">
+        <h3>{HELP_TOPICS.workflows.title}</h3>
+        <p class="muted small">{HELP_TOPICS.workflows.intro}</p>
+        <table>
+          <thead>
+            <tr><th>Intention</th><th>Workflow</th><th>Start</th></tr>
+          </thead>
+          <tbody>
+            {#each guide.workflows as row (row.intention)}
+              <tr>
+                <td>{row.intention}</td>
+                <td>{row.workflow}</td>
+                <td>{row.start}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </section>
+    {:else if tab === "layout"}
+      <section data-testid="help-layout">
+        <h3>{HELP_TOPICS.layout.title}</h3>
+        <p class="muted small">{HELP_TOPICS.layout.intro}</p>
+        <table>
+          <thead><tr><th>Element</th><th>Rule</th></tr></thead>
+          <tbody>
+            {#each HELP_TOPICS.layout.entries as entry (entry.label)}
+              <tr><td class="mono">{entry.label}</td><td>{entry.value}</td></tr>
+            {/each}
+          </tbody>
+        </table>
+        <p class="muted small">{HELP_TOPICS.layout.note}</p>
+      </section>
+    {:else if tab === "shortcuts"}
+      <section data-testid="help-shortcuts">
+        <h3>Keyboard shortcuts</h3>
+        <dl class="shortcuts">
+          <div class="shortcut">
+            <dt>Cmd/Ctrl+K</dt>
+            <dd>Open or close the command palette from any screen.</dd>
+          </div>
+          <div class="shortcut">
+            <dt>↑ / ↓</dt>
+            <dd>Move the palette cursor without leaving the search box.</dd>
+          </div>
+          <div class="shortcut">
+            <dt>Enter</dt>
+            <dd>Open the highlighted command's screen and focus its control when it is on the page.</dd>
+          </div>
+          <div class="shortcut">
+            <dt>Esc</dt>
+            <dd>Close the palette or the open dialog.</dd>
+          </div>
+          <div class="shortcut">
+            <dt>?</dt>
+            <dd>Open the guide for the current panel; every panel header also has a Guide button.</dd>
+          </div>
+          <div class="shortcut">
+            <dt>Tab / Shift+Tab</dt>
+            <dd>Stay inside the palette until it is closed, so focus never escapes to the page behind it.</dd>
+          </div>
+        </dl>
+      </section>
+    {/if}
+  </div>
 </section>
 
 <style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import { onMount } from "svelte";
   import { call, errorText } from "./api";
   import { canSubmit, findConfig } from "./configs";
@@ -477,6 +478,7 @@
 <section class="stack">
   <div class="row">
     <h2>Configs</h2>
+    <PanelGuide panel="configs" />
     <span class="badge">{view.items.length} total</span>
     <button onclick={() => void load()} disabled={view.loading}>Refresh</button>
   </div>

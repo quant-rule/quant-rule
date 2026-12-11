@@ -1,10 +1,11 @@
 # 21. Metric Dictionary
 
-- Status: Current in v2.0.1
+- Status: Current in v2.0.2
 - Audience: researcher reading the Analysis tab or `run analysis`
 - Scope: the metric ids, units, and the formula or definition behind each row
 
-The browser Help screen and `help metrics` render the same dictionary. Every row
+The browser Help screen and `help metrics` render the same generated dictionary.
+The dictionary publishes 117 metric ids across the sections below. Every row
 carries a `source` (`published`, `derived`, or `linked`), a `status`, and a
 stable `reason` when the value is absent. A null is never zero.
 

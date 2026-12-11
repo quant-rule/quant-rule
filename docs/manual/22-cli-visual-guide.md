@@ -1,6 +1,6 @@
 # 22. CLI Visual Guide
 
-- Status: Current in v2.0.1
+- Status: Current in v2.0.2
 - Audience: operator or agent reading the shell
 - Scope: the shared layout, semantic colour, glyphs, views, next actions, and flags
 
@@ -31,15 +31,15 @@ HELP    help metrics
 
 ## Semantic colour
 
-| Role | Meaning |
-|---|---|
-| Green | Positive return, win, pass, long, success |
-| Red | Loss, fail, short, drawdown, error |
-| Yellow | Pending, running, stale, caution |
-| Blue | Information, selection, link, equity |
-| Orange | Fees, commission, funding, slippage, exit |
-| Purple | Sharpe/Sortino/Calmar, bootstrap, evaluation |
-| Grey | Structure, neutral, unavailable |
+| Role | Token | Meaning |
+|---|---|---|
+| Green | `positive` | Positive return, win, pass, long, success |
+| Red | `negative` | Loss, fail, short, drawdown, error |
+| Yellow | `caution` | Pending, running, stale, caution |
+| Blue | `info` | Information, selection, link, equity |
+| Orange | `cost` | Fees, commission, funding, slippage, exit |
+| Purple | `evaluation` | Sharpe/Sortino/Calmar, bootstrap, evaluation |
+| Grey | `neutral` | Structure, neutral, unavailable |
 
 `--color` emits ANSI semantic colour. `--plain` forces plain text. `--json` prints
 the gateway JSON and no ANSI. Colour is never the only signal: every status also
@@ -62,3 +62,29 @@ has a word and a glyph.
 | `help panels / metrics / charts / colors / layout / user` | reference topics |
 | `help <command> --json` | structured command contract for agents |
 | `run analysis <run_id> --json` | complete analysis JSON, no ANSI |
+
+## Chart ids
+
+The canonical export publishes 15 chart ids. The browser Charts tab and
+`run charts` write the same files from the same server renderer.
+
+| Chart id | Section |
+|---|---|
+| `equity` | returns |
+| `drawdown` | risk |
+| `monthly_returns` | returns |
+| `yearly_returns` | returns |
+| `trade_pnl` | trades |
+| `trade_return` | trades |
+| `cumulative_trade_pnl` | trades |
+| `exposure` | exposure |
+| `rolling_sharpe` | statistics |
+| `rolling_volatility` | risk |
+| `benchmark` | benchmark |
+| `trade_frequency` | trades |
+| `cost_breakdown` | costs |
+| `regime_performance` | regime |
+| `monte_carlo` | statistics |
+
+`--plain` maps the status glyphs and typographic punctuation to ASCII, so an
+agent or a non-Unicode terminal reads the same structure without ANSI.

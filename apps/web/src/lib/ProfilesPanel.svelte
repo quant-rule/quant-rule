@@ -177,7 +177,7 @@
     color: inherit;
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     padding: 0.4rem 0.6rem;
     min-width: 12rem;
   }

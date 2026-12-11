@@ -967,14 +967,14 @@
 
   .chart-frame {
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-2);
     background: var(--chart-surface);
     overflow: hidden;
   }
 
   .series-fields {
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     padding: 0.4rem 0.6rem;
     background: var(--panel);
   }

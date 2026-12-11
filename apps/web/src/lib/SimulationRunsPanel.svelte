@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import { onMount } from "svelte";
   import {
     connection,
@@ -219,6 +220,7 @@
   <section class="stack" data-testid="simulation-runs">
     <div class="row">
       <h2>Simulation runs</h2>
+      <PanelGuide panel="simulation" />
       <span class="badge">{view.items.length} total</span>
       <span class="muted small">Profile: {active}</span>
       <span class="muted small" data-testid="simulation-plane">
@@ -425,7 +427,7 @@
     color: inherit;
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     padding: 0.3rem 0.5rem;
   }
 
@@ -455,7 +457,7 @@
     color: inherit;
     background: var(--panel);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-2);
     padding: 0.45rem 0.6rem;
     width: 100%;
   }
@@ -466,7 +468,7 @@
 
   .empty-state {
     border: 1px dashed var(--line);
-    border-radius: 10px;
+    border-radius: var(--radius-2);
     padding: 1rem;
     display: grid;
     gap: 0.4rem;

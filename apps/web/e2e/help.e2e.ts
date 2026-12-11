@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { installFixture } from "./fixtures";
 
-test("loads the help contract from a direct link", async ({ page }) => {
+test("loads the generated command reference from a direct link", async ({ page }) => {
   await installFixture(page);
   await page.goto("/#/help");
 
-  await expect(page.getByRole("heading", { name: "Command reference" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Help", level: 2 })).toBeVisible();
   await expect(page.getByTestId("help-table")).toContainText("simulation check show");
   await expect(page.getByTestId("help-table")).toContainText("--chart");
   await expect(page.getByTestId("help-table")).toContainText("stored check table and verdict");
@@ -19,9 +19,9 @@ test("a section link is addressable", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Operations", level: 1 })).toBeVisible();
 });
 
-test("renders the generated glossary and workflow topics", async ({ page }) => {
+test("the generated glossary, workflow, and layout tabs render", async ({ page }) => {
   await installFixture(page);
-  await page.goto("/#/help");
+  await page.goto("/#/help?tab=glossary");
 
   const glossary = page.getByTestId("help-glossary");
   await expect(glossary).toContainText("Glossary");
@@ -30,9 +30,27 @@ test("renders the generated glossary and workflow topics", async ({ page }) => {
   await expect(glossary).toContainText("model, strategy, or portfolio");
   await expect(glossary).not.toContainText("data, model, backtest, or evidence");
 
+  await page.getByRole("tab", { name: "Workflows" }).click();
   const workflows = page.getByTestId("help-workflows");
   await expect(workflows).toContainText("Workflow selection");
   await expect(workflows).toContainText("Test a strategy hypothesis");
   await expect(workflows).toContainText("Strategy Research");
   await expect(workflows).toContainText("run submit");
+
+  await page.getByRole("tab", { name: "CLI layout" }).click();
+  await expect(page.getByTestId("help-layout")).toContainText("QUANTRULE / GROUP / SECTION / COMMAND");
+  await expect(page.getByTestId("help-layout")).toContainText("--plain forces ASCII");
+});
+
+test("the guide search filters panels and metrics from the generated tables", async ({ page }) => {
+  await installFixture(page);
+  await page.goto("/#/help?tab=metrics");
+  await page.getByTestId("help-guide-search").fill("monte carlo");
+  await expect(page.getByTestId("help-metrics")).toContainText("Monte Carlo p05");
+  await expect(page.getByTestId("help-metrics")).not.toContainText("Win rate");
+
+  await page.getByRole("tab", { name: "Panels" }).click();
+  await page.getByTestId("help-guide-search").fill("distribution");
+  await expect(page.getByTestId("help-panels")).toContainText("Dashboard");
+  await expect(page.getByTestId("help-panels")).toContainText("trade and benchmark distributions");
 });

@@ -34,6 +34,12 @@ describe("parseHash", () => {
     });
   });
 
+  it("redirects the retired account and profiles links to the profile hub", () => {
+    expect(parseHash("#/account").section).toBe("profile");
+    expect(parseHash("#/profiles").section).toBe("profile");
+    expect(parseHash("#/account/abc").id).toBe("abc");
+  });
+
   it("keeps a malformed escape instead of throwing", () => {
     expect(parseHash("#/runs/%")).toEqual({
       section: "runs",

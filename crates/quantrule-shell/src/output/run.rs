@@ -749,4 +749,71 @@ mod tests {
         assert!(text.contains("metrics: unavailable"));
         assert!(!text.contains("total_return"));
     }
+
+    fn analysis() -> RunAnalysis {
+        serde_json::from_value(serde_json::json!({
+            "schema": "quantrule.run-analysis/v1",
+            "run_id": format!("sha256:{}", "a".repeat(64)),
+            "status": "succeeded",
+            "available": true,
+            "note": null,
+            "source_digest": format!("sha256:{}", "b".repeat(64)),
+            "sources": [],
+            "period": {
+                "from": "2025-01-01T00:00:00Z",
+                "to": "2025-12-31T00:00:00Z",
+                "days": 365,
+                "observations": 252
+            },
+            "assumptions": {
+                "risk_free_rate": 0.0,
+                "confidence": 0.95,
+                "bootstrap_resamples": 5000,
+                "monte_carlo_paths": 5000,
+                "seed": 0,
+                "periods_per_year": 252,
+                "benchmark_basis": "price_return_no_costs",
+                "regime_rule": "trailing_20d_2pct_median_vol"
+            },
+            "metrics": [
+                {"id": "total_return", "section": "returns", "value": 0.124, "unit": "fraction", "direction": "higher", "source": "published", "status": "available", "reason": null, "observations": 252},
+                {"id": "win_rate", "section": "trades", "value": 0.548, "unit": "fraction", "direction": "higher", "source": "published", "status": "available", "reason": null, "observations": 142},
+                {"id": "max_drawdown", "section": "risk", "value": 0.084, "unit": "fraction", "direction": "lower", "source": "published", "status": "available", "reason": null, "observations": 252}
+            ],
+            "checks": [
+                {"id": "look_ahead_bias", "status": "covered_by_test_suite", "reason": "workspace_causality_tests"}
+            ],
+            "monthly_returns": [],
+            "yearly_returns": [],
+            "regimes": []
+        }))
+        .expect("the analysis fixture")
+    }
+
+    #[test]
+    fn the_section_filter_prints_only_the_named_section() {
+        let mut out = Vec::new();
+        run_analysis(&mut out, &analysis(), false, Some("risk")).expect("render");
+        let text = String::from_utf8(out).expect("utf8");
+        assert!(text.contains("RISK"));
+        assert!(text.contains("max_drawdown"));
+        assert!(!text.contains("WIN RATE"));
+        assert!(!text.contains("HEADLINE"));
+        assert!(!text.contains("TRADES"));
+    }
+
+    #[test]
+    fn the_plain_writer_makes_the_analysis_ascii() {
+        let mut out = Vec::new();
+        {
+            let mut writer = super::super::AsciiWriter::new(&mut out);
+            run_analysis(&mut writer, &analysis(), false, None).expect("render");
+        }
+        let text = String::from_utf8(out).expect("utf8");
+        assert!(
+            text.is_ascii(),
+            "the plain analysis carried a non-ASCII byte"
+        );
+        assert!(text.contains("OK succeeded"));
+    }
 }

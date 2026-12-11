@@ -9,6 +9,8 @@ use std::io::{self, Write};
 
 use serde_json::Value;
 
+pub(crate) use ascii::AsciiWriter;
+
 use crate::error::RunError;
 
 /// One filtered model-stage event batch and the report coverage.
@@ -82,6 +84,7 @@ pub(crate) fn emit_raw(
     }
 }
 
+mod ascii;
 mod config;
 mod dataset;
 mod export;

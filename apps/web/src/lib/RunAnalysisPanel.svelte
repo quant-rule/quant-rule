@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PanelGuide from "./PanelGuide.svelte";
   import { call, errorText } from "./api";
   import { metricDoc } from "./docs";
   import { formatDecimal, formatInteger, formatPercent } from "./format";
@@ -123,6 +124,7 @@
     </div>
     <span class="spacer"></span>
     <span class="badge evaluation">derived · not evidence</span>
+    <PanelGuide panel="analysis" />
     {#if analysis}
       <label class="row tight">
         <span class="muted small">Section</span>
