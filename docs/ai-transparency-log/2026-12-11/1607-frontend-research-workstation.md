@@ -28,6 +28,14 @@ The observed commands and results are recorded in the plan's verification table
 and in the completion report. This log distinguishes proposed work from verified
 work; a row marked `Pending` is not evidence.
 
+## Verified outcome
+
+- PR #1608 merged as `25f71025`; tag `v2.0.0` is on the merge commit.
+- `tools/gate.sh` passed on the merge tree.
+- `bun test` passed 307 tests; `bun run e2e` passed 173 tests with one configured skip.
+- The dashboard fixture screenshot and the regenerated wide/narrow visual snapshots were reviewed.
+- The shell analysis and chart commands were exercised against a local fixture gateway.
+
 ## Learning
 
 - The existing run artifacts already carry trades, equity, fills, orders, candles,
