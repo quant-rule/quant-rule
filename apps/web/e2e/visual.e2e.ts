@@ -13,6 +13,7 @@ import { installFixture } from "./fixtures";
 
 const SECTIONS: readonly [string, string][] = [
   ["overview", "#/overview"],
+  ["dashboard", "#/dashboard"],
   ["datasets", "#/datasets"],
   ["inspect", "#/inspect"],
   ["configs", "#/configs"],

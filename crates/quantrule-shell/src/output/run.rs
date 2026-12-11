@@ -2,7 +2,9 @@
 
 use std::io::{self, Write};
 
-use quantrule_api::{ReportEmailReceipt, RunDetail, RunLineage, RunReport, RunState, RunSummary};
+use quantrule_api::{
+    ReportEmailReceipt, RunAnalysis, RunDetail, RunLineage, RunReport, RunState, RunSummary,
+};
 
 use super::stage::stage_status;
 
@@ -152,6 +154,249 @@ pub(crate) fn run_report(writer: &mut dyn Write, report: &RunReport) -> io::Resu
 
 fn option(value: Option<f64>) -> String {
     value.map_or_else(|| String::from("none"), |value| value.to_string())
+}
+
+/// Render one derived run analysis.
+pub(crate) fn run_analysis(
+    writer: &mut dyn Write,
+    analysis: &RunAnalysis,
+    color: bool,
+) -> io::Result<()> {
+    let paint = super::layout::Painter::new(color);
+    paint.breadcrumb(
+        writer,
+        &[
+            "QUANTRULE",
+            "RESULTS",
+            "RUN",
+            &short_id(&analysis.run_id.to_string()),
+            "ANALYSIS",
+        ],
+    )?;
+    paint.status(
+        writer,
+        "STATUS",
+        &format!(
+            "{} {}",
+            super::layout::state_glyph(analysis.status.as_str()),
+            analysis.status.as_str()
+        ),
+        super::layout::state_role(analysis.status.as_str()),
+    )?;
+    paint.field(
+        writer,
+        "PERIOD",
+        &format!(
+            "{}..{} ({} days, {} points)",
+            analysis.period.from.as_deref().unwrap_or("none"),
+            analysis.period.to.as_deref().unwrap_or("none"),
+            analysis.period.days,
+            analysis.period.observations
+        ),
+    )?;
+    let source_digest = analysis
+        .source_digest
+        .as_ref()
+        .map_or_else(|| "none".to_owned(), ToString::to_string);
+    paint.field(writer, "SOURCE", &source_digest)?;
+    paint.field(
+        writer,
+        "ASSUMPTIONS",
+        &format!(
+            "rf={:.2}%  confidence={:.0}%  resamples={}  paths={}  seed={}  obs/yr={}",
+            analysis.assumptions.risk_free_rate * 100.0,
+            analysis.assumptions.confidence * 100.0,
+            analysis.assumptions.bootstrap_resamples,
+            analysis.assumptions.monte_carlo_paths,
+            analysis.assumptions.seed,
+            analysis
+                .assumptions
+                .periods_per_year
+                .map_or_else(|| String::from("none"), |value| format!("{value:.1}"))
+        ),
+    )?;
+
+    let headline = [
+        "total_return",
+        "win_rate",
+        "profit_factor",
+        "average_risk_reward",
+        "expectancy",
+        "max_drawdown",
+        "sharpe_ratio",
+        "sortino_ratio",
+        "calmar_ratio",
+        "total_trades",
+    ];
+    paint.heading(writer, "HEADLINE")?;
+    for id in headline {
+        if let Some(metric) = analysis.metrics.iter().find(|metric| metric.id == id) {
+            let role = metric_role(metric);
+            let value = metric_text(metric);
+            writeln!(
+                writer,
+                "  {:<22} {}",
+                metric.id.replace('_', " ").to_uppercase(),
+                paint.paint(role, &value)
+            )?;
+        }
+    }
+
+    for section in [
+        "trades",
+        "returns",
+        "risk",
+        "risk_adjusted",
+        "benchmark",
+        "costs",
+        "statistics",
+        "exposure",
+        "regime",
+    ] {
+        let rows: Vec<_> = analysis
+            .metrics
+            .iter()
+            .filter(|metric| metric.section == section)
+            .collect();
+        if rows.is_empty() {
+            continue;
+        }
+        paint.heading(writer, &section.replace('_', " ").to_uppercase())?;
+        for metric in rows {
+            let role = metric_role(metric);
+            writeln!(
+                writer,
+                "  {:<32} {:>16}  {:<8} {:<9} {}",
+                metric.id,
+                paint.paint(role, &metric_text(metric)),
+                metric.unit,
+                metric.source,
+                metric.reason.as_deref().unwrap_or(metric.status.as_str())
+            )?;
+        }
+    }
+
+    paint.heading(writer, "ROBUSTNESS")?;
+    for check in &analysis.checks {
+        let role = match check.status.as_str() {
+            "pass" => super::layout::Role::Positive,
+            "fail" => super::layout::Role::Negative,
+            "not_recorded" | "unavailable" => super::layout::Role::Caution,
+            "not_applicable" => super::layout::Role::Neutral,
+            _ => super::layout::Role::Info,
+        };
+        writeln!(
+            writer,
+            "  {:<28} {:<18} {}",
+            check.id,
+            paint.paint(role, &check.status),
+            check.reason.as_deref().unwrap_or("none")
+        )?;
+    }
+
+    paint.heading(writer, "VIEWS")?;
+    writeln!(writer, "  charts  trades  equity  compare")?;
+    paint.footer(
+        writer,
+        "NEXT",
+        &format!(
+            "quantrule run charts {} ./charts",
+            short_id(&analysis.run_id.to_string())
+        ),
+    )?;
+    paint.footer(writer, "HELP", "help metrics")
+}
+
+fn metric_text(metric: &quantrule_api::AnalysisMetric) -> String {
+    let Some(value) = metric.value else {
+        return "—".to_owned();
+    };
+    let signed = matches!(
+        metric.id.as_str(),
+        "total_return"
+            | "annualized_return"
+            | "cagr"
+            | "expectancy"
+            | "expectancy_return"
+            | "daily_return_mean"
+            | "monthly_return_mean"
+            | "best_month"
+            | "worst_month"
+            | "best_year"
+            | "worst_year"
+            | "benchmark_return"
+            | "excess_return"
+            | "alpha_annualized"
+            | "gross_return"
+            | "net_return"
+            | "average_win"
+            | "average_loss"
+            | "largest_win"
+            | "largest_loss"
+            | "median_trade_return"
+    );
+    match metric.unit.as_str() {
+        "fraction" if signed => format!("{:+0.2}%", value * 100.0),
+        "fraction" => format!("{:.2}%", value * 100.0),
+        "currency" if signed => format!("{value:+.2}"),
+        "currency" => format!("{value:.2}"),
+        "count" => format!("{value:.0}"),
+        "days" => format!("{value:.1}d"),
+        "bars" => format!("{value:.0} bars"),
+        "bps" => format!("{value:.2} bps"),
+        "ratio" => format!("{value:.3}"),
+        _ => format!("{value:.3}"),
+    }
+}
+
+fn metric_role(metric: &quantrule_api::AnalysisMetric) -> super::layout::Role {
+    if metric.status != "available" || metric.value.is_none() {
+        return super::layout::Role::Neutral;
+    }
+    match metric.section.as_str() {
+        "costs" => super::layout::Role::Cost,
+        "statistics" | "risk_adjusted" | "benchmark" => super::layout::Role::Evaluation,
+        _ if metric.id.contains("drawdown") => super::layout::Role::Negative,
+        _ if metric.direction == "higher" && metric.value.unwrap_or(0.0) >= 0.0 => {
+            super::layout::Role::Positive
+        }
+        _ if metric.direction == "lower" && metric.id.contains("loss") => {
+            super::layout::Role::Negative
+        }
+        _ => super::layout::Role::Info,
+    }
+}
+
+fn short_id(value: &str) -> String {
+    let suffix = value.rsplit(':').next().unwrap_or(value);
+    suffix.chars().take(8).collect()
+}
+
+/// Render one chart export result.
+pub(crate) fn run_charts(
+    writer: &mut dyn Write,
+    run_id: &str,
+    directory: &str,
+    files: &[(String, u64)],
+    color: bool,
+) -> io::Result<()> {
+    let paint = super::layout::Painter::new(color);
+    paint.breadcrumb(
+        writer,
+        &["QUANTRULE", "RESULTS", "RUN", &short_id(run_id), "CHARTS"],
+    )?;
+    paint.status(
+        writer,
+        "WRITTEN",
+        &format!("{} files", files.len()),
+        super::layout::Role::Positive,
+    )?;
+    paint.field(writer, "DIRECTORY", directory)?;
+    for (name, bytes) in files {
+        writeln!(writer, "  {:<32} {:>10} bytes", name, bytes)?;
+    }
+    paint.footer(writer, "GALLERY", &format!("{directory}/index.html"))?;
+    paint.footer(writer, "HELP", "help run.charts")
 }
 
 /// Render a run detail.

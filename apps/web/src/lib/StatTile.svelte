@@ -15,7 +15,7 @@
     label: string;
     value: string;
     hint?: string;
-    tone?: "neutral" | "ok" | "warn" | "error" | "info";
+    tone?: "neutral" | "ok" | "warn" | "error" | "info" | "positive" | "negative" | "caution" | "cost" | "evaluation";
     onclick?: () => void;
   } = $props();
 </script>
@@ -56,10 +56,12 @@
     color: var(--text);
   }
 
-  .stat.ok .stat-value { color: var(--ok-text); }
-  .stat.warn .stat-value { color: var(--warn); }
-  .stat.error .stat-value { color: var(--error-text); }
-  .stat.info .stat-value { color: var(--accent-2); }
+  .stat.ok .stat-value, .stat.positive .stat-value { color: var(--positive); }
+  .stat.warn .stat-value, .stat.caution .stat-value { color: var(--caution); }
+  .stat.error .stat-value, .stat.negative .stat-value { color: var(--negative); }
+  .stat.info .stat-value { color: var(--info); }
+  .stat.cost .stat-value { color: var(--cost); }
+  .stat.evaluation .stat-value { color: var(--evaluation); }
 
   .stat-label { color: var(--muted); font-size: var(--text-sm); }
   .stat-hint { color: var(--text-faint); font-size: var(--text-xs); }

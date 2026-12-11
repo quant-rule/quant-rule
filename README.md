@@ -5,12 +5,11 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v1.9.7** (2026-12-09), the streaming
-> model materialisation patch. The backtest worker streams model artifacts
-> instead of materialising whole files, and the full-run workflow records the
-> simulation label window, the check window, the capacity-gated full-year cell,
-> and the streaming row. It carries no model, strategy, execution, or portfolio
-> behavior change. The current tree exposes the 99-command client surface.
+> **Status.** The current release tag is **v2.0.0** (2026-12-11), the research workstation release.
+> The browser and shell share one global rail, accordion navigation, dashboard,
+> derived analysis, chart export, profile hub, and in-app documentation surface.
+> It carries no model, strategy, execution, or portfolio behavior change. The
+> current tree exposes the 101-command client surface.
 > **v1.9.6** is the previous patch, the preview terminology and full-run workflow
 > release; **v1.9.5** is the libc allowlist and GHCR recovery patch;
 > **v1.9.4** is the repository and development-stack patch; **v1.9.3** is the
@@ -27,7 +26,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > ([portability](docs/architecture/portability.md)). Windows and
 > Linux are the supported browser and CLI platforms; macOS is unsupported. The
 > browser client and command shell share one `quantrule.api/v1` contract.
-> **v1.9.7** is the current release; **v1.9.6** is the preview terminology and
+> **v1.9.7** is the previous release; **v1.9.6** is the preview terminology and
 > full-run workflow patch; **v1.9.5** is the libc allowlist and GHCR recovery
 > patch; **v1.9.4** is the repository and development-stack patch;
 > **v1.9.3** is the accounts records patch;
@@ -38,7 +37,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > is the RA + HA edge research platform; **v1.5.2** is the release before that;
 > **v1.5.0** and **v1.5.1** are withdrawn because their Windows CLI gate failed.
 > Current note:
-> [`docs/releases/2026-12-09/v1.9.7.md`](docs/releases/2026-12-09/v1.9.7.md);
+> [`docs/releases/2026-12-11/v2.0.0.md`](docs/releases/2026-12-11/v2.0.0.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > remote accounts: [`ADR-2026-12-07-01`](docs/adr/2026-12-07/remote-accounts-client-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
@@ -72,7 +71,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v1.9.7 ready → http://localhost:8080
+QuantRule v2.0.0 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,
@@ -259,7 +258,7 @@ Details: [`services.md`](docs/architecture/services.md),
 The shell is a thin client over `quantrule.api/v1`. Most commands make one
 gateway call; `run fetch`, `stage fetch`, `stage explain`, and `stage events`
 read more than one. It depends only on the contract crate and its HTTP
-transport, and it holds no engine. Every command accepts `--token` and `--json`;
+transport, and it holds no engine. Every command accepts `--token`, `--json`, `--color`, and `--plain`;
 `--profile` is the global selection flag except on `profile use`, which names
 the profile as its argument. Local source fetch and local stage execution were
 removed in the distributed release (v0.9.0, prepared as v1.0.0).
@@ -284,6 +283,8 @@ browser control for every command; the table below is the command index.
 | `run status` | Runs | Read one run's stages, provenance, artifacts, and digest. |
 | `run watch` | Runs | Poll one run until a terminal state and print stage transitions. |
 | `run report` | Runs | Read one run's published portfolio report. |
+| `run analysis` | Runs | Read the derived evaluation of one completed run. |
+| `run charts` | Runs | Download the canonical chart export of one run into a local folder. |
 | `run email` | Runs | Email the published report and its attachments to the signed-in account. |
 | `run export` | Runs | Export one run's published portfolio report as Markdown or CSV. |
 | `run trades` | Runs | Read one run's published closed trades. |

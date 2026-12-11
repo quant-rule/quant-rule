@@ -7,8 +7,10 @@
   import { VIEWS } from "./generated/contract";
   import { verifyRun } from "./inspect";
   import RawJson from "./RawJson.svelte";
+  import RunAnalysisPanel from "./RunAnalysisPanel.svelte";
   import RunAnnotations from "./RunAnnotations.svelte";
   import RunChart from "./RunChart.svelte";
+  import RunChartsPanel from "./RunChartsPanel.svelte";
   import RunCompareView from "./RunCompare.svelte";
   import RunEquityView from "./RunEquity.svelte";
   import RunLineage from "./RunLineage.svelte";
@@ -27,7 +29,7 @@
   } from "./types";
 
   type RunDetailRow = RunDetail & { allowed_actions?: readonly string[] };
-  type RunTab = "record" | "report" | "trades" | "equity" | "compare";
+  type RunTab = "record" | "report" | "analysis" | "charts" | "trades" | "equity" | "compare";
 
   let {
     detail,
@@ -42,7 +44,7 @@
   } = $props();
 
   const record = $derived(detail as RunDetailRow | null);
-  const TAB_IDS: readonly RunTab[] = ["record", "report", "trades", "equity", "compare"];
+  const TAB_IDS: readonly RunTab[] = ["record", "report", "analysis", "charts", "trades", "equity", "compare"];
   const initialTab = (route().query.get("tab") ?? "") as RunTab;
   let tab = $state<RunTab>(TAB_IDS.includes(initialTab) ? initialTab : "record");
   let shownRun: string | null = null;
@@ -418,7 +420,7 @@
     <div class="notice">The run is unavailable.</div>
   {:else}
     <div class="row" role="tablist" aria-label="Run views">
-      {#each [["record", "Record"], ["report", "Report"], ["trades", "Trades"], ["equity", "Equity"], ["compare", "Compare"]] as [value, label] (value)}
+      {#each [["record", "Record"], ["report", "Report"], ["analysis", "Analysis"], ["charts", "Charts"], ["trades", "Trades"], ["equity", "Equity"], ["compare", "Compare"]] as [value, label] (value)}
         <button
           role="tab"
           aria-selected={tab === value}
@@ -439,6 +441,10 @@
         />
         <RunChart runId={detail.run_id} />
       </div>
+    {:else if tab === "analysis"}
+      <RunAnalysisPanel runId={detail.run_id} />
+    {:else if tab === "charts"}
+      <RunChartsPanel runId={detail.run_id} />
     {:else if tab === "trades"}
       <RunTradesView runId={detail.run_id} />
     {:else if tab === "equity"}

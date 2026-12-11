@@ -59,6 +59,8 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "run.annotations": { command: "run.annotations", section: "runs", component: "RunAnnotations.svelte", control: "Run annotation history", testId: "run-annotation-history" },
   "run.watch": { command: "run.watch", section: "runs", component: "RunsPanel.svelte", control: "Live poll controls", testId: "run-poll" },
   "run.report": { command: "run.report", section: "runs", component: "RunReport.svelte", control: "Run report", testId: "run-report" },
+  "run.analysis": { command: "run.analysis", section: "runs", component: "RunAnalysisPanel.svelte", control: "Run analysis", testId: "run-analysis" },
+  "run.charts": { command: "run.charts", section: "runs", component: "RunChartsPanel.svelte", control: "Run chart export", testId: "run-charts" },
   "run.email": { command: "run.email", section: "runs", component: "ReportEmailAction.svelte", control: "Report email action", testId: "report-email" },
   "run.export": { command: "run.export", section: "runs", component: "RunReport.svelte", control: "Report export", testId: "run-report-export" },
   "run.trades": { command: "run.trades", section: "runs", component: "RunTrades.svelte", control: "Run trades", testId: "run-trades" },

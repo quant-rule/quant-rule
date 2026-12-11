@@ -4,4 +4,4 @@
 
 /// The SHA-256 of the canonical client contract and its schema line.
 pub const CLIENT_CONTRACT_HASH: &str =
-    "sha256:b6eebea8ce4557d9dc75b9746f7e451d4139f164d6279ea86738444b8796e0e1";
+    "sha256:3cb71121ad3896a7799f2a9e5d6b759a85203a5510b1fa3ea7d0443399f5736f";

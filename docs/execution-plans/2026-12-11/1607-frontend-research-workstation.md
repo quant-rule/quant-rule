@@ -1,0 +1,200 @@
+# Front-End Research Workstation
+
+- Date: 2026-12-11 (UTC)
+- Status: In Progress
+- Claim type: Behaviour Claim
+- Scope: unify the browser and shell around one research workstation, add the
+  derived run analysis and chart export, expose the user profile in both clients,
+  and document every panel, metric, chart, colour, and CLI layout element
+- AI log: [`docs/ai-transparency-log/2026-12-11/1607-frontend-research-workstation.md`](../../ai-transparency-log/2026-12-11/1607-frontend-research-workstation.md)
+- Workflow: [Requirements & Design](../../workflows/requirements-design.md) then
+  [Execution Plan](../../workflows/execution-plan.md)
+- Records: issue created for this work item; release `v2.0.0` when green
+
+## 1. Intent
+
+The product has the information and the use cases, but the browser and the shell
+do not present the same order. The left rail is flat, the run report carries only
+the portfolio snapshot, there is no chart export folder, the profile is split
+between Account and Profiles, and the CLI prints key/value lines with no
+breadcrumbs, tables, or documentation surface.
+
+This work turns both clients into one research workstation: the same navigation
+groups, the same metric vocabulary, the same status and colour meanings, the
+same documentation, and the same downloadable chart set.
+
+## 2. Current state
+
+- `contracts/client-surface.json` holds 99 commands and generated client tables.
+- `apps/web/src/App.svelte` has a flat sidebar and a top bar.
+- `RunReport.svelte` presents `portfolio/metrics.json` only.
+- `RunChart.svelte` exports one client-rendered equity/drawdown SVG.
+- `AccountPanel.svelte` and `ProfilesPanel.svelte` split the user profile.
+- `quantrule-research` has bootstrap statistics but no report module.
+- The shell prints plain `key: value` lines; `--json` is stable.
+- The run artifacts already publish trades, equity, fills, orders, candles,
+  metrics, and provenance, so the evaluation view needs no new run artifact.
+
+## 3. Scope
+
+Included:
+
+- A derived `run analysis` read model served by evidence from the immutable run
+  artifacts, with trade, return, risk, risk-adjusted, benchmark, cost,
+  statistical, exposure, regime, and robustness sections.
+- A `run charts` export: deterministic SVG per chart, a manifest, and a ZIP.
+- Rich shell output: breadcrumbs, fixed-width sections and tables, semantic
+  colours behind `--color`, next actions, and generated help topics.
+- A generated help surface: panels, metrics, charts, colours, and layout.
+- A browser shell with the global rail, accordion navigation, breadcrumbs,
+  record tabs, guide drawer, dashboard, analysis, chart gallery, and profile hub.
+- A brutalist black/white/grey visual system with semantic green, red, yellow,
+  blue, orange, and purple roles.
+- Manual chapters, README, command-surface updates, changelog, and tests.
+
+Excluded:
+
+- No TUI, desktop app, chart library, new product service, or Python.
+- No model or strategy behaviour change, signal-path statistic, or edge claim.
+- No global date filter; dates belong to a dataset, run, or research record.
+- No fabricated capacity, liquidity, market impact, borrowing, partial-fill,
+  asset-correlation, or single-run walk-forward numbers.
+
+## 4. Assumptions and uncertainty
+
+- The run artifacts keep their current schemas; the analysis is a read model and
+  does not change the canonical digest.
+- `model/readings.csv` is available for every succeeded run; when it is not, the
+  benchmark and regime metrics are `unavailable` with a stable reason.
+- The evidence service already depends on `quantrule-research`, so the pure
+  analysis module keeps the dependency direction.
+- The CLI colour mode is explicit (`--color`), so output stays byte-deterministic.
+- The SVG renderer is covered by the existing presentation-only exception for
+  simulation charts; the same exception is extended to run chart export.
+
+## 5. Decisions
+
+| ID | Decision | Result |
+|---|---|---|
+| D1 | Add `run analysis` and `run charts` instead of changing `run report` | Approved |
+| D2 | Fix evaluation constants: risk-free 0, confidence 95%, bootstrap 5000, Monte Carlo 5000, seed 0, observed-frequency annualization | Approved |
+| D3 | CLI colour is opt-in with `--color`; `--plain` forces ASCII; `--json` unchanged | Approved |
+| D4 | Ink dark default plus Paper light; semantic palette only | Approved |
+| D5 | Canonical SVG and ZIP are server-rendered under the presentation-only exception | Approved |
+| D6 | Navigation, panels, metrics, charts, colours, and layout live in the contract | Approved |
+| D7 | Missing metrics are explicit `unavailable`/`not_applicable`, never zero | Approved |
+| D8 | Deliver in reviewable slices with both clients | Approved |
+| D9 | Tag `v2.0.0` after the full gate passes and the release note exists | Approved |
+
+## 6. Acceptance criteria
+
+- `run analysis` and `run charts` are reachable from the shell and the browser.
+- The browser has a global rail, accordion groups, breadcrumbs, record tabs, a
+  guide drawer, a dashboard, an analysis view, a chart gallery, and a profile hub.
+- The shell has the same group labels, breadcrumbs, metric labels, status glyphs,
+  and colour meanings.
+- Every requested metric is computed, derived, linked, unavailable with a reason,
+  or not applicable.
+- The chart ZIP and CLI folder are deterministic and viewable.
+- Every panel, metric, chart, colour, and layout rule has an in-app entry and a
+  manual reference.
+- `cargo test`, `tools/gate.sh`, `bun test`, `bun run check`, and the browser e2e
+  pass; the visual snapshots are reviewed.
+
+## 7. Work breakdown
+
+1. Plan, AI log, issue, worktree, branch.
+2. Contract: navigation, help topics, presentation-only entry, new commands.
+3. Research: analysis module, formulas, golden fixtures, SVG and ZIP helpers.
+4. Evidence: artifact parsers, `/analysis`, `/charts`, `/charts/{id}.svg`,
+   `/charts.zip`; gateway proxy routes.
+5. Shell: command parsing, rich layout/theme, analysis and chart commands,
+   profile cards, help topics.
+6. Web: tokens, rail, accordion, user chip, breadcrumbs, tabs, guide drawer,
+   dashboard, analysis, charts, profile hub, Help tabs.
+7. Docs: manual chapters, README, command surface, tutorials, changelog.
+8. Verification: full gate, browser tests, screenshots, release tag, cleanup.
+
+## 8. Verification
+
+Commands:
+
+- `cargo fmt --all -- --check`
+- `cargo clippy --all-targets`
+- `cargo test`
+- `tools/gate.sh`
+- `cd apps/web && bun test && bun run check && bun run e2e`
+- `qr-governance contract check`
+- `qr-governance check --checker command-surface`
+- `qr-governance check --checker manual`
+- `qr-governance check --checker command-count`
+- `qr-governance check --checker doc-length`
+
+The plan is green when every row below is `Pass`, or the human records an
+accepted exception.
+
+## 9. Risks and recovery
+
+- The change spans the contract and both clients. Recovery: keep `run report`
+  unchanged and make the new analysis additive; revert the task branch if a
+  contract mismatch cannot be resolved.
+- The metric definitions are new. Recovery: the assumptions block and metric
+  dictionary are part of the response and can be corrected without changing run
+  artifacts.
+- Visual snapshots change. Recovery: review wide and narrow screenshots before
+  accepting; the token and brutalist guards catch drift.
+- The analysis is heavier than a read-only table. Recovery: split chart data from
+  the full statistics; measure in release mode.
+
+## 10. Stop conditions
+
+- A required artifact is absent from real runs and cannot be represented as
+  `unavailable` with a reason.
+- The new commands cannot be reached from both clients in one slice.
+- A new dependency would be required.
+- The full gate or the visual review exposes a defect outside this scope.
+
+## Verification table
+
+| ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| W0-01 | W0 plan of record | Plan is committed and marked In Progress | `git status`; this file | File tracked | — | Pending | — | — | — |
+| W0-02 | W0 decisions | D1–D9 are recorded | This file | Every decision has a result | — | Pending | — | — | — |
+| W0-03 | W0 AI log | Same-name AI log exists | `test -f docs/ai-transparency-log/2026-12-11/1607-frontend-research-workstation.md` | File exists | — | Pending | — | — | — |
+| W1-01 | W1 contract | `run analysis` and `run charts` are registered | `qr-governance contract check` | 101 commands, 0 errors | — | Pending | — | — | — |
+| W1-02 | W1 generation | Generated Rust, TS, and docs are current | `qr-governance contract generate --write`; `git diff --exit-code` | No diff after generation | — | Pending | — | — | — |
+| W1-03 | W1 documentation topics | Panels, metrics, charts, colours, and layout are documented | `help panels` and the Help tabs | Every topic has entries | — | Pending | — | — | — |
+| W2-01 | W2 research module | Trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness metrics compile | `cargo test -p quantrule-research analysis` | Tests pass | — | Pending | — | — | — |
+| W2-02 | W2 formulas | Worked fixture matches the dictionary formulas | `cargo test -p quantrule-research analysis::trades` | 1e-9 agreement | — | Pending | — | — | — |
+| W2-03 | W2 edge cases | Empty, one trade, no losses, constant equity, missing candles | `cargo test -p quantrule-research analysis::edge` | No panic; reasons present | — | Pending | — | — | — |
+| W2-04 | W2 determinism | Two identical analyses are byte-identical | `cargo test -p quantrule-research analysis::determinism` | Identical bytes | — | Pending | — | — | — |
+| W3-01 | W3 analysis route | `/runs/{id}/analysis` returns the derived view and respects profiles | `cargo test -p quantrule-evidence-service analysis_routes` | Available/unavailable/404 correct | — | Pending | — | — | — |
+| W3-02 | W3 charts | Manifest, SVG, and ZIP routes work | `cargo test -p quantrule-evidence-service chart_routes` | Valid SVG; deterministic ZIP | — | Pending | — | — | — |
+| W3-03 | W3 gateway | Gateway proxies the new routes | `cargo test -p quantrule-gateway routes` | Proxy tests pass | — | Pending | — | — | — |
+| W4-01 | W4 shell flags | `--color`/`--plain` work; `--json` unchanged | `cargo test -p quantrule-shell colours` | No ANSI in JSON | — | Pending | — | — | — |
+| W4-02 | W4 shell analysis | `run analysis` prints sections and `--section` filters | `cargo test -p quantrule-shell analysis` | Golden output matches | — | Pending | — | — | — |
+| W4-03 | W4 shell charts | `run charts` writes the folder and gallery | `cargo test -p quantrule-shell charts` | Files match ZIP | — | Pending | — | — | — |
+| W4-04 | W4 shell profile | `auth whoami`, `account show`, and `profile list` are rich cards | `cargo test -p quantrule-shell profile` | Same fields as browser | — | Pending | — | — | — |
+| W5-01 | W5 tokens | Semantic tokens and brutalist rules pass their guards | `bun test apps/web/src/lib/tokens.test.ts` | 0 violations | — | Pending | — | — | — |
+| W5-02 | W5 navigation | Global rail, accordion, user chip, breadcrumbs, and tabs work | Playwright `navigation.e2e.ts` | Keyboard and URL correct | — | Pending | — | — | — |
+| W5-03 | W5 guide | Every panel has a guide entry and `?` opens it | Playwright `help.e2e.ts` | 100% panels | — | Pending | — | — | — |
+| W5-04 | W5 dashboard | Latest result KPI strip, run picker, charts, and robustness render | Playwright `dashboard.e2e.ts` | Values match API | — | Pending | — | — | — |
+| W5-05 | W5 analysis | Analysis tab renders sections, definitions, and unavailable reasons | Playwright `analysis.e2e.ts` | No client computation | — | Pending | — | — | — |
+| W5-06 | W5 charts | Chart gallery renders and downloads | Playwright `charts.e2e.ts` | Download all works | — | Pending | — | — | — |
+| W5-07 | W5 profile | Profile hub covers identity, profiles, sessions, notifications | Playwright `profile-hub.e2e.ts` | Old routes redirect | — | Pending | — | — | — |
+| W5-08 | W5 visuals | Wide and narrow screenshots are reviewed | `bun run e2e`; screenshots under `/tmp` | Brutalist layout accepted | — | Pending | — | — | — |
+| W6-01 | W6 docs | README, command surface, manual, and tutorials agree | `qr-governance check --checker command-surface`; `--checker manual` | 0 drift | — | Pending | — | — | — |
+| W6-02 | W6 changelog | Unreleased entry and release note exist | `CHANGELOG.md`; `docs/releases/2026-12-11/v2.0.0.md` | Entries match | — | Pending | — | — | — |
+| W7-01 | W7 format/lint | Formatting and clippy are clean | `cargo fmt --all -- --check`; `cargo clippy --all-targets` | 0 warnings | — | Pending | — | — | — |
+| W7-02 | W7 gate | Full gate passes | `tools/gate.sh` | Pass | — | Pending | — | — | — |
+| W7-03 | W7 web | Unit, check, and e2e pass | `bun test`; `bun run check`; `bun run e2e` | Pass | — | Pending | — | — | — |
+| W7-04 | W7 governance | Contract, command, manual, count, length checkers pass | `qr-governance ...` | 0 errors | — | Pending | — | — | — |
+| W7-05 | W7 release | `v2.0.0` tag is created from main after the gate | `git tag -n`; `git ls-remote --tags` | Annotated tag exists | — | Pending | — | — | — |
+| W7-06 | W7 board | Board items are Done | `gh project item-list` | All task items Done | — | Pending | — | — | — |
+| W7-07 | W7 cleanup | Worktree and local/remote branches removed | `git worktree list`; `git branch -a` | No task worktree/branch | — | Pending | — | — | — |
+
+## 11. Next step
+
+Implement W1–W7, run both clients, capture wide and narrow screenshots, inspect
+them, fix mismatches, run the full gate, tag `v2.0.0`, close the board item, and
+remove the task worktree and branches.

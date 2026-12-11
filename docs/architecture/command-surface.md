@@ -1,6 +1,6 @@
 # Command Surface — the Gateway Client
 
-- Status: Current in the working tree; 99 commands generated from `contracts/client-surface.json`. The v1.9.3 tag shipped 92 commands. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, and simulation slices were added later.
+- Status: Current in the working tree; 101 commands generated from `contracts/client-surface.json`. The v1.9.3 tag shipped 92 commands. The gateway-client surface was formerly released as v0.9.0 (prepared as v1.0.0); the stage, research, operations, research-artifact, accounts, and simulation slices were added later.
 - Owner: Human
 - Part of: [`docs/architecture/README.md`](README.md)
 - Claim type: Behaviour Claim
@@ -84,6 +84,8 @@ enforces the distinction.
 | `run status` | Implemented | `run_id` | run identity, optional frozen model artifact reference, stage lines, artifact lines, canonical digest, error |
 | `run watch` | Implemented | `run_id`; optional `--interval <integer>`, `--timeout <integer>` | run id, status changes, and stage state/elapsed changes; --json prints one RunDetail snapshot per change |
 | `run report` | Implemented | `run_id` | run identity, availability, note, portfolio metrics, and monthly returns |
+| `run analysis` | Implemented | `run_id` | trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with status and reason |
+| `run charts` | Implemented | `run_id`, `directory` | the run id, the target directory, and one line per written file |
 | `run email` | Implemented | `run_id` | whether the email was sent, the recipient, the email id, and the send time |
 | `run export` | Implemented | `run_id`, `--format <enum>` | the report document on stdout; --json prints the raw RunReport |
 | `run trades` | Implemented | `run_id`; optional `--limit <integer>` | run identity, availability, note, total trade count, limit, and trade rows |

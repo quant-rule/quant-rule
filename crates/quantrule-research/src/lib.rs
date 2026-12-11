@@ -10,6 +10,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod analysis;
 pub mod compare;
 pub mod costs;
 pub mod explore;
@@ -18,6 +19,10 @@ pub mod rng;
 pub mod split;
 pub mod stats;
 
+pub use analysis::{
+    Analysis, AnalysisInput, Candle, Check, Costs, EquityPoint, Metric, MonthlyReturn, Period,
+    RegimeRow, Trade, YearReturn, evaluate as evaluate_analysis,
+};
 pub use compare::{CompareError, Comparison, ComparisonRow, Experiment, compare};
 pub use costs::{CostError, CostModel};
 pub use explore::{EventStudy, ExploreError, study};

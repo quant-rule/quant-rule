@@ -16,6 +16,8 @@ export type CommandId =
   | "run.status"
   | "run.watch"
   | "run.report"
+  | "run.analysis"
+  | "run.charts"
   | "run.email"
   | "run.export"
   | "run.trades"
@@ -687,6 +689,71 @@ export const COMMANDS: readonly CommandSpec[] = [
     actions: [],
     errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
     browser: { section: "runs", component: "RunReport.svelte", control: "Run report", test_id: "run-report" },
+  },
+  {
+    id: "run.analysis",
+    name: "run analysis",
+    usage: "run analysis <run_id>",
+    summary: "Read the derived evaluation of one completed run.",
+    output: "trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with status and reason",
+    notes: ["Reads the recorded run artifacts and computes a deterministic evaluation; it writes no run artifact and changes no canonical digest.", "A queued, running, failed, or cancelled run returns available=false and a note.", "A metric the artifacts cannot support is null with a stable reason, never zero."],
+    family: "Runs",
+    options: [],
+    positionals: [
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
+    ],
+    ops: [
+            {
+        id: "analysis",
+        method: "GET",
+        path: "/runs/{run_id}/analysis",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "RunAnalysis",
+    view: "RunAnalysis",
+    actions: [],
+    errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+    browser: { section: "runs", component: "RunAnalysisPanel.svelte", control: "Run analysis", test_id: "run-analysis" },
+  },
+  {
+    id: "run.charts",
+    name: "run charts",
+    usage: "run charts <run_id> <directory>",
+    summary: "Download the canonical chart export of one run into a local folder.",
+    output: "the run id, the target directory, and one line per written file",
+    notes: ["Downloads the recorded chart ZIP and writes its files under the target directory.", "The ZIP contains deterministic SVGs, a manifest, and a README.", "A failed or empty export leaves no partial folder."],
+    family: "Runs",
+    options: [],
+    positionals: [
+            { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
+            { name: "directory", type: "directory", required: true, values: [], lookup: null },
+    ],
+    ops: [
+            {
+        id: "charts",
+        method: "GET",
+        path: "/runs/{run_id}/charts.zip",
+        query: [],
+        body: [],
+        local: ["directory"],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+    ],
+    response_kind: "object",
+    response: "RunChartsResult",
+    view: "RunChartsResult",
+    actions: [],
+    errors: ["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+    browser: { section: "runs", component: "RunChartsPanel.svelte", control: "Run chart export", test_id: "run-charts" },
   },
   {
     id: "run.email",
@@ -2740,10 +2807,10 @@ export const COMMANDS: readonly CommandSpec[] = [
   {
     id: "help",
     name: "help",
-    usage: "help [<command>|all|groups|glossary|workflows]",
+    usage: "help [<command>|all|groups|glossary|workflows|panels|metrics|charts|colors|layout|user]",
     summary: "Print the command map, one command contract, or a reference topic.",
     output: "plain text",
-    notes: ["help all prints every contract; help groups lists the trader-first navigation groups; help glossary and help workflows print static topics."],
+    notes: ["help all prints every contract; help groups lists the trader-first navigation groups; help panels, metrics, charts, colors, layout, user, glossary, and workflows print the reference topics."],
     family: "Shell",
     options: [],
     positionals: [
@@ -3914,6 +3981,74 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "active", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
+  "AnalysisAssumptions": {
+    name: "AnalysisAssumptions",
+    fields: [
+      { name: "risk_free_rate", type: "number", nullable: false, values: [], format: "percent", direction: null, item_view: null, view: null },
+      { name: "confidence", type: "number", nullable: false, values: [], format: "percent", direction: null, item_view: null, view: null },
+      { name: "bootstrap_resamples", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "monte_carlo_paths", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "seed", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "periods_per_year", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "benchmark_basis", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "regime_rule", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "AnalysisCheck": {
+    name: "AnalysisCheck",
+    fields: [
+      { name: "id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "status", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "reason", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "AnalysisMetric": {
+    name: "AnalysisMetric",
+    fields: [
+      { name: "id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "section", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "value", type: "number", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "unit", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "direction", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "source", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "status", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "reason", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "observations", type: "integer", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "AnalysisPeriod": {
+    name: "AnalysisPeriod",
+    fields: [
+      { name: "from", type: "string", nullable: true, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
+      { name: "to", type: "string", nullable: true, values: [], format: "rfc3339", direction: null, item_view: null, view: null },
+      { name: "days", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "observations", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "AnalysisRegime": {
+    name: "AnalysisRegime",
+    fields: [
+      { name: "regime", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "days", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "return_fraction", type: "number", nullable: true, values: [], format: "percent", direction: "higher", item_view: null, view: null },
+      { name: "trades", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "win_rate", type: "number", nullable: true, values: [], format: "percent", direction: "higher", item_view: null, view: null },
+    ],
+  },
+  "AnalysisSource": {
+    name: "AnalysisSource",
+    fields: [
+      { name: "name", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "sha256", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "AnalysisYearReturn": {
+    name: "AnalysisYearReturn",
+    fields: [
+      { name: "year", type: "integer", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "return_fraction", type: "number", nullable: true, values: [], format: "percent", direction: "higher", item_view: null, view: null },
+    ],
+  },
   "ArtifactRecord": {
     name: "ArtifactRecord",
     fields: [
@@ -4643,6 +4778,25 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "revoked", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
+  "RunAnalysis": {
+    name: "RunAnalysis",
+    fields: [
+      { name: "schema", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "run_id", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "status", type: "enum", nullable: false, values: ["queued", "running", "succeeded", "failed", "cancelled"], format: null, direction: null, item_view: null, view: null },
+      { name: "available", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "note", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "source_digest", type: "digest", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "sources", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "AnalysisSource", view: null },
+      { name: "period", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "AnalysisPeriod" },
+      { name: "assumptions", type: "object", nullable: false, values: [], format: null, direction: null, item_view: null, view: "AnalysisAssumptions" },
+      { name: "metrics", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "AnalysisMetric", view: null },
+      { name: "checks", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "AnalysisCheck", view: null },
+      { name: "monthly_returns", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "MonthlyReturn", view: null },
+      { name: "yearly_returns", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "AnalysisYearReturn", view: null },
+      { name: "regimes", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "AnalysisRegime", view: null },
+    ],
+  },
   "RunAnnotation": {
     name: "RunAnnotation",
     fields: [
@@ -4668,6 +4822,32 @@ export const VIEWS: Readonly<Record<string, ViewSpec>> = {
       { name: "id", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "hash", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
       { name: "pack", type: "object", nullable: true, values: [], format: null, direction: null, item_view: null, view: "PackProvenance" },
+    ],
+  },
+  "RunChartManifest": {
+    name: "RunChartManifest",
+    fields: [
+      { name: "run_id", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "available", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "note", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "charts", type: "array", nullable: false, values: [], format: null, direction: null, item_view: "RunChartRef", view: null },
+    ],
+  },
+  "RunChartRef": {
+    name: "RunChartRef",
+    fields: [
+      { name: "id", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "section", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "available", type: "boolean", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "reason", type: "string", nullable: true, values: [], format: null, direction: null, item_view: null, view: null },
+    ],
+  },
+  "RunChartsResult": {
+    name: "RunChartsResult",
+    fields: [
+      { name: "run_id", type: "digest", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "directory", type: "string", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
+      { name: "files", type: "array", nullable: false, values: [], format: null, direction: null, item_view: null, view: null },
     ],
   },
   "RunComparison": {
@@ -5481,7 +5661,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:b6eebea8ce4557d9dc75b9746f7e451d4139f164d6279ea86738444b8796e0e1";
+export const CONTRACT_HASH = "sha256:3cb71121ad3896a7799f2a9e5d6b759a85203a5510b1fa3ea7d0443399f5736f";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

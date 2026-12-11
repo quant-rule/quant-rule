@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:b6eebea8ce4557d9dc75b9746f7e451d4139f164d6279ea86738444b8796e0e1";
+pub const CONTRACT_HASH: &str = "sha256:3cb71121ad3896a7799f2a9e5d6b759a85203a5510b1fa3ea7d0443399f5736f";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -818,6 +818,99 @@ pub const COMMANDS: &[CommandSpec] = &[
             component: "RunReport.svelte",
             control: "Run report",
             test_id: "run-report",
+        },
+    },
+    CommandSpec {
+        id: "run.analysis",
+        name: "run analysis",
+        usage: "run analysis <run_id>",
+        summary: "Read the derived evaluation of one completed run.",
+        output: "trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with status and reason",
+        notes: &["Reads the recorded run artifacts and computes a deterministic evaluation; it writes no run artifact and changes no canonical digest.", "A queued, running, failed, or cancelled run returns available=false and a note.", "A metric the artifacts cannot support is null with a stable reason, never zero."],
+        family: "Runs",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "run_id",
+                value_type: "digest",
+                required: true,
+                values: &[],
+                lookup: Some("run"),
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "analysis",
+                method: "GET",
+                path: "/runs/{run_id}/analysis",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "RunAnalysis",
+        view: "RunAnalysis",
+        actions: &[],
+        errors: &["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "runs",
+            component: "RunAnalysisPanel.svelte",
+            control: "Run analysis",
+            test_id: "run-analysis",
+        },
+    },
+    CommandSpec {
+        id: "run.charts",
+        name: "run charts",
+        usage: "run charts <run_id> <directory>",
+        summary: "Download the canonical chart export of one run into a local folder.",
+        output: "the run id, the target directory, and one line per written file",
+        notes: &["Downloads the recorded chart ZIP and writes its files under the target directory.", "The ZIP contains deterministic SVGs, a manifest, and a README.", "A failed or empty export leaves no partial folder."],
+        family: "Runs",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "run_id",
+                value_type: "digest",
+                required: true,
+                values: &[],
+                lookup: Some("run"),
+            },
+            PositionalSpec {
+                name: "directory",
+                value_type: "directory",
+                required: true,
+                values: &[],
+                lookup: None,
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "charts",
+                method: "GET",
+                path: "/runs/{run_id}/charts.zip",
+                query: &[],
+                body: &[],
+                local: &["directory"],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "RunChartsResult",
+        view: "RunChartsResult",
+        actions: &[],
+        errors: &["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+        browser: BrowserSpec {
+            section: "runs",
+            component: "RunChartsPanel.svelte",
+            control: "Run chart export",
+            test_id: "run-charts",
         },
     },
     CommandSpec {
@@ -4076,10 +4169,10 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "help",
         name: "help",
-        usage: "help [<command>|all|groups|glossary|workflows]",
+        usage: "help [<command>|all|groups|glossary|workflows|panels|metrics|charts|colors|layout|user]",
         summary: "Print the command map, one command contract, or a reference topic.",
         output: "plain text",
-        notes: &["help all prints every contract; help groups lists the trader-first navigation groups; help glossary and help workflows print static topics."],
+        notes: &["help all prints every contract; help groups lists the trader-first navigation groups; help panels, metrics, charts, colors, layout, user, glossary, and workflows print the reference topics."],
         family: "Shell",
         options: &[],
         positionals: &[
@@ -5851,6 +5944,8 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "run status" => &[],
         "run watch" => &["interval", "timeout"],
         "run report" => &[],
+        "run analysis" => &[],
+        "run charts" => &[],
         "run email" => &[],
         "run export" => &["format"],
         "run trades" => &["limit"],
@@ -5959,6 +6054,8 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
         "run status" => &[],
         "run watch" => &[],
         "run report" => &[],
+        "run analysis" => &[],
+        "run charts" => &[],
         "run email" => &[],
         "run export" => &[],
         "run trades" => &[],

@@ -1,14 +1,14 @@
 # Tutorial — The Shell as a Gateway Client
 
 - Date: 2026-11-14
-- Status: Current in v1.9.7
+- Status: Current in v2.0.0
 - Audience: operator, agent, reviewer
 - Related: [`command-surface.md`](../../architecture/command-surface.md),
   [`http-api.md`](../../architecture/http-api.md)
 
 The shell is a thin client over `quantrule.api/v1`: it parses a command, usually
-makes one gateway call, and prints the result. Every command accepts `--token` and
-`--json`; `--profile` is global except on `profile use`. The manual command
+makes one gateway call, and prints the result. Every command accepts `--token`,
+`--json`, `--color`, and `--plain`; `--profile` is global except on `profile use`. The manual command
 reference lists every command; this is a tour of the core families.
 ```bash
 export QUANTRULE_API_URL=http://localhost:8080/api/v1

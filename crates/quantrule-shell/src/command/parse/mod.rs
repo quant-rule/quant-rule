@@ -117,6 +117,16 @@ fn extract_globals(argv: &[String]) -> Result<(GlobalOptions, Vec<String>), Pars
             index += 1;
             continue;
         }
+        if token == "--color" {
+            globals.color = true;
+            index += 1;
+            continue;
+        }
+        if token == "--plain" {
+            globals.plain = true;
+            index += 1;
+            continue;
+        }
         if let Some(value) = token.strip_prefix("--profile=") {
             set_profile(&mut globals, value)?;
             index += 1;
@@ -147,6 +157,9 @@ fn extract_globals(argv: &[String]) -> Result<(GlobalOptions, Vec<String>), Pars
         index += 1;
     }
 
+    if globals.plain {
+        globals.color = false;
+    }
     Ok((globals, rest))
 }
 
@@ -556,12 +569,27 @@ fn parse_help(args: &[String]) -> Result<HelpTopic, ParseError> {
             "glossary" => return Ok(HelpTopic::Glossary),
             "workflows" => return Ok(HelpTopic::Workflows),
             "groups" => return Ok(HelpTopic::Groups),
+            "panels" => return Ok(HelpTopic::Panels),
+            "metrics" => return Ok(HelpTopic::Metrics),
+            "charts" => return Ok(HelpTopic::Charts),
+            "colors" => return Ok(HelpTopic::Colors),
+            "layout" => return Ok(HelpTopic::Layout),
+            "user" => return Ok(HelpTopic::User),
             _ => {}
         }
     }
     if matches!(
         args[0].as_str(),
-        "all" | "glossary" | "workflows" | "groups"
+        "all"
+            | "glossary"
+            | "workflows"
+            | "groups"
+            | "panels"
+            | "metrics"
+            | "charts"
+            | "colors"
+            | "layout"
+            | "user"
     ) {
         return Err(ParseError::Usage(usage.to_owned()));
     }

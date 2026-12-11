@@ -1,7 +1,7 @@
 # Client Access
 
 - Date: 2026-11-21 (UTC)
-- Status: Current in v1.9.7
+- Status: Current in v2.0.0
 - Audience: operator, reviewer, agent
 - Related: [Client](../architecture/client.md), [Deployment](../architecture/deployment.md), [Security](../architecture/security.md)
 
@@ -20,7 +20,7 @@ in open or token mode it runs on the gateway host or the lab/reference profile.
 | Desktop app | No | No | No |
 | Installer | No | No | No |
 
-macOS is unsupported in v1.9.7. It can return later as a separate decision.
+macOS is unsupported in v2.0.0. It can return later as a separate decision.
 
 ## 3. Browser
 
@@ -84,7 +84,7 @@ pipeline stage.
 |---|---|
 | Linux | Docker or Podman Compose |
 | Windows | Docker Desktop with WSL2 |
-| macOS | Unsupported in v1.9.7 |
+| macOS | Unsupported in v2.0.0 |
 
 ```bash
 make up
@@ -110,4 +110,4 @@ another machine over HTTPS.
 | CLI says `QUANTRULE_API_URL` is invalid | Use an absolute HTTP(S) URL ending at `/api/v1` |
 | CLI has no default profile | Pass `--profile` or run `profile use` |
 | TLS certificate not trusted | Install the operator CA or use the configured HTTPS origin |
-| macOS client expected | Unsupported in v1.9.7 |
+| macOS client expected | Unsupported in v2.0.0 |

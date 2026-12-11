@@ -9,7 +9,10 @@ mod topics;
 
 use std::io::Write;
 
-use topics::{render_glossary, render_workflows};
+use topics::{
+    render_charts, render_colors, render_glossary, render_layout, render_metrics, render_panels,
+    render_user, render_workflows,
+};
 
 use super::generated::{self, CommandSpec};
 use super::types::HelpTopic;
@@ -47,6 +50,12 @@ pub(crate) fn run_help(topic: &HelpTopic, writer: &mut impl Write) -> Result<(),
         HelpTopic::Glossary => render_glossary(writer),
         HelpTopic::Workflows => render_workflows(writer),
         HelpTopic::Groups => write_groups(writer),
+        HelpTopic::Panels => render_panels(writer),
+        HelpTopic::Metrics => render_metrics(writer),
+        HelpTopic::Charts => render_charts(writer),
+        HelpTopic::Colors => render_colors(writer),
+        HelpTopic::Layout => render_layout(writer),
+        HelpTopic::User => render_user(writer),
         HelpTopic::Command(name) => {
             let command = generated::command(name)
                 .ok_or_else(|| RunError::Usage(format!("unknown command '{name}'")))?;
@@ -76,6 +85,14 @@ fn write_short(writer: &mut impl Write) -> std::io::Result<()> {
     writeln!(
         writer,
         "  --json          Print the gateway JSON instead of the human rendering."
+    )?;
+    writeln!(
+        writer,
+        "  --color         Emit ANSI semantic colour; the default is plain text."
+    )?;
+    writeln!(
+        writer,
+        "  --plain         Force plain text without ANSI colour."
     )?;
     writeln!(writer)?;
     writeln!(writer, "Environment:")?;
