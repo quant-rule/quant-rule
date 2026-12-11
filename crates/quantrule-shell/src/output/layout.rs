@@ -100,6 +100,29 @@ impl Painter {
     }
 }
 
+/// Print the shared rich header for one command.
+pub(crate) fn header(
+    writer: &mut dyn Write,
+    family: &str,
+    name: &str,
+    profile: &str,
+    color: bool,
+) -> io::Result<()> {
+    let paint = Painter::new(color);
+    paint.breadcrumb(writer, &["QUANTRULE", family, name])?;
+    paint.field(writer, "PROFILE", profile)
+}
+
+/// Print the shared rich footer for one command.
+pub(crate) fn footer(writer: &mut dyn Write, name: &str, color: bool) -> io::Result<()> {
+    let paint = Painter::new(color);
+    let next = crate::command::generated::command(name)
+        .and_then(|command| command.related.first())
+        .map_or_else(|| String::from("none"), |next| format!("quantrule {next}"));
+    paint.footer(writer, "NEXT", &next)?;
+    paint.footer(writer, "HELP", &format!("help {name}"))
+}
+
 /// A deterministic Unicode sparkline for a numeric series.
 pub(crate) fn sparkline(values: &[f64]) -> String {
     const BLOCKS: [char; 7] = ['▁', '▂', '▃', '▄', '▅', '▆', '▇'];

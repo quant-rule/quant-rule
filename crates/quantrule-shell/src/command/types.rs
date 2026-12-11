@@ -37,6 +37,8 @@ pub(crate) struct GlobalOptions {
 pub(crate) struct Invocation {
     /// The global flags.
     pub(crate) globals: GlobalOptions,
+    /// The registered command name.
+    pub(crate) name: &'static str,
     /// The command.
     pub(crate) command: Command,
 }

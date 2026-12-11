@@ -4,7 +4,7 @@ use std::fs;
 
 use serde_json::json;
 
-use crate::cases::assertions::{assert_failure, assert_success, stderr, stdout};
+use crate::cases::assertions::{assert_failure, assert_success, body, stderr};
 use crate::support::{self, Fixture, data_version, digest, stage_id, strategy_stage_id};
 
 #[test]
@@ -13,7 +13,7 @@ fn stage_run_model_sends_the_contract_body() {
     let output = fixture.run(&["stage", "run", "model", &data_version(), "cfg_abc"]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         format!(
             "stage_run_id: {}\nstate: queued\ncreated: true\n",
             stage_id()
@@ -39,7 +39,7 @@ fn stage_run_strategy_and_explain_use_the_published_decisions() {
     let run = fixture.run(&["stage", "run", "strategy", &model_artifact, "cfg_abc"]);
     assert_success(&run);
     assert_eq!(
-        stdout(&run),
+        body(&run),
         format!(
             "stage_run_id: {}\nstate: queued\ncreated: true\n",
             strategy_stage_id()
@@ -58,7 +58,7 @@ fn stage_run_strategy_and_explain_use_the_published_decisions() {
     fixture.clear_requests();
     let explain = fixture.run(&["stage", "explain", &strategy_stage_id(), "--bar", "1"]);
     assert_success(&explain);
-    let text = stdout(&explain);
+    let text = body(&explain);
     assert!(text.contains("bar_index: 1"));
     assert!(text.contains("decision: hold"));
     assert!(text.contains("position_before: long"));
@@ -103,7 +103,7 @@ fn stage_list_and_show_print_the_diagnostic_record() {
     let fixture = Fixture::start();
     let list = fixture.run(&["stage", "list", "--kind", "model", "--status", "succeeded"]);
     assert_success(&list);
-    let text = stdout(&list);
+    let text = body(&list);
     assert!(text.starts_with("stages: 1\n"));
     assert!(text.contains(&format!(
         "{} kind=model state=succeeded config=cfg_abc submitted=2026-11-17T00:00:00Z artifact={}",
@@ -116,7 +116,7 @@ fn stage_list_and_show_print_the_diagnostic_record() {
 
     let show = fixture.run(&["stage", "show", &stage_id()]);
     assert_success(&show);
-    let text = stdout(&show);
+    let text = body(&show);
     for expected in [
         "kind: model",
         "state: succeeded",
@@ -144,7 +144,7 @@ fn stage_events_filters_the_artifact_and_prints_coverage() {
     let fixture = Fixture::start();
     let output = fixture.run(&["stage", "events", &stage_id(), "--timeframe", "5m"]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("events: 2\n"));
     assert!(text.contains("timeframe_secs,event_index,event_code\n300,0,1\n300,1,3\n"));
     assert!(text.contains("coverage: 2\n"));
@@ -202,7 +202,7 @@ fn stage_fetch_writes_and_verifies_every_artifact() {
         fs::read(directory.join("report.json")).expect("report"),
         support::stage_report_body()
     );
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains(&format!("stage_run_id: {}", stage_id())));
     assert!(text.contains("artifact events.csv: bytes="));
     assert!(text.contains("artifact report.json: bytes="));
@@ -213,7 +213,7 @@ fn a_strategy_stage_show_and_fetch_render_the_decision_bundle() {
     let fixture = Fixture::start();
     let show = fixture.run(&["stage", "show", &strategy_stage_id()]);
     assert_success(&show);
-    let text = stdout(&show);
+    let text = body(&show);
     assert!(text.contains("kind: strategy"));
     assert!(text.contains(&format!("input: model_artifact {}", digest('9'))));
     assert!(text.contains("artifact decisions.ndjson:"));
@@ -230,7 +230,7 @@ fn a_strategy_stage_show_and_fetch_render_the_decision_bundle() {
         fs::read(directory.join("decisions.ndjson")).expect("decisions"),
         support::strategy_decisions_body()
     );
-    let text = stdout(&fetch);
+    let text = body(&fetch);
     assert!(text.contains("artifact decisions.ndjson:"));
 }
 
@@ -239,7 +239,7 @@ fn stage_cancel_and_delete_print_their_result() {
     let fixture = Fixture::start();
     let cancel = fixture.run(&["stage", "cancel", &stage_id()]);
     assert_success(&cancel);
-    assert!(stdout(&cancel).contains("state: cancelled"));
+    assert!(body(&cancel).contains("state: cancelled"));
     assert_eq!(
         fixture.last_request().path,
         format!("/stages/runs/{}/cancel", stage_id())
@@ -247,7 +247,7 @@ fn stage_cancel_and_delete_print_their_result() {
 
     let delete = fixture.run(&["stage", "delete", &stage_id()]);
     assert_success(&delete);
-    assert_eq!(stdout(&delete), format!("deleted: {}\n", stage_id()));
+    assert_eq!(body(&delete), format!("deleted: {}\n", stage_id()));
     let request = fixture.last_request();
     assert_eq!(request.method, "DELETE");
     assert_eq!(request.path, format!("/stages/runs/{}", stage_id()));

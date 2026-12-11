@@ -2,7 +2,7 @@
 
 use std::fs;
 
-use crate::cases::assertions::{assert_failure, assert_success, stdout};
+use crate::cases::assertions::{assert_failure, assert_success, body};
 use crate::support::{Fixture, pack_body, pack_id};
 
 #[test]
@@ -14,7 +14,7 @@ fn pack_create_sends_the_file_bytes_and_prints_the_record() {
 
     let output = fixture.run(&["pack", "create", path.to_str().expect("the pack path")]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(
         text.contains(&format!("pack_id: {}\n", pack_id())),
         "{text}"
@@ -37,7 +37,7 @@ fn pack_list_sends_the_kind_and_state_filters() {
     let fixture = Fixture::start();
     let output = fixture.run(&["pack", "list", "--kind", "strategy", "--state", "frozen"]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("packs: 1\n"), "{text}");
     assert!(text.contains("state=frozen"), "{text}");
 
@@ -65,7 +65,7 @@ fn pack_show_and_every_lifecycle_transition_print_the_record() {
         let fixture = Fixture::start();
         let output = fixture.run(&["pack", command, &pack_id()]);
         assert_success(&output);
-        let text = stdout(&output);
+        let text = body(&output);
         assert!(text.contains(&format!("state: {state}\n")), "{text}");
         assert!(
             text.contains(&format!("pack_id: {}\n", pack_id())),
@@ -94,7 +94,7 @@ fn pack_fetch_verifies_and_writes_the_document() {
         file.to_str().expect("the file path"),
     ]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(
         text.contains(&format!("pack_id: {}\n", pack_id())),
         "{text}"
@@ -128,7 +128,7 @@ fn pack_commands_refuse_a_bad_filter_or_digest_before_the_gateway() {
     let missing_pack = fixture.run(&["pack", "show", &missing]);
     assert_failure(&missing_pack);
     assert!(
-        stdout(&missing_pack).is_empty(),
+        body(&missing_pack).is_empty(),
         "the gateway failure writes stderr"
     );
     let requests = fixture.requests();

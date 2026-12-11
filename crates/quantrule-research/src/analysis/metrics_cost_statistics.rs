@@ -292,38 +292,54 @@ pub(super) fn add_statistics(builder: &mut Builder, input: &AnalysisInput) -> St
         None,
         Some(returns.len() as u64),
     );
-    let mut sorted_returns = returns.clone();
-    sorted_returns.sort_by(f64::total_cmp);
-    builder.add(
-        "trade_return_p05",
-        "statistics",
-        Some(percentile(&sorted_returns, 0.05)),
-        "fraction",
-        "higher",
-        "derived",
-        None,
-        Some(returns.len() as u64),
-    );
-    builder.add(
-        "trade_return_p50",
-        "statistics",
-        Some(percentile(&sorted_returns, 0.50)),
-        "fraction",
-        "higher",
-        "derived",
-        None,
-        Some(returns.len() as u64),
-    );
-    builder.add(
-        "trade_return_p95",
-        "statistics",
-        Some(percentile(&sorted_returns, 0.95)),
-        "fraction",
-        "higher",
-        "derived",
-        None,
-        Some(returns.len() as u64),
-    );
+    if returns.len() < 2 {
+        for (id, direction) in [
+            ("trade_return_p05", "higher"),
+            ("trade_return_p50", "higher"),
+            ("trade_return_p95", "higher"),
+        ] {
+            builder.unavailable(
+                id,
+                "statistics",
+                "fraction",
+                direction,
+                "insufficient_observations",
+            );
+        }
+    } else {
+        let mut sorted_returns = returns.clone();
+        sorted_returns.sort_by(f64::total_cmp);
+        builder.add(
+            "trade_return_p05",
+            "statistics",
+            Some(percentile(&sorted_returns, 0.05)),
+            "fraction",
+            "higher",
+            "derived",
+            None,
+            Some(returns.len() as u64),
+        );
+        builder.add(
+            "trade_return_p50",
+            "statistics",
+            Some(percentile(&sorted_returns, 0.50)),
+            "fraction",
+            "higher",
+            "derived",
+            None,
+            Some(returns.len() as u64),
+        );
+        builder.add(
+            "trade_return_p95",
+            "statistics",
+            Some(percentile(&sorted_returns, 0.95)),
+            "fraction",
+            "higher",
+            "derived",
+            None,
+            Some(returns.len() as u64),
+        );
+    }
     builder.add(
         "standard_error_trade_return",
         "statistics",

@@ -2,7 +2,7 @@
 
 use serde_json::json;
 
-use crate::cases::assertions::{assert_success, stdout};
+use crate::cases::assertions::{assert_success, body};
 use crate::support::{Fixture, digest};
 
 #[test]
@@ -11,7 +11,7 @@ fn simulation_list_prints_sorted_rows() {
     let output = fixture.run(&["simulation", "list", "--status", "draft"]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         "simulations: 2\nsim-1 status=draft windows=3 marks=0 premise=first\n\
          sim-2 status=marking windows=4 marks=2 premise=second\n"
     );
@@ -44,7 +44,7 @@ fn simulation_create_sends_the_contract_body() {
         "good entry within five bars",
     ]);
     assert_success(&output);
-    assert_eq!(stdout(&output), "sim_id: sim-3\n");
+    assert_eq!(body(&output), "sim_id: sim-3\n");
     assert_eq!(
         fixture.last_request().json(),
         json!({
@@ -91,7 +91,7 @@ fn simulation_windows_prints_the_gateway_selection() {
     let output = fixture.run(&["simulation", "windows", "sim-1"]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         "{\"end\":120,\"index\":0,\"start\":0,\"timeframe_secs\":900}\n{\"end\":240,\"index\":1,\"start\":121,\"timeframe_secs\":900}\n"
     );
     assert_eq!(
@@ -121,7 +121,7 @@ fn simulation_mark_sends_every_mark_field() {
         "higher low",
     ]);
     assert_success(&output);
-    assert_eq!(stdout(&output), "mark_id: mark-1\n");
+    assert_eq!(body(&output), "mark_id: mark-1\n");
     assert_eq!(
         fixture.last_request().json(),
         json!({
@@ -157,7 +157,7 @@ fn simulation_marks_and_oracle_print_their_records() {
 
     let marks = fixture.run(&["simulation", "marks", "sim-1", "--origin", "human"]);
     assert_success(&marks);
-    let text = stdout(&marks);
+    let text = body(&marks);
     assert!(text.contains("\"mark_id\":\"mark-1\""), "{text}");
     assert!(text.contains("\"origin\":\"human\""), "{text}");
     assert_eq!(
@@ -171,7 +171,7 @@ fn simulation_marks_and_oracle_print_their_records() {
 
     let oracle = fixture.run(&["simulation", "oracle", "sim-1"]);
     assert_success(&oracle);
-    assert!(stdout(&oracle).contains("\"origin\":\"oracle\""));
+    assert!(body(&oracle).contains("\"origin\":\"oracle\""));
 }
 
 #[test]
@@ -179,7 +179,7 @@ fn simulation_show_prints_the_recorded_detail() {
     let fixture = Fixture::start();
     let show = fixture.run(&["simulation", "show", "sim-1"]);
     assert_success(&show);
-    let text = stdout(&show);
+    let text = body(&show);
     for expected in [
         "sim_id: sim-1",
         "status: draft",
@@ -207,7 +207,7 @@ fn simulation_check_and_decide_print_the_gateway_result() {
     let check = fixture.run(&["simulation", "check", "sim-1"]);
     assert_success(&check);
     assert_eq!(
-        stdout(&check),
+        body(&check),
         "check: survives\nevent: signal.ema_pair_cross (149)\nfrom: \"2018-01-01\"\nto: \"2022-12-31\"\ncost_bps: 6.0\ncontrol_mode: \"event\"\nevents: 31\nmean_net: 0.01\nhit_rate: 0.6\ncontrol: 60\ncontrol_mean_net: 0.0\ncontrol_hit_rate: 0.5\npositive_half_years: 3\npassed: true\nside long: survives filter={\"atr_bucket\":\"ge1\"}\n"
     );
 
@@ -221,7 +221,7 @@ fn simulation_check_and_decide_print_the_gateway_result() {
     ]);
     assert_success(&decide);
     assert_eq!(
-        stdout(&decide),
+        body(&decide),
         "{\"decision\":\"test\",\"note\":\"looks stable\",\"sim_id\":\"sim-1\"}\n"
     );
     assert_eq!(
@@ -244,7 +244,7 @@ fn simulation_exit_lab_prints_the_comparison_and_sends_the_options() {
     ]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         "sim_id: sim-1\nhorizon_bars: 60\ncost_bps: 6.0\n\
          label_window: 2024-01-01T00:00:00Z..2024-01-02T00:00:00Z\n\
          check_window: 2024-01-03T00:00:00Z..2024-01-04T00:00:00Z\n\
@@ -285,7 +285,7 @@ fn simulation_series_prints_the_numbered_candle_table() {
         "50",
     ]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("series: sim_id=sim-1 chart=0 timeframe_secs=900 window_bars=2 context_bars=1 marking=10..11 context=9..12"), "{text}");
     assert!(text.contains("bar absolute_bar time context markable open high low close volume ema_fast ema_mid ema_slow panel"), "{text}");
     assert!(
@@ -329,7 +329,7 @@ fn simulation_chart_downloads_the_server_svg_and_prints_its_ranges() {
         target.to_str().expect("utf8 path"),
     ]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("timeframe_secs: 900"), "{text}");
     assert!(text.contains("marking_start: 10"), "{text}");
     assert!(text.contains("marking_end: 11"), "{text}");
@@ -360,7 +360,7 @@ fn simulation_chart_stdout_prints_only_the_svg() {
     let fixture = Fixture::start();
     let output = fixture.run(&["simulation", "chart", "sim-1", "--chart", "0", "--stdout"]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.starts_with("<?xml"));
     assert!(text.contains("<svg"));
     assert!(!text.contains("timeframe_secs:"));
@@ -371,7 +371,7 @@ fn simulation_meta_prints_rows_cells_and_the_underpowered_verdict() {
     let fixture = Fixture::start();
     let output = fixture.run(&["simulation", "meta", "sim-1", "--origin", "human"]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(
         text.contains(
             "meta: sim_id=sim-1 timeframe_secs=900 horizon_bars=20 min_cell=30 origin=human"

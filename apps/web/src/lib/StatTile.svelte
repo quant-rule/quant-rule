@@ -21,17 +21,17 @@
 </script>
 
 {#if onclick}
-  <button type="button" class="stat {tone}" title={hint} {onclick}>
+  <button type="button" class="stat {tone}" title={hint} aria-label={`${label}: ${value}${hint ? ` — ${hint}` : ""}`} {onclick}>
     <span class="stat-value">{value}</span>
     <span class="stat-label">{label}</span>
     {#if hint}<span class="stat-hint">{hint}</span>{/if}
   </button>
 {:else}
-  <div class="stat {tone}" title={hint}>
+  <button type="button" class="stat {tone}" title={hint} aria-label={`${label}: ${value}${hint ? ` — ${hint}` : ""}`}>
     <span class="stat-value">{value}</span>
     <span class="stat-label">{label}</span>
     {#if hint}<span class="stat-hint">{hint}</span>{/if}
-  </div>
+  </button>
 {/if}
 
 <style>

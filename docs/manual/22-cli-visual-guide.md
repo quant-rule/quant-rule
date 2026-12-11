@@ -1,6 +1,6 @@
 # 22. CLI Visual Guide
 
-- Status: Current in v2.0.6
+- Status: Current in v2.0.7
 - Audience: operator or agent reading the shell
 - Scope: the shared layout, semantic colour, glyphs, views, next actions, and flags
 

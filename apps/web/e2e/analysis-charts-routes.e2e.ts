@@ -105,6 +105,9 @@ test("the analysis tab reads the derived route and filters by section", async ({
   await expect(page.getByTestId("analysis-kpis")).toContainText("Win rate");
   await page.getByTestId("analysis-section").selectOption("risk");
   await expect(page.getByTestId("analysis-table")).toContainText("max_drawdown");
+  await page.getByTestId("analysis-definition-max_drawdown").click();
+  await expect(page.getByTestId("analysis-definition")).toContainText("drawdown");
+  await expect(page.getByTestId("analysis-definition")).toContainText("direction lower");
   await expect(page.getByTestId("analysis-table")).not.toContainText("win_rate");
 });
 

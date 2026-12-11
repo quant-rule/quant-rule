@@ -2,7 +2,7 @@
 
 use std::fs;
 
-use crate::cases::assertions::{assert_success, stdout};
+use crate::cases::assertions::{assert_success, body};
 use crate::support::{Fixture, data_version};
 
 #[test]
@@ -11,7 +11,7 @@ fn dataset_list_prints_one_sorted_row() {
     let output = fixture.run(&["dataset", "list"]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         format!(
             "datasets: 1\n{} name=candles.csv candles=3 first_bar=1704067200 last_bar=1704067320 bytes=96\n",
             data_version()
@@ -25,7 +25,7 @@ fn dataset_show_prints_the_record_and_uses_one_segment() {
     let output = fixture.run(&["dataset", "show", &data_version()]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         format!(
             "data_version: {}\nname: candles.csv\ncandles: 3\nfirst_bar: 1704067200\n\
              last_bar: 1704067320\nbytes: 96\nobject_key: datasets/{}\nsha256: {}\n\
@@ -56,7 +56,7 @@ fn dataset_upload_sends_the_file_and_prints_the_record() {
         "my candles.csv",
     ]);
     assert_success(&output);
-    assert!(stdout(&output).starts_with("created: true\ndata_version: "));
+    assert!(body(&output).starts_with("created: true\ndata_version: "));
     let request = fixture.last_request();
     assert_eq!(request.method, "POST");
     assert_eq!(request.path, "/catalog/datasets");
@@ -81,7 +81,7 @@ fn dataset_upload_tolerant_prints_the_quality_report() {
         "--tolerant",
     ]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(
         text.contains(
             "quality: rows=8 accepted=4 rejected=4 duplicates=1 out_of_order=1 invalid=2"

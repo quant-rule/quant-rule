@@ -38,6 +38,31 @@ pub use stage_fixture::{
 };
 use wire::{read_request, transient_accept, write_response};
 
+/// Stdout without the shared rich header and footer.
+pub fn chrome_stripped(text: &str) -> String {
+    let mut lines: Vec<&str> = text.lines().collect();
+    if lines
+        .first()
+        .is_some_and(|line| line.starts_with("QUANTRULE / "))
+    {
+        lines.drain(0..3);
+    }
+    while lines
+        .last()
+        .is_some_and(|line| line.starts_with("NEXT ") || line.starts_with("HELP "))
+    {
+        lines.pop();
+    }
+    if lines.is_empty() {
+        return String::new();
+    }
+    let mut body = lines.join("\n");
+    if text.ends_with('\n') {
+        body.push('\n');
+    }
+    body
+}
+
 /// The binary under test.
 pub const BIN: &str = env!("CARGO_BIN_EXE_quantrule");
 

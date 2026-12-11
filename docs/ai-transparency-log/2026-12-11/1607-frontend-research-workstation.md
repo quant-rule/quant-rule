@@ -73,7 +73,9 @@ work; a row marked `Pending` is not evidence.
   is resolved as the human-authorized `v2.0.5` patch release, not v2.0.0. The
   follow-up fixes ship in `v2.0.6` because the `v2.0.5` tag is immutable; the
   tag is `cba59d8f` and the release workflow published the image, SBOM, and CVE
-  report.
+  report. A further checklist pass found the shared CLI header, report
+  sparkline, per-row definition, KPI focus, legend focus trap, and one-trade
+  percentile rule still incomplete; those ship in `v2.0.7`.
 
 ## Learning
 

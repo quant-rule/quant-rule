@@ -1,6 +1,6 @@
 //! History command output tests.
 
-use crate::cases::assertions::{assert_success, stdout};
+use crate::cases::assertions::{assert_success, body};
 use crate::support::{Fixture, run_id, stage_id};
 
 #[test]
@@ -8,7 +8,7 @@ fn history_list_prints_the_run_kind() {
     let fixture = Fixture::start();
     let output = fixture.run(&["history", "list", "--kind", "run"]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.starts_with("runs: 1\n"), "{text}");
     assert!(
         text.contains(&format!("{} status=succeeded", run_id())),
@@ -22,7 +22,7 @@ fn history_archive_prints_the_receipt() {
     let fixture = Fixture::start();
     let output = fixture.run(&["history", "archive", "--kind", "run", "--id", &run_id()]);
     assert_success(&output);
-    assert_eq!(stdout(&output), format!("archived run {}\n", run_id()));
+    assert_eq!(body(&output), format!("archived run {}\n", run_id()));
     let request = fixture.last_request();
     assert_eq!(request.method, "POST");
     assert_eq!(request.path, format!("/runs/{}/archive", run_id()));
@@ -55,10 +55,7 @@ fn history_erase_requires_confirmation_and_prints_bytes() {
         &run_id(),
     ]);
     assert_success(&output);
-    assert_eq!(
-        stdout(&output),
-        format!("erased run {} bytes=0\n", run_id())
-    );
+    assert_eq!(body(&output), format!("erased run {} bytes=0\n", run_id()));
     let request = fixture.last_request();
     assert_eq!(request.method, "DELETE");
     assert_eq!(request.path, format!("/runs/{}", run_id()));
@@ -79,7 +76,7 @@ fn history_erase_of_a_stage_prints_a_receipt_after_no_content() {
         &id,
     ]);
     assert_success(&output);
-    assert_eq!(stdout(&output), format!("erased stage {id} bytes=none\n"));
+    assert_eq!(body(&output), format!("erased stage {id} bytes=none\n"));
     let request = fixture.last_request();
     assert_eq!(request.method, "DELETE");
     assert_eq!(request.path, format!("/stages/runs/{id}"));
@@ -99,7 +96,7 @@ fn history_erase_of_a_simulation_prints_bytes_none() {
         "sim-1",
     ]);
     assert_success(&output);
-    assert_eq!(stdout(&output), "erased simulation sim-1 bytes=none\n");
+    assert_eq!(body(&output), "erased simulation sim-1 bytes=none\n");
     let request = fixture.last_request();
     assert_eq!(request.method, "DELETE");
     assert_eq!(request.path, "/simulation/runs/sim-1");
@@ -119,7 +116,7 @@ fn history_dry_run_calls_nothing() {
         "--dry-run",
     ]);
     assert_success(&output);
-    assert_eq!(stdout(&output), format!("would archive run {}\n", run_id()));
+    assert_eq!(body(&output), format!("would archive run {}\n", run_id()));
     assert_eq!(fixture.requests().len(), before);
 }
 
@@ -138,7 +135,7 @@ fn history_dry_run_json_carries_the_declared_result_shape() {
     ]);
     assert_success(&output);
     let value: serde_json::Value =
-        serde_json::from_str(stdout(&output).trim()).expect("the dry-run JSON");
+        serde_json::from_str(body(&output).trim()).expect("the dry-run JSON");
     assert_eq!(
         value,
         serde_json::json!({

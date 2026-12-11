@@ -19,6 +19,7 @@ use super::auth_commands::{
     auth_status, auth_token_create, auth_token_list, auth_token_revoke, auth_verify, auth_whoami,
 };
 use super::completion::run_completion;
+use super::generated;
 use super::help::run_help;
 use super::overview_commands::overview;
 use super::programme_commands::programme;
@@ -54,7 +55,11 @@ pub(crate) fn execute(
 }
 
 fn execute_inner<W: Write>(invocation: Invocation, stdout: &mut W, stderr: &mut dyn Write) -> i32 {
-    let Invocation { globals, command } = invocation;
+    let Invocation {
+        globals,
+        name,
+        command,
+    } = invocation;
     // `help` and `quit` are local: a missing or malformed token must not stop
     // the operator from reading the command map.
     let result = match &command {
@@ -62,7 +67,7 @@ fn execute_inner<W: Write>(invocation: Invocation, stdout: &mut W, stderr: &mut 
         Command::Completion { shell } => run_completion(shell, globals.json, stdout),
         Command::Quit => Ok(()),
         _ => match Session::new(&globals) {
-            Ok(session) => run(&session, &globals, command, stdout),
+            Ok(session) => run(&session, &globals, name, command, stdout),
             Err(error) => Err(error),
         },
     };
@@ -81,11 +86,24 @@ fn execute_inner<W: Write>(invocation: Invocation, stdout: &mut W, stderr: &mut 
 fn run(
     session: &Session,
     globals: &GlobalOptions,
+    name: &str,
     command: Command,
     stdout: &mut impl Write,
 ) -> Result<(), RunError> {
     let client = session.client()?;
-    match command {
+    let family = generated::command(name).map_or("Shell", |command| command.family);
+    let decorated = !globals.json && !matches!(&command, Command::SimulationChart { .. });
+    if decorated {
+        crate::output::header(
+            stdout,
+            family,
+            name,
+            &session.profile()?.to_string(),
+            globals.color,
+        )
+        .map_err(RunError::Output)?;
+    }
+    let result = match command {
         Command::Programme => programme(&client, globals, stdout),
         Command::Overview => overview(&client, globals, stdout),
         Command::Health => health(&client, globals, stdout),
@@ -528,7 +546,11 @@ fn run(
             signal_fetch(&client, globals, stdout, &signal_id, &file)
         }
         Command::Completion { .. } | Command::Help(_) | Command::Quit => Ok(()),
+    };
+    if result.is_ok() && decorated {
+        crate::output::footer(stdout, name, globals.color).map_err(RunError::Output)?;
     }
+    result
 }
 
 /// Decode one contract type from a response body.

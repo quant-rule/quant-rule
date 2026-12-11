@@ -1,6 +1,6 @@
 //! Verify command output tests.
 
-use crate::cases::assertions::{assert_success, stdout};
+use crate::cases::assertions::{assert_success, body};
 use crate::support::{Fixture, canonical_digest, run_id};
 
 #[test]
@@ -9,7 +9,7 @@ fn verify_prints_the_server_digest() {
     let output = fixture.run(&["verify", &run_id()]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         format!("run_id: {}\ndigest: {}\n", run_id(), canonical_digest())
     );
     assert_eq!(
