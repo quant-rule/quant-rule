@@ -1,7 +1,7 @@
 # Tutorial — The Shell as a Gateway Client
 
 - Date: 2026-11-14
-- Status: Current in v2.0.3
+- Status: Current in v2.0.4
 - Audience: operator, agent, reviewer
 - Related: [`command-surface.md`](../../architecture/command-surface.md),
   [`http-api.md`](../../architecture/http-api.md)

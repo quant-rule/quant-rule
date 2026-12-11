@@ -13,10 +13,20 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.0.3`. See
+> and records the version it was prepared as. The current tag is `v2.0.4`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [2.0.4] - 2026-12-11
+
+### Security
+
+- Record the Debian trixie `perl-base 5.40.1-6+deb13u1` residual risk for `CVE-2026-148636` in the release allowlist, with owner `release`, ticket #1616, and expiry `2027-02-28`.
+
+### Fixed
+
+- The release workflow now has no CVE violation after the lettre and libc closure; v2.0.3 remains a source tag with no published image.
 
 ## [2.0.3] - 2026-12-11
 

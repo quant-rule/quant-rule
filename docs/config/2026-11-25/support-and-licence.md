@@ -1,7 +1,7 @@
 # Support Matrix and Licence Boundary
 
 - Date: 2026-11-25 (UTC)
-- Status: Current for v2.0.3; the software licence is MIT, support terms are separate; releases up to v1.6.0 remain available under their published MIT OR Apache-2.0 dual grant
+- Status: Current for v2.0.4; the software licence is MIT, support terms are separate; releases up to v1.6.0 remain available under their published MIT OR Apache-2.0 dual grant
 - Issue: [#1130](https://github.com/quant-rule/quant-rule/issues/1130) (DOC-003)
 - Claim type: Behaviour Claim
 - Related: [reference topologies](../2026-11-24/reference-topologies.md), [registry and supply chain](../2026-11-24/registry.md), [deployment v3](../2026-11-22/deploy-v3.md), [manual 15](../../manual/15-ha-deployment.md)
@@ -15,7 +15,7 @@
 | Docker Compose | v2.30 or later | `make up`, `make remote`, the four migration jobs |
 | Browser client | Windows and Linux | Current Chromium and Firefox; no desktop package; accounts mode supports another machine over HTTPS |
 | Command shell | Windows and Linux | Built from source; one HTTP client; accounts mode supports another machine over HTTPS |
-| macOS | Unsupported | Not a supported server or client in v2.0.3 |
+| macOS | Unsupported | Not a supported server or client in v2.0.4 |
 | ARM64 server | Unsupported | The image and the pinned infrastructure are `linux/amd64` |
 | Cloud runtime | Unsupported | The operator runs the host; no managed control plane |
 
@@ -62,7 +62,7 @@ evidence.
 
 ## 4. Support window
 
-- v2.0.3 is supported on the matrix above, for multiple individual users and one deployment.
+- v2.0.4 is supported on the matrix above, for multiple individual users and one deployment.
 - Support is best-effort; there is no SLA or 24×7 commitment.
 - An upgrade follows the release note and `tools/swarm.sh upgrade` /
   `rollback` or the Compose restore path. A downgrade is an image rollback, not
