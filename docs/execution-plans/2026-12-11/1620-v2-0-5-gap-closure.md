@@ -153,8 +153,8 @@ browser, visual, tests, and release.
 | R03 | — | changelog 2.0.5 | CHANGELOG | changelog 2.0.5 | CHANGELOG 2.0.5 section added | Pass | Orchestrator | 2026-12-11 |  |
 | R04 | — | release note | docs/releases | release note | docs/releases/2026-12-11/v2.0.5.md prepared | Pass | Orchestrator | 2026-12-11 |  |
 | R05 | — | release index/markers | docs | release index/markers | release index and current-tag map include v2.0.5 | Pass | Orchestrator | 2026-12-11 |  |
-| R06 | — | tag v2.0.5 | git | tag v2.0.5 | pending until the release merge and tag | Pending | Orchestrator | 2026-12-11 |  |
-| R07 | — | release workflow/assets | GitHub | release workflow/assets | pending until the release workflow completes | Pending | Orchestrator | 2026-12-11 |  |
+| R06 | — | tag v2.0.5 | git | tag v2.0.5 | annotated tag v2.0.5 on b4d14e65, pushed | Pass | Orchestrator | 2026-12-11 |  |
+| R07 | — | release workflow/assets | GitHub | release workflow/assets | run 48804451434 published image sha256:f9fd4be9..., SBOM, and CVE report | Pass | Orchestrator | 2026-12-11 |  |
 | R08 | — | board Done | project | board Done | pending until merge and acceptance | Pending | Orchestrator | 2026-12-11 |  |
 | R09 | — | cleanup | worktree/branches | cleanup | pending until the tag and release are accepted | Pending | Orchestrator | 2026-12-11 |  |
 | R10 | — | human checklist | this table | human checklist | checklist printed in the final response | Pass | Orchestrator | 2026-12-11 |  |

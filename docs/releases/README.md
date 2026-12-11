@@ -93,7 +93,7 @@ historical heading and records the prepared version in a tag note.
 | `v2.0.2` | pending | new 2026-12-11 (research workstation gap closure) |
 | `v2.0.3` | pending | new 2026-12-11 (release CVE closure) |
 | `v2.0.4` | `e48c16c6` | new 2026-12-11 (release perl CVE closure) |
-| `v2.0.5` | pending | new 2026-12-11 (research workstation gap closure) |
+| `v2.0.5` | `b4d14e65` | new 2026-12-11 (research workstation gap closure) |
 The GitHub release pages follow the current tag names; published asset and image
 names keep their original build versions. The `v1.0.0` desktop release was built
 as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was
