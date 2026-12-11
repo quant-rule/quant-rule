@@ -79,4 +79,12 @@ Proposed: the two-level horizontal navigation, the helper and browser tests, the
 snapshot update, and the documentation changes in the plan. Implemented: the
 masthead and tab navigation, the helper tests, the e2e navigation updates, all
 32 snapshots, the docs and changelog, the plan evidence, and this log. PR #1630
-is open with green checks. Merge and cleanup remain pending human authorization.
+merged with green checks, and the worktree and local/remote branch were removed.
+
+## Post-merge
+
+- Merge commit: `02afa3dc` (PR #1630, 2026-12-11 22:54:54 UTC).
+- `qr-governance worktree check` reported clean after removing generated web
+  artifacts; the worktree was removed and the local and remote
+  `feat/design-navigation-tabs` branches were deleted.
+- This record-only work item marks the navigation plan `Verified` and V15 `Pass`.
