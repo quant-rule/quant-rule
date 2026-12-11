@@ -13,10 +13,21 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.0.2`. See
+> and records the version it was prepared as. The current tag is `v2.0.3`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [2.0.3] - 2026-12-11
+
+### Security
+
+- Update `lettre` to `0.11.26`, closing `RUSTSEC-2026-0665` through `RUSTSEC-2026-0669` (SMTP command injection, path traversal, line-ending denial of service, MIME and header injection).
+- Record the Debian trixie `libc6`/`libc-bin 2.41-12+deb13u6` residual risk for `CVE-2026-146837` and `CVE-2026-146838` in the release allowlist, with owner `release`, ticket #1614, and expiry `2027-02-28`.
+
+### Fixed
+
+- The release workflow can now produce the v2.0.3 image, SBOM, and CVE report; v2.0.2 remains a source tag with no published image because its workflow failed at the CVE gate.
 
 ## [2.0.2] - 2026-12-11
 

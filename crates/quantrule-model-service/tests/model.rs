@@ -23,7 +23,7 @@ use tower::ServiceExt;
 /// reading/event/report value. The earlier `1.6.0`–`1.9.7` oracle hashes are
 /// recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:c4b8a82e60b0e3991bb08f02a5f5562f7f0c1e21cf79bac75f81dd3082ae5111";
+    "sha256:be13e51efe56d963aab9bebf803b9f6ce4cc36bd4189a36337986670d3c17228";
 const BASELINE_BYTES: u64 = 66_174;
 
 async fn compute(
