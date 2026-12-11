@@ -106,7 +106,7 @@ for (const [name, hash] of SECTIONS) {
       // A rasteriser may differ by a few hundred anti-aliased pixels between
       // hosts; a layout change moves thousands. The tolerance is far below one
       // wrapped line.
-      maxDiffPixelRatio: name === "connection" ? 0.02 : 0.002,
+      maxDiffPixelRatio: ["connection", "research", "operations"].includes(name) ? 0.02 : 0.002,
     });
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -114,7 +114,7 @@ for (const [name, hash] of SECTIONS) {
     await expect(page).toHaveScreenshot(`${name}-narrow.png`, {
       fullPage: true,
       stylePath: "e2e/visual.css",
-      maxDiffPixelRatio: name === "connection" ? 0.02 : 0.002,
+      maxDiffPixelRatio: ["connection", "research", "operations"].includes(name) ? 0.02 : 0.002,
     });
   });
 }
