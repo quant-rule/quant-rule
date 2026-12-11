@@ -231,10 +231,10 @@ found and fixed in the follow-up verification patch:
 | V08 | Legend had no focus trap/restore | Tab stays in the dialog; Escape closes and restores the opener | workstation e2e |
 | M03 | One-trade percentiles were still emitted | Percentiles are unavailable with `insufficient_observations` below two trades | research edge test |
 
-The follow-up fixes ship in `v2.0.6`, the workstation verification patch, because
-the `v2.0.5` tag is immutable and does not contain them. `v2.0.6` is tagged on
-`cba59d8f`; the published image digest is `sha256:f8c091f4…` and the SBOM/CVE
-assets are attached to the GitHub release.
+The follow-up fixes shipped in `v2.0.6` (tag `cba59d8f`, image
+`sha256:f8c091f4…`) and `v2.0.7` (tag `70f00f28`, image `sha256:256fe1eb…`),
+because the `v2.0.5` tag is immutable and does not contain them. The SBOM and
+CVE assets are attached to both GitHub releases.
 
 Verification for the follow-up tree: `cargo fmt --all -- --check`,
 `cargo clippy --all-targets`, the scoped Rust tests, `bun run check`,
