@@ -84,7 +84,7 @@ enforces the distinction.
 | `run status` | Implemented | `run_id` | run identity, optional frozen model artifact reference, stage lines, artifact lines, canonical digest, error |
 | `run watch` | Implemented | `run_id`; optional `--interval <integer>`, `--timeout <integer>` | run id, status changes, and stage state/elapsed changes; --json prints one RunDetail snapshot per change |
 | `run report` | Implemented | `run_id` | run identity, availability, note, portfolio metrics, and monthly returns |
-| `run analysis` | Implemented | `run_id` | trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with status and reason |
+| `run analysis` | Implemented | `run_id`; optional `--section <enum>` | trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with status and reason |
 | `run charts` | Implemented | `run_id`, `directory` | the run id, the target directory, and one line per written file |
 | `run email` | Implemented | `run_id` | whether the email was sent, the recipient, the email id, and the send time |
 | `run export` | Implemented | `run_id`, `--format <enum>` | the report document on stdout; --json prints the raw RunReport |

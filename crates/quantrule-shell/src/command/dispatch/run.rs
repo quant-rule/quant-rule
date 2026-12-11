@@ -83,12 +83,13 @@ pub(super) fn run_analysis(
     globals: &GlobalOptions,
     stdout: &mut impl Write,
     run_id: &str,
+    section: Option<&str>,
 ) -> Result<(), RunError> {
     let path = format!("/runs/{}/analysis", encode(run_id));
     let response = client.get(&path)?;
     let analysis: RunAnalysis = decode_json!(RunAnalysis, response, &path);
     output::emit(globals.json, json_view!(&analysis), stdout, |writer| {
-        output::run_analysis(writer, &analysis, globals.color)
+        output::run_analysis(writer, &analysis, globals.color, section)
     })
 }
 

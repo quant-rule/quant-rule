@@ -36,6 +36,13 @@ work; a row marked `Pending` is not evidence.
 - The dashboard fixture screenshot and the regenerated wide/narrow visual snapshots were reviewed.
 - The shell analysis and chart commands were exercised against a local fixture gateway.
 
+## Completion addendum
+
+- v2.0.1 completes the theme toggle, guide drawer/search, Profile hub, monthly
+  heatmap, fifteenth chart, weekly metrics, drawdown bars, `--section`,
+  `help --json`, error remedies, and manual chapters 20–22.
+- The browser e2e suite and visual snapshots were rerun after the addendum.
+
 ## Learning
 
 - The existing run artifacts already carry trades, equity, fills, orders, candles,

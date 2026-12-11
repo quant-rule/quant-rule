@@ -5,7 +5,7 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v2.0.0** (2026-12-11), the research workstation release.
+> **Status.** The current release tag is **v2.0.1** (2026-12-11), the research workstation release.
 > The browser and shell share one global rail, accordion navigation, dashboard,
 > derived analysis, chart export, profile hub, and in-app documentation surface.
 > It carries no model, strategy, execution, or portfolio behavior change. The
@@ -37,7 +37,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > is the RA + HA edge research platform; **v1.5.2** is the release before that;
 > **v1.5.0** and **v1.5.1** are withdrawn because their Windows CLI gate failed.
 > Current note:
-> [`docs/releases/2026-12-11/v2.0.0.md`](docs/releases/2026-12-11/v2.0.0.md);
+> [`docs/releases/2026-12-11/v2.0.1.md`](docs/releases/2026-12-11/v2.0.1.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > remote accounts: [`ADR-2026-12-07-01`](docs/adr/2026-12-07/remote-accounts-client-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
@@ -71,7 +71,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v2.0.0 ready → http://localhost:8080
+QuantRule v2.0.1 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,

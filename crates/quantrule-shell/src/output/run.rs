@@ -161,6 +161,7 @@ pub(crate) fn run_analysis(
     writer: &mut dyn Write,
     analysis: &RunAnalysis,
     color: bool,
+    section_filter: Option<&str>,
 ) -> io::Result<()> {
     let paint = super::layout::Painter::new(color);
     paint.breadcrumb(
@@ -228,8 +229,13 @@ pub(crate) fn run_analysis(
         "calmar_ratio",
         "total_trades",
     ];
-    paint.heading(writer, "HEADLINE")?;
+    if section_filter.is_none() {
+        paint.heading(writer, "HEADLINE")?;
+    }
     for id in headline {
+        if section_filter.is_some() {
+            break;
+        }
         if let Some(metric) = analysis.metrics.iter().find(|metric| metric.id == id) {
             let role = metric_role(metric);
             let value = metric_text(metric);
@@ -253,6 +259,11 @@ pub(crate) fn run_analysis(
         "exposure",
         "regime",
     ] {
+        if let Some(filter) = section_filter
+            && section != filter
+        {
+            continue;
+        }
         let rows: Vec<_> = analysis
             .metrics
             .iter()
@@ -276,22 +287,24 @@ pub(crate) fn run_analysis(
         }
     }
 
-    paint.heading(writer, "ROBUSTNESS")?;
-    for check in &analysis.checks {
-        let role = match check.status.as_str() {
-            "pass" => super::layout::Role::Positive,
-            "fail" => super::layout::Role::Negative,
-            "not_recorded" | "unavailable" => super::layout::Role::Caution,
-            "not_applicable" => super::layout::Role::Neutral,
-            _ => super::layout::Role::Info,
-        };
-        writeln!(
-            writer,
-            "  {:<28} {:<18} {}",
-            check.id,
-            paint.paint(role, &check.status),
-            check.reason.as_deref().unwrap_or("none")
-        )?;
+    if section_filter.is_none() || section_filter == Some("robustness") {
+        paint.heading(writer, "ROBUSTNESS")?;
+        for check in &analysis.checks {
+            let role = match check.status.as_str() {
+                "pass" => super::layout::Role::Positive,
+                "fail" => super::layout::Role::Negative,
+                "not_recorded" | "unavailable" => super::layout::Role::Caution,
+                "not_applicable" => super::layout::Role::Neutral,
+                _ => super::layout::Role::Info,
+            };
+            writeln!(
+                writer,
+                "  {:<28} {:<18} {}",
+                check.id,
+                paint.paint(role, &check.status),
+                check.reason.as_deref().unwrap_or("none")
+            )?;
+        }
     }
 
     paint.heading(writer, "VIEWS")?;

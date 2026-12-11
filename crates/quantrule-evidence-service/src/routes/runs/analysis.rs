@@ -464,6 +464,7 @@ fn costs(
         leverage,
         slippage_cost: summary.get("slippage").copied().unwrap_or(0.0),
         turnover_notional: fills.map_or(0.0, |totals| totals.notional),
+        max_drawdown_duration_bars: Some(metrics.max_drawdown_duration_bars as u64),
         fill_count: fills.map_or(0, |totals| totals.count),
         rejection_count: 0,
     }

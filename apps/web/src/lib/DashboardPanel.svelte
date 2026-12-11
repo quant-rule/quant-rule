@@ -167,6 +167,20 @@
         </section>
       </div>
 
+      <section class="card" data-testid="dashboard-monthly">
+        <div class="row"><h3>Monthly returns</h3><span class="spacer"></span><span class="badge">published portfolio metrics</span></div>
+        <div class="month-grid">
+          {#each analysis.monthly_returns as month (month.year + "-" + month.month)}
+            <div class="month" class:positive={(month.return_fraction ?? 0) > 0} class:negative={(month.return_fraction ?? 0) < 0}>
+              <span class="mono xs">{month.year}-{String(month.month).padStart(2, "0")}</span>
+              <strong class="mono">{month.return_fraction === null ? "—" : formatPercent(month.return_fraction)}</strong>
+            </div>
+          {:else}
+            <p class="muted small">The run published no monthly returns.</p>
+          {/each}
+        </div>
+      </section>
+
       <section class="card">
         <div class="row"><h3>Robustness checklist</h3><span class="muted small">derived evaluation · not evidence</span></div>
         <div class="checks">
@@ -194,6 +208,12 @@
   .view-links button { text-align: left; }
   .assumptions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.45rem; border-top: 1px solid var(--line); padding-top: 0.6rem; }
   .assumptions div { display: grid; gap: 0.1rem; }
+  .month-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.35rem; margin-top: 0.65rem; }
+  .month { display: grid; gap: 0.15rem; border: 1px solid var(--line); padding: 0.45rem; border-left: 3px solid var(--line-strong); }
+  .month.positive { border-left-color: var(--positive); }
+  .month.negative { border-left-color: var(--negative); }
+  .month.positive strong { color: var(--positive); }
+  .month.negative strong { color: var(--negative); }
   .assumptions span { color: var(--muted); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.05em; }
   .check { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.5rem; border: 1px solid var(--line); padding: 0.55rem; }
   .check small { grid-column: 1 / -1; color: var(--muted); font-family: var(--mono); font-size: 0.7rem; }

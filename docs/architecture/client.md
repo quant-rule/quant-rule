@@ -1,13 +1,11 @@
 # Web Client
 
-- Status: Current; product 2.0.0, current tag `v2.0.0`; approved 2026-11-12
+- Status: Current; product 2.0.1, current tag `v2.0.1`; approved 2026-11-12
 - Part of: [`README.md`](README.md)
 - Decision: [`ADR-2026-11-12-05`](../adr/2026-11-12/05-svelte-only-web-client.md)
 - Claim type: Behaviour Claim
 The client is a Svelte 5 single-page application served by the gateway at the same origin as the API; it holds no domain logic and no source of truth.
-The gateway serves the built assets from `QR_STATIC_DIR`. A path outside that
-root is refused, an unknown page falls back to `index.html`, an `/assets/` path
-returns 404, and an `/api/*` path never falls back to the client.
+The gateway serves the built assets from `QR_STATIC_DIR`; a path outside that root is refused, an unknown page falls back to `index.html`, an `/assets/` path returns 404, and an `/api/*` path never falls back to the client.
 ## 1. Screens
 
 | Screen | Component | Shows | Empty state |
@@ -15,6 +13,7 @@ returns 404, and an `/api/*` path never falls back to the client.
 | Overview | `OverviewPanel.svelte` | Counts, a next-action card, and the latest active runs, recent results with published return/drawdown/trades/profit factor, pending decisions, baselines, and datasets from one server read model; every row opens its record and the newest result carries a published-equity sparkline | "No queued or running backtests." |
 | Sign in | `LoginPanel.svelte` | Email request, code entry, link exchange, and errors | A signed-out account deployment |
 | Connection | `ConnectionPanel.svelte` | Gateway state, version, image digest, service health, account mode | `unreachable` or `token required` with a retry |
+| Profile | `ProfileHubPanel.svelte` | Identity, sessions and agent tokens, notification preferences, and research profiles in one tabbed hub; the rail user chip and profile switcher open it | Signed-out or single-user mode |
 | Account | `AccountPanel.svelte` | Email, sessions, agent tokens, result-email preferences, sign out | Signed-out or loading |
 | Profiles | `ProfilesPanel.svelte` | Profile list, counts, create; the top-bar `ProfileSwitcher.svelte` selects the active profile | "No profiles. Create one." |
 | Diagnostics | `WorkbenchPanel.svelte` | Diagnostic stage tabs: Data, Model, Strategy, and Portfolio, with a URL-backed tab; labelled and filtered events, readable strategy evidence and one-bar explanations, typed portfolio tables and a published-equity chart, and a confirmation on every destructive action | "No stage runs. Submit a model stage above." |

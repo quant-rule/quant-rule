@@ -107,6 +107,8 @@ pub struct Costs {
     pub slippage_cost: f64,
     /// Sum of fill notional.
     pub turnover_notional: f64,
+    /// Published maximum drawdown duration in strategy bars.
+    pub max_drawdown_duration_bars: Option<u64>,
     /// Filled orders.
     pub fill_count: u64,
     /// Rejected orders.
@@ -141,6 +143,7 @@ impl Default for Costs {
             leverage: None,
             slippage_cost: 0.0,
             turnover_notional: 0.0,
+            max_drawdown_duration_bars: None,
             fill_count: 0,
             rejection_count: 0,
         }
@@ -339,6 +342,17 @@ impl Builder {
 
 fn normalize_zero(value: f64) -> f64 {
     if value == 0.0 { 0.0 } else { value }
+}
+
+/// The seeded Monte Carlo final-return quantiles for a trade sample.
+///
+/// The sample is the per-trade net P&L divided by the starting cash. The
+/// function is public so the chart exporter can draw the same distribution the
+/// analysis metrics publish.
+#[must_use]
+pub fn monte_carlo_quantiles(returns: &[f64]) -> Option<(f64, f64, f64, f64)> {
+    let (p05, p50, p95, drawdown) = monte_carlo(returns);
+    Some((p05?, p50?, p95?, drawdown?))
 }
 
 /// Evaluate one run.

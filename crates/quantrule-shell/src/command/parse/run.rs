@@ -115,7 +115,37 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
         "analysis" => {
             let line = usage("run analysis");
             let usage = line.as_str();
-            single(rest, usage).map(|run_id| Command::RunAnalysis { run_id })
+            let options = parse_options(
+                rest,
+                usage,
+                generated::option_names("run analysis"),
+                generated::flag_names("run analysis"),
+            )?;
+            options.expect_positionals(1, usage)?;
+            let section = options.value("section").map(str::to_owned);
+            if let Some(section) = section.as_deref()
+                && !matches!(
+                    section,
+                    "trades"
+                        | "returns"
+                        | "risk"
+                        | "risk_adjusted"
+                        | "benchmark"
+                        | "costs"
+                        | "statistics"
+                        | "exposure"
+                        | "regime"
+                        | "robustness"
+                )
+            {
+                return Err(ParseError::Usage(format!(
+                    "--section expects a known analysis section\n{usage}"
+                )));
+            }
+            Ok(Command::RunAnalysis {
+                run_id: options.positional(0, "the run_id", usage)?.to_owned(),
+                section,
+            })
         }
         "charts" => {
             let line = usage("run charts");

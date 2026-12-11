@@ -114,7 +114,7 @@ pub(crate) use self::json::{write_json_line, write_records};
 pub(crate) use self::operations::operations;
 pub(crate) use self::overview::overview;
 pub(crate) use self::pack::{pack_fetched, pack_list, pack_record};
-pub(crate) use self::profile::{active_profile, profile, profiles};
+pub(crate) use self::profile::{active_profile, profile, profiles, whoami};
 pub(crate) use self::programme::programme;
 pub(crate) use self::research::{
     baseline_detail, baseline_list, improvement_comparison, improvement_detail, improvement_list,

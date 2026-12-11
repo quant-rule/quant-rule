@@ -82,6 +82,7 @@ fn fixture() -> AnalysisInput {
             leverage: Some(1.0),
             slippage_cost: 2.0,
             turnover_notional: 20_000.0,
+            max_drawdown_duration_bars: Some(22),
             fill_count: 8,
             rejection_count: 2,
         },

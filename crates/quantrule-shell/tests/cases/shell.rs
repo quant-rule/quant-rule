@@ -8,7 +8,10 @@ fn the_error_envelope_keeps_its_stable_code() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "status", &digest('9')]);
     assert_failure(&output);
-    assert_eq!(stderr(&output), "error: run.not_found: run is unknown\n");
+    assert_eq!(
+        stderr(&output),
+        "error: run.not_found: run is unknown\nnext: quantrule run list --limit 20\n"
+    );
     assert_eq!(stdout(&output), "");
 }
 
@@ -64,7 +67,7 @@ fn a_permanent_retryable_get_keeps_the_gateway_code() {
     assert_eq!(stdout(&output), "");
     assert_eq!(
         stderr(&output),
-        "error: service.unavailable: the fixture refused the request\n"
+        "error: service.unavailable: the fixture refused the request\nnext: quantrule health\n"
     );
     assert_eq!(fixture.requests().len(), 3);
 }
@@ -79,7 +82,7 @@ fn a_permanent_get_failure_names_the_attempt_count_without_a_path() {
     assert_eq!(stdout(&output), "");
     assert_eq!(
         stderr(&output),
-        "error: cannot reach the gateway after 3 attempts\n"
+        "error: cannot reach the gateway after 3 attempts\nnext: quantrule health\n"
     );
     assert_eq!(fixture.requests().len(), 3);
 
@@ -96,7 +99,7 @@ fn a_post_is_attempted_once() {
     assert_failure(&output);
     assert_eq!(
         stderr(&output),
-        "error: cannot reach the gateway after 1 attempt\n"
+        "error: cannot reach the gateway after 1 attempt\nnext: quantrule health\n"
     );
     let requests = fixture.requests();
     assert_eq!(requests.len(), 1);
@@ -112,7 +115,7 @@ fn an_unauthorized_get_is_not_retried() {
     assert_failure(&output);
     assert_eq!(
         stderr(&output),
-        "error: auth.unauthorized: a bearer token is required\n"
+        "error: auth.unauthorized: a bearer token is required\nnext: quantrule auth login <email>\n"
     );
     assert_eq!(fixture.requests().len(), 1);
 }
@@ -122,7 +125,10 @@ fn a_missing_run_is_not_retried() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "status", &digest('9')]);
     assert_failure(&output);
-    assert_eq!(stderr(&output), "error: run.not_found: run is unknown\n");
+    assert_eq!(
+        stderr(&output),
+        "error: run.not_found: run is unknown\nnext: quantrule run list --limit 20\n"
+    );
     assert_eq!(fixture.requests().len(), 1);
 }
 

@@ -241,6 +241,8 @@ pub(crate) enum Command {
     RunAnalysis {
         /// The run id.
         run_id: String,
+        /// The human section filter, or all sections.
+        section: Option<String>,
     },
     /// Download one run's canonical chart export.
     RunCharts {

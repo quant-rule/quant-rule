@@ -258,7 +258,7 @@ pub(super) fn bootstrap(returns: &[f64]) -> (Option<f64>, Option<f64>, f64) {
     (Some(low), Some(high), p_value)
 }
 
-pub(super) fn monte_carlo(returns: &[f64]) -> (Option<f64>, Option<f64>, Option<f64>, Option<f64>) {
+pub fn monte_carlo(returns: &[f64]) -> (Option<f64>, Option<f64>, Option<f64>, Option<f64>) {
     if returns.is_empty() {
         return (None, None, None, None);
     }
@@ -523,4 +523,18 @@ impl Finite for f64 {
     fn check_finite(self) -> Option<f64> {
         self.is_finite().then_some(self)
     }
+}
+
+/// Weekly returns from the last published equity point of each UTC week.
+pub(super) fn weekly_returns(equity: &[EquityPoint]) -> Vec<f64> {
+    let mut weeks: BTreeMap<i64, f64> = BTreeMap::new();
+    for point in equity {
+        weeks.insert(point.date.div_euclid(604_800), point.equity);
+    }
+    weeks
+        .values()
+        .collect::<Vec<_>>()
+        .windows(2)
+        .filter_map(|window| (window[0] > &0.0).then_some(window[1] / window[0] - 1.0))
+        .collect()
 }

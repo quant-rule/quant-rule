@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:3cb71121ad3896a7799f2a9e5d6b759a85203a5510b1fa3ea7d0443399f5736f";
+pub const CONTRACT_HASH: &str = "sha256:edc7f888db6bd9358cc196459bf89841fbf416982b631e934c306b60bcfd968c";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -823,12 +823,24 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.analysis",
         name: "run analysis",
-        usage: "run analysis <run_id>",
+        usage: "run analysis <run_id> [--section <section>]",
         summary: "Read the derived evaluation of one completed run.",
         output: "trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with status and reason",
-        notes: &["Reads the recorded run artifacts and computes a deterministic evaluation; it writes no run artifact and changes no canonical digest.", "A queued, running, failed, or cancelled run returns available=false and a note.", "A metric the artifacts cannot support is null with a stable reason, never zero."],
+        notes: &["Reads the recorded run artifacts and computes a deterministic evaluation; it writes no run artifact and changes no canonical digest.", "A queued, running, failed, or cancelled run returns available=false and a note.", "A metric the artifacts cannot support is null with a stable reason, never zero.", "--section filters the human rendering; --json prints the complete response."],
         family: "Runs",
-        options: &[],
+        options: &[
+            OptionSpec {
+                name: "section",
+                kind: "value",
+                value_type: "enum",
+                required: false,
+                default: None,
+                values: &["trades", "returns", "risk", "risk_adjusted", "benchmark", "costs", "statistics", "exposure", "regime", "robustness"],
+                min: None,
+                max: None,
+                lookup: None,
+            },
+        ],
         positionals: &[
             PositionalSpec {
                 name: "run_id",
@@ -845,7 +857,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 path: "/runs/{run_id}/analysis",
                 query: &[],
                 body: &[],
-                local: &[],
+                local: &["section"],
                 path_bindings: &[],
                 when: &[],
                 select: None,
@@ -5944,7 +5956,7 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
         "run status" => &[],
         "run watch" => &["interval", "timeout"],
         "run report" => &[],
-        "run analysis" => &[],
+        "run analysis" => &["section"],
         "run charts" => &[],
         "run email" => &[],
         "run export" => &["format"],

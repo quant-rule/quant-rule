@@ -21,7 +21,7 @@ pub mod stats;
 
 pub use analysis::{
     Analysis, AnalysisInput, Candle, Check, Costs, EquityPoint, Metric, MonthlyReturn, Period,
-    RegimeRow, Trade, YearReturn, evaluate as evaluate_analysis,
+    RegimeRow, Trade, YearReturn, evaluate as evaluate_analysis, monte_carlo_quantiles,
 };
 pub use compare::{CompareError, Comparison, ComparisonRow, Experiment, compare};
 pub use costs::{CostError, CostModel};
