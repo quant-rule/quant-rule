@@ -75,7 +75,10 @@ work; a row marked `Pending` is not evidence.
   tag is `cba59d8f` and the release workflow published the image, SBOM, and CVE
   report. A further checklist pass found the shared CLI header, report
   sparkline, per-row definition, KPI focus, legend focus trap, and one-trade
-  percentile rule still incomplete; those ship in `v2.0.7`.
+  percentile rule still incomplete; those shipped in `v2.0.7` (tag `70f00f28`,
+  image `sha256:256fe1eb…`). The release workflow needed retries because Docker
+  Hub returned 504/500 on image pulls and the composed suite hit a RabbitMQ
+  quorum delivery flake; the retried workflow completed successfully.
 
 ## Learning
 
