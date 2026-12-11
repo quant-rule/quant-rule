@@ -12,6 +12,7 @@ const MUTED: &str = "#666666";
 const FAINT: &str = "#999999";
 const GRID: &str = "#d8d8d2";
 const BLUE: &str = "#1f4fd8";
+const YELLOW: &str = "#8a6d00";
 const GREEN: &str = "#0f7a3d";
 const RED: &str = "#c02626";
 const ORANGE: &str = "#c25700";
@@ -102,6 +103,89 @@ pub fn line(
         text,
         "<path d=\"{path}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"2.5\"/>"
     );
+    let _ = writeln!(
+        text,
+        "<line x1=\"{left}\" y1=\"{bottom}\" x2=\"{right}\" y2=\"{bottom}\" stroke=\"{INK}\"/>"
+    );
+    text.push_str(&footer(source));
+    Svg { text }
+}
+
+/// One named line series: label, points, and colour.
+pub type Series<'a> = (&'a str, &'a [(f64, f64)], &'a str);
+
+/// Draw several line series over a shared y-axis.
+///
+/// Each series carries its own x-index mapping, so series of different lengths
+/// remain comparable without resampling. The legend is drawn in the given
+/// order, which keeps the output deterministic.
+#[must_use]
+pub fn multi_line(title: &str, description: &str, series: &[Series<'_>], source: &str) -> Svg {
+    let mut text = header(title, description);
+    let left = 72.0;
+    let right = 928.0;
+    let top = 112.0;
+    let bottom = 456.0;
+    let (min, max) = bounds(
+        series
+            .iter()
+            .flat_map(|(_, points, _)| points.iter().map(|(_, y)| *y)),
+    );
+    let span = if max - min == 0.0 { 1.0 } else { max - min };
+    let y = |value: f64| top + (max - value) / span * (bottom - top);
+    for step in 0..=4 {
+        let value = min + span * step as f64 / 4.0;
+        let y = y(value);
+        let _ = writeln!(
+            text,
+            "<line x1=\"{left}\" y1=\"{y:.2}\" x2=\"{right}\" y2=\"{y:.2}\" stroke=\"{GRID}\"/>"
+        );
+        let _ = writeln!(
+            text,
+            "<text x=\"{:.2}\" y=\"{:.2}\" text-anchor=\"end\" font-family=\"monospace\" font-size=\"11\" fill=\"{MUTED}\">{}</text>",
+            left - 8.0,
+            y + 4.0,
+            number(value)
+        );
+    }
+    for (index, (label, points, color)) in series.iter().enumerate() {
+        let legend_x = 360.0 + index as f64 * 150.0;
+        let _ = writeln!(
+            text,
+            "<line x1=\"{legend_x:.2}\" y1=\"86\" x2=\"{:.2}\" y2=\"86\" stroke=\"{color}\" stroke-width=\"2.5\"/>",
+            legend_x + 22.0
+        );
+        let _ = writeln!(
+            text,
+            "<text x=\"{:.2}\" y=\"90\" font-family=\"monospace\" font-size=\"11\" fill=\"{INK}\">{}</text>",
+            legend_x + 28.0,
+            escape(label)
+        );
+        let path = points
+            .iter()
+            .enumerate()
+            .map(|(point_index, (_, value))| {
+                let x = if points.len() <= 1 {
+                    (left + right) / 2.0
+                } else {
+                    left + point_index as f64 * (right - left) / (points.len() - 1) as f64
+                };
+                format!(
+                    "{}{:.2} {:.2}",
+                    if point_index == 0 { "M" } else { "L" },
+                    x,
+                    y(*value)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+        if !path.is_empty() {
+            let _ = writeln!(
+                text,
+                "<path d=\"{path}\" fill=\"none\" stroke=\"{color}\" stroke-width=\"2.5\"/>"
+            );
+        }
+    }
     let _ = writeln!(
         text,
         "<line x1=\"{left}\" y1=\"{bottom}\" x2=\"{right}\" y2=\"{bottom}\" stroke=\"{INK}\"/>"
@@ -217,6 +301,8 @@ pub fn color(role: &str) -> &'static str {
         "negative" => RED,
         "cost" => ORANGE,
         "evaluation" => PURPLE,
+        "caution" => YELLOW,
+        "neutral" => MUTED,
         _ => BLUE,
     }
 }
@@ -257,7 +343,7 @@ fn escape(value: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{bars, empty, histogram, line};
+    use super::{bars, empty, histogram, line, multi_line};
 
     #[test]
     fn a_line_is_deterministic_and_escaped() {
@@ -278,6 +364,25 @@ mod tests {
         assert_eq!(first, second);
         assert!(first.text.contains("Equity &lt;run&gt;"));
         assert!(first.text.contains("<path"));
+    }
+
+    #[test]
+    fn multi_line_draws_each_series_and_its_legend() {
+        let svg = multi_line(
+            "Equity",
+            "equity, peak, benchmark",
+            &[
+                ("Equity", &[(0.0, 100.0), (1.0, 101.0)], super::BLUE),
+                ("Peak", &[(0.0, 100.0), (1.0, 101.0)], super::MUTED),
+                ("Benchmark", &[(0.0, 99.0), (1.0, 100.0)], super::PURPLE),
+            ],
+            "run",
+        );
+        assert_eq!(svg.text.matches("<path").count(), 3);
+        assert!(svg.text.contains(">Equity<"));
+        assert!(svg.text.contains(">Peak<"));
+        assert!(svg.text.contains(">Benchmark<"));
+        assert!(svg.text.contains("<title id=\"title\">Equity</title>"));
     }
 
     #[test]

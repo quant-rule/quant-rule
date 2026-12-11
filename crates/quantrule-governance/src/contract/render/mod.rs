@@ -264,13 +264,13 @@ pub fn generated_rust(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str("/// One route-selection or request condition.\n#[derive(Debug, Clone, Copy)]\npub struct WhenSpec {\n    /// The option or positional the condition reads.\n    pub name: &'static str,\n    /// The value the condition requires.\n    pub equals: &'static str,\n}\n\n");
     out.push_str("/// One gateway operation a command reaches.\n#[derive(Debug, Clone, Copy)]\npub struct OpSpec {\n    /// The operation id within the command.\n    pub id: &'static str,\n    /// The HTTP method, or `LOCAL` for a client-only step.\n    pub method: &'static str,\n    /// The path template, empty for a local step.\n    pub path: &'static str,\n    /// The query bindings.\n    pub query: &'static [BindingSpec],\n    /// The body bindings.\n    pub body: &'static [BindingSpec],\n    /// The values bound on the client side.\n    pub local: &'static [&'static str],\n    /// The path placeholder bindings that are not same-named positionals.\n    pub path_bindings: &'static [BindingSpec],\n    /// The conditions that select this operation.\n    pub when: &'static [WhenSpec],\n    /// A response field the operation selects on the client, when any.\n    pub select: Option<&'static str>,\n}\n\n");
     out.push_str("/// The browser control that reaches a command.\n#[derive(Debug, Clone, Copy)]\npub struct BrowserSpec {\n    /// The browser screen id.\n    pub section: &'static str,\n    /// The Svelte component that owns the control.\n    pub component: &'static str,\n    /// The human control label.\n    pub control: &'static str,\n    /// The stable test id on the control.\n    pub test_id: &'static str,\n}\n\n");
-    out.push_str("/// One command contract.\n#[derive(Debug, Clone, Copy)]\npub struct CommandSpec {\n    /// The stable command id.\n    pub id: &'static str,\n    /// The registered command name.\n    pub name: &'static str,\n    /// The full usage line.\n    pub usage: &'static str,\n    /// One line describing the command.\n    pub summary: &'static str,\n    /// The shape of the command output.\n    pub output: &'static str,\n    /// The short contract notes: caps, errors, and boundaries.\n    pub notes: &'static [&'static str],\n    /// The command family shown in the README.\n    pub family: &'static str,\n    /// The command options, in usage order.\n    pub options: &'static [OptionSpec],\n    /// The command positionals, in usage order.\n    pub positionals: &'static [PositionalSpec],\n    /// The gateway operations the command reaches, in call order.\n    pub ops: &'static [OpSpec],\n    /// `object` or `array`.\n    pub response_kind: &'static str,\n    /// The response view name.\n    pub response: &'static str,\n    /// The rendered record view name.\n    pub view: &'static str,\n    /// The conditional actions the record may allow.\n    pub actions: &'static [&'static str],\n    /// The stable error codes the command can display.\n    pub errors: &'static [&'static str],\n    /// The browser control that reaches the command.\n    pub browser: BrowserSpec,\n}\n\n");
+    out.push_str("/// One command contract.\n#[derive(Debug, Clone, Copy)]\npub struct CommandSpec {\n    /// The stable command id.\n    pub id: &'static str,\n    /// The registered command name.\n    pub name: &'static str,\n    /// The full usage line.\n    pub usage: &'static str,\n    /// One line describing the command.\n    pub summary: &'static str,\n    /// The shape of the command output.\n    pub output: &'static str,\n    /// The short contract notes: caps, errors, and boundaries.\n    pub notes: &'static [&'static str],\n    /// The command family shown in the README.\n    pub family: &'static str,\n    /// Related commands in the same family.\n    pub related: &'static [&'static str],\n    /// One worked example line.\n    pub example: &'static str,\n    /// The manual reference for this command.\n    pub docs: &'static str,\n    /// The command options, in usage order.\n    pub options: &'static [OptionSpec],\n    /// The command positionals, in usage order.\n    pub positionals: &'static [PositionalSpec],\n    /// The gateway operations the command reaches, in call order.\n    pub ops: &'static [OpSpec],\n    /// `object` or `array`.\n    pub response_kind: &'static str,\n    /// The response view name.\n    pub response: &'static str,\n    /// The rendered record view name.\n    pub view: &'static str,\n    /// The conditional actions the record may allow.\n    pub actions: &'static [&'static str],\n    /// The stable error codes the command can display.\n    pub errors: &'static [&'static str],\n    /// The browser control that reaches the command.\n    pub browser: BrowserSpec,\n}\n\n");
     out.push_str("/// One help entry, shaped like the shell's printed contract.\n#[derive(Debug, Clone, Copy)]\npub struct CommandHelp {\n    /// The command name.\n    pub name: &'static str,\n    /// The full usage line.\n    pub usage: &'static str,\n    /// One line describing the command.\n    pub summary: &'static str,\n    /// The shape of the command output.\n    pub output: &'static str,\n    /// The short contract notes.\n    pub notes: &'static [&'static str],\n}\n\n");
     out.push_str("/// One navigation screen.\n#[derive(Debug, Clone, Copy)]\npub struct NavigationScreen {\n    /// The screen id.\n    pub id: &'static str,\n    /// The label shown in the rail and breadcrumb.\n    pub label: &'static str,\n    /// The one-line hint.\n    pub hint: &'static str,\n    /// The navigation group.\n    pub group: &'static str,\n}\n\n");
-    out.push_str("/// One panel guide entry.\n#[derive(Debug, Clone, Copy)]\npub struct PanelSpec {\n    /// The screen or record-tab id.\n    pub id: &'static str,\n    /// The navigation group.\n    pub group: &'static str,\n    /// The panel title.\n    pub title: &'static str,\n    /// What the panel is for.\n    pub purpose: &'static str,\n    /// How to read it.\n    pub reading: &'static str,\n    /// What its actions do.\n    pub actions: &'static str,\n    /// The evidence boundary.\n    pub evidence: &'static str,\n}\n\n");
-    out.push_str("/// One metric dictionary entry.\n#[derive(Debug, Clone, Copy)]\npub struct MetricSpec {\n    /// The metric id published by the analysis.\n    pub id: &'static str,\n    /// The human label.\n    pub label: &'static str,\n    /// The section title.\n    pub section: &'static str,\n    /// The definition.\n    pub definition: &'static str,\n    /// The unit label.\n    pub unit: &'static str,\n}\n\n");
-    out.push_str("/// One chart dictionary entry.\n#[derive(Debug, Clone, Copy)]\npub struct ChartSpec {\n    /// The chart id.\n    pub id: &'static str,\n    /// The human title.\n    pub title: &'static str,\n    /// The chart section.\n    pub section: &'static str,\n    /// The definition.\n    pub definition: &'static str,\n}\n\n");
-    out.push_str("/// One semantic colour role.\n#[derive(Debug, Clone, Copy)]\npub struct ColorSpec {\n    /// The role token.\n    pub role: &'static str,\n    /// What the role means.\n    pub meaning: &'static str,\n    /// The palette name.\n    pub token: &'static str,\n}\n\n");
+    out.push_str("/// One panel guide entry.\n#[derive(Debug, Clone, Copy)]\npub struct PanelSpec {\n    /// The screen or record-tab id.\n    pub id: &'static str,\n    /// The navigation group.\n    pub group: &'static str,\n    /// The panel title.\n    pub title: &'static str,\n    /// What the panel is for.\n    pub purpose: &'static str,\n    /// How to read it.\n    pub reading: &'static str,\n    /// What its actions do.\n    pub actions: &'static str,\n    /// The evidence boundary.\n    pub evidence: &'static str,\n    /// The empty state shown when there are no rows.\n    pub empty_state: &'static str,\n    /// The error state shown on a failed read.\n    pub error_state: &'static str,\n    /// Related commands.\n    pub related: &'static [&'static str],\n    /// Stable test ids on the panel.\n    pub test_ids: &'static [&'static str],\n}\n\n");
+    out.push_str("/// One metric dictionary entry.\n#[derive(Debug, Clone, Copy)]\npub struct MetricSpec {\n    /// The metric id published by the analysis.\n    pub id: &'static str,\n    /// The human label.\n    pub label: &'static str,\n    /// The section title.\n    pub section: &'static str,\n    /// The definition.\n    pub definition: &'static str,\n    /// The unit label.\n    pub unit: &'static str,\n    /// The formula or computation definition.\n    pub formula: &'static str,\n    /// `higher`, `lower`, or `neutral`.\n    pub direction: &'static str,\n    /// `published`, `derived`, or `linked`.\n    pub source: &'static str,\n    /// `conditional`, `unavailable`, or `not_applicable`.\n    pub availability: &'static str,\n}\n\n");
+    out.push_str("/// One chart dictionary entry.\n#[derive(Debug, Clone, Copy)]\npub struct ChartSpec {\n    /// The chart id.\n    pub id: &'static str,\n    /// The human title.\n    pub title: &'static str,\n    /// The chart section.\n    pub section: &'static str,\n    /// The definition.\n    pub definition: &'static str,\n    /// How to read the chart.\n    pub how_to_read: &'static str,\n    /// The published source series.\n    pub source: &'static str,\n    /// The stable unavailable reason.\n    pub unavailable_reason: &'static str,\n    /// The semantic colour role.\n    pub color_role: &'static str,\n}\n\n");
+    out.push_str("/// One semantic colour role.\n#[derive(Debug, Clone, Copy)]\npub struct ColorSpec {\n    /// The role token.\n    pub role: &'static str,\n    /// What the role means.\n    pub meaning: &'static str,\n    /// The palette name.\n    pub token: &'static str,\n    /// Where the role is used.\n    pub use_case: &'static str,\n    /// What the role must not mean.\n    pub avoid: &'static str,\n    /// The contrast requirement.\n    pub contrast: &'static str,\n}\n\n");
     out.push_str("/// One CLI layout rule.\n#[derive(Debug, Clone, Copy)]\npub struct LayoutSpec {\n    /// The layout element.\n    pub label: &'static str,\n    /// The rule or example.\n    pub value: &'static str,\n}\n\n");
     out.push_str("/// Every command, in the order the shell lists it.\n#[rustfmt::skip]\npub const COMMANDS: &[CommandSpec] = &[\n");
     for command in commands {
@@ -293,10 +293,13 @@ pub fn generated_rust(value: &Value, hash: &str) -> Result<String, String> {
         let notes = strings(command, "notes", &context)?;
         let actions = strings(command, "actions", &context)?;
         let errors = strings(command, "errors", &context)?;
+        let related = strings(command, "related", &context)?;
+        let example = text(command, "example", &context)?;
+        let docs = text(command, "docs", &context)?;
         let browser = object(command, "browser", &context)?;
         out.push_str("    CommandSpec {\n");
         out.push_str(&format!(
-            "        id: {},\n        name: {},\n        usage: {},\n        summary: {},\n        output: {},\n        notes: {},\n        family: {},\n",
+            "        id: {},\n        name: {},\n        usage: {},\n        summary: {},\n        output: {},\n        notes: {},\n        family: {},\n        related: {},\n        example: {},\n        docs: {},\n",
             rust_string(text(command, "id", &context)?),
             rust_string(text(command, "name", &context)?),
             rust_string(text(command, "usage", &context)?),
@@ -304,6 +307,9 @@ pub fn generated_rust(value: &Value, hash: &str) -> Result<String, String> {
             rust_string(text(command, "output", &context)?),
             rust_slice(&notes),
             rust_string(text(command, "family", &context)?),
+            rust_slice(&related),
+            rust_string(example),
+            rust_string(docs),
         ));
         out.push_str(&format!(
             "        options: {},\n",
@@ -415,14 +421,18 @@ pub fn generated_rust(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str(";\n\n/// The panel guide, in contract order.\n#[rustfmt::skip]\npub const PANELS: &[PanelSpec] = &[\n");
     for entry in array(&panels, "entries", "the panel guide")? {
         out.push_str(&format!(
-            "    PanelSpec {{ id: {}, group: {}, title: {}, purpose: {}, reading: {}, actions: {}, evidence: {} }},\n",
+            "    PanelSpec {{ id: {}, group: {}, title: {}, purpose: {}, reading: {}, actions: {}, evidence: {}, empty_state: {}, error_state: {}, related: {}, test_ids: {} }},\n",
             rust_string(text(entry, "id", "a panel entry")?),
             rust_string(text(entry, "group", "a panel entry")?),
             rust_string(text(entry, "title", "a panel entry")?),
             rust_string(text(entry, "purpose", "a panel entry")?),
             rust_string(text(entry, "reading", "a panel entry")?),
             rust_string(text(entry, "actions", "a panel entry")?),
-            rust_string(text(entry, "evidence", "a panel entry")?)
+            rust_string(text(entry, "evidence", "a panel entry")?),
+            rust_string(text(entry, "empty_state", "a panel entry")?),
+            rust_string(text(entry, "error_state", "a panel entry")?),
+            rust_slice(&strings(entry, "related", "a panel entry")?),
+            rust_slice(&strings(entry, "test_ids", "a panel entry")?)
         ));
     }
     out.push_str("];\n\n");
@@ -439,15 +449,26 @@ pub fn generated_rust(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str(";\n\n/// The metric dictionary, in contract order.\n#[rustfmt::skip]\npub const METRICS: &[MetricSpec] = &[\n");
     for entry in array(&metrics, "entries", "the metric dictionary")? {
         out.push_str(&format!(
-            "    MetricSpec {{ id: {}, label: {}, section: {}, definition: {}, unit: {} }},\n",
+            "    MetricSpec {{ id: {}, label: {}, section: {}, definition: {}, unit: {}, formula: {}, direction: {}, source: {}, availability: {} }},\n",
             rust_string(text(entry, "id", "a metric entry")?),
             rust_string(text(entry, "label", "a metric entry")?),
             rust_string(text(entry, "section", "a metric entry")?),
             rust_string(text(entry, "definition", "a metric entry")?),
-            rust_string(text(entry, "unit", "a metric entry")?)
+            rust_string(text(entry, "unit", "a metric entry")?),
+            rust_string(text(entry, "formula", "a metric entry")?),
+            rust_string(text(entry, "direction", "a metric entry")?),
+            rust_string(text(entry, "source", "a metric entry")?),
+            rust_string(text(entry, "availability", "a metric entry")?)
         ));
     }
     out.push_str("];\n\n");
+    out.push_str("/// The dashboard headline metric ids, in display order.\n#[rustfmt::skip]\npub const METRIC_HEADLINE: &[&str] = ");
+    out.push_str(&rust_slice(&strings(
+        &metrics,
+        "headline",
+        "the metric dictionary",
+    )?));
+    out.push_str(";\n\n");
 
     let charts = Value::Object(object(&topics, "charts", "the help topics")?.clone());
     out.push_str(
@@ -461,11 +482,15 @@ pub fn generated_rust(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str(";\n\n/// The chart dictionary, in contract order.\n#[rustfmt::skip]\npub const CHARTS: &[ChartSpec] = &[\n");
     for entry in array(&charts, "entries", "the chart dictionary")? {
         out.push_str(&format!(
-            "    ChartSpec {{ id: {}, title: {}, section: {}, definition: {} }},\n",
+            "    ChartSpec {{ id: {}, title: {}, section: {}, definition: {}, how_to_read: {}, source: {}, unavailable_reason: {}, color_role: {} }},\n",
             rust_string(text(entry, "id", "a chart entry")?),
             rust_string(text(entry, "title", "a chart entry")?),
             rust_string(text(entry, "section", "a chart entry")?),
-            rust_string(text(entry, "definition", "a chart entry")?)
+            rust_string(text(entry, "definition", "a chart entry")?),
+            rust_string(text(entry, "how_to_read", "a chart entry")?),
+            rust_string(text(entry, "source", "a chart entry")?),
+            rust_string(text(entry, "unavailable_reason", "a chart entry")?),
+            rust_string(text(entry, "color_role", "a chart entry")?)
         ));
     }
     out.push_str("];\n\n");
@@ -476,10 +501,13 @@ pub fn generated_rust(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str(";\n\n/// The semantic colour roles, in contract order.\n#[rustfmt::skip]\npub const COLORS: &[ColorSpec] = &[\n");
     for entry in array(&colors, "entries", "the colour legend")? {
         out.push_str(&format!(
-            "    ColorSpec {{ role: {}, meaning: {}, token: {} }},\n",
+            "    ColorSpec {{ role: {}, meaning: {}, token: {}, use_case: {}, avoid: {}, contrast: {} }},\n",
             rust_string(text(entry, "role", "a colour entry")?),
             rust_string(text(entry, "meaning", "a colour entry")?),
-            rust_string(text(entry, "token", "a colour entry")?)
+            rust_string(text(entry, "token", "a colour entry")?),
+            rust_string(text(entry, "use", "a colour entry")?),
+            rust_string(text(entry, "avoid", "a colour entry")?),
+            rust_string(text(entry, "contrast", "a colour entry")?)
         ));
     }
     out.push_str("];\n\n");

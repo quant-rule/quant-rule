@@ -18,6 +18,24 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+## [2.0.5] - 2026-12-11
+
+### Added
+
+- The client-surface contract publishes 131 metric ids, 18 panel guides, 15 charts, 7 semantic colours, and the full layout rules; the eight previously undocumented metrics, the three requested unavailable or not-applicable rows, and the three trade-return percentiles are included.
+- Every command contract carries related commands, an example, a documentation link, its browser control, and its stable error codes; every panel guide carries its empty state, error state, related commands, and test ids; every chart names how to read it, its source, its unavailable reason, and its colour role; every colour names its use, what it must not mean, and its contrast rule.
+- The shell analysis view prints the rich breadcrumb, headline sparkline, per-section rows, next action, and help pointer; `help groups` renders the generated navigation; `help metrics|charts|colors` prints the new fields and generated counts; `auth whoami`, `account show`, and `profile list` print structured identity, preference, and profile tables.
+- The browser rail shows gateway state, navigation badges, a user account menu, and an accessible semantic-colour legend; the dashboard adds the canonical equity chart with peak and benchmark, a risk and statistics summary, and KPI definition hints; the analysis tab adds monthly, yearly, and regime tables and per-row definitions.
+- The equity SVG now draws published equity, its running peak, and the benchmark normalized to the first equity point.
+- Dedicated tests cover the 131-metric analysis read model, the unknown-chart `404 chart.not_found`, byte-identical analysis JSON and chart ZIPs, the safe shell chart folder and index, the shared analysis fixture across both clients, performance budgets, the help-surface scanner mutations, and the visual rules.
+
+### Changed
+
+- The help-surface checker scans `add`, `unavailable`, and `not_applicable` emission paths and the tuple-shaped dynamic ids, so a missing metric, section false positive, or removed field fails the gate.
+- The analysis read model always publishes all 131 metric ids; a regime not observed in the run is unavailable with `regime_not_observed` instead of being omitted.
+- The CLI skeleton is a solid pulse instead of a gradient, focus offset is zero, table headers are inverted, row headers and headers are sticky, and status badges carry a word, a glyph, and a tone.
+- The version is 2.0.5 across Cargo, the web package, and the client contract.
+
 ## [2.0.4] - 2026-12-11
 
 ### Security

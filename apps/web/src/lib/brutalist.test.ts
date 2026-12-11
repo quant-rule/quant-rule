@@ -2,9 +2,8 @@
  * The brutalist visual guard.
  *
  * The workstation is square, flat, and untextured: zero radius, no elevation,
- * and no decorative gradient. The token sheet is allowed one functional
- * gradient for the loading skeleton. A component that re-introduces a rounded
- * corner, a shadow, or a gradient fails here before it reaches a screenshot.
+ * and no gradient. A component that re-introduces a rounded corner, a shadow,
+ * or a gradient fails here before it reaches a screenshot.
  */
 import { describe, expect, it } from "bun:test";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -47,6 +46,22 @@ describe("the brutalist visual system", () => {
     for (const token of ["--shadow-1", "--shadow-2", "--shadow-3"]) {
       expect(sheet, `${token} must stay flat`).toContain(`${token}: none;`);
     }
+  });
+
+  it("uses a solid loading pulse instead of a shimmer gradient", () => {
+    const sheet = readFileSync(join(SRC, TOKEN_SHEET), "utf8");
+    const skeleton = sheet.slice(sheet.indexOf(".skeleton"), sheet.indexOf("@keyframes pulse"));
+    expect(skeleton).toContain("background: var(--surface-raised);");
+    expect(skeleton).not.toContain("gradient");
+    expect(sheet).not.toContain("@keyframes shimmer");
+    expect(sheet).toContain("@keyframes pulse");
+  });
+
+  it("keeps focus tight and table headers inverted and sticky", () => {
+    const sheet = readFileSync(join(SRC, TOKEN_SHEET), "utf8");
+    expect(sheet).toContain("outline-offset: 0;");
+    expect(sheet).toContain("color: var(--bg);\n  background: var(--text);");
+    expect(sheet).toContain("tbody th {\n  position: sticky;\n  left: 0;");
   });
 
   it("allows no decorative radius, shadow, or gradient in a component", () => {

@@ -160,7 +160,7 @@ fn ts_command(command: &Value, context: &str) -> Result<String, String> {
     let browser = object(command, "browser", context)?;
     let browser = Value::Object(browser.clone());
     Ok(format!(
-        "  {{\n    id: {},\n    name: {},\n    usage: {},\n    summary: {},\n    output: {},\n    notes: {},\n    family: {},\n    options: {},\n    positionals: {},\n    ops: {},\n    response_kind: {},\n    response: {},\n    view: {},\n    actions: {},\n    errors: {},\n    browser: {{ section: {}, component: {}, control: {}, test_id: {} }},\n  }},",
+        "  {{\n    id: {},\n    name: {},\n    usage: {},\n    summary: {},\n    output: {},\n    notes: {},\n    family: {},\n    related: {},\n    example: {},\n    docs: {},\n    options: {},\n    positionals: {},\n    ops: {},\n    response_kind: {},\n    response: {},\n    view: {},\n    actions: {},\n    errors: {},\n    browser: {{ section: {}, component: {}, control: {}, test_id: {} }},\n  }},",
         ts_string(text(command, "id", context)?),
         ts_string(text(command, "name", context)?),
         ts_string(text(command, "usage", context)?),
@@ -168,6 +168,9 @@ fn ts_command(command: &Value, context: &str) -> Result<String, String> {
         ts_string(text(command, "output", context)?),
         ts_array(&strings(command, "notes", context)?),
         ts_string(text(command, "family", context)?),
+        ts_array(&strings(command, "related", context)?),
+        ts_string(text(command, "example", context)?),
+        ts_string(text(command, "docs", context)?),
         ts_array_of(&options),
         ts_array_of(&positionals),
         ts_array_of(&ops),
@@ -210,7 +213,7 @@ pub fn generated_ts(value: &Value, hash: &str) -> Result<String, String> {
     );
     out.push_str("export interface OpSpec {\n  readonly id: string;\n  readonly method: string;\n  readonly path: string;\n  readonly query: readonly BindingSpec[];\n  readonly body: readonly BindingSpec[];\n  readonly local: readonly string[];\n  readonly path_bindings: readonly BindingSpec[];\n  readonly when: readonly WhenSpec[];\n  readonly select: string | null;\n}\n\n");
     out.push_str("export interface BrowserSpec {\n  readonly section: string;\n  readonly component: string;\n  readonly control: string;\n  readonly test_id: string;\n}\n\n");
-    out.push_str("export interface CommandSpec {\n  readonly id: CommandId;\n  readonly name: string;\n  readonly usage: string;\n  readonly summary: string;\n  readonly output: string;\n  readonly notes: readonly string[];\n  readonly family: string;\n  readonly options: readonly OptionSpec[];\n  readonly positionals: readonly PositionalSpec[];\n  readonly ops: readonly OpSpec[];\n  readonly response_kind: \"object\" | \"array\";\n  readonly response: string;\n  readonly view: string;\n  readonly actions: readonly string[];\n  readonly errors: readonly string[];\n  readonly browser: BrowserSpec;\n}\n\n");
+    out.push_str("export interface CommandSpec {\n  readonly id: CommandId;\n  readonly name: string;\n  readonly usage: string;\n  readonly summary: string;\n  readonly output: string;\n  readonly notes: readonly string[];\n  readonly family: string;\n  readonly related: readonly string[];\n  readonly example: string;\n  readonly docs: string;\n  readonly options: readonly OptionSpec[];\n  readonly positionals: readonly PositionalSpec[];\n  readonly ops: readonly OpSpec[];\n  readonly response_kind: \"object\" | \"array\";\n  readonly response: string;\n  readonly view: string;\n  readonly actions: readonly string[];\n  readonly errors: readonly string[];\n  readonly browser: BrowserSpec;\n}\n\n");
     out.push_str("export interface FieldSpec {\n  readonly name: string;\n  readonly type: string;\n  readonly nullable: boolean;\n  readonly values: readonly string[];\n  readonly format: string | null;\n  readonly direction: string | null;\n  readonly item_view: string | null;\n  readonly view: string | null;\n}\n\n");
     out.push_str("export interface ViewSpec {\n  readonly name: string;\n  readonly fields: readonly FieldSpec[];\n}\n\n");
     out.push_str("export interface ErrorSpec {\n  readonly code: string;\n  readonly status: number;\n  readonly message: string;\n  readonly hint: string;\n}\n\n");
@@ -218,12 +221,12 @@ pub fn generated_ts(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str("export interface WorkflowRow {\n  readonly intention: string;\n  readonly workflow: string;\n  readonly start: string;\n}\n\n");
     out.push_str("export interface NavigationScreen {\n  readonly id: string;\n  readonly label: string;\n  readonly hint: string;\n  readonly group: string;\n}\n\n");
     out.push_str("export interface Navigation {\n  readonly title: string;\n  readonly groups: readonly string[];\n  readonly screens: readonly NavigationScreen[];\n}\n\n");
-    out.push_str("export interface PanelSpec {\n  readonly id: string;\n  readonly group: string;\n  readonly title: string;\n  readonly purpose: string;\n  readonly reading: string;\n  readonly actions: string;\n  readonly evidence: string;\n}\n\n");
-    out.push_str("export interface MetricSpec {\n  readonly id: string;\n  readonly label: string;\n  readonly section: string;\n  readonly definition: string;\n  readonly unit: string;\n}\n\n");
-    out.push_str("export interface ChartSpec {\n  readonly id: string;\n  readonly title: string;\n  readonly section: string;\n  readonly definition: string;\n}\n\n");
-    out.push_str("export interface ColorSpec {\n  readonly role: string;\n  readonly meaning: string;\n  readonly token: string;\n}\n\n");
+    out.push_str("export interface PanelSpec {\n  readonly id: string;\n  readonly group: string;\n  readonly title: string;\n  readonly purpose: string;\n  readonly reading: string;\n  readonly actions: string;\n  readonly evidence: string;\n  readonly empty_state: string;\n  readonly error_state: string;\n  readonly related: readonly string[];\n  readonly test_ids: readonly string[];\n}\n\n");
+    out.push_str("export interface MetricSpec {\n  readonly id: string;\n  readonly label: string;\n  readonly section: string;\n  readonly definition: string;\n  readonly unit: string;\n  readonly formula: string;\n  readonly direction: string;\n  readonly source: string;\n  readonly availability: string;\n}\n\n");
+    out.push_str("export interface ChartSpec {\n  readonly id: string;\n  readonly title: string;\n  readonly section: string;\n  readonly definition: string;\n  readonly how_to_read: string;\n  readonly source: string;\n  readonly unavailable_reason: string;\n  readonly color_role: string;\n}\n\n");
+    out.push_str("export interface ColorSpec {\n  readonly role: string;\n  readonly meaning: string;\n  readonly token: string;\n  readonly use_case: string;\n  readonly avoid: string;\n  readonly contrast: string;\n}\n\n");
     out.push_str("export interface LayoutSpec {\n  readonly label: string;\n  readonly value: string;\n}\n\n");
-    out.push_str("export interface HelpTopics {\n  readonly glossary: { readonly title: string; readonly entries: readonly HelpTopicEntry[] };\n  readonly workflows: { readonly title: string; readonly intro: string; readonly rows: readonly WorkflowRow[] };\n  readonly navigation: Navigation;\n  readonly panels: { readonly title: string; readonly entries: readonly PanelSpec[] };\n  readonly metrics: { readonly title: string; readonly entries: readonly MetricSpec[] };\n  readonly charts: { readonly title: string; readonly entries: readonly ChartSpec[] };\n  readonly colors: { readonly title: string; readonly entries: readonly ColorSpec[] };\n  readonly layout: { readonly title: string; readonly intro: string; readonly note: string; readonly entries: readonly LayoutSpec[] };\n}\n\n");
+    out.push_str("export interface HelpTopics {\n  readonly glossary: { readonly title: string; readonly entries: readonly HelpTopicEntry[] };\n  readonly workflows: { readonly title: string; readonly intro: string; readonly rows: readonly WorkflowRow[] };\n  readonly navigation: Navigation;\n  readonly panels: { readonly title: string; readonly entries: readonly PanelSpec[] };\n  readonly metrics: { readonly title: string; readonly headline: readonly string[]; readonly entries: readonly MetricSpec[] };\n  readonly charts: { readonly title: string; readonly entries: readonly ChartSpec[] };\n  readonly colors: { readonly title: string; readonly entries: readonly ColorSpec[] };\n  readonly layout: { readonly title: string; readonly intro: string; readonly note: string; readonly entries: readonly LayoutSpec[] };\n}\n\n");
     out.push_str("export const COMMANDS: readonly CommandSpec[] = [\n");
     for command in commands {
         out.push_str(&ts_command(command, "a command")?);
@@ -326,7 +329,7 @@ pub fn generated_ts(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str(",\n    entries: [\n");
     for entry in array(&panels, "entries", "the panel guide")? {
         out.push_str(&format!(
-            "      {{ id: {}, group: {}, title: {}, purpose: {}, reading: {}, actions: {}, evidence: {} }},\n",
+            "      {{ id: {}, group: {}, title: {}, purpose: {}, reading: {}, actions: {}, evidence: {}, empty_state: {}, error_state: {}, related: {}, test_ids: {} }},\n",
             ts_string(text(entry, "id", "a panel entry")?),
             ts_string(text(entry, "group", "a panel entry")?),
             ts_string(text(entry, "title", "a panel entry")?),
@@ -334,6 +337,10 @@ pub fn generated_ts(value: &Value, hash: &str) -> Result<String, String> {
             ts_string(text(entry, "reading", "a panel entry")?),
             ts_string(text(entry, "actions", "a panel entry")?),
             ts_string(text(entry, "evidence", "a panel entry")?),
+            ts_string(text(entry, "empty_state", "a panel entry")?),
+            ts_string(text(entry, "error_state", "a panel entry")?),
+            ts_array(&strings(entry, "related", "a panel entry")?),
+            ts_array(&strings(entry, "test_ids", "a panel entry")?),
         ));
     }
     out.push_str("    ],\n  },\n  metrics: {\n    title: ");
@@ -342,15 +349,25 @@ pub fn generated_ts(value: &Value, hash: &str) -> Result<String, String> {
         "title",
         "the metric dictionary",
     )?));
+    out.push_str(",\n    headline: ");
+    out.push_str(&ts_array(&strings(
+        &metrics,
+        "headline",
+        "the metric dictionary",
+    )?));
     out.push_str(",\n    entries: [\n");
     for entry in array(&metrics, "entries", "the metric dictionary")? {
         out.push_str(&format!(
-            "      {{ id: {}, label: {}, section: {}, definition: {}, unit: {} }},\n",
+            "      {{ id: {}, label: {}, section: {}, definition: {}, unit: {}, formula: {}, direction: {}, source: {}, availability: {} }},\n",
             ts_string(text(entry, "id", "a metric entry")?),
             ts_string(text(entry, "label", "a metric entry")?),
             ts_string(text(entry, "section", "a metric entry")?),
             ts_string(text(entry, "definition", "a metric entry")?),
             ts_string(text(entry, "unit", "a metric entry")?),
+            ts_string(text(entry, "formula", "a metric entry")?),
+            ts_string(text(entry, "direction", "a metric entry")?),
+            ts_string(text(entry, "source", "a metric entry")?),
+            ts_string(text(entry, "availability", "a metric entry")?),
         ));
     }
     out.push_str("    ],\n  },\n  charts: {\n    title: ");
@@ -358,11 +375,15 @@ pub fn generated_ts(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str(",\n    entries: [\n");
     for entry in array(&charts, "entries", "the chart dictionary")? {
         out.push_str(&format!(
-            "      {{ id: {}, title: {}, section: {}, definition: {} }},\n",
+            "      {{ id: {}, title: {}, section: {}, definition: {}, how_to_read: {}, source: {}, unavailable_reason: {}, color_role: {} }},\n",
             ts_string(text(entry, "id", "a chart entry")?),
             ts_string(text(entry, "title", "a chart entry")?),
             ts_string(text(entry, "section", "a chart entry")?),
             ts_string(text(entry, "definition", "a chart entry")?),
+            ts_string(text(entry, "how_to_read", "a chart entry")?),
+            ts_string(text(entry, "source", "a chart entry")?),
+            ts_string(text(entry, "unavailable_reason", "a chart entry")?),
+            ts_string(text(entry, "color_role", "a chart entry")?),
         ));
     }
     out.push_str("    ],\n  },\n  colors: {\n    title: ");
@@ -370,10 +391,13 @@ pub fn generated_ts(value: &Value, hash: &str) -> Result<String, String> {
     out.push_str(",\n    entries: [\n");
     for entry in array(&colors, "entries", "the colour legend")? {
         out.push_str(&format!(
-            "      {{ role: {}, meaning: {}, token: {} }},\n",
+            "      {{ role: {}, meaning: {}, token: {}, use_case: {}, avoid: {}, contrast: {} }},\n",
             ts_string(text(entry, "role", "a colour entry")?),
             ts_string(text(entry, "meaning", "a colour entry")?),
             ts_string(text(entry, "token", "a colour entry")?),
+            ts_string(text(entry, "use", "a colour entry")?),
+            ts_string(text(entry, "avoid", "a colour entry")?),
+            ts_string(text(entry, "contrast", "a colour entry")?),
         ));
     }
     out.push_str("    ],\n  },\n  layout: {\n    title: ");

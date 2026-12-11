@@ -156,3 +156,30 @@ fn the_analysis_never_returns_a_non_finite_value() {
         }
     }
 }
+
+#[test]
+fn the_analysis_publishes_the_documented_metric_count_and_new_metrics() {
+    let analysis = evaluate(&fixture());
+    assert_eq!(analysis.metrics.len(), 131);
+    assert_eq!(metric(&analysis, "expectancy_r").status, "unavailable");
+    assert_eq!(
+        metric(&analysis, "expectancy_r").reason,
+        Some("initial_risk_not_published")
+    );
+    assert_eq!(
+        metric(&analysis, "liquidity_regime").reason,
+        Some("liquidity_model_not_published")
+    );
+    assert_eq!(
+        metric(&analysis, "timeframe_consistency").reason,
+        Some("requires_linked_runs")
+    );
+    assert_eq!(
+        metric(&analysis, "asset_consistency").status,
+        "not_applicable"
+    );
+    let p05 = metric(&analysis, "trade_return_p05").value.expect("p05");
+    let p50 = metric(&analysis, "trade_return_p50").value.expect("p50");
+    let p95 = metric(&analysis, "trade_return_p95").value.expect("p95");
+    assert!(p05 <= p50 && p50 <= p95);
+}

@@ -254,6 +254,9 @@ pub(super) fn add_statistics(builder: &mut Builder, input: &AnalysisInput) -> St
             ("monte_carlo_return_p50", "fraction", "higher"),
             ("monte_carlo_return_p95", "fraction", "higher"),
             ("monte_carlo_max_drawdown_p95", "fraction", "lower"),
+            ("trade_return_p05", "fraction", "higher"),
+            ("trade_return_p50", "fraction", "higher"),
+            ("trade_return_p95", "fraction", "higher"),
         ] {
             builder.unavailable(id, "statistics", unit, direction, "no_trades");
         }
@@ -284,6 +287,38 @@ pub(super) fn add_statistics(builder: &mut Builder, input: &AnalysisInput) -> St
         "statistics",
         Some(returns.len() as f64),
         "count",
+        "higher",
+        "derived",
+        None,
+        Some(returns.len() as u64),
+    );
+    let mut sorted_returns = returns.clone();
+    sorted_returns.sort_by(f64::total_cmp);
+    builder.add(
+        "trade_return_p05",
+        "statistics",
+        Some(percentile(&sorted_returns, 0.05)),
+        "fraction",
+        "higher",
+        "derived",
+        None,
+        Some(returns.len() as u64),
+    );
+    builder.add(
+        "trade_return_p50",
+        "statistics",
+        Some(percentile(&sorted_returns, 0.50)),
+        "fraction",
+        "higher",
+        "derived",
+        None,
+        Some(returns.len() as u64),
+    );
+    builder.add(
+        "trade_return_p95",
+        "statistics",
+        Some(percentile(&sorted_returns, 0.95)),
+        "fraction",
         "higher",
         "derived",
         None,
@@ -554,6 +589,26 @@ pub(super) fn add_regime_metrics(
     input: &AnalysisInput,
     daily: &[f64],
 ) -> Vec<RegimeRow> {
+    builder.unavailable(
+        "liquidity_regime",
+        "regime",
+        "fraction",
+        "higher",
+        "liquidity_model_not_published",
+    );
+    builder.unavailable(
+        "timeframe_consistency",
+        "regime",
+        "ratio",
+        "neutral",
+        "requires_linked_runs",
+    );
+    builder.not_applicable(
+        "asset_consistency",
+        "regime",
+        "ratio",
+        "requires_multi_instrument_runs",
+    );
     let aligned = aligned_benchmark(input);
     let Some((benchmark_daily, _)) = aligned else {
         for (id, direction) in [
@@ -673,24 +728,27 @@ pub(super) fn add_regime_metrics(
         rows.push(row);
     }
     let _ = daily;
-    for row in &rows {
-        let id = match row.regime {
-            "bull" => "regime_bull_return",
-            "bear" => "regime_bear_return",
-            "sideways" => "regime_sideways_return",
-            "high_volatility" => "regime_high_volatility_return",
-            _ => "regime_low_volatility_return",
-        };
-        builder.add(
-            id,
-            "regime",
-            row.return_fraction,
-            "fraction",
-            "higher",
-            "derived",
-            None,
-            Some(row.days),
-        );
+    let ids = [
+        ("bull", "regime_bull_return"),
+        ("bear", "regime_bear_return"),
+        ("sideways", "regime_sideways_return"),
+        ("high_volatility", "regime_high_volatility_return"),
+        ("low_volatility", "regime_low_volatility_return"),
+    ];
+    for (regime, id) in ids {
+        match rows.iter().find(|row| row.regime == regime) {
+            Some(row) => builder.add(
+                id,
+                "regime",
+                row.return_fraction,
+                "fraction",
+                "higher",
+                "derived",
+                None,
+                Some(row.days),
+            ),
+            None => builder.unavailable(id, "regime", "fraction", "higher", "regime_not_observed"),
+        }
     }
     rows
 }

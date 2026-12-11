@@ -98,7 +98,7 @@ pub(crate) async fn get_run_chart(
     let chart = chart.strip_suffix(".svg").unwrap_or(&chart);
     if !CHART_IDS.contains(&chart) {
         return Err(failure(
-            ErrorCode::RunInvalid,
+            ErrorCode::ChartNotFound,
             format!("chart {chart} is unknown"),
         ));
     }
@@ -303,13 +303,45 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
         .map(|(index, point)| (index as f64, point.drawdown))
         .collect::<Vec<_>>();
     match chart {
-        "equity" => Some(svg::line(
-            "Equity",
-            "Published equity at each UTC date.",
-            &equity_points,
-            svg::color("info"),
-            source,
-        )),
+        "equity" => {
+            let peak_points = data
+                .equity
+                .iter()
+                .enumerate()
+                .map(|(index, point)| (index as f64, point.peak_equity))
+                .collect::<Vec<_>>();
+            let benchmark_points = data
+                .equity
+                .first()
+                .zip(data.candles.first())
+                .filter(|(_, candle)| candle.close != 0.0)
+                .map(|(equity, candle)| {
+                    let factor = equity.equity / candle.close;
+                    data.candles
+                        .iter()
+                        .enumerate()
+                        .map(|(index, candle)| (index as f64, candle.close * factor))
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default();
+            let mut series = vec![
+                ("Equity", equity_points.as_slice(), svg::color("info")),
+                ("Peak", peak_points.as_slice(), svg::color("neutral")),
+            ];
+            if !benchmark_points.is_empty() {
+                series.push((
+                    "Benchmark",
+                    benchmark_points.as_slice(),
+                    svg::color("evaluation"),
+                ));
+            }
+            Some(svg::multi_line(
+                "Equity",
+                "Published equity, running peak, and the benchmark normalized to the first equity point.",
+                &series,
+                source,
+            ))
+        }
         "drawdown" => Some(svg::line(
             "Drawdown",
             "Published drawdown from the running equity peak.",

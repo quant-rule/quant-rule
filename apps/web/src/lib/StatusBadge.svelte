@@ -44,6 +44,17 @@
   };
 
   const resolved = $derived(tone ?? TONES[status] ?? "neutral");
+
+  const GLYPHS: Readonly<Record<string, string>> = {
+    ok: "✓",
+    error: "✗",
+    warn: "●",
+    info: "·",
+    neutral: "·",
+  };
 </script>
 
-<span class="badge {resolved}">{status}</span>
+<span class="badge {resolved}" title={status}>
+  <span class="glyph" aria-hidden="true">{GLYPHS[resolved] ?? "·"}</span>
+  <span class="label">{status}</span>
+</span>

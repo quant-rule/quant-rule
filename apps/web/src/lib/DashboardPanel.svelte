@@ -2,6 +2,7 @@
   import PanelGuide from "./PanelGuide.svelte";
   import { call, errorText } from "./api";
   import { formatDecimal, formatInteger, formatPercent } from "./format";
+  import { METRIC_HEADLINE, metricDoc } from "./docs";
   import { navigate } from "./router.svelte";
   import DashboardCharts from "./DashboardCharts.svelte";
   import RunChart from "./RunChart.svelte";
@@ -51,35 +52,7 @@
       });
   });
 
-  const HEADLINE = [
-    "total_return",
-    "win_rate",
-    "profit_factor",
-    "average_risk_reward",
-    "expectancy",
-    "max_drawdown",
-    "sharpe_ratio",
-    "sortino_ratio",
-    "calmar_ratio",
-    "total_trades",
-    "max_exposure_observed",
-    "expectancy_return",
-  ] as const;
-
-  const LABELS: Record<string, string> = {
-    total_return: "Net return",
-    win_rate: "Win rate",
-    profit_factor: "Profit factor",
-    average_risk_reward: "Average R/R",
-    expectancy: "Expectancy",
-    max_drawdown: "Max drawdown",
-    sharpe_ratio: "Sharpe",
-    sortino_ratio: "Sortino",
-    calmar_ratio: "Calmar",
-    total_trades: "Total trades",
-    max_exposure_observed: "Max exposure",
-    expectancy_return: "Net expectancy",
-  };
+  const HEADLINE = METRIC_HEADLINE;
 
   function metric(id: string): AnalysisMetric | undefined {
     return analysis?.metrics.find((item) => item.id === id);
@@ -141,7 +114,12 @@
     {:else}
       <div class="grid kpis" data-testid="dashboard-kpis">
         {#each HEADLINE as id (id)}
-          <StatTile label={LABELS[id] ?? id} value={value(id)} tone={tone(id)} hint={metric(id)?.status === "available" ? metric(id)?.source : metric(id)?.reason ?? "unavailable"} />
+          <StatTile
+            label={metricDoc(id).label}
+            value={value(id)}
+            tone={tone(id)}
+            hint={metric(id)?.status === "available" ? metricDoc(id).definition : metric(id)?.reason ?? "unavailable"}
+          />
         {/each}
       </div>
 
@@ -171,6 +149,25 @@
       </div>
 
       <DashboardCharts runId={selected} />
+
+      <div class="grid two" data-testid="dashboard-risk-statistics">
+        {#each [["risk", "Risk"], ["statistics", "Statistical reliability"]] as [sectionId, title] (sectionId)}
+          <section class="card">
+            <div class="row"><h3>{title}</h3><span class="spacer"></span><span class="badge evaluation">derived</span></div>
+            <div class="summary-rows">
+              {#each analysis.metrics.filter((item) => item.section === sectionId).slice(0, 8) as item (item.id)}
+                <div class="summary-row">
+                  <span>{metricDoc(item.id).label}</span>
+                  <strong class="mono" class:positive={tone(item.id) === "positive"} class:negative={tone(item.id) === "negative"}>{value(item.id)}</strong>
+                  <small class="muted">{item.status === "available" ? metricDoc(item.id).definition : item.reason ?? item.status}</small>
+                </div>
+              {:else}
+                <p class="muted small">The analysis publishes no {title.toLowerCase()} rows for this run.</p>
+              {/each}
+            </div>
+          </section>
+        {/each}
+      </div>
 
       <section class="card" data-testid="dashboard-monthly">
         <div class="row"><h3>Monthly returns</h3><span class="spacer"></span><span class="badge">published portfolio metrics</span></div>
@@ -224,4 +221,7 @@
   .check small { grid-column: 1 / -1; color: var(--muted); font-family: var(--mono); font-size: 0.7rem; }
   .check.pass { border-left: 3px solid var(--positive); }
   .check.warn { border-left: 3px solid var(--caution); }
+  .summary-rows { display: grid; gap: 0.35rem; margin-top: 0.5rem; }
+  .summary-row { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 0.75rem; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; }
+  .summary-row small { grid-column: 1 / -1; }
 </style>

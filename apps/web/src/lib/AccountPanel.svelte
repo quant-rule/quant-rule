@@ -4,7 +4,7 @@
   import { auth, logout } from "./auth.svelte";
   import ConfirmDialog from "./ConfirmDialog.svelte";
   import CopyableId from "./CopyableId.svelte";
-  import { clear as clearProfiles } from "./profiles.svelte";
+  import { clear as clearProfiles, profiles } from "./profiles.svelte";
   import { clearProfileScope } from "./profileScope.svelte";
   import { jsonValue } from "./recordView";
   import type {
@@ -296,6 +296,8 @@
       <div class="row">
         <strong>{account.user.email}</strong>
         <span class="muted small">user {account.user.user_id}</span>
+        <span class="badge" data-testid="identity-default">default: {view.session?.default_profile ?? "—"}</span>
+        <span class="badge info" data-testid="identity-active">active: {profiles().active}</span>
         <span
           class="badge"
           data-testid="auth-status"

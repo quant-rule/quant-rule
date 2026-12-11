@@ -66,6 +66,9 @@ fn write_json_help(topic: &HelpTopic, writer: &mut impl Write) -> Result<(), Run
                 "output": command.output,
                 "notes": command.notes,
                 "family": command.family,
+                "related": command.related,
+                "example": command.example,
+                "docs": command.docs,
                 "options": command.options.iter().map(|option| serde_json::json!({
                     "name": option.name,
                     "kind": option.kind,
@@ -150,10 +153,21 @@ fn render_text(topic: &HelpTopic, writer: &mut impl Write) -> Result<(), RunErro
 fn write_short(writer: &mut impl Write) -> std::io::Result<()> {
     writeln!(writer, "QuantRule shell commands")?;
     writeln!(writer)?;
+    let mut families: std::collections::BTreeMap<&str, Vec<&CommandSpec>> =
+        std::collections::BTreeMap::new();
     for command in generated::COMMANDS {
-        writeln!(writer, "  {:<72} {}", command.usage, command.summary)?;
+        families.entry(command.family).or_default().push(command);
     }
-    writeln!(writer)?;
+    for (family, commands) in families {
+        writeln!(writer, "{family}")?;
+        for command in &commands {
+            writeln!(writer, "  {:<72} {}", command.usage, command.summary)?;
+        }
+        if let Some(first) = commands.first() {
+            writeln!(writer, "  example: {}", first.example)?;
+        }
+        writeln!(writer)?;
+    }
     writeln!(writer, "Global flags, accepted by every command:")?;
     writeln!(
         writer,
@@ -179,60 +193,13 @@ fn write_short(writer: &mut impl Write) -> std::io::Result<()> {
     writeln!(writer, "Environment:")?;
     writeln!(
         writer,
-        "  QUANTRULE_API_URL  Gateway base (default: http://127.0.0.1:8080/api/v1)."
+        "  QUANTRULE_TOKEN or QUANTRULE_TOKEN_FILE, QUANTRULE_PROFILE, QUANTRULE_API_URL, QUANTRULE_HOME, QUANTRULE_CA_CERT"
     )?;
-    writeln!(
-        writer,
-        "  QUANTRULE_HOME     Local shell state (default: $HOME/.quantrule)."
-    )?;
-    writeln!(
-        writer,
-        "  QUANTRULE_TOKEN    Bearer token for a token-protected gateway; never printed."
-    )?;
-    writeln!(
-        writer,
-        "  QUANTRULE_TOKEN_FILE  Read the bearer token from a file; do not set it with QUANTRULE_TOKEN."
-    )?;
-    writeln!(
-        writer,
-        "  QUANTRULE_CA_CERT     PEM CA bundle for a private gateway; unset keeps the default roots."
-    )?;
-    writeln!(writer)?;
-    writeln!(
-        writer,
-        "Type help <command> for the full contract, or help all for every contract."
-    )?;
-    writeln!(
-        writer,
-        "help groups, help glossary, and help workflows print the reference topics."
-    )
+    Ok(())
 }
 
 fn write_groups(writer: &mut impl Write) -> std::io::Result<()> {
-    writeln!(writer, "Trader-first navigation groups")?;
-    writeln!(writer)?;
-    for (group, commands) in [
-        ("Overview", "overview"),
-        ("Data", "dataset, inspect"),
-        ("Design", "config, pack, signal"),
-        ("Backtest", "stage, run submit"),
-        (
-            "Results",
-            "run list|status|report|trades|equity|compare, simulation",
-        ),
-        ("Research", "research, baseline, invalidation"),
-        (
-            "System",
-            "health, version, operations, profile, history, help",
-        ),
-    ] {
-        writeln!(writer, "  {group:<10} {commands}")?;
-    }
-    writeln!(writer)?;
-    writeln!(
-        writer,
-        "The browser sidebar uses the same groups; every command remains reachable."
-    )
+    topics::render_groups(writer)
 }
 
 fn write_all(writer: &mut impl Write) -> std::io::Result<()> {
@@ -262,6 +229,22 @@ fn write_command(command: &CommandSpec, writer: &mut impl Write) -> std::io::Res
         if let Some(lookup) = positional.lookup {
             writeln!(writer, "  lookup: <{}> -> {lookup}", positional.name)?;
         }
+    }
+    writeln!(writer, "  example: {}", command.example)?;
+    writeln!(writer, "  docs:    {}", command.docs)?;
+    if !command.related.is_empty() {
+        writeln!(writer, "  related: {}", command.related.join(", "))?;
+    }
+    writeln!(
+        writer,
+        "  browser: {} / {} / {} ({})",
+        command.browser.section,
+        command.browser.component,
+        command.browser.control,
+        command.browser.test_id
+    )?;
+    if !command.errors.is_empty() {
+        writeln!(writer, "  errors:  {}", command.errors.join(", "))?;
     }
     Ok(())
 }
@@ -431,5 +414,29 @@ mod tests {
         ] {
             assert!(!is_command(name), "{name} must not be documented");
         }
+    }
+
+    #[test]
+    fn the_reference_topics_publish_the_generated_counts_and_fields() {
+        let cases: [(&str, HelpTopic, &str); 4] = [
+            ("18 panels", HelpTopic::Panels, "empty:"),
+            ("131 metric ids", HelpTopic::Metrics, "formula:"),
+            ("15 charts", HelpTopic::Charts, "read:"),
+            ("7 colours", HelpTopic::Colors, "contrast:"),
+        ];
+        for (count, topic, field) in cases {
+            let text = render(&topic);
+            assert!(text.contains(count), "{count} missing from {text}");
+            assert!(text.contains(field), "{field} missing from {text}");
+        }
+    }
+
+    #[test]
+    fn a_command_row_names_related_commands_an_example_docs_and_the_browser_control() {
+        let text = render(&HelpTopic::Command("run analysis".to_owned()));
+        for field in ["example:", "docs:", "related:", "browser:"] {
+            assert!(text.contains(field), "{field} missing from {text}");
+        }
+        assert!(text.contains("run charts"), "{text}");
     }
 }

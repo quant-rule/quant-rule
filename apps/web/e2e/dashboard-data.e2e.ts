@@ -1,59 +1,16 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { installFixture } from "./fixtures";
 
 const RUN = "sha256:" + "b".repeat(64);
 const DIGEST = "sha256:" + "a".repeat(64);
 
+const SHARED_ANALYSIS = JSON.parse(
+  readFileSync(new URL("../../../tests/fixtures/client-parity/analysis.json", import.meta.url), "utf8"),
+);
+
 function analysis() {
-  const metric = (id: string, section: string, value: number, unit: string, direction = "higher") => ({
-    id, section, value, unit, direction, source: "derived", status: "available", reason: null, observations: 142,
-  });
-  const unavailable = (id: string, section: string, unit: string, reason: string) => ({
-    id, section, value: null, unit, direction: "neutral", source: "derived", status: "unavailable", reason, observations: null,
-  });
-  return {
-    schema: "quantrule.run-analysis/v1",
-    run_id: RUN,
-    status: "succeeded",
-    available: true,
-    note: null,
-    source_digest: DIGEST,
-    sources: [{ name: "portfolio/metrics.json", sha256: DIGEST }],
-    period: { from: "2025-01-01T00:00:00Z", to: "2025-12-31T00:00:00Z", days: 365, observations: 252 },
-    assumptions: { risk_free_rate: 0, confidence: 0.95, bootstrap_resamples: 5000, monte_carlo_paths: 5000, seed: 0, periods_per_year: 252, benchmark_basis: "price_return_no_costs", regime_rule: "trailing_20d_2pct_median_vol" },
-    metrics: [
-      metric("total_return", "returns", 0.124, "fraction"),
-      metric("win_rate", "trades", 0.548, "fraction"),
-      metric("profit_factor", "trades", 1.82, "ratio"),
-      metric("average_risk_reward", "trades", 1.45, "ratio"),
-      metric("expectancy", "trades", 42.1, "currency"),
-      metric("max_drawdown", "risk", 0.084, "fraction", "lower"),
-      metric("sharpe_ratio", "risk_adjusted", 1.21, "ratio"),
-      metric("sortino_ratio", "risk_adjusted", 1.73, "ratio"),
-      metric("calmar_ratio", "risk_adjusted", 1.47, "ratio"),
-      metric("total_trades", "trades", 142, "count", "neutral"),
-      metric("max_exposure_observed", "risk", 0.42, "fraction", "lower"),
-      metric("expectancy_return", "trades", 0.0042, "fraction"),
-      metric("average_win", "trades", 180, "currency"),
-      metric("average_loss", "trades", -120, "currency", "lower"),
-      metric("cagr", "returns", 0.124, "fraction"),
-      metric("volatility_annualized", "risk", 0.102, "fraction", "lower"),
-      metric("var_95_daily", "risk", 0.018, "fraction", "lower"),
-      metric("benchmark_return", "benchmark", 0.071, "fraction"),
-      metric("beta", "benchmark", 0.81, "ratio", "neutral"),
-      metric("net_costs", "costs", 128.4, "currency", "lower"),
-      unavailable("capacity", "exposure", "currency", "capacity_model_not_published"),
-    ],
-    checks: [
-      { id: "look_ahead_bias", status: "covered_by_test_suite", reason: "workspace_causality_tests" },
-      { id: "monte_carlo_trade_order", status: "pass", reason: "seed_0_5000_paths" },
-      { id: "walk_forward", status: "not_recorded", reason: "requires_pre_registered_folds" },
-      { id: "survivorship_bias", status: "not_applicable", reason: "single_recorded_instrument" },
-    ],
-    monthly_returns: [{ year: 2025, month: 1, return_fraction: 0.02 }],
-    yearly_returns: [{ year: 2025, return_fraction: 0.124 }],
-    regimes: [],
-  };
+  return SHARED_ANALYSIS;
 }
 
 function report() {
@@ -145,8 +102,14 @@ test("dashboard renders a published result and a derived analysis", async ({ pag
   await expect(page.getByTestId("dashboard-kpis")).toContainText("54.80%");
   await expect(page.getByTestId("dashboard-kpis")).toContainText("Profit factor");
   await expect(page.getByTestId("dashboard-distributions")).toBeVisible();
+  await expect(page.getByTestId("dashboard-chart-equity")).toContainText("Equity");
+  await expect(page.getByTestId("dashboard-distributions")).toContainText("Equity, trade distribution, and benchmark");
   await expect(page.getByTestId("dashboard-chart-trade_pnl")).toContainText("Trade net P&L");
   await expect(page.getByTestId("dashboard-chart-trade_return")).toContainText("Trade return");
   await expect(page.getByTestId("dashboard-chart-benchmark")).toContainText("Benchmark");
+  await expect(page.getByTestId("dashboard-risk-statistics")).toContainText("Max drawdown");
+  await expect(page.getByTestId("dashboard-risk-statistics")).toContainText("Statistical reliability");
+  const firstKpi = page.getByTestId("dashboard-kpis").locator(".stat").first();
+  await expect(firstKpi).toHaveAttribute("title", /.+/);
   await page.screenshot({ path: "test-results/dashboard-data-wide.png", fullPage: true });
 });

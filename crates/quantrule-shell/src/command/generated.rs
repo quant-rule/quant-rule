@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:fd27267e025a5824189c5e150f8c34f5e33d50662f3bcfed201d8e7e69e7fbc6";
+pub const CONTRACT_HASH: &str = "sha256:5a1d14fa26869819c611bbe5696896dcaed688ca3e2737046693dc312a22c367";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -114,6 +114,12 @@ pub struct CommandSpec {
     pub notes: &'static [&'static str],
     /// The command family shown in the README.
     pub family: &'static str,
+    /// Related commands in the same family.
+    pub related: &'static [&'static str],
+    /// One worked example line.
+    pub example: &'static str,
+    /// The manual reference for this command.
+    pub docs: &'static str,
     /// The command options, in usage order.
     pub options: &'static [OptionSpec],
     /// The command positionals, in usage order.
@@ -179,6 +185,14 @@ pub struct PanelSpec {
     pub actions: &'static str,
     /// The evidence boundary.
     pub evidence: &'static str,
+    /// The empty state shown when there are no rows.
+    pub empty_state: &'static str,
+    /// The error state shown on a failed read.
+    pub error_state: &'static str,
+    /// Related commands.
+    pub related: &'static [&'static str],
+    /// Stable test ids on the panel.
+    pub test_ids: &'static [&'static str],
 }
 
 /// One metric dictionary entry.
@@ -194,6 +208,14 @@ pub struct MetricSpec {
     pub definition: &'static str,
     /// The unit label.
     pub unit: &'static str,
+    /// The formula or computation definition.
+    pub formula: &'static str,
+    /// `higher`, `lower`, or `neutral`.
+    pub direction: &'static str,
+    /// `published`, `derived`, or `linked`.
+    pub source: &'static str,
+    /// `conditional`, `unavailable`, or `not_applicable`.
+    pub availability: &'static str,
 }
 
 /// One chart dictionary entry.
@@ -207,6 +229,14 @@ pub struct ChartSpec {
     pub section: &'static str,
     /// The definition.
     pub definition: &'static str,
+    /// How to read the chart.
+    pub how_to_read: &'static str,
+    /// The published source series.
+    pub source: &'static str,
+    /// The stable unavailable reason.
+    pub unavailable_reason: &'static str,
+    /// The semantic colour role.
+    pub color_role: &'static str,
 }
 
 /// One semantic colour role.
@@ -218,6 +248,12 @@ pub struct ColorSpec {
     pub meaning: &'static str,
     /// The palette name.
     pub token: &'static str,
+    /// Where the role is used.
+    pub use_case: &'static str,
+    /// What the role must not mean.
+    pub avoid: &'static str,
+    /// The contrast requirement.
+    pub contrast: &'static str,
 }
 
 /// One CLI layout rule.
@@ -240,6 +276,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "counts and the latest rows for each section",
         notes: &["The overview is a server read model of existing records; it computes no metric and writes nothing.", "Runs, research, and baselines are newest first and capped at ten; datasets are newest last bar first and capped at five."],
         family: "Overview",
+        related: &["account notify"],
+        example: "quantrule overview",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -275,6 +314,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, iterations_used, and profile-scoped links",
         notes: &["The read model is read-only; it never changes a model or strategy value.", "The programme record is embedded from `contracts/programme.json`; links are composed from the research ledger.", "The Markdown charter is a reference path; clients never parse it."],
         family: "Programme",
+        related: &["overview"],
+        example: "quantrule programme",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -310,6 +352,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "api version, aggregate state, queue depth, worker count, image digest, and one line per service",
         notes: &["The gateway is the only health authority.", "A degraded service keeps the stack reachable; a down service does not."],
         family: "Gateway",
+        related: &["version", "operations"],
+        example: "quantrule health",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -345,6 +390,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per dataset: data_version, name, candles, first_bar, last_bar, bytes",
         notes: &["Rows are sorted by data_version."],
         family: "Catalog",
+        related: &["dataset show", "dataset upload", "config list", "config show", "config inspect"],
+        example: "quantrule dataset list",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -380,6 +428,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "data_version, name, coverage, bytes, object_key, sha256, quality, created_at",
         notes: &["A tolerant upload also prints its quality report and skipped rows."],
         family: "Catalog",
+        related: &["dataset list", "dataset upload", "config list", "config show", "config inspect"],
+        example: "quantrule dataset show <data_version>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -423,6 +474,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "created flag, then the dataset record with data_version, coverage, quality, and created_at",
         notes: &["The file body is the request; the gateway owns the limit and the hash.", "--tolerant uses the tolerant ingest and prints the quality report.", "An identical upload returns the existing record."],
         family: "Catalog",
+        related: &["dataset list", "dataset show", "config list", "config show", "config inspect"],
+        example: "quantrule dataset upload <csv-path> [--name <name>] [--tolerant]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "name",
@@ -512,6 +566,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per config: config_id, name, origin, validity, hash",
         notes: &["The list merges the read-only repository mount with uploaded configs."],
         family: "Catalog",
+        related: &["dataset list", "dataset show", "dataset upload", "config show", "config inspect"],
+        example: "quantrule config list",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -547,6 +604,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "config_id, name, origin, valid, message, config_hash",
         notes: &["An invalid config prints its parser message and no hash."],
         family: "Catalog",
+        related: &["dataset list", "dataset show", "dataset upload", "config list", "config inspect"],
+        example: "quantrule config show <config_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -590,6 +650,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "config identity, validity, created time, run/data/model/execution/portfolio/strategy sections, and references",
         notes: &["Reads the recorded bundle; server filesystem paths are redacted.", "The sections are the published configuration values; the client does not parse a path."],
         family: "Catalog",
+        related: &["dataset list", "dataset show", "dataset upload", "config list", "config show"],
+        example: "quantrule config inspect <config_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -633,6 +696,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the configuration summary the gateway created or reused",
         notes: &["The directory files are sent as a relative-path map; the client never sends a filesystem path.", "A bundle needs run.json and every referenced file; the server owns validation and the hash.", "An identical bundle returns the existing config."],
         family: "Catalog",
+        related: &["dataset list", "dataset show", "dataset upload", "config list", "config show"],
+        example: "quantrule config upload <directory> [--name <name>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "name",
@@ -690,6 +756,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "run_id, status, created",
         notes: &["The gateway validates the dataset and config before accepting the run.", "`--model-artifact` reuses a frozen model stage artifact; strategy, execution, and portfolio are recomputed.", "A duplicate submission returns the existing run with created=false."],
         family: "Runs",
+        related: &["run status", "run watch", "run report", "run analysis", "run charts"],
+        example: "quantrule run submit <data_version> <config_id> [--model-artifact <id>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "model-artifact",
@@ -756,6 +825,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "run identity, optional frozen model artifact reference, stage lines, artifact lines, canonical digest, error",
         notes: &["A failed run prints its error line and no digest."],
         family: "Runs",
+        related: &["run submit", "run watch", "run report", "run analysis", "run charts"],
+        example: "quantrule run status <run_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -799,6 +871,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "run id, status changes, and stage state/elapsed changes; --json prints one RunDetail snapshot per change",
         notes: &["Only observed state changes are printed; the shell invents no percentage.", "The timeout is a client bound; a timed-out watch exits non-zero after printing the last observed state.", "A terminal run returns after the first read."],
         family: "Runs",
+        related: &["run submit", "run status", "run report", "run analysis", "run charts"],
+        example: "quantrule run watch <run_id> [--interval <seconds>] [--timeout <seconds>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "interval",
@@ -865,6 +940,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "run identity, availability, note, portfolio metrics, and monthly returns",
         notes: &["Reads the recorded portfolio/metrics.json; it never recomputes a metric.", "A queued, running, failed, or cancelled run returns available=false and a note.", "A succeeded run without the metrics artifact returns available=false and a note."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run analysis", "run charts"],
+        example: "quantrule run report <run_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -908,6 +986,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with status and reason",
         notes: &["Reads the recorded run artifacts and computes a deterministic evaluation; it writes no run artifact and changes no canonical digest.", "A queued, running, failed, or cancelled run returns available=false and a note.", "A metric the artifacts cannot support is null with a stable reason, never zero.", "--section filters the human rendering; --json prints the complete response."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run report", "run charts"],
+        example: "quantrule run analysis <run_id> [--section <section>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "section",
@@ -963,6 +1044,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the run id, the target directory, and one line per written file",
         notes: &["Downloads the recorded chart ZIP and writes its files under the target directory.", "The ZIP contains deterministic SVGs, a manifest, and a README.", "A failed or empty export leaves no partial folder."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run report", "run analysis"],
+        example: "quantrule run charts <run_id> <directory>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -997,7 +1081,7 @@ pub const COMMANDS: &[CommandSpec] = &[
         response: "RunChartsResult",
         view: "RunChartsResult",
         actions: &[],
-        errors: &["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal"],
+        errors: &["run.not_found", "run.invalid", "profile.not_found", "service.unavailable", "internal", "chart.not_found"],
         browser: BrowserSpec {
             section: "runs",
             component: "RunChartsPanel.svelte",
@@ -1013,6 +1097,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "whether the email was sent, the recipient, the email id, and the send time",
         notes: &["The recipient is the signed-in account's verified email; there is no recipient option.", "A repeated request for the same run sends once.", "At most 10 report emails per hour per account."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run report", "run analysis"],
+        example: "quantrule run email <run_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -1056,6 +1143,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the report document on stdout; --json prints the raw RunReport",
         notes: &["Reads the published report and never recomputes a metric.", "A non-succeeded or metrics-less run prints the report note and no table."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run report", "run analysis"],
+        example: "quantrule run export <run_id> --format <markdown|csv>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "format",
@@ -1111,6 +1201,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "run identity, availability, note, total trade count, limit, and trade rows",
         notes: &["Reads the recorded portfolio/trades.csv; it never recomputes a trade statistic.", "A queued, running, failed, or cancelled run returns available=false and a note.", "--limit defaults to 100 and caps the returned rows; total is the published count."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run report", "run analysis"],
+        example: "quantrule run trades <run_id> [--limit <n>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "limit",
@@ -1168,6 +1261,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "run identity, availability, note, and equity points",
         notes: &["Reads the recorded portfolio/equity.csv; it never recomputes a return or a drawdown.", "A queued, running, failed, or cancelled run returns available=false and a note."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run report", "run analysis"],
+        example: "quantrule run equity <run_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -1211,6 +1307,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "candidate and baseline ids and statuses, availability, note, and metric rows",
         notes: &["Reads each run's portfolio/metrics.json; it never recomputes a metric.", "A non-succeeded or metrics-less run returns available=false and a note.", "delta is candidate minus baseline; direction is the metric's better direction."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run report", "run analysis"],
+        example: "quantrule run compare <candidate_run_id> <baseline_run_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -1263,6 +1362,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the new version, owner, note, tags, and creation time",
         notes: &["The history is append-only; a new annotation is a new version.", "A note or at least one tag is required; tags are comma-separated, trimmed, deduplicated, and sorted.", "The shared run row and canonical digest are unchanged."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run report", "run analysis"],
+        example: "quantrule run annotate <run_id> [--note <text>] [--tags <tag,...>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "note",
@@ -1332,6 +1434,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per version, newest first",
         notes: &["The list is profile-scoped and append-only."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run report", "run analysis"],
+        example: "quantrule run annotations <run_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -1375,6 +1480,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per run: run_id, status, config, data_version, submitted_at, elapsed",
         notes: &["--status accepts queued, running, succeeded, failed, or cancelled."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run report", "run analysis"],
+        example: "quantrule run list [--status <state>] [--limit <n>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "status",
@@ -1436,6 +1544,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the run id, the target directory, and one line per artifact",
         notes: &["The artifact name is relative to the bundle root; a traversal name is refused.", "The directory is created when it does not exist."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run report", "run analysis"],
+        example: "quantrule run fetch <run_id> <directory>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -1499,6 +1610,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the run detail after the transition",
         notes: &["Cancelling a terminal run is refused with run.conflict."],
         family: "Runs",
+        related: &["run submit", "run status", "run watch", "run report", "run analysis"],
+        example: "quantrule run cancel <run_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -1542,6 +1656,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "stage_run_id, state, created",
         notes: &["The model artifact is diagnostic: it is never evidence and has no canonical digest.", "A duplicate submission returns the existing stage with created=false."],
         family: "Stages",
+        related: &["stage run strategy", "stage run portfolio", "stage explain", "stage list", "stage show"],
+        example: "quantrule stage run model <data_version> <config_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -1597,6 +1714,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "stage_run_id, state, created",
         notes: &["The strategy simulates its own position; the coupled run supplies the position execution actually holds.", "A standalone decision sequence can differ from the coupled run because it has no execution feedback.", "The decisions bundle is diagnostic and carries no fills, cash, P&L, or canonical digest."],
         family: "Stages",
+        related: &["stage run model", "stage run portfolio", "stage explain", "stage list", "stage show"],
+        example: "quantrule stage run strategy <model_artifact_id> <config_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -1652,6 +1772,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "stage_run_id, state, created",
         notes: &["The stage replays execution fills through portfolio accounting; it does not decide a signal.", "The execution and portfolio bundles are diagnostic and carry no canonical digest.", "The stage artifact is never a backtest input or a baseline.", "`stage show` lists the artifacts; use `stage fetch` to read portfolio/metrics.json and its exposure."],
         family: "Stages",
+        related: &["stage run model", "stage run strategy", "stage explain", "stage list", "stage show"],
+        example: "quantrule stage run portfolio <decisions_artifact_id> <config_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -1707,6 +1830,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "decision, side, reason, position before/after, and the published evidence fields",
         notes: &["The shell selects the record with matching bar_index; it never recomputes the decision.", "--json prints the selected decision record."],
         family: "Stages",
+        related: &["stage run model", "stage run strategy", "stage run portfolio", "stage list", "stage show"],
+        example: "quantrule stage explain <stage_run_id> --bar <n>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "bar",
@@ -1773,6 +1899,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per stage: stage_run_id, kind, state, config, submitted_at, artifact",
         notes: &["Rows are newest first, then by stage_run_id."],
         family: "Stages",
+        related: &["stage run model", "stage run strategy", "stage run portfolio", "stage explain", "stage show"],
+        example: "quantrule stage list [--kind model|strategy|portfolio] [--status <state>] [--limit <n>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "kind",
@@ -1846,6 +1975,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "identity, state, owner, config, input, provenance, attempts, error, artifact files",
         notes: &["A stage detail always carries evidence=false."],
         family: "Stages",
+        related: &["stage run model", "stage run strategy", "stage run portfolio", "stage explain", "stage list"],
+        example: "quantrule stage show <stage_run_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -1889,6 +2021,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the event table for the timeframe and one coverage line per report timeframe",
         notes: &["The shell reads events.csv and report.json; it computes no model value.", "--json prints one deterministic JSON value."],
         family: "Stages",
+        related: &["stage run model", "stage run strategy", "stage run portfolio", "stage explain", "stage list"],
+        example: "quantrule stage events <stage_run_id> --timeframe <tf>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "timeframe",
@@ -1966,6 +2101,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the stage id, the target directory, and one line per artifact",
         notes: &["Every artifact is checked against its recorded size and SHA-256.", "A traversal name is refused."],
         family: "Stages",
+        related: &["stage run model", "stage run strategy", "stage run portfolio", "stage explain", "stage list"],
+        example: "quantrule stage fetch <stage_run_id> <directory>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -2029,6 +2167,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the stage detail after the transition",
         notes: &["Cancelling a terminal stage is refused with stage.conflict."],
         family: "Stages",
+        related: &["stage run model", "stage run strategy", "stage run portfolio", "stage explain", "stage list"],
+        example: "quantrule stage cancel <stage_run_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -2072,6 +2213,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the deleted stage_run_id",
         notes: &["A run and a research record are never touched."],
         family: "Stages",
+        related: &["stage run model", "stage run strategy", "stage run portfolio", "stage explain", "stage list"],
+        example: "quantrule stage delete <stage_run_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -2115,6 +2259,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "improvement_id, tier, state, manifest fields, and timestamps",
         notes: &["The server assigns the improvement_id and created_utc; the manifest is immutable.", "A repeated public create is a new pre-registration; an internal same-id create is idempotent.", "An improvement run is a coupled pipeline run: the config must carry a strategy, and model tier still runs strategy and portfolio.", "--criteria is required for a strategy or portfolio run; it is optional for model.", "A portfolio_holdout create needs --confirm-holdout; the shell refuses to send it otherwise."],
         family: "Research",
+        related: &["research validate", "research submit", "research list", "research show", "research compare"],
+        example: "quantrule research create --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>] [--confirm-holdout]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "tier",
@@ -2295,6 +2442,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "valid, tier, partition, holdout, config and dataset windows, costs, and one check per rule",
         notes: &["The dry-run is read-only: it allocates no improvement_id, writes no record, and registers no dataset reference.", "It applies the same config, partition-window, manifest, and green-criteria validation as research create.", "A portfolio_holdout request needs --confirm-holdout before the shell sends it."],
         family: "Research",
+        related: &["research create", "research submit", "research list", "research show", "research compare"],
+        example: "quantrule research validate --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>] [--confirm-holdout]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "tier",
@@ -2475,6 +2625,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the improvement detail with pipeline_run_id and state=submitted",
         notes: &["A duplicate submit is refused with research.conflict.", "The canonical digest is linked when the run produces it, not at submission."],
         family: "Research",
+        related: &["research create", "research validate", "research list", "research show", "research compare"],
+        example: "quantrule research submit <improvement_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -2518,6 +2671,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per run: improvement_id, tier, state, decision, created_at, submitted_at, decided_at",
         notes: &["Rows are newest first."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research show", "research compare"],
+        example: "quantrule research list [--tier <tier>] [--state <state>] [--limit <n>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "tier",
@@ -2591,6 +2747,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "state, decision, note, manifest, pipeline run, canonical digest, and timestamps",
         notes: &["A failed run remains submitted with no digest."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research compare"],
+        example: "quantrule research show <improvement_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -2634,6 +2793,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "candidate and baseline ids and digests, metric rows, and an unavailability note",
         notes: &["The comparison reads model/report.json coverage or portfolio/metrics.json; it never recomputes a model or metric.", "A historical baseline row with no pipeline run has null baseline values."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule research compare <improvement_id> [--baseline <id>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "baseline",
@@ -2691,6 +2853,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the decided improvement detail",
         notes: &["A non-empty note is required; an accepted decision also requires a succeeded run and canonical digest.", "A second decision is refused with research.conflict.", "An accepted decision appends one baseline; an invalidated decision appends one tombstone.", "An accepted decision needs --confirm-consequence; the server still requires a succeeded run and canonical digest."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule research decide <improvement_id> --decision <accepted|rejected|no-edge|invalidated|new-hypothesis> --note <text> [--confirm-consequence]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "decision",
@@ -2771,6 +2936,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per baseline: baseline_id, tier, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes",
         notes: &["Historical baseline rows are retained; no row is deleted."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule baseline list",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -2806,6 +2974,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the baseline row",
         notes: &["A tier with no accepted baseline returns research.not_found."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule baseline show <model|strategy|portfolio>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -2849,6 +3020,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per tombstone: invalidation_id, date, commit, removed, reason, superseded_by",
         notes: &["The tombstone survives artifact cleanup."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule invalidation list",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -2884,6 +3058,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "data_version, name, candles, first_bar, last_bar, bytes",
         notes: &["Inspection is read-only and re-reads the stored bytes."],
         family: "Inspection",
+        related: &["inspect timeframes", "inspect coverage", "inspect events"],
+        example: "quantrule inspect candles <data_version>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -2929,6 +3106,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per timeframe: code, bars, partial_buckets, gaps, missing, first_bar, last_bar",
         notes: &["The ladder is built by the data service and cached by content."],
         family: "Inspection",
+        related: &["inspect candles", "inspect coverage", "inspect events"],
+        example: "quantrule inspect timeframes <data_version>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -2974,6 +3154,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "first/last bar, per-timeframe coverage share, partition overlap, holdout and 2023-exclusion flags",
         notes: &["Coverage is counted from the stored bytes; partition overlap is derived from the fixed declared windows.", "The read is diagnostic and never evidence."],
         family: "Inspection",
+        related: &["inspect candles", "inspect timeframes", "inspect events"],
+        example: "quantrule inspect coverage <data_version>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -3019,6 +3202,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one JSON event record per line, in the gateway's availability order",
         notes: &["Event records carry numbers and codes; the shell does not relabel them."],
         family: "Inspection",
+        related: &["inspect candles", "inspect timeframes", "inspect coverage"],
+        example: "quantrule inspect events <data_version> --timeframe <tf>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "timeframe",
@@ -3077,6 +3263,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "run_id and digest",
         notes: &["The gateway computes the digest over the data artifacts; the shell never recomputes it.", "A run without a digest is refused rather than printed as zero."],
         family: "Evidence",
+        related: &["overview"],
+        example: "quantrule verify <run_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -3120,6 +3309,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the active profile and one line per profile: id, name, datasets, runs, simulations",
         notes: &["The active profile is the local default unless --profile names another."],
         family: "Profiles",
+        related: &["profile create", "profile use"],
+        example: "quantrule profile list",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -3155,6 +3347,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "created flag, then profile_id, name, datasets, runs, simulations",
         notes: &["Without --id the id is a slug of the name: lowercase, digits, and hyphens.", "The command does not change the local default; profile use does."],
         family: "Profiles",
+        related: &["profile list", "profile use"],
+        example: "quantrule profile create <name> [--id <profile_id>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "id",
@@ -3213,6 +3408,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the active profile",
         notes: &["An unknown profile is refused with profile.not_found and is not stored.", "An explicit --profile is never written to the local default."],
         family: "Profiles",
+        related: &["profile list", "profile create"],
+        example: "quantrule profile use <profile_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -3256,6 +3454,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per simulation: sim_id, status, windows, marks, premise",
         notes: &["--status accepts draft, marking, reviewed, checked, or decided."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation list [--status <status>] [--limit <n>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "status",
@@ -3317,6 +3518,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the server-assigned sim_id",
         notes: &["The bundle is a simulation-<timeframe>.json digest from a model stage artifact.", "The default window is 400 bars; a shorter bundle selects no windows.", "The premise and criteria are recorded before the first mark.", "Inputs are optional; an absent or empty value records as unspecified, and both clients produce the same sim_id for the same text."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation create --premise <text> --bundle <digest> [--inputs <text>] --seed <n> --criteria <text>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "premise",
@@ -3414,6 +3618,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the window selection the gateway returns",
         notes: &["The gateway owns the selection; the shell prints it unchanged."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation windows <sim_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -3457,6 +3664,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the server-assigned mark identity",
         notes: &["The server assigns marked_time_utc and the mark id.", "A bar outside the window is refused with simulation.mark_invalid."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation mark <sim_id> --chart <chart> --bar <n> --action entry|exit --quality good|bad|neutral --side long|short [--note <text>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "chart",
@@ -3574,6 +3784,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one JSON mark record per line",
         notes: &["Omit --origin to read every mark."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation marks <sim_id> [--origin human|oracle]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "origin",
@@ -3631,6 +3844,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the review document",
         notes: &["An empty pair set reports zero matches and never claims agreement.", "The service pairs the marks; a client renders the document."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation review <sim_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -3674,6 +3890,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one JSON mark record per line",
         notes: &["The oracle is synchronous and idempotent for the same inputs digest."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation oracle <sim_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -3717,6 +3936,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the check table and verdict",
         notes: &["Fewer than 30 events, or an unmarked window, is simulation.check_incomplete."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation check <sim_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -3760,6 +3982,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the decision record",
         notes: &["Marking after a decision is refused with simulation.locked."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation decide <sim_id> <test|refine|stop> [--note <text>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "note",
@@ -3825,6 +4050,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one header and one deterministic line per record, including its archived state",
         notes: &["Stage runs have no archive state.", "A dataset list is capped client-side when --limit is given."],
         family: "History",
+        related: &["history archive", "history erase"],
+        example: "quantrule history list --kind <run|stage|research|simulation|dataset> [--include-archived] [--limit <n>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "kind",
@@ -3961,6 +4189,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "archived <kind> <id>",
         notes: &["A stage has no archive; use history erase.", "--dry-run prints the intent and calls nothing."],
         family: "History",
+        related: &["history list", "history erase"],
+        example: "quantrule history archive --kind <run|research|simulation|dataset> --id <id> [--dry-run]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "kind",
@@ -4096,6 +4327,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "erased <kind> <id> bytes=<n|none>",
         notes: &["--confirm must equal --id.", "Succeeded runs, decided research records, checked or decided simulation runs, and referenced datasets refuse erase.", "A stage erase uses the existing stage delete path."],
         family: "History",
+        related: &["history list", "history archive"],
+        example: "quantrule history erase --kind <run|stage|research|simulation|dataset> --id <id> --confirm <id> [--dry-run]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "kind",
@@ -4266,6 +4500,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "plain text",
         notes: &["help all prints every contract; help groups lists the trader-first navigation groups; help panels, metrics, charts, colors, layout, user, glossary, and workflows print the reference topics."],
         family: "Shell",
+        related: &["completion"],
+        example: "quantrule help [<command>|all|groups|glossary|workflows|panels|metrics|charts|colors|layout|user]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -4297,6 +4534,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "a completion script for the selected shell",
         notes: &["The script lists every command and option from the same table as help.", "The command palette is the browser equivalent; it is presentation only."],
         family: "Shell",
+        related: &["help"],
+        example: "quantrule completion <bash|zsh|fish|powershell>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -4340,6 +4580,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the pack record with its content id, lifecycle state, object key, and hash",
         notes: &["The file body is the request; the server canonicalizes it and owns the content id.", "An identical document returns the existing pack with created behavior unchanged."],
         family: "Research artifacts",
+        related: &["pack list", "pack show", "pack validate", "pack freeze", "pack retire"],
+        example: "quantrule pack create <pack.json>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -4385,6 +4628,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per pack: pack_id, kind, state, name, version, owner, bytes, created_at",
         notes: &["Rows are sorted by pack_id."],
         family: "Research artifacts",
+        related: &["pack create", "pack show", "pack validate", "pack freeze", "pack retire"],
+        example: "quantrule pack list [--kind strategy|portfolio|execution] [--state draft|validated|frozen|retired]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "kind",
@@ -4446,6 +4692,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "pack identity, object key, hash, validation attempts, lifecycle events",
         notes: &["The server re-reads the stored object and verifies its hash before answering."],
         family: "Research artifacts",
+        related: &["pack create", "pack list", "pack validate", "pack freeze", "pack retire"],
+        example: "quantrule pack show <pack_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -4489,6 +4738,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the updated pack record",
         notes: &["Only a draft pack can be validated; a frozen pack is refused with pack.conflict."],
         family: "Research artifacts",
+        related: &["pack create", "pack list", "pack show", "pack freeze", "pack retire"],
+        example: "quantrule pack validate <pack_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -4532,6 +4784,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the updated pack record",
         notes: &["Freeze is a human decision backed by a Quant Validator record.", "A frozen pack is immutable; a change is a new pack."],
         family: "Research artifacts",
+        related: &["pack create", "pack list", "pack show", "pack validate", "pack retire"],
+        example: "quantrule pack freeze <pack_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -4575,6 +4830,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the updated pack record",
         notes: &["A retired pack stays readable and is never deleted."],
         family: "Research artifacts",
+        related: &["pack create", "pack list", "pack show", "pack validate", "pack freeze"],
+        example: "quantrule pack retire <pack_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -4618,6 +4876,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the pack id, target file, byte count, and verified hash",
         notes: &["The bytes are verified against the content id before the file is written."],
         family: "Research artifacts",
+        related: &["pack create", "pack list", "pack show", "pack validate", "pack freeze"],
+        example: "quantrule pack fetch <pack_id> <file>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -4668,6 +4929,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the response schema, signal_id, artifact metadata, and created",
         notes: &["The strategy service refuses a fold-mode pack before any model call or write.", "A deployment without the strategy service answers 503 service.unavailable."],
         family: "Research artifacts",
+        related: &["pack create", "pack list", "pack show", "pack validate", "pack freeze"],
+        example: "quantrule signal create --model-artifact <id> --data-version <digest> --config <config_id> --strategy-pack <pack_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "model-artifact",
@@ -4753,6 +5017,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per signal: signal_id kind=... bytes=... created=...",
         notes: &["The list carries metadata only; signal fetch reads the document."],
         family: "Research artifacts",
+        related: &["pack create", "pack list", "pack show", "pack validate", "pack freeze"],
+        example: "quantrule signal list [--limit <n>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "limit",
@@ -4802,6 +5069,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "signal_id, kind, bytes, created_at, object_key, sha256",
         notes: &["The record carries no signal row, fill, or evaluation metric."],
         family: "Research artifacts",
+        related: &["pack create", "pack list", "pack show", "pack validate", "pack freeze"],
+        example: "quantrule signal show <signal_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -4845,6 +5115,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the signal id, target file, byte count, and verified hash",
         notes: &["The bytes are verified against the content id before the file is written."],
         family: "Research artifacts",
+        related: &["pack create", "pack list", "pack show", "pack validate", "pack freeze"],
+        example: "quantrule signal fetch <signal_id> <file>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -4895,6 +5168,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "run_id, recorded_at, and one line per reference with kind, id, hash, and pack provenance",
         notes: &["A run with no recorded lineage is refused with run.lineage_not_found."],
         family: "Research artifacts",
+        related: &["pack create", "pack list", "pack show", "pack validate", "pack freeze"],
+        example: "quantrule run lineage <run_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -4938,6 +5214,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, timeframe_secs, created_at, counts, decision",
         notes: &["The same detail the browser shows; it is read-only."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation show <sim_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -4981,6 +5260,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "product, api, image_digest, client_contract, and one line per contract",
         notes: &["The gateway reports the product, API, image, client contract, and every contract version."],
         family: "Gateway",
+        related: &["health", "operations"],
+        example: "quantrule version",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -5016,6 +5298,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "stage_retention_days, stage_store, and the last cleanup or none",
         notes: &["Only diagnostic stage artifacts expire; runs and evidence do not."],
         family: "Gateway",
+        related: &["health", "version"],
+        example: "quantrule operations",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -5051,6 +5336,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the continuous candle slice with context, plus timeframe, marking/context ranges, candles, moving averages, panel, events, and levels",
         notes: &["The bundle is continuous; the marking window is a viewport and the context is read-only.", "--candles defaults to the selected window and is clamped to it; --context-bars defaults to 250.", "The series is numeric and read-only; the chart renders what the server returns."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation series <sim_id> --chart <n> [--candles <n>] [--context-bars <n>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "chart",
@@ -5131,6 +5419,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the simulation id and the deleted mark id",
         notes: &["A decided run refuses unmark with simulation.locked."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation unmark <sim_id> <mark_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -5181,6 +5472,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the stored check table and verdict",
         notes: &["A run with no stored check is refused with simulation.check_absent."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation check show <sim_id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -5224,6 +5518,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the label and check exit tables, the windows, the horizon, the cost proxy, and the claim",
         notes: &["The label set is the human's entry marks; the check set is the run's recorded check event.", "The default horizon is 60 bars and the default round-trip cost proxy is 6 bps.", "The comparison is descriptive; a positive exit on a negative entry set is not an edge.", "A run without selected windows is refused with simulation.mark_invalid."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation exit-lab <sim_id> [--horizon-bars <n>] [--target-atr <x>] [--stop-atr <x>] [--partial-atr <x>] [--cost-bps <x>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "horizon-bars",
@@ -5329,6 +5626,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the written path, byte count, timeframe, marking range, and context range; --stdout prints the SVG text",
         notes: &["The bundle is continuous; context bars are drawn read-only beside the marking viewport.", "The server owns the SVG bytes; --out writes locally and the server never receives a path.", "The SVG carries data-bar, data-absolute-bar, data-time, and data-context for every candle.", "One of --out or --stdout is required."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation chart <sim_id> --chart <n> [--candles <n>] [--context-bars <n>] [--origin human|oracle|all] --out <file.svg> [--stdout]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "chart",
@@ -5443,6 +5743,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the label and check windows, rows with forward paths, cells, candidate, check, unmatched count, and claim",
         notes: &["The evaluation is descriptive and never feeds the strategy or signal path.", "A mark near the window edge reads the later continuous bars for its forward path.", "The default origin is human; all includes the oracle marks."],
         family: "Research",
+        related: &["research create", "research validate", "research submit", "research list", "research show"],
+        example: "quantrule simulation meta <sim_id> [--origin human|all]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "origin",
@@ -5500,6 +5803,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "mode, registration, and whether mail is configured",
         notes: &["The route is public so a client can choose the sign-in screen before it has a session.", "A gateway in open or token mode reports that mode and does not create accounts."],
         family: "Account",
+        related: &["auth login", "auth verify", "auth logout", "auth whoami", "auth session list"],
+        example: "quantrule auth status",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -5535,6 +5841,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "requested, then the email to check",
         notes: &["The response is 202 for a valid address whether or not an account exists.", "The link token and short code are single-use and expire.", "The shell never prints the session token returned by auth verify."],
         family: "Account",
+        related: &["auth status", "auth verify", "auth logout", "auth whoami", "auth session list"],
+        example: "quantrule auth login <email>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -5580,6 +5889,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the signed-in user, owned profiles, and default profile",
         notes: &["The browser link carries the token in the URL fragment and exchanges it in the client.", "The CLI stores the returned session token under QUANTRULE_HOME at mode 600 and never prints it."],
         family: "Account",
+        related: &["auth status", "auth login", "auth logout", "auth whoami", "auth session list"],
+        example: "quantrule auth verify <code>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -5625,6 +5937,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "signed out",
         notes: &["A session that the gateway already refuses is still removed locally."],
         family: "Account",
+        related: &["auth status", "auth login", "auth verify", "auth whoami", "auth session list"],
+        example: "quantrule auth logout",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -5660,6 +5975,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "email, user id, active profile, and one line per profile",
         notes: &["The command is read-only; it never changes the stored profile."],
         family: "Account",
+        related: &["auth status", "auth login", "auth verify", "auth logout", "auth session list"],
+        example: "quantrule auth whoami",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -5695,6 +6013,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per session: session id, kind, label, created, expires, last used, status",
         notes: &["The list includes the current session; another device or an agent token is revoked from here.", "Only the signed-in user's sessions are listed."],
         family: "Account",
+        related: &["auth status", "auth login", "auth verify", "auth logout", "auth whoami"],
+        example: "quantrule auth session list",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -5730,6 +6051,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the revoked session id",
         notes: &["A session owned by another user is refused.", "Revoking the current session is allowed; the client clears its local state separately."],
         family: "Account",
+        related: &["auth status", "auth login", "auth verify", "auth logout", "auth whoami"],
+        example: "quantrule auth session revoke <session-id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -5773,6 +6097,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the one-time token, session id, label, and expiry",
         notes: &["The raw token is shown once; only its SHA-256 is stored.", "--expires-days is capped by the gateway's QR_AGENT_TOKEN_TTL_DAYS."],
         family: "Account",
+        related: &["auth status", "auth login", "auth verify", "auth logout", "auth whoami"],
+        example: "quantrule auth token create <name> [--expires-days <integer>]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "expires-days",
@@ -5831,6 +6158,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "one line per token: session id, label, expiry, last used, status",
         notes: &["Only api-kind sessions are listed; browser and CLI sessions are on auth session list."],
         family: "Account",
+        related: &["auth status", "auth login", "auth verify", "auth logout", "auth whoami"],
+        example: "quantrule auth token list",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -5866,6 +6196,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the revoked session id",
         notes: &["A token owned by another user or not of kind api is refused."],
         family: "Account",
+        related: &["auth status", "auth login", "auth verify", "auth logout", "auth whoami"],
+        example: "quantrule auth token revoke <session-id>",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[
             PositionalSpec {
@@ -5909,6 +6242,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "email, user id, profiles, and the three notification preferences",
         notes: &["Preferences are per user, not per profile."],
         family: "Account",
+        related: &["auth status", "auth login", "auth verify", "auth logout", "auth whoami"],
+        example: "quantrule account show",
+        docs: "docs/manual/09-command-reference.md",
         options: &[],
         positionals: &[],
         ops: &[
@@ -5944,6 +6280,9 @@ pub const COMMANDS: &[CommandSpec] = &[
         output: "the updated notification preferences",
         notes: &["The email is a convenience copy; the run or research record remains canonical.", "At least one preference must be set."],
         family: "Account",
+        related: &["auth status", "auth login", "auth verify", "auth logout", "auth whoami"],
+        example: "quantrule account notify [--run-succeeded on|off] [--run-failed on|off] [--research-decided on|off]",
+        docs: "docs/manual/09-command-reference.md",
         options: &[
             OptionSpec {
                 name: "run-succeeded",
@@ -6332,24 +6671,24 @@ pub const PANEL_TITLE: &str = "Panel guide";
 /// The panel guide, in contract order.
 #[rustfmt::skip]
 pub const PANELS: &[PanelSpec] = &[
-    PanelSpec { id: "overview", group: "Home", title: "Now", purpose: "What to work on next: active backtests, recent results, pending research decisions, baselines, and the freshest data.", reading: "Counts are server read models. A result row links to its record; the newest result carries a published-equity sparkline.", actions: "Open a record, refresh the read model, or follow the next-action card.", evidence: "Read model; no metric is recomputed." },
-    PanelSpec { id: "dashboard", group: "Home", title: "Dashboard", purpose: "The latest succeeded result as one page: headline metrics, equity, drawdown, trade and benchmark distributions, the published report, and the robustness checklist.", reading: "KPI tiles use the generated metric dictionary. A dash means the artifact cannot support the metric; the reason is shown in the Analysis tab.", actions: "Pick a result, open the full report, or inspect the analysis and chart tabs.", evidence: "Derived evaluation; not evidence." },
-    PanelSpec { id: "datasets", group: "Data", title: "Datasets", purpose: "Dataset identity, coverage, quality, upload, and the record detail.", reading: "A data version is content identity, not a path. Quality rows explain every skipped input row.", actions: "Upload a CSV, open a record, or inspect candles and coverage.", evidence: "Data preparation; a dataset is not a result." },
-    PanelSpec { id: "inspect", group: "Data", title: "Inspect", purpose: "Candles, the timeframe ladder, coverage and partition context, and a filtered event batch.", reading: "Read-only inspection; coverage and events are diagnostic, not evidence.", actions: "Pick a dataset, a timeframe, or an event filter.", evidence: "Diagnostic." },
-    PanelSpec { id: "configs", group: "Design", title: "Configs", purpose: "Configuration records, sections, diff, upload, and run submission.", reading: "Strategy is human-owned; model, execution, and portfolio are technical contracts. A config names its dataset and partition windows.", actions: "Search, filter, diff two configs, upload a bundle, or submit a run.", evidence: "Configuration record." },
-    PanelSpec { id: "packs", group: "Design", title: "Packs", purpose: "Strategy, execution, and portfolio definitions, plus computed signal metadata.", reading: "A pack is a definition; a signal is computed alpha. Neither is evidence.", actions: "Create, validate, freeze, retire, or download a pack; create or download a signal.", evidence: "Definition, not evidence." },
-    PanelSpec { id: "workbench", group: "Backtest", title: "Diagnostics", purpose: "Model, strategy, and portfolio diagnostic stages with their events, explanations, and published bundles.", reading: "Diagnostic stages are never evidence and never enter a run digest.", actions: "Submit a stage, inspect events, explain one strategy bar, or download a bundle.", evidence: "Diagnostic." },
-    PanelSpec { id: "runs", group: "Results", title: "Backtests", purpose: "List and open coupled runs. The run detail owns the record, report, analysis, charts, trades, equity, and comparison tabs.", reading: "Status glyphs: succeeded, failed, queued, running, cancelled. Return and drawdown carry their own tones.", actions: "Submit from Configs, cancel, compare, archive, fetch artifacts, or open the chart export.", evidence: "A succeeded run has a canonical digest; the published report is a presentation of its portfolio metrics." },
-    PanelSpec { id: "analysis", group: "Results", title: "Analysis", purpose: "The derived evaluation of one run across trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness sections.", reading: "Each row names its source, status, unit, and reason when unavailable. Green is positive, red negative, orange cost, purple evaluation, yellow caution.", actions: "Filter by section, open a metric definition, compare runs, or export charts.", evidence: "Derived evaluation; not evidence. The canonical digest stays on the run record." },
-    PanelSpec { id: "charts", group: "Results", title: "Charts", purpose: "Deterministic SVG export for equity, drawdown, returns, trades, exposure, risk, benchmark, costs, and regimes.", reading: "Each card names its source and colour role. The file is a paper chart; the app never computes chart numbers.", actions: "Download one SVG or the whole ZIP; the shell `run charts` writes the same folder plus a gallery.", evidence: "Presentation only; the source values are in the run artifacts and the analysis." },
-    PanelSpec { id: "simulation", group: "Results", title: "Simulation", purpose: "Chart-first hindsight research: windows, marks, review, check, exit lab, and decision.", reading: "Human marks are judgment, not computation. A simulation run has no output digest and never feeds the signal path.", actions: "Create a simulation, mark a window, run the oracle or check, or record a decision.", evidence: "Research plane; hindsight by design." },
-    PanelSpec { id: "programme", group: "Research", title: "Programme", purpose: "The human-owned programme record: premise, rationale, tier, frozen inputs, partitions, budget, cells, and holdout.", reading: "The protocol is approved before the first run and is not changed after seeing a result.", actions: "Read the record and follow its profile-scoped links.", evidence: "Programme record." },
-    PanelSpec { id: "research", group: "Research", title: "Research", purpose: "Pre-registration, validation, submission, comparison, decisions, baselines, and invalidations.", reading: "An accepted decision needs a canonical digest. A failed hypothesis is not re-pre-registered as a variant.", actions: "Create or validate a run, submit it, compare, decide, or open a baseline.", evidence: "Governed evidence." },
-    PanelSpec { id: "connection", group: "System", title: "Connection", purpose: "Gateway state, product and API version, image digest, service health, and account mode.", reading: "Degraded keeps the stack reachable; down does not.", actions: "Refresh health or open the operations view.", evidence: "Operations." },
-    PanelSpec { id: "profile", group: "System", title: "Profile", purpose: "The signed-in user, active research profile, sessions, agent tokens, and result-email preferences in one hub.", reading: "A profile is an organisational scope; the user and session token are the security boundary. Single-user mode has no account rows.", actions: "Switch or create a research profile, create or revoke a session or agent token, set notification preferences, or sign out.", evidence: "Account state and preferences; no market measurement." },
-    PanelSpec { id: "operations", group: "System", title: "Operations", purpose: "Retention, cleanup, run verification, health, and the published version.", reading: "Runs and research memory are permanent; retention applies to diagnostic stages.", actions: "Refresh retention or verify a run digest.", evidence: "Operations." },
-    PanelSpec { id: "history", group: "System", title: "History", purpose: "Archive and typed-confirmation erase across runs, stages, research, simulations, and datasets.", reading: "A protected record refuses erase; an archived record stays visible in its archive view.", actions: "Filter by kind, archive a record, or erase with the typed confirmation.", evidence: "Record lifecycle." },
-    PanelSpec { id: "help", group: "System", title: "Help", purpose: "The command reference, panel guide, metric dictionary, chart definitions, colour legend, glossary, workflows, layout, and shortcuts.", reading: "Search by command, panel, metric, chart, colour, or term. Every screen links to its guide.", actions: "Open a screen, read a definition, or copy a command.", evidence: "Reference; it never changes a record." },
+    PanelSpec { id: "overview", group: "Home", title: "Now", purpose: "What to work on next: active backtests, recent results, pending research decisions, baselines, and the freshest data.", reading: "Counts are server read models. A result row links to its record; the newest result carries a published-equity sparkline.", actions: "Open a record, refresh the read model, or follow the next-action card.", evidence: "Read model; no metric is recomputed.", empty_state: "No active runs, results, decisions, baselines, or datasets.", error_state: "The stable error code and message are shown with a retry action.", related: &["overview"], test_ids: &["overview"] },
+    PanelSpec { id: "dashboard", group: "Home", title: "Dashboard", purpose: "The latest succeeded result as one page: headline metrics, equity, drawdown, trade and benchmark distributions, the published report, and the robustness checklist.", reading: "KPI tiles use the generated metric dictionary. A dash means the artifact cannot support the metric; the reason is shown in the Analysis tab.", actions: "Pick a result, open the full report, or inspect the analysis and chart tabs.", evidence: "Derived evaluation; not evidence.", empty_state: "No succeeded result is available.", error_state: "The stable error code and message are shown with a retry action.", related: &["run list", "run analysis", "run charts"], test_ids: &["dashboard"] },
+    PanelSpec { id: "datasets", group: "Data", title: "Datasets", purpose: "Dataset identity, coverage, quality, upload, and the record detail.", reading: "A data version is content identity, not a path. Quality rows explain every skipped input row.", actions: "Upload a CSV, open a record, or inspect candles and coverage.", evidence: "Data preparation; a dataset is not a result.", empty_state: "No datasets. Upload a CSV.", error_state: "The stable error code and message are shown with a retry action.", related: &["dataset list", "dataset upload", "inspect candles"], test_ids: &["dataset-table", "dataset-upload"] },
+    PanelSpec { id: "inspect", group: "Data", title: "Inspect", purpose: "Candles, the timeframe ladder, coverage and partition context, and a filtered event batch.", reading: "Read-only inspection; coverage and events are diagnostic, not evidence.", actions: "Pick a dataset, a timeframe, or an event filter.", evidence: "Diagnostic.", empty_state: "No datasets to inspect.", error_state: "The stable error code and message are shown with a retry action.", related: &["inspect candles", "inspect timeframes", "inspect coverage", "inspect events"], test_ids: &["inspect"] },
+    PanelSpec { id: "configs", group: "Design", title: "Configs", purpose: "Configuration records, sections, diff, upload, and run submission.", reading: "Strategy is human-owned; model, execution, and portfolio are technical contracts. A config names its dataset and partition windows.", actions: "Search, filter, diff two configs, upload a bundle, or submit a run.", evidence: "Configuration record.", empty_state: "No configs on the server.", error_state: "The stable error code and message are shown with a retry action.", related: &["config list", "config show", "config upload", "run submit"], test_ids: &["config-table", "run-submit"] },
+    PanelSpec { id: "packs", group: "Design", title: "Packs", purpose: "Strategy, execution, and portfolio definitions, plus computed signal metadata.", reading: "A pack is a definition; a signal is computed alpha. Neither is evidence.", actions: "Create, validate, freeze, retire, or download a pack; create or download a signal.", evidence: "Definition, not evidence.", empty_state: "No packs or signals.", error_state: "The stable error code and message are shown with a retry action.", related: &["pack list", "pack create", "signal list"], test_ids: &["pack-table", "pack-create"] },
+    PanelSpec { id: "workbench", group: "Backtest", title: "Diagnostics", purpose: "Model, strategy, and portfolio diagnostic stages with their events, explanations, and published bundles.", reading: "Diagnostic stages are never evidence and never enter a run digest.", actions: "Submit a stage, inspect events, explain one strategy bar, or download a bundle.", evidence: "Diagnostic.", empty_state: "No stage runs.", error_state: "The stable error code and message are shown with a retry action.", related: &["stage run model", "stage run strategy", "stage run portfolio", "stage list"], test_ids: &["workbench"] },
+    PanelSpec { id: "runs", group: "Results", title: "Backtests", purpose: "List and open coupled runs. The run detail owns the record, report, analysis, charts, trades, equity, and comparison tabs.", reading: "Status glyphs: succeeded, failed, queued, running, cancelled. Return and drawdown carry their own tones.", actions: "Submit from Configs, cancel, compare, archive, fetch artifacts, or open the chart export.", evidence: "A succeeded run has a canonical digest; the published report is a presentation of its portfolio metrics.", empty_state: "No runs. Submit one from Configs.", error_state: "The stable error code and message are shown with a retry action.", related: &["run list", "run status", "run report", "run analysis", "run charts"], test_ids: &["run-table", "run-detail"] },
+    PanelSpec { id: "analysis", group: "Results", title: "Analysis", purpose: "The derived evaluation of one run across trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness sections.", reading: "Each row names its source, status, unit, and reason when unavailable. Green is positive, red negative, orange cost, purple evaluation, yellow caution.", actions: "Filter by section, open a metric definition, compare runs, or export charts.", evidence: "Derived evaluation; not evidence. The canonical digest stays on the run record.", empty_state: "The run publishes no analysis.", error_state: "The stable error code and message are shown with a retry action.", related: &["run analysis"], test_ids: &["run-analysis"] },
+    PanelSpec { id: "charts", group: "Results", title: "Charts", purpose: "Deterministic SVG export for equity, drawdown, returns, trades, exposure, risk, benchmark, costs, and regimes.", reading: "Each card names its source and colour role. The file is a paper chart; the app never computes chart numbers.", actions: "Download one SVG or the whole ZIP; the shell `run charts` writes the same folder plus a gallery.", evidence: "Presentation only; the source values are in the run artifacts and the analysis.", empty_state: "No charts are available.", error_state: "The stable error code and message are shown with a retry action.", related: &["run charts", "run status"], test_ids: &["run-charts"] },
+    PanelSpec { id: "simulation", group: "Results", title: "Simulation", purpose: "Chart-first hindsight research: windows, marks, review, check, exit lab, and decision.", reading: "Human marks are judgment, not computation. A simulation run has no output digest and never feeds the signal path.", actions: "Create a simulation, mark a window, run the oracle or check, or record a decision.", evidence: "Research plane; hindsight by design.", empty_state: "No simulation runs.", error_state: "The stable error code and message are shown with a retry action.", related: &["simulation list", "simulation create"], test_ids: &["simulation"] },
+    PanelSpec { id: "programme", group: "Research", title: "Programme", purpose: "The human-owned programme record: premise, rationale, tier, frozen inputs, partitions, budget, cells, and holdout.", reading: "The protocol is approved before the first run and is not changed after seeing a result.", actions: "Read the record and follow its profile-scoped links.", evidence: "Programme record.", empty_state: "No programme record is configured.", error_state: "The stable error code and message are shown with a retry action.", related: &["programme"], test_ids: &["programme"] },
+    PanelSpec { id: "research", group: "Research", title: "Research", purpose: "Pre-registration, validation, submission, comparison, decisions, baselines, and invalidations.", reading: "An accepted decision needs a canonical digest. A failed hypothesis is not re-pre-registered as a variant.", actions: "Create or validate a run, submit it, compare, decide, or open a baseline.", evidence: "Governed evidence.", empty_state: "No improvement runs.", error_state: "The stable error code and message are shown with a retry action.", related: &["research list", "research create", "research decide"], test_ids: &["research"] },
+    PanelSpec { id: "connection", group: "System", title: "Connection", purpose: "Gateway state, product and API version, image digest, service health, and account mode.", reading: "Degraded keeps the stack reachable; down does not.", actions: "Refresh health or open the operations view.", evidence: "Operations.", empty_state: "The gateway cannot be reached.", error_state: "The stable error code and message are shown with a retry action.", related: &["health", "version"], test_ids: &["health-report"] },
+    PanelSpec { id: "profile", group: "System", title: "Profile", purpose: "The signed-in user, active research profile, sessions, agent tokens, and result-email preferences in one hub.", reading: "A profile is an organisational scope; the user and session token are the security boundary. Single-user mode has no account rows.", actions: "Switch or create a research profile, create or revoke a session or agent token, set notification preferences, or sign out.", evidence: "Account state and preferences; no market measurement.", empty_state: "Signed out or single-user mode.", error_state: "The stable error code and message are shown with a retry action.", related: &["auth whoami", "profile list", "auth session list", "account show"], test_ids: &["profile-hub", "account-show"] },
+    PanelSpec { id: "operations", group: "System", title: "Operations", purpose: "Retention, cleanup, run verification, health, and the published version.", reading: "Runs and research memory are permanent; retention applies to diagnostic stages.", actions: "Refresh retention or verify a run digest.", evidence: "Operations.", empty_state: "Retention status is unavailable.", error_state: "The stable error code and message are shown with a retry action.", related: &["operations", "verify"], test_ids: &["operations"] },
+    PanelSpec { id: "history", group: "System", title: "History", purpose: "Archive and typed-confirmation erase across runs, stages, research, simulations, and datasets.", reading: "A protected record refuses erase; an archived record stays visible in its archive view.", actions: "Filter by kind, archive a record, or erase with the typed confirmation.", evidence: "Record lifecycle.", empty_state: "No archived or erasable records.", error_state: "The stable error code and message are shown with a retry action.", related: &["history list", "history archive", "history erase"], test_ids: &["history"] },
+    PanelSpec { id: "help", group: "System", title: "Help", purpose: "The command reference, panel guide, metric dictionary, chart definitions, colour legend, glossary, workflows, layout, and shortcuts.", reading: "Search by command, panel, metric, chart, colour, or term. Every screen links to its guide.", actions: "Open a screen, read a definition, or copy a command.", evidence: "Reference; it never changes a record.", empty_state: "Reference is unavailable.", error_state: "The stable error code and message are shown with a retry action.", related: &["help"], test_ids: &["help"] },
 ];
 
 /// The metric-dictionary title.
@@ -6359,124 +6698,142 @@ pub const METRIC_TITLE: &str = "Metric dictionary";
 /// The metric dictionary, in contract order.
 #[rustfmt::skip]
 pub const METRICS: &[MetricSpec] = &[
-    MetricSpec { id: "win_rate", label: "Win rate", section: "Trades", definition: "Winning closed trades divided by all closed trades.", unit: "percent" },
-    MetricSpec { id: "loss_rate", label: "Loss rate", section: "Trades", definition: "Losing closed trades divided by all closed trades.", unit: "percent" },
-    MetricSpec { id: "win_count", label: "Winning trades", section: "Trades", definition: "Closed trades with positive net P&L.", unit: "count" },
-    MetricSpec { id: "loss_count", label: "Losing trades", section: "Trades", definition: "Closed trades with non-positive net P&L.", unit: "count" },
-    MetricSpec { id: "average_win", label: "Average win", section: "Trades", definition: "Mean net P&L of the winning closed trades.", unit: "currency" },
-    MetricSpec { id: "average_loss", label: "Average loss", section: "Trades", definition: "Mean net P&L of the losing closed trades; shown signed.", unit: "currency" },
-    MetricSpec { id: "average_risk_reward", label: "Average risk/reward", section: "Trades", definition: "Average win divided by the absolute average loss.", unit: "ratio" },
-    MetricSpec { id: "expectancy", label: "Expectancy", section: "Trades", definition: "Mean net P&L per closed trade: win rate × average win minus loss rate × absolute average loss.", unit: "currency" },
-    MetricSpec { id: "expectancy_return", label: "Expectancy return", section: "Trades", definition: "Mean published return fraction per closed trade.", unit: "percent" },
-    MetricSpec { id: "profit_factor", label: "Profit factor", section: "Trades", definition: "Gross profit divided by the absolute gross loss.", unit: "ratio" },
-    MetricSpec { id: "total_trades", label: "Total trades", section: "Trades", definition: "Closed trades in the run.", unit: "count" },
-    MetricSpec { id: "max_consecutive_wins", label: "Max consecutive wins", section: "Trades", definition: "Longest run of winning trades in portfolio order.", unit: "count" },
-    MetricSpec { id: "max_consecutive_losses", label: "Max consecutive losses", section: "Trades", definition: "Longest run of losing trades in portfolio order.", unit: "count" },
-    MetricSpec { id: "average_holding_bars", label: "Average holding (bars)", section: "Trades", definition: "Mean strategy bars held per closed trade.", unit: "bars" },
-    MetricSpec { id: "average_holding_days", label: "Average holding (days)", section: "Trades", definition: "Mean calendar days held per closed trade.", unit: "days" },
-    MetricSpec { id: "largest_win", label: "Largest win", section: "Trades", definition: "Largest positive net P&L among closed trades.", unit: "currency" },
-    MetricSpec { id: "largest_loss", label: "Largest loss", section: "Trades", definition: "Largest negative net P&L among closed trades; shown signed.", unit: "currency" },
-    MetricSpec { id: "median_trade_return", label: "Median trade return", section: "Trades", definition: "Median published return fraction per closed trade.", unit: "percent" },
-    MetricSpec { id: "trade_frequency_per_day", label: "Trades per day", section: "Trades", definition: "Closed trades per calendar day over the observed period.", unit: "ratio" },
-    MetricSpec { id: "trade_frequency_per_week", label: "Trades per week", section: "Trades", definition: "Closed trades per seven calendar days.", unit: "ratio" },
-    MetricSpec { id: "trade_frequency_per_month", label: "Trades per month", section: "Trades", definition: "Closed trades per thirty calendar days.", unit: "ratio" },
-    MetricSpec { id: "gross_profit", label: "Gross profit", section: "Trades", definition: "Sum of positive net P&L across closed trades.", unit: "currency" },
-    MetricSpec { id: "gross_loss", label: "Gross loss", section: "Trades", definition: "Sum of negative net P&L across closed trades; shown signed.", unit: "currency" },
-    MetricSpec { id: "total_return", label: "Net return", section: "Returns", definition: "Final equity divided by starting cash, minus one. Includes every published cost.", unit: "percent" },
-    MetricSpec { id: "annualized_return", label: "Annualized return", section: "Returns", definition: "Simple total return scaled to 365 calendar days.", unit: "percent" },
-    MetricSpec { id: "cagr", label: "CAGR", section: "Returns", definition: "Compound annual growth rate over the calendar-day period.", unit: "percent" },
-    MetricSpec { id: "daily_return_mean", label: "Daily return mean", section: "Returns", definition: "Mean close-to-close daily return of published equity.", unit: "percent" },
-    MetricSpec { id: "daily_return_stdev", label: "Daily return σ", section: "Returns", definition: "Standard deviation of daily equity returns.", unit: "percent" },
-    MetricSpec { id: "weekly_return_mean", label: "Weekly return mean", section: "Returns", definition: "Mean return between the last equity point of consecutive UTC weeks.", unit: "percent" },
-    MetricSpec { id: "weekly_return_stdev", label: "Weekly return σ", section: "Returns", definition: "Standard deviation of weekly returns.", unit: "percent" },
-    MetricSpec { id: "monthly_return_mean", label: "Monthly return mean", section: "Returns", definition: "Mean return between the last equity point of consecutive UTC months.", unit: "percent" },
-    MetricSpec { id: "monthly_return_stdev", label: "Monthly return σ", section: "Returns", definition: "Standard deviation of monthly returns.", unit: "percent" },
-    MetricSpec { id: "best_month", label: "Best month", section: "Returns", definition: "Best UTC calendar-month return.", unit: "percent" },
-    MetricSpec { id: "worst_month", label: "Worst month", section: "Returns", definition: "Worst UTC calendar-month return.", unit: "percent" },
-    MetricSpec { id: "best_year", label: "Best year", section: "Returns", definition: "Best UTC calendar-year return.", unit: "percent" },
-    MetricSpec { id: "worst_year", label: "Worst year", section: "Returns", definition: "Worst UTC calendar-year return.", unit: "percent" },
-    MetricSpec { id: "positive_month_share", label: "Positive months", section: "Returns", definition: "Share of UTC calendar months with a positive return.", unit: "percent" },
-    MetricSpec { id: "positive_year_share", label: "Positive years", section: "Returns", definition: "Share of UTC calendar years with a positive return.", unit: "percent" },
-    MetricSpec { id: "return_consistency", label: "Return consistency", section: "Returns", definition: "Standard deviation of monthly returns; lower is more consistent.", unit: "percent" },
-    MetricSpec { id: "max_drawdown", label: "Max drawdown", section: "Risk", definition: "Largest peak-to-trough fall of published equity.", unit: "percent" },
-    MetricSpec { id: "average_drawdown", label: "Average drawdown", section: "Risk", definition: "Mean underwater fraction across published equity points.", unit: "percent" },
-    MetricSpec { id: "max_drawdown_duration_bars", label: "Max drawdown duration (bars)", section: "Risk", definition: "Published longest run of strategy bars below the running equity peak.", unit: "bars" },
-    MetricSpec { id: "max_drawdown_duration_days", label: "Max drawdown duration (days)", section: "Risk", definition: "Longest run of dates below the running equity peak.", unit: "days" },
-    MetricSpec { id: "max_drawdown_recovery_days", label: "Recovery time", section: "Risk", definition: "Calendar days from the max-drawdown trough back to the prior peak; empty when not recovered.", unit: "days" },
-    MetricSpec { id: "volatility_annualized", label: "Volatility", section: "Risk", definition: "Standard deviation of daily returns, annualized from the observed return frequency.", unit: "percent" },
-    MetricSpec { id: "downside_deviation_annualized", label: "Downside deviation", section: "Risk", definition: "Annualized root-mean-square of negative daily returns.", unit: "percent" },
-    MetricSpec { id: "var_95_daily", label: "VaR 95", section: "Risk", definition: "Historical daily loss threshold at the 95% confidence level, reported as a positive magnitude.", unit: "percent" },
-    MetricSpec { id: "cvar_95_daily", label: "CVaR 95", section: "Risk", definition: "Mean loss beyond the historical 95% VaR threshold.", unit: "percent" },
-    MetricSpec { id: "var_99_daily", label: "VaR 99", section: "Risk", definition: "Historical daily loss threshold at the 99% confidence level, reported as a positive magnitude.", unit: "percent" },
-    MetricSpec { id: "cvar_99_daily", label: "CVaR 99", section: "Risk", definition: "Mean loss beyond the historical 99% VaR threshold.", unit: "percent" },
-    MetricSpec { id: "largest_daily_loss", label: "Largest daily loss", section: "Risk", definition: "Worst close-to-close daily equity return.", unit: "percent" },
-    MetricSpec { id: "largest_monthly_loss", label: "Largest monthly loss", section: "Risk", definition: "Worst UTC calendar-month return.", unit: "percent" },
-    MetricSpec { id: "configured_risk_per_trade", label: "Configured risk per trade", section: "Risk", definition: "Configured per-trade risk fraction.", unit: "percent" },
-    MetricSpec { id: "largest_loss_fraction_of_initial_cash", label: "Largest loss / initial cash", section: "Risk", definition: "Largest closed-trade loss divided by starting cash.", unit: "percent" },
-    MetricSpec { id: "max_exposure_observed", label: "Max exposure observed", section: "Risk", definition: "Largest absolute position value divided by equity.", unit: "percent" },
-    MetricSpec { id: "configured_max_exposure", label: "Configured max exposure", section: "Risk", definition: "Configured maximum exposure fraction.", unit: "percent" },
-    MetricSpec { id: "configured_leverage", label: "Configured leverage", section: "Risk", definition: "Configured leverage ratio.", unit: "ratio" },
-    MetricSpec { id: "max_leverage_observed", label: "Max leverage observed", section: "Risk", definition: "Largest absolute position value divided by equity, as a leverage ratio.", unit: "ratio" },
-    MetricSpec { id: "sharpe_ratio", label: "Sharpe", section: "Risk-adjusted", definition: "Mean daily return divided by daily volatility, annualized; risk-free rate is zero.", unit: "ratio" },
-    MetricSpec { id: "sortino_ratio", label: "Sortino", section: "Risk-adjusted", definition: "Mean daily return divided by downside deviation, annualized.", unit: "ratio" },
-    MetricSpec { id: "calmar_ratio", label: "Calmar", section: "Risk-adjusted", definition: "CAGR divided by the absolute maximum drawdown.", unit: "ratio" },
-    MetricSpec { id: "return_to_max_drawdown", label: "Return / max drawdown", section: "Risk-adjusted", definition: "Total return divided by the absolute maximum drawdown.", unit: "ratio" },
-    MetricSpec { id: "return_to_volatility", label: "Return / volatility", section: "Risk-adjusted", definition: "Annualized return divided by annualized volatility.", unit: "ratio" },
-    MetricSpec { id: "recovery_factor", label: "Recovery factor", section: "Risk-adjusted", definition: "Net P&L divided by the maximum drawdown in currency.", unit: "ratio" },
-    MetricSpec { id: "ulcer_index", label: "Ulcer Index", section: "Risk-adjusted", definition: "Root mean square of the published drawdown series.", unit: "percent" },
-    MetricSpec { id: "benchmark_return", label: "Benchmark return", section: "Benchmark", definition: "Execution-timeframe close-to-close price return, without costs.", unit: "percent" },
-    MetricSpec { id: "excess_return", label: "Excess return", section: "Benchmark", definition: "Strategy total return minus benchmark return.", unit: "percent" },
-    MetricSpec { id: "alpha_annualized", label: "Alpha", section: "Benchmark", definition: "Annualized alpha from the strategy and benchmark daily returns.", unit: "percent" },
-    MetricSpec { id: "beta", label: "Beta", section: "Benchmark", definition: "Sensitivity of strategy daily returns to benchmark daily returns.", unit: "ratio" },
-    MetricSpec { id: "correlation", label: "Correlation", section: "Benchmark", definition: "Pearson correlation of strategy and benchmark daily returns.", unit: "ratio" },
-    MetricSpec { id: "information_ratio", label: "Information ratio", section: "Benchmark", definition: "Mean active return divided by active-return volatility, annualized.", unit: "ratio" },
-    MetricSpec { id: "upside_capture", label: "Upside capture", section: "Benchmark", definition: "Mean strategy return on benchmark-positive days divided by the mean benchmark return on those days.", unit: "ratio" },
-    MetricSpec { id: "downside_capture", label: "Downside capture", section: "Benchmark", definition: "Mean strategy return on benchmark-negative days divided by the mean benchmark return on those days.", unit: "ratio" },
-    MetricSpec { id: "commission", label: "Commission", section: "Costs", definition: "Commission paid on every fill.", unit: "currency" },
-    MetricSpec { id: "execution_fees", label: "Execution fees", section: "Costs", definition: "Exchange or execution fee paid on every fill.", unit: "currency" },
-    MetricSpec { id: "funding_paid", label: "Funding paid", section: "Costs", definition: "Funding paid on open positions.", unit: "currency" },
-    MetricSpec { id: "funding_received", label: "Funding received", section: "Costs", definition: "Funding received on open positions.", unit: "currency" },
-    MetricSpec { id: "net_costs", label: "Net costs", section: "Costs", definition: "Execution fees plus commission plus funding paid minus funding received.", unit: "currency" },
-    MetricSpec { id: "slippage_cost", label: "Slippage cost", section: "Costs", definition: "Per-unit adverse price adjustment times filled quantity.", unit: "currency" },
-    MetricSpec { id: "slippage_bps", label: "Slippage (bps)", section: "Costs", definition: "Slippage cost divided by filled notional, in basis points.", unit: "bps" },
-    MetricSpec { id: "turnover_total", label: "Turnover", section: "Costs", definition: "Filled notional divided by average equity.", unit: "ratio" },
-    MetricSpec { id: "turnover_annualized", label: "Turnover annualized", section: "Costs", definition: "Turnover scaled to a 365-day year.", unit: "ratio" },
-    MetricSpec { id: "gross_return", label: "Gross return", section: "Costs", definition: "Return before costs: gross P&L divided by starting cash.", unit: "percent" },
-    MetricSpec { id: "net_return", label: "Net return after costs", section: "Costs", definition: "Return after costs: net P&L divided by starting cash.", unit: "percent" },
-    MetricSpec { id: "fill_rate", label: "Fill rate", section: "Costs", definition: "Filled orders divided by filled plus rejected orders.", unit: "percent" },
-    MetricSpec { id: "order_count", label: "Order count", section: "Costs", definition: "Orders submitted to execution.", unit: "count" },
-    MetricSpec { id: "fill_count", label: "Fill count", section: "Costs", definition: "Orders filled by execution.", unit: "count" },
-    MetricSpec { id: "rejection_count", label: "Rejection count", section: "Costs", definition: "Orders rejected by execution.", unit: "count" },
-    MetricSpec { id: "cost_drag_bps", label: "Cost drag (bps)", section: "Costs", definition: "Net costs divided by average equity, in basis points.", unit: "bps" },
-    MetricSpec { id: "cost_share_of_gross_profit", label: "Cost share of gross profit", section: "Costs", definition: "Net costs divided by gross profit.", unit: "ratio" },
-    MetricSpec { id: "observations_trades", label: "Trade observations", section: "Statistics", definition: "Closed trades with a published return fraction.", unit: "count" },
-    MetricSpec { id: "standard_error_trade_return", label: "Standard error", section: "Statistics", definition: "Standard deviation of trade returns divided by the square root of the sample size.", unit: "percent" },
-    MetricSpec { id: "confidence_interval_low", label: "CI low", section: "Statistics", definition: "Lower bound of the 95% bootstrap interval for the mean trade return.", unit: "percent" },
-    MetricSpec { id: "confidence_interval_high", label: "CI high", section: "Statistics", definition: "Upper bound of the 95% bootstrap interval for the mean trade return.", unit: "percent" },
-    MetricSpec { id: "t_statistic", label: "t-statistic", section: "Statistics", definition: "Mean trade return divided by its standard error.", unit: "ratio" },
-    MetricSpec { id: "bootstrap_p_value", label: "Bootstrap p-value", section: "Statistics", definition: "One-sided bootstrap probability of a mean at or below zero; 5000 resamples, seed 0.", unit: "percent" },
-    MetricSpec { id: "skewness", label: "Skewness", section: "Statistics", definition: "Third standardized moment of the trade-return sample.", unit: "ratio" },
-    MetricSpec { id: "excess_kurtosis", label: "Excess kurtosis", section: "Statistics", definition: "Fourth standardized moment minus three.", unit: "ratio" },
-    MetricSpec { id: "autocorrelation_lag1", label: "Autocorrelation", section: "Statistics", definition: "Lag-one correlation of daily returns.", unit: "ratio" },
-    MetricSpec { id: "outlier_expectancy_delta", label: "Outlier expectancy delta", section: "Statistics", definition: "Change in expectancy when the largest absolute trade return is removed.", unit: "currency" },
-    MetricSpec { id: "outlier_profit_factor_delta", label: "Outlier profit-factor delta", section: "Statistics", definition: "Change in profit factor when the largest absolute trade return is removed.", unit: "ratio" },
-    MetricSpec { id: "monte_carlo_return_p05", label: "Monte Carlo p05", section: "Statistics", definition: "Fifth percentile of final return across 5000 seeded trade-order reshuffles.", unit: "percent" },
-    MetricSpec { id: "monte_carlo_return_p50", label: "Monte Carlo p50", section: "Statistics", definition: "Median final return across 5000 seeded trade-order reshuffles.", unit: "percent" },
-    MetricSpec { id: "monte_carlo_return_p95", label: "Monte Carlo p95", section: "Statistics", definition: "Ninety-fifth percentile of final return across 5000 seeded trade-order reshuffles.", unit: "percent" },
-    MetricSpec { id: "monte_carlo_max_drawdown_p95", label: "Monte Carlo max drawdown p95", section: "Statistics", definition: "Ninety-fifth percentile of maximum drawdown across 5000 seeded trade-order reshuffles.", unit: "percent" },
-    MetricSpec { id: "long_exposure_avg", label: "Long exposure", section: "Exposure", definition: "Mean positive position value divided by equity.", unit: "percent" },
-    MetricSpec { id: "short_exposure_avg", label: "Short exposure", section: "Exposure", definition: "Mean absolute negative position value divided by equity.", unit: "percent" },
-    MetricSpec { id: "net_exposure_avg", label: "Net exposure", section: "Exposure", definition: "Mean signed position value divided by equity.", unit: "percent" },
-    MetricSpec { id: "gross_exposure_avg", label: "Gross exposure", section: "Exposure", definition: "Mean absolute position value divided by equity.", unit: "percent" },
-    MetricSpec { id: "gross_exposure_max", label: "Max gross exposure", section: "Exposure", definition: "Largest gross exposure across published equity points.", unit: "percent" },
-    MetricSpec { id: "time_in_market", label: "Time in market", section: "Exposure", definition: "Share of published equity dates with a non-zero position.", unit: "percent" },
-    MetricSpec { id: "position_concentration", label: "Position concentration", section: "Exposure", definition: "Mean absolute position value divided by gross position value; zero when flat.", unit: "percent" },
-    MetricSpec { id: "regime_bull_return", label: "Bull return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark return is above +2%.", unit: "percent" },
-    MetricSpec { id: "regime_bear_return", label: "Bear return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark return is below -2%.", unit: "percent" },
-    MetricSpec { id: "regime_sideways_return", label: "Sideways return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark return is between -2% and +2%.", unit: "percent" },
-    MetricSpec { id: "regime_high_volatility_return", label: "High-volatility return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark volatility is above its median.", unit: "percent" },
-    MetricSpec { id: "regime_low_volatility_return", label: "Low-volatility return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark volatility is at or below its median.", unit: "percent" },
+    MetricSpec { id: "win_rate", label: "Win rate", section: "Trades", definition: "Winning closed trades divided by all closed trades.", unit: "percent", formula: "wins / total_trades", direction: "higher", source: "published", availability: "conditional" },
+    MetricSpec { id: "loss_rate", label: "Loss rate", section: "Trades", definition: "Losing closed trades divided by all closed trades.", unit: "percent", formula: "losses / total_trades", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "win_count", label: "Winning trades", section: "Trades", definition: "Closed trades with positive net P&L.", unit: "count", formula: "count(net_pnl > 0)", direction: "neutral", source: "published", availability: "conditional" },
+    MetricSpec { id: "loss_count", label: "Losing trades", section: "Trades", definition: "Closed trades with non-positive net P&L.", unit: "count", formula: "count(net_pnl <= 0)", direction: "neutral", source: "published", availability: "conditional" },
+    MetricSpec { id: "average_win", label: "Average win", section: "Trades", definition: "Mean net P&L of the winning closed trades.", unit: "currency", formula: "mean(net_pnl where net_pnl > 0)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "average_loss", label: "Average loss", section: "Trades", definition: "Mean net P&L of the losing closed trades; shown signed.", unit: "currency", formula: "mean(net_pnl where net_pnl < 0)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "average_risk_reward", label: "Average risk/reward", section: "Trades", definition: "Average win divided by the absolute average loss.", unit: "ratio", formula: "average_win / abs(average_loss)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "expectancy", label: "Expectancy", section: "Trades", definition: "Mean net P&L per closed trade: win rate × average win minus loss rate × absolute average loss.", unit: "currency", formula: "win_rate * average_win - loss_rate * abs(average_loss)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "expectancy_return", label: "Expectancy return", section: "Trades", definition: "Mean published return fraction per closed trade.", unit: "percent", formula: "mean(return_fraction)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "profit_factor", label: "Profit factor", section: "Trades", definition: "Gross profit divided by the absolute gross loss.", unit: "ratio", formula: "gross_profit / abs(gross_loss)", direction: "higher", source: "published", availability: "conditional" },
+    MetricSpec { id: "total_trades", label: "Total trades", section: "Trades", definition: "Closed trades in the run.", unit: "count", formula: "count(closed trades)", direction: "neutral", source: "published", availability: "conditional" },
+    MetricSpec { id: "max_consecutive_wins", label: "Max consecutive wins", section: "Trades", definition: "Longest run of winning trades in portfolio order.", unit: "count", formula: "max run of net_pnl > 0", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "max_consecutive_losses", label: "Max consecutive losses", section: "Trades", definition: "Longest run of losing trades in portfolio order.", unit: "count", formula: "max run of net_pnl < 0", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "average_holding_bars", label: "Average holding (bars)", section: "Trades", definition: "Mean strategy bars held per closed trade.", unit: "bars", formula: "mean(hold_bars)", direction: "neutral", source: "published", availability: "conditional" },
+    MetricSpec { id: "average_holding_days", label: "Average holding (days)", section: "Trades", definition: "Mean calendar days held per closed trade.", unit: "days", formula: "mean((exit_time - entry_time) / 1 day)", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "largest_win", label: "Largest win", section: "Trades", definition: "Largest positive net P&L among closed trades.", unit: "currency", formula: "max(net_pnl)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "largest_loss", label: "Largest loss", section: "Trades", definition: "Largest negative net P&L among closed trades; shown signed.", unit: "currency", formula: "min(net_pnl)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "median_trade_return", label: "Median trade return", section: "Trades", definition: "Median published return fraction per closed trade.", unit: "percent", formula: "median(return_fraction)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "trade_frequency_per_day", label: "Trades per day", section: "Trades", definition: "Closed trades per calendar day over the observed period.", unit: "ratio", formula: "total_trades / period_days", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "trade_frequency_per_week", label: "Trades per week", section: "Trades", definition: "Closed trades per seven calendar days.", unit: "ratio", formula: "total_trades / period_days * 7", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "trade_frequency_per_month", label: "Trades per month", section: "Trades", definition: "Closed trades per thirty calendar days.", unit: "ratio", formula: "total_trades / period_days * 30", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "gross_profit", label: "Gross profit", section: "Trades", definition: "Sum of positive net P&L across closed trades.", unit: "currency", formula: "sum(net_pnl where net_pnl > 0)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "gross_loss", label: "Gross loss", section: "Trades", definition: "Sum of negative net P&L across closed trades; shown signed.", unit: "currency", formula: "sum(net_pnl where net_pnl < 0)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "total_return", label: "Net return", section: "Returns", definition: "Final equity divided by starting cash, minus one. Includes every published cost.", unit: "percent", formula: "final_equity / initial_cash - 1", direction: "higher", source: "published", availability: "conditional" },
+    MetricSpec { id: "annualized_return", label: "Annualized return", section: "Returns", definition: "Simple total return scaled to 365 calendar days.", unit: "percent", formula: "total_return * 365 / period_days", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "cagr", label: "CAGR", section: "Returns", definition: "Compound annual growth rate over the calendar-day period.", unit: "percent", formula: "(final_equity / initial_cash)^(365 / period_days) - 1", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "daily_return_mean", label: "Daily return mean", section: "Returns", definition: "Mean close-to-close daily return of published equity.", unit: "percent", formula: "mean(daily_return)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "daily_return_stdev", label: "Daily return σ", section: "Returns", definition: "Standard deviation of daily equity returns.", unit: "percent", formula: "stdev(daily_return)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "weekly_return_mean", label: "Weekly return mean", section: "Returns", definition: "Mean return between the last equity point of consecutive UTC weeks.", unit: "percent", formula: "mean(weekly_return)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "weekly_return_stdev", label: "Weekly return σ", section: "Returns", definition: "Standard deviation of weekly returns.", unit: "percent", formula: "stdev(weekly_return)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "monthly_return_mean", label: "Monthly return mean", section: "Returns", definition: "Mean return between the last equity point of consecutive UTC months.", unit: "percent", formula: "mean(monthly_return)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "monthly_return_stdev", label: "Monthly return σ", section: "Returns", definition: "Standard deviation of monthly returns.", unit: "percent", formula: "stdev(monthly_return)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "best_month", label: "Best month", section: "Returns", definition: "Best UTC calendar-month return.", unit: "percent", formula: "max(monthly_return)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "worst_month", label: "Worst month", section: "Returns", definition: "Worst UTC calendar-month return.", unit: "percent", formula: "min(monthly_return)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "best_year", label: "Best year", section: "Returns", definition: "Best UTC calendar-year return.", unit: "percent", formula: "max(yearly_return)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "worst_year", label: "Worst year", section: "Returns", definition: "Worst UTC calendar-year return.", unit: "percent", formula: "min(yearly_return)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "positive_month_share", label: "Positive months", section: "Returns", definition: "Share of UTC calendar months with a positive return.", unit: "percent", formula: "count(monthly_return > 0) / count(months)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "positive_year_share", label: "Positive years", section: "Returns", definition: "Share of UTC calendar years with a positive return.", unit: "percent", formula: "count(yearly_return > 0) / count(years)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "return_consistency", label: "Return consistency", section: "Returns", definition: "Standard deviation of monthly returns; lower is more consistent.", unit: "percent", formula: "stdev(monthly_return)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "max_drawdown", label: "Max drawdown", section: "Risk", definition: "Largest peak-to-trough fall of published equity.", unit: "percent", formula: "max((peak_equity - equity) / peak_equity)", direction: "lower", source: "published", availability: "conditional" },
+    MetricSpec { id: "average_drawdown", label: "Average drawdown", section: "Risk", definition: "Mean underwater fraction across published equity points.", unit: "percent", formula: "mean(drawdown)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "max_drawdown_duration_bars", label: "Max drawdown duration (bars)", section: "Risk", definition: "Published longest run of strategy bars below the running equity peak.", unit: "bars", formula: "longest run of drawdown > 0 in strategy bars", direction: "lower", source: "published", availability: "conditional" },
+    MetricSpec { id: "max_drawdown_duration_days", label: "Max drawdown duration (days)", section: "Risk", definition: "Longest run of dates below the running equity peak.", unit: "days", formula: "longest run of dates with drawdown > 0", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "max_drawdown_recovery_days", label: "Recovery time", section: "Risk", definition: "Calendar days from the max-drawdown trough back to the prior peak; empty when not recovered.", unit: "days", formula: "days from the max-drawdown trough to the prior peak", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "volatility_annualized", label: "Volatility", section: "Risk", definition: "Standard deviation of daily returns, annualized from the observed return frequency.", unit: "percent", formula: "stdev(daily_return) * sqrt(periods_per_year)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "downside_deviation_annualized", label: "Downside deviation", section: "Risk", definition: "Annualized root-mean-square of negative daily returns.", unit: "percent", formula: "sqrt(mean(min(daily_return, 0)^2)) * sqrt(periods_per_year)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "var_95_daily", label: "VaR 95", section: "Risk", definition: "Historical daily loss threshold at the 95% confidence level, reported as a positive magnitude.", unit: "percent", formula: "percentile(-daily_return, 95%)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "cvar_95_daily", label: "CVaR 95", section: "Risk", definition: "Mean loss beyond the historical 95% VaR threshold.", unit: "percent", formula: "mean(-daily_return where daily_return <= -var_95_daily)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "var_99_daily", label: "VaR 99", section: "Risk", definition: "Historical daily loss threshold at the 99% confidence level, reported as a positive magnitude.", unit: "percent", formula: "percentile(-daily_return, 99%)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "cvar_99_daily", label: "CVaR 99", section: "Risk", definition: "Mean loss beyond the historical 99% VaR threshold.", unit: "percent", formula: "mean(-daily_return where daily_return <= -var_99_daily)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "largest_daily_loss", label: "Largest daily loss", section: "Risk", definition: "Worst close-to-close daily equity return.", unit: "percent", formula: "min(daily_return)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "largest_monthly_loss", label: "Largest monthly loss", section: "Risk", definition: "Worst UTC calendar-month return.", unit: "percent", formula: "min(monthly_return)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "configured_risk_per_trade", label: "Configured risk per trade", section: "Risk", definition: "Configured per-trade risk fraction.", unit: "percent", formula: "published per_trade_risk", direction: "lower", source: "published", availability: "conditional" },
+    MetricSpec { id: "largest_loss_fraction_of_initial_cash", label: "Largest loss / initial cash", section: "Risk", definition: "Largest closed-trade loss divided by starting cash.", unit: "percent", formula: "abs(min(net_pnl)) / initial_cash", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "max_exposure_observed", label: "Max exposure observed", section: "Risk", definition: "Largest absolute position value divided by equity.", unit: "percent", formula: "max(abs(position_value) / equity)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "configured_max_exposure", label: "Configured max exposure", section: "Risk", definition: "Configured maximum exposure fraction.", unit: "percent", formula: "published max_exposure", direction: "lower", source: "published", availability: "conditional" },
+    MetricSpec { id: "configured_leverage", label: "Configured leverage", section: "Risk", definition: "Configured leverage ratio.", unit: "ratio", formula: "published leverage", direction: "lower", source: "published", availability: "conditional" },
+    MetricSpec { id: "max_leverage_observed", label: "Max leverage observed", section: "Risk", definition: "Largest absolute position value divided by equity, as a leverage ratio.", unit: "ratio", formula: "max(abs(position_value) / equity)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "sharpe_ratio", label: "Sharpe", section: "Risk-adjusted", definition: "Mean daily return divided by daily volatility, annualized; risk-free rate is zero.", unit: "ratio", formula: "mean(daily_return) / stdev(daily_return) * sqrt(periods_per_year)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "sortino_ratio", label: "Sortino", section: "Risk-adjusted", definition: "Mean daily return divided by downside deviation, annualized.", unit: "ratio", formula: "mean(daily_return) / downside_deviation * sqrt(periods_per_year)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "calmar_ratio", label: "Calmar", section: "Risk-adjusted", definition: "CAGR divided by the absolute maximum drawdown.", unit: "ratio", formula: "cagr / abs(max_drawdown)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "return_to_max_drawdown", label: "Return / max drawdown", section: "Risk-adjusted", definition: "Total return divided by the absolute maximum drawdown.", unit: "ratio", formula: "total_return / abs(max_drawdown)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "return_to_volatility", label: "Return / volatility", section: "Risk-adjusted", definition: "Annualized return divided by annualized volatility.", unit: "ratio", formula: "annualized_return / volatility_annualized", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "recovery_factor", label: "Recovery factor", section: "Risk-adjusted", definition: "Net P&L divided by the maximum drawdown in currency.", unit: "ratio", formula: "net_pnl / max_drawdown_currency", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "ulcer_index", label: "Ulcer Index", section: "Risk-adjusted", definition: "Root mean square of the published drawdown series.", unit: "percent", formula: "sqrt(mean(drawdown^2))", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "benchmark_return", label: "Benchmark return", section: "Benchmark", definition: "Execution-timeframe close-to-close price return, without costs.", unit: "percent", formula: "last_close / first_close - 1", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "excess_return", label: "Excess return", section: "Benchmark", definition: "Strategy total return minus benchmark return.", unit: "percent", formula: "total_return - benchmark_return", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "alpha_annualized", label: "Alpha", section: "Benchmark", definition: "Annualized alpha from the strategy and benchmark daily returns.", unit: "percent", formula: "ols_intercept(strategy_daily, benchmark_daily) * periods_per_year", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "beta", label: "Beta", section: "Benchmark", definition: "Sensitivity of strategy daily returns to benchmark daily returns.", unit: "ratio", formula: "cov(strategy_daily, benchmark_daily) / var(benchmark_daily)", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "correlation", label: "Correlation", section: "Benchmark", definition: "Pearson correlation of strategy and benchmark daily returns.", unit: "ratio", formula: "corr(strategy_daily, benchmark_daily)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "information_ratio", label: "Information ratio", section: "Benchmark", definition: "Mean active return divided by active-return volatility, annualized.", unit: "ratio", formula: "mean(active_return) / stdev(active_return) * sqrt(periods_per_year)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "upside_capture", label: "Upside capture", section: "Benchmark", definition: "Mean strategy return on benchmark-positive days divided by the mean benchmark return on those days.", unit: "ratio", formula: "mean(strategy_daily where benchmark_daily > 0) / mean(benchmark_daily where benchmark_daily > 0)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "downside_capture", label: "Downside capture", section: "Benchmark", definition: "Mean strategy return on benchmark-negative days divided by the mean benchmark return on those days.", unit: "ratio", formula: "mean(strategy_daily where benchmark_daily < 0) / mean(benchmark_daily where benchmark_daily < 0)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "commission", label: "Commission", section: "Costs", definition: "Commission paid on every fill.", unit: "currency", formula: "sum(commission)", direction: "lower", source: "published", availability: "conditional" },
+    MetricSpec { id: "execution_fees", label: "Execution fees", section: "Costs", definition: "Exchange or execution fee paid on every fill.", unit: "currency", formula: "sum(execution_fees)", direction: "lower", source: "published", availability: "conditional" },
+    MetricSpec { id: "funding_paid", label: "Funding paid", section: "Costs", definition: "Funding paid on open positions.", unit: "currency", formula: "sum(funding paid)", direction: "lower", source: "published", availability: "conditional" },
+    MetricSpec { id: "funding_received", label: "Funding received", section: "Costs", definition: "Funding received on open positions.", unit: "currency", formula: "sum(funding received)", direction: "higher", source: "published", availability: "conditional" },
+    MetricSpec { id: "net_costs", label: "Net costs", section: "Costs", definition: "Execution fees plus commission plus funding paid minus funding received.", unit: "currency", formula: "execution_fees + commission + funding_paid - funding_received", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "slippage_cost", label: "Slippage cost", section: "Costs", definition: "Per-unit adverse price adjustment times filled quantity.", unit: "currency", formula: "sum(abs(fill_price - reference_price) * quantity)", direction: "lower", source: "published", availability: "conditional" },
+    MetricSpec { id: "slippage_bps", label: "Slippage (bps)", section: "Costs", definition: "Slippage cost divided by filled notional, in basis points.", unit: "bps", formula: "slippage_cost / turnover_notional * 10000", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "turnover_total", label: "Turnover", section: "Costs", definition: "Filled notional divided by average equity.", unit: "ratio", formula: "turnover_notional / mean(equity)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "turnover_annualized", label: "Turnover annualized", section: "Costs", definition: "Turnover scaled to a 365-day year.", unit: "ratio", formula: "turnover_total * 365 / period_days", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "gross_return", label: "Gross return", section: "Costs", definition: "Return before costs: gross P&L divided by starting cash.", unit: "percent", formula: "gross_pnl / initial_cash", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "net_return", label: "Net return after costs", section: "Costs", definition: "Return after costs: net P&L divided by starting cash.", unit: "percent", formula: "net_pnl / initial_cash", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "fill_rate", label: "Fill rate", section: "Costs", definition: "Filled orders divided by filled plus rejected orders.", unit: "percent", formula: "fill_count / (fill_count + rejection_count)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "order_count", label: "Order count", section: "Costs", definition: "Orders submitted to execution.", unit: "count", formula: "fill_count", direction: "neutral", source: "published", availability: "conditional" },
+    MetricSpec { id: "fill_count", label: "Fill count", section: "Costs", definition: "Orders filled by execution.", unit: "count", formula: "count(fills)", direction: "neutral", source: "published", availability: "conditional" },
+    MetricSpec { id: "rejection_count", label: "Rejection count", section: "Costs", definition: "Orders rejected by execution.", unit: "count", formula: "count(rejections)", direction: "lower", source: "published", availability: "conditional" },
+    MetricSpec { id: "cost_drag_bps", label: "Cost drag (bps)", section: "Costs", definition: "Net costs divided by average equity, in basis points.", unit: "bps", formula: "net_costs / mean(equity) * 10000", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "cost_share_of_gross_profit", label: "Cost share of gross profit", section: "Costs", definition: "Net costs divided by gross profit.", unit: "ratio", formula: "net_costs / gross_profit", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "observations_trades", label: "Trade observations", section: "Statistics", definition: "Closed trades with a published return fraction.", unit: "count", formula: "count(return_fraction)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "standard_error_trade_return", label: "Standard error", section: "Statistics", definition: "Standard deviation of trade returns divided by the square root of the sample size.", unit: "percent", formula: "stdev(return_fraction) / sqrt(n)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "confidence_interval_low", label: "CI low", section: "Statistics", definition: "Lower bound of the 95% bootstrap interval for the mean trade return.", unit: "percent", formula: "bootstrap 2.5% quantile of mean(return_fraction), 5000 resamples, seed 0", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "confidence_interval_high", label: "CI high", section: "Statistics", definition: "Upper bound of the 95% bootstrap interval for the mean trade return.", unit: "percent", formula: "bootstrap 97.5% quantile of mean(return_fraction), 5000 resamples, seed 0", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "t_statistic", label: "t-statistic", section: "Statistics", definition: "Mean trade return divided by its standard error.", unit: "ratio", formula: "mean(return_fraction) / standard_error", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "bootstrap_p_value", label: "Bootstrap p-value", section: "Statistics", definition: "One-sided bootstrap probability of a mean at or below zero; 5000 resamples, seed 0.", unit: "percent", formula: "share of bootstrap means <= 0, 5000 resamples, seed 0", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "skewness", label: "Skewness", section: "Statistics", definition: "Third standardized moment of the trade-return sample.", unit: "ratio", formula: "third standardized moment of return_fraction", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "excess_kurtosis", label: "Excess kurtosis", section: "Statistics", definition: "Fourth standardized moment minus three.", unit: "ratio", formula: "fourth standardized moment - 3", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "autocorrelation_lag1", label: "Autocorrelation", section: "Statistics", definition: "Lag-one correlation of daily returns.", unit: "ratio", formula: "corr(daily_return[t], daily_return[t-1])", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "outlier_expectancy_delta", label: "Outlier expectancy delta", section: "Statistics", definition: "Change in expectancy when the largest absolute trade return is removed.", unit: "currency", formula: "expectancy - expectancy without largest abs(return_fraction)", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "outlier_profit_factor_delta", label: "Outlier profit-factor delta", section: "Statistics", definition: "Change in profit factor when the largest absolute trade return is removed.", unit: "ratio", formula: "profit_factor - profit_factor without largest abs(return_fraction)", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "monte_carlo_return_p05", label: "Monte Carlo p05", section: "Statistics", definition: "Fifth percentile of final return across 5000 seeded trade-order reshuffles.", unit: "percent", formula: "5th percentile of final return over 5000 seeded trade-order reshuffles", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "monte_carlo_return_p50", label: "Monte Carlo p50", section: "Statistics", definition: "Median final return across 5000 seeded trade-order reshuffles.", unit: "percent", formula: "50th percentile of final return over 5000 seeded trade-order reshuffles", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "monte_carlo_return_p95", label: "Monte Carlo p95", section: "Statistics", definition: "Ninety-fifth percentile of final return across 5000 seeded trade-order reshuffles.", unit: "percent", formula: "95th percentile of final return over 5000 seeded trade-order reshuffles", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "monte_carlo_max_drawdown_p95", label: "Monte Carlo max drawdown p95", section: "Statistics", definition: "Ninety-fifth percentile of maximum drawdown across 5000 seeded trade-order reshuffles.", unit: "percent", formula: "95th percentile of max drawdown over 5000 seeded trade-order reshuffles", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "long_exposure_avg", label: "Long exposure", section: "Exposure", definition: "Mean positive position value divided by equity.", unit: "percent", formula: "mean(max(position_value, 0) / equity)", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "short_exposure_avg", label: "Short exposure", section: "Exposure", definition: "Mean absolute negative position value divided by equity.", unit: "percent", formula: "mean(max(-position_value, 0) / equity)", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "net_exposure_avg", label: "Net exposure", section: "Exposure", definition: "Mean signed position value divided by equity.", unit: "percent", formula: "mean(position_value / equity)", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "gross_exposure_avg", label: "Gross exposure", section: "Exposure", definition: "Mean absolute position value divided by equity.", unit: "percent", formula: "mean(abs(position_value) / equity)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "gross_exposure_max", label: "Max gross exposure", section: "Exposure", definition: "Largest gross exposure across published equity points.", unit: "percent", formula: "max(abs(position_value) / equity)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "time_in_market", label: "Time in market", section: "Exposure", definition: "Share of published equity dates with a non-zero position.", unit: "percent", formula: "count(position_value != 0) / count(equity points)", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "position_concentration", label: "Position concentration", section: "Exposure", definition: "Mean absolute position value divided by gross position value; zero when flat.", unit: "percent", formula: "mean(abs(position_value) / gross_position_value)", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "regime_bull_return", label: "Bull return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark return is above +2%.", unit: "percent", formula: "mean(strategy_daily where trailing 20d benchmark return > 2%)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "regime_bear_return", label: "Bear return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark return is below -2%.", unit: "percent", formula: "mean(strategy_daily where trailing 20d benchmark return < -2%)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "regime_sideways_return", label: "Sideways return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark return is between -2% and +2%.", unit: "percent", formula: "mean(strategy_daily where trailing 20d benchmark return is between -2% and 2%)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "regime_high_volatility_return", label: "High-volatility return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark volatility is above its median.", unit: "percent", formula: "mean(strategy_daily where trailing 20d benchmark volatility >= median)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "regime_low_volatility_return", label: "Low-volatility return", section: "Regime", definition: "Strategy return on days whose trailing 20-day benchmark volatility is at or below its median.", unit: "percent", formula: "mean(strategy_daily where trailing 20d benchmark volatility < median)", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "expectancy_r", label: "Expectancy in R", section: "Trades", definition: "Return in initial-risk units; unavailable because the trade record publishes no per-trade initial risk.", unit: "r", formula: "mean(net_pnl / initial_risk); unavailable when initial risk is not published", direction: "higher", source: "derived", availability: "unavailable" },
+    MetricSpec { id: "spread_cost", label: "Spread cost", section: "Costs", definition: "Spread cost; unavailable because spread is not published.", unit: "currency", formula: "not computed: spread is not published", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "market_impact_cost", label: "Market impact cost", section: "Costs", definition: "Market impact cost; unavailable because no impact model is published.", unit: "currency", formula: "not computed: no impact model is published", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "borrowing_cost", label: "Borrowing cost", section: "Costs", definition: "Borrowing cost; unavailable because no borrow model is published.", unit: "currency", formula: "not computed: no borrow model is published", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "partial_fill_rate", label: "Partial fill rate", section: "Costs", definition: "Share of filled quantity that was partial; not applicable because partial fills are not modelled.", unit: "percent", formula: "not applicable: partial fills are not modelled", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "asset_correlation", label: "Asset correlation", section: "Exposure", definition: "Correlation between held assets; unavailable for a single-instrument run.", unit: "ratio", formula: "not computed: single instrument", direction: "lower", source: "derived", availability: "conditional" },
+    MetricSpec { id: "diversification", label: "Diversification", section: "Exposure", definition: "Diversification across assets; not applicable for a single-instrument run.", unit: "ratio", formula: "not applicable: single instrument", direction: "neutral", source: "derived", availability: "conditional" },
+    MetricSpec { id: "capacity", label: "Capacity", section: "Exposure", definition: "Capacity; unavailable because no capacity model is published.", unit: "currency", formula: "not computed: no capacity model is published", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "liquidity_regime", label: "Liquidity regime return", section: "Regime", definition: "Return by liquidity regime; unavailable because no liquidity model is published.", unit: "percent", formula: "not computed: no liquidity model is published", direction: "higher", source: "derived", availability: "unavailable" },
+    MetricSpec { id: "timeframe_consistency", label: "Timeframe consistency", section: "Regime", definition: "Consistency across timeframes; requires linked runs.", unit: "ratio", formula: "not computed: requires linked runs", direction: "neutral", source: "derived", availability: "unavailable" },
+    MetricSpec { id: "asset_consistency", label: "Asset consistency", section: "Regime", definition: "Consistency across assets; not applicable for a single-instrument run.", unit: "ratio", formula: "not applicable: requires multi-instrument runs", direction: "neutral", source: "derived", availability: "not_applicable" },
+    MetricSpec { id: "trade_return_p05", label: "Trade return p05", section: "Statistics", definition: "Fifth percentile of the closed-trade return distribution.", unit: "percent", formula: "5th percentile of return_fraction", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "trade_return_p50", label: "Trade return p50", section: "Statistics", definition: "Median of the closed-trade return distribution.", unit: "percent", formula: "50th percentile of return_fraction", direction: "higher", source: "derived", availability: "conditional" },
+    MetricSpec { id: "trade_return_p95", label: "Trade return p95", section: "Statistics", definition: "Ninety-fifth percentile of the closed-trade return distribution.", unit: "percent", formula: "95th percentile of return_fraction", direction: "higher", source: "derived", availability: "conditional" },
 ];
+
+/// The dashboard headline metric ids, in display order.
+#[rustfmt::skip]
+pub const METRIC_HEADLINE: &[&str] = &["total_return", "win_rate", "profit_factor", "average_risk_reward", "expectancy", "max_drawdown", "sharpe_ratio", "sortino_ratio", "calmar_ratio", "total_trades", "max_exposure_observed", "expectancy_return"];
 
 /// The chart-dictionary title.
 #[rustfmt::skip]
@@ -6485,21 +6842,21 @@ pub const CHART_TITLE: &str = "Chart dictionary";
 /// The chart dictionary, in contract order.
 #[rustfmt::skip]
 pub const CHARTS: &[ChartSpec] = &[
-    ChartSpec { id: "equity", title: "Equity", section: "returns", definition: "Published equity at each UTC date." },
-    ChartSpec { id: "drawdown", title: "Drawdown", section: "risk", definition: "Underwater curve from the running equity peak." },
-    ChartSpec { id: "monthly_returns", title: "Monthly returns", section: "returns", definition: "Return per UTC calendar month." },
-    ChartSpec { id: "yearly_returns", title: "Yearly returns", section: "returns", definition: "Return per UTC calendar year." },
-    ChartSpec { id: "trade_pnl", title: "Trade net P&L", section: "trades", definition: "Distribution of net P&L per closed trade." },
-    ChartSpec { id: "trade_return", title: "Trade return", section: "trades", definition: "Distribution of return fraction per closed trade." },
-    ChartSpec { id: "cumulative_trade_pnl", title: "Cumulative trade P&L", section: "trades", definition: "Closed-trade P&L accumulated in portfolio order." },
-    ChartSpec { id: "exposure", title: "Exposure", section: "exposure", definition: "Signed position value divided by equity." },
-    ChartSpec { id: "rolling_sharpe", title: "Rolling Sharpe", section: "statistics", definition: "Thirty-observation rolling annualized Sharpe." },
-    ChartSpec { id: "rolling_volatility", title: "Rolling volatility", section: "risk", definition: "Thirty-observation rolling annualized volatility." },
-    ChartSpec { id: "benchmark", title: "Benchmark", section: "benchmark", definition: "Execution-timeframe close, price return without costs." },
-    ChartSpec { id: "trade_frequency", title: "Trade frequency", section: "trades", definition: "Closed trades by entry month." },
-    ChartSpec { id: "cost_breakdown", title: "Cost breakdown", section: "costs", definition: "Published commission, fees, and funding." },
-    ChartSpec { id: "regime_performance", title: "Regime performance", section: "regime", definition: "Strategy return by trailing regime class." },
-    ChartSpec { id: "monte_carlo", title: "Monte Carlo final return", section: "statistics", definition: "Seeded trade-order reshuffle distribution: p05, p50, and p95 final return." },
+    ChartSpec { id: "equity", title: "Equity", section: "returns", definition: "Published equity at each UTC date.", how_to_read: "Read equity against the currency axis; peak is the running maximum; benchmark is normalized to the first equity point.", source: "portfolio/equity.csv; model/readings.csv", unavailable_reason: "no_equity_points", color_role: "info" },
+    ChartSpec { id: "drawdown", title: "Drawdown", section: "risk", definition: "Underwater curve from the running equity peak.", how_to_read: "Read the underwater area below zero.", source: "portfolio/equity.csv", unavailable_reason: "no_equity_points", color_role: "negative" },
+    ChartSpec { id: "monthly_returns", title: "Monthly returns", section: "returns", definition: "Return per UTC calendar month.", how_to_read: "Each cell is one UTC calendar month.", source: "portfolio/equity.csv", unavailable_reason: "no_equity_points", color_role: "neutral" },
+    ChartSpec { id: "yearly_returns", title: "Yearly returns", section: "returns", definition: "Return per UTC calendar year.", how_to_read: "One bar per UTC calendar year.", source: "portfolio/equity.csv", unavailable_reason: "no_equity_points", color_role: "info" },
+    ChartSpec { id: "trade_pnl", title: "Trade net P&L", section: "trades", definition: "Distribution of net P&L per closed trade.", how_to_read: "Histogram of net P&L per closed trade.", source: "portfolio/trades.csv", unavailable_reason: "no_trades", color_role: "neutral" },
+    ChartSpec { id: "trade_return", title: "Trade return", section: "trades", definition: "Distribution of return fraction per closed trade.", how_to_read: "Histogram of return fraction per closed trade.", source: "portfolio/trades.csv", unavailable_reason: "no_trades", color_role: "neutral" },
+    ChartSpec { id: "cumulative_trade_pnl", title: "Cumulative trade P&L", section: "trades", definition: "Closed-trade P&L accumulated in portfolio order.", how_to_read: "Step line of closed-trade P&L in portfolio order.", source: "portfolio/trades.csv", unavailable_reason: "no_trades", color_role: "info" },
+    ChartSpec { id: "exposure", title: "Exposure", section: "exposure", definition: "Signed position value divided by equity.", how_to_read: "Signed position value divided by equity over time.", source: "portfolio/equity.csv", unavailable_reason: "no_marks", color_role: "info" },
+    ChartSpec { id: "rolling_sharpe", title: "Rolling Sharpe", section: "statistics", definition: "Thirty-observation rolling annualized Sharpe.", how_to_read: "Thirty-observation rolling annualized Sharpe.", source: "portfolio/equity.csv", unavailable_reason: "insufficient_observations", color_role: "evaluation" },
+    ChartSpec { id: "rolling_volatility", title: "Rolling volatility", section: "risk", definition: "Thirty-observation rolling annualized volatility.", how_to_read: "Thirty-observation rolling annualized volatility.", source: "portfolio/equity.csv", unavailable_reason: "insufficient_observations", color_role: "caution" },
+    ChartSpec { id: "benchmark", title: "Benchmark", section: "benchmark", definition: "Execution-timeframe close, price return without costs.", how_to_read: "Buy-and-hold normalized to the strategy start.", source: "model/readings.csv", unavailable_reason: "benchmark_not_published", color_role: "neutral" },
+    ChartSpec { id: "trade_frequency", title: "Trade frequency", section: "trades", definition: "Closed trades by entry month.", how_to_read: "Closed trades by entry month.", source: "portfolio/trades.csv", unavailable_reason: "no_trades", color_role: "info" },
+    ChartSpec { id: "cost_breakdown", title: "Cost breakdown", section: "costs", definition: "Published commission, fees, and funding.", how_to_read: "Published commission, fees, and funding.", source: "portfolio/metrics.json", unavailable_reason: "metrics_not_published", color_role: "cost" },
+    ChartSpec { id: "regime_performance", title: "Regime performance", section: "regime", definition: "Strategy return by trailing regime class.", how_to_read: "Return by trailing regime class.", source: "model/readings.csv; portfolio/equity.csv", unavailable_reason: "benchmark_not_published", color_role: "evaluation" },
+    ChartSpec { id: "monte_carlo", title: "Monte Carlo final return", section: "statistics", definition: "Seeded trade-order reshuffle distribution: p05, p50, and p95 final return.", how_to_read: "Seeded final-return distribution.", source: "portfolio/metrics.json; portfolio/trades.csv", unavailable_reason: "no_trades", color_role: "evaluation" },
 ];
 
 /// The colour-legend title.
@@ -6509,13 +6866,13 @@ pub const COLOR_TITLE: &str = "Colour legend";
 /// The semantic colour roles, in contract order.
 #[rustfmt::skip]
 pub const COLORS: &[ColorSpec] = &[
-    ColorSpec { role: "neutral", meaning: "Structure, neutral data, benchmark, unavailable", token: "grey" },
-    ColorSpec { role: "positive", meaning: "Profit, win, pass, long, success", token: "green" },
-    ColorSpec { role: "negative", meaning: "Loss, fail, short, drawdown, error", token: "red" },
-    ColorSpec { role: "caution", meaning: "Pending, running, stale, incomplete", token: "yellow" },
-    ColorSpec { role: "info", meaning: "Information, link, selection, equity line", token: "blue" },
-    ColorSpec { role: "cost", meaning: "Fees, commission, funding, slippage, exit", token: "orange" },
-    ColorSpec { role: "evaluation", meaning: "Statistics, evaluation, model diagnostics", token: "purple" },
+    ColorSpec { role: "neutral", meaning: "Structure, neutral data, benchmark, unavailable", token: "grey", use_case: "Structure, neutral data, benchmark, unavailable", avoid: "Profit, loss, selection", contrast: "AA on panel and background" },
+    ColorSpec { role: "positive", meaning: "Profit, win, pass, long, success", token: "green", use_case: "Profit, win, pass, long, success", avoid: "Loss, fail, short, drawdown", contrast: "AA on panel and background" },
+    ColorSpec { role: "negative", meaning: "Loss, fail, short, drawdown, error", token: "red", use_case: "Loss, fail, short, drawdown, error", avoid: "Profit, pass, long", contrast: "AA on panel and background" },
+    ColorSpec { role: "caution", meaning: "Pending, running, stale, incomplete", token: "yellow", use_case: "Pending, running, stale, incomplete", avoid: "Final success or failure", contrast: "AA on panel and background" },
+    ColorSpec { role: "info", meaning: "Information, link, selection, equity line", token: "blue", use_case: "Information, link, selection, equity", avoid: "Profit or loss", contrast: "AA on panel and background" },
+    ColorSpec { role: "cost", meaning: "Fees, commission, funding, slippage, exit", token: "orange", use_case: "Fees, commission, funding, slippage, exit", avoid: "Profit or loss", contrast: "AA on panel and background" },
+    ColorSpec { role: "evaluation", meaning: "Statistics, evaluation, model diagnostics", token: "purple", use_case: "Statistics, evaluation, model diagnostics", avoid: "Signal or decision", contrast: "AA on panel and background" },
 ];
 
 /// The CLI layout title.
@@ -6539,4 +6896,14 @@ pub const LAYOUT: &[LayoutSpec] = &[
     LayoutSpec { label: "views", value: "the record tabs, printed as commands" },
     LayoutSpec { label: "next", value: "one deterministic next action" },
     LayoutSpec { label: "help", value: "one documentation topic" },
+    LayoutSpec { label: "breadcrumbs", value: "QUANTRULE / GROUP / SECTION / COMMAND" },
+    LayoutSpec { label: "tabs", value: "Record, Report, Analysis, Charts, Trades, Equity, Compare" },
+    LayoutSpec { label: "glyph:succeeded", value: "✓ succeeded" },
+    LayoutSpec { label: "glyph:failed", value: "✗ failed" },
+    LayoutSpec { label: "glyph:running", value: "● running" },
+    LayoutSpec { label: "glyph:queued", value: "· queued" },
+    LayoutSpec { label: "glyph:cancelled", value: "× cancelled" },
+    LayoutSpec { label: "status-codes", value: "succeeded, failed, running, queued, cancelled" },
+    LayoutSpec { label: "table-rules", value: "fixed-width, left labels, right numbers" },
+    LayoutSpec { label: "flags", value: "--color, --plain, --json, --profile, --token, --section" },
 ];

@@ -239,11 +239,22 @@ pub(crate) fn run_analysis(
         if let Some(metric) = analysis.metrics.iter().find(|metric| metric.id == id) {
             let role = metric_role(metric);
             let value = metric_text(metric);
+            let spark = if id == "total_return" {
+                let series: Vec<f64> = analysis
+                    .monthly_returns
+                    .iter()
+                    .filter_map(|month| month.return_fraction)
+                    .collect();
+                super::layout::sparkline(&series)
+            } else {
+                String::new()
+            };
             writeln!(
                 writer,
-                "  {:<22} {}",
+                "  {:<22} {}  {}",
                 metric.id.replace('_', " ").to_uppercase(),
-                paint.paint(role, &value)
+                paint.paint(role, &value),
+                spark
             )?;
         }
     }

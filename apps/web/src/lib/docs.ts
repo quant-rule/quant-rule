@@ -22,6 +22,9 @@ export type ColorDoc = (typeof HELP_TOPICS.colors.entries)[number];
 /** Every panel, including the Analysis and Charts record tabs. */
 export const PANEL_GUIDES: readonly PanelGuide[] = HELP_TOPICS.panels.entries;
 
+/** The dashboard headline metric ids, in display order. */
+export const METRIC_HEADLINE: readonly string[] = HELP_TOPICS.metrics.headline;
+
 /** The metric dictionary keyed by metric id. */
 export const METRIC_DOCS: Readonly<Record<string, MetricDoc>> =
   Object.fromEntries(HELP_TOPICS.metrics.entries.map((entry) => [entry.id, entry]));
@@ -41,6 +44,10 @@ export function metricDoc(id: string): MetricDoc {
       section: "Other",
       definition: "The generated metric dictionary has no entry for this id.",
       unit: "number",
+      formula: "not computed",
+      direction: "neutral",
+      source: "derived",
+      availability: "unavailable",
     }
   );
 }

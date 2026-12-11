@@ -45,9 +45,21 @@ test("the generated glossary, workflow, and layout tabs render", async ({ page }
 test("the guide search filters panels and metrics from the generated tables", async ({ page }) => {
   await installFixture(page);
   await page.goto("/#/help?tab=metrics");
+  await expect(page.getByTestId("help-metrics")).toContainText("wins / total_trades");
   await page.getByTestId("help-guide-search").fill("monte carlo");
   await expect(page.getByTestId("help-metrics")).toContainText("Monte Carlo p05");
   await expect(page.getByTestId("help-metrics")).not.toContainText("Win rate");
+
+
+  await page.getByRole("tab", { name: "Charts" }).click();
+  await expect(page.getByTestId("help-charts")).toContainText("Read:");
+  await expect(page.getByTestId("help-charts")).toContainText("Source:");
+  await page.getByTestId("help-guide-search").fill("equity");
+  await expect(page.getByTestId("help-charts")).toContainText("peak is the running maximum");
+
+  await page.getByRole("tab", { name: "Colours" }).click();
+  await expect(page.getByTestId("help-colors")).toContainText("Use:");
+  await expect(page.getByTestId("help-colors")).toContainText("Contrast:");
 
   await page.getByRole("tab", { name: "Panels" }).click();
   await page.getByTestId("help-guide-search").fill("distribution");

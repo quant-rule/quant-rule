@@ -43,9 +43,29 @@ pub(super) fn render_workflows(writer: &mut impl Write) -> io::Result<()> {
     Ok(())
 }
 
+/// Renders the generated navigation groups.
+pub(super) fn render_groups(writer: &mut impl Write) -> io::Result<()> {
+    writeln!(writer, "Trader-first navigation groups")?;
+    writeln!(writer)?;
+    for group in generated::NAVIGATION_GROUPS {
+        let screens: Vec<&str> = generated::NAVIGATION_SCREENS
+            .iter()
+            .filter(|screen| screen.group == *group)
+            .map(|screen| screen.label)
+            .collect();
+        writeln!(writer, "  {group:<10} {}", screens.join(", "))?;
+    }
+    writeln!(writer)?;
+    writeln!(
+        writer,
+        "The browser sidebar uses the same generated navigation table; every command remains reachable."
+    )
+}
+
 /// Renders the panel guide.
 pub(super) fn render_panels(writer: &mut impl Write) -> io::Result<()> {
     writeln!(writer, "{}", generated::PANEL_TITLE)?;
+    writeln!(writer, "{} panels", generated::PANELS.len())?;
     writeln!(writer)?;
     for panel in generated::PANELS {
         writeln!(writer, "  {} ({}, {})", panel.title, panel.id, panel.group)?;
@@ -53,6 +73,10 @@ pub(super) fn render_panels(writer: &mut impl Write) -> io::Result<()> {
         writeln!(writer, "    read:    {}", panel.reading)?;
         writeln!(writer, "    actions: {}", panel.actions)?;
         writeln!(writer, "    evidence: {}", panel.evidence)?;
+        writeln!(writer, "    empty:    {}", panel.empty_state)?;
+        writeln!(writer, "    error:    {}", panel.error_state)?;
+        writeln!(writer, "    related:  {}", panel.related.join(", "))?;
+        writeln!(writer, "    tests:    {}", panel.test_ids.join(", "))?;
     }
     Ok(())
 }
@@ -60,6 +84,7 @@ pub(super) fn render_panels(writer: &mut impl Write) -> io::Result<()> {
 /// Renders the metric dictionary.
 pub(super) fn render_metrics(writer: &mut impl Write) -> io::Result<()> {
     writeln!(writer, "{}", generated::METRIC_TITLE)?;
+    writeln!(writer, "{} metric ids", generated::METRICS.len())?;
     writeln!(writer)?;
     let mut section = "";
     for metric in generated::METRICS {
@@ -69,10 +94,22 @@ pub(super) fn render_metrics(writer: &mut impl Write) -> io::Result<()> {
         }
         writeln!(
             writer,
-            "  {:<32} {:<30} {:<9} {}",
-            metric.id, metric.label, metric.unit, metric.definition
+            "  {:<32} {:<28} {:<8} {:<8} {:<10} {:<14} {}",
+            metric.id,
+            metric.label,
+            metric.unit,
+            metric.direction,
+            metric.source,
+            metric.availability,
+            metric.definition
         )?;
+        writeln!(writer, "    formula: {}", metric.formula)?;
     }
+    writeln!(
+        writer,
+        "Headline: {}",
+        generated::METRIC_HEADLINE.join(", ")
+    )?;
     writeln!(writer)?;
     writeln!(
         writer,
@@ -84,13 +121,17 @@ pub(super) fn render_metrics(writer: &mut impl Write) -> io::Result<()> {
 /// Renders the chart dictionary.
 pub(super) fn render_charts(writer: &mut impl Write) -> io::Result<()> {
     writeln!(writer, "{}", generated::CHART_TITLE)?;
+    writeln!(writer, "{} charts", generated::CHARTS.len())?;
     writeln!(writer)?;
     for chart in generated::CHARTS {
         writeln!(
             writer,
-            "  {:<26} {:<12} {}",
-            chart.id, chart.section, chart.definition
+            "  {:<26} {:<12} {:<11} {}",
+            chart.id, chart.section, chart.color_role, chart.definition
         )?;
+        writeln!(writer, "    read:   {}", chart.how_to_read)?;
+        writeln!(writer, "    source: {}", chart.source)?;
+        writeln!(writer, "    reason: {}", chart.unavailable_reason)?;
     }
     Ok(())
 }
@@ -98,6 +139,7 @@ pub(super) fn render_charts(writer: &mut impl Write) -> io::Result<()> {
 /// Renders the semantic colour legend.
 pub(super) fn render_colors(writer: &mut impl Write) -> io::Result<()> {
     writeln!(writer, "{}", generated::COLOR_TITLE)?;
+    writeln!(writer, "{} colours", generated::COLORS.len())?;
     writeln!(writer)?;
     for color in generated::COLORS {
         writeln!(
@@ -105,6 +147,9 @@ pub(super) fn render_colors(writer: &mut impl Write) -> io::Result<()> {
             "  {:<12} {:<10} {}",
             color.role, color.token, color.meaning
         )?;
+        writeln!(writer, "    use:      {}", color.use_case)?;
+        writeln!(writer, "    avoid:    {}", color.avoid)?;
+        writeln!(writer, "    contrast: {}", color.contrast)?;
     }
     writeln!(writer)?;
     writeln!(

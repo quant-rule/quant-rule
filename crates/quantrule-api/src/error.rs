@@ -56,6 +56,9 @@ pub enum ErrorCode {
     /// The run id is unknown.
     #[serde(rename = "run.not_found")]
     RunNotFound,
+    /// The chart id is unknown.
+    #[serde(rename = "chart.not_found")]
+    ChartNotFound,
     /// The run exists but has no recorded research artifact lineage.
     #[serde(rename = "run.lineage_not_found")]
     LineageNotFound,
@@ -180,6 +183,7 @@ impl ErrorCode {
             Self::HypothesisNotFound => "hypothesis.not_found",
             Self::HypothesisInvalid => "hypothesis.invalid",
             Self::RunNotFound => "run.not_found",
+            Self::ChartNotFound => "chart.not_found",
             Self::LineageNotFound => "run.lineage_not_found",
             Self::RunInvalid => "run.invalid",
             Self::RunModelArtifactInvalid => "run.model_artifact_invalid",
@@ -243,6 +247,7 @@ impl ErrorCode {
             | Self::ArtifactNotFound
             | Self::HypothesisNotFound
             | Self::RunNotFound
+            | Self::ChartNotFound
             | Self::LineageNotFound
             | Self::StageNotFound
             | Self::ResearchNotFound
@@ -344,6 +349,7 @@ mod tests {
                 HypothesisNotFound,
                 HypothesisInvalid,
                 RunNotFound,
+                ChartNotFound,
                 LineageNotFound,
                 RunInvalid,
                 RunModelArtifactInvalid,

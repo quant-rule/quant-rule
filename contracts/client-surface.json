@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.client-contract/v2",
-  "contract_version": "2.0.4",
+  "contract_version": "2.0.5",
   "commands": [
     {
       "id": "overview",
@@ -41,7 +41,12 @@
         "control": "Trader overview",
         "component": "OverviewPanel.svelte",
         "test_id": "overview"
-      }
+      },
+      "related": [
+        "account notify"
+      ],
+      "example": "quantrule overview",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "programme",
@@ -83,7 +88,12 @@
         "control": "Programme and charter context",
         "component": "ProgrammePanel.svelte",
         "test_id": "programme"
-      }
+      },
+      "related": [
+        "overview"
+      ],
+      "example": "quantrule programme",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "health",
@@ -125,7 +135,13 @@
         "control": "Health report and service table",
         "component": "ConnectionPanel.svelte",
         "test_id": "health-report"
-      }
+      },
+      "related": [
+        "version",
+        "operations"
+      ],
+      "example": "quantrule health",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "dataset.list",
@@ -166,7 +182,16 @@
         "control": "Dataset table",
         "component": "DatasetsPanel.svelte",
         "test_id": "dataset-table"
-      }
+      },
+      "related": [
+        "dataset show",
+        "dataset upload",
+        "config list",
+        "config show",
+        "config inspect"
+      ],
+      "example": "quantrule dataset list",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "dataset.show",
@@ -219,7 +244,16 @@
         "control": "Dataset record detail",
         "component": "DatasetsPanel.svelte",
         "test_id": "dataset-detail"
-      }
+      },
+      "related": [
+        "dataset list",
+        "dataset upload",
+        "config list",
+        "config show",
+        "config inspect"
+      ],
+      "example": "quantrule dataset show <data_version>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "dataset.upload",
@@ -333,7 +367,16 @@
         "control": "Upload form",
         "component": "DatasetsPanel.svelte",
         "test_id": "dataset-upload"
-      }
+      },
+      "related": [
+        "dataset list",
+        "dataset show",
+        "config list",
+        "config show",
+        "config inspect"
+      ],
+      "example": "quantrule dataset upload <csv-path> [--name <name>] [--tolerant]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "config.list",
@@ -374,7 +417,16 @@
         "control": "Config table",
         "component": "ConfigsPanel.svelte",
         "test_id": "config-table"
-      }
+      },
+      "related": [
+        "dataset list",
+        "dataset show",
+        "dataset upload",
+        "config show",
+        "config inspect"
+      ],
+      "example": "quantrule config list",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "config.show",
@@ -424,7 +476,16 @@
         "control": "Config record detail",
         "component": "ConfigsPanel.svelte",
         "test_id": "config-detail"
-      }
+      },
+      "related": [
+        "dataset list",
+        "dataset show",
+        "dataset upload",
+        "config list",
+        "config inspect"
+      ],
+      "example": "quantrule config show <config_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "config.inspect",
@@ -475,7 +536,16 @@
         "control": "Config record detail",
         "component": "ConfigsPanel.svelte",
         "test_id": "config-inspect"
-      }
+      },
+      "related": [
+        "dataset list",
+        "dataset show",
+        "dataset upload",
+        "config list",
+        "config show"
+      ],
+      "example": "quantrule config inspect <config_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "config.upload",
@@ -545,7 +615,16 @@
         "control": "Config upload",
         "component": "ConfigsPanel.svelte",
         "test_id": "config-upload"
-      }
+      },
+      "related": [
+        "dataset list",
+        "dataset show",
+        "dataset upload",
+        "config list",
+        "config show"
+      ],
+      "example": "quantrule config upload <directory> [--name <name>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.submit",
@@ -630,7 +709,16 @@
         "control": "Submit action",
         "component": "ConfigsPanel.svelte",
         "test_id": "run-submit"
-      }
+      },
+      "related": [
+        "run status",
+        "run watch",
+        "run report",
+        "run analysis",
+        "run charts"
+      ],
+      "example": "quantrule run submit <data_version> <config_id> [--model-artifact <id>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.status",
@@ -684,7 +772,16 @@
         "control": "Run detail view",
         "component": "RunDetail.svelte",
         "test_id": "run-status"
-      }
+      },
+      "related": [
+        "run submit",
+        "run watch",
+        "run report",
+        "run analysis",
+        "run charts"
+      ],
+      "example": "quantrule run status <run_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.watch",
@@ -759,7 +856,16 @@
         "control": "Live poll controls",
         "component": "RunsPanel.svelte",
         "test_id": "run-poll"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run report",
+        "run analysis",
+        "run charts"
+      ],
+      "example": "quantrule run watch <run_id> [--interval <seconds>] [--timeout <seconds>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.report",
@@ -812,7 +918,16 @@
         "control": "Run report",
         "component": "RunReport.svelte",
         "test_id": "run-report"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run analysis",
+        "run charts"
+      ],
+      "example": "quantrule run report <run_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.analysis",
@@ -890,7 +1005,16 @@
         "control": "Run analysis",
         "component": "RunAnalysisPanel.svelte",
         "test_id": "run-analysis"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run report",
+        "run charts"
+      ],
+      "example": "quantrule run analysis <run_id> [--section <section>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.charts",
@@ -944,14 +1068,24 @@
         "run.invalid",
         "profile.not_found",
         "service.unavailable",
-        "internal"
+        "internal",
+        "chart.not_found"
       ],
       "browser": {
         "section": "runs",
         "control": "Run chart export",
         "component": "RunChartsPanel.svelte",
         "test_id": "run-charts"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run report",
+        "run analysis"
+      ],
+      "example": "quantrule run charts <run_id> <directory>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.email",
@@ -1007,7 +1141,16 @@
         "control": "Report email action",
         "component": "ReportEmailAction.svelte",
         "test_id": "report-email"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run report",
+        "run analysis"
+      ],
+      "example": "quantrule run email <run_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.export",
@@ -1073,7 +1216,16 @@
         "control": "Report export",
         "component": "RunReport.svelte",
         "test_id": "run-report-export"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run report",
+        "run analysis"
+      ],
+      "example": "quantrule run export <run_id> --format <markdown|csv>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.trades",
@@ -1142,7 +1294,16 @@
         "control": "Run trades",
         "component": "RunTrades.svelte",
         "test_id": "run-trades"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run report",
+        "run analysis"
+      ],
+      "example": "quantrule run trades <run_id> [--limit <n>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.equity",
@@ -1194,7 +1355,16 @@
         "control": "Run equity",
         "component": "RunEquity.svelte",
         "test_id": "run-equity"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run report",
+        "run analysis"
+      ],
+      "example": "quantrule run equity <run_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.compare",
@@ -1259,7 +1429,16 @@
         "control": "Run comparison",
         "component": "RunCompare.svelte",
         "test_id": "run-compare"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run report",
+        "run analysis"
+      ],
+      "example": "quantrule run compare <candidate_run_id> <baseline_run_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.annotate",
@@ -1341,7 +1520,16 @@
         "control": "Run notes and tags form",
         "component": "RunAnnotations.svelte",
         "test_id": "run-annotations"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run report",
+        "run analysis"
+      ],
+      "example": "quantrule run annotate <run_id> [--note <text>] [--tags <tag,...>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.annotations",
@@ -1390,7 +1578,16 @@
         "control": "Run annotation history",
         "component": "RunAnnotations.svelte",
         "test_id": "run-annotation-history"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run report",
+        "run analysis"
+      ],
+      "example": "quantrule run annotations <run_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.list",
@@ -1467,7 +1664,16 @@
         "control": "Runs table",
         "component": "RunsPanel.svelte",
         "test_id": "run-table"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run report",
+        "run analysis"
+      ],
+      "example": "quantrule run list [--status <state>] [--limit <n>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.fetch",
@@ -1545,7 +1751,16 @@
         "control": "Verified artifact download",
         "component": "RunDetail.svelte",
         "test_id": "run-fetch"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run report",
+        "run analysis"
+      ],
+      "example": "quantrule run fetch <run_id> <directory>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.cancel",
@@ -1597,7 +1812,16 @@
         "control": "Cancel action",
         "component": "RunsPanel.svelte",
         "test_id": "run-cancel"
-      }
+      },
+      "related": [
+        "run submit",
+        "run status",
+        "run watch",
+        "run report",
+        "run analysis"
+      ],
+      "example": "quantrule run cancel <run_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "stage.run.model",
@@ -1673,7 +1897,16 @@
         "control": "Model stage submit form",
         "component": "ModelStagePanel.svelte",
         "test_id": "stage-submit"
-      }
+      },
+      "related": [
+        "stage run strategy",
+        "stage run portfolio",
+        "stage explain",
+        "stage list",
+        "stage show"
+      ],
+      "example": "quantrule stage run model <data_version> <config_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "stage.run.strategy",
@@ -1751,7 +1984,16 @@
         "control": "Strategy stage submit form",
         "component": "StrategyStagePanel.svelte",
         "test_id": "strategy-submit"
-      }
+      },
+      "related": [
+        "stage run model",
+        "stage run portfolio",
+        "stage explain",
+        "stage list",
+        "stage show"
+      ],
+      "example": "quantrule stage run strategy <model_artifact_id> <config_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "stage.run.portfolio",
@@ -1830,7 +2072,16 @@
         "control": "Portfolio stage submit form",
         "component": "PortfolioStagePanel.svelte",
         "test_id": "portfolio-submit"
-      }
+      },
+      "related": [
+        "stage run model",
+        "stage run strategy",
+        "stage explain",
+        "stage list",
+        "stage show"
+      ],
+      "example": "quantrule stage run portfolio <decisions_artifact_id> <config_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "stage.explain",
@@ -1904,7 +2155,16 @@
         "control": "Strategy decision explain control",
         "component": "StrategyStagePanel.svelte",
         "test_id": "strategy-explain"
-      }
+      },
+      "related": [
+        "stage run model",
+        "stage run strategy",
+        "stage run portfolio",
+        "stage list",
+        "stage show"
+      ],
+      "example": "quantrule stage explain <stage_run_id> --bar <n>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "stage.list",
@@ -1999,7 +2259,16 @@
         "control": "Stage table",
         "component": "ModelStagePanel.svelte",
         "test_id": "stage-table"
-      }
+      },
+      "related": [
+        "stage run model",
+        "stage run strategy",
+        "stage run portfolio",
+        "stage explain",
+        "stage show"
+      ],
+      "example": "quantrule stage list [--kind model|strategy|portfolio] [--status <state>] [--limit <n>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "stage.show",
@@ -2052,7 +2321,16 @@
         "control": "Stage detail view",
         "component": "ModelStagePanel.svelte",
         "test_id": "stage-detail"
-      }
+      },
+      "related": [
+        "stage run model",
+        "stage run strategy",
+        "stage run portfolio",
+        "stage explain",
+        "stage list"
+      ],
+      "example": "quantrule stage show <stage_run_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "stage.events",
@@ -2139,7 +2417,16 @@
         "control": "Event table and coverage",
         "component": "ModelStagePanel.svelte",
         "test_id": "stage-events"
-      }
+      },
+      "related": [
+        "stage run model",
+        "stage run strategy",
+        "stage run portfolio",
+        "stage explain",
+        "stage list"
+      ],
+      "example": "quantrule stage events <stage_run_id> --timeframe <tf>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "stage.fetch",
@@ -2215,7 +2502,16 @@
         "control": "Verified artifact download",
         "component": "ModelStagePanel.svelte",
         "test_id": "stage-fetch"
-      }
+      },
+      "related": [
+        "stage run model",
+        "stage run strategy",
+        "stage run portfolio",
+        "stage explain",
+        "stage list"
+      ],
+      "example": "quantrule stage fetch <stage_run_id> <directory>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "stage.cancel",
@@ -2267,7 +2563,16 @@
         "control": "Cancel action",
         "component": "ModelStagePanel.svelte",
         "test_id": "stage-cancel"
-      }
+      },
+      "related": [
+        "stage run model",
+        "stage run strategy",
+        "stage run portfolio",
+        "stage explain",
+        "stage list"
+      ],
+      "example": "quantrule stage cancel <stage_run_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "stage.delete",
@@ -2319,7 +2624,16 @@
         "control": "Delete action",
         "component": "ModelStagePanel.svelte",
         "test_id": "stage-delete"
-      }
+      },
+      "related": [
+        "stage run model",
+        "stage run strategy",
+        "stage run portfolio",
+        "stage explain",
+        "stage list"
+      ],
+      "example": "quantrule stage delete <stage_run_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "research.create",
@@ -2551,7 +2865,16 @@
         "control": "Create pre-registration form",
         "component": "ResearchPanel.svelte",
         "test_id": "research-create"
-      }
+      },
+      "related": [
+        "research validate",
+        "research submit",
+        "research list",
+        "research show",
+        "research compare"
+      ],
+      "example": "quantrule research create --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>] [--confirm-holdout]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "research.validate",
@@ -2781,7 +3104,16 @@
         "control": "Research preflight",
         "component": "ResearchPanel.svelte",
         "test_id": "research-preflight"
-      }
+      },
+      "related": [
+        "research create",
+        "research submit",
+        "research list",
+        "research show",
+        "research compare"
+      ],
+      "example": "quantrule research validate --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>] [--confirm-holdout]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "research.submit",
@@ -2832,7 +3164,16 @@
         "control": "Submit pipeline run action",
         "component": "ResearchPanel.svelte",
         "test_id": "research-submit"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research list",
+        "research show",
+        "research compare"
+      ],
+      "example": "quantrule research submit <improvement_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "research.list",
@@ -2925,7 +3266,16 @@
         "control": "Improvement-run table",
         "component": "ResearchPanel.svelte",
         "test_id": "research-table"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research show",
+        "research compare"
+      ],
+      "example": "quantrule research list [--tier <tier>] [--state <state>] [--limit <n>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "research.show",
@@ -2978,7 +3328,16 @@
         "control": "Improvement-run detail",
         "component": "ResearchPanel.svelte",
         "test_id": "research-detail"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research compare"
+      ],
+      "example": "quantrule research show <improvement_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "research.compare",
@@ -3046,7 +3405,16 @@
         "control": "Comparison table",
         "component": "ResearchPanel.svelte",
         "test_id": "research-compare"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule research compare <improvement_id> [--baseline <id>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "research.decide",
@@ -3148,7 +3516,16 @@
         "control": "Human decision form",
         "component": "ResearchPanel.svelte",
         "test_id": "research-decide"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule research decide <improvement_id> --decision <accepted|rejected|no-edge|invalidated|new-hypothesis> --note <text> [--confirm-consequence]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "baseline.list",
@@ -3188,7 +3565,16 @@
         "control": "Baseline table",
         "component": "ResearchPanel.svelte",
         "test_id": "baseline-table"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule baseline list",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "baseline.show",
@@ -3236,7 +3622,16 @@
         "control": "Baseline detail",
         "component": "ResearchPanel.svelte",
         "test_id": "baseline-detail"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule baseline show <model|strategy|portfolio>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "invalidation.list",
@@ -3276,7 +3671,16 @@
         "control": "Invalidation tombstone list",
         "component": "ResearchPanel.svelte",
         "test_id": "invalidation-list"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule invalidation list",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "inspect.candles",
@@ -3331,7 +3735,14 @@
         "control": "Candles inspection",
         "component": "InspectPanel.svelte",
         "test_id": "inspect-candles"
-      }
+      },
+      "related": [
+        "inspect timeframes",
+        "inspect coverage",
+        "inspect events"
+      ],
+      "example": "quantrule inspect candles <data_version>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "inspect.timeframes",
@@ -3386,7 +3797,14 @@
         "control": "Timeframe ladder inspection",
         "component": "InspectPanel.svelte",
         "test_id": "inspect-timeframes"
-      }
+      },
+      "related": [
+        "inspect candles",
+        "inspect coverage",
+        "inspect events"
+      ],
+      "example": "quantrule inspect timeframes <data_version>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "inspect.coverage",
@@ -3442,7 +3860,14 @@
         "control": "Coverage and partition inspection",
         "component": "InspectPanel.svelte",
         "test_id": "inspect-coverage"
-      }
+      },
+      "related": [
+        "inspect candles",
+        "inspect timeframes",
+        "inspect events"
+      ],
+      "example": "quantrule inspect coverage <data_version>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "inspect.events",
@@ -3512,7 +3937,14 @@
         "control": "Event batch inspection",
         "component": "InspectPanel.svelte",
         "test_id": "inspect-events"
-      }
+      },
+      "related": [
+        "inspect candles",
+        "inspect timeframes",
+        "inspect coverage"
+      ],
+      "example": "quantrule inspect events <data_version> --timeframe <tf>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "verify",
@@ -3563,7 +3995,12 @@
         "control": "Verify action",
         "component": "RunDetail.svelte",
         "test_id": "run-verify"
-      }
+      },
+      "related": [
+        "overview"
+      ],
+      "example": "quantrule verify <run_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "profile.list",
@@ -3603,7 +4040,13 @@
         "control": "Profile table",
         "component": "ProfilesPanel.svelte",
         "test_id": "profile-table"
-      }
+      },
+      "related": [
+        "profile create",
+        "profile use"
+      ],
+      "example": "quantrule profile list",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "profile.create",
@@ -3672,7 +4115,13 @@
         "control": "Create profile form",
         "component": "ProfilesPanel.svelte",
         "test_id": "profile-create"
-      }
+      },
+      "related": [
+        "profile list",
+        "profile use"
+      ],
+      "example": "quantrule profile create <name> [--id <profile_id>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "profile.use",
@@ -3721,7 +4170,13 @@
         "control": "Profile switcher",
         "component": "ProfileSwitcher.svelte",
         "test_id": "profile-use"
-      }
+      },
+      "related": [
+        "profile list",
+        "profile create"
+      ],
+      "example": "quantrule profile use <profile_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.list",
@@ -3797,7 +4252,16 @@
         "control": "Simulation table",
         "component": "SimulationRunsPanel.svelte",
         "test_id": "simulation-table"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation list [--status <status>] [--limit <n>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.create",
@@ -3915,7 +4379,16 @@
         "control": "Create simulation form",
         "component": "SimulationRunsPanel.svelte",
         "test_id": "simulation-create"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation create --premise <text> --bundle <digest> [--inputs <text>] --seed <n> --criteria <text>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.windows",
@@ -3962,7 +4435,16 @@
         "control": "Window table",
         "component": "SimulationRunDetail.svelte",
         "test_id": "sim-windows"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation windows <sim_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.mark",
@@ -4110,7 +4592,16 @@
         "control": "Mark form",
         "component": "SimulationChart.svelte",
         "test_id": "sim-mark"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation mark <sim_id> --chart <chart> --bar <n> --action entry|exit --quality good|bad|neutral --side long|short [--note <text>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.marks",
@@ -4176,7 +4667,16 @@
         "control": "Marks table",
         "component": "SimulationMarksTable.svelte",
         "test_id": "sim-marks"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation marks <sim_id> [--origin human|oracle]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.review",
@@ -4224,7 +4724,16 @@
         "control": "Review matrix",
         "component": "SimulationReviewPanel.svelte",
         "test_id": "sim-review-detail"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation review <sim_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.oracle",
@@ -4274,7 +4783,16 @@
         "control": "Oracle result",
         "component": "SimulationRunDetail.svelte",
         "test_id": "sim-oracle"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation oracle <sim_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.check",
@@ -4324,7 +4842,16 @@
         "control": "Check action",
         "component": "SimulationCheckPanel.svelte",
         "test_id": "sim-check"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation check <sim_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.decide",
@@ -4405,7 +4932,16 @@
         "control": "Decision action",
         "component": "SimulationDecisionPanel.svelte",
         "test_id": "sim-decision"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation decide <sim_id> <test|refine|stop> [--note <text>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "history.list",
@@ -4594,7 +5130,13 @@
         "control": "History table with kind tabs",
         "component": "HistoryPanel.svelte",
         "test_id": "history-table"
-      }
+      },
+      "related": [
+        "history archive",
+        "history erase"
+      ],
+      "example": "quantrule history list --kind <run|stage|research|simulation|dataset> [--include-archived] [--limit <n>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "history.archive",
@@ -4781,7 +5323,13 @@
         "control": "Archive action",
         "component": "HistoryPanel.svelte",
         "test_id": "history-archive"
-      }
+      },
+      "related": [
+        "history list",
+        "history erase"
+      ],
+      "example": "quantrule history archive --kind <run|research|simulation|dataset> --id <id> [--dry-run]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "history.erase",
@@ -5025,7 +5573,13 @@
         "control": "Typed-confirmation erase action",
         "component": "HistoryPanel.svelte",
         "test_id": "history-erase"
-      }
+      },
+      "related": [
+        "history list",
+        "history archive"
+      ],
+      "example": "quantrule history erase --kind <run|stage|research|simulation|dataset> --id <id> --confirm <id> [--dry-run]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "help",
@@ -5057,7 +5611,12 @@
         "control": "Command reference table",
         "component": "HelpPanel.svelte",
         "test_id": "help-table"
-      }
+      },
+      "related": [
+        "completion"
+      ],
+      "example": "quantrule help [<command>|all|groups|glossary|workflows|panels|metrics|charts|colors|layout|user]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "completion",
@@ -5109,7 +5668,12 @@
         "control": "Command palette",
         "component": "CommandPalette.svelte",
         "test_id": "command-palette"
-      }
+      },
+      "related": [
+        "help"
+      ],
+      "example": "quantrule completion <bash|zsh|fish|powershell>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "pack.create",
@@ -5164,7 +5728,16 @@
         "control": "Register pack file",
         "component": "PacksPanel.svelte",
         "test_id": "pack-create"
-      }
+      },
+      "related": [
+        "pack list",
+        "pack show",
+        "pack validate",
+        "pack freeze",
+        "pack retire"
+      ],
+      "example": "quantrule pack create <pack.json>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "pack.list",
@@ -5244,7 +5817,16 @@
         "control": "Pack table with filters",
         "component": "PacksPanel.svelte",
         "test_id": "packs-table"
-      }
+      },
+      "related": [
+        "pack create",
+        "pack show",
+        "pack validate",
+        "pack freeze",
+        "pack retire"
+      ],
+      "example": "quantrule pack list [--kind strategy|portfolio|execution] [--state draft|validated|frozen|retired]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "pack.show",
@@ -5300,7 +5882,16 @@
         "control": "Pack record detail",
         "component": "PacksPanel.svelte",
         "test_id": "pack-detail"
-      }
+      },
+      "related": [
+        "pack create",
+        "pack list",
+        "pack validate",
+        "pack freeze",
+        "pack retire"
+      ],
+      "example": "quantrule pack show <pack_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "pack.validate",
@@ -5352,7 +5943,16 @@
         "control": "Validate action",
         "component": "PacksPanel.svelte",
         "test_id": "pack-validate"
-      }
+      },
+      "related": [
+        "pack create",
+        "pack list",
+        "pack show",
+        "pack freeze",
+        "pack retire"
+      ],
+      "example": "quantrule pack validate <pack_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "pack.freeze",
@@ -5405,7 +6005,16 @@
         "control": "Freeze action",
         "component": "PacksPanel.svelte",
         "test_id": "pack-freeze"
-      }
+      },
+      "related": [
+        "pack create",
+        "pack list",
+        "pack show",
+        "pack validate",
+        "pack retire"
+      ],
+      "example": "quantrule pack freeze <pack_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "pack.retire",
@@ -5457,7 +6066,16 @@
         "control": "Retire action",
         "component": "PacksPanel.svelte",
         "test_id": "pack-retire"
-      }
+      },
+      "related": [
+        "pack create",
+        "pack list",
+        "pack show",
+        "pack validate",
+        "pack freeze"
+      ],
+      "example": "quantrule pack retire <pack_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "pack.fetch",
@@ -5516,7 +6134,16 @@
         "control": "Verified pack download",
         "component": "PacksPanel.svelte",
         "test_id": "pack-fetch"
-      }
+      },
+      "related": [
+        "pack create",
+        "pack list",
+        "pack show",
+        "pack validate",
+        "pack freeze"
+      ],
+      "example": "quantrule pack fetch <pack_id> <file>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "signal.create",
@@ -5620,7 +6247,16 @@
         "control": "Signal create form",
         "component": "PacksPanel.svelte",
         "test_id": "signal-create"
-      }
+      },
+      "related": [
+        "pack create",
+        "pack list",
+        "pack show",
+        "pack validate",
+        "pack freeze"
+      ],
+      "example": "quantrule signal create --model-artifact <id> --data-version <digest> --config <config_id> --strategy-pack <pack_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "signal.list",
@@ -5677,7 +6313,16 @@
         "control": "Signal table",
         "component": "PacksPanel.svelte",
         "test_id": "signal-table"
-      }
+      },
+      "related": [
+        "pack create",
+        "pack list",
+        "pack show",
+        "pack validate",
+        "pack freeze"
+      ],
+      "example": "quantrule signal list [--limit <n>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "signal.show",
@@ -5728,7 +6373,16 @@
         "control": "Signal record detail",
         "component": "PacksPanel.svelte",
         "test_id": "signal-detail"
-      }
+      },
+      "related": [
+        "pack create",
+        "pack list",
+        "pack show",
+        "pack validate",
+        "pack freeze"
+      ],
+      "example": "quantrule signal show <signal_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "signal.fetch",
@@ -5787,7 +6441,16 @@
         "control": "Verified signal download",
         "component": "PacksPanel.svelte",
         "test_id": "signal-fetch"
-      }
+      },
+      "related": [
+        "pack create",
+        "pack list",
+        "pack show",
+        "pack validate",
+        "pack freeze"
+      ],
+      "example": "quantrule signal fetch <signal_id> <file>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "run.lineage",
@@ -5837,7 +6500,16 @@
         "control": "Run detail lineage block",
         "component": "RunDetail.svelte",
         "test_id": "run-lineage"
-      }
+      },
+      "related": [
+        "pack create",
+        "pack list",
+        "pack show",
+        "pack validate",
+        "pack freeze"
+      ],
+      "example": "quantrule run lineage <run_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.show",
@@ -5890,7 +6562,16 @@
         "control": "Simulation detail",
         "component": "SimulationRunDetail.svelte",
         "test_id": "simulation-run"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation show <sim_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "version",
@@ -5930,7 +6611,13 @@
         "control": "Version report",
         "component": "ConnectionPanel.svelte",
         "test_id": "version-report"
-      }
+      },
+      "related": [
+        "health",
+        "operations"
+      ],
+      "example": "quantrule version",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "operations",
@@ -5970,7 +6657,13 @@
         "control": "Retention and cleanup report",
         "component": "OperationsPanel.svelte",
         "test_id": "operations-retention"
-      }
+      },
+      "related": [
+        "health",
+        "version"
+      ],
+      "example": "quantrule operations",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.series",
@@ -6059,7 +6752,16 @@
         "control": "Simulation chart series",
         "component": "SimulationChart.svelte",
         "test_id": "simulation-chart"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation series <sim_id> --chart <n> [--candles <n>] [--context-bars <n>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.unmark",
@@ -6115,7 +6817,16 @@
         "control": "Undo last mark",
         "component": "SimulationChart.svelte",
         "test_id": "mark-undo"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation unmark <sim_id> <mark_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.check.show",
@@ -6165,7 +6876,16 @@
         "control": "Stored check display",
         "component": "SimulationCheckPanel.svelte",
         "test_id": "sim-check-stored"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation check show <sim_id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.exit-lab",
@@ -6288,7 +7008,16 @@
         "control": "Exit lab result",
         "component": "SimulationExitLab.svelte",
         "test_id": "simulation-exit-lab"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation exit-lab <sim_id> [--horizon-bars <n>] [--target-atr <x>] [--stop-atr <x>] [--partial-atr <x>] [--cost-bps <x>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.chart",
@@ -6422,7 +7151,16 @@
         "control": "Numbered chart download",
         "component": "SimulationChart.svelte",
         "test_id": "simulation-chart-download"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation chart <sim_id> --chart <n> [--candles <n>] [--context-bars <n>] [--origin human|oracle|all] --out <file.svg> [--stdout]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "simulation.meta",
@@ -6491,7 +7229,16 @@
         "control": "Indicator-at-marks meta panel",
         "component": "SimulationMetaPanel.svelte",
         "test_id": "simulation-meta"
-      }
+      },
+      "related": [
+        "research create",
+        "research validate",
+        "research submit",
+        "research list",
+        "research show"
+      ],
+      "example": "quantrule simulation meta <sim_id> [--origin human|all]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "auth.status",
@@ -6532,7 +7279,16 @@
         "control": "Account mode and registration",
         "component": "AccountPanel.svelte",
         "test_id": "auth-status"
-      }
+      },
+      "related": [
+        "auth login",
+        "auth verify",
+        "auth logout",
+        "auth whoami",
+        "auth session list"
+      ],
+      "example": "quantrule auth status",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "auth.login",
@@ -6590,7 +7346,16 @@
         "control": "Email sign-in form",
         "component": "LoginPanel.svelte",
         "test_id": "auth-login"
-      }
+      },
+      "related": [
+        "auth status",
+        "auth verify",
+        "auth logout",
+        "auth whoami",
+        "auth session list"
+      ],
+      "example": "quantrule auth login <email>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "auth.verify",
@@ -6646,7 +7411,16 @@
         "control": "Code verification form",
         "component": "LoginPanel.svelte",
         "test_id": "auth-verify"
-      }
+      },
+      "related": [
+        "auth status",
+        "auth login",
+        "auth logout",
+        "auth whoami",
+        "auth session list"
+      ],
+      "example": "quantrule auth verify <code>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "auth.logout",
@@ -6688,7 +7462,16 @@
         "control": "Sign out",
         "component": "AccountPanel.svelte",
         "test_id": "auth-logout"
-      }
+      },
+      "related": [
+        "auth status",
+        "auth login",
+        "auth verify",
+        "auth whoami",
+        "auth session list"
+      ],
+      "example": "quantrule auth logout",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "auth.whoami",
@@ -6730,7 +7513,16 @@
         "control": "Signed-in account",
         "component": "AccountPanel.svelte",
         "test_id": "auth-whoami"
-      }
+      },
+      "related": [
+        "auth status",
+        "auth login",
+        "auth verify",
+        "auth logout",
+        "auth session list"
+      ],
+      "example": "quantrule auth whoami",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "auth.session.list",
@@ -6773,7 +7565,16 @@
         "component": "AccountPanel.svelte",
         "control": "Session table",
         "test_id": "auth-session-list"
-      }
+      },
+      "related": [
+        "auth status",
+        "auth login",
+        "auth verify",
+        "auth logout",
+        "auth whoami"
+      ],
+      "example": "quantrule auth session list",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "auth.session.revoke",
@@ -6824,7 +7625,16 @@
         "component": "AccountPanel.svelte",
         "control": "Revoke session",
         "test_id": "auth-session-revoke"
-      }
+      },
+      "related": [
+        "auth status",
+        "auth login",
+        "auth verify",
+        "auth logout",
+        "auth whoami"
+      ],
+      "example": "quantrule auth session revoke <session-id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "auth.token.create",
@@ -6895,7 +7705,16 @@
         "control": "Create agent token form",
         "component": "AccountPanel.svelte",
         "test_id": "auth-token-create"
-      }
+      },
+      "related": [
+        "auth status",
+        "auth login",
+        "auth verify",
+        "auth logout",
+        "auth whoami"
+      ],
+      "example": "quantrule auth token create <name> [--expires-days <integer>]",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "auth.token.list",
@@ -6937,7 +7756,16 @@
         "control": "Agent token list",
         "component": "AccountPanel.svelte",
         "test_id": "auth-token-list"
-      }
+      },
+      "related": [
+        "auth status",
+        "auth login",
+        "auth verify",
+        "auth logout",
+        "auth whoami"
+      ],
+      "example": "quantrule auth token list",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "auth.token.revoke",
@@ -6987,7 +7815,16 @@
         "control": "Revoke agent token",
         "component": "AccountPanel.svelte",
         "test_id": "auth-token-revoke"
-      }
+      },
+      "related": [
+        "auth status",
+        "auth login",
+        "auth verify",
+        "auth logout",
+        "auth whoami"
+      ],
+      "example": "quantrule auth token revoke <session-id>",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "account.show",
@@ -7029,7 +7866,16 @@
         "control": "Account detail",
         "component": "AccountPanel.svelte",
         "test_id": "account-show"
-      }
+      },
+      "related": [
+        "auth status",
+        "auth login",
+        "auth verify",
+        "auth logout",
+        "auth whoami"
+      ],
+      "example": "quantrule account show",
+      "docs": "docs/manual/09-command-reference.md"
     },
     {
       "id": "account.notify",
@@ -7126,7 +7972,16 @@
         "control": "Result email preferences",
         "component": "AccountPanel.svelte",
         "test_id": "account-notify"
-      }
+      },
+      "related": [
+        "auth status",
+        "auth login",
+        "auth verify",
+        "auth logout",
+        "auth whoami"
+      ],
+      "example": "quantrule account notify [--run-succeeded on|off] [--run-failed on|off] [--research-decided on|off]",
+      "docs": "docs/manual/09-command-reference.md"
     }
   ],
   "views": {
@@ -16585,6 +17440,12 @@
       "status": 404,
       "message": "the agent token is unknown to this user",
       "hint": "refresh the token list"
+    },
+    {
+      "code": "chart.not_found",
+      "status": 404,
+      "message": "the chart id is unknown",
+      "hint": "use a chart id from the run chart manifest"
     }
   ],
   "actions": [
@@ -16840,7 +17701,15 @@
           "purpose": "What to work on next: active backtests, recent results, pending research decisions, baselines, and the freshest data.",
           "reading": "Counts are server read models. A result row links to its record; the newest result carries a published-equity sparkline.",
           "actions": "Open a record, refresh the read model, or follow the next-action card.",
-          "evidence": "Read model; no metric is recomputed."
+          "evidence": "Read model; no metric is recomputed.",
+          "empty_state": "No active runs, results, decisions, baselines, or datasets.",
+          "related": [
+            "overview"
+          ],
+          "test_ids": [
+            "overview"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "dashboard",
@@ -16849,7 +17718,17 @@
           "purpose": "The latest succeeded result as one page: headline metrics, equity, drawdown, trade and benchmark distributions, the published report, and the robustness checklist.",
           "reading": "KPI tiles use the generated metric dictionary. A dash means the artifact cannot support the metric; the reason is shown in the Analysis tab.",
           "actions": "Pick a result, open the full report, or inspect the analysis and chart tabs.",
-          "evidence": "Derived evaluation; not evidence."
+          "evidence": "Derived evaluation; not evidence.",
+          "empty_state": "No succeeded result is available.",
+          "related": [
+            "run list",
+            "run analysis",
+            "run charts"
+          ],
+          "test_ids": [
+            "dashboard"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "datasets",
@@ -16858,7 +17737,18 @@
           "purpose": "Dataset identity, coverage, quality, upload, and the record detail.",
           "reading": "A data version is content identity, not a path. Quality rows explain every skipped input row.",
           "actions": "Upload a CSV, open a record, or inspect candles and coverage.",
-          "evidence": "Data preparation; a dataset is not a result."
+          "evidence": "Data preparation; a dataset is not a result.",
+          "empty_state": "No datasets. Upload a CSV.",
+          "related": [
+            "dataset list",
+            "dataset upload",
+            "inspect candles"
+          ],
+          "test_ids": [
+            "dataset-table",
+            "dataset-upload"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "inspect",
@@ -16867,7 +17757,18 @@
           "purpose": "Candles, the timeframe ladder, coverage and partition context, and a filtered event batch.",
           "reading": "Read-only inspection; coverage and events are diagnostic, not evidence.",
           "actions": "Pick a dataset, a timeframe, or an event filter.",
-          "evidence": "Diagnostic."
+          "evidence": "Diagnostic.",
+          "empty_state": "No datasets to inspect.",
+          "related": [
+            "inspect candles",
+            "inspect timeframes",
+            "inspect coverage",
+            "inspect events"
+          ],
+          "test_ids": [
+            "inspect"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "configs",
@@ -16876,7 +17777,19 @@
           "purpose": "Configuration records, sections, diff, upload, and run submission.",
           "reading": "Strategy is human-owned; model, execution, and portfolio are technical contracts. A config names its dataset and partition windows.",
           "actions": "Search, filter, diff two configs, upload a bundle, or submit a run.",
-          "evidence": "Configuration record."
+          "evidence": "Configuration record.",
+          "empty_state": "No configs on the server.",
+          "related": [
+            "config list",
+            "config show",
+            "config upload",
+            "run submit"
+          ],
+          "test_ids": [
+            "config-table",
+            "run-submit"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "packs",
@@ -16885,7 +17798,18 @@
           "purpose": "Strategy, execution, and portfolio definitions, plus computed signal metadata.",
           "reading": "A pack is a definition; a signal is computed alpha. Neither is evidence.",
           "actions": "Create, validate, freeze, retire, or download a pack; create or download a signal.",
-          "evidence": "Definition, not evidence."
+          "evidence": "Definition, not evidence.",
+          "empty_state": "No packs or signals.",
+          "related": [
+            "pack list",
+            "pack create",
+            "signal list"
+          ],
+          "test_ids": [
+            "pack-table",
+            "pack-create"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "workbench",
@@ -16894,7 +17818,18 @@
           "purpose": "Model, strategy, and portfolio diagnostic stages with their events, explanations, and published bundles.",
           "reading": "Diagnostic stages are never evidence and never enter a run digest.",
           "actions": "Submit a stage, inspect events, explain one strategy bar, or download a bundle.",
-          "evidence": "Diagnostic."
+          "evidence": "Diagnostic.",
+          "empty_state": "No stage runs.",
+          "related": [
+            "stage run model",
+            "stage run strategy",
+            "stage run portfolio",
+            "stage list"
+          ],
+          "test_ids": [
+            "workbench"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "runs",
@@ -16903,7 +17838,20 @@
           "purpose": "List and open coupled runs. The run detail owns the record, report, analysis, charts, trades, equity, and comparison tabs.",
           "reading": "Status glyphs: succeeded, failed, queued, running, cancelled. Return and drawdown carry their own tones.",
           "actions": "Submit from Configs, cancel, compare, archive, fetch artifacts, or open the chart export.",
-          "evidence": "A succeeded run has a canonical digest; the published report is a presentation of its portfolio metrics."
+          "evidence": "A succeeded run has a canonical digest; the published report is a presentation of its portfolio metrics.",
+          "empty_state": "No runs. Submit one from Configs.",
+          "related": [
+            "run list",
+            "run status",
+            "run report",
+            "run analysis",
+            "run charts"
+          ],
+          "test_ids": [
+            "run-table",
+            "run-detail"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "analysis",
@@ -16912,7 +17860,15 @@
           "purpose": "The derived evaluation of one run across trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness sections.",
           "reading": "Each row names its source, status, unit, and reason when unavailable. Green is positive, red negative, orange cost, purple evaluation, yellow caution.",
           "actions": "Filter by section, open a metric definition, compare runs, or export charts.",
-          "evidence": "Derived evaluation; not evidence. The canonical digest stays on the run record."
+          "evidence": "Derived evaluation; not evidence. The canonical digest stays on the run record.",
+          "empty_state": "The run publishes no analysis.",
+          "related": [
+            "run analysis"
+          ],
+          "test_ids": [
+            "run-analysis"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "charts",
@@ -16921,7 +17877,16 @@
           "purpose": "Deterministic SVG export for equity, drawdown, returns, trades, exposure, risk, benchmark, costs, and regimes.",
           "reading": "Each card names its source and colour role. The file is a paper chart; the app never computes chart numbers.",
           "actions": "Download one SVG or the whole ZIP; the shell `run charts` writes the same folder plus a gallery.",
-          "evidence": "Presentation only; the source values are in the run artifacts and the analysis."
+          "evidence": "Presentation only; the source values are in the run artifacts and the analysis.",
+          "empty_state": "No charts are available.",
+          "related": [
+            "run charts",
+            "run status"
+          ],
+          "test_ids": [
+            "run-charts"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "simulation",
@@ -16930,7 +17895,16 @@
           "purpose": "Chart-first hindsight research: windows, marks, review, check, exit lab, and decision.",
           "reading": "Human marks are judgment, not computation. A simulation run has no output digest and never feeds the signal path.",
           "actions": "Create a simulation, mark a window, run the oracle or check, or record a decision.",
-          "evidence": "Research plane; hindsight by design."
+          "evidence": "Research plane; hindsight by design.",
+          "empty_state": "No simulation runs.",
+          "related": [
+            "simulation list",
+            "simulation create"
+          ],
+          "test_ids": [
+            "simulation"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "programme",
@@ -16939,7 +17913,15 @@
           "purpose": "The human-owned programme record: premise, rationale, tier, frozen inputs, partitions, budget, cells, and holdout.",
           "reading": "The protocol is approved before the first run and is not changed after seeing a result.",
           "actions": "Read the record and follow its profile-scoped links.",
-          "evidence": "Programme record."
+          "evidence": "Programme record.",
+          "empty_state": "No programme record is configured.",
+          "related": [
+            "programme"
+          ],
+          "test_ids": [
+            "programme"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "research",
@@ -16948,7 +17930,17 @@
           "purpose": "Pre-registration, validation, submission, comparison, decisions, baselines, and invalidations.",
           "reading": "An accepted decision needs a canonical digest. A failed hypothesis is not re-pre-registered as a variant.",
           "actions": "Create or validate a run, submit it, compare, decide, or open a baseline.",
-          "evidence": "Governed evidence."
+          "evidence": "Governed evidence.",
+          "empty_state": "No improvement runs.",
+          "related": [
+            "research list",
+            "research create",
+            "research decide"
+          ],
+          "test_ids": [
+            "research"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "connection",
@@ -16957,7 +17949,16 @@
           "purpose": "Gateway state, product and API version, image digest, service health, and account mode.",
           "reading": "Degraded keeps the stack reachable; down does not.",
           "actions": "Refresh health or open the operations view.",
-          "evidence": "Operations."
+          "evidence": "Operations.",
+          "empty_state": "The gateway cannot be reached.",
+          "related": [
+            "health",
+            "version"
+          ],
+          "test_ids": [
+            "health-report"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "profile",
@@ -16966,7 +17967,19 @@
           "purpose": "The signed-in user, active research profile, sessions, agent tokens, and result-email preferences in one hub.",
           "reading": "A profile is an organisational scope; the user and session token are the security boundary. Single-user mode has no account rows.",
           "actions": "Switch or create a research profile, create or revoke a session or agent token, set notification preferences, or sign out.",
-          "evidence": "Account state and preferences; no market measurement."
+          "evidence": "Account state and preferences; no market measurement.",
+          "empty_state": "Signed out or single-user mode.",
+          "related": [
+            "auth whoami",
+            "profile list",
+            "auth session list",
+            "account show"
+          ],
+          "test_ids": [
+            "profile-hub",
+            "account-show"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "operations",
@@ -16975,7 +17988,16 @@
           "purpose": "Retention, cleanup, run verification, health, and the published version.",
           "reading": "Runs and research memory are permanent; retention applies to diagnostic stages.",
           "actions": "Refresh retention or verify a run digest.",
-          "evidence": "Operations."
+          "evidence": "Operations.",
+          "empty_state": "Retention status is unavailable.",
+          "related": [
+            "operations",
+            "verify"
+          ],
+          "test_ids": [
+            "operations"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "history",
@@ -16984,7 +18006,17 @@
           "purpose": "Archive and typed-confirmation erase across runs, stages, research, simulations, and datasets.",
           "reading": "A protected record refuses erase; an archived record stays visible in its archive view.",
           "actions": "Filter by kind, archive a record, or erase with the typed confirmation.",
-          "evidence": "Record lifecycle."
+          "evidence": "Record lifecycle.",
+          "empty_state": "No archived or erasable records.",
+          "related": [
+            "history list",
+            "history archive",
+            "history erase"
+          ],
+          "test_ids": [
+            "history"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         },
         {
           "id": "help",
@@ -16993,7 +18025,15 @@
           "purpose": "The command reference, panel guide, metric dictionary, chart definitions, colour legend, glossary, workflows, layout, and shortcuts.",
           "reading": "Search by command, panel, metric, chart, colour, or term. Every screen links to its guide.",
           "actions": "Open a screen, read a definition, or copy a command.",
-          "evidence": "Reference; it never changes a record."
+          "evidence": "Reference; it never changes a record.",
+          "empty_state": "Reference is unavailable.",
+          "related": [
+            "help"
+          ],
+          "test_ids": [
+            "help"
+          ],
+          "error_state": "The stable error code and message are shown with a retry action."
         }
       ]
     },
@@ -17005,820 +18045,1456 @@
           "label": "Win rate",
           "section": "Trades",
           "definition": "Winning closed trades divided by all closed trades.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "wins / total_trades"
         },
         {
           "id": "loss_rate",
           "label": "Loss rate",
           "section": "Trades",
           "definition": "Losing closed trades divided by all closed trades.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "losses / total_trades"
         },
         {
           "id": "win_count",
           "label": "Winning trades",
           "section": "Trades",
           "definition": "Closed trades with positive net P&L.",
-          "unit": "count"
+          "unit": "count",
+          "direction": "neutral",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "count(net_pnl > 0)"
         },
         {
           "id": "loss_count",
           "label": "Losing trades",
           "section": "Trades",
           "definition": "Closed trades with non-positive net P&L.",
-          "unit": "count"
+          "unit": "count",
+          "direction": "neutral",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "count(net_pnl <= 0)"
         },
         {
           "id": "average_win",
           "label": "Average win",
           "section": "Trades",
           "definition": "Mean net P&L of the winning closed trades.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(net_pnl where net_pnl > 0)"
         },
         {
           "id": "average_loss",
           "label": "Average loss",
           "section": "Trades",
           "definition": "Mean net P&L of the losing closed trades; shown signed.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(net_pnl where net_pnl < 0)"
         },
         {
           "id": "average_risk_reward",
           "label": "Average risk/reward",
           "section": "Trades",
           "definition": "Average win divided by the absolute average loss.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "average_win / abs(average_loss)"
         },
         {
           "id": "expectancy",
           "label": "Expectancy",
           "section": "Trades",
           "definition": "Mean net P&L per closed trade: win rate × average win minus loss rate × absolute average loss.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "win_rate * average_win - loss_rate * abs(average_loss)"
         },
         {
           "id": "expectancy_return",
           "label": "Expectancy return",
           "section": "Trades",
           "definition": "Mean published return fraction per closed trade.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(return_fraction)"
         },
         {
           "id": "profit_factor",
           "label": "Profit factor",
           "section": "Trades",
           "definition": "Gross profit divided by the absolute gross loss.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "higher",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "gross_profit / abs(gross_loss)"
         },
         {
           "id": "total_trades",
           "label": "Total trades",
           "section": "Trades",
           "definition": "Closed trades in the run.",
-          "unit": "count"
+          "unit": "count",
+          "direction": "neutral",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "count(closed trades)"
         },
         {
           "id": "max_consecutive_wins",
           "label": "Max consecutive wins",
           "section": "Trades",
           "definition": "Longest run of winning trades in portfolio order.",
-          "unit": "count"
+          "unit": "count",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "max run of net_pnl > 0"
         },
         {
           "id": "max_consecutive_losses",
           "label": "Max consecutive losses",
           "section": "Trades",
           "definition": "Longest run of losing trades in portfolio order.",
-          "unit": "count"
+          "unit": "count",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "max run of net_pnl < 0"
         },
         {
           "id": "average_holding_bars",
           "label": "Average holding (bars)",
           "section": "Trades",
           "definition": "Mean strategy bars held per closed trade.",
-          "unit": "bars"
+          "unit": "bars",
+          "direction": "neutral",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "mean(hold_bars)"
         },
         {
           "id": "average_holding_days",
           "label": "Average holding (days)",
           "section": "Trades",
           "definition": "Mean calendar days held per closed trade.",
-          "unit": "days"
+          "unit": "days",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean((exit_time - entry_time) / 1 day)"
         },
         {
           "id": "largest_win",
           "label": "Largest win",
           "section": "Trades",
           "definition": "Largest positive net P&L among closed trades.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "max(net_pnl)"
         },
         {
           "id": "largest_loss",
           "label": "Largest loss",
           "section": "Trades",
           "definition": "Largest negative net P&L among closed trades; shown signed.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "min(net_pnl)"
         },
         {
           "id": "median_trade_return",
           "label": "Median trade return",
           "section": "Trades",
           "definition": "Median published return fraction per closed trade.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "median(return_fraction)"
         },
         {
           "id": "trade_frequency_per_day",
           "label": "Trades per day",
           "section": "Trades",
           "definition": "Closed trades per calendar day over the observed period.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "total_trades / period_days"
         },
         {
           "id": "trade_frequency_per_week",
           "label": "Trades per week",
           "section": "Trades",
           "definition": "Closed trades per seven calendar days.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "total_trades / period_days * 7"
         },
         {
           "id": "trade_frequency_per_month",
           "label": "Trades per month",
           "section": "Trades",
           "definition": "Closed trades per thirty calendar days.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "total_trades / period_days * 30"
         },
         {
           "id": "gross_profit",
           "label": "Gross profit",
           "section": "Trades",
           "definition": "Sum of positive net P&L across closed trades.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "sum(net_pnl where net_pnl > 0)"
         },
         {
           "id": "gross_loss",
           "label": "Gross loss",
           "section": "Trades",
           "definition": "Sum of negative net P&L across closed trades; shown signed.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "sum(net_pnl where net_pnl < 0)"
         },
         {
           "id": "total_return",
           "label": "Net return",
           "section": "Returns",
           "definition": "Final equity divided by starting cash, minus one. Includes every published cost.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "final_equity / initial_cash - 1"
         },
         {
           "id": "annualized_return",
           "label": "Annualized return",
           "section": "Returns",
           "definition": "Simple total return scaled to 365 calendar days.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "total_return * 365 / period_days"
         },
         {
           "id": "cagr",
           "label": "CAGR",
           "section": "Returns",
           "definition": "Compound annual growth rate over the calendar-day period.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "(final_equity / initial_cash)^(365 / period_days) - 1"
         },
         {
           "id": "daily_return_mean",
           "label": "Daily return mean",
           "section": "Returns",
           "definition": "Mean close-to-close daily return of published equity.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(daily_return)"
         },
         {
           "id": "daily_return_stdev",
           "label": "Daily return σ",
           "section": "Returns",
           "definition": "Standard deviation of daily equity returns.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "stdev(daily_return)"
         },
         {
           "id": "weekly_return_mean",
           "label": "Weekly return mean",
           "section": "Returns",
           "definition": "Mean return between the last equity point of consecutive UTC weeks.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(weekly_return)"
         },
         {
           "id": "weekly_return_stdev",
           "label": "Weekly return σ",
           "section": "Returns",
           "definition": "Standard deviation of weekly returns.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "stdev(weekly_return)"
         },
         {
           "id": "monthly_return_mean",
           "label": "Monthly return mean",
           "section": "Returns",
           "definition": "Mean return between the last equity point of consecutive UTC months.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(monthly_return)"
         },
         {
           "id": "monthly_return_stdev",
           "label": "Monthly return σ",
           "section": "Returns",
           "definition": "Standard deviation of monthly returns.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "stdev(monthly_return)"
         },
         {
           "id": "best_month",
           "label": "Best month",
           "section": "Returns",
           "definition": "Best UTC calendar-month return.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "max(monthly_return)"
         },
         {
           "id": "worst_month",
           "label": "Worst month",
           "section": "Returns",
           "definition": "Worst UTC calendar-month return.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "min(monthly_return)"
         },
         {
           "id": "best_year",
           "label": "Best year",
           "section": "Returns",
           "definition": "Best UTC calendar-year return.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "max(yearly_return)"
         },
         {
           "id": "worst_year",
           "label": "Worst year",
           "section": "Returns",
           "definition": "Worst UTC calendar-year return.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "min(yearly_return)"
         },
         {
           "id": "positive_month_share",
           "label": "Positive months",
           "section": "Returns",
           "definition": "Share of UTC calendar months with a positive return.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "count(monthly_return > 0) / count(months)"
         },
         {
           "id": "positive_year_share",
           "label": "Positive years",
           "section": "Returns",
           "definition": "Share of UTC calendar years with a positive return.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "count(yearly_return > 0) / count(years)"
         },
         {
           "id": "return_consistency",
           "label": "Return consistency",
           "section": "Returns",
           "definition": "Standard deviation of monthly returns; lower is more consistent.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "stdev(monthly_return)"
         },
         {
           "id": "max_drawdown",
           "label": "Max drawdown",
           "section": "Risk",
           "definition": "Largest peak-to-trough fall of published equity.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "max((peak_equity - equity) / peak_equity)"
         },
         {
           "id": "average_drawdown",
           "label": "Average drawdown",
           "section": "Risk",
           "definition": "Mean underwater fraction across published equity points.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(drawdown)"
         },
         {
           "id": "max_drawdown_duration_bars",
           "label": "Max drawdown duration (bars)",
           "section": "Risk",
           "definition": "Published longest run of strategy bars below the running equity peak.",
-          "unit": "bars"
+          "unit": "bars",
+          "direction": "lower",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "longest run of drawdown > 0 in strategy bars"
         },
         {
           "id": "max_drawdown_duration_days",
           "label": "Max drawdown duration (days)",
           "section": "Risk",
           "definition": "Longest run of dates below the running equity peak.",
-          "unit": "days"
+          "unit": "days",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "longest run of dates with drawdown > 0"
         },
         {
           "id": "max_drawdown_recovery_days",
           "label": "Recovery time",
           "section": "Risk",
           "definition": "Calendar days from the max-drawdown trough back to the prior peak; empty when not recovered.",
-          "unit": "days"
+          "unit": "days",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "days from the max-drawdown trough to the prior peak"
         },
         {
           "id": "volatility_annualized",
           "label": "Volatility",
           "section": "Risk",
           "definition": "Standard deviation of daily returns, annualized from the observed return frequency.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "stdev(daily_return) * sqrt(periods_per_year)"
         },
         {
           "id": "downside_deviation_annualized",
           "label": "Downside deviation",
           "section": "Risk",
           "definition": "Annualized root-mean-square of negative daily returns.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "sqrt(mean(min(daily_return, 0)^2)) * sqrt(periods_per_year)"
         },
         {
           "id": "var_95_daily",
           "label": "VaR 95",
           "section": "Risk",
           "definition": "Historical daily loss threshold at the 95% confidence level, reported as a positive magnitude.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "percentile(-daily_return, 95%)"
         },
         {
           "id": "cvar_95_daily",
           "label": "CVaR 95",
           "section": "Risk",
           "definition": "Mean loss beyond the historical 95% VaR threshold.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(-daily_return where daily_return <= -var_95_daily)"
         },
         {
           "id": "var_99_daily",
           "label": "VaR 99",
           "section": "Risk",
           "definition": "Historical daily loss threshold at the 99% confidence level, reported as a positive magnitude.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "percentile(-daily_return, 99%)"
         },
         {
           "id": "cvar_99_daily",
           "label": "CVaR 99",
           "section": "Risk",
           "definition": "Mean loss beyond the historical 99% VaR threshold.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(-daily_return where daily_return <= -var_99_daily)"
         },
         {
           "id": "largest_daily_loss",
           "label": "Largest daily loss",
           "section": "Risk",
           "definition": "Worst close-to-close daily equity return.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "min(daily_return)"
         },
         {
           "id": "largest_monthly_loss",
           "label": "Largest monthly loss",
           "section": "Risk",
           "definition": "Worst UTC calendar-month return.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "min(monthly_return)"
         },
         {
           "id": "configured_risk_per_trade",
           "label": "Configured risk per trade",
           "section": "Risk",
           "definition": "Configured per-trade risk fraction.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "published per_trade_risk"
         },
         {
           "id": "largest_loss_fraction_of_initial_cash",
           "label": "Largest loss / initial cash",
           "section": "Risk",
           "definition": "Largest closed-trade loss divided by starting cash.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "abs(min(net_pnl)) / initial_cash"
         },
         {
           "id": "max_exposure_observed",
           "label": "Max exposure observed",
           "section": "Risk",
           "definition": "Largest absolute position value divided by equity.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "max(abs(position_value) / equity)"
         },
         {
           "id": "configured_max_exposure",
           "label": "Configured max exposure",
           "section": "Risk",
           "definition": "Configured maximum exposure fraction.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "published max_exposure"
         },
         {
           "id": "configured_leverage",
           "label": "Configured leverage",
           "section": "Risk",
           "definition": "Configured leverage ratio.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "lower",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "published leverage"
         },
         {
           "id": "max_leverage_observed",
           "label": "Max leverage observed",
           "section": "Risk",
           "definition": "Largest absolute position value divided by equity, as a leverage ratio.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "max(abs(position_value) / equity)"
         },
         {
           "id": "sharpe_ratio",
           "label": "Sharpe",
           "section": "Risk-adjusted",
           "definition": "Mean daily return divided by daily volatility, annualized; risk-free rate is zero.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(daily_return) / stdev(daily_return) * sqrt(periods_per_year)"
         },
         {
           "id": "sortino_ratio",
           "label": "Sortino",
           "section": "Risk-adjusted",
           "definition": "Mean daily return divided by downside deviation, annualized.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(daily_return) / downside_deviation * sqrt(periods_per_year)"
         },
         {
           "id": "calmar_ratio",
           "label": "Calmar",
           "section": "Risk-adjusted",
           "definition": "CAGR divided by the absolute maximum drawdown.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "cagr / abs(max_drawdown)"
         },
         {
           "id": "return_to_max_drawdown",
           "label": "Return / max drawdown",
           "section": "Risk-adjusted",
           "definition": "Total return divided by the absolute maximum drawdown.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "total_return / abs(max_drawdown)"
         },
         {
           "id": "return_to_volatility",
           "label": "Return / volatility",
           "section": "Risk-adjusted",
           "definition": "Annualized return divided by annualized volatility.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "annualized_return / volatility_annualized"
         },
         {
           "id": "recovery_factor",
           "label": "Recovery factor",
           "section": "Risk-adjusted",
           "definition": "Net P&L divided by the maximum drawdown in currency.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "net_pnl / max_drawdown_currency"
         },
         {
           "id": "ulcer_index",
           "label": "Ulcer Index",
           "section": "Risk-adjusted",
           "definition": "Root mean square of the published drawdown series.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "sqrt(mean(drawdown^2))"
         },
         {
           "id": "benchmark_return",
           "label": "Benchmark return",
           "section": "Benchmark",
           "definition": "Execution-timeframe close-to-close price return, without costs.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "last_close / first_close - 1"
         },
         {
           "id": "excess_return",
           "label": "Excess return",
           "section": "Benchmark",
           "definition": "Strategy total return minus benchmark return.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "total_return - benchmark_return"
         },
         {
           "id": "alpha_annualized",
           "label": "Alpha",
           "section": "Benchmark",
           "definition": "Annualized alpha from the strategy and benchmark daily returns.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "ols_intercept(strategy_daily, benchmark_daily) * periods_per_year"
         },
         {
           "id": "beta",
           "label": "Beta",
           "section": "Benchmark",
           "definition": "Sensitivity of strategy daily returns to benchmark daily returns.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "cov(strategy_daily, benchmark_daily) / var(benchmark_daily)"
         },
         {
           "id": "correlation",
           "label": "Correlation",
           "section": "Benchmark",
           "definition": "Pearson correlation of strategy and benchmark daily returns.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "corr(strategy_daily, benchmark_daily)"
         },
         {
           "id": "information_ratio",
           "label": "Information ratio",
           "section": "Benchmark",
           "definition": "Mean active return divided by active-return volatility, annualized.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(active_return) / stdev(active_return) * sqrt(periods_per_year)"
         },
         {
           "id": "upside_capture",
           "label": "Upside capture",
           "section": "Benchmark",
           "definition": "Mean strategy return on benchmark-positive days divided by the mean benchmark return on those days.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(strategy_daily where benchmark_daily > 0) / mean(benchmark_daily where benchmark_daily > 0)"
         },
         {
           "id": "downside_capture",
           "label": "Downside capture",
           "section": "Benchmark",
           "definition": "Mean strategy return on benchmark-negative days divided by the mean benchmark return on those days.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(strategy_daily where benchmark_daily < 0) / mean(benchmark_daily where benchmark_daily < 0)"
         },
         {
           "id": "commission",
           "label": "Commission",
           "section": "Costs",
           "definition": "Commission paid on every fill.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "lower",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "sum(commission)"
         },
         {
           "id": "execution_fees",
           "label": "Execution fees",
           "section": "Costs",
           "definition": "Exchange or execution fee paid on every fill.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "lower",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "sum(execution_fees)"
         },
         {
           "id": "funding_paid",
           "label": "Funding paid",
           "section": "Costs",
           "definition": "Funding paid on open positions.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "lower",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "sum(funding paid)"
         },
         {
           "id": "funding_received",
           "label": "Funding received",
           "section": "Costs",
           "definition": "Funding received on open positions.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "higher",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "sum(funding received)"
         },
         {
           "id": "net_costs",
           "label": "Net costs",
           "section": "Costs",
           "definition": "Execution fees plus commission plus funding paid minus funding received.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "execution_fees + commission + funding_paid - funding_received"
         },
         {
           "id": "slippage_cost",
           "label": "Slippage cost",
           "section": "Costs",
           "definition": "Per-unit adverse price adjustment times filled quantity.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "lower",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "sum(abs(fill_price - reference_price) * quantity)"
         },
         {
           "id": "slippage_bps",
           "label": "Slippage (bps)",
           "section": "Costs",
           "definition": "Slippage cost divided by filled notional, in basis points.",
-          "unit": "bps"
+          "unit": "bps",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "slippage_cost / turnover_notional * 10000"
         },
         {
           "id": "turnover_total",
           "label": "Turnover",
           "section": "Costs",
           "definition": "Filled notional divided by average equity.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "turnover_notional / mean(equity)"
         },
         {
           "id": "turnover_annualized",
           "label": "Turnover annualized",
           "section": "Costs",
           "definition": "Turnover scaled to a 365-day year.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "turnover_total * 365 / period_days"
         },
         {
           "id": "gross_return",
           "label": "Gross return",
           "section": "Costs",
           "definition": "Return before costs: gross P&L divided by starting cash.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "gross_pnl / initial_cash"
         },
         {
           "id": "net_return",
           "label": "Net return after costs",
           "section": "Costs",
           "definition": "Return after costs: net P&L divided by starting cash.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "net_pnl / initial_cash"
         },
         {
           "id": "fill_rate",
           "label": "Fill rate",
           "section": "Costs",
           "definition": "Filled orders divided by filled plus rejected orders.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "fill_count / (fill_count + rejection_count)"
         },
         {
           "id": "order_count",
           "label": "Order count",
           "section": "Costs",
           "definition": "Orders submitted to execution.",
-          "unit": "count"
+          "unit": "count",
+          "direction": "neutral",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "fill_count"
         },
         {
           "id": "fill_count",
           "label": "Fill count",
           "section": "Costs",
           "definition": "Orders filled by execution.",
-          "unit": "count"
+          "unit": "count",
+          "direction": "neutral",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "count(fills)"
         },
         {
           "id": "rejection_count",
           "label": "Rejection count",
           "section": "Costs",
           "definition": "Orders rejected by execution.",
-          "unit": "count"
+          "unit": "count",
+          "direction": "lower",
+          "source": "published",
+          "availability": "conditional",
+          "formula": "count(rejections)"
         },
         {
           "id": "cost_drag_bps",
           "label": "Cost drag (bps)",
           "section": "Costs",
           "definition": "Net costs divided by average equity, in basis points.",
-          "unit": "bps"
+          "unit": "bps",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "net_costs / mean(equity) * 10000"
         },
         {
           "id": "cost_share_of_gross_profit",
           "label": "Cost share of gross profit",
           "section": "Costs",
           "definition": "Net costs divided by gross profit.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "net_costs / gross_profit"
         },
         {
           "id": "observations_trades",
           "label": "Trade observations",
           "section": "Statistics",
           "definition": "Closed trades with a published return fraction.",
-          "unit": "count"
+          "unit": "count",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "count(return_fraction)"
         },
         {
           "id": "standard_error_trade_return",
           "label": "Standard error",
           "section": "Statistics",
           "definition": "Standard deviation of trade returns divided by the square root of the sample size.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "stdev(return_fraction) / sqrt(n)"
         },
         {
           "id": "confidence_interval_low",
           "label": "CI low",
           "section": "Statistics",
           "definition": "Lower bound of the 95% bootstrap interval for the mean trade return.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "bootstrap 2.5% quantile of mean(return_fraction), 5000 resamples, seed 0"
         },
         {
           "id": "confidence_interval_high",
           "label": "CI high",
           "section": "Statistics",
           "definition": "Upper bound of the 95% bootstrap interval for the mean trade return.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "bootstrap 97.5% quantile of mean(return_fraction), 5000 resamples, seed 0"
         },
         {
           "id": "t_statistic",
           "label": "t-statistic",
           "section": "Statistics",
           "definition": "Mean trade return divided by its standard error.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(return_fraction) / standard_error"
         },
         {
           "id": "bootstrap_p_value",
           "label": "Bootstrap p-value",
           "section": "Statistics",
           "definition": "One-sided bootstrap probability of a mean at or below zero; 5000 resamples, seed 0.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "share of bootstrap means <= 0, 5000 resamples, seed 0"
         },
         {
           "id": "skewness",
           "label": "Skewness",
           "section": "Statistics",
           "definition": "Third standardized moment of the trade-return sample.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "third standardized moment of return_fraction"
         },
         {
           "id": "excess_kurtosis",
           "label": "Excess kurtosis",
           "section": "Statistics",
           "definition": "Fourth standardized moment minus three.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "fourth standardized moment - 3"
         },
         {
           "id": "autocorrelation_lag1",
           "label": "Autocorrelation",
           "section": "Statistics",
           "definition": "Lag-one correlation of daily returns.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "corr(daily_return[t], daily_return[t-1])"
         },
         {
           "id": "outlier_expectancy_delta",
           "label": "Outlier expectancy delta",
           "section": "Statistics",
           "definition": "Change in expectancy when the largest absolute trade return is removed.",
-          "unit": "currency"
+          "unit": "currency",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "expectancy - expectancy without largest abs(return_fraction)"
         },
         {
           "id": "outlier_profit_factor_delta",
           "label": "Outlier profit-factor delta",
           "section": "Statistics",
           "definition": "Change in profit factor when the largest absolute trade return is removed.",
-          "unit": "ratio"
+          "unit": "ratio",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "profit_factor - profit_factor without largest abs(return_fraction)"
         },
         {
           "id": "monte_carlo_return_p05",
           "label": "Monte Carlo p05",
           "section": "Statistics",
           "definition": "Fifth percentile of final return across 5000 seeded trade-order reshuffles.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "5th percentile of final return over 5000 seeded trade-order reshuffles"
         },
         {
           "id": "monte_carlo_return_p50",
           "label": "Monte Carlo p50",
           "section": "Statistics",
           "definition": "Median final return across 5000 seeded trade-order reshuffles.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "50th percentile of final return over 5000 seeded trade-order reshuffles"
         },
         {
           "id": "monte_carlo_return_p95",
           "label": "Monte Carlo p95",
           "section": "Statistics",
           "definition": "Ninety-fifth percentile of final return across 5000 seeded trade-order reshuffles.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "95th percentile of final return over 5000 seeded trade-order reshuffles"
         },
         {
           "id": "monte_carlo_max_drawdown_p95",
           "label": "Monte Carlo max drawdown p95",
           "section": "Statistics",
           "definition": "Ninety-fifth percentile of maximum drawdown across 5000 seeded trade-order reshuffles.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "95th percentile of max drawdown over 5000 seeded trade-order reshuffles"
         },
         {
           "id": "long_exposure_avg",
           "label": "Long exposure",
           "section": "Exposure",
           "definition": "Mean positive position value divided by equity.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(max(position_value, 0) / equity)"
         },
         {
           "id": "short_exposure_avg",
           "label": "Short exposure",
           "section": "Exposure",
           "definition": "Mean absolute negative position value divided by equity.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(max(-position_value, 0) / equity)"
         },
         {
           "id": "net_exposure_avg",
           "label": "Net exposure",
           "section": "Exposure",
           "definition": "Mean signed position value divided by equity.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(position_value / equity)"
         },
         {
           "id": "gross_exposure_avg",
           "label": "Gross exposure",
           "section": "Exposure",
           "definition": "Mean absolute position value divided by equity.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(abs(position_value) / equity)"
         },
         {
           "id": "gross_exposure_max",
           "label": "Max gross exposure",
           "section": "Exposure",
           "definition": "Largest gross exposure across published equity points.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "max(abs(position_value) / equity)"
         },
         {
           "id": "time_in_market",
           "label": "Time in market",
           "section": "Exposure",
           "definition": "Share of published equity dates with a non-zero position.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "count(position_value != 0) / count(equity points)"
         },
         {
           "id": "position_concentration",
           "label": "Position concentration",
           "section": "Exposure",
           "definition": "Mean absolute position value divided by gross position value; zero when flat.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(abs(position_value) / gross_position_value)"
         },
         {
           "id": "regime_bull_return",
           "label": "Bull return",
           "section": "Regime",
           "definition": "Strategy return on days whose trailing 20-day benchmark return is above +2%.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(strategy_daily where trailing 20d benchmark return > 2%)"
         },
         {
           "id": "regime_bear_return",
           "label": "Bear return",
           "section": "Regime",
           "definition": "Strategy return on days whose trailing 20-day benchmark return is below -2%.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(strategy_daily where trailing 20d benchmark return < -2%)"
         },
         {
           "id": "regime_sideways_return",
           "label": "Sideways return",
           "section": "Regime",
           "definition": "Strategy return on days whose trailing 20-day benchmark return is between -2% and +2%.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(strategy_daily where trailing 20d benchmark return is between -2% and 2%)"
         },
         {
           "id": "regime_high_volatility_return",
           "label": "High-volatility return",
           "section": "Regime",
           "definition": "Strategy return on days whose trailing 20-day benchmark volatility is above its median.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(strategy_daily where trailing 20d benchmark volatility >= median)"
         },
         {
           "id": "regime_low_volatility_return",
           "label": "Low-volatility return",
           "section": "Regime",
           "definition": "Strategy return on days whose trailing 20-day benchmark volatility is at or below its median.",
-          "unit": "percent"
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "mean(strategy_daily where trailing 20d benchmark volatility < median)"
+        },
+        {
+          "id": "expectancy_r",
+          "label": "Expectancy in R",
+          "section": "Trades",
+          "definition": "Return in initial-risk units; unavailable because the trade record publishes no per-trade initial risk.",
+          "unit": "r",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "unavailable",
+          "formula": "mean(net_pnl / initial_risk); unavailable when initial risk is not published"
+        },
+        {
+          "id": "spread_cost",
+          "label": "Spread cost",
+          "section": "Costs",
+          "definition": "Spread cost; unavailable because spread is not published.",
+          "unit": "currency",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "not computed: spread is not published"
+        },
+        {
+          "id": "market_impact_cost",
+          "label": "Market impact cost",
+          "section": "Costs",
+          "definition": "Market impact cost; unavailable because no impact model is published.",
+          "unit": "currency",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "not computed: no impact model is published"
+        },
+        {
+          "id": "borrowing_cost",
+          "label": "Borrowing cost",
+          "section": "Costs",
+          "definition": "Borrowing cost; unavailable because no borrow model is published.",
+          "unit": "currency",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "not computed: no borrow model is published"
+        },
+        {
+          "id": "partial_fill_rate",
+          "label": "Partial fill rate",
+          "section": "Costs",
+          "definition": "Share of filled quantity that was partial; not applicable because partial fills are not modelled.",
+          "unit": "percent",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "not applicable: partial fills are not modelled"
+        },
+        {
+          "id": "asset_correlation",
+          "label": "Asset correlation",
+          "section": "Exposure",
+          "definition": "Correlation between held assets; unavailable for a single-instrument run.",
+          "unit": "ratio",
+          "direction": "lower",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "not computed: single instrument"
+        },
+        {
+          "id": "diversification",
+          "label": "Diversification",
+          "section": "Exposure",
+          "definition": "Diversification across assets; not applicable for a single-instrument run.",
+          "unit": "ratio",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "not applicable: single instrument"
+        },
+        {
+          "id": "capacity",
+          "label": "Capacity",
+          "section": "Exposure",
+          "definition": "Capacity; unavailable because no capacity model is published.",
+          "unit": "currency",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "not computed: no capacity model is published"
+        },
+        {
+          "id": "liquidity_regime",
+          "label": "Liquidity regime return",
+          "section": "Regime",
+          "definition": "Return by liquidity regime; unavailable because no liquidity model is published.",
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "unavailable",
+          "formula": "not computed: no liquidity model is published"
+        },
+        {
+          "id": "timeframe_consistency",
+          "label": "Timeframe consistency",
+          "section": "Regime",
+          "definition": "Consistency across timeframes; requires linked runs.",
+          "unit": "ratio",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "unavailable",
+          "formula": "not computed: requires linked runs"
+        },
+        {
+          "id": "asset_consistency",
+          "label": "Asset consistency",
+          "section": "Regime",
+          "definition": "Consistency across assets; not applicable for a single-instrument run.",
+          "unit": "ratio",
+          "direction": "neutral",
+          "source": "derived",
+          "availability": "not_applicable",
+          "formula": "not applicable: requires multi-instrument runs"
+        },
+        {
+          "id": "trade_return_p05",
+          "label": "Trade return p05",
+          "section": "Statistics",
+          "definition": "Fifth percentile of the closed-trade return distribution.",
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "5th percentile of return_fraction"
+        },
+        {
+          "id": "trade_return_p50",
+          "label": "Trade return p50",
+          "section": "Statistics",
+          "definition": "Median of the closed-trade return distribution.",
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "50th percentile of return_fraction"
+        },
+        {
+          "id": "trade_return_p95",
+          "label": "Trade return p95",
+          "section": "Statistics",
+          "definition": "Ninety-fifth percentile of the closed-trade return distribution.",
+          "unit": "percent",
+          "direction": "higher",
+          "source": "derived",
+          "availability": "conditional",
+          "formula": "95th percentile of return_fraction"
         }
+      ],
+      "headline": [
+        "total_return",
+        "win_rate",
+        "profit_factor",
+        "average_risk_reward",
+        "expectancy",
+        "max_drawdown",
+        "sharpe_ratio",
+        "sortino_ratio",
+        "calmar_ratio",
+        "total_trades",
+        "max_exposure_observed",
+        "expectancy_return"
       ]
     },
     "charts": {
@@ -17828,91 +19504,151 @@
           "id": "equity",
           "title": "Equity",
           "section": "returns",
-          "definition": "Published equity at each UTC date."
+          "definition": "Published equity at each UTC date.",
+          "how_to_read": "Read equity against the currency axis; peak is the running maximum; benchmark is normalized to the first equity point.",
+          "source": "portfolio/equity.csv; model/readings.csv",
+          "unavailable_reason": "no_equity_points",
+          "color_role": "info"
         },
         {
           "id": "drawdown",
           "title": "Drawdown",
           "section": "risk",
-          "definition": "Underwater curve from the running equity peak."
+          "definition": "Underwater curve from the running equity peak.",
+          "how_to_read": "Read the underwater area below zero.",
+          "source": "portfolio/equity.csv",
+          "unavailable_reason": "no_equity_points",
+          "color_role": "negative"
         },
         {
           "id": "monthly_returns",
           "title": "Monthly returns",
           "section": "returns",
-          "definition": "Return per UTC calendar month."
+          "definition": "Return per UTC calendar month.",
+          "how_to_read": "Each cell is one UTC calendar month.",
+          "source": "portfolio/equity.csv",
+          "unavailable_reason": "no_equity_points",
+          "color_role": "neutral"
         },
         {
           "id": "yearly_returns",
           "title": "Yearly returns",
           "section": "returns",
-          "definition": "Return per UTC calendar year."
+          "definition": "Return per UTC calendar year.",
+          "how_to_read": "One bar per UTC calendar year.",
+          "source": "portfolio/equity.csv",
+          "unavailable_reason": "no_equity_points",
+          "color_role": "info"
         },
         {
           "id": "trade_pnl",
           "title": "Trade net P&L",
           "section": "trades",
-          "definition": "Distribution of net P&L per closed trade."
+          "definition": "Distribution of net P&L per closed trade.",
+          "how_to_read": "Histogram of net P&L per closed trade.",
+          "source": "portfolio/trades.csv",
+          "unavailable_reason": "no_trades",
+          "color_role": "neutral"
         },
         {
           "id": "trade_return",
           "title": "Trade return",
           "section": "trades",
-          "definition": "Distribution of return fraction per closed trade."
+          "definition": "Distribution of return fraction per closed trade.",
+          "how_to_read": "Histogram of return fraction per closed trade.",
+          "source": "portfolio/trades.csv",
+          "unavailable_reason": "no_trades",
+          "color_role": "neutral"
         },
         {
           "id": "cumulative_trade_pnl",
           "title": "Cumulative trade P&L",
           "section": "trades",
-          "definition": "Closed-trade P&L accumulated in portfolio order."
+          "definition": "Closed-trade P&L accumulated in portfolio order.",
+          "how_to_read": "Step line of closed-trade P&L in portfolio order.",
+          "source": "portfolio/trades.csv",
+          "unavailable_reason": "no_trades",
+          "color_role": "info"
         },
         {
           "id": "exposure",
           "title": "Exposure",
           "section": "exposure",
-          "definition": "Signed position value divided by equity."
+          "definition": "Signed position value divided by equity.",
+          "how_to_read": "Signed position value divided by equity over time.",
+          "source": "portfolio/equity.csv",
+          "unavailable_reason": "no_marks",
+          "color_role": "info"
         },
         {
           "id": "rolling_sharpe",
           "title": "Rolling Sharpe",
           "section": "statistics",
-          "definition": "Thirty-observation rolling annualized Sharpe."
+          "definition": "Thirty-observation rolling annualized Sharpe.",
+          "how_to_read": "Thirty-observation rolling annualized Sharpe.",
+          "source": "portfolio/equity.csv",
+          "unavailable_reason": "insufficient_observations",
+          "color_role": "evaluation"
         },
         {
           "id": "rolling_volatility",
           "title": "Rolling volatility",
           "section": "risk",
-          "definition": "Thirty-observation rolling annualized volatility."
+          "definition": "Thirty-observation rolling annualized volatility.",
+          "how_to_read": "Thirty-observation rolling annualized volatility.",
+          "source": "portfolio/equity.csv",
+          "unavailable_reason": "insufficient_observations",
+          "color_role": "caution"
         },
         {
           "id": "benchmark",
           "title": "Benchmark",
           "section": "benchmark",
-          "definition": "Execution-timeframe close, price return without costs."
+          "definition": "Execution-timeframe close, price return without costs.",
+          "how_to_read": "Buy-and-hold normalized to the strategy start.",
+          "source": "model/readings.csv",
+          "unavailable_reason": "benchmark_not_published",
+          "color_role": "neutral"
         },
         {
           "id": "trade_frequency",
           "title": "Trade frequency",
           "section": "trades",
-          "definition": "Closed trades by entry month."
+          "definition": "Closed trades by entry month.",
+          "how_to_read": "Closed trades by entry month.",
+          "source": "portfolio/trades.csv",
+          "unavailable_reason": "no_trades",
+          "color_role": "info"
         },
         {
           "id": "cost_breakdown",
           "title": "Cost breakdown",
           "section": "costs",
-          "definition": "Published commission, fees, and funding."
+          "definition": "Published commission, fees, and funding.",
+          "how_to_read": "Published commission, fees, and funding.",
+          "source": "portfolio/metrics.json",
+          "unavailable_reason": "metrics_not_published",
+          "color_role": "cost"
         },
         {
           "id": "regime_performance",
           "title": "Regime performance",
           "section": "regime",
-          "definition": "Strategy return by trailing regime class."
+          "definition": "Strategy return by trailing regime class.",
+          "how_to_read": "Return by trailing regime class.",
+          "source": "model/readings.csv; portfolio/equity.csv",
+          "unavailable_reason": "benchmark_not_published",
+          "color_role": "evaluation"
         },
         {
           "id": "monte_carlo",
           "title": "Monte Carlo final return",
           "section": "statistics",
-          "definition": "Seeded trade-order reshuffle distribution: p05, p50, and p95 final return."
+          "definition": "Seeded trade-order reshuffle distribution: p05, p50, and p95 final return.",
+          "how_to_read": "Seeded final-return distribution.",
+          "source": "portfolio/metrics.json; portfolio/trades.csv",
+          "unavailable_reason": "no_trades",
+          "color_role": "evaluation"
         }
       ]
     },
@@ -17922,37 +19658,58 @@
         {
           "role": "neutral",
           "meaning": "Structure, neutral data, benchmark, unavailable",
-          "token": "grey"
+          "token": "grey",
+          "use": "Structure, neutral data, benchmark, unavailable",
+          "avoid": "Profit, loss, selection",
+          "contrast": "AA on panel and background"
         },
         {
           "role": "positive",
           "meaning": "Profit, win, pass, long, success",
-          "token": "green"
+          "token": "green",
+          "use": "Profit, win, pass, long, success",
+          "avoid": "Loss, fail, short, drawdown",
+          "contrast": "AA on panel and background"
         },
         {
           "role": "negative",
           "meaning": "Loss, fail, short, drawdown, error",
-          "token": "red"
+          "token": "red",
+          "use": "Loss, fail, short, drawdown, error",
+          "avoid": "Profit, pass, long",
+          "contrast": "AA on panel and background"
         },
         {
           "role": "caution",
           "meaning": "Pending, running, stale, incomplete",
-          "token": "yellow"
+          "token": "yellow",
+          "use": "Pending, running, stale, incomplete",
+          "avoid": "Final success or failure",
+          "contrast": "AA on panel and background"
         },
         {
           "role": "info",
           "meaning": "Information, link, selection, equity line",
-          "token": "blue"
+          "token": "blue",
+          "use": "Information, link, selection, equity",
+          "avoid": "Profit or loss",
+          "contrast": "AA on panel and background"
         },
         {
           "role": "cost",
           "meaning": "Fees, commission, funding, slippage, exit",
-          "token": "orange"
+          "token": "orange",
+          "use": "Fees, commission, funding, slippage, exit",
+          "avoid": "Profit or loss",
+          "contrast": "AA on panel and background"
         },
         {
           "role": "evaluation",
           "meaning": "Statistics, evaluation, model diagnostics",
-          "token": "purple"
+          "token": "purple",
+          "use": "Statistics, evaluation, model diagnostics",
+          "avoid": "Signal or decision",
+          "contrast": "AA on panel and background"
         }
       ]
     },
@@ -17983,6 +19740,46 @@
         {
           "label": "help",
           "value": "one documentation topic"
+        },
+        {
+          "label": "breadcrumbs",
+          "value": "QUANTRULE / GROUP / SECTION / COMMAND"
+        },
+        {
+          "label": "tabs",
+          "value": "Record, Report, Analysis, Charts, Trades, Equity, Compare"
+        },
+        {
+          "label": "glyph:succeeded",
+          "value": "✓ succeeded"
+        },
+        {
+          "label": "glyph:failed",
+          "value": "✗ failed"
+        },
+        {
+          "label": "glyph:running",
+          "value": "● running"
+        },
+        {
+          "label": "glyph:queued",
+          "value": "· queued"
+        },
+        {
+          "label": "glyph:cancelled",
+          "value": "× cancelled"
+        },
+        {
+          "label": "status-codes",
+          "value": "succeeded, failed, running, queued, cancelled"
+        },
+        {
+          "label": "table-rules",
+          "value": "fixed-width, left labels, right numbers"
+        },
+        {
+          "label": "flags",
+          "value": "--color, --plain, --json, --profile, --token, --section"
         }
       ],
       "note": "--color emits ANSI semantic colour; --plain forces ASCII and no colour; --json prints the gateway JSON and no ANSI."

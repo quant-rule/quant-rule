@@ -51,6 +51,79 @@ fn run_submit_sends_the_optional_model_artifact() {
 }
 
 #[test]
+fn run_analysis_prints_the_rich_report_and_a_stable_section_filter() {
+    let fixture = Fixture::start();
+    let full = fixture.run(&["run", "analysis", &run_id()]);
+    assert_success(&full);
+    let text = stdout(&full);
+    assert!(text.starts_with("QUANTRULE / RESULTS / RUN "), "{text}");
+    assert!(text.contains("/ ANALYSIS"), "{text}");
+    assert!(text.contains("HEADLINE"), "{text}");
+    assert!(text.contains("TOTAL RETURN"), "{text}");
+    assert!(text.contains("12.40%"), "{text}");
+    assert!(text.contains("NEXT"), "{text}");
+    assert!(text.contains("quantrule run charts"), "{text}");
+    assert!(text.contains("HELP    help metrics"), "{text}");
+    assert!(
+        text.contains('▁') || text.contains('▂') || text.contains('▃'),
+        "the sparkline is missing: {text}"
+    );
+
+    let risk = fixture.run(&["run", "analysis", &run_id(), "--section", "risk"]);
+    assert_success(&risk);
+    let risk_text = stdout(&risk);
+    assert!(risk_text.contains("RISK"), "{risk_text}");
+    assert!(!risk_text.contains("HEADLINE"), "{risk_text}");
+    assert!(!risk_text.contains("NET COSTS"), "{risk_text}");
+
+    let json = fixture.run(&["--json", "run", "analysis", &run_id()]);
+    assert_success(&json);
+    let parsed: Value = serde_json::from_str(stdout(&json).trim()).expect("analysis JSON");
+    let shared: Value = serde_json::from_str(include_str!(
+        "../../../../tests/fixtures/client-parity/analysis.json"
+    ))
+    .expect("the shared analysis fixture");
+    assert_eq!(
+        parsed, shared,
+        "the shell does not print the shared analysis fixture"
+    );
+
+    let again = fixture.run(&["run", "analysis", &run_id()]);
+    assert_eq!(
+        stdout(&full),
+        stdout(&again),
+        "the analysis rendering is not byte-identical"
+    );
+}
+
+#[test]
+fn run_charts_extracts_the_gallery_and_writes_a_safe_index() {
+    let fixture = Fixture::start();
+    let directory = fixture.home().join("charts");
+    let output = fixture.run(&[
+        "run",
+        "charts",
+        &run_id(),
+        directory.to_str().expect("the directory is UTF-8"),
+    ]);
+    assert_success(&output);
+    let text = stdout(&output);
+    assert!(text.contains("WRITTEN"), "{text}");
+    assert!(text.contains("DIRECTORY"), "{text}");
+    assert!(text.contains("index.html"), "{text}");
+    assert_eq!(
+        fixture.last_request().path,
+        format!("/runs/{}/charts.zip", run_id())
+    );
+    let index = fs::read_to_string(directory.join("index.html")).expect("the gallery index");
+    assert!(index.contains("href=\"equity.svg\""), "{index}");
+    assert!(!index.contains("manifest.json\""), "{index}");
+    for name in ["equity.svg", "manifest.json", "README.txt"] {
+        assert!(directory.join(name).is_file(), "{name} was not extracted");
+    }
+}
+
+#[test]
 fn run_status_prints_stages_provenance_artifacts_and_digest() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "status", &run_id()]);
