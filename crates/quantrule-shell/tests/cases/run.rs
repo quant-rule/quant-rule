@@ -4,7 +4,7 @@ use std::fs;
 
 use serde_json::{Value, json};
 
-use crate::cases::assertions::{assert_failure, assert_success, stderr, stdout};
+use crate::cases::assertions::{assert_failure, assert_success, body, stderr, stdout};
 use crate::support::{Fixture, canonical_digest, data_version, digest, run_id};
 
 #[test]
@@ -13,7 +13,7 @@ fn run_submit_sends_the_contract_body() {
     let output = fixture.run(&["run", "submit", &data_version(), "cfg_abc"]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         format!("run_id: {}\nstatus: queued\ncreated: true\n", run_id())
     );
     let request = fixture.last_request();
@@ -55,16 +55,20 @@ fn run_analysis_prints_the_rich_report_and_a_stable_section_filter() {
     let fixture = Fixture::start();
     let full = fixture.run(&["run", "analysis", &run_id()]);
     assert_success(&full);
-    let text = stdout(&full);
-    assert!(text.starts_with("QUANTRULE / RESULTS / RUN "), "{text}");
-    assert!(text.contains("/ ANALYSIS"), "{text}");
-    assert!(text.contains("PROFILE              default"), "{text}");
+    let header = stdout(&full);
+    assert!(
+        header.starts_with("QUANTRULE / Runs / run analysis"),
+        "{header}"
+    );
+    assert!(header.contains("PROFILE              default"), "{header}");
+    assert!(header.contains("HELP    help run analysis"), "{header}");
+    assert!(header.contains("quantrule run charts"), "{header}");
+    assert!(header.contains("HELP    help metrics"), "{header}");
+    let text = body(&full);
+    assert!(text.starts_with("  STATUS"), "{text}");
     assert!(text.contains("HEADLINE"), "{text}");
     assert!(text.contains("TOTAL RETURN"), "{text}");
     assert!(text.contains("12.40%"), "{text}");
-    assert!(text.contains("NEXT"), "{text}");
-    assert!(text.contains("quantrule run charts"), "{text}");
-    assert!(text.contains("HELP    help metrics"), "{text}");
     assert!(
         text.contains('▁') || text.contains('▂') || text.contains('▃'),
         "the sparkline is missing: {text}"
@@ -72,7 +76,7 @@ fn run_analysis_prints_the_rich_report_and_a_stable_section_filter() {
 
     let summary = fixture.run(&["run", "analysis", &run_id(), "--section", "summary"]);
     assert_success(&summary);
-    let summary_text = stdout(&summary);
+    let summary_text = body(&summary);
     assert!(summary_text.contains("HEADLINE"), "{summary_text}");
     assert!(summary_text.contains("ROBUSTNESS"), "{summary_text}");
     assert!(
@@ -82,14 +86,14 @@ fn run_analysis_prints_the_rich_report_and_a_stable_section_filter() {
 
     let risk = fixture.run(&["run", "analysis", &run_id(), "--section", "risk"]);
     assert_success(&risk);
-    let risk_text = stdout(&risk);
+    let risk_text = body(&risk);
     assert!(risk_text.contains("RISK"), "{risk_text}");
     assert!(!risk_text.contains("HEADLINE"), "{risk_text}");
     assert!(!risk_text.contains("NET COSTS"), "{risk_text}");
 
     let json = fixture.run(&["--json", "run", "analysis", &run_id()]);
     assert_success(&json);
-    let parsed: Value = serde_json::from_str(stdout(&json).trim()).expect("analysis JSON");
+    let parsed: Value = serde_json::from_str(body(&json).trim()).expect("analysis JSON");
     let shared: Value = serde_json::from_str(include_str!(
         "../../../../tests/fixtures/client-parity/analysis.json"
     ))
@@ -101,8 +105,8 @@ fn run_analysis_prints_the_rich_report_and_a_stable_section_filter() {
 
     let again = fixture.run(&["run", "analysis", &run_id()]);
     assert_eq!(
-        stdout(&full),
-        stdout(&again),
+        body(&full),
+        body(&again),
         "the analysis rendering is not byte-identical"
     );
 }
@@ -118,9 +122,14 @@ fn run_charts_extracts_the_gallery_and_writes_a_safe_index() {
         directory.to_str().expect("the directory is UTF-8"),
     ]);
     assert_success(&output);
-    let text = stdout(&output);
+    let header = stdout(&output);
+    assert!(
+        header.starts_with("QUANTRULE / Runs / run charts"),
+        "{header}"
+    );
+    assert!(header.contains("PROFILE              default"), "{header}");
+    let text = body(&output);
     assert!(text.contains("WRITTEN"), "{text}");
-    assert!(text.contains("PROFILE              default"), "{text}");
     assert!(text.contains("DIRECTORY"), "{text}");
     assert!(text.contains("index.html"), "{text}");
     assert_eq!(
@@ -142,7 +151,7 @@ fn run_status_prints_stages_provenance_artifacts_and_digest() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "status", &run_id()]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.starts_with(&format!("run_id: {}\nstatus: succeeded\n", run_id())));
     assert!(text.contains("stage data: done 1200ms"));
     assert!(text.contains("stage evidence: done 120ms"));
@@ -156,7 +165,7 @@ fn run_list_passes_the_filters_and_sorts_the_rows() {
     let output = fixture.run(&["run", "list", "--status", "succeeded", "--limit", "5"]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         format!(
             "runs: 1\n{} status=succeeded config=cfg_abc data={} submitted=2026-11-13T12:00:00Z elapsed=1200ms\n",
             run_id(),
@@ -194,7 +203,7 @@ fn run_fetch_writes_every_artifact_and_verifies_its_digest() {
     assert_success(&output);
     let written = fs::read(directory.join("results.json")).expect("the artifact is written");
     assert_eq!(written, b"{\"ok\":true}\n");
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("artifact results.json: bytes="));
     assert!(text.contains("written="));
     assert_eq!(
@@ -220,7 +229,7 @@ fn run_fetch_streams_an_artifact_larger_than_ten_megabytes() {
     let written = fs::read(directory.join("results.json")).expect("the artifact is written");
     assert_eq!(written.len(), bytes.len());
     assert_eq!(written, bytes);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("artifact results.json: bytes="));
     assert!(!directory.join(".results.json.part").exists());
 }
@@ -248,7 +257,7 @@ fn run_cancel_prints_the_new_state() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "cancel", &run_id()]);
     assert_success(&output);
-    assert!(stdout(&output).contains("status: cancelled"));
+    assert!(body(&output).contains("status: cancelled"));
     assert_eq!(
         fixture.last_request().path,
         format!("/runs/{}/cancel", run_id())
@@ -260,7 +269,7 @@ fn run_lineage_prints_the_recorded_reference_set() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "lineage", &run_id()]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains(&format!("run_id: {}\n", run_id())), "{text}");
     assert!(text.contains("references: 3\n"), "{text}");
     assert!(
@@ -287,7 +296,7 @@ fn run_report_prints_the_published_metrics_and_months() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "report", &run_id()]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("available: true"), "{text}");
     assert!(text.contains("total_return: 0.02"), "{text}");
     assert!(text.contains("profit_factor: 2"), "{text}");
@@ -304,7 +313,7 @@ fn run_email_prints_the_receipt_and_posts() {
     let output = fixture.run(&["run", "email", &run_id()]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         "sent: true\nrecipient: operator@quantrule.test\nemail_id: email-1\n\
          sent_at: 2026-12-06T12:00:00Z\nreason: none\n"
     );
@@ -318,7 +327,7 @@ fn run_report_json_prints_the_report_object() {
     let fixture = Fixture::start();
     let output = fixture.run(&["--json", "run", "report", &run_id()]);
     assert_success(&output);
-    let value: Value = serde_json::from_str(&stdout(&output)).expect("report JSON");
+    let value: Value = serde_json::from_str(&body(&output)).expect("report JSON");
     assert_eq!(value["available"], json!(true));
     assert_eq!(value["metrics"]["total_return"], json!(0.02));
     assert_eq!(value["metrics"]["monthly_returns"][0]["month"], json!(12));
@@ -329,7 +338,7 @@ fn run_trades_prints_the_published_rows_and_passes_the_limit() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "trades", &run_id(), "--limit", "5"]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("available: true"), "{text}");
     assert!(text.contains("total: 1"), "{text}");
     assert!(text.contains("trade 1: side=long"), "{text}");
@@ -386,7 +395,7 @@ fn run_equity_prints_the_published_series() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "equity", &run_id()]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("points: 2"), "{text}");
     assert!(text.contains("equity 2023-11-15T22:13:20Z:"), "{text}");
     assert_eq!(
@@ -400,7 +409,7 @@ fn run_trades_json_prints_the_contract_shape() {
     let fixture = Fixture::start();
     let output = fixture.run(&["--json", "run", "trades", &run_id()]);
     assert_success(&output);
-    let value: Value = serde_json::from_str(&stdout(&output)).expect("trades JSON");
+    let value: Value = serde_json::from_str(&body(&output)).expect("trades JSON");
     assert_eq!(value["trades"][0]["exit_reason"], json!("target"));
     assert_eq!(value["limit"], json!(100));
 }
@@ -410,7 +419,7 @@ fn run_compare_prints_the_candidate_baseline_and_delta() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "compare", &run_id(), &digest('e')]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("available: true"), "{text}");
     assert!(text.contains("metric total_return:"), "{text}");
     assert!(text.contains("delta=0.01"), "{text}");
@@ -433,7 +442,7 @@ fn run_export_prints_markdown_and_csv_from_the_published_report() {
     let fixture = Fixture::start();
     let markdown = fixture.run(&["run", "export", &run_id(), "--format", "markdown"]);
     assert_success(&markdown);
-    let text = stdout(&markdown);
+    let text = body(&markdown);
     assert!(text.contains("# Run report"), "{text}");
     assert!(text.contains("| total_return | 0.02 |"), "{text}");
     assert!(text.contains("| 2026-12 | 0.02 |"), "{text}");
@@ -444,7 +453,7 @@ fn run_export_prints_markdown_and_csv_from_the_published_report() {
 
     let csv = fixture.run(&["run", "export", &run_id(), "--format", "csv"]);
     assert_success(&csv);
-    let text = stdout(&csv);
+    let text = body(&csv);
     assert!(text.contains("field,value"), "{text}");
     assert!(text.contains("metric.total_return,0.02"), "{text}");
     assert!(text.contains("monthly.2026-12,0.02"), "{text}");
@@ -455,7 +464,7 @@ fn run_export_json_prints_the_raw_report() {
     let fixture = Fixture::start();
     let output = fixture.run(&["--json", "run", "export", &run_id(), "--format", "markdown"]);
     assert_success(&output);
-    let value: Value = serde_json::from_str(&stdout(&output)).expect("report JSON");
+    let value: Value = serde_json::from_str(&body(&output)).expect("report JSON");
     assert_eq!(value["metrics"]["total_return"], json!(0.02));
 }
 
@@ -481,7 +490,7 @@ fn run_annotate_and_annotations_print_the_append_only_history() {
         "high-vol, retest, high-vol",
     ]);
     assert_success(&first);
-    let text = stdout(&first);
+    let text = body(&first);
     assert!(text.contains("version: 1"), "{text}");
     assert!(text.contains("note:   the retest held  "), "{text}");
     let request = fixture.last_request();
@@ -496,7 +505,7 @@ fn run_annotate_and_annotations_print_the_append_only_history() {
     assert_success(&second);
     let listed = fixture.run(&["run", "annotations", &run_id()]);
     assert_success(&listed);
-    let text = stdout(&listed);
+    let text = body(&listed);
     assert!(text.contains("versions: 2"), "{text}");
     assert!(text.contains("version 2: owner=default"), "{text}");
     assert!(text.contains("version 1: owner=default"), "{text}");

@@ -10,7 +10,8 @@ mod support;
 use std::process::Output;
 
 use support::{
-    Fixture, canonical_digest, client_parity_api, config_hash, data_version, image_digest, run_id,
+    Fixture, canonical_digest, chrome_stripped, client_parity_api, config_hash, data_version,
+    image_digest, run_id,
 };
 
 fn stdout(output: &Output) -> String {
@@ -59,7 +60,7 @@ fn the_shell_prints_the_browser_run_detail_fixture() {
             .expect("the fixture artifact digest"),
         digest = canonical_digest(),
     );
-    assert_eq!(stdout(&output), expected);
+    assert_eq!(chrome_stripped(&stdout(&output)), expected);
 
     let request = fixture.last_request();
     assert_eq!(request.path, format!("/runs/{}", run_id()));

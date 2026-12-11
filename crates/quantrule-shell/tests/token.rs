@@ -11,7 +11,7 @@ use std::fs;
 use std::path::Path;
 use std::process::Output;
 
-use support::Fixture;
+use support::{Fixture, chrome_stripped};
 
 const TOKEN: &str = "qr_test_token_0123456789abcdef0123456789abcdef";
 const OTHER: &str = "qr_other_token_fedcba9876543210fedcba9876543210";
@@ -73,7 +73,7 @@ fn a_gated_route_is_refused_without_a_token() {
     fixture.require_token(TOKEN);
     let output = fixture.run(&["dataset", "list"]);
     assert_failure(&output);
-    assert_eq!(stdout(&output), "");
+    assert_eq!(chrome_stripped(&stdout(&output)), "");
     assert!(
         stderr(&output).contains("auth.unauthorized"),
         "{}",

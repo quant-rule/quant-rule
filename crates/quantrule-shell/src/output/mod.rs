@@ -10,6 +10,7 @@ use std::io::{self, Write};
 use serde_json::Value;
 
 pub(crate) use ascii::AsciiWriter;
+pub(crate) use layout::{footer, header};
 
 use crate::error::RunError;
 

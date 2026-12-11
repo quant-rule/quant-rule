@@ -11,6 +11,7 @@
   let error = $state<string | null>(null);
   let loading = $state(true);
   let section = $state("summary");
+  let definitionId = $state<string | null>(null);
 
   const SECTIONS = [
     "trades",
@@ -44,6 +45,7 @@
     error = null;
     loading = true;
     section = "summary";
+    definitionId = null;
     void call<RunAnalysis>(`/runs/${encodeURIComponent(runId)}/analysis`)
       .then((value) => { if (live) analysis = value; })
       .catch((failure) => { if (live) error = errorText(failure); })
@@ -149,6 +151,22 @@
         <span class="mono">seed {analysis.assumptions.seed}</span>
       </div>
 
+      {#if definitionId}
+        <div class="card definition-card" data-testid="analysis-definition">
+          <div class="row">
+            <strong>{metricDoc(definitionId).label}</strong>
+            <span class="spacer"></span>
+            <button type="button" onclick={() => (definitionId = null)}>Close definition</button>
+          </div>
+          <p>{metricDoc(definitionId).definition}</p>
+          <p class="mono small">{metricDoc(definitionId).formula}</p>
+          <p class="muted small">
+            {metricDoc(definitionId).unit} · direction {metricDoc(definitionId).direction} ·
+            source {metricDoc(definitionId).source} · availability {metricDoc(definitionId).availability}
+          </p>
+        </div>
+      {/if}
+
       {#if showTable}
       <div class="table-scroll">
         <table data-testid="analysis-table">
@@ -161,6 +179,14 @@
                 <th scope="row">
                   <span>{metricDoc(item.id).label}</span>
                   <small class="mono block">{item.id}</small>
+                  <button
+                    type="button"
+                    class="definition-link"
+                    data-testid={`analysis-definition-${item.id}`}
+                    onclick={() => (definitionId = item.id)}
+                  >
+                    definition
+                  </button>
                 </th>
                 <td>{SECTION_LABELS[item.section] ?? item.section}</td>
                 <td class="num" class:positive={tone(item) === "positive"} class:negative={tone(item) === "negative"} class:cost={tone(item) === "cost"} class:evaluation={tone(item) === "evaluation"}>{value(item)}</td>
@@ -270,6 +296,16 @@
 
 <style>
   select { min-width: 13rem; }
+  .definition-link {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: var(--accent-2);
+    text-decoration: underline;
+    font-size: var(--text-xs);
+    justify-self: start;
+  }
+  .definition-card { gap: 0.45rem; }
   .kpis { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
   .meta { gap: 0.35rem 1rem; color: var(--muted); font-size: var(--text-xs); }
   th small { display: block; color: var(--muted); font-weight: 400; }

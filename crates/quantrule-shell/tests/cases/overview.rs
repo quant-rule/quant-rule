@@ -1,6 +1,6 @@
 //! Trader-overview output tests.
 
-use crate::cases::assertions::{assert_success, stdout};
+use crate::cases::assertions::{assert_success, body};
 use crate::support::{Fixture, canonical_digest, data_version, run_id};
 
 #[test]
@@ -8,7 +8,7 @@ fn overview_prints_the_sections_and_counts() {
     let fixture = Fixture::start();
     let output = fixture.run(&["overview"]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(
         text.contains(
             "counts: active_runs=1 recent_results=1 pending_decisions=1 baselines=1 datasets=1"

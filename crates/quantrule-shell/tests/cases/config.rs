@@ -2,7 +2,7 @@
 
 use serde_json::json;
 
-use crate::cases::assertions::{assert_success, stdout};
+use crate::cases::assertions::{assert_success, body};
 use crate::support::{Fixture, config_hash};
 
 #[test]
@@ -11,7 +11,7 @@ fn config_list_and_show_print_validity_without_inventing_a_hash() {
     let list = fixture.run(&["config", "list"]);
     assert_success(&list);
     assert_eq!(
-        stdout(&list),
+        body(&list),
         format!(
             "configs: 2\ncfg_abc name=run origin=repository valid=true message=none hash={}\n\
              cfg_bad name=broken origin=upload valid=false message=portfolio.initial_cash must be positive hash=none\n",
@@ -22,7 +22,7 @@ fn config_list_and_show_print_validity_without_inventing_a_hash() {
     let show = fixture.run(&["config", "show", "cfg_bad"]);
     assert_success(&show);
     assert_eq!(
-        stdout(&show),
+        body(&show),
         "config_id: cfg_bad\nname: broken\norigin: upload\nvalid: false\n\
          message: portfolio.initial_cash must be positive\nconfig_hash: none\n"
     );
@@ -33,7 +33,7 @@ fn config_inspect_prints_the_normalized_sections() {
     let fixture = Fixture::start();
     let output = fixture.run(&["config", "inspect", "cfg_abc"]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("config_id: cfg_abc"), "{text}");
     assert!(text.contains("run: {"), "{text}");
     assert!(text.contains("execution: {"), "{text}");
@@ -59,7 +59,7 @@ fn config_upload_reads_a_directory_and_sends_a_relative_map() {
         "uploaded",
     ]);
     assert_success(&output);
-    assert!(stdout(&output).contains("config_id: cfg_abc"));
+    assert!(body(&output).contains("config_id: cfg_abc"));
     let request = fixture.last_request();
     assert_eq!(request.method, "POST");
     assert_eq!(request.path, "/catalog/configs");

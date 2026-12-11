@@ -4,7 +4,7 @@ use std::fs;
 
 use serde_json::json;
 
-use crate::cases::assertions::{assert_failure, assert_success, stdout};
+use crate::cases::assertions::{assert_failure, assert_success, body};
 use crate::support::{Fixture, data_version, digest, pack_id, signal_body, signal_id};
 
 #[test]
@@ -24,7 +24,7 @@ fn signal_create_sends_the_four_references_and_prints_the_artifact() {
         &pack_id(),
     ]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(
         text.contains("schema: quantrule.signal-response/v1\n"),
         "{text}"
@@ -56,7 +56,7 @@ fn signal_list_sends_the_limit_and_prints_metadata_only() {
     let fixture = Fixture::start();
     let output = fixture.run(&["signal", "list", "--limit", "5"]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("signals: 1\n"), "{text}");
     assert!(
         text.contains(&format!("{} kind=signal", signal_id())),
@@ -93,7 +93,7 @@ fn signal_show_prints_one_record_and_json_prints_the_wire_type() {
 
     let text = fixture.run(&["signal", "show", &signal_id()]);
     assert_success(&text);
-    let text = stdout(&text);
+    let text = body(&text);
     assert!(
         text.contains(&format!("signal_id: {}\n", signal_id())),
         "{text}"
@@ -112,7 +112,7 @@ fn signal_fetch_verifies_and_writes_the_document() {
         file.to_str().expect("the signal path"),
     ]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(
         text.contains(&format!("signal_id: {}\n", signal_id())),
         "{text}"

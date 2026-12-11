@@ -42,6 +42,7 @@ test("the rail shows gateway state, group badges, and the colour legend", async 
   await page.getByTestId("color-legend-open").click();
   const legend = page.getByTestId("color-legend");
   await expect(legend).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close colour legend" })).toBeFocused();
   await expect(legend).toContainText("Semantic colour");
   await expect(legend.getByTestId("color-legend-table")).toContainText("positive");
   await expect(legend.getByTestId("color-legend-table")).toContainText("Profit, win, pass, long, success");
@@ -49,6 +50,7 @@ test("the rail shows gateway state, group badges, and the colour legend", async 
   await expect(legend.getByTestId("color-legend-table")).toContainText("AA on panel and background");
   await page.keyboard.press("Escape");
   await expect(legend).toHaveCount(0);
+  await expect(page.getByTestId("color-legend-open")).toBeFocused();
 });
 
 test("a collapsed navigation group survives a reload", async ({ page }) => {

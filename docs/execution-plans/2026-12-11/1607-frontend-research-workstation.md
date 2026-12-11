@@ -224,6 +224,12 @@ found and fixed in the follow-up verification patch:
 | W5-06 | Chart cards omitted the source and reading guide | Both render from the chart dictionary | chart e2e; source review |
 | W3-04 | Chart index had no chart definitions | The index and ZIP README list the generated chart title/definition and ids | shell chart test; route test |
 | W4-04 | Rich analysis/charts headers omitted PROFILE | Both print `PROFILE <id>` from local state | shell integration test |
+| L01 | The shared rich header was not on every human command family | Every family now prints the header and `NEXT`/`HELP` footer; `--json` and raw SVG stay exact | `cargo test -p quantrule-shell --test http_commands every_human_family` |
+| L02 | `run report` had no sparkline | It prints a deterministic monthly-return sparkline | shell report test |
+| B10 | Metric rows had no one-click definition | Each row opens a definition card with formula, direction, source, and availability | analysis e2e |
+| B08 | KPI tiles were not focusable | They are buttons with an accessible definition label | docs/dashboard e2e |
+| V08 | Legend had no focus trap/restore | Tab stays in the dialog; Escape closes and restores the opener | workstation e2e |
+| M03 | One-trade percentiles were still emitted | Percentiles are unavailable with `insufficient_observations` below two trades | research edge test |
 
 The follow-up fixes ship in `v2.0.6`, the workstation verification patch, because
 the `v2.0.5` tag is immutable and does not contain them. `v2.0.6` is tagged on

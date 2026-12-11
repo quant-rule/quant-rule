@@ -235,6 +235,10 @@ fn one_trade_no_losses_constant_equity_and_missing_candles_are_explicit() {
         metric(&analysis, "benchmark_return").reason,
         Some("benchmark_not_published")
     );
+    assert_eq!(
+        metric(&analysis, "trade_return_p05").reason,
+        Some("insufficient_observations")
+    );
     assert!(
         analysis
             .metrics

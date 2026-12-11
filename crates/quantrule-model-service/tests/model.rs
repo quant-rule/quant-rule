@@ -19,11 +19,11 @@ use tower::ServiceExt;
 /// carries the 24 registry bins so subtypes 6–9 and 24 are no longer counted as
 /// `other` (`AUD-2026-11-29-45`). That deliberate schema change moves the object
 /// from 66,022 to 66,174 bytes; every other field is unchanged. The `2.0.1`
-/// through `2.0.6` version strings move the hash without changing the bytes or
+/// through `2.0.7` version strings move the hash without changing the bytes or
 /// any reading/event/report value. The earlier `1.6.0`–`2.0.4` oracle hashes are
 /// recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:71d98d6463b2fd7515c9a84423659c7ab462699be61b6b522bdb6994cc81664b";
+    "sha256:e7e11e6f81217ad4d80f822cb0c43e0c3b2b67a97c39fb66a940a374ded81598";
 const BASELINE_BYTES: u64 = 66_174;
 
 async fn compute(

@@ -12,7 +12,7 @@ mod dispatch;
 // and parser tables; the route, response, and hash tables are consumed by the
 // later parity work items, so the rest is intentionally unused until then.
 #[allow(dead_code)]
-mod generated;
+pub(crate) mod generated;
 pub(crate) mod help;
 mod overview_commands;
 mod parse;

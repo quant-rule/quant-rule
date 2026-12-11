@@ -1,6 +1,6 @@
 //! Shell error, determinism, JSON, and help output tests.
 
-use crate::cases::assertions::{assert_failure, assert_success, stderr, stdout};
+use crate::cases::assertions::{assert_failure, assert_success, body, stderr, stdout};
 use crate::support::{Fixture, canonical_digest, data_version, digest, run_id};
 
 #[test]
@@ -12,7 +12,7 @@ fn the_error_envelope_keeps_its_stable_code() {
         stderr(&output),
         "error: run.not_found: run is unknown\nnext: quantrule run list --limit 20\n"
     );
-    assert_eq!(stdout(&output), "");
+    assert_eq!(body(&output), "");
 }
 
 #[test]
@@ -45,7 +45,7 @@ fn a_transient_get_succeeds_with_the_same_printed_output() {
     fixture.drop_next("GET", &path, 1);
     let retried = fixture.run(&["run", "status", &run_id()]);
     assert_success(&retried);
-    assert_eq!(stdout(&retried), stdout(&baseline));
+    assert_eq!(body(&retried), body(&baseline));
     assert_eq!(stderr(&retried), "");
 
     let requests = fixture.requests();
@@ -64,7 +64,7 @@ fn a_permanent_retryable_get_keeps_the_gateway_code() {
     fixture.fail_next("GET", &path, 503, 3);
     let output = fixture.run(&["run", "status", &run_id()]);
     assert_failure(&output);
-    assert_eq!(stdout(&output), "");
+    assert_eq!(body(&output), "");
     assert_eq!(
         stderr(&output),
         "error: service.unavailable: the fixture refused the request\nnext: quantrule health\n"
@@ -79,7 +79,7 @@ fn a_permanent_get_failure_names_the_attempt_count_without_a_path() {
     fixture.drop_next("GET", &path, 3);
     let output = fixture.run(&["run", "status", &run_id()]);
     assert_failure(&output);
-    assert_eq!(stdout(&output), "");
+    assert_eq!(body(&output), "");
     assert_eq!(
         stderr(&output),
         "error: cannot reach the gateway after 3 attempts\nnext: quantrule health\n"
@@ -170,9 +170,9 @@ fn help_does_not_need_a_gateway() {
     let fixture = Fixture::start();
     let output = fixture.run(&["help", "run", "submit"]);
     assert_success(&output);
-    assert!(stdout(&output).starts_with("run submit\n"));
+    assert!(body(&output).starts_with("run submit\n"));
     assert!(
-        stdout(&output)
+        body(&output)
             .contains("usage:  run submit <data_version> <config_id> [--model-artifact <id>]")
     );
     assert!(fixture.requests().is_empty());
@@ -183,7 +183,7 @@ fn help_survives_a_malformed_token() {
     let fixture = Fixture::start();
     let output = fixture.run_with_env(&["help", "run", "submit"], "QUANTRULE_TOKEN", "not a token");
     assert_success(&output);
-    assert!(stdout(&output).starts_with("run submit\n"));
+    assert!(body(&output).starts_with("run submit\n"));
     assert!(fixture.requests().is_empty());
 }
 
@@ -202,32 +202,28 @@ fn help_descriptions_match_the_rendered_fields() {
     let signal = fixture.run(&["help", "signal", "list"]);
     assert_success(&signal);
     assert!(
-        stdout(&signal).contains("signal_id kind=... bytes=... created=..."),
+        body(&signal).contains("signal_id kind=... bytes=... created=..."),
         "{}",
-        stdout(&signal)
+        body(&signal)
     );
 
     for command in [["dataset", "upload"], ["profile", "create"]] {
         let output = fixture.run(&["help", command[0], command[1]]);
         assert_success(&output);
-        assert!(
-            stdout(&output).contains("created flag"),
-            "{}",
-            stdout(&output)
-        );
+        assert!(body(&output).contains("created flag"), "{}", body(&output));
     }
 
     let history = fixture.run(&["help", "history", "erase"]);
     assert_success(&history);
     assert!(
-        stdout(&history).contains("bytes=<n|none>"),
+        body(&history).contains("bytes=<n|none>"),
         "{}",
-        stdout(&history)
+        body(&history)
     );
 
     let glossary = fixture.run(&["help", "glossary"]);
     assert_success(&glossary);
-    let text = stdout(&glossary);
+    let text = body(&glossary);
     assert!(
         text.contains("diagnostic data-plane step: model, strategy, or portfolio"),
         "{text}"
@@ -243,7 +239,7 @@ fn help_groups_lists_the_trader_first_navigation() {
     let fixture = Fixture::start();
     let output = fixture.run(&["help", "groups"]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     for group in [
         "Home", "Data", "Design", "Backtest", "Results", "Research", "System",
     ] {
@@ -259,7 +255,7 @@ fn completion_prints_a_script_for_each_shell() {
     for shell in ["bash", "zsh", "fish", "powershell"] {
         let output = fixture.run(&["completion", shell]);
         assert_success(&output);
-        let text = stdout(&output);
+        let text = body(&output);
         assert!(text.contains("run submit"), "{shell}: {text}");
         assert!(text.contains("research validate"), "{shell}: {text}");
     }
@@ -271,12 +267,46 @@ fn completion_json_wraps_the_script() {
     let fixture = Fixture::start();
     let output = fixture.run(&["--json", "completion", "bash"]);
     assert_success(&output);
-    let value: serde_json::Value = serde_json::from_str(&stdout(&output)).expect("completion JSON");
+    let value: serde_json::Value = serde_json::from_str(&body(&output)).expect("completion JSON");
     assert_eq!(value["shell"], "bash");
     assert!(
         value["script"]
             .as_str()
             .expect("script")
             .contains("complete -F _quantrule")
+    );
+}
+
+#[test]
+fn every_human_family_prints_the_shared_header_and_footer() {
+    let fixture = Fixture::start();
+    for (args, family, name) in [
+        (&["overview"][..], "Overview", "overview"),
+        (&["health"][..], "Gateway", "health"),
+        (&["dataset", "list"][..], "Catalog", "dataset list"),
+        (&["config", "list"][..], "Catalog", "config list"),
+        (&["run", "list"][..], "Runs", "run list"),
+        (&["profile", "list"][..], "Profiles", "profile list"),
+    ] {
+        let output = fixture.run(args);
+        assert_success(&output);
+        let text = stdout(&output);
+        assert!(
+            text.starts_with(&format!("QUANTRULE / {family} / {name}")),
+            "{name}: {text}"
+        );
+        assert!(text.contains("PROFILE"), "{name}: {text}");
+        assert!(text.contains("NEXT"), "{name}: {text}");
+        assert!(
+            text.contains(&format!("HELP    help {name}")),
+            "{name}: {text}"
+        );
+    }
+
+    let json = fixture.run(&["--json", "health"]);
+    assert_success(&json);
+    assert!(
+        !stdout(&json).starts_with("QUANTRULE"),
+        "JSON must stay exact"
     );
 }

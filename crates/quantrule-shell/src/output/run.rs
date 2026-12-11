@@ -140,6 +140,16 @@ pub(crate) fn run_report(writer: &mut dyn Write, report: &RunReport) -> io::Resu
     writeln!(writer, "exposure: {}", option(metrics.exposure))?;
     writeln!(writer, "halted: {}", metrics.halted)?;
     writeln!(writer, "monthly_returns: {}", metrics.monthly_returns.len())?;
+    let monthly: Vec<f64> = metrics
+        .monthly_returns
+        .iter()
+        .filter_map(|month| month.return_fraction)
+        .collect();
+    writeln!(
+        writer,
+        "monthly_sparkline: {}",
+        super::layout::sparkline(&monthly)
+    )?;
     for month in &metrics.monthly_returns {
         writeln!(
             writer,
@@ -162,20 +172,9 @@ pub(crate) fn run_analysis(
     analysis: &RunAnalysis,
     color: bool,
     section_filter: Option<&str>,
-    profile: &str,
+    _profile: &str,
 ) -> io::Result<()> {
     let paint = super::layout::Painter::new(color);
-    paint.breadcrumb(
-        writer,
-        &[
-            "QUANTRULE",
-            "RESULTS",
-            "RUN",
-            &short_id(&analysis.run_id.to_string()),
-            "ANALYSIS",
-        ],
-    )?;
-    paint.field(writer, "PROFILE", profile)?;
     paint.status(
         writer,
         "STATUS",
@@ -402,18 +401,13 @@ fn short_id(value: &str) -> String {
 /// Render one chart export result.
 pub(crate) fn run_charts(
     writer: &mut dyn Write,
-    run_id: &str,
+    _run_id: &str,
     directory: &str,
     files: &[(String, u64)],
     color: bool,
-    profile: &str,
+    _profile: &str,
 ) -> io::Result<()> {
     let paint = super::layout::Painter::new(color);
-    paint.breadcrumb(
-        writer,
-        &["QUANTRULE", "RESULTS", "RUN", &short_id(run_id), "CHARTS"],
-    )?;
-    paint.field(writer, "PROFILE", profile)?;
     paint.status(
         writer,
         "WRITTEN",
@@ -719,6 +713,7 @@ mod tests {
         assert!(text.contains("total_return: 0.02"));
         assert!(text.contains("profit_factor: 2"));
         assert!(text.contains("monthly 2026-12: 0.02"));
+        assert!(text.contains("monthly_sparkline:"));
         assert!(text.contains("exposure: none"));
     }
 

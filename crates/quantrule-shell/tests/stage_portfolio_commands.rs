@@ -3,7 +3,7 @@
 mod support;
 
 use serde_json::json;
-use support::{Fixture, portfolio_decisions_artifact_id, portfolio_stage_id};
+use support::{Fixture, chrome_stripped, portfolio_decisions_artifact_id, portfolio_stage_id};
 
 fn stdout(output: &std::process::Output) -> String {
     String::from_utf8(output.stdout.clone()).expect("the output is UTF-8")
@@ -25,7 +25,7 @@ fn stage_run_portfolio_and_fetch_render_the_nested_bundles() {
     let run = fixture.run(&["stage", "run", "portfolio", &decisions, "cfg_abc"]);
     assert_success(&run);
     assert_eq!(
-        stdout(&run),
+        chrome_stripped(&stdout(&run)),
         format!(
             "stage_run_id: {}\nstate: queued\ncreated: true\n",
             portfolio_stage_id()

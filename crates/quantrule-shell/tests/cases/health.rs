@@ -1,6 +1,6 @@
 //! Health command output tests.
 
-use crate::cases::assertions::{assert_success, stdout};
+use crate::cases::assertions::{assert_success, body};
 use crate::support::{Fixture, image_digest};
 
 #[test]
@@ -9,7 +9,7 @@ fn health_prints_the_aggregate_and_sorted_services() {
     let output = fixture.run(&["health"]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         format!(
             "api: quantrule.api/v1\nstate: degraded\nqueue_depth: 2\nworkers: 1\n\
              image_digest: {}\nservice minio: degraded (slow)\nservice postgres: healthy\n",

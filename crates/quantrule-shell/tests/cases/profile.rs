@@ -2,7 +2,7 @@
 
 use serde_json::json;
 
-use crate::cases::assertions::{assert_failure, assert_success, stderr, stdout};
+use crate::cases::assertions::{assert_failure, assert_success, body, stderr};
 use crate::support::Fixture;
 
 #[test]
@@ -11,7 +11,7 @@ fn profile_list_marks_the_active_profile() {
     let output = fixture.run(&["profile", "list"]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         "PROFILES\n  ID                 NAME                     DATASETS   RUNS  SIMULATIONS\n\
          \x20 alpha Alpha                           1      0            0\n\
          * default Default                         1      1            1\n\
@@ -25,7 +25,7 @@ fn profile_create_derives_a_slug_and_sends_the_contract_body() {
     let output = fixture.run(&["profile", "create", "Research Lab"]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         "created: true\nprofile_id: research-lab\nname: Research Lab\n\
          datasets: 0\nruns: 0\nsimulations: 0\n"
     );
@@ -40,7 +40,7 @@ fn profile_use_confirms_the_profile_and_stores_it() {
     let fixture = Fixture::start();
     let output = fixture.run(&["profile", "use", "alpha"]);
     assert_success(&output);
-    assert_eq!(stdout(&output), "active: alpha\n");
+    assert_eq!(body(&output), "active: alpha\n");
     assert_eq!(fixture.stored_profile().as_deref(), Some("alpha"));
 
     fixture.clear_requests();

@@ -18,6 +18,24 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+## [2.0.7] - 2026-12-11
+
+### Added
+
+- Every human command family now prints the shared rich header (`QUANTRULE / family / command`, `PROFILE <id>`) and footer (`NEXT`, `HELP`); `--json` and raw SVG output stay exact.
+- `run report` prints a deterministic monthly-return sparkline.
+- Each analysis metric row has a one-click definition card with the formula, direction, source, and availability.
+- KPI tiles are keyboard-focusable and expose their definition through an accessible label.
+- The colour legend traps focus, closes on Escape, and restores focus to the opener.
+
+### Fixed
+
+- Trade-return percentiles are unavailable with `insufficient_observations` when fewer than two closed trades are published.
+
+### Changed
+
+- The version is 2.0.7 across Cargo, the web package, and the client contract.
+
 ## [2.0.6] - 2026-12-11
 
 ### Fixed

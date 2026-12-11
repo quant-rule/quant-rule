@@ -6,6 +6,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use super::generated;
 use super::help::{is_command, usage as registered_usage};
 use super::types::{Command, GlobalOptions, HelpTopic, Invocation, ParseError};
 
@@ -43,7 +44,30 @@ pub(crate) fn parse_argv(argv: &[String]) -> Result<Option<Invocation>, ParseErr
         return Ok(None);
     }
     let command = parse_command(&rest)?;
-    Ok(Some(Invocation { globals, command }))
+    let name = command_name(&rest);
+    Ok(Some(Invocation {
+        globals,
+        name,
+        command,
+    }))
+}
+
+/// The longest registered command name that prefixes the arguments.
+fn command_name(args: &[String]) -> &'static str {
+    let mut best = "";
+    for command in generated::COMMANDS {
+        let words: Vec<&str> = command.name.split_whitespace().collect();
+        if words.len() <= args.len()
+            && words
+                .iter()
+                .zip(args)
+                .all(|(word, argument)| *word == argument)
+            && command.name.len() > best.len()
+        {
+            best = command.name;
+        }
+    }
+    if best.is_empty() { "help" } else { best }
 }
 
 /// Parse one interactive line.

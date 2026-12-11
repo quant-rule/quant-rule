@@ -9,9 +9,41 @@
   import { COLOR_LEGEND } from "./docs";
 
   let { open, onClose }: { open: boolean; onClose: () => void } = $props();
+  let dialog: HTMLDivElement | null = $state(null);
+  let closeButton: HTMLButtonElement | null = $state(null);
+  let opener: HTMLElement | null = null;
+
+  $effect(() => {
+    if (open) {
+      opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      queueMicrotask(() => closeButton?.focus());
+    } else if (opener !== null) {
+      opener.focus();
+      opener = null;
+    }
+  });
 
   function key(event: KeyboardEvent): void {
-    if (event.key === "Escape") onClose();
+    if (event.key === "Escape") {
+      onClose();
+      return;
+    }
+    if (event.key !== "Tab" || dialog === null) return;
+    const focusable = [
+      ...dialog.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      ),
+    ].filter((element) => !element.hasAttribute("disabled"));
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
   }
 </script>
 
@@ -31,16 +63,17 @@
       aria-labelledby="colour-title"
       tabindex="-1"
       data-testid="color-legend"
+      bind:this={dialog}
       onclick={(event) => event.stopPropagation()}
       onkeydown={(event) => {
-        if (event.key === "Escape") onClose();
+        key(event);
         event.stopPropagation();
       }}
     >
       <div class="row">
         <h2 id="colour-title">Semantic colour</h2>
         <span class="spacer"></span>
-        <button type="button" onclick={onClose} aria-label="Close colour legend">Close</button>
+        <button type="button" bind:this={closeButton} onclick={onClose} aria-label="Close colour legend">Close</button>
       </div>
       <p class="muted small">
         Colour is never the only signal: every status also carries a word and a glyph.

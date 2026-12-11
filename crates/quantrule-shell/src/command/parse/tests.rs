@@ -93,6 +93,7 @@ fn help_topics_are_one_or_two_words() {
         parse_line("help all").expect("parses").expect("command"),
         crate::command::types::Invocation {
             globals: Default::default(),
+            name: "help",
             command: Command::Help(HelpTopic::All),
         }
     );

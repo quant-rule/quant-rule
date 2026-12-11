@@ -1,6 +1,6 @@
 //! Programme and charter output tests.
 
-use crate::cases::assertions::{assert_success, stdout};
+use crate::cases::assertions::{assert_success, body};
 use crate::support::Fixture;
 
 #[test]
@@ -8,7 +8,7 @@ fn programme_prints_the_record_cells_budget_and_links() {
     let fixture = Fixture::start();
     let output = fixture.run(&["programme"]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(
         text.contains("programme_id: PROGRAM-2026-11-04-04"),
         "{text}"

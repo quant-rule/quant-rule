@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 
-use crate::cases::assertions::{assert_failure, assert_success, stderr, stdout};
+use crate::cases::assertions::{assert_failure, assert_success, body, stderr};
 use crate::support::{Fixture, canonical_digest, config_hash, data_version, image_digest, run_id};
 
 fn state(status: &str, stages: &[(&str, &str, Option<u64>)], error: Option<&str>) -> Value {
@@ -90,7 +90,7 @@ fn run_watch_prints_only_observed_transitions_until_success() {
     ]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         format!(
             "run_id: {}\nstatus: queued\nstage data: pending -\nstage model: pending -\n\
              stage backtest: pending -\nstage evidence: pending -\n\
@@ -129,7 +129,7 @@ fn run_watch_prints_failure_and_cancel_and_stops() {
         "5",
     ]);
     assert_success(&failed);
-    let text = stdout(&failed);
+    let text = body(&failed);
     assert!(text.contains("status: failed"), "{text}");
     assert!(text.contains("error: the model stage failed"), "{text}");
     assert!(text.contains("stage model: failed 2000ms"), "{text}");
@@ -158,7 +158,7 @@ fn run_watch_prints_failure_and_cancel_and_stops() {
         "5",
     ]);
     assert_success(&cancelled);
-    assert!(stdout(&cancelled).contains("status: cancelled"));
+    assert!(body(&cancelled).contains("status: cancelled"));
 }
 
 #[test]
@@ -175,7 +175,7 @@ fn run_watch_times_out_without_a_terminal_state() {
         "1",
     ]);
     assert_failure(&output);
-    assert!(stdout(&output).contains("status: running"));
+    assert!(body(&output).contains("status: running"));
     assert!(
         stderr(&output).contains("timed out after 1s without a terminal state"),
         "{}",
@@ -198,7 +198,7 @@ fn run_watch_json_prints_one_snapshot_per_observed_change() {
         "--json",
     ]);
     assert_success(&output);
-    let lines: Vec<Value> = stdout(&output)
+    let lines: Vec<Value> = body(&output)
         .lines()
         .map(|line| serde_json::from_str(line).expect("a JSON snapshot"))
         .collect();

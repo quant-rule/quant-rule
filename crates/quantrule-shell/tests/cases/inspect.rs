@@ -1,6 +1,6 @@
 //! Inspect command output tests.
 
-use crate::cases::assertions::{assert_success, stdout};
+use crate::cases::assertions::{assert_success, body};
 use crate::support::{Fixture, data_version};
 
 #[test]
@@ -9,7 +9,7 @@ fn inspect_candles_and_timeframes_print_coverage() {
     let candles = fixture.run(&["inspect", "candles", &data_version()]);
     assert_success(&candles);
     assert_eq!(
-        stdout(&candles),
+        body(&candles),
         format!(
             "data_version: {}\nname: candles.csv\ncandles: 3\nfirst_bar: 1704067200\n\
              last_bar: 1704067320\nbytes: 96\n",
@@ -20,7 +20,7 @@ fn inspect_candles_and_timeframes_print_coverage() {
     let timeframes = fixture.run(&["inspect", "timeframes", &data_version()]);
     assert_success(&timeframes);
     assert_eq!(
-        stdout(&timeframes),
+        body(&timeframes),
         format!(
             "data_version: {}\ntimeframes: 3\n\
              1m: bars=3 partial_buckets=0 gaps=0 missing=0 first_bar=1704067200 last_bar=1704067320\n\
@@ -37,7 +37,7 @@ fn inspect_events_prints_one_json_record_per_line() {
     let output = fixture.run(&["inspect", "events", &data_version(), "--timeframe", "5m"]);
     assert_success(&output);
     assert_eq!(
-        stdout(&output),
+        body(&output),
         "{\"bar\":10,\"source\":2,\"type\":1}\n{\"bar\":11,\"source\":3,\"type\":2}\n"
     );
     let request = fixture.last_request();
@@ -56,7 +56,7 @@ fn inspect_coverage_prints_the_timeframes_and_partitions() {
     let fixture = Fixture::start();
     let output = fixture.run(&["inspect", "coverage", &crate::support::data_version()]);
     assert_success(&output);
-    let text = stdout(&output);
+    let text = body(&output);
     assert!(text.contains("coverage 1m: bars=3"), "{text}");
     assert!(text.contains("partition strategy_validation:"), "{text}");
     assert!(text.contains("covered=true"), "{text}");
