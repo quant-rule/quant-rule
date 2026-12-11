@@ -244,12 +244,14 @@
       },
       "exceptions": [],
       "name": "run analysis",
-      "options": [],
+      "options": [
+        "section"
+      ],
       "output": "trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with status and reason",
       "routes": [
         "GET /runs/{run_id}/analysis"
       ],
-      "usage": "run analysis <run_id>"
+      "usage": "run analysis <run_id> [--section <section>]"
     },
     {
       "browser": {

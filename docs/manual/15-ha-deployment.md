@@ -1,5 +1,5 @@
 # 15. HA Deployment
-- Status: Current; v2.0.0; lab/reference profile, not a production deployment
+- Status: Current; v2.0.1; lab/reference profile, not a production deployment
 - Audience: operator rendering, bootstrapping, and checking the v3 lab/reference profile
 - Boundary: HA-012 owns the descriptor, render, check, jobs, and static tests.
   PLAT-001 owns bootstrap, labels, drift refusal, the drain order, the

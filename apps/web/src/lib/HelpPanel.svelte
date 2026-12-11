@@ -125,6 +125,24 @@
   }
 
   let query = $state("");
+  let guideQuery = $state("");
+  const guide = $derived.by(() => {
+    const needle = guideQuery.trim().toLowerCase();
+    const hit = (...parts: string[]) =>
+      needle === "" || parts.join(" ").toLowerCase().includes(needle);
+    return {
+      panels: PANEL_GUIDES.filter((panel) =>
+        hit(panel.id, panel.group, panel.title, panel.purpose, panel.reading, panel.actions, panel.evidence),
+      ),
+      metrics: Object.entries(METRIC_DOCS).filter(([id, doc]) =>
+        hit(id, doc.label, doc.section, doc.definition, doc.unit),
+      ),
+      charts: CHART_DOCS.filter((chart) =>
+        hit(chart.id, chart.title, chart.section, chart.definition),
+      ),
+      colors: COLOR_LEGEND.filter((role) => hit(role.role, role.meaning, role.token)),
+    };
+  });
 
   const groups = $derived.by<HelpGroup[]>(() => {
     const needle = query.trim().toLowerCase();
@@ -160,11 +178,20 @@
     case here. Stable error codes are listed in the manual troubleshooting chapter.
   </p>
 
+  <div class="row search-row">
+    <label class="search">
+      <span class="visually-hidden">Search the panel, metric, chart, and colour guide</span>
+      <input type="search" bind:value={guideQuery} placeholder="Search the guide: panel, metric, chart, or colour…" spellcheck="false" data-testid="help-guide-search" />
+    </label>
+    <span class="badge" role="status" aria-live="polite">{guide.panels.length} panels · {guide.metrics.length} metrics · {guide.charts.length} charts</span>
+    {#if guideQuery.trim() !== ""}<button type="button" onclick={() => (guideQuery = "")}>Clear</button>{/if}
+  </div>
+
   <section class="card" data-testid="help-panels">
-    <div class="row"><h3>Panel guide</h3><span class="spacer"></span><span class="badge">{PANEL_GUIDES.length} panels</span></div>
+    <div class="row"><h3>Panel guide</h3><span class="spacer"></span><span class="badge">{guide.panels.length} of {PANEL_GUIDES.length} panels</span></div>
     <p class="muted small">What each screen shows, how to read it, what its actions do, and whether it is a measurement or a presentation.</p>
     <div class="doc-grid">
-      {#each PANEL_GUIDES as panel (panel.id)}
+      {#each guide.panels as panel (panel.id)}
         <article class="doc-card">
           <div class="row"><strong>{panel.title}</strong><span class="spacer"></span><span class="badge neutral">{panel.group}</span></div>
           <p class="small">{panel.purpose}</p>
@@ -178,10 +205,10 @@
   </section>
 
   <section class="card" data-testid="help-metrics">
-    <div class="row"><h3>Metric dictionary</h3><span class="spacer"></span><span class="badge">{Object.keys(METRIC_DOCS).length} definitions</span></div>
+    <div class="row"><h3>Metric dictionary</h3><span class="spacer"></span><span class="badge">{guide.metrics.length} of {Object.keys(METRIC_DOCS).length} definitions</span></div>
     <p class="muted small">Every metric row in the Analysis tab is defined here: what it measures, its unit, and how to read its direction.</p>
     <div class="doc-grid">
-      {#each Object.entries(METRIC_DOCS) as [id, doc] (id)}
+      {#each guide.metrics as [id, doc] (id)}
         <article class="doc-card">
           <div class="row"><strong>{doc.label}</strong><span class="spacer"></span><span class="badge evaluation">{doc.section}</span></div>
           <span class="mono xs">{id} · {doc.unit}</span>
@@ -192,19 +219,19 @@
   </section>
 
   <section class="card" data-testid="help-charts">
-    <div class="row"><h3>Chart dictionary</h3><span class="spacer"></span><span class="badge">{CHART_DOCS.length} charts</span></div>
+    <div class="row"><h3>Chart dictionary</h3><span class="spacer"></span><span class="badge">{guide.charts.length} of {CHART_DOCS.length} charts</span></div>
     <div class="doc-grid">
-      {#each CHART_DOCS as chart (chart.id)}
+      {#each guide.charts as chart (chart.id)}
         <article class="doc-card"><div class="row"><strong>{chart.title}</strong><span class="spacer"></span><span class="badge info">{chart.section}</span></div><span class="mono xs">{chart.id}</span><p class="small">{chart.definition}</p></article>
       {/each}
     </div>
   </section>
 
   <section class="card" data-testid="help-colors">
-    <div class="row"><h3>Colour legend</h3><span class="spacer"></span><span class="badge">{COLOR_LEGEND.length} roles</span></div>
+    <div class="row"><h3>Colour legend</h3><span class="spacer"></span><span class="badge">{guide.colors.length} of {COLOR_LEGEND.length} roles</span></div>
     <p class="muted small">Every colour has one meaning. Text and glyphs carry the same information, so colour is never the only signal.</p>
     <div class="doc-grid">
-      {#each COLOR_LEGEND as role (role.role)}
+      {#each guide.colors as role (role.role)}
         <article class="doc-card tone-{role.role}"><div class="row"><strong>{role.role}</strong><span class="spacer"></span><span class="mono xs">{role.token}</span></div><p class="small">{role.meaning}</p></article>
       {/each}
     </div>

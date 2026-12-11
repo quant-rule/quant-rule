@@ -32,6 +32,12 @@ quantrule run report <run_id>
 quantrule run analysis <run_id>
 ```
 
+Narrow the human view to one section:
+
+```bash
+quantrule run analysis <run_id> --section risk
+```
+
 4. Export the canonical chart folder. The shell downloads the same deterministic
    SVGs, manifest, and README that the browser's Download all action saves.
 

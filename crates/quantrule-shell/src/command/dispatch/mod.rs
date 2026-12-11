@@ -49,7 +49,7 @@ pub(crate) fn execute(
     // `help` and `quit` are local: a missing or malformed token must not stop
     // the operator from reading the command map.
     let result = match &command {
-        Command::Help(topic) => run_help(topic, stdout),
+        Command::Help(topic) => run_help(topic, globals.json, stdout),
         Command::Completion { shell } => run_completion(shell, globals.json, stdout),
         Command::Quit => Ok(()),
         _ => match Session::new(&globals) {
@@ -61,6 +61,9 @@ pub(crate) fn execute(
         Ok(()) => 0,
         Err(error) => {
             let _ = writeln!(stderr, "error: {error}");
+            if let Some(remedy) = error.remedy() {
+                let _ = writeln!(stderr, "next: {remedy}");
+            }
             1
         }
     }
@@ -152,7 +155,9 @@ fn run(
         }
         Command::RunAnnotations { run_id } => run_annotations(&client, globals, stdout, &run_id),
         Command::RunReport { run_id } => run_report(&client, globals, stdout, &run_id),
-        Command::RunAnalysis { run_id } => run_analysis(&client, globals, stdout, &run_id),
+        Command::RunAnalysis { run_id, section } => {
+            run_analysis(&client, globals, stdout, &run_id, section.as_deref())
+        }
         Command::RunCharts { run_id, directory } => {
             run_charts(&client, globals, stdout, &run_id, &directory)
         }

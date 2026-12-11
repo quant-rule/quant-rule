@@ -165,6 +165,15 @@ accepted exception.
 - The dashboard was rendered against a succeeded fixture and its wide screenshot was reviewed; the empty wide and narrow snapshots were regenerated and reviewed.
 - The task worktree and local/remote feature branches are removed after this closure record.
 
+## Completion addendum (v2.0.1)
+
+The completion patch adds the Paper/Ink theme toggle, the per-panel Guide drawer
+and guide search, the Profile hub, the Dashboard monthly heatmap, the fifteenth
+Monte Carlo chart, weekly return metrics, the published drawdown-duration-bars
+metric, `run analysis --section`, `help --json`, deterministic error remedies,
+and manual chapters 20–22. The merge and tag evidence for this addendum is
+recorded in `docs/releases/2026-12-11/v2.0.1.md`.
+
 ## Verification table
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |

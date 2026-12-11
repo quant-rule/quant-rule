@@ -43,7 +43,88 @@ pub(crate) fn usage(name: &str) -> Option<&'static str> {
 ///
 /// Returns [`RunError::Usage`] for an unknown command, and [`RunError::Output`]
 /// when the writer fails.
-pub(crate) fn run_help(topic: &HelpTopic, writer: &mut impl Write) -> Result<(), RunError> {
+pub(crate) fn run_help(
+    topic: &HelpTopic,
+    json: bool,
+    writer: &mut impl Write,
+) -> Result<(), RunError> {
+    if json {
+        return write_json_help(topic, writer);
+    }
+    render_text(topic, writer)
+}
+
+fn write_json_help(topic: &HelpTopic, writer: &mut impl Write) -> Result<(), RunError> {
+    let value = match topic {
+        HelpTopic::Command(name) => {
+            let command = generated::command(name)
+                .ok_or_else(|| RunError::Usage(format!("unknown command '{name}'")))?;
+            serde_json::json!({
+                "name": command.name,
+                "usage": command.usage,
+                "summary": command.summary,
+                "output": command.output,
+                "notes": command.notes,
+                "family": command.family,
+                "options": command.options.iter().map(|option| serde_json::json!({
+                    "name": option.name,
+                    "kind": option.kind,
+                    "type": option.value_type,
+                    "required": option.required,
+                    "default": option.default,
+                    "values": option.values,
+                })).collect::<Vec<_>>(),
+                "positionals": command.positionals.iter().map(|positional| serde_json::json!({
+                    "name": positional.name,
+                    "type": positional.value_type,
+                    "required": positional.required,
+                    "values": positional.values,
+                })).collect::<Vec<_>>(),
+                "errors": command.errors,
+                "browser": {
+                    "section": command.browser.section,
+                    "component": command.browser.component,
+                    "control": command.browser.control,
+                    "test_id": command.browser.test_id,
+                }
+            })
+        }
+        HelpTopic::Short | HelpTopic::All => serde_json::json!({
+            "commands": generated::COMMANDS.iter().map(|command| serde_json::json!({
+                "name": command.name,
+                "usage": command.usage,
+                "summary": command.summary,
+                "output": command.output,
+                "family": command.family,
+            })).collect::<Vec<_>>()
+        }),
+        HelpTopic::Groups => {
+            let mut buffer = Vec::new();
+            write_groups(&mut buffer).map_err(RunError::Output)?;
+            serde_json::json!({ "topic": "groups", "text": String::from_utf8_lossy(&buffer) })
+        }
+        HelpTopic::Glossary => {
+            let mut buffer = Vec::new();
+            topics::render_glossary(&mut buffer).map_err(RunError::Output)?;
+            serde_json::json!({ "topic": "glossary", "text": String::from_utf8_lossy(&buffer) })
+        }
+        HelpTopic::Workflows => {
+            let mut buffer = Vec::new();
+            topics::render_workflows(&mut buffer).map_err(RunError::Output)?;
+            serde_json::json!({ "topic": "workflows", "text": String::from_utf8_lossy(&buffer) })
+        }
+        other => {
+            let mut buffer = Vec::new();
+            render_text(other, &mut buffer)?;
+            serde_json::json!({ "topic": "reference", "text": String::from_utf8_lossy(&buffer) })
+        }
+    };
+    serde_json::to_writer(&mut *writer, &value)
+        .map_err(|error| RunError::Output(std::io::Error::other(error)))?;
+    writeln!(writer).map_err(RunError::Output)
+}
+
+fn render_text(topic: &HelpTopic, writer: &mut impl Write) -> Result<(), RunError> {
     match topic {
         HelpTopic::Short => write_short(writer),
         HelpTopic::All => write_all(writer),
@@ -192,7 +273,7 @@ mod tests {
 
     fn render(topic: &HelpTopic) -> String {
         let mut buffer = Vec::new();
-        run_help(topic, &mut buffer).expect("help renders");
+        run_help(topic, false, &mut buffer).expect("help renders");
         String::from_utf8(buffer).expect("help is UTF-8")
     }
 

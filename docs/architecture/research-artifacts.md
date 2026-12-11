@@ -1,6 +1,6 @@
 # Research Artifacts
 
-- Status: The strategy, portfolio and execution-simulation packs (RA-002–RA-004), run-v5 reference, identity and reachability (RA-004/RA-005), pack registry, lineage and retention (RA-006), signal artifact and reference computation (RA-007), seventh strategy service (RA-008), and the additive pack/signal client surface (RA-009) are current in v2.0.0; signal-row replay and portfolio caps are applied; accepted by [ADR-RA](../adr/2026-11-22/1082-research-artifact-layer.md)
+- Status: The strategy, portfolio and execution-simulation packs (RA-002–RA-004), run-v5 reference, identity and reachability (RA-004/RA-005), pack registry, lineage and retention (RA-006), signal artifact and reference computation (RA-007), seventh strategy service (RA-008), and the additive pack/signal client surface (RA-009) are current in v2.0.1; signal-row replay and portfolio caps are applied; accepted by [ADR-RA](../adr/2026-11-22/1082-research-artifact-layer.md)
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 

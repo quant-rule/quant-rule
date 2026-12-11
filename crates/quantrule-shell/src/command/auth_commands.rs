@@ -189,20 +189,21 @@ pub(super) fn auth_whoami(
     let current: VerifyLoginResponse =
         serde_json::from_slice::<VerifyLoginResponse>(&response.body)
             .map_err(|error| RunError::decode("/auth/session", error))?;
-    let active = session.profile()?;
+    let active = session.profile()?.to_string();
     output::emit(
         globals.json,
         serde_json::to_value(&current)
             .map_err(|error| RunError::decode("the local JSON view", error))?,
         stdout,
         |writer| {
-            writeln!(writer, "email: {}", current.user.email)?;
-            writeln!(writer, "user: {}", current.user.user_id)?;
-            writeln!(writer, "active profile: {active}")?;
-            for profile in &current.profiles {
-                writeln!(writer, "profile: {} ({})", profile.profile_id, profile.name)?;
-            }
-            Ok(())
+            output::whoami(
+                writer,
+                &current.user.email,
+                &current.user.user_id,
+                &active,
+                &current.profiles,
+                globals.color,
+            )
         },
     )
 }

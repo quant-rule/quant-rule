@@ -1,7 +1,7 @@
 # QuantRule User Manual
 
 - Date: 2026-11-23 (UTC)
-- Status: Current in v2.0.0; 19 chapters
+- Status: Current in v2.0.1; 22 chapters
 - Audience: operator, quant researcher, reviewer
 - Scope: the end-to-end use of the product through the CLI and the browser
 - Claim type: Behaviour Claim
@@ -37,6 +37,9 @@ authoritative.
 | 17 | Accounts | [17-accounts.md](17-accounts.md) | Email sign-in, sessions, agents, result email preferences | Current |
 | 18 | Simulation | [18-simulation.md](18-simulation.md) | How to create a simulation, read windows, marks, oracle, check, exit lab, and chart, and why it is never evidence | Current |
 | 19 | Records | [19-records.md](19-records.md) | Result, evidence, governed evidence, report, email, lab, run workspace, and where each one lives | Current |
+| 20 | Panel guide | [20-panel-guide.md](20-panel-guide.md) | Every panel, what it shows, how to read it, and its evidence boundary | Current |
+| 21 | Metric dictionary | [21-metric-dictionary.md](21-metric-dictionary.md) | Every analysis section, metric, formula, and unavailable reason | Current |
+| 22 | CLI visual guide | [22-cli-visual-guide.md](22-cli-visual-guide.md) | The shared CLI layout, semantic colour, glyphs, views, next actions, and flags | Current |
 
 ## 3. How the chapters are written
 

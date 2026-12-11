@@ -75,6 +75,19 @@ pub(super) fn add_risk_metrics(
         Some(input.equity.len() as u64),
     );
     builder.add(
+        "max_drawdown_duration_bars",
+        "risk",
+        input
+            .costs
+            .max_drawdown_duration_bars
+            .map(|value| value as f64),
+        "bars",
+        "lower",
+        "published",
+        (input.costs.max_drawdown_duration_bars.is_none()).then_some("not_published"),
+        None,
+    );
+    builder.add(
         "max_drawdown_duration_days",
         "risk",
         duration,

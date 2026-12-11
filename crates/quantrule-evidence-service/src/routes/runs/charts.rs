@@ -27,7 +27,7 @@ const EQUITY: &str = "portfolio/equity.csv";
 const PORTFOLIO_PROVENANCE: &str = "portfolio/provenance.json";
 const READINGS: &str = "model/readings.csv";
 
-const CHART_IDS: [&str; 14] = [
+const CHART_IDS: [&str; 15] = [
     "equity",
     "drawdown",
     "monthly_returns",
@@ -42,6 +42,7 @@ const CHART_IDS: [&str; 14] = [
     "trade_frequency",
     "cost_breakdown",
     "regime_performance",
+    "monte_carlo",
 ];
 
 struct Data {
@@ -246,7 +247,7 @@ fn manifest(data: &Data) -> Vec<RunChartRef> {
                     "trades"
                 }
                 "exposure" => "exposure",
-                "rolling_sharpe" => "statistics",
+                "rolling_sharpe" | "monte_carlo" => "statistics",
                 "benchmark" => "benchmark",
                 "cost_breakdown" => "costs",
                 "regime_performance" => "regime",
@@ -262,6 +263,7 @@ fn manifest(data: &Data) -> Vec<RunChartRef> {
                 "benchmark" => data.candles.len() >= 2,
                 "cost_breakdown" => data.metrics.is_some(),
                 "regime_performance" => data.candles.len() >= 21 && !data.equity.is_empty(),
+                "monte_carlo" => data.metrics.is_some() && data.trades.len() >= 2,
                 _ => false,
             };
             RunChartRef {
@@ -276,6 +278,7 @@ fn manifest(data: &Data) -> Vec<RunChartRef> {
                         | "trade_frequency" => "no_trades",
                         "benchmark" | "regime_performance" => "benchmark_not_published",
                         "cost_breakdown" => "metrics_not_published",
+                        "monte_carlo" => "no_trades",
                         _ => "insufficient_observations",
                     }
                     .to_owned()
@@ -531,6 +534,26 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
                 &labels,
                 &values,
                 svg::color("cost"),
+                source,
+            ))
+        }
+        "monte_carlo" => {
+            let metrics = data.metrics.as_ref()?;
+            if metrics.initial_cash <= 0.0 {
+                return None;
+            }
+            let returns = data
+                .trades
+                .iter()
+                .map(|trade| trade.net_pnl / metrics.initial_cash)
+                .collect::<Vec<_>>();
+            let (p05, p50, p95, _) = quantrule_research::analysis::monte_carlo_quantiles(&returns)?;
+            Some(svg::bars(
+                "Monte Carlo final return",
+                "Seeded trade-order reshuffle, 5000 paths: p05, p50, p95.",
+                &["p05".to_owned(), "p50".to_owned(), "p95".to_owned()],
+                &[p05, p50, p95],
+                svg::color("evaluation"),
                 source,
             ))
         }

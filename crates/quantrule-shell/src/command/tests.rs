@@ -12,7 +12,7 @@ use super::types::HelpTopic;
 fn help_renders_every_registered_command() {
     for name in names() {
         let mut buffer = Vec::new();
-        run_help(&HelpTopic::Command(name.to_owned()), &mut buffer).expect("help renders");
+        run_help(&HelpTopic::Command(name.to_owned()), false, &mut buffer).expect("help renders");
         let text = String::from_utf8(buffer).expect("help is UTF-8");
         assert!(text.starts_with(name), "{name}: {text}");
         assert!(text.contains("usage:"), "{name}: {text}");
@@ -23,7 +23,7 @@ fn help_renders_every_registered_command() {
 #[test]
 fn help_all_lists_every_usage_once() {
     let mut buffer = Vec::new();
-    run_help(&HelpTopic::All, &mut buffer).expect("help renders");
+    run_help(&HelpTopic::All, false, &mut buffer).expect("help renders");
     buffer.flush().expect("the buffer flushes");
     let text = String::from_utf8(buffer).expect("help is UTF-8");
     for name in names() {
@@ -56,7 +56,7 @@ fn a_usage_error_carries_the_registry_usage() {
 #[test]
 fn the_short_map_names_the_global_flags_and_environment() {
     let mut buffer = Vec::new();
-    run_help(&HelpTopic::Short, &mut buffer).expect("help renders");
+    run_help(&HelpTopic::Short, false, &mut buffer).expect("help renders");
     let text = String::from_utf8(buffer).expect("help is UTF-8");
     for expected in [
         "--profile",

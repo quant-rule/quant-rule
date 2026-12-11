@@ -313,6 +313,7 @@ pub(super) fn add_return_metrics(
         (Some(total), days) if days > 0 => Some(total * 365.0 / days as f64),
         _ => None,
     };
+    let week_values = weekly_returns(&input.equity);
     let month_values: Vec<f64> = monthly
         .iter()
         .filter_map(|month| month.return_fraction)
@@ -381,6 +382,26 @@ pub(super) fn add_return_metrics(
         "derived",
         (daily.len() < 2).then_some("insufficient_observations"),
         Some(daily.len() as u64),
+    );
+    builder.add(
+        "weekly_return_mean",
+        "returns",
+        mean(&week_values),
+        "fraction",
+        "higher",
+        "derived",
+        (week_values.is_empty()).then_some("no_weekly_returns"),
+        Some(week_values.len() as u64),
+    );
+    builder.add(
+        "weekly_return_stdev",
+        "returns",
+        stdev(&week_values),
+        "fraction",
+        "lower",
+        "derived",
+        (week_values.len() < 2).then_some("insufficient_observations"),
+        Some(week_values.len() as u64),
     );
     builder.add(
         "monthly_return_mean",

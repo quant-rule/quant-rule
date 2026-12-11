@@ -693,12 +693,14 @@ export const COMMANDS: readonly CommandSpec[] = [
   {
     id: "run.analysis",
     name: "run analysis",
-    usage: "run analysis <run_id>",
+    usage: "run analysis <run_id> [--section <section>]",
     summary: "Read the derived evaluation of one completed run.",
     output: "trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with status and reason",
-    notes: ["Reads the recorded run artifacts and computes a deterministic evaluation; it writes no run artifact and changes no canonical digest.", "A queued, running, failed, or cancelled run returns available=false and a note.", "A metric the artifacts cannot support is null with a stable reason, never zero."],
+    notes: ["Reads the recorded run artifacts and computes a deterministic evaluation; it writes no run artifact and changes no canonical digest.", "A queued, running, failed, or cancelled run returns available=false and a note.", "A metric the artifacts cannot support is null with a stable reason, never zero.", "--section filters the human rendering; --json prints the complete response."],
     family: "Runs",
-    options: [],
+    options: [
+            { name: "section", kind: "value", type: "enum", required: false, default: null, values: ["trades", "returns", "risk", "risk_adjusted", "benchmark", "costs", "statistics", "exposure", "regime", "robustness"], min: null, max: null, lookup: null },
+    ],
     positionals: [
             { name: "run_id", type: "digest", required: true, values: [], lookup: "run" },
     ],
@@ -709,7 +711,7 @@ export const COMMANDS: readonly CommandSpec[] = [
         path: "/runs/{run_id}/analysis",
         query: [],
         body: [],
-        local: [],
+        local: ["section"],
         path_bindings: [],
         when: [],
         select: null,
@@ -5661,7 +5663,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:3cb71121ad3896a7799f2a9e5d6b759a85203a5510b1fa3ea7d0443399f5736f";
+export const CONTRACT_HASH = "sha256:edc7f888db6bd9358cc196459bf89841fbf416982b631e934c306b60bcfd968c";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

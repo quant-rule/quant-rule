@@ -5,6 +5,7 @@
   import ConfigsPanel from "./lib/ConfigsPanel.svelte";
   import ConnectionPanel from "./lib/ConnectionPanel.svelte";
   import DashboardPanel from "./lib/DashboardPanel.svelte";
+  import GuideDrawer from "./lib/GuideDrawer.svelte";
   import DatasetsPanel from "./lib/DatasetsPanel.svelte";
   import LoginPanel from "./lib/LoginPanel.svelte";
   import HelpPanel from "./lib/HelpPanel.svelte";
@@ -17,6 +18,7 @@
   import ProgrammePanel from "./lib/ProgrammePanel.svelte";
   import ResearchPanel from "./lib/ResearchPanel.svelte";
   import RunsPanel from "./lib/RunsPanel.svelte";
+  import ProfileHubPanel from "./lib/ProfileHubPanel.svelte";
   import ProfileSwitcher from "./lib/ProfileSwitcher.svelte";
   import SimulationRunsPanel from "./lib/SimulationRunsPanel.svelte";
   import Toasts from "./lib/Toasts.svelte";
@@ -42,6 +44,8 @@
   let openId = $state("");
   let paletteOpen = $state(false);
   let authReady = $state(false);
+  let guideOpen = $state(false);
+  let theme = $state<"ink" | "paper">("ink");
   let openGroups = $state<Record<string, boolean>>({
     Overview: true,
     Data: true,
@@ -72,6 +76,9 @@
       openGroups = { ...openGroups, [activeSection.group]: true };
     }
   });
+  $effect(() => {
+    document.documentElement.dataset.theme = theme === "paper" ? "light" : "ink";
+  });
   const fixture = __FIXTURE_HOST__
     ? new URLSearchParams(window.location.search).get("fixture")
     : null;
@@ -90,10 +97,34 @@
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
       paletteOpen = !paletteOpen;
+      return;
+    }
+    const target = event.target;
+    const typing =
+      target instanceof HTMLElement &&
+      (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT");
+    if (event.key === "?" && !typing && !event.metaKey && !event.ctrlKey) {
+      event.preventDefault();
+      guideOpen = !guideOpen;
+    }
+  }
+
+  function toggleTheme(): void {
+    theme = theme === "ink" ? "paper" : "ink";
+    try {
+      localStorage.setItem("quantrule.theme", theme);
+    } catch {
+      // A private or full store keeps the theme for this session only.
     }
   }
 
   onMount(() => {
+    try {
+      const stored = localStorage.getItem("quantrule.theme");
+      if (stored === "paper") theme = "paper";
+    } catch {
+      // Keep the default Ink theme.
+    }
     if (fixture === "simulation-chart") {
       return;
     }
@@ -149,7 +180,7 @@
       class="user-chip"
       type="button"
       data-testid="user-chip"
-      onclick={() => navigate("account")}
+      onclick={() => navigate("profile")}
       title="Open the account and profile hub"
     >
       <span class="avatar">{(userLabel[0] ?? "Q").toUpperCase()}</span>
@@ -163,7 +194,7 @@
       <ProfileSwitcher />
       <div class="global-actions">
         <button type="button" class="ghost" onclick={() => navigate("help")}>Docs</button>
-        <button type="button" class="ghost" onclick={() => navigate("account")}>Profile</button>
+        <button type="button" class="ghost" onclick={() => navigate("profile")}>Profile</button>
       </div>
     </div>
 
@@ -239,6 +270,12 @@
         <input bind:value={openId} placeholder="Open record by id" aria-label="Open record by id" spellcheck="false" class="mono" />
         <button type="submit" disabled={openId.trim() === ""}>Open</button>
       </form>
+      <button type="button" data-testid="panel-guide-open" aria-keyshortcuts="?" onclick={() => (guideOpen = true)}>
+        Guide
+      </button>
+      <button type="button" data-testid="theme-toggle" onclick={toggleTheme}>
+        {theme === "ink" ? "Paper" : "Ink"}
+      </button>
       <button type="button" data-testid="command-palette-open" aria-keyshortcuts="Control+K Meta+K" onclick={() => (paletteOpen = true)}>
         Commands
       </button>
@@ -251,6 +288,8 @@
         <DashboardPanel />
       {:else if section === "connection"}
         <ConnectionPanel />
+      {:else if section === "profile"}
+        <ProfileHubPanel />
       {:else if section === "account"}
         <AccountPanel />
       {:else if section === "profiles"}
@@ -284,6 +323,7 @@
   </main>
 </div>
 <CommandPalette open={paletteOpen} onClose={() => (paletteOpen = false)} />
+<GuideDrawer section={section} open={guideOpen} onClose={() => (guideOpen = false)} />
 <Toasts />
 {/if}
 

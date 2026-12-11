@@ -82,6 +82,28 @@ impl RunError {
             message: error.to_string(),
         }
     }
+
+    /// One deterministic next command for a stable failure code.
+    pub(crate) fn remedy(&self) -> Option<&'static str> {
+        match self {
+            Self::Api { code, .. } => match code.as_str() {
+                "run.not_found" => Some("quantrule run list --limit 20"),
+                "dataset.not_found" => Some("quantrule dataset list"),
+                "config.invalid" => Some("quantrule config list"),
+                "profile.not_found" => Some("quantrule profile list"),
+                "auth.required" | "auth.unauthorized" => Some("quantrule auth login <email>"),
+                "service.unavailable" => Some("quantrule health"),
+                "stage.not_found" => Some("quantrule stage list --limit 20"),
+                "research.not_found" => Some("quantrule research list --limit 20"),
+                "simulation.not_found" => Some("quantrule simulation list --limit 20"),
+                _ => None,
+            },
+            Self::Transport { .. } => Some("quantrule health"),
+            Self::Session(_) => Some("quantrule auth status"),
+            Self::Usage(_) => Some("quantrule help"),
+            _ => None,
+        }
+    }
 }
 
 impl fmt::Display for RunError {

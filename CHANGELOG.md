@@ -18,6 +18,21 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-11
+
+### Added
+
+- A Paper/Ink theme toggle, a per-panel Guide drawer with `?`, and a searchable panel/metric/chart/colour guide in Help.
+- A dedicated Profile hub with Account/session and Research-profile tabs, plus a rich `auth whoami` user card.
+- A monthly-return heatmap on the Dashboard and the fifteenth canonical chart, Monte Carlo final return.
+- Weekly return mean/dispersion and the published drawdown-duration-bars metric.
+- `run analysis --section`, `help --json`, deterministic error remedies, and manual chapters 20–22.
+
+### Changed
+
+- The shell analysis view filters by section while `--json` returns the complete response.
+- The version is 2.0.1 across Cargo, the web package, and the client contract.
+
 ## [2.0.0] - 2026-12-11
 
 ### Added

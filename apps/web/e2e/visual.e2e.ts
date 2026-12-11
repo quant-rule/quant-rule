@@ -24,6 +24,7 @@ const SECTIONS: readonly [string, string][] = [
   ["programme", "#/programme"],
   ["research", "#/research"],
   ["connection", "#/connection"],
+  ["profile", "#/profile"],
   ["account", "#/account"],
   ["profiles", "#/profiles"],
   ["operations", "#/operations"],
