@@ -186,7 +186,8 @@ When principles appear to conflict, follow the project's explicit architectural 
 - **Command reference.** The command set is documented — the name of each command, its arguments, its output, and a worked example — in the README or under `docs/`. A change to a command's contract updates that reference in the same pull request.
 - **Concise documentation.** A table or a short statement carries the same information more clearly than a paragraph of prose, and prose that repeats a table is noise. Keep the context a reader needs in order to act, and drop the rest.
 - **Length caps.** A living architecture document stays under 170 lines; a reference document may reach 330; an architecture decision record under 110; a tutorial under 200. The caps apply to current documents from 2026-11-12 and are enforced by `qr-governance check --checker doc-length`. A historical record is never rewritten to fit a cap.
-- **Repository layout** under `docs/`. Work-item documents use `docs/<kind>/<YYYY-MM-DD>/<file>.md`: the kind comes first, then the UTC date of the work item, then the file. Living system documents sit directly under their kind, as `docs/architecture/<file>.md`. A kind directory is created when it is first used, not before. `docs/README.md` is the index of the tree and sits outside this layout.
+- **Repository layout** under `docs/`. Work-item documents use `docs/<kind>/<YYYY-MM-DD>/<file>.md`: the kind comes first, then the UTC date of the work item, then the file. Living system documents sit directly under their kind, as `docs/architecture/<file>.md`. The cross-interface design contract is the one living document at `docs/design.md`, because it spans both clients. A kind directory is created when it is first used, not before. `docs/README.md` is the index of the tree and sits outside this layout.
+  - `docs/design.md` — the cross-interface design contract: shared philosophy, visual language, navigation, CLI and GUI rules, research presentation, and the parity checklist. Read it before user-facing CLI or GUI work, per section 15.
   - `docs/architecture/<file>.md` — the living system documentation: overview, product kata, architecture characteristics, style/quantum, and cross-cutting views. Decisions remain in `docs/adr/`; model, config, and report contracts remain in their own kinds.
   - `docs/course/{architecture,methodology}/{src,deliverables}` — course submission sources and generated PDFs; the source Markdown is authoritative.
   - `docs/execution-plans/<YYYY-MM-DD>/<issue>-<slug>.md` — approved execution plans, per section 11.
@@ -1278,3 +1279,21 @@ The Git operations gated in section 9 require separate human authorization and a
 For every unresolved decision, present the context, viable alternatives, consequences, risks, and a recommendation when justified by evidence. Wait for explicit human authorization before committing to the choice.
 
 Approved requirements and conventions permit execution within their boundaries; they do not authorize silently changing those boundaries. When instructions conflict or the available evidence is insufficient, stop and ask.
+
+## 15. Design and UX Guidelines
+
+Before implementing, modifying, or reviewing any user-facing CLI or GUI functionality, read and follow [`docs/design.md`](docs/design.md).
+
+This document is the authoritative cross-interface design contract for QuantRule.
+
+All implementations must preserve:
+
+- Visual and interaction consistency between CLI and GUI.
+- Feature and operational parity.
+- Agent-first, human-friendly interaction.
+- Shared terminology, navigation, and information architecture.
+- The established brutalist visual language.
+- Machine-readable, deterministic CLI behavior.
+- Accessible and agent-operable GUI controls.
+
+Do not introduce interface-specific behavior, terminology, or design patterns that contradict `docs/design.md`.

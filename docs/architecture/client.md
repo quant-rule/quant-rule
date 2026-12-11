@@ -143,6 +143,7 @@ remote suite asserts load, auth, `/version`, and a gated route
 - The same fixture produces the same DOM in Playwright.
 ## 10. Design system
 
+The cross-interface design contract is [`docs/design.md`](../design.md); this section records the browser implementation.
 One token sheet (`src/app.css`) owns every colour role, space, radius, type size,
 focus ring, elevation, and motion value, with a dark default and a light theme;
 `tokens.test.ts` fails on a colour literal or a re-declared shared class.

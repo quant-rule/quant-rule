@@ -1,11 +1,12 @@
 # QuantRule Documentation
 
-Work-item documents use `docs/<kind>/<YYYY-MM-DD>/<file>.md`: the kind comes first, then the UTC date of the work item, then the file. Living system documents sit directly under their kind, as `docs/architecture/<file>.md`. A kind directory appears when it is first used.
+Work-item documents use `docs/<kind>/<YYYY-MM-DD>/<file>.md`: the kind comes first, then the UTC date of the work item, then the file. Living system documents sit directly under their kind, as `docs/architecture/<file>.md`. The cross-interface design contract is the one living document at `docs/design.md`, because it spans both clients. A kind directory appears when it is first used.
 
 ## Kinds
 
 | Kind | Holds | Path |
 |---|---|---|
+| Design | The cross-interface design contract: philosophy, visual language, navigation, CLI and GUI rules, research presentation, and the parity checklist. | `docs/design.md` |
 | Execution plans | The plan for a substantial work item, per `AGENTS.md` section 11. | `docs/execution-plans/<YYYY-MM-DD>/<issue>-<slug>.md` |
 | AI transparency log | The record of material AI contributions for a work item, per `AGENTS.md` section 6. | `docs/ai-transparency-log/<YYYY-MM-DD>/<issue>-<slug>.md` |
 | Agent roles | The quant and engineering roles, their handoffs, and when each is required. | `docs/roles/<YYYY-MM-DD>/<file>.md` |
@@ -37,6 +38,7 @@ The tutorial kind is defined in `AGENTS.md`; current tutorials are under
 | Status area | Owner |
 |---|---|
 | Product, pipeline, and service status | [`docs/architecture/README.md`](architecture/README.md) |
+| Cross-interface design contract | [`docs/design.md`](design.md) |
 | Client boundary | [`docs/adr/2026-12-07/remote-accounts-client-boundary.md`](adr/2026-12-07/remote-accounts-client-boundary.md) |
 | Model contracts and evidence | [`docs/model/README.md`](model/README.md) |
 | Registry and verification evidence | [`docs/registry/README.md`](registry/README.md) |

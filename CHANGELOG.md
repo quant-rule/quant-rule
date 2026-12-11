@@ -18,6 +18,10 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Added
+
+- `docs/design.md` records the cross-interface design contract, and `AGENTS.md` section 15 requires it for user-facing CLI and GUI work.
+
 ## [2.0.7] - 2026-12-11
 
 ### Added

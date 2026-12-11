@@ -3,6 +3,7 @@
 - Status: Current in v2.0.7
 - Audience: operator or agent reading the shell
 - Scope: the shared layout, semantic colour, glyphs, views, next actions, and flags
+- Cross-interface contract: [`docs/design.md`](../design.md)
 
 The shell keeps commands as navigation. It does not become a TUI. Rich output is
 structured, deterministic text: no terminal-width query, no clock, no ANSI
