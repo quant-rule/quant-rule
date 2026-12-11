@@ -226,7 +226,9 @@ found and fixed in the follow-up verification patch:
 | W4-04 | Rich analysis/charts headers omitted PROFILE | Both print `PROFILE <id>` from local state | shell integration test |
 
 The follow-up fixes ship in `v2.0.6`, the workstation verification patch, because
-the `v2.0.5` tag is immutable and does not contain them.
+the `v2.0.5` tag is immutable and does not contain them. `v2.0.6` is tagged on
+`cba59d8f`; the published image digest is `sha256:f8c091f4…` and the SBOM/CVE
+assets are attached to the GitHub release.
 
 Verification for the follow-up tree: `cargo fmt --all -- --check`,
 `cargo clippy --all-targets`, the scoped Rust tests, `bun run check`,
