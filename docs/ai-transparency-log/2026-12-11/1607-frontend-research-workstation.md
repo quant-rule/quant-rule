@@ -71,7 +71,9 @@ work; a row marked `Pending` is not evidence.
   (`elapsed_ms=475 metrics=131`).
 - D8 is recorded as a three-PR delivery deviation from the seven-slice plan; D9
   is resolved as the human-authorized `v2.0.5` patch release, not v2.0.0. The
-  follow-up fixes ship in `v2.0.6` because the `v2.0.5` tag is immutable.
+  follow-up fixes ship in `v2.0.6` because the `v2.0.5` tag is immutable; the
+  tag is `cba59d8f` and the release workflow published the image, SBOM, and CVE
+  report.
 
 ## Learning
 
