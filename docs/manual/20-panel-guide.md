@@ -1,6 +1,6 @@
 # 20. Panel Guide
 
-- Status: Current in v2.0.2
+- Status: Current in v2.0.3
 - Audience: human reading the browser or the shell
 - Scope: what each panel shows, how to read it, what its actions do, and its evidence boundary
 
