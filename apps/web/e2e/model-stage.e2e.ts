@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Page, Route } from "@playwright/test";
 import { createHash } from "node:crypto";
 
@@ -166,7 +167,7 @@ async function mockStage(
 
 async function openWorkbench(page: Page): Promise<void> {
   await page.goto("/");
-  await page.getByRole("button", { name: /Diagnostics/ }).click();
+  await openScreen(page, "Diagnostics");
   await page.getByRole("tab", { name: "Model" }).click();
 }
 

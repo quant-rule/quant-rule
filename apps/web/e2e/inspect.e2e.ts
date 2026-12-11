@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import { installFixture } from "./fixtures";
 
 const DATA = "sha256:" + "c".repeat(64);
@@ -95,10 +96,10 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: /Inspect/ }).click();
+  await openScreen(page, "Inspect");
   await expect(page.getByLabel("Data version")).toHaveValue(DATA);
 
-  await page.getByRole("button", { name: "Inspect", exact: true }).click();
+  await page.locator("form.controls").getByRole("button", { name: "Inspect" }).click();
   await expect(page.getByRole("heading", { name: "Candles" })).toBeVisible();
   const candles = page.getByTestId("inspect-candles");
   await expect(candles.locator('[data-field="candles"]')).toHaveText("3");
@@ -109,7 +110,7 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
   );
 
   await page.getByLabel("Inspection").selectOption("timeframes");
-  await page.getByRole("button", { name: "Inspect", exact: true }).click();
+  await page.locator("form.controls").getByRole("button", { name: "Inspect" }).click();
   await expect(
     page.getByTestId("inspect-timeframes").getByRole("heading", { name: "Timeframes" }),
   ).toBeVisible();
@@ -121,7 +122,7 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
   await expect(ladder.locator('[data-field="timeframes[1].partial_buckets"]')).toHaveText("1");
 
   await page.getByLabel("Inspection").selectOption("coverage");
-  await page.getByRole("button", { name: "Inspect", exact: true }).click();
+  await page.locator("form.controls").getByRole("button", { name: "Inspect" }).click();
   await expect(page.getByRole("heading", { name: "Coverage" })).toBeVisible();
   const coverage = page.getByTestId("inspect-coverage");
   await expect(coverage).toContainText("1m");
@@ -129,7 +130,7 @@ test("inspects candles, timeframes, and events", async ({ page }) => {
   await expect(page.getByTestId("inspect-partitions")).toContainText("covered");
 
   await page.getByLabel("Inspection").selectOption("events");
-  await page.getByRole("button", { name: "Inspect", exact: true }).click();
+  await page.locator("form.controls").getByRole("button", { name: "Inspect" }).click();
   await expect(page.getByRole("heading", { name: "Events — 5m" })).toBeVisible();
   const events = page.getByTestId("inspect-events");
   const table = page.getByTestId("inspect-event-table");

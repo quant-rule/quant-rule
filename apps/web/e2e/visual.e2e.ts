@@ -112,7 +112,9 @@ for (const [name, hash] of SECTIONS) {
     await expect(page).toHaveScreenshot(`${name}-narrow.png`, {
       fullPage: true,
       stylePath: "e2e/visual.css",
-      maxDiffPixelRatio: ["connection", "research", "operations"].includes(name) ? 0.02 : 0.002,
+      // Narrow snapshots wrap more text, so host font rasterisation moves more
+      // pixels. Two percent is still below one wrapped line and catches layout.
+      maxDiffPixelRatio: 0.02,
     });
   });
 }

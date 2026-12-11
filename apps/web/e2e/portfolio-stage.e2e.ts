@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Page, Route } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -158,7 +159,7 @@ async function mockPortfolio(page: Page, files: Record<string, string> = FILES):
 test("submits, reads the published bundles, and downloads a nested artifact", async ({ page }) => {
   await mockPortfolio(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Diagnostics/ }).click();
+  await openScreen(page, "Diagnostics");
   await page.getByRole("tab", { name: "Portfolio" }).click();
 
   await expect(page.getByText(/P&L is not evidence/)).toBeVisible();
@@ -201,7 +202,7 @@ test("download all saves same-basename nested artifacts distinctly", async ({ pa
   };
   await mockPortfolio(page, collisionFiles);
   await page.goto("/");
-  await page.getByRole("button", { name: /Diagnostics/ }).click();
+  await openScreen(page, "Diagnostics");
   await page.getByRole("tab", { name: "Portfolio" }).click();
   await page.getByLabel("Decisions artifact id").fill(DECISIONS);
   await page.getByLabel("Config id").fill("cfg_abc");
@@ -243,7 +244,7 @@ test("download all saves same-basename nested artifacts distinctly", async ({ pa
 test("a strategy stage does not leak into the portfolio tab", async ({ page }) => {
   await mockPortfolio(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Diagnostics/ }).click();
+  await openScreen(page, "Diagnostics");
   await page.getByRole("tab", { name: "Strategy" }).click();
   await page.getByRole("button", { name: `Open ${STRATEGY_STAGE}` }).click();
   await page.getByRole("tab", { name: "Portfolio" }).click();

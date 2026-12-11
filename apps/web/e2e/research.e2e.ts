@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Page, Route } from "@playwright/test";
 import { installFixture } from "./fixtures";
 
@@ -234,7 +235,7 @@ async function mockResearch(page: Page): Promise<void> {
 test("pre-registers, submits, compares, and decides explicitly", async ({ page }) => {
   await mockResearch(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /^Research/ }).click();
+  await openScreen(page, "Research");
 
   await expect(page.getByText(/An improvement run is a coupled pipeline run/)).toBeVisible();
   await expect(page.getByText(/An accepted decision needs a succeeded pipeline run/)).toBeVisible();
@@ -309,7 +310,7 @@ test("defaults the research list to the shell limit", async ({ page }) => {
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Research/ }).click();
+  await openScreen(page, "Research");
 
   await expect(page.getByLabel("Research limit")).toHaveValue("50");
   await expect.poll(() => queries.at(-1)?.get("limit")).toBe("50");
@@ -322,7 +323,7 @@ test("defaults the research list to the shell limit", async ({ page }) => {
 test("reads the seeded baseline limitation and the invalidation tombstone", async ({ page }) => {
   await mockResearch(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /^Research/ }).click();
+  await openScreen(page, "Research");
 
   await expect(page.getByTestId("baseline-table")).toContainText("MODEL-2026-11-04-04..05");
   await page.getByRole("button", { name: "Show model" }).first().click();
@@ -382,7 +383,7 @@ test("archives and erases from the server-owned action list", async ({ page }) =
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /^Research/ }).click();
+  await openScreen(page, "Research");
   await page.getByTestId("research-table").getByRole("button", { name: "Open" }).click();
 
   await expect(page.getByTestId("research-detail")).toBeVisible();
@@ -406,7 +407,7 @@ test("archives and erases from the server-owned action list", async ({ page }) =
 test("blocks a wrong partition and requires the holdout confirmation", async ({ page }) => {
   await mockResearch(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /^Research/ }).click();
+  await openScreen(page, "Research");
 
   await page.getByLabel("Hypothesis").fill("the fixture hypothesis");
   await page.getByLabel("Data version").fill(DATA);

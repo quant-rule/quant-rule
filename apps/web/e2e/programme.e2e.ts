@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import { installFixture } from "./fixtures";
 
 const PROGRAMME = {
@@ -67,7 +68,7 @@ async function mock(page: import("@playwright/test").Page, links = true): Promis
 test("renders the programme record, budget, cells, and links", async ({ page }) => {
   await mock(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Programme/ }).click();
+  await openScreen(page, "Programme");
   const panel = page.getByTestId("programme");
   await expect(panel).toContainText("V5 Model Program");
   await expect(panel).toContainText("a multi-day horizon");
@@ -83,7 +84,7 @@ test("renders the programme record, budget, cells, and links", async ({ page }) 
 test("shows an empty links state for a new profile", async ({ page }) => {
   await mock(page, false);
   await page.goto("/");
-  await page.getByRole("button", { name: /Programme/ }).click();
+  await openScreen(page, "Programme");
   await expect(page.getByTestId("programme-links")).toContainText(
     "No improvement run or baseline is linked",
   );
@@ -110,7 +111,7 @@ test("shows the published iteration count over the cap", async ({ page }) => {
     },
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /Programme/ }).click();
+  await openScreen(page, "Programme");
   await expect(page.getByTestId("programme-iteration-count")).toHaveText("12 / 5");
   await expect(page.getByTestId("programme-over-cap")).toBeVisible();
 });

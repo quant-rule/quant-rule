@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Page, Route } from "@playwright/test";
 import { createHash } from "node:crypto";
 
@@ -362,7 +363,7 @@ async function openDetail(
   });
   await mockDetail(page, status, artifactBody, lineage, recordActions);
   await page.goto("/");
-  await page.getByRole("button", { name: /Backtests/ }).click();
+  await openScreen(page, "Backtests");
   await page.getByRole("button", { name: `Open ${RUN}` }).click();
   await expect(page.getByRole("heading", { name: "Run detail" })).toBeVisible();
 }
@@ -557,7 +558,7 @@ test("shows an empty chart when the equity series is unavailable", async ({ page
     return route.fulfill({ status: 500, json: {} });
   });
   await page.goto("/");
-  await page.getByRole("button", { name: /Backtests/ }).click();
+  await openScreen(page, "Backtests");
   await page.getByRole("button", { name: `Open ${RUN}` }).click();
   await page.getByTestId("run-report-open").click();
   await expect(page.getByTestId("run-chart-note")).toContainText("no equity");

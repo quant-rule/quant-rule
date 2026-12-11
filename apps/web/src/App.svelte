@@ -24,7 +24,7 @@
   import SimulationRunsPanel from "./lib/SimulationRunsPanel.svelte";
   import Toasts from "./lib/Toasts.svelte";
   import WorkbenchPanel from "./lib/WorkbenchPanel.svelte";
-  import { GROUPS, SECTIONS } from "./lib/capabilities";
+  import { GROUPS, SECTIONS, firstScreenInGroup, groupOf, screensInGroup } from "./lib/capabilities";
   import { auth, clear as clearAuth, loadSession, loadStatus, logout } from "./lib/auth.svelte";
   import { onUnauthorized, setToken } from "./lib/api";
   import { clearProfileScope } from "./lib/profileScope.svelte";
@@ -36,13 +36,10 @@
   import { navigate, route } from "./lib/router.svelte";
   import { transport } from "./lib/transport";
 
-  const grouped = GROUPS.map((group) => ({
-    group,
-    items: SECTIONS.filter((item) => item.group === group),
-  }));
-
   const section = $derived(route().section);
   const activeSection = $derived(SECTIONS.find((item) => item.id === section));
+  const activeGroup = $derived(groupOf(section) ?? "System");
+  const activeScreens = $derived(screensInGroup(activeGroup));
   const recordId = $derived(route().id);
   const recordTab = $derived(route().query.get("tab"));
   const authView = $derived(auth());
@@ -54,15 +51,6 @@
   let loadedProfile = $state("");
   let authReady = $state(false);
   let theme = $state<"ink" | "paper">("ink");
-  let openGroups = $state<Record<string, boolean>>({
-    Home: true,
-    Data: true,
-    Design: true,
-    Backtest: true,
-    Results: true,
-    Research: true,
-    System: true,
-  });
   const activeProfile = $derived(
     profiles().items.find((item) => item.profile_id === profiles().active),
   );
@@ -84,9 +72,11 @@
         ? activeProfile.profile_id
         : activeProfile.name,
   );
-  function toggleGroup(group: string): void {
-    openGroups = { ...openGroups, [group]: !openGroups[group] };
-    saveGroups();
+  /** Open the first screen in a group; the active group is already there. */
+  function selectGroup(group: string): void {
+    if (group === activeGroup) return;
+    const first = firstScreenInGroup(group);
+    if (first !== undefined) navigate(first);
   }
 
   /** The generated group badge: running work, pending decisions, or health. */
@@ -115,25 +105,12 @@
     return guideFor(section, route().query.get("tab"));
   }
 
-  function saveGroups(): void {
-    try {
-      localStorage.setItem("quantrule.nav.groups", JSON.stringify(openGroups));
-    } catch {
-      // A private or full store keeps the groups for this session only.
-    }
-  }
-
   async function signOut(): Promise<void> {
     await logout();
     clearAuth();
     clearProfileScope();
     accountMenu = false;
   }
-  $effect(() => {
-    if (activeSection !== undefined && !openGroups[activeSection.group]) {
-      openGroups = { ...openGroups, [activeSection.group]: true };
-    }
-  });
   $effect(() => {
     document.documentElement.dataset.theme = theme === "paper" ? "light" : "ink";
   });
@@ -189,13 +166,10 @@
     try {
       const stored = localStorage.getItem("quantrule.theme");
       if (stored === "paper") theme = "paper";
-      const groups = localStorage.getItem("quantrule.nav.groups");
-      if (groups !== null) {
-        const parsed = JSON.parse(groups) as Record<string, boolean>;
-        openGroups = { ...openGroups, ...parsed };
-      }
+      // The group accordion is retired; clear its old persisted state once.
+      localStorage.removeItem("quantrule.nav.groups");
     } catch {
-      // Keep the default Ink theme and the default open groups.
+      // Keep the default Ink theme and the tab navigation.
     }
     if (fixture === "simulation-chart") {
       return;
@@ -239,118 +213,99 @@
   <LoginPanel onSignedIn={() => void signedIn()} />
 {:else}
 <div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="mark">Q</div>
-      <div>
-        <strong>Quant Rule</strong>
-        <div class="muted small">Trading edge research</div>
+  <header class="masthead">
+    <div class="masthead-top">
+      <div class="brand">
+        <div class="mark">Q</div>
+        <div>
+          <strong>Quant Rule</strong>
+          <div class="muted small">Trading edge research</div>
+        </div>
       </div>
-    </div>
 
-    <div class="user-menu">
-      <div class="user-chip">
-        <button
-          class="user-main"
-          type="button"
-          data-testid="user-chip"
-          onclick={() => navigate("profile")}
-          title="Open the account and profile hub"
-        >
-          <span class="avatar">{(userLabel[0] ?? "Q").toUpperCase()}</span>
-          <span class="user-copy">
-            <strong>{userLabel}</strong>
-            <small>{profileLabel} · {accounts ? "account" : "single-user"}</small>
-          </span>
-        </button>
-        <button
-          class="caret-button"
-          type="button"
-          data-testid="user-menu-open"
-          aria-expanded={accountMenu}
-          aria-haspopup="menu"
-          onclick={() => (accountMenu = !accountMenu)}
-          title="Account menu"
-        >
-          <span aria-hidden="true">{accountMenu ? "−" : "+"}</span>
-        </button>
-      </div>
-      {#if accountMenu}
-        <div class="user-dropdown" role="menu" data-testid="user-menu">
-          <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile"); }}>Profile hub</button>
-          <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "identity" })); }}>Identity</button>
-          <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "sessions" })); }}>Sessions</button>
-          <button type="button" role="menuitem" onclick={() => { accountMenu = false; legendOpen = true; }}>Colour legend</button>
-          {#if accounts}
-            <button type="button" role="menuitem" data-testid="user-signout" onclick={() => void signOut()}>Sign out</button>
+      <div class="masthead-status">
+        {#if section !== "connection"}
+          <button type="button" class="gateway-status" data-testid="gateway-status" onclick={() => navigate("connection")} title={link.error ?? "Gateway connection"}>
+            <ConnectionBadge state={link.state} testId="masthead-gateway" value="label" />
+            <span class="muted small">{link.error ?? "Gateway reachable"}</span>
+          </button>
+        {/if}
+        <button type="button" class="ghost" data-testid="color-legend-open" onclick={() => (legendOpen = true)}>Colour legend</button>
+        <ProfileSwitcher />
+        <div class="user-menu">
+          <div class="user-chip">
+            <button
+              class="user-main"
+              type="button"
+              data-testid="user-chip"
+              onclick={() => navigate("profile")}
+              title="Open the account and profile hub"
+            >
+              <span class="avatar">{(userLabel[0] ?? "Q").toUpperCase()}</span>
+              <span class="user-copy">
+                <strong>{userLabel}</strong>
+                <small>{profileLabel} · {accounts ? "account" : "single-user"}</small>
+              </span>
+            </button>
+            <button
+              class="caret-button"
+              type="button"
+              data-testid="user-menu-open"
+              aria-expanded={accountMenu}
+              aria-haspopup="menu"
+              onclick={() => (accountMenu = !accountMenu)}
+              title="Account menu"
+            >
+              <span aria-hidden="true">{accountMenu ? "−" : "+"}</span>
+            </button>
+          </div>
+          {#if accountMenu}
+            <div class="user-dropdown" role="menu" data-testid="user-menu">
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile"); }}>Profile hub</button>
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "identity" })); }}>Identity</button>
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; navigate("profile", undefined, new URLSearchParams({ tab: "sessions" })); }}>Sessions</button>
+              <button type="button" role="menuitem" onclick={() => { accountMenu = false; legendOpen = true; }}>Colour legend</button>
+              {#if accounts}
+                <button type="button" role="menuitem" data-testid="user-signout" onclick={() => void signOut()}>Sign out</button>
+              {/if}
+            </div>
           {/if}
         </div>
-      {/if}
-    </div>
-
-    <div class="global-block">
-      <ProfileSwitcher />
-      <div class="global-actions">
-        <button type="button" class="ghost" onclick={() => navigate("help")}>Docs</button>
-        <button type="button" class="ghost" onclick={() => navigate("profile")}>Profile</button>
       </div>
     </div>
 
-    <nav aria-label="Sections" data-testid="nav-rail">
-      {#each grouped as group (group.group)}
+    <nav class="primary-tabs" aria-label="Primary navigation" data-testid="nav-primary">
+      {#each GROUPS as group (group)}
         <button
-          class="group-toggle"
           type="button"
-          aria-expanded={openGroups[group.group] ?? false}
-          aria-label={`Toggle ${group.group} group`}
-          data-testid={`nav-group-${group.group.toLowerCase()}`}
-          onclick={() => toggleGroup(group.group)}
+          class:active={activeGroup === group}
+          aria-current={activeGroup === group ? "page" : undefined}
+          data-testid={`nav-group-${group.toLowerCase()}`}
+          onclick={() => selectGroup(group)}
         >
-          <span class="nav-label">
-            <span>{group.group}</span>
-            {#if groupBadge(group.group)}
-              <span class="nav-badge" data-testid={`nav-group-badge-${group.group.toLowerCase()}`}>{groupBadge(group.group)}</span>
-            {/if}
-          </span>
-          <span class="glyph">{openGroups[group.group] ? "−" : "+"}</span>
+          <span>{group}</span>
+          {#if groupBadge(group)}
+            <span class="nav-badge" data-testid={`nav-group-badge-${group.toLowerCase()}`}>{groupBadge(group)}</span>
+          {/if}
         </button>
-        {#if openGroups[group.group]}
-          <div class="group-items">
-            {#each group.items as item (item.id)}
-              <button
-                class:active={section === item.id}
-                aria-current={section === item.id ? "page" : undefined}
-                onclick={() => navigate(item.id)}
-              >
-                <span>{item.label}</span>
-                <small>{item.hint}</small>
-              </button>
-            {/each}
-          </div>
-        {/if}
       {/each}
     </nav>
 
-    <div class="foot">
-      {#if section !== "connection"}
-        <button type="button" class="rail-status" data-testid="rail-status" onclick={() => navigate("connection")} title={link.error ?? "Gateway connection"}>
-          <ConnectionBadge state={link.state} testId="rail-gateway" value="label" />
-          <small class="muted">{link.error ?? "Gateway reachable; contract checked on connect."}</small>
+    <nav class="screen-tabs" aria-label="Screens in the active group" data-testid="nav-screens">
+      {#each activeScreens as item (item.id)}
+        <button
+          type="button"
+          class:active={section === item.id}
+          aria-current={section === item.id ? "page" : undefined}
+          data-testid={`nav-screen-${item.id}`}
+          title={item.hint}
+          onclick={() => navigate(item.id)}
+        >
+          {item.label}
         </button>
-      {/if}
-      <div class="row tight">
-        <button type="button" class="ghost" data-testid="color-legend-open" onclick={() => (legendOpen = true)}>Colour legend</button>
-        <span class="spacer"></span>
-        <span class="muted small">
-          {#if accounts}
-            Private profiles · account session
-          {:else}
-            Single-user · accounts disabled
-          {/if}
-        </span>
-      </div>
-    </div>
-  </aside>
+      {/each}
+    </nav>
+  </header>
 
   <main>
     {#if $transport.reconnecting || $transport.lastError !== null}
@@ -378,28 +333,31 @@
           {/if}
         </nav>
         <h1>{activeSection?.label ?? section}</h1>
+        <p class="section-hint">{activeSection?.hint ?? ""}</p>
       </div>
-      <form
-        class="open-id"
-        onsubmit={(event) => {
-          event.preventDefault();
-          const id = openId.trim();
-          if (id !== "") navigate(section, id);
-          openId = "";
-        }}
-      >
-        <input bind:value={openId} placeholder="Open record by id" aria-label="Open record by id" spellcheck="false" class="mono" />
-        <button type="submit" disabled={openId.trim() === ""}>Open</button>
-      </form>
-      <button type="button" data-testid="panel-guide-open" aria-keyshortcuts="?" onclick={() => openGuide(guidePanel())}>
-        Guide
-      </button>
-      <button type="button" data-testid="theme-toggle" onclick={toggleTheme}>
-        {theme === "ink" ? "Paper" : "Ink"}
-      </button>
-      <button type="button" data-testid="command-palette-open" aria-keyshortcuts="Control+K Meta+K" onclick={() => (paletteOpen = true)}>
-        Commands
-      </button>
+      <div class="topbar-actions">
+        <form
+          class="open-id"
+          onsubmit={(event) => {
+            event.preventDefault();
+            const id = openId.trim();
+            if (id !== "") navigate(section, id);
+            openId = "";
+          }}
+        >
+          <input bind:value={openId} placeholder="Open record by id" aria-label="Open record by id" spellcheck="false" class="mono" />
+          <button type="submit" disabled={openId.trim() === ""}>Open</button>
+        </form>
+        <button type="button" data-testid="panel-guide-open" aria-keyshortcuts="?" onclick={() => openGuide(guidePanel())}>
+          Guide
+        </button>
+        <button type="button" data-testid="theme-toggle" onclick={toggleTheme}>
+          {theme === "ink" ? "Paper" : "Ink"}
+        </button>
+        <button type="button" data-testid="command-palette-open" aria-keyshortcuts="Control+K Meta+K" onclick={() => (paletteOpen = true)}>
+          Commands
+        </button>
+      </div>
     </header>
 
     <section class="content">
@@ -447,26 +405,50 @@
 
 <style>
   .app {
-    display: grid;
-    grid-template-columns: 280px minmax(0, 1fr);
     min-height: 100vh;
-  }
-
-  .sidebar {
-    background: var(--surface-sunken);
-    border-right: 1px solid var(--line);
-    padding: 1rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
   }
+
+  .masthead {
+    background: var(--surface-sunken);
+    border-bottom: 2px solid var(--text);
+  }
+
+  .masthead-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.25rem;
+  }
+
+  .masthead-status {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-left: auto;
+  }
+
+  .gateway-status {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: transparent;
+    border-color: transparent;
+    padding: 0.2rem;
+    text-align: left;
+  }
+
+  .gateway-status .small { max-width: 18rem; }
 
   .brand {
     display: flex;
     gap: 0.65rem;
     align-items: center;
-    padding: 0.35rem 0.2rem 0.8rem;
-    border-bottom: 1px solid var(--line);
+    padding: 0;
   }
 
   .mark {
@@ -538,61 +520,68 @@
   .user-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.82rem; }
   .user-copy small { color: var(--muted); font-size: 0.7rem; }
 
-  .global-block { display: grid; gap: 0.45rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--line); }
-  .global-actions { display: flex; gap: 0.35rem; }
-  .global-actions button { flex: 1; }
-
-  nav { display: grid; gap: 0.15rem; }
-  .group-toggle {
+  .primary-tabs,
+  .screen-tabs {
     display: flex;
-    justify-content: space-between;
+    align-items: stretch;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .primary-tabs,
+  .screen-tabs {
+    flex-wrap: wrap;
+  }
+
+  .screen-tabs {
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .primary-tabs button,
+  .screen-tabs button {
+    display: flex;
     align-items: center;
+    gap: 0.4rem;
     background: transparent;
-    border-color: transparent;
-    padding: 0.5rem 0.55rem;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
     color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .primary-tabs button {
+    padding: 0.6rem 0.9rem;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    font-size: 0.72rem;
     font-weight: 700;
   }
-  .group-toggle:hover { color: var(--text); }
-  .glyph { font-family: var(--mono); font-size: 0.9rem; }
-  .group-items { display: grid; gap: 0.1rem; margin: 0 0 0.35rem 0; }
 
-  nav .group-items button {
-    display: grid;
-    gap: 0.1rem;
-    background: transparent;
-    border-color: transparent;
-    border-left: 2px solid transparent;
-    text-align: left;
-    padding: 0.48rem 0.65rem;
+  .screen-tabs button {
+    padding: 0.55rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
   }
 
-  nav .group-items button small { color: var(--muted); }
-  .nav-label { display: flex; align-items: center; gap: 0.4rem; }
-  .nav-badge { border: 1px solid var(--line-strong); padding: 0 0.3rem; font-family: var(--mono); font-size: 0.65rem; color: var(--text); }
-  nav .group-items button.active { background: var(--panel); border-color: var(--line); border-left-color: var(--text); }
-  nav .group-items button.active span { font-weight: 700; }
+  .primary-tabs button:hover,
+  .screen-tabs button:hover { color: var(--text); }
 
-  .foot {
-    margin-top: auto;
-    border-top: 1px solid var(--line);
-    padding-top: 0.8rem;
-    display: grid;
-    gap: 0.5rem;
+  .primary-tabs button.active,
+  .screen-tabs button.active {
+    color: var(--text);
+    background: var(--surface-raised);
+    border-bottom-color: var(--text);
   }
-  .rail-status {
-    display: grid;
-    gap: 0.15rem;
-    justify-items: start;
-    text-align: left;
-    background: transparent;
-    border-color: transparent;
-    padding: 0.2rem;
+
+  .nav-badge {
+    border: 1px solid var(--line-strong);
+    padding: 0 0.3rem;
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--text);
   }
-  .rail-status small { text-align: left; }
 
   main { min-width: 0; display: flex; flex-direction: column; }
 
@@ -600,9 +589,10 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 0.75rem;
     padding: 0.8rem 1.25rem;
-    border-bottom: 2px solid var(--text);
+    border-bottom: 1px solid var(--line);
     background: var(--panel);
   }
 
@@ -610,6 +600,8 @@
   .breadcrumbs { display: flex; gap: 0.35rem; align-items: center; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; }
   .breadcrumbs strong { color: var(--text); }
   .topbar h1 { font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; }
+  .section-hint { color: var(--muted); font-size: 0.75rem; }
+  .topbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; }
 
   .reconnect {
     display: flex;
@@ -636,10 +628,15 @@
   .open-id input { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); padding: 0.35rem 0.5rem; width: 16rem; }
 
   @media (max-width: 800px) {
-    .app { grid-template-columns: 1fr; }
-    .sidebar { border-right: none; border-bottom: 2px solid var(--text); }
-    .topbar { flex-wrap: wrap; }
-    .open-id { display: none; }
-    .foot { display: none; }
+    .masthead-top { align-items: flex-start; }
+    .masthead-status { width: 100%; margin-left: 0; justify-content: flex-start; }
+    .gateway-status .small { max-width: none; }
+    .topbar-actions { width: 100%; }
+    .open-id { flex: 1 1 100%; }
+    .open-id input { width: 100%; min-width: 0; }
+  }
+
+  @media (max-width: 500px) {
+    .screen-tabs button { padding: 0.5rem 0.65rem; }
   }
 </style>

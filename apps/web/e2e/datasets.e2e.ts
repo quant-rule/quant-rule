@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openScreen } from "./navigation";
 import type { Route } from "@playwright/test";
 
 const DIGEST = "sha256:" + "a".repeat(64);
@@ -86,7 +87,7 @@ test("a tolerant upload shows the skipped rows", async ({ page }) => {
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: /Datasets/ }).click();
+  await openScreen(page, "Datasets");
   await expect(page.getByText("No datasets. Upload a CSV.")).toBeVisible();
 
   await page.getByLabel("CSV file").setInputFiles({
@@ -163,7 +164,7 @@ test("a dataset row opens its stored record", async ({ page }) => {
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: /Datasets/ }).click();
+  await openScreen(page, "Datasets");
 
   const row = page.getByTestId("dataset-table").locator('[data-field="data_version"]').first();
   await expect(row).toHaveAttribute("data-value", JSON.stringify(DATA));
@@ -226,7 +227,7 @@ test("a delayed dataset open cannot replace the newer selected dataset", async (
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: /Datasets/ }).click();
+  await openScreen(page, "Datasets");
   await expect(page.getByTestId("dataset-table")).toContainText("alpha.csv");
 
   const alphaRequest = page.waitForRequest((request) =>

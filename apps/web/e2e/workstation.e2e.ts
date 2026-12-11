@@ -5,7 +5,7 @@ const PROFILES = [
   { profile_id: "default", name: "Default", datasets: 3, runs: 2, simulations: 1 },
 ];
 
-test("the rail shows gateway state, group badges, and the colour legend", async ({ page }) => {
+test("the masthead shows gateway state, group badges, and the colour legend", async ({ page }) => {
   await installFixture(page, {
     profiles: PROFILES,
     health: { state: "degraded" },
@@ -34,7 +34,7 @@ test("the rail shows gateway state, group badges, and the colour legend", async 
   });
   await page.goto("/#/overview");
 
-  await expect(page.getByTestId("rail-status")).toContainText("degraded");
+  await expect(page.getByTestId("gateway-status")).toContainText("degraded");
   await expect(page.getByTestId("nav-group-badge-backtest")).toHaveText("2");
   await expect(page.getByTestId("nav-group-badge-research")).toHaveText("3");
   await expect(page.getByTestId("nav-group-badge-system")).toHaveText("!");
@@ -53,14 +53,34 @@ test("the rail shows gateway state, group badges, and the colour legend", async 
   await expect(page.getByTestId("color-legend-open")).toBeFocused();
 });
 
-test("a collapsed navigation group survives a reload", async ({ page }) => {
+test("the group tabs drive the screen tabs and the route", async ({ page }) => {
   await installFixture(page);
   await page.goto("/#/overview");
-  await expect(page.getByTestId("nav-group-data")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByTestId("nav-group-home")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("nav-screen-overview")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("nav-screen-dashboard")).toBeVisible();
+
   await page.getByTestId("nav-group-data").click();
-  await expect(page.getByTestId("nav-group-data")).toHaveAttribute("aria-expanded", "false");
-  await page.reload();
-  await expect(page.getByTestId("nav-group-data")).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(() => new URL(page.url()).hash).toBe("#/datasets");
+  await expect(page.getByTestId("nav-group-data")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("nav-screen-datasets")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("nav-screen-inspect")).toBeVisible();
+  await expect(page.getByTestId("breadcrumb")).toContainText("Datasets");
+
+  await page.getByTestId("nav-screen-inspect").click();
+  await expect.poll(() => new URL(page.url()).hash).toBe("#/inspect");
+  await expect(page.getByTestId("nav-screen-inspect")).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("breadcrumb")).toContainText("Inspect");
+});
+
+test("the primary tabs are keyboard operable", async ({ page }) => {
+  await installFixture(page);
+  await page.goto("/#/overview");
+  const data = page.getByTestId("nav-group-data");
+  await data.focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => new URL(page.url()).hash).toBe("#/datasets");
+  await expect(data).toBeFocused();
 });
 
 test("a status badge carries a word, a glyph, and a tone", async ({ page }) => {
