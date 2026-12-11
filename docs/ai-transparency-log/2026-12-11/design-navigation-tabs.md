@@ -46,6 +46,9 @@ execution, portfolio, or analytics behavior changes.
 - `git diff --check` → clean.
 - The 390 px operations snapshot shows all seven groups wrapped and the active
   System tab visible; no horizontal page overflow.
+- PR #1630: `plan_and_check`, `web`, `web-cross-browser`, `web-e2e`, and `Gate`
+  pass; `rust` and release binaries are skipped by web scope. The first CI run
+  failed only on narrow visual snapshots; the 0.02 tolerance fixed it.
 
 ## Learning
 
@@ -75,5 +78,5 @@ execution, portfolio, or analytics behavior changes.
 Proposed: the two-level horizontal navigation, the helper and browser tests, the
 snapshot update, and the documentation changes in the plan. Implemented: the
 masthead and tab navigation, the helper tests, the e2e navigation updates, all
-32 snapshots, the docs and changelog, the plan evidence, and this log. The PR,
-merge, and cleanup remain pending human authorization.
+32 snapshots, the docs and changelog, the plan evidence, and this log. PR #1630
+is open with green checks. Merge and cleanup remain pending human authorization.

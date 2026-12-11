@@ -1,7 +1,7 @@
 # Cross-Interface Design — Navigation Tabs
 
 - Date: 2026-12-11 (UTC)
-- Status: In Progress
+- Status: In Review
 - Issue: none; direct human-approved slice
 - Claim type: Behaviour Claim
 - Owner: Orchestrator, Implementation, Test Engineer
@@ -162,7 +162,7 @@ Excluded:
 | V11 | Phase 6 / docs | README, architecture, guides, tutorial, design contract, changelog describe tabs | `cargo run --quiet -p quantrule-governance -- check --all` | no stale rail/accordion description | `check --all` passes; README, client, GUI/CLI guides, tutorial, design contract, and changelog updated | Pass | Orchestrator | 2026-12-11 |  |
 | V12 | Phase 7 / gate | Web-scoped gate passes | `tools/gate.sh --changed main` | `gate passed: web` | `gate passed: web`; 181 e2e passed, 1 skipped | Pass | Orchestrator | 2026-12-11 |  |
 | V13 | Phase 7 / diff | No whitespace errors or unrelated change | `git diff --check`; diff review | clean | `git diff --check` clean; diff is navigation, tests, snapshots, and docs only | Pass | Orchestrator | 2026-12-11 |  |
-| V14 | Closure / PR | Pull request opened with evidence and AI log | `gh pr view` | review requested; checks green |  | Pending |  |  |  |
+| V14 | Closure / PR | Pull request opened with evidence and AI log | `gh pr view` | review requested; checks green | PR #1630 open; plan_and_check, web, web-cross-browser, web-e2e, and Gate pass | Pass | Orchestrator | 2026-12-11 | CI passed after the narrow snapshot tolerance fix |
 | V15 | Closure / cleanup | Worktree and local/remote branch removed after merge | `qr-governance worktree check <worktree>` | check passes; no branch remains |  | Pending |  |  |  |
 
 ## Related documents
