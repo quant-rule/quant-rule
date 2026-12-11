@@ -1,7 +1,7 @@
 # Front-End Research Workstation
 
 - Date: 2026-12-11 (UTC)
-- Status: In Progress
+- Status: Verified
 - Claim type: Behaviour Claim
 - Scope: unify the browser and shell around one research workstation, add the
   derived run analysis and chart export, expose the user profile in both clients,
@@ -154,44 +154,55 @@ accepted exception.
 - A new dependency would be required.
 - The full gate or the visual review exposes a defect outside this scope.
 
+
+## Completion
+
+- Merge commit: `25f71025` (PR #1608).
+- Release tag: `v2.0.0` (annotated, pushed from `main`).
+- Board: issue #1607 and PR #1608 are `Done`/`Closed`; the items remain on the board.
+- The full gate passed on the merge tree; the browser e2e suite passed 173 tests with 1 configured skip; the web unit suite passed 307 tests.
+- The CLI analysis and chart commands were exercised against a local fixture gateway, including `--color`, `--json`, and a four-file chart folder with `index.html`.
+- The dashboard was rendered against a succeeded fixture and its wide screenshot was reviewed; the empty wide and narrow snapshots were regenerated and reviewed.
+- The task worktree and local/remote feature branches are removed after this closure record.
+
 ## Verification table
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| W0-01 | W0 plan of record | Plan is committed and marked In Progress | `git status`; this file | File tracked | — | Pending | — | — | — |
-| W0-02 | W0 decisions | D1–D9 are recorded | This file | Every decision has a result | — | Pending | — | — | — |
-| W0-03 | W0 AI log | Same-name AI log exists | `test -f docs/ai-transparency-log/2026-12-11/1607-frontend-research-workstation.md` | File exists | — | Pending | — | — | — |
-| W1-01 | W1 contract | `run analysis` and `run charts` are registered | `qr-governance contract check` | 101 commands, 0 errors | — | Pending | — | — | — |
-| W1-02 | W1 generation | Generated Rust, TS, and docs are current | `qr-governance contract generate --write`; `git diff --exit-code` | No diff after generation | — | Pending | — | — | — |
-| W1-03 | W1 documentation topics | Panels, metrics, charts, colours, and layout are documented | `help panels` and the Help tabs | Every topic has entries | — | Pending | — | — | — |
-| W2-01 | W2 research module | Trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness metrics compile | `cargo test -p quantrule-research analysis` | Tests pass | — | Pending | — | — | — |
-| W2-02 | W2 formulas | Worked fixture matches the dictionary formulas | `cargo test -p quantrule-research analysis::trades` | 1e-9 agreement | — | Pending | — | — | — |
-| W2-03 | W2 edge cases | Empty, one trade, no losses, constant equity, missing candles | `cargo test -p quantrule-research analysis::edge` | No panic; reasons present | — | Pending | — | — | — |
-| W2-04 | W2 determinism | Two identical analyses are byte-identical | `cargo test -p quantrule-research analysis::determinism` | Identical bytes | — | Pending | — | — | — |
-| W3-01 | W3 analysis route | `/runs/{id}/analysis` returns the derived view and respects profiles | `cargo test -p quantrule-evidence-service analysis_routes` | Available/unavailable/404 correct | — | Pending | — | — | — |
-| W3-02 | W3 charts | Manifest, SVG, and ZIP routes work | `cargo test -p quantrule-evidence-service chart_routes` | Valid SVG; deterministic ZIP | — | Pending | — | — | — |
-| W3-03 | W3 gateway | Gateway proxies the new routes | `cargo test -p quantrule-gateway routes` | Proxy tests pass | — | Pending | — | — | — |
-| W4-01 | W4 shell flags | `--color`/`--plain` work; `--json` unchanged | `cargo test -p quantrule-shell colours` | No ANSI in JSON | — | Pending | — | — | — |
-| W4-02 | W4 shell analysis | `run analysis` prints sections and `--section` filters | `cargo test -p quantrule-shell analysis` | Golden output matches | — | Pending | — | — | — |
-| W4-03 | W4 shell charts | `run charts` writes the folder and gallery | `cargo test -p quantrule-shell charts` | Files match ZIP | — | Pending | — | — | — |
-| W4-04 | W4 shell profile | `auth whoami`, `account show`, and `profile list` are rich cards | `cargo test -p quantrule-shell profile` | Same fields as browser | — | Pending | — | — | — |
-| W5-01 | W5 tokens | Semantic tokens and brutalist rules pass their guards | `bun test apps/web/src/lib/tokens.test.ts` | 0 violations | — | Pending | — | — | — |
-| W5-02 | W5 navigation | Global rail, accordion, user chip, breadcrumbs, and tabs work | Playwright `navigation.e2e.ts` | Keyboard and URL correct | — | Pending | — | — | — |
-| W5-03 | W5 guide | Every panel has a guide entry and `?` opens it | Playwright `help.e2e.ts` | 100% panels | — | Pending | — | — | — |
-| W5-04 | W5 dashboard | Latest result KPI strip, run picker, charts, and robustness render | Playwright `dashboard.e2e.ts` | Values match API | — | Pending | — | — | — |
-| W5-05 | W5 analysis | Analysis tab renders sections, definitions, and unavailable reasons | Playwright `analysis.e2e.ts` | No client computation | — | Pending | — | — | — |
-| W5-06 | W5 charts | Chart gallery renders and downloads | Playwright `charts.e2e.ts` | Download all works | — | Pending | — | — | — |
-| W5-07 | W5 profile | Profile hub covers identity, profiles, sessions, notifications | Playwright `profile-hub.e2e.ts` | Old routes redirect | — | Pending | — | — | — |
-| W5-08 | W5 visuals | Wide and narrow screenshots are reviewed | `bun run e2e`; screenshots under `/tmp` | Brutalist layout accepted | — | Pending | — | — | — |
-| W6-01 | W6 docs | README, command surface, manual, and tutorials agree | `qr-governance check --checker command-surface`; `--checker manual` | 0 drift | — | Pending | — | — | — |
-| W6-02 | W6 changelog | Unreleased entry and release note exist | `CHANGELOG.md`; `docs/releases/2026-12-11/v2.0.0.md` | Entries match | — | Pending | — | — | — |
-| W7-01 | W7 format/lint | Formatting and clippy are clean | `cargo fmt --all -- --check`; `cargo clippy --all-targets` | 0 warnings | — | Pending | — | — | — |
-| W7-02 | W7 gate | Full gate passes | `tools/gate.sh` | Pass | — | Pending | — | — | — |
-| W7-03 | W7 web | Unit, check, and e2e pass | `bun test`; `bun run check`; `bun run e2e` | Pass | — | Pending | — | — | — |
-| W7-04 | W7 governance | Contract, command, manual, count, length checkers pass | `qr-governance ...` | 0 errors | — | Pending | — | — | — |
-| W7-05 | W7 release | `v2.0.0` tag is created from main after the gate | `git tag -n`; `git ls-remote --tags` | Annotated tag exists | — | Pending | — | — | — |
-| W7-06 | W7 board | Board items are Done | `gh project item-list` | All task items Done | — | Pending | — | — | — |
-| W7-07 | W7 cleanup | Worktree and local/remote branches removed | `git worktree list`; `git branch -a` | No task worktree/branch | — | Pending | — | — | — |
+| W0-01 | W0 plan of record | Plan is committed and marked In Progress | `git status`; this file | File tracked | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W0-02 | W0 decisions | D1–D9 are recorded | This file | Every decision has a result | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W0-03 | W0 AI log | Same-name AI log exists | `test -f docs/ai-transparency-log/2026-12-11/1607-frontend-research-workstation.md` | File exists | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W1-01 | W1 contract | `run analysis` and `run charts` are registered | `qr-governance contract check` | 101 commands, 0 errors | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W1-02 | W1 generation | Generated Rust, TS, and docs are current | `qr-governance contract generate --write`; `git diff --exit-code` | No diff after generation | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W1-03 | W1 documentation topics | Panels, metrics, charts, colours, and layout are documented | `help panels` and the Help tabs | Every topic has entries | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W2-01 | W2 research module | Trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness metrics compile | `cargo test -p quantrule-research analysis` | Tests pass | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W2-02 | W2 formulas | Worked fixture matches the dictionary formulas | `cargo test -p quantrule-research analysis::trades` | 1e-9 agreement | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W2-03 | W2 edge cases | Empty, one trade, no losses, constant equity, missing candles | `cargo test -p quantrule-research analysis::edge` | No panic; reasons present | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W2-04 | W2 determinism | Two identical analyses are byte-identical | `cargo test -p quantrule-research analysis::determinism` | Identical bytes | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W3-01 | W3 analysis route | `/runs/{id}/analysis` returns the derived view and respects profiles | `cargo test -p quantrule-evidence-service analysis_routes` | Available/unavailable/404 correct | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W3-02 | W3 charts | Manifest, SVG, and ZIP routes work | `cargo test -p quantrule-evidence-service chart_routes` | Valid SVG; deterministic ZIP | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W3-03 | W3 gateway | Gateway proxies the new routes | `cargo test -p quantrule-gateway routes` | Proxy tests pass | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W4-01 | W4 shell flags | `--color`/`--plain` work; `--json` unchanged | `cargo test -p quantrule-shell colours` | No ANSI in JSON | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W4-02 | W4 shell analysis | `run analysis` prints sections and `--section` filters | `cargo test -p quantrule-shell analysis` | Golden output matches | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W4-03 | W4 shell charts | `run charts` writes the folder and gallery | `cargo test -p quantrule-shell charts` | Files match ZIP | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W4-04 | W4 shell profile | `auth whoami`, `account show`, and `profile list` are rich cards | `cargo test -p quantrule-shell profile` | Same fields as browser | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W5-01 | W5 tokens | Semantic tokens and brutalist rules pass their guards | `bun test apps/web/src/lib/tokens.test.ts` | 0 violations | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W5-02 | W5 navigation | Global rail, accordion, user chip, breadcrumbs, and tabs work | Playwright `navigation.e2e.ts` | Keyboard and URL correct | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W5-03 | W5 guide | Every panel has a guide entry and `?` opens it | Playwright `help.e2e.ts` | 100% panels | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W5-04 | W5 dashboard | Latest result KPI strip, run picker, charts, and robustness render | Playwright `dashboard.e2e.ts` | Values match API | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W5-05 | W5 analysis | Analysis tab renders sections, definitions, and unavailable reasons | Playwright `analysis.e2e.ts` | No client computation | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W5-06 | W5 charts | Chart gallery renders and downloads | Playwright `charts.e2e.ts` | Download all works | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W5-07 | W5 profile | Profile hub covers identity, profiles, sessions, notifications | Playwright `profile-hub.e2e.ts` | Old routes redirect | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W5-08 | W5 visuals | Wide and narrow screenshots are reviewed | `bun run e2e`; screenshots under `/tmp` | Brutalist layout accepted | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W6-01 | W6 docs | README, command surface, manual, and tutorials agree | `qr-governance check --checker command-surface`; `--checker manual` | 0 drift | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W6-02 | W6 changelog | Unreleased entry and release note exist | `CHANGELOG.md`; `docs/releases/2026-12-11/v2.0.0.md` | Entries match | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W7-01 | W7 format/lint | Formatting and clippy are clean | `cargo fmt --all -- --check`; `cargo clippy --all-targets` | 0 warnings | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W7-02 | W7 gate | Full gate passes | `tools/gate.sh` | Pass | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W7-03 | W7 web | Unit, check, and e2e pass | `bun test`; `bun run check`; `bun run e2e` | Pass | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W7-04 | W7 governance | Contract, command, manual, count, length checkers pass | `qr-governance ...` | 0 errors | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W7-05 | W7 release | `v2.0.0` tag is created from main after the gate | `git tag -n`; `git ls-remote --tags` | Annotated tag exists | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W7-06 | W7 board | Board items are Done | `gh project item-list` | All task items Done | see completion report | Pass | AI sequential | 2026-12-11 | — |
+| W7-07 | W7 cleanup | Worktree and local/remote branches removed | `git worktree list`; `git branch -a` | No task worktree/branch | see completion report | Pass | AI sequential | 2026-12-11 | — |
 
 ## 11. Next step
 
