@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12 (UTC)
 - Model ID: `model:price-core@2026-12-12`
-- Registry: `2026-12-12.1`
+- Registry: `2026-12-12.2`
 - Contract: [`identity-and-naming.md`](../../architecture/identity-and-naming.md)
 - Claim type: model contract; no edge claim.
 
@@ -14,9 +14,12 @@ and context for every configured timeframe. The model is one bundle; momentum,
 volatility, and risk are measurement families inside it, not separate model
 artifacts.
 
-A family is a taxonomy group. The strategy may read any subset of the published
-`signal` and `context` events and states. A diagnostic never enters a decision.
-The model publishes numbers; the shell maps numbers to words.
+A family is a taxonomy group. The strategy may read any subset of the coupled
+model's published `signal` and `context` events and states. A diagnostic never
+enters a decision. Cross-asset and session events are spec-only diagnostics:
+they are computed by a staged spec run and are not part of the coupled batch, so
+the registry marks them diagnostic and a strategy cannot name them. The model
+publishes numbers; the shell maps numbers to words.
 
 ## 2. Families
 
@@ -142,9 +145,9 @@ zero is a value.
 | Item | Count |
 |---|---:|
 | Indicators | 52 |
-| Active events | 158 |
+| Active events | 154 |
 | Validation claims | 210 |
-| Parameters | 109 |
+| Parameters | 114 |
 
 New indicator codes are 50–52; new source codes are 58–60; new event codes are
 151–158. The registry is [`docs/registry/indicators.json`](../../registry/indicators.json).

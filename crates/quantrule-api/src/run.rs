@@ -206,7 +206,9 @@ pub struct Provenance {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub config_hash_unavailable: Option<String>,
     /// The model identity from the run configuration's `model_id`, such as
-    /// `model:price-core@2026-12-12`; the model bundle manifest records the registry version instead.
+    /// `model:price-core@2026-12-12`. The model bundle manifest records the same
+    /// identity in its `model_version`; the object key segment carries the
+    /// registry version, which is not an identity.
     pub model_version: String,
     /// The image digest that executed the run, absent on a legacy row.
     #[serde(default, skip_serializing_if = "Option::is_none")]

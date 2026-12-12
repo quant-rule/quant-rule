@@ -236,9 +236,9 @@ pub(super) fn capture(strategy: &[f64], benchmark: &[f64], upside: bool) -> Opti
     (count > 0 && benchmark_sum != 0.0).then_some(strategy_sum / benchmark_sum)
 }
 
-pub(super) fn bootstrap(returns: &[f64]) -> (Option<f64>, Option<f64>, f64) {
-    if returns.is_empty() {
-        return (None, None, 1.0);
+pub(super) fn bootstrap(returns: &[f64]) -> (Option<f64>, Option<f64>, Option<f64>) {
+    if returns.len() < 2 {
+        return (None, None, None);
     }
     let mut generator = Pcg32::new(SEED);
     let mut means = Vec::with_capacity(BOOTSTRAP_RESAMPLES as usize);
@@ -255,7 +255,7 @@ pub(super) fn bootstrap(returns: &[f64]) -> (Option<f64>, Option<f64>, f64) {
     let tail = ((1.0 - CONFIDENCE) / 2.0 * f64::from(BOOTSTRAP_RESAMPLES)) as usize;
     let low = means[tail.min(means.len() - 1)];
     let high = means[means.len() - 1 - tail];
-    (Some(low), Some(high), p_value)
+    (Some(low), Some(high), Some(p_value))
 }
 
 pub fn monte_carlo(returns: &[f64]) -> (Option<f64>, Option<f64>, Option<f64>, Option<f64>) {
@@ -266,11 +266,13 @@ pub fn monte_carlo(returns: &[f64]) -> (Option<f64>, Option<f64>, Option<f64>, O
     let mut finals = Vec::with_capacity(MONTE_CARLO_PATHS as usize);
     let mut drawdowns = Vec::with_capacity(MONTE_CARLO_PATHS as usize);
     for _ in 0..MONTE_CARLO_PATHS {
+        // A resampled trade return is compounded, not added: the dictionary
+        // calls this the final return of the trade-return series.
         let mut cumulative = 0.0_f64;
         let mut peak = 0.0_f64;
         let mut worst = 0.0_f64;
         for _ in 0..returns.len() {
-            cumulative += returns[generator.below(returns.len())];
+            cumulative = (1.0 + cumulative) * (1.0 + returns[generator.below(returns.len())]) - 1.0;
             peak = peak.max(cumulative);
             worst = worst.max(peak - cumulative);
         }
@@ -288,12 +290,29 @@ pub fn monte_carlo(returns: &[f64]) -> (Option<f64>, Option<f64>, Option<f64>, O
 }
 
 pub(super) fn outlier_sensitivity(trades: &[Trade]) -> (Option<f64>, Option<f64>) {
-    if trades.len() < 3 {
+    if trades.len() < 2 {
         return (None, None);
     }
-    let mut sorted = trades.to_vec();
-    sorted.sort_by(|left, right| left.net_pnl.total_cmp(&right.net_pnl));
-    let without = &sorted[1..sorted.len() - 1];
+    // The contract removes the one trade with the largest absolute published
+    // return fraction, not both P&L extremes.
+    let mut indexed: Vec<(usize, f64)> = trades
+        .iter()
+        .enumerate()
+        .filter_map(|(index, trade)| trade.return_fraction.map(|value| (index, value.abs())))
+        .collect();
+    if indexed.len() != trades.len() {
+        return (None, None);
+    }
+    indexed.sort_by(|left, right| right.1.total_cmp(&left.1).then(left.0.cmp(&right.0)));
+    let Some((removed, _)) = indexed.first().copied() else {
+        return (None, None);
+    };
+    let without: Vec<Trade> = trades
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| *index != removed)
+        .map(|(_, trade)| *trade)
+        .collect();
     (
         mean(
             &without
@@ -301,7 +320,7 @@ pub(super) fn outlier_sensitivity(trades: &[Trade]) -> (Option<f64>, Option<f64>
                 .map(|trade| trade.net_pnl)
                 .collect::<Vec<_>>(),
         ),
-        profit_factor(without),
+        profit_factor(&without),
     )
 }
 

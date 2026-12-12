@@ -6,7 +6,7 @@
 //! the fake the fast gate uses, so every rule a production test relies on must
 //! hold here too.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -40,6 +40,7 @@ pub(crate) struct MemoryState {
     releases: BTreeMap<(String, String, String), MemoryRelease>,
     leases: BTreeMap<String, MemoryLease>,
     lease_epochs: BTreeMap<String, u64>,
+    reconcile_marks: BTreeSet<(String, String)>,
 }
 
 #[derive(Debug, Clone)]
@@ -109,20 +110,26 @@ impl MemoryState {
     ///
     /// A periodic pass must not publish the same request every tick; the row's
     /// last confirmed publish is the throttle. A live lease never matches.
-    fn periodic_rearm(&mut self, run_id: &str, ttl: Duration) -> bool {
+    fn periodic_rearm(&mut self, run_id: &str, kind: NotificationKind, ttl: Duration) -> bool {
         let Some(record) = self.runs.get(run_id) else {
             return false;
         };
-        if record.status != RunState::Running || record.digest.is_some() {
+        let wanted = match kind {
+            NotificationKind::Requested => {
+                record.status == RunState::Queued
+                    || (record.status == RunState::Running
+                        && record.digest.is_none()
+                        && self.live_lease(run_id).is_none())
+            }
+            NotificationKind::Computed => {
+                record.status == RunState::Running && record.digest.is_some()
+            }
+            NotificationKind::Finalized => false,
+        };
+        if !wanted {
             return false;
         }
-        if self.live_lease(run_id).is_some() {
-            return false;
-        }
-        let key = (
-            run_id.to_owned(),
-            NotificationKind::Requested.routing_key().to_owned(),
-        );
+        let key = (run_id.to_owned(), kind.routing_key().to_owned());
         let Some(row) = self.notifications.get_mut(&key) else {
             return false;
         };
@@ -542,7 +549,10 @@ impl RunStore for MemoryRuns {
         })
     }
 
-    fn submitted_datasets(&self) -> BoxFuture<Result<Vec<RunDatasetReference>, RunStoreError>> {
+    fn submitted_datasets(
+        &self,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<RunDatasetReference>, RunStoreError>> {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let state = inner
@@ -550,6 +560,15 @@ impl RunStore for MemoryRuns {
                 .map_err(|_| RunStoreError("the run lock is poisoned".to_owned()))?;
             let mut rows = Vec::new();
             for (profile, run_id) in state.submissions.keys() {
+                if rows.len() >= limit {
+                    break;
+                }
+                if state
+                    .reconcile_marks
+                    .contains(&(crate::reconcile::RUN_MARK.to_owned(), run_id.clone()))
+                {
+                    continue;
+                }
                 let Some(record) = state.runs.get(run_id) else {
                     continue;
                 };
@@ -565,7 +584,10 @@ impl RunStore for MemoryRuns {
         })
     }
 
-    fn stage_citations(&self) -> BoxFuture<Result<Vec<RunStageCitation>, RunStoreError>> {
+    fn stage_citations(
+        &self,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<RunStageCitation>, RunStoreError>> {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let state = inner
@@ -573,7 +595,16 @@ impl RunStore for MemoryRuns {
                 .map_err(|_| RunStoreError("the run lock is poisoned".to_owned()))?;
             let mut rows = Vec::new();
             for key in state.submissions.keys() {
+                if rows.len() >= limit {
+                    break;
+                }
                 let (profile, run_id) = key;
+                if state.reconcile_marks.contains(&(
+                    crate::reconcile::RUN_CITATION_MARK.to_owned(),
+                    run_id.clone(),
+                )) {
+                    continue;
+                }
                 let Some(record) = state.runs.get(run_id) else {
                     continue;
                 };
@@ -599,7 +630,24 @@ impl RunStore for MemoryRuns {
                             .cmp(&right.artifact_id.to_string())
                     })
             });
+            rows.truncate(limit);
             Ok(rows)
+        })
+    }
+
+    fn mark_reconciled(
+        &self,
+        kind: &str,
+        record_key: String,
+    ) -> BoxFuture<Result<(), RunStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        let kind = kind.to_owned();
+        Box::pin(async move {
+            let mut state = inner
+                .lock()
+                .map_err(|_| RunStoreError("the run lock is poisoned".to_owned()))?;
+            state.reconcile_marks.insert((kind, record_key));
+            Ok(())
         })
     }
 

@@ -122,12 +122,26 @@ impl RunStore for CompleteFails {
         self.inner.erase(profile, run_id)
     }
 
-    fn submitted_datasets(&self) -> BoxFuture<Result<Vec<RunDatasetReference>, RunStoreError>> {
-        self.inner.submitted_datasets()
+    fn submitted_datasets(
+        &self,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<RunDatasetReference>, RunStoreError>> {
+        self.inner.submitted_datasets(limit)
     }
 
-    fn stage_citations(&self) -> BoxFuture<Result<Vec<RunStageCitation>, RunStoreError>> {
-        self.inner.stage_citations()
+    fn stage_citations(
+        &self,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<RunStageCitation>, RunStoreError>> {
+        self.inner.stage_citations(limit)
+    }
+
+    fn mark_reconciled(
+        &self,
+        kind: &str,
+        record_key: String,
+    ) -> BoxFuture<Result<(), RunStoreError>> {
+        self.inner.mark_reconciled(kind, record_key)
     }
 
     fn cancel(

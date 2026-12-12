@@ -99,7 +99,11 @@ export function compareRows<T>(
     if (typeof a === "number" && typeof b === "number") {
       return (a - b) * factor;
     }
-    return String(a).localeCompare(String(b)) * factor;
+    // Code-unit order is independent of the browser locale, so the same rows
+    // sort the same way on every operator machine.
+    const leftText = String(a);
+    const rightText = String(b);
+    return leftText < rightText ? -factor : leftText > rightText ? factor : 0;
   });
 }
 

@@ -246,78 +246,42 @@ fn opening_range_levels(
     if age < config.opening_range_bars as f64 {
         return;
     }
-    let (Some(high), Some(low), Some(atr)) = (
+    let (Some(high), Some(low)) = (
         sessions.opening_range_high.get(bar),
         sessions.opening_range_low.get(bar),
-        atr,
     ) else {
         return;
     };
     let candle = candles[bar];
-    if (candle.high() - high).abs() <= 0.2 * atr {
-        push(
-            events,
-            codes::LEVEL_OPENING_RANGE_TEST,
-            EventType::Level,
-            1,
-            OPENING_RANGE_SOURCE_CODE,
-            timeframe_secs,
-            bar,
-            1,
-            Some(candle.high()),
-            Some(high),
-        );
-    }
-    if (candle.low() - low).abs() <= 0.2 * atr {
-        push(
-            events,
-            codes::LEVEL_OPENING_RANGE_TEST,
-            EventType::Level,
-            1,
-            OPENING_RANGE_SOURCE_CODE,
-            timeframe_secs,
-            bar,
-            -1,
-            Some(candle.low()),
-            Some(low),
-        );
-    }
-    if bar == 0 {
-        return;
-    }
-    let (Some(previous), Some(previous_high), Some(previous_low)) = (
-        candles.get(bar - 1).map(Candle::close),
-        sessions.opening_range_high.get(bar - 1),
-        sessions.opening_range_low.get(bar - 1),
-    ) else {
-        return;
-    };
-    if candle.close() > high && previous <= previous_high {
-        push(
-            events,
-            codes::LEVEL_OPENING_RANGE_BREAK,
-            EventType::Level,
-            3,
-            OPENING_RANGE_SOURCE_CODE,
-            timeframe_secs,
-            bar,
-            1,
-            Some(candle.close()),
-            Some(high),
-        );
-    } else if candle.close() < low && previous >= previous_low {
-        push(
-            events,
-            codes::LEVEL_OPENING_RANGE_BREAK,
-            EventType::Level,
-            3,
-            OPENING_RANGE_SOURCE_CODE,
-            timeframe_secs,
-            bar,
-            -1,
-            Some(candle.close()),
-            Some(low),
-        );
+    if let Some(atr) = atr {
+        if (candle.high() - high).abs() <= 0.2 * atr {
+            push(
+                events,
+                codes::LEVEL_OPENING_RANGE_TEST,
+                EventType::Level,
+                1,
+                OPENING_RANGE_SOURCE_CODE,
+                timeframe_secs,
+                bar,
+                1,
+                Some(candle.high()),
+                Some(high),
+            );
+        }
+        if (candle.low() - low).abs() <= 0.2 * atr {
+            push(
+                events,
+                codes::LEVEL_OPENING_RANGE_TEST,
+                EventType::Level,
+                1,
+                OPENING_RANGE_SOURCE_CODE,
+                timeframe_secs,
+                bar,
+                -1,
+                Some(candle.low()),
+                Some(low),
+            );
+        }
     }
 }
 
@@ -628,10 +592,29 @@ mod tests {
                 && event.source_code == 50
                 && event.event_subtype_code == 1
         }));
+        assert!(
+            events.events().iter().all(|event| {
+                event.event_code != crate::events::codes::LEVEL_OPENING_RANGE_BREAK
+            })
+        );
+    }
+
+    #[test]
+    fn an_opening_range_breakout_publishes_without_atr() {
+        let candles = series(3);
+        let mut readings = Readings::compute_with_config(&candles, &ReadingsConfig::DEFAULT);
+        readings.atr14 = crate::readings::ReadingSeries::new(vec![None; candles.len()]);
+        let sessions = SessionReadings::compute(&candles, &readings, &SessionConfig::london());
+        let events = SessionEventSeries::compute(
+            &candles,
+            &readings,
+            &sessions,
+            &SessionConfig::london(),
+            3_600,
+        );
         assert!(events.events().iter().any(|event| {
-            event.event_type == crate::events::EventType::Level
-                && event.source_code == 51
-                && event.event_subtype_code == 3
+            event.event_code == crate::events::codes::SIGNAL_OPENING_RANGE_BREAKOUT
+                && event.direction_code == 1
         }));
     }
 

@@ -218,18 +218,7 @@ pub(crate) fn run_analysis(
         ),
     )?;
 
-    let headline = [
-        "total_return",
-        "win_rate",
-        "profit_factor",
-        "average_risk_reward",
-        "expectancy",
-        "max_drawdown",
-        "sharpe_ratio",
-        "sortino_ratio",
-        "calmar_ratio",
-        "total_trades",
-    ];
+    let headline = crate::command::generated::METRIC_HEADLINE;
     let summary = section_filter.is_none() || section_filter == Some("summary");
     if summary {
         paint.heading(writer, "HEADLINE")?;
@@ -238,10 +227,10 @@ pub(crate) fn run_analysis(
         if !summary {
             break;
         }
-        if let Some(metric) = analysis.metrics.iter().find(|metric| metric.id == id) {
+        if let Some(metric) = analysis.metrics.iter().find(|metric| metric.id == *id) {
             let role = metric_role(metric);
             let value = metric_text(metric);
-            let spark = if id == "total_return" {
+            let spark = if *id == "total_return" {
                 let series: Vec<f64> = analysis
                     .monthly_returns
                     .iter()
@@ -325,10 +314,7 @@ pub(crate) fn run_analysis(
     paint.footer(
         writer,
         "NEXT",
-        &format!(
-            "quantrule run charts {} ./charts",
-            short_id(&analysis.run_id.to_string())
-        ),
+        &format!("quantrule run charts {} ./charts", analysis.run_id),
     )?;
     paint.footer(writer, "HELP", "help metrics")
 }
@@ -393,11 +379,6 @@ fn metric_role(metric: &quantrule_api::AnalysisMetric) -> super::layout::Role {
     }
 }
 
-fn short_id(value: &str) -> String {
-    let suffix = value.rsplit(':').next().unwrap_or(value);
-    suffix.chars().take(8).collect()
-}
-
 /// Render one chart export result.
 pub(crate) fn run_charts(
     writer: &mut dyn Write,
@@ -419,7 +400,7 @@ pub(crate) fn run_charts(
         writeln!(writer, "  {:<32} {:>10} bytes", name, bytes)?;
     }
     paint.footer(writer, "GALLERY", &format!("{directory}/index.html"))?;
-    paint.footer(writer, "HELP", "help run.charts")
+    paint.footer(writer, "HELP", "help run charts")
 }
 
 /// Render a run detail.

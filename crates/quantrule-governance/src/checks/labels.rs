@@ -105,7 +105,35 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         &actual_subtypes,
         &mut diagnostics,
     );
+    check_web_labels(root, &registry, &mut diagnostics);
     diagnostics
+}
+
+/// The browser label table is generated from the same registry as the shell's.
+fn check_web_labels(root: &Path, registry: &Value, diagnostics: &mut Vec<Diagnostic>) {
+    let path = root.join("apps/web/src/lib/labels.generated.ts");
+    let expected = match crate::labels::render(registry) {
+        Ok(expected) => expected,
+        Err(error) => {
+            diagnostics.push(Diagnostic::path("labels", &path, root, error));
+            return;
+        }
+    };
+    match fs::read_to_string(&path) {
+        Ok(actual) if actual == expected => {}
+        Ok(_) => diagnostics.push(Diagnostic::path(
+            "labels",
+            &path,
+            root,
+            "the generated browser labels are stale; run `qr-governance labels generate --write`",
+        )),
+        Err(_) => diagnostics.push(Diagnostic::path(
+            "labels",
+            &path,
+            root,
+            "the generated browser labels are missing; run `qr-governance labels generate --write`",
+        )),
+    }
 }
 
 fn code_map(codes: &Value, key: &str) -> BTreeMap<u64, String> {

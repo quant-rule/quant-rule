@@ -43,7 +43,7 @@ pub(super) fn write_indicators(
         "- Status: Generated from `docs/registry/verification.json`".to_owned(),
         "- Claim type: evidence map; no edge claim".to_owned(),
         String::new(),
-        "`✅` row-level or tool gate; `◐` family-level evidence; `—` not applicable.".to_owned(),
+        "`✅` row-level or tool gate; `◐` family-level evidence; `R` generated regression lock; `—` not applicable.".to_owned(),
         String::new(),
         "| # | Indicator | Code | Area | L/D/S | Registry | Construct test | Predictive | F | C | D | G | E | A | N | P | M | Status |".to_owned(),
         "|---:|---|---:|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|".to_owned(),
@@ -146,7 +146,7 @@ pub(super) fn write_events(
         "- Status: Generated from `docs/registry/verification.json`".to_owned(),
         "- Claim type: evidence map; no edge claim".to_owned(),
         String::new(),
-        "`✅` row-level or tool gate; `◐` family-level evidence; `—` not applicable. `event_code` is the identity column.".to_owned(),
+        "`✅` row-level or tool gate; `◐` family-level evidence; `R` generated regression lock; `—` not applicable. `event_code` is the identity column.".to_owned(),
         String::new(),
         "| Event ID | Code | Type | Subtype | Sources | Role | Formula | Indicator | Construct test | Predictive | Emitter | Causality | Determinism | Availability | Dedupe | Precedence | Spec | Status |".to_owned(),
         "|---|---:|---:|---:|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|".to_owned(),
@@ -218,6 +218,7 @@ fn cell(entry: &Entry, name: &str) -> &'static str {
     match entry.evidence.get(name).scope {
         "row" => "✅",
         "family" => "◐",
+        "regression" => "R",
         "tool" => "✅",
         "n/a" => "—",
         _ => "☐",
@@ -225,14 +226,17 @@ fn cell(entry: &Entry, name: &str) -> &'static str {
 }
 
 fn status(entry: &Entry) -> &'static str {
-    let partial = entry
+    let scopes: Vec<&str> = entry
         .evidence
         .slots
         .iter()
         .filter(|(name, _)| !matches!(*name, "formula" | "math" | "emitter"))
-        .any(|(name, _)| cell(entry, name) == "◐");
-    if partial {
+        .map(|(_, slot)| slot.scope)
+        .collect();
+    if scopes.contains(&"family") {
         "partial (family)"
+    } else if scopes.contains(&"regression") {
+        "partial (regression)"
     } else {
         "covered"
     }

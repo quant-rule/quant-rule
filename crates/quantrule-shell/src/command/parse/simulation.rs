@@ -83,7 +83,7 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
                     .transpose()?,
                 context_bars: options
                     .value("context-bars")
-                    .map(|value| parse_count(value, "--context-bars", usage, 0))
+                    .map(|value| parse_count_bounded(value, "--context-bars", usage, 0, 10_000))
                     .transpose()?,
             })
         }
@@ -115,7 +115,7 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
                     .transpose()?,
                 context_bars: options
                     .value("context-bars")
-                    .map(|value| parse_count(value, "--context-bars", usage, 0))
+                    .map(|value| parse_count_bounded(value, "--context-bars", usage, 0, 10_000))
                     .transpose()?,
                 origin: options
                     .value("origin")
@@ -248,9 +248,8 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
             options.expect_positionals(1, usage)?;
             let horizon_bars = options
                 .value("horizon-bars")
-                .map(|value| parse_u64(value, "--horizon-bars", usage))
-                .transpose()?
-                .map(|value| usize::try_from(value).unwrap_or(usize::MAX));
+                .map(|value| parse_count_bounded(value, "--horizon-bars", usage, 1, 10_000))
+                .transpose()?;
             let target_atr = options
                 .value("target-atr")
                 .map(|value| parse_number(value, "--target-atr", usage))
@@ -371,6 +370,23 @@ fn parse_count(value: &str, name: &str, usage: &str, minimum: usize) -> Result<u
     if count < minimum {
         return Err(ParseError::Usage(format!(
             "{name} must be at least {minimum}\n{usage}"
+        )));
+    }
+    Ok(count)
+}
+
+/// Parse a count against the inclusive bounds in the command contract.
+fn parse_count_bounded(
+    value: &str,
+    name: &str,
+    usage: &str,
+    minimum: usize,
+    maximum: usize,
+) -> Result<usize, ParseError> {
+    let count = parse_count(value, name, usage, minimum)?;
+    if count > maximum {
+        return Err(ParseError::Usage(format!(
+            "{name} must be at most {maximum}\n{usage}"
         )));
     }
     Ok(count)

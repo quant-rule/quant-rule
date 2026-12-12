@@ -180,22 +180,19 @@ pub(super) async fn inspect_coverage(
     let timeframes = inspection
         .timeframes
         .iter()
-        .map(|coverage| {
-            let total = coverage.bars + coverage.missing + coverage.partial_buckets;
-            TimeframeCoverage {
-                timeframe: coverage.timeframe.code().to_owned(),
-                bars: coverage.bars,
-                partial_buckets: coverage.partial_buckets,
-                gaps: coverage.gaps,
-                missing: coverage.missing,
-                coverage_share: (total > 0).then(|| coverage.bars as f64 / total as f64),
-                first_bar: coverage
-                    .first_bar
-                    .and_then(|value| u64::try_from(value).ok()),
-                last_bar: coverage
-                    .last_bar
-                    .and_then(|value| u64::try_from(value).ok()),
-            }
+        .map(|coverage| TimeframeCoverage {
+            timeframe: coverage.timeframe.code().to_owned(),
+            bars: coverage.bars,
+            partial_buckets: coverage.partial_buckets,
+            gaps: coverage.gaps,
+            missing: coverage.missing,
+            coverage_share: coverage.coverage_share(),
+            first_bar: coverage
+                .first_bar
+                .and_then(|value| u64::try_from(value).ok()),
+            last_bar: coverage
+                .last_bar
+                .and_then(|value| u64::try_from(value).ok()),
         })
         .collect();
     let first = inspection.first_bar;
@@ -247,5 +244,10 @@ fn partition_coverage(partition: ImprovementPartition, first: u64, last: u64) ->
         overlap_to: covered.then(|| clock::rfc3339(overlap_end)),
         overlap_days,
         covered,
+        instruments: partition
+            .instruments()
+            .iter()
+            .map(|instrument| (*instrument).to_owned())
+            .collect(),
     }
 }

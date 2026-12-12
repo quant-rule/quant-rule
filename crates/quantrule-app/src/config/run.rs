@@ -317,6 +317,15 @@ impl RunConfig {
     }
 
     pub(super) fn validate_identities(&self) -> Result<(), ConfigError> {
+        // A current run must name its model edition. `none`/`unknown` are
+        // legacy-row sentinels, not identities; a current config may not
+        // produce one.
+        if self.model_id.is_none() {
+            return Err(ConfigError::missing_field(
+                file_name(&self.paths.run),
+                "$.model_id",
+            ));
+        }
         for (field, value, kind) in [
             ("model_id", self.model_id.as_deref(), IdentityKind::Model),
             (
@@ -428,6 +437,38 @@ impl RunConfig {
                         "timeframes from the available data ladder",
                         timeframe.code(),
                     ));
+                }
+            }
+            if let Some(ladder) = &self.model_ladder {
+                // The worker builds the strategy snapshot from the model
+                // ladder; a context or condition timeframe outside it fails
+                // after the run has been accepted. Reject it at load instead.
+                for timeframe in &strategy.context_timeframes {
+                    if !ladder.contains(timeframe) {
+                        return Err(ConfigError::inconsistent(
+                            run_file,
+                            "$.model_timeframes",
+                            "a ladder that contains every strategy context timeframe",
+                            timeframe.code(),
+                        ));
+                    }
+                }
+                let mut condition_timeframes = strategy.condition_timeframes();
+                if let Some((seconds, _, _, _)) = strategy.compression_event() {
+                    condition_timeframes.push(seconds);
+                }
+                for seconds in condition_timeframes {
+                    if !ladder
+                        .iter()
+                        .any(|timeframe| u64::from(timeframe.seconds()) == seconds)
+                    {
+                        return Err(ConfigError::inconsistent(
+                            run_file,
+                            "$.model_timeframes",
+                            "a ladder that contains every strategy condition timeframe",
+                            &seconds.to_string(),
+                        ));
+                    }
                 }
             }
         }

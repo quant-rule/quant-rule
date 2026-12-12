@@ -28,6 +28,7 @@ fn strategy(version: &str, reward: f64) -> Value {
         "payload": {
             "mode": "signal",
             "engine": "event_composite",
+            "id": "strategy:compression-fade@2026-12-12",
             "execution_timeframe": "5m",
             "context_timeframes": ["15m"],
             "event_window_bars": 1,
@@ -622,4 +623,42 @@ async fn allowed_actions_follow_the_pack_state() {
     assert_eq!(response.status(), StatusCode::OK);
     let shown: Value = serde_json::from_slice(&body_bytes(response).await).expect("record");
     assert_eq!(shown["allowed_actions"], json!(["fetch"]));
+}
+
+#[tokio::test]
+async fn a_strategy_pack_without_an_identity_cannot_freeze() {
+    let (state, _objects, _packs, _artifacts) = state_with_research_artifacts().await;
+    let mut document = strategy("1.0.0", 1.5);
+    document["payload"]
+        .as_object_mut()
+        .expect("payload")
+        .remove("id");
+    let response = router(std::sync::Arc::clone(&state))
+        .oneshot(create(&document))
+        .await
+        .expect("response");
+    let record = read_pack(&body_bytes(response).await);
+    let id = record.summary.pack_id.to_string();
+    let response = router(std::sync::Arc::clone(&state))
+        .oneshot(
+            Request::post(format!("/catalog/packs/{id}/validate"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::OK);
+    let response = router(std::sync::Arc::clone(&state))
+        .oneshot(
+            Request::post(format!("/catalog/packs/{id}/freeze"))
+                .header(PROFILE_HEADER, "default")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    let error = read_error(&body_bytes(response).await);
+    assert_eq!(error.error.code, ErrorCode::PackInvalid);
 }

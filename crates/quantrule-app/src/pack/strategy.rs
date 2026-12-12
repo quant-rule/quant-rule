@@ -11,7 +11,7 @@
 //! a statistical, fitted, or machine-learning parameter has no field to travel
 //! in.
 
-use quantrule_api::Digest;
+use quantrule_api::{Digest, Identity, IdentityKind};
 use quantrule_data::Timeframe;
 use serde_json::{Map, Value};
 
@@ -87,6 +87,7 @@ impl StrategyPackPayload {
             "event_composite" => &[
                 "mode",
                 "engine",
+                "id",
                 "execution_timeframe",
                 "context_timeframes",
                 "universe",
@@ -102,6 +103,7 @@ impl StrategyPackPayload {
             "compression_bracket" => &[
                 "mode",
                 "engine",
+                "id",
                 "execution_timeframe",
                 "context_timeframes",
                 "universe",
@@ -123,6 +125,30 @@ impl StrategyPackPayload {
         };
         read::check_fields(file, path, object, allowed)?;
 
+        let id = object
+            .get("id")
+            .map(|value| read::non_empty_string(file, &read::child(path, "id"), value))
+            .transpose()?
+            .map(str::to_owned);
+        if let Some(id) = &id {
+            let parsed = Identity::parse(id).map_err(|error| {
+                ConfigError::range(
+                    file,
+                    &read::child(path, "id"),
+                    &format!("strategy:{}", error.reason()),
+                    id,
+                )
+            })?;
+            if parsed.kind() != IdentityKind::Strategy {
+                return Err(ConfigError::range(
+                    file,
+                    &read::child(path, "id"),
+                    "strategy:<line>@<YYYY-MM-DD>",
+                    id,
+                )
+                .into());
+            }
+        }
         let execution_timeframe = parse_timeframe(
             file,
             &read::child(path, "execution_timeframe"),
@@ -157,7 +183,7 @@ impl StrategyPackPayload {
             .transpose()?
             .unwrap_or(true);
         let strategy = StrategyConfig::from_parts(
-            None,
+            id,
             execution_timeframe,
             context_timeframes,
             engine,
@@ -185,7 +211,8 @@ impl StrategyPackPayload {
 
     /// The validated pipeline strategy.
     ///
-    /// Its `id` is unset because the pack envelope name is the human label.
+    /// `id` is the optional strategy identity carried by the payload; the
+    /// envelope `name` remains a human label.
     #[must_use]
     pub fn strategy(&self) -> &StrategyConfig {
         &self.strategy

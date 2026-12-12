@@ -13,7 +13,7 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.0.4`. See
+> and records the version it was prepared as. The current tag is `v2.0.7`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
@@ -32,10 +32,18 @@ history is in Git and the pull requests.
 - The model report publishes an extended event count and by-source block; the v4 core counts stay unchanged.
 - The price-core events 151–158 carry row golden, causality, and determinism evidence in the verification manifest and matrix.
 - The price-core reading families have deterministic property tests, an all-family event golden fixture, and edge coverage for all seven new columns.
+- `check --checker doc-length` covers current `docs/config`, `docs/model`, `docs/workflows`, and `docs/design.md`, and honours a document's update date rather than only its folder.
+- `check --checker current-release` reads `CHANGELOG.md` and verifies the release description on the README and architecture status surfaces.
+- `check --checker browser-routes` compares every direct browser route literal with the client contract.
+- `check --checker labels` also verifies the generated browser label table.
+- A strategy pack carries a validated `strategy:<line>@<YYYY-MM-DD>` identity, and the registry refuses to freeze a strategy pack without it.
+- Every scalar model reading publishes an unavailable reason beside a null value.
+- The stage gate uses a non-blocking advisory lock with backoff, and research reconciliation records durable per-row marks instead of sweeping the whole history.
+- Simulation window, oracle, and check inputs are bounded by documented maxima.
 
 ### Changed
 
-- The current model is `model:price-core@2026-12-12` with registry `2026-12-12.1`; `drawdown_atr` is filed under the `risk` taxonomy.
+- The current model is `model:price-core@2026-12-12` with registry `2026-12-12.2`; `drawdown_atr` is filed under the `risk` taxonomy.
 - The model bundle schema is `quantrule.model-bundle/v2`; its `model_version` is the model identity and the object-key segment remains the registry version.
 - A strategy entry requires at least one `signal` event; `context` events filter an entry and cannot be the sole entry or choose a side.
 - The momentum zero-cross contract requires both signs non-zero; a transition to or from exactly zero is not a cross.
@@ -43,10 +51,15 @@ history is in Git and the pull requests.
 - The browser replaces the grouped left rail with horizontal group and screen tabs; badges, breadcrumbs, keyboard navigation, and the command palette are preserved.
 - The design contract records the approved deviations and the per-feature conformance unit.
 - The backtest worker, the stage contract tests, the shell default route fixture, and the shared run chart and analysis parsers are split into smaller modules. No behavior change.
+- The registry is `2026-12-12.2`. Cross-asset and session event families are spec-only diagnostics (`scope: spec`), so a coupled strategy cannot name them; four duplicate level-break events are retired.
+- Analysis statistics use the published `return_fraction` basis, the bootstrap is unavailable below two samples, Monte Carlo paths compound, and outlier removal uses the largest absolute return.
+- Registration is closed unless `QR_REGISTRATION=open` is set.
+- A run config validates every strategy context and condition timeframe against `model_timeframes` at load.
 
 ### Removed
 
 - The pre-`price-core` model contracts, model and strategy research families, old run records, and their config trees were purged from the current tree on 2026-12-12. They remain in Git history.
+- Event codes 76 (`level.keltner_break`), 78 (`level.donchian_break`), 79 (`level.structure_break`), and 143 (`level.opening_range_break`) are retired; the classified signal/structure event is the single publication of each occurrence.
 
 ### Fixed
 
@@ -57,6 +70,24 @@ history is in Git and the pull requests.
 - The model service writes the model identity into the model bundle and model object; a v1 bundle is rejected.
 - The purge history names the actual commit and counts, and the current docs no longer cite legacy identities or purged evidence paths.
 - Momentum availability states the slope's later first bar, and the reading module docs point to the real detector modules.
+- `QUANTRULE_PROFILE` now selects the session profile between `--profile` and the stored default; an invalid value is a usage error instead of a silent fallback.
+- The shell resolves its state directory from `QUANTRULE_HOME`, `HOME`, `USERPROFILE`, or `HOMEDRIVE` + `HOMEPATH`, so a PowerShell session without `HOME` can store a profile and session.
+- Shell completion lists `--color` and `--plain` in every script and completes the nested `stage run` and `simulation check` leaves.
+- `run analysis` prints the contract headline list, and its next-action hint uses the full run id and `help run charts`; the generic footer no longer duplicates a command's own footer.
+- The shell enforces the contract bounds on `--context-bars` and `--horizon-bars`, and `simulation chart --stdout --json` is refused before any request.
+- `run charts` extracts into a staging folder and renames it into place only after the index is written, so a failed export leaves no partial folder.
+- Artifact downloads retry the documented transport and transient statuses (`408`, `429`, `502`, `503`, `504`).
+- The browser profile id validator rejects a leading or trailing hyphen, and a selected profile is stored only after the profile list confirms it.
+- The browser reads the chart manifest and per-chart SVG routes named by the client contract and renders a per-chart error state instead of a stuck loading notice.
+- Browser table sorting uses a locale-independent comparison, and the browser glossary terms come from the contract.
+- The HTTP API reference lists the analysis and chart routes and names the control-plane time exception; the `model_version` rustdoc uses the identity contract's meaning.
+- The README, architecture index, and changelog name `v2.0.7` with the CLI and checklist release description.
+- Model event publication no longer emits a second event for one band, channel, pivot, or opening-range occurrence; ATR-free events publish without ATR history; the MACD slope, drawdown, direction-change, panel leader, co-movement, absorption-level, and configured-threshold drifts are corrected.
+- The evidence stage gate cannot exhaust the shared Postgres pool, login CSRF is rejected, verification is rate-limited, sign-in mail is delivered off the request path, the file mailer never overwrites after restart, and the email log has a retention cutoff.
+- A concurrent duplicate research create releases its orphan reference; baseline heads are unique per profile and tier; dead-lettered run and stage intents are re-armed; reconciliation work is bounded per pass.
+- Data ingestion caps line length, fields, rows, and skipped detail; coverage counts a mid-series partial bucket; H4 is refused for non-24x7 session configs; catalog erase actions, object healing, staging names, v5 fallback validity, partition instruments, retention retries, and memory timestamps are corrected.
+- The doc-length, current-release, browser-route, and label checkers cover the current surfaces, and the stale release claims are corrected.
+- The analysis metric dictionary, alpha, return-to-volatility, regime, and outlier formulas match the published definitions.
 
 ## [2.0.7] - 2026-12-11
 

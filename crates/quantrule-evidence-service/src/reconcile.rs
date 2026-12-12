@@ -25,7 +25,25 @@ use crate::research::ImprovementStore;
 use crate::runs::RunStore;
 use crate::stage::StageStore;
 
-/// Register every current run and research dataset reference.
+/// How many references one reconciliation pass reads per source.
+pub const RECONCILE_BATCH: usize = 200;
+
+/// The reconciler's durable-mark category for run datasets.
+pub const RUN_MARK: &str = "run";
+/// The reconciler's durable-mark category for run stage citations.
+pub const RUN_CITATION_MARK: &str = "run-citation";
+/// The reconciler's durable-mark category for research datasets.
+pub const RESEARCH_MARK: &str = "research";
+/// The reconciler's durable-mark category for stage datasets.
+pub const STAGE_MARK: &str = "stage";
+
+/// Register the next bounded batch of run, research, stage, and citation
+/// dataset references.
+///
+/// Each pass reads at most [`RECONCILE_BATCH`] unmarked rows per source and
+/// records a durable mark after each successful registration. The caller
+/// repeats the pass; a backlog drains over several passes and a completed
+/// history costs one empty query per source.
 ///
 /// # Errors
 ///
@@ -39,7 +57,7 @@ pub async fn register_all(
 ) -> Result<usize, String> {
     let mut registered = 0;
     for row in runs
-        .submitted_datasets()
+        .submitted_datasets(RECONCILE_BATCH)
         .await
         .map_err(|error| format!("the run reference scan failed: {error}"))?
     {
@@ -51,10 +69,13 @@ pub async fn register_all(
         )
         .await
         .map_err(|error| format!("the run reference registration failed: {error}"))?;
+        runs.mark_reconciled(RUN_MARK, row.run_id.to_string())
+            .await
+            .map_err(|error| format!("the run reference mark failed: {error}"))?;
         registered += 1;
     }
     for row in runs
-        .stage_citations()
+        .stage_citations(RECONCILE_BATCH)
         .await
         .map_err(|error| format!("the run stage-citation scan failed: {error}"))?
     {
@@ -82,10 +103,13 @@ pub async fn register_all(
         if references == 0 {
             continue;
         }
+        runs.mark_reconciled(RUN_CITATION_MARK, row.run_id.to_string())
+            .await
+            .map_err(|error| format!("the run citation mark failed: {error}"))?;
         registered += 1;
     }
     for row in improvements
-        .submitted_datasets()
+        .submitted_datasets(RECONCILE_BATCH)
         .await
         .map_err(|error| format!("the research reference scan failed: {error}"))?
     {
@@ -97,10 +121,14 @@ pub async fn register_all(
         )
         .await
         .map_err(|error| format!("the research reference registration failed: {error}"))?;
+        improvements
+            .mark_reconciled(RESEARCH_MARK, row.improvement_id)
+            .await
+            .map_err(|error| format!("the research reference mark failed: {error}"))?;
         registered += 1;
     }
     for row in stages
-        .submitted_datasets()
+        .submitted_datasets(RECONCILE_BATCH)
         .await
         .map_err(|error| format!("the stage reference scan failed: {error}"))?
     {
@@ -112,6 +140,10 @@ pub async fn register_all(
         )
         .await
         .map_err(|error| format!("the stage reference registration failed: {error}"))?;
+        stages
+            .mark_reconciled(STAGE_MARK, row.stage_run_id.to_string())
+            .await
+            .map_err(|error| format!("the stage reference mark failed: {error}"))?;
         registered += 1;
     }
     Ok(registered)
@@ -275,11 +307,14 @@ pub fn spawn_citation_release(
     })
 }
 
-/// Register every current dataset reference, retrying until the data service
-/// answers or the process drains.
+/// Register the next bounded dataset-reference batch, retrying until the data
+/// service answers or the process drains.
 ///
-/// The first pass is immediate. A drain stops the loop at its next boundary;
-/// the next process repeats the sweep, which is idempotent.
+/// The first pass is immediate. Each pass reads at most
+/// [`RECONCILE_BATCH`] unmarked rows per source, so a large history drains over
+/// several passes instead of one unbounded sweep. A drain stops the loop at its
+/// next boundary; the durable marks let the next process continue where this
+/// one stopped.
 pub fn spawn_register_all(
     runs: Arc<dyn RunStore>,
     improvements: Arc<dyn ImprovementStore>,
@@ -301,9 +336,9 @@ pub fn spawn_register_all(
             )
             .await
             {
+                Ok(0) => {}
                 Ok(count) => {
                     tracing::info!(count, "dataset references reconciled");
-                    return;
                 }
                 Err(error) => {
                     tracing::warn!(%error, "dataset-reference reconciliation will retry");
@@ -411,16 +446,75 @@ mod tests {
             vec![format!("run:{run_id}")]
         );
 
-        // A second sweep is idempotent.
+        // A second sweep reads no unmarked row and stays quiet.
         let registered = register_all(
-            runs as Arc<dyn RunStore>,
+            Arc::clone(&runs) as Arc<dyn RunStore>,
             Arc::new(MemoryImprovementStore::default()),
             stages,
             data as Arc<dyn DataClient>,
         )
         .await
         .expect("reconcile again");
-        assert_eq!(registered, 1);
+        assert_eq!(registered, 0);
+    }
+
+    #[tokio::test]
+    async fn a_large_history_drains_in_bounded_batches() {
+        let runs = Arc::new(MemoryRuns::default());
+        let data = Arc::new(MemoryDataClient::default());
+        let owner = profile("default");
+        let data_version = Digest::sha256(b"bounded-dataset");
+        for index in 0..=RECONCILE_BATCH {
+            runs.submit(
+                owner.clone(),
+                NewRun {
+                    run_id: RunId(Digest::sha256(format!("bounded-run-{index}").as_bytes())),
+                    lineage: Vec::new(),
+                    config_id: "cfg".to_owned(),
+                    data_version: data_version.clone(),
+                    config_hash: Digest::sha256(b"config"),
+                    model_version: "model:price-core@2026-12-12".to_owned(),
+                    image_digest: Digest::sha256(b"image"),
+                    model_artifact_id: None,
+                    owner: "default".to_owned(),
+                    submitted_at: "2026-11-20T00:00:00Z".to_owned(),
+                },
+            )
+            .await
+            .expect("submit");
+        }
+        let improvements: Arc<dyn ImprovementStore> = Arc::new(MemoryImprovementStore::default());
+        let stages: Arc<dyn StageStore> = Arc::new(crate::stage::MemoryStages::default());
+
+        let first = register_all(
+            Arc::clone(&runs) as Arc<dyn RunStore>,
+            Arc::clone(&improvements),
+            Arc::clone(&stages),
+            Arc::clone(&data) as Arc<dyn DataClient>,
+        )
+        .await
+        .expect("first batch");
+        assert_eq!(first, RECONCILE_BATCH);
+
+        let second = register_all(
+            Arc::clone(&runs) as Arc<dyn RunStore>,
+            Arc::clone(&improvements),
+            Arc::clone(&stages),
+            Arc::clone(&data) as Arc<dyn DataClient>,
+        )
+        .await
+        .expect("second batch");
+        assert_eq!(second, 1);
+
+        let third = register_all(
+            Arc::clone(&runs) as Arc<dyn RunStore>,
+            improvements,
+            stages,
+            data as Arc<dyn DataClient>,
+        )
+        .await
+        .expect("third batch");
+        assert_eq!(third, 0);
     }
 
     #[tokio::test]

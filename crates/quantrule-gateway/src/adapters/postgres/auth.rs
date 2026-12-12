@@ -435,12 +435,14 @@ impl AuthStore for PgAuthStore {
         token_before: &str,
         session_before: &str,
         user_before: &str,
+        email_before: &str,
     ) -> BoxFuture<Result<AuthSweep, AuthStoreError>> {
         let pool = self.pool.clone();
         let request_before = request_before.to_owned();
         let token_before = token_before.to_owned();
         let session_before = session_before.to_owned();
         let user_before = user_before.to_owned();
+        let email_before = email_before.to_owned();
         Box::pin(async move {
             let mut transaction = pool.begin().await.map_err(store_error)?;
             let requests = sqlx::query(
@@ -469,6 +471,14 @@ impl AuthStore for PgAuthStore {
             .execute(&mut *transaction)
             .await
             .map_err(store_error)?;
+            let emails = sqlx::query(
+                "DELETE FROM gateway.email_log
+                  WHERE created_at < $1::timestamptz",
+            )
+            .bind(&email_before)
+            .execute(&mut *transaction)
+            .await
+            .map_err(store_error)?;
             let users = sqlx::query(
                 "DELETE FROM gateway.users u
                   WHERE u.email_verified_at IS NULL
@@ -493,6 +503,7 @@ impl AuthStore for PgAuthStore {
                 login_tokens: tokens.rows_affected(),
                 sessions: sessions.rows_affected(),
                 users: users.rows_affected(),
+                emails: emails.rows_affected(),
             })
         })
     }

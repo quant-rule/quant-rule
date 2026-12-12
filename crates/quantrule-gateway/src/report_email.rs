@@ -83,16 +83,9 @@ pub(crate) async fn send_report_email(
             format!("at most {REPORT_EMAILS_PER_HOUR} report emails per hour"),
         ));
     }
-    let message = build_run_message(
-        &state,
-        &profile,
-        &current.user.email,
-        &run_id,
-        detail.run.status.as_str(),
-        &detail,
-    )
-    .await
-    .map_err(|error| failure(ErrorCode::ServiceUnavailable, error))?;
+    // Claim the send before building the report message. The build reads
+    // artifacts and renders attachments, so a duplicate or racing request must
+    // lose the claim before that work starts, not after.
     let email_id = auth.tokens.id();
     let now_text = shifted(now, 0);
     let stale_before = shifted(now, -REPORT_CLAIM_LEASE_SECONDS);
@@ -117,6 +110,25 @@ pub(crate) async fn send_report_email(
             reason: Some("already_sent".to_owned()),
         }));
     }
+    let message = match build_run_message(
+        &state,
+        &profile,
+        &current.user.email,
+        &run_id,
+        detail.run.status.as_str(),
+        &detail,
+    )
+    .await
+    {
+        Ok(message) => message,
+        Err(error) => {
+            auth.store
+                .finish_email(&email_id, "failed", Some(error.as_str()), &now_text)
+                .await
+                .map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
+            return Err(failure(ErrorCode::ServiceUnavailable, error));
+        }
+    };
     match mailer.send(message).await {
         Ok(()) => {
             auth.store

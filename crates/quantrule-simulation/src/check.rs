@@ -29,6 +29,10 @@ pub const MIN_EVENTS: usize = 30;
 pub const MIN_HALF_YEAR_EVENTS: usize = 5;
 /// The fewest positive half-years a surviving rule needs.
 pub const MIN_POSITIVE_HALF_YEARS: usize = 3;
+/// The largest forward horizon the check will evaluate, in bars.
+pub const MAX_CHECK_HORIZON_BARS: usize = 10_000;
+/// The largest confirmation delay the check will accept, in bars.
+pub const MAX_CONFIRMATION_BARS: usize = 1_000;
 
 /// Where the control set comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -116,6 +120,31 @@ pub struct CheckConfig {
     pub control: Control,
     /// The filters per side, by side name.
     pub sides: BTreeMap<String, SideFilter>,
+}
+
+impl CheckConfig {
+    /// Reject a criterion that would walk an unbounded path.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`CheckError::InvalidSpec`] when the horizon or confirmation
+    /// delay is above its documented maximum, or the side list is empty.
+    pub fn validate(&self) -> Result<(), CheckError> {
+        if self.sides.is_empty() {
+            return Err(CheckError::NoSides);
+        }
+        if self.horizon_bars > MAX_CHECK_HORIZON_BARS {
+            return Err(CheckError::InvalidSpec(
+                "horizon_bars is above the documented maximum",
+            ));
+        }
+        if self.confirmation_bars > MAX_CONFIRMATION_BARS {
+            return Err(CheckError::InvalidSpec(
+                "confirmation_bars is above the documented maximum",
+            ));
+        }
+        Ok(())
+    }
 }
 
 /// One forward-path row, either from an event or from a bar.
@@ -270,6 +299,8 @@ pub enum CheckError {
     NotFinite,
     /// A bar index is outside the bundle.
     BarOutside(usize),
+    /// A criterion is above its documented maximum or otherwise unusable.
+    InvalidSpec(&'static str),
 }
 
 impl std::fmt::Display for CheckError {
@@ -278,6 +309,7 @@ impl std::fmt::Display for CheckError {
             Self::NoSides => formatter.write_str("the check config must declare at least one side"),
             Self::NotFinite => formatter.write_str("a result is not a finite number"),
             Self::BarOutside(index) => write!(formatter, "bar index {index} is outside the bundle"),
+            Self::InvalidSpec(message) => formatter.write_str(message),
         }
     }
 }
@@ -306,7 +338,12 @@ pub fn event_rows(
         if !(from..=to).contains(&event_bar.timestamp) {
             continue;
         }
-        let entry_index = index + 1 + confirmation_bars;
+        let Some(entry_index) = index
+            .checked_add(1)
+            .and_then(|next| next.checked_add(confirmation_bars))
+        else {
+            continue;
+        };
         let exit_index = entry_index.saturating_add(horizon_bars);
         if entry_index >= bundle.bars.len() || exit_index >= bundle.bars.len() {
             continue;
@@ -339,7 +376,9 @@ pub fn bar_rows(bundle: &Bundle, from: i64, to: i64, horizon_bars: usize) -> Vec
         if !(from..=to).contains(&bar.timestamp) {
             continue;
         }
-        let entry_index = index + 1;
+        let Some(entry_index) = index.checked_add(1) else {
+            continue;
+        };
         let exit_index = entry_index.saturating_add(horizon_bars);
         if entry_index >= bundle.bars.len() || exit_index >= bundle.bars.len() {
             continue;

@@ -882,7 +882,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     usage: "run charts <run_id> <directory>",
     summary: "Download the canonical chart export of one run into a local folder.",
     output: "the run id, the target directory, and one line per written file",
-    notes: ["Downloads the recorded chart ZIP and writes its files under the target directory.", "The ZIP contains deterministic SVGs, a manifest, and a README.", "A failed or empty export leaves no partial folder."],
+    notes: ["Downloads the recorded chart ZIP and writes its files under the target directory.", "The ZIP contains deterministic SVGs, a manifest, and a README.", "A failed or empty export leaves no partial folder.", "The browser reads the manifest and per-chart SVGs named by the same contract; the shell writes the ZIP."],
     family: "Runs",
     related: ["run submit", "run status", "run watch", "run report", "run analysis"],
     example: "quantrule run charts <run_id> <directory>",
@@ -901,6 +901,30 @@ export const COMMANDS: readonly CommandSpec[] = [
         body: [],
         local: ["directory"],
         path_bindings: [],
+        when: [],
+        select: null,
+      },
+            {
+        id: "charts-manifest",
+        method: "GET",
+        path: "/runs/{run_id}/charts",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [],
+        when: [],
+        select: null,
+      },
+            {
+        id: "chart",
+        method: "GET",
+        path: "/runs/{run_id}/charts/{chart}",
+        query: [],
+        body: [],
+        local: [],
+        path_bindings: [
+      { name: "chart", source: "response:chart.id" },
+    ],
         when: [],
         select: null,
       },
@@ -4018,7 +4042,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     usage: "simulation chart <sim_id> --chart <n> [--candles <n>] [--context-bars <n>] [--origin human|oracle|all] --out <file.svg> [--stdout]",
     summary: "Download the canonical numbered chart SVG, or print it to stdout.",
     output: "the written path, byte count, timeframe, marking range, and context range; --stdout prints the SVG text",
-    notes: ["The bundle is continuous; context bars are drawn read-only beside the marking viewport.", "The server owns the SVG bytes; --out writes locally and the server never receives a path.", "The SVG carries data-bar, data-absolute-bar, data-time, and data-context for every candle.", "One of --out or --stdout is required."],
+    notes: ["The bundle is continuous; context bars are drawn read-only beside the marking viewport.", "The server owns the SVG bytes; --out writes locally and the server never receives a path.", "The SVG carries data-bar, data-absolute-bar, data-time, and data-context for every candle.", "One of --out or --stdout is required.", "--stdout cannot be combined with --json; use --out when the JSON view is wanted."],
     family: "Research",
     related: ["research create", "research validate", "research submit", "research list", "research show"],
     example: "quantrule simulation chart <sim_id> --chart <n> [--candles <n>] [--context-bars <n>] [--origin human|oracle|all] --out <file.svg> [--stdout]",
@@ -6245,6 +6269,15 @@ export const HELP_TOPICS: HelpTopics = {
       { term: "oracle", definition: "The deterministic hindsight labeler; idempotent for one inputs digest." },
       { term: "check", definition: "The event study over an unmarked window; it reports, it does not decide." },
       { term: "profile scope", definition: "A user-owned organisational scope. The gateway proves the session user owns it; a profile is not a tenant." },
+      { term: "tier", definition: "The one improvement layer a run is allowed to change: model, strategy, or portfolio. Every other tier stays frozen for that run." },
+      { term: "partition", definition: "A named date range a run may read: model_dev, model_validation, strategy_dev, strategy_validation, portfolio_dev, or portfolio_holdout. 2023 belongs to none." },
+      { term: "holdout", definition: "The one-shot final partition, portfolio_holdout (2025), read only after the candidate is frozen and the human approves the protocol." },
+      { term: "green criteria", definition: "The pass and fail thresholds approved in the program charter before the first run. They are not changed after seeing a result." },
+      { term: "preflight", definition: "The deterministic feasibility check before a strategy backtest: a positive net target, a breakeven win rate within the declared costs, and execution and context timeframes of at most one hour." },
+      { term: "evidence", definition: "A reproducible record: its input versions, configuration, artifacts, and canonical digest. A pack or a strategy definition is not evidence." },
+      { term: "diagnostic", definition: "A registered model measurement that never enters a strategy decision; the registry role is diagnostic, not signal or context." },
+      { term: "baseline", definition: "An accepted model, strategy, or portfolio result that later runs compare against. The human accepts a baseline; the browser only reads it." },
+      { term: "pack", definition: "A versioned strategy, execution, or portfolio definition. A pack is a definition, not computed alpha and not evidence." },
     ],
   },
   workflows: {
@@ -6483,7 +6516,7 @@ export const HELP_TOPICS: HelpTopics = {
   },
 };
 
-export const CONTRACT_HASH = "sha256:8817dc0d7cb7de1e6b753f3b218f5a2af8e6728bb627fc20238d75f1f591eb60";
+export const CONTRACT_HASH = "sha256:afd2c30f55b9b1af657735f089190c4988010eb5c631741b19d8c5ee3b4a25ad";
 
 export function commandById(id: CommandId): CommandSpec | undefined {
   return COMMANDS.find((command) => command.id === id);

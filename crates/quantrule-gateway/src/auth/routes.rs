@@ -10,7 +10,7 @@ use std::time::Duration;
 use axum::Extension;
 use axum::extract::rejection::JsonRejection;
 use axum::extract::{Json, Path, State};
-use axum::http::{HeaderValue, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use quantrule_api::{
     AccountView, AuthProfile, AuthStatus, CreateTokenRequest, CreatedToken, ErrorCode, LoginClient,
@@ -149,27 +149,33 @@ pub async fn request_login(
     };
     let public_url = auth.config.public_url.as_deref().unwrap_or_default();
     let message = login_message(public_url, &email.0, &link_token, &code);
-    let mut last_error = None;
-    for attempt in 0..3_u8 {
-        match mailer.send(message.clone()).await {
-            Ok(()) => {
-                last_error = None;
-                break;
-            }
-            Err(error) => {
-                last_error = Some(error);
-                if attempt < 2 {
-                    tokio::time::sleep(Duration::from_millis(100)).await;
+    // Delivery is off the request path so an SMTP stall or retry cannot reveal
+    // whether the address was allowed by response latency.
+    let mailer = Arc::clone(mailer);
+    tokio::spawn(async move {
+        let mut last_error = None;
+        for attempt in 0..3_u8 {
+            match mailer.send(message.clone()).await {
+                Ok(()) => {
+                    last_error = None;
+                    break;
+                }
+                Err(error) => {
+                    last_error = Some(error);
+                    if attempt < 2 {
+                        tokio::time::sleep(Duration::from_millis(100)).await;
+                    }
                 }
             }
         }
-    }
-    if let Some(error) = last_error {
-        // The address was accepted and the login row exists; a send failure
-        // must not become an account-existence oracle. The operator sees the
-        // warning; the user can request a new code after the cooldown.
-        tracing::warn!(error = %error, "the sign-in email was not sent");
-    }
+        if let Some(error) = last_error {
+            // The address was accepted and the login row exists; a send
+            // failure must not become an account-existence oracle. The
+            // operator sees the warning; the user can request a new code after
+            // the cooldown.
+            tracing::warn!(error = %error, "the sign-in email was not sent");
+        }
+    });
     Ok((
         StatusCode::ACCEPTED,
         Json(LoginResponse { requested: true }),
@@ -179,6 +185,7 @@ pub async fn request_login(
 /// Complete a sign-in.
 pub async fn verify_login(
     State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
     payload: Result<Json<VerifyLoginRequest>, JsonRejection>,
 ) -> Result<Response, ApiFailure> {
     let Some(auth) = state.auth.as_ref() else {
@@ -193,6 +200,18 @@ pub async fn verify_login(
             "the body is not a verification request",
         )
     })?;
+    // `/auth/verify` is public because it starts the session, but a browser
+    // sign-in is a state-changing cookie mutation. A cross-site form must not
+    // be able to log the victim into the attacker's account. The CLI path has
+    // no cookie and no origin, so it remains allowed.
+    if request.client == LoginClient::Browser
+        && !super::middleware::origin_matches(&state, &headers)
+    {
+        return Err(failure(
+            ErrorCode::AuthInvalid,
+            "the browser sign-in origin does not match the configured public origin",
+        ));
+    }
     let link_hash = request.token.as_deref().map(hash_secret);
     let code_hash = request
         .code
@@ -220,6 +239,20 @@ pub async fn verify_login(
         return Err(failure(
             ErrorCode::AuthInvalid,
             "provide the email that received the code",
+        ));
+    }
+    // A public verify endpoint needs its own bound. The store caps a single
+    // code at five attempts; this caps one address and the replica as a whole
+    // before the lookup, so a rotating set of codes cannot drive unbounded work.
+    let verify_email = format!("verify:{}", email.as_deref().unwrap_or("unknown"));
+    let global_limit = auth.config.login_global_per_minute.max(1) as usize;
+    if !auth
+        .verify_limiter
+        .allow(&[("verify:global", global_limit), (&verify_email, 10)])
+    {
+        return Err(failure(
+            ErrorCode::AuthRateLimited,
+            "too many verification attempts; try again shortly",
         ));
     }
     let now = now_seconds().map_err(|error| failure(ErrorCode::Internal, error))?;

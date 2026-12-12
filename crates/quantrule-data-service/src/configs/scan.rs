@@ -145,6 +145,9 @@ pub(crate) fn record(
             if is_v5(&body) {
                 return match RunConfig::load_v5_references(path) {
                     Ok((hash, _references)) => {
+                        if let Err(cross) = quantrule_app::config::validate_v5_data_model(path) {
+                            return Ok(invalid(name, origin, body, now, cross.to_string()));
+                        }
                         let digest =
                             Digest::parse(&hash).map_err(|error| ScanError(error.to_string()))?;
                         Ok(ConfigRecord {
@@ -450,6 +453,37 @@ mod tests {
                 "valid-v4/run.json",
                 "valid-v5/run.json"
             ]
+        );
+        std::fs::remove_dir_all(&target).expect("remove the copy");
+    }
+
+    #[test]
+    fn a_v5_fallback_checks_the_data_model_ladder() {
+        let target = temp_target("v5-cross");
+        copy_tree(&root(), &target);
+        let data_path = target.join("valid-v5/data.json");
+        let mut data: Value =
+            serde_json::from_str(&std::fs::read_to_string(&data_path).expect("data"))
+                .expect("data json");
+        data["available_timeframes"] = serde_json::json!(["1m", "5m", "15m", "1h", "4h"]);
+        std::fs::write(&data_path, serde_json::to_string(&data).expect("data text"))
+            .expect("write the cross-invalid data");
+
+        let records = scan(&target, "2026-11-13T00:00:00Z").expect("scan");
+        let v5 = records
+            .iter()
+            .find(|record| record.name == "valid-v5/run.json")
+            .expect("the v5 record");
+        assert!(
+            !v5.valid,
+            "a v5 fallback must not accept a timeframe over the model ceiling"
+        );
+        assert!(
+            v5.message
+                .as_deref()
+                .is_some_and(|message| message.contains("model ceiling")),
+            "{:?}",
+            v5.message
         );
         std::fs::remove_dir_all(&target).expect("remove the copy");
     }

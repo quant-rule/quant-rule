@@ -4,9 +4,17 @@
 //! same rows, so the report changes the evidence, not the identity.
 
 use quantrule_api::{QualityReport, SkippedRow};
-use quantrule_data::{Candle, RawCandle, SourceCadence, TimeframeError};
+use quantrule_data::{Candle, CandleError, RawCandle, SourceCadence, TimeframeError};
 
-use crate::ingest::{CsvShape, IngestError, Ingested, ShapeError};
+use crate::ingest::{
+    CsvShape, IngestError, Ingested, MAX_LINE_BYTES, MAX_ROWS, ShapeError, read_source_line,
+};
+
+/// The greatest number of skipped rows whose line and reason are reported.
+///
+/// The counts always cover every skipped row; the detail is bounded so a
+/// malformed upload cannot grow the catalog row without limit.
+pub const MAX_SKIPPED_DETAIL: usize = 100;
 
 /// A tolerant ingest: the accepted dataset and its quality report.
 #[derive(Debug, Clone, PartialEq)]
@@ -29,7 +37,17 @@ pub struct TolerantIngested {
 /// Returns [`IngestError`] for the whole-file failures above.
 pub fn ingest_tolerant_reader<R: std::io::BufRead>(
     name: &str,
+    reader: R,
+) -> Result<TolerantIngested, IngestError> {
+    ingest_tolerant_reader_with_limit(name, reader, MAX_ROWS)
+}
+
+/// The bounded form of [`ingest_tolerant_reader`]; the limit is a parameter so a
+/// test can prove the row cap and the detail cap without a huge fixture.
+fn ingest_tolerant_reader_with_limit<R: std::io::BufRead>(
+    name: &str,
     mut reader: R,
+    limit: u64,
 ) -> Result<TolerantIngested, IngestError> {
     if name.trim().is_empty() {
         return Err(IngestError::EmptyName);
@@ -46,15 +64,20 @@ pub fn ingest_tolerant_reader<R: std::io::BufRead>(
     let mut buffer = Vec::new();
     let mut line_number = 0_usize;
 
-    loop {
-        buffer.clear();
-        let read = reader
-            .read_until(b'\n', &mut buffer)
-            .map_err(|error| IngestError::Io(error.to_string()))?;
-        if read == 0 {
-            break;
-        }
+    while let Some(source) = read_source_line(&mut reader, &mut buffer, MAX_LINE_BYTES)
+        .map_err(|error| IngestError::Io(error.to_string()))?
+    {
         line_number += 1;
+        if source.truncated {
+            quality.rows_read += 1;
+            skip(
+                &mut quality,
+                line_number as u64,
+                "line_too_long",
+                Kind::Invalid,
+            );
+            continue;
+        }
         let line = std::str::from_utf8(&buffer).map_err(|_| IngestError::NotUtf8)?;
         let line = line.trim();
         if line.is_empty() {
@@ -87,6 +110,10 @@ pub fn ingest_tolerant_reader<R: std::io::BufRead>(
             }
         }
         quality.rows_read += 1;
+        if candles >= limit {
+            skip(&mut quality, line_number, "row_limit", Kind::Limit);
+            continue;
+        }
         let raw = RawCandle {
             date: fields[0],
             open: fields[1],
@@ -97,8 +124,13 @@ pub fn ingest_tolerant_reader<R: std::io::BufRead>(
         };
         let candle = match Candle::parse(candles, raw) {
             Ok(candle) => candle,
-            Err(_) => {
-                skip(&mut quality, line_number, "invalid", Kind::Invalid);
+            Err(source) => {
+                skip(
+                    &mut quality,
+                    line_number,
+                    candle_reason(&source),
+                    Kind::Invalid,
+                );
                 continue;
             }
         };
@@ -138,7 +170,6 @@ pub fn ingest_tolerant_reader<R: std::io::BufRead>(
     }
 
     quality.accepted = candles;
-    quality.rejected = quality.skipped.len() as u64;
     let data_version = quantrule_api::Digest::sha256(&content);
     let bytes = content.len() as u64;
 
@@ -183,17 +214,42 @@ enum Kind {
     Invalid,
     Duplicate,
     OutOfOrder,
+    /// A row beyond the accepted-row cap. It has no dedicated counter; the
+    /// report's `rejected` total carries it.
+    Limit,
+}
+
+/// The stable reason code for an engine candle rejection.
+///
+/// The codes name the failing class, not the raw display text, so a client can
+/// group a quality report without parsing prose.
+fn candle_reason(error: &CandleError) -> &'static str {
+    match error {
+        CandleError::Timestamp(_) => "timestamp",
+        CandleError::InvalidNumber { .. } | CandleError::NonFinite { .. } => "number",
+        CandleError::NonPositivePrice { .. } => "price",
+        CandleError::NegativeVolume => "volume",
+        CandleError::HighBelowLow
+        | CandleError::OpenAboveHigh
+        | CandleError::CloseAboveHigh
+        | CandleError::OpenBelowLow
+        | CandleError::CloseBelowLow => "ohlc",
+    }
 }
 
 fn skip(quality: &mut QualityReport, line: u64, reason: &str, kind: Kind) {
-    quality.skipped.push(SkippedRow {
-        line,
-        reason: reason.to_owned(),
-    });
+    quality.rejected = quality.rejected.saturating_add(1);
+    if quality.skipped.len() < MAX_SKIPPED_DETAIL {
+        quality.skipped.push(SkippedRow {
+            line,
+            reason: reason.to_owned(),
+        });
+    }
     match kind {
         Kind::Invalid => quality.invalid += 1,
         Kind::Duplicate => quality.duplicates += 1,
         Kind::OutOfOrder => quality.out_of_order += 1,
+        Kind::Limit => {}
     }
 }
 
@@ -233,7 +289,7 @@ mod tests {
             .collect();
         assert_eq!(
             reasons,
-            vec!["duplicate", "misaligned", "out_of_order", "invalid"]
+            vec!["duplicate", "misaligned", "out_of_order", "ohlc"]
         );
         assert_eq!(tolerant.quality.skipped[0].line, 4);
     }
@@ -309,5 +365,87 @@ null,100,101,99,100.5,10\n\
             ingest_tolerant("x.csv", fixture().as_bytes()).expect("first"),
             ingest_tolerant("x.csv", fixture().as_bytes()).expect("second")
         );
+    }
+
+    #[test]
+    fn a_long_line_is_skipped_and_the_next_row_is_read() {
+        let mut bytes = vec![b'9'; MAX_LINE_BYTES + 10];
+        bytes.push(b'\n');
+        bytes.extend_from_slice(
+            b"2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n\
+2024-01-01 00:01:00+00:00,100,101,99,100.5,10\n",
+        );
+        let tolerant = ingest_tolerant("long.csv", &bytes).expect("ingest");
+        assert_eq!(tolerant.dataset.candles, 2);
+        assert_eq!(tolerant.quality.rows_read, 3);
+        assert_eq!(tolerant.quality.rejected, 1);
+        assert_eq!(tolerant.quality.invalid, 1);
+        assert_eq!(tolerant.quality.skipped[0].line, 1);
+        assert_eq!(tolerant.quality.skipped[0].reason, "line_too_long");
+    }
+
+    #[test]
+    fn each_candle_rejection_has_a_stable_reason() {
+        let csv = "date,open,high,low,close,volume\n\
+not-a-date,100,101,99,100.5,10\n\
+2024-01-01 00:00:00+00:00,abc,101,99,100.5,10\n\
+2024-01-01 00:01:00+00:00,100,90,95,99,10\n\
+2024-01-01 00:02:00+00:00,100,101,99,100.5,-1\n\
+2024-01-01 00:03:00+00:00,0,0,0,0,10\n\
+2024-01-01 00:04:00+00:00,100,101,99,100.5,10\n";
+        let tolerant = ingest_tolerant("reasons.csv", csv.as_bytes()).expect("ingest");
+        let reasons: Vec<&str> = tolerant
+            .quality
+            .skipped
+            .iter()
+            .map(|row| row.reason.as_str())
+            .collect();
+        assert_eq!(
+            reasons,
+            vec!["timestamp", "number", "ohlc", "volume", "price"]
+        );
+    }
+
+    #[test]
+    fn the_row_cap_skips_the_rest_and_keeps_the_counts_whole() {
+        let csv = "2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n\
+2024-01-01 00:01:00+00:00,100,101,99,100.5,10\n\
+2024-01-01 00:02:00+00:00,100,101,99,100.5,10\n\
+2024-01-01 00:03:00+00:00,100,101,99,100.5,10\n";
+        let tolerant = ingest_tolerant_reader_with_limit(
+            "capped.csv",
+            std::io::Cursor::new(csv.as_bytes()),
+            2,
+        )
+        .expect("ingest");
+        assert_eq!(tolerant.dataset.candles, 2);
+        assert_eq!(tolerant.quality.rows_read, 4);
+        assert_eq!(tolerant.quality.accepted, 2);
+        assert_eq!(tolerant.quality.rejected, 2);
+        assert_eq!(tolerant.quality.invalid, 0);
+        let reasons: Vec<&str> = tolerant
+            .quality
+            .skipped
+            .iter()
+            .map(|row| row.reason.as_str())
+            .collect();
+        assert_eq!(reasons, vec!["row_limit", "row_limit"]);
+    }
+
+    #[test]
+    fn the_skipped_detail_is_bounded_but_the_counts_are_not() {
+        let mut csv = String::from("2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n");
+        for minute in 1..=150 {
+            csv.push_str(&format!(
+                "2024-01-01 00:{:02}:00+00:00,1,1,1,1,1,1\n",
+                minute % 60
+            ));
+        }
+        let tolerant = ingest_tolerant("detail.csv", csv.as_bytes()).expect("ingest");
+        assert_eq!(tolerant.dataset.candles, 1);
+        assert_eq!(tolerant.quality.rows_read, 151);
+        assert_eq!(tolerant.quality.rejected, 150);
+        assert_eq!(tolerant.quality.skipped.len(), MAX_SKIPPED_DETAIL);
+        assert_eq!(tolerant.quality.skipped[0].reason, "field_count");
     }
 }

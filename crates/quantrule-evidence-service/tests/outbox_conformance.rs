@@ -213,7 +213,7 @@ async fn reset_postgres(pool: &sqlx::PgPool) {
     sqlx::query(
         "TRUNCATE runs.outbox, runs.artifacts, runs.stages, runs.submissions,
                   runs.dataset_reference_releases, runs.retention_events,
-                  runs.runs CASCADE",
+                  runs.reconcile_registered, runs.runs CASCADE",
     )
     .execute(pool)
     .await
@@ -552,6 +552,101 @@ async fn the_postgres_periodic_pass_inserts_a_missing_running_intent() {
     let pending = store.pending(10).await.expect("pending");
     assert_eq!(pending.len(), 1);
     assert_eq!(pending[0].kind.routing_key(), "run.requested");
+}
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
+async fn the_postgres_periodic_pass_rearms_dead_lettered_intents() {
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let database = quantrule_runtime::adapters::postgres::PgDatabase::connect(&url)
+        .await
+        .expect("the Postgres pool");
+    quantrule_runtime::adapters::postgres::apply_migrations_in(
+        database.pool(),
+        "runs",
+        &migrations::available(),
+    )
+    .await
+    .expect("the evidence migrations");
+    reset_postgres(database.pool()).await;
+    let store = PgRunStore::with_lease_seconds(database.pool().clone(), 0);
+    let owner = profile("pg-dead-letter");
+    let submitted = store
+        .submit(owner, run(b"pg-dead-letter"))
+        .await
+        .expect("submit");
+    let id = submitted.record().run_id.to_string();
+    let queued = store.pending(10).await.expect("pending");
+    assert_eq!(queued.len(), 1);
+    assert_eq!(queued[0].kind.routing_key(), "run.requested");
+    // The broker accepted the publish and then dead-lettered it. A periodic
+    // pass must re-arm the queued intent without a restart.
+    store.published(queued[0].event_id).await.expect("publish");
+    sqlx::query(
+        "UPDATE runs.outbox SET published_at = now() - interval '1 minute'
+          WHERE run_id = $1 AND routing_key = 'run.requested'",
+    )
+    .bind(&id)
+    .execute(database.pool())
+    .await
+    .expect("backdate the queued intent");
+    let report = reconcile(&store, ReconcileMode::Periodic)
+        .await
+        .expect("periodic");
+    assert_eq!(report.rearmed, 1);
+    assert_eq!(
+        store.pending(10).await.expect("pending")[0]
+            .kind
+            .routing_key(),
+        "run.requested"
+    );
+
+    let claimed = store
+        .claim(id.clone(), "dead-letter-worker".to_owned(), None)
+        .await
+        .expect("claim");
+    let quantrule_evidence_service::runs::ClaimOutcome::Claimed(record) = claimed else {
+        panic!("the run was not claimable");
+    };
+    store
+        .computed(
+            id.clone(),
+            record.lease_term,
+            Digest::sha256(b"dead-letter-digest"),
+            Vec::new(),
+            Vec::new(),
+        )
+        .await
+        .expect("computed");
+    let pending = store.pending(10).await.expect("pending");
+    let computed = pending
+        .iter()
+        .find(|event| event.kind.routing_key() == "run.computed")
+        .expect("the computed intent");
+    store.published(computed.event_id).await.expect("publish");
+    sqlx::query(
+        "UPDATE runs.outbox SET published_at = now() - interval '1 minute'
+          WHERE run_id = $1 AND routing_key = 'run.computed'",
+    )
+    .bind(&id)
+    .execute(database.pool())
+    .await
+    .expect("backdate the computed intent");
+    let report = reconcile(&store, ReconcileMode::Periodic)
+        .await
+        .expect("periodic");
+    assert_eq!(report.rearmed, 1);
+    assert!(
+        store
+            .pending(10)
+            .await
+            .expect("pending")
+            .iter()
+            .any(|event| event.kind.routing_key() == "run.computed")
+    );
 }
 
 #[tokio::test]

@@ -219,6 +219,7 @@ async fn build(
             code_pepper: "test-pepper".to_owned(),
         },
         tokens: Arc::new(FixedTokens::default()),
+        verify_limiter: Arc::new(quantrule_gateway::auth::limiter::AttemptLimiter::default()),
     };
     let upstream = HttpServiceClient::new(Service::Evidence, &format!("http://{address}"))
         .expect("the evidence client");

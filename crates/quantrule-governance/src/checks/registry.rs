@@ -36,7 +36,7 @@ const INDICATOR_KEYS: [&str; 14] = [
     "tests",
     "status",
 ];
-const EVENT_KEYS: [&str; 14] = [
+const EVENT_KEYS: [&str; 15] = [
     "id",
     "code",
     "event_type",
@@ -51,6 +51,7 @@ const EVENT_KEYS: [&str; 14] = [
     "status",
     "sources",
     "precedence",
+    "scope",
 ];
 const PARAMETER_KEYS: [&str; 11] = [
     "id",
@@ -196,6 +197,7 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
     check_schema_file(root, diagnostics);
     model_codes::check_model_codes(root, path, object, events, diagnostics);
     model_codes::check_source_codes(root, path, object, diagnostics);
+    model_codes::check_kernel_constants(root, path, parameters, diagnostics);
 
     let mut indicator_ids = BTreeSet::new();
     let mut indicator_codes = BTreeSet::new();
@@ -405,7 +407,7 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
             root,
             &label,
             event,
-            &required_keys(&EVENT_KEYS, &["sources", "precedence"]),
+            &required_keys(&EVENT_KEYS, &["sources", "precedence", "scope"]),
             &EVENT_KEYS,
             diagnostics,
         );
@@ -681,7 +683,7 @@ fn check_schema_file(root: &Path, diagnostics: &mut Vec<Diagnostic>) {
         ("indicator", required_keys(&INDICATOR_KEYS, &[])),
         (
             "event",
-            required_keys(&EVENT_KEYS, &["sources", "precedence"]),
+            required_keys(&EVENT_KEYS, &["sources", "precedence", "scope"]),
         ),
     ] {
         let actual = defs

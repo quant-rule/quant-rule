@@ -126,6 +126,14 @@ async fn main() -> Result<(), RuntimeError> {
         Some(pool) => Arc::new(PgStageGate::new(pool.clone())),
         None => Arc::new(MemoryStageGate::default()),
     };
+    let history_gate: Arc<dyn quantrule_evidence_service::history_gate::HistoryGate> = match pool
+        .as_ref()
+    {
+        Some(pool) => {
+            Arc::new(quantrule_evidence_service::history_gate::PgHistoryGate::new(pool.clone()))
+        }
+        None => Arc::new(quantrule_evidence_service::history_gate::MemoryHistoryGate::default()),
+    };
     let hypotheses: Option<HypothesisHandle> = pool
         .as_ref()
         .map(|pool| Arc::new(PgHypothesisStore::new(pool.clone())) as Arc<dyn HypothesisStore>);
@@ -181,6 +189,7 @@ async fn main() -> Result<(), RuntimeError> {
             queue: Some(Arc::clone(&publish)),
             data: Some(data),
             stage_gate: Some(stage_gate),
+            history_gate: Some(history_gate),
         },
     ));
 

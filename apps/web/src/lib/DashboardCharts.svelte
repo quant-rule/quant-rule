@@ -15,6 +15,7 @@
   const IDS = ["equity", "trade_pnl", "trade_return", "benchmark"] as const;
   let manifest = $state<RunChartManifest | null>(null);
   let urls = $state<Record<string, string>>({});
+  let imageErrors = $state<Record<string, string>>({});
   let error = $state<string | null>(null);
   let generation = 0;
 
@@ -24,7 +25,9 @@
     manifest = null;
     error = null;
     urls = {};
+    imageErrors = {};
     const created: Record<string, string> = {};
+    const failed: Record<string, string> = {};
     void (async () => {
       try {
         const value = await call<RunChartManifest>(`/runs/${encodeURIComponent(id)}/charts`);
@@ -32,11 +35,21 @@
         manifest = value;
         for (const chart of value.charts) {
           if (!IDS.includes(chart.id as (typeof IDS)[number]) || !chart.available) continue;
-          const bytes = await fetchBytes(`/runs/${encodeURIComponent(id)}/charts/${chart.id}.svg`);
-          if (at !== generation) return;
-          created[chart.id] = URL.createObjectURL(new Blob([bytes], { type: "image/svg+xml" }));
+          try {
+            const bytes = await fetchBytes(
+              `/runs/${encodeURIComponent(id)}/charts/${chart.id}`,
+            );
+            if (at !== generation) return;
+            created[chart.id] = URL.createObjectURL(new Blob([bytes], { type: "image/svg+xml" }));
+          } catch (failure) {
+            if (at !== generation) return;
+            failed[chart.id] = errorText(failure);
+          }
         }
-        if (at === generation) urls = created;
+        if (at === generation) {
+          urls = created;
+          imageErrors = failed;
+        }
       } catch (failure) {
         if (at === generation) error = errorText(failure);
       }
@@ -81,6 +94,8 @@
           </div>
           {#if ref?.available && urls[id]}
             <img src={urls[id]} alt={`${doc(id)?.title ?? id} for run ${runId}`} loading="lazy" />
+          {:else if ref?.available && imageErrors[id]}
+            <div class="notice error small" role="alert">{imageErrors[id]}</div>
           {:else}
             <div class="notice small">{ref?.reason ?? "No published data for this chart."}</div>
           {/if}

@@ -97,9 +97,13 @@ impl RunOutbox for PgRunStore {
                         .await
                     }
                     ReconcileMode::Periodic => {
-                        // Only an expired-lease request is re-armed, and only
-                        // after the lease window has passed since its last
-                        // confirmed publish. A live lease never matches.
+                        // Re-arm an intent the broker may have dead-lettered.
+                        // A queued request has no lease to expire; it is
+                        // re-armed after the same age window since its last
+                        // confirmed publish. A running request with no digest
+                        // waits for its lease to expire, and a computed intent
+                        // waits for the age window. A live request or a run
+                        // that moved on never matches.
                         sqlx::query(
                             "UPDATE runs.outbox o
                                 SET published_at = NULL, last_error = NULL
@@ -107,9 +111,17 @@ impl RunOutbox for PgRunStore {
                               WHERE o.run_id = $1 AND o.routing_key = $2
                                 AND o.published_at IS NOT NULL
                                 AND r.run_id = o.run_id
-                                AND r.status = 'running' AND r.digest IS NULL
-                                AND (r.lease_expires_at IS NULL
-                                     OR r.lease_expires_at < now())
+                                AND (
+                                    (o.routing_key = 'run.requested'
+                                     AND (r.status = 'queued'
+                                          OR (r.status = 'running'
+                                              AND r.digest IS NULL
+                                              AND (r.lease_expires_at IS NULL
+                                                   OR r.lease_expires_at < now()))))
+                                    OR (o.routing_key = 'run.computed'
+                                        AND r.status = 'running'
+                                        AND r.digest IS NOT NULL)
+                                )
                                 AND o.published_at
                                     < now() - make_interval(secs => $3)",
                         )

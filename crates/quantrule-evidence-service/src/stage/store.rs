@@ -242,8 +242,18 @@ pub trait StageStore: Send + Sync {
     /// Whether any remaining stage artifact references a hash.
     fn artifact_referenced(&self, sha256: Digest) -> BoxFuture<Result<bool, StageStoreError>>;
 
-    /// Every stage submission's dataset reference, for reconciliation.
-    fn submitted_datasets(&self) -> BoxFuture<Result<Vec<StageDatasetReference>, StageStoreError>>;
+    /// The next unmarked stage submissions' dataset references.
+    fn submitted_datasets(
+        &self,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<StageDatasetReference>, StageStoreError>>;
+
+    /// Record one reference as registered, so the next pass skips it.
+    fn mark_reconciled(
+        &self,
+        kind: &str,
+        record_key: String,
+    ) -> BoxFuture<Result<(), StageStoreError>>;
 
     /// Register one consumer reference to a stage artifact.
     fn add_artifact_reference(

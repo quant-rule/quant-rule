@@ -853,15 +853,26 @@ impl StageStore for PgStageStore {
         })
     }
 
-    fn submitted_datasets(&self) -> BoxFuture<Result<Vec<StageDatasetReference>, StageStoreError>> {
+    fn submitted_datasets(
+        &self,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<StageDatasetReference>, StageStoreError>> {
         let pool = self.pool.clone();
         Box::pin(async move {
+            let limit = i64::try_from(limit).unwrap_or(i64::MAX);
             let rows: Vec<(String, String, String)> = sqlx::query_as(
                 "SELECT s.profile_id, r.stage_run_id, r.data_version
                    FROM stage.submissions s
                    JOIN stage.runs r ON r.stage_run_id = s.stage_run_id
-                  ORDER BY s.profile_id, r.stage_run_id",
+                  WHERE NOT EXISTS (
+                        SELECT 1 FROM runs.reconcile_registered m
+                         WHERE m.kind = 'stage'
+                           AND m.record_key = r.stage_run_id
+                  )
+                  ORDER BY s.profile_id, r.stage_run_id
+                  LIMIT $1",
             )
+            .bind(limit)
             .fetch_all(&pool)
             .await
             .map_err(|error| StageStoreError(error.to_string()))?;
@@ -884,6 +895,28 @@ impl StageStore for PgStageStore {
                     })
                 })
                 .collect()
+        })
+    }
+
+    fn mark_reconciled(
+        &self,
+        kind: &str,
+        record_key: String,
+    ) -> BoxFuture<Result<(), StageStoreError>> {
+        let pool = self.pool.clone();
+        let kind = kind.to_owned();
+        Box::pin(async move {
+            sqlx::query(
+                "INSERT INTO runs.reconcile_registered (kind, record_key)
+                 VALUES ($1, $2)
+                 ON CONFLICT (kind, record_key) DO NOTHING",
+            )
+            .bind(&kind)
+            .bind(&record_key)
+            .execute(&pool)
+            .await
+            .map_err(|error| StageStoreError(error.to_string()))?;
+            Ok(())
         })
     }
 

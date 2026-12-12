@@ -941,3 +941,17 @@ fn fibonacci_nulls_a_zero_span_leg() {
 fn the_level_strength_tolerance_is_a_quarter_atr() {
     assert_eq!(ExtendedConfig::DEFAULT.level_atr, 0.25);
 }
+
+#[test]
+fn direction_changes_counts_a_zero_delta_as_a_sign_side() {
+    let mut closes = [100.0; 20];
+    closes[10] = 101.0;
+    let candles: Vec<Candle> = closes
+        .iter()
+        .enumerate()
+        .map(|(index, close)| candle(index as u64, *close, close + 1.0, close - 1.0, *close, 10.0))
+        .collect();
+    let readings = Readings::compute(&candles);
+    let extended = ExtendedReadings::compute(&candles, &readings, &ExtendedConfig::DEFAULT);
+    assert_eq!(extended.direction_changes.get(19), Some(0.15));
+}

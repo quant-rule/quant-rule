@@ -35,6 +35,8 @@ pub enum WindowError {
     NoWindows,
     /// The overlap allowance is not smaller than the window.
     OverlapTooLarge,
+    /// A parameter is above its documented maximum or otherwise unusable.
+    InvalidSpec(&'static str),
 }
 
 impl std::fmt::Display for WindowError {
@@ -46,6 +48,7 @@ impl std::fmt::Display for WindowError {
             Self::ZoneOutsideWindow => "candidate_zone must be strictly inside the window",
             Self::NoWindows => "max_windows must be positive",
             Self::OverlapTooLarge => "overlap_bars must be smaller than window_bars",
+            Self::InvalidSpec(message) => message,
         };
         formatter.write_str(message)
     }
@@ -53,9 +56,17 @@ impl std::fmt::Display for WindowError {
 
 impl std::error::Error for WindowError {}
 
-/// The pre-registered selection parameters for one run.
+/// The largest window the selector will build, in bars.
+pub const MAX_WINDOW_BARS: usize = 10_000;
+/// The largest number of windows one run may request.
+pub const MAX_WINDOWS: usize = 1_000;
+/// The largest event-code list the selector will read.
+pub const MAX_EVENT_CODES: usize = 128;
+/// The largest overlap allowance the selector will accept.
+pub const MAX_OVERLAP_BARS: usize = 10_000;
+
+/// The window-selection criterion one run pre-registers.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct WindowSpec {
     /// The event codes a candidate bar must publish.
     pub event_codes: Vec<u32>,
@@ -89,8 +100,18 @@ impl WindowSpec {
         if self.event_codes.is_empty() {
             return Err(WindowError::NoEventCodes);
         }
+        if self.event_codes.len() > MAX_EVENT_CODES {
+            return Err(WindowError::InvalidSpec(
+                "event_codes is above the documented maximum",
+            ));
+        }
         if self.window_bars < 20 {
             return Err(WindowError::WindowTooShort);
+        }
+        if self.window_bars > MAX_WINDOW_BARS {
+            return Err(WindowError::InvalidSpec(
+                "window_bars is above the documented maximum",
+            ));
         }
         if !(self.candidate_zone.0 < self.candidate_zone.1
             && self.candidate_zone.1 < self.window_bars)
@@ -100,8 +121,18 @@ impl WindowSpec {
         if self.max_windows < 1 {
             return Err(WindowError::NoWindows);
         }
+        if self.max_windows > MAX_WINDOWS {
+            return Err(WindowError::InvalidSpec(
+                "max_windows is above the documented maximum",
+            ));
+        }
         if self.overlap_bars >= self.window_bars {
             return Err(WindowError::OverlapTooLarge);
+        }
+        if self.overlap_bars > MAX_OVERLAP_BARS {
+            return Err(WindowError::InvalidSpec(
+                "overlap_bars is above the documented maximum",
+            ));
         }
         Ok(())
     }
@@ -337,7 +368,7 @@ fn candidate_groups(bundle: &Bundle, spec: &WindowSpec) -> Vec<Group> {
 
 fn window_around(bundle: &Bundle, candidate: usize, spec: &WindowSpec) -> Option<(usize, usize)> {
     let mut start = candidate.saturating_sub(spec.candidate_zone.0);
-    let mut end = start + spec.window_bars;
+    let mut end = start.checked_add(spec.window_bars)?;
     if end > bundle.bars.len() {
         end = bundle.bars.len();
         start = end.saturating_sub(spec.window_bars);
@@ -666,5 +697,26 @@ mod tests {
             select(&bundle, &spec(), &catalog()),
             Err(WindowError::EmptyBundle)
         );
+    }
+
+    #[test]
+    fn an_unbounded_window_is_refused() {
+        let mut spec = spec();
+        spec.window_bars = MAX_WINDOW_BARS + 1;
+        assert!(matches!(spec.validate(), Err(WindowError::InvalidSpec(_))));
+    }
+
+    #[test]
+    fn an_unbounded_window_count_is_refused() {
+        let mut spec = spec();
+        spec.max_windows = MAX_WINDOWS + 1;
+        assert!(matches!(spec.validate(), Err(WindowError::InvalidSpec(_))));
+    }
+
+    #[test]
+    fn an_unbounded_event_code_list_is_refused() {
+        let mut spec = spec();
+        spec.event_codes = (0..=MAX_EVENT_CODES as u32).collect();
+        assert!(matches!(spec.validate(), Err(WindowError::InvalidSpec(_))));
     }
 }

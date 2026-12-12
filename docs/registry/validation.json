@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.validation/v1",
-  "version": "2026-12-12.1",
+  "version": "2026-12-12.2",
   "claims": [
     {
       "id": "absorption",
@@ -524,12 +524,8 @@
       "construct_tests": [
         "panel::tests::panel_divergences_and_crosses_are_exercised"
       ],
-      "primary_outcome": "reversal",
-      "predictive_status": "pending",
-      "horizon_bars": 20,
-      "target_atr": 1.0,
-      "stop_atr": 1.0,
-      "baseline": "matched_barrier",
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
       "construct_status": "covered"
     },
     {
@@ -538,12 +534,8 @@
       "construct_tests": [
         "panel::tests::panel_divergences_and_crosses_are_exercised"
       ],
-      "primary_outcome": "reversal",
-      "predictive_status": "pending",
-      "horizon_bars": 20,
-      "target_atr": 1.0,
-      "stop_atr": 1.0,
-      "baseline": "matched_barrier",
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
       "construct_status": "covered"
     },
     {
@@ -636,12 +628,8 @@
       "construct_tests": [
         "panel::tests::panel_divergences_and_crosses_are_exercised"
       ],
-      "primary_outcome": "reversal",
-      "predictive_status": "pending",
-      "horizon_bars": 20,
-      "target_atr": 1.0,
-      "stop_atr": 1.0,
-      "baseline": "matched_barrier",
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
       "construct_status": "covered"
     },
     {
@@ -650,12 +638,8 @@
       "construct_tests": [
         "panel::tests::panel_divergences_and_crosses_are_exercised"
       ],
-      "primary_outcome": "reversal",
-      "predictive_status": "pending",
-      "horizon_bars": 20,
-      "target_atr": 1.0,
-      "stop_atr": 1.0,
-      "baseline": "matched_barrier",
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
       "construct_status": "covered"
     },
     {
@@ -804,12 +788,8 @@
       "construct_tests": [
         "panel::tests::panel_divergences_and_crosses_are_exercised"
       ],
-      "primary_outcome": "reversal",
-      "predictive_status": "pending",
-      "horizon_bars": 20,
-      "target_atr": 1.0,
-      "stop_atr": 1.0,
-      "baseline": "matched_barrier",
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
       "construct_status": "covered"
     },
     {
@@ -818,12 +798,8 @@
       "construct_tests": [
         "panel::tests::panel_divergences_and_crosses_are_exercised"
       ],
-      "primary_outcome": "reversal",
-      "predictive_status": "pending",
-      "horizon_bars": 20,
-      "target_atr": 1.0,
-      "stop_atr": 1.0,
-      "baseline": "matched_barrier",
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
       "construct_status": "covered"
     },
     {
@@ -1025,16 +1001,6 @@
       "construct_status": "covered"
     },
     {
-      "id": "level.donchian_break",
-      "kind": "event",
-      "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
-      ],
-      "primary_outcome": "none",
-      "predictive_status": "not_applicable",
-      "construct_status": "covered"
-    },
-    {
       "id": "level.donchian_test",
       "kind": "event",
       "construct_tests": [
@@ -1065,30 +1031,10 @@
       "construct_status": "covered"
     },
     {
-      "id": "level.keltner_break",
-      "kind": "event",
-      "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
-      ],
-      "primary_outcome": "none",
-      "predictive_status": "not_applicable",
-      "construct_status": "covered"
-    },
-    {
       "id": "level.keltner_test",
       "kind": "event",
       "construct_tests": [
         "level_events_golden::the_level_events_match_the_golden_fixture"
-      ],
-      "primary_outcome": "none",
-      "predictive_status": "not_applicable",
-      "construct_status": "covered"
-    },
-    {
-      "id": "level.opening_range_break",
-      "kind": "event",
-      "construct_tests": [
-        "session::tests::session_level_events_are_published"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1166,16 +1112,6 @@
     },
     {
       "id": "level.strength_test",
-      "kind": "event",
-      "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
-      ],
-      "primary_outcome": "none",
-      "predictive_status": "not_applicable",
-      "construct_status": "covered"
-    },
-    {
-      "id": "level.structure_break",
       "kind": "event",
       "construct_tests": [
         "level_events_golden::the_level_events_match_the_golden_fixture"
@@ -1796,12 +1732,8 @@
       "construct_tests": [
         "session::tests::opening_range_breakout_and_overnight_continuation_are_published"
       ],
-      "primary_outcome": "structure",
-      "predictive_status": "pending",
-      "horizon_bars": 20,
-      "target_atr": 1.0,
-      "stop_atr": 1.0,
-      "baseline": "matched_barrier",
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
       "construct_status": "covered"
     },
     {
@@ -1810,12 +1742,8 @@
       "construct_tests": [
         "session::tests::session_fade_and_range_events_are_exercised"
       ],
-      "primary_outcome": "structure",
-      "predictive_status": "pending",
-      "horizon_bars": 20,
-      "target_atr": 1.0,
-      "stop_atr": 1.0,
-      "baseline": "matched_barrier",
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
       "construct_status": "covered"
     },
     {
@@ -2167,12 +2095,8 @@
         "events::session::row_tests::signal_opening_range_sweep_row_contract"
       ],
       "construct_status": "covered",
-      "primary_outcome": "reversal",
-      "predictive_status": "pending",
-      "horizon_bars": 20,
-      "target_atr": 2.0,
-      "stop_atr": 1.0,
-      "baseline": "matched_barrier"
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable"
     },
     {
       "id": "signal.opening_range_sweep_control",
@@ -2181,12 +2105,8 @@
         "events::session::row_tests::signal_opening_range_sweep_control_row_contract"
       ],
       "construct_status": "covered",
-      "primary_outcome": "path_directional",
-      "predictive_status": "pending",
-      "horizon_bars": 20,
-      "target_atr": 2.0,
-      "stop_atr": 1.0,
-      "baseline": "matched_barrier"
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable"
     },
     {
       "id": "signal.breakout_retest_hold",

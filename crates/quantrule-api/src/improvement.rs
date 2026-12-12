@@ -136,6 +136,34 @@ impl ImprovementPartition {
         let (from, to) = self.window();
         (date_to_epoch(from), date_to_epoch(to) + 86_400)
     }
+
+    /// The instruments the declared partition covers.
+    ///
+    /// The lists mirror `data/partitions.json`; the holdout excludes the two
+    /// instruments that do not have a 2025 series. A temporal overlap is not a
+    /// complete partition match unless the dataset's instrument is in this
+    /// list, so the coverage report publishes it next to the dates.
+    #[must_use]
+    pub const fn instruments(self) -> &'static [&'static str] {
+        const ALL: &[&str] = &[
+            "BTCUSD",
+            "ETHUSD",
+            "XAUUSD",
+            "EURUSD",
+            "ESANDP500",
+            "COPPERCMDUSD",
+            "TSLAUSUSD",
+        ];
+        const HOLDOUT: &[&str] = &["BTCUSD", "ETHUSD", "XAUUSD", "EURUSD", "ESANDP500"];
+        match self {
+            Self::ModelDev
+            | Self::ModelValidation
+            | Self::StrategyDev
+            | Self::StrategyValidation
+            | Self::PortfolioDev => ALL,
+            Self::PortfolioHoldout => HOLDOUT,
+        }
+    }
 }
 
 /// Convert a `YYYY-MM-DD` UTC date to Unix seconds.

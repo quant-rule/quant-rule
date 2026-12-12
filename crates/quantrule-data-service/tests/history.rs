@@ -10,7 +10,8 @@ use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use common::{body_bytes, minutes, read_dataset, state_with_catalog_and_objects, upload};
 use quantrule_api::{
-    DatasetRecord, DatasetReferenceCount, DatasetSummary, EraseDatasetResponse, PROFILE_HEADER,
+    DatasetRecord, DatasetReferenceCount, DatasetSummary, Digest, EraseDatasetResponse,
+    PROFILE_HEADER,
 };
 use quantrule_data_service::router;
 use quantrule_runtime::adapters::ObjectStore;
@@ -398,4 +399,75 @@ async fn allowed_actions_follow_the_dataset_state() {
     let shown: serde_json::Value =
         serde_json::from_slice(&body_bytes(response).await).expect("dataset");
     assert_eq!(shown["allowed_actions"], serde_json::json!(["erase"]));
+}
+
+#[tokio::test]
+async fn a_referenced_archived_dataset_does_not_offer_erase() {
+    let (state, _objects) = state_with_catalog_and_objects().await;
+    let record = upload_for(Arc::clone(&state), "default").await;
+    let version = record.summary.data_version.to_string();
+    assert_eq!(
+        archive(Arc::clone(&state), "default", &version)
+            .await
+            .status(),
+        StatusCode::OK
+    );
+    register(Arc::clone(&state), "default", &version, "run:held").await;
+
+    let response = call(
+        Arc::clone(&state),
+        Request::get(format!("/catalog/datasets/{version}"))
+            .header(PROFILE_HEADER, "default")
+            .body(Body::empty())
+            .expect("the read request"),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let shown: serde_json::Value =
+        serde_json::from_slice(&body_bytes(response).await).expect("dataset");
+    assert_eq!(
+        shown["allowed_actions"],
+        serde_json::json!([]),
+        "the catalog must not advertise erase while a reference blocks it"
+    );
+
+    release(Arc::clone(&state), "default", &version, "run:held").await;
+    let response = call(
+        Arc::clone(&state),
+        Request::get(format!("/catalog/datasets/{version}"))
+            .header(PROFILE_HEADER, "default")
+            .body(Body::empty())
+            .expect("the read request"),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let shown: serde_json::Value =
+        serde_json::from_slice(&body_bytes(response).await).expect("dataset");
+    assert_eq!(shown["allowed_actions"], serde_json::json!(["erase"]));
+}
+
+#[tokio::test]
+async fn an_existing_dataset_object_with_wrong_bytes_is_rewritten() {
+    let (state, objects) = state_with_catalog_and_objects().await;
+    let response = call(Arc::clone(&state), upload("candles.csv")).await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let record = read_dataset(&body_bytes(response).await);
+    let canonical = objects
+        .get(&record.object_key)
+        .await
+        .expect("the stored object");
+    assert_eq!(Digest::sha256(&canonical), record.summary.data_version);
+    objects
+        .put(&record.object_key, b"corrupt".to_vec())
+        .await
+        .expect("the corrupt object");
+
+    let response = call(Arc::clone(&state), upload("candles.csv")).await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let _ = body_bytes(response).await;
+    assert_eq!(
+        objects.read(&record.object_key),
+        Some(canonical),
+        "a re-upload must heal an object that does not match its content identity"
+    );
 }

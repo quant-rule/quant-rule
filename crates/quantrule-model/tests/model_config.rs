@@ -98,3 +98,62 @@ fn a_reading_override_rebuilds_the_ema_pairs() {
         [(3, 5), (5, 8), (3, 8)]
     );
 }
+
+#[test]
+fn a_null_scalar_reading_carries_its_reason() {
+    use quantrule_model::kernel::UnavailableReason;
+
+    let candles = candles();
+    let config = MarketStateConfig::default();
+    let input = TimeframeInput {
+        timeframe_secs: u64::from(Timeframe::M5.seconds()),
+        candles: &candles,
+    };
+    let model = TimeframeModel::compute(&input, &config).expect("M5 computes");
+    let bar = model.bar(2).expect("bar 2");
+    assert_eq!(bar.readings.ema200, None);
+    assert_eq!(
+        bar.readings.unavailable_reasons.ema200,
+        Some(UnavailableReason::InsufficientBars)
+    );
+    assert_eq!(bar.readings.rsi14, None);
+    assert_eq!(
+        bar.readings.unavailable_reasons.rsi14,
+        Some(UnavailableReason::InsufficientBars)
+    );
+    let present = model.bar(29).expect("bar 29");
+    assert!(present.readings.rsi14.is_some());
+    assert_eq!(present.readings.unavailable_reasons.rsi14, None);
+}
+
+#[test]
+fn a_zero_volume_baseline_is_an_invalid_denominator() {
+    use quantrule_model::kernel::UnavailableReason;
+
+    let candles: Vec<Candle> = (0..30)
+        .map(|index| {
+            Candle::new(
+                index as u64,
+                index as i64 * 60,
+                100.0,
+                101.0,
+                99.0,
+                100.0,
+                Some(0.0),
+            )
+            .expect("the test candle is valid")
+        })
+        .collect();
+    let config = MarketStateConfig::default();
+    let input = TimeframeInput {
+        timeframe_secs: u64::from(Timeframe::M5.seconds()),
+        candles: &candles,
+    };
+    let model = TimeframeModel::compute(&input, &config).expect("M5 computes");
+    let bar = model.bar(29).expect("bar 29");
+    assert_eq!(bar.readings.rvol20, None);
+    assert_eq!(
+        bar.readings.unavailable_reasons.rvol20,
+        Some(UnavailableReason::InvalidDenominator)
+    );
+}

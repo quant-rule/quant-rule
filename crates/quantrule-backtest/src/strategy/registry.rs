@@ -156,8 +156,14 @@ mod tests {
     }
 
     #[test]
-    fn every_model_family_source_has_a_strategy_identity() {
+    fn every_active_model_family_source_has_a_strategy_identity() {
+        // These are registered for history and no longer publish, so they have
+        // no strategy identity and cannot appear in a strategy pack.
+        const RETIRED: [u16; 4] = [76, 78, 79, 143];
         for (code, event_type, subtype, sources) in FAMILIES {
+            if RETIRED.contains(code) {
+                continue;
+            }
             for source in *sources {
                 assert!(
                     lookup(*event_type, *subtype, *source).is_some(),

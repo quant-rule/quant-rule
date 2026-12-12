@@ -887,7 +887,7 @@ mod view_tests {
             to_text: "2022-12-31".to_owned(),
             data_version: "sha256:data".to_owned(),
             model: "model:price-core@2026-12-12".to_owned(),
-            registry_version: "2026-12-12.1".to_owned(),
+            registry_version: "2026-12-12.2".to_owned(),
             thresholds: Thresholds {
                 min_events: 30,
                 min_positive_half_years: 3,

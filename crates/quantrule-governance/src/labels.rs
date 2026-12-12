@@ -113,7 +113,7 @@ fn load(path: &Path) -> Result<Value, String> {
     serde_json::from_str(&text).map_err(|error| format!("cannot parse {}: {error}", path.display()))
 }
 
-fn render(registry: &Value) -> Result<String, String> {
+pub(crate) fn render(registry: &Value) -> Result<String, String> {
     let codes = registry
         .get("codes")
         .and_then(Value::as_object)

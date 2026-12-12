@@ -393,9 +393,8 @@ fn macd_events(
     };
     let previous_slope = previous - two_back;
     let current_slope = current - previous;
-    if previous_slope == 0.0 || current_slope == 0.0 {
-        return;
-    }
+    // The registry formula compares signs, including a transition from a flat
+    // slope to a direction or back to flat. A zero side has no direction.
     if sign(previous_slope) != sign(current_slope) && config.settings().macd_histogram_slope_flip {
         events.push(signal_event(
             crate::events::codes::SIGNAL_MACD_HISTOGRAM_SLOPE_FLIP,
@@ -404,7 +403,13 @@ fn macd_events(
             None,
             Some(current_slope),
             Some(previous_slope),
-            if current_slope > 0.0 { 1 } else { -1 },
+            if current_slope > 0.0 {
+                1
+            } else if current_slope < 0.0 {
+                -1
+            } else {
+                0
+            },
             bar,
             config,
         ));

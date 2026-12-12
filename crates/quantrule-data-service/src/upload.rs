@@ -9,6 +9,8 @@
 //! canonical object bytes in place. The canonical copy is the one object-store
 //! payload; the source text and the candle vector are not retained.
 
+use std::collections::hash_map::RandomState;
+use std::hash::{BuildHasher, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -69,20 +71,31 @@ impl Drop for Spool {
     }
 }
 
-/// Create a private directory with an unpredictable-enough name and mode 0700.
+/// Create a private directory with an unpredictable name and mode 0700.
 ///
 /// `create_dir` is the atomic `O_EXCL` step: a pre-created file or symlink at
 /// the name is refused instead of followed. The mode keeps another local user
-/// from reading or replacing the staged bytes on a shared host.
+/// from reading or replacing the staged bytes on a shared host. The suffix
+/// mixes a process-local counter with a `RandomState` seed, so a local user
+/// cannot pre-create the next path by predicting the pid and counter.
 pub(crate) fn private_directory(parent: &Path, prefix: &str) -> std::io::Result<PathBuf> {
     std::fs::create_dir_all(parent)?;
+    let counter = NEXT.fetch_add(1, Ordering::Relaxed);
     let path = parent.join(format!(
-        "{prefix}-{}-{}",
+        "{prefix}-{}-{counter}-{:016x}",
         std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
+        random_token(counter)
     ));
     create_private_directory(&path)?;
     Ok(path)
+}
+
+/// A per-call token seeded from the standard library's randomized hasher state.
+fn random_token(counter: u64) -> u64 {
+    let mut hasher = RandomState::new().build_hasher();
+    hasher.write_u32(std::process::id());
+    hasher.write_u64(counter);
+    hasher.finish()
 }
 
 fn create_private_directory(path: &Path) -> std::io::Result<()> {
@@ -198,6 +211,32 @@ mod tests {
                 0o700
             );
         }
+        let _ = std::fs::remove_dir_all(&parent);
+    }
+
+    #[test]
+    fn staging_names_are_not_the_predictable_pid_counter_pair() {
+        let parent = std::env::temp_dir().join(format!(
+            "qr-upload-names-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        std::fs::create_dir_all(&parent).expect("test directory");
+        let first = private_directory(&parent, "quantrule-upload").expect("first");
+        let second = private_directory(&parent, "quantrule-upload").expect("second");
+        assert_ne!(first, second);
+        let name = first
+            .file_name()
+            .and_then(|name| name.to_str())
+            .expect("name");
+        let token = name.rsplit('-').next().expect("token");
+        assert_eq!(token.len(), 16, "{name}");
+        assert!(token.chars().all(|character| character.is_ascii_hexdigit()));
+        assert_ne!(
+            first.file_name(),
+            second.file_name(),
+            "two stagings must not share a name"
+        );
         let _ = std::fs::remove_dir_all(&parent);
     }
 

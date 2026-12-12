@@ -190,3 +190,107 @@ fn string_constant(source: &str, name: &str) -> Option<String> {
     }
     None
 }
+
+/// The kernel and progression constants that shape model output.
+///
+/// Each must be registered as a parameter so the registry remains a complete
+/// description of the engine. The check compares the code constant with the
+/// parameter default, so a silent change to either fails the gate.
+const KERNEL_CONSTANTS: [(&str, &str, &str); 5] = [
+    (
+        "crates/quantrule-model/src/kernel.rs",
+        "PERCENTILE_WINDOW",
+        "model.kernel.percentile_window",
+    ),
+    (
+        "crates/quantrule-model/src/kernel.rs",
+        "PERCENTILE_MIN_SAMPLES",
+        "model.kernel.percentile_min_samples",
+    ),
+    (
+        "crates/quantrule-model/src/kernel.rs",
+        "STATE_CHANGE_WINDOW",
+        "model.kernel.state_change_window",
+    ),
+    (
+        "crates/quantrule-model/src/kernel.rs",
+        "COMPACT_STATE_THRESHOLD",
+        "model.kernel.compact_state_threshold",
+    ),
+    (
+        "crates/quantrule-model/src/progression/mod.rs",
+        "MAX_RETAINED_LEGS",
+        "model.kernel.max_retained_legs",
+    ),
+];
+
+pub(super) fn check_kernel_constants(
+    root: &Path,
+    registry: &Path,
+    parameters: &[Value],
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    let defaults: BTreeMap<&str, f64> = parameters
+        .iter()
+        .filter_map(|parameter| {
+            Some((
+                parameter.get("id")?.as_str()?,
+                parameter.get("default")?.as_f64()?,
+            ))
+        })
+        .collect();
+    for (relative, name, ident) in KERNEL_CONSTANTS {
+        let path = root.join(relative);
+        let Ok(source) = fs::read_to_string(&path) else {
+            diagnostics.push(finding(&path, root, "cannot read the model source"));
+            continue;
+        };
+        let Some(value) = numeric_constant(&source, name) else {
+            diagnostics.push(finding(
+                &path,
+                root,
+                format!("behavior-affecting constant {name} was not found"),
+            ));
+            continue;
+        };
+        match defaults.get(ident) {
+            None => diagnostics.push(finding(
+                registry,
+                root,
+                format!("constant {name} is not registered as {ident}"),
+            )),
+            Some(default) if (*default - value).abs() > f64::EPSILON => {
+                diagnostics.push(finding(
+                    registry,
+                    root,
+                    format!("parameter {ident} default {default} does not match {name} = {value}"),
+                ));
+            }
+            Some(_) => {}
+        }
+    }
+}
+
+fn numeric_constant(source: &str, name: &str) -> Option<f64> {
+    for line in source.lines() {
+        let line = line.trim();
+        let Some(rest) = line
+            .strip_prefix("pub const ")
+            .or_else(|| line.strip_prefix("const "))
+        else {
+            continue;
+        };
+        let Some((declared, value)) = rest.split_once('=') else {
+            continue;
+        };
+        let Some((declared, _kind)) = declared.split_once(':') else {
+            continue;
+        };
+        if declared.trim() != name {
+            continue;
+        }
+        let value = value.trim().trim_end_matches(';').trim().replace('_', "");
+        return value.parse::<f64>().ok();
+    }
+    None
+}

@@ -77,9 +77,11 @@ impl StageOutbox for PgStageStore {
                         .await
                     }
                     ReconcileMode::Periodic => {
-                        // Only an expired-lease request is re-armed, and only
-                        // after the lease window has passed since its last
-                        // confirmed publish. A live lease never matches.
+                        // A queued stage or an expired running stage is
+                        // re-armed after the age window since its last
+                        // confirmed publish. A running stage inside its lease
+                        // never matches, and a terminal stage is excluded by
+                        // the status filter.
                         sqlx::query(
                             "UPDATE stage.outbox o
                                 SET published_at = NULL, last_error = NULL
@@ -88,9 +90,11 @@ impl StageOutbox for PgStageStore {
                                 AND o.routing_key = 'stage.requested'
                                 AND o.published_at IS NOT NULL
                                 AND r.stage_run_id = o.stage_run_id
-                                AND r.status = 'running' AND r.artifact_id IS NULL
-                                AND (r.lease_expires_at IS NULL
-                                     OR r.lease_expires_at < now())
+                                AND (r.status = 'queued'
+                                     OR (r.status = 'running'
+                                         AND r.artifact_id IS NULL
+                                         AND (r.lease_expires_at IS NULL
+                                              OR r.lease_expires_at < now())))
                                 AND o.published_at
                                     < now() - make_interval(secs => $2)",
                         )

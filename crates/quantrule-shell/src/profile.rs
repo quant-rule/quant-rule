@@ -15,21 +15,51 @@ use crate::error::RunError;
 /// The file name inside the shell's home directory.
 const PROFILE_FILE: &str = "profile";
 
-/// The home directory, from `QUANTRULE_HOME` or `HOME/.quantrule`.
+/// The shell's state directory, from `QUANTRULE_HOME`, `HOME`, `USERPROFILE`,
+/// or `HOMEDRIVE` + `HOMEPATH`, in that order.
 ///
 /// `QUANTRULE_HOME` names the directory itself, so a test can keep its state in
-/// a temporary directory without touching the operator's home.
+/// a temporary directory without touching the operator's home. Windows
+/// PowerShell sets neither `HOME` nor a POSIX home; it sets `USERPROFILE`, and a
+/// service account may set only `HOMEDRIVE` and `HOMEPATH`.
 pub(crate) fn home() -> Option<PathBuf> {
-    if let Some(value) = std::env::var_os("QUANTRULE_HOME") {
-        let path = PathBuf::from(value);
-        if !path.as_os_str().is_empty() {
-            return Some(path);
-        }
+    resolve_home(
+        std::env::var_os("QUANTRULE_HOME").map(PathBuf::from),
+        std::env::var_os("HOME").map(PathBuf::from),
+        std::env::var_os("USERPROFILE").map(PathBuf::from),
+        std::env::var_os("HOMEDRIVE").map(PathBuf::from),
+        std::env::var_os("HOMEPATH").map(PathBuf::from),
+    )
+}
+
+/// Resolve the state directory from one value per source.
+///
+/// The function is pure so the precedence is tested without mutating the
+/// process environment.
+pub(crate) fn resolve_home(
+    quantrule_home: Option<PathBuf>,
+    home: Option<PathBuf>,
+    user_profile: Option<PathBuf>,
+    home_drive: Option<PathBuf>,
+    home_path: Option<PathBuf>,
+) -> Option<PathBuf> {
+    let non_empty = |path: PathBuf| (!path.as_os_str().is_empty()).then_some(path);
+    if let Some(path) = quantrule_home.and_then(non_empty) {
+        return Some(path);
     }
-    std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .filter(|path| !path.as_os_str().is_empty())
-        .map(|path| path.join(".quantrule"))
+    if let Some(path) = home.and_then(non_empty) {
+        return Some(path.join(".quantrule"));
+    }
+    if let Some(path) = user_profile.and_then(non_empty) {
+        return Some(path.join(".quantrule"));
+    }
+    match (
+        home_drive.and_then(non_empty),
+        home_path.and_then(non_empty),
+    ) {
+        (Some(drive), Some(path)) => Some(drive.join(path).join(".quantrule")),
+        _ => None,
+    }
 }
 
 /// Read the stored profile, or `None` when no default was chosen.
@@ -74,14 +104,77 @@ pub(crate) fn store(home: &Path, profile: &ProfileId) -> Result<(), RunError> {
 
 #[cfg(test)]
 mod tests {
-    use super::{load, store};
+    use super::{load, resolve_home, store};
     use quantrule_api::ProfileId;
+    use std::path::PathBuf;
 
     fn temporary_home(name: &str) -> std::path::PathBuf {
         let path =
             std::env::temp_dir().join(format!("quantrule-profile-{}-{name}", std::process::id()));
         let _ = std::fs::remove_dir_all(&path);
         path
+    }
+
+    #[test]
+    fn the_state_directory_prefers_quantrule_home_then_home_then_windows() {
+        let quantrule = Some(PathBuf::from("/state"));
+        let home = Some(PathBuf::from("/home/operator"));
+        let user_profile = Some(PathBuf::from("C:\\Users\\operator"));
+        let drive = Some(PathBuf::from("C:"));
+        let path = Some(PathBuf::from("\\Users\\operator"));
+        let windows = user_profile
+            .clone()
+            .expect("a Windows profile")
+            .join(".quantrule");
+        let drive_path = drive
+            .clone()
+            .expect("a drive")
+            .join(path.clone().expect("a path"))
+            .join(".quantrule");
+
+        assert_eq!(
+            resolve_home(
+                quantrule.clone(),
+                home.clone(),
+                user_profile.clone(),
+                drive.clone(),
+                path.clone()
+            ),
+            Some(PathBuf::from("/state"))
+        );
+        assert_eq!(
+            resolve_home(
+                None,
+                home,
+                user_profile.clone(),
+                drive.clone(),
+                path.clone()
+            ),
+            Some(PathBuf::from("/home/operator/.quantrule"))
+        );
+        assert_eq!(
+            resolve_home(None, None, user_profile, drive.clone(), path.clone()),
+            Some(windows)
+        );
+        assert_eq!(
+            resolve_home(None, None, None, drive, path),
+            Some(drive_path)
+        );
+        assert_eq!(resolve_home(None, None, None, None, None), None);
+    }
+
+    #[test]
+    fn an_empty_quantrule_home_falls_through_to_home() {
+        assert_eq!(
+            resolve_home(
+                Some(PathBuf::new()),
+                Some(PathBuf::from("/home/operator")),
+                None,
+                None,
+                None
+            ),
+            Some(PathBuf::from("/home/operator/.quantrule"))
+        );
     }
 
     #[test]

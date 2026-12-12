@@ -8,16 +8,17 @@ use quantrule_api::Registration;
 use quantrule_gateway::server::router;
 use tower::ServiceExt;
 
-use super::support::{fixture, fixture_with, post, request_code, verify};
+use super::support::{fixture, fixture_with, post_with_origin, request_code, verify};
 
 #[tokio::test]
 async fn a_browser_cookie_is_httponly_and_a_cookie_mutation_needs_origin() {
     let fixture = fixture(None).await;
     let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
-    let response = post(
+    let response = post_with_origin(
         &fixture.state,
         "/api/v1/auth/verify",
         serde_json::json!({"code": code, "email": "alice@quantrule.test", "client": "browser"}),
+        "http://localhost:8081",
     )
     .await;
     assert_eq!(response.status(), StatusCode::OK);
@@ -75,13 +76,36 @@ async fn a_browser_cookie_is_httponly_and_a_cookie_mutation_needs_origin() {
 }
 
 #[tokio::test]
-async fn an_https_public_url_marks_the_cookie_secure() {
-    let fixture = fixture_with(None, Registration::Open, None, "https://quantrule.test").await;
+async fn a_cross_origin_browser_verify_is_rejected_without_consuming_the_code() {
+    let fixture = fixture(None).await;
     let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
-    let response = post(
+    let rejected = post_with_origin(
         &fixture.state,
         "/api/v1/auth/verify",
         serde_json::json!({"code": code, "email": "alice@quantrule.test", "client": "browser"}),
+        "https://evil.example",
+    )
+    .await;
+    assert_eq!(rejected.status(), StatusCode::UNAUTHORIZED);
+    let accepted = post_with_origin(
+        &fixture.state,
+        "/api/v1/auth/verify",
+        serde_json::json!({"code": code, "email": "alice@quantrule.test", "client": "browser"}),
+        "http://localhost:8081",
+    )
+    .await;
+    assert_eq!(accepted.status(), StatusCode::OK);
+}
+
+#[tokio::test]
+async fn an_https_public_url_marks_the_cookie_secure() {
+    let fixture = fixture_with(None, Registration::Open, None, "https://quantrule.test").await;
+    let code = request_code(&fixture.state, &fixture.mailer, "alice@quantrule.test").await;
+    let response = post_with_origin(
+        &fixture.state,
+        "/api/v1/auth/verify",
+        serde_json::json!({"code": code, "email": "alice@quantrule.test", "client": "browser"}),
+        "https://quantrule.test",
     )
     .await;
     assert_eq!(response.status(), StatusCode::OK);

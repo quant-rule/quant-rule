@@ -10,6 +10,7 @@
   let loading = $state(true);
   let section = $state("all");
   let urls = $state<Record<string, string>>({});
+  let imageErrors = $state<Record<string, string>>({});
   let downloadError = $state<string | null>(null);
   let generation = 0;
 
@@ -23,12 +24,14 @@
     loading = true;
     section = "all";
     urls = {};
+    imageErrors = {};
     const created: Record<string, string> = {};
+    const failed: Record<string, string> = {};
     void call<RunChartManifest>(`/runs/${encodeURIComponent(id)}/charts`)
       .then((value) => {
         if (at !== generation) return;
         manifest = value;
-        void loadImages(id, value.charts, at, created);
+        void loadImages(id, value.charts, at, created, failed);
       })
       .catch((failure) => {
         if (at === generation) error = errorText(failure);
@@ -47,18 +50,23 @@
     charts: RunChartRef[],
     at: number,
     created: Record<string, string>,
+    failed: Record<string, string>,
   ): Promise<void> {
     for (const chart of charts) {
       if (!chart.available) continue;
       try {
-        const bytes = await fetchBytes(`/runs/${encodeURIComponent(id)}/charts/${chart.id}.svg`);
+        const bytes = await fetchBytes(`/runs/${encodeURIComponent(id)}/charts/${chart.id}`);
         if (at !== generation) return;
         created[chart.id] = URL.createObjectURL(new Blob([bytes], { type: "image/svg+xml" }));
-      } catch {
-        // One missing chart must not hide the rest of the gallery.
+      } catch (failure) {
+        if (at !== generation) return;
+        failed[chart.id] = errorText(failure);
       }
     }
-    if (at === generation) urls = created;
+    if (at === generation) {
+      urls = created;
+      imageErrors = failed;
+    }
   }
 
   function doc(id: string) {
@@ -135,6 +143,8 @@
               </div>
               {#if urls[chart.id]}
                 <img src={urls[chart.id]} alt={`${doc(chart.id)?.title ?? chart.id} for run ${runId}`} loading="lazy" />
+              {:else if imageErrors[chart.id]}
+                <div class="notice error small" role="alert">{imageErrors[chart.id]}</div>
               {:else}
                 <div class="notice small">Rendering…</div>
               {/if}

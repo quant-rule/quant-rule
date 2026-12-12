@@ -349,7 +349,8 @@ pub struct StageManifest {
     pub config_id: String,
     /// The canonical configuration hash.
     pub config_hash: Digest,
-    /// The model registry version.
+    /// The model identity, such as `model:price-core@2026-12-12`. The registry
+    /// version is a separate manifest field, not an identity.
     pub model_version: String,
     /// The image digest that executed the stage.
     pub image_digest: Digest,

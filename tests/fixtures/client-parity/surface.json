@@ -265,7 +265,9 @@
       "options": [],
       "output": "the run id, the target directory, and one line per written file",
       "routes": [
-        "GET /runs/{run_id}/charts.zip"
+        "GET /runs/{run_id}/charts.zip",
+        "GET /runs/{run_id}/charts",
+        "GET /runs/{run_id}/charts/{chart}"
       ],
       "usage": "run charts <run_id> <directory>"
     },

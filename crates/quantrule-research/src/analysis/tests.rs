@@ -275,11 +275,91 @@ fn one_trade_no_losses_constant_equity_and_missing_candles_are_explicit() {
         metric(&analysis, "trade_return_p05").reason,
         Some("insufficient_observations")
     );
+    for id in [
+        "confidence_interval_low",
+        "confidence_interval_high",
+        "bootstrap_p_value",
+    ] {
+        assert_eq!(metric(&analysis, id).status, "unavailable", "{id}");
+        assert_eq!(
+            metric(&analysis, id).reason,
+            Some("insufficient_observations"),
+            "{id}"
+        );
+    }
     assert!(
         analysis
             .metrics
             .iter()
             .all(|metric| metric.value.is_none_or(f64::is_finite))
+    );
+}
+
+#[test]
+fn the_trade_statistics_use_the_published_return_fraction() {
+    let mut input = fixture();
+    input.trades = vec![
+        Trade {
+            net_pnl: 100.0,
+            return_fraction: Some(0.02),
+            entry_time: 1_700_000_000,
+            exit_time: 1_700_086_400,
+            hold_bars: 2,
+        },
+        Trade {
+            net_pnl: -50.0,
+            return_fraction: Some(-0.005),
+            entry_time: 1_700_172_800,
+            exit_time: 1_700_259_200,
+            hold_bars: 3,
+        },
+        Trade {
+            net_pnl: 200.0,
+            return_fraction: Some(0.03),
+            entry_time: 1_700_345_600,
+            exit_time: 1_700_432_000,
+            hold_bars: 4,
+        },
+        Trade {
+            net_pnl: -100.0,
+            return_fraction: Some(-0.02),
+            entry_time: 1_700_518_400,
+            exit_time: 1_700_604_800,
+            hold_bars: 5,
+        },
+    ];
+    let analysis = evaluate(&input);
+    assert_close(
+        metric(&analysis, "expectancy_return").value.unwrap(),
+        0.00625,
+        "expectancy_return",
+    );
+    assert_close(
+        metric(&analysis, "trade_return_p05").value.unwrap(),
+        -0.01775,
+        "trade_return_p05",
+    );
+    assert_close(
+        metric(&analysis, "trade_return_p50").value.unwrap(),
+        0.0075,
+        "trade_return_p50",
+    );
+    assert_close(
+        metric(&analysis, "trade_return_p95").value.unwrap(),
+        0.0285,
+        "trade_return_p95",
+    );
+    assert_close(
+        metric(&analysis, "outlier_expectancy_delta").value.unwrap(),
+        54.166_666_666_666_67,
+        "outlier_expectancy_delta",
+    );
+    assert_close(
+        metric(&analysis, "outlier_profit_factor_delta")
+            .value
+            .unwrap(),
+        1.333_333_333_333_333_3,
+        "outlier_profit_factor_delta",
     );
 }
 

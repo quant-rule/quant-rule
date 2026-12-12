@@ -50,6 +50,22 @@ struct PartFile {
     keep: bool,
 }
 
+/// One failed download attempt, with the HTTP status when the gateway answered.
+struct DownloadFailure {
+    error: RunError,
+    status: Option<u16>,
+}
+
+impl DownloadFailure {
+    /// A failure that cannot be retried by status.
+    fn other(error: RunError) -> Self {
+        Self {
+            error,
+            status: None,
+        }
+    }
+}
+
 impl Drop for PartFile {
     fn drop(&mut self) {
         if !self.keep {
@@ -162,8 +178,9 @@ impl Client {
     /// The body streams through [`Sha256`] into a sibling `.part` file, so the
     /// shell never holds the artifact in memory. The file is renamed only after
     /// its byte count and digest match the run or stage record; a failure
-    /// removes the partial file. The download has its own deadline and bounded
-    /// retry, independent of the JSON GET policy.
+    /// removes the partial file. The download has its own deadline and one
+    /// bounded retry over the same transport and transient statuses as a JSON
+    /// `GET`; a mismatch is never retried.
     ///
     /// # Errors
     ///
@@ -177,20 +194,20 @@ impl Client {
         expected_sha256: &Digest,
         label: &str,
     ) -> Result<(), RunError> {
-        let mut last = RunError::transport(1);
+        let mut last = DownloadFailure::other(RunError::transport(1));
         for attempt in 1..=DOWNLOAD_ATTEMPTS {
             last = match self.download_once(path, target, expected_bytes, expected_sha256, label) {
                 Ok(()) => return Ok(()),
-                Err(error) => error,
+                Err(failure) => failure,
             };
-            let retryable = matches!(last, RunError::Transport { .. })
-                || matches!(&last, RunError::Api { code, .. } if code == "service.unavailable");
+            let retryable = matches!(last.error, RunError::Transport { .. })
+                || last.status.is_some_and(retry::is_retryable_status);
             if !retryable || attempt == DOWNLOAD_ATTEMPTS {
                 break;
             }
             thread::sleep(Duration::from_millis(200));
         }
-        Err(last)
+        Err(last.error)
     }
 
     fn download_once(
@@ -200,7 +217,7 @@ impl Client {
         expected_bytes: u64,
         expected_sha256: &Digest,
         label: &str,
-    ) -> Result<(), RunError> {
+    ) -> Result<(), DownloadFailure> {
         let url = self.url(path);
         let builder = self
             .agent
@@ -211,7 +228,7 @@ impl Client {
         let response = self
             .common_headers(builder)
             .call()
-            .map_err(|_| RunError::transport(1))?;
+            .map_err(|_| DownloadFailure::other(RunError::transport(1)))?;
         let status = response.status().as_u16();
         if !(200..300).contains(&status) {
             let mut body = response.into_body();
@@ -219,7 +236,7 @@ impl Client {
                 .with_config()
                 .limit(MAX_TEXT_BODY)
                 .read_to_vec()
-                .map_err(|_| RunError::transport(1))?;
+                .map_err(|_| DownloadFailure::other(RunError::transport(1)))?;
             return checked(
                 Response {
                     status,
@@ -227,13 +244,21 @@ impl Client {
                 },
                 path,
             )
-            .map(|_| ());
+            .map(|_| ())
+            .map_err(|error| DownloadFailure {
+                error,
+                status: Some(status),
+            });
         }
 
         let parent = target.parent().ok_or_else(|| {
-            RunError::file(target.display(), "the target has no parent directory")
+            DownloadFailure::other(RunError::file(
+                target.display(),
+                "the target has no parent directory",
+            ))
         })?;
-        fs::create_dir_all(parent).map_err(|error| RunError::file(parent.display(), error))?;
+        fs::create_dir_all(parent)
+            .map_err(|error| DownloadFailure::other(RunError::file(parent.display(), error)))?;
         let file_name = target
             .file_name()
             .and_then(std::ffi::OsStr::to_str)
@@ -245,7 +270,8 @@ impl Client {
             keep: false,
         };
         let mut writer = BufWriter::new(
-            File::create(&part).map_err(|error| RunError::file(part.display(), error))?,
+            File::create(&part)
+                .map_err(|error| DownloadFailure::other(RunError::file(part.display(), error)))?,
         );
         let mut reader = response.into_body().into_reader();
         let mut hasher = Sha256::new();
@@ -254,39 +280,39 @@ impl Client {
         loop {
             let read = reader
                 .read(&mut buffer)
-                .map_err(|error| RunError::file(target.display(), error))?;
+                .map_err(|error| DownloadFailure::other(RunError::file(target.display(), error)))?;
             if read == 0 {
                 break;
             }
             written = written.saturating_add(read as u64);
             if written > expected_bytes {
                 let _ = fs::remove_file(&part);
-                return Err(RunError::Api {
+                return Err(DownloadFailure::other(RunError::Api {
                     code: String::from("internal"),
                     message: format!(
                         "artifact {label} is larger than the run record; the download was refused"
                     ),
-                });
+                }));
             }
             hasher.update(&buffer[..read]);
             writer
                 .write_all(&buffer[..read])
-                .map_err(|error| RunError::file(target.display(), error))?;
+                .map_err(|error| DownloadFailure::other(RunError::file(target.display(), error)))?;
         }
         writer
             .flush()
-            .map_err(|error| RunError::file(target.display(), error))?;
+            .map_err(|error| DownloadFailure::other(RunError::file(target.display(), error)))?;
         drop(writer);
 
         let digest = Digest::from_sha256(hasher.finish());
         if written != expected_bytes || digest != *expected_sha256 {
             let _ = fs::remove_file(&part);
-            return Err(RunError::Api {
+            return Err(DownloadFailure::other(RunError::Api {
                 code: String::from("internal"),
                 message: format!(
                     "artifact {label} does not match the record; the download was refused"
                 ),
-            });
+            }));
         }
         // Windows refuses to rename over an existing file. Removing the old
         // target first keeps `run fetch` an overwrite, as the previous
@@ -294,7 +320,7 @@ impl Client {
         let _ = fs::remove_file(target);
         fs::rename(&part, target).map_err(|error| {
             let _ = fs::remove_file(&part);
-            RunError::file(target.display(), error)
+            DownloadFailure::other(RunError::file(target.display(), error))
         })?;
         guard.keep = true;
         Ok(())

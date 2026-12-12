@@ -36,6 +36,12 @@ const EXECUTION_SUMMARY: &str = "execution/summary.txt";
 const FILLS: &str = "execution/fills.csv";
 const REJECTIONS: &str = "execution/rejections.csv";
 const READINGS: &str = "model/readings.csv";
+/// The largest published series the analysis route will parse or evaluate.
+///
+/// The artifacts are already bounded by the run's recorded size; this row cap
+/// keeps a malformed or unexpectedly long series from turning one read into
+/// unbounded CPU on the async runtime.
+const MAX_ANALYSIS_ROWS: usize = 2_000_000;
 
 /// Read one run's derived analysis.
 pub(crate) async fn get_run_analysis(
@@ -153,6 +159,27 @@ pub(crate) async fn get_run_analysis(
         .map(parse_summary)
         .unwrap_or_default();
 
+    let candles = readings_bytes
+        .as_deref()
+        .zip(timeframe)
+        .map(|(bytes, seconds)| parse_candles(bytes, seconds))
+        .transpose()
+        .map_err(|message| failure(ErrorCode::Internal, message))?
+        .unwrap_or_default();
+    for (name, len) in [
+        ("trades", trades.len()),
+        ("equity", equity_points.len()),
+        ("readings", candles.len()),
+    ] {
+        if len > MAX_ANALYSIS_ROWS {
+            return Err(failure(
+                ErrorCode::Internal,
+                format!(
+                    "the published {name} series has {len} rows; the analysis limit is {MAX_ANALYSIS_ROWS}"
+                ),
+            ));
+        }
+    }
     let mut input = AnalysisInput {
         trades: trades
             .iter()
@@ -174,17 +201,18 @@ pub(crate) async fn get_run_analysis(
                 position_value: point.position_value,
             })
             .collect(),
-        candles: readings_bytes
-            .as_deref()
-            .zip(timeframe)
-            .map(|(bytes, seconds)| parse_candles(bytes, seconds))
-            .transpose()
-            .map_err(|message| failure(ErrorCode::Internal, message))?
-            .unwrap_or_default(),
+        candles,
         costs: costs(&metrics, &provenance, &summary, fills.as_ref()),
     };
     input.costs.rejection_count = rejections;
-    let analysis = evaluate(&input);
+    let analysis = tokio::task::spawn_blocking(move || evaluate(&input))
+        .await
+        .map_err(|error| {
+            failure(
+                ErrorCode::Internal,
+                format!("the analysis task did not finish: {error}"),
+            )
+        })?;
     let from = analysis.period.from.and_then(rfc3339);
     let to = analysis.period.to.and_then(rfc3339);
     let sources = source_refs(

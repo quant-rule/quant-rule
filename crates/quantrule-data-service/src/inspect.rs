@@ -283,6 +283,34 @@ mod tests {
         assert_eq!(m5.partial_buckets, 0);
         assert_eq!(m5.gaps, 1);
         assert_eq!(m5.missing, 2);
+        assert_eq!(m5.coverage_share(), Some(2.0 / 4.0));
+    }
+
+    #[test]
+    fn a_mid_series_partial_bucket_lowers_the_coverage_share() {
+        let mut text = String::from("date,open,high,low,close,volume\n");
+        for offset in (0..4).chain(5..10) {
+            let open = 100.0 + offset as f64;
+            text.push_str(&format!(
+                "2024-01-01 00:{offset:02}:00+00:00,{open},{},{},{},10\n",
+                open + 1.0,
+                open - 1.0,
+                open + 0.5
+            ));
+        }
+        let dataset = ingest("mid-partial.csv", text.as_bytes()).expect("ingest");
+        let inspection = inspect(&dataset.content).expect("inspect");
+        let m5 = inspection
+            .timeframes
+            .iter()
+            .find(|coverage| coverage.timeframe.code() == "5m")
+            .expect("m5");
+        assert_eq!(m5.bars, 1);
+        assert_eq!(m5.gaps, 1);
+        assert_eq!(m5.missing, 0);
+        assert_eq!(m5.partial_buckets, 0);
+        assert_eq!(m5.mid_series_partial_buckets, 1);
+        assert_eq!(m5.coverage_share(), Some(0.5));
     }
 
     #[test]

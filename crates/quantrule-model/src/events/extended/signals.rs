@@ -364,39 +364,41 @@ pub(crate) fn compute(
                 Some(0.0),
             );
         }
-        if let (Some(body), Some(position), Some(atr)) = (
-            extended.body_ratio.get(bar),
-            extended.close_position.get(bar),
-            atr,
-        ) {
-            let span = candle.high() - candle.low();
-            if span >= 1.5 * atr && body >= 0.7 {
-                if position >= 0.8 {
-                    push(
-                        events,
-                        codes::SIGNAL_CANDLE_MOMENTUM,
-                        EventType::Signal,
-                        10,
-                        CANDLE_SOURCE_CODE,
-                        timeframe,
-                        bar,
-                        1,
-                        Some(body),
-                        Some(position),
-                    );
-                } else if position <= 0.2 {
-                    push(
-                        events,
-                        codes::SIGNAL_CANDLE_MOMENTUM,
-                        EventType::Signal,
-                        10,
-                        CANDLE_SOURCE_CODE,
-                        timeframe,
-                        bar,
-                        -1,
-                        Some(body),
-                        Some(position),
-                    );
+        if let Some(body) = extended.body_ratio.get(bar) {
+            // Momentum needs the ATR range and close position; the body-ratio
+            // patterns do not. Keeping them outside the ATR guard means a
+            // doji/marubozu is published when ATR is unavailable.
+            if let (Some(position), Some(atr)) = (extended.close_position.get(bar), atr) {
+                let span = candle.high() - candle.low();
+                let close_at_extreme = config.candle_close();
+                if span >= 1.5 * atr && body >= config.candle_body() {
+                    if position >= close_at_extreme {
+                        push(
+                            events,
+                            codes::SIGNAL_CANDLE_MOMENTUM,
+                            EventType::Signal,
+                            10,
+                            CANDLE_SOURCE_CODE,
+                            timeframe,
+                            bar,
+                            1,
+                            Some(body),
+                            Some(position),
+                        );
+                    } else if position <= 1.0 - close_at_extreme {
+                        push(
+                            events,
+                            codes::SIGNAL_CANDLE_MOMENTUM,
+                            EventType::Signal,
+                            10,
+                            CANDLE_SOURCE_CODE,
+                            timeframe,
+                            bar,
+                            -1,
+                            Some(body),
+                            Some(position),
+                        );
+                    }
                 }
             }
             if body >= 0.9 {
@@ -431,7 +433,7 @@ pub(crate) fn compute(
             extended.upper_wick_ratio.get(bar),
             extended.lower_wick_ratio.get(bar),
         ) {
-            if upper >= 0.6 && candle.close() < candle.open() {
+            if upper >= config.candle_wick() && candle.close() < candle.open() {
                 push(
                     events,
                     codes::SIGNAL_CANDLE_REJECTION,
@@ -442,9 +444,9 @@ pub(crate) fn compute(
                     bar,
                     -1,
                     Some(upper),
-                    Some(0.6),
+                    Some(config.candle_wick()),
                 );
-            } else if lower >= 0.6 && candle.close() > candle.open() {
+            } else if lower >= config.candle_wick() && candle.close() > candle.open() {
                 push(
                     events,
                     codes::SIGNAL_CANDLE_REJECTION,
@@ -455,7 +457,7 @@ pub(crate) fn compute(
                     bar,
                     1,
                     Some(lower),
-                    Some(0.6),
+                    Some(config.candle_wick()),
                 );
             }
         }
@@ -486,13 +488,14 @@ pub(crate) fn compute(
             );
         }
         if let Some(gap) = extended.gap_atr.get(bar) {
-            let (continuation, fade, direction) = if gap >= 0.5 {
+            let gap_threshold = config.gap_atr();
+            let (continuation, fade, direction) = if gap >= gap_threshold {
                 (
                     candle.close() > candle.open(),
                     candle.close() < candle.open(),
                     1,
                 )
-            } else if gap <= -0.5 {
+            } else if gap <= -gap_threshold {
                 (
                     candle.close() < candle.open(),
                     candle.close() > candle.open(),
@@ -512,7 +515,7 @@ pub(crate) fn compute(
                     bar,
                     direction,
                     Some(gap),
-                    Some(0.5 * f64::from(direction)),
+                    Some(gap_threshold * f64::from(direction)),
                 );
             }
             if fade {
@@ -526,7 +529,7 @@ pub(crate) fn compute(
                     bar,
                     -direction,
                     Some(gap),
-                    Some(0.5 * f64::from(direction)),
+                    Some(gap_threshold * f64::from(direction)),
                 );
             }
         }
@@ -651,7 +654,8 @@ pub(crate) fn compute(
                 extended.drawdown_atr.get(bar),
                 Some(-1.0),
             );
-        } else if cross_down_value(&extended.drawdown_atr, bar, -2.0) {
+        }
+        if cross_down_value(&extended.drawdown_atr, bar, -2.0) {
             push(
                 events,
                 codes::SIGNAL_DRAWDOWN_THRESHOLD,
@@ -664,7 +668,8 @@ pub(crate) fn compute(
                 extended.drawdown_atr.get(bar),
                 Some(-2.0),
             );
-        } else if cross_up_value(&extended.drawdown_atr, bar, -0.5) {
+        }
+        if cross_up_value(&extended.drawdown_atr, bar, -0.5) {
             push(
                 events,
                 codes::SIGNAL_DRAWDOWN_RECOVERY,

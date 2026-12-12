@@ -702,7 +702,7 @@ pub async fn store_bundle_variant(
         "provenance": {
             "data_version": "fixture-btcusdt-15m",
             "model_version": "model:price-core@2026-12-12",
-            "registry_version": "2026-12-12.1"
+            "registry_version": "2026-12-12.2"
         }
     });
     mutate(&mut value);

@@ -240,6 +240,7 @@ async fn a_failing_mailer_does_not_reveal_whether_an_address_is_known() {
             code_pepper: "test-pepper".to_owned(),
         },
         tokens: Arc::new(FixedTokens::default()),
+        verify_limiter: Arc::new(quantrule_gateway::auth::limiter::AttemptLimiter::default()),
     };
     let state = Arc::new(AppState::with_services(
         &Config::default(),
@@ -264,4 +265,20 @@ async fn a_failing_mailer_does_not_reveal_whether_an_address_is_known() {
     .await;
     assert_eq!(known.status(), StatusCode::ACCEPTED);
     assert_eq!(unknown.status(), StatusCode::ACCEPTED);
+}
+
+#[tokio::test]
+async fn verify_attempts_are_rate_limited_before_the_lookup() {
+    let fixture = fixture(None).await;
+    for attempt in 0..10 {
+        let (status, body) = verify(
+            &fixture.state,
+            "nobody@quantrule.test",
+            &format!("WRONG-{attempt}"),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED, "{body}");
+    }
+    let (status, body) = verify(&fixture.state, "nobody@quantrule.test", "WRONG-10").await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS, "{body}");
 }

@@ -22,64 +22,7 @@
     commands: CommandSpec[];
   }
 
-  // The generated glossary is the contract vocabulary. The browser adds the
-  // research terms a new quant meets on the Overview, Research, and Programme
-  // screens; a term already in the generated table keeps its contract wording.
-  const SUPPLEMENTAL_GLOSSARY: readonly GlossaryEntry[] = [
-    {
-      term: "tier",
-      definition:
-        "The one improvement layer a run is allowed to change: model, strategy, or portfolio. Every other tier stays frozen for that run.",
-    },
-    {
-      term: "partition",
-      definition:
-        "A named date range a run may read: model_dev, model_validation, strategy_dev, strategy_validation, portfolio_dev, or portfolio_holdout. 2023 belongs to none.",
-    },
-    {
-      term: "holdout",
-      definition:
-        "The one-shot final partition, portfolio_holdout (2025), read only after the candidate is frozen and the human approves the protocol.",
-    },
-    {
-      term: "green criteria",
-      definition:
-        "The pass and fail thresholds approved in the program charter before the first run. They are not changed after seeing a result.",
-    },
-    {
-      term: "preflight",
-      definition:
-        "The deterministic feasibility check before a strategy backtest: a positive net target, a breakeven win rate within the declared costs, and execution and context timeframes of at most one hour.",
-    },
-    {
-      term: "evidence",
-      definition:
-        "A reproducible record: its input versions, configuration, artifacts, and canonical digest. A pack or a strategy definition is not evidence.",
-    },
-    {
-      term: "diagnostic",
-      definition:
-        "A registered model measurement that never enters a strategy decision; the registry role is diagnostic, not signal or context.",
-    },
-    {
-      term: "baseline",
-      definition:
-        "An accepted model, strategy, or portfolio result that later runs compare against. The human accepts a baseline; the browser only reads it.",
-    },
-    {
-      term: "pack",
-      definition:
-        "A versioned strategy, execution, or portfolio definition. A pack is a definition, not computed alpha and not evidence.",
-    },
-  ];
-
-  const GLOSSARY: readonly GlossaryEntry[] = [
-    ...HELP_TOPICS.glossary.entries,
-    ...SUPPLEMENTAL_GLOSSARY.filter(
-      (entry) =>
-        !HELP_TOPICS.glossary.entries.some((item) => item.term === entry.term),
-    ),
-  ];
+  const GLOSSARY: readonly GlossaryEntry[] = HELP_TOPICS.glossary.entries;
 
   function screenLabel(section: string): string {
     return SECTIONS.find((item) => item.id === section)?.label ?? section;

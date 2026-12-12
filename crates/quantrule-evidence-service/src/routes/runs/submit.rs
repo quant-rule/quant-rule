@@ -275,7 +275,12 @@ pub(crate) async fn submit_validated_pipeline(
             .await
             .map_err(data_failure)?;
         }
-        let _gate = state.history_gate.lock().await;
+        let _gate = state.history_gate.lock().await.map_err(|error| {
+            failure(
+                ErrorCode::Internal,
+                format!("the history gate failed: {error}"),
+            )
+        })?;
         data.register_dataset_reference(
             profile.clone(),
             request.data_version.clone(),

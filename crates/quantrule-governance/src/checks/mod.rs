@@ -6,6 +6,7 @@
 
 pub mod audit_backlog;
 pub mod board_permanence;
+pub mod browser_routes;
 pub mod build_context;
 pub mod changelog;
 pub mod claims;
@@ -67,6 +68,10 @@ pub const CHECKERS: &[Checker] = &[
     Checker {
         name: "board-permanence",
         run: board_permanence::check,
+    },
+    Checker {
+        name: "browser-routes",
+        run: browser_routes::check,
     },
     Checker {
         name: "build-context",
@@ -261,7 +266,7 @@ mod tests {
 
     #[test]
     fn the_registry_has_one_unique_name_per_checker() {
-        assert_eq!(CHECKERS.len(), 39);
+        assert_eq!(CHECKERS.len(), 40);
         let names: BTreeSet<_> = CHECKERS.iter().map(|checker| checker.name).collect();
         assert_eq!(names.len(), CHECKERS.len());
     }

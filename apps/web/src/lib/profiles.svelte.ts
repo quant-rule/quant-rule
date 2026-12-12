@@ -4,8 +4,8 @@ import type { ProfileSummary } from "./types";
 
 const STORAGE_KEY = "quantrule.profile";
 
-/** The profile-id shape the gateway accepts: lower-case, digits, hyphen. */
-const PROFILE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+/** The profile-id shape the gateway accepts: lower-case, digits, no edge hyphen. */
+const PROFILE_ID = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 
 /** Whether an explicit profile id has the shape the gateway enforces. */
 export function validProfileId(profileId: string): boolean {
@@ -29,7 +29,11 @@ function remember(profile: string): void {
   }
 }
 
-const saved = stored();
+const storedProfile = stored();
+const saved =
+  storedProfile !== null && validProfileId(storedProfile)
+    ? storedProfile
+    : null;
 if (saved !== null) {
   setProfile(saved);
 }
@@ -68,7 +72,9 @@ export async function load(): Promise<void> {
     }
     const choice = chooseProfile(items, current.active);
     setProfile(choice.active);
-    remember(choice.active);
+    if (!choice.unknown) {
+      remember(choice.active);
+    }
     current = {
       items,
       active: choice.active,
@@ -91,11 +97,20 @@ export function reset(): void {
   current = { ...current, items: [], loading: false, error: null };
 }
 
-/** Select a profile for every later call. */
+/** Select a profile for every later call.
+ *
+ * The id is remembered only after the profile list confirms it, so a typo or an
+ * unknown id cannot survive a reload. */
 export async function select(profile: string): Promise<void> {
+  if (!validProfileId(profile)) {
+    current = {
+      ...current,
+      error: `profile.invalid: profile ${profile} is not a valid profile id`,
+    };
+    return;
+  }
   generation += 1;
   setProfile(profile);
-  remember(profile);
   current = { ...current, active: profile, error: null };
 }
 

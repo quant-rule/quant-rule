@@ -137,6 +137,15 @@ impl ConfigCatalog for MemoryConfigs {
             }
             let mut row = record;
             row.files = BTreeMap::new();
+            // A re-scan or a re-upload refreshes the row but not its first-seen
+            // time. The Postgres store keeps the original on conflict; the
+            // memory store must expose the same contract.
+            if let Some(existing) = state
+                .rows
+                .get(&(profile.as_str().to_owned(), row.config_id.clone()))
+            {
+                row.created_at = existing.created_at.clone();
+            }
             state
                 .rows
                 .insert((profile.as_str().to_owned(), row.config_id.clone()), row);
@@ -321,5 +330,31 @@ mod tests {
             .await
             .expect_err("the bundle is immutable");
         assert!(error.0.contains("already stored"), "{error}");
+    }
+
+    #[tokio::test]
+    async fn a_reupsert_keeps_the_first_seen_time() {
+        let store = MemoryConfigs::default();
+        let mut first = record("cfg_a", true);
+        first.created_at = "2026-11-13T00:00:00Z".to_owned();
+        store
+            .upsert(profile("default"), first)
+            .await
+            .expect("first");
+        let mut later = record("cfg_a", true);
+        later.created_at = "2026-12-01T00:00:00Z".to_owned();
+        store
+            .upsert(profile("default"), later)
+            .await
+            .expect("second");
+        let loaded = store
+            .get(profile("default"), "cfg_a".to_owned())
+            .await
+            .expect("get")
+            .expect("stored");
+        assert_eq!(
+            loaded.created_at, "2026-11-13T00:00:00Z",
+            "a re-scan must not move the first-seen time"
+        );
     }
 }

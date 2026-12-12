@@ -145,6 +145,11 @@ pub fn available() -> Vec<Migration> {
             name: "run-lease-epochs",
             sql: include_str!("../migrations/0033_run_lease_epochs.sql"),
         },
+        Migration {
+            version: 34,
+            name: "reconcile-marks-and-baseline-heads",
+            sql: include_str!("../migrations/0034_reconcile_marks_and_baseline_heads.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -189,7 +194,7 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31, 32, 33
+                31, 32, 33, 34
             ]
         );
     }
@@ -215,7 +220,7 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31, 32, 33
+                30, 31, 32, 33, 34
             ]
         );
     }
@@ -299,6 +304,26 @@ mod tests {
             migration.sql.contains("research.retention_events"),
             "migration 23 must seed from erased ids"
         );
+    }
+
+    #[test]
+    fn the_reconcile_marks_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 34)
+            .expect("migration 34");
+        assert_eq!(migration.name, "reconcile-marks-and-baseline-heads");
+        for fragment in [
+            "runs.reconcile_registered",
+            "baselines_one_root_per_tier",
+            "baselines_append_only",
+        ] {
+            assert!(
+                migration.sql.contains(fragment),
+                "migration 34 must name {fragment}"
+            );
+        }
     }
 
     #[test]

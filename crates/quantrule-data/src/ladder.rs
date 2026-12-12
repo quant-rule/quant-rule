@@ -195,6 +195,9 @@ pub struct TimeframeCoverage {
     pub bars: u64,
     /// Incomplete buckets at the end of the input.
     pub partial_buckets: u64,
+    /// Incomplete buckets before the end of the input: each is a gap and one
+    /// missing bucket in the coverage denominator.
+    pub mid_series_partial_buckets: u64,
     /// Gaps in the input: a missing whole bucket or an incomplete bucket
     /// before the end.
     pub gaps: u64,
@@ -212,11 +215,34 @@ impl TimeframeCoverage {
             timeframe,
             bars: 0,
             partial_buckets: 0,
+            mid_series_partial_buckets: 0,
             gaps: 0,
             missing: 0,
             first_bar: None,
             last_bar: None,
         }
+    }
+
+    /// The number of buckets the observed span should contain.
+    ///
+    /// Every complete bar counts once, every wholly missing bucket counts
+    /// once, every incomplete bucket before the end counts once, and the
+    /// trailing incomplete bucket counts once. This is the same basis as the
+    /// model report's `bars / expected_bars`, so a mid-series partial bucket
+    /// lowers the share instead of disappearing from the denominator.
+    #[must_use]
+    pub const fn expected_buckets(&self) -> u64 {
+        self.bars
+            .saturating_add(self.missing)
+            .saturating_add(self.mid_series_partial_buckets)
+            .saturating_add(self.partial_buckets)
+    }
+
+    /// `bars / expected_buckets`, or `None` when no bucket is expected.
+    #[must_use]
+    pub fn coverage_share(&self) -> Option<f64> {
+        let expected = self.expected_buckets();
+        (expected > 0).then(|| self.bars as f64 / expected as f64)
     }
 }
 
@@ -332,6 +358,7 @@ fn record(series: &mut [TimeframeCoverage; 5], emission: LadderEmission, trailin
                 coverage.partial_buckets += 1;
             } else {
                 coverage.gaps += 1;
+                coverage.mid_series_partial_buckets += 1;
             }
         }
     }
@@ -410,6 +437,8 @@ mod tests {
         let m5 = summary.coverage(Timeframe::M5);
         assert_eq!(m5.bars, 0);
         assert_eq!(m5.partial_buckets, 1);
+        assert_eq!(m5.expected_buckets(), 1);
+        assert_eq!(m5.coverage_share(), Some(0.0));
         assert_eq!(m5.first_bar, None);
     }
 
@@ -460,6 +489,9 @@ mod tests {
         assert_eq!(m5.gaps, 1);
         assert_eq!(m5.missing, 0);
         assert_eq!(m5.partial_buckets, 0);
+        assert_eq!(m5.mid_series_partial_buckets, 1);
+        assert_eq!(m5.expected_buckets(), 2);
+        assert_eq!(m5.coverage_share(), Some(0.5));
     }
 
     #[test]

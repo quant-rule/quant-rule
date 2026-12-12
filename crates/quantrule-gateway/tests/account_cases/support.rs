@@ -208,6 +208,7 @@ pub(super) async fn fixture_with_store_and_runs(
             code_pepper: "test-pepper".to_owned(),
         },
         tokens: Arc::new(FixedTokens::default()),
+        verify_limiter: Arc::new(quantrule_gateway::auth::limiter::AttemptLimiter::default()),
     };
     let config = Config {
         static_dir,
@@ -248,6 +249,25 @@ pub(super) async fn post(
         .expect("response")
 }
 
+/// POST one JSON body with the browser Origin required by a cookie mutation.
+pub(super) async fn post_with_origin(
+    state: &Arc<AppState>,
+    path: &str,
+    body: serde_json::Value,
+    origin: &str,
+) -> axum::response::Response {
+    router(Arc::clone(state))
+        .oneshot(
+            Request::post(path)
+                .header("content-type", "application/json")
+                .header(header::ORIGIN, origin)
+                .body(Body::from(body.to_string()))
+                .expect("request"),
+        )
+        .await
+        .expect("response")
+}
+
 pub(super) async fn verify(
     state: &Arc<AppState>,
     email: &str,
@@ -271,6 +291,7 @@ pub(super) async fn request_code(
     mailer: &MemoryMailer,
     email: &str,
 ) -> String {
+    let before = mailer.messages().len();
     let response = post(
         state,
         "/api/v1/auth/request",
@@ -281,7 +302,20 @@ pub(super) async fn request_code(
     )
     .await;
     assert_eq!(response.status(), StatusCode::ACCEPTED);
-    let message = mailer.last().expect("a sign-in email");
+    let message = tokio::time::timeout(std::time::Duration::from_secs(2), async {
+        loop {
+            let messages = mailer.messages();
+            if messages.len() > before
+                && let Some(message) = messages.last()
+                && message.to == email
+            {
+                break message.clone();
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .expect("a sign-in email");
     assert_eq!(message.to, email);
     let line = message
         .text

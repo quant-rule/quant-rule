@@ -35,6 +35,7 @@ struct MemoryState {
     resets: BTreeMap<(String, String, String), BTreeSet<u32>>,
     research_outbox: BTreeMap<i64, ResearchNotification>,
     next_research_event_id: i64,
+    reconcile_marks: BTreeSet<(String, String)>,
 }
 
 fn lock(
@@ -553,6 +554,7 @@ impl ImprovementStore for MemoryImprovementStore {
 
     fn submitted_datasets(
         &self,
+        limit: usize,
     ) -> BoxFuture<Result<Vec<ResearchDatasetReference>, ImprovementStoreError>> {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
@@ -560,6 +562,13 @@ impl ImprovementStore for MemoryImprovementStore {
             state
                 .runs
                 .iter()
+                .filter(|((_, improvement_id), _)| {
+                    !state.reconcile_marks.contains(&(
+                        crate::reconcile::RESEARCH_MARK.to_owned(),
+                        (*improvement_id).clone(),
+                    ))
+                })
+                .take(limit)
                 .map(|((profile, _), record)| {
                     Ok(ResearchDatasetReference {
                         profile: ProfileId::parse(profile).map_err(|error| {
@@ -570,6 +579,20 @@ impl ImprovementStore for MemoryImprovementStore {
                     })
                 })
                 .collect()
+        })
+    }
+
+    fn mark_reconciled(
+        &self,
+        kind: &str,
+        record_key: String,
+    ) -> BoxFuture<Result<(), ImprovementStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        let kind = kind.to_owned();
+        Box::pin(async move {
+            let mut state = lock(&inner)?;
+            state.reconcile_marks.insert((kind, record_key));
+            Ok(())
         })
     }
 

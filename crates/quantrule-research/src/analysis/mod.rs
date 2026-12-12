@@ -347,9 +347,9 @@ fn normalize_zero(value: f64) -> f64 {
 
 /// The seeded Monte Carlo final-return quantiles for a trade sample.
 ///
-/// The sample is the per-trade net P&L divided by the starting cash. The
-/// function is public so the chart exporter can draw the same distribution the
-/// analysis metrics publish.
+/// The sample is the published per-trade return fraction. The function is
+/// public so the chart exporter can draw the same distribution the analysis
+/// metrics publish.
 #[must_use]
 pub fn monte_carlo_quantiles(returns: &[f64]) -> Option<(f64, f64, f64, f64)> {
     let (p05, p50, p95, drawdown) = monte_carlo(returns);

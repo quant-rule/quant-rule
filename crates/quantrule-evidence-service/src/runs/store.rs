@@ -256,11 +256,24 @@ pub trait RunStore: Send + Sync {
         self.erase(profile, run_id)
     }
 
-    /// Every run a profile sees, for dataset-reference reconciliation.
-    fn submitted_datasets(&self) -> BoxFuture<Result<Vec<RunDatasetReference>, RunStoreError>>;
+    /// The next unmarked run dataset references, up to `limit`.
+    fn submitted_datasets(
+        &self,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<RunDatasetReference>, RunStoreError>>;
 
-    /// Every run's model-stage citation, for reference reconciliation.
-    fn stage_citations(&self) -> BoxFuture<Result<Vec<RunStageCitation>, RunStoreError>>;
+    /// The next unmarked run stage citations, up to `limit`.
+    fn stage_citations(
+        &self,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<RunStageCitation>, RunStoreError>>;
+
+    /// Record one reference as registered, so the next pass skips it.
+    fn mark_reconciled(
+        &self,
+        kind: &str,
+        record_key: String,
+    ) -> BoxFuture<Result<(), RunStoreError>>;
 
     /// Cancel a run within a profile.
     fn cancel(

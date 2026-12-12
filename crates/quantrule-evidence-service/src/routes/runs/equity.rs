@@ -14,6 +14,8 @@ use super::artifact;
 use super::parse_run_id;
 
 const EQUITY_ARTIFACT: &str = "portfolio/equity.csv";
+/// The largest published equity series the route will parse.
+const MAX_EQUITY_POINTS: usize = 500_000;
 
 /// Read one run's published equity and drawdown series.
 pub(crate) async fn get_run_equity(
@@ -80,6 +82,11 @@ pub(super) fn parse_equity(bytes: &[u8]) -> Result<Vec<RunEquityPoint>, String> 
     }
     let mut points = Vec::new();
     for (index, line) in lines.enumerate() {
+        if index >= MAX_EQUITY_POINTS {
+            return Err(format!(
+                "the equity series has more than {MAX_EQUITY_POINTS} rows"
+            ));
+        }
         let fields: Vec<&str> = line.split(',').collect();
         if fields.len() != 6 {
             return Err(format!("row {} has {} fields", index + 2, fields.len()));

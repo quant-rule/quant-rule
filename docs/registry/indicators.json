@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-12.1",
+  "version": "2026-12-12.2",
   "indicators": [
     {
       "id": "ema",
@@ -947,7 +947,7 @@
       "taxonomy": "structure",
       "role": "context",
       "claim": "The number of touches of a confirmed level describes its strength.",
-      "formula": "T=count(confirmed levels at the configured structure scale (default major) within 0.2ATR of H or L, lookback); age=bars since the youngest such level",
+      "formula": "T=count(confirmed levels at the configured structure scale (default major) within 0.25ATR of H or L, lookback); age=bars since the youngest such level",
       "inputs": [
         "high",
         "low",
@@ -3343,7 +3343,7 @@
         "causality",
         "determinism"
       ],
-      "status": "active"
+      "status": "retired"
     },
     {
       "id": "level.donchian_test",
@@ -3379,7 +3379,7 @@
         "causality",
         "determinism"
       ],
-      "status": "active"
+      "status": "retired"
     },
     {
       "id": "level.structure_break",
@@ -3397,7 +3397,7 @@
         "causality",
         "determinism"
       ],
-      "status": "active"
+      "status": "retired"
     },
     {
       "id": "level.strength_test",
@@ -3514,8 +3514,9 @@
       "subtype": 1,
       "source": 45,
       "indicator": "relative_strength",
-      "role": "signal",
-      "claim": "A lower price low with a higher relative strength marks accumulation.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "L[t] < L[p] and RS[t] > RS[p]",
       "parameters": [],
       "tests": [
@@ -3532,8 +3533,9 @@
       "subtype": 2,
       "source": 45,
       "indicator": "relative_strength",
-      "role": "signal",
-      "claim": "A higher price high with a lower relative strength marks distribution.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "H[t] > H[p] and RS[t] < RS[p]",
       "parameters": [],
       "tests": [
@@ -3550,8 +3552,9 @@
       "subtype": 1,
       "source": 46,
       "indicator": "lead_lag",
-      "role": "signal",
-      "claim": "A lower price low with a higher lead-lag marks flow support.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "L[t] < L[p] and LL[t] > LL[p]",
       "parameters": [],
       "tests": [
@@ -3568,8 +3571,9 @@
       "subtype": 2,
       "source": 46,
       "indicator": "lead_lag",
-      "role": "signal",
-      "claim": "A higher price high with a lower lead-lag marks fading flow.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "H[t] > H[p] and LL[t] < LL[p]",
       "parameters": [],
       "tests": [
@@ -3586,8 +3590,9 @@
       "subtype": 1,
       "source": 47,
       "indicator": "breadth",
-      "role": "signal",
-      "claim": "A lower price low with higher breadth marks broad participation.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "L[t] < L[p] and BR[t] > BR[p]",
       "parameters": [],
       "tests": [
@@ -3604,8 +3609,9 @@
       "subtype": 2,
       "source": 47,
       "indicator": "breadth",
-      "role": "signal",
-      "claim": "A higher price high with lower breadth marks narrowing participation.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "H[t] > H[p] and BR[t] < BR[p]",
       "parameters": [],
       "tests": [
@@ -4236,8 +4242,9 @@
       "subtype": 22,
       "source": 45,
       "indicator": "relative_strength",
-      "role": "context",
-      "claim": "A relative-strength zero cross marks a change in positioning against the peer basket.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "cross_up(RS,0) or cross_down(RS,0)",
       "parameters": [],
       "tests": [
@@ -4254,8 +4261,9 @@
       "subtype": 22,
       "source": 46,
       "indicator": "lead_lag",
-      "role": "context",
-      "claim": "A leader-return threshold cross marks a propagation impulse.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "cross_up(lead,1) or cross_down(lead,-1)",
       "parameters": [],
       "tests": [
@@ -4272,8 +4280,9 @@
       "subtype": 22,
       "source": 47,
       "indicator": "breadth",
-      "role": "context",
-      "claim": "A breadth threshold cross marks a change in participation breadth.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "cross_up(BR,0.67) or cross_down(BR,0.33)",
       "parameters": [],
       "tests": [
@@ -4291,6 +4300,7 @@
       "source": 48,
       "indicator": "co_movement",
       "role": "diagnostic",
+      "scope": "spec",
       "claim": "none",
       "formula": "cross_up(CM,0.7) or cross_down(CM,0.3)",
       "parameters": [],
@@ -4309,6 +4319,7 @@
       "source": 49,
       "indicator": "dispersion",
       "role": "diagnostic",
+      "scope": "spec",
       "claim": "none",
       "formula": "cross_up(D,1.0)",
       "parameters": [],
@@ -4326,8 +4337,9 @@
       "subtype": 23,
       "source": 50,
       "indicator": "session",
-      "role": "context",
-      "claim": "The first bar of a session marks the session open.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "session_code[t]==1 and session_age[t]==0",
       "parameters": [],
       "tests": [
@@ -4344,8 +4356,9 @@
       "subtype": 23,
       "source": 50,
       "indicator": "session",
-      "role": "context",
-      "claim": "The last bar of a session is known only on the next bar.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "session_code[t-1]==1 and (session_code[t]==0 or session_age[t]==0); occurred t-1, available t",
       "parameters": [],
       "tests": [
@@ -4362,8 +4375,9 @@
       "subtype": 23,
       "source": 51,
       "indicator": "opening_range",
-      "role": "context",
-      "claim": "A close above the completed opening range marks a breakout.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "age>=k and C>ORH and C_prev<=ORH_prev",
       "parameters": [],
       "tests": [
@@ -4380,8 +4394,9 @@
       "subtype": 23,
       "source": 51,
       "indicator": "opening_range",
-      "role": "context",
-      "claim": "A close below the completed opening range marks a fade.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "age>=k and C<ORL and C_prev>=ORL_prev",
       "parameters": [],
       "tests": [
@@ -4398,8 +4413,9 @@
       "subtype": 23,
       "source": 52,
       "indicator": "overnight_intraday",
-      "role": "signal",
-      "claim": "A large overnight move continued by the first intraday bar marks continuation.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "age==0 and ON>=0.5 and ID>0",
       "parameters": [],
       "tests": [
@@ -4416,8 +4432,9 @@
       "subtype": 23,
       "source": 52,
       "indicator": "overnight_intraday",
-      "role": "signal",
-      "claim": "A large overnight move reversed by the first intraday bar marks a fade.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "age==0 and ON>=0.5 and ID<0",
       "parameters": [],
       "tests": [
@@ -4434,8 +4451,9 @@
       "subtype": 23,
       "source": 53,
       "indicator": "session_range",
-      "role": "context",
-      "claim": "A session range crossing 1.5 ATR marks expansion.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "cross_up(SR,1.5) within one session",
       "parameters": [],
       "tests": [
@@ -4452,8 +4470,9 @@
       "subtype": 23,
       "source": 53,
       "indicator": "session_range",
-      "role": "context",
-      "claim": "A session range crossing below 0.7 ATR marks contraction.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "cross_down(SR,0.7) within one session",
       "parameters": [],
       "tests": [
@@ -4506,8 +4525,9 @@
       "subtype": 1,
       "source": 50,
       "indicator": "session",
-      "role": "context",
-      "claim": "A close at the session VWAP tests the session's volume-weighted price.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "abs(C-SVWAP)<=0.2*ATR",
       "parameters": [],
       "tests": [
@@ -4524,8 +4544,9 @@
       "subtype": 1,
       "source": 51,
       "indicator": "opening_range",
-      "role": "context",
-      "claim": "A bar range intersecting the opening-range high or low tests the range boundary.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "after k bars: abs(H-ORH)<=0.2*ATR or abs(L-ORL)<=0.2*ATR",
       "parameters": [],
       "tests": [
@@ -4551,7 +4572,7 @@
         "causality",
         "determinism"
       ],
-      "status": "active"
+      "status": "retired"
     },
     {
       "id": "signal.opening_range_sweep",
@@ -4560,8 +4581,9 @@
       "subtype": 23,
       "source": 51,
       "indicator": "opening_range",
-      "role": "signal",
-      "claim": "A sweep of the completed opening range that closes back inside predicts a reversal.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "after k bars: H>ORH+sweep*ATR, previous H<=ORH, and C<ORH -> -1, or L<ORL-sweep*ATR, previous L>=ORL, and C>ORL -> +1; if both sides sweep, the larger excursion wins and an exact tie emits no event",
       "parameters": [
         "model.session.opening_range_bars",
@@ -4581,8 +4603,9 @@
       "subtype": 23,
       "source": 51,
       "indicator": "opening_range",
-      "role": "signal",
-      "claim": "A sweep of the completed opening range that closes outside is the continuation control for the reclaim event.",
+      "role": "diagnostic",
+      "scope": "spec",
+      "claim": "none",
       "formula": "after k bars: H>ORH+sweep*ATR and C>=ORH -> +1, or L<ORL-sweep*ATR and C<=ORL -> -1; the same larger-excursion tie-break applies",
       "parameters": [
         "model.session.opening_range_bars",
@@ -5404,7 +5427,7 @@
       "path": "defaults.adx.threshold",
       "type": "number",
       "default": 25.0,
-      "min": 0.0,
+      "min": 0.000001,
       "unit": "none",
       "configurable": true,
       "affects": [
@@ -6306,6 +6329,71 @@
       "min": 0,
       "max": 10,
       "unit": "atr",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.kernel.percentile_window",
+      "path": "kernel.percentile_window",
+      "type": "integer",
+      "default": 252,
+      "min": 1,
+      "unit": "records",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.kernel.percentile_min_samples",
+      "path": "kernel.percentile_min_samples",
+      "type": "integer",
+      "default": 50,
+      "min": 1,
+      "unit": "records",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.kernel.state_change_window",
+      "path": "kernel.state_change_window",
+      "type": "integer",
+      "default": 50,
+      "min": 1,
+      "unit": "bars",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.kernel.compact_state_threshold",
+      "path": "kernel.compact_state_threshold",
+      "type": "number",
+      "default": 0.1,
+      "min": 0.0,
+      "unit": "none",
+      "configurable": false,
+      "affects": [
+        "model"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "model.kernel.max_retained_legs",
+      "path": "kernel.max_retained_legs",
+      "type": "integer",
+      "default": 1024,
+      "min": 1,
+      "unit": "records",
       "configurable": false,
       "affects": [
         "model"

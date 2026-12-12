@@ -2,7 +2,7 @@
 
 - Status: Current
 - Model: `model:price-core@2026-12-12`
-- Registry: [`docs/registry/README.md`](../registry/README.md), version `2026-12-12.1`
+- Registry: [`docs/registry/README.md`](../registry/README.md), version `2026-12-12.2`
 - Identity contract: [`docs/architecture/identity-and-naming.md`](../architecture/identity-and-naming.md)
 
 This folder holds the analytical model contract and the evidence that the

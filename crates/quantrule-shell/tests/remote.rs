@@ -25,6 +25,7 @@ fn run(fixture: &Fixture, args: &[&str], envs: &[(&str, &str)]) -> Output {
         .env("QUANTRULE_HOME", fixture.home())
         .env_remove("QUANTRULE_TOKEN")
         .env_remove("QUANTRULE_TOKEN_FILE")
+        .env_remove("QUANTRULE_PROFILE")
         .env_remove("QUANTRULE_CA_CERT")
         .env_remove("CURL_CA_BUNDLE");
     for (key, value) in envs {

@@ -29,6 +29,7 @@ mod strategy;
 mod tests;
 
 pub use data::DataConfig;
+pub use data::validate_v5_data_model;
 pub use error::ConfigError;
 #[cfg(test)]
 pub(crate) use error::ConfigErrorKind;

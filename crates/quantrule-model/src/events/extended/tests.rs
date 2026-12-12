@@ -315,32 +315,46 @@ fn a_cmf_zero_cross_is_a_flow_event() {
 }
 
 #[test]
-fn a_keltner_break_is_a_level_event() {
+fn a_keltner_close_break_is_one_signal_occurrence() {
     let mut candles: Vec<Candle> = (0..30)
         .map(|index| candle(index, 100.0, 101.0, 99.0, 100.0, 10.0))
         .collect();
     candles[29] = candle(29, 100.0, 106.5, 99.0, 106.0, 10.0);
     let events = compute(&candles);
     assert!(
+        events.events().iter().any(|event| {
+            event.event_code == codes::SIGNAL_KELTNER_BREAKOUT && event.direction_code == 1
+        }),
+        "the classified Keltner breakout must publish"
+    );
+    assert!(
         events
             .events()
             .iter()
-            .any(|event| event.source_code == 31 && event.event_subtype_code == 3)
+            .all(|event| event.event_code != codes::LEVEL_KELTNER_BREAK),
+        "the retired duplicate level code must not publish"
     );
 }
 
 #[test]
-fn a_donchian_break_is_a_level_event() {
+fn a_donchian_close_break_is_one_signal_occurrence() {
     let mut candles: Vec<Candle> = (0..30)
         .map(|index| candle(index, 100.0, 101.0, 99.0, 100.0, 10.0))
         .collect();
     candles[29] = candle(29, 100.0, 102.5, 100.0, 102.0, 10.0);
     let events = compute(&candles);
     assert!(
+        events.events().iter().any(|event| {
+            event.event_code == codes::SIGNAL_DONCHIAN_BREAKOUT && event.direction_code == 1
+        }),
+        "the classified Donchian breakout must publish"
+    );
+    assert!(
         events
             .events()
             .iter()
-            .any(|event| event.source_code == 32 && event.event_subtype_code == 3)
+            .all(|event| event.event_code != codes::LEVEL_DONCHIAN_BREAK),
+        "the retired duplicate level code must not publish"
     );
 }
 
@@ -378,8 +392,9 @@ fn a_one_bar_donchian_window_is_safe_at_bar_zero() {
         events
             .events()
             .iter()
+            .filter(|event| event.source_code == 32)
             .all(|event| event.available_bar_index > 0),
-        "a one-bar window emitted a position event at bar zero"
+        "a one-bar window emitted a Donchian event at bar zero"
     );
 }
 
@@ -946,16 +961,19 @@ fn a_confirmed_pivot_breaks_the_current_level() {
     assert!(
         events
             .iter()
-            .any(|event| event.event_code == codes::LEVEL_STRUCTURE_BREAK),
-        "the confirmed pivot did not produce a structure break"
+            .any(|event| event.event_code == codes::LEVEL_BOS),
+        "the confirmed pivot did not produce a break of structure"
     );
     assert!(
         events
             .iter()
-            .any(|event| event.event_code == codes::LEVEL_BOS),
-        "the confirmed pivot did not produce a break of structure"
+            .all(|event| event.event_code != codes::LEVEL_STRUCTURE_BREAK),
+        "the retired duplicate structure-break code must not publish"
     );
 }
 
 #[path = "tests_fibonacci.rs"]
 mod fibonacci;
+
+#[path = "tests_audit.rs"]
+mod audit;

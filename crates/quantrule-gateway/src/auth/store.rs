@@ -36,6 +36,8 @@ pub struct AuthSweep {
     pub sessions: u64,
     /// Never-verified user rows deleted.
     pub users: u64,
+    /// Result-email log rows deleted.
+    pub emails: u64,
 }
 
 impl std::fmt::Display for AuthStoreError {
@@ -125,6 +127,7 @@ pub trait AuthStore: Send + Sync {
         token_before: &str,
         session_before: &str,
         user_before: &str,
+        email_before: &str,
     ) -> BoxFuture<Result<AuthSweep, AuthStoreError>>;
 
     /// Insert one session.
@@ -460,6 +463,7 @@ impl AuthStore for MemoryAuthStore {
         token_before: &str,
         session_before: &str,
         user_before: &str,
+        _email_before: &str,
     ) -> BoxFuture<Result<AuthSweep, AuthStoreError>> {
         let request_before = request_before.to_owned();
         let token_before = token_before.to_owned();
@@ -524,6 +528,7 @@ impl AuthStore for MemoryAuthStore {
                 login_tokens: u64::try_from(login_tokens).unwrap_or(u64::MAX),
                 sessions: u64::try_from(sessions).unwrap_or(u64::MAX),
                 users: u64::try_from(users.len()).unwrap_or(u64::MAX),
+                emails: 0,
             })
         })
     }

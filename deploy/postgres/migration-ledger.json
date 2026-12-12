@@ -277,6 +277,12 @@
           "name": "run-lease-epochs",
           "file": "crates/quantrule-evidence-service/migrations/0033_run_lease_epochs.sql",
           "checksum": "f2a70ff3c8e2cb49"
+        },
+        {
+          "version": 34,
+          "name": "reconcile-marks-and-baseline-heads",
+          "file": "crates/quantrule-evidence-service/migrations/0034_reconcile_marks_and_baseline_heads.sql",
+          "checksum": "54d25b382b8f3d35"
         }
       ]
     },

@@ -1,12 +1,7 @@
 # Backup and Restore Contract
 
 - Date: 2026-11-24 (UTC)
-- Status: Current for HA-013 phases 1a, 2, and 3: the descriptor fields,
-  validation, render, check rows, derived Patroni image, Compose four-database
-  archive, backup-age signal, stage lease/outbox, queue rebuild, object archive,
-  DR tool, and lab integration. The 2026-11-25 Compose backup/restore and
-  in-place lab DR are `Measured`; the v3 empty-broker drill remains not executed, and
-  `Real HA` is not claimed.
+- Status: Current for HA-013 phases 1a, 2, and 3: the descriptor fields, validation, render, check rows, derived Patroni image, Compose four-database archive, backup-age signal, stage lease/outbox, queue rebuild, object archive, DR tool, and lab integration. The 2026-11-25 Compose backup/restore and in-place lab DR are `Measured`; the v3 empty-broker drill remains not executed, and `Real HA` is not claimed.
 - Issue: [#1111](https://github.com/quant-rule/quant-rule/issues/1111)
 - Claim type: Behaviour Claim
 - Related: [ADR-HA-013](../../adr/2026-11-24/1111-backup-restore.md),
@@ -324,14 +319,7 @@ archive interval. RTO is split into restore, startup, and digest seconds. The
 three-VM lab is `Simulated HA`; a scratch row is `Measured` only for the
 operations run; `Real HA` is a permanent non-goal. The [matrix](chaos-matrix.md) records F16 as static `Current`; the 2026-11-25 lab records the DR, while live backup/verify alarm triggers were not claimed.
 
-The queue is not archived. Evidence migration 22 adds a lease-fenced stage
-claim and a stage outbox; a live lease is never stolen, a terminal row is never
-claimed, and a stale term cannot write an artifact. The run and stage outboxes
-are the only replay path: `tools/queue-rebuild.sh` imports stored topology into
-an empty broker, recreates the app user/vhost/permissions, and restarts evidence
-so both outboxes re-arm the exact unfinished set. It never purges, deletes, or
-publishes work; inspect DLQ messages and never replay them. The empty-broker
-drill is not executed; `--skip-queue-rebuild` leaves the row unrecorded.
+The queue is not archived. Evidence migration 22 adds a lease-fenced stage claim and a stage outbox; a live lease is never stolen, a terminal row is never claimed, and a stale term cannot write an artifact. The run and stage outboxes are the only replay path: `tools/queue-rebuild.sh` imports stored topology into an empty broker, recreates the app user/vhost/permissions, and restarts evidence so both outboxes re-arm the exact unfinished set. It never purges, deletes, or publishes work; inspect DLQ messages and never replay them. The empty-broker drill is not executed; `--skip-queue-rebuild` leaves the row unrecorded.
 
 `cargo test -p quantrule-evidence-service` proves the stage lease, outbox, and
 rebuild; `cargo test -p quantrule-deploy` proves the descriptor, release,

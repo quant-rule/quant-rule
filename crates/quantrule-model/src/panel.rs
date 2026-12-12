@@ -194,7 +194,8 @@ impl PanelReadings {
                             total += 1;
                         }
                     }
-                    if total > 0 {
+                    // A partial window is not the configured measurement.
+                    if total as usize == config.co_movement_window {
                         readings.co_movement[position] = Some(same as f64 / total as f64);
                     }
                 }
@@ -210,9 +211,7 @@ impl PanelReadings {
                 if position >= config.lead_lag {
                     let leader = returns[0][position - config.lead_lag];
                     readings.leader_return[position] = leader;
-                    if instrument_index > 0
-                        && let (Some(leader), Some(own)) = (leader, own)
-                    {
+                    if let (Some(leader), Some(own)) = (leader, own) {
                         readings.lead_lag[position] = Some(leader - own);
                     }
                 }
@@ -260,6 +259,10 @@ mod tests {
     }
 
     fn readings() -> PanelReadings {
+        readings_with(PanelConfig::DEFAULT)
+    }
+
+    fn readings_with(config: PanelConfig) -> PanelReadings {
         let data = panel();
         let instruments = [
             PanelInstrument {
@@ -275,7 +278,7 @@ mod tests {
                 candles: &data[2],
             },
         ];
-        PanelReadings::compute(&instruments, &PanelConfig::DEFAULT)
+        PanelReadings::compute(&instruments, &config)
     }
 
     #[test]
@@ -402,16 +405,89 @@ mod tests {
 
     #[test]
     fn co_movement_is_high_for_aligned_series() {
-        let readings = readings();
+        let readings = readings_with(PanelConfig {
+            return_window: 2,
+            co_movement_window: 5,
+            ..PanelConfig::DEFAULT
+        });
         let btc = readings.instruments.get("BTC").expect("btc");
         assert_eq!(btc.co_movement[29], Some(1.0));
     }
 
     #[test]
+    fn co_movement_waits_for_the_return_warm_up() {
+        let readings = readings();
+        let btc = readings.instruments.get("BTC").expect("btc");
+        assert_eq!(
+            btc.co_movement[29], None,
+            "a window overlapping the return warm-up is not a measurement"
+        );
+    }
+
+    #[test]
     fn lead_lag_reads_the_leader() {
         let readings = readings();
+        let btc = readings.instruments.get("BTC").expect("btc");
         let eth = readings.instruments.get("ETH").expect("eth");
+        assert!(btc.lead_lag[29].is_some());
         assert!(eth.lead_lag[29].is_some());
+    }
+
+    #[test]
+    fn a_partial_window_does_not_publish_co_movement() {
+        let make = |end: f64| -> Vec<Candle> {
+            (0..30)
+                .map(|index| {
+                    let close = if index == 29 { end } else { 100.0 };
+                    candle(index, close)
+                })
+                .collect()
+        };
+        let btc_series = make(110.0);
+        let eth_series = make(108.0);
+        let flat_series: Vec<Candle> = (0..30)
+            .map(|index| {
+                Candle::new(
+                    index as u64,
+                    START + index as i64 * 3_600,
+                    100.0,
+                    100.0,
+                    100.0,
+                    100.0,
+                    Some(10.0),
+                )
+                .expect("valid candle")
+            })
+            .collect();
+        let instruments = [
+            PanelInstrument {
+                name: "BTC",
+                candles: &btc_series,
+            },
+            PanelInstrument {
+                name: "ETH",
+                candles: &eth_series,
+            },
+            PanelInstrument {
+                name: "FLAT",
+                candles: &flat_series,
+            },
+        ];
+        let readings = PanelReadings::compute(
+            &instruments,
+            &PanelConfig {
+                return_window: 2,
+                co_movement_window: 5,
+                ..PanelConfig::DEFAULT
+            },
+        );
+        let flat = readings.instruments.get("FLAT").expect("flat");
+        assert_eq!(
+            flat.co_movement[29], None,
+            "a window with a missing return is not the configured measurement"
+        );
+        let btc = readings.instruments.get("BTC").expect("btc");
+        assert!(btc.co_movement[29].is_some());
     }
 
     #[test]

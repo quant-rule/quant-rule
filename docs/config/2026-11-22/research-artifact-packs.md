@@ -5,8 +5,7 @@
 - Claim type: Behaviour Claim
 - Related: [Research artifacts](../../architecture/research-artifacts.md), [Run v4](../2026-11-13/run-v4-strategy.md)
 
-QuantRule is a research platform. It never trades. Execution and portfolio packs
-describe historical simulation only.
+QuantRule is a research platform. It never trades. Execution and portfolio packs describe historical simulation only.
 
 ## 1. Pack envelope
 
@@ -324,9 +323,7 @@ pass collects an unreferenced signal artifact at least 30 days old, writes a
 
 ## 9. Compatibility and clients
 - The 49 commands that existed before RA-009 keep their contract; RA-009 brought the surface to 61. Later additive slices, including the accounts and simulation commands, keep the same contract and bring the current surface to 98.
-- Implemented additive commands: `pack create/list/show/validate/freeze/retire/fetch`,
-  `signal create/list/show/fetch`, and `run lineage`; `run status` is unchanged
-  and the browser run detail adds a lineage block.
+- Implemented additive commands: `pack create/list/show/validate/freeze/retire/fetch`, `signal create/list/show/fetch`, and `run lineage`; `run status` is unchanged and the browser run detail adds a lineage block.
 - No client computes a signal or a statistic; the server owns computation.
 
 ## 10. Non-goals

@@ -128,17 +128,7 @@ impl AuthConfig {
                 reason: "cannot be combined with QR_BEARER_TOKEN_FILE; use token mode",
             });
         }
-        let registration = match env_value("QR_REGISTRATION").as_deref() {
-            None | Some("open") => Registration::Open,
-            Some("closed") => Registration::Closed,
-            Some(value) => {
-                return Err(ConfigError::Invalid {
-                    name: "QR_REGISTRATION",
-                    value: value.to_owned(),
-                    reason: "must be open or closed",
-                });
-            }
-        };
+        let registration = registration_value(env_value("QR_REGISTRATION").as_deref())?;
         let public_url = env_value("QR_PUBLIC_URL")
             .map(|value| normalize_public_url(&value))
             .transpose()?;
@@ -556,9 +546,30 @@ pub fn is_legacy_owner(configured: Option<&str>, email: &str) -> bool {
     configured.is_some_and(|owner| owner.eq_ignore_ascii_case(email))
 }
 
+fn registration_value(value: Option<&str>) -> Result<Registration, ConfigError> {
+    match value {
+        Some("open") => Ok(Registration::Open),
+        // Registration is closed unless the operator explicitly opens it.
+        None | Some("closed") => Ok(Registration::Closed),
+        Some(value) => Err(ConfigError::Invalid {
+            name: "QR_REGISTRATION",
+            value: value.to_owned(),
+            reason: "must be open or closed",
+        }),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn registration_is_closed_by_default() {
+        assert_eq!(registration_value(None), Ok(Registration::Closed));
+        assert_eq!(registration_value(Some("closed")), Ok(Registration::Closed));
+        assert_eq!(registration_value(Some("open")), Ok(Registration::Open));
+        assert!(registration_value(Some("sometimes")).is_err());
+    }
 
     #[test]
     fn auth_debug_redacts_the_pepper_and_the_smtp_url() {

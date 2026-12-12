@@ -11,6 +11,7 @@ use axum::http::{Request, StatusCode};
 use common::body_bytes;
 use quantrule_api::{Digest, PROFILE_HEADER, RunState};
 use quantrule_evidence_service::leader::LeaderLease;
+use quantrule_evidence_service::reconcile::RECONCILE_BATCH;
 use quantrule_evidence_service::runs::{ClaimOutcome, MemoryRuns, RunStore, derive};
 use quantrule_evidence_service::{EvidenceServices, EvidenceState, router};
 use quantrule_runtime::adapters::ObjectStore;
@@ -184,7 +185,10 @@ async fn a_run_stage_citation_is_listed_for_backfill() {
     let submitted = runs.submit(owner.clone(), run).await.expect("submit");
     let id = submitted.record().run_id.to_string();
 
-    let citations = runs.stage_citations().await.expect("citations");
+    let citations = runs
+        .stage_citations(RECONCILE_BATCH)
+        .await
+        .expect("citations");
     assert_eq!(citations.len(), 1);
     assert_eq!(citations[0].profile, owner);
     assert_eq!(citations[0].run_id.to_string(), id);

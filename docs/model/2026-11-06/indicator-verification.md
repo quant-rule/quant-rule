@@ -4,7 +4,7 @@
 - Status: Generated from `docs/registry/verification.json`
 - Claim type: evidence map; no edge claim
 
-`✅` row-level or tool gate; `◐` family-level evidence; `—` not applicable.
+`✅` row-level or tool gate; `◐` family-level evidence; `R` generated regression lock; `—` not applicable.
 
 | # | Indicator | Code | Area | L/D/S | Registry | Construct test | Predictive | F | C | D | G | E | A | N | P | M | Status |
 |---:|---|---:|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

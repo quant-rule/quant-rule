@@ -1,7 +1,29 @@
 //! Uploaded CSV to a dataset identity.
 
 use quantrule_api::Digest;
-use quantrule_data::{Candle, CandleError, RawCandle, SourceCadence, TimeframeError};
+use quantrule_data::{
+    Candle, CandleError, EXTENDED_SERIES, RawCandle, SourceCadence, TimeframeError,
+};
+
+/// The longest source line the service accepts, in bytes.
+///
+/// A canonical candle line is far shorter than this; the bound exists so a
+/// malformed upload cannot make the service allocate a line as large as the
+/// upload. A line over the bound is refused by the strict path and skipped with
+/// the `line_too_long` reason by the tolerant path.
+pub const MAX_LINE_BYTES: usize = 4 * 1024;
+
+/// The most fields a source row may hold. OHLCV has five or six.
+///
+/// The line bound already caps a row's bytes; this makes the field-count rule
+/// explicit before the row is split.
+pub const MAX_FIELDS: usize = 6;
+
+/// The maximum number of accepted candles in one upload.
+///
+/// It mirrors the data engine's extended-series bound, so a dataset is never
+/// catalogued with more rows than a full-period model run can process.
+pub const MAX_ROWS: u64 = EXTENDED_SERIES as u64;
 
 /// A dataset that was ingested.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -37,6 +59,18 @@ pub enum IngestError {
     BadFields {
         /// One-based line number.
         line: usize,
+    },
+    /// A line is longer than [`MAX_LINE_BYTES`].
+    LineTooLong {
+        /// One-based line number.
+        line: usize,
+        /// The configured byte limit.
+        limit: usize,
+    },
+    /// The input holds more accepted candles than [`MAX_ROWS`].
+    TooManyRows {
+        /// The configured row limit.
+        limit: u64,
     },
     /// The first line looks like a header but is not the expected OHLCV header.
     BadHeader {
@@ -95,6 +129,14 @@ impl std::fmt::Display for IngestError {
             Self::BadFields { line } => write!(
                 formatter,
                 "line {line} does not have five or six fields; expected timestamp,open,high,low,close[,volume]"
+            ),
+            Self::LineTooLong { line, limit } => write!(
+                formatter,
+                "line {line} is longer than the {limit}-byte limit"
+            ),
+            Self::TooManyRows { limit } => write!(
+                formatter,
+                "the upload holds more than {limit} accepted candles"
             ),
             Self::BadHeader { line } => write!(
                 formatter,
@@ -156,9 +198,16 @@ pub fn ingest_file(name: &str, path: &std::path::Path) -> Result<Ingested, Inges
 ///
 /// Returns [`IngestError::Io`] when a line cannot be read, and every
 /// [`IngestError`] that [`ingest`] returns for the content.
-pub fn ingest_reader<R: std::io::BufRead>(
+pub fn ingest_reader<R: std::io::BufRead>(name: &str, reader: R) -> Result<Ingested, IngestError> {
+    ingest_reader_with_limit(name, reader, MAX_ROWS)
+}
+
+/// The bounded form of [`ingest_reader`]; the limit is a parameter so a test
+/// can prove the cap without a 600,001-row fixture.
+fn ingest_reader_with_limit<R: std::io::BufRead>(
     name: &str,
     mut reader: R,
+    limit: u64,
 ) -> Result<Ingested, IngestError> {
     if name.trim().is_empty() {
         return Err(IngestError::EmptyName);
@@ -173,15 +222,16 @@ pub fn ingest_reader<R: std::io::BufRead>(
     let mut shape = CsvShape::new();
     let mut buffer = Vec::new();
     let mut line_number = 0_usize;
-    loop {
-        buffer.clear();
-        let read = reader
-            .read_until(b'\n', &mut buffer)
-            .map_err(|error| IngestError::Io(error.to_string()))?;
-        if read == 0 {
-            break;
-        }
+    while let Some(source) = read_source_line(&mut reader, &mut buffer, MAX_LINE_BYTES)
+        .map_err(|error| IngestError::Io(error.to_string()))?
+    {
         line_number += 1;
+        if source.truncated {
+            return Err(IngestError::LineTooLong {
+                line: line_number,
+                limit: MAX_LINE_BYTES,
+            });
+        }
         let line = std::str::from_utf8(&buffer).map_err(|_| IngestError::NotUtf8)?;
         let line = line.trim();
         if line.is_empty() {
@@ -200,6 +250,9 @@ pub fn ingest_reader<R: std::io::BufRead>(
             Err(ShapeError::UnexpectedHeader) => {
                 return Err(IngestError::UnexpectedHeader { line: line_number });
             }
+        }
+        if candles >= limit {
+            return Err(IngestError::TooManyRows { limit });
         }
         let raw = RawCandle {
             date: fields[0],
@@ -279,6 +332,57 @@ pub fn ingest(name: &str, source: &[u8]) -> Result<Ingested, IngestError> {
     ingest_reader(name, std::io::Cursor::new(source))
 }
 
+/// One line read under a byte bound.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct SourceLine {
+    /// Whether the line's content exceeded the bound. The rest of the line was
+    /// consumed so the next read starts at the next row.
+    pub(crate) truncated: bool,
+}
+
+/// Read one line into `buffer`, bounded by `limit` content bytes.
+///
+/// Unlike [`std::io::BufRead::read_until`], the buffer never grows past the
+/// bound: an over-long line is drained from the reader but only the bounded
+/// prefix is retained. The boolean on the result says whether the line was
+/// longer than the limit, so the caller can refuse or skip it by line number.
+pub(crate) fn read_source_line<R: std::io::BufRead>(
+    reader: &mut R,
+    buffer: &mut Vec<u8>,
+    limit: usize,
+) -> std::io::Result<Option<SourceLine>> {
+    buffer.clear();
+    let capacity = limit.saturating_add(1);
+    let mut total = 0_usize;
+    let mut saw_newline = false;
+    loop {
+        let available = reader.fill_buf()?;
+        if available.is_empty() {
+            break;
+        }
+        let newline = available.iter().position(|byte| *byte == b'\n');
+        let taken = newline.map_or(available.len(), |position| position + 1);
+        let room = capacity.saturating_sub(buffer.len());
+        let copy = taken.min(room);
+        buffer.extend_from_slice(&available[..copy]);
+        total = total.saturating_add(taken);
+        if newline.is_some() {
+            saw_newline = true;
+        }
+        reader.consume(taken);
+        if newline.is_some() {
+            break;
+        }
+    }
+    if total == 0 {
+        return Ok(None);
+    }
+    let content = total.saturating_sub(usize::from(saw_newline));
+    Ok(Some(SourceLine {
+        truncated: content > limit,
+    }))
+}
+
 /// Why a line does not match the CSV shape.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ShapeError {
@@ -314,6 +418,9 @@ impl CsvShape {
     /// arity; a headerless first data row sets it instead. Every later row must
     /// match that arity.
     pub(crate) fn classify(&mut self, fields: &[&str]) -> Result<bool, ShapeError> {
+        if fields.len() > MAX_FIELDS && !looks_like_header(fields) {
+            return Err(ShapeError::BadFields);
+        }
         if looks_like_header(fields) {
             if self.header_seen || self.data_seen {
                 return Err(ShapeError::UnexpectedHeader);
@@ -609,6 +716,46 @@ null,100,101,99,100.5,10\n";
         assert_eq!(
             ingest_reader("bad.csv", std::io::Cursor::new(bytes)),
             Err(IngestError::NotUtf8)
+        );
+    }
+
+    #[test]
+    fn a_line_over_the_byte_limit_is_refused() {
+        let mut bytes = vec![b'1'; MAX_LINE_BYTES + 1];
+        bytes.extend_from_slice(b"\n2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n");
+        assert_eq!(
+            ingest("long.csv", &bytes),
+            Err(IngestError::LineTooLong {
+                line: 1,
+                limit: MAX_LINE_BYTES,
+            })
+        );
+    }
+
+    #[test]
+    fn a_row_over_the_field_limit_is_refused() {
+        let mut line = String::new();
+        for _ in 0..=MAX_FIELDS {
+            line.push_str("1,");
+        }
+        line.pop();
+        line.push('\n');
+        assert_eq!(
+            ingest("fields.csv", line.as_bytes()),
+            Err(IngestError::BadFields { line: 1 })
+        );
+    }
+
+    #[test]
+    fn the_row_cap_is_the_extended_series_cap_and_is_enforced() {
+        assert_eq!(MAX_ROWS, quantrule_data::EXTENDED_SERIES as u64);
+        let csv = "2024-01-01 00:00:00+00:00,100,101,99,100.5,10\n\
+2024-01-01 00:01:00+00:00,100,101,99,100.5,10\n\
+2024-01-01 00:02:00+00:00,100,101,99,100.5,10\n\
+2024-01-01 00:03:00+00:00,100,101,99,100.5,10\n";
+        assert_eq!(
+            ingest_reader_with_limit("capped.csv", std::io::Cursor::new(csv.as_bytes()), 3),
+            Err(IngestError::TooManyRows { limit: 3 })
         );
     }
 }

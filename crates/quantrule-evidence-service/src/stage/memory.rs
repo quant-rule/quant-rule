@@ -36,6 +36,7 @@ struct MemoryState {
     notifications: BTreeMap<String, MemoryNotification>,
     artifact_references: BTreeMap<(String, String, String), StageArtifactReferenceKind>,
     next_event_id: i64,
+    reconcile_marks: BTreeSet<(String, String)>,
 }
 
 #[derive(Debug, Clone)]
@@ -600,12 +601,24 @@ impl StageStore for MemoryStages {
         })
     }
 
-    fn submitted_datasets(&self) -> BoxFuture<Result<Vec<StageDatasetReference>, StageStoreError>> {
+    fn submitted_datasets(
+        &self,
+        limit: usize,
+    ) -> BoxFuture<Result<Vec<StageDatasetReference>, StageStoreError>> {
         let inner = Arc::clone(&self.inner);
         Box::pin(async move {
             let state = lock(&inner)?;
             let mut references = Vec::new();
             for (profile, stage_run_id) in &state.submissions {
+                if references.len() >= limit {
+                    break;
+                }
+                if state.reconcile_marks.contains(&(
+                    crate::reconcile::STAGE_MARK.to_owned(),
+                    stage_run_id.clone(),
+                )) {
+                    continue;
+                }
                 let Some(record) = state.runs.get(stage_run_id) else {
                     continue;
                 };
@@ -623,7 +636,22 @@ impl StageStore for MemoryStages {
                     .cmp(right.profile.as_str())
                     .then_with(|| left.stage_run_id.cmp(&right.stage_run_id))
             });
+            references.truncate(limit);
             Ok(references)
+        })
+    }
+
+    fn mark_reconciled(
+        &self,
+        kind: &str,
+        record_key: String,
+    ) -> BoxFuture<Result<(), StageStoreError>> {
+        let inner = Arc::clone(&self.inner);
+        let kind = kind.to_owned();
+        Box::pin(async move {
+            let mut state = lock(&inner)?;
+            state.reconcile_marks.insert((kind, record_key));
+            Ok(())
         })
     }
 
@@ -745,12 +773,11 @@ impl StageOutbox for MemoryStages {
                 let rearm = match mode {
                     ReconcileMode::Startup => true,
                     ReconcileMode::Periodic => {
-                        let running = state
-                            .runs
-                            .get(&key)
-                            .is_some_and(|record| record.state == StageState::Running);
-                        running
-                            && !state.lease_live(&key)
+                        let wanted = state.runs.get(&key).is_some_and(|record| {
+                            record.state == StageState::Queued
+                                || (record.state == StageState::Running && !state.lease_live(&key))
+                        });
+                        wanted
                             && notification
                                 .published_at
                                 .is_some_and(|at| at.elapsed() >= lease_ttl)
