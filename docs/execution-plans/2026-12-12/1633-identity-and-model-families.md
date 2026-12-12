@@ -3,6 +3,7 @@
 - Date: 2026-12-12 (UTC)
 - Status: In Review
 - Issue: [#1633](https://github.com/quant-rule/quant-rule/issues/1633)
+- Pull request: [#1643](https://github.com/quant-rule/quant-rule/pull/1643)
 - Claim type: Behaviour Claim
 - Workflows: Requirements & Design, Model Change, Deprecation & Retirement, Execution Plan, Change-Scope Gate
 - Branch: `feat/identity-model-families`
