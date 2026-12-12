@@ -111,6 +111,9 @@ export async function select(profile: string): Promise<void> {
   }
   generation += 1;
   setProfile(profile);
+  if (current.items.some((item) => item.profile_id === profile)) {
+    remember(profile);
+  }
   current = { ...current, active: profile, error: null };
 }
 

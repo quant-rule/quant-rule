@@ -85,7 +85,7 @@ test("dashboard renders a published result and a derived analysis", async ({ pag
         ] } });
         return true;
       }
-      if (path.startsWith(`/runs/${RUN}/charts/`) && path.endsWith(".svg")) {
+      if (path.startsWith(`/runs/${RUN}/charts/`) && !path.endsWith("/charts.zip")) {
         await route.fulfill({ contentType: "image/svg+xml", body: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540"><rect width="960" height="540" fill="#f7f7f4"/><path d="M72 400 L480 300 L928 180" fill="none" stroke="#1f4fd8" stroke-width="3"/></svg>` });
         return true;
       }
