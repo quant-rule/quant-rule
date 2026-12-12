@@ -52,8 +52,29 @@ The final full gate passed: `tools/gate.sh` ran the Rust format, clippy,
 workspace tests, rustdoc, governance checkers, and the Bun check, unit suite,
 and build. The web unit suite reports 330 pass and 0 fail; the browser build
 succeeds with the existing chunk-size warning. The Chromium end-to-end suite
-reports 181 pass and 1 skipped. No commit, push, pull request, or merge has been
-made. The reviewer checklist remains the acceptance gate.
+reports 181 pass and 1 skipped.
+
+Delivery: issue #1646, branch `fix/whole-project-audit-remediation`, and pull
+request #1647. The work is split into seven commits: records, browser label
+test, full gate, model report, price-core evidence, analytics, and docs. CI run
+48935990479 passed every job (`plan_and_check`, `rust`, `web`, `web-e2e`,
+`web-cross-browser`, and the `Gate` aggregator).
+
+## Quant Validator pass (sequential, 2026-12-12)
+
+The same agent performed the Quant Validator review sequentially; it is not an
+independent review.
+
+- Reproduced `cargo test -p quantrule-model --lib price_core` (2 passed) and
+  `cargo test -p quantrule-model --test event_validation` (9 passed, 1 ignored).
+- Read the new tests: they append a later bar and assert the earlier record is
+  unchanged, repeat the detector, and assert the exact 151–158 fields.
+- Confirmed the momentum zero-cross change is a registry/contract/test change;
+  the event detector code is unchanged, so signal generation does not change.
+- Confirmed the verification manifest cites the new tests for events 151–158 and
+  that the risk events have a checked-in numeric lock.
+- Residual limit: the review is sequential and shares the implementation
+  context; the human remains the final authority.
 
 ## Learning
 
