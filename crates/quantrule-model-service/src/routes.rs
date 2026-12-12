@@ -292,7 +292,7 @@ async fn compute_model(
         data_version,
         config_id,
         config_hash,
-        config: _,
+        config,
         model,
         bytes,
     } = inputs;
@@ -314,7 +314,11 @@ async fn compute_model(
         ModelError::Output(_) => failure(ErrorCode::Internal, error.to_string()),
     })?;
 
-    let model_version = crate::bundle::MODEL_VERSION;
+    let model_version = config
+        .model_id
+        .clone()
+        .unwrap_or_else(|| "unknown".to_owned());
+    let registry_version = crate::bundle::MODEL_REGISTRY_VERSION;
     let codes: Vec<String> = computed
         .timeframes
         .iter()
@@ -338,7 +342,7 @@ async fn compute_model(
         "model/{}/{}/{}/{}/{}/{}.json",
         data_version.as_hex(),
         config_hash.as_hex(),
-        model_version,
+        registry_version,
         MODEL_OBJECT_VERSION,
         image,
         ladder
@@ -374,7 +378,7 @@ async fn compute_model(
             data_version,
             config_id,
             config_hash,
-            model_version: model_version.to_owned(),
+            model_version,
             timeframes: codes,
             object_key: key,
             sha256: Digest::sha256(&computed.bytes),

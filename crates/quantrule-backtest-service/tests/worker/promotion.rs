@@ -131,6 +131,16 @@ fn changed_strategy_config(fixture: &Fixture) -> ConfigBundle {
         },
         {
             "kind": "event",
+            "timeframe": "1m",
+            "event_type": 1,
+            "subtype": 1,
+            "source": 1,
+            "event_code": 1,
+            "direction": 1,
+            "contrarian": false
+        },
+        {
+            "kind": "event",
             "timeframe": "5m",
             "event_type": 3,
             "subtype": 10,

@@ -1,7 +1,7 @@
 # Run v3 and Portfolio Constraints
 
 - Date: 2026-11-11 (UTC)
-- Status: Current; `quantrule.run/v3` is accepted for a model-only run; `quantrule.run/v4` is current for a file-based full run; `quantrule.run/v5` is additive for research-artifact references
+- Status: Current; `quantrule.run/v3` is accepted for a model-only run; `quantrule.run/v4` is current for a file-based full run; `quantrule.run/v5` is additive for research-artifact references; identity examples updated 2026-12-12
 - Claim type: ADR (Architecture Decision)
 - Plan: [`docs/execution-plans/2026-11-11/588-tauri-platform.md`](../../execution-plans/2026-11-11/588-tauri-platform.md)
 
@@ -19,8 +19,8 @@ uses `quantrule.run/v4`, which adds the strategy file.
   "schema": "quantrule.run/v3",
   "name": "btcusd-2024",
   "model_id": "model:price-core@2026-12-12",
-  "execution_id": "E1.0",
-  "portfolio_id": "P1.0",
+  "execution_id": "execution:next-open@2026-12-12",
+  "portfolio_id": "portfolio:fixed-risk@2026-12-12",
   "data": "data.json",
   "model": "model.json",
   "execution": "execution.json",

@@ -42,7 +42,8 @@ momentum_atr_slope[t] = (momentum_atr[t] - momentum_atr[t-k]) / k
 
 `n = 20`, `k = 3`. `roc` is available after `n + 1` closed bars. `momentum_atr`
 also needs an available, positive ATR. A missing denominator publishes `None`.
-`momentum_atr_slope` needs both values at `t` and `t-k`.
+`momentum_atr_slope` needs both values at `t` and `t-k`, so its first available
+bar is `n + k + 1` closed bars.
 
 ### 3.2 Events
 
@@ -107,9 +108,11 @@ positive ATR measures `0.0`; a missing ATR publishes `None`.
 | `signal.risk_regime_change` | 158 | `risk_regime[t] != risk_regime[t-1]`, both available | `0` | current regime / previous regime |
 
 The events are `context`. `drawdown_atr` remains a context reading and moves to
-the `risk` taxonomy; its code, source, events, and behavior are unchanged. The
-parameters are fixed: `model.risk.window = 20`,
-`model.risk.expansion_atr = 1.0`, `model.risk.contraction_atr = 0.5`.
+the `risk` taxonomy; its code, source, events, and behavior are unchanged. Its
+parameter keeps the historical name `model.path.window`; the name records the
+path-window definition, not its taxonomy. The risk parameters are fixed:
+`model.risk.window = 20`, `model.risk.expansion_atr = 1.0`,
+`model.risk.contraction_atr = 0.5`.
 
 ## 6. No double counting
 

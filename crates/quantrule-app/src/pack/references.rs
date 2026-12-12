@@ -27,7 +27,7 @@ use super::error::PackError;
 /// The schema of a computed signal artifact.
 pub const SIGNAL_ARTIFACT_SCHEMA: &str = "quantrule.signal-artifact/v1";
 /// The schema of the model bundle a signal artifact is computed from.
-pub const MODEL_ARTIFACT_SCHEMA: &str = "quantrule.model-bundle/v1";
+pub const MODEL_ARTIFACT_SCHEMA: &str = "quantrule.model-bundle/v2";
 
 /// Parses one `{ "id": …, "hash": … }` reference.
 ///
@@ -233,7 +233,7 @@ pub struct SignalArtifactHeader {
 pub struct ModelArtifactHeader {
     /// The content id computed over the manifest's artifact set.
     pub artifact_id: Digest,
-    /// The model registry version the manifest records.
+    /// The model identity the manifest records.
     pub model_version: String,
     /// The manifest's computed timeframes.
     pub ladder: Vec<String>,

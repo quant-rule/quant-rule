@@ -10,7 +10,7 @@ use quantrule_api::{ArtifactRef, Digest, RunArtifactReference};
 use serde::{Deserialize, Serialize};
 
 /// The model bundle schema version.
-pub const MODEL_BUNDLE_SCHEMA: &str = "quantrule.model-bundle/v1";
+pub const MODEL_BUNDLE_SCHEMA: &str = "quantrule.model-bundle/v2";
 
 /// The six configuration files and their validation result.
 ///
@@ -138,7 +138,7 @@ pub struct ModelBundleManifest {
     pub config_id: String,
     /// The canonical configuration hash.
     pub config_hash: Digest,
-    /// The model registry version.
+    /// The model identity, such as `model:price-core@2026-12-12`.
     pub model_version: String,
     /// The computed timeframes, ascending.
     pub ladder: Vec<String>,

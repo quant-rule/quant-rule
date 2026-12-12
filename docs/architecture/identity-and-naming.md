@@ -62,20 +62,22 @@ Examples:
 | `portfolio_id` | portfolio identity |
 | `policy_id` (where present) | policy identity |
 | strategy `id` | strategy identity |
-| `model_version` in run, stage, simulation, report, and model result | model identity |
+| `model_version` in run, stage, simulation, report, model result, model object, and model bundle manifest | model identity |
 | `object_version` | package/serializer version (`CARGO_PKG_VERSION`) |
 | `registry_version` | registry date-dot version, `2026-12-12.1` |
-| pack `name` | strategy line |
-| pack `version` | edition date; a human label, not the pack identity |
+| pack `name` | human label; not an identity |
+| pack `version` | human label; not the pack identity |
 
 The pack identity remains the SHA-256 of its canonical bytes. `name` and
-`version` are labels.
+`version` are labels; a pack may follow the strategy line and edition date by
+convention, but neither field is validated as an identity.
 
 ## 5. What is not an identity
 
 - **Schema version.** `quantrule.model/v4`, `quantrule.run/v5`,
-  `quantrule.strategy/v1`, and `quantrule.pack/v1` are wire-format parser
-  contracts. They stay numeric and independent of the edition.
+  `quantrule.model-bundle/v2`, `quantrule.strategy/v1`, and
+  `quantrule.pack/v1` are wire-format parser contracts. They stay numeric and
+  independent of the edition.
 - **Run id.** A run is identified by its canonical digest or run record id.
 - **Content id.** A pack, signal, model artifact, and dataset are identified by
   their SHA-256.
@@ -110,6 +112,8 @@ a separate model artifact.
 - `crates/quantrule-app/src/config/run.rs` validates `model_id`, `execution_id`,
   and `portfolio_id`.
 - `crates/quantrule-app/src/config/strategy.rs` validates a strategy `id`.
+- `crates/quantrule-model-service/src/bundle.rs` writes the model identity into
+  the model bundle manifest; the v5 model artifact header checks it.
 - The simulation entry identity and the model artifact header compare the same
   canonical string.
 - Registry, validation, verification, and doc-length checkers run in the gate.

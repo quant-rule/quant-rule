@@ -16,14 +16,13 @@
       "evidence": [
         "data/partitions.json",
         "docs/workflows/data-lifecycle.md",
-        "docs/config/2026-10-30/data-v3.md",
-        "docs/config/2026-11-08/data-change-MR7-01.md"
+        "docs/config/2026-10-30/data-v3.md"
       ],
       "status": "Current",
       "tier": "Fast",
       "boundary": "The repository proves the partition and version contract and the causality tests; it does not audit the operator's external source files.",
       "recorded_on": "2026-11-25",
-      "notes": "2023 is excluded from every partition; portfolio_holdout is 2025 with five instruments."
+      "notes": "2023 is excluded from every partition; portfolio_holdout is 2025 with five instruments. The pre-reset data-change record remains in Git history."
     },
     {
       "id": "RR-02",
@@ -52,14 +51,13 @@
       "evidence": [
         "docs/config/2026-11-06/engine-artifacts.md",
         "docs/workflows/run-contract.md",
-        "crates/quantrule-shell/tests/fixtures/qualification",
-        "docs/improvement/2026-11-08/MR7-POWER.md"
+        "crates/quantrule-shell/tests/fixtures/qualification"
       ],
       "status": "Current",
       "tier": "Fast",
       "boundary": "The correction is recorded in the evidence; it is not a promise that a future program will find an edge.",
       "recorded_on": "2026-11-25",
-      "notes": "The multiple_testing declaration carries the family alpha, correction, primary cells and trials."
+      "notes": "The multiple_testing declaration carries the family alpha, correction, primary cells and trials. The pre-reset power worksheet remains in Git history."
     },
     {
       "id": "RR-04",

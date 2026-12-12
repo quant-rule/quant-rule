@@ -29,7 +29,7 @@ pub struct ModelObject {
     pub config_id: String,
     /// The canonical configuration hash.
     pub config_hash: Digest,
-    /// The model registry version.
+    /// The model identity, such as `model:price-core@2026-12-12`.
     pub model_version: String,
     /// The computed timeframes, ascending.
     pub timeframes: Vec<String>,

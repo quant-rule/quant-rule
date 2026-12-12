@@ -31,8 +31,14 @@ strategy research charters, old run records, and their config trees were purged
 from the current tree. The retired identities included the `M1.x`, `M2.x`–`M4.x`,
 `MR5.x`–`MR7.x`, `SR1`–`SR13`, and `SBE-01` forms.
 
-The purge is one isolated commit. Its message carries the directory and count
-manifest. The repository's `docs/audits/`, `docs/refactors/`,
+The purge and the feature share commit `4e3bdcf9`; it is not an isolated purge
+commit. The generated manifest listed 2,340 paths and the commit changed 2,650
+files including the feature additions. The commit message does not carry the
+directory and count manifest; this file records it. Reverting `4e3bdcf9`
+reverts the whole feature, not only the purge; recover one path from
+`4e3bdcf9^:<path>` when only that file is wanted.
+
+The repository's `docs/audits/`, `docs/refactors/`,
 `docs/execution-plans/`, `docs/ai-transparency-log/`, `docs/releases/`,
 `docs/adr/`, `docs/architecture/`, `docs/workflows/`, `docs/manual/`,
 `docs/tutorials/`, and `docs/port-parity/` trees remain historical records and

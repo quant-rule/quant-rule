@@ -3,17 +3,20 @@
 //! The detectors read only the published reading series and the current closed
 //! bar. Momentum events are signals; volatility-asymmetry and risk events are
 //! context, because they condition a decision but do not predict direction
-//! alone.
+//! alone. The three families live in sibling modules so each detector has one
+//! reason to change.
+
+mod momentum;
+mod risk;
+mod volatility;
 
 use crate::events::EventRecord;
-use crate::events::EventType;
-use crate::events::codes;
-use crate::readings::{ExtendedReadings, momentum, risk, volatility};
+use crate::readings::ExtendedReadings;
 
-use super::{
-    DOWNSIDE_RISK_SOURCE_CODE, ExtendedEventConfig, MOMENTUM_SOURCE_CODE,
-    VOLATILITY_ASYMMETRY_SOURCE_CODE, cross_down_value, cross_up_value, push,
-};
+use super::ExtendedEventConfig;
+use momentum::events as momentum_events;
+use risk::events as risk_events;
+use volatility::events as volatility_events;
 
 /// Emits the momentum, volatility-asymmetry, and risk events at one bar.
 pub(crate) fn events(
@@ -23,191 +26,13 @@ pub(crate) fn events(
     out: &mut Vec<EventRecord>,
 ) {
     momentum_events(extended, config, bar, out);
-    asymmetry_events(extended, config, bar, out);
+    volatility_events(extended, config, bar, out);
     risk_events(extended, config, bar, out);
-}
-
-fn momentum_events(
-    extended: &ExtendedReadings,
-    config: &ExtendedEventConfig,
-    bar: usize,
-    out: &mut Vec<EventRecord>,
-) {
-    let timeframe = config.timeframe_secs();
-    if bar > 0
-        && let (Some(now), Some(previous)) = (extended.roc.get(bar), extended.roc.get(bar - 1))
-    {
-        let now_sign = sign(now);
-        let previous_sign = sign(previous);
-        if now_sign != 0 && previous_sign != 0 && now_sign != previous_sign {
-            push(
-                out,
-                codes::SIGNAL_MOMENTUM_ZERO_CROSS,
-                EventType::Signal,
-                5,
-                MOMENTUM_SOURCE_CODE,
-                timeframe,
-                bar,
-                now_sign,
-                Some(now),
-                Some(0.0),
-            );
-        }
-    }
-    if bar > 0
-        && let (Some(now), Some(previous)) = (
-            extended.momentum_atr.get(bar),
-            extended.momentum_atr.get(bar - 1),
-        )
-    {
-        let threshold = momentum::THRESHOLD_ATR;
-        if now.abs() >= threshold && previous.abs() < threshold {
-            push(
-                out,
-                codes::SIGNAL_MOMENTUM_THRESHOLD,
-                EventType::Signal,
-                1,
-                MOMENTUM_SOURCE_CODE,
-                timeframe,
-                bar,
-                sign(now),
-                Some(now),
-                Some(threshold * f64::from(sign(now))),
-            );
-        }
-    }
-    if bar > 0
-        && let (Some(now), Some(previous)) = (
-            extended.momentum_atr_slope.get(bar),
-            extended.momentum_atr_slope.get(bar - 1),
-        )
-    {
-        let now_sign = sign(now);
-        let previous_sign = sign(previous);
-        if now_sign != previous_sign {
-            push(
-                out,
-                codes::SIGNAL_MOMENTUM_SLOPE_FLIP,
-                EventType::Signal,
-                4,
-                MOMENTUM_SOURCE_CODE,
-                timeframe,
-                bar,
-                now_sign,
-                Some(now),
-                Some(0.0),
-            );
-        }
-    }
-}
-
-fn asymmetry_events(
-    extended: &ExtendedReadings,
-    config: &ExtendedEventConfig,
-    bar: usize,
-    out: &mut Vec<EventRecord>,
-) {
-    let timeframe = config.timeframe_secs();
-    if cross_up_value(&extended.upside_share, bar, volatility::UPPER) {
-        push(
-            out,
-            codes::SIGNAL_VOLATILITY_ASYMMETRY_HIGH,
-            EventType::Signal,
-            16,
-            VOLATILITY_ASYMMETRY_SOURCE_CODE,
-            timeframe,
-            bar,
-            0,
-            extended.upside_share.get(bar),
-            Some(volatility::UPPER),
-        );
-    }
-    if cross_down_value(&extended.upside_share, bar, volatility::LOWER) {
-        push(
-            out,
-            codes::SIGNAL_VOLATILITY_ASYMMETRY_LOW,
-            EventType::Signal,
-            16,
-            VOLATILITY_ASYMMETRY_SOURCE_CODE,
-            timeframe,
-            bar,
-            0,
-            extended.upside_share.get(bar),
-            Some(volatility::LOWER),
-        );
-    }
-}
-
-fn risk_events(
-    extended: &ExtendedReadings,
-    config: &ExtendedEventConfig,
-    bar: usize,
-    out: &mut Vec<EventRecord>,
-) {
-    let timeframe = config.timeframe_secs();
-    if cross_up_value(&extended.downside_risk, bar, risk::EXPANSION_ATR) {
-        push(
-            out,
-            codes::SIGNAL_RISK_EXPANSION,
-            EventType::Signal,
-            25,
-            DOWNSIDE_RISK_SOURCE_CODE,
-            timeframe,
-            bar,
-            0,
-            extended.downside_risk.get(bar),
-            Some(risk::EXPANSION_ATR),
-        );
-    }
-    if cross_down_value(&extended.downside_risk, bar, risk::CONTRACTION_ATR) {
-        push(
-            out,
-            codes::SIGNAL_RISK_CONTRACTION,
-            EventType::Signal,
-            25,
-            DOWNSIDE_RISK_SOURCE_CODE,
-            timeframe,
-            bar,
-            0,
-            extended.downside_risk.get(bar),
-            Some(risk::CONTRACTION_ATR),
-        );
-    }
-    if bar > 0
-        && let (Some(now), Some(previous)) = (
-            extended.risk_regime.get(bar),
-            extended.risk_regime.get(bar - 1),
-        )
-        && now != previous
-    {
-        push(
-            out,
-            codes::SIGNAL_RISK_REGIME_CHANGE,
-            EventType::Signal,
-            3,
-            DOWNSIDE_RISK_SOURCE_CODE,
-            timeframe,
-            bar,
-            0,
-            Some(now),
-            Some(previous),
-        );
-    }
-}
-
-fn sign(value: f64) -> i8 {
-    if value > 0.0 {
-        1
-    } else if value < 0.0 {
-        -1
-    } else {
-        0
-    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{asymmetry_events, momentum_events, risk_events};
+    use super::{momentum_events, risk_events, volatility_events as asymmetry_events};
     use crate::events::codes;
     use crate::events::{EventRecord, EventType};
     use crate::readings::{ExtendedReadings, ReadingSeries};
@@ -637,5 +462,56 @@ mod tests {
             .collect();
         assert_eq!(matches.len(), 1, "event {code} occurrence count");
         *matches[0]
+    }
+
+    fn fixture_number(field: &str) -> Option<f64> {
+        if field.is_empty() {
+            None
+        } else {
+            Some(field.parse().expect("a fixture number"))
+        }
+    }
+
+    fn golden_events() -> Vec<EventRecord> {
+        include_str!("../../../tests/fixtures/family_events_golden.csv")
+            .lines()
+            .filter(|line| !line.starts_with('#') && !line.starts_with("bar,"))
+            .map(|line| {
+                let fields: Vec<&str> = line.split(',').collect();
+                assert_eq!(fields.len(), 12, "golden row {line:?}");
+                EventRecord {
+                    event_code: fields[1].parse().expect("event code"),
+                    event_type: EventType::from_code(fields[2].parse().expect("event type"))
+                        .expect("registered event type"),
+                    event_subtype_code: fields[3].parse().expect("event subtype"),
+                    source_code: fields[4].parse().expect("source"),
+                    timeframe_secs: fields[5].parse().expect("timeframe"),
+                    occurred_bar_index: fields[6].parse().expect("occurred bar"),
+                    available_bar_index: fields[7].parse().expect("available bar"),
+                    direction_code: fields[8].parse().expect("direction"),
+                    reference_code: None,
+                    primary_value: fixture_number(fields[10]),
+                    reference_value: fixture_number(fields[11]),
+                }
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_family_event_golden_fixture_matches_the_detectors() {
+        let mut extended = ExtendedReadings::empty(4);
+        extended.roc = series(&[None, Some(-1.0), Some(1.0), Some(1.1)]);
+        extended.momentum_atr = series(&[None, Some(0.2), Some(1.2), Some(1.1)]);
+        extended.momentum_atr_slope = series(&[None, Some(0.1), Some(-0.2), Some(-0.1)]);
+        extended.upside_share = series(&[None, Some(0.4), Some(0.8), Some(0.2)]);
+        extended.downside_risk = series(&[None, Some(0.8), Some(1.2), Some(0.4)]);
+        extended.risk_regime = series(&[None, Some(2.0), Some(3.0), Some(1.0)]);
+        let mut actual = Vec::new();
+        for bar in 0..4 {
+            momentum_events(&extended, &config(), bar, &mut actual);
+            asymmetry_events(&extended, &config(), bar, &mut actual);
+            risk_events(&extended, &config(), bar, &mut actual);
+        }
+        assert_eq!(actual, golden_events());
     }
 }

@@ -1,0 +1,12 @@
+# price-core family event regression fixture.
+# Generated from the exact records asserted by the family detector tests.
+bar,event_code,event_type_code,event_subtype_code,source_code,timeframe_secs,occurred_bar_index,available_bar_index,direction_code,reference_code,primary_value,reference_value
+2,151,3,5,58,300,2,2,1,,1,0
+2,152,3,1,58,300,2,2,1,,1.2,1
+2,153,3,4,58,300,2,2,-1,,-0.2,0
+2,154,3,16,59,300,2,2,0,,0.8,0.65
+2,156,3,25,60,300,2,2,0,,1.2,1
+2,158,3,3,60,300,2,2,0,,3,2
+3,155,3,16,59,300,3,3,0,,0.2,0.35
+3,157,3,25,60,300,3,3,0,,0.4,0.5
+3,158,3,3,60,300,3,3,0,,1,3

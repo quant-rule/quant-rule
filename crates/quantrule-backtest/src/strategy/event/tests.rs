@@ -168,6 +168,58 @@ fn a_registered_diagnostic_subtype_is_rejected() {
 }
 
 #[test]
+fn a_context_only_entry_is_rejected() {
+    let result = EventCompositeConfig::new(
+        3,
+        0,
+        &[Condition::Event {
+            timeframe_secs: 900,
+            event_type: 3,
+            subtype: 25,
+            source: 60,
+            event_code: Some(156),
+            direction: 0,
+            contrarian: false,
+        }],
+        &[],
+    );
+    assert_eq!(
+        result,
+        Err(crate::strategy::StrategyConfigError::EventEntryNeedsSignal)
+    );
+}
+
+#[test]
+fn a_signal_plus_context_entry_is_accepted() {
+    EventCompositeConfig::new(
+        3,
+        0,
+        &[
+            Condition::Event {
+                timeframe_secs: 900,
+                event_type: 3,
+                subtype: 6,
+                source: 16,
+                event_code: None,
+                direction: 1,
+                contrarian: false,
+            },
+            Condition::Event {
+                timeframe_secs: 900,
+                event_type: 3,
+                subtype: 25,
+                source: 60,
+                event_code: Some(156),
+                direction: 0,
+                contrarian: false,
+            },
+        ],
+        &[],
+    )
+    .expect("a signal may be filtered by context");
+}
+
+#[test]
 fn an_unregistered_event_condition_is_rejected() {
     let result = EventCompositeConfig::new(
         3,
@@ -554,29 +606,48 @@ fn candle_event(event_code: u16, direction: i8) -> crate::strategy::event_input:
 }
 
 #[test]
-fn the_same_triple_can_hold_four_candle_context_codes() {
+fn a_context_event_filters_but_does_not_choose_side() {
     let config = EventCompositeConfig::new(
         3,
         0,
-        &[Condition::Event {
-            timeframe_secs: 900,
-            event_type: 3,
-            subtype: 10,
-            source: 37,
-            event_code: Some(108),
-            direction: 0,
-            contrarian: false,
-        }],
+        &[
+            Condition::Event {
+                timeframe_secs: 900,
+                event_type: 3,
+                subtype: 6,
+                source: 16,
+                event_code: None,
+                direction: 1,
+                contrarian: false,
+            },
+            Condition::Event {
+                timeframe_secs: 900,
+                event_type: 3,
+                subtype: 10,
+                source: 37,
+                event_code: Some(108),
+                direction: 0,
+                contrarian: false,
+            },
+        ],
         &[],
     )
-    .expect("the event code identifies the context event");
+    .expect("the signal may be filtered by context");
     let strategy = EventCompositeStrategy::new(config, RiskPolicy::default(), true);
-    let mut input = input();
-    input.timeframes[0].events = vec![candle_event(107, -1), candle_event(108, 1)];
-    let Decision::Enter(entry) = strategy.decide(&input, StrategyPosition::flat()) else {
-        panic!("the named event must fire");
+
+    let mut filtered = input();
+    filtered.timeframes[0].events = vec![event(1), candle_event(108, 1)];
+    let Decision::Enter(entry) = strategy.decide(&filtered, StrategyPosition::flat()) else {
+        panic!("the filtered entry must fire");
     };
     assert_eq!(entry.side(), Side::Long);
+
+    let mut missing = input();
+    missing.timeframes[0].events = vec![event(1)];
+    assert_eq!(
+        strategy.decide(&missing, StrategyPosition::flat()),
+        Decision::Hold
+    );
 }
 
 fn zero_direction_config() -> EventCompositeConfig {
