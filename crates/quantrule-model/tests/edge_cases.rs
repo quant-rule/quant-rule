@@ -146,6 +146,13 @@ fn assert_extended_safe(extended: &ExtendedReadings) {
     assert_safe(&extended.bars_since_low);
     assert_safe(&extended.drawdown_atr);
     assert_safe(&extended.range_position);
+    assert_safe(&extended.roc);
+    assert_safe(&extended.momentum_atr);
+    assert_safe(&extended.momentum_atr_slope);
+    assert_safe(&extended.upside_share);
+    assert_safe(&extended.volatility_asymmetry);
+    assert_safe(&extended.downside_risk);
+    assert_safe(&extended.risk_regime);
 }
 
 fn assert_extended_empty(extended: &ExtendedReadings) {
@@ -237,6 +244,13 @@ fn assert_extended_empty(extended: &ExtendedReadings) {
     assert_empty(&extended.bars_since_low);
     assert_empty(&extended.drawdown_atr);
     assert_empty(&extended.range_position);
+    assert_empty(&extended.roc);
+    assert_empty(&extended.momentum_atr);
+    assert_empty(&extended.momentum_atr_slope);
+    assert_empty(&extended.upside_share);
+    assert_empty(&extended.volatility_asymmetry);
+    assert_empty(&extended.downside_risk);
+    assert_empty(&extended.risk_regime);
 }
 
 fn assert_session_safe(sessions: &SessionReadings) {
@@ -316,6 +330,12 @@ fn a_flat_series_does_not_divide_by_zero() {
     assert_eq!(extended.range_expansion.get(39), None);
     assert_eq!(extended.keltner_position.get(39), None);
     assert_eq!(extended.poc.get(39), None);
+    assert_eq!(extended.upside_share.get(39), None);
+    assert_eq!(extended.volatility_asymmetry.get(39), None);
+    assert_eq!(extended.downside_risk.get(39), None);
+    assert_eq!(extended.risk_regime.get(39), None);
+    assert_eq!(extended.momentum_atr.get(39), None);
+    assert_eq!(extended.momentum_atr_slope.get(39), None);
 }
 
 #[test]

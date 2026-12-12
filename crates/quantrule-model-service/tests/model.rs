@@ -67,6 +67,7 @@ async fn the_full_ladder_is_stored_and_reused() {
         ]
     );
     assert_eq!(object.data_version, seed.data_version);
+    assert_eq!(object.model_version, "model:price-core@2026-12-12");
     assert_eq!(
         object.object_key,
         format!(

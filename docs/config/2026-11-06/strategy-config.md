@@ -77,7 +77,7 @@ rejects a `strategy` field. The strategy file is not a separate command.
 | `require_contiguous` | Boolean, default `true`. A decision requires the execution bar to follow the previous one at the execution cadence. |
 | `risk.stop_atr_multiple` | Positive finite ATR stop multiple. |
 | `risk.reward_to_risk` | Positive finite target multiple of the stop distance. |
-| `entry` | Event-composite only; one to six conditions; at least one must be an event. |
+| `entry` | Event-composite only; one to six conditions; at least one must be a `signal` event. A `context` event may filter an entry but cannot be the only event. |
 | `exit` | Event-composite only; zero to six conditions. |
 | `event` | Compression-bracket only; the event identity that publishes the range. |
 | `entry_valid_bars` | Compression-bracket only; exactly `1` in the current engine. |
@@ -125,7 +125,9 @@ bracket engine.
 
 The event-composite engine accepts any registered event identity whose role is
 `signal` or `context`. It rejects an identity that is not in the registry and
-any identity whose role is `diagnostic`. The source is `1..=57`; the event type
+any identity whose role is `diagnostic`. An entry needs at least one `signal`
+event; a `context` event filters an entry and never chooses a side. The source
+is a registered source code (currently up to `60`); the event type
 is `1..=3`. The engine is bounded by the registered identity and role, not by a
 subtype range: the earlier `1..=7` limit was removed in an earlier change, and extended events
 with a registered identity are part of the language.

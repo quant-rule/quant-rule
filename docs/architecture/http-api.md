@@ -37,7 +37,7 @@ The envelope is `{"v":"quantrule.api/v1","error":{"code":"run.not_found","messag
 | GET, POST | `/catalog/packs` | pack document; `kind` and `state` filters | pack list, or `201` new / `200` existing |
 | GET | `/catalog/packs/{id}`, `/catalog/packs/{id}/bytes` | — | one record with lifecycle history; canonical bytes with an ETag and a verified hash |
 | POST | `/catalog/packs/{id}/validate`, `/catalog/packs/{id}/freeze`, `/catalog/packs/{id}/retire` | — | one lifecycle transition; `409` on a refused state |
-| POST | `/model/compute` | `{data_version, config_id, timeframes?}` | model object with registry version, CAS key, hash, and bytes |
+| POST | `/model/compute` | `{data_version, config_id, timeframes?}` | model object with model identity, CAS key, hash, and bytes |
 | GET, POST | `/runs` | `status`, `limit`; submission | run summaries; `202`/`200` with `run_id` |
 | GET | `/runs/{id}`, `/runs/{id}/digest`, `/runs/{id}/artifacts/{*name}`, `/runs/{id}/report`, `/runs/{id}/trades`, `/runs/{id}/equity` | — | run detail; canonical digest; artifact bytes; published metrics, trades, and equity, or `available: false` with a note |
 | POST | `/runs/{id}/email` | — | email the published report and attachments to the signed-in account; idempotent per run and capped per hour |
@@ -105,9 +105,9 @@ A run detail carries `run_id`, `status`, `owner`, `stages`, optional
 
 `provenance.model_version` is the model identity from the run configuration
 (for example `model:price-core@2026-12-12`); `provenance.object_version` is the
-package version (`CARGO_PKG_VERSION`). The bundle manifest carries the registry
-version (`2026-12-12.1`). A legacy row omits `config_hash`/`image_digest` with a
-`*_unavailable` reason.
+package version (`CARGO_PKG_VERSION`). The bundle manifest carries the identity;
+the registry version (`2026-12-12.1`) is in the report and object key. A legacy
+row omits `config_hash`/`image_digest` with a `*_unavailable` reason.
 
 ## 5. Error codes
 

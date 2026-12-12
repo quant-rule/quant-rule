@@ -31,10 +31,13 @@ history is in Git and the pull requests.
 - `overview` prints the compact group strip; other commands keep the breadcrumb.
 - The model report publishes an extended event count and by-source block; the v4 core counts stay unchanged.
 - The price-core events 151–158 carry row golden, causality, and determinism evidence in the verification manifest and matrix.
+- The price-core reading families have deterministic property tests, an all-family event golden fixture, and edge coverage for all seven new columns.
 
 ### Changed
 
 - The current model is `model:price-core@2026-12-12` with registry `2026-12-12.1`; `drawdown_atr` is filed under the `risk` taxonomy.
+- The model bundle schema is `quantrule.model-bundle/v2`; its `model_version` is the model identity and the object-key segment remains the registry version.
+- A strategy entry requires at least one `signal` event; `context` events filter an entry and cannot be the sole entry or choose a side.
 - The momentum zero-cross contract requires both signs non-zero; a transition to or from exactly zero is not a cross.
 - The analysis publishes unavailable cost and information-ratio fields instead of zero when the input cannot support them.
 - The browser replaces the grouped left rail with horizontal group and screen tabs; badges, breadcrumbs, keyboard navigation, and the command palette are preserved.
@@ -51,6 +54,9 @@ history is in Git and the pull requests.
 - The post-merge verification fixes the plan/report links and removes the retired SR qualification fixtures.
 - The browser label test no longer hard-codes registry counts; the full gate runs the Bun check, unit suite, and build.
 - The Monte Carlo metric dictionary and the strategy-input module doc match the implementation.
+- The model service writes the model identity into the model bundle and model object; a v1 bundle is rejected.
+- The purge history names the actual commit and counts, and the current docs no longer cite legacy identities or purged evidence paths.
+- Momentum availability states the slope's later first bar, and the reading module docs point to the real detector modules.
 
 ## [2.0.7] - 2026-12-11
 

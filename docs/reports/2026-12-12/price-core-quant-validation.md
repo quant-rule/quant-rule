@@ -79,3 +79,22 @@ is not accepted; the human decides whether to start a model-research programme.
 - The validation is a sequential same-agent pass, not independent review.
 - No predictive backtest was run for the new families; that is model research,
   not implementation validation.
+
+## 9. Remediation addendum
+
+- Model identity: the model service now writes `model:price-core@2026-12-12`
+  into the model bundle manifest and model object; the bundle schema is
+  `quantrule.model-bundle/v2`, and a v1 artifact is rejected.
+- Strategy boundary: an entry requires at least one `signal` event. A context
+  event filters an entry but never chooses a side, and a context-only entry is
+  rejected.
+- Evidence: `cargo test --workspace` passed; property tests, the all-family
+  event golden fixture, and edge coverage for all seven new reading columns
+  passed. `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D
+  warnings`, `cargo doc --workspace --no-deps`, and `qr-governance check --all`
+  passed.
+- No edge claim is made. The two-run composed digest remains blocked because the
+  running Compose stack belongs to the main worktree and runs the pre-change
+  image; no stack restart or deployment was authorized.
+- This addendum is a sequential same-agent verification, not an independent
+  model judgment.

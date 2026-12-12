@@ -591,6 +591,22 @@ fn a_model_artifact_must_match_the_model_version() {
 }
 
 #[test]
+fn a_model_artifact_v1_is_rejected() {
+    let mut packs = PackSet::fold();
+    let mut manifest = model_manifest(
+        "model:price-core@2026-12-12",
+        &["1m", "5m", "15m", "1h"],
+        b"a",
+    );
+    manifest["schema"] = json!("quantrule.model-bundle/v1");
+    packs.model = Some(manifest);
+    let fixture = Fixture::new("model-schema-v1", packs);
+    let error = error(fixture.load("run.json"));
+    assert_eq!(error.kind(), ConfigErrorKind::Schema);
+    assert_eq!(error.path(), "$.model_artifact.schema");
+}
+
+#[test]
 fn a_model_artifact_must_match_the_run_ladder() {
     let mut packs = PackSet::fold();
     packs.model = Some(model_manifest("model:price-core@2026-12-12", &["5m"], b"a"));

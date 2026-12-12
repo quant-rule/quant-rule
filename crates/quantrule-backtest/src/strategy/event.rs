@@ -136,7 +136,34 @@ impl Condition {
 
     fn matches(self, input: &EventStrategyInput) -> bool {
         match self {
-            Self::Event { .. } => !self.matched_event_directions(input).is_empty(),
+            Self::Event {
+                event_type,
+                subtype,
+                source,
+                event_code,
+                direction,
+                ..
+            } => {
+                let Some(view) = input.timeframe(self.timeframe_secs()) else {
+                    return false;
+                };
+                let role = event_role(event_code);
+                view.events.iter().any(|event| {
+                    event.event_type == event_type
+                        && event.subtype == subtype
+                        && event.source == u16::from(source)
+                        && event_code.is_none_or(|code| event.event_code == code)
+                        && match role {
+                            Some(super::registry::EventRole::Context) => {
+                                direction == 0 || event.direction == direction
+                            }
+                            _ => {
+                                event.direction != 0
+                                    && (direction == 0 || event.direction == direction)
+                            }
+                        }
+                })
+            }
             Self::State {
                 timeframe_secs,
                 field,
@@ -150,11 +177,11 @@ impl Condition {
         }
     }
 
-    /// The directions of every event that satisfies this condition.
+    /// The directions of every signal event that satisfies this condition.
     ///
     /// A zero direction matches either sign, so the caller can take the side
-    /// from the matched event. Neutral events never satisfy an event condition:
-    /// they cannot choose a side.
+    /// from the matched event. Context events are filters: they satisfy
+    /// [`Condition::matches`] but never choose a side.
     fn matched_event_directions(self, input: &EventStrategyInput) -> Vec<i8> {
         let Some(view) = input.timeframe(self.timeframe_secs()) else {
             return Vec::new();
@@ -171,6 +198,9 @@ impl Condition {
         else {
             return Vec::new();
         };
+        if event_role(event_code) != Some(super::registry::EventRole::Signal) {
+            return Vec::new();
+        }
         view.events
             .iter()
             .filter(|event| {
@@ -242,13 +272,24 @@ impl EventCompositeConfig {
         let mut exit_conditions = entry_conditions;
         let mut entry_side = 0_i8;
         let mut entry_events = 0_usize;
+        let mut entry_signals = 0_usize;
         for (index, condition) in entry.iter().copied().enumerate() {
             let condition = validate_condition(condition)?;
             if entry_conditions[..index].contains(&condition) {
                 return Err(StrategyConfigError::EventDuplicateCondition);
             }
-            if let Condition::Event { direction, .. } = condition {
+            if let Condition::Event {
+                direction,
+                event_code: Some(code),
+                ..
+            } = condition
+            {
                 entry_events += 1;
+                if super::registry::lookup_code(code)
+                    .is_some_and(|identity| identity.role == super::registry::EventRole::Signal)
+                {
+                    entry_signals += 1;
+                }
                 if direction != 0 {
                     if entry_side == 0 {
                         entry_side = direction;
@@ -261,6 +302,9 @@ impl EventCompositeConfig {
         }
         if entry_events == 0 {
             return Err(StrategyConfigError::EventEntryDirection);
+        }
+        if entry_signals == 0 {
+            return Err(StrategyConfigError::EventEntryNeedsSignal);
         }
         for (index, condition) in exit.iter().copied().enumerate() {
             let condition = validate_condition(condition)?;
@@ -374,9 +418,6 @@ fn validate_condition(
             }
             if subtype == 0 {
                 return Err(StrategyConfigError::EventSubtype);
-            }
-            if !(1..=57).contains(&source) {
-                return Err(StrategyConfigError::EventSource);
             }
             let identity = match event_code {
                 Some(code) => {
@@ -572,6 +613,12 @@ impl EventCompositeStrategy {
             intent: self.risk.intent(side),
         })
     }
+}
+
+fn event_role(event_code: Option<u16>) -> Option<super::registry::EventRole> {
+    event_code
+        .and_then(super::registry::lookup_code)
+        .map(|identity| identity.role)
 }
 
 fn identity(input: &EventStrategyInput) -> super::input::StrategyInput {

@@ -19,6 +19,8 @@ pub enum StrategyConfigError {
     EventDuplicateCondition,
     /// The entry has no directional event.
     EventEntryDirection,
+    /// The entry has no signal event; context events may only filter.
+    EventEntryNeedsSignal,
     /// Entry events disagree on direction.
     EventDirectionConflict,
     /// The condition timeframe is zero.
@@ -65,6 +67,9 @@ impl fmt::Display for StrategyConfigError {
             Self::EventEntryDirection => {
                 write!(formatter, "the entry has no directional event")
             }
+            Self::EventEntryNeedsSignal => {
+                write!(formatter, "the entry needs at least one signal event")
+            }
             Self::EventDirectionConflict => {
                 write!(formatter, "entry events disagree on direction")
             }
@@ -73,7 +78,7 @@ impl fmt::Display for StrategyConfigError {
             Self::EventSubtype => {
                 write!(formatter, "the event subtype code must be non-zero")
             }
-            Self::EventSource => write!(formatter, "the event source code must be in 1..=57"),
+            Self::EventSource => write!(formatter, "the event source code must be in 1..=60"),
             Self::EventNotRegistered => {
                 write!(formatter, "the event identity is not registered")
             }

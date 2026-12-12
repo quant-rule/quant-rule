@@ -6,7 +6,7 @@
 //! denominator publishes `None`, never zero; no future candle is read.
 //!
 //! This module computes no event. The momentum event detectors live in
-//! `events::momentum` and read the series published here.
+//! `events::extended::families` and read the series published here.
 
 use quantrule_data::Candle;
 

@@ -35,7 +35,7 @@ Every intermediate and final object is stored under the SHA-256 of its bytes.
 |---|---|
 | Candle series | `datasets/{data_version-hex}` |
 | Timeframe ladder cache | `ladder/v1/{data_version-hex}/full/{timeframe}/{manifest.json,ladder.csv}` |
-| Model output | `model/{data_version}/{config_hash}/{model_version}/{ladder}.json` |
+| Model output | `model/{data_version}/{config_hash}/{registry_version}/{ladder}.json` |
 | Run artifact blobs | `evidence/artifacts/{sha256}` |
 | Signal artifact blobs | `data/artifacts/{sha256}` |
 | Legacy artifact blobs | `artifacts/{sha256}` (read-only history; never deleted) |

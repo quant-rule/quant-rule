@@ -251,7 +251,7 @@ fn a_model_artifact_id_is_the_canonical_artifact_set() {
 fn a_model_artifact_of_the_wrong_schema_is_rejected() {
     let mut value: Value = serde_json::from_slice(&model_artifact("model:price-core@2026-12-12"))
         .expect("the model fixture is JSON");
-    value["schema"] = json!("quantrule.model-bundle/v2");
+    value["schema"] = json!("quantrule.model-bundle/v1");
     let bytes = serde_json::to_vec(&value).expect("the changed fixture is JSON");
     let error = parse_model_artifact(&bytes, "run.json", "$.model_artifact")
         .expect_err("the schema is not current");

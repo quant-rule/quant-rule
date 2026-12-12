@@ -1777,7 +1777,7 @@
         "momentum_atr",
         "momentum_atr_slope"
       ],
-      "availability": "max(window, ATR period) + 1 closed bars",
+      "availability": "max(window, ATR period) + 1 closed bars for roc and momentum_atr; window + slope_bars + 1 closed bars for momentum_atr_slope",
       "events": [
         "signal.momentum_zero_cross",
         "signal.momentum_threshold",

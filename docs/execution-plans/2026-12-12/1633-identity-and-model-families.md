@@ -10,6 +10,7 @@
 - Worktree: `quant-rule--identity-model-families`
 - AI log: `docs/ai-transparency-log/2026-12-12/1633-identity-and-model-families.md`
 - Sub-issues: #1634–#1642
+- Remediation: [`identity-model-families-remediation.md`](identity-model-families-remediation.md)
 
 ## 1. Intent
 
@@ -419,60 +420,60 @@ is `Pass` or the human records an accepted exception.
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V-01 | Naming doc | Grammar, rules, examples, field semantics documented and indexed | Read `docs/architecture/identity-and-naming.md`; `docs/README.md` | Matches approved contract | | Pending | | | |
-| V-02 | ADR | Decision, alternatives, one-model choice, consequences | `docs/adr/2026-12-12/identity-and-naming.md` | Complete; under 110 lines | | Pending | | | |
-| V-03 | Parser accepts | Valid model/strategy/execution/portfolio/policy IDs | `cargo test -p quantrule-api identity` | All valid cases pass | | Pending | | | |
-| V-04 | Parser rejects | `M1.3`, `E1.0`, `P1.0`, `SR13`, uppercase, missing `@`, bad date, empty line | Same test module | All rejected with stable error | | Pending | | | |
-| V-05 | Run config | `model_id`, `execution_id`, `portfolio_id` validated | `cargo test -p quantrule-app config` | Old rejected; new accepted | | Pending | | | |
-| V-06 | Strategy ID | Strategy `id` validated when present | `cargo test -p quantrule-app strategy` | New grammar enforced | | Pending | | | |
-| V-07 | Config examples | Every current example uses the new identities | `rg -n 'model_id\|execution_id\|portfolio_id\|"id"' config/examples` | No old IDs | | Pending | | | |
-| V-08 | Simulation identity | New model/registry constants; old bundle rejected | `cargo test -p quantrule-simulation-service` | New accepted; `M1.3` rejected | | Pending | | | |
-| V-09 | Report fields | `model_version` = identity; `object_version` = package | Inspect `report.json`, `model-result.json`, `provenance.json` | Consistent across artifacts | | Pending | | | |
-| V-10 | Schema bumps | Provenance/model-result/simulation schema and view contract documented | Read schemas and docs | Bumped where required | | Pending | | | |
-| V-11 | HTTP API doc | Stale `model_version` package-version claim corrected | `docs/architecture/http-api.md` | Correct semantics | | Pending | | | |
-| V-12 | Registry counts | 52 indicators, 158 active events | `jq` counts on `docs/registry/indicators.json` | Exact counts | | Pending | | | |
-| V-13 | Codes | New codes unique; no old code reused | `qr-governance check --checker registry` | Pass | | Pending | | | |
-| V-14 | Parameters | Nine new fixed parameters match code defaults | `qr-governance check --checker registry` | Pass | | Pending | | | |
-| V-15 | Risk taxonomy | `drawdown_atr` is `risk`; behavior unchanged | Registry diff; tests | Taxonomy changed only | | Pending | | | |
-| V-16 | Momentum readings | ROC, ATR-normalized momentum, slope match golden | `cargo test -p quantrule-model momentum` | Golden match | | Pending | | | |
-| V-17 | Momentum events | Zero cross, threshold, slope flip emit at the knowable bar only | `cargo test -p quantrule-model events::momentum` | Causality/availability pass | | Pending | | | |
-| V-18 | Volatility asymmetry | Reading and two events match formulas | `cargo test -p quantrule-model volatility` | Golden/availability pass | | Pending | | | |
-| V-19 | Downside risk | Reading, regime, three events match formulas | `cargo test -p quantrule-model risk` | Golden/availability pass | | Pending | | | |
-| V-20 | Edge cases | Empty, single, short, zero ATR, flat, equal closes, gap, zero volume | `cargo test -p quantrule-model edge_cases` | No panic, no NaN/inf, `None` not zero | | Pending | | | |
-| V-21 | Determinism | Same input, repeated runs, no unordered iteration dependence | `cargo test -p quantrule-model determinism` | Equal outputs | | Pending | | | |
-| V-22 | Property tests | Output length equals input; no invented values | `cargo test -p quantrule-model property` | Pass | | Pending | | | |
-| V-23 | No double counting | Precedence/no-double-count documented and tested | Event tests; registry | Pass | | Pending | | | |
-| V-24 | Strategy boundary | Diagnostics excluded; context usable as filter only | `cargo test -p quantrule-app boundary` | Pass | | Pending | | | |
-| V-25 | Readings CSV | New columns present, unique, stable order | `cargo test -p quantrule-app readings_csv` | Header/rows pass | | Pending | | | |
-| V-26 | Events CSV | Codes 151–158 present | `cargo test -p quantrule-app events_csv` | Pass | | Pending | | | |
-| V-27 | Result/provenance | Families, parameters, identity recorded | Inspect model bundle | Present | | Pending | | | |
-| V-28 | Generated docs/labels | `indicators.md`, labels, matrices current | `qr-governance check --checker labels`; matrix check | Pass | | Pending | | | |
-| V-29 | Registry checker | Registry consistent | `qr-governance check --checker registry` | Pass | | Pending | | | |
-| V-30 | Validation checker | 11 new claims; roles/outcomes valid | `qr-governance check --checker validation` | Pass | | Pending | | | |
-| V-31 | Verification checker | Evidence rows for every new indicator/event | `qr-governance check --checker verification` | Pass | | Pending | | | |
-| V-32 | Verification matrix | Generated matrix includes new rows | `qr-governance check --checker verification-matrix` | Pass | | Pending | | | |
-| V-33 | Purge manifest | Exact deletion list reviewed | `/tmp/opencode/purge-2026-12-12.tsv`; commit message | Human reviewed | | Pending | | | |
-| V-34 | Old configs | `config/model-v4`, `compression*`, `research`, `sr*`, `sbe-01`, `strategy` gone | `test ! -e ...` for each | Absent | | Pending | | | |
-| V-35 | Old docs | Old model/strategy contracts and research records gone; indexes rewritten | `rg` for old paths/names | Absent from current surface | | Pending | | | |
-| V-36 | Kept records | Audits, refactors, plans, AI logs, releases, architecture present | Directory counts | Present | | Pending | | | |
-| V-37 | No old IDs | Current configs, tests, docs contain no old identity | `rg -n 'M1\\.\|MR[0-9]\|SR[0-9]\|SBE-01' config crates docs --glob '!docs/{audits,execution-plans,ai-transparency-log,releases}/**'` | None | | Pending | | | |
-| V-38 | Links | Current docs link to the new naming/model docs | `rg -n 'model-families\|M1\\.3' docs/architecture docs/workflows docs/manual docs/config` | No stale current links | | Pending | | | |
-| V-39 | Doc length | Naming doc under 170; ADR under 110 | `qr-governance check --checker doc-length` | Pass | | Pending | | | |
-| V-40 | Format | `cargo fmt --all --check` | — | No diff | | Pending | | | |
-| V-41 | Lints | `cargo clippy --all-targets -- -D warnings` | — | Clean | | Pending | | | |
-| V-42 | Tests | `cargo test --workspace` | — | Pass | | Pending | | | |
-| V-43 | Docs build | `cargo doc --workspace --no-deps` | — | No warnings | | Pending | | | |
-| V-44 | Workspace gate | `tools/gate.sh` | — | Pass | | Pending | | | |
-| V-45 | Governance | `qr-governance check --all` | — | Pass | | Pending | | | |
-| V-46 | Determinism run | Two runs of one config produce one canonical digest | Run twice; compare `digest` | Equal | | Pending | | | |
-| V-47 | Simulation run | New bundle accepted; old `M1.3` rejected | `cargo test -p quantrule-simulation-service`; manual | As expected | | Pending | | | |
-| V-48 | Expected digest | `tools/verify.sh` / tutorial expected digest updated and reproduced | Run the verification flow twice | Equal; documented | | Pending | | | |
-| V-49 | Port parity | `qr-governance check --checker port-parity` | — | Pass or documented exception | | Pending | | | |
-| V-50 | Changelog | Added/Changed/Removed entries under `[Unreleased]` | `CHANGELOG.md` | Present | | Pending | | | |
-| V-51 | AI log | Material AI contribution recorded | `docs/ai-transparency-log/2026-12-12/1633-identity-and-model-families.md` | Present | | Pending | | | |
-| V-52 | Quant validation | Independent record: reproduction, causality, determinism, goldens, edge cases, no edge claim | Validation record | Present | | Pending | | | |
-| V-53 | PR body | Summary, workflow, claim type, records, changes, verification, changelog, quant validation, risks, AI | PR | Complete | | Pending | | | |
-| V-54 | Cleanup | Worktree and local/remote branches removed after merge | `git worktree list`; `git branch -a`; `qr-governance worktree check` | Clean | | Pending | | | |
+| V-01 | Naming doc | Grammar, rules, examples, field semantics documented and indexed | Read `docs/architecture/identity-and-naming.md`; `docs/README.md` | Matches approved contract | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-02 | ADR | Decision, alternatives, one-model choice, consequences | `docs/adr/2026-12-12/identity-and-naming.md` | Complete; under 110 lines | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-03 | Parser accepts | Valid model/strategy/execution/portfolio/policy IDs | `cargo test -p quantrule-api identity` | All valid cases pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-04 | Parser rejects | `M1.3`, `E1.0`, `P1.0`, `SR13`, uppercase, missing `@`, bad date, empty line | Same test module | All rejected with stable error | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-05 | Run config | `model_id`, `execution_id`, `portfolio_id` validated | `cargo test -p quantrule-app config` | Old rejected; new accepted | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-06 | Strategy ID | Strategy `id` validated when present | `cargo test -p quantrule-app strategy` | New grammar enforced | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-07 | Config examples | Every current example uses the new identities | `rg -n 'model_id\|execution_id\|portfolio_id\|"id"' config/examples` | No old IDs | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-08 | Simulation identity | New model/registry constants; old bundle rejected | `cargo test -p quantrule-simulation-service` | New accepted; `M1.3` rejected | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-09 | Report fields | `model_version` = identity; `object_version` = package | Inspect `report.json`, `model-result.json`, `provenance.json` | Consistent across artifacts | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-10 | Schema bumps | Provenance/model-result/simulation schema and view contract documented | Read schemas and docs | Bumped where required | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-11 | HTTP API doc | Stale `model_version` package-version claim corrected | `docs/architecture/http-api.md` | Correct semantics | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-12 | Registry counts | 52 indicators, 158 active events | `jq` counts on `docs/registry/indicators.json` | Exact counts | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-13 | Codes | New codes unique; no old code reused | `qr-governance check --checker registry` | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-14 | Parameters | Nine new fixed parameters match code defaults | `qr-governance check --checker registry` | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-15 | Risk taxonomy | `drawdown_atr` is `risk`; behavior unchanged | Registry diff; tests | Taxonomy changed only | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-16 | Momentum readings | ROC, ATR-normalized momentum, slope match golden | `cargo test -p quantrule-model momentum` | Golden match | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-17 | Momentum events | Zero cross, threshold, slope flip emit at the knowable bar only | `cargo test -p quantrule-model events::momentum` | Causality/availability pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-18 | Volatility asymmetry | Reading and two events match formulas | `cargo test -p quantrule-model volatility` | Golden/availability pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-19 | Downside risk | Reading, regime, three events match formulas | `cargo test -p quantrule-model risk` | Golden/availability pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-20 | Edge cases | Empty, single, short, zero ATR, flat, equal closes, gap, zero volume | `cargo test -p quantrule-model edge_cases` | No panic, no NaN/inf, `None` not zero | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-21 | Determinism | Same input, repeated runs, no unordered iteration dependence | `cargo test -p quantrule-model determinism` | Equal outputs | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-22 | Property tests | Output length equals input; no invented values | `cargo test -p quantrule-model property` | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | family_properties; no new dependency |
+| V-23 | No double counting | Precedence/no-double-count documented and tested | Event tests; registry | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-24 | Strategy boundary | Diagnostics excluded; context usable as filter only | `cargo test -p quantrule-app boundary` | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Context-only entry rejected; signal+context accepted |
+| V-25 | Readings CSV | New columns present, unique, stable order | `cargo test -p quantrule-app readings_csv` | Header/rows pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-26 | Events CSV | Codes 151–158 present | `cargo test -p quantrule-app events_csv` | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-27 | Result/provenance | Families, parameters, identity recorded | Inspect model bundle | Present | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-28 | Generated docs/labels | `indicators.md`, labels, matrices current | `qr-governance check --checker labels`; matrix check | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-29 | Registry checker | Registry consistent | `qr-governance check --checker registry` | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-30 | Validation checker | 11 new claims; roles/outcomes valid | `qr-governance check --checker validation` | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-31 | Verification checker | Evidence rows for every new indicator/event | `qr-governance check --checker verification` | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-32 | Verification matrix | Generated matrix includes new rows | `qr-governance check --checker verification-matrix` | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-33 | Purge manifest | Exact deletion list reviewed | `/tmp/opencode/purge-2026-12-12.tsv`; commit message | Human reviewed | Actual commit and counts recorded; isolation claim not met | Accepted risk | Test Engineer | 2026-12-12 | History rewrite prohibited; remediation plan approved |
+| V-34 | Old configs | `config/model-v4`, `compression*`, `research`, `sr*`, `sbe-01`, `strategy` gone | `test ! -e ...` for each | Absent | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-35 | Old docs | Old model/strategy contracts and research records gone; indexes rewritten | `rg` for old paths/names | Absent from current surface | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-36 | Kept records | Audits, refactors, plans, AI logs, releases, architecture present | Directory counts | Present | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-37 | No old IDs | Current configs, tests, docs contain no old identity | `rg -n 'M1\\.\|MR[0-9]\|SR[0-9]\|SBE-01' config crates docs --glob '!docs/{audits,execution-plans,ai-transparency-log,releases}/**'` | None | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Historical reports, rejection tests, and port-parity fixture exempt |
+| V-38 | Links | Current docs link to the new naming/model docs | `rg -n 'model-families\|M1\\.3' docs/architecture docs/workflows docs/manual docs/config` | No stale current links | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | No stale model-families or M1.3 current links |
+| V-39 | Doc length | Naming doc under 170; ADR under 110 | `qr-governance check --checker doc-length` | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-40 | Format | `cargo fmt --all --check` | — | No diff | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-41 | Lints | `cargo clippy --all-targets -- -D warnings` | — | Clean | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-42 | Tests | `cargo test --workspace` | — | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-43 | Docs build | `cargo doc --workspace --no-deps` | — | No warnings | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-44 | Workspace gate | `tools/gate.sh` | — | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-45 | Governance | `qr-governance check --all` | — | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-46 | Determinism run | Two runs of one config produce one canonical digest | Run twice; compare `digest` | Equal | Not run | Blocked | Release/Operations | 2026-12-12 | Running Compose stack is the pre-change main-worktree stack |
+| V-47 | Simulation run | New bundle accepted; old `M1.3` rejected | `cargo test -p quantrule-simulation-service`; manual | As expected | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-48 | Expected digest | `tools/verify.sh` / tutorial expected digest updated and reproduced | Run the verification flow twice | Equal; documented | Not run | Blocked | Release/Operations | 2026-12-12 | Running Compose stack is the pre-change main-worktree stack |
+| V-49 | Port parity | `qr-governance check --checker port-parity` | — | Pass or documented exception | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-50 | Changelog | Added/Changed/Removed entries under `[Unreleased]` | `CHANGELOG.md` | Present | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-51 | AI log | Material AI contribution recorded | `docs/ai-transparency-log/2026-12-12/1633-identity-and-model-families.md` | Present | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-52 | Quant validation | Independent record: reproduction, causality, determinism, goldens, edge cases, no edge claim | Validation record | Present | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
+| V-53 | PR body | Summary, workflow, claim type, records, changes, verification, changelog, quant validation, risks, AI | PR | Complete | Pending | Pending | Orchestrator | 2026-12-12 | Follows commit, PR, merge, and cleanup |
+| V-54 | Cleanup | Worktree and local/remote branches removed after merge | `git worktree list`; `git branch -a`; `qr-governance worktree check` | Clean | Pending | Pending | Orchestrator | 2026-12-12 | Follows commit, PR, merge, and cleanup |
 
 ## 12. Human verification checklist
 

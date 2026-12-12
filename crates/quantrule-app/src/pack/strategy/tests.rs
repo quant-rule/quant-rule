@@ -307,6 +307,21 @@ fn a_diagnostic_event_is_rejected() {
 }
 
 #[test]
+fn a_context_only_entry_is_rejected() {
+    let mut value = signal();
+    value["payload"]["entry"][0]["subtype"] = json!(25);
+    value["payload"]["entry"][0]["source"] = json!(60);
+    value["payload"]["entry"][0]["event_code"] = json!(156);
+    value["payload"]["entry"][0]["direction"] = json!(0);
+    let error = document_error(
+        StrategyPack::parse(&value, "pack.json").expect_err("the entry has no signal"),
+    );
+    assert_eq!(error.kind(), ConfigErrorKind::Range);
+    let message = error.to_string();
+    assert!(message.contains("signal"), "{message}");
+}
+
+#[test]
 fn duplicate_conditions_are_rejected() {
     let mut value = signal();
     let condition = value["payload"]["entry"][0].clone();

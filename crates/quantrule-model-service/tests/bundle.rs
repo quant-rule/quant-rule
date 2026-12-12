@@ -43,6 +43,7 @@ async fn the_manifest_lists_every_artifact_with_its_hash() {
     assert_eq!(manifest.schema, MODEL_BUNDLE_SCHEMA);
     assert_eq!(manifest.data_version, seed.data_version);
     assert_eq!(manifest.config_id, "cfg_valid");
+    assert_eq!(manifest.model_version, "model:price-core@2026-12-12");
     assert_eq!(
         manifest.ladder,
         vec![

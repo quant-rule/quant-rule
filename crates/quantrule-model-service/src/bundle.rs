@@ -27,9 +27,9 @@ use quantrule_service_api::{MODEL_BUNDLE_SCHEMA, ModelBundleManifest};
 use crate::model::ModelConfig;
 use crate::model::series::{SeriesError, series};
 
-/// The directory-segment model version, so an artifact key names the engine that
-/// produced it.
-pub(crate) const MODEL_VERSION: &str = quantrule_model::REGISTRY_VERSION;
+/// The directory-segment registry version, so an artifact key names the model
+/// readings that produced it. This is not the model identity.
+pub(crate) const MODEL_REGISTRY_VERSION: &str = quantrule_model::REGISTRY_VERSION;
 
 #[cfg(test)]
 static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
@@ -76,6 +76,8 @@ pub(crate) struct BuiltBundle {
     pub key_prefix: String,
     /// The key of the manifest itself.
     pub manifest_key: String,
+    /// The model identity the manifest records.
+    pub model_version: String,
     /// The computed timeframes, ascending.
     pub ladder: Vec<String>,
     /// Every artifact name, ordered by name.
@@ -161,6 +163,10 @@ pub(crate) fn build(
     Ok(BuiltBundle {
         key_prefix: prefix,
         manifest_key,
+        model_version: run_config
+            .model_id
+            .clone()
+            .unwrap_or_else(|| "unknown".to_owned()),
         ladder: ladder_codes,
         artifacts,
         staging,
@@ -209,7 +215,7 @@ fn prefix(
         "model/{}/{}/{}/{}/{}/bundle",
         data_version.as_hex(),
         config_hash.as_hex(),
-        MODEL_VERSION,
+        MODEL_REGISTRY_VERSION,
         image,
         ladder.join("-")
     )
@@ -298,7 +304,7 @@ pub(crate) async fn publish(
         data_version,
         config_id,
         config_hash,
-        model_version: MODEL_VERSION.to_owned(),
+        model_version: built.model_version.clone(),
         ladder: built.ladder.clone(),
         manifest_key: built.manifest_key.clone(),
         artifacts: refs,
@@ -450,6 +456,7 @@ mod tests {
         let built = BuiltBundle {
             key_prefix: "bundle".to_owned(),
             manifest_key: "bundle/manifest.json".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             ladder: vec!["1m".to_owned()],
             artifacts: vec!["a.txt".to_owned(), "b.txt".to_owned()],
             staging,

@@ -12,7 +12,7 @@
 //! is causal: the window ends at the current closed bar.
 //!
 //! This module computes no event. The risk event detectors live in
-//! `events::risk` and read the series published here.
+//! `events::extended::families` and read the series published here.
 
 use quantrule_data::Candle;
 
