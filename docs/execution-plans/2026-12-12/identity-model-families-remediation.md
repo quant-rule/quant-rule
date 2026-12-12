@@ -1,15 +1,16 @@
 # Identity and Model Families Remediation — Execution Plan
 
 - Date: 2026-12-12 (UTC)
-- Status: In Progress
+- Status: In Review
 - Claim type: Behaviour Claim
+- Pull request: [#1659](https://github.com/quant-rule/quant-rule/pull/1659)
 - Workflows: Execution Plan, Model Change, Change-Scope Gate, Release & Operations
 - Branch: `fix/identity-model-families-remediation`
 - Worktree: `quant-rule--identity-model-families-remediation`
 - Original plan: `docs/execution-plans/2026-12-12/1633-identity-and-model-families.md`
 - AI log: `docs/ai-transparency-log/2026-12-12/identity-model-families-remediation.md`
 - Approval: human, 2026-12-12, this session
-- Implementation: complete; the PR, two-run digest, and cleanup gates remain
+- Implementation: complete; PR #1659 is open; the two-run digest and cleanup gates remain
 
 ## 1. Intent
 

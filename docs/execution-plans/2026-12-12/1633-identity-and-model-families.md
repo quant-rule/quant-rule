@@ -472,7 +472,7 @@ is `Pass` or the human records an accepted exception.
 | V-50 | Changelog | Added/Changed/Removed entries under `[Unreleased]` | `CHANGELOG.md` | Present | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
 | V-51 | AI log | Material AI contribution recorded | `docs/ai-transparency-log/2026-12-12/1633-identity-and-model-families.md` | Present | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
 | V-52 | Quant validation | Independent record: reproduction, causality, determinism, goldens, edge cases, no edge claim | Validation record | Present | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
-| V-53 | PR body | Summary, workflow, claim type, records, changes, verification, changelog, quant validation, risks, AI | PR | Complete | Pending | Pending | Orchestrator | 2026-12-12 | Follows commit, PR, merge, and cleanup |
+| V-53 | PR body | Summary, workflow, claim type, records, changes, verification, changelog, quant validation, risks, AI | PR | Complete | #1659 | Pass | Orchestrator | 2026-12-12 | PR open; merge and cleanup remain |
 | V-54 | Cleanup | Worktree and local/remote branches removed after merge | `git worktree list`; `git branch -a`; `qr-governance worktree check` | Clean | Pending | Pending | Orchestrator | 2026-12-12 | Follows commit, PR, merge, and cleanup |
 
 ## 12. Human verification checklist
