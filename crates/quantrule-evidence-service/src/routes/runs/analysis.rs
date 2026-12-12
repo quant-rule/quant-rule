@@ -146,8 +146,7 @@ pub(crate) async fn get_run_analysis(
         .as_deref()
         .map(|bytes| count_rows(bytes, "order_id,bar,time,reason"))
         .transpose()
-        .map_err(|message| failure(ErrorCode::Internal, message))?
-        .unwrap_or(0);
+        .map_err(|message| failure(ErrorCode::Internal, message))?;
     let summary = summary_bytes
         .as_deref()
         .map(parse_summary)
@@ -462,11 +461,11 @@ fn costs(
         per_trade_risk,
         max_exposure,
         leverage,
-        slippage_cost: summary.get("slippage").copied().unwrap_or(0.0),
-        turnover_notional: fills.map_or(0.0, |totals| totals.notional),
+        slippage_cost: summary.get("slippage").copied(),
+        turnover_notional: fills.map(|totals| totals.notional),
         max_drawdown_duration_bars: Some(metrics.max_drawdown_duration_bars as u64),
-        fill_count: fills.map_or(0, |totals| totals.count),
-        rejection_count: 0,
+        fill_count: fills.map(|totals| totals.count),
+        rejection_count: None,
     }
 }
 

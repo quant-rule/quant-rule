@@ -80,11 +80,11 @@ fn fixture() -> AnalysisInput {
             per_trade_risk: Some(0.01),
             max_exposure: Some(0.5),
             leverage: Some(1.0),
-            slippage_cost: 2.0,
-            turnover_notional: 20_000.0,
+            slippage_cost: Some(2.0),
+            turnover_notional: Some(20_000.0),
             max_drawdown_duration_bars: Some(22),
-            fill_count: 8,
-            rejection_count: 2,
+            fill_count: Some(8),
+            rejection_count: Some(2),
         },
     }
 }
@@ -183,6 +183,42 @@ fn a_missing_benchmark_is_a_reason_not_zero() {
     assert_eq!(benchmark.status, "unavailable");
     assert_eq!(benchmark.reason, Some("benchmark_not_published"));
     assert_eq!(benchmark.value, None);
+}
+
+#[test]
+fn missing_execution_totals_are_unavailable_not_zero() {
+    let mut input = fixture();
+    input.costs.slippage_cost = None;
+    input.costs.turnover_notional = None;
+    input.costs.fill_count = None;
+    input.costs.rejection_count = None;
+    let analysis = evaluate(&input);
+    for id in [
+        "slippage_cost",
+        "slippage_bps",
+        "turnover_total",
+        "turnover_annualized",
+        "fill_rate",
+        "order_count",
+        "fill_count",
+        "rejection_count",
+    ] {
+        let metric = metric(&analysis, id);
+        assert_eq!(metric.status, "unavailable", "{id}");
+        assert_eq!(metric.value, None, "{id}");
+        assert_eq!(metric.reason, Some("no_execution_summary"), "{id}");
+    }
+}
+
+#[test]
+fn a_non_annualizable_period_does_not_fabricate_an_information_ratio() {
+    let mut input = fixture();
+    input.equity.reverse();
+    let analysis = evaluate(&input);
+    let ratio = metric(&analysis, "information_ratio");
+    assert_eq!(ratio.status, "unavailable");
+    assert_eq!(ratio.reason, Some("insufficient_observations"));
+    assert_eq!(ratio.value, None);
 }
 
 #[test]

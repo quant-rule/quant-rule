@@ -103,16 +103,17 @@ pub struct Costs {
     pub max_exposure: Option<f64>,
     /// The configured leverage.
     pub leverage: Option<f64>,
-    /// Sum of per-unit slippage times quantity.
-    pub slippage_cost: f64,
-    /// Sum of fill notional.
-    pub turnover_notional: f64,
+    /// Sum of per-unit slippage times quantity, or `None` when the execution
+    /// summary is absent.
+    pub slippage_cost: Option<f64>,
+    /// Sum of fill notional, or `None` when the fills artifact is absent.
+    pub turnover_notional: Option<f64>,
     /// Published maximum drawdown duration in strategy bars.
     pub max_drawdown_duration_bars: Option<u64>,
-    /// Filled orders.
-    pub fill_count: u64,
-    /// Rejected orders.
-    pub rejection_count: u64,
+    /// Filled orders, or `None` when the fills artifact is absent.
+    pub fill_count: Option<u64>,
+    /// Rejected orders, or `None` when the rejections artifact is absent.
+    pub rejection_count: Option<u64>,
 }
 
 /// The inputs of one analysis.
@@ -141,11 +142,11 @@ impl Default for Costs {
             per_trade_risk: None,
             max_exposure: None,
             leverage: None,
-            slippage_cost: 0.0,
-            turnover_notional: 0.0,
+            slippage_cost: None,
+            turnover_notional: None,
             max_drawdown_duration_bars: None,
-            fill_count: 0,
-            rejection_count: 0,
+            fill_count: None,
+            rejection_count: None,
         }
     }
 }

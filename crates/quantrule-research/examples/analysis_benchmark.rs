@@ -56,11 +56,11 @@ fn main() {
             per_trade_risk: Some(0.01),
             max_exposure: Some(1.0),
             leverage: Some(1.0),
-            slippage_cost: 120.0,
-            turnover_notional: 2_000_000.0,
+            slippage_cost: Some(120.0),
+            turnover_notional: Some(2_000_000.0),
             max_drawdown_duration_bars: Some(22),
-            fill_count: 10_000,
-            rejection_count: 10,
+            fill_count: Some(10_000),
+            rejection_count: Some(10),
         },
     };
     let started = Instant::now();
