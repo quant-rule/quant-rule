@@ -7,6 +7,11 @@ test("loads the generated command reference from a direct link", async ({ page }
 
   await expect(page.getByRole("heading", { name: "Help", level: 2 })).toBeVisible();
   await expect(page.getByTestId("help-table")).toContainText("simulation check show");
+  const runSubmit = page
+    .getByTestId("help-table")
+    .getByRole("row")
+    .filter({ has: page.getByRole("cell", { name: "run submit", exact: true }) });
+  await expect(runSubmit).toContainText("create");
   await expect(page.getByTestId("help-table")).toContainText("--chart");
   await expect(page.getByTestId("help-table")).toContainText("stored check table and verdict");
   await expect(page.getByTestId("help-table")).toContainText("signal_id kind=... bytes=... created=...");

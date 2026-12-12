@@ -6,6 +6,7 @@
    * presentation only. `value` is bindable, so a screen can read the current
    * values (for a row action) or receive them through `onSubmit`.
    */
+  import CommandPreview from "./CommandPreview.svelte";
   import type { CommandSpec } from "./generated/contract";
   import {
     complete,
@@ -27,6 +28,7 @@
     value = $bindable({}),
     labels,
     placeholders,
+    previewValues,
     submitLabel = "Submit",
     disabled = false,
     resetKey = 0,
@@ -37,6 +39,8 @@
     value?: FormValues;
     labels?: Readonly<Record<string, string>>;
     placeholders?: Readonly<Record<string, string>>;
+    /** Values the form does not own but the equivalent command needs. */
+    previewValues?: FormValues;
     submitLabel?: string | null;
     disabled?: boolean;
     resetKey?: number;
@@ -46,6 +50,7 @@
   const fields = $derived(formFields(command, only));
   const defaults = $derived(initialValues(fields));
   const values = $derived(effectiveValues(fields, value, defaults));
+  const previewInput = $derived({ ...values, ...previewValues });
   const canSubmit = $derived(!disabled && complete(fields, values));
 
   function current(field: FormField): FormValue {
@@ -178,6 +183,9 @@
       </label>
     {/each}
   {/key}
+  {#if command.preview === "form"}
+    <CommandPreview {command} values={previewInput} />
+  {/if}
   {#if submitLabel !== null}
     <button type="submit" disabled={!canSubmit}>{submitLabel}</button>
   {/if}

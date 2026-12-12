@@ -117,6 +117,7 @@
         bind:value={noteValues}
         labels={{ note: "Note" }}
         placeholders={{ note: "Why this outcome; the candidate rule, if any." }}
+        previewValues={{ sim_id: simId, decision: selectedOutcome.kind }}
         submitLabel={null}
         disabled={view.decisionBusy}
         resetKey={noteReset}

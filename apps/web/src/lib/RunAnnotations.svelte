@@ -1,5 +1,7 @@
 <script lang="ts">
   import { errorText } from "./api";
+  import CommandPreview from "./CommandPreview.svelte";
+  import { requireCommand } from "./screens";
   import {
     annotateRun,
     listAnnotations,
@@ -9,6 +11,8 @@
   } from "./runAnnotations";
 
   let { runId }: { runId: string } = $props();
+
+  const annotateSpec = requireCommand("run.annotate");
 
   let history = $state<RunAnnotations | null>(null);
   let note = $state("");
@@ -128,6 +132,10 @@
     <button type="submit" disabled={!canSave} data-testid="run-annotation-save">
       {saving ? "Saving…" : "Save annotation"}
     </button>
+    <CommandPreview
+      command={annotateSpec}
+      values={{ run_id: runId, note: note.trim(), tags: tags.trim() }}
+    />
   </form>
 
   {#if error}

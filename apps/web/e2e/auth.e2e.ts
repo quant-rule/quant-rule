@@ -26,9 +26,15 @@ test("an email code signs in and a sign-out returns to the login screen", async 
   );
 
   await page.getByLabel("Email address").fill("alice@quantrule.test");
+  await expect(
+    page.getByTestId("auth-login").getByTestId("command-preview"),
+  ).toContainText("quantrule auth login alice@quantrule.test");
   await page.getByRole("button", { name: "Send sign-in link" }).click();
   await expect(page.getByTestId("auth-verify")).toBeVisible();
   await page.getByLabel("Sign-in code").fill("ABCD-EFGH");
+  await expect(
+    page.getByTestId("auth-verify-area").getByTestId("command-preview"),
+  ).toContainText("quantrule auth verify ABCD-EFGH");
   await page.getByRole("button", { name: "Sign in" }).click();
 
   await expect(
@@ -140,6 +146,9 @@ test("sessions are listed and revoked, and a token carries an explicit expiry", 
   );
   await page.getByLabel("Agent token name").fill("parity-agent");
   await page.getByLabel("Expiry days").fill("30");
+  await expect(
+    page.getByTestId("account-show").getByTestId("command-preview"),
+  ).toContainText("quantrule auth token create");
   await page.getByRole("button", { name: "Create agent token" }).click();
   const request = await tokenRequest;
   expect(request.postDataJSON().expires_in_days).toBe(30);
@@ -169,6 +178,9 @@ test("a failed preference update reverts the checkbox", async ({ page }) => {
   await page.getByTestId("user-chip").click();
   await expect(page.getByTestId("account-show")).toBeVisible();
   await page.getByRole("tab", { name: "Notifications" }).click();
+  await expect(
+    page.getByTestId("account-notify").getByTestId("command-preview"),
+  ).toContainText("quantrule account notify");
 
   await page.route("**/api/v1/account", async (route) => {
     if (route.request().method() === "PATCH") {

@@ -294,12 +294,12 @@
         <div class="scroll">
           <table data-testid="help-table">
             <thead>
-              <tr><th>Command</th><th>Usage</th><th>Options</th><th>Output</th><th>Screen</th><th>Control</th></tr>
+              <tr><th>Command</th><th>Effect</th><th>Usage</th><th>Options</th><th>Output</th><th>Screen</th><th>Control</th></tr>
             </thead>
             {#each groups as group (group.family)}
               <tbody>
                 <tr class="family-row">
-                  <th colspan="6" scope="colgroup">
+                  <th colspan="7" scope="colgroup">
                     {group.family}
                     <span class="badge">{group.commands.length}</span>
                   </th>
@@ -308,6 +308,7 @@
                   {@const binding = SCREEN_BINDINGS[item.id]}
                   <tr>
                     <td class="mono">{item.name}</td>
+                    <td class="mono">{item.effect}</td>
                     <td class="mono usage">
                       {item.usage}
                       <small class="block">{item.example}</small>

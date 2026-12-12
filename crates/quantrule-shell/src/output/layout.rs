@@ -100,6 +100,24 @@ impl Painter {
     }
 }
 
+/// Print the compact group strip for a screen-like view.
+///
+/// The active group carries `*`; the strip is plain ASCII so `--plain` and a
+/// colourless terminal see the same orientation. It is not printed on every
+/// command; the breadcrumb is the per-command location.
+pub(crate) fn navigation_strip(writer: &mut dyn Write, active: &str) -> io::Result<()> {
+    let mut parts = Vec::new();
+    for group in crate::command::generated::NAVIGATION_GROUPS {
+        let label = group.to_uppercase();
+        if *group == active {
+            parts.push(format!("[{label}*]"));
+        } else {
+            parts.push(format!("[{label}]"));
+        }
+    }
+    writeln!(writer, "{}", parts.join(" "))
+}
+
 /// Print the shared rich header for one command.
 pub(crate) fn header(
     writer: &mut dyn Write,
@@ -169,5 +187,23 @@ pub(crate) fn state_role(state: &str) -> Role {
         "failed" => Role::Negative,
         "running" | "queued" => Role::Caution,
         _ => Role::Neutral,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_navigation_strip_is_ascii_and_bounded() {
+        let mut buffer = Vec::new();
+        navigation_strip(&mut buffer, "Home").expect("strip");
+        let text = String::from_utf8(buffer).expect("ASCII");
+        assert!(text.is_ascii(), "{text}");
+        assert!(text.trim_end().len() <= WIDTH, "{text}");
+        for group in crate::command::generated::NAVIGATION_GROUPS {
+            assert!(text.contains(&group.to_uppercase()), "{group}: {text}");
+        }
+        assert!(text.contains("[HOME*]"), "{text}");
     }
 }

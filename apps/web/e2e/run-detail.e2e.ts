@@ -641,6 +641,12 @@ test("saves a run note and tags and lists the history", async ({ page }) => {
   await expect(page.getByTestId("run-annotation-save")).toBeDisabled();
   await page.getByTestId("run-annotation-note").fill("  the retest held  ");
   await page.getByTestId("run-annotation-tags").fill(" high-vol, retest, high-vol ");
+  await expect(panel.getByTestId("command-preview")).toContainText(
+    "quantrule run annotate",
+  );
+  await expect(panel.getByTestId("command-preview")).toContainText(
+    "--note 'the retest held'",
+  );
   await page.getByTestId("run-annotation-save").click();
   await expect(page.getByTestId("run-annotation-latest")).toContainText("the retest held");
   await expect(page.getByTestId("run-annotation-latest")).toContainText("high-vol");

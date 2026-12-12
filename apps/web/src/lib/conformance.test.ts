@@ -96,6 +96,20 @@ describe("client conformance", () => {
     }
   });
 
+  it("classifies every command effect and preview surface", () => {
+    for (const command of COMMANDS) {
+      expect(["read", "create", "modify", "delete"], command.name).toContain(
+        command.effect,
+      );
+      expect(["none", "form", "confirmation"], command.name).toContain(
+        command.preview,
+      );
+      if (command.effect === "read") {
+        expect(command.preview, command.name).toBe("none");
+      }
+    }
+  });
+
   it("places every screen in one trader-first navigation group", () => {
     expect(SECTIONS).toHaveLength(16);
     const groups = new Set<string>(GROUPS);

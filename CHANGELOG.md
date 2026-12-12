@@ -21,10 +21,16 @@ history is in Git and the pull requests.
 ### Added
 
 - `docs/design.md` records the cross-interface design contract, and `AGENTS.md` section 15 requires it for user-facing CLI and GUI work.
+- The client contract names each command's effect (`read`, `create`, `modify`, or `delete`) and GUI preview surface (`none`, `form`, or `confirmation`), and shell help exposes the effect in text and JSON.
+- Mutating browser forms and confirmations show the equivalent `quantrule` command, generated from the contract.
+- `check --checker design-conformance` validates the effect and preview fields, panel guide, browser component, example, docs, and preview surface.
+- `contracts/design-tokens.json` records the shared semantic token roles, and the `design-tokens` checker enforces both renderers.
+- `overview` prints the compact group strip; other commands keep the breadcrumb.
 
 ### Changed
 
 - The browser replaces the grouped left rail with horizontal group and screen tabs; badges, breadcrumbs, keyboard navigation, and the command palette are preserved.
+- The design contract records the approved deviations and the per-feature conformance unit.
 
 ## [2.0.7] - 2026-12-11
 

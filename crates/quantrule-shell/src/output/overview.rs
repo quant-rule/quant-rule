@@ -7,6 +7,8 @@ pub(crate) fn overview(
     writer: &mut dyn Write,
     overview: &quantrule_api::Overview,
 ) -> io::Result<()> {
+    super::layout::navigation_strip(writer, "Home")?;
+    writeln!(writer)?;
     let counts = overview.counts;
     writeln!(
         writer,

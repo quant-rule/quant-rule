@@ -7,7 +7,9 @@
 
 The shell keeps commands as navigation. It does not become a TUI. Rich output is
 structured, deterministic text: no terminal-width query, no clock, no ANSI
-unless `--color` is explicit.
+unless `--color` is explicit. `overview` prints the compact group strip
+(`[HOME*] [DATA] …`); every other command uses the breadcrumb. `help <command>`
+also prints the command's `effect` (`read`, `create`, `modify`, or `delete`).
 
 ## Layout
 

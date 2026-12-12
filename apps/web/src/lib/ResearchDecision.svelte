@@ -115,6 +115,7 @@
     bind:value={values}
     labels={labels}
     placeholders={{ note: "required by the server" }}
+    previewValues={{ improvement_id: detail.improvement_id }}
     submitLabel={null}
     disabled={view.deciding}
     resetKey={resetKey}

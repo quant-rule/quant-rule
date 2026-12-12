@@ -5,7 +5,10 @@
    * The dialog states what will change and keeps the confirm button behind an
    * explicit click; the caller owns the action and its busy state.
    */
+  import CommandPreview from "./CommandPreview.svelte";
   import Dialog from "./Dialog.svelte";
+  import type { CommandSpec } from "./generated/contract";
+  import type { FormValues } from "./optionForm";
 
   let {
     open,
@@ -15,6 +18,8 @@
     danger = true,
     busy = false,
     error = null,
+    command,
+    previewValues,
     onConfirm,
     onCancel,
     testId,
@@ -26,6 +31,8 @@
     danger?: boolean;
     busy?: boolean;
     error?: string | null;
+    command?: CommandSpec;
+    previewValues?: FormValues;
     onConfirm: () => void;
     onCancel: () => void;
     testId?: string;
@@ -34,6 +41,9 @@
 
 <Dialog {open} {title} onClose={onCancel} {testId}>
   <p>{message}</p>
+  {#if command !== undefined && previewValues !== undefined}
+    <CommandPreview {command} values={previewValues} />
+  {/if}
   {#if error}
     <div class="notice error" role="alert">{error}</div>
   {/if}

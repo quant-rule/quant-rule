@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { actionState } from "./actions";
+  import { requireCommand } from "./screens";
   import { connection } from "./connection.svelte";
   import { VIEWS } from "./generated/contract";
   import { shortId } from "./runs";
@@ -35,6 +36,7 @@
 
   let { simId, onBack }: { simId: string; onBack: () => void } = $props();
 
+  const unmarkSpec = requireCommand("simulation.unmark");
   const view = $derived(simulationRun());
   const run: SimulationRun | null = $derived(view.run);
   const runLoading = $derived(view.runLoading);
@@ -384,6 +386,11 @@
       confirmLabel="Confirm"
       busy={deleting !== null}
       error={null}
+      command={unmarkSpec}
+      previewValues={{
+        sim_id: simId,
+        mark_id: pendingDelete?.mark_id ?? "",
+      }}
       onConfirm={() => void confirmDelete()}
       onCancel={() => (pendingDelete = null)}
       testId="sim-mark-delete-confirm"

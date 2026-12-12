@@ -160,9 +160,11 @@ fn ts_command(command: &Value, context: &str) -> Result<String, String> {
     let browser = object(command, "browser", context)?;
     let browser = Value::Object(browser.clone());
     Ok(format!(
-        "  {{\n    id: {},\n    name: {},\n    usage: {},\n    summary: {},\n    output: {},\n    notes: {},\n    family: {},\n    related: {},\n    example: {},\n    docs: {},\n    options: {},\n    positionals: {},\n    ops: {},\n    response_kind: {},\n    response: {},\n    view: {},\n    actions: {},\n    errors: {},\n    browser: {{ section: {}, component: {}, control: {}, test_id: {} }},\n  }},",
+        "  {{\n    id: {},\n    name: {},\n    effect: {},\n    preview: {},\n    usage: {},\n    summary: {},\n    output: {},\n    notes: {},\n    family: {},\n    related: {},\n    example: {},\n    docs: {},\n    options: {},\n    positionals: {},\n    ops: {},\n    response_kind: {},\n    response: {},\n    view: {},\n    actions: {},\n    errors: {},\n    browser: {{ section: {}, component: {}, control: {}, test_id: {} }},\n  }},",
         ts_string(text(command, "id", context)?),
         ts_string(text(command, "name", context)?),
+        ts_string(text(command, "effect", context)?),
+        ts_string(text(command, "preview", context)?),
         ts_string(text(command, "usage", context)?),
         ts_string(text(command, "summary", context)?),
         ts_string(text(command, "output", context)?),
@@ -213,7 +215,7 @@ pub fn generated_ts(value: &Value, hash: &str) -> Result<String, String> {
     );
     out.push_str("export interface OpSpec {\n  readonly id: string;\n  readonly method: string;\n  readonly path: string;\n  readonly query: readonly BindingSpec[];\n  readonly body: readonly BindingSpec[];\n  readonly local: readonly string[];\n  readonly path_bindings: readonly BindingSpec[];\n  readonly when: readonly WhenSpec[];\n  readonly select: string | null;\n}\n\n");
     out.push_str("export interface BrowserSpec {\n  readonly section: string;\n  readonly component: string;\n  readonly control: string;\n  readonly test_id: string;\n}\n\n");
-    out.push_str("export interface CommandSpec {\n  readonly id: CommandId;\n  readonly name: string;\n  readonly usage: string;\n  readonly summary: string;\n  readonly output: string;\n  readonly notes: readonly string[];\n  readonly family: string;\n  readonly related: readonly string[];\n  readonly example: string;\n  readonly docs: string;\n  readonly options: readonly OptionSpec[];\n  readonly positionals: readonly PositionalSpec[];\n  readonly ops: readonly OpSpec[];\n  readonly response_kind: \"object\" | \"array\";\n  readonly response: string;\n  readonly view: string;\n  readonly actions: readonly string[];\n  readonly errors: readonly string[];\n  readonly browser: BrowserSpec;\n}\n\n");
+    out.push_str("export interface CommandSpec {\n  readonly id: CommandId;\n  readonly name: string;\n  readonly effect: \"read\" | \"create\" | \"modify\" | \"delete\";\n  readonly preview: \"none\" | \"form\" | \"confirmation\";\n  readonly usage: string;\n  readonly summary: string;\n  readonly output: string;\n  readonly notes: readonly string[];\n  readonly family: string;\n  readonly related: readonly string[];\n  readonly example: string;\n  readonly docs: string;\n  readonly options: readonly OptionSpec[];\n  readonly positionals: readonly PositionalSpec[];\n  readonly ops: readonly OpSpec[];\n  readonly response_kind: \"object\" | \"array\";\n  readonly response: string;\n  readonly view: string;\n  readonly actions: readonly string[];\n  readonly errors: readonly string[];\n  readonly browser: BrowserSpec;\n}\n\n");
     out.push_str("export interface FieldSpec {\n  readonly name: string;\n  readonly type: string;\n  readonly nullable: boolean;\n  readonly values: readonly string[];\n  readonly format: string | null;\n  readonly direction: string | null;\n  readonly item_view: string | null;\n  readonly view: string | null;\n}\n\n");
     out.push_str("export interface ViewSpec {\n  readonly name: string;\n  readonly fields: readonly FieldSpec[];\n}\n\n");
     out.push_str("export interface ErrorSpec {\n  readonly code: string;\n  readonly status: number;\n  readonly message: string;\n  readonly hint: string;\n}\n\n");

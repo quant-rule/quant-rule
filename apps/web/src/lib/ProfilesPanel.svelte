@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import CommandPreview from "./CommandPreview.svelte";
   import { VIEWS } from "./generated/contract";
+  import { requireCommand } from "./screens";
   import { profileIdFromName } from "./profiles";
   import { create, load, profiles, validProfileId } from "./profiles.svelte";
   import { switchProfile } from "./profileScope.svelte";
@@ -16,6 +18,7 @@
   let creating = $state(false);
   let pending = $state<string | null>(null);
   let nameInput = $state<HTMLInputElement | null>(null);
+  const createSpec = requireCommand("profile.create");
 
   const explicitId = $derived(profileId.trim());
   const derivedId = $derived(explicitId === "" ? profileIdFromName(name) : explicitId);
@@ -153,6 +156,10 @@
       {creating ? "Creating…" : "Create profile"}
     </button>
   </form>
+  <CommandPreview
+    command={createSpec}
+    values={{ name: name.trim(), id: derivedId }}
+  />
   {#if showBlocked}
     <p class="notice error" role="alert">{blockedReason}</p>
   {/if}

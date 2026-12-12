@@ -4,6 +4,8 @@
   "commands": [
     {
       "id": "overview",
+      "effect": "read",
+      "preview": "none",
       "name": "overview",
       "usage": "overview",
       "summary": "Read the trader overview: active runs, recent results, pending decisions, baselines, and data freshness.",
@@ -50,6 +52,8 @@
     },
     {
       "id": "programme",
+      "effect": "read",
+      "preview": "none",
       "name": "programme",
       "usage": "programme",
       "summary": "Read the current research programme and charter context.",
@@ -97,6 +101,8 @@
     },
     {
       "id": "health",
+      "effect": "read",
+      "preview": "none",
       "name": "health",
       "usage": "health",
       "summary": "Read the gateway's health report.",
@@ -145,6 +151,8 @@
     },
     {
       "id": "dataset.list",
+      "effect": "read",
+      "preview": "none",
       "name": "dataset list",
       "usage": "dataset list",
       "summary": "List the datasets in the active profile.",
@@ -195,6 +203,8 @@
     },
     {
       "id": "dataset.show",
+      "effect": "read",
+      "preview": "none",
       "name": "dataset show",
       "usage": "dataset show <data_version>",
       "summary": "Read one dataset record, including its stored object identity.",
@@ -257,6 +267,8 @@
     },
     {
       "id": "dataset.upload",
+      "effect": "create",
+      "preview": "form",
       "name": "dataset upload",
       "usage": "dataset upload <csv-path> [--name <name>] [--tolerant]",
       "summary": "Upload one CSV and print the record the gateway created or reused.",
@@ -380,6 +392,8 @@
     },
     {
       "id": "config.list",
+      "effect": "read",
+      "preview": "none",
       "name": "config list",
       "usage": "config list",
       "summary": "List the run configurations in the active profile.",
@@ -430,6 +444,8 @@
     },
     {
       "id": "config.show",
+      "effect": "read",
+      "preview": "none",
       "name": "config show",
       "usage": "config show <config_id>",
       "summary": "Read one configuration summary and its validation state.",
@@ -489,6 +505,8 @@
     },
     {
       "id": "config.inspect",
+      "effect": "read",
+      "preview": "none",
       "name": "config inspect",
       "usage": "config inspect <config_id>",
       "summary": "Read one configuration and its normalized sections.",
@@ -549,6 +567,8 @@
     },
     {
       "id": "config.upload",
+      "effect": "create",
+      "preview": "form",
       "name": "config upload",
       "usage": "config upload <directory> [--name <name>]",
       "summary": "Upload one run-config bundle from a directory.",
@@ -628,6 +648,8 @@
     },
     {
       "id": "run.submit",
+      "effect": "create",
+      "preview": "form",
       "name": "run submit",
       "usage": "run submit <data_version> <config_id> [--model-artifact <id>]",
       "summary": "Submit a run and print its id and initial state.",
@@ -722,6 +744,8 @@
     },
     {
       "id": "run.status",
+      "effect": "read",
+      "preview": "none",
       "name": "run status",
       "usage": "run status <run_id>",
       "summary": "Read one run's stages, provenance, artifacts, and digest.",
@@ -785,6 +809,8 @@
     },
     {
       "id": "run.watch",
+      "effect": "read",
+      "preview": "none",
       "name": "run watch",
       "usage": "run watch <run_id> [--interval <seconds>] [--timeout <seconds>]",
       "summary": "Poll one run until a terminal state and print stage transitions.",
@@ -869,6 +895,8 @@
     },
     {
       "id": "run.report",
+      "effect": "read",
+      "preview": "none",
       "name": "run report",
       "usage": "run report <run_id>",
       "summary": "Read one run's published portfolio report.",
@@ -931,6 +959,8 @@
     },
     {
       "id": "run.analysis",
+      "effect": "read",
+      "preview": "none",
       "name": "run analysis",
       "usage": "run analysis <run_id> [--section <section>]",
       "summary": "Read the derived evaluation of one completed run.",
@@ -1019,6 +1049,8 @@
     },
     {
       "id": "run.charts",
+      "effect": "read",
+      "preview": "none",
       "name": "run charts",
       "usage": "run charts <run_id> <directory>",
       "summary": "Download the canonical chart export of one run into a local folder.",
@@ -1090,6 +1122,8 @@
     },
     {
       "id": "run.email",
+      "effect": "create",
+      "preview": "none",
       "name": "run email",
       "usage": "run email <run_id>",
       "summary": "Email the published report and its attachments to the signed-in account.",
@@ -1155,6 +1189,8 @@
     },
     {
       "id": "run.export",
+      "effect": "read",
+      "preview": "none",
       "name": "run export",
       "usage": "run export <run_id> --format <markdown|csv>",
       "summary": "Export one run's published portfolio report as Markdown or CSV.",
@@ -1230,6 +1266,8 @@
     },
     {
       "id": "run.trades",
+      "effect": "read",
+      "preview": "none",
       "name": "run trades",
       "usage": "run trades <run_id> [--limit <n>]",
       "summary": "Read one run's published closed trades.",
@@ -1308,6 +1346,8 @@
     },
     {
       "id": "run.equity",
+      "effect": "read",
+      "preview": "none",
       "name": "run equity",
       "usage": "run equity <run_id>",
       "summary": "Read one run's published equity and drawdown series.",
@@ -1369,6 +1409,8 @@
     },
     {
       "id": "run.compare",
+      "effect": "read",
+      "preview": "none",
       "name": "run compare",
       "usage": "run compare <candidate_run_id> <baseline_run_id>",
       "summary": "Compare two runs' published portfolio metrics.",
@@ -1443,6 +1485,8 @@
     },
     {
       "id": "run.annotate",
+      "effect": "modify",
+      "preview": "form",
       "name": "run annotate",
       "usage": "run annotate <run_id> [--note <text>] [--tags <tag,...>]",
       "summary": "Append a note and tags to a run.",
@@ -1534,6 +1578,8 @@
     },
     {
       "id": "run.annotations",
+      "effect": "read",
+      "preview": "none",
       "name": "run annotations",
       "usage": "run annotations <run_id>",
       "summary": "Read a run annotation history.",
@@ -1592,6 +1638,8 @@
     },
     {
       "id": "run.list",
+      "effect": "read",
+      "preview": "none",
       "name": "run list",
       "usage": "run list [--status <state>] [--limit <n>]",
       "summary": "List runs in the active profile.",
@@ -1678,6 +1726,8 @@
     },
     {
       "id": "run.fetch",
+      "effect": "read",
+      "preview": "none",
       "name": "run fetch",
       "usage": "run fetch <run_id> <directory>",
       "summary": "Download every artifact of a run into a local directory.",
@@ -1765,6 +1815,8 @@
     },
     {
       "id": "run.cancel",
+      "effect": "modify",
+      "preview": "none",
       "name": "run cancel",
       "usage": "run cancel <run_id>",
       "summary": "Cancel a queued or running run and print its new state.",
@@ -1826,6 +1878,8 @@
     },
     {
       "id": "stage.run.model",
+      "effect": "create",
+      "preview": "form",
       "name": "stage run model",
       "usage": "stage run model <data_version> <config_id>",
       "summary": "Submit a diagnostic model stage run.",
@@ -1911,6 +1965,8 @@
     },
     {
       "id": "stage.run.strategy",
+      "effect": "create",
+      "preview": "form",
       "name": "stage run strategy",
       "usage": "stage run strategy <model_artifact_id> <config_id>",
       "summary": "Submit a diagnostic strategy stage over a frozen model artifact.",
@@ -1998,6 +2054,8 @@
     },
     {
       "id": "stage.run.portfolio",
+      "effect": "create",
+      "preview": "form",
       "name": "stage run portfolio",
       "usage": "stage run portfolio <decisions_artifact_id> <config_id>",
       "summary": "Submit a diagnostic portfolio stage over a frozen decisions artifact.",
@@ -2086,6 +2144,8 @@
     },
     {
       "id": "stage.explain",
+      "effect": "read",
+      "preview": "none",
       "name": "stage explain",
       "usage": "stage explain <stage_run_id> --bar <n>",
       "summary": "Read one published strategy decision record.",
@@ -2169,6 +2229,8 @@
     },
     {
       "id": "stage.list",
+      "effect": "read",
+      "preview": "none",
       "name": "stage list",
       "usage": "stage list [--kind model|strategy|portfolio] [--status <state>] [--limit <n>]",
       "summary": "List diagnostic stage runs in the active profile.",
@@ -2273,6 +2335,8 @@
     },
     {
       "id": "stage.show",
+      "effect": "read",
+      "preview": "none",
       "name": "stage show",
       "usage": "stage show <stage_run_id>",
       "summary": "Read one diagnostic stage run and its artifact files.",
@@ -2335,6 +2399,8 @@
     },
     {
       "id": "stage.events",
+      "effect": "read",
+      "preview": "none",
       "name": "stage events",
       "usage": "stage events <stage_run_id> --timeframe <tf>",
       "summary": "Read the model event batch for one timeframe.",
@@ -2431,6 +2497,8 @@
     },
     {
       "id": "stage.fetch",
+      "effect": "read",
+      "preview": "none",
       "name": "stage fetch",
       "usage": "stage fetch <stage_run_id> <directory>",
       "summary": "Download every artifact of a stage into a local directory.",
@@ -2516,6 +2584,8 @@
     },
     {
       "id": "stage.cancel",
+      "effect": "modify",
+      "preview": "confirmation",
       "name": "stage cancel",
       "usage": "stage cancel <stage_run_id>",
       "summary": "Cancel a queued or running stage and print its new state.",
@@ -2577,6 +2647,8 @@
     },
     {
       "id": "stage.delete",
+      "effect": "delete",
+      "preview": "confirmation",
       "name": "stage delete",
       "usage": "stage delete <stage_run_id>",
       "summary": "Delete one diagnostic stage run and its artifact objects.",
@@ -2638,6 +2710,8 @@
     },
     {
       "id": "research.create",
+      "effect": "create",
+      "preview": "form",
       "name": "research create",
       "usage": "research create --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>] [--confirm-holdout]",
       "summary": "Create one v3 improvement-run pre-registration.",
@@ -2879,6 +2953,8 @@
     },
     {
       "id": "research.validate",
+      "effect": "read",
+      "preview": "none",
       "name": "research validate",
       "usage": "research validate --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>] [--confirm-holdout]",
       "summary": "Validate a research pre-registration without creating it.",
@@ -3118,6 +3194,8 @@
     },
     {
       "id": "research.submit",
+      "effect": "modify",
+      "preview": "none",
       "name": "research submit",
       "usage": "research submit <improvement_id>",
       "summary": "Submit the coupled pipeline run for a created pre-registration.",
@@ -3178,6 +3256,8 @@
     },
     {
       "id": "research.list",
+      "effect": "read",
+      "preview": "none",
       "name": "research list",
       "usage": "research list [--tier <tier>] [--state <state>] [--limit <n>]",
       "summary": "List improvement runs in the active profile.",
@@ -3280,6 +3360,8 @@
     },
     {
       "id": "research.show",
+      "effect": "read",
+      "preview": "none",
       "name": "research show",
       "usage": "research show <improvement_id>",
       "summary": "Read one improvement run and lazily link a successful digest.",
@@ -3342,6 +3424,8 @@
     },
     {
       "id": "research.compare",
+      "effect": "read",
+      "preview": "none",
       "name": "research compare",
       "usage": "research compare <improvement_id> [--baseline <id>]",
       "summary": "Compare the candidate's published numbers with a baseline.",
@@ -3419,6 +3503,8 @@
     },
     {
       "id": "research.decide",
+      "effect": "modify",
+      "preview": "form",
       "name": "research decide",
       "usage": "research decide <improvement_id> --decision <accepted|rejected|no-edge|invalidated|new-hypothesis> --note <text> [--confirm-consequence]",
       "summary": "Record exactly one human decision and its registry row.",
@@ -3530,6 +3616,8 @@
     },
     {
       "id": "baseline.list",
+      "effect": "read",
+      "preview": "none",
       "name": "baseline list",
       "usage": "baseline list",
       "summary": "List accepted baselines in the active profile.",
@@ -3579,6 +3667,8 @@
     },
     {
       "id": "baseline.show",
+      "effect": "read",
+      "preview": "none",
       "name": "baseline show",
       "usage": "baseline show <model|strategy|portfolio>",
       "summary": "Show the current accepted baseline for one tier.",
@@ -3636,6 +3726,8 @@
     },
     {
       "id": "invalidation.list",
+      "effect": "read",
+      "preview": "none",
       "name": "invalidation list",
       "usage": "invalidation list",
       "summary": "List append-only invalidation tombstones.",
@@ -3685,6 +3777,8 @@
     },
     {
       "id": "inspect.candles",
+      "effect": "read",
+      "preview": "none",
       "name": "inspect candles",
       "usage": "inspect candles <data_version>",
       "summary": "Read a dataset's candle count and coverage.",
@@ -3747,6 +3841,8 @@
     },
     {
       "id": "inspect.timeframes",
+      "effect": "read",
+      "preview": "none",
       "name": "inspect timeframes",
       "usage": "inspect timeframes <data_version>",
       "summary": "Read a dataset's complete bars, gaps, and partial buckets per timeframe.",
@@ -3809,6 +3905,8 @@
     },
     {
       "id": "inspect.coverage",
+      "effect": "read",
+      "preview": "none",
       "name": "inspect coverage",
       "usage": "inspect coverage <data_version>",
       "summary": "Read a dataset's timeframe coverage and research-partition overlap.",
@@ -3872,6 +3970,8 @@
     },
     {
       "id": "inspect.events",
+      "effect": "read",
+      "preview": "none",
       "name": "inspect events",
       "usage": "inspect events <data_version> --timeframe <tf>",
       "summary": "Read a dataset's event batch for one timeframe.",
@@ -3949,6 +4049,8 @@
     },
     {
       "id": "verify",
+      "effect": "read",
+      "preview": "none",
       "name": "verify",
       "usage": "verify <run_id>",
       "summary": "Print the canonical digest the gateway recorded for a completed run.",
@@ -4005,6 +4107,8 @@
     },
     {
       "id": "profile.list",
+      "effect": "read",
+      "preview": "none",
       "name": "profile list",
       "usage": "profile list",
       "summary": "List the profiles the gateway knows, with their record counts.",
@@ -4051,6 +4155,8 @@
     },
     {
       "id": "profile.create",
+      "effect": "create",
+      "preview": "form",
       "name": "profile create",
       "usage": "profile create <name> [--id <profile_id>]",
       "summary": "Create a profile, or return the existing one.",
@@ -4126,6 +4232,8 @@
     },
     {
       "id": "profile.use",
+      "effect": "read",
+      "preview": "none",
       "name": "profile use",
       "usage": "profile use <profile_id>",
       "summary": "Store the local default profile after the gateway confirms it exists.",
@@ -4181,6 +4289,8 @@
     },
     {
       "id": "simulation.list",
+      "effect": "read",
+      "preview": "none",
       "name": "simulation list",
       "usage": "simulation list [--status <status>] [--limit <n>]",
       "summary": "List the research-plane simulation runs in the active profile.",
@@ -4266,6 +4376,8 @@
     },
     {
       "id": "simulation.create",
+      "effect": "create",
+      "preview": "form",
       "name": "simulation create",
       "usage": "simulation create --premise <text> --bundle <digest> [--inputs <text>] --seed <n> --criteria <text>",
       "summary": "Create a simulation run over a recorded model bundle.",
@@ -4393,6 +4505,8 @@
     },
     {
       "id": "simulation.windows",
+      "effect": "create",
+      "preview": "none",
       "name": "simulation windows",
       "usage": "simulation windows <sim_id>",
       "summary": "Select the simulation windows deterministically from its seed.",
@@ -4449,6 +4563,8 @@
     },
     {
       "id": "simulation.mark",
+      "effect": "create",
+      "preview": "form",
       "name": "simulation mark",
       "usage": "simulation mark <sim_id> --chart <chart> --bar <n> --action entry|exit --quality good|bad|neutral --side long|short [--note <text>]",
       "summary": "Add one human mark to a simulation window.",
@@ -4606,6 +4722,8 @@
     },
     {
       "id": "simulation.marks",
+      "effect": "read",
+      "preview": "none",
       "name": "simulation marks",
       "usage": "simulation marks <sim_id> [--origin human|oracle]",
       "summary": "List a simulation's human and oracle marks.",
@@ -4681,6 +4799,8 @@
     },
     {
       "id": "simulation.review",
+      "effect": "read",
+      "preview": "none",
       "name": "simulation review",
       "usage": "simulation review <sim_id>",
       "summary": "Compare a simulation's human and oracle marks.",
@@ -4738,6 +4858,8 @@
     },
     {
       "id": "simulation.oracle",
+      "effect": "create",
+      "preview": "none",
       "name": "simulation oracle",
       "usage": "simulation oracle <sim_id>",
       "summary": "Ask the gateway for the deterministic oracle marks.",
@@ -4797,6 +4919,8 @@
     },
     {
       "id": "simulation.check",
+      "effect": "create",
+      "preview": "none",
       "name": "simulation check",
       "usage": "simulation check <sim_id>",
       "summary": "Run the event study over the unmarked window.",
@@ -4856,6 +4980,8 @@
     },
     {
       "id": "simulation.decide",
+      "effect": "modify",
+      "preview": "confirmation",
       "name": "simulation decide",
       "usage": "simulation decide <sim_id> <test|refine|stop> [--note <text>]",
       "summary": "Record the research decision and close marking.",
@@ -4946,6 +5072,8 @@
     },
     {
       "id": "history.list",
+      "effect": "read",
+      "preview": "none",
       "name": "history list",
       "usage": "history list --kind <run|stage|research|simulation|dataset> [--include-archived] [--limit <n>]",
       "summary": "List one runtime-history kind in the active profile.",
@@ -5141,6 +5269,8 @@
     },
     {
       "id": "history.archive",
+      "effect": "modify",
+      "preview": "confirmation",
       "name": "history archive",
       "usage": "history archive --kind <run|research|simulation|dataset> --id <id> [--dry-run]",
       "summary": "Archive one runtime record without deleting its bytes.",
@@ -5334,6 +5464,8 @@
     },
     {
       "id": "history.erase",
+      "effect": "delete",
+      "preview": "confirmation",
       "name": "history erase",
       "usage": "history erase --kind <run|stage|research|simulation|dataset> --id <id> --confirm <id> [--dry-run]",
       "summary": "Erase one archived runtime record after typed confirmation.",
@@ -5584,6 +5716,8 @@
     },
     {
       "id": "help",
+      "effect": "read",
+      "preview": "none",
       "name": "help",
       "usage": "help [<command>|all|groups|glossary|workflows|panels|metrics|charts|colors|layout|user]",
       "summary": "Print the command map, one command contract, or a reference topic.",
@@ -5621,6 +5755,8 @@
     },
     {
       "id": "completion",
+      "effect": "read",
+      "preview": "none",
       "name": "completion",
       "usage": "completion <bash|zsh|fish|powershell>",
       "summary": "Print a shell completion script generated from the command table.",
@@ -5678,6 +5814,8 @@
     },
     {
       "id": "pack.create",
+      "effect": "create",
+      "preview": "confirmation",
       "name": "pack create",
       "usage": "pack create <pack.json>",
       "summary": "Register one local pack document.",
@@ -5742,6 +5880,8 @@
     },
     {
       "id": "pack.list",
+      "effect": "read",
+      "preview": "none",
       "name": "pack list",
       "usage": "pack list [--kind strategy|portfolio|execution] [--state draft|validated|frozen|retired]",
       "summary": "List the packs in the active profile.",
@@ -5831,6 +5971,8 @@
     },
     {
       "id": "pack.show",
+      "effect": "read",
+      "preview": "none",
       "name": "pack show",
       "usage": "pack show <pack_id>",
       "summary": "Read one pack record and its lifecycle history.",
@@ -5896,6 +6038,8 @@
     },
     {
       "id": "pack.validate",
+      "effect": "modify",
+      "preview": "none",
       "name": "pack validate",
       "usage": "pack validate <pack_id>",
       "summary": "Re-validate one draft pack.",
@@ -5957,6 +6101,8 @@
     },
     {
       "id": "pack.freeze",
+      "effect": "modify",
+      "preview": "confirmation",
       "name": "pack freeze",
       "usage": "pack freeze <pack_id>",
       "summary": "Freeze one validated pack.",
@@ -6019,6 +6165,8 @@
     },
     {
       "id": "pack.retire",
+      "effect": "modify",
+      "preview": "confirmation",
       "name": "pack retire",
       "usage": "pack retire <pack_id>",
       "summary": "Retire one frozen pack for new runs.",
@@ -6080,6 +6228,8 @@
     },
     {
       "id": "pack.fetch",
+      "effect": "read",
+      "preview": "none",
       "name": "pack fetch",
       "usage": "pack fetch <pack_id> <file>",
       "summary": "Download one pack's canonical bytes into a local file.",
@@ -6148,6 +6298,8 @@
     },
     {
       "id": "signal.create",
+      "effect": "create",
+      "preview": "form",
       "name": "signal create",
       "usage": "signal create --model-artifact <id> --data-version <digest> --config <config_id> --strategy-pack <pack_id>",
       "summary": "Compute one signal artifact from a frozen model artifact and strategy pack.",
@@ -6261,6 +6413,8 @@
     },
     {
       "id": "signal.list",
+      "effect": "read",
+      "preview": "none",
       "name": "signal list",
       "usage": "signal list [--limit <n>]",
       "summary": "List signal artifact metadata in the active profile.",
@@ -6327,6 +6481,8 @@
     },
     {
       "id": "signal.show",
+      "effect": "read",
+      "preview": "none",
       "name": "signal show",
       "usage": "signal show <signal_id>",
       "summary": "Read one signal artifact record.",
@@ -6387,6 +6543,8 @@
     },
     {
       "id": "signal.fetch",
+      "effect": "read",
+      "preview": "none",
       "name": "signal fetch",
       "usage": "signal fetch <signal_id> <file>",
       "summary": "Download one signal document into a local file.",
@@ -6455,6 +6613,8 @@
     },
     {
       "id": "run.lineage",
+      "effect": "read",
+      "preview": "none",
       "name": "run lineage",
       "usage": "run lineage <run_id>",
       "summary": "Read the research artifact references a run recorded.",
@@ -6514,6 +6674,8 @@
     },
     {
       "id": "simulation.show",
+      "effect": "read",
+      "preview": "none",
       "name": "simulation show",
       "usage": "simulation show <sim_id>",
       "summary": "Show one simulation run's recorded identity, criteria, and decision.",
@@ -6576,6 +6738,8 @@
     },
     {
       "id": "version",
+      "effect": "read",
+      "preview": "none",
       "name": "version",
       "usage": "version",
       "summary": "Read what the gateway is and which contracts it speaks.",
@@ -6622,6 +6786,8 @@
     },
     {
       "id": "operations",
+      "effect": "read",
+      "preview": "none",
       "name": "operations",
       "usage": "operations",
       "summary": "Read the evidence service's retention and last cleanup snapshot.",
@@ -6668,6 +6834,8 @@
     },
     {
       "id": "simulation.series",
+      "effect": "read",
+      "preview": "none",
       "name": "simulation series",
       "usage": "simulation series <sim_id> --chart <n> [--candles <n>] [--context-bars <n>]",
       "summary": "Read one chart window's published series.",
@@ -6766,6 +6934,8 @@
     },
     {
       "id": "simulation.unmark",
+      "effect": "delete",
+      "preview": "confirmation",
       "name": "simulation unmark",
       "usage": "simulation unmark <sim_id> <mark_id>",
       "summary": "Delete one human mark from a simulation run.",
@@ -6831,6 +7001,8 @@
     },
     {
       "id": "simulation.check.show",
+      "effect": "read",
+      "preview": "none",
       "name": "simulation check show",
       "usage": "simulation check show <sim_id>",
       "summary": "Read the stored event-study check for a simulation run.",
@@ -6890,6 +7062,8 @@
     },
     {
       "id": "simulation.exit-lab",
+      "effect": "read",
+      "preview": "none",
       "name": "simulation exit-lab",
       "usage": "simulation exit-lab <sim_id> [--horizon-bars <n>] [--target-atr <x>] [--stop-atr <x>] [--partial-atr <x>] [--cost-bps <x>]",
       "summary": "Compare five fixed exit rules over the human marks and the recorded check event.",
@@ -7022,6 +7196,8 @@
     },
     {
       "id": "simulation.chart",
+      "effect": "read",
+      "preview": "none",
       "name": "simulation chart",
       "usage": "simulation chart <sim_id> --chart <n> [--candles <n>] [--context-bars <n>] [--origin human|oracle|all] --out <file.svg> [--stdout]",
       "summary": "Download the canonical numbered chart SVG, or print it to stdout.",
@@ -7165,6 +7341,8 @@
     },
     {
       "id": "simulation.meta",
+      "effect": "read",
+      "preview": "none",
       "name": "simulation meta",
       "usage": "simulation meta <sim_id> [--origin human|all]",
       "summary": "Read the indicator-at-marks meta evaluation over the continuous bundle.",
@@ -7243,6 +7421,8 @@
     },
     {
       "id": "auth.status",
+      "effect": "read",
+      "preview": "none",
       "name": "auth status",
       "usage": "auth status",
       "summary": "Read the gateway's account mode, registration policy, and mail readiness.",
@@ -7293,6 +7473,8 @@
     },
     {
       "id": "auth.login",
+      "effect": "create",
+      "preview": "form",
       "name": "auth login",
       "usage": "auth login <email>",
       "summary": "Request a one-time sign-in link and code by email.",
@@ -7360,6 +7542,8 @@
     },
     {
       "id": "auth.verify",
+      "effect": "modify",
+      "preview": "form",
       "name": "auth verify",
       "usage": "auth verify <code>",
       "summary": "Complete a sign-in with the one-time code from the email.",
@@ -7425,6 +7609,8 @@
     },
     {
       "id": "auth.logout",
+      "effect": "modify",
+      "preview": "none",
       "name": "auth logout",
       "usage": "auth logout",
       "summary": "Revoke the current session and remove the local session file.",
@@ -7476,6 +7662,8 @@
     },
     {
       "id": "auth.whoami",
+      "effect": "read",
+      "preview": "none",
       "name": "auth whoami",
       "usage": "auth whoami",
       "summary": "Read the signed-in user and their owned profiles.",
@@ -7527,6 +7715,8 @@
     },
     {
       "id": "auth.session.list",
+      "effect": "read",
+      "preview": "none",
       "name": "auth session list",
       "usage": "auth session list",
       "summary": "List the signed-in user's browser, CLI, and agent sessions.",
@@ -7579,6 +7769,8 @@
     },
     {
       "id": "auth.session.revoke",
+      "effect": "delete",
+      "preview": "confirmation",
       "name": "auth session revoke",
       "usage": "auth session revoke <session-id>",
       "summary": "Revoke one browser, CLI, or agent session.",
@@ -7639,6 +7831,8 @@
     },
     {
       "id": "auth.token.create",
+      "effect": "create",
+      "preview": "form",
       "name": "auth token create",
       "usage": "auth token create <name> [--expires-days <integer>]",
       "summary": "Create a named agent token that does not require email.",
@@ -7719,6 +7913,8 @@
     },
     {
       "id": "auth.token.list",
+      "effect": "read",
+      "preview": "none",
       "name": "auth token list",
       "usage": "auth token list",
       "summary": "List named agent tokens without their secrets.",
@@ -7770,6 +7966,8 @@
     },
     {
       "id": "auth.token.revoke",
+      "effect": "delete",
+      "preview": "confirmation",
       "name": "auth token revoke",
       "usage": "auth token revoke <session-id>",
       "summary": "Revoke one named agent token.",
@@ -7829,6 +8027,8 @@
     },
     {
       "id": "account.show",
+      "effect": "read",
+      "preview": "none",
       "name": "account show",
       "usage": "account show",
       "summary": "Read the signed-in account and notification preferences.",
@@ -7880,6 +8080,8 @@
     },
     {
       "id": "account.notify",
+      "effect": "modify",
+      "preview": "form",
       "name": "account notify",
       "usage": "account notify [--run-succeeded on|off] [--run-failed on|off] [--research-decided on|off]",
       "summary": "Opt in or out of result emails.",

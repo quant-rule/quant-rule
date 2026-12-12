@@ -7,6 +7,8 @@
    * server still validates both against the selected windows.
    */
   import type { MarkAction, MarkQuality, Side } from "./chart/types";
+  import CommandPreview from "./CommandPreview.svelte";
+  import { requireCommand } from "./screens";
 
   let {
     action = $bindable(),
@@ -29,6 +31,16 @@
     busy: boolean;
     onSubmit: (event: SubmitEvent) => void;
   } = $props();
+
+  const markSpec = requireCommand("simulation.mark");
+  const previewValues = $derived({
+    chart: String(chart),
+    bar: String(bar),
+    action,
+    quality,
+    side,
+    note,
+  });
 </script>
 
 <form class="mark-form" onsubmit={onSubmit} data-testid="mark-form">
@@ -117,6 +129,7 @@
     data-value={JSON.stringify(note)}
   ></textarea>
 </label>
+<CommandPreview command={markSpec} values={previewValues} />
 
 <style>
   .mark-form {

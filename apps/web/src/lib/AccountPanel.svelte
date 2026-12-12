@@ -2,8 +2,10 @@
   import { onMount } from "svelte";
   import { call, callVoid, errorText } from "./api";
   import { auth, logout } from "./auth.svelte";
+  import CommandPreview from "./CommandPreview.svelte";
   import ConfirmDialog from "./ConfirmDialog.svelte";
   import CopyableId from "./CopyableId.svelte";
+  import { requireCommand } from "./screens";
   import { clear as clearProfiles, profiles } from "./profiles.svelte";
   import { clearProfileScope } from "./profileScope.svelte";
   import { jsonValue } from "./recordView";
@@ -29,6 +31,10 @@
   let tokenName = $state("");
   let tokenExpiryDays = $state<number | undefined>(90);
   let createdToken = $state<CreatedToken | null>(null);
+  const tokenCreateSpec = requireCommand("auth.token.create");
+  const sessionRevokeSpec = requireCommand("auth.session.revoke");
+  const tokenRevokeSpec = requireCommand("auth.token.revoke");
+  const notifySpec = requireCommand("account.notify");
   let error = $state<string | null>(null);
   let loading = $state(false);
   let savingPreference = $state<PreferenceKey | null>(null);
@@ -367,6 +373,14 @@
             {/if}
           </div>
         {/each}
+        <CommandPreview
+          command={notifySpec}
+          values={{
+            "run-succeeded": account.preferences.run_succeeded ? "on" : "off",
+            "run-failed": account.preferences.run_failed ? "on" : "off",
+            "research-decided": account.preferences.research_decided ? "on" : "off",
+          }}
+        />
       </div>
     </div>
     {/if}
@@ -479,6 +493,13 @@
           {creatingToken ? "Creating…" : "Create agent token"}
         </button>
       </form>
+      <CommandPreview
+        command={tokenCreateSpec}
+        values={{
+          name: tokenName.trim(),
+          "expires-days": String(tokenExpiryDays),
+        }}
+      />
       {#if createdToken}
         <div class="notice warn" data-testid="auth-created-token">
           <strong>Copy this token now.</strong>
@@ -552,6 +573,8 @@
   confirmLabel={revokeTarget?.kind === "api" ? "Revoke token" : "Revoke session"}
   busy={revokeBusy}
   error={revokeError}
+  command={revokeTarget?.kind === "api" ? tokenRevokeSpec : sessionRevokeSpec}
+  previewValues={{ session_id: revokeTarget?.session_id ?? "" }}
   onConfirm={() => void confirmRevoke()}
   onCancel={cancelRevoke}
   testId="account-revoke-confirm"

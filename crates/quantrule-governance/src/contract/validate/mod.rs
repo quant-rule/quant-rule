@@ -40,6 +40,8 @@ const TOP_LEVEL: [&str; 8] = [
 ];
 
 const HTTP_METHODS: [&str; 5] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
+const EFFECTS: [&str; 4] = ["read", "create", "modify", "delete"];
+const PREVIEWS: [&str; 3] = ["none", "form", "confirmation"];
 const OPTION_KINDS: [&str; 2] = ["value", "flag"];
 const LOOKUPS: [&str; 10] = [
     "dataset",
@@ -322,6 +324,23 @@ fn check_command(
             errors.push(format!("the command {name:?} has no {field}"));
         }
     }
+    let effect = command.get("effect").and_then(Value::as_str).unwrap_or("");
+    if !EFFECTS.contains(&effect) {
+        errors.push(format!(
+            "the command {name:?} has an unknown effect {effect:?}"
+        ));
+    }
+    let preview = command.get("preview").and_then(Value::as_str).unwrap_or("");
+    if !PREVIEWS.contains(&preview) {
+        errors.push(format!(
+            "the command {name:?} has an unknown preview {preview:?}"
+        ));
+    }
+    if effect == "read" && preview != "none" {
+        errors.push(format!(
+            "the command {name:?} is read but its preview is {preview:?}"
+        ));
+    }
     match command.get("related").and_then(Value::as_array) {
         Some(values) if !values.is_empty() => {
             if values
@@ -368,6 +387,7 @@ fn check_command(
             errors,
         );
     }
+    check_effect(name, effect, ops, errors);
     if name != "help" {
         for option in options.keys() {
             if !referenced_options.contains(option) {
@@ -432,6 +452,41 @@ fn check_command(
         None => errors.push(format!("the command {name:?} has no errors array")),
     }
     check_browser(command, name, test_ids, root, errors);
+}
+
+/// Check that the declared effect is compatible with the operations.
+///
+/// A `read` command may use POST for a read-only query or dry-run; the gateway
+/// method alone cannot prove that. A `create` or `modify` command must reach a
+/// non-GET operation, and a `delete` command must reach a DELETE. No command
+/// except `delete` may reach a DELETE.
+fn check_effect(name: &str, effect: &str, ops: &[Value], errors: &mut Vec<String>) {
+    if !EFFECTS.contains(&effect) {
+        return;
+    }
+    let methods: Vec<&str> = ops
+        .iter()
+        .filter_map(|op| op.get("method").and_then(Value::as_str))
+        .collect();
+    let has_non_get = methods
+        .iter()
+        .any(|method| *method != "GET" && *method != "LOCAL");
+    let has_delete = methods.contains(&"DELETE");
+    match effect {
+        "create" | "modify" if !has_non_get => errors.push(format!(
+            "the command {name:?} is {effect} but has no non-GET operation"
+        )),
+        "delete" if !has_delete => errors.push(format!(
+            "the command {name:?} is delete but has no DELETE operation"
+        )),
+        "read" if has_delete => errors.push(format!(
+            "the command {name:?} is read but reaches a DELETE operation"
+        )),
+        "create" | "modify" if has_delete => errors.push(format!(
+            "the command {name:?} is {effect} but reaches a DELETE operation; use delete"
+        )),
+        _ => {}
+    }
 }
 
 fn check_options<'a>(

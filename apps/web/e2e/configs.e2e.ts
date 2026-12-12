@@ -123,6 +123,9 @@ test("a valid config submits the chosen dataset and opens the run list", async (
   await expect(page.getByText(/missing-data\.json/)).toBeVisible();
   await expect(page.getByLabel("Dataset")).toHaveValue(DATA);
   await expect(
+    page.getByTestId("config-submit").getByTestId("command-preview"),
+  ).toContainText("quantrule run submit");
+  await expect(
     page.getByRole("button", { name: "Submit invalid/run.json" }),
   ).toBeDisabled();
 
@@ -251,6 +254,9 @@ test("uploads a config bundle as a relative file map", async ({ page }) => {
     { name: "run.json", mimeType: "application/json", buffer: Buffer.from("{\"schema\":\"quantrule.run/v4\"}") },
     { name: "model.json", mimeType: "application/json", buffer: Buffer.from("{\"schema\":\"quantrule.model/v4\"}") },
   ]);
+  await expect(
+    page.getByTestId("config-upload").getByTestId("command-preview"),
+  ).toContainText("quantrule config upload <directory> --name my-config");
   await page.getByTestId("config-upload").getByRole("button", { name: "Upload" }).click();
   await expect.poll(() => posted?.name).toBe("my-config");
   expect(posted?.files?.["run.json"]).toContain("quantrule.run/v4");

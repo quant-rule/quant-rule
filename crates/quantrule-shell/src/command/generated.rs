@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:3917d5412a141b7257ecb072cf04d9ec214db08d63a30e53de6c5699510d2ff5";
+pub const CONTRACT_HASH: &str = "sha256:8817dc0d7cb7de1e6b753f3b218f5a2af8e6728bb627fc20238d75f1f591eb60";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -104,6 +104,10 @@ pub struct CommandSpec {
     pub id: &'static str,
     /// The registered command name.
     pub name: &'static str,
+    /// The command's primary effect: read, create, modify, or delete.
+    pub effect: &'static str,
+    /// The equivalent-command surface: none, form, or confirmation.
+    pub preview: &'static str,
     /// The full usage line.
     pub usage: &'static str,
     /// One line describing the command.
@@ -271,6 +275,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "overview",
         name: "overview",
+        effect: "read",
+        preview: "none",
         usage: "overview",
         summary: "Read the trader overview: active runs, recent results, pending decisions, baselines, and data freshness.",
         output: "counts and the latest rows for each section",
@@ -309,6 +315,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "programme",
         name: "programme",
+        effect: "read",
+        preview: "none",
         usage: "programme",
         summary: "Read the current research programme and charter context.",
         output: "programme identity, status, premise, tier, frozen inputs, partitions, budget, cells, charter, iterations_used, and profile-scoped links",
@@ -347,6 +355,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "health",
         name: "health",
+        effect: "read",
+        preview: "none",
         usage: "health",
         summary: "Read the gateway's health report.",
         output: "api version, aggregate state, queue depth, worker count, image digest, and one line per service",
@@ -385,6 +395,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "dataset.list",
         name: "dataset list",
+        effect: "read",
+        preview: "none",
         usage: "dataset list",
         summary: "List the datasets in the active profile.",
         output: "one line per dataset: data_version, name, candles, first_bar, last_bar, bytes",
@@ -423,6 +435,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "dataset.show",
         name: "dataset show",
+        effect: "read",
+        preview: "none",
         usage: "dataset show <data_version>",
         summary: "Read one dataset record, including its stored object identity.",
         output: "data_version, name, coverage, bytes, object_key, sha256, quality, created_at",
@@ -469,6 +483,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "dataset.upload",
         name: "dataset upload",
+        effect: "create",
+        preview: "form",
         usage: "dataset upload <csv-path> [--name <name>] [--tolerant]",
         summary: "Upload one CSV and print the record the gateway created or reused.",
         output: "created flag, then the dataset record with data_version, coverage, quality, and created_at",
@@ -561,6 +577,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "config.list",
         name: "config list",
+        effect: "read",
+        preview: "none",
         usage: "config list",
         summary: "List the run configurations in the active profile.",
         output: "one line per config: config_id, name, origin, validity, hash",
@@ -599,6 +617,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "config.show",
         name: "config show",
+        effect: "read",
+        preview: "none",
         usage: "config show <config_id>",
         summary: "Read one configuration summary and its validation state.",
         output: "config_id, name, origin, valid, message, config_hash",
@@ -645,6 +665,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "config.inspect",
         name: "config inspect",
+        effect: "read",
+        preview: "none",
         usage: "config inspect <config_id>",
         summary: "Read one configuration and its normalized sections.",
         output: "config identity, validity, created time, run/data/model/execution/portfolio/strategy sections, and references",
@@ -691,6 +713,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "config.upload",
         name: "config upload",
+        effect: "create",
+        preview: "form",
         usage: "config upload <directory> [--name <name>]",
         summary: "Upload one run-config bundle from a directory.",
         output: "the configuration summary the gateway created or reused",
@@ -751,6 +775,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.submit",
         name: "run submit",
+        effect: "create",
+        preview: "form",
         usage: "run submit <data_version> <config_id> [--model-artifact <id>]",
         summary: "Submit a run and print its id and initial state.",
         output: "run_id, status, created",
@@ -820,6 +846,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.status",
         name: "run status",
+        effect: "read",
+        preview: "none",
         usage: "run status <run_id>",
         summary: "Read one run's stages, provenance, artifacts, and digest.",
         output: "run identity, optional frozen model artifact reference, stage lines, artifact lines, canonical digest, error",
@@ -866,6 +894,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.watch",
         name: "run watch",
+        effect: "read",
+        preview: "none",
         usage: "run watch <run_id> [--interval <seconds>] [--timeout <seconds>]",
         summary: "Poll one run until a terminal state and print stage transitions.",
         output: "run id, status changes, and stage state/elapsed changes; --json prints one RunDetail snapshot per change",
@@ -935,6 +965,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.report",
         name: "run report",
+        effect: "read",
+        preview: "none",
         usage: "run report <run_id>",
         summary: "Read one run's published portfolio report.",
         output: "run identity, availability, note, portfolio metrics, and monthly returns",
@@ -981,6 +1013,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.analysis",
         name: "run analysis",
+        effect: "read",
+        preview: "none",
         usage: "run analysis <run_id> [--section <section>]",
         summary: "Read the derived evaluation of one completed run.",
         output: "trade, return, risk, risk-adjusted, benchmark, cost, statistical, exposure, regime, and robustness rows, each with status and reason",
@@ -1039,6 +1073,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.charts",
         name: "run charts",
+        effect: "read",
+        preview: "none",
         usage: "run charts <run_id> <directory>",
         summary: "Download the canonical chart export of one run into a local folder.",
         output: "the run id, the target directory, and one line per written file",
@@ -1092,6 +1128,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.email",
         name: "run email",
+        effect: "create",
+        preview: "none",
         usage: "run email <run_id>",
         summary: "Email the published report and its attachments to the signed-in account.",
         output: "whether the email was sent, the recipient, the email id, and the send time",
@@ -1138,6 +1176,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.export",
         name: "run export",
+        effect: "read",
+        preview: "none",
         usage: "run export <run_id> --format <markdown|csv>",
         summary: "Export one run's published portfolio report as Markdown or CSV.",
         output: "the report document on stdout; --json prints the raw RunReport",
@@ -1196,6 +1236,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.trades",
         name: "run trades",
+        effect: "read",
+        preview: "none",
         usage: "run trades <run_id> [--limit <n>]",
         summary: "Read one run's published closed trades.",
         output: "run identity, availability, note, total trade count, limit, and trade rows",
@@ -1256,6 +1298,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.equity",
         name: "run equity",
+        effect: "read",
+        preview: "none",
         usage: "run equity <run_id>",
         summary: "Read one run's published equity and drawdown series.",
         output: "run identity, availability, note, and equity points",
@@ -1302,6 +1346,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.compare",
         name: "run compare",
+        effect: "read",
+        preview: "none",
         usage: "run compare <candidate_run_id> <baseline_run_id>",
         summary: "Compare two runs' published portfolio metrics.",
         output: "candidate and baseline ids and statuses, availability, note, and metric rows",
@@ -1357,6 +1403,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.annotate",
         name: "run annotate",
+        effect: "modify",
+        preview: "form",
         usage: "run annotate <run_id> [--note <text>] [--tags <tag,...>]",
         summary: "Append a note and tags to a run.",
         output: "the new version, owner, note, tags, and creation time",
@@ -1429,6 +1477,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.annotations",
         name: "run annotations",
+        effect: "read",
+        preview: "none",
         usage: "run annotations <run_id>",
         summary: "Read a run annotation history.",
         output: "one line per version, newest first",
@@ -1475,6 +1525,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.list",
         name: "run list",
+        effect: "read",
+        preview: "none",
         usage: "run list [--status <state>] [--limit <n>]",
         summary: "List runs in the active profile.",
         output: "one line per run: run_id, status, config, data_version, submitted_at, elapsed",
@@ -1539,6 +1591,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.fetch",
         name: "run fetch",
+        effect: "read",
+        preview: "none",
         usage: "run fetch <run_id> <directory>",
         summary: "Download every artifact of a run into a local directory.",
         output: "the run id, the target directory, and one line per artifact",
@@ -1605,6 +1659,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.cancel",
         name: "run cancel",
+        effect: "modify",
+        preview: "none",
         usage: "run cancel <run_id>",
         summary: "Cancel a queued or running run and print its new state.",
         output: "the run detail after the transition",
@@ -1651,6 +1707,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "stage.run.model",
         name: "stage run model",
+        effect: "create",
+        preview: "form",
         usage: "stage run model <data_version> <config_id>",
         summary: "Submit a diagnostic model stage run.",
         output: "stage_run_id, state, created",
@@ -1709,6 +1767,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "stage.run.strategy",
         name: "stage run strategy",
+        effect: "create",
+        preview: "form",
         usage: "stage run strategy <model_artifact_id> <config_id>",
         summary: "Submit a diagnostic strategy stage over a frozen model artifact.",
         output: "stage_run_id, state, created",
@@ -1767,6 +1827,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "stage.run.portfolio",
         name: "stage run portfolio",
+        effect: "create",
+        preview: "form",
         usage: "stage run portfolio <decisions_artifact_id> <config_id>",
         summary: "Submit a diagnostic portfolio stage over a frozen decisions artifact.",
         output: "stage_run_id, state, created",
@@ -1825,6 +1887,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "stage.explain",
         name: "stage explain",
+        effect: "read",
+        preview: "none",
         usage: "stage explain <stage_run_id> --bar <n>",
         summary: "Read one published strategy decision record.",
         output: "decision, side, reason, position before/after, and the published evidence fields",
@@ -1894,6 +1958,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "stage.list",
         name: "stage list",
+        effect: "read",
+        preview: "none",
         usage: "stage list [--kind model|strategy|portfolio] [--status <state>] [--limit <n>]",
         summary: "List diagnostic stage runs in the active profile.",
         output: "one line per stage: stage_run_id, kind, state, config, submitted_at, artifact",
@@ -1970,6 +2036,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "stage.show",
         name: "stage show",
+        effect: "read",
+        preview: "none",
         usage: "stage show <stage_run_id>",
         summary: "Read one diagnostic stage run and its artifact files.",
         output: "identity, state, owner, config, input, provenance, attempts, error, artifact files",
@@ -2016,6 +2084,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "stage.events",
         name: "stage events",
+        effect: "read",
+        preview: "none",
         usage: "stage events <stage_run_id> --timeframe <tf>",
         summary: "Read the model event batch for one timeframe.",
         output: "the event table for the timeframe and one coverage line per report timeframe",
@@ -2096,6 +2166,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "stage.fetch",
         name: "stage fetch",
+        effect: "read",
+        preview: "none",
         usage: "stage fetch <stage_run_id> <directory>",
         summary: "Download every artifact of a stage into a local directory.",
         output: "the stage id, the target directory, and one line per artifact",
@@ -2162,6 +2234,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "stage.cancel",
         name: "stage cancel",
+        effect: "modify",
+        preview: "confirmation",
         usage: "stage cancel <stage_run_id>",
         summary: "Cancel a queued or running stage and print its new state.",
         output: "the stage detail after the transition",
@@ -2208,6 +2282,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "stage.delete",
         name: "stage delete",
+        effect: "delete",
+        preview: "confirmation",
         usage: "stage delete <stage_run_id>",
         summary: "Delete one diagnostic stage run and its artifact objects.",
         output: "the deleted stage_run_id",
@@ -2254,6 +2330,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "research.create",
         name: "research create",
+        effect: "create",
+        preview: "form",
         usage: "research create --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>] [--confirm-holdout]",
         summary: "Create one v3 improvement-run pre-registration.",
         output: "improvement_id, tier, state, manifest fields, and timestamps",
@@ -2437,6 +2515,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "research.validate",
         name: "research validate",
+        effect: "read",
+        preview: "none",
         usage: "research validate --tier <model|strategy|portfolio> --hypothesis <text> --partition <name> --data-version <digest> --config <config_id> [--criteria <criteria_id>] --green-criteria <json> --code-commit <commit> [--baseline <id>] [--seed <n>] [--analytics <true|false>] [--confirm-holdout]",
         summary: "Validate a research pre-registration without creating it.",
         output: "valid, tier, partition, holdout, config and dataset windows, costs, and one check per rule",
@@ -2620,6 +2700,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "research.submit",
         name: "research submit",
+        effect: "modify",
+        preview: "none",
         usage: "research submit <improvement_id>",
         summary: "Submit the coupled pipeline run for a created pre-registration.",
         output: "the improvement detail with pipeline_run_id and state=submitted",
@@ -2666,6 +2748,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "research.list",
         name: "research list",
+        effect: "read",
+        preview: "none",
         usage: "research list [--tier <tier>] [--state <state>] [--limit <n>]",
         summary: "List improvement runs in the active profile.",
         output: "one line per run: improvement_id, tier, state, decision, created_at, submitted_at, decided_at",
@@ -2742,6 +2826,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "research.show",
         name: "research show",
+        effect: "read",
+        preview: "none",
         usage: "research show <improvement_id>",
         summary: "Read one improvement run and lazily link a successful digest.",
         output: "state, decision, note, manifest, pipeline run, canonical digest, and timestamps",
@@ -2788,6 +2874,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "research.compare",
         name: "research compare",
+        effect: "read",
+        preview: "none",
         usage: "research compare <improvement_id> [--baseline <id>]",
         summary: "Compare the candidate's published numbers with a baseline.",
         output: "candidate and baseline ids and digests, metric rows, and an unavailability note",
@@ -2848,6 +2936,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "research.decide",
         name: "research decide",
+        effect: "modify",
+        preview: "form",
         usage: "research decide <improvement_id> --decision <accepted|rejected|no-edge|invalidated|new-hypothesis> --note <text> [--confirm-consequence]",
         summary: "Record exactly one human decision and its registry row.",
         output: "the decided improvement detail",
@@ -2931,6 +3021,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "baseline.list",
         name: "baseline list",
+        effect: "read",
+        preview: "none",
         usage: "baseline list",
         summary: "List accepted baselines in the active profile.",
         output: "one line per baseline: baseline_id, tier, run_id, improvement_id, accepted_by, accepted_on, scope, supersedes",
@@ -2969,6 +3061,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "baseline.show",
         name: "baseline show",
+        effect: "read",
+        preview: "none",
         usage: "baseline show <model|strategy|portfolio>",
         summary: "Show the current accepted baseline for one tier.",
         output: "the baseline row",
@@ -3015,6 +3109,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "invalidation.list",
         name: "invalidation list",
+        effect: "read",
+        preview: "none",
         usage: "invalidation list",
         summary: "List append-only invalidation tombstones.",
         output: "one line per tombstone: invalidation_id, date, commit, removed, reason, superseded_by",
@@ -3053,6 +3149,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "inspect.candles",
         name: "inspect candles",
+        effect: "read",
+        preview: "none",
         usage: "inspect candles <data_version>",
         summary: "Read a dataset's candle count and coverage.",
         output: "data_version, name, candles, first_bar, last_bar, bytes",
@@ -3101,6 +3199,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "inspect.timeframes",
         name: "inspect timeframes",
+        effect: "read",
+        preview: "none",
         usage: "inspect timeframes <data_version>",
         summary: "Read a dataset's complete bars, gaps, and partial buckets per timeframe.",
         output: "one line per timeframe: code, bars, partial_buckets, gaps, missing, first_bar, last_bar",
@@ -3149,6 +3249,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "inspect.coverage",
         name: "inspect coverage",
+        effect: "read",
+        preview: "none",
         usage: "inspect coverage <data_version>",
         summary: "Read a dataset's timeframe coverage and research-partition overlap.",
         output: "first/last bar, per-timeframe coverage share, partition overlap, holdout and 2023-exclusion flags",
@@ -3197,6 +3299,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "inspect.events",
         name: "inspect events",
+        effect: "read",
+        preview: "none",
         usage: "inspect events <data_version> --timeframe <tf>",
         summary: "Read a dataset's event batch for one timeframe.",
         output: "one JSON event record per line, in the gateway's availability order",
@@ -3258,6 +3362,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "verify",
         name: "verify",
+        effect: "read",
+        preview: "none",
         usage: "verify <run_id>",
         summary: "Print the canonical digest the gateway recorded for a completed run.",
         output: "run_id and digest",
@@ -3304,6 +3410,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "profile.list",
         name: "profile list",
+        effect: "read",
+        preview: "none",
         usage: "profile list",
         summary: "List the profiles the gateway knows, with their record counts.",
         output: "the active profile and one line per profile: id, name, datasets, runs, simulations",
@@ -3342,6 +3450,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "profile.create",
         name: "profile create",
+        effect: "create",
+        preview: "form",
         usage: "profile create <name> [--id <profile_id>]",
         summary: "Create a profile, or return the existing one.",
         output: "created flag, then profile_id, name, datasets, runs, simulations",
@@ -3403,6 +3513,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "profile.use",
         name: "profile use",
+        effect: "read",
+        preview: "none",
         usage: "profile use <profile_id>",
         summary: "Store the local default profile after the gateway confirms it exists.",
         output: "the active profile",
@@ -3449,6 +3561,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.list",
         name: "simulation list",
+        effect: "read",
+        preview: "none",
         usage: "simulation list [--status <status>] [--limit <n>]",
         summary: "List the research-plane simulation runs in the active profile.",
         output: "one line per simulation: sim_id, status, windows, marks, premise",
@@ -3513,6 +3627,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.create",
         name: "simulation create",
+        effect: "create",
+        preview: "form",
         usage: "simulation create --premise <text> --bundle <digest> [--inputs <text>] --seed <n> --criteria <text>",
         summary: "Create a simulation run over a recorded model bundle.",
         output: "the server-assigned sim_id",
@@ -3613,6 +3729,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.windows",
         name: "simulation windows",
+        effect: "create",
+        preview: "none",
         usage: "simulation windows <sim_id>",
         summary: "Select the simulation windows deterministically from its seed.",
         output: "the window selection the gateway returns",
@@ -3659,6 +3777,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.mark",
         name: "simulation mark",
+        effect: "create",
+        preview: "form",
         usage: "simulation mark <sim_id> --chart <chart> --bar <n> --action entry|exit --quality good|bad|neutral --side long|short [--note <text>]",
         summary: "Add one human mark to a simulation window.",
         output: "the server-assigned mark identity",
@@ -3779,6 +3899,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.marks",
         name: "simulation marks",
+        effect: "read",
+        preview: "none",
         usage: "simulation marks <sim_id> [--origin human|oracle]",
         summary: "List a simulation's human and oracle marks.",
         output: "one JSON mark record per line",
@@ -3839,6 +3961,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.review",
         name: "simulation review",
+        effect: "read",
+        preview: "none",
         usage: "simulation review <sim_id>",
         summary: "Compare a simulation's human and oracle marks.",
         output: "the review document",
@@ -3885,6 +4009,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.oracle",
         name: "simulation oracle",
+        effect: "create",
+        preview: "none",
         usage: "simulation oracle <sim_id>",
         summary: "Ask the gateway for the deterministic oracle marks.",
         output: "one JSON mark record per line",
@@ -3931,6 +4057,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.check",
         name: "simulation check",
+        effect: "create",
+        preview: "none",
         usage: "simulation check <sim_id>",
         summary: "Run the event study over the unmarked window.",
         output: "the check table and verdict",
@@ -3977,6 +4105,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.decide",
         name: "simulation decide",
+        effect: "modify",
+        preview: "confirmation",
         usage: "simulation decide <sim_id> <test|refine|stop> [--note <text>]",
         summary: "Record the research decision and close marking.",
         output: "the decision record",
@@ -4045,6 +4175,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "history.list",
         name: "history list",
+        effect: "read",
+        preview: "none",
         usage: "history list --kind <run|stage|research|simulation|dataset> [--include-archived] [--limit <n>]",
         summary: "List one runtime-history kind in the active profile.",
         output: "one header and one deterministic line per record, including its archived state",
@@ -4184,6 +4316,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "history.archive",
         name: "history archive",
+        effect: "modify",
+        preview: "confirmation",
         usage: "history archive --kind <run|research|simulation|dataset> --id <id> [--dry-run]",
         summary: "Archive one runtime record without deleting its bytes.",
         output: "archived <kind> <id>",
@@ -4322,6 +4456,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "history.erase",
         name: "history erase",
+        effect: "delete",
+        preview: "confirmation",
         usage: "history erase --kind <run|stage|research|simulation|dataset> --id <id> --confirm <id> [--dry-run]",
         summary: "Erase one archived runtime record after typed confirmation.",
         output: "erased <kind> <id> bytes=<n|none>",
@@ -4495,6 +4631,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "help",
         name: "help",
+        effect: "read",
+        preview: "none",
         usage: "help [<command>|all|groups|glossary|workflows|panels|metrics|charts|colors|layout|user]",
         summary: "Print the command map, one command contract, or a reference topic.",
         output: "plain text",
@@ -4529,6 +4667,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "completion",
         name: "completion",
+        effect: "read",
+        preview: "none",
         usage: "completion <bash|zsh|fish|powershell>",
         summary: "Print a shell completion script generated from the command table.",
         output: "a completion script for the selected shell",
@@ -4575,6 +4715,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "pack.create",
         name: "pack create",
+        effect: "create",
+        preview: "confirmation",
         usage: "pack create <pack.json>",
         summary: "Register one local pack document.",
         output: "the pack record with its content id, lifecycle state, object key, and hash",
@@ -4623,6 +4765,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "pack.list",
         name: "pack list",
+        effect: "read",
+        preview: "none",
         usage: "pack list [--kind strategy|portfolio|execution] [--state draft|validated|frozen|retired]",
         summary: "List the packs in the active profile.",
         output: "one line per pack: pack_id, kind, state, name, version, owner, bytes, created_at",
@@ -4687,6 +4831,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "pack.show",
         name: "pack show",
+        effect: "read",
+        preview: "none",
         usage: "pack show <pack_id>",
         summary: "Read one pack record and its lifecycle history.",
         output: "pack identity, object key, hash, validation attempts, lifecycle events",
@@ -4733,6 +4879,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "pack.validate",
         name: "pack validate",
+        effect: "modify",
+        preview: "none",
         usage: "pack validate <pack_id>",
         summary: "Re-validate one draft pack.",
         output: "the updated pack record",
@@ -4779,6 +4927,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "pack.freeze",
         name: "pack freeze",
+        effect: "modify",
+        preview: "confirmation",
         usage: "pack freeze <pack_id>",
         summary: "Freeze one validated pack.",
         output: "the updated pack record",
@@ -4825,6 +4975,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "pack.retire",
         name: "pack retire",
+        effect: "modify",
+        preview: "confirmation",
         usage: "pack retire <pack_id>",
         summary: "Retire one frozen pack for new runs.",
         output: "the updated pack record",
@@ -4871,6 +5023,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "pack.fetch",
         name: "pack fetch",
+        effect: "read",
+        preview: "none",
         usage: "pack fetch <pack_id> <file>",
         summary: "Download one pack's canonical bytes into a local file.",
         output: "the pack id, target file, byte count, and verified hash",
@@ -4924,6 +5078,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "signal.create",
         name: "signal create",
+        effect: "create",
+        preview: "form",
         usage: "signal create --model-artifact <id> --data-version <digest> --config <config_id> --strategy-pack <pack_id>",
         summary: "Compute one signal artifact from a frozen model artifact and strategy pack.",
         output: "the response schema, signal_id, artifact metadata, and created",
@@ -5012,6 +5168,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "signal.list",
         name: "signal list",
+        effect: "read",
+        preview: "none",
         usage: "signal list [--limit <n>]",
         summary: "List signal artifact metadata in the active profile.",
         output: "one line per signal: signal_id kind=... bytes=... created=...",
@@ -5064,6 +5222,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "signal.show",
         name: "signal show",
+        effect: "read",
+        preview: "none",
         usage: "signal show <signal_id>",
         summary: "Read one signal artifact record.",
         output: "signal_id, kind, bytes, created_at, object_key, sha256",
@@ -5110,6 +5270,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "signal.fetch",
         name: "signal fetch",
+        effect: "read",
+        preview: "none",
         usage: "signal fetch <signal_id> <file>",
         summary: "Download one signal document into a local file.",
         output: "the signal id, target file, byte count, and verified hash",
@@ -5163,6 +5325,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "run.lineage",
         name: "run lineage",
+        effect: "read",
+        preview: "none",
         usage: "run lineage <run_id>",
         summary: "Read the research artifact references a run recorded.",
         output: "run_id, recorded_at, and one line per reference with kind, id, hash, and pack provenance",
@@ -5209,6 +5373,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.show",
         name: "simulation show",
+        effect: "read",
+        preview: "none",
         usage: "simulation show <sim_id>",
         summary: "Show one simulation run's recorded identity, criteria, and decision.",
         output: "sim_id, status, premise, bundle, inputs, inputs_digest, seed, criteria, data_version, model_version, registry_version, partition, timeframe_secs, created_at, counts, decision",
@@ -5255,6 +5421,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "version",
         name: "version",
+        effect: "read",
+        preview: "none",
         usage: "version",
         summary: "Read what the gateway is and which contracts it speaks.",
         output: "product, api, image_digest, client_contract, and one line per contract",
@@ -5293,6 +5461,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "operations",
         name: "operations",
+        effect: "read",
+        preview: "none",
         usage: "operations",
         summary: "Read the evidence service's retention and last cleanup snapshot.",
         output: "stage_retention_days, stage_store, and the last cleanup or none",
@@ -5331,6 +5501,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.series",
         name: "simulation series",
+        effect: "read",
+        preview: "none",
         usage: "simulation series <sim_id> --chart <n> [--candles <n>] [--context-bars <n>]",
         summary: "Read one chart window's published series.",
         output: "the continuous candle slice with context, plus timeframe, marking/context ranges, candles, moving averages, panel, events, and levels",
@@ -5414,6 +5586,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.unmark",
         name: "simulation unmark",
+        effect: "delete",
+        preview: "confirmation",
         usage: "simulation unmark <sim_id> <mark_id>",
         summary: "Delete one human mark from a simulation run.",
         output: "the simulation id and the deleted mark id",
@@ -5467,6 +5641,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.check.show",
         name: "simulation check show",
+        effect: "read",
+        preview: "none",
         usage: "simulation check show <sim_id>",
         summary: "Read the stored event-study check for a simulation run.",
         output: "the stored check table and verdict",
@@ -5513,6 +5689,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.exit-lab",
         name: "simulation exit-lab",
+        effect: "read",
+        preview: "none",
         usage: "simulation exit-lab <sim_id> [--horizon-bars <n>] [--target-atr <x>] [--stop-atr <x>] [--partial-atr <x>] [--cost-bps <x>]",
         summary: "Compare five fixed exit rules over the human marks and the recorded check event.",
         output: "the label and check exit tables, the windows, the horizon, the cost proxy, and the claim",
@@ -5621,6 +5799,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.chart",
         name: "simulation chart",
+        effect: "read",
+        preview: "none",
         usage: "simulation chart <sim_id> --chart <n> [--candles <n>] [--context-bars <n>] [--origin human|oracle|all] --out <file.svg> [--stdout]",
         summary: "Download the canonical numbered chart SVG, or print it to stdout.",
         output: "the written path, byte count, timeframe, marking range, and context range; --stdout prints the SVG text",
@@ -5738,6 +5918,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "simulation.meta",
         name: "simulation meta",
+        effect: "read",
+        preview: "none",
         usage: "simulation meta <sim_id> [--origin human|all]",
         summary: "Read the indicator-at-marks meta evaluation over the continuous bundle.",
         output: "the label and check windows, rows with forward paths, cells, candidate, check, unmatched count, and claim",
@@ -5798,6 +5980,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "auth.status",
         name: "auth status",
+        effect: "read",
+        preview: "none",
         usage: "auth status",
         summary: "Read the gateway's account mode, registration policy, and mail readiness.",
         output: "mode, registration, and whether mail is configured",
@@ -5836,6 +6020,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "auth.login",
         name: "auth login",
+        effect: "create",
+        preview: "form",
         usage: "auth login <email>",
         summary: "Request a one-time sign-in link and code by email.",
         output: "requested, then the email to check",
@@ -5884,6 +6070,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "auth.verify",
         name: "auth verify",
+        effect: "modify",
+        preview: "form",
         usage: "auth verify <code>",
         summary: "Complete a sign-in with the one-time code from the email.",
         output: "the signed-in user, owned profiles, and default profile",
@@ -5932,6 +6120,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "auth.logout",
         name: "auth logout",
+        effect: "modify",
+        preview: "none",
         usage: "auth logout",
         summary: "Revoke the current session and remove the local session file.",
         output: "signed out",
@@ -5970,6 +6160,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "auth.whoami",
         name: "auth whoami",
+        effect: "read",
+        preview: "none",
         usage: "auth whoami",
         summary: "Read the signed-in user and their owned profiles.",
         output: "email, user id, active profile, and one line per profile",
@@ -6008,6 +6200,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "auth.session.list",
         name: "auth session list",
+        effect: "read",
+        preview: "none",
         usage: "auth session list",
         summary: "List the signed-in user's browser, CLI, and agent sessions.",
         output: "one line per session: session id, kind, label, created, expires, last used, status",
@@ -6046,6 +6240,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "auth.session.revoke",
         name: "auth session revoke",
+        effect: "delete",
+        preview: "confirmation",
         usage: "auth session revoke <session-id>",
         summary: "Revoke one browser, CLI, or agent session.",
         output: "the revoked session id",
@@ -6092,6 +6288,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "auth.token.create",
         name: "auth token create",
+        effect: "create",
+        preview: "form",
         usage: "auth token create <name> [--expires-days <integer>]",
         summary: "Create a named agent token that does not require email.",
         output: "the one-time token, session id, label, and expiry",
@@ -6153,6 +6351,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "auth.token.list",
         name: "auth token list",
+        effect: "read",
+        preview: "none",
         usage: "auth token list",
         summary: "List named agent tokens without their secrets.",
         output: "one line per token: session id, label, expiry, last used, status",
@@ -6191,6 +6391,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "auth.token.revoke",
         name: "auth token revoke",
+        effect: "delete",
+        preview: "confirmation",
         usage: "auth token revoke <session-id>",
         summary: "Revoke one named agent token.",
         output: "the revoked session id",
@@ -6237,6 +6439,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "account.show",
         name: "account show",
+        effect: "read",
+        preview: "none",
         usage: "account show",
         summary: "Read the signed-in account and notification preferences.",
         output: "email, user id, profiles, and the three notification preferences",
@@ -6275,6 +6479,8 @@ pub const COMMANDS: &[CommandSpec] = &[
     CommandSpec {
         id: "account.notify",
         name: "account notify",
+        effect: "modify",
+        preview: "form",
         usage: "account notify [--run-succeeded on|off] [--run-failed on|off] [--research-decided on|off]",
         summary: "Opt in or out of result emails.",
         output: "the updated notification preferences",
