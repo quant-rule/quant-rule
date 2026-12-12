@@ -567,6 +567,37 @@ Stop and escalate if:
   implementation in the dedicated worktree.
 - **Not authorized by this plan:** commits, pushes, pull requests, merges, tags,
   releases, deployments. Those remain separate human gates.
-- **Plan status:** `Approved`; moves to `In Progress` when implementation starts,
-  `In Review` when the PR is open and green, and `Verified` when every
-  verification row is `Pass` or an exception is recorded.
+- **Plan status:** `Verified` (2026-12-12); every row is `Pass` or an accepted
+  risk, and the remediation and digest records are linked above.
+
+## 17. Post-implementation amendments
+
+These amendments record what was approved or discovered during implementation.
+They supersede the corresponding statements in the earlier sections without
+rewriting the historical text.
+
+- **Record path.** This issue-scoped file is the plan of record. The request's
+  `identity-and-model-families.md` path was a draft alias; the AI log follows
+  the same issue-scoped name.
+- **6.4 pack labels.** Pack `name` and `version` remain human labels, not
+  identities. The authoritative field contract is
+  [`docs/architecture/identity-and-naming.md`](../../architecture/identity-and-naming.md).
+- **7.6 detector paths.** The momentum, volatility-asymmetry, and risk detectors
+  live in `crates/quantrule-model/src/events/extended/families/` because they
+  consume `ExtendedReadings`; the top-level `events/*` paths in 7.6 were not the
+  final shape.
+- **8.1/8.3 purge record.** The purge and the feature share commit `4e3bdcf9`,
+  not an isolated purge commit. The generated manifest listed 2,340 paths; the
+  commit message does not carry the manifest. The actual record and recovery
+  path are in [`docs/registry/history.md`](../../registry/history.md). The
+  "isolated commit" and "git revert restores" statements are superseded.
+- **Model-bundle identity.** The bundle schema is `quantrule.model-bundle/v2`;
+  `model_version` is the model identity in the manifest and model object, and
+  the registry version remains the object-key segment.
+- **V-33 accepted risk.** The isolation requirement cannot be met without
+  rewriting published history; the actual commit and counts are recorded and
+  the row is an accepted risk.
+- **V-24 evidence.** The context-filter and diagnostic boundary tests live in
+  `quantrule-backtest` strategy event tests and `quantrule-app` pack strategy
+  tests; the older `cargo test -p quantrule-app boundary` label was a
+  shorthand.

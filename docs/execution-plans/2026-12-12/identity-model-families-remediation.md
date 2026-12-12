@@ -40,7 +40,7 @@ needed to prove them.
 | D-R1 | `model_version` in `ModelBundleManifest` and `ModelObject` is the model identity; `quantrule.model-bundle` bumps to v2; the object-key segment stays the registry version. | Approved |
 | D-R2 | An entry requires at least one `signal` event; `context` events may filter an entry but cannot be the sole entry. | Approved |
 | D-R3 | Correct the purge history to the actual commit and counts; do not rewrite published history. | Approved |
-| D-R4 | Split the family detectors under `events/extended/families/`; record the plan 7.6 path amendment. | Approved |
+| D-R4 | Split the family detectors under `events/extended/families/`; record the plan 7.6 path amendment. | Approved; original plan §17 records it |
 | D-R5 | Pack `name` and `version` remain human labels, not identities; correct the identity doc. | Approved |
 | D-R6 | Keep `model.path.window` for `drawdown_atr`; document the historical parameter name. | Approved |
 | D-R7 | Add deterministic property tests without a new dependency. | Approved |
