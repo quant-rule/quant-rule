@@ -1,7 +1,7 @@
 # Identity and Model Families — Execution Plan
 
 - Date: 2026-12-12 (UTC)
-- Status: In Progress
+- Status: In Review
 - Issue: [#1633](https://github.com/quant-rule/quant-rule/issues/1633)
 - Claim type: Behaviour Claim
 - Workflows: Requirements & Design, Model Change, Deprecation & Retirement, Execution Plan, Change-Scope Gate
