@@ -261,30 +261,46 @@ pub fn row_indicator_tests(
 
 pub fn row_event_tests(ident: &str) -> Option<&'static [&'static str]> {
     match ident {
-        "signal.momentum_zero_cross" => {
-            Some(&["events::extended::families::tests::momentum_zero_cross_row_contract"])
-        }
-        "signal.momentum_threshold" => {
-            Some(&["events::extended::families::tests::momentum_threshold_row_contract"])
-        }
-        "signal.momentum_slope_flip" => {
-            Some(&["events::extended::families::tests::momentum_slope_flip_row_contract"])
-        }
-        "signal.volatility_asymmetry_high" => {
-            Some(&["events::extended::families::tests::volatility_asymmetry_high_row_contract"])
-        }
-        "signal.volatility_asymmetry_low" => {
-            Some(&["events::extended::families::tests::volatility_asymmetry_low_row_contract"])
-        }
-        "signal.risk_expansion" => {
-            Some(&["events::extended::families::tests::risk_expansion_row_contract"])
-        }
-        "signal.risk_contraction" => {
-            Some(&["events::extended::families::tests::risk_contraction_row_contract"])
-        }
-        "signal.risk_regime_change" => {
-            Some(&["events::extended::families::tests::risk_regime_change_row_contract"])
-        }
+        "signal.momentum_zero_cross" => Some(&[
+            "events::extended::families::tests::momentum_zero_cross_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records",
+        ]),
+        "signal.momentum_threshold" => Some(&[
+            "events::extended::families::tests::momentum_threshold_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records",
+        ]),
+        "signal.momentum_slope_flip" => Some(&[
+            "events::extended::families::tests::momentum_slope_flip_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records",
+        ]),
+        "signal.volatility_asymmetry_high" => Some(&[
+            "events::extended::families::tests::volatility_asymmetry_high_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records",
+        ]),
+        "signal.volatility_asymmetry_low" => Some(&[
+            "events::extended::families::tests::volatility_asymmetry_low_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records",
+        ]),
+        "signal.risk_expansion" => Some(&[
+            "events::extended::families::tests::risk_expansion_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records",
+        ]),
+        "signal.risk_contraction" => Some(&[
+            "events::extended::families::tests::risk_contraction_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records",
+        ]),
+        "signal.risk_regime_change" => Some(&[
+            "events::extended::families::tests::risk_regime_change_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records",
+        ]),
         "divergence.ad_regular_bullish" => {
             Some(&["events::extended::row_tests::divergence_ad_regular_bullish_row_contract"])
         }
@@ -536,6 +552,9 @@ pub fn row_event_golden(ident: &str) -> bool {
             | "signal.macd_histogram_slope_flip"
             | "signal.macd_line_signal_cross"
             | "signal.macd_zero_cross"
+            | "signal.momentum_slope_flip"
+            | "signal.momentum_threshold"
+            | "signal.momentum_zero_cross"
             | "signal.opening_range_breakout"
             | "signal.opening_range_sweep"
             | "signal.opening_range_sweep_control"
@@ -547,10 +566,15 @@ pub fn row_event_golden(ident: &str) -> bool {
             | "signal.pattern_three_soldiers"
             | "signal.profile_concentration"
             | "signal.relative_strength_cross"
+            | "signal.risk_contraction"
+            | "signal.risk_expansion"
+            | "signal.risk_regime_change"
             | "signal.rsi_threshold"
             | "signal.rsi_zone_change"
             | "signal.session_range_contraction"
             | "signal.trend_continuation"
+            | "signal.volatility_asymmetry_high"
+            | "signal.volatility_asymmetry_low"
     )
 }
 

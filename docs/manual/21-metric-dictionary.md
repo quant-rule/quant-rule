@@ -160,10 +160,10 @@ process checks the research record has not recorded. Each carries a reason code.
 | `autocorrelation_lag1` | Autocorrelation | corr(daily_return[t], daily_return[t-1]) |
 | `outlier_expectancy_delta` | Outlier expectancy delta | expectancy - expectancy without largest abs(return_fraction) |
 | `outlier_profit_factor_delta` | Outlier profit-factor delta | profit_factor - profit_factor without largest abs(return_fraction) |
-| `monte_carlo_return_p05` | Monte Carlo p05 | 5th percentile of final return over 5000 seeded trade-order reshuffles |
-| `monte_carlo_return_p50` | Monte Carlo p50 | 50th percentile of final return over 5000 seeded trade-order reshuffles |
-| `monte_carlo_return_p95` | Monte Carlo p95 | 95th percentile of final return over 5000 seeded trade-order reshuffles |
-| `monte_carlo_max_drawdown_p95` | Monte Carlo max drawdown p95 | 95th percentile of max drawdown over 5000 seeded trade-order reshuffles |
+| `monte_carlo_return_p05` | Monte Carlo p05 | 5th percentile of final return over 5000 seeded bootstrap resamples (with replacement) of the trade return series |
+| `monte_carlo_return_p50` | Monte Carlo p50 | 50th percentile of final return over 5000 seeded bootstrap resamples (with replacement) of the trade return series |
+| `monte_carlo_return_p95` | Monte Carlo p95 | 95th percentile of final return over 5000 seeded bootstrap resamples (with replacement) of the trade return series |
+| `monte_carlo_max_drawdown_p95` | Monte Carlo max drawdown p95 | 95th percentile of max drawdown over 5000 seeded bootstrap resamples (with replacement) of the trade return series |
 | `long_exposure_avg` | Long exposure | mean(max(position_value, 0) / equity) |
 | `short_exposure_avg` | Short exposure | mean(max(-position_value, 0) / equity) |
 | `net_exposure_avg` | Net exposure | mean(position_value / equity) |

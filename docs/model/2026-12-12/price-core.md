@@ -48,12 +48,14 @@ also needs an available, positive ATR. A missing denominator publishes `None`.
 
 | Event | Code | Condition | Direction | Primary / reference |
 |---|---:|---|---|---|
-| `signal.momentum_zero_cross` | 151 | `sign(roc[t]) != sign(roc[t-1])`, both available | sign of `roc[t]` | `roc[t]` / `0.0` |
+| `signal.momentum_zero_cross` | 151 | `sign(roc[t]) != sign(roc[t-1])`, both signs non-zero and both values available | sign of `roc[t]` | `roc[t]` / `0.0` |
 | `signal.momentum_threshold` | 152 | `abs(momentum_atr[t]) >= 1.0` and `abs(momentum_atr[t-1]) < 1.0` | sign of `momentum_atr[t]` | `momentum_atr[t]` / `±1.0` |
 | `signal.momentum_slope_flip` | 153 | `sign(slope[t]) != sign(slope[t-1])`, both available | sign of `slope[t]` | `slope[t]` / `0.0` |
 
 The events are `signal`. They are appended at the bar on which they become
-knowable; no later bar changes them. The parameter defaults are fixed:
+knowable; no later bar changes them. A zero `roc` side is not a cross: the
+zero-cross event requires both signs to be non-zero, so a transition to or from
+exactly zero does not emit. The parameter defaults are fixed:
 `model.momentum.window = 20`, `model.momentum.threshold_atr = 1.0`,
 `model.momentum.slope_bars = 3`.
 

@@ -25,7 +25,7 @@ gate.
 | `docs` | Documentation or metadata only | governance checker only | none |
 | `governance` | `crates/quantrule-governance/**` only (plus docs) | governance crate only | none |
 | `web` | `apps/web/**` only (plus docs) | governance checker only | full web |
-| `full` | Engine/shared, mixed code scopes, or unknown | full workspace | separate CI web jobs; run the Bun suite explicitly |
+| `full` | Engine/shared, mixed code scopes, or unknown | full workspace | Bun type check, unit suite, and build; e2e stays in the CI web-e2e job |
 
 Mixed rules:
 
@@ -91,8 +91,11 @@ tools/gate.sh --explain <range>  # print mode and reasons
 | `docs` | `qr-governance check --all` |
 | `governance` | fmt; governance clippy/test/doc; `check --all` |
 | `web` | `check --all`; Bun check/test/build/e2e |
-| `full` | the workspace gate; the web suite is separate (`bun run check`, `bun test`, `bun run build`, `bun run e2e`) |
+| `full` | the workspace gate; Bun `check`, `test`, and `build`; `bun run e2e` stays in the web scope and CI web-e2e job |
 
+Full mode requires Bun on `PATH`: it runs `bun install --frozen-lockfile`,
+`bun run check`, `bun test`, and `bun run build`. A host without Bun fails the
+full gate with a clear message instead of silently skipping the browser suite.
 The checker gate always runs. It catches link, term, manual, client-doc, claim,
 and registry drift without compiling the engines.
 

@@ -431,12 +431,12 @@ pub(super) fn add_benchmark_metrics(builder: &mut Builder, input: &AnalysisInput
                 let (beta, alpha) = regression(strategy, benchmark);
                 let correlation = correlation(strategy, benchmark);
                 let active: Vec<f64> = strategy.iter().zip(benchmark).map(|(s, b)| s - b).collect();
-                let information = mean(&active).zip(stdev(&active)).and_then(|(mean, sd)| {
-                    (sd > 0.0).then_some(
-                        mean / sd
-                            * (periods_per_year(input, period(input).days).unwrap_or(0.0)).sqrt(),
-                    )
-                });
+                let information = mean(&active)
+                    .zip(stdev(&active))
+                    .zip(periods_per_year(input, period(input).days))
+                    .and_then(|((mean, sd), periods)| {
+                        (sd > 0.0).then_some(mean / sd * periods.sqrt())
+                    });
                 (beta, alpha, correlation, information)
             });
     let (upside, downside) = pair.as_ref().map_or((None, None), |(strategy, benchmark)| {

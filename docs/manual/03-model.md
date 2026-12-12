@@ -44,6 +44,7 @@ the server derives the rest of the provenance.
 | `evidence` | Always `false` for a stage |
 | Artifact files | `summary.txt`, `report.json`, `result.json`, `readings.csv`, `events.csv`, `levels.csv`, `legs.csv`, `provenance.json` |
 | Events | Type, subtype, source, timeframe, direction, occurred bar, available bar, measured values |
+| Event counts | Core and extended counts in `summary.txt`; the extended by-source block and every record are in `report.json` and `events.csv` |
 | Coverage | Bars, expected bars, coverage share per timeframe |
 
 A model bundle may carry legacy `quantrule.model-spec/v2` files (condition,

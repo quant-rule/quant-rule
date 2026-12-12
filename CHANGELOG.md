@@ -29,10 +29,14 @@ history is in Git and the pull requests.
 - `check --checker design-conformance` validates the effect and preview fields, panel guide, browser component, example, docs, and preview surface.
 - `contracts/design-tokens.json` records the shared semantic token roles, and the `design-tokens` checker enforces both renderers.
 - `overview` prints the compact group strip; other commands keep the breadcrumb.
+- The model report publishes an extended event count and by-source block; the v4 core counts stay unchanged.
+- The price-core events 151–158 carry row golden, causality, and determinism evidence in the verification manifest and matrix.
 
 ### Changed
 
 - The current model is `model:price-core@2026-12-12` with registry `2026-12-12.1`; `drawdown_atr` is filed under the `risk` taxonomy.
+- The momentum zero-cross contract requires both signs non-zero; a transition to or from exactly zero is not a cross.
+- The analysis publishes unavailable cost and information-ratio fields instead of zero when the input cannot support them.
 - The browser replaces the grouped left rail with horizontal group and screen tabs; badges, breadcrumbs, keyboard navigation, and the command palette are preserved.
 - The design contract records the approved deviations and the per-feature conformance unit.
 
@@ -44,6 +48,8 @@ history is in Git and the pull requests.
 
 - Report provenance no longer uses `model_version` for the package version; the ambiguity between the model identity and the object version is removed.
 - The post-merge verification fixes the plan/report links and removes the retired SR qualification fixtures.
+- The browser label test no longer hard-codes registry counts; the full gate runs the Bun check, unit suite, and build.
+- The Monte Carlo metric dictionary and the strategy-input module doc match the implementation.
 
 ## [2.0.7] - 2026-12-11
 

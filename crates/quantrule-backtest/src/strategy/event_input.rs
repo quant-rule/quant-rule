@@ -2,7 +2,8 @@
 //!
 //! The snapshot carries one closed model bar per included timeframe: the bar
 //! identity, the discrete states, the events that became knowable within the
-//! configured window, and the published progression and context values. It does
+//! configured window, and the published progression values. A context reading
+//! reaches the strategy only as a registered context event. The snapshot does
 //! not carry a raw indicator value, an axis score, a percentile, a readiness
 //! code, a fill, a position, or P&L.
 //!

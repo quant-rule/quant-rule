@@ -169,9 +169,15 @@ pub struct FlatLevel {
 }
 
 /// Event counts and the most recent event records.
+///
+/// The core counts cover the v4 event domain (`source_code < 19`). The extended
+/// counts cover the extended-source events that `events.csv` publishes in the
+/// same bundle, so a reader can see both domains without changing the historical
+/// core bins.
 #[derive(Debug, Clone, PartialEq)]
 pub struct FlatEventSeries {
-    /// The total event count.
+    /// The core event count (`source_code < 19`). `report.json` publishes the
+    /// explicit `core_total` key and keeps `total` as the legacy key.
     pub total: usize,
     /// Counts by type in Level, Divergence, Signal order.
     pub by_type: [usize; 3],
@@ -181,6 +187,21 @@ pub struct FlatEventSeries {
     pub latest: Vec<FlatEvent>,
     /// The most recent records, oldest first.
     pub recent: Vec<FlatEvent>,
+    /// The extended event count (`source_code >= 19`).
+    pub extended_total: usize,
+    /// Extended counts by type in Level, Divergence, Signal order.
+    pub extended_by_type: [usize; 3],
+    /// Extended counts by source code, ascending.
+    pub extended_by_source: Vec<FlatSourceCount>,
+}
+
+/// One extended-source event count.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FlatSourceCount {
+    /// The stable source code.
+    pub source_code: u16,
+    /// The number of extended events from that source.
+    pub count: usize,
 }
 
 /// Counts by event subtype.
@@ -411,15 +432,16 @@ impl FlatTimeframe {
             .iter()
             .map(|level| FlatLevel::from_level(level, latest_close, latest_atr))
             .collect();
-        // The flat report keeps the v4 event domain; the extended sources
-        // (19+) have their own surface. DI, trend, and compression events stay.
-        let events: Vec<EventRecord> = timeframe
+        // The core bins stay the v4 event domain; the extended sources (19+)
+        // are counted in their own block so `total` is never presented as the
+        // whole event set. DI, trend, and compression events stay in the core.
+        let core: Vec<EventRecord> = timeframe
             .events()
             .iter()
             .filter(|event| event.source_code < 19)
             .copied()
             .collect();
-        let events = FlatEventSeries::compute(&events);
+        let events = FlatEventSeries::compute(&core, timeframe.extended_events().events());
         let progression = bars
             .checked_sub(1)
             .and_then(|bar| timeframe.progression().get(bar))
@@ -487,7 +509,7 @@ impl FlatLevel {
 }
 
 impl FlatEventSeries {
-    fn compute(events: &[EventRecord]) -> Self {
+    fn compute(core: &[EventRecord], extended: &[EventRecord]) -> Self {
         let mut by_type = [0_usize; 3];
         let mut by_subtype = FlatSubtypeCounts {
             level: [0; 3],
@@ -497,7 +519,7 @@ impl FlatEventSeries {
         };
         let mut latest: std::collections::BTreeMap<(u8, u8), FlatEvent> =
             std::collections::BTreeMap::new();
-        for event in events {
+        for event in core {
             let type_code = event.event_type.code();
             if let Some(count) = by_type.get_mut(usize::from(type_code).saturating_sub(1)) {
                 *count += 1;
@@ -531,19 +553,36 @@ impl FlatEventSeries {
                 FlatEvent::from_record(event),
             );
         }
-        let recent = events
+        let recent = core
             .iter()
             .rev()
             .take(RECENT_EVENT_LIMIT)
             .rev()
             .map(FlatEvent::from_record)
             .collect();
+        let mut extended_by_type = [0_usize; 3];
+        let mut by_source: std::collections::BTreeMap<u16, usize> =
+            std::collections::BTreeMap::new();
+        for event in extended {
+            if let Some(count) =
+                extended_by_type.get_mut(usize::from(event.event_type.code()).saturating_sub(1))
+            {
+                *count += 1;
+            }
+            *by_source.entry(event.source_code).or_default() += 1;
+        }
         Self {
-            total: events.len(),
+            total: core.len(),
             by_type,
             by_subtype,
             latest: latest.into_values().collect(),
             recent,
+            extended_total: extended.len(),
+            extended_by_type,
+            extended_by_source: by_source
+                .into_iter()
+                .map(|(source_code, count)| FlatSourceCount { source_code, count })
+                .collect(),
         }
     }
 
@@ -559,6 +598,9 @@ impl FlatEventSeries {
             },
             latest: Vec::new(),
             recent: Vec::new(),
+            extended_total: 0,
+            extended_by_type: [0; 3],
+            extended_by_source: Vec::new(),
         }
     }
 }
@@ -722,7 +764,7 @@ fn rsi_zone(rsi: f64) -> i8 {
 
 #[cfg(test)]
 mod tests {
-    use super::{FlatEventSeries, coverage, session_coverage};
+    use super::{FlatEventSeries, FlatSourceCount, coverage, session_coverage};
     use crate::calendar::TradingCalendar;
     use crate::events::{EventRecord, EventType};
 
@@ -745,8 +787,10 @@ mod tests {
     #[test]
     fn known_v4_signal_subtypes_have_their_own_counts() {
         let events: Vec<EventRecord> = [6_u8, 7, 8, 9, 24].into_iter().map(signal_event).collect();
-        let counts = FlatEventSeries::compute(&events);
+        let counts = FlatEventSeries::compute(&events, &[]);
         assert_eq!(counts.total, 5);
+        assert_eq!(counts.extended_total, 0);
+        assert!(counts.extended_by_source.is_empty());
         assert_eq!(counts.by_type, [0, 0, 5]);
         assert_eq!(counts.by_subtype.signal[5], 1, "subtype 6");
         assert_eq!(counts.by_subtype.signal[6], 1, "subtype 7");
@@ -757,9 +801,28 @@ mod tests {
 
         let mut with_unknown = events;
         with_unknown.push(signal_event(25));
-        let counts = FlatEventSeries::compute(&with_unknown);
+        let counts = FlatEventSeries::compute(&with_unknown, &[]);
         assert_eq!(counts.by_subtype.other, 1);
         assert_eq!(counts.by_subtype.signal[5], 1);
+    }
+
+    #[test]
+    fn extended_events_are_counted_separately() {
+        let core = vec![signal_event(1)];
+        let mut extended = signal_event(1);
+        extended.event_code = 151;
+        extended.source_code = 58;
+        let counts = FlatEventSeries::compute(&core, &[extended]);
+        assert_eq!(counts.total, 1);
+        assert_eq!(counts.extended_total, 1);
+        assert_eq!(counts.extended_by_type, [0, 0, 1]);
+        assert_eq!(
+            counts.extended_by_source,
+            [FlatSourceCount {
+                source_code: 58,
+                count: 1,
+            }]
+        );
     }
 
     #[test]

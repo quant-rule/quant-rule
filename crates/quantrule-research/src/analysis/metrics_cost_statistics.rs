@@ -16,18 +16,49 @@ pub(super) fn add_cost_metrics(builder: &mut Builder, input: &AnalysisInput) {
     let gross_return = (costs.initial_cash > 0.0).then(|| costs.gross_pnl / costs.initial_cash);
     let net_return = (costs.initial_cash > 0.0).then(|| costs.net_pnl / costs.initial_cash);
     let turnover = average_equity
-        .zip(Some(costs.turnover_notional))
+        .zip(costs.turnover_notional)
         .and_then(|(equity, notional)| (equity > 0.0).then_some(notional / equity));
     let turnover_annual = turnover
         .zip(Some(period(input).days))
         .and_then(|(turnover, days)| (days > 0).then_some(turnover * 365.0 / days as f64));
-    let fill_rate = (costs.fill_count + costs.rejection_count > 0)
-        .then(|| costs.fill_count as f64 / (costs.fill_count + costs.rejection_count) as f64);
+    let order_count = costs
+        .fill_count
+        .zip(costs.rejection_count)
+        .map(|(fills, rejections)| fills + rejections);
+    let fill_rate = costs
+        .fill_count
+        .zip(costs.rejection_count)
+        .and_then(|(fills, rejections)| {
+            let orders = fills + rejections;
+            (orders > 0).then(|| fills as f64 / orders as f64)
+        });
     let cost_drag =
         average_equity.and_then(|equity| (equity > 0.0).then_some(net_costs / equity * 10_000.0));
     let cost_share = (costs.gross_pnl > 0.0).then(|| net_costs / costs.gross_pnl);
-    let slippage_bps = (costs.turnover_notional > 0.0)
-        .then(|| costs.slippage_cost / costs.turnover_notional * 10_000.0);
+    let slippage_bps = costs
+        .slippage_cost
+        .zip(costs.turnover_notional)
+        .and_then(|(slippage, notional)| (notional > 0.0).then(|| slippage / notional * 10_000.0));
+    let slippage_reason = if costs.slippage_cost.is_none() || costs.turnover_notional.is_none() {
+        Some("no_execution_summary")
+    } else {
+        slippage_bps.is_none().then_some("no_fills")
+    };
+    let turnover_reason = if costs.turnover_notional.is_none() {
+        Some("no_execution_summary")
+    } else {
+        turnover.is_none().then_some("no_equity_points")
+    };
+    let turnover_annual_reason = if costs.turnover_notional.is_none() {
+        Some("no_execution_summary")
+    } else {
+        turnover_annual.is_none().then_some("no_period")
+    };
+    let fill_rate_reason = if costs.fill_count.is_none() || costs.rejection_count.is_none() {
+        Some("no_execution_summary")
+    } else {
+        fill_rate.is_none().then_some("no_orders")
+    };
 
     builder.add(
         "commission",
@@ -82,12 +113,15 @@ pub(super) fn add_cost_metrics(builder: &mut Builder, input: &AnalysisInput) {
     builder.add(
         "slippage_cost",
         "costs",
-        Some(costs.slippage_cost),
+        costs.slippage_cost,
         "currency",
         "lower",
         "published",
-        None,
-        Some(costs.fill_count),
+        costs
+            .slippage_cost
+            .is_none()
+            .then_some("no_execution_summary"),
+        costs.fill_count,
     );
     builder.add(
         "slippage_bps",
@@ -96,8 +130,8 @@ pub(super) fn add_cost_metrics(builder: &mut Builder, input: &AnalysisInput) {
         "bps",
         "lower",
         "derived",
-        (slippage_bps.is_none()).then_some("no_fills"),
-        Some(costs.fill_count),
+        slippage_reason,
+        costs.fill_count,
     );
     builder.add(
         "turnover_total",
@@ -106,8 +140,8 @@ pub(super) fn add_cost_metrics(builder: &mut Builder, input: &AnalysisInput) {
         "ratio",
         "lower",
         "derived",
-        (turnover.is_none()).then_some("no_equity_points"),
-        Some(costs.fill_count),
+        turnover_reason,
+        costs.fill_count,
     );
     builder.add(
         "turnover_annualized",
@@ -116,8 +150,8 @@ pub(super) fn add_cost_metrics(builder: &mut Builder, input: &AnalysisInput) {
         "ratio",
         "lower",
         "derived",
-        (turnover_annual.is_none()).then_some("no_period"),
-        Some(costs.fill_count),
+        turnover_annual_reason,
+        costs.fill_count,
     );
     builder.add(
         "gross_return",
@@ -146,38 +180,41 @@ pub(super) fn add_cost_metrics(builder: &mut Builder, input: &AnalysisInput) {
         "fraction",
         "higher",
         "derived",
-        (fill_rate.is_none()).then_some("no_orders"),
-        Some(costs.fill_count + costs.rejection_count),
+        fill_rate_reason,
+        order_count,
     );
     builder.add(
         "order_count",
         "costs",
-        Some(costs.fill_count as f64),
+        costs.fill_count.map(|count| count as f64),
         "count",
         "neutral",
         "published",
-        None,
-        None,
+        costs.fill_count.is_none().then_some("no_execution_summary"),
+        costs.fill_count,
     );
     builder.add(
         "fill_count",
         "costs",
-        Some(costs.fill_count as f64),
+        costs.fill_count.map(|count| count as f64),
         "count",
         "neutral",
         "published",
-        None,
-        None,
+        costs.fill_count.is_none().then_some("no_execution_summary"),
+        costs.fill_count,
     );
     builder.add(
         "rejection_count",
         "costs",
-        Some(costs.rejection_count as f64),
+        costs.rejection_count.map(|count| count as f64),
         "count",
         "lower",
         "published",
-        None,
-        None,
+        costs
+            .rejection_count
+            .is_none()
+            .then_some("no_execution_summary"),
+        costs.rejection_count,
     );
     builder.add(
         "cost_drag_bps",

@@ -117,12 +117,13 @@ fn write_events(out: &mut impl Write, report: &FlatReport) -> io::Result<()> {
     writeln!(out, "[events]")?;
     writeln!(
         out,
-        "{:<10} {:>6} {:>11} {:>7} {:>6} {:<20} {:<24} {:>8} {:>9}",
+        "{:<10} {:>6} {:>11} {:>7} {:>6} {:>9} {:<20} {:<24} {:>8} {:>9}",
         "timeframe",
         "level",
         "divergence",
         "signal",
-        "total",
+        "core",
+        "extended",
         "latest_type",
         "latest_subtype",
         "occurred",
@@ -132,18 +133,24 @@ fn write_events(out: &mut impl Write, report: &FlatReport) -> io::Result<()> {
         let latest = latest_event_columns(&timeframe.events);
         writeln!(
             out,
-            "{:<10} {:>6} {:>11} {:>7} {:>6} {:<20} {:<24} {:>8} {:>9}",
+            "{:<10} {:>6} {:>11} {:>7} {:>6} {:>9} {:<20} {:<24} {:>8} {:>9}",
             labels::timeframe_label(timeframe.timeframe_secs),
             timeframe.events.by_type[0],
             timeframe.events.by_type[1],
             timeframe.events.by_type[2],
             timeframe.events.total,
+            timeframe.events.extended_total,
             latest.0,
             latest.1,
             latest.2,
             latest.3
         )?;
     }
+    writeln!(out)?;
+    writeln!(
+        out,
+        "extended counts by source are in report.json; events.csv carries every event record."
+    )?;
     writeln!(out)
 }
 

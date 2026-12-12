@@ -55,12 +55,28 @@ checkers() {
   cargo run --quiet -p quantrule-governance -- check --all
 }
 
+# The full gate always runs the browser type check, unit suite, and build, so a
+# local green gate cannot coexist with a red client suite. The end-to-end suite
+# stays in the web scope and the CI web-e2e job because it needs a built preview
+# server and Playwright.
+web_checks() {
+  command -v bun >/dev/null || { echo "full gate needs bun on PATH for the browser suite" >&2; exit 1; }
+  (
+    cd apps/web
+    bun install --frozen-lockfile
+    bun run check
+    bun test
+    bun run build
+  )
+}
+
 full_gate() {
   cargo fmt --all -- --check
   cargo clippy --workspace --all-targets -- -D warnings
   cargo test --workspace --no-fail-fast
   RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
   checkers
+  web_checks
 }
 
 governance_gate() {
