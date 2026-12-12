@@ -1,7 +1,7 @@
 # Whole-Project Refactor Assessment
 
 - Date: 2026-12-12 (UTC)
-- Status: Assessment complete and approved 2026-12-12; REF-2026-12-12-01 through -04 are `Planned` (#1649-#1652) with PRs #1654-#1657 open; REF-2026-12-12-05 through -10 are `Triaged` in the follow-up queue; REF-2026-12-12-11 is an `Open` Info watch-list; independent verification is pending merge
+- Status: Assessment complete and approved 2026-12-12; REF-2026-12-12-01 through -04 are `Verified` (2026-12-12; merged in PRs #1654-#1657; verification in PR #1658); REF-2026-12-12-05 through -10 are `Triaged` in the follow-up queue; REF-2026-12-12-11 is an `Open` Info watch-list
 - Scope: Rust modules, HTTP surfaces, tests, repository layout, documentation, tooling, and the browser client
 - Workflow: [Refactor Workflow](../../workflows/refactor-workflow.md)
 - Baseline commit: `d3ba09818f5cdd54e79f07a734cd7d59d586e90f`
@@ -69,10 +69,10 @@ unexamined areas are listed under Limitations.
 
 | ID | Impact | Area | Finding | Evidence | Principle | Options | Recommended | Verification | Status | Links |
 |---|---|---|---|---|---|---|---|---|---|---|
-| REF-2026-12-12-01 | Medium | backtest | The run worker is 991 lines with nine lines of headroom and mixes the run sequence, the claim lease, failure/retry, and artifact publication | `wc -l crates/quantrule-backtest-service/src/backtest/worker.rs` 991; `process` `:101`-`:612`; lease `:612`-`:666`; failure/retry `:667`-`:836`; publish/artifacts `:837`-`:952`; stage progress `:953`-`:991`; 5 commits since 2026-11-29 | cohesion, atomicity | A / B / C | A | No worker module over 600; `process` unchanged; worker, retry, and no-partial-publish tests unchanged; full gate | Planned | [#1649](https://github.com/quant-rule/quant-rule/issues/1649); [#1654](https://github.com/quant-rule/quant-rule/pull/1654); prior REF-2026-12-06-05 |
-| REF-2026-12-12-02 | Medium | contracts | The stage contract is 992 lines with eight lines of headroom; 421 lines are an inline test module | `wc -l crates/quantrule-service-api/src/stage.rs` 992; `#[cfg(test)] mod tests` `:571`; 17 `#[test]`; production 570; 3 commits since 2026-11-29 | atomicity, readability | A / B / C | A | Root under 600; same 17 test names; stage service tests; full gate | Planned | [#1650](https://github.com/quant-rule/quant-rule/issues/1650); [#1655](https://github.com/quant-rule/quant-rule/pull/1655); plan |
-| REF-2026-12-12-03 | Medium | evidence | The run chart and analysis routes duplicate artifact parsing helpers; `charts.rs` also mixes chart rendering, ZIP packaging, and time/CSV parsing | `charts.rs` 912; `analysis.rs` 544; byte-identical `days_from_civil` `charts.rs:773` / `analysis.rs:327`, `timeframe_seconds` `:783` / `:343`, `parse_candles` `:800` / `:472`; separate `parse_time`; monthly/yearly/daily returns also exist in `quantrule-research/src/analysis/metrics_helpers.rs:27,69,106`; 4/3 commits since 2026-11-29 | duplication, cohesion | A / B / C | A | Chart and analysis route tests unchanged; byte-identical analysis and chart response bytes; `charts.rs` under 700; no duplicate helper; full gate | Planned | [#1652](https://github.com/quant-rule/quant-rule/issues/1652); [#1657](https://github.com/quant-rule/quant-rule/pull/1657); plan |
-| REF-2026-12-12-04 | Medium | tests | The shell default route fixture is 975 lines and changed 27 times in thirteen days; auth, account, health, operations, artifact, stage, and research responses share one dispatcher | `wc -l crates/quantrule-shell/tests/support/default_routes.rs` 975; `handle` `:17`; auth/account `:25`-`:173`; health/version/programme/overview/operations `:174`-`:341`; artifact/stage/research delegation `:342`-`:348`; 27 commits since 2026-11-29 | atomicity, readability | A / B / C | A | No fixture module over 400; the same route behavior and response bytes; shell tests and full gate | Planned | [#1651](https://github.com/quant-rule/quant-rule/issues/1651); [#1656](https://github.com/quant-rule/quant-rule/pull/1656); plan |
+| REF-2026-12-12-01 | Medium | backtest | The run worker is 991 lines with nine lines of headroom and mixes the run sequence, the claim lease, failure/retry, and artifact publication | `wc -l crates/quantrule-backtest-service/src/backtest/worker.rs` 991; `process` `:101`-`:612`; lease `:612`-`:666`; failure/retry `:667`-`:836`; publish/artifacts `:837`-`:952`; stage progress `:953`-`:991`; 5 commits since 2026-11-29 | cohesion, atomicity | A / B / C | A | No worker module over 600; `process` unchanged; worker, retry, and no-partial-publish tests unchanged; full gate. Verified 2026-12-12: root 575; lease 84; failure 97; artifacts 236; types 65; `process` byte-identical; gate PASS | Verified | [#1649](https://github.com/quant-rule/quant-rule/issues/1649); [#1654](https://github.com/quant-rule/quant-rule/pull/1654); prior REF-2026-12-06-05 |
+| REF-2026-12-12-02 | Medium | contracts | The stage contract is 992 lines with eight lines of headroom; 421 lines are an inline test module | `wc -l crates/quantrule-service-api/src/stage.rs` 992; `#[cfg(test)] mod tests` `:571`; 17 `#[test]`; production 570; 3 commits since 2026-11-29 | atomicity, readability | A / B / C | A | Root under 600; same 17 test names; stage service tests; full gate. Verified 2026-12-12: root 572; tests 424; production bytes identical; 17 names identical; gate PASS | Verified | [#1650](https://github.com/quant-rule/quant-rule/issues/1650); [#1655](https://github.com/quant-rule/quant-rule/pull/1655); plan |
+| REF-2026-12-12-03 | Medium | evidence | The run chart and analysis routes duplicate artifact parsing helpers; `charts.rs` also mixes chart rendering, ZIP packaging, and time/CSV parsing | `charts.rs` 912; `analysis.rs` 544; byte-identical `days_from_civil` `charts.rs:773` / `analysis.rs:327`, `timeframe_seconds` `:783` / `:343`, `parse_candles` `:800` / `:472`; separate `parse_time`; monthly/yearly/daily returns also exist in `quantrule-research/src/analysis/metrics_helpers.rs:27,69,106`; 4/3 commits since 2026-11-29 | duplication, cohesion | A / B / C | A | Chart and analysis route tests unchanged; byte-identical analysis and chart response bytes; `charts.rs` under 700; no duplicate helper; full gate. Verified 2026-12-12: charts 633; analysis 475; artifact_read 78; chart_series 155; chart_zip 72; one helper copy each; `analysis_routes` 4 passed; gate PASS | Verified | [#1652](https://github.com/quant-rule/quant-rule/issues/1652); [#1657](https://github.com/quant-rule/quant-rule/pull/1657); plan |
+| REF-2026-12-12-04 | Medium | tests | The shell default route fixture is 975 lines and changed 27 times in thirteen days; auth, account, health, operations, artifact, stage, and research responses share one dispatcher | `wc -l crates/quantrule-shell/tests/support/default_routes.rs` 975; `handle` `:17`; auth/account `:25`-`:173`; health/version/programme/overview/operations `:174`-`:341`; artifact/stage/research delegation `:342`-`:348`; 27 commits since 2026-11-29 | atomicity, readability | A / B / C | A | No fixture module over 400; the same route behavior and response bytes; shell tests and full gate. Verified 2026-12-12: root 368; catalog 181; runs 247; simulation 241; auth/status and guard unchanged; responses unchanged; gate PASS | Verified | [#1651](https://github.com/quant-rule/quant-rule/issues/1651); [#1656](https://github.com/quant-rule/quant-rule/pull/1656); plan |
 | REF-2026-12-12-05 | Medium | web | `SimulationChart.svelte` is 1,186 lines, over the 1,000-line rule, and mixes pointer/keyboard/mark interaction with markup and 255 lines of style | `wc -l apps/web/src/lib/SimulationChart.svelte` 1,186; script `:1`-`:522`; interaction handlers `:204`-`:521`; markup `:523`-`:930`; style `:931`-`:1186`; 8 commits since 2026-11-29 | cohesion, atomicity | A / B / C | A | Bun check/test/build; Playwright simulation and visual suites; no observable interaction, SVG, or style change; component under 800 | Triaged | Follow-up after the campaign |
 | REF-2026-12-12-06 | Medium | evidence | The Postgres research ledger is 990 lines with ten lines of headroom; the decision, archive, and erase paths share the trait implementation | `wc -l crates/quantrule-evidence-service/src/research/ledger/postgres.rs` 990; `decide_with_registry` `:287`-`:489`; `archive` `:627`-`:703`; `erase` `:704`-`:805`; 5 commits since 2026-11-29 | cohesion, atomicity | A / B / C | B | File-size gate; ledger tests; transaction order and error strings unchanged; full gate | Triaged | Follow-up queue |
 | REF-2026-12-12-07 | Medium | tests | The worker support module is 989 lines with eleven lines of headroom and holds every fake, fixture, and failure object used by the worker tests | `wc -l crates/quantrule-backtest-service/tests/worker/support.rs` 989; `MemoryQueue` `:35`; `NoGetObjects` `:81`; `Fixture` `:193`; `PutFails` `:449`; `ManifestFails` `:476`; `StopAfter` `:580`; failing/fixed clients `:646`-`:972`; 8 commits since 2026-11-29 | atomicity, testability | A / B / C | A | No support module over 600; the same worker tests and fakes; full gate | Triaged | Follow-up queue |
@@ -766,3 +766,124 @@ The human approved the plan and the four decisions on 2026-12-12:
    are the follow-up queue; REF-2026-12-12-11 is a watch-list item.
 
 The plan is `Approved`; implementation proceeds in cycle order.
+
+## Verification (2026-12-12)
+
+- Verifier: Refactor Verifier pass, OpenCode, DeepSeek V4.1 Flash 1017 via
+  `opencode-go`. Disclosure: this is the same model family that performed the
+  Structure Auditor, Planner, and Implementer passes. The pass ran in a
+  separate worktree, `/home/zantgo/Proyectos/quant-rule--verify-2026-12-12`, on
+  branch `docs/2026-12-12-refactor-verification` from merged `main`. It is not
+  a human review and not a different-model review. It did not modify
+  implementation code, tests, fixtures, `Cargo.toml`, `Cargo.lock`, or
+  `CHANGELOG.md`; the only writes are the three campaign records.
+- Baseline: `d3ba09818f5cdd54e79f07a734cd7d59d586e90f`. Merged main:
+  `ab9b8380d67b2acfe40a588dc73aa982e0874981` (records #1653). Cycle merges:
+  `edefc9f3` (#1654), `761c09b6` (#1655), `8ba5bd61` (#1656), `09f9a284`
+  (#1657).
+
+### Commands and observed results
+
+| Command | Observed |
+|---|---|
+| `git rev-parse HEAD` | `ab9b8380d67b2acfe40a588dc73aa982e0874981` |
+| `tools/gate.sh` with this worktree's `target/gate` | PASS, exit 0: fmt, clippy `-D warnings`, 4,187 passed, 53 ignored, 0 failed, rustdoc, 39 checkers, 330 Bun tests across 52 files |
+| `cargo test --workspace -- --list \| grep -c ': test$'` | 4,240 |
+| `cargo test --workspace -- --list --ignored \| grep -c ': test$'` | 53 |
+| `target/gate/debug/quantrule help \| wc -l` | 154 |
+| `target/gate/debug/quantrule help \| sha256sum` | `351b4b82c0cada85de53b7b1de32e10f8eca83bdd1be89a4cdfed030834198b3` |
+| `find crates -path '*/tests/fixtures/*' -type f \| wc -l` | 293 |
+| fixture aggregate (`sha256sum` over the sorted files) | `bcd2f3a7be3137f41551f511233369890a34b9ec8e57412ad639bda977b98e01` |
+| `git diff d3ba0981..ab9b8380 -- Cargo.toml Cargo.lock` | empty |
+| `target/gate/debug/qr-governance check --all` | `governance check ok`; 39 registered checkers |
+| `git diff --stat d3ba0981..ab9b8380` | 22 files: 18 Rust files (12 added, 6 modified), 3 campaign records, 1 `CHANGELOG.md` line |
+
+### Named metrics
+
+| Finding | Metric | Before | After (merged main) |
+|---|---|---|---|
+| REF-2026-12-12-01 | Worker root / largest child | 991 / 991 | 575 / 236 (lease 84, failure 97, artifacts 236, types 65) |
+| REF-2026-12-12-02 | Stage root / test module | 992 / inline 421 | 572 / `stage/tests.rs` 424 |
+| REF-2026-12-12-03 | Charts / analysis / parser copies | 912 / 544 / 3 duplicated | 633 / 475 / one copy each; `artifact_read.rs` 78, `chart_series.rs` 155, `chart_zip.rs` 72 |
+| REF-2026-12-12-04 | Default route fixture | 975 | root 368 (catalog 181, runs 247, simulation 241) |
+
+### Test inventory and name mapping
+
+The workspace lists 4,240 tests before and after; the full gate observed 4,187
+passed, 53 ignored, 0 failed. Cycle 2 moved the inline `mod tests` body to
+`stage/tests.rs`: the sorted list of the 17 `#[test]` function names is
+identical, the seven test helpers moved with it, and the fully qualified path
+`stage::tests::<name>` is unchanged, so the name mapping is the identity. The
+Rust diff adds and removes 17 `#[test]` attributes, all in that move; no other
+test was removed or renamed.
+
+### Equivalence evidence
+
+- Cycle 1: `git show d3ba0981:.../backtest/worker.rs | sed -n '101,605p'` and
+  the merged root's `process` body (lines 53-557, ending before
+  `pub(super) fn terminal`) compare empty; the function is 505 lines. The lease,
+  failure, and artifact bodies differ only by `pub(super)`, rustfmt signature
+  wrapping, module headers and imports, and the moved `remove_run_manifest` doc
+  comment. `terminal` remains in the root after `process`; `publish_artifacts`
+  stays `pub` and `walk_paths` stays private.
+- Cycle 2: `git show d3ba0981:.../stage.rs | head -570` and the merged root's
+  first 570 lines compare empty; the root ends with `#[cfg(test)] mod tests;`.
+  The moved test bodies are equivalent modulo dedent and one rustfmt line join.
+- Cycle 3: the merged root keeps the auth/status, account, health, version,
+  programme, overview, and operations branches and the profile guard in the same
+  order; the baseline and merged blocks compare empty apart from a leading blank
+  line. The catalog, run, and simulation match arms are token-identical to the
+  baseline after normalizing `Some(...)` and whitespace, except the
+  `GET /runs/:id/charts.zip` arm: the baseline block returning
+  `Response::bytes(200, "application/zip", super::chart_archive::charts_zip())`
+  became an expression returning the same status, content type, and bytes via
+  `crate::support::chart_archive::charts_zip()`. The shell and client-parity
+  tests passed inside the gate.
+- Cycle 4: `days_from_civil`, `timeframe_seconds`, and `parse_candles` have one
+  copy each in `artifact_read.rs` within the evidence routes. The chart's
+  `parse_time` is byte-identical; `monthly_returns`, `yearly_returns`,
+  `daily_returns`, `periods_per_year`, and `regime_returns` moved verbatim
+  modulo `pub(super)`; `chart_zip::zip` and `crc32` moved verbatim. The analysis
+  route keeps its own stricter `parse_time`, as the assessment required.
+  `analysis_routes` ran 4 passed inside the gate.
+- Full diff: no fixture, schema, migration, secret, generated-file, dependency,
+  `Cargo.toml`, or `Cargo.lock` change; no `#[allow]` added; no `unsafe`; no new
+  production `unwrap`/`expect`. The repository-wide `unwrap`/`expect` count
+  under `crates/*/src` is 3,570 before and after; the 29 added and 29 removed
+  lines are the moved stage tests and one moved shell fixture line.
+
+### Limitations
+
+- The 53 `#[ignore]` composed Postgres tests were not run, and no live HTTP
+  stack was exercised. Route and worker behavior is covered by the in-process
+  suites in the fast gate, not by a composed deployment.
+- The verifier is the same model family as the assessor, planner, and
+  implementer. The passes were sequential and in separate worktrees; no
+  independent human or different-model judgment is claimed.
+- The full gate was observed once on this workstation in this worktree. No
+  duration or performance claim is made; Bun printed a chunk-size advisory, not
+  a failure.
+- This verification covers REF-2026-12-12-01 through -04 only. The follow-up
+  findings 05-10 and the watch-list item 11 were not re-assessed.
+
+### Conclusion
+
+All four campaign findings are `Verified`: the named size and duplication
+metrics are met, `process` and the stage production bytes are unchanged, the
+moved shell responses are preserved, the shared parsers have one copy each, and
+the test inventory, fixture aggregate, `help` output, and dependency state match
+the baseline. The fast-tier gate is green. Residual risk is limited to the
+unrun composed Postgres tier, the absence of a live HTTP stack, and the
+same-model-family review; REF-2026-12-12-05 through -10 remain `Triaged` for the
+follow-up queue.
+
+## Closure (2026-12-12)
+
+The four cycle PRs merged as `edefc9f3` (#1654), `761c09b6` (#1655),
+`8ba5bd61` (#1656), and `09f9a284` (#1657); the records PR merged as
+`ab9b8380` (#1653). The independent verification is PR #1658. The cycle and
+campaign worktrees and branches were removed after `qr-governance worktree
+check` reported clean; generated `target/`, `apps/web/node_modules`,
+`apps/web/dist`, and nested cargo target directories were cleared first. Issues
+#1649-#1652 are moved to `Done` with `Closed date` 2026-12-12 after this record
+merges. This verification worktree and branch are removed after #1658 merges.
