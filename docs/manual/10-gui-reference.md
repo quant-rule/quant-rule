@@ -12,13 +12,13 @@ a defect.
 
 | Group | Screens |
 |---|---|
-| Overview | Overview |
+| Home | Overview, Dashboard |
 | Data | Datasets, Inspect |
 | Design | Configs, Packs |
 | Backtest | Diagnostics |
 | Results | Backtests, Simulation |
-| Research | Research |
-| System | Connection, Account, Profiles, Operations, History, Help |
+| Research | Programme, Research |
+| System | Connection, Profile, Operations, History, Help |
 
 `overview` is the default landing screen. `help groups` prints the same grouping
 in the shell; every command remains reachable from its screen.

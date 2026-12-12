@@ -598,7 +598,7 @@ fn render(data: &Data, chart: &str) -> Option<svg::Svg> {
             let returns = data
                 .trades
                 .iter()
-                .map(|trade| trade.net_pnl / metrics.initial_cash)
+                .filter_map(|trade| trade.return_fraction)
                 .collect::<Vec<_>>();
             let (p05, p50, p95, _) = quantrule_research::analysis::monte_carlo_quantiles(&returns)?;
             Some(svg::bars(

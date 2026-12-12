@@ -27,7 +27,7 @@ const CLASSES: [&str; 11] = [
     "spec",
     "emitter",
 ];
-const SCOPES: [&str; 4] = ["row", "family", "tool", "n/a"];
+const SCOPES: [&str; 5] = ["row", "family", "regression", "tool", "n/a"];
 const REQUIRED: [&str; 6] = [
     "causality",
     "determinism",

@@ -6,6 +6,7 @@
 //! an email byte for byte reproducible in a test.
 
 use std::fs;
+use std::io::Write;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -159,10 +160,27 @@ impl FileMailer {
     /// Build a file mailer.
     #[must_use]
     pub fn new(directory: PathBuf, from: String) -> Self {
+        // A restart must not reuse `mail-000000.eml`. Continue after the
+        // highest file already present; `create_new` below is the race guard.
+        let next = fs::read_dir(&directory)
+            .into_iter()
+            .flatten()
+            .filter_map(Result::ok)
+            .filter_map(|entry| {
+                entry
+                    .file_name()
+                    .to_str()?
+                    .strip_prefix("mail-")?
+                    .strip_suffix(".eml")?
+                    .parse::<u64>()
+                    .ok()
+            })
+            .max()
+            .map_or(0, |highest| highest.saturating_add(1));
         Self {
             directory,
             from,
-            counter: Arc::new(AtomicU64::new(0)),
+            counter: Arc::new(AtomicU64::new(next)),
         }
     }
 }
@@ -181,15 +199,32 @@ impl Mailer for FileMailer {
                     use std::os::unix::fs::PermissionsExt;
                     let _ = fs::set_permissions(&directory, fs::Permissions::from_mode(0o700));
                 }
-                let id = counter.fetch_add(1, Ordering::Relaxed);
-                let path = directory.join(format!("mail-{id:06}.eml"));
                 let body = build_message(&from, &message)?;
-                fs::write(&path, body.formatted())
+                let mut id = counter.fetch_add(1, Ordering::Relaxed);
+                let mut file = loop {
+                    let path = directory.join(format!("mail-{id:06}.eml"));
+                    match fs::OpenOptions::new()
+                        .write(true)
+                        .create_new(true)
+                        .open(&path)
+                    {
+                        Ok(file) => break (path, file),
+                        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                            id = counter.fetch_add(1, Ordering::Relaxed);
+                        }
+                        Err(_) => {
+                            return Err(MailError("the mail file cannot be written".to_owned()));
+                        }
+                    }
+                };
+                let (path, handle) = &mut file;
+                handle
+                    .write_all(&body.formatted())
                     .map_err(|_| MailError("the mail file cannot be written".to_owned()))?;
                 #[cfg(unix)]
                 {
                     use std::os::unix::fs::PermissionsExt;
-                    let _ = fs::set_permissions(&path, fs::Permissions::from_mode(0o600));
+                    let _ = fs::set_permissions(&*path, fs::Permissions::from_mode(0o600));
                 }
                 Ok(())
             })
@@ -528,4 +563,44 @@ mod tests {
         assert_eq!(mailer.messages().len(), 1);
         assert_eq!(mailer.last().expect("last").to, "a@b.test");
     }
+}
+
+#[tokio::test]
+async fn a_file_mailer_continues_after_a_restart() {
+    let directory = std::env::temp_dir().join(format!(
+        "qr-file-mailer-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_nanos())
+            .unwrap_or(0)
+    ));
+    let first = FileMailer::new(directory.clone(), "quantrule@example.test".to_owned());
+    first
+        .send(login_message(
+            "http://localhost",
+            "a@b.test",
+            "token-one",
+            "ABCDEFGH",
+        ))
+        .await
+        .expect("the first send");
+    assert_eq!(std::fs::read_dir(&directory).expect("dir").count(), 1);
+
+    let second = FileMailer::new(directory.clone(), "quantrule@example.test".to_owned());
+    second
+        .send(login_message(
+            "http://localhost",
+            "a@b.test",
+            "token-two",
+            "ABCDEFGH",
+        ))
+        .await
+        .expect("the second send");
+    assert_eq!(
+        std::fs::read_dir(&directory).expect("dir").count(),
+        2,
+        "a restarted mailer must not overwrite an existing message"
+    );
+    std::fs::remove_dir_all(&directory).expect("cleanup");
 }

@@ -7,8 +7,11 @@
 ## 1. Current surface
 
 The working product keeps one current model: `model:price-core@2026-12-12`. Its
-registry is version `2026-12-12.1` and the contract is
+registry is version `2026-12-12.2` and the contract is
 [`docs/model/2026-12-12/price-core.md`](../model/2026-12-12/price-core.md).
+Version `2026-12-12.2` retired four duplicate level-break events and marked the
+cross-asset and session families as spec-only diagnostics; `2026-12-12.1` is the
+prior active-event surface.
 
 The current surface is:
 

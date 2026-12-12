@@ -93,6 +93,10 @@ fn run(
     let client = session.client()?;
     let family = generated::command(name).map_or("Shell", |command| command.family);
     let decorated = !globals.json && !matches!(&command, Command::SimulationChart { .. });
+    let owns_footer = matches!(
+        &command,
+        Command::RunAnalysis { .. } | Command::RunCharts { .. } | Command::AuthWhoami
+    );
     if decorated {
         crate::output::header(
             stdout,
@@ -547,7 +551,7 @@ fn run(
         }
         Command::Completion { .. } | Command::Help(_) | Command::Quit => Ok(()),
     };
-    if result.is_ok() && decorated {
+    if result.is_ok() && decorated && !owns_footer {
         crate::output::footer(stdout, name, globals.color).map_err(RunError::Output)?;
     }
     result

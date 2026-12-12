@@ -51,7 +51,7 @@ pub const CHECK_TO: &str = "2022-12-31";
 /// The model identity the simulation workflow accepts.
 pub const ENTRY_MODEL_VERSION: &str = "model:price-core@2026-12-12";
 /// The registry identity the simulation workflow accepts.
-pub const ENTRY_REGISTRY_VERSION: &str = "2026-12-12.1";
+pub const ENTRY_REGISTRY_VERSION: &str = "2026-12-12.2";
 
 /// Why a criteria document or a resolved parameter is unusable.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -306,7 +306,7 @@ impl Criteria {
                 "the cost proxy must be a finite, non-negative number".to_owned(),
             ));
         }
-        Ok(CheckConfig {
+        let config = CheckConfig {
             run_id: run_id.to_owned(),
             event_code,
             from,
@@ -318,7 +318,11 @@ impl Criteria {
             cost_bps,
             control,
             sides,
-        })
+        };
+        config
+            .validate()
+            .map_err(|error| CriteriaError::Check(error.to_string()))?;
+        Ok(config)
     }
 }
 
@@ -594,5 +598,48 @@ mod validation_tests {
             ]);
             assert!(criteria(sides).check_config("sim", &spec()).is_ok());
         }
+    }
+
+    #[test]
+    fn an_unbounded_entry_offset_is_refused() {
+        let criteria = Criteria {
+            oracle: Some(OracleSpec {
+                horizon_bars: 60,
+                target_atr: 2.0,
+                stop_atr: 1.0,
+                bad_stop_atr: 1.5,
+                bad_target_atr: 1.0,
+                entry_offset_max: quantrule_simulation::oracle::MAX_ENTRY_OFFSET + 1,
+            }),
+            ..Criteria::default()
+        };
+        assert!(matches!(
+            criteria.oracle_spec(),
+            Err(CriteriaError::Oracle(_))
+        ));
+    }
+
+    #[test]
+    fn an_unbounded_check_horizon_is_refused() {
+        let criteria = Criteria {
+            check: Some(CheckCriteria {
+                horizon_bars: Some(quantrule_simulation::check::MAX_CHECK_HORIZON_BARS + 1),
+                ..CheckCriteria::default()
+            }),
+            ..Criteria::default()
+        };
+        assert!(criteria.check_config("sim", &spec()).is_err());
+    }
+
+    #[test]
+    fn an_unbounded_confirmation_delay_is_refused() {
+        let criteria = Criteria {
+            check: Some(CheckCriteria {
+                confirmation_bars: Some(quantrule_simulation::check::MAX_CONFIRMATION_BARS + 1),
+                ..CheckCriteria::default()
+            }),
+            ..Criteria::default()
+        };
+        assert!(criteria.check_config("sim", &spec()).is_err());
     }
 }

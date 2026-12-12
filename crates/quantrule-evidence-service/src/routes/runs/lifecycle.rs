@@ -89,7 +89,12 @@ pub(crate) async fn archive_run(
         .runs
         .as_ref()
         .ok_or_else(|| failure(ErrorCode::Internal, "no run store is configured"))?;
-    let _gate = state.history_gate.lock().await;
+    let _gate = state.history_gate.lock().await.map_err(|error| {
+        failure(
+            ErrorCode::Internal,
+            format!("the history gate failed: {error}"),
+        )
+    })?;
     let archived_at =
         clock::now_utc().map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     match runs
@@ -203,7 +208,12 @@ pub(crate) async fn erase_run(
             reference_id: reference_id.clone(),
         });
     }
-    let _gate = state.history_gate.lock().await;
+    let _gate = state.history_gate.lock().await.map_err(|error| {
+        failure(
+            ErrorCode::Internal,
+            format!("the history gate failed: {error}"),
+        )
+    })?;
     let outcome = runs
         .erase_with_citations(profile.clone(), id.clone(), citations)
         .await

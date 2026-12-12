@@ -62,8 +62,11 @@ fn the_short_map_names_the_global_flags_and_environment() {
         "--profile",
         "--token",
         "--json",
+        "--color",
+        "--plain",
         "QUANTRULE_API_URL",
         "QUANTRULE_HOME",
+        "QUANTRULE_PROFILE",
         "QUANTRULE_TOKEN",
     ] {
         assert!(text.contains(expected), "{expected} is missing");

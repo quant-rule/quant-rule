@@ -34,6 +34,11 @@ pub struct ExtendedEventConfig {
     path_window: usize,
     fib_test_atr: f64,
     band_atr: f64,
+    candle_body: f64,
+    candle_wick: f64,
+    candle_close: f64,
+    cmf_threshold: f64,
+    gap_atr: f64,
     structure_scale: PivotScale,
 }
 
@@ -48,6 +53,11 @@ impl ExtendedEventConfig {
             path_window: 20,
             fib_test_atr: 0.2,
             band_atr: 0.25,
+            candle_body: 0.7,
+            candle_wick: 0.6,
+            candle_close: 0.8,
+            cmf_threshold: 0.2,
+            gap_atr: 0.5,
             structure_scale: PivotScale::Major,
         }
     }
@@ -57,6 +67,36 @@ impl ExtendedEventConfig {
     pub const fn with_structure_scale(mut self, structure_scale: PivotScale) -> Self {
         self.structure_scale = structure_scale;
         self
+    }
+
+    /// The candle-body threshold.
+    #[must_use]
+    pub const fn candle_body(self) -> f64 {
+        self.candle_body
+    }
+
+    /// The rejection-wick threshold.
+    #[must_use]
+    pub const fn candle_wick(self) -> f64 {
+        self.candle_wick
+    }
+
+    /// The close-at-extreme threshold.
+    #[must_use]
+    pub const fn candle_close(self) -> f64 {
+        self.candle_close
+    }
+
+    /// The CMF threshold.
+    #[must_use]
+    pub const fn cmf_threshold(self) -> f64 {
+        self.cmf_threshold
+    }
+
+    /// The gap threshold in ATR.
+    #[must_use]
+    pub const fn gap_atr(self) -> f64 {
+        self.gap_atr
     }
 
     /// The confirmed pivot scale the sequence events read.
@@ -83,6 +123,41 @@ impl ExtendedEventConfig {
     #[must_use]
     pub const fn with_band_atr(mut self, band_atr: f64) -> Self {
         self.band_atr = band_atr;
+        self
+    }
+
+    /// Uses the configured candle-body threshold.
+    #[must_use]
+    pub const fn with_candle_body(mut self, candle_body: f64) -> Self {
+        self.candle_body = candle_body;
+        self
+    }
+
+    /// Uses the configured rejection-wick threshold.
+    #[must_use]
+    pub const fn with_candle_wick(mut self, candle_wick: f64) -> Self {
+        self.candle_wick = candle_wick;
+        self
+    }
+
+    /// Uses the configured close-at-extreme threshold.
+    #[must_use]
+    pub const fn with_candle_close(mut self, candle_close: f64) -> Self {
+        self.candle_close = candle_close;
+        self
+    }
+
+    /// Uses the configured CMF threshold.
+    #[must_use]
+    pub const fn with_cmf_threshold(mut self, cmf_threshold: f64) -> Self {
+        self.cmf_threshold = cmf_threshold;
+        self
+    }
+
+    /// Uses the configured gap threshold in ATR.
+    #[must_use]
+    pub const fn with_gap_atr(mut self, gap_atr: f64) -> Self {
+        self.gap_atr = gap_atr;
         self
     }
 

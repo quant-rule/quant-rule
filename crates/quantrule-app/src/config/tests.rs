@@ -183,6 +183,7 @@ fn data_parses_the_declared_session() {
     assert_eq!(always.session, TradingCalendar::always());
 
     let mut weekly_value = data_object();
+    weekly_value["available_timeframes"] = json!(["1m", "5m", "15m", "1h"]);
     weekly_value["session"] = json!({
         "kind": "weekly",
         "open_weekday": "Sunday",
@@ -195,6 +196,24 @@ fn data_parses_the_declared_session() {
         .expect("a weekly session parses");
     assert!(matches!(weekly.session, TradingCalendar::Weekly { .. }));
     assert_ne!(weekly.session, TradingCalendar::always());
+}
+
+#[test]
+fn a_weekly_session_rejects_the_four_hour_ladder() {
+    let mut value = data_object();
+    value["session"] = json!({
+        "kind": "weekly",
+        "open_weekday": "Sunday",
+        "open_time": "22:00",
+        "close_weekday": "Friday",
+        "close_time": "21:00",
+        "holidays": []
+    });
+    assert_rejected(
+        data::parse(&value, "data.json", Path::new("config")),
+        Range,
+        "$.available_timeframes",
+    );
 }
 
 #[test]
@@ -650,6 +669,39 @@ fn a_model_ladder_must_be_in_the_data_ladder_and_contain_execution() {
 }
 
 #[test]
+fn a_strategy_context_timeframe_must_be_in_the_model_ladder() {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../quantrule-data-service/tests/fixtures/config/valid-v4/run.json");
+    let mut config = run::RunConfig::load(&path).expect("the v4 fixture is valid");
+    config.model_ladder = Some(vec![Timeframe::M1]);
+    config
+        .strategy
+        .as_mut()
+        .expect("the v4 fixture has a strategy")
+        .context_timeframes = vec![Timeframe::M15];
+    assert_rejected(config.validate_cross(), Inconsistent, "$.model_timeframes");
+}
+
+#[test]
+fn a_strategy_condition_timeframe_must_be_in_the_model_ladder() {
+    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../quantrule-data-service/tests/fixtures/config/valid-v4/run.json");
+    let mut config = run::RunConfig::load(&path).expect("the v4 fixture is valid");
+    config.model_ladder = Some(vec![Timeframe::M1]);
+    let strategy = config
+        .strategy
+        .as_mut()
+        .expect("the v4 fixture has a strategy");
+    strategy.context_timeframes.clear();
+    let mut condition = strategy.entry_conditions()[0];
+    if let quantrule_backtest::strategy::Condition::Event { timeframe_secs, .. } = &mut condition {
+        *timeframe_secs = 300;
+    }
+    strategy.replace_conditions_for_test(vec![condition], Vec::new());
+    assert_rejected(config.validate_cross(), Inconsistent, "$.model_timeframes");
+}
+
+#[test]
 fn a_strategy_execution_mismatch_is_rejected_at_load() {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../quantrule-data-service/tests/fixtures/config/valid-v4/run.json");
@@ -720,4 +772,17 @@ fn the_btcusd_strategy_example_enables_its_entry_event() {
     assert_eq!(entry["event_type"], json!(3));
     assert_eq!(entry["subtype"], json!(7));
     assert_eq!(entry["source"], json!(5));
+}
+
+#[test]
+fn a_current_run_without_a_model_identity_is_rejected() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut config = run::RunConfig::load(&root.join("config/examples/btcusd-2024/run.json"))
+        .expect("the example config is valid");
+    config.model_id = None;
+    assert_rejected(
+        config.validate_identities(),
+        ConfigErrorKind::MissingField,
+        "$.model_id",
+    );
 }

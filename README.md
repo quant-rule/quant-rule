@@ -5,8 +5,9 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v2.0.7** (2026-12-11), the workstation
-> verification patch. **v2.0.5** is the research workstation gap closure,
+> **Status.** The current release tag is **v2.0.7** (2026-12-11), the CLI and
+> checklist patch. **v2.0.6** is the workstation verification patch, **v2.0.5**
+> is the research workstation gap closure,
 > **v2.0.4** is the release CVE closure, **v2.0.3** the first CVE-closure patch,
 > **v2.0.2** the research workstation gap-closure patch, **v2.0.1** the
 > completion patch, **v2.0.0** the research workstation release, and **v1.9.7**

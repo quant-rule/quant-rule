@@ -25,7 +25,15 @@ use crate::bundle::{Bar, Bundle};
 use crate::marks::{Mark, MarkAction, MarkQuality, NOTE_LIMIT, Side};
 use crate::window::WindowRecord;
 
-/// The pre-registered hindsight criterion for one run.
+/// The largest forward horizon the oracle will label, in bars.
+///
+/// A criterion is client-controlled; this cap keeps the pure computation from
+/// walking an unbounded path on one request.
+pub const MAX_ORACLE_HORIZON_BARS: usize = 10_000;
+/// The latest candidate entry offset the oracle will try after the candidate.
+pub const MAX_ENTRY_OFFSET: usize = 100;
+
+/// The oracle criterion one run pre-registers.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OracleSpec {
@@ -54,6 +62,16 @@ impl OracleSpec {
     pub fn validate(&self) -> Result<(), OracleError> {
         if self.horizon_bars < 2 {
             return Err(OracleError::InvalidSpec("horizon_bars must be at least 2"));
+        }
+        if self.horizon_bars > MAX_ORACLE_HORIZON_BARS {
+            return Err(OracleError::InvalidSpec(
+                "horizon_bars is above the documented maximum",
+            ));
+        }
+        if self.entry_offset_max > MAX_ENTRY_OFFSET {
+            return Err(OracleError::InvalidSpec(
+                "entry_offset_max is above the documented maximum",
+            ));
         }
         if !(0.0 < self.stop_atr && self.stop_atr < self.target_atr) {
             return Err(OracleError::InvalidSpec(
@@ -286,7 +304,9 @@ pub fn label(
 fn entry_candidates(window: &WindowRecord, bundle: &Bundle, spec: &OracleSpec) -> Vec<usize> {
     let mut candidates = Vec::new();
     for offset in 0..=spec.entry_offset_max {
-        let index = window.candidate_index + offset;
+        let Some(index) = window.candidate_index.checked_add(offset) else {
+            continue;
+        };
         if window.start_index <= index && index < window.end_index && index < bundle.bars.len() - 1
         {
             candidates.push(index);
@@ -310,7 +330,9 @@ fn forward_path(
     if !entry_price.is_finite() {
         return None;
     }
-    let end = (entry_index + spec.horizon_bars).min(bundle.bars.len().checked_sub(1)?);
+    let end = entry_index
+        .checked_add(spec.horizon_bars)?
+        .min(bundle.bars.len().checked_sub(1)?);
     if end <= entry_index {
         return None;
     }
@@ -679,5 +701,23 @@ mod tests {
             label(&bundle, &window(&bundle), "chart", &spec, "SIM-T"),
             Err(OracleError::InvalidSpec(_))
         ));
+    }
+
+    #[test]
+    fn an_unbounded_entry_offset_is_refused() {
+        let bundle = bundle(&[100.0, 100.0], &[99.0, 99.0], &[100.0, 100.0]);
+        let mut spec = spec();
+        spec.entry_offset_max = MAX_ENTRY_OFFSET + 1;
+        assert!(matches!(
+            label(&bundle, &window(&bundle), "chart", &spec, "SIM-T"),
+            Err(OracleError::InvalidSpec(_))
+        ));
+    }
+
+    #[test]
+    fn an_unbounded_horizon_is_refused() {
+        let mut spec = spec();
+        spec.horizon_bars = MAX_ORACLE_HORIZON_BARS + 1;
+        assert!(matches!(spec.validate(), Err(OracleError::InvalidSpec(_))));
     }
 }

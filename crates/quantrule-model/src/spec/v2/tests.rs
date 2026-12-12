@@ -421,3 +421,21 @@ fn extended_fixed_tolerances_are_range_checked() {
     config.band_atr = 2.1;
     assert!(!extended_is_valid(config));
 }
+
+#[test]
+fn a_v2_condition_with_a_zero_event_code_is_rejected() {
+    let mut spec = spec();
+    spec.conditions = vec![SpecCondition {
+        id: "bad".to_string(),
+        expression: SpecExpression::Event(SpecEvent {
+            event_code: 0,
+            event_type: EventType::Signal,
+            subtype: 1,
+            source: 1,
+            timeframe_secs: 300,
+            direction: None,
+            within_bars: 0,
+        }),
+    }];
+    assert!(matches!(spec.validate(), Err(SpecV2Error::Conditions(_))));
+}

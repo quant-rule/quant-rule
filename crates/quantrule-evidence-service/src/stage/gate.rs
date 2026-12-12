@@ -9,6 +9,7 @@
 //! contract for tests and a local instance.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use quantrule_runtime::adapters::BoxFuture;
 use sqlx::PgPool;
@@ -17,6 +18,12 @@ use sqlx::postgres::Postgres;
 
 /// The advisory-lock key for stage recording and retention.
 const STAGE_RETENTION_LOCK_KEY: i64 = 0x5152_5354_4147_4531;
+
+/// How long a waiter sleeps before trying the gate again.
+///
+/// The waiter releases its pooled connection before sleeping, so a blocked
+/// gate never pins the connection the lock holder needs for gated DB work.
+const GATE_RETRY: Duration = Duration::from_millis(25);
 
 /// Why the cross-replica stage gate could not be taken.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -130,16 +137,25 @@ impl StageGate for PgStageGate {
     fn lock(&self) -> BoxFuture<Result<StageGateGuard, StageGateError>> {
         let pool = self.pool.clone();
         Box::pin(async move {
-            let mut connection = pool
-                .acquire()
-                .await
-                .map_err(|error| StageGateError(error.to_string()))?;
-            sqlx::query("SELECT pg_advisory_lock($1)")
-                .bind(STAGE_RETENTION_LOCK_KEY)
-                .execute(&mut *connection)
-                .await
-                .map_err(|error| StageGateError(error.to_string()))?;
-            Ok(StageGateGuard::postgres(connection))
+            loop {
+                let mut connection = pool
+                    .acquire()
+                    .await
+                    .map_err(|error| StageGateError(error.to_string()))?;
+                // Try the lock without waiting on the server. A waiter must not
+                // hold a pooled connection while the holder needs one for its
+                // own gated work (the pool is capped at eight).
+                let acquired: bool = sqlx::query_scalar("SELECT pg_try_advisory_lock($1)")
+                    .bind(STAGE_RETENTION_LOCK_KEY)
+                    .fetch_one(&mut *connection)
+                    .await
+                    .map_err(|error| StageGateError(error.to_string()))?;
+                if acquired {
+                    return Ok(StageGateGuard::postgres(connection));
+                }
+                drop(connection);
+                tokio::time::sleep(GATE_RETRY).await;
+            }
         })
     }
 }

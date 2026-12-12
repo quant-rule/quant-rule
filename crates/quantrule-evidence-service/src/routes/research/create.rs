@@ -88,7 +88,12 @@ pub(crate) async fn create(
             return Ok((StatusCode::OK, Json(detail_view(existing))));
         }
         let reference_id = format!("research:{improvement_id}");
-        let _gate = state.history_gate.lock().await;
+        let _gate = state.history_gate.lock().await.map_err(|error| {
+            failure(
+                ErrorCode::Internal,
+                format!("the history gate failed: {error}"),
+            )
+        })?;
         data.register_dataset_reference(
             profile.clone(),
             request.data_version.clone(),
@@ -107,6 +112,22 @@ pub(crate) async fn create(
                 } else {
                     StatusCode::OK
                 };
+                // A concurrent create can win the gated rerun lookup after this
+                // request registered its own `research:<new_id>` reference. The
+                // record that won owns a different reference, so this attempt's
+                // reference is an orphan and must be released.
+                if !outcome.created() && outcome.record().improvement_id != improvement_id {
+                    release_unowned_reference(
+                        &state,
+                        store.as_ref(),
+                        data.as_ref(),
+                        &profile,
+                        &improvement_id,
+                        &request.data_version,
+                        reference_id.clone(),
+                    )
+                    .await;
+                }
                 return Ok((status, Json(detail_view(outcome.record().clone()))));
             }
             Err(error) => {
@@ -262,7 +283,12 @@ pub(crate) async fn archive(
     let profile = request_profile(&headers)?;
     let store = store(&state)?;
     let archived_at = now()?;
-    let _gate = state.history_gate.lock().await;
+    let _gate = state.history_gate.lock().await.map_err(|error| {
+        failure(
+            ErrorCode::Internal,
+            format!("the history gate failed: {error}"),
+        )
+    })?;
     match store
         .archive(profile, id, archived_at)
         .await
@@ -306,7 +332,12 @@ pub(crate) async fn erase(
             "erase requires --confirm with the exact research id",
         ));
     }
-    let _gate = state.history_gate.lock().await;
+    let _gate = state.history_gate.lock().await.map_err(|error| {
+        failure(
+            ErrorCode::Internal,
+            format!("the history gate failed: {error}"),
+        )
+    })?;
     match store
         .erase(profile.clone(), id.clone())
         .await

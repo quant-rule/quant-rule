@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.verification/v1",
-  "version": "2026-12-12.1",
+  "version": "2026-12-12.2",
   "indicators": [
     {
       "id": "ema",
@@ -4923,25 +4923,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_vwap_test_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_vwap_test_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_vwap_test_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_vwap_test_row_contract"
           ]
@@ -4953,15 +4953,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_vwap_test_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_vwap_test_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -4993,25 +4993,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_vwap_cross_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_vwap_cross_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_vwap_cross_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_vwap_cross_row_contract"
           ]
@@ -5023,15 +5023,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_vwap_cross_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_vwap_cross_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -5063,25 +5063,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_vwap_break_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_vwap_break_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_vwap_break_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_vwap_break_row_contract"
           ]
@@ -5093,15 +5093,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_vwap_break_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_vwap_break_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -5203,25 +5203,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_vwap_regular_bearish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_vwap_regular_bearish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_vwap_regular_bearish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_vwap_regular_bearish_row_contract"
           ]
@@ -5233,15 +5233,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_vwap_regular_bearish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_vwap_regular_bearish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -5343,25 +5343,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_vwap_hidden_bearish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_vwap_hidden_bearish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_vwap_hidden_bearish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_vwap_hidden_bearish_row_contract"
           ]
@@ -5373,15 +5373,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_vwap_hidden_bearish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_vwap_hidden_bearish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -5413,25 +5413,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_vwap_reclaim_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_vwap_reclaim_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_vwap_reclaim_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_vwap_reclaim_row_contract"
           ]
@@ -5443,15 +5443,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_vwap_reclaim_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_vwap_reclaim_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -5483,25 +5483,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_vwap_rejection_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_vwap_rejection_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_vwap_rejection_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_vwap_rejection_row_contract"
           ]
@@ -5513,15 +5513,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_vwap_rejection_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_vwap_rejection_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -5553,25 +5553,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_vwap_slope_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_vwap_slope_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_vwap_slope_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_vwap_slope_row_contract"
           ]
@@ -5583,15 +5583,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_vwap_slope_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_vwap_slope_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -5623,25 +5623,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_poc_test_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_poc_test_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_poc_test_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_poc_test_row_contract"
           ]
@@ -5653,15 +5653,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_poc_test_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_poc_test_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -5693,25 +5693,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_vah_test_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_vah_test_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_vah_test_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_vah_test_row_contract"
           ]
@@ -5723,15 +5723,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_vah_test_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_vah_test_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -5763,25 +5763,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_val_test_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_val_test_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_val_test_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_val_test_row_contract"
           ]
@@ -5793,15 +5793,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_val_test_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_val_test_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -5833,25 +5833,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_va_break_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_va_break_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_va_break_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_va_break_row_contract"
           ]
@@ -5863,15 +5863,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_va_break_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_va_break_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -5903,25 +5903,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_va_reentry_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_va_reentry_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_va_reentry_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_profile_va_reentry_row_contract"
           ]
@@ -5933,15 +5933,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_va_reentry_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_profile_va_reentry_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -5973,25 +5973,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_profile_poc_bullish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_profile_poc_bullish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_profile_poc_bullish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_profile_poc_bullish_row_contract"
           ]
@@ -6003,15 +6003,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_profile_poc_bullish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_profile_poc_bullish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -6043,25 +6043,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_profile_poc_bearish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_profile_poc_bearish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_profile_poc_bearish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_profile_poc_bearish_row_contract"
           ]
@@ -6073,15 +6073,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_profile_poc_bearish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_profile_poc_bearish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -6113,25 +6113,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_profile_va_breakout_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_profile_va_breakout_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_profile_va_breakout_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_profile_va_breakout_row_contract"
           ]
@@ -6143,15 +6143,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_profile_va_breakout_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_profile_va_breakout_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -6183,25 +6183,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_profile_poc_cross_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_profile_poc_cross_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_profile_poc_cross_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_profile_poc_cross_row_contract"
           ]
@@ -6213,15 +6213,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_profile_poc_cross_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_profile_poc_cross_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -6253,25 +6253,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_profile_skew_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_profile_skew_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_profile_skew_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_profile_skew_row_contract"
           ]
@@ -6283,15 +6283,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_profile_skew_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_profile_skew_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -6393,25 +6393,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_rvol_bullish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_rvol_bullish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_rvol_bullish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_rvol_bullish_row_contract"
           ]
@@ -6423,15 +6423,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_rvol_bullish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_rvol_bullish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -6463,25 +6463,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_rvol_bearish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_rvol_bearish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_rvol_bearish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_rvol_bearish_row_contract"
           ]
@@ -6493,15 +6493,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_rvol_bearish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_rvol_bearish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -6533,25 +6533,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_rvol_expansion_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_rvol_expansion_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_rvol_expansion_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_rvol_expansion_row_contract"
           ]
@@ -6563,15 +6563,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_rvol_expansion_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_rvol_expansion_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -6603,25 +6603,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_rvol_contraction_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_rvol_contraction_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_rvol_contraction_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_rvol_contraction_row_contract"
           ]
@@ -6633,15 +6633,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_rvol_contraction_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_rvol_contraction_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -6673,25 +6673,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_rvol_ratio_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_rvol_ratio_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_rvol_ratio_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_rvol_ratio_row_contract"
           ]
@@ -6703,15 +6703,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_rvol_ratio_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_rvol_ratio_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -6743,25 +6743,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_climax_bullish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_climax_bullish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_climax_bullish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_climax_bullish_row_contract"
           ]
@@ -6773,15 +6773,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_climax_bullish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_climax_bullish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -6813,25 +6813,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_climax_bearish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_climax_bearish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_climax_bearish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_climax_bearish_row_contract"
           ]
@@ -6843,15 +6843,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_climax_bearish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_climax_bearish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -7234,25 +7234,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_volume_oscillator_cross_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_volume_oscillator_cross_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_volume_oscillator_cross_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_volume_oscillator_cross_row_contract"
           ]
@@ -7264,15 +7264,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_volume_oscillator_cross_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_volume_oscillator_cross_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -7374,25 +7374,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_obv_regular_bearish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_obv_regular_bearish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_obv_regular_bearish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_obv_regular_bearish_row_contract"
           ]
@@ -7404,15 +7404,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_obv_regular_bearish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_obv_regular_bearish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -7444,25 +7444,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_obv_hidden_bullish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_obv_hidden_bullish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_obv_hidden_bullish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_obv_hidden_bullish_row_contract"
           ]
@@ -7474,15 +7474,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_obv_hidden_bullish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_obv_hidden_bullish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -7584,25 +7584,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_obv_cross_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_obv_cross_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_obv_cross_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_obv_cross_row_contract"
           ]
@@ -7614,15 +7614,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_obv_cross_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_obv_cross_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -7654,25 +7654,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_obv_slope_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_obv_slope_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_obv_slope_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_obv_slope_row_contract"
           ]
@@ -7684,15 +7684,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_obv_slope_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_obv_slope_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -7724,25 +7724,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_cmf_regular_bullish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_cmf_regular_bullish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_cmf_regular_bullish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_cmf_regular_bullish_row_contract"
           ]
@@ -7754,15 +7754,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_cmf_regular_bullish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_cmf_regular_bullish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -7794,25 +7794,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_cmf_regular_bearish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_cmf_regular_bearish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_cmf_regular_bearish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_cmf_regular_bearish_row_contract"
           ]
@@ -7824,15 +7824,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_cmf_regular_bearish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_cmf_regular_bearish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -7934,25 +7934,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_cmf_hidden_bearish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_cmf_hidden_bearish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_cmf_hidden_bearish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_cmf_hidden_bearish_row_contract"
           ]
@@ -7964,15 +7964,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_cmf_hidden_bearish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_cmf_hidden_bearish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -8004,25 +8004,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_cmf_cross_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_cmf_cross_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_cmf_cross_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_cmf_cross_row_contract"
           ]
@@ -8034,15 +8034,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_cmf_cross_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_cmf_cross_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -8074,25 +8074,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_cmf_threshold_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_cmf_threshold_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_cmf_threshold_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_cmf_threshold_row_contract"
           ]
@@ -8104,15 +8104,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_cmf_threshold_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_cmf_threshold_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -8354,25 +8354,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_mfi_hidden_bearish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_mfi_hidden_bearish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_mfi_hidden_bearish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_mfi_hidden_bearish_row_contract"
           ]
@@ -8384,15 +8384,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_mfi_hidden_bearish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_mfi_hidden_bearish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -8424,25 +8424,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_mfi_threshold_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_mfi_threshold_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_mfi_threshold_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_mfi_threshold_row_contract"
           ]
@@ -8454,15 +8454,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_mfi_threshold_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_mfi_threshold_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -8494,25 +8494,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_mfi_zone_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_mfi_zone_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_mfi_zone_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_mfi_zone_row_contract"
           ]
@@ -8524,15 +8524,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_mfi_zone_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_mfi_zone_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -8634,25 +8634,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_ad_regular_bearish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_ad_regular_bearish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_ad_regular_bearish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_ad_regular_bearish_row_contract"
           ]
@@ -8664,15 +8664,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_ad_regular_bearish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_ad_regular_bearish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -8704,25 +8704,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_ad_cross_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_ad_cross_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_ad_cross_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_ad_cross_row_contract"
           ]
@@ -8734,15 +8734,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_ad_cross_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_ad_cross_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -8774,25 +8774,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_keltner_test_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_keltner_test_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_keltner_test_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_keltner_test_row_contract"
           ]
@@ -8804,85 +8804,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_keltner_test_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_keltner_test_row_contract"
-          ]
-        },
-        "precedence": {
-          "scope": "n/a",
-          "tests": []
-        },
-        "math": {
-          "scope": "tool",
-          "tests": [
-            "qr-governance check --checker registry"
-          ]
-        },
-        "spec": {
           "scope": "family",
           "tests": [
-            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
-          ]
-        },
-        "emitter": {
-          "scope": "tool",
-          "tests": [
-            "qr-governance check --checker event-emitters"
-          ]
-        }
-      }
-    },
-    {
-      "id": "level.keltner_break",
-      "kind": "event",
-      "evidence": {
-        "formula": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_keltner_break_row_contract"
-          ]
-        },
-        "causality": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_keltner_break_row_contract"
-          ]
-        },
-        "determinism": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_keltner_break_row_contract"
-          ]
-        },
-        "golden": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_keltner_break_row_contract"
-          ]
-        },
-        "edge": {
-          "scope": "family",
-          "tests": [
-            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
-          ]
-        },
-        "availability": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_keltner_break_row_contract"
-          ]
-        },
-        "no_double_count": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_keltner_break_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -8914,25 +8844,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_donchian_test_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_donchian_test_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_donchian_test_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_donchian_test_row_contract"
           ]
@@ -8944,155 +8874,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_donchian_test_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_donchian_test_row_contract"
-          ]
-        },
-        "precedence": {
-          "scope": "n/a",
-          "tests": []
-        },
-        "math": {
-          "scope": "tool",
-          "tests": [
-            "qr-governance check --checker registry"
-          ]
-        },
-        "spec": {
           "scope": "family",
           "tests": [
-            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
-          ]
-        },
-        "emitter": {
-          "scope": "tool",
-          "tests": [
-            "qr-governance check --checker event-emitters"
-          ]
-        }
-      }
-    },
-    {
-      "id": "level.donchian_break",
-      "kind": "event",
-      "evidence": {
-        "formula": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_donchian_break_row_contract"
-          ]
-        },
-        "causality": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_donchian_break_row_contract"
-          ]
-        },
-        "determinism": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_donchian_break_row_contract"
-          ]
-        },
-        "golden": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_donchian_break_row_contract"
-          ]
-        },
-        "edge": {
-          "scope": "family",
-          "tests": [
-            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
-          ]
-        },
-        "availability": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_donchian_break_row_contract"
-          ]
-        },
-        "no_double_count": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_donchian_break_row_contract"
-          ]
-        },
-        "precedence": {
-          "scope": "n/a",
-          "tests": []
-        },
-        "math": {
-          "scope": "tool",
-          "tests": [
-            "qr-governance check --checker registry"
-          ]
-        },
-        "spec": {
-          "scope": "family",
-          "tests": [
-            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
-          ]
-        },
-        "emitter": {
-          "scope": "tool",
-          "tests": [
-            "qr-governance check --checker event-emitters"
-          ]
-        }
-      }
-    },
-    {
-      "id": "level.structure_break",
-      "kind": "event",
-      "evidence": {
-        "formula": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_structure_break_row_contract"
-          ]
-        },
-        "causality": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_structure_break_row_contract"
-          ]
-        },
-        "determinism": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_structure_break_row_contract"
-          ]
-        },
-        "golden": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_structure_break_row_contract"
-          ]
-        },
-        "edge": {
-          "scope": "family",
-          "tests": [
-            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
-          ]
-        },
-        "availability": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_structure_break_row_contract"
-          ]
-        },
-        "no_double_count": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_structure_break_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -9124,25 +8914,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_strength_test_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_strength_test_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_strength_test_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_strength_test_row_contract"
           ]
@@ -9154,15 +8944,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_strength_test_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_strength_test_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -9264,25 +9054,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_gap_fill_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_gap_fill_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_gap_fill_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_gap_fill_row_contract"
           ]
@@ -9294,15 +9084,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_gap_fill_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_gap_fill_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -9404,25 +9194,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_atr_bullish_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_atr_bullish_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_atr_bullish_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::divergence_atr_bullish_row_contract"
           ]
@@ -9434,15 +9224,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_atr_bullish_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::divergence_atr_bullish_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -10174,25 +9964,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_range_expansion_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_range_expansion_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_range_expansion_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_range_expansion_row_contract"
           ]
@@ -10204,15 +9994,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_range_expansion_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_range_expansion_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -10244,25 +10034,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_range_contraction_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_range_contraction_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_range_contraction_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_range_contraction_row_contract"
           ]
@@ -10274,15 +10064,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_range_contraction_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_range_contraction_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -10314,25 +10104,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_mar_regime_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_mar_regime_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_mar_regime_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_mar_regime_row_contract"
           ]
@@ -10344,15 +10134,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_mar_regime_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_mar_regime_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -10384,25 +10174,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_keltner_breakout_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_keltner_breakout_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_keltner_breakout_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_keltner_breakout_row_contract"
           ]
@@ -10414,15 +10204,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_keltner_breakout_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_keltner_breakout_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -10454,25 +10244,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_keltner_position_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_keltner_position_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_keltner_position_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_keltner_position_row_contract"
           ]
@@ -10484,15 +10274,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_keltner_position_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_keltner_position_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -10524,25 +10314,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_donchian_breakout_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_donchian_breakout_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_donchian_breakout_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_donchian_breakout_row_contract"
           ]
@@ -10554,15 +10344,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_donchian_breakout_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_donchian_breakout_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -10594,25 +10384,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_donchian_position_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_donchian_position_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_donchian_position_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_donchian_position_row_contract"
           ]
@@ -10624,15 +10414,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_donchian_position_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_donchian_position_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -10664,25 +10454,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_structure_change_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_structure_change_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_structure_change_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_structure_change_row_contract"
           ]
@@ -10694,15 +10484,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_structure_change_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_structure_change_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -10734,25 +10524,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_strength_change_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_strength_change_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_strength_change_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_strength_change_row_contract"
           ]
@@ -10764,15 +10554,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_strength_change_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_strength_change_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -10804,25 +10594,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_aroon_cross_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_aroon_cross_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_aroon_cross_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_aroon_cross_row_contract"
           ]
@@ -10834,15 +10624,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_aroon_cross_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_aroon_cross_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -10874,25 +10664,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_aroon_osc_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_aroon_osc_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_aroon_osc_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_aroon_osc_row_contract"
           ]
@@ -10904,15 +10694,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_aroon_osc_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_aroon_osc_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -11084,25 +10874,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_candle_doji_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_candle_doji_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_candle_doji_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_candle_doji_row_contract"
           ]
@@ -11114,15 +10904,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_candle_doji_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_candle_doji_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -11294,25 +11084,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_pattern_inside_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_pattern_inside_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_pattern_inside_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_pattern_inside_row_contract"
           ]
@@ -11324,15 +11114,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_pattern_inside_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_pattern_inside_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -11364,25 +11154,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_pattern_outside_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_pattern_outside_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_pattern_outside_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_pattern_outside_row_contract"
           ]
@@ -11394,15 +11184,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_pattern_outside_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_pattern_outside_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -11854,25 +11644,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_path_efficiency_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_path_efficiency_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_path_efficiency_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_path_efficiency_row_contract"
           ]
@@ -11884,15 +11674,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_path_efficiency_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_path_efficiency_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -11924,25 +11714,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_direction_changes_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_direction_changes_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_direction_changes_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_direction_changes_row_contract"
           ]
@@ -11954,15 +11744,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_direction_changes_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_direction_changes_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -11994,25 +11784,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_extreme_new_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_extreme_new_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_extreme_new_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_extreme_new_row_contract"
           ]
@@ -12024,15 +11814,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_extreme_new_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_extreme_new_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -12064,25 +11854,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_extreme_stale_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_extreme_stale_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_extreme_stale_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_extreme_stale_row_contract"
           ]
@@ -12094,15 +11884,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_extreme_stale_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_extreme_stale_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -12134,25 +11924,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_drawdown_threshold_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_drawdown_threshold_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_drawdown_threshold_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_drawdown_threshold_row_contract"
           ]
@@ -12164,15 +11954,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_drawdown_threshold_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_drawdown_threshold_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -12204,25 +11994,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_drawdown_recovery_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_drawdown_recovery_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_drawdown_recovery_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_drawdown_recovery_row_contract"
           ]
@@ -12234,15 +12024,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_drawdown_recovery_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_drawdown_recovery_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -12274,25 +12064,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_range_position_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_range_position_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_range_position_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_range_position_row_contract"
           ]
@@ -12304,15 +12094,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_range_position_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_range_position_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -12694,25 +12484,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_session_open_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_session_open_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_session_open_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_session_open_row_contract"
           ]
@@ -12724,15 +12514,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_session_open_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_session_open_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -12764,25 +12554,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_session_close_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_session_close_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_session_close_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_session_close_row_contract"
           ]
@@ -12794,15 +12584,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_session_close_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_session_close_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -12904,25 +12694,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_opening_range_fade_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_opening_range_fade_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_opening_range_fade_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_opening_range_fade_row_contract"
           ]
@@ -12934,15 +12724,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_opening_range_fade_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_opening_range_fade_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -13114,25 +12904,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_session_range_expansion_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_session_range_expansion_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_session_range_expansion_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::signal_session_range_expansion_row_contract"
           ]
@@ -13144,15 +12934,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_session_range_expansion_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::signal_session_range_expansion_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -13254,25 +13044,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_bos_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_bos_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_bos_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_bos_row_contract"
           ]
@@ -13284,15 +13074,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_bos_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_bos_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -13324,25 +13114,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_choch_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_choch_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_choch_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_choch_row_contract"
           ]
@@ -13354,15 +13144,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_choch_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_choch_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -13394,25 +13184,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_session_vwap_test_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_session_vwap_test_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_session_vwap_test_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_session_vwap_test_row_contract"
           ]
@@ -13424,15 +13214,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_session_vwap_test_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_session_vwap_test_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {
@@ -13464,25 +13254,25 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_opening_range_test_row_contract"
           ]
         },
         "causality": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_opening_range_test_row_contract"
+            "event_validation::appending_bars_does_not_change_past_events"
           ]
         },
         "determinism": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_opening_range_test_row_contract"
+            "event_validation::repeated_model_runs_publish_the_same_events"
           ]
         },
         "golden": {
-          "scope": "row",
+          "scope": "regression",
           "tests": [
             "per_row_extended_session_events::level_opening_range_test_row_contract"
           ]
@@ -13494,85 +13284,15 @@
           ]
         },
         "availability": {
-          "scope": "row",
+          "scope": "family",
           "tests": [
-            "per_row_extended_session_events::level_opening_range_test_row_contract"
+            "event_validation::every_batch_respects_availability_and_order"
           ]
         },
         "no_double_count": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_opening_range_test_row_contract"
-          ]
-        },
-        "precedence": {
-          "scope": "n/a",
-          "tests": []
-        },
-        "math": {
-          "scope": "tool",
-          "tests": [
-            "qr-governance check --checker registry"
-          ]
-        },
-        "spec": {
           "scope": "family",
           "tests": [
-            "report_spec_isolation::two_model_specs_with_disjoint_active_events_stay_disjoint"
-          ]
-        },
-        "emitter": {
-          "scope": "tool",
-          "tests": [
-            "qr-governance check --checker event-emitters"
-          ]
-        }
-      }
-    },
-    {
-      "id": "level.opening_range_break",
-      "kind": "event",
-      "evidence": {
-        "formula": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_opening_range_break_row_contract"
-          ]
-        },
-        "causality": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_opening_range_break_row_contract"
-          ]
-        },
-        "determinism": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_opening_range_break_row_contract"
-          ]
-        },
-        "golden": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_opening_range_break_row_contract"
-          ]
-        },
-        "edge": {
-          "scope": "family",
-          "tests": [
-            "event_edge_cases::event_batches_are_safe_on_edge_inputs"
-          ]
-        },
-        "availability": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_opening_range_break_row_contract"
-          ]
-        },
-        "no_double_count": {
-          "scope": "row",
-          "tests": [
-            "per_row_extended_session_events::level_opening_range_break_row_contract"
+            "event_validation::one_occurrence_is_recorded_once"
           ]
         },
         "precedence": {

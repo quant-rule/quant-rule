@@ -5,8 +5,9 @@
 
 Every command accepts `--token <token>`, `--json`, `--color`, and `--plain`. `--profile <id>` is the
 global selection flag except on `profile use`, which names the profile as its
-argument. The table lists only command-specific arguments. Usage and output
-follow the `help` registry; the stable-error column names codes from
+argument; without the flag the shell uses `QUANTRULE_PROFILE`, then the stored
+default, then `default`. The table lists only command-specific arguments. Usage
+and output follow the `help` registry; the stable-error column names codes from
 `quantrule-api`. The manual checker fails when a command is missing here or its
 usage drifts from the registry.
 

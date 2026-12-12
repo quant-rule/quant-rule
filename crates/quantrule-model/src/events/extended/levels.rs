@@ -3,7 +3,7 @@
 use super::{
     BOS_CHOCH_SOURCE_CODE, CANDLE_SOURCE_CODE, Candle, DONCHIAN_SOURCE_CODE, EventRecord,
     EventType, ExtendedEventConfig, ExtendedReadings, GAP_SOURCE_CODE, KELTNER_SOURCE_CODE,
-    Readings, STRENGTH_SOURCE_CODE, SWING_SOURCE_CODE, codes, push,
+    Readings, STRENGTH_SOURCE_CODE, codes, push,
 };
 pub(super) fn level_extended_events(
     candles: &[Candle],
@@ -21,68 +21,31 @@ pub(super) fn level_extended_events(
         extended.keltner_upper.get(bar),
         extended.keltner_lower.get(bar),
         atr,
-    ) {
-        if (close - upper).abs() <= config.level_atr * atr
-            || (close - lower).abs() <= config.level_atr * atr
-        {
-            push(
-                events,
-                codes::LEVEL_KELTNER_TEST,
-                EventType::Level,
-                1,
-                KELTNER_SOURCE_CODE,
-                timeframe,
-                bar,
-                0,
-                Some(close),
-                Some(if (close - upper).abs() <= (close - lower).abs() {
-                    upper
-                } else {
-                    lower
-                }),
-            );
-        }
-        if bar > 0
-            && let (Some(previous_close), Some(previous_upper), Some(previous_lower)) = (
-                candles.get(bar - 1).map(Candle::close),
-                extended.keltner_upper.get(bar - 1),
-                extended.keltner_lower.get(bar - 1),
-            )
-        {
-            if close > upper && previous_close <= previous_upper {
-                push(
-                    events,
-                    codes::LEVEL_KELTNER_BREAK,
-                    EventType::Level,
-                    3,
-                    KELTNER_SOURCE_CODE,
-                    timeframe,
-                    bar,
-                    1,
-                    Some(close),
-                    Some(upper),
-                );
-            } else if close < lower && previous_close >= previous_lower {
-                push(
-                    events,
-                    codes::LEVEL_KELTNER_BREAK,
-                    EventType::Level,
-                    3,
-                    KELTNER_SOURCE_CODE,
-                    timeframe,
-                    bar,
-                    -1,
-                    Some(close),
-                    Some(lower),
-                );
-            }
-        }
+    ) && ((close - upper).abs() <= config.level_atr * atr
+        || (close - lower).abs() <= config.level_atr * atr)
+    {
+        push(
+            events,
+            codes::LEVEL_KELTNER_TEST,
+            EventType::Level,
+            1,
+            KELTNER_SOURCE_CODE,
+            timeframe,
+            bar,
+            0,
+            Some(close),
+            Some(if (close - upper).abs() <= (close - lower).abs() {
+                upper
+            } else {
+                lower
+            }),
+        );
     }
-    if let (Some(upper), Some(lower), Some(atr)) = (
+    if let (Some(upper), Some(lower)) = (
         extended.donchian_upper.get(bar),
         extended.donchian_lower.get(bar),
-        atr,
-    ) {
+    ) && let Some(atr) = atr
+    {
         let upper_touch = (candle.high() - upper).abs() <= config.level_atr * atr;
         let lower_touch = (candle.low() - lower).abs() <= config.level_atr * atr;
         if upper_touch || lower_touch {
@@ -102,75 +65,6 @@ pub(super) fn level_extended_events(
                 0,
                 Some(primary),
                 Some(reference),
-            );
-        }
-        if bar > 0
-            && let (Some(previous_close), Some(previous_upper), Some(previous_lower)) = (
-                candles.get(bar - 1).map(Candle::close),
-                extended.donchian_upper.get(bar - 1),
-                extended.donchian_lower.get(bar - 1),
-            )
-        {
-            if close > previous_upper && previous_close <= previous_upper {
-                push(
-                    events,
-                    codes::LEVEL_DONCHIAN_BREAK,
-                    EventType::Level,
-                    3,
-                    DONCHIAN_SOURCE_CODE,
-                    timeframe,
-                    bar,
-                    1,
-                    Some(close),
-                    Some(previous_upper),
-                );
-            } else if close < previous_lower && previous_close >= previous_lower {
-                push(
-                    events,
-                    codes::LEVEL_DONCHIAN_BREAK,
-                    EventType::Level,
-                    3,
-                    DONCHIAN_SOURCE_CODE,
-                    timeframe,
-                    bar,
-                    -1,
-                    Some(close),
-                    Some(previous_lower),
-                );
-            }
-        }
-    }
-    if let (Some(high), Some(low)) = (
-        extended.last_pivot_high.get(bar),
-        extended.last_pivot_low.get(bar),
-    ) && bar > 0
-        && let Some(previous_close) = candles.get(bar - 1).map(Candle::close)
-    {
-        if close > high && previous_close <= high {
-            push(
-                events,
-                codes::LEVEL_STRUCTURE_BREAK,
-                EventType::Level,
-                3,
-                SWING_SOURCE_CODE,
-                timeframe,
-                bar,
-                1,
-                Some(close),
-                Some(high),
-            );
-        } else if close < low && previous_close >= low {
-            push(
-                events,
-                codes::LEVEL_STRUCTURE_BREAK,
-                EventType::Level,
-                3,
-                SWING_SOURCE_CODE,
-                timeframe,
-                bar,
-                -1,
-                Some(close),
-                Some(low),
             );
         }
     }
@@ -245,7 +139,7 @@ pub(super) fn level_extended_events(
         extended.upper_wick_ratio.get(bar),
         extended.last_pivot_high.get(bar),
         atr,
-    ) && upper_wick >= 0.6
+    ) && upper_wick >= config.candle_wick()
         && (candle.high() - high).abs() <= config.level_atr * atr
     {
         push(

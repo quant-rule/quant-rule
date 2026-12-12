@@ -5,6 +5,7 @@
 //! owned by that session's user. The data plane already scopes records by
 //! `profile_id`; this module supplies the missing ownership check.
 
+pub mod limiter;
 pub mod mailer;
 pub mod middleware;
 pub mod model;
@@ -39,6 +40,8 @@ pub struct AuthState {
     pub config: AuthConfig,
     /// Opaque credential generation.
     pub tokens: Arc<dyn TokenFactory>,
+    /// The bounded verify-attempt window for this replica.
+    pub verify_limiter: Arc<limiter::AttemptLimiter>,
 }
 
 impl std::fmt::Debug for AuthState {

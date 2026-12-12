@@ -204,7 +204,8 @@ HTTPS gateway; unset keeps the default roots.
   into a silent default.
 - The shell stores the local default profile, `session.json` (the CLI session
   token, email, user id, and default profile), and `pending-login.json` (the
-  email awaiting a code) under `QUANTRULE_HOME` (default `$HOME/.quantrule`).
+  email awaiting a code) under `QUANTRULE_HOME` (default `$HOME/.quantrule`,
+  then `$USERPROFILE/.quantrule`, then `$HOMEDRIVE$HOMEPATH/.quantrule`).
   The credential files are mode 600 on Unix; Windows uses the user-profile ACL.
   It stores no result and no data.
 

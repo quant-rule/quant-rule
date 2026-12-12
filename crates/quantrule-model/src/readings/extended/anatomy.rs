@@ -136,17 +136,15 @@ pub(super) fn anatomy_series(
             let start = bar + 1 - window;
             let mut path = 0.0;
             let mut changes = 0_u32;
-            let mut previous_sign = 0_i8;
+            let mut previous_sign: Option<i8> = None;
             for index in (start + 1)..=bar {
                 let delta = candles[index].close() - candles[index - 1].close();
                 path += delta.abs();
-                let sign = sign(delta) as i8;
-                if previous_sign != 0 && sign != 0 && sign != previous_sign {
+                let current_sign = sign(delta) as i8;
+                if previous_sign.is_some_and(|previous| previous != current_sign) {
                     changes += 1;
                 }
-                if sign != 0 {
-                    previous_sign = sign;
-                }
+                previous_sign = Some(current_sign);
             }
             let net = (candles[bar].close() - candles[start].close()).abs();
             if path > 0.0 {

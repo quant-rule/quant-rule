@@ -191,7 +191,7 @@ fn simulation_show_prints_the_recorded_detail() {
         "criteria: min_events=30",
         "data_version: ",
         "model_version: model:price-core@2026-12-12",
-        "registry_version: 2026-12-12.1",
+        "registry_version: 2026-12-12.2",
         "partition: strategy_dev",
         "timeframe_secs: 900",
         "created_at: 2026-11-14T10:00:00Z",
@@ -364,6 +364,50 @@ fn simulation_chart_stdout_prints_only_the_svg() {
     assert!(text.starts_with("<?xml"));
     assert!(text.contains("<svg"));
     assert!(!text.contains("timeframe_secs:"));
+}
+
+#[test]
+fn simulation_chart_rejects_stdout_with_json() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&[
+        "--json",
+        "simulation",
+        "chart",
+        "sim-1",
+        "--chart",
+        "0",
+        "--stdout",
+    ]);
+    assert!(!output.status.success());
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("cannot be combined with --json"),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(fixture.requests().len(), 0);
+}
+
+#[test]
+fn simulation_bounds_match_the_contract() {
+    let fixture = Fixture::start();
+    for args in [
+        vec![
+            "simulation",
+            "chart",
+            "sim-1",
+            "--chart",
+            "0",
+            "--context-bars",
+            "10001",
+            "--stdout",
+        ],
+        vec!["simulation", "exit-lab", "sim-1", "--horizon-bars", "0"],
+        vec!["simulation", "exit-lab", "sim-1", "--horizon-bars", "10001"],
+    ] {
+        let output = fixture.run(&args);
+        assert!(!output.status.success(), "{args:?}");
+        assert_eq!(fixture.requests().len(), 0, "{args:?}");
+    }
 }
 
 #[test]

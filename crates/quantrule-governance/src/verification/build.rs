@@ -33,7 +33,7 @@ static EMPTY_SLOT: Slot = Slot {
 /// One evidence slot.
 #[derive(Clone, Debug)]
 pub(super) struct Slot {
-    /// `row`, `family`, `tool`, or `n/a`.
+    /// `row`, `family`, `regression`, `tool`, or `n/a`.
     pub scope: &'static str,
     /// Test names that prove the class.
     pub tests: Vec<String>,
@@ -123,6 +123,7 @@ pub(super) fn run(root: &Path) -> Result<(), String> {
             .collect(),
         events: events
             .iter()
+            .filter(|event| event.get("status").and_then(Value::as_str) == Some("active"))
             .map(|event| event_entry(event, &claims, &fixtures))
             .collect(),
     };
@@ -290,6 +291,31 @@ fn event_entry(
     fixtures: &BTreeMap<String, Vec<String>>,
 ) -> Entry {
     let ident = string(event, "id");
+    if event.get("status").and_then(Value::as_str) == Some("retired") {
+        // A retired code is history. Its emitter and math checks still apply,
+        // but it publishes no measurement, so it has no formula or golden
+        // evidence to claim.
+        let mut map = Evidence::new();
+        map.set(
+            "math",
+            slot(
+                "tool",
+                tests_of(&["qr-governance check --checker registry"]),
+            ),
+        );
+        map.set(
+            "emitter",
+            slot(
+                "tool",
+                tests_of(&["qr-governance check --checker event-emitters"]),
+            ),
+        );
+        return Entry {
+            id: ident,
+            kind: "event",
+            evidence: map,
+        };
+    }
     let tests = claim_tests(claims, &ident);
     let formula_scope = tests
         .first()
@@ -391,16 +417,12 @@ fn event_entry(
     if evidence::row_event_tests(&ident).is_none()
         && let Some(tests) = fixtures.get(&ident)
     {
-        for name in [
-            "formula",
-            "causality",
-            "determinism",
-            "golden",
-            "availability",
-            "no_double_count",
-        ] {
-            map.set(name, slot("row", tests.clone()));
-        }
+        // The extended and session fixtures are generated from the
+        // implementation. They lock a formula's current output; they are not an
+        // independent oracle. The family causality, determinism, availability,
+        // and no-double-count tests remain the stronger evidence.
+        map.set("formula", slot("regression", tests.clone()));
+        map.set("golden", slot("regression", tests.clone()));
     }
     if let Some(extra) = evidence::event_formula_extra(&ident) {
         let base = map.get("formula").tests.clone();

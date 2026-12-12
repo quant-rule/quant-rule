@@ -23,9 +23,12 @@ use crate::events::retest::BreakoutRetestHoldSeries;
 use crate::events::signal::{SignalConfig, SignalEventSeries};
 use crate::events::trend::{TrendContinuationConfig, TrendContinuationSeries};
 use crate::input::{MarketStateConfig, TimeframeInput};
+use crate::kernel::UnavailableReason;
 use crate::levels::{ConfirmedLevel, ConfirmedLevelRegistry};
 use crate::progression::{ProgressionBar, ProgressionConfig, ProgressionLeg, ProgressionSeries};
-use crate::readings::{AdxSeries, ExtendedReadings, MacdSeries, PivotSeries, Readings};
+use crate::readings::{
+    AdxSeries, ExtendedReadings, MacdSeries, PivotSeries, Readings, ReadingsConfig,
+};
 use crate::retention::{EventBatch, EventHistory};
 
 /// The scalar readings for one closed bar.
@@ -49,21 +52,112 @@ pub struct ModelReadings {
     pub di_plus: Option<f64>,
     /// Negative directional indicator.
     pub di_minus: Option<f64>,
+    /// Why each scalar reading is unavailable on this bar.
+    pub unavailable_reasons: ModelReadingReasons,
+}
+
+/// The unavailable reason for each scalar reading on one bar.
+///
+/// A value that is present has no reason. A null reading produced by an active
+/// family carries the reason its availability rule reports; a family that is
+/// disabled by configuration has no reason because no measurement was
+/// requested.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ModelReadingReasons {
+    /// EMA 20.
+    pub ema20: Option<UnavailableReason>,
+    /// EMA 50.
+    pub ema50: Option<UnavailableReason>,
+    /// EMA 200.
+    pub ema200: Option<UnavailableReason>,
+    /// RSI 14.
+    pub rsi14: Option<UnavailableReason>,
+    /// ATR 14.
+    pub atr14: Option<UnavailableReason>,
+    /// Relative volume.
+    pub rvol20: Option<UnavailableReason>,
+    /// Average Directional Index.
+    pub adx: Option<UnavailableReason>,
+    /// Positive directional indicator.
+    pub di_plus: Option<UnavailableReason>,
+    /// Negative directional indicator.
+    pub di_minus: Option<UnavailableReason>,
 }
 
 impl ModelReadings {
-    fn at(readings: &Readings, adx: &AdxSeries, bar: usize) -> Self {
+    fn at(
+        readings: &Readings,
+        adx: &AdxSeries,
+        candles: &[Candle],
+        config: &ReadingsConfig,
+        bar: usize,
+    ) -> Self {
+        let ema20 = readings.ema20.get(bar);
+        let ema50 = readings.ema50.get(bar);
+        let ema200 = readings.ema200.get(bar);
+        let rsi14 = readings.rsi14.get(bar);
+        let atr14 = readings.atr14.get(bar);
+        let rvol20 = readings.rvol20.get(bar);
+        let adx_value = adx.adx.get(bar);
+        let di_plus = adx.di_plus.get(bar);
+        let di_minus = adx.di_minus.get(bar);
         Self {
-            ema20: readings.ema20.get(bar),
-            ema50: readings.ema50.get(bar),
-            ema200: readings.ema200.get(bar),
-            rsi14: readings.rsi14.get(bar),
-            atr14: readings.atr14.get(bar),
-            rvol20: readings.rvol20.get(bar),
-            adx: adx.adx.get(bar),
-            di_plus: adx.di_plus.get(bar),
-            di_minus: adx.di_minus.get(bar),
+            ema20,
+            ema50,
+            ema200,
+            rsi14,
+            atr14,
+            rvol20,
+            adx: adx_value,
+            di_plus,
+            di_minus,
+            unavailable_reasons: ModelReadingReasons {
+                ema20: family_reason(ema20, config.ema_active),
+                ema50: family_reason(ema50, config.ema_active),
+                ema200: family_reason(ema200, config.ema_active),
+                rsi14: family_reason(rsi14, config.rsi_active),
+                atr14: family_reason(atr14, config.atr_active),
+                rvol20: rvol_reason(rvol20, candles, config, bar),
+                adx: family_reason(adx_value, config.adx_active),
+                di_plus: family_reason(di_plus, config.adx_active),
+                di_minus: family_reason(di_minus, config.adx_active),
+            },
         }
+    }
+}
+
+fn family_reason(value: Option<f64>, active: bool) -> Option<UnavailableReason> {
+    if value.is_some() || !active {
+        None
+    } else {
+        Some(UnavailableReason::InsufficientBars)
+    }
+}
+
+/// Relative volume also reports a zero baseline as an invalid denominator.
+fn rvol_reason(
+    value: Option<f64>,
+    candles: &[Candle],
+    config: &ReadingsConfig,
+    bar: usize,
+) -> Option<UnavailableReason> {
+    if value.is_some() || !config.rvol_active {
+        return None;
+    }
+    if config.rvol == 0 || bar + 1 < config.rvol {
+        return Some(UnavailableReason::InsufficientBars);
+    }
+    let mut sum = 0.0;
+    for candle in &candles[(bar + 1 - config.rvol)..=bar] {
+        match candle.volume() {
+            Some(volume) => sum += volume,
+            None => return Some(UnavailableReason::InsufficientBars),
+        }
+    }
+    if sum == 0.0 {
+        Some(UnavailableReason::InvalidDenominator)
+    } else {
+        Some(UnavailableReason::InsufficientBars)
     }
 }
 
@@ -122,6 +216,7 @@ pub struct TimeframeModel {
     candles: Vec<Candle>,
     open_times: Vec<i64>,
     readings: Readings,
+    readings_config: ReadingsConfig,
     extended: ExtendedReadings,
     macd: MacdSeries,
     adx: AdxSeries,
@@ -280,6 +375,11 @@ impl TimeframeModel {
                 .with_path_window(config.extended().path_window)
                 .with_fib_test_atr(config.extended().fib_test_atr)
                 .with_band_atr(config.extended().band_atr)
+                .with_candle_body(config.extended().candle_body)
+                .with_candle_wick(config.extended().candle_wick)
+                .with_candle_close(config.extended().candle_close)
+                .with_cmf_threshold(config.extended().cmf_threshold)
+                .with_gap_atr(config.extended().gap_atr)
                 .with_structure_scale(config.structure_scale),
         );
 
@@ -319,6 +419,7 @@ impl TimeframeModel {
             candles: input.candles.to_vec(),
             open_times,
             readings,
+            readings_config,
             extended,
             macd,
             adx,
@@ -459,7 +560,13 @@ impl TimeframeModel {
             timeframe_secs: self.timeframe_secs,
             bar_index: bar,
             candle,
-            readings: ModelReadings::at(&self.readings, &self.adx, bar),
+            readings: ModelReadings::at(
+                &self.readings,
+                &self.adx,
+                &self.candles,
+                &self.readings_config,
+                bar,
+            ),
             states: model_states(
                 &self.readings,
                 &self.extended,

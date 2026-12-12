@@ -6,7 +6,6 @@
 - Primary objective: one research workstation with two interfaces, equally usable by people and software agents.
 
 **Approved deviations:** run states use the actual lifecycle (`queued`, `running`, `succeeded`, `failed`, `cancelled`; `ready`, `warning`, and `no data` for validation and availability); `--json` prints the gateway `quantrule.api/v1` payload with no second envelope; color is explicit (`--color`/`--plain`), never TTY-detected; the seven generated navigation groups are authoritative; the CLI strip is limited to `overview`; GUI labels stay human-readable with a generated command preview. The conformance unit is one feature checked in both interfaces, not a whole-product claim.
-
 ## 1. Design intent
 
 QuantRule is one research workstation with two interfaces, not two products that happen to share functionality. The CLI and GUI share the same information architecture, domain terminology, command and action vocabulary, navigation hierarchy, information priorities, metric definitions, status meanings, validation rules, capabilities, and visual character.

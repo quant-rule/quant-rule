@@ -121,7 +121,7 @@ test("the charts tab downloads one SVG and the canonical ZIP", async ({ page }) 
       }
       if (path === `/runs/${RUN}`) { await route.fulfill({ json: detail() }); return true; }
       if (path === `/runs/${RUN}/charts`) { await route.fulfill({ json: MANIFEST }); return true; }
-      if (path.startsWith(`/runs/${RUN}/charts/`) && path.endsWith(".svg")) {
+      if (path.startsWith(`/runs/${RUN}/charts/`) && !path.endsWith("/charts.zip")) {
         await route.fulfill({ contentType: "image/svg+xml", body: SVG });
         return true;
       }

@@ -319,6 +319,16 @@ async fn a_dataset_is_inspected_by_its_version() {
         .expect("strategy validation partition");
     assert!(strategy.covered);
     assert!(strategy.overlap_days > 0);
+    assert_eq!(strategy.instruments.len(), 7);
+    let holdout = coverage
+        .partitions
+        .iter()
+        .find(|row| row.partition.as_str() == "portfolio_holdout")
+        .expect("portfolio holdout partition");
+    assert_eq!(
+        holdout.instruments,
+        vec!["BTCUSD", "ETHUSD", "XAUUSD", "EURUSD", "ESANDP500"]
+    );
 }
 
 #[tokio::test]
@@ -584,7 +594,7 @@ async fn a_tolerant_upload_keeps_the_good_rows_and_reports_the_bad() {
         .collect();
     assert_eq!(
         reasons,
-        vec!["duplicate", "misaligned", "out_of_order", "invalid"]
+        vec!["duplicate", "misaligned", "out_of_order", "ohlc"]
     );
 
     let version = record.summary.data_version.to_string();

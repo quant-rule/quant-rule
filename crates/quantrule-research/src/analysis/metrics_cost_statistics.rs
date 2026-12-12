@@ -273,7 +273,7 @@ pub(super) fn add_statistics(builder: &mut Builder, input: &AnalysisInput) -> St
     let returns: Vec<f64> = input
         .trades
         .iter()
-        .map(|trade| trade.net_pnl / input.costs.initial_cash.max(1.0))
+        .filter_map(|trade| trade.return_fraction)
         .collect();
     if returns.is_empty() {
         for (id, unit, direction) in [
@@ -309,7 +309,13 @@ pub(super) fn add_statistics(builder: &mut Builder, input: &AnalysisInput) -> St
     let returns_daily = daily_returns(&input.equity);
     let autocorrelation = lag1_autocorrelation(&returns_daily);
     let (outlier_expectancy, outlier_pf) = outlier_sensitivity(&input.trades);
-    let full_expectancy = mean(&returns);
+    let full_expectancy = mean(
+        &input
+            .trades
+            .iter()
+            .map(|trade| trade.net_pnl)
+            .collect::<Vec<_>>(),
+    );
     let full_pf = profit_factor(&input.trades);
     let expectancy_delta = full_expectancy
         .zip(outlier_expectancy)
@@ -420,11 +426,11 @@ pub(super) fn add_statistics(builder: &mut Builder, input: &AnalysisInput) -> St
     builder.add(
         "bootstrap_p_value",
         "statistics",
-        Some(p_value),
+        p_value,
         "fraction",
         "lower",
         "derived",
-        None,
+        p_value.is_none().then_some("insufficient_observations"),
         Some(returns.len() as u64),
     );
     builder.add(
@@ -774,7 +780,7 @@ pub(super) fn add_regime_metrics(
         let row = RegimeRow {
             regime,
             days,
-            return_fraction: (days > 0).then_some(return_sum),
+            return_fraction: (days > 0).then_some(return_sum / days as f64),
             trades,
             win_rate: (trades > 0).then_some(wins as f64 / trades as f64),
         };

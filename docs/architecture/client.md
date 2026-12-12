@@ -97,7 +97,7 @@ The gateway returns codes. The client maps them using
 A code with no mapping renders as `unknown(<code>)`, never as a guess.
 ## 6. Chart and marking
 
-The chart is a **client-side SVG renderer**, not a library and not a server PNG.
+The simulation chart is a **client-side SVG renderer**, not a library and not a server PNG. The run chart gallery is different: the evidence service renders canonical SVGs from the published artifacts and the browser fetches those bytes.
 
 | Element | Source |
 |---|---|
@@ -115,7 +115,8 @@ The chart is a **client-side SVG renderer**, not a library and not a server PNG.
 - The chart is deterministic for a fixed series: the same window draws the same
   path data. Marks add to it; they never change it.
 
-The server never renders an image. Export is an SVG download from the client.
+The evidence service renders the run chart gallery and the simulation chart is
+rendered by the client; both are presentation, not evidence.
 ## 7. Config origin and upload
 
 The list merges the read-only repository mount with uploaded configs; the origin
@@ -132,8 +133,9 @@ hash, and the catalog row, and the client never constructs a `data_version`.
 
 The browser is the only GUI; the CLI is the agent client. There is no desktop
 app, installer, or browser console, and macOS is unsupported. The shell reads
-`QUANTRULE_API_URL`, `QUANTRULE_CA_CERT`, and the token variables; the lab-gated
-remote suite asserts load, auth, `/version`, and a gated route
+`QUANTRULE_API_URL`, `QUANTRULE_PROFILE`, `QUANTRULE_CA_CERT`, and the token
+variables; `QUANTRULE_HOME`, `USERPROFILE`, or `HOMEDRIVE` + `HOMEPATH` names its
+state directory. The lab-gated remote suite asserts load, auth, `/version`, and a gated route
 ([reference topologies](../config/2026-11-24/reference-topologies.md)).
 ## 9. Accessibility and determinism
 

@@ -467,23 +467,8 @@ fn level_keltner_test_row_contract() {
 }
 
 #[test]
-fn level_keltner_break_row_contract() {
-    assert_row(Family::Extended, codes::LEVEL_KELTNER_BREAK);
-}
-
-#[test]
 fn level_donchian_test_row_contract() {
     assert_row(Family::Extended, codes::LEVEL_DONCHIAN_TEST);
-}
-
-#[test]
-fn level_donchian_break_row_contract() {
-    assert_row(Family::Extended, codes::LEVEL_DONCHIAN_BREAK);
-}
-
-#[test]
-fn level_structure_break_row_contract() {
-    assert_row(Family::Extended, codes::LEVEL_STRUCTURE_BREAK);
 }
 
 #[test]
@@ -700,11 +685,6 @@ fn level_session_vwap_test_row_contract() {
 #[test]
 fn level_opening_range_test_row_contract() {
     assert_row(Family::Session, codes::LEVEL_OPENING_RANGE_TEST);
-}
-
-#[test]
-fn level_opening_range_break_row_contract() {
-    assert_row(Family::Session, codes::LEVEL_OPENING_RANGE_BREAK);
 }
 
 #[test]

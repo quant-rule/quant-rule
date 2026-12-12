@@ -105,14 +105,43 @@ pub(super) fn run_charts(
 ) -> Result<(), RunError> {
     let path = format!("/runs/{}/charts.zip", encode(run_id));
     let response = client.get(&path)?;
-    let mut files = super::zip::extract(&response.body, directory)?;
-    let index = chart_index(run_id, &files);
-    fs::write(directory.join("index.html"), index.as_bytes())
-        .map_err(|error| RunError::file(directory.join("index.html").display(), error))?;
-    files.push(super::zip::Extracted {
-        name: "index.html".to_owned(),
-        bytes: index.len() as u64,
-    });
+    // Extract beside the target and rename only after the index is written, so
+    // a refused archive or a failed write never leaves a partial chart folder.
+    let parent = directory.parent().unwrap_or_else(|| Path::new("."));
+    let name = directory
+        .file_name()
+        .and_then(std::ffi::OsStr::to_str)
+        .unwrap_or("charts");
+    let staging = parent.join(format!(".{name}.charts-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&staging);
+    let prepared = (|| -> Result<Vec<super::zip::Extracted>, RunError> {
+        let mut files = super::zip::extract(&response.body, &staging)?;
+        let index = chart_index(run_id, &files);
+        fs::write(staging.join("index.html"), index.as_bytes())
+            .map_err(|error| RunError::file(staging.join("index.html").display(), error))?;
+        files.push(super::zip::Extracted {
+            name: "index.html".to_owned(),
+            bytes: index.len() as u64,
+        });
+        Ok(files)
+    })();
+    let files = match prepared {
+        Ok(files) => files,
+        Err(error) => {
+            let _ = fs::remove_dir_all(&staging);
+            return Err(error);
+        }
+    };
+    if directory.is_dir() {
+        fs::remove_dir_all(directory)
+            .map_err(|error| RunError::file(directory.display(), error))?;
+    } else if directory.is_file() {
+        fs::remove_file(directory).map_err(|error| RunError::file(directory.display(), error))?;
+    }
+    fs::rename(&staging, directory).map_err(|error| {
+        let _ = fs::remove_dir_all(&staging);
+        RunError::file(directory.display(), error)
+    })?;
     let view = json!({
         "run_id": run_id,
         "directory": directory.display().to_string(),

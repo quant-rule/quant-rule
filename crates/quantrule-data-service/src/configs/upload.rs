@@ -52,7 +52,10 @@ pub fn build(
     let mut record = record(&root, &root.join("run.json"), now, ConfigOrigin::Upload)
         .map_err(|error| UploadError(error.to_string()))?;
     record.name = name.trim().to_owned();
-    record.files = files.clone();
+    // The record keeps only the files the loader actually read. An extra file
+    // in the upload is staged and validated but not part of the content hash or
+    // the stored bundle, so the same config cannot become unstoreable in a
+    // second profile merely because a client sent an unreferenced file.
     Ok(record)
 }
 
@@ -99,6 +102,8 @@ impl Drop for Staging {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::configs::{ConfigCatalog, MemoryConfigs};
+    use quantrule_api::ProfileId;
 
     fn staging() -> PathBuf {
         // The workspace target is ignored by the cleanup checker; a crate-local
@@ -200,5 +205,25 @@ mod tests {
         let mut files = valid();
         files.remove("run.json");
         assert!(build("bad", &files, "2026-11-13T00:00:00Z", &staging()).is_err());
+    }
+
+    #[tokio::test]
+    async fn an_extra_file_is_not_part_of_the_stored_bundle() {
+        let plain = build("plain", &valid(), "2026-11-13T00:00:00Z", &staging()).expect("plain");
+        let mut with_extra = valid();
+        with_extra.insert("notes.txt".to_owned(), "not referenced".to_owned());
+        let extra = build("extra", &with_extra, "2026-11-13T00:00:00Z", &staging()).expect("extra");
+        assert_eq!(extra.config_hash, plain.config_hash);
+        assert_eq!(extra.files, plain.files);
+        assert!(!extra.files.contains_key("notes.txt"));
+
+        let store = MemoryConfigs::default();
+        let alpha = ProfileId::parse("alpha").expect("alpha");
+        let beta = ProfileId::parse("beta").expect("beta");
+        store.upsert(alpha, extra).await.expect("alpha");
+        store
+            .upsert(beta, plain)
+            .await
+            .expect("the same config must store in a second profile");
     }
 }

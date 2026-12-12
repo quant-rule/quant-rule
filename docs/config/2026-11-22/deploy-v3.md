@@ -321,10 +321,7 @@ node; it records RTO, RPO 0, the rejoin, the object write quorum, and value-free
 `--skip-dr` leaves it `Unverified`; the all-service digest is `Measured` only when all seven match, the end-to-end only after `tools/verify.sh`. The reference descriptors are lab/reference templates; no output says `Real HA`.
 ## 9. Non-goals
 
-No Kubernetes, autoscaling, accounts, tenancy, live trading, desktop packaging,
-a second public port, or inline secrets. Ingress, keepalived, DNS/TLS,
-certificates, headers, and body limits are in the
-[ingress contract](../2026-11-23/ingress.md). Patroni/etcd/HAProxy is
+No Kubernetes, autoscaling, accounts, tenancy, live trading, desktop packaging, a second public port, or inline secrets. Ingress, keepalived, DNS/TLS, certificates, headers, and body limits are in the [ingress contract](../2026-11-23/ingress.md). Patroni/etcd/HAProxy is
 [PLAT-003](../2026-11-23/patroni-cluster.md); RabbitMQ is
 [PLAT-004](../2026-11-23/rabbitmq-cluster.md); MinIO is
 [PLAT-005](../2026-11-23/minio-cluster.md); observability is [PLAT-006](../2026-11-23/observability.md);

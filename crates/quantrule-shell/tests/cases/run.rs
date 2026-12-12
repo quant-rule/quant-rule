@@ -61,7 +61,6 @@ fn run_analysis_prints_the_rich_report_and_a_stable_section_filter() {
         "{header}"
     );
     assert!(header.contains("PROFILE              default"), "{header}");
-    assert!(header.contains("HELP    help run analysis"), "{header}");
     assert!(header.contains("quantrule run charts"), "{header}");
     assert!(header.contains("HELP    help metrics"), "{header}");
     let text = body(&full);
@@ -147,6 +146,37 @@ fn run_charts_extracts_the_gallery_and_writes_a_safe_index() {
 }
 
 #[test]
+fn run_charts_leaves_no_folder_when_the_archive_is_refused() {
+    let fixture = Fixture::start();
+    fs::create_dir_all(fixture.home()).expect("the fixture home");
+    let directory = fixture.home().join("refused-charts");
+    let path = format!("/runs/{}/charts.zip", run_id());
+    fixture.fail_next("GET", &path, 404, 1);
+    let output = fixture.run(&[
+        "run",
+        "charts",
+        &run_id(),
+        directory.to_str().expect("the directory is UTF-8"),
+    ]);
+    assert_failure(&output);
+    assert!(!directory.exists(), "a refused archive left a folder");
+    let leftovers: Vec<_> = fs::read_dir(fixture.home())
+        .expect("the fixture home")
+        .flatten()
+        .filter(|entry| {
+            entry
+                .file_name()
+                .to_string_lossy()
+                .starts_with(".refused-charts.charts-")
+        })
+        .collect();
+    assert!(
+        leftovers.is_empty(),
+        "a refused archive left a staging folder"
+    );
+}
+
+#[test]
 fn run_status_prints_stages_provenance_artifacts_and_digest() {
     let fixture = Fixture::start();
     let output = fixture.run(&["run", "status", &run_id()]);
@@ -209,6 +239,34 @@ fn run_fetch_writes_every_artifact_and_verifies_its_digest() {
     assert_eq!(
         fixture.last_request().path,
         format!("/runs/{}/artifacts/results.json", run_id())
+    );
+}
+
+#[test]
+fn run_fetch_retries_a_transient_artifact_status() {
+    let fixture = Fixture::start();
+    let path = format!("/runs/{}/artifacts/results.json", run_id());
+    fixture.fail_next("GET", &path, 503, 1);
+    let directory = fixture.home().join("retried-artifacts");
+    let output = fixture.run(&[
+        "run",
+        "fetch",
+        &run_id(),
+        directory.to_str().expect("UTF-8 path"),
+    ]);
+    assert_success(&output);
+    assert_eq!(
+        fs::read(directory.join("results.json")).expect("the artifact is written"),
+        b"{\"ok\":true}\n"
+    );
+    assert_eq!(
+        fixture
+            .requests()
+            .into_iter()
+            .filter(|request| request.path == path)
+            .count(),
+        2,
+        "the artifact download did not retry the documented transient status"
     );
 }
 

@@ -66,6 +66,76 @@ fn an_explicit_profile_wins_and_is_never_stored() {
 }
 
 #[test]
+fn the_profile_variable_sits_between_the_flag_and_the_stored_default() {
+    let fixture = Fixture::start();
+    fixture.store_profile("alpha");
+    fixture.ensure_profile("beta");
+
+    let environment = fixture.run_with_env(&["dataset", "list"], "QUANTRULE_PROFILE", "beta");
+    assert_success(&environment);
+    assert_eq!(
+        fixture.last_request().header("x-quantrule-profile"),
+        Some("beta"),
+        "QUANTRULE_PROFILE must beat the stored profile"
+    );
+    assert_eq!(fixture.stored_profile().as_deref(), Some("alpha"));
+
+    let flag = fixture.run_with_env(
+        &["--profile", "default", "dataset", "list"],
+        "QUANTRULE_PROFILE",
+        "beta",
+    );
+    assert_success(&flag);
+    assert_eq!(
+        fixture.last_request().header("x-quantrule-profile"),
+        Some("default"),
+        "--profile must beat QUANTRULE_PROFILE"
+    );
+
+    let stored = fixture.run(&["dataset", "list"]);
+    assert_success(&stored);
+    assert_eq!(
+        fixture.last_request().header("x-quantrule-profile"),
+        Some("alpha"),
+        "the stored profile must beat the default"
+    );
+
+    let mut listed = fixture.run_with_env(&["profile", "list"], "QUANTRULE_PROFILE", "beta");
+    assert_success(&listed);
+    assert!(body(&listed).contains("active: beta"), "{}", body(&listed));
+    listed = fixture.run(&["profile", "list"]);
+    assert_success(&listed);
+    assert!(body(&listed).contains("active: alpha"), "{}", body(&listed));
+
+    let other = Fixture::start();
+    let default = other.run(&["dataset", "list"]);
+    assert_success(&default);
+    assert_eq!(
+        other.last_request().header("x-quantrule-profile"),
+        Some("default"),
+        "with no flag, environment, or stored value the default is used"
+    );
+}
+
+#[test]
+fn an_invalid_profile_variable_is_refused_instead_of_falling_back() {
+    let fixture = Fixture::start();
+    fixture.store_profile("alpha");
+    let output = fixture.run_with_env(&["dataset", "list"], "QUANTRULE_PROFILE", "Not A Profile");
+    assert_failure(&output);
+    assert!(
+        stderr(&output).contains("QUANTRULE_PROFILE"),
+        "{}",
+        stderr(&output)
+    );
+    assert!(
+        fixture.requests().is_empty(),
+        "a rejected environment profile must not reach the gateway"
+    );
+    assert_eq!(fixture.stored_profile().as_deref(), Some("alpha"));
+}
+
+#[test]
 fn profile_use_refuses_a_global_profile_and_leaves_the_default() {
     let fixture = Fixture::start();
     fixture.store_profile("alpha");

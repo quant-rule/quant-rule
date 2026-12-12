@@ -267,10 +267,18 @@ pub trait ImprovementStore: Send + Sync {
         improvement_id: String,
     ) -> BoxFuture<Result<ResearchEraseOutcome, ImprovementStoreError>>;
 
-    /// Every record and the dataset its manifest names, for reconciliation.
+    /// The next unmarked records and the datasets their manifests name.
     fn submitted_datasets(
         &self,
+        limit: usize,
     ) -> BoxFuture<Result<Vec<ResearchDatasetReference>, ImprovementStoreError>>;
+
+    /// Record one reference as registered, so the next pass skips it.
+    fn mark_reconciled(
+        &self,
+        kind: &str,
+        record_key: String,
+    ) -> BoxFuture<Result<(), ImprovementStoreError>>;
 
     /// Append one accepted baseline and return the stored row.
     ///

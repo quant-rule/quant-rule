@@ -404,15 +404,23 @@ impl crate::runs::RunStore for PgRunStore {
 
     fn submitted_datasets(
         &self,
+        limit: usize,
     ) -> BoxFuture<Result<Vec<RunDatasetReference>, crate::runs::RunStoreError>> {
         let pool = self.pool.clone();
         Box::pin(async move {
+            let limit = i64::try_from(limit).unwrap_or(i64::MAX);
             let rows: Vec<(String, String, String)> = sqlx::query_as(
                 "SELECT s.profile_id, r.run_id, r.data_version
                    FROM runs.submissions s
                    JOIN runs.runs r ON r.run_id = s.run_id
-                  ORDER BY s.profile_id, r.run_id",
+                  WHERE NOT EXISTS (
+                        SELECT 1 FROM runs.reconcile_registered m
+                         WHERE m.kind = 'run' AND m.record_key = r.run_id
+                  )
+                  ORDER BY s.profile_id, r.run_id
+                  LIMIT $1",
             )
+            .bind(limit)
             .fetch_all(&pool)
             .await
             .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
@@ -446,16 +454,24 @@ impl crate::runs::RunStore for PgRunStore {
 
     fn stage_citations(
         &self,
+        limit: usize,
     ) -> BoxFuture<Result<Vec<RunStageCitation>, crate::runs::RunStoreError>> {
         let pool = self.pool.clone();
         Box::pin(async move {
+            let limit = i64::try_from(limit).unwrap_or(i64::MAX);
             let rows: Vec<(String, String, String)> = sqlx::query_as(
                 "SELECT s.profile_id, r.run_id, r.model_artifact_id
                    FROM runs.submissions s
                    JOIN runs.runs r ON r.run_id = s.run_id
                   WHERE r.model_artifact_id IS NOT NULL
-                  ORDER BY s.profile_id, r.run_id",
+                    AND NOT EXISTS (
+                        SELECT 1 FROM runs.reconcile_registered m
+                         WHERE m.kind = 'run-citation' AND m.record_key = r.run_id
+                    )
+                  ORDER BY s.profile_id, r.run_id
+                  LIMIT $1",
             )
+            .bind(limit)
             .fetch_all(&pool)
             .await
             .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
@@ -934,6 +950,28 @@ impl crate::runs::RunStore for PgRunStore {
             load_run_rows(&pool, None, &run_id)
                 .await?
                 .ok_or_else(|| crate::runs::RunStoreError(format!("run {run_id} is unknown")))
+        })
+    }
+
+    fn mark_reconciled(
+        &self,
+        kind: &str,
+        record_key: String,
+    ) -> BoxFuture<Result<(), crate::runs::RunStoreError>> {
+        let pool = self.pool.clone();
+        let kind = kind.to_owned();
+        Box::pin(async move {
+            sqlx::query(
+                "INSERT INTO runs.reconcile_registered (kind, record_key)
+                 VALUES ($1, $2)
+                 ON CONFLICT (kind, record_key) DO NOTHING",
+            )
+            .bind(&kind)
+            .bind(&record_key)
+            .execute(&pool)
+            .await
+            .map_err(|error| crate::runs::RunStoreError(error.to_string()))?;
+            Ok(())
         })
     }
 }

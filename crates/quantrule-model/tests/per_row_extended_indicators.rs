@@ -376,7 +376,11 @@ fn bos_choch_row_contract() {
         assert_eq!(actual, expected, "bos_choch changed at prefix {cutoff}");
     }
     assert!(extended_events(&[]).is_empty());
-    assert!(extended_events(&candles[..1]).is_empty());
+    assert!(
+        extended_events(&candles[..1])
+            .iter()
+            .all(|event| !matches!(event.event_code, codes::LEVEL_BOS | codes::LEVEL_CHOCH))
+    );
 }
 
 fn extended_events(candles: &[Candle]) -> Vec<quantrule_model::events::EventRecord> {

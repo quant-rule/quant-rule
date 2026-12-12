@@ -116,6 +116,9 @@ async fn main() -> Result<(), RuntimeError> {
                 mailer: mailer_from_config(&auth_config.mail),
                 config: auth_config,
                 tokens: Arc::new(RandomTokens),
+                verify_limiter: Arc::new(
+                    quantrule_gateway::auth::limiter::AttemptLimiter::default(),
+                ),
             }))
         }
         AuthMode::Open | AuthMode::Token => None,

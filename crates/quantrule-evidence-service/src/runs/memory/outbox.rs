@@ -62,7 +62,9 @@ impl RunOutbox for MemoryRuns {
                 }
                 let rearmed = match mode {
                     ReconcileMode::Startup => state.rearm_notification(&run_id, notification.kind),
-                    ReconcileMode::Periodic => state.periodic_rearm(&run_id, lease_ttl),
+                    ReconcileMode::Periodic => {
+                        state.periodic_rearm(&run_id, notification.kind, lease_ttl)
+                    }
                 };
                 if rearmed {
                     outcome.rearmed = outcome.rearmed.saturating_add(1);

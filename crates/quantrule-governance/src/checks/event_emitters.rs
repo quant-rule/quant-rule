@@ -59,6 +59,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         .unwrap_or_default();
     let by_code: BTreeMap<u64, &Value> = events
         .iter()
+        .filter(|event| event.get("status").and_then(Value::as_str) == Some("active"))
         .filter_map(|event| Some((event.get("code")?.as_u64()?, event)))
         .collect();
     let mut diagnostics = Vec::new();

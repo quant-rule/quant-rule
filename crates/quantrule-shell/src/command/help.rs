@@ -172,7 +172,7 @@ fn write_short(writer: &mut impl Write) -> std::io::Result<()> {
     writeln!(writer, "Global flags, accepted by every command:")?;
     writeln!(
         writer,
-        "  --profile <id>  Select the profile header (default: stored value, then default)."
+        "  --profile <id>  Select the profile header (default: QUANTRULE_PROFILE, stored value, then default)."
     )?;
     writeln!(
         writer,

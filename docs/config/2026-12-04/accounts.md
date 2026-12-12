@@ -26,7 +26,7 @@ are not claimed. The supported deployment remains single-host.
 | `QR_AUTH_MODE` | inferred | `open`, `token`, or `accounts` |
 | `QR_AUTH_PUBLIC_BIND` | `QR_BIND` | Host bind a container publishes; open mode checks it |
 | `QR_PUBLIC_URL` | — | Origin in links and the cookie policy; required in accounts |
-| `QR_REGISTRATION` | `open` | `open` or `closed` |
+| `QR_REGISTRATION` | `closed` | `open` or `closed`; registration is closed unless explicitly opened |
 | `QR_MAIL_MODE` | — | `smtp` or `file`; required in accounts |
 | `QR_SMTP_URL_FILE` | — | Absolute secret file with the relay URL |
 | `QR_SMTP_ALLOW_PLAINTEXT` | `0` | Allow plaintext SMTP off loopback (dev only) |

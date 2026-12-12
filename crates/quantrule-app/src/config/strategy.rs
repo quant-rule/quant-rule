@@ -290,6 +290,29 @@ impl StrategyConfig {
             .collect()
     }
 
+    /// Rebuilds the event-composite engine with new conditions.
+    ///
+    /// Test-only: production code never mutates a validated strategy.
+    #[cfg(test)]
+    pub(crate) fn replace_conditions_for_test(
+        &mut self,
+        entry: Vec<Condition>,
+        exit: Vec<Condition>,
+    ) {
+        let StrategyEngine::EventComposite(config) = &self.engine else {
+            return;
+        };
+        let mut rebuilt =
+            EventCompositeConfig::new(config.window_bars(), config.time_stop_bars(), &entry, &exit)
+                .expect("the test conditions are valid");
+        if let Some(giveback) = config.giveback_atr() {
+            rebuilt = rebuilt
+                .with_giveback_atr(giveback, config.giveback_arm_atr())
+                .expect("the test giveback is valid");
+        }
+        self.engine = StrategyEngine::EventComposite(Box::new(rebuilt));
+    }
+
     /// The compression event identity for the bracket engine.
     #[must_use]
     pub fn compression_event(&self) -> Option<(u64, u8, u8, u16)> {

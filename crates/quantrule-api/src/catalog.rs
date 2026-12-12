@@ -136,8 +136,9 @@ pub struct EraseDatasetResponse {
 pub struct SkippedRow {
     /// One-based line number.
     pub line: u64,
-    /// A stable reason code: `field_count`, `invalid`, `misaligned`,
-    /// `duplicate`, or `out_of_order`.
+    /// A stable reason code: `field_count`, `invalid`, `line_too_long`,
+    /// `misaligned`, `duplicate`, `out_of_order`, `row_limit`, `timestamp`,
+    /// `number`, `price`, `volume`, or `ohlc`.
     pub reason: String,
 }
 
@@ -361,8 +362,15 @@ pub struct PartitionCoverage {
     pub overlap_to: Option<String>,
     /// Whole or partial days of overlap.
     pub overlap_days: u64,
-    /// Whether the dataset overlaps the partition at all.
+    /// Whether the dataset overlaps the partition's date window.
+    ///
+    /// This is temporal coverage only; the partition's instrument list is
+    /// reported in `instruments`, and an instrument outside that list is not a
+    /// valid partition match even when the dates overlap.
     pub covered: bool,
+    /// The instruments the declared partition covers.
+    #[serde(default)]
+    pub instruments: Vec<String>,
 }
 
 /// A dataset's timeframe coverage and research-partition context.

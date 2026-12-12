@@ -257,6 +257,37 @@ fn assert_no_identical_records(events: &[EventRecord]) {
 
 type ExtendedKey = (u64, u16, u8, u8, u16, usize, Option<u32>, Option<u64>);
 
+/// One physical occurrence, independent of the event code that names it.
+///
+/// Two registered codes that describe the same source, bar, availability,
+/// direction, and reference are one occurrence published twice, even when their
+/// type or subtype differs.
+type OccurrenceKey = (u64, u16, usize, usize, i8, Option<u32>, Option<u64>);
+
+fn occurrence_key(event: &EventRecord) -> OccurrenceKey {
+    (
+        event.timeframe_secs,
+        event.source_code,
+        event.occurred_bar_index,
+        event.available_bar_index,
+        event.direction_code,
+        event.reference_code,
+        event.reference_value.map(f64::to_bits),
+    )
+}
+
+fn assert_occurrences_are_unique_across_codes(events: &[EventRecord]) {
+    let mut seen: BTreeMap<OccurrenceKey, u16> = BTreeMap::new();
+    for event in events {
+        if let Some(previous) = seen.insert(occurrence_key(event), event.event_code) {
+            panic!(
+                "one occurrence was published under event codes {previous} and {}: {event:?}",
+                event.event_code
+            );
+        }
+    }
+}
+
 fn assert_extended_occurrences_are_unique(events: &[EventRecord]) {
     let mut seen = BTreeSet::new();
     for event in events {
@@ -383,6 +414,8 @@ fn one_occurrence_is_recorded_once() {
     assert_no_identical_records(extended);
     assert_no_identical_records(&session);
     assert_extended_occurrences_are_unique(extended);
+    assert_occurrences_are_unique_across_codes(extended);
+    assert_occurrences_are_unique_across_codes(&session);
 
     let v4: BTreeSet<RecordKey> = model.events().iter().map(record_key).collect();
     let additive: BTreeSet<RecordKey> = extended.iter().map(record_key).collect();

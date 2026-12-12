@@ -60,7 +60,7 @@ Premise -> Select -> Mark -> Review -> Check -> Decide
 
 A simulation run may start only when:
 
-- the model identity is `model:price-core@2026-12-12` and the registry is `2026-12-12.1`;
+- the model identity is `model:price-core@2026-12-12` and the registry is `2026-12-12.2`;
 - the run uses a recorded model bundle, not a live source;
 - the label window is `strategy_dev` 2018–2019 and the check window is
   2020–2022;

@@ -28,14 +28,17 @@ pub(crate) fn pack_actions(state: PackState) -> Vec<ActionId> {
 
 /// The actions a dataset record allows.
 ///
-/// A dataset is erased only after it is archived; the erase route refuses an
-/// active dataset, so the predicate mirrors that order.
+/// A dataset is erased only after it is archived and every consumer reference
+/// is released; the erase route enforces both, so the published list does not
+/// offer an action that would be refused.
 #[must_use]
-pub(crate) fn dataset_actions(archived: bool) -> Vec<ActionId> {
-    if archived {
-        vec![ActionId::Erase]
-    } else {
+pub(crate) fn dataset_actions(archived: bool, referenced: bool) -> Vec<ActionId> {
+    if !archived {
         vec![ActionId::Archive]
+    } else if referenced {
+        Vec::new()
+    } else {
+        vec![ActionId::Erase]
     }
 }
 
@@ -62,9 +65,17 @@ mod tests {
     #[test]
     fn a_dataset_publishes_archive_then_erase() {
         assert_eq!(
-            tokens(dataset_actions(false)),
+            tokens(dataset_actions(false, false)),
             serde_json::json!(["archive"])
         );
-        assert_eq!(tokens(dataset_actions(true)), serde_json::json!(["erase"]));
+        assert_eq!(
+            tokens(dataset_actions(true, false)),
+            serde_json::json!(["erase"])
+        );
+        assert_eq!(
+            tokens(dataset_actions(true, true)),
+            serde_json::json!([]),
+            "a referenced dataset must not offer erase"
+        );
     }
 }

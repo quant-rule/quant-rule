@@ -143,7 +143,7 @@ pub(super) fn participation_events(
     }
 
     if extended.absorption_flag.get(bar) == Some(1.0) {
-        let level = extended.vwap.get(bar).or_else(|| extended.poc.get(bar));
+        let level = absorption_level(close, extended.vwap.get(bar), extended.poc.get(bar));
         push(
             events,
             codes::LEVEL_ABSORPTION_TEST,
@@ -159,10 +159,18 @@ pub(super) fn participation_events(
     }
     if bar > 0 && extended.absorption_flag.get(bar - 1) == Some(1.0) {
         let previous = candles[bar - 1];
-        let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0) else {
-            return;
+        let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
+        let broke_out = match atr {
+            Some(atr) if close > previous.high() + config.level_atr * atr => Some(1),
+            Some(atr) if close < previous.low() - config.level_atr * atr => Some(-1),
+            _ => None,
         };
-        if close > previous.high() + config.level_atr * atr {
+        if let Some(direction) = broke_out {
+            let reference = if direction > 0 {
+                previous.high()
+            } else {
+                previous.low()
+            };
             push(
                 events,
                 codes::SIGNAL_ABSORPTION_BREAK,
@@ -171,22 +179,9 @@ pub(super) fn participation_events(
                 ABSORPTION_SOURCE_CODE,
                 timeframe,
                 bar,
-                1,
+                direction,
                 Some(close),
-                Some(previous.high()),
-            );
-        } else if close < previous.low() - config.level_atr * atr {
-            push(
-                events,
-                codes::SIGNAL_ABSORPTION_BREAK,
-                EventType::Signal,
-                12,
-                ABSORPTION_SOURCE_CODE,
-                timeframe,
-                bar,
-                -1,
-                Some(close),
-                Some(previous.low()),
+                Some(reference),
             );
         } else if close >= previous.low() && close <= previous.high() {
             let direction = extended.absorption_direction.get(bar - 1).unwrap_or(0.0) as i8;
@@ -204,6 +199,20 @@ pub(super) fn participation_events(
             );
         }
     }
+}
+
+/// The level the absorption reading selected: the nearer of VWAP and POC
+/// inside the configured distance. The first candidate wins a tie, matching
+/// the reading's selection order.
+fn absorption_level(close: f64, vwap: Option<f64>, poc: Option<f64>) -> Option<f64> {
+    let mut nearest: Option<(f64, f64)> = None;
+    for level in [vwap, poc].into_iter().flatten() {
+        let distance = (close - level).abs();
+        if nearest.is_none_or(|(best, _)| distance < best) {
+            nearest = Some((distance, level));
+        }
+    }
+    nearest.map(|(_, level)| level)
 }
 
 pub(super) fn participation_divergences(

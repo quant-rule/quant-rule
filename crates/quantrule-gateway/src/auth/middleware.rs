@@ -121,7 +121,7 @@ fn is_mutation(method: &Method) -> bool {
     !matches!(*method, Method::GET | Method::HEAD | Method::OPTIONS)
 }
 
-fn origin_matches(state: &AppState, headers: &HeaderMap) -> bool {
+pub(crate) fn origin_matches(state: &AppState, headers: &HeaderMap) -> bool {
     let Some(origin) = headers
         .get(header::ORIGIN)
         .and_then(|value| value.to_str().ok())

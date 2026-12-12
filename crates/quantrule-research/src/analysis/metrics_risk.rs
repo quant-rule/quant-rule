@@ -287,6 +287,10 @@ pub(super) fn add_risk_adjusted_metrics(
         }
         _ => None,
     };
+    let simple_return = match (total, days) {
+        (Some(total), days) if days > 0 => Some(total * 365.0 / days as f64),
+        _ => None,
+    };
     let max_drawdown = input
         .equity
         .iter()
@@ -301,7 +305,7 @@ pub(super) fn add_risk_adjusted_metrics(
     let volatility = stdev(daily)
         .zip(periods)
         .map(|(value, periods)| value * periods.sqrt());
-    let return_to_vol = cagr
+    let return_to_vol = simple_return
         .zip(volatility)
         .and_then(|(ret, vol)| (vol > 0.0).then_some(ret / vol));
     let max_dd_currency = max_drawdown_currency(&input.equity);
@@ -448,6 +452,9 @@ pub(super) fn add_benchmark_metrics(builder: &mut Builder, input: &AnalysisInput
     let observations = pair
         .as_ref()
         .map_or(0, |(strategy, _)| strategy.len() as u64);
+    let alpha_annualized = alpha
+        .zip(periods_per_year(input, period(input).days))
+        .map(|(alpha, periods)| alpha * periods);
 
     builder.add(
         "benchmark_return",
@@ -472,11 +479,11 @@ pub(super) fn add_benchmark_metrics(builder: &mut Builder, input: &AnalysisInput
     builder.add(
         "alpha_annualized",
         "benchmark",
-        alpha,
+        alpha_annualized,
         "fraction",
         "higher",
         "derived",
-        (alpha.is_none()).then_some("insufficient_observations"),
+        (alpha_annualized.is_none()).then_some("insufficient_observations"),
         Some(observations),
     );
     builder.add(

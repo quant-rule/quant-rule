@@ -588,3 +588,40 @@ fn ema_stack_and_rsi_zone_changes_are_published() {
             && event.occurred_bar_index == 2
     }));
 }
+
+#[test]
+fn a_macd_histogram_slope_flip_includes_a_flat_side() {
+    use crate::readings::{MacdSeries, ReadingSeries};
+
+    let candles = candles(&[100.0; 4]);
+    let readings = readings_with(
+        &candles,
+        flat(4, 100.0),
+        flat(4, 100.0),
+        flat(4, 100.0),
+        flat(4, 50.0),
+        flat(4, 10.0),
+    );
+
+    let from_flat = MacdSeries {
+        line: ReadingSeries::new(vec![None, Some(0.0), Some(0.0), Some(0.0)]),
+        signal: ReadingSeries::new(vec![None, Some(0.0), Some(0.0), Some(0.0)]),
+        histogram: ReadingSeries::new(vec![None, Some(0.1), Some(0.1), Some(0.2)]),
+    };
+    let series = SignalEventSeries::compute(&readings, &from_flat, &config());
+    assert!(series.events().iter().any(|event| {
+        event.event_subtype_code == SignalSubtype::HistogramSlopeFlip.code()
+            && event.direction_code == 1
+    }));
+
+    let to_flat = MacdSeries {
+        line: ReadingSeries::new(vec![None, Some(0.0), Some(0.0), Some(0.0)]),
+        signal: ReadingSeries::new(vec![None, Some(0.0), Some(0.0), Some(0.0)]),
+        histogram: ReadingSeries::new(vec![None, Some(0.1), Some(0.2), Some(0.2)]),
+    };
+    let series = SignalEventSeries::compute(&readings, &to_flat, &config());
+    assert!(series.events().iter().any(|event| {
+        event.event_subtype_code == SignalSubtype::HistogramSlopeFlip.code()
+            && event.direction_code == 0
+    }));
+}

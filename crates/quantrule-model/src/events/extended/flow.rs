@@ -90,7 +90,8 @@ pub(super) fn flow_events(
             Some(0.0),
         );
     }
-    if cross_up_value(&extended.cmf, bar, 0.2) {
+    let cmf_threshold = config.cmf_threshold();
+    if cross_up_value(&extended.cmf, bar, cmf_threshold) {
         push(
             events,
             codes::SIGNAL_CMF_THRESHOLD,
@@ -101,9 +102,9 @@ pub(super) fn flow_events(
             bar,
             1,
             extended.cmf.get(bar),
-            Some(0.2),
+            Some(cmf_threshold),
         );
-    } else if cross_down_value(&extended.cmf, bar, -0.2) {
+    } else if cross_down_value(&extended.cmf, bar, -cmf_threshold) {
         push(
             events,
             codes::SIGNAL_CMF_THRESHOLD,
@@ -114,7 +115,7 @@ pub(super) fn flow_events(
             bar,
             -1,
             extended.cmf.get(bar),
-            Some(-0.2),
+            Some(-cmf_threshold),
         );
     }
     for level in [20.0, 50.0, 80.0] {

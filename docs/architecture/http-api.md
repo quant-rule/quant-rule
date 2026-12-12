@@ -4,8 +4,7 @@
 - Part of: [`README.md`](README.md)
 - Claim type: Behaviour Claim
 
-The gateway is the only surface a client sees. The same routes also answer at
-`/` for probes and a same-origin operator; clients use the base. It never accepts a filesystem path, renders a label, or returns a raw engine type.
+The gateway is the only surface a client sees. The same routes also answer at `/` for probes and a same-origin operator; clients use the base. It never accepts a filesystem path, renders a label, or returns a raw engine type.
 ## 1. Conventions
 
 | Rule | Value |
@@ -39,7 +38,7 @@ The envelope is `{"v":"quantrule.api/v1","error":{"code":"run.not_found","messag
 | POST | `/catalog/packs/{id}/validate`, `/catalog/packs/{id}/freeze`, `/catalog/packs/{id}/retire` | — | one lifecycle transition; `409` on a refused state |
 | POST | `/model/compute` | `{data_version, config_id, timeframes?}` | model object with model identity, CAS key, hash, and bytes |
 | GET, POST | `/runs` | `status`, `limit`; submission | run summaries; `202`/`200` with `run_id` |
-| GET | `/runs/{id}`, `/runs/{id}/digest`, `/runs/{id}/artifacts/{*name}`, `/runs/{id}/report`, `/runs/{id}/trades`, `/runs/{id}/equity` | — | run detail; canonical digest; artifact bytes; published metrics, trades, and equity, or `available: false` with a note |
+| GET | `/runs/{id}`, `/runs/{id}/digest`, `/runs/{id}/artifacts/{*name}`, `/runs/{id}/report`, `/runs/{id}/analysis`, `/runs/{id}/charts`, `/runs/{id}/charts/{chart}`, `/runs/{id}/charts.zip`, `/runs/{id}/trades`, `/runs/{id}/equity` | — | run detail; canonical digest; artifact bytes; published metrics, analysis, chart manifest and SVG, chart ZIP, trades, and equity, or `available: false` with a note |
 | POST | `/runs/{id}/email` | — | email the published report and attachments to the signed-in account; idempotent per run and capped per hour |
 | GET | `/runs/{id}/compare` | `baseline` query | candidate and baseline ids and statuses; availability, note, and metric rows |
 | GET | `/runs/{id}/lineage` | — | recorded references; `404 run.lineage_not_found` |
@@ -87,10 +86,7 @@ failed call is `unreachable`, never a stale healthy state.
 A submission carries `data_version`, `config_id`, and an optional
 `model_artifact_id` naming a succeeded model stage. The evidence service
 validates the config and provenance, computes `run_id`, writes `queued`,
-publishes `run.requested`, and returns `{run_id,status,created}`. `202` means new work; `200` means the identical run already exists, and
-`created` is `true` for `202` and `false` for `200`. A run is content-addressed
-and shared: each profile that submits it gets a submission row, and a duplicate
-submission republishes the message so a retry after a lost publish recovers.
+publishes `run.requested`, and returns `{run_id,status,created}`. `202` means new work; `200` means the identical run already exists, and `created` is `true` for `202` and `false` for `200`. A run is content-addressed and shared: each profile that submits it gets a submission row, and a duplicate submission republishes the message so a retry after a lost publish recovers.
 
 A proxied timeout is `503 service.unavailable`; a repeated submission is safe, because uploads and run submissions are content-addressed and return the existing record.
 Upload, artifact download, model compute, signal create, and signal bytes get 15 minutes; other calls get 30 seconds, on both the `/api/v1` base and the root form.
@@ -103,11 +99,7 @@ A run detail carries `run_id`, `status`, `owner`, `stages`, optional
 `model_artifact_id`, `provenance`, `artifacts`, `digest`, and `error`.
 `elapsed_ms` is control-plane metadata and never appears inside an artifact.
 
-`provenance.model_version` is the model identity from the run configuration
-(for example `model:price-core@2026-12-12`); `provenance.object_version` is the
-package version (`CARGO_PKG_VERSION`). The bundle manifest carries the identity;
-the registry version (`2026-12-12.1`) is in the report and object key. A legacy
-row omits `config_hash`/`image_digest` with a `*_unavailable` reason.
+`provenance.model_version` is the model identity from the run configuration (for example `model:price-core@2026-12-12`); `provenance.object_version` is the package version (`CARGO_PKG_VERSION`). The bundle manifest carries the identity; the registry version (`2026-12-12.2`) is in the report and object key. A legacy row omits `config_hash`/`image_digest` with a `*_unavailable` reason.
 
 ## 5. Error codes
 
@@ -172,7 +164,7 @@ evaluation is descriptive and never feeds the signal path. A run summary carries
 shared types live in `quantrule-api`; the service re-exports them.
 Rules:
 
-- Create refuses a bundle that is not `model:price-core@2026-12-12`/`2026-12-12.1` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
+- Create refuses a bundle that is not `model:price-core@2026-12-12`/`2026-12-12.2` or leaves `strategy_dev` 2018–2022; the detail names data, model, registry, and partition.
 - `sim_id` is server-assigned; the client never supplies it.
 - `marked_time_utc` is assigned by the server; the client clock is untrusted.
 - `series` returns numbers and codes only. The client maps codes to words.
@@ -195,8 +187,14 @@ Rules:
 
 - No endpoint accepts a path.
 - No endpoint returns a human-readable label for a numeric code.
-- No endpoint returns a value that depends on the wall clock inside a payload.
+- No endpoint returns a clock-derived value inside a result artifact, model reading, or strategy decision.
 - No endpoint executes a single pipeline stage.
+
+> **Control-plane time exception.** `RunSummary` and `RunDetail` publish
+> `submitted_at` and `elapsed_ms`, and a diagnostic stage publishes its own
+> submission time and elapsed duration. These describe when the control plane
+> handled the record, not a measurement inside the result, and they are excluded
+> from the canonical digest.
 
 > **Stage-run exception.** Diagnostic stage runs are defined by
 > [ADR-2026-11-16-01](../adr/2026-11-16/01-stage-execution-and-evidence-boundary.md); they are never evidence,

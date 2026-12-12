@@ -16,13 +16,11 @@ pub(super) fn profile_events(
     let Some(poc) = extended.poc.get(bar) else {
         return;
     };
-    let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0) else {
-        return;
-    };
     let candle = candles[bar];
     let close = candle.close();
     let timeframe = config.timeframe_secs();
-    if let Some(vah) = extended.vah.get(bar)
+    let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
+    if let (Some(atr), Some(vah)) = (atr, extended.vah.get(bar))
         && (candle.high() - vah).abs() <= config.level_atr * atr
     {
         push(
@@ -38,7 +36,7 @@ pub(super) fn profile_events(
             Some(vah),
         );
     }
-    if let Some(val) = extended.val.get(bar)
+    if let (Some(atr), Some(val)) = (atr, extended.val.get(bar))
         && (candle.low() - val).abs() <= config.level_atr * atr
     {
         push(
@@ -54,7 +52,9 @@ pub(super) fn profile_events(
             Some(val),
         );
     }
-    if (close - poc).abs() <= config.level_atr * atr {
+    if let Some(atr) = atr
+        && (close - poc).abs() <= config.level_atr * atr
+    {
         push(
             events,
             codes::LEVEL_PROFILE_POC_TEST,

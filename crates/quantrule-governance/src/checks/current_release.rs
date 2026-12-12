@@ -49,12 +49,129 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             );
         }
     }
+    if let Some(release) = current_release(root) {
+        check_release_surfaces(root, &release, &expected, &mut diagnostics);
+    }
     diagnostics
 }
 
+/// The tag, date, and description the release index declares as current.
+struct CurrentRelease {
+    version: String,
+    date: String,
+    description: String,
+}
+
+fn current_release(root: &Path) -> Option<CurrentRelease> {
+    let text = fs::read_to_string(root.join("docs/releases/README.md")).ok()?;
+    let marker = "The current release is `v";
+    let start = text.find(marker)? + marker.len();
+    let rest = &text[start..];
+    let version_end = rest.find('`')?;
+    let version = rest[..version_end].to_owned();
+    let rest = &rest[version_end + 1..];
+    let rest = rest.strip_prefix(" (")?;
+    let date_end = rest.find(')')?;
+    let date = rest[..date_end].to_owned();
+    let rest = rest[date_end + 1..].strip_prefix(", the ")?;
+    let description = rest
+        .split_once(" ([note]")
+        .or_else(|| rest.split_once(" ("))
+        .map_or(rest, |(description, _)| description)
+        .trim()
+        .to_owned();
+    Some(CurrentRelease {
+        version,
+        date,
+        description,
+    })
+}
+
+fn check_release_surfaces(
+    root: &Path,
+    release: &CurrentRelease,
+    expected: &str,
+    diagnostics: &mut Vec<Diagnostic>,
+) {
+    if release.version != expected {
+        diagnostics.push(Diagnostic::path(
+            "current-release",
+            &root.join("docs/releases/README.md"),
+            root,
+            format!(
+                "the release index names v{}, not the workspace version {expected}",
+                release.version
+            ),
+        ));
+        return;
+    }
+    let changelog = root.join("CHANGELOG.md");
+    let changelog_text = fs::read_to_string(&changelog).unwrap_or_default();
+    let tag = format!("The current tag is `v{}`", release.version);
+    if !changelog_text.contains(&tag) {
+        diagnostics.push(Diagnostic::path(
+            "current-release",
+            &changelog,
+            root,
+            format!("the changelog does not say {tag:?}"),
+        ));
+    }
+    let heading = format!("## [{}] - {}", release.version, release.date);
+    if !changelog_text.contains(&heading) {
+        diagnostics.push(Diagnostic::path(
+            "current-release",
+            &changelog,
+            root,
+            format!("the changelog has no {heading:?} section"),
+        ));
+    }
+    for (path, statement) in [
+        (
+            "README.md",
+            format!(
+                "current release tag is **v{}** ({}), the {}",
+                release.version, release.date, release.description
+            ),
+        ),
+        (
+            "docs/architecture/README.md",
+            format!(
+                "`v{}` is the current release ({}), the {}",
+                release.version, release.date, release.description
+            ),
+        ),
+    ] {
+        let full = root.join(path);
+        let text = fs::read_to_string(&full).unwrap_or_default();
+        if !squash(&text).contains(&squash(&statement)) {
+            diagnostics.push(Diagnostic::path(
+                "current-release",
+                &full,
+                root,
+                format!("the current release statement is not {statement:?}"),
+            ));
+        }
+    }
+}
+
+/// Collapse line wrapping and blockquote markers before a prose comparison.
+fn squash(text: &str) -> String {
+    text.lines()
+        .map(|line| {
+            let line = line.trim_start();
+            line.strip_prefix('>').unwrap_or(line).trim_start()
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 fn living_documents(root: &Path) -> Vec<PathBuf> {
-    const LIVING: [&str; 7] = [
+    const LIVING: [&str; 8] = [
         "AGENTS.md",
+        "CHANGELOG.md",
         "README.md",
         "docs/config",
         "docs/architecture",
@@ -210,6 +327,60 @@ mod tests {
             check(&root)
                 .iter()
                 .any(|diagnostic| diagnostic.message.contains("1.8.0"))
+        );
+    }
+
+    fn write_release(root: &Path, changelog: &str, readme: &str, architecture: &str) {
+        write(root, readme);
+        fs::create_dir_all(root.join("docs/releases")).expect("releases tree");
+        fs::write(
+            root.join("docs/releases/README.md"),
+            "The current release is `v1.8.0` (2026-12-02), the audit closure ([note](2026-12-02/v1.8.0.md)).\n",
+        )
+        .expect("release index");
+        fs::write(root.join("CHANGELOG.md"), changelog).expect("changelog");
+        fs::write(root.join("docs/architecture/README.md"), architecture).expect("architecture");
+    }
+
+    #[test]
+    fn a_stale_changelog_tag_is_reported() {
+        let root = std::env::temp_dir().join(format!(
+            "qr-current-release-{}-changelog",
+            std::process::id()
+        ));
+        write_release(
+            &root,
+            "The current tag is `v1.7.0`.\n\n## [1.7.0] - 2026-12-02\n",
+            "The current release tag is **v1.8.0** (2026-12-02), the audit closure.\n",
+            "`v1.8.0` is the current release (2026-12-02), the audit closure;\n",
+        );
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("changelog")),
+            "{diagnostics:?}"
+        );
+    }
+
+    #[test]
+    fn a_wrong_release_description_is_reported() {
+        let root = std::env::temp_dir().join(format!(
+            "qr-current-release-{}-description",
+            std::process::id()
+        ));
+        write_release(
+            &root,
+            "The current tag is `v1.8.0`.\n\n## [1.8.0] - 2026-12-02\n",
+            "The current release tag is **v1.8.0** (2026-12-02), the workstation patch.\n",
+            "`v1.8.0` is the current release (2026-12-02), the audit closure;\n",
+        );
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|diagnostic| diagnostic.message.contains("current release statement")),
+            "{diagnostics:?}"
         );
     }
 }

@@ -51,6 +51,8 @@ pub struct EvidenceServices {
     pub data: Option<Arc<dyn DataClient>>,
     /// The cross-replica stage recording and retention gate.
     pub stage_gate: Option<Arc<dyn StageGate>>,
+    /// The cross-replica history gate, when the caller has a database.
+    pub history_gate: Option<Arc<dyn crate::history_gate::HistoryGate>>,
 }
 
 /// What an evidence handler needs.
@@ -104,7 +106,8 @@ pub struct EvidenceState {
     /// A run is content-addressed and shared. The gate keeps a last-submission
     /// erase from deleting the run row while another submission is being
     /// written, and keeps a dataset reference registered before its run exists.
-    pub history_gate: Arc<tokio::sync::Mutex<()>>,
+    /// A database-backed gate makes the same exclusion hold across replicas.
+    pub history_gate: Arc<dyn crate::history_gate::HistoryGate>,
 }
 
 impl std::fmt::Debug for EvidenceState {
@@ -157,7 +160,9 @@ impl EvidenceState {
             stage_gate: services
                 .stage_gate
                 .unwrap_or_else(|| Arc::new(MemoryStageGate::default())),
-            history_gate: Arc::new(tokio::sync::Mutex::new(())),
+            history_gate: services
+                .history_gate
+                .unwrap_or_else(|| Arc::new(crate::history_gate::MemoryHistoryGate::default())),
         }
     }
 }

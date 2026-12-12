@@ -48,7 +48,7 @@ pub(crate) fn route(
                 "criteria": "min_events=30",
                 "data_version": data_version(),
                 "model_version": "model:price-core@2026-12-12",
-                "registry_version": "2026-12-12.1",
+                "registry_version": "2026-12-12.2",
                 "partition": "strategy_dev",
                 "timeframe_secs": 900,
                 "counts": {

@@ -20,6 +20,7 @@ use crate::run::ModelRun;
 use crate::sessions::{SessionConfig, SessionReadings};
 use crate::spec::{
     ConditionResult, MAX_CONDITIONS, SpecCondition, SpecError, SpecEvaluation, SpecExpression,
+    validate_expression,
 };
 
 /// The only v2 schema version this module evaluates.
@@ -387,6 +388,12 @@ impl ModelSpecV2 {
         }
         if self.conditions.len() > MAX_CONDITIONS {
             return Err(SpecV2Error::TooManyConditions(self.conditions.len()));
+        }
+        let ladder: BTreeSet<u64> = self.timeframes.iter().copied().collect();
+        for condition in &self.conditions {
+            let mut nodes = 0;
+            validate_expression(&condition.expression, &ladder, 1, &mut nodes)
+                .map_err(SpecV2Error::Conditions)?;
         }
         Ok(())
     }

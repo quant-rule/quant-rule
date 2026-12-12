@@ -79,6 +79,101 @@ async fn concurrent_allocations_are_distinct() {
 
 #[tokio::test]
 #[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
+async fn concurrent_postgres_accepts_leave_one_current_head() {
+    let url = std::env::var("QR_TEST_DATABASE_URL").expect(
+        "QR_TEST_DATABASE_URL must name a disposable Postgres database; \
+         this test is ignored in the fast gate",
+    );
+    let database = quantrule_runtime::adapters::postgres::PgDatabase::connect(&url)
+        .await
+        .expect("the Postgres pool");
+    quantrule_runtime::adapters::postgres::apply_migrations_in(
+        database.pool(),
+        "runs",
+        &migrations::available(),
+    )
+    .await
+    .expect("the evidence migrations");
+    let store = PgImprovementStore::new(database.pool().clone());
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("the clock")
+        .as_nanos();
+    let owner = profile(&format!("pg-head-{}-{stamp}", std::process::id()));
+    let mut writes = Vec::new();
+    for (id, seed) in [
+        ("MODEL-2026-11-17-91", "first concurrent baseline"),
+        ("MODEL-2026-11-17-92", "second concurrent baseline"),
+    ] {
+        store
+            .create(
+                owner.clone(),
+                manifest(id),
+                "2026-11-17T00:00:00Z".to_owned(),
+            )
+            .await
+            .expect("the pre-registration");
+        store
+            .link_run(
+                owner.clone(),
+                id.to_owned(),
+                RunId(digest(seed)),
+                "2026-11-17T00:01:00Z".to_owned(),
+            )
+            .await
+            .expect("the run link");
+        store
+            .link_digest(
+                owner.clone(),
+                id.to_owned(),
+                Digest::sha256(seed.as_bytes()),
+            )
+            .await
+            .expect("the digest");
+        writes.push(DecisionWrite {
+            decision: ImprovementDecision::Accepted,
+            note: "the concurrent criterion passed".to_owned(),
+            decided_at: "2026-11-17T00:10:00Z".to_owned(),
+            baseline: Some(BaselineRecord {
+                baseline_id: id.to_owned(),
+                tier: ImprovementTier::Model,
+                run_id: Some(RunId(digest(seed)).to_string()),
+                improvement_id: Some(id.to_owned()),
+                accepted_by: "Human".to_owned(),
+                accepted_on: "2026-11-17".to_owned(),
+                scope: "the concurrent baseline scope".to_owned(),
+                supersedes: None,
+                created_at: "2026-11-17T00:10:00Z".to_owned(),
+            }),
+            invalidation: None,
+        });
+    }
+    let (first, second) = tokio::join!(
+        store.decide_with_registry(
+            owner.clone(),
+            "MODEL-2026-11-17-91".to_owned(),
+            writes.remove(0),
+        ),
+        store.decide_with_registry(
+            owner.clone(),
+            "MODEL-2026-11-17-92".to_owned(),
+            writes.remove(0),
+        ),
+    );
+    first.expect("the first accept");
+    second.expect("the second accept");
+    let rows = store.baselines(owner).await.expect("the baseline rows");
+    let heads: Vec<&BaselineRecord> = rows.iter().filter(|row| row.supersedes.is_none()).collect();
+    assert_eq!(heads.len(), 1, "a tier has exactly one current head");
+    assert_eq!(
+        rows.iter().filter(|row| row.supersedes.is_some()).count(),
+        1,
+        "the second accept supersedes the first"
+    );
+}
+
+#[tokio::test]
+#[ignore = "needs QR_TEST_DATABASE_URL pointing at a disposable Postgres"]
 async fn the_postgres_ledger_conforms() {
     let url = std::env::var("QR_TEST_DATABASE_URL").expect(
         "QR_TEST_DATABASE_URL must name a disposable Postgres database; \

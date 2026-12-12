@@ -142,6 +142,24 @@ fn a_thin_set_is_underpowered() {
 }
 
 #[test]
+fn an_unbounded_check_horizon_is_refused() {
+    let config = CheckConfig {
+        run_id: "SIM-T".to_owned(),
+        event_code: 149,
+        from: 0,
+        to: i64::MAX,
+        from_text: "2020-01-01".to_owned(),
+        to_text: "2022-12-31".to_owned(),
+        horizon_bars: MAX_CHECK_HORIZON_BARS + 1,
+        confirmation_bars: 0,
+        cost_bps: 6.0,
+        control: Control::Event,
+        sides: BTreeMap::from([("long".to_owned(), SideFilter::default())]),
+    };
+    assert!(matches!(config.validate(), Err(CheckError::InvalidSpec(_))));
+}
+
+#[test]
 fn the_filter_renders_like_the_reference() {
     let filter = SideFilter {
         direction_only: Some(true),

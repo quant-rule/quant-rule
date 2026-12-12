@@ -1,11 +1,12 @@
 //! Where a command's gateway, profile, and token come from.
 //!
 //! The base URL and token are deployment configuration; the profile is
-//! organisation. The precedence is fixed: an explicit `--profile` wins, then the
-//! locally stored default, then the profile selected at sign-in, then `default`.
-//! An explicit `--token` wins, then `QUANTRULE_TOKEN`/`QUANTRULE_TOKEN_FILE`,
-//! then the stored CLI session. A stored value is never replaced because the
-//! server refused it; the refusal must reach the operator.
+//! organisation. The precedence is fixed: an explicit `--profile` wins, then
+//! `QUANTRULE_PROFILE`, then the locally stored default, then the profile
+//! selected at sign-in, then `default`. An explicit `--token` wins, then
+//! `QUANTRULE_TOKEN`/`QUANTRULE_TOKEN_FILE`, then the stored CLI session. A
+//! stored value is never replaced because the server refused it; the refusal
+//! must reach the operator.
 
 use std::env;
 use std::path::PathBuf;
@@ -21,6 +22,8 @@ use crate::token::{self, BearerToken};
 
 /// The environment variable that names the gateway base.
 pub(crate) const API_URL_ENV: &str = "QUANTRULE_API_URL";
+/// The environment variable that selects a profile.
+pub(crate) const PROFILE_ENV: &str = "QUANTRULE_PROFILE";
 /// The environment variable that names the shell's local state directory.
 pub(crate) const HOME_ENV: &str = "QUANTRULE_HOME";
 
@@ -28,6 +31,7 @@ pub(crate) const HOME_ENV: &str = "QUANTRULE_HOME";
 pub(crate) struct Session {
     base_url: String,
     explicit: Option<ProfileId>,
+    environment: Option<ProfileId>,
     home: Option<PathBuf>,
     token: Option<BearerToken>,
     stored: Option<StoredSession>,
@@ -53,15 +57,24 @@ impl Session {
             .map(ProfileId::parse)
             .transpose()
             .map_err(|error| RunError::Usage(format!("--profile {error}")))?;
+        let environment = env::var(PROFILE_ENV)
+            .ok()
+            .map(|value| value.trim().to_owned())
+            .filter(|value| !value.is_empty())
+            .map(|value| {
+                ProfileId::parse(&value)
+                    .map_err(|error| RunError::Usage(format!("{PROFILE_ENV} {error}")))
+            })
+            .transpose()?;
         let home = profile::home();
         let stored = match home.as_deref() {
             Some(home) => auth_store::load(home)?,
             None => None,
         };
-        let environment = token::from_environment().map_err(RunError::Usage)?;
+        let environment_token = token::from_environment().map_err(RunError::Usage)?;
         let token = match &globals.token {
             Some(token) => Some(token.clone()),
-            None => match environment {
+            None => match environment_token {
                 Some(token) => Some(token),
                 None => stored
                     .as_ref()
@@ -75,6 +88,7 @@ impl Session {
         Ok(Self {
             base_url,
             explicit,
+            environment,
             home,
             token,
             stored,
@@ -88,6 +102,9 @@ impl Session {
     /// Returns [`RunError::Profile`] when the stored default is malformed.
     pub(crate) fn profile(&self) -> Result<ProfileId, RunError> {
         if let Some(profile) = &self.explicit {
+            return Ok(profile.clone());
+        }
+        if let Some(profile) = &self.environment {
             return Ok(profile.clone());
         }
         if let Some(home) = &self.home
@@ -136,7 +153,7 @@ impl Session {
     pub(crate) fn store_default(&self, profile: &ProfileId) -> Result<(), RunError> {
         let Some(home) = &self.home else {
             return Err(RunError::Profile(format!(
-                "set {HOME_ENV} or HOME before storing a default profile"
+                "set {HOME_ENV}, HOME, or USERPROFILE before storing a default profile"
             )));
         };
         profile::store(home, profile)
@@ -151,7 +168,7 @@ impl Session {
     pub(crate) fn store_session(&self, session: &StoredSession) -> Result<(), RunError> {
         let Some(home) = &self.home else {
             return Err(RunError::Profile(format!(
-                "set {HOME_ENV} or HOME before storing a session"
+                "set {HOME_ENV}, HOME, or USERPROFILE before storing a session"
             )));
         };
         auth_store::store(home, session)?;
@@ -170,7 +187,7 @@ impl Session {
     pub(crate) fn store_pending_email(&self, email: &str) -> Result<(), RunError> {
         let Some(home) = &self.home else {
             return Err(RunError::Profile(format!(
-                "set {HOME_ENV} or HOME before requesting a sign-in code"
+                "set {HOME_ENV}, HOME, or USERPROFILE before requesting a sign-in code"
             )));
         };
         auth_store::store_pending_email(home, email)

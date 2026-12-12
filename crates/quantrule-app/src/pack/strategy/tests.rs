@@ -14,6 +14,7 @@ fn signal() -> Value {
         "payload": {
             "mode": "signal",
             "engine": "event_composite",
+            "id": "strategy:compression-fade@2026-12-12",
             "execution_timeframe": "5m",
             "context_timeframes": ["15m"],
             "universe": ["BTCUSD"],
@@ -45,6 +46,7 @@ fn bracket() -> Value {
     value["payload"] = json!({
         "mode": "fold",
         "engine": "compression_bracket",
+        "id": "strategy:compression-bracket@2026-12-12",
         "execution_timeframe": "5m",
         "context_timeframes": [],
         "time_stop_bars": 12,
@@ -72,6 +74,10 @@ fn a_signal_pack_parses_and_carries_its_identity() {
     assert_eq!(pack.metadata().owner(), "operator");
     assert_eq!(pack.payload().mode(), StrategyMode::Signal);
     assert_eq!(pack.payload().universe(), ["BTCUSD"]);
+    assert_eq!(
+        pack.payload().strategy().id.as_deref(),
+        Some("strategy:compression-fade@2026-12-12")
+    );
     assert_eq!(pack.payload().strategy().engine_name(), "event_composite");
     assert_eq!(pack.payload().strategy().execution_timeframe.code(), "5m");
     assert_eq!(pack.payload().strategy().context_timeframes.len(), 1);
@@ -469,4 +475,15 @@ fn rejecting_a_validated_pack_returns_it_to_draft() {
     pack.validate().expect("the corrected draft validates");
     pack.freeze().expect("the corrected pack freezes");
     assert_eq!(pack.state(), PackState::Frozen);
+}
+
+#[test]
+fn a_spec_only_session_event_is_rejected() {
+    let mut value = signal();
+    value["payload"]["entry"] = json!([
+        {"kind": "event", "timeframe": "5m", "event_type": 3, "subtype": 23, "source": 50, "event_code": 131, "direction": 1}
+    ]);
+    let error =
+        StrategyPack::parse(&value, "pack.json").expect_err("the spec-only event is diagnostic");
+    assert!(error.to_string().contains("diagnostic"), "{error}");
 }

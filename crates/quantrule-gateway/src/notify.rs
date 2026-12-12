@@ -746,6 +746,7 @@ mod tests {
                 code_pepper: "test-pepper".to_owned(),
             },
             tokens: Arc::new(FixedIds::default()),
+            verify_limiter: Arc::new(crate::auth::limiter::AttemptLimiter::default()),
         };
         let state = Arc::new(AppState::with_services(
             &Config::default(),

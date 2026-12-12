@@ -26,6 +26,11 @@ pub const TOKEN_RETENTION_SECONDS: i64 = 24 * 60 * 60;
 pub const SESSION_RETENTION_SECONDS: i64 = 24 * 60 * 60;
 /// How long a never-verified account is kept before it is removed.
 pub const UNVERIFIED_USER_RETENTION_SECONDS: i64 = 30 * 24 * 60 * 60;
+/// How long a result-email log row is kept.
+///
+/// The log only deduplicates a send and bounds the per-hour rate, so one day
+/// past the longest rate window is enough history.
+pub const EMAIL_LOG_RETENTION_SECONDS: i64 = 24 * 60 * 60;
 /// The interval between retention sweeps.
 pub const SWEEP_INTERVAL: Duration = Duration::from_secs(60 * 60);
 
@@ -40,6 +45,8 @@ pub struct Cutoffs {
     pub sessions_before: String,
     /// Never-verified users created before this instant are removed.
     pub users_before: String,
+    /// Result-email log rows created before this instant are removed.
+    pub emails_before: String,
 }
 
 /// Build the cutoffs for one sweep.
@@ -50,6 +57,7 @@ pub fn cutoffs(now: u64) -> Cutoffs {
         tokens_before: shifted(now, -TOKEN_RETENTION_SECONDS),
         sessions_before: shifted(now, -SESSION_RETENTION_SECONDS),
         users_before: shifted(now, -UNVERIFIED_USER_RETENTION_SECONDS),
+        emails_before: shifted(now, -EMAIL_LOG_RETENTION_SECONDS),
     }
 }
 
@@ -66,6 +74,7 @@ pub async fn run(store: &dyn AuthStore, now: u64) -> Result<AuthSweep, AuthStore
             &cutoffs.tokens_before,
             &cutoffs.sessions_before,
             &cutoffs.users_before,
+            &cutoffs.emails_before,
         )
         .await
 }
@@ -97,6 +106,7 @@ pub async fn sweep(store: Arc<dyn AuthStore>, mut shutdown: Shutdown) {
                         login_tokens = report.login_tokens,
                         sessions = report.sessions,
                         users = report.users,
+                        emails = report.emails,
                         "expired authentication records removed"
                     );
                 }
@@ -165,6 +175,15 @@ mod tests {
         }
     }
 
+    #[test]
+    fn the_email_log_cutoff_is_one_day() {
+        let cutoffs = super::cutoffs(1_700_000_000);
+        assert_eq!(
+            cutoffs.emails_before,
+            super::shifted(1_700_000_000, -super::EMAIL_LOG_RETENTION_SECONDS)
+        );
+    }
+
     #[tokio::test]
     async fn one_sweep_removes_only_rows_older_than_the_policy() {
         let store = MemoryAuthStore::default();
@@ -217,6 +236,7 @@ mod tests {
         assert_eq!(report.login_tokens, 1);
         assert_eq!(report.sessions, 1);
         assert_eq!(report.users, 1);
+        assert_eq!(report.emails, 0);
         assert!(store.find_user_by_id("old").await.unwrap().is_none());
         assert!(store.find_user_by_id("fresh").await.unwrap().is_some());
 

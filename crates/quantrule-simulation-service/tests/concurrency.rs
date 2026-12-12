@@ -38,7 +38,7 @@ fn new_run(sim_id: &str) -> NewSimulation {
         criteria: "min_events=30".to_owned(),
         data_version: "fixture".to_owned(),
         model_version: "model:price-core@2026-12-12".to_owned(),
-        registry_version: "2026-12-12.1".to_owned(),
+        registry_version: "2026-12-12.2".to_owned(),
         partition: "strategy_dev".to_owned(),
         window_spec: WindowSpec {
             event_codes: vec![149],
@@ -411,12 +411,12 @@ async fn the_postgres_row_keeps_the_identity() {
         .expect("the run");
     assert_eq!(stored.data_version, "fixture");
     assert_eq!(stored.model_version, "model:price-core@2026-12-12");
-    assert_eq!(stored.registry_version, "2026-12-12.1");
+    assert_eq!(stored.registry_version, "2026-12-12.2");
     assert_eq!(stored.partition, "strategy_dev");
     let detail = stored.detail();
     assert_eq!(detail.data_version, "fixture");
     assert_eq!(detail.model_version, "model:price-core@2026-12-12");
-    assert_eq!(detail.registry_version, "2026-12-12.1");
+    assert_eq!(detail.registry_version, "2026-12-12.2");
     assert_eq!(detail.partition, "strategy_dev");
 }
 

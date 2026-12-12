@@ -19,6 +19,7 @@ use quantrule_api::{
     Digest, ErrorCode, PackKind, PackRecord, PackRecordView, PackState, PackSummary,
     PackSummaryView,
 };
+use quantrule_app::pack::StrategyPack;
 use quantrule_runtime::adapters::put_if_absent;
 use quantrule_runtime::clock;
 use serde::Deserialize;
@@ -383,7 +384,17 @@ async fn transition(
 ) -> Result<Json<PackRecordView>, ApiFailure> {
     let profile = request_profile(&headers)?;
     let id = parse_id(&id)?;
-    let (_verified, _bytes) = verified_pack(&state, profile.clone(), &id).await?;
+    let (verified, bytes) = verified_pack(&state, profile.clone(), &id).await?;
+    if matches!(transition, Transition::Freeze) && verified.summary.kind == PackKind::Strategy {
+        let pack = StrategyPack::from_stored_bytes(&bytes, "pack.json")
+            .map_err(|error| failure(ErrorCode::PackInvalid, error.to_string()))?;
+        if pack.payload().strategy().id.is_none() {
+            return Err(failure(
+                ErrorCode::PackInvalid,
+                "a frozen strategy pack requires a strategy:<line>@<YYYY-MM-DD> identity",
+            ));
+        }
+    }
     let at = clock::now_utc().map_err(|error| failure(ErrorCode::Internal, error.to_string()))?;
     let registry = registry(&state)?;
     let record = {

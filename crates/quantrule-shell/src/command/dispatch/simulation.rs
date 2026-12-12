@@ -152,6 +152,11 @@ pub(super) fn simulation_chart(
     stdout: &mut impl Write,
     input: &SimulationChartInput<'_>,
 ) -> Result<(), RunError> {
+    if input.stdout && globals.json {
+        return Err(RunError::Usage(String::from(
+            "simulation chart --stdout cannot be combined with --json; use --out for the JSON view",
+        )));
+    }
     let series = {
         let path = series_path(input.sim_id, input.chart, input.candles, input.context_bars);
         let response = client.get(&path)?;

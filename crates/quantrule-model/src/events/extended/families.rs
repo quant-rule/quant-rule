@@ -384,7 +384,7 @@ mod tests {
             58,
             -1,
             -0.2,
-            0.0,
+            0.1,
         );
 
         let mut extended = ExtendedReadings::empty(3);

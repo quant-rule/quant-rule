@@ -440,7 +440,7 @@ pub struct ConditionResult {
     pub true_count: usize,
 }
 
-fn validate_expression(
+pub(crate) fn validate_expression(
     expression: &SpecExpression,
     ladder: &BTreeSet<u64>,
     depth: usize,

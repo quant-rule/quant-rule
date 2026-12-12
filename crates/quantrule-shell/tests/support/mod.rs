@@ -346,6 +346,7 @@ impl Fixture {
             .args(args)
             .env("QUANTRULE_API_URL", self.url())
             .env("QUANTRULE_HOME", &self.home)
+            .env_remove("QUANTRULE_PROFILE")
             .output()
             .expect("the quantrule binary runs")
     }
@@ -356,6 +357,7 @@ impl Fixture {
             .args(args)
             .env("QUANTRULE_API_URL", self.url())
             .env("QUANTRULE_HOME", &self.home)
+            .env_remove("QUANTRULE_PROFILE")
             .env(name, value)
             .output()
             .expect("the quantrule binary runs")
@@ -367,6 +369,7 @@ impl Fixture {
             .args(args)
             .env_remove("QUANTRULE_API_URL")
             .env("QUANTRULE_HOME", &self.home)
+            .env_remove("QUANTRULE_PROFILE")
             .output()
             .expect("the quantrule binary runs")
     }
@@ -378,6 +381,7 @@ impl Fixture {
         let mut child = Command::new(BIN)
             .env("QUANTRULE_API_URL", self.url())
             .env("QUANTRULE_HOME", &self.home)
+            .env_remove("QUANTRULE_PROFILE")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -418,6 +422,23 @@ impl Fixture {
         std::fs::create_dir_all(&self.home).expect("the home directory is created");
         std::fs::write(self.home.join("profile"), format!("{profile}\n"))
             .expect("the profile is written");
+    }
+
+    /// Ensure the fixture server knows one profile id.
+    pub fn ensure_profile(&self, profile: &str) {
+        let mut state = self.state.lock().expect("the fixture lock");
+        if state.profiles.iter().any(|value| {
+            value.get("profile_id").and_then(serde_json::Value::as_str) == Some(profile)
+        }) {
+            return;
+        }
+        state.profiles.push(json!({
+            "profile_id": profile,
+            "name": profile,
+            "datasets": 0,
+            "runs": 0,
+            "simulations": 0,
+        }));
     }
 
     /// Read the stored default profile.
