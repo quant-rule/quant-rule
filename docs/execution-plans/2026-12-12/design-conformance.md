@@ -140,7 +140,7 @@ Excluded:
 | V10 | Phase 7 / web | Check, unit, e2e | web commands | Pass | 0 errors/warnings; 330 unit; 181 e2e pass, 1 skipped | Pass | Test Engineer | 2026-12-12 |  |
 | V11 | Phase 7 / gate | Full gate | `tools/gate.sh` | Pass | `gate passed: full` | Pass | Orchestrator | 2026-12-12 |  |
 | V12 | Phase 7 / docs | Docs, changelog, AI log | `check --all` | Pass | `governance check ok`; docs, changelog, and AI log updated | Pass | Orchestrator | 2026-12-12 |  |
-| V13 | Closure / PR | PR opened with evidence | `gh pr view` | Green | PR #1632 opened; checks pending | Pass | Orchestrator | 2026-12-12 | Review gate requested |
+| V13 | Closure / PR | PR opened with evidence | `gh pr view` | Green | PR #1632; plan_and_check, rust, web, web-e2e, web-cross-browser, and Gate pass | Pass | Orchestrator | 2026-12-12 | Review gate requested |
 | V14 | Closure / cleanup | Worktree and branch removed | `qr-governance worktree check <worktree>` | Clean |  | Pending |  |  |  |
 
 ## Related documents
