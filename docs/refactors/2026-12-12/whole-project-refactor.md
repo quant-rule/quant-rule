@@ -1,7 +1,7 @@
 # Whole-Project Refactor Assessment
 
 - Date: 2026-12-12 (UTC)
-- Status: Assessment complete and approved 2026-12-12; REF-2026-12-12-01 through -04 are `Verified` (2026-12-12; merged in PRs #1654-#1657; verification PR linked after creation); REF-2026-12-12-05 through -10 are `Triaged` in the follow-up queue; REF-2026-12-12-11 is an `Open` Info watch-list
+- Status: Assessment complete and approved 2026-12-12; REF-2026-12-12-01 through -04 are `Verified` (2026-12-12; merged in PRs #1654-#1657; verification in PR #1658); REF-2026-12-12-05 through -10 are `Triaged` in the follow-up queue; REF-2026-12-12-11 is an `Open` Info watch-list
 - Scope: Rust modules, HTTP surfaces, tests, repository layout, documentation, tooling, and the browser client
 - Workflow: [Refactor Workflow](../../workflows/refactor-workflow.md)
 - Baseline commit: `d3ba09818f5cdd54e79f07a734cd7d59d586e90f`
@@ -876,3 +876,14 @@ the baseline. The fast-tier gate is green. Residual risk is limited to the
 unrun composed Postgres tier, the absence of a live HTTP stack, and the
 same-model-family review; REF-2026-12-12-05 through -10 remain `Triaged` for the
 follow-up queue.
+
+## Closure (2026-12-12)
+
+The four cycle PRs merged as `edefc9f3` (#1654), `761c09b6` (#1655),
+`8ba5bd61` (#1656), and `09f9a284` (#1657); the records PR merged as
+`ab9b8380` (#1653). The independent verification is PR #1658. The cycle and
+campaign worktrees and branches were removed after `qr-governance worktree
+check` reported clean; generated `target/`, `apps/web/node_modules`,
+`apps/web/dist`, and nested cargo target directories were cleared first. Issues
+#1649-#1652 are moved to `Done` with `Closed date` 2026-12-12 after this record
+merges. This verification worktree and branch are removed after #1658 merges.
