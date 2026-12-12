@@ -3,9 +3,9 @@
 - Date: 2026-12-12 (UTC)
 - Status: Current after the identity and model-family reset
 
-This directory holds two kinds of config: current run configs and current
-qualification fixtures. Historical model and strategy trees were purged from the
-current tree on 2026-12-12 and remain in Git history.
+This directory holds current run configs and the qualification-criteria
+boundary. Historical model and strategy trees were purged from the current tree
+on 2026-12-12 and remain in Git history.
 
 ## Current config
 
@@ -13,7 +13,7 @@ current tree on 2026-12-12 and remain in Git history.
 |---|---|
 | `config/defaults/` | Default portfolio and model files |
 | `config/examples/` | Current example runs: v4 runs carry `run.json`, the four engine files, and the strategy; `verify-v5/` carries a v5 `run.json`, its two engine files, and `packs/` |
-| `config/qualification/` | Qualification criteria fixtures |
+| `config/qualification/` | Qualification-criteria boundary; no current fixture |
 
 A file-based current `run.json` uses `quantrule.run/v4` and names five files:
 `data`, `model`, `execution`, `portfolio`, and `strategy`, plus `output_root` and

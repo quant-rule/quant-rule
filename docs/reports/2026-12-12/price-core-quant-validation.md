@@ -2,7 +2,7 @@
 
 - Date: 2026-12-12 (UTC)
 - Scope: `model:price-core@2026-12-12`, registry `2026-12-12.1`
-- Plan: [`#1633`](../execution-plans/2026-12-12/1633-identity-and-model-families.md)
+- Plan: [`#1633`](../../execution-plans/2026-12-12/1633-identity-and-model-families.md)
 - Claim type: implementation validation; no edge claim
 
 ## 1. Boundary

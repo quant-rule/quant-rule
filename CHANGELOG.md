@@ -43,6 +43,7 @@ history is in Git and the pull requests.
 ### Fixed
 
 - Report provenance no longer uses `model_version` for the package version; the ambiguity between the model identity and the object version is removed.
+- The post-merge verification fixes the plan/report links and removes the retired SR qualification fixtures.
 
 ## [2.0.7] - 2026-12-11
 
