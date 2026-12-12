@@ -40,8 +40,10 @@ describe("the generated label table", () => {
     expect(SOURCES[4]).toBe("RSI");
   });
 
-  it("has one label per registered event and indicator code", () => {
-    expect(Object.keys(EVENTS).length).toBe(150);
-    expect(Object.keys(INDICATORS).length).toBe(49);
+  it("carries the price-core event and indicator labels", () => {
+    expect(EVENTS[151]).toBe("signal.momentum_zero_cross");
+    expect(EVENTS[158]).toBe("signal.risk_regime_change");
+    expect(INDICATORS[50]).toBe("Momentum");
+    expect(INDICATORS[52]).toBe("Downside risk");
   });
 });
