@@ -371,8 +371,8 @@ mod tests {
             "catalog": {},
             "provenance": {
                 "data_version": "fixture",
-                "model_version": "M1.3",
-                "registry_version": "2026-11-10.2"
+                "model_version": "model:price-core@2026-12-12",
+                "registry_version": "2026-12-12.1"
             }
         }))
         .expect("encode")

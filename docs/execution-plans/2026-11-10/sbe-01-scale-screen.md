@@ -197,6 +197,6 @@ independent model judgments; the report discloses that limitation.
   The pre-registered gate fails: `infeasible`.
 - The 9 bps sensitivity also fails: median 0.6135, p75 0.7315.
 - The reproduction wrote byte-identical JSON and Markdown (`cmp` exit 0).
-- The report is [`docs/reports/2026-11-10/sbe-01-scale-screen.md`](../../reports/2026-11-10/sbe-01-scale-screen.md).
+- The report is `docs/reports/2026-11-10/sbe-01-scale-screen.md` (Git history).
 - The SBE-01 line stops at Stage 0. No engine, strategy, or portfolio change
   follows from this result.

@@ -18,7 +18,7 @@ fn run(seed: &[u8]) -> NewRun {
         config_id: "cfg_shared".to_owned(),
         data_version: Digest::sha256(b"data"),
         config_hash: Digest::sha256(b"config"),
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: Digest::sha256(b"image"),
         model_artifact_id: None,
         owner: "alpha".to_owned(),

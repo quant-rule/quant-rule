@@ -5,8 +5,8 @@
 - Owner: human
 - Epic: [#410](https://github.com/quant-rule/quant-rule/issues/410)
 - Related: [#405](https://github.com/quant-rule/quant-rule/issues/405) indicator platform
-- Naming registry: [`docs/model/2026-11-05/model-families.md`](../../model/2026-11-05/model-families.md)
-- Phase 1 audit: [`docs/improvement/2026-11-05/INDICATOR-AUDIT.md`](../../improvement/2026-11-05/INDICATOR-AUDIT.md)
+- Naming registry: `docs/model/2026-11-05/model-families.md` (Git history)
+- Phase 1 audit: `docs/improvement/2026-11-05/INDICATOR-AUDIT.md` (Git history)
 - Legacy inventory: [`docs/execution-plans/2026-11-05/410-legacy-inventory.md`](410-legacy-inventory.md)
 - Claim type: model programme, naming, and evaluation contract; no edge claim
 
@@ -140,7 +140,7 @@ with BTC to add an independent panel vote.
 | `S2.1+` | future strategies | New strategies |
 
 - The naming registry maps every old name and alias and fixes the rules in
-  [`model-families.md`](../../model/2026-11-05/model-families.md).
+  `model-families.md` (Git history).
 - Historical records (AI transparency logs, improvement run records, audit
   reports, execution plans, reports) are kept. Legacy operational configs, old
   strategy contract docs, and unused strategy-specific code are removed in a
@@ -256,7 +256,7 @@ frozen specs, and the one-shot validation access.
   events, and prediction definition.
 
 The implemented contract and its limits are in
-[`model-spec-v2.md`](../../model/2026-11-05/model-spec-v2.md). P1 is implemented;
+`model-spec-v2.md` (Git history). P1 is implemented;
 the checks are recorded in the PR and the P1 AI log.
 
 ## 8. Prediction evaluator
@@ -300,7 +300,7 @@ the checks are recorded in the PR and the P1 AI log.
 
 The event-to-area mapping is the registry `indicator` field grouped by the ten
 coverage areas in
-[`indicator-coverage.md`](../../model/2026-11-05/indicator-coverage.md). The
+`indicator-coverage.md` (Git history). The
 coverage checker validates that the ten area specs together cover the registry
 event set exactly once or more.
 
@@ -367,7 +367,7 @@ and board actions and remain pending until the human authorizes them.
    determinism, byte-identical rerun, edge cases.
 
 P1 implementation (2026-11-05): the v2 contract is
-[`model-spec-v2.md`](../../model/2026-11-05/model-spec-v2.md). The model crate
+`model-spec-v2.md` (Git history). The model crate
 owns `spec/v2.rs`; the shell owns the v2 parser and the report branch; the
 `report model --spec` bundle publishes `prediction.csv`, the active-event
 projection of `events.csv`, optional `conditions.csv`, and the v2 provenance.
@@ -401,7 +401,7 @@ Verification is in the P2 PR and the #455 AI log.
 5. Human approves the charter.
 
 P3 implementation (2026-11-05): the charter is
-[`docs/governance/2026-11-05/M2-CHARTER.md`](../../governance/2026-11-05/M2-CHARTER.md).
+`docs/governance/2026-11-05/M2-CHARTER.md` (Git history).
 The program is `config/research/PROGRAM-2026-11-05-03/program.json`, with ten
 exploratory cells, five primary cells, and four instrument specs per cell
 (60 specs). The coverage checker is `tools/research/coverage.py`; it proves
@@ -438,7 +438,7 @@ caps an input at 600,000 M1 candles; `model_cell.py` merges the yearly bundles
 per instrument before the pooled evaluation. No primary cell passed. The
 decision is `no_edge`; there is no candidate, and validation was not opened. The
 full result, hashes, gate detail, and finding P5-F1 are in
-[`M2-DEV-SWARM.md`](../../improvement/2026-11-05/M2-DEV-SWARM.md). P6 stays
+`M2-DEV-SWARM.md` (Git history). P6 stays
 closed until a new programme is approved.
 
 ### P6 details
@@ -462,7 +462,7 @@ baselines/index/naming-registry updates are in the `feat/430-m2-closeout`
 worktree. The legacy removal was delivered in
 [#463](https://github.com/quant-rule/quant-rule/issues/463) as a separate
 `chore/legacy-removal` change, per the inventory. The closeout record is
-[`M2-CLOSEOUT.md`](../../improvement/2026-11-05/M2-CLOSEOUT.md).
+`M2-CLOSEOUT.md` (Git history).
 
 ## 13. Acceptance criteria
 

@@ -6,9 +6,9 @@
 - Execution plan:
   [`docs/execution-plans/2026-11-05/405-indicator-platform.md`](../../execution-plans/2026-11-05/405-indicator-platform.md)
 - Coverage:
-  [`docs/model/2026-11-05/indicator-coverage.md`](../../model/2026-11-05/indicator-coverage.md)
+  `docs/model/2026-11-05/indicator-coverage.md` (Git history)
 - Checklist:
-  [`docs/improvement/2026-11-05/INDICATOR-VERIFICATION.md`](../../improvement/2026-11-05/INDICATOR-VERIFICATION.md)
+  `docs/improvement/2026-11-05/INDICATOR-VERIFICATION.md` (Git history)
 - Status: first batch implemented and tested; remaining phases tracked as Issues
   #414–#430
 

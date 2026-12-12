@@ -30,7 +30,7 @@ re-verification.
 
 This is a separate agent pass, not a human review and not an independent model
 judgment. The Quant validation remains the sequential AI record at
-[`docs/reports/2026-12-07/audit-remediation-model-validation.md`](../2026-12-07/audit-remediation-model-validation.md);
+`docs/reports/2026-12-07/audit-remediation-model-validation.md` (Git history);
 this record does not claim independent Quant validation.
 
 ## 2. Commands and observed results

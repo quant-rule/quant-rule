@@ -38,7 +38,7 @@ async fn a_model_stage_is_content_addressed_queued_and_listed() {
                 data_version: data_version.clone(),
             },
             &digest(b"valid"),
-            "M1.3",
+            "model:price-core@2026-12-12",
             &Digest::sha256(b"no-image-digest"),
         )
     );
@@ -93,7 +93,10 @@ async fn a_model_stage_is_content_addressed_queued_and_listed() {
     assert_eq!(response.status(), StatusCode::OK);
     let detail: StageRunDetail = json(response).await;
     assert_eq!(detail.state, StageState::Queued);
-    assert_eq!(detail.provenance.model_version, "M1.3");
+    assert_eq!(
+        detail.provenance.model_version,
+        "model:price-core@2026-12-12"
+    );
     assert_eq!(detail.provenance.data_version, data_version);
     assert_eq!(detail.owner, "default");
     assert!(!detail.evidence);

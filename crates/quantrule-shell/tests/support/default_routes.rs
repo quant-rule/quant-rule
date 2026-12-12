@@ -599,8 +599,8 @@ pub(super) fn handle(state: &mut FixtureState, request: &Request) -> Response {
                 "seed": 7,
                 "criteria": "min_events=30",
                 "data_version": data_version(),
-                "model_version": "M1.3",
-                "registry_version": "2026-11-10.2",
+                "model_version": "model:price-core@2026-12-12",
+                "registry_version": "2026-12-12.1",
                 "partition": "strategy_dev",
                 "timeframe_secs": 900,
                 "counts": {
@@ -875,7 +875,7 @@ fn config_detail() -> Value {
             "config_hash": config_hash(),
         },
         "created_at": "2026-11-14T00:00:00Z",
-        "run": { "schema": "quantrule.run/v4", "model_id": "M1.0" },
+        "run": { "schema": "quantrule.run/v4", "model_id": "model:price-core@2026-12-12" },
         "data": { "data_version": "test:v1", "source": { "kind": "csv" } },
         "model": { "schema": "quantrule.model/v4" },
         "execution": { "fee_rate": 0.0 },
@@ -963,7 +963,7 @@ pub(super) fn run_detail(artifact_digest: &str, artifact_bytes: u64) -> Value {
         "provenance": {
             "data_version": data_version(),
             "config_hash": config_hash(),
-            "model_version": "M1.0",
+            "model_version": "model:price-core@2026-12-12",
             "image_digest": image_digest(),
         },
         "artifacts": [

@@ -22,12 +22,14 @@ use super::{MODEL_OBJECT_VERSION, VIEW_CONTRACT};
 /// Returns the serializer's I/O error when the value cannot be encoded.
 pub fn json_bytes(
     report: &FlatReport,
+    model_id: Option<&str>,
     data_version: &str,
     from: Option<&str>,
     to: Option<&str>,
 ) -> io::Result<Vec<u8>> {
     let value = json!({
-        "model_version": MODEL_OBJECT_VERSION,
+        "model_version": model_id.unwrap_or("unknown"),
+        "object_version": MODEL_OBJECT_VERSION,
         "view_contract": VIEW_CONTRACT,
         "data_version": data_version,
         "requested_period": {
@@ -52,15 +54,17 @@ pub fn json_bytes(
 pub fn model_result_bytes(
     report: &FlatReport,
     ladder: &[u64],
+    model_id: Option<&str>,
     data_version: &str,
     from: Option<&str>,
     to: Option<&str>,
     effective_config: &Value,
 ) -> io::Result<Vec<u8>> {
     let value = json!({
-        "schema": "quantrule.model-result/v4",
+        "schema": "quantrule.model-result/v5",
         "data_version": data_version,
-        "model_version": MODEL_OBJECT_VERSION,
+        "model_version": model_id.unwrap_or("unknown"),
+        "object_version": MODEL_OBJECT_VERSION,
         "registry_version": quantrule_model::REGISTRY_VERSION,
         "requested_period": {
             "from": from,
@@ -116,6 +120,12 @@ fn latest_value(latest: &quantrule_model::report::FlatLatest) -> Value {
             "adx": latest.readings.adx,
             "di_plus": latest.readings.di_plus,
             "di_minus": latest.readings.di_minus,
+            "roc": latest.readings.roc,
+            "momentum_atr": latest.readings.momentum_atr,
+            "momentum_atr_slope": latest.readings.momentum_atr_slope,
+            "upside_share": latest.readings.upside_share,
+            "volatility_asymmetry": latest.readings.volatility_asymmetry,
+            "downside_risk": latest.readings.downside_risk,
         },
         "states": {
             "ema_stack": latest.states.ema_stack,
@@ -128,6 +138,7 @@ fn latest_value(latest: &quantrule_model::report::FlatLatest) -> Value {
             "rvol_regime": latest.states.rvol_regime,
             "vol_regime": latest.states.vol_regime,
             "structure_state": latest.states.structure_state,
+            "risk_regime": latest.states.risk_regime,
         },
         "context": context_value(&latest.context),
     })

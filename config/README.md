@@ -1,10 +1,11 @@
 # Config Tree
 
-- Date: 2026-11-05 (UTC)
-- Status: Current boundary after P4
+- Date: 2026-12-12 (UTC)
+- Status: Current after the identity and model-family reset
 
-This directory holds three different kinds of config. They are not
-interchangeable, and only the first kind is a current run config.
+This directory holds two kinds of config: current run configs and current
+qualification fixtures. Historical model and strategy trees were purged from the
+current tree on 2026-12-12 and remain in Git history.
 
 ## Current config
 
@@ -12,52 +13,30 @@ interchangeable, and only the first kind is a current run config.
 |---|---|
 | `config/defaults/` | Default portfolio and model files |
 | `config/examples/` | Current example runs: v4 runs carry `run.json`, the four engine files, and the strategy; `verify-v5/` carries a v5 `run.json`, its two engine files, and `packs/` |
+| `config/qualification/` | Qualification criteria fixtures |
 
 A file-based current `run.json` uses `quantrule.run/v4` and names five files:
 `data`, `model`, `execution`, `portfolio`, and `strategy`, plus `output_root` and
 the optional identity fields. `quantrule.run/v3` remains accepted for a
 model-only run and must not carry a `strategy` field. `quantrule.run/v5` is
 additive: it names the strategy, portfolio and execution packs and the optional
-model and signal artifacts by content hash. The data service validates the
-references at upload, the model service resolves them before a full model
-compute, and the backtest worker resolves them once before the fold. `analytics`
-is still rejected. The qualification criteria are explicit command arguments, not run
-fields. The current model schema is `quantrule.model/v4`; model schemas 1–3 are
-rejected.
+model and signal artifacts by content hash. `analytics` is still rejected. The
+qualification criteria are explicit command arguments, not run fields.
 
-## Accepted model evidence
+Identities use `<kind>:<line>@<YYYY-MM-DD>`; the model in the current examples
+is `model:price-core@2026-12-12`. The contract is
+[`docs/architecture/identity-and-naming.md`](../docs/architecture/identity-and-naming.md).
+The current model schema is `quantrule.model/v4`; model schemas 1–3 are
+rejected. The current portfolio contract is `quantrule.portfolio/v2`.
 
-| Path | Why it is kept |
-|---|---|
-| `config/compression/` | Compression-breakout model evidence |
-| `config/compression-range/` | Accepted compression-range baseline |
-| `config/compression-range-5m/` | Accepted 5m compression-range evidence |
-| `config/compression-range-onset/` | Accepted fresh-onset range evidence |
-| `config/compression-range-onset-5m/` | Accepted 5m onset evidence |
-| `config/model-v4/` | Accepted M1.0 baseline configs |
+## Historical evidence
 
-These directories are evidence, not current run configs. Some of their
-`run.json` files reference retired strategy/analytics paths or a historical
-`model-gate` directory. They are kept for reproducibility of the accepted and
-historical evidence; the current shell does not load them.
-
-## Historical research
-
-`config/research/` holds the M2.x programme configs. They predate the P3
-cutover and reference the retired strategy/analytics files. They are historical
-evidence, not a current run set.
-
-The `config/sr*/`, `config/compression*`, `config/model-v4/`, and
-`config/research/` trees carry `quantrule.run/v2` files. The current `run
-submit` accepts v4 and v5 and refuses v2; these trees are read-only evidence, not
-a run path. Do not convert or resubmit them as current evidence.
-
-The current portfolio contract is `quantrule.portfolio/v2`. The historical
-research configs retain `quantrule.portfolio/v1` and the retired `allow_short`
-field as evidence of the prior contract; the current shell does not load them.
+The pre-`price-core` model and strategy config trees were purged on 2026-12-12:
+`config/model-v4`, `config/compression*`, `config/research`, `config/sr*`,
+`config/sbe-01`, and `config/strategy`. They remain in Git history and are not a
+current run path. Do not recreate or resubmit them as current evidence.
 
 ## Deleted
 
-`config/v5-swing/` and the example `strategy.json`/`analytics.json` files were
-deleted in P4 because their schemas and surfaces are retired. They remain in Git
-history at `84ad934`.
+`config/v5-swing/`, the example `analytics.json`, and the pre-reset model and
+strategy trees are in Git history, not in the current tree.

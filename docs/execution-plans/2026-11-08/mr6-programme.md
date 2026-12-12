@@ -2,7 +2,7 @@
 
 - Date: 2026-11-08 (UTC)
 - Status: **Verified** (2026-11-08) — 15 cells run sequentially; `no_edge`; validation not opened
-- Charter: [`MR6-CHARTER.md`](../../governance/2026-11-08/MR6-CHARTER.md)
+- Charter: `MR6-CHARTER.md` (Git history)
 - Programme: `PROGRAM-2026-11-08-02`
 - Claim type: pre-registered model research; no strategy or edge claim
 
@@ -142,4 +142,4 @@ an event, window, timeframe, threshold, or instrument to rescue a result.
 | Rust | `cargo test`, clippy, fmt pass |
 | Docs | all checkers pass |
 
-The result record is [`MR6-DEV-SWARM.md`](../../improvement/2026-11-08/MR6-DEV-SWARM.md).
+The result record is `MR6-DEV-SWARM.md` (Git history).

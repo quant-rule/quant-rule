@@ -37,7 +37,7 @@ fn new_run(token: &str, submitted_at: &str) -> NewStageRun {
         StageProvenance {
             data_version,
             config_hash: Digest::sha256(format!("config-{token}").as_bytes()),
-            model_version: "M1.0".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             image_digest: Digest::sha256(format!("image-{token}").as_bytes()),
         },
         "citation".to_owned(),

@@ -11,10 +11,11 @@ pub use crate::events::source_codes::{
     ABSORPTION_SOURCE_CODE, AD_SOURCE_CODE, AROON_SOURCE_CODE,
     ATR_TERM_SOURCE_CODE as ATR_SOURCE_CODE, BOS_CHOCH_SOURCE_CODE, CANDLE_SOURCE_CODE,
     CLIMAX_SOURCE_CODE, CMF_SOURCE_CODE, DIRECTION_SOURCE_CODE, DONCHIAN_SOURCE_CODE,
-    DRAWDOWN_SOURCE_CODE, EXTREME_SOURCE_CODE, GAP_SOURCE_CODE, KELTNER_SOURCE_CODE,
-    MAR_SOURCE_CODE, MFI_SOURCE_CODE, OBV_SOURCE_CODE, PATH_SOURCE_CODE, PATTERN_SOURCE_CODE,
-    PROFILE_SOURCE_CODE, RANGE_POSITION_SOURCE_CODE, RANGE_SOURCE_CODE, RVOL_SOURCE_CODE,
-    STRENGTH_SOURCE_CODE, SWING_SOURCE_CODE, VOLUME_OSCILLATOR_SOURCE_CODE, VWAP_SOURCE_CODE,
+    DOWNSIDE_RISK_SOURCE_CODE, DRAWDOWN_SOURCE_CODE, EXTREME_SOURCE_CODE, GAP_SOURCE_CODE,
+    KELTNER_SOURCE_CODE, MAR_SOURCE_CODE, MFI_SOURCE_CODE, MOMENTUM_SOURCE_CODE, OBV_SOURCE_CODE,
+    PATH_SOURCE_CODE, PATTERN_SOURCE_CODE, PROFILE_SOURCE_CODE, RANGE_POSITION_SOURCE_CODE,
+    RANGE_SOURCE_CODE, RVOL_SOURCE_CODE, STRENGTH_SOURCE_CODE, SWING_SOURCE_CODE,
+    VOLATILITY_ASYMMETRY_SOURCE_CODE, VOLUME_OSCILLATOR_SOURCE_CODE, VWAP_SOURCE_CODE,
 };
 use std::collections::BTreeSet;
 use std::num::NonZeroU64;
@@ -152,6 +153,7 @@ impl ExtendedEventSeries {
             structure_sequence_events(readings, extended, config, bar, &mut events);
             fibonacci_events(candles, readings, extended, config, bar, &mut events);
             band_events(candles, readings, extended, config, bar, &mut events);
+            families::events(extended, config, bar, &mut events);
         }
         divergence_events(readings, extended, config, &mut events);
         participation_divergences(readings, extended, config, &mut events);
@@ -183,6 +185,7 @@ impl ExtendedEventSeries {
 
 mod band;
 mod divergence;
+mod families;
 mod fibonacci;
 mod flow;
 mod levels;

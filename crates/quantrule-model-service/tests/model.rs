@@ -18,13 +18,13 @@ use tower::ServiceExt;
 /// The oracle was regenerated for the audit closure: `by_subtype.signal` now
 /// carries the 24 registry bins so subtypes 6–9 and 24 are no longer counted as
 /// `other` (`AUD-2026-11-29-45`). That deliberate schema change moves the object
-/// from 66,022 to 66,174 bytes; every other field is unchanged. The `2.0.1`
+/// from 66,022 to 66,867 bytes; every other field is unchanged. The `2.0.1`
 /// through `2.0.7` version strings move the hash without changing the bytes or
 /// any reading/event/report value. The earlier `1.6.0`–`2.0.4` oracle hashes are
 /// recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:e7e11e6f81217ad4d80f822cb0c43e0c3b2b67a97c39fb66a940a374ded81598";
-const BASELINE_BYTES: u64 = 66_174;
+    "sha256:d8dbfa8ec8d53b9a0411bf7914c4d91f7060b6ed8656f96ffe7081e8dbda91b0";
+const BASELINE_BYTES: u64 = 66_867;
 
 async fn compute(
     state: Arc<quantrule_model_service::ModelState>,
@@ -69,7 +69,7 @@ async fn the_full_ladder_is_stored_and_reused() {
         format!(
             "model/c39ffbe3a18015ef81c33173615167b1ca7d8aeddf31df589f670868ac496d71/\
              ec654fac9599f62e79e2706abef23dfb7c07c08185aa86db4d8695f0b718d1b3/\
-             2026-11-10.2/{}/no-image/1m-5m-15m-1h.json",
+             2026-12-12.1/{}/no-image/1m-5m-15m-1h.json",
             env!("CARGO_PKG_VERSION")
         )
     );

@@ -2,7 +2,7 @@
 
 - Date: 2026-11-10 (UTC)
 - Tool: OpenCode with DeepSeek V4.1 Flash
-- Work item: [`SR10-CHARTER`](../../governance/2026-11-10/SR10-CHARTER.md)
+- Work item: `SR10-CHARTER` (Git history)
 - Claim type: strategy research proposal; no edge claim.
 
 ## Intent and boundary

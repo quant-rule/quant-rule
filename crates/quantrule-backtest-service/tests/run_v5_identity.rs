@@ -98,7 +98,7 @@ impl Fixture {
         let mut document = json!({
             "schema": "quantrule.run/v5",
             "name": "v5-identity",
-            "model_id": "M1.0",
+            "model_id": "model:price-core@2026-12-12",
             "data": "data.json",
             "model": "model.json",
             "strategy_pack": strategy.to_value(),
@@ -149,7 +149,7 @@ fn run_id(config_hash: &str) -> RunId {
     derive_run_id(
         &Digest::sha256(b"data"),
         &config,
-        "M1.0",
+        "model:price-core@2026-12-12",
         &Digest::sha256(b"image"),
     )
 }
@@ -226,7 +226,7 @@ fn model_manifest(artifact_seed: &[u8]) -> Value {
         "data_version": "btcusd-2024",
         "config_id": "cfg_test",
         "config_hash": Digest::sha256(b"config"),
-        "model_version": "M1.0",
+        "model_version": "model:price-core@2026-12-12",
         "ladder": ["1m", "5m", "15m", "1h"],
         "manifest_key": "models/bundle/manifest.json",
         "artifacts": [

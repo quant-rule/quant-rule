@@ -2,7 +2,7 @@
 
 - Date: 2026-11-08 (UTC)
 - Status: **Stopped early — infeasible** (2026-11-08); 10/15 cells completed; validation not opened
-- Charter: [`SR1-CHARTER.md`](../../governance/2026-11-08/SR1-CHARTER.md)
+- Charter: `SR1-CHARTER.md` (Git history)
 - Tier: strategy
 - Model baseline: `MODEL-2026-11-04-04..05` (1m 4 ATR compression expansion, accepted)
 - Claim type: strategy research proposal; no edge or profitability claim

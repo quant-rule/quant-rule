@@ -6,7 +6,7 @@
 - Scope: old strategy versions v6–v10 (`S1.1–S1.5`), pre-family strategy
   configs, and old research pilots
 - Plan: [`410-m2-model-programme.md`](410-m2-model-programme.md)
-- Naming registry: [`docs/model/2026-11-05/model-families.md`](../../model/2026-11-05/model-families.md)
+- Naming registry: `docs/model/2026-11-05/model-families.md` (Git history)
 - Claim type: repository inventory; no behavior change
 
 - AI log: [468-legacy-inventory.md](../../ai-transparency-log/2026-11-05/468-legacy-inventory.md)

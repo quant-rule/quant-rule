@@ -123,7 +123,7 @@ fn stage_list_and_show_print_the_diagnostic_record() {
         "owner: default",
         "config_id: cfg_abc",
         &format!("input: data_version {}", data_version()),
-        "model_version: M1.0",
+        "model_version: model:price-core@2026-12-12",
         "attempts: 1",
         "error: none",
         "artifacts: 2",

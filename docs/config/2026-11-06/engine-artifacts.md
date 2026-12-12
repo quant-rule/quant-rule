@@ -5,7 +5,7 @@
 - Related: [`command-surface.md`](../../architecture/command-surface.md),
   [`qualification-criteria.md`](qualification-criteria.md),
   [`run-v4-strategy.md`](../2026-11-13/run-v4-strategy.md),
-  [`model-m1.3.md`](../../model/2026-11-10/model-m1.3.md),
+  [`price-core.md`](../../model/2026-12-12/price-core.md),
   [`model-research.md`](../../workflows/model-research.md),
   [`strategy-research.md`](../../workflows/strategy-research.md),
   [`portfolio-research.md`](../../workflows/portfolio-research.md)
@@ -153,7 +153,7 @@ computes only those timeframes; the data engine still builds the full
 ascending, a subset of the data ladder, and contain the execution fill
 timeframe. A strategy that reads only its execution timeframe can use this to
 avoid computing unused views; the selected timeframe's model output and
-provenance are unchanged. The SR2 dual-design run used it to reduce a cell from
+provenance are unchanged. The earlier dual-design run used it to reduce a cell from
 minutes to seconds.
 
 ## 5. Strategy stage

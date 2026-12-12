@@ -10,7 +10,7 @@ use crate::action::ActionId;
 use crate::digest::Digest;
 
 /// The simulation bundle schema token.
-pub const BUNDLE_SCHEMA: &str = "quantrule.simulation-bundle/v1";
+pub const BUNDLE_SCHEMA: &str = "quantrule.simulation-bundle/v2";
 
 /// The content-addressed key of one recorded simulation bundle.
 #[must_use]

@@ -4,7 +4,7 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: task slug `mr5-platform`
 - Plan: [`mr5-platform.md`](../../execution-plans/2026-11-08/mr5-platform.md)
-- Charter: [`MR5-CHARTER.md`](../../governance/2026-11-08/MR5-CHARTER.md) (Proposed)
+- Charter: `MR5-CHARTER.md` (Git history) (Proposed)
 - Phase 2 plan: [`mr5-programme.md`](../../execution-plans/2026-11-08/mr5-programme.md) (Proposed)
 - Scope: platform, naming, evaluator, power/data review, research proposal
 

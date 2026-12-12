@@ -79,7 +79,7 @@ async fn strategy_stage(fixture: &Fixture, decisions: Vec<u8>) -> (MemoryStageCl
     let provenance = StageProvenance {
         data_version: fixture.data_version.clone(),
         config_hash: fixture.config_hash.clone(),
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: digest(b"image"),
     };
     let run = NewStageRun::new(

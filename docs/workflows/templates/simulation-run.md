@@ -3,8 +3,8 @@
 - Date: YYYY-MM-DD (UTC)
 - Status: Template
 - Run ID: `SIM-NN`
-- Model: `M1.3`
-- Registry: `2026-11-10.2`
+- Model: `model:price-core@2026-12-12`
+- Registry: `2026-12-12.1`
 - Partition: `strategy_dev` 2018–2022
 - Label window: 2018-01-01..2019-12-31
 - Check window: 2020-01-01..2022-12-31

@@ -3,8 +3,8 @@
 - Date: 2026-11-08 (UTC)
 - Status: **Approved** (human, 2026-11-08: "approved proceed with the full implementation")
 - Parent run: `STRATEGY-2026-11-08-02`
-- Parent record: [`STRATEGY-2026-11-08-02-sr2-dual.md`](../../improvement/2026-11-08/STRATEGY-2026-11-08-02-sr2-dual.md)
-- Audit record: [`SR2-BTC-AUDIT.md`](../../improvement/2026-11-08/SR2-BTC-AUDIT.md)
+- Parent record: `STRATEGY-2026-11-08-02-sr2-dual.md` (Git history)
+- Audit record: `SR2-BTC-AUDIT.md` (Git history)
 - Claim type: read-only robustness audit; no edge or profitability claim
 
 ## 1. Intent

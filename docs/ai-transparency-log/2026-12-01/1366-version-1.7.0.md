@@ -38,7 +38,7 @@ or report calculation branches on it. The model-service oracle test asserts the
 new hash, the unchanged 66,022-byte length, and the unchanged object key; the
 other model-service tests pass. The verdict is metadata-only: the embedded
 version string changed, and no reading, event, or report value changed. The
-detailed record is in [`docs/reports/2026-12-01/v1.7.0-model-oracle.md`](../../reports/2026-12-01/v1.7.0-model-oracle.md).
+detailed record is in `docs/reports/2026-12-01/v1.7.0-model-oracle.md` (Git history).
 
 ## Learning, including rejected or corrected suggestions
 

@@ -4,7 +4,7 @@
 - Tool: OpenCode agent session; model DeepSeek V4.1 Flash
 - Work item: #454 P1 model spec v2
 - Parent plan: [`docs/execution-plans/2026-11-05/410-m2-model-programme.md`](../../execution-plans/2026-11-05/410-m2-model-programme.md)
-- Contract: [`docs/model/2026-11-05/model-spec-v2.md`](../../model/2026-11-05/model-spec-v2.md)
+- Contract: `docs/model/2026-11-05/model-spec-v2.md` (Git history)
 - Status: P1 implemented and tested in the `feat/454-model-spec-v2` worktree;
   commit and pull request follow this record
 

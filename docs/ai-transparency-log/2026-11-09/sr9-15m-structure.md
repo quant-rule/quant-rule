@@ -4,8 +4,8 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: `sr9-15m-structure`
 - Plan: [`sr9-15m-structure.md`](../../execution-plans/2026-11-09/sr9-15m-structure.md)
-- Charter: [`SR9-CHARTER.md`](../../governance/2026-11-09/SR9-CHARTER.md)
-- Record: [`SR9-15M-STRUCTURE.md`](../../improvement/2026-11-09/SR9-15M-STRUCTURE.md)
+- Charter: `SR9-CHARTER.md` (Git history)
+- Record: `SR9-15M-STRUCTURE.md` (Git history)
 - Status: stopped; primary cells underpowered; no candidate; 2024 not opened
 - Claim type: strategy research; no edge claim
 

@@ -19,10 +19,13 @@ mod atr;
 mod ema;
 mod extended;
 mod macd;
+pub(crate) mod momentum;
 mod pivots;
+pub(crate) mod risk;
 mod rsi;
 mod rvol;
 mod series;
+pub(crate) mod volatility;
 
 pub use adx::{AdxSeries, AdxState};
 pub use atr::atr;

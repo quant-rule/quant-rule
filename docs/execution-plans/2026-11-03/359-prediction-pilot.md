@@ -3,7 +3,7 @@
 - Date: 2026-11-03 (UTC)
 - Status: **Stopped after the RSI step** — the primary RSI 30/70 reversion event failed development and validation; MACD was not added.
 - Issue: [#359](https://github.com/quant-rule/quant-rule/issues/359)
-- Prior evidence: [`MODEL-GATE`](../../improvement/2026-11-03/MODEL-GATE.md)
+- Prior evidence: `MODEL-GATE` (Git history)
 - AI transparency log:
   [`docs/ai-transparency-log/2026-11-03/359-prediction-pilot.md`](../../ai-transparency-log/2026-11-03/359-prediction-pilot.md)
 - Claim type: model prediction evidence; no strategy or edge claim

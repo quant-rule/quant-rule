@@ -15,9 +15,9 @@
   [#350](https://github.com/quant-rule/quant-rule/issues/350)
 - AI transparency log:
   [`docs/ai-transparency-log/2026-11-03/342-model-v3.md`](../../ai-transparency-log/2026-11-03/342-model-v3.md)
-- Prior evidence: [`CYCLE-007`](../../improvement/2026-11-01/CYCLE-007.md),
-  [`MODEL-2026-11-01-02`](../../improvement/2026-11-01/MODEL-2026-11-01-02-multi-horizon.md),
-  [`MODEL-2026-11-01-04`](../../improvement/2026-11-01/MODEL-2026-11-01-04-events.md)
+- Prior evidence: `CYCLE-007` (Git history),
+  `MODEL-2026-11-01-02` (Git history),
+  `MODEL-2026-11-01-04` (Git history)
 - Claim type: model and strategy contracts, implementation, and evidence; no
   edge claim.
 

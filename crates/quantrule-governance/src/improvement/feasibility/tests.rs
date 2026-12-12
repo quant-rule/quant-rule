@@ -225,14 +225,11 @@ fn parse_timeframe_rejects_bad_codes() {
 }
 
 #[test]
-fn the_recorded_sr1_fade_is_rejected() {
-    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let loaded = load_strategy(&repo.join("config/strategy/sr1-fade-1m.json")).expect("strategy");
-    assert_eq!(loaded.stop_atr, 4.0);
-    assert_eq!(loaded.target_atr, 1.0);
-    let root = TempDir::new("sr1");
+fn the_recorded_four_to_one_fade_is_rejected() {
+    let root = TempDir::new("four-to-one");
     let path = root.0.join("candles.csv");
     write_candles(&path, 2_000, 15.0);
+    let loaded = strategy("1m", 60, 4.0, 1.0);
     let report = evaluate(&loaded, &data_spec(&path), 6.0, DEFAULT_MAX_BARS).expect("report");
     assert_eq!(report.verdict, "fail");
     assert!(report.reasons.contains(&"breakeven_above_50pct"));

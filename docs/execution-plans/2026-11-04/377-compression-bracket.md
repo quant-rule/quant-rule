@@ -4,7 +4,7 @@
 - Status: **Verified — model baseline accepted; 1m strategy no edge; validation not opened**
 - Issue: [#377](https://github.com/quant-rule/quant-rule/issues/377)
 - Accepted model baseline: `MODEL-2026-11-04-04..05` (1m, 4 ATR, 20 bars)
-- Prior strategy gate: [`STRATEGY-V9-GATE`](../../improvement/2026-11-04/STRATEGY-V9-GATE.md) — no edge
+- Prior strategy gate: `STRATEGY-V9-GATE` (Git history) — no edge
 - AI transparency log:
   [`docs/ai-transparency-log/2026-11-04/377-compression-bracket.md`](../../ai-transparency-log/2026-11-04/377-compression-bracket.md)
 - Claim type: model validation evidence and strategy evidence after costs; no
@@ -102,7 +102,7 @@ touch = high[b+1] >= range_high or low[b+1] <= range_low
 
 The matched baseline is every 5-bar window completion that is not all-coiling.
 Controls are random non-event completions and a one-bar back-lag. The full
-protocol is [`docs/model/2026-11-04/compression-range.md`](../../model/2026-11-04/compression-range.md).
+protocol is `docs/model/2026-11-04/compression-range.md` (Git history).
 
 ## 7. Work breakdown
 

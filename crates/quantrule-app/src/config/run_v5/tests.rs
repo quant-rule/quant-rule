@@ -60,7 +60,11 @@ impl PackSet {
     fn signal() -> Self {
         Self {
             strategy: strategy_pack("signal", 1.5),
-            model: Some(model_manifest("M1.0", &["1m", "5m", "15m", "1h"], b"a")),
+            model: Some(model_manifest(
+                "model:price-core@2026-12-12",
+                &["1m", "5m", "15m", "1h"],
+                b"a",
+            )),
             signal: true,
             ..Self::fold()
         }
@@ -141,7 +145,7 @@ impl Fixture {
         let mut document = json!({
             "schema": RUN_SCHEMA_V5,
             "name": format!("v5-{mode}"),
-            "model_id": "M1.0",
+            "model_id": "model:price-core@2026-12-12",
             "data": "data.json",
             "model": "model.json",
             "strategy_pack": self.refs.strategy.to_value(),
@@ -585,7 +589,7 @@ fn a_model_artifact_must_match_the_model_version() {
 #[test]
 fn a_model_artifact_must_match_the_run_ladder() {
     let mut packs = PackSet::fold();
-    packs.model = Some(model_manifest("M1.0", &["5m"], b"a"));
+    packs.model = Some(model_manifest("model:price-core@2026-12-12", &["5m"], b"a"));
     let fixture = Fixture::new("model-ladder", packs);
     let error = error(fixture.load("run.json"));
     assert_eq!(error.kind(), ConfigErrorKind::Inconsistent);
@@ -662,7 +666,7 @@ fn the_legacy_configs_keep_their_golden_hashes() {
     assert_eq!(v3.schema_version, RUN_SCHEMA_V3);
     assert_eq!(
         v3.config_hash,
-        "sha256:a84c64441e071bf31b9b2f9fc7394e69ee915a1502fb3e675ecb6cf23efc70d1"
+        "sha256:03fb8e3ebfa2a7b7a998b04fe63c3c93fa03c771aa9c1873065e9ffdbcddfcb4"
     );
     assert!(v3.v5.is_none());
 
@@ -673,7 +677,7 @@ fn the_legacy_configs_keep_their_golden_hashes() {
     assert_eq!(v4.schema_version, "quantrule.run/v4");
     assert_eq!(
         v4.config_hash,
-        "sha256:256956eee01225e00c3205c22d5af104be2885558484ed2481f40209aca8efd9"
+        "sha256:9bd2f770f7f3b8f3a2a5b820392a2935bb37d6a354954fade946c561b4c91d82"
     );
     assert!(v4.strategy.is_some());
     assert!(v4.v5.is_none());
@@ -724,7 +728,11 @@ fn every_pack_and_signal_hash_changes_the_config_hash() {
     );
 
     let mut packs = PackSet::fold();
-    packs.model = Some(model_manifest("M1.0", &["1m", "5m", "15m", "1h"], b"b"));
+    packs.model = Some(model_manifest(
+        "model:price-core@2026-12-12",
+        &["1m", "5m", "15m", "1h"],
+        b"b",
+    ));
     let changed_model = Fixture::new("identity-model", packs);
     let model = changed_model
         .load("run.json")
@@ -820,7 +828,7 @@ fn run_document(fixture: &Fixture) -> Value {
     let mut document = json!({
         "schema": RUN_SCHEMA_V5,
         "name": "v5-fold",
-        "model_id": "M1.0",
+        "model_id": "model:price-core@2026-12-12",
         "data": "data.json",
         "model": "model.json",
         "strategy_pack": fixture.refs.strategy.to_value(),

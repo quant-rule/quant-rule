@@ -45,12 +45,17 @@ fn new_run(seed: &[u8]) -> NewRun {
     let config_hash = Digest::sha256(b"config");
     let image_digest = Digest::sha256(seed);
     NewRun {
-        run_id: derive(&data_version, &config_hash, "M1.0", &image_digest),
+        run_id: derive(
+            &data_version,
+            &config_hash,
+            "model:price-core@2026-12-12",
+            &image_digest,
+        ),
         lineage: Vec::new(),
         config_id: "cfg_leader".to_owned(),
         data_version,
         config_hash,
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest,
         model_artifact_id: None,
         owner: "default".to_owned(),

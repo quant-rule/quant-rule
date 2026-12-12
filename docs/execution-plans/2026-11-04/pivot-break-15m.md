@@ -160,4 +160,4 @@ A byte-identical rerun with the same seed matched both artifact digests
 (`path_validation.json` `1528ffb7…`, `path_validation.md` `fef3f480…`). The
 `model_validation`, `strategy_dev`, and `strategy_validation` gates were not
 opened. The candidate is recorded as no edge in
-[`docs/improvement/2026-11-04/PIVOT-BREAK-15M-CANDIDATE.md`](../../improvement/2026-11-04/PIVOT-BREAK-15M-CANDIDATE.md).
+`docs/improvement/2026-11-04/PIVOT-BREAK-15M-CANDIDATE.md` (Git history).

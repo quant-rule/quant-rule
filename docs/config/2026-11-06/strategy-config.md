@@ -30,7 +30,7 @@ rejects a `strategy` field. The strategy file is not a separate command.
 ```json
 {
   "schema": "quantrule.strategy/v1",
-  "id": "S1.0",
+  "id": "strategy:compression-fade@2026-12-12",
   "engine": "event_composite",
   "execution_timeframe": "5m",
   "context_timeframes": ["15m"],
@@ -66,7 +66,7 @@ rejects a `strategy` field. The strategy file is not a separate command.
 | Field | Rule |
 |---|---|
 | `schema` | Exactly `quantrule.strategy/v1`. |
-| `id` | Optional non-empty human label. It is recorded in the summary. |
+| `id` | Optional strategy identity, `strategy:<line>@<YYYY-MM-DD>`. It is recorded in the summary. |
 | `engine` | `event_composite` or `compression_bracket`. |
 | `execution_timeframe` | `1m`, `5m`, `15m`, or `1h`; the model ceiling is `1h`. In a submitted run, it must equal the run's `execution.fill_timeframe`; the loader rejects a mismatch. |
 | `context_timeframes` | Optional unique timeframes, ascending, different from the execution timeframe, and published by the model bundle. |
@@ -127,7 +127,7 @@ The event-composite engine accepts any registered event identity whose role is
 `signal` or `context`. It rejects an identity that is not in the registry and
 any identity whose role is `diagnostic`. The source is `1..=57`; the event type
 is `1..=3`. The engine is bounded by the registered identity and role, not by a
-subtype range: the earlier `1..=7` limit was removed in SR6, and extended events
+subtype range: the earlier `1..=7` limit was removed in an earlier change, and extended events
 with a registered identity are part of the language.
 
 ## 4. Compression bracket
@@ -135,7 +135,7 @@ with a registered identity are part of the language.
 ```json
 {
   "schema": "quantrule.strategy/v1",
-  "id": "S-BRACKET",
+  "id": "strategy:compression-bracket@2026-12-12",
   "engine": "compression_bracket",
   "execution_timeframe": "5m",
   "time_stop_bars": 12,

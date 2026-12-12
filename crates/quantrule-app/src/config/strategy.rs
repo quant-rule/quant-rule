@@ -11,6 +11,7 @@
 
 use std::path::Path;
 
+use quantrule_api::{Identity, IdentityKind};
 use quantrule_backtest::intent::{RiskPolicy, RiskPolicyError};
 use quantrule_backtest::strategy::{
     CompressionBracketConfig, Condition, EventCompositeConfig, EventStrategyInput, StateField,
@@ -416,6 +417,19 @@ pub fn parse(value: &Value, file: &str) -> Result<StrategyConfig, ConfigError> {
         .get("id")
         .map(|value| read::non_empty_string(file, "$.id", value).map(str::to_owned))
         .transpose()?;
+    if let Some(id) = &id {
+        let parsed = Identity::parse(id).map_err(|error| {
+            ConfigError::range(file, "$.id", &format!("strategy:{}", error.reason()), id)
+        })?;
+        if parsed.kind() != IdentityKind::Strategy {
+            return Err(ConfigError::range(
+                file,
+                "$.id",
+                "strategy:<line>@<YYYY-MM-DD>",
+                id,
+            ));
+        }
+    }
     let execution_timeframe = parse_timeframe(
         file,
         "$.execution_timeframe",

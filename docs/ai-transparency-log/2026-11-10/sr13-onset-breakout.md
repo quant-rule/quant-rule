@@ -3,7 +3,7 @@
 - Date: 2026-11-10 (UTC)
 - Tool: OpenCode with DeepSeek V4.1 Flash
 - Work item: [`sr13-onset-breakout`](../../execution-plans/2026-11-10/sr13-onset-breakout.md)
-- Result: [`SR13`](../../improvement/2026-11-10/SR13.md)
+- Result: `SR13` (Git history)
 - Claim type: strategy research; no edge claim.
 
 ## Intent and boundary

@@ -2,8 +2,8 @@
 
 - Date: 2026-11-10 (UTC)
 - Tool: OpenCode with DeepSeek V4.1 Flash
-- Work item: [`SR12-CHARTER`](../../governance/2026-11-10/SR12-CHARTER.md)
-- Result: [`SR12`](../../improvement/2026-11-10/SR12.md)
+- Work item: `SR12-CHARTER` (Git history)
+- Result: `SR12` (Git history)
 - Claim type: strategy research; no edge claim.
 
 ## Intent and boundary

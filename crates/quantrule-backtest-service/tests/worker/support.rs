@@ -328,7 +328,7 @@ pub async fn model_bundle(
         data_version: data_version.clone(),
         config_id: config.config_id.clone(),
         config_hash: config.config_hash.clone().expect("the config hash"),
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         ladder: vec![
             "1m".to_owned(),
             "5m".to_owned(),
@@ -394,14 +394,19 @@ pub async fn fixture() -> Fixture {
 
     let config_hash = valid.config_hash.clone().expect("hash");
     let image = Digest::sha256(b"image");
-    let run_id = derive(&data_version, &config_hash, "M1.0", &image);
+    let run_id = derive(
+        &data_version,
+        &config_hash,
+        "model:price-core@2026-12-12",
+        &image,
+    );
     let new_run = NewRun {
         run_id,
         lineage: Vec::new(),
         config_id: valid.config_id.clone(),
         data_version: data_version.clone(),
         config_hash: config_hash.clone(),
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: image,
         model_artifact_id: None,
         owner: "default".to_owned(),
@@ -544,7 +549,12 @@ pub async fn submit_with(
 ) -> String {
     let profile = ProfileId::parse("default").expect("profile");
     let image = Digest::sha256(suffix.as_bytes());
-    let run_id = derive(&data_version, &config_hash, "M1.0", &image);
+    let run_id = derive(
+        &data_version,
+        &config_hash,
+        "model:price-core@2026-12-12",
+        &image,
+    );
     runs.submit(
         &profile,
         NewRun {
@@ -553,7 +563,7 @@ pub async fn submit_with(
             config_id,
             data_version,
             config_hash,
-            model_version: "M1.0".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             image_digest: image,
             model_artifact_id: None,
             owner: "default".to_owned(),

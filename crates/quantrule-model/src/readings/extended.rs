@@ -10,7 +10,7 @@
 
 use quantrule_data::Candle;
 
-use super::{PivotKind, PivotScale, ReadingSeries, Readings, atr, ema};
+use super::{PivotKind, PivotScale, ReadingSeries, Readings, atr, ema, momentum, risk, volatility};
 use crate::levels::ConfirmedLevelRegistry;
 
 /// Configuration for the extended readings.
@@ -306,6 +306,20 @@ pub struct ExtendedReadings {
     pub drawdown_atr: ReadingSeries,
     /// Position inside the path-window range.
     pub range_position: ReadingSeries,
+    /// `close / close[n] - 1`.
+    pub roc: ReadingSeries,
+    /// `(close - close[n]) / atr`.
+    pub momentum_atr: ReadingSeries,
+    /// Change in `momentum_atr` over the slope window.
+    pub momentum_atr_slope: ReadingSeries,
+    /// Upward share of the absolute close-to-close movement.
+    pub upside_share: ReadingSeries,
+    /// `upside_share - 0.5`.
+    pub volatility_asymmetry: ReadingSeries,
+    /// Mean adverse close-to-close move in ATR units.
+    pub downside_risk: ReadingSeries,
+    /// 1 low, 2 normal, 3 high downside risk.
+    pub risk_regime: ReadingSeries,
 }
 
 impl ExtendedReadings {
@@ -402,6 +416,13 @@ impl ExtendedReadings {
             bars_since_low: null(),
             drawdown_atr: null(),
             range_position: null(),
+            roc: null(),
+            momentum_atr: null(),
+            momentum_atr_slope: null(),
+            upside_share: null(),
+            volatility_asymmetry: null(),
+            downside_risk: null(),
+            risk_regime: null(),
         }
     }
 
@@ -470,6 +491,9 @@ impl ExtendedReadings {
         let fibonacci = fibonacci_series(candles, readings);
         let band = band_series(candles, readings, config);
         let anatomy = anatomy_series(candles, readings, config);
+        let momentum = momentum::momentum(candles, readings);
+        let asymmetry = volatility::volatility_asymmetry(candles);
+        let risk = risk::downside_risk(candles, readings);
         Self {
             vwap: ReadingSeries::new(vwap),
             vwap_distance_atr: ReadingSeries::new(distance),
@@ -559,6 +583,13 @@ impl ExtendedReadings {
             bars_since_low: ReadingSeries::new(anatomy.bars_since_low),
             drawdown_atr: ReadingSeries::new(anatomy.drawdown_atr),
             range_position: ReadingSeries::new(anatomy.range_position),
+            roc: momentum.roc,
+            momentum_atr: momentum.momentum_atr,
+            momentum_atr_slope: momentum.momentum_atr_slope,
+            upside_share: asymmetry.upside_share,
+            volatility_asymmetry: asymmetry.volatility_asymmetry,
+            downside_risk: risk.downside_risk,
+            risk_regime: risk.risk_regime,
         }
     }
 }

@@ -3,9 +3,9 @@
 - Date: 2026-11-05 (UTC)
 - Status: **Approved** (human, 2026-11-05); phases 0–5 implemented; Phase 1 audit delivered retrospectively; phases 6–8 moved to the M2.x programme
 - Epic: [#405](https://github.com/quant-rule/quant-rule/issues/405)
-- Coverage: [`docs/model/2026-11-05/indicator-coverage.md`](../../model/2026-11-05/indicator-coverage.md)
-- Verification checklist: [`docs/improvement/2026-11-05/INDICATOR-VERIFICATION.md`](../../improvement/2026-11-05/INDICATOR-VERIFICATION.md)
-- Phase 1 audit: [`docs/improvement/2026-11-05/INDICATOR-AUDIT.md`](../../improvement/2026-11-05/INDICATOR-AUDIT.md)
+- Coverage: `docs/model/2026-11-05/indicator-coverage.md` (Git history)
+- Verification checklist: `docs/improvement/2026-11-05/INDICATOR-VERIFICATION.md` (Git history)
+- Phase 1 audit: `docs/improvement/2026-11-05/INDICATOR-AUDIT.md` (Git history)
 - M2.x programme: [`docs/execution-plans/2026-11-05/410-m2-model-programme.md`](410-m2-model-programme.md)
 - Claim type: platform and indicator programme; no edge claim
 
@@ -114,7 +114,7 @@ panel's extra `rs_regime`/`lag_divergence` names are reconciled to one cross per
 reading (`signal.relative_strength_cross`, `signal.lead_lag_cross`,
 `signal.co_movement_cross`, `signal.dispersion_cross`). Phase 1's read-only
 audit was delivered retrospectively; see
-[`INDICATOR-AUDIT.md`](../../improvement/2026-11-05/INDICATOR-AUDIT.md). The
+`INDICATOR-AUDIT.md` (Git history). The
 limitation — it did not screen the backlog before implementation — is recorded
 there. Per-indicator golden fixtures and the family-level edge and precedence
 checks are in place; the checklist is `tested`. The remaining gaps are the

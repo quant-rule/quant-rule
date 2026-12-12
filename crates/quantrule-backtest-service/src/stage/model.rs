@@ -225,7 +225,7 @@ mod tests {
             StageProvenance {
                 data_version,
                 config_hash: Digest::sha256(b"config"),
-                model_version: "M1.3".to_owned(),
+                model_version: "model:price-core@2026-12-12".to_owned(),
                 image_digest: Digest::sha256(b"image"),
             },
             "default".to_owned(),
@@ -243,7 +243,7 @@ mod tests {
             data_version: record.provenance.data_version.clone(),
             config_id: record.config_id.clone(),
             config_hash: record.provenance.config_hash.clone(),
-            model_version: "2026-11-10.2".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             ladder: vec!["1m".to_owned()],
             manifest_key: format!("model/{}/manifest.json", record.stage_run_id),
             artifacts: files
@@ -437,12 +437,12 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_registry_model_version_different_from_the_run_model_id_is_accepted() {
+    async fn the_manifest_model_version_matches_the_run_model_id() {
         let (record, model, objects, manifest) = fixture(b"data").await;
-        assert_ne!(manifest.model_version, record.provenance.model_version);
+        assert_eq!(manifest.model_version, record.provenance.model_version);
         assert!(!manifest.model_version.is_empty());
         let executor = ModelStageExecutor::new(Arc::new(model), Arc::new(objects));
-        let output = executor.execute(&record).await.expect("registry version");
+        let output = executor.execute(&record).await.expect("model identity");
         assert_eq!(output.files.len(), 2);
     }
 

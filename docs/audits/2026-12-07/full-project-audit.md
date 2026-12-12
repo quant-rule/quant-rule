@@ -1075,7 +1075,7 @@ under the audit workflow.
   `Some(0.0)`, not missing). The fixes themselves are present; the guards are
   not.
 - Model validation: the two model fixtures changed deliberately and
-  [`docs/reports/2026-12-07/audit-remediation-model-validation.md`](../../reports/2026-12-07/audit-remediation-model-validation.md)
+  `docs/reports/2026-12-07/audit-remediation-model-validation.md` (Git history)
   is present. It is a sequential AI pass, not independent Quant validation;
   this addendum makes no edge or profitability claim.
 - Limits: the composed, Postgres, quorum, multi-host, and HA tiers were not run

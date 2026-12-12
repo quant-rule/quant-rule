@@ -2,9 +2,9 @@
 
 - Date: 2026-11-09 (UTC)
 - Status: **Stopped — 2023 buffer data-ineligible; 2024 not opened**
-- Charter: [`SR8-CHARTER.md`](../../governance/2026-11-09/SR8-CHARTER.md)
-- Summary: [`SR8-H3-BUFFER.md`](../../improvement/2026-11-09/SR8-H3-BUFFER.md)
-- Predecessor: [`SR7-H3-CRYPTO.md`](../../improvement/2026-11-09/SR7-H3-CRYPTO.md)
+- Charter: `SR8-CHARTER.md` (Git history)
+- Summary: `SR8-H3-BUFFER.md` (Git history)
+- Predecessor: `SR7-H3-CRYPTO.md` (Git history)
 - Claim type: strategy robustness buffer; no candidate or edge claim
 
 ## 1. Intent

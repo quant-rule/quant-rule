@@ -4,7 +4,7 @@
 - Tool: OpenCode agent session; model DeepSeek V4.1 Flash
 - Work item: #430 P7 M2.x closeout
 - Parent plan: [`docs/execution-plans/2026-11-05/410-m2-model-programme.md`](../../execution-plans/2026-11-05/410-m2-model-programme.md)
-- Closeout record: [`docs/improvement/2026-11-05/M2-CLOSEOUT.md`](../../improvement/2026-11-05/M2-CLOSEOUT.md)
+- Closeout record: `docs/improvement/2026-11-05/M2-CLOSEOUT.md` (Git history)
 - Status: P7 records, checklist signature, and audit closure complete; legacy
   removal delegated to #463; commit and pull request follow this record
 

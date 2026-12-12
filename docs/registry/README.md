@@ -1,9 +1,9 @@
 # Indicator and Parameter Registry
 
 - Date: 2026-11-03 (UTC)
-- Updated: 2026-11-16 for the M1.3 contract and the 100-parameter registry
+- Updated: 2026-12-12 for the price-core contract and the 109-parameter registry
 - Status: Current; populated 2026-11-03; CI check: `qr-governance check --checker registry`
-- Contract: [`docs/model/2026-11-10/model-m1.3.md`](../model/2026-11-10/model-m1.3.md)
+- Contract: [`docs/model/2026-12-12/price-core.md`](../model/2026-12-12/price-core.md)
 - ADR: [`docs/adr/2026-11-03/flat-indicator-event-model.md`](../adr/2026-11-03/flat-indicator-event-model.md)
 
 ## 1. Purpose
@@ -32,9 +32,7 @@ docs/registry/
   validation.json    one validation claim per active indicator and event
   verification.json  one evidence map per active indicator and event
   indicators.md      generated human-readable table
-  history.md         current-vs-history boundary and deletion inventory
-  deletion-manifest.md   file-by-file P0.1 deletion boundary
-  deletion-manifest.tsv  exact path list for P0.1
+  history.md         current-vs-history boundary after the 2026-12-12 reset
 ```
 
 `indicators.json` is the source of truth. `indicators.md` is generated from it
@@ -51,7 +49,7 @@ from the same file by `qr-governance labels generate`; `qr-governance check
 | `id` | Stable snake_case identifier, e.g. `ema` |
 | `code` | Stable numeric indicator code |
 | `name` | Human name |
-| `taxonomy` | Reporting label: `trend`, `momentum`, `structure`, `progression`, `volatility`, `volume`, `participation`, `flow`, `price_action`, `path`, `cross_asset`, `session`, or `calendar` |
+| `taxonomy` | Reporting label: `trend`, `momentum`, `structure`, `progression`, `volatility`, `volume`, `participation`, `flow`, `price_action`, `path`, `cross_asset`, `session`, `calendar`, or `risk` |
 | `role` | `signal`, `context`, or `diagnostic` |
 | `claim` | One falsifiable sentence the validation harness tests |
 | `formula` | The exact formula or a reference to the contract section |
@@ -134,8 +132,8 @@ A `context` or `diagnostic` event carries `primary_outcome: "none"` and
 `predictive_status: "not_applicable"`; it is a construct claim, not an edge
 claim. `construct_tests` names the test that exercises the condition, and
 `construct_status` must be `covered` for the claim to pass the gate. The
-construct coverage, including the session-range defect found and fixed during
-P1b-2, is recorded in [`construct-gaps.md`](construct-gaps.md).
+construct test is named in the claim and checked by the gate; a missing test is
+a defect.
 
 `predictive_status: pending` is honest and allowed. It means the construct is
 covered but the forward claim has not been tested; it is never counted as a

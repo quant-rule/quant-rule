@@ -915,7 +915,7 @@ stateless strategy contract.
 **Status:** Implemented in PR [#246](https://github.com/quant-rule/quant-rule/pull/246); CI passed.
 
 - Experiment: [`docs/experiments/2026-10-30/EXP-2026-10-30-02-unified-ladder.md`](../../improvement/INVALIDATIONS.md)
-- Quant Validator: [`docs/reports/2026-10-30/unified-ladder-validation.md`](../../reports/2026-10-30/unified-ladder-validation.md)
+- Quant Validator: `docs/reports/2026-10-30/unified-ladder-validation.md` (Git history)
 
 **Work:**
 
@@ -1242,7 +1242,7 @@ Stop and request human direction if:
 ### Edge-case matrix
 
 Covered by the data, model, strategy, execution, runner, and shell tests; see
-[`docs/reports/2026-10-30/unified-ladder-validation.md`](../../reports/2026-10-30/unified-ladder-validation.md)
+`docs/reports/2026-10-30/unified-ladder-validation.md` (Git history)
 §5.
 
 - [x] Empty series.

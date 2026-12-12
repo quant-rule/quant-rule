@@ -4,7 +4,7 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: `sr2-dual-design`
 - Plan: [`sr2-dual-design.md`](../../execution-plans/2026-11-08/sr2-dual-design.md)
-- Charter: [`SR2-CHARTER.md`](../../governance/2026-11-08/SR2-CHARTER.md)
+- Charter: `SR2-CHARTER.md` (Git history)
 - Status: development complete — `no_edge`; 9 bps and validation not opened
 - Claim type: strategy research; no edge or profitability claim
 

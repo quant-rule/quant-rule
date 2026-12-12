@@ -3,7 +3,7 @@
 - Date: 2026-11-03 (UTC)
 - Status: **Stopped after the MACD step** — the primary line/signal cross failed development and validation; the conjunction was not run.
 - Issue: [#361](https://github.com/quant-rule/quant-rule/issues/361)
-- Prior step: [`PREDICTION-PILOT-RSI`](../../improvement/2026-11-03/PREDICTION-PILOT-RSI.md)
+- Prior step: `PREDICTION-PILOT-RSI` (Git history)
 - AI transparency log:
   [`docs/ai-transparency-log/2026-11-03/361-macd-pilot.md`](../../ai-transparency-log/2026-11-03/361-macd-pilot.md)
 - Claim type: model prediction evidence; no strategy or edge claim

@@ -94,7 +94,7 @@ pub fn v3_bundle() -> ConfigBundle {
         references: Vec::new(),
         files: BTreeMap::from([(
             "run.json".to_owned(),
-            r#"{"schema":"quantrule.run/v3","model_id":"M1.0"}"#.to_owned(),
+            r#"{"schema":"quantrule.run/v3","model_id":"model:price-core@2026-12-12"}"#.to_owned(),
         )]),
         valid: true,
         message: None,
@@ -140,8 +140,14 @@ pub async fn harness_with_image(image_digest: Option<Digest>) -> (Arc<EvidenceSt
         for version in [digest(b"candles-a"), digest(b"candles-b")] {
             data.add_dataset(profile, dataset(&version));
         }
-        data.add_config(profile, bundle("cfg_valid", b"valid", "M1.0"));
-        data.add_config(profile, bundle("cfg_changed", b"changed", "M1.0"));
+        data.add_config(
+            profile,
+            bundle("cfg_valid", b"valid", "model:price-core@2026-12-12"),
+        );
+        data.add_config(
+            profile,
+            bundle("cfg_changed", b"changed", "model:price-core@2026-12-12"),
+        );
         data.add_config(profile, v3_bundle());
         data.add_config(
             profile,
@@ -251,12 +257,17 @@ pub fn new_run(seed: &[u8]) -> quantrule_evidence_service::runs::NewRun {
     let config_hash = Digest::sha256(b"config");
     let image = Digest::sha256(b"image");
     quantrule_evidence_service::runs::NewRun {
-        run_id: derive(&data_version, &config_hash, "M1.0", &image),
+        run_id: derive(
+            &data_version,
+            &config_hash,
+            "model:price-core@2026-12-12",
+            &image,
+        ),
         lineage: Vec::new(),
         config_id: "cfg_abc".to_owned(),
         data_version,
         config_hash,
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: image,
         model_artifact_id: None,
         owner: "default".to_owned(),

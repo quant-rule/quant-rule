@@ -4,8 +4,8 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: `sr7-h3-crypto`
 - Plan: [`sr7-h3-crypto.md`](../../execution-plans/2026-11-09/sr7-h3-crypto.md)
-- Charter: [`SR7-CHARTER.md`](../../governance/2026-11-09/SR7-CHARTER.md)
-- Record: [`SR7-H3-CRYPTO.md`](../../improvement/2026-11-09/SR7-H3-CRYPTO.md)
+- Charter: `SR7-CHARTER.md` (Git history)
+- Record: `SR7-H3-CRYPTO.md` (Git history)
 - Status: complete; no candidate; 9 bps and 2024 not opened
 - Claim type: strategy research; no edge or profitability claim
 

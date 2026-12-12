@@ -4,8 +4,8 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: `sr8-h3-buffer`
 - Plan: [`sr8-h3-buffer.md`](../../execution-plans/2026-11-09/sr8-h3-buffer.md)
-- Charter: [`SR8-CHARTER.md`](../../governance/2026-11-09/SR8-CHARTER.md)
-- Record: [`SR8-H3-BUFFER.md`](../../improvement/2026-11-09/SR8-H3-BUFFER.md)
+- Charter: `SR8-CHARTER.md` (Git history)
+- Record: `SR8-H3-BUFFER.md` (Git history)
 - Status: stopped; 2023 buffer data-ineligible; 2024 not opened
 - Claim type: strategy robustness buffer; no candidate or edge claim
 

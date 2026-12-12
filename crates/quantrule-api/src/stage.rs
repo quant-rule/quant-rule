@@ -250,7 +250,7 @@ pub struct StageProvenance {
     pub data_version: Digest,
     /// The canonical configuration hash.
     pub config_hash: Digest,
-    /// The model identity from the run configuration, such as `M1.3`.
+    /// The model identity from the run configuration, such as `model:price-core@2026-12-12`.
     pub model_version: String,
     /// The image digest that executed the stage.
     pub image_digest: Digest,
@@ -450,7 +450,7 @@ mod tests {
         StageProvenance {
             data_version: digest(b"data"),
             config_hash: digest(b"config"),
-            model_version: "M1.3".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             image_digest: digest(b"image"),
         }
     }
@@ -643,7 +643,7 @@ mod tests {
     fn provenance_rejects_an_unknown_field() {
         let text = format!(
             "{{\"data_version\":\"sha256:{d}\",\"config_hash\":\"sha256:{d}\",\
-             \"model_version\":\"M1.3\",\"image_digest\":\"sha256:{d}\",\"host\":\"x\"}}",
+             \"model_version\":\"model:price-core@2026-12-12\",\"image_digest\":\"sha256:{d}\",\"host\":\"x\"}}",
             d = "a".repeat(64)
         );
         assert!(serde_json::from_str::<StageProvenance>(&text).is_err());

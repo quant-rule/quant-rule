@@ -25,7 +25,7 @@ pub const MANIFEST_SCHEMA: &str = "quantrule.backtest-manifest/v1";
 /// stages.
 pub const STAGE_SCHEMA: &str = "quantrule.stage-provenance/v1";
 /// The existing model provenance schema.
-pub const MODEL_PROVENANCE_SCHEMA: &str = "quantrule.provenance/v1";
+pub const MODEL_PROVENANCE_SCHEMA: &str = "quantrule.provenance/v2";
 
 /// The canonical stage order.
 const STAGES: [&str; 4] = ["model", "strategy", "execution", "portfolio"];

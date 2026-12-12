@@ -133,6 +133,7 @@ fn model_bundle_with(
             .map_err(ModelBundleError::Output)?;
     let json = render_report::json_bytes(
         &report,
+        config.model_id.as_deref(),
         &config.data.data_version,
         config.data.from.as_deref(),
         config.data.to.as_deref(),
@@ -141,6 +142,7 @@ fn model_bundle_with(
     let result = render_report::model_result_bytes(
         &report,
         ladder,
+        config.model_id.as_deref(),
         &config.data.data_version,
         config.data.from.as_deref(),
         config.data.to.as_deref(),
@@ -256,6 +258,7 @@ fn model_bundle_with(
     });
     let provenance = render_report::provenance_bytes(&Provenance {
         report: "model",
+        model_id: config.model_id.as_deref(),
         data_version: &config.data.data_version,
         config_hash: &config.model_input_hash,
         from: config.data.from.as_deref(),

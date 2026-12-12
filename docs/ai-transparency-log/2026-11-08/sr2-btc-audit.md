@@ -4,7 +4,7 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: `sr2-btc-audit`
 - Plan: [`sr2-btc-audit.md`](../../execution-plans/2026-11-08/sr2-btc-audit.md)
-- Audit record: [`SR2-BTC-AUDIT.md`](../../improvement/2026-11-08/SR2-BTC-AUDIT.md)
+- Audit record: `SR2-BTC-AUDIT.md` (Git history)
 - Status: complete; fragile BTC lead; no candidate
 - Claim type: read-only robustness audit; no edge or profitability claim
 

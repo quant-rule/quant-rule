@@ -3,7 +3,7 @@
 - Date: 2026-11-01 (UTC)
 - Status: **Approved** — human approved the continuing model-evidence cycle.
 - Work item: `model-regime-003`
-- Prior run: [`MODEL-2026-11-01-02`](../../improvement/2026-11-01/MODEL-2026-11-01-02-multi-horizon.md)
+- Prior run: `MODEL-2026-11-01-02` (Git history)
 - Protocol: [`docs/model/2026-11-01/model-evidence-protocol.md`](../../registry/history.md)
 - AI transparency log: [`docs/ai-transparency-log/2026-11-01/model-regime-003.md`](../../ai-transparency-log/2026-11-01/model-regime-003.md)
 

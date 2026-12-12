@@ -99,7 +99,7 @@ Implemented across `test/indicator-event-verification`, `test/row-level-verifica
   `—` N/A. Status is `partial (family)` when any class is family-level.
 - Scope counts: 1091 `row`, 329 `family`, 332 `tool`, 327 `n/a`.
 - Accepted family: event edge 143, event `spec` 143, indicator `spec` 43.
-- Closure report: [`docs/reports/2026-11-06/model-verification-closure.md`](../../reports/2026-11-06/model-verification-closure.md).
+- Closure report: `docs/reports/2026-11-06/model-verification-closure.md` (Git history).
 
 Observed gates:
 

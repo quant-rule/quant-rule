@@ -4,7 +4,7 @@
 - Status: **Verified** (2026-11-07) — authorized development scope complete;
   independent Quant Validator review and the commit remain pending
 - Work item: no GitHub issue; task slug `m4-location-programme`
-- Charter: [`M4-CHARTER.md`](../../governance/2026-11-07/M4-CHARTER.md)
+- Charter: `M4-CHARTER.md` (Git history)
 - AI transparency log: [`m4-location-programme.md`](../../ai-transparency-log/2026-11-07/m4-location-programme.md)
 - Workflows: [Model Research](../../workflows/model-research.md) and
   [Research Swarm](../../workflows/research-swarm.md)

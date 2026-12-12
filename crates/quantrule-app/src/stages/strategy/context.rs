@@ -114,7 +114,7 @@ mod tests {
         crate::config::parse_strategy(
             &json!({
                 "schema": "quantrule.strategy/v1",
-                "id": "CTX",
+                "id": "strategy:ctx@2026-12-12",
                 "engine": "event_composite",
                 "execution_timeframe": "5m",
                 "context_timeframes": context,

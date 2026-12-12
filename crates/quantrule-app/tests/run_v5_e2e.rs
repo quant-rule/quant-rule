@@ -60,7 +60,7 @@ impl Fixture {
         let document = json!({
             "schema": RUN_SCHEMA_V5,
             "name": "v5-e2e",
-            "model_id": "M1.0",
+            "model_id": "model:price-core@2026-12-12",
             "data": "data.json",
             "model": "model.json",
             "strategy_pack": strategy.to_value(),

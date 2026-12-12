@@ -536,7 +536,7 @@ async fn a_queued_run_matches_the_coupled_baseline() {
     // this line before it can reach a run.
     assert_eq!(
         fixture.baseline_digest.to_string(),
-        "sha256:7d2056c10e78b30cb2453d80bf9c6d4c9f3b700b3b151ff03a7d659709eea172"
+        "sha256:e36361a42cf158ce6720f7104fade77617f8467047ea89fb49dc4771ef0202f3"
     );
     assert_eq!(
         process(fixture.run_id.clone(), None, &fixture.services)

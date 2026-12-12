@@ -89,7 +89,7 @@ pub fn new_stage(seed: &[u8]) -> NewStageRun {
         StageProvenance {
             data_version,
             config_hash: digest(b"config"),
-            model_version: "M1.3".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             image_digest: digest(b"image"),
         },
         "default".to_owned(),

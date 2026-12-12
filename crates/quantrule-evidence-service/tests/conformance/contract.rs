@@ -48,7 +48,10 @@ async fn create_and_list(store: &dyn StageStore, token: &str) -> Created {
     assert_eq!(record.error, None);
     assert_eq!(record.kind, StageKind::Model);
     assert_eq!(record.owner, "conformance");
-    assert_eq!(record.provenance.model_version, "M1.0");
+    assert_eq!(
+        record.provenance.model_version,
+        "model:price-core@2026-12-12"
+    );
     assert!(!record.summary().evidence);
     assert!(!record.detail().evidence);
     let id = record.stage_run_id.to_string();

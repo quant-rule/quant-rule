@@ -113,6 +113,12 @@ pub const PIVOT_SEQUENCE_SOURCE_CODE: u16 = 55;
 pub const FIBONACCI_SOURCE_CODE: u16 = 56;
 /// Horizontal support/resistance band.
 pub const BAND_SOURCE_CODE: u16 = 57;
+/// Rate-of-change and ATR-normalized momentum.
+pub const MOMENTUM_SOURCE_CODE: u16 = 58;
+/// Realized-movement asymmetry.
+pub const VOLATILITY_ASYMMETRY_SOURCE_CODE: u16 = 59;
+/// Downside risk in ATR units.
+pub const DOWNSIDE_RISK_SOURCE_CODE: u16 = 60;
 
 /// Every source code the model currently emits.
 pub const ALL: &[u16] = &[
@@ -168,6 +174,9 @@ pub const ALL: &[u16] = &[
     PIVOT_SEQUENCE_SOURCE_CODE,
     FIBONACCI_SOURCE_CODE,
     BAND_SOURCE_CODE,
+    MOMENTUM_SOURCE_CODE,
+    VOLATILITY_ASYMMETRY_SOURCE_CODE,
+    DOWNSIDE_RISK_SOURCE_CODE,
 ];
 
 #[cfg(test)]
@@ -179,7 +188,7 @@ mod tests {
         let mut seen = std::collections::BTreeSet::new();
         for code in ALL.iter().copied() {
             assert!(
-                (1..=57).contains(&code),
+                (1..=60).contains(&code),
                 "source code {code} is out of range"
             );
             assert!(seen.insert(code), "source code {code} is duplicated");

@@ -203,6 +203,14 @@ pub fn event_name(code: u16) -> &'static str {
         148 => "signal.lower_low_sequence",
         149 => "level.fib_test",
         150 => "level.band_test",
+        151 => "signal.momentum_zero_cross",
+        152 => "signal.momentum_threshold",
+        153 => "signal.momentum_slope_flip",
+        154 => "signal.volatility_asymmetry_high",
+        155 => "signal.volatility_asymmetry_low",
+        156 => "signal.risk_expansion",
+        157 => "signal.risk_contraction",
+        158 => "signal.risk_regime_change",
         _ => "unknown",
     }
 }
@@ -243,6 +251,7 @@ pub fn event_subtype_label(type_code: u8, subtype_code: u8) -> &'static str {
         (3, 22) => "cross-asset",
         (3, 23) => "session",
         (3, 24) => "breakout retest hold",
+        (3, 25) => "risk",
         _ => "unknown",
     }
 }
@@ -304,6 +313,9 @@ pub fn source_label(code: u16) -> &'static str {
         55 => "pivot sequence",
         56 => "Fibonacci",
         57 => "horizontal band",
+        58 => "momentum",
+        59 => "volatility asymmetry",
+        60 => "downside risk",
         _ => "unknown",
     }
 }

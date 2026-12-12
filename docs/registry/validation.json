@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.validation/v1",
-  "version": "2026-11-10.2",
+  "version": "2026-12-12.1",
   "claims": [
     {
       "id": "absorption",
@@ -2286,6 +2286,128 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
+      "construct_status": "covered"
+    },
+    {
+      "id": "momentum",
+      "kind": "indicator",
+      "construct_tests": [
+        "momentum_reads_a_rising_and_falling_series"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "construct_status": "covered"
+    },
+    {
+      "id": "volatility_asymmetry",
+      "kind": "indicator",
+      "construct_tests": [
+        "a_rising_series_has_a_full_upside_share"
+      ],
+      "primary_outcome": "volatility",
+      "predictive_status": "pending",
+      "construct_status": "covered"
+    },
+    {
+      "id": "downside_risk",
+      "kind": "indicator",
+      "construct_tests": [
+        "a_falling_series_has_positive_downside_risk"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered"
+    },
+    {
+      "id": "signal.momentum_zero_cross",
+      "kind": "event",
+      "construct_tests": [
+        "momentum_events_are_causal_and_typed"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered"
+    },
+    {
+      "id": "signal.momentum_threshold",
+      "kind": "event",
+      "construct_tests": [
+        "momentum_events_are_causal_and_typed"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered"
+    },
+    {
+      "id": "signal.momentum_slope_flip",
+      "kind": "event",
+      "construct_tests": [
+        "momentum_events_are_causal_and_typed"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered"
+    },
+    {
+      "id": "signal.volatility_asymmetry_high",
+      "kind": "event",
+      "construct_tests": [
+        "asymmetry_events_are_context_and_neutral"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered"
+    },
+    {
+      "id": "signal.volatility_asymmetry_low",
+      "kind": "event",
+      "construct_tests": [
+        "asymmetry_events_are_context_and_neutral"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered"
+    },
+    {
+      "id": "signal.risk_expansion",
+      "kind": "event",
+      "construct_tests": [
+        "risk_events_are_context_and_neutral"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered"
+    },
+    {
+      "id": "signal.risk_contraction",
+      "kind": "event",
+      "construct_tests": [
+        "risk_events_are_context_and_neutral"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered"
+    },
+    {
+      "id": "signal.risk_regime_change",
+      "kind": "event",
+      "construct_tests": [
+        "risk_events_are_context_and_neutral"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
       "construct_status": "covered"
     }
   ]

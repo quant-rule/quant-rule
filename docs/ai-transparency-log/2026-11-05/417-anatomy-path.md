@@ -5,7 +5,7 @@
 - Work item: candle anatomy, patterns, gaps, and path readings
 - Epic: [#405](https://github.com/quant-rule/quant-rule/issues/405)
 - Plan: [`docs/execution-plans/2026-11-05/405-indicator-platform.md`](../../execution-plans/2026-11-05/405-indicator-platform.md)
-- Checklist: [`docs/improvement/2026-11-05/INDICATOR-VERIFICATION.md`](../../improvement/2026-11-05/INDICATOR-VERIFICATION.md)
+- Checklist: `docs/improvement/2026-11-05/INDICATOR-VERIFICATION.md` (Git history)
 - Status: readings implemented and tested; events are tracked in #419–#422
 
 ## Intent and boundary

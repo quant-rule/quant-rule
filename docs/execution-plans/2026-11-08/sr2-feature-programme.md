@@ -3,10 +3,10 @@
 - Date: 2026-11-08 (UTC)
 - Status: **Verified — implemented; no candidate; 2024 not opened; human acceptance pending**
   (approved by the human on 2026-11-08: "approved proceed with all the phases")
-- Parent audit: [`SR2-BTC-AUDIT.md`](../../improvement/2026-11-08/SR2-BTC-AUDIT.md)
-- Phase A: [`SR2-BTC-FEATURES.md`](../../improvement/2026-11-08/SR2-BTC-FEATURES.md)
-- Model change: [`rvol-regime.md`](../../model/2026-11-08/rvol-regime.md)
-- Phase C: [`SR3-FEATURES.md`](../../improvement/2026-11-08/SR3-FEATURES.md)
+- Parent audit: `SR2-BTC-AUDIT.md` (Git history)
+- Phase A: `SR2-BTC-FEATURES.md` (Git history)
+- Model change: `rvol-regime.md` (Git history)
+- Phase C: `SR3-FEATURES.md` (Git history)
 - Claim type: research programme; no edge or profitability claim
 
 ## 1. Intent
@@ -115,6 +115,6 @@ The Phase C work is recorded as the research analysis `SR3-FEATURES`, not as a
 artifact and the cells ran outside `run.py`. The local working record is
 `data/improvement/2026-11-08/SR3-FEATURES/` with `results.json`, `review.md`, and
 `decision.md`; the durable summary is
-[`SR3-FEATURES.md`](../../improvement/2026-11-08/SR3-FEATURES.md). The bundle
+`SR3-FEATURES.md` (Git history). The bundle
 provenance records `code_commit: unknown` (a pre-existing shell limitation), and
 H4 long's bar-close halt overshoots the 5% ceiling to 5.0401%.

@@ -3,7 +3,7 @@
 - Date: 2026-11-01 (UTC)
 - Status: **Approved** — human approved the continuing strategy cycle.
 - Work item: `strategy-002-low-timeframe`
-- Prior strategy comparison: [`STRATEGY-001`](../../improvement/2026-11-01/STRATEGY-001-comparison.md)
+- Prior strategy comparison: `STRATEGY-001` (Git history)
 - AI transparency log: [`docs/ai-transparency-log/2026-11-01/strategy-002.md`](../../ai-transparency-log/2026-11-01/strategy-002.md)
 
 ## 1. Intent

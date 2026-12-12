@@ -4,10 +4,10 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: task slug `mr7-programme`
 - Plan: [`mr7-programme.md`](../../execution-plans/2026-11-08/mr7-programme.md)
-- Charter: [`MR7-CHARTER.md`](../../governance/2026-11-08/MR7-CHARTER.md)
-- Development record: [`MR7-DEV-SWARM.md`](../../improvement/2026-11-08/MR7-DEV-SWARM.md)
-- Data change: [`DATA-2026-11-08-MR7-01`](../../config/2026-11-08/data-change-MR7-01.md)
-- Model contract: [`model-m1.1.md`](../../model/2026-11-08/model-m1.1.md)
+- Charter: `MR7-CHARTER.md` (Git history)
+- Development record: `MR7-DEV-SWARM.md` (Git history)
+- Data change: `DATA-2026-11-08-MR7-01` (Git history)
+- Model contract: `model-m1.1.md` (Git history)
 - Claim type: model change + data lifecycle + pre-registered model research; no strategy or edge claim
 
 ## Intent and boundary

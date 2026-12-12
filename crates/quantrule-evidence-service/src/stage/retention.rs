@@ -379,7 +379,7 @@ mod tests {
         let provenance = StageProvenance {
             data_version: Digest::sha256(b"data"),
             config_hash: Digest::sha256(b"config"),
-            model_version: "M1.3".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             image_digest: Digest::sha256(b"image"),
         };
         let run = NewStageRun::new(

@@ -151,9 +151,9 @@ fn run_object() -> Value {
     json!({
         "schema": "quantrule.run/v3",
         "name": "run",
-        "model_id": "M1.0",
-        "execution_id": "E1.0",
-        "portfolio_id": "P1.0",
+        "model_id": "model:price-core@2026-12-12",
+        "execution_id": "execution:next-open@2026-12-12",
+        "portfolio_id": "portfolio:fixed-risk@2026-12-12",
         "data": "data.json",
         "model": "model.json",
         "execution": "execution.json",
@@ -500,19 +500,30 @@ fn run_rejects_an_unsorted_model_ladder() {
 }
 
 #[test]
-fn run_rejects_a_bad_identity_prefix() {
+fn run_rejects_an_identity_in_the_wrong_namespace() {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../quantrule-shell/tests/fixtures/config-run/run.json");
     let mut config = run::RunConfig::load(&path).expect("the fixture config is valid");
-    config.model_id = Some(String::from("S1.0"));
+    config.model_id = Some(String::from("strategy:compression-fade@2026-12-12"));
     assert_rejected(config.validate_identities(), Range, "$.model_id");
 }
 
 #[test]
-fn run_rejects_an_identity_without_a_major_minor_shape() {
+fn run_rejects_a_legacy_or_malformed_identity() {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../quantrule-shell/tests/fixtures/config-run/run.json");
-    for identity in ["M", "Mfoo", "M1", "M1.", "M1.0.0", "M1.x"] {
+    for identity in [
+        "M1.3",
+        "E1.0",
+        "P1.0",
+        "model",
+        "model:price",
+        "model:price-core",
+        "model:Price@2026-12-12",
+        "model:price-core@2026-02-30",
+        "model:price_core@2026-12-12",
+        "model:price-core@2026-12-12-01",
+    ] {
         let mut config = run::RunConfig::load(&path).expect("the fixture config is valid");
         config.model_id = Some(identity.to_string());
         assert_rejected(config.validate_identities(), Range, "$.model_id");
@@ -526,9 +537,18 @@ fn the_example_config_loads_and_resolves() {
     let config = run::RunConfig::load(&path).expect("the example config is valid");
 
     assert_eq!(config.name, "btcusd-2024");
-    assert_eq!(config.model_id.as_deref(), Some("M1.3"));
-    assert_eq!(config.execution_id.as_deref(), Some("E1.0"));
-    assert_eq!(config.portfolio_id.as_deref(), Some("P1.0"));
+    assert_eq!(
+        config.model_id.as_deref(),
+        Some("model:price-core@2026-12-12")
+    );
+    assert_eq!(
+        config.execution_id.as_deref(),
+        Some("execution:next-open@2026-12-12")
+    );
+    assert_eq!(
+        config.portfolio_id.as_deref(),
+        Some("portfolio:fixed-risk@2026-12-12")
+    );
     assert_eq!(config.data.source_timeframe, Timeframe::M1);
     assert_eq!(config.data.available_timeframes, Timeframe::DEFAULT_LADDER);
 }

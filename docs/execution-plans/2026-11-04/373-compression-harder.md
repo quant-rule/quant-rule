@@ -3,7 +3,7 @@
 - Date: 2026-11-04 (UTC)
 - Status: **Verified — 1m 4 ATR passes both partitions; accepted model baseline (human, 2026-11-04)**
 - Issue: [#373](https://github.com/quant-rule/quant-rule/issues/373)
-- Protocol: [`docs/model/2026-11-04/compression-harder.md`](../../model/2026-11-04/compression-harder.md)
+- Protocol: `docs/model/2026-11-04/compression-harder.md` (Git history)
 - AI transparency log:
   [`docs/ai-transparency-log/2026-11-04/373-compression-harder.md`](../../ai-transparency-log/2026-11-04/373-compression-harder.md)
 - Claim type: model evidence for forward range expansion; no strategy or edge
@@ -113,8 +113,8 @@ Verdict: no edge under the family rule; the 1m cell is a positive predictive
 lead. No validation, baseline, or strategy. The next pre-registered cell is 1m,
 4 ATR over 20 bars.
 
-- Gate: [`HARDER-COMPRESSION-GATE`](../../improvement/2026-11-04/HARDER-COMPRESSION-GATE.md)
-- Run record: [`MODEL-2026-11-04-03`](../../improvement/2026-11-04/MODEL-2026-11-04-03-compression-harder.md)
+- Gate: `HARDER-COMPRESSION-GATE` (Git history)
+- Run record: `MODEL-2026-11-04-03` (Git history)
 
 ## 11. Phase 2 — 4 ATR cells
 

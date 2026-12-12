@@ -2,7 +2,7 @@
 
 - Date: 2026-11-09 (UTC)
 - Status: **Stopped — primary cells underpowered; no candidate**
-- Charter: [`SR9-CHARTER.md`](../../governance/2026-11-09/SR9-CHARTER.md)
+- Charter: `SR9-CHARTER.md` (Git history)
 - Predecessor: `SR9-15M-STRUCTURE` prerequisites (model states, session coverage,
   retest event)
 - Claim type: strategy research; no edge claim

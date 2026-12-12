@@ -4,8 +4,8 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: `sr6-vwap`
 - Plan: [`sr6-vwap.md`](../../execution-plans/2026-11-09/sr6-vwap.md)
-- Charter: [`SR6-CHARTER.md`](../../governance/2026-11-09/SR6-CHARTER.md)
-- Record: [`SR6-VWAP.md`](../../improvement/2026-11-09/SR6-VWAP.md)
+- Charter: `SR6-CHARTER.md` (Git history)
+- Record: `SR6-VWAP.md` (Git history)
 - Status: complete; no candidate; 9 bps and 2024 not opened
 - Claim type: strategy research; no edge or profitability claim
 

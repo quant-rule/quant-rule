@@ -3,7 +3,7 @@
 - Date: 2026-11-04 (UTC)
 - Status: **Verified — 5m model gate no edge; strategy not run**
 - Issue: [#379](https://github.com/quant-rule/quant-rule/issues/379)
-- Prior 1m bracket gate: [`STRATEGY-BRACKET-GATE`](../../improvement/2026-11-04/STRATEGY-BRACKET-GATE.md) — no edge
+- Prior 1m bracket gate: `STRATEGY-BRACKET-GATE` (Git history) — no edge
 - AI transparency log:
   [`docs/ai-transparency-log/2026-11-04/379-compression-bracket-5m.md`](../../ai-transparency-log/2026-11-04/379-compression-bracket-5m.md)
 - Claim type: model validation evidence and strategy evidence after costs; no

@@ -129,7 +129,10 @@ async fn a_submission_is_content_addressed_and_listed() {
     let detail: RunDetail = serde_json::from_slice(&body_bytes(response).await).expect("detail");
     assert_eq!(detail.status, RunState::Queued);
     assert_eq!(detail.stages.len(), 4);
-    assert_eq!(detail.provenance.model_version, "M1.0");
+    assert_eq!(
+        detail.provenance.model_version,
+        "model:price-core@2026-12-12"
+    );
     assert_eq!(detail.provenance.data_version, data_version);
 }
 

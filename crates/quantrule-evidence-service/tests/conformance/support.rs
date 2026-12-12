@@ -38,7 +38,7 @@ pub(crate) fn new_run(token: &str, name: &str, kind: StageKind, submitted_at: &s
     let provenance = StageProvenance {
         data_version: data_version.clone(),
         config_hash: digest(format!("config-{token}-{name}")),
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: digest(format!("image-{token}-{name}")),
     };
     let input = match kind {

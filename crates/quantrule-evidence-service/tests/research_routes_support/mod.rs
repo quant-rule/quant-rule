@@ -88,9 +88,10 @@ fn dataset(version: &Digest) -> DatasetObject {
 
 fn config(id: &str, seed: &[u8], coupled: bool) -> ConfigBundle {
     let run_json = if coupled {
-        serde_json::json!({"model_id": "M1.0", "strategy": "strategy.json"}).to_string()
+        serde_json::json!({"model_id": "model:price-core@2026-12-12", "strategy": "strategy.json"})
+            .to_string()
     } else {
-        serde_json::json!({"model_id": "M1.0"}).to_string()
+        serde_json::json!({"model_id": "model:price-core@2026-12-12"}).to_string()
     };
     ConfigBundle {
         config_id: id.to_owned(),
@@ -110,7 +111,9 @@ fn config(id: &str, seed: &[u8], coupled: bool) -> ConfigBundle {
 
 /// A coupled config with an explicit data window, for the partition test.
 pub fn config_with_window(id: &str, seed: &[u8], from: &str, to: &str) -> ConfigBundle {
-    let run_json = serde_json::json!({"model_id": "M1.0", "strategy": "strategy.json"}).to_string();
+    let run_json =
+        serde_json::json!({"model_id": "model:price-core@2026-12-12", "strategy": "strategy.json"})
+            .to_string();
     ConfigBundle {
         config_id: id.to_owned(),
         references: Vec::new(),
@@ -254,7 +257,12 @@ fn new_run(harness: &Harness, seed: &[u8]) -> NewRun {
     let data_version = harness.data_version.clone();
     let config_hash = harness.config_hash.clone();
     let image_digest = harness.image_digest.clone();
-    let run_id = derive(&data_version, &config_hash, "M1.0", &image_digest);
+    let run_id = derive(
+        &data_version,
+        &config_hash,
+        "model:price-core@2026-12-12",
+        &image_digest,
+    );
     let _ = seed;
     NewRun {
         run_id,
@@ -262,7 +270,7 @@ fn new_run(harness: &Harness, seed: &[u8]) -> NewRun {
         config_id: "cfg_full".to_owned(),
         data_version,
         config_hash,
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest,
         model_artifact_id: None,
         owner: "default".to_owned(),
@@ -355,14 +363,19 @@ pub async fn succeed_seeded(
     let owner = profile("default");
     let data_version = Digest::sha256(seed);
     let config_hash = Digest::sha256(seed);
-    let run_id = derive(&data_version, &config_hash, "M1.0", &harness.image_digest);
+    let run_id = derive(
+        &data_version,
+        &config_hash,
+        "model:price-core@2026-12-12",
+        &harness.image_digest,
+    );
     let run = NewRun {
         run_id,
         lineage: Vec::new(),
         config_id: "cfg_full".to_owned(),
         data_version,
         config_hash,
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: harness.image_digest.clone(),
         model_artifact_id: None,
         owner: "default".to_owned(),

@@ -20,7 +20,7 @@ use std::collections::BTreeMap;
 use std::io;
 use std::path::{Component, Path, PathBuf};
 
-use quantrule_api::{Digest, RunArtifactReference};
+use quantrule_api::{Digest, Identity, IdentityKind, RunArtifactReference};
 use quantrule_backtest::portfolio::PortfolioConfig;
 use quantrule_data::Timeframe;
 use quantrule_model::input::MarketStateConfig;
@@ -60,11 +60,11 @@ pub struct RunConfig {
     pub model_input_hash: String,
     /// The resolved config paths. The engine files are absent in a v5 run.
     pub paths: ConfigPaths,
-    /// The optional model identity, such as `M1.0`.
+    /// The optional model identity, such as `model:price-core@2026-12-12`.
     pub model_id: Option<String>,
-    /// The optional execution identity, such as `E1.0`.
+    /// The optional execution identity, such as `execution:next-open@2026-12-12`.
     pub execution_id: Option<String>,
-    /// The optional portfolio identity, such as `P1.0`.
+    /// The optional portfolio identity, such as `portfolio:fixed-risk@2026-12-12`.
     pub portfolio_id: Option<String>,
     /// The data engine's source and ladder.
     pub data: DataConfig,
@@ -317,20 +317,36 @@ impl RunConfig {
     }
 
     pub(super) fn validate_identities(&self) -> Result<(), ConfigError> {
-        for (field, value, prefix) in [
-            ("model_id", self.model_id.as_deref(), "M"),
-            ("execution_id", self.execution_id.as_deref(), "E"),
-            ("portfolio_id", self.portfolio_id.as_deref(), "P"),
+        for (field, value, kind) in [
+            ("model_id", self.model_id.as_deref(), IdentityKind::Model),
+            (
+                "execution_id",
+                self.execution_id.as_deref(),
+                IdentityKind::Execution,
+            ),
+            (
+                "portfolio_id",
+                self.portfolio_id.as_deref(),
+                IdentityKind::Portfolio,
+            ),
         ] {
-            if let Some(identity) = value
-                && !has_identity_shape(identity, prefix)
-            {
-                return Err(ConfigError::range(
-                    file_name(&self.paths.run),
-                    &format!("$.{field}"),
-                    &format!("<prefix><major>.<minor> with prefix {prefix}"),
-                    identity,
-                ));
+            if let Some(identity) = value {
+                let parsed = Identity::parse(identity).map_err(|error| {
+                    ConfigError::range(
+                        file_name(&self.paths.run),
+                        &format!("$.{field}"),
+                        &format!("{}:{}", kind, error.reason()),
+                        identity,
+                    )
+                })?;
+                if parsed.kind() != kind {
+                    return Err(ConfigError::range(
+                        file_name(&self.paths.run),
+                        &format!("$.{field}"),
+                        &format!("{kind}:<line>@<YYYY-MM-DD>"),
+                        identity,
+                    ));
+                }
             }
         }
         Ok(())
@@ -825,20 +841,6 @@ fn model_input_hash(
         .map(|timeframe| timeframe.code().to_owned())
         .collect();
     Ok(quantrule_api::model_input_hash(&data.data_version, &model_bytes, &ladder).to_string())
-}
-
-/// Whether `identity` is `<prefix><major>.<minor>` with decimal components.
-fn has_identity_shape(identity: &str, prefix: &str) -> bool {
-    let Some(rest) = identity.strip_prefix(prefix) else {
-        return false;
-    };
-    let Some((major, minor)) = rest.split_once('.') else {
-        return false;
-    };
-    !major.is_empty()
-        && !minor.is_empty()
-        && major.bytes().all(|byte| byte.is_ascii_digit())
-        && minor.bytes().all(|byte| byte.is_ascii_digit())
 }
 
 /// The file's own name, for an error message that never prints its path.

@@ -391,7 +391,7 @@ mod tests {
             StdPath::new(env!("CARGO_MANIFEST_DIR")).join("../quantrule-app/tests/fixtures/run-v5");
         let digest = Digest::sha256(b"pack").to_string();
         let run = format!(
-            r#"{{"schema":"quantrule.run/v5","name":"v5","model_id":"M1.0","data":"data.json","model":"model.json","strategy_pack":{{"id":"{digest}","hash":"{digest}"}},"portfolio_policy":{{"id":"{digest}","hash":"{digest}"}},"execution_model":{{"id":"{digest}","hash":"{digest}"}},"account":{{"initial_cash":10000.0,"currency":"USD"}},"output_root":"out"}}"#
+            r#"{{"schema":"quantrule.run/v5","name":"v5","model_id":"model:price-core@2026-12-12","data":"data.json","model":"model.json","strategy_pack":{{"id":"{digest}","hash":"{digest}"}},"portfolio_policy":{{"id":"{digest}","hash":"{digest}"}},"execution_model":{{"id":"{digest}","hash":"{digest}"}},"account":{{"initial_cash":10000.0,"currency":"USD"}},"output_root":"out"}}"#
         );
         let files = BTreeMap::from([
             ("run.json".to_owned(), run),

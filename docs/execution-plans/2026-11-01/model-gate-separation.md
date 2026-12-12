@@ -3,7 +3,7 @@
 - Date: 2026-11-01 (UTC)
 - Status: **Approved** — human approved the model-gate separation and continuation.
 - Work item: `model-gate-separation`
-- Prior evidence: [`MODEL-2026-11-01-04`](../../improvement/2026-11-01/MODEL-2026-11-01-04-events.md)
+- Prior evidence: `MODEL-2026-11-01-04` (Git history)
 - AI transparency log: [`docs/ai-transparency-log/2026-11-01/model-gate-separation.md`](../../ai-transparency-log/2026-11-01/model-gate-separation.md)
 
 ## 1. Intent

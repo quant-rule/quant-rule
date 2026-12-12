@@ -6,11 +6,11 @@
 - Execution plan:
   [`docs/execution-plans/2026-11-04/v5-model-program.md`](../../execution-plans/2026-11-04/v5-model-program.md)
 - Charter:
-  [`docs/governance/2026-11-04/v5-phase2-charter.md`](../../governance/2026-11-04/v5-phase2-charter.md)
+  `docs/governance/2026-11-04/v5-phase2-charter.md` (Git history)
 - Pre-registration:
-  [`docs/improvement/2026-11-04/V5-PHASE2-SPIKE-PREREG.md`](../../improvement/2026-11-04/V5-PHASE2-SPIKE-PREREG.md)
+  `docs/improvement/2026-11-04/V5-PHASE2-SPIKE-PREREG.md` (Git history)
 - Result:
-  [`docs/improvement/2026-11-04/V5-PHASE2-SPIKE.md`](../../improvement/2026-11-04/V5-PHASE2-SPIKE.md)
+  `docs/improvement/2026-11-04/V5-PHASE2-SPIKE.md` (Git history)
 - Status: no edge — Phase 2 stopped; volume family blocked
 
 ## Intent and boundary

@@ -86,7 +86,7 @@ fn run_detail_prints_the_frozen_model_artifact_or_none() {
             data_version: digest.clone(),
             config_hash: Some(digest.clone()),
             config_hash_unavailable: None,
-            model_version: "M1.0".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             image_digest: Some(digest.clone()),
             image_digest_unavailable: None,
         },

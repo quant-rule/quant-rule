@@ -750,7 +750,7 @@ mod tests {
         .expect("the risk events");
 
         let model = serde_json::to_vec(&json!({
-            "schema": "quantrule.provenance/v1",
+            "schema": "quantrule.provenance/v2",
             "data_version": data_version,
             "config_hash": config_id
         }))

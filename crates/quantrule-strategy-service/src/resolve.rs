@@ -383,7 +383,7 @@ mod tests {
             data_version: Digest::sha256(b"data"),
             config_id: "cfg_fixture".to_owned(),
             config_hash: Digest::sha256(b"config"),
-            model_version: "M1.3".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             ladder: vec!["5m".to_owned()],
             manifest_key: manifest_key.to_owned(),
             artifacts: names

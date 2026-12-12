@@ -100,6 +100,7 @@ The analytical model's contract — the indicator and event definitions, the num
 - **Formatting.** Format with `cargo fmt` and keep the result committed. Do not hand-format around rustfmt; if rustfmt output is wrong, change the rustfmt configuration deliberately and say so in the pull request.
 - **Lints.** `cargo clippy --all-targets` must be free of warnings. Do not suppress a clippy lint to make the build pass. If a lint is genuinely inapplicable, allow it at the narrowest possible scope with a comment explaining why.
 - **Naming.** `snake_case` for functions, modules, and files; `CamelCase` for types and traits; `SCREAMING_SNAKE_CASE` for constants and statics. Keep names descriptive of the domain (candle, timeframe, indicator, signal) rather than of the implementation. Do not add catch-all `utils`, `helpers`, `common`, `misc`, or `manager` modules. Use one term per concept across code, tests, docs, and commands; a rename is a reviewed change, not a drive-by edit.
+- **Model and strategy identity.** A model, strategy, execution, portfolio, or policy identity is `<kind>:<line>@<YYYY-MM-DD>`. The line names the premise; the UTC date is the freeze date. A model and a strategy are independent namespaces; the run config names both. The contract is [`docs/architecture/identity-and-naming.md`](docs/architecture/identity-and-naming.md). Schema versions and content hashes are not identities.
 - **Errors.** Library code returns `Result` and uses explicit error types. `unwrap` and `expect` are not allowed in library code; they are acceptable in tests and in binary entry points where a failure is unrecoverable and the message states what to do next. Library code must not panic on invalid input.
 - **`unsafe`.** Not allowed without a written justification that explains the invariant being upheld and the consequences of violating it, plus explicit human approval.
 - **Dependencies.** Adding a dependency is a decision, not an implementation detail. It requires approval (section 14) and must be justified in the pull request. Do not add a crate to work around a problem the standard library or an existing dependency already solves.
@@ -162,7 +163,7 @@ When principles appear to conflict, follow the project's explicit architectural 
 - **Edge cases.** Explicitly cover: an empty series; a series with a single candle; input shorter than an indicator's required history; a timeframe boundary where candles do not align; gaps and missing candles; a candle with zero volume; and equal highs or lows where a rule must choose a tie-breaking behavior.
 - **Model-layer tests.** Every indicator and every event has a causality test, a determinism test, a golden fixture, and edge-case coverage: an empty series, a single candle, a series shorter than the required history, an unaligned timeframe boundary, a gap, a candle with zero volume, and equal highs or lows where a tie must be broken.
 - **Run and strategy tests.** The run loader validates every cross-config rule; `run status` and `run fetch` are tested as printed output. The strategy decision artifact is tested as executed output, and a boundary test proves the strategy input exposes only registered signal/context events and states, confirmed levels, bar identity, and the as-of context derived from them; the separate position argument is the strategy's own state, not a market reading.
-- **Feasibility preflight tests.** The preflight has unit tests for the ATR and cost arithmetic, the pass and fail verdicts, a 4:1 fade that fails, a cost-negative target that fails, a 1:2 design that passes, and a timeframe above 1 hour that fails. The tool reads no backtest outcome; a regression test on the recorded SR1 config proves the 4:1 fade is rejected.
+- **Feasibility preflight tests.** The preflight has unit tests for the ATR and cost arithmetic, the pass and fail verdicts, a 4:1 fade that fails, a cost-negative target that fails, a 1:2 design that passes, and a timeframe above 1 hour that fails. The tool reads no backtest outcome; a regression test on the recorded feasibility fixture proves the 4:1 fade is rejected.
 - **Audit regression guards.** A fix for an audit finding carries a regression test that fails before the fix and passes after it, or a written reason why a fail-before test is impossible.
 - **Improvement-run reproducibility.** A run record names the data versions, configs, partitions, costs, and matrix; the same manifest and config reproduce the same artifacts.
 - **Event tests.** An event appears only at or after the bar on which it became knowable, one underlying occurrence is never emitted twice, the level-event precedence is respected, and a divergence is never emitted before the pivot that confirms it has become knowable.
@@ -376,8 +377,11 @@ An improvement run is a v3 pre-registration in the evidence service's
 `research.improvement_runs` table, per `docs/workflows/run-contract.md`. It
 records the human-owned protocol, gateway references, the linked pipeline run,
 the canonical digest, the state, the decision, and the note. `data/improvement/`
-and `docs/improvement/` are historical v2 snapshots, not the current write
-target. Pre-reset experiment records under `docs/experiments/` remain historical.
+and the dated `docs/improvement/` run records were purged on 2026-12-12 and
+remain in Git history; the current local improvement files are an index and
+template boundary, not a run store; historical v2 records remain in Git
+history. Pre-reset experiment records under
+`docs/experiments/` remain historical.
 
 ### Commit format
 

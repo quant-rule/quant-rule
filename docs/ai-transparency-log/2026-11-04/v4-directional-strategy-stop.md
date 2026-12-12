@@ -5,7 +5,7 @@
 - Work item: record the human's stop decision for the v4 directional strategy
   foundation
 - Stop record:
-  [`docs/improvement/2026-11-04/V4-DIRECTIONAL-STRATEGY-STOP.md`](../../improvement/2026-11-04/V4-DIRECTIONAL-STRATEGY-STOP.md)
+  `docs/improvement/2026-11-04/V4-DIRECTIONAL-STRATEGY-STOP.md` (Git history)
 
 ## Intent and boundary
 

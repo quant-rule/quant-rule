@@ -3,7 +3,7 @@
 - Date: 2026-11-01 (UTC)
 - Status: **Approved** — human approved the continuing model-evidence cycle.
 - Work item: `event-evidence-004`
-- Prior run: [`MODEL-2026-11-01-03`](../../improvement/2026-11-01/MODEL-2026-11-01-03-context.md)
+- Prior run: `MODEL-2026-11-01-03` (Git history)
 - AI transparency log: [`docs/ai-transparency-log/2026-11-01/event-evidence-004.md`](../../ai-transparency-log/2026-11-01/event-evidence-004.md)
 
 ## 1. Intent

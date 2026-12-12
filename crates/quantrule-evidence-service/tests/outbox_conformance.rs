@@ -191,7 +191,7 @@ fn run(seed: &[u8]) -> NewRun {
         config_id: "cfg_conformance".to_owned(),
         data_version: Digest::sha256(b"conformance-data"),
         config_hash: Digest::sha256(b"conformance-config"),
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: Digest::sha256(b"conformance-image"),
         model_artifact_id: None,
         owner: "default".to_owned(),

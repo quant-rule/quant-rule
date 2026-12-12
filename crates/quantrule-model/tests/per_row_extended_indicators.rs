@@ -531,3 +531,37 @@ fn horizontal_band_row_contract() {
         ]
     });
 }
+
+#[test]
+fn momentum_row_contract() {
+    assert_extended_indicator("momentum", |readings| {
+        vec![
+            ("roc", readings.roc.clone()),
+            ("momentum_atr", readings.momentum_atr.clone()),
+            ("momentum_atr_slope", readings.momentum_atr_slope.clone()),
+        ]
+    });
+}
+
+#[test]
+fn volatility_asymmetry_row_contract() {
+    assert_extended_indicator("volatility_asymmetry", |readings| {
+        vec![
+            ("upside_share", readings.upside_share.clone()),
+            (
+                "volatility_asymmetry",
+                readings.volatility_asymmetry.clone(),
+            ),
+        ]
+    });
+}
+
+#[test]
+fn downside_risk_row_contract() {
+    assert_extended_indicator("downside_risk", |readings| {
+        vec![
+            ("downside_risk", readings.downside_risk.clone()),
+            ("risk_regime", readings.risk_regime.clone()),
+        ]
+    });
+}

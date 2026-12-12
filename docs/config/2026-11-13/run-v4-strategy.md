@@ -16,7 +16,7 @@ than only its data, model, execution, and portfolio inputs.
 {
   "schema": "quantrule.run/v4",
   "name": "btcusd-2024-strategy",
-  "model_id": "M1.3",
+  "model_id": "model:price-core@2026-12-12",
   "data": "data.json",
   "model": "model.json",
   "execution": "execution.json",
@@ -54,7 +54,7 @@ reuse a different rule set.
 ## Verification
 
 - `config/examples/btcusd-2024-strategy/` loads and validates.
-- The example model enables `compression_breakout`, the event the SR1 entry
+- The example model enables `compression_breakout`, the event the example entry
   names (`event_type=3`, `subtype=7`, `source=5`); a config test asserts the
   pairing. `verify-mini` remains the deliberate zero-entry digest fixture.
 - The config catalog lists it as a valid v4 entry with six stored files.

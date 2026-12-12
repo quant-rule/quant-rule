@@ -1,7 +1,7 @@
 # Audit Remediation — M1.2 Indicator and Event Findings
 
 - Date: 2026-11-10 (UTC)
-- Status: **Verified** — approved 2026-11-10; PR #579 merged as `68606dc`; all nine findings `Verified` on 2026-11-10; see the [verification report](../../reports/2026-11-10/model-m1.3-audit-verification.md)
+- Status: **Verified** — approved 2026-11-10; PR #579 merged as `68606dc`; all nine findings `Verified` on 2026-11-10; see the verification report (Git history)
 - Work item: `audit-model-structures-remediation`
 - Audit: [`model-structures-audit.md`](../../audits/2026-11-10/model-structures-audit.md)
   (`AUDIT-2026-11-10-model-structures`, baseline `main` at `dda51d8`)
@@ -93,7 +93,7 @@ planned-process deviation; the content and decisions follow the approved plan.
 Verification note (2026-11-10): PR #579 merged as `68606dc`; the Improvement
 Verifier re-ran the full gate and checked every finding. The §8 traceability
 table records `Verified`; the
-[verification report](../../reports/2026-11-10/model-m1.3-audit-verification.md)
+verification report (Git history)
 carries the per-finding evidence.
 
 ## 4. Assumptions and uncertainty

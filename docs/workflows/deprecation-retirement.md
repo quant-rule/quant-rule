@@ -4,7 +4,7 @@
 - Status: Current
 - Scope: retiring a model family, indicator, event, command, data source, configuration, tool, or record
 - Owner: Planner (scope), Implementer (removal), Refactor Verifier or Improvement Verifier (closure)
-- Contract: [`docs/registry/history.md`](../registry/history.md), [`docs/registry/deletion-manifest.md`](../registry/deletion-manifest.md)
+- Contract: [`docs/registry/history.md`](../registry/history.md), [`docs/registry/history.md`](../registry/history.md)
 - Claim type: retirement process; no model, strategy, or edge claim.
 
 ## 1. Purpose
@@ -72,7 +72,7 @@ A reference check that finds an unclassified current caller stops the removal.
 - A retired data version keeps its version identity and invalidation tombstone.
 - The history boundary is [`docs/registry/history.md`](../registry/history.md).
 - The deletion inventory is
-  [`docs/registry/deletion-manifest.md`](../registry/deletion-manifest.md).
+  [`docs/registry/history.md`](../registry/history.md).
 
 ## 6. Roles and boundaries
 
@@ -110,7 +110,7 @@ A retirement is green when:
 | Artifact | Path |
 |---|---|
 | Retirement record | `docs/registry/history.md` and the owning workflow record |
-| Deletion inventory | `docs/registry/deletion-manifest.md` |
+| Deletion inventory | Git history; the current boundary is `docs/registry/history.md` |
 | Invalidation | `docs/improvement/INVALIDATIONS.md` |
 | Release note | `docs/releases/<date>/<tag>.md` if released |
 | Changelog | `CHANGELOG.md` |
@@ -143,7 +143,7 @@ Stop and request human direction when:
 - [`release-operations.md`](release-operations.md)
 - [`recordkeeping.md`](recordkeeping.md)
 - [`../registry/history.md`](../registry/history.md)
-- [`../registry/deletion-manifest.md`](../registry/deletion-manifest.md)
+- [`../registry/history.md`](../registry/history.md)
 - [`../../AGENTS.md`](../../AGENTS.md)
 
 ## Retirement record — local-first surface, 2026-11-12
@@ -157,7 +157,7 @@ Stop and request human direction when:
 | Shell-only source fetch | `data` service ingestion | `ADR-2026-11-12-01` |
 | Stage-by-stage execution commands | One run plus read-only inspection | `ADR-2026-11-12-06` |
 | One-process determinism claim | Canonical digest with a stated boundary | `ADR-2026-11-12-07` |
-| Python simulation, chart, oracle, and trade tooling (four `tools/` directories) | The `simulation` service in Rust; the client renders the chart | `DIST-105`; [history index, section 3.8](../registry/history.md#38-dist-105-retired-research-tooling) |
+| Python simulation, chart, oracle, and trade tooling (four `tools/` directories) | The `simulation` service in Rust; the client renders the chart | `DIST-105`; [history index, section 3.8](../registry/history.md) |
 | Server-rendered PNG charts and the click-annotator page | Client-side SVG and the Simulation screens | `ADR-2026-11-12-09` |
 | The Tauri **application** (embedded app service, IPC commands, local file access) | A Tauri **shell** over the gateway URL: no compute, no local data, no IPC domain | `ADR-2026-11-12-12` |
 

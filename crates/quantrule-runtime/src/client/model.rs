@@ -167,7 +167,7 @@ mod tests {
             data_version: data_version.clone(),
             config_id: "cfg_1".to_owned(),
             config_hash: Digest::sha256(b"config"),
-            model_version: "M1.0".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             ladder: vec!["1m".to_owned()],
             manifest_key: "model/bundle/manifest.json".to_owned(),
             artifacts: vec![ArtifactRef {

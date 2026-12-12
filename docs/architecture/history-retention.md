@@ -7,8 +7,8 @@
 ## 1. Boundary
 
 Runtime history is service-owned product data reached by both clients.
-Repository evidence (`config/research`, `config/sr*`, docs records) is source
-control and stays in `qr-governance history`; it is not a product capability.
+Repository evidence was purged from the current tree on 2026-12-12 and stays in
+Git history; it is not a product capability.
 
 ## 2. Kinds and owners
 

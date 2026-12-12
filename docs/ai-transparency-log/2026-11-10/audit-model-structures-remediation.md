@@ -4,7 +4,7 @@
 - Tool: OpenCode with DeepSeek V4.1 Flash
 - Work item: [`audit-model-structures-remediation`](../../execution-plans/2026-11-10/audit-model-structures-remediation.md)
 - Audit: [`model-structures-audit.md`](../../audits/2026-11-10/model-structures-audit.md)
-- Validation: [`model-m1.3-quant-validation.md`](../../reports/2026-11-10/model-m1.3-quant-validation.md)
+- Validation: `model-m1.3-quant-validation.md` (Git history)
 - Claim type: remediation planning and implementation; no edge or profitability
   claim.
 
@@ -97,7 +97,7 @@ Execution:
 A separate Improvement Verifier subagent session (same model and provider)
 re-ran the full gate on merged `main` at `68606dc` and checked all nine findings.
 The verdict was Pass; all findings are `Verified`. The verifier wrote
-[`model-m1.3-audit-verification.md`](../../reports/2026-11-10/model-m1.3-audit-verification.md),
+`model-m1.3-audit-verification.md` (Git history),
 updated the audit and plan statuses, and did not modify code, tests, registry,
 configs, fixtures, or the Quant Validator record. This is not human review and
 not an independent model judgment; the report states that limitation.

@@ -3,8 +3,8 @@
 - Date: 2026-11-03 (UTC)
 - Status: **Stopped after the primary path step** — the primary path lift is negative on both partitions; replication and strategy were not run.
 - Issue: [#365](https://github.com/quant-rule/quant-rule/issues/365)
-- Prior evidence: [`MODEL-GATE`](../../improvement/2026-11-03/MODEL-GATE.md),
-  [`STRUCTURE-PILOT-SPX`](../../improvement/2026-11-03/STRUCTURE-PILOT-SPX.md)
+- Prior evidence: `MODEL-GATE` (Git history),
+  `STRUCTURE-PILOT-SPX` (Git history)
 - AI transparency log:
   [`docs/ai-transparency-log/2026-11-03/365-path-validation.md`](../../ai-transparency-log/2026-11-03/365-path-validation.md)
 - Claim type: model validation-contract evidence; no strategy or edge claim

@@ -4,8 +4,8 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: `sr4-stack-fade`
 - Plan: [`sr4-stack-fade.md`](../../execution-plans/2026-11-09/sr4-stack-fade.md)
-- Charter: [`SR4-CHARTER.md`](../../governance/2026-11-09/SR4-CHARTER.md)
-- Record: [`SR4-STACK-FADE.md`](../../improvement/2026-11-09/SR4-STACK-FADE.md)
+- Charter: `SR4-CHARTER.md` (Git history)
+- Record: `SR4-STACK-FADE.md` (Git history)
 - Status: complete; no candidate; 2024 not opened
 - Claim type: strategy research; no edge or profitability claim
 

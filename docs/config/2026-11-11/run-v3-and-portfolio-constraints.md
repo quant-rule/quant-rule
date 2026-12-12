@@ -18,7 +18,7 @@ uses `quantrule.run/v4`, which adds the strategy file.
 {
   "schema": "quantrule.run/v3",
   "name": "btcusd-2024",
-  "model_id": "M1.3",
+  "model_id": "model:price-core@2026-12-12",
   "execution_id": "E1.0",
   "portfolio_id": "P1.0",
   "data": "data.json",
@@ -88,6 +88,6 @@ the tagged `v0.8.0` binary or a documented archive reader.
 
 ## 8. Related documents
 
-- [`docs/config/2026-10-30/policy-and-strategy.md`](../2026-10-30/policy-and-strategy.md) — historical
+- The retired policy contract (Git history)
 - [`docs/architecture/command-surface.md`](../../architecture/command-surface.md)
 - [`docs/workflows/requirements-design.md`](../../workflows/requirements-design.md)

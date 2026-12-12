@@ -235,7 +235,7 @@ fn model_artifact(model_version: &str) -> Vec<u8> {
 
 #[test]
 fn a_model_artifact_id_is_the_canonical_artifact_set() {
-    let bytes = model_artifact("M1.0");
+    let bytes = model_artifact("model:price-core@2026-12-12");
     let header =
         parse_model_artifact(&bytes, "run.json", "$.model_artifact").expect("the header is valid");
     let expected = Digest::canonical(&[
@@ -243,14 +243,14 @@ fn a_model_artifact_id_is_the_canonical_artifact_set() {
         ("model/readings.csv".to_owned(), digest(b"b")),
     ]);
     assert_eq!(header.artifact_id, expected);
-    assert_eq!(header.model_version, "M1.0");
+    assert_eq!(header.model_version, "model:price-core@2026-12-12");
     assert_eq!(header.ladder, ["1m", "5m"]);
 }
 
 #[test]
 fn a_model_artifact_of_the_wrong_schema_is_rejected() {
-    let mut value: Value =
-        serde_json::from_slice(&model_artifact("M1.0")).expect("the model fixture is JSON");
+    let mut value: Value = serde_json::from_slice(&model_artifact("model:price-core@2026-12-12"))
+        .expect("the model fixture is JSON");
     value["schema"] = json!("quantrule.model-bundle/v2");
     let bytes = serde_json::to_vec(&value).expect("the changed fixture is JSON");
     let error = parse_model_artifact(&bytes, "run.json", "$.model_artifact")
@@ -264,7 +264,7 @@ fn a_model_artifact_rejects_a_duplicate_file_name() {
     let value = json!({
         "schema": MODEL_ARTIFACT_SCHEMA,
         "data_version": "btcusd-2024",
-        "model_version": "M1.0",
+        "model_version": "model:price-core@2026-12-12",
         "ladder": ["5m"],
         "artifacts": [
             {"name": "model/readings.csv", "sha256": digest(b"a")},

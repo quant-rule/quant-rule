@@ -4,7 +4,7 @@
 - Tool: OpenCode agent session; model DeepSeek V4.1 Flash
 - Work item: #427 P4 model-spec batch and leaderboard
 - Parent plan: [`docs/execution-plans/2026-11-05/410-m2-model-programme.md`](../../execution-plans/2026-11-05/410-m2-model-programme.md)
-- Charter: [`docs/governance/2026-11-05/M2-CHARTER.md`](../../governance/2026-11-05/M2-CHARTER.md)
+- Charter: `docs/governance/2026-11-05/M2-CHARTER.md` (Git history)
 - Status: P4 implemented and dry-run tested; commit and pull request follow this
   record
 

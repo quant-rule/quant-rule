@@ -1,6 +1,6 @@
 //! Read one stage bundle's `provenance.json`.
 //!
-//! The reader accepts the model bundle's `quantrule.provenance/v1` envelope and
+//! The reader accepts the model bundle's `quantrule.provenance/v2` envelope and
 //! the new `quantrule.stage-provenance/v1` envelope. It returns the identity
 //! fields every stage needs: the data version, the configuration identity, and
 //! the requested period. It performs no stage computation and writes nothing.
@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 /// The model bundle's provenance schema.
-pub const MODEL_PROVENANCE_SCHEMA: &str = "quantrule.provenance/v1";
+pub const MODEL_PROVENANCE_SCHEMA: &str = "quantrule.provenance/v2";
 /// The stage bundle's provenance schema.
 pub const STAGE_PROVENANCE_SCHEMA: &str = "quantrule.stage-provenance/v1";
 
@@ -80,7 +80,7 @@ impl std::error::Error for ProvenanceError {
     }
 }
 
-/// Reads the model bundle's `quantrule.provenance/v1` identity.
+/// Reads the model bundle's `quantrule.provenance/v2` identity.
 ///
 /// # Errors
 ///

@@ -53,7 +53,7 @@ async fn a_strategy_stage_derives_its_dataset_from_the_upstream_model_stage() {
                 model_artifact_id: model_artifact.clone(),
             },
             &digest(b"valid"),
-            "M1.3",
+            "model:price-core@2026-12-12",
             &Digest::sha256(b"no-image-digest"),
         )
     );
@@ -69,7 +69,10 @@ async fn a_strategy_stage_derives_its_dataset_from_the_upstream_model_stage() {
     assert_eq!(response.status(), StatusCode::OK);
     let detail: StageRunDetail = json(response).await;
     assert_eq!(detail.provenance.data_version, digest(b"candles-a"));
-    assert_eq!(detail.provenance.model_version, "M1.3");
+    assert_eq!(
+        detail.provenance.model_version,
+        "model:price-core@2026-12-12"
+    );
 
     body["data_version"] = serde_json::json!(digest(b"other"));
     let response = submit(Arc::clone(&harness.state), "default", "strategy", &body).await;
@@ -162,7 +165,7 @@ async fn a_portfolio_stage_derives_its_dataset_from_the_upstream_strategy_stage(
                 decisions_artifact_id: decisions_artifact.clone(),
             },
             &digest(b"valid"),
-            "M1.3",
+            "model:price-core@2026-12-12",
             &Digest::sha256(b"no-image-digest"),
         )
     );
@@ -178,7 +181,10 @@ async fn a_portfolio_stage_derives_its_dataset_from_the_upstream_strategy_stage(
     assert_eq!(response.status(), StatusCode::OK);
     let detail: StageRunDetail = json(response).await;
     assert_eq!(detail.provenance.data_version, digest(b"candles-a"));
-    assert_eq!(detail.provenance.model_version, "M1.3");
+    assert_eq!(
+        detail.provenance.model_version,
+        "model:price-core@2026-12-12"
+    );
 
     body["data_version"] = serde_json::json!(digest(b"other"));
     let response = submit(Arc::clone(&harness.state), "default", "portfolio", &body).await;

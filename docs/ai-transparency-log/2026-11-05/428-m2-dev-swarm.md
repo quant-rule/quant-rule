@@ -4,8 +4,8 @@
 - Tool: OpenCode agent session; model DeepSeek V4.1 Flash
 - Work item: #428 P5 M2.x development swarm
 - Parent plan: [`docs/execution-plans/2026-11-05/410-m2-model-programme.md`](../../execution-plans/2026-11-05/410-m2-model-programme.md)
-- Charter: [`docs/governance/2026-11-05/M2-CHARTER.md`](../../governance/2026-11-05/M2-CHARTER.md)
-- Result record: [`docs/improvement/2026-11-05/M2-DEV-SWARM.md`](../../improvement/2026-11-05/M2-DEV-SWARM.md)
+- Charter: `docs/governance/2026-11-05/M2-CHARTER.md` (Git history)
+- Result record: `docs/improvement/2026-11-05/M2-DEV-SWARM.md` (Git history)
 - Status: P5 executed; decision `no_edge`; commit and pull request follow this
   record
 

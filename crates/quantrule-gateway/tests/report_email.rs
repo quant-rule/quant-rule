@@ -90,7 +90,7 @@ async fn evidence(State(fake): State<FakeEvidence>, uri: Uri) -> Response {
             "provenance": {
                 "data_version": format!("sha256:{}", "c".repeat(64)),
                 "config_hash": format!("sha256:{}", "d".repeat(64)),
-                "model_version": "M1.3",
+                "model_version": "model:price-core@2026-12-12",
                 "image_digest": format!("sha256:{}", "e".repeat(64))
             },
             "artifacts": [],
