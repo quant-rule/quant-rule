@@ -7,6 +7,9 @@
 mod analysis;
 mod annotations;
 mod artifact;
+mod artifact_read;
+mod chart_series;
+mod chart_zip;
 mod charts;
 pub(crate) mod compare;
 mod download;
