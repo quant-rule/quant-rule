@@ -552,7 +552,7 @@ Stop and escalate if:
 - Execution plan: this document.
 - AI transparency log:
   `docs/ai-transparency-log/2026-12-12/1633-identity-and-model-families.md`.
-- Quant Validator record: linked from the plan and PR.
+- Quant Validator record: [`docs/reports/2026-12-12/price-core-quant-validation.md`](../reports/2026-12-12/price-core-quant-validation.md).
 - Purge commit: manifest in the commit message;
   `/tmp/opencode/purge-2026-12-12.tsv` for review.
 - ADR: `docs/adr/2026-12-12/identity-and-naming.md`.
