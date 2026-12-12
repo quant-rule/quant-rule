@@ -16,7 +16,7 @@ use quantrule_api::{
     RunMetrics, RunState,
 };
 use quantrule_research::analysis::{
-    AnalysisInput, BOOTSTRAP_RESAMPLES, CONFIDENCE, Candle, Costs, EquityPoint, MONTE_CARLO_PATHS,
+    AnalysisInput, BOOTSTRAP_RESAMPLES, CONFIDENCE, Costs, EquityPoint, MONTE_CARLO_PATHS,
     RISK_FREE_RATE, SEED, Trade, evaluate,
 };
 use serde_json::Value;
@@ -25,6 +25,7 @@ use crate::routes::{ApiFailure, failure, request_profile};
 use crate::state::EvidenceState;
 
 use super::artifact;
+use super::artifact_read::{days_from_civil, parse_candles, timeframe_seconds};
 use super::{equity, parse_run_id, report, trades};
 
 const METRICS: &str = "portfolio/metrics.json";
@@ -324,37 +325,10 @@ fn parse_utc(value: &str) -> Option<i64> {
     Some(days_from_civil(year, month, day) * 86_400 + hour * 3_600 + minute * 60 + second)
 }
 
-fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
-    let y = if month <= 2 { year - 1 } else { year };
-    let era = if y >= 0 { y } else { y - 399 } / 400;
-    let yoe = y - era * 400;
-    let mp = if month > 2 { month - 3 } else { month + 9 };
-    let doy = (153 * mp + 2) / 5 + day - 1;
-    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-    era * 146_097 + doe - 719_468
-}
-
 fn rfc3339(seconds: i64) -> Option<String> {
     u64::try_from(seconds)
         .ok()
         .map(quantrule_runtime::clock::rfc3339)
-}
-
-fn timeframe_seconds(code: &str) -> Option<u64> {
-    Some(match code {
-        "1m" => 60,
-        "5m" => 300,
-        "15m" => 900,
-        "30m" => 1_800,
-        "1h" => 3_600,
-        "2h" => 7_200,
-        "4h" => 14_400,
-        "6h" => 21_600,
-        "12h" => 43_200,
-        "1d" => 86_400,
-        "1w" => 604_800,
-        _ => return None,
-    })
 }
 
 struct FillTotals {
@@ -467,49 +441,6 @@ fn costs(
         fill_count: fills.map(|totals| totals.count),
         rejection_count: None,
     }
-}
-
-fn parse_candles(bytes: &[u8], timeframe_secs: u64) -> Result<Vec<Candle>, String> {
-    let text = std::str::from_utf8(bytes).map_err(|error| error.to_string())?;
-    let mut lines = text.lines();
-    let header = lines
-        .next()
-        .ok_or_else(|| String::from("readings.csv has no header"))?;
-    let columns: Vec<&str> = header.split(',').collect();
-    let index = |name: &str| {
-        columns
-            .iter()
-            .position(|column| *column == name)
-            .ok_or_else(|| format!("readings.csv has no {name} column"))
-    };
-    let timeframe_index = index("timeframe_secs")?;
-    let timestamp_index = index("timestamp")?;
-    let close_index = index("close")?;
-    let mut candles = Vec::new();
-    for (row, line) in lines.enumerate() {
-        if line.trim().is_empty() {
-            continue;
-        }
-        let fields: Vec<&str> = line.split(',').collect();
-        if fields.len() <= timeframe_index.max(timestamp_index).max(close_index) {
-            return Err(format!("readings.csv row {} is short", row + 2));
-        }
-        let row_timeframe: u64 = fields[timeframe_index]
-            .parse()
-            .map_err(|_| format!("readings.csv row {} has invalid timeframe", row + 2))?;
-        if row_timeframe != timeframe_secs {
-            continue;
-        }
-        let time: i64 = fields[timestamp_index]
-            .parse()
-            .map_err(|_| format!("readings.csv row {} has invalid timestamp", row + 2))?;
-        let close: f64 = fields[close_index]
-            .parse()
-            .map_err(|_| format!("readings.csv row {} has invalid close", row + 2))?;
-        candles.push(Candle { time, close });
-    }
-    candles.sort_by_key(|candle| candle.time);
-    Ok(candles)
 }
 
 #[cfg(test)]
