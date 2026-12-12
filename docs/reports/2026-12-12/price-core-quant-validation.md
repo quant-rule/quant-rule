@@ -93,8 +93,10 @@ is not accepted; the human decides whether to start a model-research programme.
   passed. `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D
   warnings`, `cargo doc --workspace --no-deps`, and `qr-governance check --all`
   passed.
-- No edge claim is made. The two-run composed digest remains blocked because the
-  running Compose stack belongs to the main worktree and runs the pre-change
-  image; no stack restart or deployment was authorized.
+- No edge claim is made. The two-run composed digest ran on the fresh image
+  `sha256:7bdf293b1180661772601c92e11ac0899c6c6ae94d293f4e8c9c04ae44b60683`;
+  both runs produced
+  `sha256:b2a814104f436762ba293a4d163b12f00a7c3652994a349806841f922ad8d343`
+  over 13 artifacts and 3,875,377 bytes.
 - This addendum is a sequential same-agent verification, not an independent
   model judgment.
