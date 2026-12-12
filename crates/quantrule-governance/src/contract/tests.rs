@@ -80,6 +80,86 @@ fn an_unknown_lookup_source_is_refused() {
 }
 
 #[test]
+fn every_command_has_one_effect() {
+    let value = contract();
+    for command in value["commands"].as_array().expect("commands") {
+        let effect = command["effect"].as_str().expect("effect");
+        assert!(
+            ["read", "create", "modify", "delete"].contains(&effect),
+            "{} has unknown effect {effect}",
+            command["name"]
+        );
+    }
+}
+
+#[test]
+fn a_missing_effect_is_rejected() {
+    let mut value = contract();
+    value["commands"][0]
+        .as_object_mut()
+        .expect("command")
+        .remove("effect");
+    assert_rejected(&value, "unknown effect");
+}
+
+#[test]
+fn every_command_has_one_preview_surface() {
+    let value = contract();
+    for command in value["commands"].as_array().expect("commands") {
+        let preview = command["preview"].as_str().expect("preview");
+        assert!(
+            ["none", "form", "confirmation"].contains(&preview),
+            "{} has unknown preview {preview}",
+            command["name"]
+        );
+    }
+}
+
+#[test]
+fn a_missing_preview_is_rejected() {
+    let mut value = contract();
+    value["commands"][0]
+        .as_object_mut()
+        .expect("command")
+        .remove("preview");
+    assert_rejected(&value, "unknown preview");
+}
+
+#[test]
+fn a_read_with_a_form_preview_is_rejected() {
+    let mut value = contract();
+    value["commands"][0]["preview"] = json!("form");
+    assert_rejected(&value, "is read but its preview is");
+}
+
+#[test]
+fn a_create_without_a_non_get_operation_is_rejected() {
+    let mut value = contract();
+    value["commands"][0]["effect"] = json!("create");
+    assert_rejected(&value, "has no non-GET operation");
+}
+
+#[test]
+fn a_delete_without_a_delete_operation_is_rejected() {
+    let mut value = contract();
+    value["commands"][5]["effect"] = json!("delete");
+    assert_rejected(&value, "has no DELETE operation");
+}
+
+#[test]
+fn a_read_with_a_delete_operation_is_rejected() {
+    let mut value = contract();
+    let command = value["commands"]
+        .as_array_mut()
+        .expect("commands")
+        .iter_mut()
+        .find(|command| command["id"] == json!("stage.delete"))
+        .expect("stage.delete");
+    command["effect"] = json!("read");
+    assert_rejected(&value, "reaches a DELETE operation");
+}
+
+#[test]
 fn an_unknown_field_direction_is_refused() {
     let mut value = contract();
     let field = value["views"]["RunMetrics"]["fields"]

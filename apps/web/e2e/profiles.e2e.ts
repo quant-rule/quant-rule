@@ -127,6 +127,9 @@ test("creates a profile and selects it", async ({ page }) => {
   await page.getByRole("tab", { name: "Research profiles" }).click();
   await page.getByLabel("New profile id").fill("research");
   await page.getByLabel("New profile name").fill("Research");
+  await expect(page.getByTestId("command-preview")).toContainText(
+    "quantrule profile create",
+  );
   await page.getByRole("button", { name: "Create profile" }).click();
 
   await expect(page.getByLabel("Active profile")).toHaveValue("research");

@@ -43,6 +43,8 @@
 
   const view = $derived(stages());
   const submitSpec = requireCommand("stage.run.model");
+  const cancelSpec = requireCommand("stage.cancel");
+  const deleteSpec = requireCommand("stage.delete");
   const listSpec = requireCommand("stage.list");
   const rows = $derived(
     view.items.filter((item) => item.kind === filterKind()) as StageRow[],
@@ -506,6 +508,8 @@
     confirmLabel="Stop stage"
     danger={false}
     busy={busy}
+    command={cancelSpec}
+    previewValues={{ stage_run_id: detail?.stage_run_id ?? "" }}
     onConfirm={() => void stop()}
     onCancel={() => (confirming = null)}
     testId="stage-cancel-confirm"
@@ -516,6 +520,8 @@
     message={`Delete ${detail === null ? "this stage" : stageShortId(detail.stage_run_id)}? Its record and artifact files are removed, and this cannot be undone.`}
     confirmLabel="Delete stage"
     busy={busy}
+    command={deleteSpec}
+    previewValues={{ stage_run_id: detail?.stage_run_id ?? "" }}
     onConfirm={() => void destroy()}
     onCancel={() => (confirming = null)}
     testId="stage-delete-confirm"

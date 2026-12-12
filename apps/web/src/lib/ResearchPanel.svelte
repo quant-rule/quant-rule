@@ -10,6 +10,8 @@
    */
   import { onMount, tick } from "svelte";
   import { errorText } from "./api";
+  import CommandPreview from "./CommandPreview.svelte";
+  import ConfirmDialog from "./ConfirmDialog.svelte";
   import Dialog from "./Dialog.svelte";
   import { scopeRevision } from "./profileScope.svelte";
   import { profiles } from "./profiles.svelte";
@@ -57,6 +59,8 @@
 
   const view = $derived(research());
   const createSpec = requireCommand("research.create");
+  const historyArchiveSpec = requireCommand("history.archive");
+  const historyEraseSpec = requireCommand("history.erase");
   const tierValues =
     createSpec.options.find((option) => option.name === "tier")?.values ?? [];
   const partitionValues =
@@ -97,6 +101,7 @@
   let preflightError = $state<string | null>(null);
   let formError = $state<string | null>(null);
   let coverage = $state<CoverageReport | null>(null);
+  let archiveOpen = $state(false);
   let eraseOpen = $state(false);
   let eraseConfirmation = $state("");
   let eraseError = $state<string | null>(null);
@@ -281,6 +286,7 @@
     seenRevision = revision;
     seenActive = profile;
     clearLocalForm();
+    archiveOpen = false;
     eraseOpen = false;
     eraseConfirmation = "";
     eraseError = null;
@@ -308,9 +314,16 @@
     goStep("pre-register", null);
   }
 
-  async function archiveSelected(): Promise<void> {
+  function requestArchive(): void {
+    if (selectedSummary !== null) {
+      archiveOpen = true;
+    }
+  }
+
+  async function confirmArchive(): Promise<void> {
     if (selectedSummary !== null) {
       await archive(selectedSummary.improvement_id);
+      archiveOpen = false;
     }
   }
 
@@ -462,7 +475,7 @@
         baselines={view.baselines}
         archiving={view.archiving}
         erasing={view.erasing}
-        onArchive={() => void archiveSelected()}
+        onArchive={requestArchive}
         onErase={() => void eraseSelected()}
         onStep={selectStep}
       />
@@ -498,6 +511,23 @@
     </section>
   </div>
 
+  <ConfirmDialog
+    open={archiveOpen}
+    title="Archive improvement run"
+    message={`Archive ${selectedSummary?.improvement_id ?? "this improvement run"}? The record stays readable and its bytes are kept; only a later erase removes them.`}
+    confirmLabel="Archive"
+    danger={false}
+    busy={view.archiving}
+    command={historyArchiveSpec}
+    previewValues={{
+      kind: "research",
+      id: selectedSummary?.improvement_id ?? "",
+    }}
+    onConfirm={() => void confirmArchive()}
+    onCancel={() => (archiveOpen = false)}
+    testId="research-archive-confirm"
+  />
+
   <Dialog
     open={eraseOpen}
     title="Erase improvement run"
@@ -508,6 +538,14 @@
       Erase <span class="mono">{selectedSummary?.improvement_id}</span>? This
       cannot be undone.
     </p>
+    <CommandPreview
+      command={historyEraseSpec}
+      values={{
+        kind: "research",
+        id: selectedSummary?.improvement_id ?? "",
+        confirm: eraseConfirmation,
+      }}
+    />
     {#if eraseError}
       <div class="notice error" role="alert">{eraseError}</div>
     {/if}

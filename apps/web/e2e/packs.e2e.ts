@@ -115,10 +115,16 @@ test("a pack moves through validate, freeze, retire and downloads", async ({ pag
   await expect(page.getByTestId("pack-detail")).toContainText("validated");
   await expect(page.getByTestId("pack-freeze").getByRole("button")).toBeEnabled();
   await page.getByTestId("pack-freeze").click();
+  await expect(
+    page.getByTestId("pack-lifecycle-confirm").getByTestId("command-preview"),
+  ).toContainText(`quantrule pack freeze ${PACK}`);
   await page.getByTestId("pack-lifecycle-confirm").getByRole("button", { name: "Freeze pack" }).click();
   await expect(page.getByTestId("pack-detail")).toContainText("frozen");
   await expect(page.getByTestId("pack-retire").getByRole("button")).toBeEnabled();
   await page.getByTestId("pack-retire").click();
+  await expect(
+    page.getByTestId("pack-lifecycle-confirm").getByTestId("command-preview"),
+  ).toContainText(`quantrule pack retire ${PACK}`);
   await page.getByTestId("pack-lifecycle-confirm").getByRole("button", { name: "Retire pack" }).click();
   await expect(page.getByTestId("pack-detail")).toContainText("retired");
   for (const action of ["pack-validate", "pack-freeze", "pack-retire"]) {

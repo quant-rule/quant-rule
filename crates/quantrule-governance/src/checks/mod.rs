@@ -15,6 +15,8 @@ pub mod command_count;
 pub mod command_surface;
 pub mod contract;
 pub mod current_release;
+pub mod design_conformance;
+pub mod design_tokens;
 pub mod doc_length;
 pub mod event_emitters;
 pub mod execution_plans;
@@ -105,6 +107,14 @@ pub const CHECKERS: &[Checker] = &[
     Checker {
         name: "current-release",
         run: current_release::check,
+    },
+    Checker {
+        name: "design-conformance",
+        run: design_conformance::check,
+    },
+    Checker {
+        name: "design-tokens",
+        run: design_tokens::check,
     },
     Checker {
         name: "doc-length",
@@ -251,7 +261,7 @@ mod tests {
 
     #[test]
     fn the_registry_has_one_unique_name_per_checker() {
-        assert_eq!(CHECKERS.len(), 37);
+        assert_eq!(CHECKERS.len(), 39);
         let names: BTreeSet<_> = CHECKERS.iter().map(|checker| checker.name).collect();
         assert_eq!(names.len(), CHECKERS.len());
     }

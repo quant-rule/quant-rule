@@ -21,8 +21,10 @@
   import { profiles } from "./profiles.svelte";
   import { navigate } from "./router.svelte";
   import { bytes } from "./runs";
+  import CommandPreview from "./CommandPreview.svelte";
   import ConfirmDialog from "./ConfirmDialog.svelte";
   import Dialog from "./Dialog.svelte";
+  import { requireCommand } from "./screens";
   import RawJson from "./RawJson.svelte";
   import RecordDetail from "./RecordDetail.svelte";
   import RecordTable from "./RecordTable.svelte";
@@ -35,6 +37,8 @@
     simulation: "simulation",
     dataset: "datasets",
   };
+  const archiveSpec = requireCommand("history.archive");
+  const eraseSpec = requireCommand("history.erase");
 
   const labels: Labels = {
     kind: "Kind",
@@ -427,6 +431,8 @@
     danger={false}
     busy={pending !== null}
     error={archiveError}
+    command={archiveSpec}
+    previewValues={{ kind: target.kind, id: target.id }}
     onConfirm={() => void confirmArchive()}
     onCancel={() => (archiving = null)}
     testId="history-archive-confirm"
@@ -445,6 +451,10 @@
       Erase <strong>{target.kind}</strong> <span class="mono">{target.id}</span>?
       This cannot be undone.
     </p>
+    <CommandPreview
+      command={eraseSpec}
+      values={{ kind: target.kind, id: target.id, confirm: target.id }}
+    />
     {#if eraseError}
       <div class="notice error" role="alert">{eraseError}</div>
     {/if}

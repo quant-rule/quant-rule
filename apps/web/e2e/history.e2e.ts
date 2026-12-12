@@ -68,11 +68,17 @@ test("archives and erases a run with typed confirmation", async ({ page }) => {
   await expect(table).toContainText("failed");
 
   await page.getByTestId("history-archive").click();
+  await expect(
+    page.getByTestId("history-archive-confirm").getByTestId("command-preview"),
+  ).toContainText("quantrule history archive");
   await page.getByTestId("history-archive-confirm").getByRole("button", { name: "Archive" }).click();
   await expect(table).toContainText("2026-11-20T01:00:00Z");
   await expect(page.getByTestId("history-erase")).toBeVisible();
 
   await page.getByTestId("history-erase").click();
+  await expect(
+    page.getByTestId("history-erase-dialog").getByTestId("command-preview"),
+  ).toContainText("quantrule history erase");
   const confirm = page.getByTestId("history-confirm-input");
   await confirm.fill("wrong");
   await expect(page.getByTestId("history-confirm-erase")).toBeDisabled();

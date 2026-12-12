@@ -1,8 +1,13 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { auth, clearError, request, verify } from "./auth.svelte";
+  import CommandPreview from "./CommandPreview.svelte";
+  import { requireCommand } from "./screens";
 
   let { onSignedIn = () => {} }: { onSignedIn?: () => void } = $props();
+
+  const loginSpec = requireCommand("auth.login");
+  const verifySpec = requireCommand("auth.verify");
 
   let email = $state("");
   let code = $state("");
@@ -208,6 +213,7 @@
             disabled={busy || sent}
           />
         </label>
+        <CommandPreview command={loginSpec} values={{ email: email.trim() }} />
         {#if !sent}
           <button type="submit" disabled={busy || email.trim() === ""}>
             Send sign-in link
@@ -248,6 +254,7 @@
               Sign in
             </button>
           </form>
+          <CommandPreview command={verifySpec} values={{ code: code.trim() }} />
           <span id="sign-in-code-hint" class="visually-hidden">
             Eight letters or digits; the dash is optional.
           </span>

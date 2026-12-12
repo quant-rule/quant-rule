@@ -65,6 +65,9 @@
   const packView = $derived(packs());
   const signalView = $derived(signals());
   const packListSpec = requireCommand("pack.list");
+  const packCreateSpec = requireCommand("pack.create");
+  const packFreezeSpec = requireCommand("pack.freeze");
+  const packRetireSpec = requireCommand("pack.retire");
   const signalListSpec = requireCommand("signal.list");
   const signalCreateSpec = requireCommand("signal.create");
   const signalCreateFields = $derived(
@@ -796,6 +799,8 @@
   confirmLabel="Register pack"
   danger={false}
   busy={packView.acting === "create"}
+  command={packCreateSpec}
+  previewValues={{ "pack.json": selectedPackFile }}
   onConfirm={() => void confirmRegister()}
   onCancel={() => (registerOpen = false)}
   testId="pack-register-confirm"
@@ -808,6 +813,8 @@
   confirmLabel={pendingLifecycle === "retire" ? "Retire pack" : "Freeze pack"}
   danger={pendingLifecycle === "retire"}
   busy={packView.acting !== null}
+  command={pendingLifecycle === "retire" ? packRetireSpec : packFreezeSpec}
+  previewValues={{ pack_id: selectedPack?.summary.pack_id ?? "" }}
   onConfirm={() => void confirmLifecycle()}
   onCancel={() => (pendingLifecycle = null)}
   testId="pack-lifecycle-confirm"

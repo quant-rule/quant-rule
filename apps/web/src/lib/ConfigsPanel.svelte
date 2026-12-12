@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
   import { call, errorText } from "./api";
   import { canSubmit, findConfig } from "./configs";
+  import CommandPreview from "./CommandPreview.svelte";
   import ConfigDiffPanel from "./ConfigDiffPanel.svelte";
   import ConfigSections from "./ConfigSections.svelte";
   import { configs, load, submit } from "./configs.svelte";
@@ -33,6 +34,7 @@
 
   const view = $derived(configs());
   const data = $derived(datasets());
+  const configUploadSpec = requireCommand("config.upload");
   const runSubmitSpec = requireCommand("run.submit");
   let dataVersion = $state("");
   let runValues = $state<FormValues>({});
@@ -520,6 +522,10 @@
       </label>
       <button type="submit" disabled={uploading}>{uploading ? "Uploading…" : "Upload"}</button>
     </div>
+    <CommandPreview
+      command={configUploadSpec}
+      values={{ directory: "", name: uploadName.trim() }}
+    />
     {#if uploadError}<div class="notice error" role="alert">{uploadError}</div>{/if}
   </form>
 
@@ -664,6 +670,7 @@
       bind:value={runValues}
       labels={{ "model-artifact": "Frozen model artifact" }}
       placeholders={{ "model-artifact": "sha256:… or blank for a full run" }}
+      previewValues={{ data_version: dataVersion, config_id: submitConfigId }}
       submitLabel={null}
     />
 

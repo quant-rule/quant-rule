@@ -10,6 +10,10 @@ fn overview_prints_the_sections_and_counts() {
     assert_success(&output);
     let text = body(&output);
     assert!(
+        text.contains("[HOME*] [DATA] [DESIGN] [BACKTEST] [RESULTS] [RESEARCH] [SYSTEM]"),
+        "{text}"
+    );
+    assert!(
         text.contains(
             "counts: active_runs=1 recent_results=1 pending_decisions=1 baselines=1 datasets=1"
         ),

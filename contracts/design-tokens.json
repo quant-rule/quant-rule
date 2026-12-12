@@ -1,0 +1,50 @@
+{
+  "schema": "quantrule.design-tokens/v1",
+  "gui": {
+    "surfaces": ["--bg", "--surface-sunken", "--panel", "--surface-raised", "--field"],
+    "text": ["--text", "--muted", "--text-faint"],
+    "borders": ["--line", "--line-strong"],
+    "focus": ["--focus", "--accent", "--accent-2"],
+    "status": ["--ok", "--warn", "--error", "--info"],
+    "metric": ["--positive", "--negative", "--caution", "--cost", "--evaluation"],
+    "charts": [
+      "--chart-equity",
+      "--chart-drawdown",
+      "--chart-good",
+      "--chart-bad",
+      "--chart-entry",
+      "--chart-exit",
+      "--chart-level",
+      "--chart-event",
+      "--chart-signal",
+      "--chart-grid",
+      "--chart-axis"
+    ],
+    "spacing": [
+      "--space-1",
+      "--space-2",
+      "--space-3",
+      "--space-4",
+      "--space-5",
+      "--space-6",
+      "--space-7",
+      "--space-8"
+    ],
+    "type": [
+      "--font-sans",
+      "--mono",
+      "--text-xs",
+      "--text-sm",
+      "--text-base",
+      "--text-lg",
+      "--text-xl",
+      "--text-2xl",
+      "--text-3xl"
+    ],
+    "shape": ["--radius-1", "--radius-2", "--radius-3", "--radius-pill"],
+    "motion": ["--motion-fast", "--motion-base", "--ease"]
+  },
+  "cli": {
+    "roles": ["neutral", "positive", "negative", "caution", "info", "cost", "evaluation"]
+  }
+}

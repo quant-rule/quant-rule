@@ -248,6 +248,9 @@ test("pre-registers, submits, compares, and decides explicitly", async ({ page }
   await page.getByLabel("Criterion 1 metric").selectOption("profit_factor");
   await page.getByLabel("Criterion 1 target").fill("0.9");
   await page.getByLabel("Criterion 1 unit").fill("ratio");
+  await expect(
+    page.getByTestId("research-create").getByTestId("command-preview"),
+  ).toContainText("quantrule research create");
   await page.getByRole("button", { name: "Validate preflight" }).click();
   await expect(page.getByTestId("research-preflight-checks")).toContainText("config");
   await expect(page.getByTestId("research-preflight-checks")).toContainText("pass");
@@ -388,6 +391,11 @@ test("archives and erases from the server-owned action list", async ({ page }) =
 
   await expect(page.getByTestId("research-detail")).toBeVisible();
   await page.getByTestId("research-archive").click();
+  const archiveConfirm = page.getByTestId("research-archive-confirm");
+  await expect(archiveConfirm.getByTestId("command-preview")).toContainText(
+    `quantrule history archive --kind research --id ${ID}`,
+  );
+  await archiveConfirm.getByRole("button", { name: "Archive" }).click();
   await expect.poll(() => archived).toBe(true);
   await expect(page.getByTestId("research-erase")).toBeVisible();
   await page.getByTestId("research-erase").click();
@@ -399,6 +407,9 @@ test("archives and erases from the server-owned action list", async ({ page }) =
   await expect(page.getByTestId("research-erase-dialog")).toBeVisible();
   await expect(page.getByTestId("research-confirm-erase")).toBeDisabled();
   await page.getByTestId("research-confirm-input").fill(ID);
+  await expect(
+    page.getByTestId("research-erase-dialog").getByTestId("command-preview"),
+  ).toContainText(`quantrule history erase --kind research --id ${ID} --confirm ${ID}`);
   await page.getByTestId("research-confirm-erase").click();
   await expect.poll(() => erased).toBe(true);
   expect(mutations).toEqual(["archive", "erase"]);

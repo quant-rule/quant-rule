@@ -61,6 +61,7 @@ fn write_json_help(topic: &HelpTopic, writer: &mut impl Write) -> Result<(), Run
                 .ok_or_else(|| RunError::Usage(format!("unknown command '{name}'")))?;
             serde_json::json!({
                 "name": command.name,
+                "effect": command.effect,
                 "usage": command.usage,
                 "summary": command.summary,
                 "output": command.output,
@@ -215,6 +216,7 @@ fn write_all(writer: &mut impl Write) -> std::io::Result<()> {
 fn write_command(command: &CommandSpec, writer: &mut impl Write) -> std::io::Result<()> {
     writeln!(writer, "{}", command.name)?;
     writeln!(writer, "  usage:  {}", command.usage)?;
+    writeln!(writer, "  effect: {}", command.effect)?;
     writeln!(writer, "  does:   {}", command.summary)?;
     writeln!(writer, "  output: {}", command.output)?;
     for note in command.notes {
@@ -300,12 +302,30 @@ mod tests {
             let text = render(&HelpTopic::Command(entry.name.to_owned()));
             assert!(text.starts_with(entry.name), "{}: {text}", entry.name);
             assert!(text.contains(entry.usage), "{}: {text}", entry.name);
+            assert!(
+                text.contains(&format!("  effect: {}", entry.effect)),
+                "{}: {text}",
+                entry.name
+            );
             assert!(text.contains(entry.summary), "{}: {text}", entry.name);
             assert!(text.contains(entry.output), "{}: {text}", entry.name);
             for note in entry.notes {
                 assert!(text.contains(note), "{}: {text}", entry.name);
             }
         }
+    }
+
+    #[test]
+    fn the_command_help_json_carries_the_effect() {
+        let mut buffer = Vec::new();
+        run_help(
+            &HelpTopic::Command(String::from("run submit")),
+            true,
+            &mut buffer,
+        )
+        .expect("help JSON renders");
+        let value: serde_json::Value = serde_json::from_slice(&buffer).expect("help JSON parses");
+        assert_eq!(value["effect"], "create");
     }
 
     #[test]

@@ -208,6 +208,9 @@ test("submits, inspects, downloads, and deletes a model stage", async ({ page })
   await expect(page.getByText("events.csv matched the stage record and was saved.")).toBeVisible();
 
   await page.getByTestId("stage-delete").click();
+  await expect(
+    page.getByTestId("stage-delete-confirm").getByTestId("command-preview"),
+  ).toContainText(`quantrule stage delete ${STAGE}`);
   await page.getByTestId("stage-delete-confirm").getByRole("button", { name: "Delete stage" }).click();
   await expect(page.getByText("No stage runs. Submit a model stage above.")).toBeVisible();
   expect(stage.deleted()).toBe(true);
@@ -218,6 +221,9 @@ test("cancels a running stage", async ({ page }) => {
   await openWorkbench(page);
   await page.getByRole("button", { name: `Open ${STAGE}` }).click();
   await page.getByTestId("stage-cancel").click();
+  await expect(
+    page.getByTestId("stage-cancel-confirm").getByTestId("command-preview"),
+  ).toContainText(`quantrule stage cancel ${STAGE}`);
   await page.getByTestId("stage-cancel-confirm").getByRole("button", { name: "Stop stage" }).click();
   await expect(page.getByTestId("stage-detail")).toContainText("cancelled");
 });

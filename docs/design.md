@@ -5,6 +5,8 @@
 - Related: [Browser client](architecture/client.md), [command surface](architecture/command-surface.md), [CLI visual guide](manual/22-cli-visual-guide.md), [metric dictionary](manual/21-metric-dictionary.md).
 - Primary objective: one research workstation with two interfaces, equally usable by people and software agents.
 
+**Approved deviations:** run states use the actual lifecycle (`queued`, `running`, `succeeded`, `failed`, `cancelled`; `ready`, `warning`, and `no data` for validation and availability); `--json` prints the gateway `quantrule.api/v1` payload with no second envelope; color is explicit (`--color`/`--plain`), never TTY-detected; the seven generated navigation groups are authoritative; the CLI strip is limited to `overview`; GUI labels stay human-readable with a generated command preview. The conformance unit is one feature checked in both interfaces, not a whole-product claim.
+
 ## 1. Design intent
 
 QuantRule is one research workstation with two interfaces, not two products that happen to share functionality. The CLI and GUI share the same information architecture, domain terminology, command and action vocabulary, navigation hierarchy, information priorities, metric definitions, status meanings, validation rules, capabilities, and visual character.
@@ -54,6 +56,8 @@ One semantic token specification, owned by `apps/web/src/app.css`, maps the same
 
 Use semantic tokens, not raw values scattered through Svelte components or Rust renderers. The same role must mean the same thing in both interfaces. Colour is never the only signal: pair it with a label, sign, glyph, or status word. The CLI remains understandable without colour.
 
+The shared role vocabulary is `contracts/design-tokens.json`; values remain renderer-specific, and `check --checker design-tokens` fails when a role is missing from either renderer.
+
 ### 3.3 Typography and symbols
 
 The terminal uses a monospace font; the GUI uses strong alignment, tabular figures where appropriate, and consistent column rhythm. Use `✓`, `✗`, `●`, `·`, and `×` consistently, with `succeeded`, `failed`, `running`, `queued`, and `cancelled` beside them. Unicode box drawing is allowed when supported, but every important layout has an ASCII fallback. The `--plain` flag maps glyphs and typographic punctuation to ASCII; JSON never contains ANSI. Never require emoji or special glyphs to understand a result.
@@ -68,7 +72,7 @@ The primary navigation is the same seven groups in the same order:
 HOME  DATA  DESIGN  BACKTEST  RESULTS*  RESEARCH  SYSTEM
 ```
 
-The GUI expresses these groups as a horizontal group tab bar, with a second strip for the screens in the active group. The CLI expresses the same groups in its breadcrumb and `quantrule help groups`, and may render the compact strip in screen-like human output. The tab strips wrap at narrow widths; they never hide a destination. Show only real destinations, and always make the active section identifiable without relying on colour.
+The GUI expresses these groups as a horizontal group tab bar, with a second strip for the screens in the active group. The CLI expresses the same groups in its breadcrumb and `quantrule help groups`; `overview` renders the compact strip, and every other command uses the breadcrumb. The tab strips wrap at narrow widths; they never hide a destination. Show only real destinations, and always make the active section identifiable without relying on colour.
 
 ### 4.2 Breadcrumbs
 
@@ -149,6 +153,8 @@ Do not let each command invent a response shape. The client contract is the sing
 ### 6.4 Predictable command behavior
 
 - Every operation has a direct, discoverable command form; use explicit arguments and flags, not hidden interactive state.
+- The contract names the command's effect (`read`, `create`, `modify`, `delete`), and help exposes it.
+- The contract classifies the GUI preview as `none`, `form`, or `confirmation`; a mutating form or confirmation shows the equivalent command.
 - Help describes required and optional inputs, defaults, valid values, and side effects.
 - Validation matches the GUI; a command never silently substitutes an important parameter.
 - Non-interactive execution never blocks on a prompt; require the argument or return a structured, actionable error.
@@ -177,7 +183,7 @@ Use the shared primitives: `DataTable.svelte`, `DescriptionList.svelte`, `StatTi
 
 ### 7.2 Command equivalence
 
-Every GUI domain action maps to the same operation available through the CLI. Where useful, show a **command preview** generated from the same command definition used by the CLI, never hand-assembled in the Svelte component. A user can inspect or copy the equivalent command without reverse-engineering the form. Parameter names, defaults, validation, and error semantics match the CLI; a form never silently applies different defaults.
+Every GUI domain action maps to the same operation available through the CLI. Where useful, show a **command preview** generated from the same command definition used by the CLI; `CommandPreview.svelte` uses identifiers and placeholders, never a client path. A user can inspect or copy the equivalent command without reverse-engineering the form. Parameter names, defaults, validation, and error semantics match the CLI; a form never silently applies different defaults.
 
 ### 7.3 Agent operability and accessibility
 
@@ -267,7 +273,7 @@ Both interfaces call the same `quantrule.api/v1` gateway operations and validati
 
 ### 12.2 Shared command and capability definitions
 
-One central definition in `contracts/client-surface.json` is generated into the shell and browser. It defines canonical operation names, required and optional parameters, defaults and valid values, validation, output and status semantics, whether an operation reads, creates, modifies, or deletes an artifact, the browser control or view, related commands, an example, a documentation link, and stable error codes. Use it for CLI help, structured output, GUI previews, and agent documentation. Do not hand-maintain copies of syntax and defaults.
+One central definition in `contracts/client-surface.json` is generated into the shell and browser. It defines canonical operation names, required and optional parameters, defaults and valid values, validation, output and status semantics, whether an operation reads, creates, modifies, or deletes an artifact, its GUI preview surface, the browser control or view, related commands, an example, a documentation link, and stable error codes. Use it for CLI help, structured output, GUI previews, and agent documentation. Do not hand-maintain copies of syntax and defaults. `check --checker design-conformance` proves the cross-interface fields: effect and preview coverage, a real panel guide and browser component, an example, docs, and a preview surface for a form or confirmation.
 
 ### 12.3 Shared design tokens and component contracts
 
@@ -288,13 +294,14 @@ A feature is not complete until its CLI and GUI experiences are checked together
 - [ ] Parameter names, defaults, and validation match.
 - [ ] Result and state transitions match.
 - [ ] No GUI-only or CLI-only domain behavior exists.
+- [ ] The command effect and preview classification are present, and a mutating form or confirmation shows the equivalent command.
 
 ### Visual and navigation
 
 - [ ] The active primary section is clear.
 - [ ] Breadcrumbs identify the same location in both interfaces.
 - [ ] Labels, terminology, ordering, and information priority match.
-- [ ] The brutalist visual language is recognizable in both.
+- [ ] The brutalist visual language and shared token roles are recognizable in both.
 - [ ] Tables and metrics are aligned, legible, and consistently formatted.
 - [ ] Colour is not the sole carrier of meaning.
 - [ ] CLI output degrades cleanly without colour or Unicode.

@@ -602,6 +602,9 @@ test("creates a run and walks premise, mark, oracle, review, check, decision", a
   const criteria = JSON.parse(
     (await page.getByTestId("sim-create-criteria").getAttribute("data-value")) ?? '""',
   ) as string;
+  await expect(
+    page.getByTestId("simulation-create").getByTestId("command-preview"),
+  ).toContainText("quantrule simulation create");
   await page.getByTestId("sim-create-submit").click();
 
   await expect(page.getByTestId("sim-status")).toHaveText("draft");
@@ -682,6 +685,9 @@ test("creates a run without optional inputs and sends the shell body", async ({ 
   const criteria = JSON.parse(
     (await page.getByTestId("sim-create-criteria").getAttribute("data-value")) ?? '""',
   ) as string;
+  await expect(
+    page.getByTestId("simulation-create").getByTestId("command-preview"),
+  ).toContainText("quantrule simulation create");
   await page.getByTestId("sim-create-submit").click();
 
   await expect(page.getByTestId("sim-status")).toHaveText("draft");
@@ -857,6 +863,9 @@ test("deletes a human mark loaded from the server", async ({ page }) => {
 
   await expect(page.getByTestId("sim-mark-loaded-human-1")).toBeVisible();
   await page.getByTestId("sim-mark-delete-loaded-human-1").click();
+  await expect(
+    page.getByTestId("sim-mark-delete-confirm").getByTestId("command-preview"),
+  ).toContainText("quantrule simulation unmark");
   await page.getByTestId("sim-mark-delete-confirm").getByRole("button", { name: "Confirm" }).click();
   await expect(page.getByTestId("sim-mark-loaded-human-1")).toHaveCount(0);
   await expect(page.getByTestId("sim-marks-empty")).toBeVisible();

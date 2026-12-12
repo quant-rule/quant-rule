@@ -1,5 +1,7 @@
 <script lang="ts">
+  import CommandPreview from "./CommandPreview.svelte";
   import PanelGuide from "./PanelGuide.svelte";
+  import { requireCommand } from "./screens";
   import { onMount } from "svelte";
   import {
     connection,
@@ -107,6 +109,14 @@
   let inputs = $state("");
   let seed = $state(0);
   let criteriaForm = $state<SimulationCriteriaForm>(emptySimulationCriteria());
+  const createSpec = requireCommand("simulation.create");
+  const previewValues = $derived({
+    premise: premise.trim(),
+    bundle: bundle.trim(),
+    inputs: inputs.trim(),
+    seed: String(seed),
+    criteria: simulationCriteriaText(criteriaForm).text ?? "",
+  });
   let formError = $state<string | null>(null);
   let status = $state<"" | SimulationStatus>("");
   let limit = $state(SIMULATION_LIST_LIMIT);
@@ -382,6 +392,8 @@
         </div>
 
         <SimulationCriteriaEditor bind:form={criteriaForm} />
+
+        <CommandPreview command={createSpec} values={previewValues} />
 
         {#if formError}
           <div class="notice error" role="alert" data-testid="sim-create-error">

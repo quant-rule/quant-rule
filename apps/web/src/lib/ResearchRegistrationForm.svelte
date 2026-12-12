@@ -8,10 +8,14 @@
    * generic form derives from the `"true"|"false"` value list. The two
    * reference fields keep the one record picker.
    */
+  import CommandPreview from "./CommandPreview.svelte";
   import CriteriaEditor from "./CriteriaEditor.svelte";
   import RecordPicker from "./RecordPicker.svelte";
   import type { CriteriaMode, CriterionRow } from "./criteria";
   import type { FormValue, FormValues } from "./optionForm";
+  import { requireCommand } from "./screens";
+
+  const createSpec = requireCommand("research.create");
 
   let {
     values = $bindable<FormValues>({}),
@@ -33,6 +37,11 @@
   const partition = $derived(text("partition"));
   const model = $derived(tier === "model");
   const holdout = $derived(partition === "portfolio_holdout");
+  const previewValues = $derived({
+    ...values,
+    "green-criteria":
+      criteriaMode === "json" ? criteriaJson : "<structured criteria>",
+  });
 
   function text(name: string): string {
     const raw = values[name];
@@ -232,6 +241,7 @@
   {/if}
 
   <CriteriaEditor bind:rows bind:mode={criteriaMode} bind:json={criteriaJson} />
+  <CommandPreview command={createSpec} values={previewValues} />
 </div>
 
 <style>
