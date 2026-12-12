@@ -450,7 +450,9 @@ tools/gate.sh
 
 `tools/gate.sh --changed <range>` classifies docs, governance, web, and full
 changes and runs only the work the change can observe. Engine/shared changes,
-`main`, and releases always run the full gate. The contract is
+`main`, and releases always run the full gate. Full mode also runs the Bun
+check, unit suite, and build, so Bun must be on `PATH`; the end-to-end suite
+stays in the web scope. The contract is
 [`docs/workflows/change-scope.md`](docs/workflows/change-scope.md).
 
 ## Non-goals
