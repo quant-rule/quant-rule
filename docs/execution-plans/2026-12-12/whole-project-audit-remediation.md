@@ -5,6 +5,7 @@
 - Claim type: Behaviour Claim
 - Audit: [`docs/audits/2026-12-12/whole-project-audit.md`](../../audits/2026-12-12/whole-project-audit.md)
 - Issue: #1646
+- Pull request: #1647 (merged as `d2120e4a`)
 - Baseline: `main` at `0b47a2b1ed6c5c60255444153c8429b02a938b90`
 - AI log: [`docs/ai-transparency-log/2026-12-12/whole-project-audit-remediation.md`](../../ai-transparency-log/2026-12-12/whole-project-audit-remediation.md)
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) Stage 2 (Remediation Plan)
@@ -206,6 +207,8 @@ No benchmark is expected because no performance-sensitive path changes.
 - `cd apps/web && bun run e2e` — 181 passed, 1 skipped (Chromium).
 - CI run `48935990479` — all jobs passed (`plan_and_check`, `rust`, `web`,
   `web-e2e`, `web-cross-browser`, `Gate`).
+- CI run `48936561868` — all jobs passed on the final head; PR #1647 merged as
+  `d2120e4a`.
 
 ## 9. Risks and recovery
 

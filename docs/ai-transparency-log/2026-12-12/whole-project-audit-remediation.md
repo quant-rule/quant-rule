@@ -55,10 +55,13 @@ succeeds with the existing chunk-size warning. The Chromium end-to-end suite
 reports 181 pass and 1 skipped.
 
 Delivery: issue #1646, branch `fix/whole-project-audit-remediation`, and pull
-request #1647. The work is split into seven commits: records, browser label
-test, full gate, model report, price-core evidence, analytics, and docs. CI run
-48935990479 passed every job (`plan_and_check`, `rust`, `web`, `web-e2e`,
-`web-cross-browser`, and the `Gate` aggregator).
+request #1647. The work is split into eight commits: records, browser label
+test, full gate, model report, price-core evidence, analytics, docs, and the
+delivery record. CI runs `48935990479` and `48936561868` passed every job
+(`plan_and_check`, `rust`, `web`, `web-e2e`, `web-cross-browser`, and the `Gate`
+aggregator). PR #1647 merged as `d2120e4a`; issue #1646 closed and the board item
+is `Done`. This closure record is the only follow-up change; the audit findings
+move to `Fixed`, and the independent `Verified` pass stays with the human.
 
 ## Quant Validator pass (sequential, 2026-12-12)
 
