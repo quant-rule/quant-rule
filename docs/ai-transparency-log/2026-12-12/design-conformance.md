@@ -50,6 +50,8 @@ portfolio, analytics, API, or data behavior.
 - `cargo run --quiet -p quantrule-governance -- check --all`: pass.
 - `tools/gate.sh`: `gate passed: full` with the worktree-local
   `CARGO_TARGET_DIR=target/gate`.
+- PR [#1632](https://github.com/quant-rule/quant-rule/pull/1632) opened with the
+  verification table; CI is the remaining review gate.
 
 ## Learning
 
