@@ -837,14 +837,15 @@ test was removed or renamed.
   `GET /runs/:id/charts.zip` arm: the baseline block returning
   `Response::bytes(200, "application/zip", super::chart_archive::charts_zip())`
   became an expression returning the same status, content type, and bytes via
-  `crate::support::chart_archive::charts_zip()`. `analysis_routes` ran 4 passed;
-  the shell and client-parity tests passed inside the gate.
+  `crate::support::chart_archive::charts_zip()`. The shell and client-parity
+  tests passed inside the gate.
 - Cycle 4: `days_from_civil`, `timeframe_seconds`, and `parse_candles` have one
   copy each in `artifact_read.rs` within the evidence routes. The chart's
   `parse_time` is byte-identical; `monthly_returns`, `yearly_returns`,
   `daily_returns`, `periods_per_year`, and `regime_returns` moved verbatim
   modulo `pub(super)`; `chart_zip::zip` and `crc32` moved verbatim. The analysis
   route keeps its own stricter `parse_time`, as the assessment required.
+  `analysis_routes` ran 4 passed inside the gate.
 - Full diff: no fixture, schema, migration, secret, generated-file, dependency,
   `Cargo.toml`, or `Cargo.lock` change; no `#[allow]` added; no `unsafe`; no new
   production `unwrap`/`expect`. The repository-wide `unwrap`/`expect` count
