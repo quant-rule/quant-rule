@@ -4727,7 +4727,7 @@
       "indicator": "momentum",
       "role": "signal",
       "claim": "A momentum zero cross is followed by a path continuation in the new direction more often than a matched barrier baseline.",
-      "formula": "sign(roc[t]) != sign(roc[t-1]) and both values are available",
+      "formula": "sign(roc[t]) != sign(roc[t-1]) and both signs are non-zero and both values are available",
       "parameters": [
         "model.momentum.window"
       ],

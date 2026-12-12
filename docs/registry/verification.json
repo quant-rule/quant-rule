@@ -14099,25 +14099,33 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_zero_cross_row_contract"
+            "events::extended::families::tests::momentum_zero_cross_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "causality": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_zero_cross_row_contract"
+            "events::extended::families::tests::momentum_zero_cross_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "determinism": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_zero_cross_row_contract"
+            "events::extended::families::tests::momentum_zero_cross_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "golden": {
-          "scope": "family",
+          "scope": "row",
           "tests": [
-            "event_validation::extended_and_session_events_match_their_fixtures"
+            "events::extended::families::tests::momentum_zero_cross_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "edge": {
@@ -14129,13 +14137,17 @@
         "availability": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_zero_cross_row_contract"
+            "events::extended::families::tests::momentum_zero_cross_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "no_double_count": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_zero_cross_row_contract"
+            "events::extended::families::tests::momentum_zero_cross_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "precedence": {
@@ -14169,25 +14181,33 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_threshold_row_contract"
+            "events::extended::families::tests::momentum_threshold_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "causality": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_threshold_row_contract"
+            "events::extended::families::tests::momentum_threshold_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "determinism": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_threshold_row_contract"
+            "events::extended::families::tests::momentum_threshold_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "golden": {
-          "scope": "family",
+          "scope": "row",
           "tests": [
-            "event_validation::extended_and_session_events_match_their_fixtures"
+            "events::extended::families::tests::momentum_threshold_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "edge": {
@@ -14199,13 +14219,17 @@
         "availability": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_threshold_row_contract"
+            "events::extended::families::tests::momentum_threshold_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "no_double_count": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_threshold_row_contract"
+            "events::extended::families::tests::momentum_threshold_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "precedence": {
@@ -14239,25 +14263,33 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_slope_flip_row_contract"
+            "events::extended::families::tests::momentum_slope_flip_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "causality": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_slope_flip_row_contract"
+            "events::extended::families::tests::momentum_slope_flip_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "determinism": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_slope_flip_row_contract"
+            "events::extended::families::tests::momentum_slope_flip_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "golden": {
-          "scope": "family",
+          "scope": "row",
           "tests": [
-            "event_validation::extended_and_session_events_match_their_fixtures"
+            "events::extended::families::tests::momentum_slope_flip_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "edge": {
@@ -14269,13 +14301,17 @@
         "availability": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_slope_flip_row_contract"
+            "events::extended::families::tests::momentum_slope_flip_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "no_double_count": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::momentum_slope_flip_row_contract"
+            "events::extended::families::tests::momentum_slope_flip_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "precedence": {
@@ -14309,25 +14345,33 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::volatility_asymmetry_high_row_contract"
+            "events::extended::families::tests::volatility_asymmetry_high_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "causality": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::volatility_asymmetry_high_row_contract"
+            "events::extended::families::tests::volatility_asymmetry_high_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "determinism": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::volatility_asymmetry_high_row_contract"
+            "events::extended::families::tests::volatility_asymmetry_high_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "golden": {
-          "scope": "family",
+          "scope": "row",
           "tests": [
-            "event_validation::extended_and_session_events_match_their_fixtures"
+            "events::extended::families::tests::volatility_asymmetry_high_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "edge": {
@@ -14339,13 +14383,17 @@
         "availability": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::volatility_asymmetry_high_row_contract"
+            "events::extended::families::tests::volatility_asymmetry_high_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "no_double_count": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::volatility_asymmetry_high_row_contract"
+            "events::extended::families::tests::volatility_asymmetry_high_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "precedence": {
@@ -14379,25 +14427,33 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::volatility_asymmetry_low_row_contract"
+            "events::extended::families::tests::volatility_asymmetry_low_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "causality": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::volatility_asymmetry_low_row_contract"
+            "events::extended::families::tests::volatility_asymmetry_low_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "determinism": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::volatility_asymmetry_low_row_contract"
+            "events::extended::families::tests::volatility_asymmetry_low_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "golden": {
-          "scope": "family",
+          "scope": "row",
           "tests": [
-            "event_validation::extended_and_session_events_match_their_fixtures"
+            "events::extended::families::tests::volatility_asymmetry_low_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "edge": {
@@ -14409,13 +14465,17 @@
         "availability": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::volatility_asymmetry_low_row_contract"
+            "events::extended::families::tests::volatility_asymmetry_low_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "no_double_count": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::volatility_asymmetry_low_row_contract"
+            "events::extended::families::tests::volatility_asymmetry_low_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "precedence": {
@@ -14449,25 +14509,33 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_expansion_row_contract"
+            "events::extended::families::tests::risk_expansion_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "causality": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_expansion_row_contract"
+            "events::extended::families::tests::risk_expansion_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "determinism": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_expansion_row_contract"
+            "events::extended::families::tests::risk_expansion_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "golden": {
-          "scope": "family",
+          "scope": "row",
           "tests": [
-            "event_validation::extended_and_session_events_match_their_fixtures"
+            "events::extended::families::tests::risk_expansion_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "edge": {
@@ -14479,13 +14547,17 @@
         "availability": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_expansion_row_contract"
+            "events::extended::families::tests::risk_expansion_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "no_double_count": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_expansion_row_contract"
+            "events::extended::families::tests::risk_expansion_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "precedence": {
@@ -14519,25 +14591,33 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_contraction_row_contract"
+            "events::extended::families::tests::risk_contraction_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "causality": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_contraction_row_contract"
+            "events::extended::families::tests::risk_contraction_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "determinism": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_contraction_row_contract"
+            "events::extended::families::tests::risk_contraction_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "golden": {
-          "scope": "family",
+          "scope": "row",
           "tests": [
-            "event_validation::extended_and_session_events_match_their_fixtures"
+            "events::extended::families::tests::risk_contraction_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "edge": {
@@ -14549,13 +14629,17 @@
         "availability": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_contraction_row_contract"
+            "events::extended::families::tests::risk_contraction_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "no_double_count": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_contraction_row_contract"
+            "events::extended::families::tests::risk_contraction_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "precedence": {
@@ -14589,25 +14673,33 @@
         "formula": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_regime_change_row_contract"
+            "events::extended::families::tests::risk_regime_change_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "causality": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_regime_change_row_contract"
+            "events::extended::families::tests::risk_regime_change_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "determinism": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_regime_change_row_contract"
+            "events::extended::families::tests::risk_regime_change_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "golden": {
-          "scope": "family",
+          "scope": "row",
           "tests": [
-            "event_validation::extended_and_session_events_match_their_fixtures"
+            "events::extended::families::tests::risk_regime_change_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "edge": {
@@ -14619,13 +14711,17 @@
         "availability": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_regime_change_row_contract"
+            "events::extended::families::tests::risk_regime_change_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "no_double_count": {
           "scope": "row",
           "tests": [
-            "events::extended::families::tests::risk_regime_change_row_contract"
+            "events::extended::families::tests::risk_regime_change_row_contract",
+            "events::extended::families::tests::price_core_events_are_causal_and_deterministic",
+            "events::extended::families::tests::price_core_events_publish_registered_records"
           ]
         },
         "precedence": {
