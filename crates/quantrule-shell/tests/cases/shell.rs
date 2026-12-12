@@ -161,7 +161,10 @@ fn json_output_matches_the_gateway_value() {
     let value: serde_json::Value =
         serde_json::from_slice(&output.stdout).expect("the output is one JSON value");
     assert_eq!(value["run_id"], run_id());
-    assert_eq!(value["provenance"]["model_version"], "M1.0");
+    assert_eq!(
+        value["provenance"]["model_version"],
+        "model:price-core@2026-12-12"
+    );
     assert_eq!(value["digest"], canonical_digest());
 }
 

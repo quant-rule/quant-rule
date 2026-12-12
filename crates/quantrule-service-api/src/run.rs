@@ -354,7 +354,7 @@ mod tests {
             config_id: "cfg-1".to_owned(),
             data_version: digest(b"data"),
             config_hash: digest(b"config"),
-            model_version: "M1.3".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             image_digest: digest(b"image"),
             model_artifact_id: None,
             owner: "operator".to_owned(),
@@ -439,7 +439,10 @@ mod tests {
         let back: RunRecord = serde_json::from_str(&text).expect("decode");
         assert_eq!(back, record);
         assert_eq!(record.summary().run_id, record.run_id);
-        assert_eq!(record.detail().provenance.model_version, "M1.3");
+        assert_eq!(
+            record.detail().provenance.model_version,
+            "model:price-core@2026-12-12"
+        );
     }
 
     #[test]
@@ -448,20 +451,38 @@ mod tests {
         let config = digest(b"config");
         let image = digest(b"image");
         let artifact = digest(b"artifact");
-        let full = derive_run_id(&data, &config, "M1.0", &image);
+        let full = derive_run_id(&data, &config, "model:price-core@2026-12-12", &image);
         assert_eq!(
-            derive_run_id_with_model(&data, &config, "M1.0", &image, None),
+            derive_run_id_with_model(&data, &config, "model:price-core@2026-12-12", &image, None),
             full
         );
-        let promoted = derive_run_id_with_model(&data, &config, "M1.0", &image, Some(&artifact));
+        let promoted = derive_run_id_with_model(
+            &data,
+            &config,
+            "model:price-core@2026-12-12",
+            &image,
+            Some(&artifact),
+        );
         assert_ne!(promoted, full);
         assert_eq!(
             promoted,
-            derive_run_id_with_model(&data, &config, "M1.0", &image, Some(&artifact))
+            derive_run_id_with_model(
+                &data,
+                &config,
+                "model:price-core@2026-12-12",
+                &image,
+                Some(&artifact)
+            )
         );
         assert_ne!(
             promoted,
-            derive_run_id_with_model(&data, &config, "M1.0", &image, Some(&digest(b"other")))
+            derive_run_id_with_model(
+                &data,
+                &config,
+                "model:price-core@2026-12-12",
+                &image,
+                Some(&digest(b"other"))
+            )
         );
     }
 
@@ -568,8 +589,8 @@ mod tests {
         let config = digest(b"config");
         let image = digest(b"image");
         assert_eq!(
-            derive_run_id(&data, &config, "M1.0", &image),
-            derive_run_id(&data, &config, "M1.0", &image)
+            derive_run_id(&data, &config, "model:price-core@2026-12-12", &image),
+            derive_run_id(&data, &config, "model:price-core@2026-12-12", &image)
         );
     }
 
@@ -578,19 +599,34 @@ mod tests {
         let data = digest(b"data");
         let config = digest(b"config");
         let image = digest(b"image");
-        let base = derive_run_id(&data, &config, "M1.0", &image);
+        let base = derive_run_id(&data, &config, "model:price-core@2026-12-12", &image);
         assert_ne!(
             base,
-            derive_run_id(&digest(b"other"), &config, "M1.0", &image)
+            derive_run_id(
+                &digest(b"other"),
+                &config,
+                "model:price-core@2026-12-12",
+                &image
+            )
         );
         assert_ne!(
             base,
-            derive_run_id(&data, &digest(b"other"), "M1.0", &image)
+            derive_run_id(
+                &data,
+                &digest(b"other"),
+                "model:price-core@2026-12-12",
+                &image
+            )
         );
         assert_ne!(base, derive_run_id(&data, &config, "M2.0", &image));
         assert_ne!(
             base,
-            derive_run_id(&data, &config, "M1.0", &digest(b"other"))
+            derive_run_id(
+                &data,
+                &config,
+                "model:price-core@2026-12-12",
+                &digest(b"other")
+            )
         );
     }
 

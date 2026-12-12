@@ -20,7 +20,7 @@ use quantrule_model::report::{FlatEventSeries, FlatReport};
 use crate::artifact::labels;
 
 /// The report view-contract version carried by the JSON envelope.
-pub const VIEW_CONTRACT: &str = "2026-11-05";
+pub const VIEW_CONTRACT: &str = "2026-12-12";
 
 /// The package identity embedded in the model-object bytes.
 ///

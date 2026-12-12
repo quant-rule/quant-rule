@@ -3,7 +3,7 @@
 - Date: 2026-11-04 (UTC)
 - Status: **Verified — no directional edge; bracket program stopped**
 - Issue: [#383](https://github.com/quant-rule/quant-rule/issues/383)
-- Prior strategy gate: [`STRATEGY-ONSET-5M-GATE`](../../improvement/2026-11-04/STRATEGY-ONSET-5M-GATE.md) — no edge, negative gross
+- Prior strategy gate: `STRATEGY-ONSET-5M-GATE` (Git history) — no edge, negative gross
 - AI transparency log:
   [`docs/ai-transparency-log/2026-11-04/383-barrier-path.md`](../../ai-transparency-log/2026-11-04/383-barrier-path.md)
 - Claim type: model/analytics diagnostic; no strategy or profitability claim.

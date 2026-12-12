@@ -7,7 +7,7 @@
 - Status: Historical
 - Scope: the human-owned account, objective, risk, universe, and prop-firm envelope
 - Owner: Human (decision), Planner (impact analysis), Quant Validator (evidence review)
-- Contract: [`docs/config/2026-10-30/policy-and-strategy.md`](../config/2026-10-30/policy-and-strategy.md)
+- Contract: the retired policy contract (Git history)
 - Qualification: [`docs/config/2026-11-06/qualification-criteria.md`](../config/2026-11-06/qualification-criteria.md)
 - Claim type: policy governance; no model, strategy, or edge claim.
 
@@ -139,6 +139,6 @@ Stop and request human direction when:
 - [`model-research.md`](model-research.md)
 - [`strategy-research.md`](strategy-research.md)
 - [`portfolio-research.md`](portfolio-research.md)
-- [`../config/2026-10-30/policy-and-strategy.md`](../config/2026-10-30/policy-and-strategy.md)
+- the retired policy contract (Git history)
 - [`../config/2026-11-06/qualification-criteria.md`](../config/2026-11-06/qualification-criteria.md)
 - [`../../AGENTS.md`](../../AGENTS.md)

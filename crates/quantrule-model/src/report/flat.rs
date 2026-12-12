@@ -96,6 +96,18 @@ pub struct FlatReadings {
     pub di_plus: Option<f64>,
     /// Negative directional indicator.
     pub di_minus: Option<f64>,
+    /// Rate of change over the momentum window.
+    pub roc: Option<f64>,
+    /// ATR-normalized momentum.
+    pub momentum_atr: Option<f64>,
+    /// Change in ATR-normalized momentum over the slope window.
+    pub momentum_atr_slope: Option<f64>,
+    /// Upward share of the absolute close-to-close movement.
+    pub upside_share: Option<f64>,
+    /// `upside_share - 0.5`.
+    pub volatility_asymmetry: Option<f64>,
+    /// Mean adverse close-to-close move in ATR units.
+    pub downside_risk: Option<f64>,
 }
 
 /// The discrete indicator states at the latest bar.
@@ -122,6 +134,8 @@ pub struct FlatStates {
     /// Confirmed major structure: +1 higher highs and higher lows, -1 lower
     /// highs and lower lows, 0 mixed or unavailable.
     pub structure_state: Option<i8>,
+    /// Downside-risk regime: 1 low, 2 normal, 3 high.
+    pub risk_regime: Option<i8>,
 }
 
 /// The volatility and participation context.
@@ -328,6 +342,7 @@ impl FlatTimeframe {
         let latest = bars.checked_sub(1).and_then(|bar| {
             let candle = timeframe.candle(bar)?;
             let readings = timeframe.readings();
+            let extended = timeframe.extended();
             let context = timeframe.context().get(bar)?;
             let macd = timeframe.macd();
             let adx = timeframe.adx();
@@ -348,6 +363,12 @@ impl FlatTimeframe {
                     adx: adx.adx.get(bar),
                     di_plus: adx.di_plus.get(bar),
                     di_minus: adx.di_minus.get(bar),
+                    roc: extended.roc.get(bar),
+                    momentum_atr: extended.momentum_atr.get(bar),
+                    momentum_atr_slope: extended.momentum_atr_slope.get(bar),
+                    upside_share: extended.upside_share.get(bar),
+                    volatility_asymmetry: extended.volatility_asymmetry.get(bar),
+                    downside_risk: extended.downside_risk.get(bar),
                 },
                 states: FlatStates {
                     ema_stack: ema_stack(
@@ -370,6 +391,7 @@ impl FlatTimeframe {
                     structure_state: timeframe
                         .states_at(bar)
                         .and_then(|states| states.structure_state),
+                    risk_regime: extended.risk_regime.get(bar).map(|value| value as i8),
                 },
                 context: FlatContext {
                     atr_ratio: context.atr_ratio,

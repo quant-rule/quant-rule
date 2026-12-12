@@ -141,6 +141,7 @@ fn render(
 ) -> Result<Computed, ModelError> {
     let bytes = render_report::json_bytes(
         report,
+        config.model_id.as_deref(),
         data_version,
         config.data.from.as_deref(),
         config.data.to.as_deref(),
@@ -169,6 +170,7 @@ mod tests {
             .clone()
             .unwrap_or_else(|| config.data.available_timeframes.clone());
         ModelConfig {
+            model_id: config.model_id,
             data: config.data,
             model: config.model,
             ladder,

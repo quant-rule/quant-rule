@@ -93,12 +93,14 @@ pub const ROW_INDICATOR_CONTRACTS: &[&str] = &[
     "direction_changes",
     "donchian",
     "drawdown_atr",
+    "downside_risk",
     "fibonacci",
     "gap",
     "horizontal_band",
     "keltner",
     "level_strength",
     "mar",
+    "momentum",
     "mfi",
     "obv",
     "path_efficiency",
@@ -110,6 +112,7 @@ pub const ROW_INDICATOR_CONTRACTS: &[&str] = &[
     "volume_climax",
     "volume_oscillator",
     "volume_profile",
+    "volatility_asymmetry",
     "vwap",
 ];
 
@@ -258,6 +261,30 @@ pub fn row_indicator_tests(
 
 pub fn row_event_tests(ident: &str) -> Option<&'static [&'static str]> {
     match ident {
+        "signal.momentum_zero_cross" => {
+            Some(&["events::extended::families::tests::momentum_zero_cross_row_contract"])
+        }
+        "signal.momentum_threshold" => {
+            Some(&["events::extended::families::tests::momentum_threshold_row_contract"])
+        }
+        "signal.momentum_slope_flip" => {
+            Some(&["events::extended::families::tests::momentum_slope_flip_row_contract"])
+        }
+        "signal.volatility_asymmetry_high" => {
+            Some(&["events::extended::families::tests::volatility_asymmetry_high_row_contract"])
+        }
+        "signal.volatility_asymmetry_low" => {
+            Some(&["events::extended::families::tests::volatility_asymmetry_low_row_contract"])
+        }
+        "signal.risk_expansion" => {
+            Some(&["events::extended::families::tests::risk_expansion_row_contract"])
+        }
+        "signal.risk_contraction" => {
+            Some(&["events::extended::families::tests::risk_contraction_row_contract"])
+        }
+        "signal.risk_regime_change" => {
+            Some(&["events::extended::families::tests::risk_regime_change_row_contract"])
+        }
         "divergence.ad_regular_bullish" => {
             Some(&["events::extended::row_tests::divergence_ad_regular_bullish_row_contract"])
         }

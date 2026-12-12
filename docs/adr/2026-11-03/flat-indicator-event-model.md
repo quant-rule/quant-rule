@@ -111,4 +111,4 @@ hard. The strategy failures were downstream of a descriptive model.
 - Model v3 contract: [`docs/model/2026-11-03/model-v3.md`](../../registry/history.md)
 - Registry: [`docs/registry/README.md`](../../registry/README.md)
 - Execution plan: [`docs/execution-plans/2026-11-03/342-model-v3.md`](../../execution-plans/2026-11-03/342-model-v3.md)
-- Prior evidence: [`docs/improvement/2026-11-01/CYCLE-007.md`](../../improvement/2026-11-01/CYCLE-007.md)
+- Prior evidence: `docs/improvement/2026-11-01/CYCLE-007.md` (Git history)

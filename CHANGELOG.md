@@ -20,6 +20,9 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Model, strategy, execution, portfolio, and policy identities use `kind:line@UTC-date`; the parser rejects the retired `M1.x`/`SRxx`/`E1.0`/`P1.0` forms. The contract is `docs/architecture/identity-and-naming.md` and the decision is ADR-2026-12-12.
+- The `price-core` model adds the momentum, volatility-asymmetry, and downside-risk measurement families: three indicators, eight events, fixed parameters, and their registry claims.
+- `model_version` now carries the model identity; `object_version` carries the package version. Provenance v2 and model-result v5 record both.
 - `docs/design.md` records the cross-interface design contract, and `AGENTS.md` section 15 requires it for user-facing CLI and GUI work.
 - The client contract names each command's effect (`read`, `create`, `modify`, or `delete`) and GUI preview surface (`none`, `form`, or `confirmation`), and shell help exposes the effect in text and JSON.
 - Mutating browser forms and confirmations show the equivalent `quantrule` command, generated from the contract.
@@ -29,8 +32,17 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The current model is `model:price-core@2026-12-12` with registry `2026-12-12.1`; `drawdown_atr` is filed under the `risk` taxonomy.
 - The browser replaces the grouped left rail with horizontal group and screen tabs; badges, breadcrumbs, keyboard navigation, and the command palette are preserved.
 - The design contract records the approved deviations and the per-feature conformance unit.
+
+### Removed
+
+- The pre-`price-core` model contracts, model and strategy research families, old run records, and their config trees were purged from the current tree on 2026-12-12. They remain in Git history.
+
+### Fixed
+
+- Report provenance no longer uses `model_version` for the package version; the ambiguity between the model identity and the object version is removed.
 
 ## [2.0.7] - 2026-12-11
 

@@ -206,7 +206,7 @@ keeps its historical heading and states the prepared version in a tag note.
 - Tag: `<Tag>`
 - Commit: `<commit>`
 - Status: Prepared (change to Released only after the tag and assets are final)
-- Previous release: [`<previous tag>`](<relative path>)
+- Previous release: `<previous tag>` (Git history)
 - Image: `<registry>/<image>:<Tag>`, assembled from `release-binaries-<sha>`
 - Image digest: `sha256:<64 lowercase hex>`
 - Image signature: none (ADR-PC-001; unsigned by design)

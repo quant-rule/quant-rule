@@ -40,7 +40,7 @@ async fn publish_model_stage_for(
     let provenance = StageProvenance {
         data_version: fixture.data_version.clone(),
         config_hash: config_hash.clone(),
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: digest(b"image"),
     };
     let run = NewStageRun::new(
@@ -120,7 +120,7 @@ fn changed_strategy_config(fixture: &Fixture) -> ConfigBundle {
     let mut strategy: serde_json::Value =
         serde_json::from_str(config.files.get("strategy.json").expect("strategy"))
             .expect("strategy JSON");
-    strategy["id"] = serde_json::json!("SR1-FADE-CHANGED");
+    strategy["id"] = serde_json::json!("strategy:compression-fade-changed@2026-12-12");
     strategy["context_timeframes"] = serde_json::json!(["5m"]);
     strategy["entry"] = serde_json::json!([
         {
@@ -165,7 +165,7 @@ fn promoted_run(fixture: &Fixture, artifact_id: &Digest, image_seed: &[u8]) -> N
         run_id: derive_run_id_with_model(
             &fixture.data_version,
             &fixture.config_hash,
-            "M1.0",
+            "model:price-core@2026-12-12",
             &image,
             Some(artifact_id),
         ),
@@ -173,7 +173,7 @@ fn promoted_run(fixture: &Fixture, artifact_id: &Digest, image_seed: &[u8]) -> N
         config_id: fixture.config_id.clone(),
         data_version: fixture.data_version.clone(),
         config_hash: fixture.config_hash.clone(),
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: image,
         model_artifact_id: Some(artifact_id.clone()),
         owner: "default".to_owned(),
@@ -267,7 +267,7 @@ async fn a_strategy_only_change_reuses_the_model_stage() {
         run_id: derive_run_id_with_model(
             &fixture.data_version,
             &changed_hash,
-            "M1.0",
+            "model:price-core@2026-12-12",
             &image,
             Some(&artifact_id),
         ),
@@ -275,7 +275,7 @@ async fn a_strategy_only_change_reuses_the_model_stage() {
         config_id: changed.config_id.clone(),
         data_version: fixture.data_version.clone(),
         config_hash: changed_hash,
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: image,
         model_artifact_id: Some(artifact_id.clone()),
         owner: "default".to_owned(),
@@ -329,7 +329,7 @@ async fn a_changed_model_config_is_refused_by_the_model_input_identity() {
         run_id: derive_run_id_with_model(
             &fixture.data_version,
             &changed_hash,
-            "M1.0",
+            "model:price-core@2026-12-12",
             &image,
             Some(&artifact_id),
         ),
@@ -337,7 +337,7 @@ async fn a_changed_model_config_is_refused_by_the_model_input_identity() {
         config_id: changed.config_id.clone(),
         data_version: fixture.data_version.clone(),
         config_hash: changed_hash,
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: image,
         model_artifact_id: Some(artifact_id),
         owner: "default".to_owned(),
@@ -513,7 +513,7 @@ async fn a_changed_strategy_is_recomputed_in_a_promoted_run() {
         run_id: derive_run_id_with_model(
             &fixture.data_version,
             &changed_hash,
-            "M1.0",
+            "model:price-core@2026-12-12",
             &image,
             Some(&artifact_id),
         ),
@@ -521,7 +521,7 @@ async fn a_changed_strategy_is_recomputed_in_a_promoted_run() {
         config_id: changed.config_id.clone(),
         data_version: fixture.data_version.clone(),
         config_hash: changed_hash,
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: image,
         model_artifact_id: Some(artifact_id),
         owner: "default".to_owned(),

@@ -3,7 +3,7 @@
 - Date: 2026-11-04 (UTC)
 - Status: **Verified — model baseline accepted; 5m onset strategy no edge; validation not opened**
 - Issue: [#381](https://github.com/quant-rule/quant-rule/issues/381)
-- Prior 5m gate: [`COMPRESSION-RANGE-5M-GATE`](../../improvement/2026-11-04/COMPRESSION-RANGE-5M-GATE.md) — back-lag fail
+- Prior 5m gate: `COMPRESSION-RANGE-5M-GATE` (Git history) — back-lag fail
 - AI transparency log:
   [`docs/ai-transparency-log/2026-11-04/381-compression-onset.md`](../../ai-transparency-log/2026-11-04/381-compression-onset.md)
 - Claim type: model validation evidence and strategy evidence after costs; no

@@ -8,7 +8,7 @@
 - Claim type: repository cutover and model-boundary change
 - Predecessor: [`468-legacy-inventory.md`](468-legacy-inventory.md)
 - History index: [`docs/registry/history.md`](../../registry/history.md)
-- Deletion manifest: [`docs/registry/deletion-manifest.md`](../../registry/deletion-manifest.md)
+- Deletion manifest: `docs/registry/deletion-manifest.md` (Git history)
 - AI transparency log: [`docs/ai-transparency-log/2026-11-05/467-clean-current-architecture.md`](../../ai-transparency-log/2026-11-05/467-clean-current-architecture.md)
 
 ## 1. Intent
@@ -189,7 +189,7 @@ tests, configs, or architecture docs; history remains.
 - P8a: draft the M3.x charter with a new premise, finite hypotheses, exact
   configs, partitions, costs, green criteria, correction, iteration cap, and
   stop rule. The proposed charter is
-  [`M3-CHARTER.md`](../../governance/2026-11-05/M3-CHARTER.md); it is **Proposed**
+  `M3-CHARTER.md` (Git history); it is **Proposed**
   and awaits the human decision.
 - P8b: run only after the human approves the charter.
 
@@ -287,7 +287,7 @@ deletion.
   exemption, and the M2 `no_edge` closeout is verified. See
   [`475-verify-closeout.md`](475-verify-closeout.md).
 - P8a: the M3.x charter was approved by the human on 2026-11-06 in
-  [`M3-CHARTER.md`](../../governance/2026-11-05/M3-CHARTER.md). The premise is
+  `M3-CHARTER.md` (Git history). The premise is
   state-conditioned event edge; the charter has 10 exploratory area cells, 5
   primary state cells, a count-only timeframe switch, a volume-admissibility
   rule, and the full correction/stop protocol. No programme, config, or run is
@@ -297,5 +297,5 @@ deletion.
   found no timeframe with 200 state-matched predictions and 20 clusters in
   every primary cell. M3.4 and M3.5 are the failures. The programme stopped as
   `underpowered` before the development run; validation and strategy remain
-  closed. See [`M3-PREFLIGHT.md`](../../improvement/2026-11-05/M3-PREFLIGHT.md)
+  closed. See `M3-PREFLIGHT.md` (Git history)
   and [`476-m3-programme.md`](476-m3-programme.md).

@@ -4,7 +4,7 @@ use serde_json::json;
 fn valid() -> serde_json::Value {
     json!({
         "schema": SCHEMA,
-        "id": "S1.0",
+        "id": "strategy:compression-fade@2026-12-12",
         "engine": "event_composite",
         "execution_timeframe": "5m",
         "context_timeframes": ["15m", "1h"],

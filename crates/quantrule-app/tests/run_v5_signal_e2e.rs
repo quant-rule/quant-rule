@@ -135,7 +135,7 @@ impl Fixture {
             model_reference.clone(),
             canonical_json(&json!({
                 "schema": "quantrule.model-bundle/v1",
-                "model_version": "M1.0",
+                "model_version": "model:price-core@2026-12-12",
                 "data_version": "dukascopy-bid-btcusd-m1-2024-01-01_2024-12-31",
                 "ladder": ["1m", "5m", "15m", "1h"],
                 "artifacts": [{
@@ -158,7 +158,7 @@ impl Fixture {
             serde_json::to_vec_pretty(&json!({
                 "schema": RUN_SCHEMA_V5,
                 "name": "v5-signal-e2e",
-                "model_id": "M1.0",
+                "model_id": "model:price-core@2026-12-12",
                 "data": "data.json",
                 "model": "model.json",
                 "model_artifact": model_reference.to_value(),

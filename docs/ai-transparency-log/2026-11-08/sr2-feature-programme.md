@@ -4,7 +4,7 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: `sr2-feature-programme`
 - Plan: [`sr2-feature-programme.md`](../../execution-plans/2026-11-08/sr2-feature-programme.md)
-- Records: [`SR2-BTC-FEATURES.md`](../../improvement/2026-11-08/SR2-BTC-FEATURES.md), [`SR3-FEATURES.md`](../../improvement/2026-11-08/SR3-FEATURES.md)
+- Records: `SR2-BTC-FEATURES.md` (Git history), `SR3-FEATURES.md` (Git history)
 - Status: complete; no candidate; 2024 not opened
 - Claim type: research programme; no edge or profitability claim
 

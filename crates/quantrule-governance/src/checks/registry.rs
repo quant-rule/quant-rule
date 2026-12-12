@@ -80,7 +80,7 @@ const CODE_KEYS: [&str; 11] = [
 ];
 const ROLES: [&str; 3] = ["signal", "context", "diagnostic"];
 const STATUSES: [&str; 4] = ["active", "planned", "retired", "experimental"];
-const TAXONOMIES: [&str; 13] = [
+const TAXONOMIES: [&str; 14] = [
     "trend",
     "momentum",
     "structure",
@@ -94,6 +94,7 @@ const TAXONOMIES: [&str; 13] = [
     "cross_asset",
     "session",
     "calendar",
+    "risk",
 ];
 const AFFECTS: [&str; 5] = ["model", "policy", "execution", "portfolio", "benchmark"];
 const PARAMETER_TYPES: [&str; 9] = [
@@ -436,7 +437,7 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
         match event_type {
             Some(1) if matches!(subtype, Some(1..=5)) => {}
             Some(2) if matches!(subtype, Some(1..=4)) => {}
-            Some(3) if matches!(subtype, Some(1..=24)) => {}
+            Some(3) if matches!(subtype, Some(1..=25)) => {}
             Some(1..=3) => diagnostics.push(finding(
                 path,
                 root,
@@ -522,7 +523,7 @@ fn validate(root: &Path, path: &Path, registry: &Value, diagnostics: &mut Vec<Di
         } else {
             let declared = codes.get("sources").and_then(Value::as_object);
             for source in &sources {
-                let numeric = source.as_i64().is_some_and(|code| (1..=57).contains(&code));
+                let numeric = source.as_i64().is_some_and(|code| (1..=60).contains(&code));
                 let registered = source
                     .as_i64()
                     .map(|code| code.to_string())

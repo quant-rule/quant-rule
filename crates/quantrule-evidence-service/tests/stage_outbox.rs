@@ -90,7 +90,7 @@ fn run(seed: &[u8]) -> NewStageRun {
         StageProvenance {
             data_version: Digest::sha256(seed),
             config_hash: Digest::sha256(b"config"),
-            model_version: "M1.0".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             image_digest: Digest::sha256(b"image"),
         },
         "default".to_owned(),

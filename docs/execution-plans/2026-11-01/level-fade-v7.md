@@ -3,7 +3,7 @@
 - Date: 2026-11-01 (UTC)
 - Status: **Approved** — human selected the new rule family.
 - Work item: `level-fade-v7`
-- Prior strategy: [`STRATEGY-002`](../../improvement/2026-11-01/STRATEGY-002-comparison.md)
+- Prior strategy: `STRATEGY-002` (Git history)
 - AI transparency log: [`docs/ai-transparency-log/2026-11-01/level-fade-v7.md`](../../ai-transparency-log/2026-11-01/level-fade-v7.md)
 
 ## 1. Intent

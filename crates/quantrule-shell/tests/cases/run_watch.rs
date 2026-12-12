@@ -25,7 +25,7 @@ fn state(status: &str, stages: &[(&str, &str, Option<u64>)], error: Option<&str>
         "provenance": {
             "data_version": data_version(),
             "config_hash": config_hash(),
-            "model_version": "M1.0",
+            "model_version": "model:price-core@2026-12-12",
             "image_digest": image_digest(),
         },
         "artifacts": [

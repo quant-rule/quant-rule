@@ -58,7 +58,7 @@ P1b is split into two tracked deliverables:
   `primary_outcome: "none"` and `predictive_status: "not_applicable"`.
   Add `check_validation.py` to CI.
 - **P1b-2 [#481]** — construct coverage. Add a table-driven case for the 54
-  events listed in [`construct-gaps.md`](../../registry/construct-gaps.md).
+  events listed in `construct-gaps.md` (Git history).
   Every active event must reach its detector and assert its published code.
 
 `predictive_status: "pending"` where no result exists. No invented edge claim.
@@ -150,7 +150,7 @@ or formula. That is a model-contract change and needs separate approval.
   `primary_outcome: "none"` and `predictive_status: "not_applicable"`.
 - `check_validation.py` passes and is added to CI.
 - 54 direct construct cases remain in
-  [`construct-gaps.md`](../../registry/construct-gaps.md), tracked by #481.
+  `construct-gaps.md` (Git history), tracked by #481.
 - No formula, model output, strategy, or runtime behavior changed.
 
 ## 11. P1b-2 execution record

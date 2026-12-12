@@ -4,7 +4,7 @@
 - Status: **Approved** (human, 2026-11-08) — platform delivery authorized; model
   research starts only after the MR5 charter approval
 - Work item: task slug `mr5-platform`
-- Charter: [`MR5-CHARTER.md`](../../governance/2026-11-08/MR5-CHARTER.md) (Proposed)
+- Charter: `MR5-CHARTER.md` (Git history) (Proposed)
 - Phase 2 plan: [`mr5-programme.md`](mr5-programme.md) (Proposed)
 - AI transparency log: [`mr5-platform.md`](../../ai-transparency-log/2026-11-08/mr5-platform.md)
 - Claim type: platform and evaluation delivery; no model result

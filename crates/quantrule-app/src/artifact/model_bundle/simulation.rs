@@ -75,6 +75,10 @@ pub(super) fn write_simulation_json<W: Write>(
             model_id.unwrap_or("unknown").to_owned(),
         ),
         (
+            "object_version".to_owned(),
+            env!("CARGO_PKG_VERSION").to_owned(),
+        ),
+        (
             "registry_version".to_owned(),
             quantrule_model::REGISTRY_VERSION.to_owned(),
         ),
@@ -263,15 +267,24 @@ mod tests {
             &[TimeframeInput::new(300, &candles)],
             &MarketStateConfig::default(),
         );
-        let text = simulation_json(&run, 300, "sha256:data", "sha256:config", Some("M1.3"))
-            .expect("the bundle is produced");
+        let text = simulation_json(
+            &run,
+            300,
+            "sha256:data",
+            "sha256:config",
+            Some("model:price-core@2026-12-12"),
+        )
+        .expect("the bundle is produced");
         let value: Value = serde_json::from_str(&text).expect("the bundle is JSON");
         assert_eq!(value["schema"], BUNDLE_SCHEMA);
         assert_eq!(value["timeframe_secs"], 300);
         assert_eq!(value["bars"].as_array().expect("bars").len(), 90);
         assert!(value["bars"][0].get("atr").is_some());
         assert!(value["catalog"].is_object());
-        assert_eq!(value["provenance"]["model_version"], "M1.3");
+        assert_eq!(
+            value["provenance"]["model_version"],
+            "model:price-core@2026-12-12"
+        );
         assert_eq!(
             value["provenance"]["registry_version"],
             quantrule_model::REGISTRY_VERSION
@@ -292,13 +305,19 @@ mod tests {
             300,
             "sha256:data",
             "sha256:config",
-            Some("M1.3"),
+            Some("model:price-core@2026-12-12"),
         )
         .expect("the streamed bundle");
         assert_eq!(written, Some(()));
         let streamed = String::from_utf8(bytes).expect("UTF-8");
-        let string = simulation_json(&run, 300, "sha256:data", "sha256:config", Some("M1.3"))
-            .expect("the string bundle");
+        let string = simulation_json(
+            &run,
+            300,
+            "sha256:data",
+            "sha256:config",
+            Some("model:price-core@2026-12-12"),
+        )
+        .expect("the string bundle");
         assert_eq!(streamed, string);
     }
 

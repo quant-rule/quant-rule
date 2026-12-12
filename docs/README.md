@@ -10,7 +10,7 @@ Work-item documents use `docs/<kind>/<YYYY-MM-DD>/<file>.md`: the kind comes fir
 | Execution plans | The plan for a substantial work item, per `AGENTS.md` section 11. | `docs/execution-plans/<YYYY-MM-DD>/<issue>-<slug>.md` |
 | AI transparency log | The record of material AI contributions for a work item, per `AGENTS.md` section 6. | `docs/ai-transparency-log/<YYYY-MM-DD>/<issue>-<slug>.md` |
 | Agent roles | The quant and engineering roles, their handoffs, and when each is required. | `docs/roles/<YYYY-MM-DD>/<file>.md` |
-| Architecture | The living system documentation: overview, product kata, architecture characteristics, style/quantum, and cross-cutting views. | `docs/architecture/<file>.md` |
+| Architecture | The living system documentation: overview, product kata, architecture characteristics, style/quantum, cross-cutting views, and the identity contract. | `docs/architecture/<file>.md` |
 | Course deliverables | Submission sources and generated PDFs for the Software Architecture and Development Methodologies courses. | `docs/course/{architecture,methodology}/{src,deliverables}` |
 | Model | The analytical model's contract and evidence. The implementation follows it. | `docs/model/<YYYY-MM-DD>/<file>.md` |
 | Registry | The indicator, event, parameter, code, validation, and verification registry; `indicators.json` is the source of truth. | `docs/registry/README.md` |
@@ -41,6 +41,7 @@ The tutorial kind is defined in `AGENTS.md`; current tutorials are under
 | Cross-interface design contract | [`docs/design.md`](design.md) |
 | Client boundary | [`docs/adr/2026-12-07/remote-accounts-client-boundary.md`](adr/2026-12-07/remote-accounts-client-boundary.md) |
 | Model contracts and evidence | [`docs/model/README.md`](model/README.md) |
+| Identity contract | [`docs/architecture/identity-and-naming.md`](architecture/identity-and-naming.md) |
 | Registry and verification evidence | [`docs/registry/README.md`](registry/README.md) |
 | Run contracts | [`docs/config/README.md`](config/README.md) |
 | Programme evidence and programme status | [`docs/improvement/programmes.md`](improvement/programmes.md) |

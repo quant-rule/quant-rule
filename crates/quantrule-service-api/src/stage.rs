@@ -588,7 +588,7 @@ mod tests {
         StageProvenance {
             data_version: digest(b"data"),
             config_hash: digest(b"config"),
-            model_version: "M1.3".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             image_digest: digest(b"image"),
         }
     }
@@ -654,7 +654,12 @@ mod tests {
         };
         assert_ne!(
             base,
-            with_provenance(digest(b"other"), "M1.3", digest(b"image")).stage_run_id
+            with_provenance(
+                digest(b"other"),
+                "model:price-core@2026-12-12",
+                digest(b"image")
+            )
+            .stage_run_id
         );
         assert_ne!(
             base,
@@ -662,7 +667,12 @@ mod tests {
         );
         assert_ne!(
             base,
-            with_provenance(digest(b"config"), "M1.3", digest(b"other")).stage_run_id
+            with_provenance(
+                digest(b"config"),
+                "model:price-core@2026-12-12",
+                digest(b"other")
+            )
+            .stage_run_id
         );
         assert_ne!(
             base,
@@ -894,7 +904,7 @@ mod tests {
         let text = format!(
             "{{\"schema\":{schema:?},\"stage_run_id\":\"sha256:{d}\",\"kind\":\"model\",\
              \"data_version\":\"sha256:{d}\",\"config_id\":\"cfg\",\
-             \"config_hash\":\"sha256:{d}\",\"model_version\":\"M1.3\",\
+             \"config_hash\":\"sha256:{d}\",\"model_version\":\"model:price-core@2026-12-12\",\
              \"image_digest\":\"sha256:{d}\",\
              \"input\":{{\"kind\":\"data_version\",\"data_version\":\"sha256:{d}\"}},\
              \"artifacts\":[],\"evidence\":false,\"path\":\"/tmp\"}}",

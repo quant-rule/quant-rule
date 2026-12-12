@@ -81,7 +81,7 @@ larger; the series is not spliced, rescaled, or treated as USD.
 - **Not** added to `data/partitions.json`; 2023 remains outside every formal
   partition and 2024 remains closed.
 - **Not** spliced into the Dukascopy BTCUSD series.
-- The same frozen SR9 break-only strategy is run on the Binance series for
+- The same frozen break-only rule is run on the Binance series for
   2018–2023. The result is recorded in the validation report.
 - No accepted baseline is changed; no strategy is promoted.
 
@@ -99,5 +99,5 @@ larger; the series is not spliced, rescaled, or treated as USD.
 - Data change: `DATA-2026-11-09-BINANCE-BTCUSDT-01`
 - Audit finding: `AUD-2026-11-01-70` (dense-source option; remains open pending
   independent verification)
-- Run record: [`BINANCE-BTCUSDT`](../../improvement/2026-11-09/BINANCE-BTCUSDT.md)
+- Run record: `BINANCE-BTCUSDT` (historical; Git history)
 - Validation: [`binance-btcusdt-data-validation.md`](../../reports/2026-11-09/binance-btcusdt-data-validation.md)

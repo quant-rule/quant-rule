@@ -4,9 +4,9 @@
 - Tool: OpenCode agent session (DeepSeek V4.1 Flash)
 - Work item: read-only EURUSD DST-aware session spike
 - Pre-registration:
-  [`docs/improvement/2026-11-04/EURUSD-SESSION-SPIKE-PREREG.md`](../../improvement/2026-11-04/EURUSD-SESSION-SPIKE-PREREG.md)
+  `docs/improvement/2026-11-04/EURUSD-SESSION-SPIKE-PREREG.md` (Git history)
 - Result:
-  [`docs/improvement/2026-11-04/EURUSD-SESSION-SPIKE.md`](../../improvement/2026-11-04/EURUSD-SESSION-SPIKE.md)
+  `docs/improvement/2026-11-04/EURUSD-SESSION-SPIKE.md` (Git history)
 - Status: no edge — session premise stopped
 
 ## Intent and boundary

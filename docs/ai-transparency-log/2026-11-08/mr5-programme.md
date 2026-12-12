@@ -4,8 +4,8 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: task slug `mr5-programme`
 - Plan: [`mr5-programme.md`](../../execution-plans/2026-11-08/mr5-programme.md)
-- Charter: [`MR5-CHARTER.md`](../../governance/2026-11-08/MR5-CHARTER.md)
-- Development record: [`MR5-DEV-SWARM.md`](../../improvement/2026-11-08/MR5-DEV-SWARM.md)
+- Charter: `MR5-CHARTER.md` (Git history)
+- Development record: `MR5-DEV-SWARM.md` (Git history)
 - Scope: the 30-cell MR5 development grid; no validation
 
 ## Intent and boundary

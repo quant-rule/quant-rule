@@ -4,7 +4,7 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: no GitHub issue; task slug `m4-location-programme`
 - Plan: [`m4-location-programme.md`](../../execution-plans/2026-11-07/m4-location-programme.md)
-- Charter: [`M4-CHARTER.md`](../../governance/2026-11-07/M4-CHARTER.md)
+- Charter: `M4-CHARTER.md` (Git history)
 - Branch / worktree: `feat/m4-location-programme` in
   `../quant-rule--m4-location-programme`
 - Scope: read-only preflight, proposed M4 charter, proposed execution plan

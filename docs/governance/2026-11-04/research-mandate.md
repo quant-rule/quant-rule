@@ -129,48 +129,11 @@ succeed on demand.
 
 ## 9. Current program status
 
-The **v4 directional strategy foundation is stopped** after the v4 path gate,
-the five 15m event families, divergence, cross-timeframe trend agreement, and
-the progression pre-flight. No directional strategy baseline exists. The
-accepted compression model baselines remain valid and direction-neutral.
+The 2026-12-12 reset retired the pre-`price-core` model and strategy evidence.
+The current model is `model:price-core@2026-12-12` with momentum, volatility, and
+risk measurement families; no model baseline has been accepted, so the strategy
+and portfolio tiers remain closed. The retired research records remain in Git
+history and are not current evidence.
 
-The stop record is
-[`docs/improvement/2026-11-04/V4-DIRECTIONAL-STRATEGY-STOP.md`](../../improvement/2026-11-04/V4-DIRECTIONAL-STRATEGY-STOP.md).
-A new program requires a new premise and a new approved charter.
-
-The session/liquidity spike was the first new premise tested after the v4 stop.
-It was pre-registered on `model_dev`, found a real XAU session structure, and
-still failed its primary directional cells. It is recorded as no edge in
-[`docs/improvement/2026-11-04/SESSION-LIQUIDITY-SPIKE.md`](../../improvement/2026-11-04/SESSION-LIQUIDITY-SPIKE.md)
-and stopped. The same rule applies: no tuning, no variant, no validation without
-a new charter.
-
-The EURUSD DST-aware session spike was the next new data premise. It generated
-the EURUSD model pack, used explicit `Europe/London` and `America/New_York`
-calendars, and found a real session structure. Its New York opening-range
-breakout had a positive lower bound but failed the back-lag and direction-shuffle
-controls. It is recorded as no edge in
-[`docs/improvement/2026-11-04/EURUSD-SESSION-SPIKE.md`](../../improvement/2026-11-04/EURUSD-SESSION-SPIKE.md)
-and stopped. The cost hurdle at EURUSD 15m is severe.
-
-The v5 program then tested the remaining explanation for the v4 failures: that
-the 20-bar horizon was too short for cost and trend persistence. The 1h swing
-gate used the existing v4 events on a 4 ATR target / 2 ATR stop over 100 bars.
-All three cells graded C. Trend continuation had a +3.23pp lift but its
-back-lag placebo was +7.43pp and it did not add to the trend state; the pivot
-break and EMA50 test were flat. The horizon explanation is falsified. It is
-recorded in
-[`docs/improvement/2026-11-04/V5-SWING-1H-GATE.md`](../../improvement/2026-11-04/V5-SWING-1H-GATE.md)
-and stopped. Phase 2 needs a new charter and human approval.
-
-The v5 Phase 2 spike then tested new price-only information: a momentum bar, a
-rejection wick at a confirmed major level, and a cross-asset relative-strength
-cross. All three failed. The momentum bar was the only positive lift (+0.87pp)
-and was beaten by its 100-bar back-lag placebo (+1.89pp); the rejection wick was
-flat and the relative-strength cross was negative. The volume family (VWAP,
-volume profile, volume climax) is **untested**: the pack's volume units change
-by 600×–17,800× within a year on BTC and ETH, which is a data-source defect, not
-a market result. The spike is recorded in
-[`docs/improvement/2026-11-04/V5-PHASE2-SPIKE.md`](../../improvement/2026-11-04/V5-PHASE2-SPIKE.md)
-and the v5 program is stopped. A new attempt needs a consistent volume source or
-a different dataset, and a new approved charter.
+A new program requires a new premise, a new approved charter, and a fresh
+pre-registration. A failed hypothesis is not re-run as a variant.

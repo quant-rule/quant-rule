@@ -2,8 +2,8 @@
 
 - Date: 2026-11-10 (UTC)
 - Status: **Completed — no edge; premise rejected; 2024 closed**
-- Program: [`SR13-CHARTER`](../../governance/2026-11-10/SR13-CHARTER.md)
-- Protocol: [`onset-breakout-5m`](../../config/2026-11-10/onset-breakout-5m.md)
+- Program: `SR13-CHARTER` (Git history)
+- Protocol: `onset-breakout-5m` (Git history)
 - AI log: [`sr13-onset-breakout`](../../ai-transparency-log/2026-11-10/sr13-onset-breakout.md)
 - Claim type: strategy research; no edge claim.
 
@@ -117,7 +117,7 @@ The 2018 model run's 5m coverage is 67.17%; 2019–2022 are 90.42%, 93.68%,
 
 The primary failed every economic, baseline, placebo, random, cost, and
 stability gate; only the back-lag and sample gates passed. The full record is
-[`SR13`](../../improvement/2026-11-10/SR13.md). The premise is rejected; the
+`SR13` (Git history). The premise is rejected; the
 2024 validation remains closed; no model event, strategy, execution, or
 portfolio work follows.
 

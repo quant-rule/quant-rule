@@ -4,7 +4,7 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: task slug `sr1-programme`
 - Plan: [`sr1-programme.md`](../../execution-plans/2026-11-08/sr1-programme.md)
-- Charter: [`SR1-CHARTER.md`](../../governance/2026-11-08/SR1-CHARTER.md)
+- Charter: `SR1-CHARTER.md` (Git history)
 - Run record: `data/improvement/2026-11-08/STRATEGY-2026-11-08-01/`
 - Status: stopped early — infeasible; 10 of 15 cells completed; validation not
   opened

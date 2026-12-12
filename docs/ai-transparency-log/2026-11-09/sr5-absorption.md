@@ -4,8 +4,8 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: `sr5-absorption`
 - Plan: [`sr5-absorption.md`](../../execution-plans/2026-11-09/sr5-absorption.md)
-- Charter: [`SR5-CHARTER.md`](../../governance/2026-11-09/SR5-CHARTER.md)
-- Record: [`SR5-ABSORPTION.md`](../../improvement/2026-11-09/SR5-ABSORPTION.md)
+- Charter: `SR5-CHARTER.md` (Git history)
+- Record: `SR5-ABSORPTION.md` (Git history)
 - Status: complete; underpowered at the count gate; no backtest; 2024 not opened
 - Claim type: strategy research; no edge or profitability claim
 

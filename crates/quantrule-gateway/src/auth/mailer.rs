@@ -487,7 +487,7 @@ mod tests {
             MailAttachment {
                 name: "config/run.json".to_owned(),
                 content_type: "application/json".to_owned(),
-                bytes: br#"{"model_id":"M1.3"}"#.to_vec(),
+                bytes: br#"{"model_id":"model:price-core@2026-12-12"}"#.to_vec(),
             },
             MailAttachment {
                 name: "results.json".to_owned(),

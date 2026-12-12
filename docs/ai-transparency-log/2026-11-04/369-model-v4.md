@@ -31,7 +31,7 @@ partitions.
 ### Validation program
 
 - Wrote the pre-registered path protocol
-  [`docs/model/2026-11-04/path-validation-v4.md`](../../model/2026-11-04/path-validation-v4.md)
+  `docs/model/2026-11-04/path-validation-v4.md` (Git history)
   before the development matrix was run.
 - Rebuilt `tools/improvement/path_validation.py` to add one-vote-per-bar
   preparation, bundle-separated clusters, state-conditioned bases, random,
@@ -81,7 +81,7 @@ is the one in the run record.
 - `python3 -m unittest discover -s tools/improvement` passed: 85 tests,
   including 21 path-validation tests.
 - The development matrix and the path result are recorded in
-  [`docs/improvement/2026-11-04/`](../../improvement/2026-11-04/); the final
+  `docs/improvement/2026-11-04/` (Git history); the final
   numbers are written after they were observed.
 - `python3 tools/improvement/run.py ... --command path-validation` exited 0 and
   wrote the run folder; the index shows `no edge`.

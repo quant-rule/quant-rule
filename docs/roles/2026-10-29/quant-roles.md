@@ -12,7 +12,7 @@ This page explains the three quant roles in plain language. `AGENTS.md` is the
 normative source; if the two disagree, `AGENTS.md` wins and this page is
 corrected. The current shell does not expose `help roles` or `help tutorial`;
 this document is the role map. The current model contract is
-[`M1.3`](../../model/2026-11-10/model-m1.3.md); the [user manual](../../manual/03-model.md)
+`model:price-core@2026-12-12`; the [user manual](../../manual/03-model.md)
 is the procedure. The tier runbooks are
 [`model-research.md`](../../workflows/model-research.md),
 [`model-change.md`](../../workflows/model-change.md),

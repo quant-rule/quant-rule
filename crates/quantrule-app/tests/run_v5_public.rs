@@ -72,7 +72,7 @@ impl Fixture {
         let document = json!({
             "schema": RUN_SCHEMA_V5,
             "name": "v5-public",
-            "model_id": "M1.0",
+            "model_id": "model:price-core@2026-12-12",
             "data": "data.json",
             "model": "model.json",
             "model_artifact": model.to_value(),
@@ -182,7 +182,7 @@ fn model_manifest() -> Value {
         "data_version": "btcusd-2024",
         "config_id": "cfg_test",
         "config_hash": Digest::sha256(b"config"),
-        "model_version": "M1.0",
+        "model_version": "model:price-core@2026-12-12",
         "ladder": ["1m", "5m", "15m", "1h"],
         "manifest_key": "models/bundle/manifest.json",
         "artifacts": [

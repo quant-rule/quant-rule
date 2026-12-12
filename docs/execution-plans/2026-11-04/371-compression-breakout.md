@@ -3,7 +3,7 @@
 - Date: 2026-11-04 (UTC)
 - Status: **Verified — inconclusive; validation not opened**
 - Issue: [#371](https://github.com/quant-rule/quant-rule/issues/371)
-- Protocol: [`docs/model/2026-11-04/compression-breakout.md`](../../model/2026-11-04/compression-breakout.md)
+- Protocol: `docs/model/2026-11-04/compression-breakout.md` (Git history)
 - AI transparency log:
   [`docs/ai-transparency-log/2026-11-04/371-compression-breakout.md`](../../ai-transparency-log/2026-11-04/371-compression-breakout.md)
 - Claim type: model evidence for forward range expansion; no strategy, cost, or
@@ -140,8 +140,8 @@ Verdict: **inconclusive — outcome saturated**. The validation partition was no
 opened, no baseline was accepted, and no strategy or portfolio work started.
 The 15m secondary result is descriptive and is not promoted.
 
-- Gate: [`COMPRESSION-GATE`](../../improvement/2026-11-04/COMPRESSION-GATE.md)
-- Run record: [`MODEL-2026-11-04-02`](../../improvement/2026-11-04/MODEL-2026-11-04-02-compression-breakout.md)
+- Gate: `COMPRESSION-GATE` (Git history)
+- Run record: `MODEL-2026-11-04-02` (Git history)
 
 ## 11. Acceptance criteria
 

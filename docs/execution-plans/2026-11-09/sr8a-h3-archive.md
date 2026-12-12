@@ -2,8 +2,8 @@
 
 - Date: 2026-11-09 (UTC)
 - Status: **Stopped — archive rejected; no H3 run; 2024 not opened**
-- Charter: [`SR8-A-CHARTER.md`](../../governance/2026-11-09/SR8-A-CHARTER.md)
-- Predecessor: [`SR8-H3-BUFFER.md`](../../improvement/2026-11-09/SR8-H3-BUFFER.md)
+- Charter: `SR8-A-CHARTER.md` (Git history)
+- Predecessor: `SR8-H3-BUFFER.md` (Git history)
 - Claim type: strategy robustness buffer; no candidate or edge claim
 
 ## 1. Intent

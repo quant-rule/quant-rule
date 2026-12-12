@@ -4,7 +4,7 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: [#476](https://github.com/quant-rule/quant-rule/issues/476)
 - Plan: [`476-m3-programme.md`](../../execution-plans/2026-11-05/476-m3-programme.md)
-- Charter: [`M3-CHARTER.md`](../../governance/2026-11-05/M3-CHARTER.md)
+- Charter: `M3-CHARTER.md` (Git history)
 - Scope: state-conditioned evaluator, M3 runner/coverage, programme configs,
   development run, result record
 

@@ -332,7 +332,7 @@ async fn a_staged_backtest_failure_retries_then_dead_letters() {
         data_version: fixture.data_version.clone(),
         config_id: fixture.config_id.clone(),
         config_hash: fixture.config_hash.clone(),
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         ladder: vec!["1m".to_owned()],
         manifest_key: "model/bad/manifest.json".to_owned(),
         artifacts,

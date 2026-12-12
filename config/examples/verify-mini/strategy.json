@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.strategy/v1",
-  "id": "SR1-FADE-1M",
+  "id": "strategy:compression-fade@2026-12-12",
   "engine": "event_composite",
   "execution_timeframe": "1m",
   "event_window_bars": 1,

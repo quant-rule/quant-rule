@@ -4,9 +4,9 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: task slug `mr6-programme`
 - Plan: [`mr6-programme.md`](../../execution-plans/2026-11-08/mr6-programme.md)
-- Charter: [`MR6-CHARTER.md`](../../governance/2026-11-08/MR6-CHARTER.md)
-- Development record: [`MR6-DEV-SWARM.md`](../../improvement/2026-11-08/MR6-DEV-SWARM.md)
-- Data review: [`MR6-DATA-REVIEW.md`](../../improvement/2026-11-08/MR6-DATA-REVIEW.md)
+- Charter: `MR6-CHARTER.md` (Git history)
+- Development record: `MR6-DEV-SWARM.md` (Git history)
+- Data review: `MR6-DATA-REVIEW.md` (Git history)
 - Scope: the 15-cell MR6 development grid; no validation
 
 ## Intent and boundary

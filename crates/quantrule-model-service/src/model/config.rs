@@ -17,6 +17,8 @@ static NEXT: AtomicU64 = AtomicU64::new(1);
 /// The parts of a run config the model needs.
 #[derive(Debug, Clone)]
 pub struct ModelConfig {
+    /// The model identity from the run configuration.
+    pub model_id: Option<String>,
     /// The declared data ladder, session, and bounds.
     pub data: DataConfig,
     /// The model engine configuration.
@@ -34,6 +36,7 @@ impl ModelConfig {
             .clone()
             .unwrap_or_else(|| config.data.available_timeframes.clone());
         Self {
+            model_id: config.model_id.clone(),
             data: config.data.clone(),
             model: config.model,
             ladder,
@@ -170,7 +173,7 @@ mod tests {
         let run = json!({
             "schema": "quantrule.run/v5",
             "name": "model-v5",
-            "model_id": "M1.0",
+            "model_id": "model:price-core@2026-12-12",
             "data": "data.json",
             "model": "model.json",
             "strategy_pack": strategy.to_value(),

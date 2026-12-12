@@ -210,7 +210,7 @@ A model run is green when:
 | V3 pre-registration | `research.improvement_runs`; historical v2 folder `data/improvement/<date>/<run-id>/` |
 | Baseline | `docs/improvement/baselines.md` |
 | Invalidation | `docs/improvement/INVALIDATIONS.md` |
-| Model family registry | `docs/model/2026-11-05/model-families.md` |
+| Model family registry | `docs/architecture/identity-and-naming.md` |
 
 ## 12. Stop conditions
 
@@ -247,6 +247,6 @@ threshold.
 - [`strategy-research.md`](strategy-research.md)
 - [`../governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
 - [`../governance/2026-11-04/program-charter-template.md`](../governance/2026-11-04/program-charter-template.md)
-- [`../model/2026-11-05/model-families.md`](../model/2026-11-05/model-families.md)
+- [`../architecture/identity-and-naming.md`](../architecture/identity-and-naming.md)
 - [`../registry/README.md`](../registry/README.md)
 - [`../../AGENTS.md`](../../AGENTS.md)

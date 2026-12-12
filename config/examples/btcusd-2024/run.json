@@ -1,9 +1,9 @@
 {
   "schema": "quantrule.run/v3",
   "name": "btcusd-2024",
-  "model_id": "M1.3",
-  "execution_id": "E1.0",
-  "portfolio_id": "P1.0",
+  "model_id": "model:price-core@2026-12-12",
+  "execution_id": "execution:next-open@2026-12-12",
+  "portfolio_id": "portfolio:fixed-risk@2026-12-12",
   "data": "data.json",
   "model": "model.json",
   "execution": "execution.json",

@@ -31,7 +31,7 @@ fn new_run() -> NewRun {
         config_id: "cfg_test".to_owned(),
         data_version: data_version(),
         config_hash: Digest::sha256(b"the test config"),
-        model_version: "M1.3".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: Digest::sha256(b"the test image"),
         model_artifact_id: None,
         lineage: Vec::new(),

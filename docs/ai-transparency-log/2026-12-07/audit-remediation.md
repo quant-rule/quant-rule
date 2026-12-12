@@ -89,7 +89,7 @@
   web type check and unit suite passed, and the affected behavior has unit
   coverage where it is pure.
 - The Quant Validator pass is recorded in
-  [`docs/reports/2026-12-07/audit-remediation-model-validation.md`](../../reports/2026-12-07/audit-remediation-model-validation.md).
+  `docs/reports/2026-12-07/audit-remediation-model-validation.md` (Git history).
   It is a sequential AI pass, not an independent reviewer.
 
 ## Learning and uncertainty

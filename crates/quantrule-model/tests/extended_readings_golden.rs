@@ -9,7 +9,7 @@ use quantrule_model::readings::{ExtendedConfig, ExtendedReadings, Readings, Read
 
 const CANDLES_FIXTURE: &str = include_str!("fixtures/readings_golden.csv");
 const READINGS_FIXTURE: &str = include_str!("fixtures/extended_readings_golden.csv");
-const HEADER: &str = "bar,timestamp,vwap,vwap_distance_atr,vwap_slope,vwap_band_upper,vwap_band_lower,poc,vah,val,poc_distance_atr,va_position,profile_skew,profile_concentration,poc_migration,rvol_fast,rvol_slow,rvol_ratio,volume_oscillator,climax_flag,climax_direction,climax_strength,absorption_flag,absorption_direction,absorption_strength,obv,obv_ma,obv_slope,cmf,cmf_slope,mfi,ad_line,ad_ma,atr_ratio,atr_slope,vol_regime,range_expansion,mar_fast,mar_slow,mar_ratio,keltner_upper,keltner_lower,keltner_position,donchian_upper,donchian_lower,donchian_position,structure_state,lower_high_count,lower_low_count,higher_high_count,higher_low_count,fib_direction,fib_low,fib_high,fib_236,fib_382,fib_500,fib_618,fib_786,fib_position,fib_nearest_ratio,fib_nearest_atr,band_upper,band_lower,band_center,band_touches,band_age,band_width_atr,band_position,last_pivot_high,last_pivot_low,level_touches,level_age,aroon_up,aroon_down,aroon_osc,body_ratio,upper_wick_ratio,lower_wick_ratio,close_position,pattern_code,pattern_direction,gap_atr,gap_filled,path_efficiency,direction_changes,bars_since_high,bars_since_low,drawdown_atr,range_position";
+const HEADER: &str = "bar,timestamp,vwap,vwap_distance_atr,vwap_slope,vwap_band_upper,vwap_band_lower,poc,vah,val,poc_distance_atr,va_position,profile_skew,profile_concentration,poc_migration,rvol_fast,rvol_slow,rvol_ratio,volume_oscillator,climax_flag,climax_direction,climax_strength,absorption_flag,absorption_direction,absorption_strength,obv,obv_ma,obv_slope,cmf,cmf_slope,mfi,ad_line,ad_ma,atr_ratio,atr_slope,vol_regime,range_expansion,mar_fast,mar_slow,mar_ratio,keltner_upper,keltner_lower,keltner_position,donchian_upper,donchian_lower,donchian_position,structure_state,lower_high_count,lower_low_count,higher_high_count,higher_low_count,fib_direction,fib_low,fib_high,fib_236,fib_382,fib_500,fib_618,fib_786,fib_position,fib_nearest_ratio,fib_nearest_atr,band_upper,band_lower,band_center,band_touches,band_age,band_width_atr,band_position,last_pivot_high,last_pivot_low,level_touches,level_age,aroon_up,aroon_down,aroon_osc,body_ratio,upper_wick_ratio,lower_wick_ratio,close_position,pattern_code,pattern_direction,gap_atr,gap_filled,path_efficiency,direction_changes,bars_since_high,bars_since_low,drawdown_atr,range_position,roc,momentum_atr,momentum_atr_slope,upside_share,volatility_asymmetry,downside_risk,risk_regime";
 const CUTOFF: usize = 200;
 
 const CANDLES_HEADER: &str = "bar,timestamp,open,high,low,close,volume,ema20,ema50,ema200,rsi14,atr14,rvol20,minor_candidate_high,minor_candidate_low,minor_pivot_high,minor_pivot_low,minor_pivot_occurred_at,major_candidate_high,major_candidate_low,major_pivot_high,major_pivot_low,major_pivot_occurred_at";
@@ -157,6 +157,13 @@ fn render(candles: &[Candle], extended: &ExtendedReadings) -> String {
             optional(extended.bars_since_low.get(bar)),
             optional(extended.drawdown_atr.get(bar)),
             optional(extended.range_position.get(bar)),
+            optional(extended.roc.get(bar)),
+            optional(extended.momentum_atr.get(bar)),
+            optional(extended.momentum_atr_slope.get(bar)),
+            optional(extended.upside_share.get(bar)),
+            optional(extended.volatility_asymmetry.get(bar)),
+            optional(extended.downside_risk.get(bar)),
+            optional(extended.risk_regime.get(bar)),
         ];
         csv.push_str(&values.join(","));
         csv.push('\n');

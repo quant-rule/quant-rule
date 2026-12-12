@@ -33,7 +33,12 @@ async fn a_recreated_run_keeps_its_manifest_and_blob() {
     let data_version = Digest::sha256(b"recreated-object-data");
     let config_hash = Digest::sha256(b"recreated-object-config");
     let image = Digest::sha256(b"recreated-object-image");
-    let run_id = derive(&data_version, &config_hash, "M1.0", &image);
+    let run_id = derive(
+        &data_version,
+        &config_hash,
+        "model:price-core@2026-12-12",
+        &image,
+    );
     let run_id_text = run_id.to_string();
     store
         .submit(
@@ -44,7 +49,7 @@ async fn a_recreated_run_keeps_its_manifest_and_blob() {
                 config_id: "cfg_recreated".to_owned(),
                 data_version,
                 config_hash,
-                model_version: "M1.0".to_owned(),
+                model_version: "model:price-core@2026-12-12".to_owned(),
                 image_digest: image,
                 model_artifact_id: None,
                 owner: profile.as_str().to_owned(),
@@ -240,7 +245,12 @@ async fn an_erased_run_writes_a_citation_release_tombstone() {
     let data_version = Digest::sha256(b"citation-release-data");
     let config_hash = Digest::sha256(b"citation-release-config");
     let image = Digest::sha256(b"citation-release-image");
-    let run_id = derive(&data_version, &config_hash, "M1.0", &image);
+    let run_id = derive(
+        &data_version,
+        &config_hash,
+        "model:price-core@2026-12-12",
+        &image,
+    );
     let run_id_text = run_id.to_string();
     store
         .submit(
@@ -251,7 +261,7 @@ async fn an_erased_run_writes_a_citation_release_tombstone() {
                 config_id: "cfg_citation_release".to_owned(),
                 data_version,
                 config_hash,
-                model_version: "M1.0".to_owned(),
+                model_version: "model:price-core@2026-12-12".to_owned(),
                 image_digest: image,
                 model_artifact_id: None,
                 owner: profile.as_str().to_owned(),
@@ -403,7 +413,12 @@ async fn an_erase_event_names_every_term_manifest_and_the_sweep_removes_them() {
     let data_version = Digest::sha256(b"erase-term-manifest-data");
     let config_hash = Digest::sha256(b"erase-term-manifest-config");
     let image = Digest::sha256(b"erase-term-manifest-image");
-    let run_id = derive(&data_version, &config_hash, "M1.0", &image);
+    let run_id = derive(
+        &data_version,
+        &config_hash,
+        "model:price-core@2026-12-12",
+        &image,
+    );
     let run_id_text = run_id.to_string();
 
     sqlx::query("DELETE FROM runs.retention_events WHERE profile_id = $1 AND record_id = $2")
@@ -432,7 +447,7 @@ async fn an_erase_event_names_every_term_manifest_and_the_sweep_removes_them() {
                 config_id: "cfg_erase_term".to_owned(),
                 data_version,
                 config_hash,
-                model_version: "M1.0".to_owned(),
+                model_version: "model:price-core@2026-12-12".to_owned(),
                 image_digest: image,
                 model_artifact_id: None,
                 owner: profile.as_str().to_owned(),

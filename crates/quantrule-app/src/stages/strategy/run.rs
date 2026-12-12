@@ -541,7 +541,7 @@ mod tests {
         let root = scratch_dir(label);
         let mut value = json!({
             "schema": "quantrule.strategy/v1",
-            "id": label,
+            "id": format!("strategy:{label}@2026-12-12"),
             "engine": "event_composite",
             "execution_timeframe": "5m",
             "context_timeframes": [],

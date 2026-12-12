@@ -431,7 +431,7 @@ mod tests {
     #[test]
     fn model_report_shape() {
         let report = json!({
-            "model_version": "M1.0",
+            "model_version": "model:price-core@2026-12-12",
             "view_contract": "2026-11-05",
             "data_version": "test:v1",
             "requested_period": {"from": "2025-01-01", "to": "2025-01-02"},
@@ -446,7 +446,7 @@ mod tests {
             }
         });
         let (values, notes) = model_metrics(&report);
-        assert_eq!(values["model_version"], "M1.0");
+        assert_eq!(values["model_version"], "model:price-core@2026-12-12");
         assert_eq!(values["ladder_seconds"], json!([60, 300]));
         assert_eq!(values["timeframes"].as_array().map(Vec::len), Some(1));
         assert!(notes.is_empty());

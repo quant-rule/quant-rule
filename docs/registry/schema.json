@@ -39,7 +39,8 @@
         "path",
         "cross_asset",
         "session",
-        "calendar"
+        "calendar",
+        "risk"
       ]
     },
     "indicator": {

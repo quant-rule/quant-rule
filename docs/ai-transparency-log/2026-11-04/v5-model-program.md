@@ -6,9 +6,9 @@
 - Execution plan:
   [`docs/execution-plans/2026-11-04/v5-model-program.md`](../../execution-plans/2026-11-04/v5-model-program.md)
 - Pre-registration:
-  [`docs/improvement/2026-11-04/V5-SWING-1H-PREREG.md`](../../improvement/2026-11-04/V5-SWING-1H-PREREG.md)
+  `docs/improvement/2026-11-04/V5-SWING-1H-PREREG.md` (Git history)
 - Result:
-  [`docs/improvement/2026-11-04/V5-SWING-1H-GATE.md`](../../improvement/2026-11-04/V5-SWING-1H-GATE.md)
+  `docs/improvement/2026-11-04/V5-SWING-1H-GATE.md` (Git history)
 - Status: no edge — Phase 1 stopped
 
 ## Intent and boundary

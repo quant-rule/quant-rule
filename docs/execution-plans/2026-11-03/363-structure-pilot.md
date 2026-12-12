@@ -3,8 +3,8 @@
 - Date: 2026-11-03 (UTC)
 - Status: **Stopped after the primary step** — the confirmed pivot Level test failed development and validation; progression and strategy were not run.
 - Issue: [#363](https://github.com/quant-rule/quant-rule/issues/363)
-- Prior steps: [`PREDICTION-PILOT-RSI`](../../improvement/2026-11-03/PREDICTION-PILOT-RSI.md),
-  [`MACD-PILOT-XAG`](../../improvement/2026-11-03/MACD-PILOT-XAG.md)
+- Prior steps: `PREDICTION-PILOT-RSI` (Git history),
+  `MACD-PILOT-XAG` (Git history)
 - AI transparency log:
   [`docs/ai-transparency-log/2026-11-03/363-structure-pilot.md`](../../ai-transparency-log/2026-11-03/363-structure-pilot.md)
 - Claim type: model prediction evidence; no strategy or edge claim

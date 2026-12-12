@@ -1,0 +1,154 @@
+# price-core — Flat Measurement Model
+
+- Date: 2026-12-12 (UTC)
+- Model ID: `model:price-core@2026-12-12`
+- Registry: `2026-12-12.1`
+- Contract: [`identity-and-naming.md`](../../architecture/identity-and-naming.md)
+- Claim type: model contract; no edge claim.
+
+## 1. Scope
+
+`model:price-core@2026-12-12` is the flat per-timeframe measurement model. It
+publishes readings, states, confirmed levels, event records, progression legs,
+and context for every configured timeframe. The model is one bundle; momentum,
+volatility, and risk are measurement families inside it, not separate model
+artifacts.
+
+A family is a taxonomy group. The strategy may read any subset of the published
+`signal` and `context` events and states. A diagnostic never enters a decision.
+The model publishes numbers; the shell maps numbers to words.
+
+## 2. Families
+
+| Family | Indicators | Role boundary |
+|---|---|---|
+| Momentum | `momentum`, `rsi` | Momentum readings and signal events |
+| Volatility | `atr`, `context`, `atr_term`, `range_expansion`, `mar`, `keltner`, `volatility_asymmetry` | Volatility context; `mar` is diagnostic |
+| Risk | `downside_risk`, `drawdown_atr` | Market-path risk; context, not account risk |
+| Existing | trend, structure, progression, volume, participation, flow, price action, path, cross-asset, session, calendar | Unchanged from the prior model contract |
+
+Account risk — position size, exposure, per-trade risk, and the drawdown limit —
+stays in execution and portfolio. It is not a model reading.
+
+## 3. Momentum
+
+### 3.1 Reading
+
+```text
+roc[t]              = close[t] / close[t-n] - 1
+momentum_atr[t]     = (close[t] - close[t-n]) / atr[t]
+momentum_atr_slope[t] = (momentum_atr[t] - momentum_atr[t-k]) / k
+```
+
+`n = 20`, `k = 3`. `roc` is available after `n + 1` closed bars. `momentum_atr`
+also needs an available, positive ATR. A missing denominator publishes `None`.
+`momentum_atr_slope` needs both values at `t` and `t-k`.
+
+### 3.2 Events
+
+| Event | Code | Condition | Direction | Primary / reference |
+|---|---:|---|---|---|
+| `signal.momentum_zero_cross` | 151 | `sign(roc[t]) != sign(roc[t-1])`, both available | sign of `roc[t]` | `roc[t]` / `0.0` |
+| `signal.momentum_threshold` | 152 | `abs(momentum_atr[t]) >= 1.0` and `abs(momentum_atr[t-1]) < 1.0` | sign of `momentum_atr[t]` | `momentum_atr[t]` / `±1.0` |
+| `signal.momentum_slope_flip` | 153 | `sign(slope[t]) != sign(slope[t-1])`, both available | sign of `slope[t]` | `slope[t]` / `0.0` |
+
+The events are `signal`. They are appended at the bar on which they become
+knowable; no later bar changes them. The parameter defaults are fixed:
+`model.momentum.window = 20`, `model.momentum.threshold_atr = 1.0`,
+`model.momentum.slope_bars = 3`.
+
+## 4. Volatility asymmetry
+
+### 4.1 Reading
+
+```text
+upside_share[t] = sum(max(0, close[i] - close[i-1])) / sum(abs(close[i] - close[i-1]))
+                  over the last n close-to-close changes
+volatility_asymmetry[t] = upside_share[t] - 0.5
+```
+
+`n = 20`. A flat window has a zero denominator and publishes `None`; it is not a
+fabricated 0.5. The reading is available after `n + 1` closed bars.
+
+### 4.2 Events
+
+| Event | Code | Condition | Direction | Primary / reference |
+|---|---:|---|---|---|
+| `signal.volatility_asymmetry_high` | 154 | `cross_up(upside_share, 0.65)` | `0` | `upside_share` / `0.65` |
+| `signal.volatility_asymmetry_low` | 155 | `cross_down(upside_share, 0.35)` | `0` | `upside_share` / `0.35` |
+
+The events are `context`, not `signal`. They condition a momentum decision but
+never predict direction alone. The parameters are fixed:
+`model.volatility_asymmetry.window = 20`, `upper = 0.65`, `lower = 0.35`.
+
+## 5. Downside risk
+
+### 5.1 Reading
+
+```text
+downside_risk[t] = mean(max(0, close[i-1] - close[i])) / atr[t]
+                   over the last n close-to-close changes
+risk_regime[t]   = 1 low    when downside_risk <= 0.5
+                   2 normal when 0.5 < downside_risk < 1.0
+                   3 high   when downside_risk >= 1.0
+```
+
+`n = 20`. The reading needs an available, positive ATR. A flat window with a
+positive ATR measures `0.0`; a missing ATR publishes `None`.
+
+### 5.2 Events
+
+| Event | Code | Condition | Direction | Primary / reference |
+|---|---:|---|---|---|
+| `signal.risk_expansion` | 156 | `cross_up(downside_risk, 1.0)` | `0` | `downside_risk` / `1.0` |
+| `signal.risk_contraction` | 157 | `cross_down(downside_risk, 0.5)` | `0` | `downside_risk` / `0.5` |
+| `signal.risk_regime_change` | 158 | `risk_regime[t] != risk_regime[t-1]`, both available | `0` | current regime / previous regime |
+
+The events are `context`. `drawdown_atr` remains a context reading and moves to
+the `risk` taxonomy; its code, source, events, and behavior are unchanged. The
+parameters are fixed: `model.risk.window = 20`,
+`model.risk.expansion_atr = 1.0`, `model.risk.contraction_atr = 0.5`.
+
+## 6. No double counting
+
+`momentum_atr` uses ATR, `downside_risk` uses ATR, and `volatility_asymmetry`
+uses returns. They are correlated. A strategy names each event it uses once and
+does not count a correlated event as a second independent vote. Risk and
+volatility events are filters, never the sole entry signal.
+
+## 7. Availability and causality
+
+Every reading is a pure function of the closed candles up to the current bar.
+A confirmed pivot, a divergence, and every event record use the occurrence and
+availability bars separately. No future value reaches an earlier bar. The event
+history is bounded at 1,024 records per timeframe; the published windows are
+smaller than the bound.
+
+## 8. Numeric contract
+
+The signal path uses addition, subtraction, multiplication, division,
+comparison, `abs`, `sign`, and rounding only. It uses no square root, logarithm,
+percentile, fitted coefficient, regression, or machine-learning model. A missing
+measurement is `None` with an unavailable reason; it is never zero. A measured
+zero is a value.
+
+## 9. Registry
+
+| Item | Count |
+|---|---:|
+| Indicators | 52 |
+| Active events | 158 |
+| Validation claims | 210 |
+| Parameters | 109 |
+
+New indicator codes are 50–52; new source codes are 58–60; new event codes are
+151–158. The registry is [`docs/registry/indicators.json`](../../registry/indicators.json).
+
+## 10. Validation boundary
+
+The three new families are measurement claims, not accepted edge. The momentum
+events are registered with `predictive_status: pending`; the volatility and risk
+events are `context` and `not_applicable`. The model change has causality,
+determinism, golden, property, and edge tests. The Quant Validator record covers
+the implementation and the absence of an edge claim; model baseline acceptance
+is a separate human decision.

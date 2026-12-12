@@ -192,7 +192,10 @@ mod tests {
             config_id: "cfg-1".to_owned(),
             references: Vec::new(),
             files: BTreeMap::from([
-                ("run.json".to_owned(), "{\"model_id\":\"M1.3\"}".to_owned()),
+                (
+                    "run.json".to_owned(),
+                    "{\"model_id\":\"model:price-core@2026-12-12\"}".to_owned(),
+                ),
                 ("strategy.json".to_owned(), "{}".to_owned()),
             ]),
             valid: true,
@@ -219,7 +222,7 @@ mod tests {
             data_version: digest(b"data"),
             config_id: "cfg-1".to_owned(),
             config_hash: digest(b"bundle"),
-            model_version: "M1.3".to_owned(),
+            model_version: "model:price-core@2026-12-12".to_owned(),
             ladder: vec!["1m".to_owned(), "5m".to_owned()],
             manifest_key: "models/bundle/manifest.json".to_owned(),
             artifacts: vec![ArtifactRef {

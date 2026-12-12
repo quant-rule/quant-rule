@@ -2,9 +2,9 @@
 
 - Date: 2026-11-09 (UTC)
 - Status: **Stopped — count gate underpowered; no backtest; 2024 not opened**
-- Charter: [`SR5-CHARTER.md`](../../governance/2026-11-09/SR5-CHARTER.md)
-- Summary: [`SR5-ABSORPTION.md`](../../improvement/2026-11-09/SR5-ABSORPTION.md)
-- Predecessor: [`SR4-STACK-FADE.md`](../../improvement/2026-11-09/SR4-STACK-FADE.md)
+- Charter: `SR5-CHARTER.md` (Git history)
+- Summary: `SR5-ABSORPTION.md` (Git history)
+- Predecessor: `SR4-STACK-FADE.md` (Git history)
 - Claim type: strategy research; no edge or profitability claim
 
 ## 1. Intent

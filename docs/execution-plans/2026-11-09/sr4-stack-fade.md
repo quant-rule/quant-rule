@@ -2,9 +2,9 @@
 
 - Date: 2026-11-09 (UTC)
 - Status: **Verified — no candidate; 2024 not opened; human acceptance pending**
-- Charter: [`SR4-CHARTER.md`](../../governance/2026-11-09/SR4-CHARTER.md)
-- Summary: [`SR4-STACK-FADE.md`](../../improvement/2026-11-09/SR4-STACK-FADE.md)
-- Predecessor: [`SR3-FEATURES.md`](../../improvement/2026-11-08/SR3-FEATURES.md)
+- Charter: `SR4-CHARTER.md` (Git history)
+- Summary: `SR4-STACK-FADE.md` (Git history)
+- Predecessor: `SR3-FEATURES.md` (Git history)
 - Claim type: strategy research; no edge or profitability claim
 
 ## 1. Intent

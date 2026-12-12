@@ -4,11 +4,11 @@
 - Status: **Approved** (human, 2026-11-04); Phase 0, 1, and 2 executed — **no edge**; volume family blocked; Phase 1b, 2b, and 3 not opened; program stopped
 - Owner: human
 - Program: `PROGRAM-2026-11-04-04` (Phase 1), `PROGRAM-2026-11-04-05` (Phase 2)
-- Charter: [`docs/governance/2026-11-04/v5-program-charter.md`](../../governance/2026-11-04/v5-program-charter.md)
-- Phase 2 charter: [`docs/governance/2026-11-04/v5-phase2-charter.md`](../../governance/2026-11-04/v5-phase2-charter.md)
-- Pre-registration: [`docs/improvement/2026-11-04/V5-SWING-1H-PREREG.md`](../../improvement/2026-11-04/V5-SWING-1H-PREREG.md)
-- Phase 2 pre-registration: [`docs/improvement/2026-11-04/V5-PHASE2-SPIKE-PREREG.md`](../../improvement/2026-11-04/V5-PHASE2-SPIKE-PREREG.md)
-- Gate result: [`docs/improvement/2026-11-04/V5-SWING-1H-GATE.md`](../../improvement/2026-11-04/V5-SWING-1H-GATE.md)
+- Charter: `docs/governance/2026-11-04/v5-program-charter.md` (Git history)
+- Phase 2 charter: `docs/governance/2026-11-04/v5-phase2-charter.md` (Git history)
+- Pre-registration: `docs/improvement/2026-11-04/V5-SWING-1H-PREREG.md` (Git history)
+- Phase 2 pre-registration: `docs/improvement/2026-11-04/V5-PHASE2-SPIKE-PREREG.md` (Git history)
+- Gate result: `docs/improvement/2026-11-04/V5-SWING-1H-GATE.md` (Git history)
 - Claim type: research plan; no strategy or edge claim
 
 ## 1. Intent

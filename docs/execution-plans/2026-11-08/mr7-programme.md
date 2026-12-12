@@ -2,7 +2,7 @@
 
 - Date: 2026-11-08 (UTC)
 - Status: **Verified** (2026-11-08) — 15 cells run sequentially; `no_edge`; validation not opened
-- Charter: [`MR7-CHARTER.md`](../../governance/2026-11-08/MR7-CHARTER.md)
+- Charter: `MR7-CHARTER.md` (Git history)
 - Programme: `PROGRAM-2026-11-08-03`
 - Model change: `M1.1` (adds the opening-range sweep/control events)
 - Data change: `DATA-2026-11-08-MR7-01` (COPPERCMDUSD and TSLAUSUSD, price-only)
@@ -151,4 +151,4 @@ instrument, or threshold to rescue a result.
 | Rust | `cargo test`, clippy, fmt pass |
 | Docs and registry | all checkers pass |
 
-The result record is [`MR7-DEV-SWARM.md`](../../improvement/2026-11-08/MR7-DEV-SWARM.md).
+The result record is `MR7-DEV-SWARM.md` (Git history).

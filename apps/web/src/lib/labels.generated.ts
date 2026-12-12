@@ -47,6 +47,7 @@ export const SIGNAL_SUBTYPES: Readonly<Record<number, string>> = {
   22: "cross-asset",
   23: "session",
   24: "breakout retest hold",
+  25: "risk",
 };
 
 export const SOURCES: Readonly<Record<number, string>> = {
@@ -104,6 +105,9 @@ export const SOURCES: Readonly<Record<number, string>> = {
   55: "pivot sequence",
   56: "Fibonacci",
   57: "horizontal band",
+  58: "momentum",
+  59: "volatility asymmetry",
+  60: "downside risk",
 };
 
 export const ROLES: Readonly<Record<number, string>> = {
@@ -299,6 +303,14 @@ export const EVENTS: Readonly<Record<number, string>> = {
   148: "signal.lower_low_sequence",
   149: "level.fib_test",
   150: "level.band_test",
+  151: "signal.momentum_zero_cross",
+  152: "signal.momentum_threshold",
+  153: "signal.momentum_slope_flip",
+  154: "signal.volatility_asymmetry_high",
+  155: "signal.volatility_asymmetry_low",
+  156: "signal.risk_expansion",
+  157: "signal.risk_contraction",
+  158: "signal.risk_regime_change",
 };
 
 export const INDICATORS: Readonly<Record<number, string>> = {
@@ -351,4 +363,7 @@ export const INDICATORS: Readonly<Record<number, string>> = {
   47: "Confirmed pivot sequence",
   48: "Fibonacci retracement",
   49: "Horizontal support/resistance band",
+  50: "Momentum",
+  51: "Volatility asymmetry",
+  52: "Downside risk",
 };

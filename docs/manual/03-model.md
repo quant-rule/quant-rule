@@ -13,7 +13,7 @@ and understand when a model artifact may be reused.
 | Need | Value |
 |---|---|
 | Dataset | A `data_version` with enough history for the model |
-| Config | A valid run config whose `model_id` names the model |
+| Config | A valid run config whose `model_id` is a `model:<line>@<YYYY-MM-DD>` identity, such as `model:price-core@2026-12-12` |
 | Profile | The profile that owns the stage |
 | Stack | Healthy data, model, evidence, and backtest services |
 

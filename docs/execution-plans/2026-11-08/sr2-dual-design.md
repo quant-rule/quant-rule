@@ -2,7 +2,7 @@
 
 - Date: 2026-11-08 (UTC)
 - Status: **Complete — `no_edge`**; 30/30 cells; 9 bps not run; validation not opened
-- Charter: [`SR2-CHARTER.md`](../../governance/2026-11-08/SR2-CHARTER.md)
+- Charter: `SR2-CHARTER.md` (Git history)
 - Tier: strategy
 - Model baseline: `MODEL-2026-11-04-04..05`
 - Claim type: strategy research; no edge or profitability claim

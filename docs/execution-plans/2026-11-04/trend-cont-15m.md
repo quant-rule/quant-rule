@@ -147,4 +147,4 @@ returned `selection: null`: the `adx25` 15m cell is grade C on
 validation, strategy development, and 2024 validation were not opened; only the
 development run record exists. Verdict: no edge. Evidence is in
 `data/improvement/2026-11-04/MODEL-2026-11-04-17/` and
-[`docs/improvement/2026-11-04/TREND-CONT-15M-CANDIDATE.md`](../../improvement/2026-11-04/TREND-CONT-15M-CANDIDATE.md).
+`docs/improvement/2026-11-04/TREND-CONT-15M-CANDIDATE.md` (Git history).

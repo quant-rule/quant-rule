@@ -9,12 +9,14 @@ use std::io;
 use serde_json::{Value, json};
 
 /// The report contract version carried by every new bundle.
-pub const REPORT_VERSION: &str = "2026-11-05";
+pub const REPORT_VERSION: &str = "2026-12-12";
 
 /// One report's provenance values.
 pub struct Provenance<'a> {
     /// The report name, such as `model`.
     pub report: &'a str,
+    /// The model identity from the run configuration, when present.
+    pub model_id: Option<&'a str>,
     /// The data version supplied by the run configuration.
     pub data_version: &'a str,
     /// The stable fingerprint of the config files.
@@ -44,10 +46,11 @@ pub struct Provenance<'a> {
 /// Returns the serializer's I/O error when the value cannot be encoded.
 pub fn bytes(provenance: &Provenance<'_>) -> io::Result<Vec<u8>> {
     let mut value = json!({
-        "schema": "quantrule.provenance/v1",
+        "schema": "quantrule.provenance/v2",
         "report": provenance.report,
         "report_version": REPORT_VERSION,
-        "model_version": env!("CARGO_PKG_VERSION"),
+        "model_version": provenance.model_id.unwrap_or("unknown"),
+        "object_version": env!("CARGO_PKG_VERSION"),
         "data_version": provenance.data_version,
         "config_hash": provenance.config_hash,
         "requested_period": {

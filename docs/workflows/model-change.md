@@ -4,7 +4,7 @@
 - Status: Current
 - Scope: adding, changing, or retiring an indicator, event, state, reading, or model family
 - Owner: Quant Developer (implementation), Test Engineer (evidence), Quant Validator (behavior change)
-- Contract: [`docs/model/2026-11-10/model-m1.3.md`](../model/2026-11-10/model-m1.3.md), [`docs/registry/README.md`](../registry/README.md)
+- Contract: [`docs/model/2026-12-12/price-core.md`](../model/2026-12-12/price-core.md), [`docs/registry/README.md`](../registry/README.md)
 - Claim type: model implementation and registry process; no strategy or edge claim.
 
 ## 1. Purpose
@@ -69,17 +69,18 @@ Requirement -> Contract -> Registry -> Implementation -> Tests -> Validation -> 
 A signal or context entry without a claim is not complete. A diagnostic entry
 has `claim: "none"` and cannot enter a strategy.
 
-## 5. Model family and version
+## 5. Model family and edition
 
-- A model identity uses `<type><family>.<version>`, for example `M1.0`.
-- A model and a strategy never share an ID.
-- A family number increases; a version increases within a family.
-- A retired ID is never reused.
-- A failed cell keeps its ID and its failure record.
-- A new family is a new premise; a version is a change within an accepted
-  family.
-- The model family registry is
-  [`docs/model/2026-11-05/model-families.md`](../model/2026-11-05/model-families.md).
+- A model identity is `<kind>:<line>@<YYYY-MM-DD>`, for example
+  `model:price-core@2026-12-12`.
+- A model and a strategy never share an identity; the run config names both.
+- The line names the premise; the UTC date is the freeze date.
+- A changed premise is a new line. A changed rule within the same premise is a
+  new edition date.
+- A retired identity is never reused. A failed cell keeps its record in Git
+  history.
+- The identity contract is
+  [`docs/architecture/identity-and-naming.md`](../architecture/identity-and-naming.md).
 
 ## 6. Roles and boundaries
 
@@ -128,7 +129,7 @@ A model change is green when:
 | Validation claims | `docs/registry/validation.json` |
 | Verification evidence | `docs/registry/verification.json` |
 | Verification matrices | `docs/model/<date>/indicator-verification.md`, `event-verification.md` |
-| Model family registry | `docs/model/2026-11-05/model-families.md` |
+| Model family registry | `docs/architecture/identity-and-naming.md` |
 | Changelog | `CHANGELOG.md` |
 | AI log | `docs/ai-transparency-log/<date>/<issue>-<slug>.md` |
 
@@ -157,7 +158,7 @@ Stop and request human direction when:
 
 - [`model-research.md`](model-research.md)
 - [`strategy-research.md`](strategy-research.md)
-- [`../model/2026-11-10/model-m1.3.md`](../model/2026-11-10/model-m1.3.md)
-- [`../model/2026-11-05/model-families.md`](../model/2026-11-05/model-families.md)
+- [`../model/2026-12-12/price-core.md`](../model/2026-12-12/price-core.md)
+- [`../architecture/identity-and-naming.md`](../architecture/identity-and-naming.md)
 - [`../registry/README.md`](../registry/README.md)
 - [`../../AGENTS.md`](../../AGENTS.md)

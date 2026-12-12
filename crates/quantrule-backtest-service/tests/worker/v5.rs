@@ -118,7 +118,7 @@ async fn v5_fixture(register_strategy: bool) -> (Fixture, String) {
     let run = json!({
         "schema": "quantrule.run/v5",
         "name": "v5-e2e",
-        "model_id": "M1.0",
+        "model_id": "model:price-core@2026-12-12",
         "data": "data.json",
         "model": "model.json",
         "strategy_pack": {"id": references[0].id, "hash": references[0].hash},
@@ -159,7 +159,12 @@ async fn v5_fixture(register_strategy: bool) -> (Fixture, String) {
     f.model.add_bundle(&profile, manifest.clone());
 
     let image = Digest::sha256(b"image");
-    let run_id = derive(&f.data_version, &config_hash, "M1.0", &image);
+    let run_id = derive(
+        &f.data_version,
+        &config_hash,
+        "model:price-core@2026-12-12",
+        &image,
+    );
     f.runs
         .submit(
             &profile,
@@ -169,7 +174,7 @@ async fn v5_fixture(register_strategy: bool) -> (Fixture, String) {
                 config_id: config_id.to_owned(),
                 data_version: f.data_version.clone(),
                 config_hash: config_hash.clone(),
-                model_version: "M1.0".to_owned(),
+                model_version: "model:price-core@2026-12-12".to_owned(),
                 image_digest: image,
                 model_artifact_id: None,
                 owner: "default".to_owned(),

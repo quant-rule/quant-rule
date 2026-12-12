@@ -192,7 +192,7 @@ coupled run.
   "partition": "strategy_dev",
   "data_version": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "config_id": "cfg_btcusd_2024_strategy",
-  "criteria_id": "SR1-DEV",
+  "criteria_id": "PRICE-CORE-DEV",
   "green_criteria": {
     "return_target": 0.10,
     "max_drawdown": 0.20,

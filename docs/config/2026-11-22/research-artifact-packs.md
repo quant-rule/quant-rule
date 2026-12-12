@@ -205,7 +205,7 @@ signal bytes never travel over HTTP and the 64 MiB PUT cap is unchanged.
 {
   "schema": "quantrule.run/v5",
   "name": "btcusd-2024-alpha",
-  "model_id": "M1.3",
+  "model_id": "model:price-core@2026-12-12",
   "data": "data.json",
   "model": "model.json",
   "model_artifact": { "id": "sha256:…", "hash": "sha256:…" },

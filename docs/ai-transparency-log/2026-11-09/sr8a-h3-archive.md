@@ -4,8 +4,8 @@
 - Tool: OpenCode, DeepSeek V4.1 Flash
 - Work item: `sr8a-h3-archive`
 - Plan: [`sr8a-h3-archive.md`](../../execution-plans/2026-11-09/sr8a-h3-archive.md)
-- Charter: [`SR8-A-CHARTER.md`](../../governance/2026-11-09/SR8-A-CHARTER.md)
-- Record: [`SR8-A-H3-ARCHIVE.md`](../../improvement/2026-11-09/SR8-A-H3-ARCHIVE.md)
+- Charter: `SR8-A-CHARTER.md` (Git history)
+- Record: `SR8-A-H3-ARCHIVE.md` (Git history)
 - Status: stopped; archive rejected; no H3 run; 2024 not opened
 - Claim type: strategy robustness buffer; no candidate or edge claim
 

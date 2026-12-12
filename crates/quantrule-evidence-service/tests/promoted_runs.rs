@@ -82,7 +82,7 @@ fn v3_bundle() -> ConfigBundle {
         references: Vec::new(),
         files: BTreeMap::from([(
             "run.json".to_owned(),
-            r#"{"schema":"quantrule.run/v3","model_id":"M1.0"}"#.to_owned(),
+            r#"{"schema":"quantrule.run/v3","model_id":"model:price-core@2026-12-12"}"#.to_owned(),
         )]),
         valid: true,
         message: None,
@@ -152,7 +152,7 @@ fn v5_bundle(model: Digest) -> ConfigBundle {
         ],
         files: BTreeMap::from([(
             "run.json".to_owned(),
-            r#"{"schema":"quantrule.run/v5","model_id":"M1.0"}"#.to_owned(),
+            r#"{"schema":"quantrule.run/v5","model_id":"model:price-core@2026-12-12"}"#.to_owned(),
         )]),
         valid: true,
         message: None,
@@ -189,8 +189,14 @@ async fn harness_with_data() -> (Arc<EvidenceState>, MemoryDataClient, MemorySta
         for version in [digest(b"candles-a"), digest(b"candles-b")] {
             data.add_dataset(profile, dataset(&version));
         }
-        data.add_config(profile, bundle("cfg_valid", b"valid", "M1.0"));
-        data.add_config(profile, bundle("cfg_changed", b"changed", "M1.0"));
+        data.add_config(
+            profile,
+            bundle("cfg_valid", b"valid", "model:price-core@2026-12-12"),
+        );
+        data.add_config(
+            profile,
+            bundle("cfg_changed", b"changed", "model:price-core@2026-12-12"),
+        );
         data.add_config(profile, v3_bundle());
         data.add_config(profile, v5_bundle(v5_model.clone()));
         data.add_config(profile, v5_signal_bundle(v5_model.clone()));
@@ -229,19 +235,19 @@ async fn seed_stages(stages: &MemoryStages) {
             b"model".as_slice(),
             b"candles-a".as_slice(),
             b"valid".as_slice(),
-            "M1.0",
+            "model:price-core@2026-12-12",
         ),
         (
             b"model-data-b".as_slice(),
             b"candles-b".as_slice(),
             b"valid".as_slice(),
-            "M1.0",
+            "model:price-core@2026-12-12",
         ),
         (
             b"model-changed".as_slice(),
             b"candles-a".as_slice(),
             b"changed".as_slice(),
-            "M1.0",
+            "model:price-core@2026-12-12",
         ),
         (
             b"model-m99".as_slice(),
@@ -317,7 +323,7 @@ async fn seed_strategy_stage(stages: &MemoryStages) {
     let provenance = StageProvenance {
         data_version: digest(b"candles-a"),
         config_hash: digest(b"valid"),
-        model_version: "M1.0".to_owned(),
+        model_version: "model:price-core@2026-12-12".to_owned(),
         image_digest: digest(b"image"),
     };
     let run = NewStageRun::new(

@@ -8,7 +8,7 @@
   following the approved charter
 - Claim type: model programme implementation and development preflight; no edge
   claim
-- Charter: [`M3-CHARTER.md`](../../governance/2026-11-05/M3-CHARTER.md)
+- Charter: `M3-CHARTER.md` (Git history)
 - Predecessor: [`476-m3-charter.md`](476-m3-charter.md)
 - AI transparency log:
   [`docs/ai-transparency-log/2026-11-05/476-m3-programme.md`](../../ai-transparency-log/2026-11-05/476-m3-programme.md)

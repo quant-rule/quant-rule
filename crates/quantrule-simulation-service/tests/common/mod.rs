@@ -701,8 +701,8 @@ pub async fn store_bundle_variant(
         "catalog": {"149": "level.fib_test"},
         "provenance": {
             "data_version": "fixture-btcusdt-15m",
-            "model_version": "M1.3",
-            "registry_version": "2026-11-10.2"
+            "model_version": "model:price-core@2026-12-12",
+            "registry_version": "2026-12-12.1"
         }
     });
     mutate(&mut value);

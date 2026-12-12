@@ -4,7 +4,7 @@
 - Tool: OpenCode agent session; model DeepSeek V4.1 Flash
 - Work item: #463 legacy S1.x removal
 - Inventory: [`docs/execution-plans/2026-11-05/410-legacy-inventory.md`](../../execution-plans/2026-11-05/410-legacy-inventory.md)
-- Closeout context: [`docs/improvement/2026-11-05/M2-CLOSEOUT.md`](../../improvement/2026-11-05/M2-CLOSEOUT.md)
+- Closeout context: `docs/improvement/2026-11-05/M2-CLOSEOUT.md` (Git history)
 - Status: Implemented and verified; commit and pull request follow this record
 
 ## 1. Intent and boundary

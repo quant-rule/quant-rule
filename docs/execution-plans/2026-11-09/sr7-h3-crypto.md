@@ -2,9 +2,9 @@
 
 - Date: 2026-11-09 (UTC)
 - Status: **Verified — no candidate; 9 bps and 2024 not opened**
-- Charter: [`SR7-CHARTER.md`](../../governance/2026-11-09/SR7-CHARTER.md)
-- Summary: [`SR7-H3-CRYPTO.md`](../../improvement/2026-11-09/SR7-H3-CRYPTO.md)
-- Predecessor: [`SR6-VWAP.md`](../../improvement/2026-11-09/SR6-VWAP.md)
+- Charter: `SR7-CHARTER.md` (Git history)
+- Summary: `SR7-H3-CRYPTO.md` (Git history)
+- Predecessor: `SR6-VWAP.md` (Git history)
 - Claim type: strategy research; no edge or profitability claim
 
 ## 1. Intent

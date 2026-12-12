@@ -124,7 +124,10 @@ pub(crate) fn harness() -> Harness {
         for version in [digest(b"candles-a"), digest(b"candles-b")] {
             data.add_dataset(profile, dataset(&version));
         }
-        data.add_config(profile, bundle("cfg_valid", b"valid", "M1.3"));
+        data.add_config(
+            profile,
+            bundle("cfg_valid", b"valid", "model:price-core@2026-12-12"),
+        );
         data.add_config(profile, bundle("cfg_m99", b"m99", "M9.9"));
         data.add_config(profile, v5_bundle());
         data.add_config(profile, invalid_bundle());

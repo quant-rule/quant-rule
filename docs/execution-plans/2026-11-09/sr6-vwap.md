@@ -2,9 +2,9 @@
 
 - Date: 2026-11-09 (UTC)
 - Status: **Verified — no candidate; 9 bps and 2024 not opened**
-- Charter: [`SR6-CHARTER.md`](../../governance/2026-11-09/SR6-CHARTER.md)
-- Summary: [`SR6-VWAP.md`](../../improvement/2026-11-09/SR6-VWAP.md)
-- Predecessor: [`SR5-ABSORPTION.md`](../../improvement/2026-11-09/SR5-ABSORPTION.md)
+- Charter: `SR6-CHARTER.md` (Git history)
+- Summary: `SR6-VWAP.md` (Git history)
+- Predecessor: `SR5-ABSORPTION.md` (Git history)
 - Claim type: strategy research; no edge or profitability claim
 
 ## 1. Intent

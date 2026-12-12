@@ -4,7 +4,7 @@
 - Tool: OpenCode agent session; model DeepSeek V4.1 Flash
 - Work item: #456 P3 M2.x charter and event coverage
 - Parent plan: [`docs/execution-plans/2026-11-05/410-m2-model-programme.md`](../../execution-plans/2026-11-05/410-m2-model-programme.md)
-- Charter: [`docs/governance/2026-11-05/M2-CHARTER.md`](../../governance/2026-11-05/M2-CHARTER.md)
+- Charter: `docs/governance/2026-11-05/M2-CHARTER.md` (Git history)
 - Program: `config/research/PROGRAM-2026-11-05-03/`
 - Status: P3 approved by the human on 2026-11-05; commit and pull request follow
   this record

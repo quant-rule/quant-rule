@@ -153,5 +153,5 @@ The development gate failed on `lift`, `lift_lcb`, `incremental_lift`,
 `incremental_lcb`, `random`, `back_lag`, and `shuffle`. The event count and
 cluster gates passed. A byte-identical rerun reproduced both artifact digests.
 Verdict: no edge. The candidate document is
-[`docs/improvement/2026-11-04/EMA50-TEST-15M-CANDIDATE.md`](../../improvement/2026-11-04/EMA50-TEST-15M-CANDIDATE.md).
+`docs/improvement/2026-11-04/EMA50-TEST-15M-CANDIDATE.md` (Git history).
 
