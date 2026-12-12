@@ -1,7 +1,7 @@
 # Identity and Model Families Remediation — Execution Plan
 
 - Date: 2026-12-12 (UTC)
-- Status: In Review
+- Status: Verified
 - Claim type: Behaviour Claim
 - Pull request: [#1659](https://github.com/quant-rule/quant-rule/pull/1659)
 - Workflows: Execution Plan, Model Change, Change-Scope Gate, Release & Operations
@@ -10,7 +10,7 @@
 - Original plan: `docs/execution-plans/2026-12-12/1633-identity-and-model-families.md`
 - AI log: `docs/ai-transparency-log/2026-12-12/identity-model-families-remediation.md`
 - Approval: human, 2026-12-12, this session
-- Implementation: complete; PR #1659 is open; the two-run digest and cleanup gates remain
+- Implementation: complete; PR #1659 merged; the two-run digest and original cleanup are recorded
 
 ## 1. Intent
 
@@ -101,10 +101,10 @@ live trading, release tags, and deployment.
 | R-V12 | Workspace tests | Pass | `cargo test --workspace` | Pass | All executed suites passed | Pass | Test Engineer | 2026-12-12 | Ignored tests are the documented database/benchmark gates |
 | R-V13 | Docs | No warnings | `cargo doc --workspace --no-deps` | Pass | Finished without warnings | Pass | Test Engineer | 2026-12-12 | |
 | R-V14 | Gate/governance | Pass | `tools/gate.sh`; `qr-governance check --all` | Pass | `gate passed: full`; governance check ok | Pass | Test Engineer | 2026-12-12 | Full gate includes web, docs, and governance |
-| R-V15 | Digest | Two runs produce one canonical digest | Composed verification flow | Equal | Not run: the running Compose stack belongs to the main worktree and runs the pre-change image | Blocked | Release/Operations | 2026-12-12 | No deployment or stack restart authorized |
+| R-V15 | Digest | Two runs produce one canonical digest | Composed verification flow | Equal | Two runs: sha256:b2a814104f436762ba293a4d163b12f00a7c3652994a349806841f922ad8d343 | Pass | Release/Operations | 2026-12-12 | Fresh image sha256:7bdf293b1180661772601c92e11ac0899c6c6ae94d293f4e8c9c04ae44b60683; 13 artifacts, 3,875,377 bytes |
 | R-V16 | Simulation | New bundle accepted; old bundle rejected | `cargo test -p quantrule-simulation-service` | Pass | All suites passed | Pass | Test Engineer | 2026-12-12 | |
 | R-V17 | Port parity | Pass | `cargo test -p quantrule-simulation --test port_parity` | Pass | 6 passed | Pass | Test Engineer | 2026-12-12 | Fixture keeps historical identity by design |
-| R-V18 | Cleanup | Worktree and branches removed after merge | `git worktree list`; `git branch -a` | Clean | Pending: branch and worktree still exist | Pending | Orchestrator | 2026-12-12 | Cleanup follows merge |
+| R-V18 | Cleanup | Worktree and branches removed after merge | `git worktree list`; `git branch -a` | Clean | Original worktree and branches removed | Pass | Orchestrator | 2026-12-12 | Record-only docs branch is separate |
 
 ## 8. Risks and recovery
 

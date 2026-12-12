@@ -1,7 +1,8 @@
 # Identity and Model Families — Execution Plan
 
 - Date: 2026-12-12 (UTC)
-- Status: In Review
+- Status: Verified
+- Verified: 2026-12-12 (UTC)
 - Issue: [#1633](https://github.com/quant-rule/quant-rule/issues/1633)
 - Pull request: [#1643](https://github.com/quant-rule/quant-rule/pull/1643)
 - Claim type: Behaviour Claim
@@ -465,15 +466,15 @@ is `Pass` or the human records an accepted exception.
 | V-43 | Docs build | `cargo doc --workspace --no-deps` | — | No warnings | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
 | V-44 | Workspace gate | `tools/gate.sh` | — | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
 | V-45 | Governance | `qr-governance check --all` | — | Pass | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
-| V-46 | Determinism run | Two runs of one config produce one canonical digest | Run twice; compare `digest` | Equal | Not run | Blocked | Release/Operations | 2026-12-12 | Running Compose stack is the pre-change main-worktree stack |
+| V-46 | Determinism run | Two runs of one config produce one canonical digest | Run twice; compare `digest` | Equal | sha256:b2a814104f436762ba293a4d163b12f00a7c3652994a349806841f922ad8d343 (twice) | Pass | Release/Operations | 2026-12-12 | Fresh image sha256:7bdf293b1180661772601c92e11ac0899c6c6ae94d293f4e8c9c04ae44b60683; 13 artifacts, 3,875,377 bytes |
 | V-47 | Simulation run | New bundle accepted; old `M1.3` rejected | `cargo test -p quantrule-simulation-service`; manual | As expected | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
-| V-48 | Expected digest | `tools/verify.sh` / tutorial expected digest updated and reproduced | Run the verification flow twice | Equal; documented | Not run | Blocked | Release/Operations | 2026-12-12 | Running Compose stack is the pre-change main-worktree stack |
+| V-48 | Expected digest | `tools/verify.sh` / tutorial expected digest updated and reproduced | Run the verification flow twice | Equal; documented | Current tutorial block records sha256:b2a814104f436762ba293a4d163b12f00a7c3652994a349806841f922ad8d343; reproduced twice | Pass | Release/Operations | 2026-12-12 | Historical 2026-11-17 block retained |
 | V-49 | Port parity | `qr-governance check --checker port-parity` | — | Pass or documented exception | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
 | V-50 | Changelog | Added/Changed/Removed entries under `[Unreleased]` | `CHANGELOG.md` | Present | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
 | V-51 | AI log | Material AI contribution recorded | `docs/ai-transparency-log/2026-12-12/1633-identity-and-model-families.md` | Present | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
 | V-52 | Quant validation | Independent record: reproduction, causality, determinism, goldens, edge cases, no edge claim | Validation record | Present | Remediation evidence recorded | Pass | Test Engineer | 2026-12-12 | Remediation plan |
 | V-53 | PR body | Summary, workflow, claim type, records, changes, verification, changelog, quant validation, risks, AI | PR | Complete | #1659 | Pass | Orchestrator | 2026-12-12 | PR open; merge and cleanup remain |
-| V-54 | Cleanup | Worktree and local/remote branches removed after merge | `git worktree list`; `git branch -a`; `qr-governance worktree check` | Clean | Pending | Pending | Orchestrator | 2026-12-12 | Follows commit, PR, merge, and cleanup |
+| V-54 | Cleanup | Worktree and local/remote branches removed after merge | `git worktree list`; `git branch -a`; `qr-governance worktree check` | Clean | Original worktree and branches removed | Pass | Orchestrator | 2026-12-12 | Record-only docs branch is a separate work item |
 
 ## 12. Human verification checklist
 

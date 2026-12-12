@@ -30,9 +30,11 @@ Observed in this session:
 - `cargo doc --workspace --no-deps` passed without warnings.
 - `tools/gate.sh` printed `gate passed: full`.
 - `qr-governance check --all` printed `governance check ok`.
-- The two-run composed digest was not run: the running Compose stack belongs to
-  the main worktree and serves the pre-change image. The plan records this row
-  as `Blocked`, not `Pass`.
+- The two-run composed digest was run on the fresh stack image
+  `sha256:7bdf293b1180661772601c92e11ac0899c6c6ae94d293f4e8c9c04ae44b60683`.
+  Both runs produced
+  `sha256:b2a814104f436762ba293a4d163b12f00a7c3652994a349806841f922ad8d343`
+  over 13 artifacts and 3,875,377 bytes.
 
 ## Learning
 

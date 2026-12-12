@@ -63,7 +63,18 @@ checks each size and SHA-256, and prints one line:
 canonical digest sha256:<64 lowercase hex characters>
 ```
 
-The reference digest recorded on 2026-11-17 is:
+The current reference digest, recorded on 2026-12-12 from the fresh stack image
+`sha256:7bdf293b1180661772601c92e11ac0899c6c6ae94d293f4e8c9c04ae44b60683`, is:
+
+| Reference | Value |
+|---|---|
+| Primary run id | `sha256:b5777dafba49c57b52072785b885d24e01ccc2d8c33f76b0369308edf399d6f8` |
+| Replica run id | `sha256:7a1ae1346b6377b9b46fc03c46560a6c82ec7a83edbd69351feefcf6a39325ac` |
+| Canonical digest | `sha256:b2a814104f436762ba293a4d163b12f00a7c3652994a349806841f922ad8d343` |
+| Artifacts | 13 canonical artifacts and 3,875,377 bytes per run |
+| Observed product | 2.0.7 |
+
+The 2026-11-17 reference is historical:
 
 | Reference | Value |
 |---|---|
@@ -77,16 +88,16 @@ The two run ids differ because each includes its config hash. The canonical
 digest must match because it covers only `results.json`, `*.csv`, and
 `*.ndjson` and excludes provenance, logs, and timestamps.
 
-To compare against a digest recorded by an earlier clean run:
+To compare against the current reference:
 
 ```bash
-make verify EXPECTED=sha256:453c90b4442dd049074e126bb46b400b6f61baa986443c97fa27c3edd41c1daa
+make verify EXPECTED=sha256:b2a814104f436762ba293a4d163b12f00a7c3652994a349806841f922ad8d343
 ```
 
 Expected output:
 
 ```text
-verified sha256:453c90b4442dd049074e126bb46b400b6f61baa986443c97fa27c3edd41c1daa
+verified sha256:b2a814104f436762ba293a4d163b12f00a7c3652994a349806841f922ad8d343
 ```
 
 A different digest exits nonzero and prints both values.
