@@ -101,7 +101,7 @@ pub struct SpecPrediction {
 pub struct ModelSpecV2 {
     /// The schema version; it must equal [`SPEC_V2_SCHEMA`].
     pub schema: String,
-    /// The stable model identifier, such as `M2.1`.
+    /// The stable model identifier, such as `model:price-core@2026-12-12`.
     pub id: String,
     /// The model family, such as `M2`.
     pub family: String,

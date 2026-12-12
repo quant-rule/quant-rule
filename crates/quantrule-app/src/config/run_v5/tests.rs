@@ -579,7 +579,11 @@ fn a_signal_run_requires_a_model_artifact() {
 #[test]
 fn a_model_artifact_must_match_the_model_version() {
     let mut packs = PackSet::fold();
-    packs.model = Some(model_manifest("M2.0", &["1m", "5m", "15m", "1h"], b"a"));
+    packs.model = Some(model_manifest(
+        "model:other-core@2026-12-12",
+        &["1m", "5m", "15m", "1h"],
+        b"a",
+    ));
     let fixture = Fixture::new("model-version", packs);
     let error = error(fixture.load("run.json"));
     assert_eq!(error.kind(), ConfigErrorKind::Inconsistent);

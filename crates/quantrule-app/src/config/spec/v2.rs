@@ -511,7 +511,7 @@ mod tests {
     const FIXTURE: &str = r#"
     {
       "schema": "quantrule.model-spec/v2",
-      "id": "M2.1",
+      "id": "model:price-core@2026-12-12",
       "family": "M2",
       "instrument": "XAU",
       "timeframes": [3600],
@@ -558,7 +558,7 @@ mod tests {
     #[test]
     fn a_v2_fixture_parses_and_resolves() {
         let parsed = parse_model_spec_v2(FIXTURE).expect("the fixture parses");
-        assert_eq!(parsed.spec.id, "M2.1");
+        assert_eq!(parsed.spec.id, "model:price-core@2026-12-12");
         assert_eq!(parsed.spec.family, "M2");
         assert_eq!(parsed.spec.instrument, "XAU");
         assert_eq!(parsed.spec.timeframes, [3600]);
@@ -654,7 +654,7 @@ mod direction_tests {
     const DOCUMENT: &str = r#"
     {
       "schema": "quantrule.model-spec/v2",
-      "id": "M2.direction",
+      "id": "model:price-core-direction@2026-12-12",
       "family": "M2",
       "instrument": "XAU",
       "timeframes": [3600],
