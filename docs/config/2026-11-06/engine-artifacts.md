@@ -122,8 +122,8 @@ The model bundle contains:
 
 | File | Contents |
 |---|---|
-| `summary.txt` | Coverage, event counts, latest readings/states/context, and progression. |
-| `report.json` | The flat report envelope with numeric readings, states, levels, events, progression, and context. |
+| `summary.txt` | Coverage, core and extended event counts, latest readings/states/context, and progression. |
+| `report.json` | The flat report envelope with numeric readings, states, levels, core and extended event counts, progression, and context. |
 | `result.json` | `quantrule.model-result/v4` with the effective config and per-timeframe result. |
 | `readings.csv` | Per-bar readings, states, progression, context, and extended readings. |
 | `events.csv` | The registered and extended event batch in availability order. |

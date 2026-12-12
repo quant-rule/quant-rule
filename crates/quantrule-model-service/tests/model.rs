@@ -18,13 +18,16 @@ use tower::ServiceExt;
 /// The oracle was regenerated for the audit closure: `by_subtype.signal` now
 /// carries the 24 registry bins so subtypes 6–9 and 24 are no longer counted as
 /// `other` (`AUD-2026-11-29-45`). That deliberate schema change moves the object
-/// from 66,022 to 66,867 bytes; every other field is unchanged. The `2.0.1`
-/// through `2.0.7` version strings move the hash without changing the bytes or
-/// any reading/event/report value. The earlier `1.6.0`–`2.0.4` oracle hashes are
+/// from 66,022 to 66,867 bytes; every other field is unchanged. The 2026-12-12
+/// audit remediation adds `core_total`, `extended_total`, `extended_by_type`,
+/// and `extended_by_source` to the report event block, moving the object to
+/// 67,583 bytes without changing a reading or event value. The `2.0.1` through
+/// `2.0.7` version strings move the hash without changing the bytes or any
+/// reading/event/report value. The earlier `1.6.0`–`2.0.4` oracle hashes are
 /// recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:d8dbfa8ec8d53b9a0411bf7914c4d91f7060b6ed8656f96ffe7081e8dbda91b0";
-const BASELINE_BYTES: u64 = 66_867;
+    "sha256:d2658f6f6b300f8abea2cd5d6a248dec2ebdb57a18bd806a6ad50c620f79509e";
+const BASELINE_BYTES: u64 = 67_583;
 
 async fn compute(
     state: Arc<quantrule_model_service::ModelState>,

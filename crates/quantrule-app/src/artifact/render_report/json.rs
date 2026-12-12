@@ -166,6 +166,7 @@ fn level_value(level: &FlatLevel) -> Value {
 
 fn event_series_value(events: &FlatEventSeries) -> Value {
     json!({
+        "core_total": events.total,
         "total": events.total,
         "by_type": events.by_type,
         "by_subtype": {
@@ -176,6 +177,14 @@ fn event_series_value(events: &FlatEventSeries) -> Value {
         },
         "latest": events.latest.iter().map(event_value).collect::<Vec<_>>(),
         "recent": events.recent.iter().map(event_value).collect::<Vec<_>>(),
+        "extended_total": events.extended_total,
+        "extended_by_type": events.extended_by_type,
+        "extended_by_source": events.extended_by_source.iter().map(|entry| {
+            json!({
+                "source_code": entry.source_code,
+                "count": entry.count,
+            })
+        }).collect::<Vec<_>>(),
     })
 }
 
@@ -228,4 +237,50 @@ fn leg_value(leg: &FlatLeg) -> Value {
         "stage_code": leg.stage_code,
         "target_reached_code": leg.target_reached_code,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::event_series_value;
+    use quantrule_model::report::{FlatEventSeries, FlatSourceCount, FlatSubtypeCounts};
+
+    #[test]
+    fn the_event_block_carries_the_extended_counts() {
+        let events = FlatEventSeries {
+            total: 1,
+            by_type: [1, 0, 0],
+            by_subtype: FlatSubtypeCounts {
+                level: [1, 0, 0],
+                divergence: [0; 4],
+                signal: [0; 24],
+                other: 0,
+            },
+            latest: Vec::new(),
+            recent: Vec::new(),
+            extended_total: 2,
+            extended_by_type: [0, 1, 1],
+            extended_by_source: vec![
+                FlatSourceCount {
+                    source_code: 58,
+                    count: 1,
+                },
+                FlatSourceCount {
+                    source_code: 60,
+                    count: 1,
+                },
+            ],
+        };
+        let value = event_series_value(&events);
+        assert_eq!(value["core_total"], 1);
+        assert_eq!(value["total"], 1);
+        assert_eq!(value["extended_total"], 2);
+        assert_eq!(value["extended_by_type"], serde_json::json!([0, 1, 1]));
+        assert_eq!(
+            value["extended_by_source"],
+            serde_json::json!([
+                {"source_code": 58, "count": 1},
+                {"source_code": 60, "count": 1},
+            ])
+        );
+    }
 }
