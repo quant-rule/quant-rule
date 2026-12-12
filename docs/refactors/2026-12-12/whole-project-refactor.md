@@ -1,7 +1,7 @@
 # Whole-Project Refactor Assessment
 
 - Date: 2026-12-12 (UTC)
-- Status: Assessment complete and approved 2026-12-12; REF-2026-12-12-01 through -04 are `Planned` (#1649-#1652); REF-2026-12-12-05 through -10 are `Triaged` in the follow-up queue; REF-2026-12-12-11 is an `Open` Info watch-list
+- Status: Assessment complete and approved 2026-12-12; REF-2026-12-12-01 through -04 are `Planned` (#1649-#1652) with PRs #1654-#1657 open; REF-2026-12-12-05 through -10 are `Triaged` in the follow-up queue; REF-2026-12-12-11 is an `Open` Info watch-list; independent verification is pending merge
 - Scope: Rust modules, HTTP surfaces, tests, repository layout, documentation, tooling, and the browser client
 - Workflow: [Refactor Workflow](../../workflows/refactor-workflow.md)
 - Baseline commit: `d3ba09818f5cdd54e79f07a734cd7d59d586e90f`
@@ -69,10 +69,10 @@ unexamined areas are listed under Limitations.
 
 | ID | Impact | Area | Finding | Evidence | Principle | Options | Recommended | Verification | Status | Links |
 |---|---|---|---|---|---|---|---|---|---|---|
-| REF-2026-12-12-01 | Medium | backtest | The run worker is 991 lines with nine lines of headroom and mixes the run sequence, the claim lease, failure/retry, and artifact publication | `wc -l crates/quantrule-backtest-service/src/backtest/worker.rs` 991; `process` `:101`-`:612`; lease `:612`-`:666`; failure/retry `:667`-`:836`; publish/artifacts `:837`-`:952`; stage progress `:953`-`:991`; 5 commits since 2026-11-29 | cohesion, atomicity | A / B / C | A | No worker module over 600; `process` unchanged; worker, retry, and no-partial-publish tests unchanged; full gate | Planned | [#1649](https://github.com/quant-rule/quant-rule/issues/1649); prior REF-2026-12-06-05 |
-| REF-2026-12-12-02 | Medium | contracts | The stage contract is 992 lines with eight lines of headroom; 421 lines are an inline test module | `wc -l crates/quantrule-service-api/src/stage.rs` 992; `#[cfg(test)] mod tests` `:571`; 17 `#[test]`; production 570; 3 commits since 2026-11-29 | atomicity, readability | A / B / C | A | Root under 600; same 17 test names; stage service tests; full gate | Planned | [#1650](https://github.com/quant-rule/quant-rule/issues/1650); plan |
-| REF-2026-12-12-03 | Medium | evidence | The run chart and analysis routes duplicate artifact parsing helpers; `charts.rs` also mixes chart rendering, ZIP packaging, and time/CSV parsing | `charts.rs` 912; `analysis.rs` 544; byte-identical `days_from_civil` `charts.rs:773` / `analysis.rs:327`, `timeframe_seconds` `:783` / `:343`, `parse_candles` `:800` / `:472`; separate `parse_time`; monthly/yearly/daily returns also exist in `quantrule-research/src/analysis/metrics_helpers.rs:27,69,106`; 4/3 commits since 2026-11-29 | duplication, cohesion | A / B / C | A | Chart and analysis route tests unchanged; byte-identical analysis and chart response bytes; `charts.rs` under 700; no duplicate helper; full gate | Planned | [#1652](https://github.com/quant-rule/quant-rule/issues/1652); plan |
-| REF-2026-12-12-04 | Medium | tests | The shell default route fixture is 975 lines and changed 27 times in thirteen days; auth, account, health, operations, artifact, stage, and research responses share one dispatcher | `wc -l crates/quantrule-shell/tests/support/default_routes.rs` 975; `handle` `:17`; auth/account `:25`-`:173`; health/version/programme/overview/operations `:174`-`:341`; artifact/stage/research delegation `:342`-`:348`; 27 commits since 2026-11-29 | atomicity, readability | A / B / C | A | No fixture module over 400; the same route behavior and response bytes; shell tests and full gate | Planned | [#1651](https://github.com/quant-rule/quant-rule/issues/1651); plan |
+| REF-2026-12-12-01 | Medium | backtest | The run worker is 991 lines with nine lines of headroom and mixes the run sequence, the claim lease, failure/retry, and artifact publication | `wc -l crates/quantrule-backtest-service/src/backtest/worker.rs` 991; `process` `:101`-`:612`; lease `:612`-`:666`; failure/retry `:667`-`:836`; publish/artifacts `:837`-`:952`; stage progress `:953`-`:991`; 5 commits since 2026-11-29 | cohesion, atomicity | A / B / C | A | No worker module over 600; `process` unchanged; worker, retry, and no-partial-publish tests unchanged; full gate | Planned | [#1649](https://github.com/quant-rule/quant-rule/issues/1649); [#1654](https://github.com/quant-rule/quant-rule/pull/1654); prior REF-2026-12-06-05 |
+| REF-2026-12-12-02 | Medium | contracts | The stage contract is 992 lines with eight lines of headroom; 421 lines are an inline test module | `wc -l crates/quantrule-service-api/src/stage.rs` 992; `#[cfg(test)] mod tests` `:571`; 17 `#[test]`; production 570; 3 commits since 2026-11-29 | atomicity, readability | A / B / C | A | Root under 600; same 17 test names; stage service tests; full gate | Planned | [#1650](https://github.com/quant-rule/quant-rule/issues/1650); [#1655](https://github.com/quant-rule/quant-rule/pull/1655); plan |
+| REF-2026-12-12-03 | Medium | evidence | The run chart and analysis routes duplicate artifact parsing helpers; `charts.rs` also mixes chart rendering, ZIP packaging, and time/CSV parsing | `charts.rs` 912; `analysis.rs` 544; byte-identical `days_from_civil` `charts.rs:773` / `analysis.rs:327`, `timeframe_seconds` `:783` / `:343`, `parse_candles` `:800` / `:472`; separate `parse_time`; monthly/yearly/daily returns also exist in `quantrule-research/src/analysis/metrics_helpers.rs:27,69,106`; 4/3 commits since 2026-11-29 | duplication, cohesion | A / B / C | A | Chart and analysis route tests unchanged; byte-identical analysis and chart response bytes; `charts.rs` under 700; no duplicate helper; full gate | Planned | [#1652](https://github.com/quant-rule/quant-rule/issues/1652); [#1657](https://github.com/quant-rule/quant-rule/pull/1657); plan |
+| REF-2026-12-12-04 | Medium | tests | The shell default route fixture is 975 lines and changed 27 times in thirteen days; auth, account, health, operations, artifact, stage, and research responses share one dispatcher | `wc -l crates/quantrule-shell/tests/support/default_routes.rs` 975; `handle` `:17`; auth/account `:25`-`:173`; health/version/programme/overview/operations `:174`-`:341`; artifact/stage/research delegation `:342`-`:348`; 27 commits since 2026-11-29 | atomicity, readability | A / B / C | A | No fixture module over 400; the same route behavior and response bytes; shell tests and full gate | Planned | [#1651](https://github.com/quant-rule/quant-rule/issues/1651); [#1656](https://github.com/quant-rule/quant-rule/pull/1656); plan |
 | REF-2026-12-12-05 | Medium | web | `SimulationChart.svelte` is 1,186 lines, over the 1,000-line rule, and mixes pointer/keyboard/mark interaction with markup and 255 lines of style | `wc -l apps/web/src/lib/SimulationChart.svelte` 1,186; script `:1`-`:522`; interaction handlers `:204`-`:521`; markup `:523`-`:930`; style `:931`-`:1186`; 8 commits since 2026-11-29 | cohesion, atomicity | A / B / C | A | Bun check/test/build; Playwright simulation and visual suites; no observable interaction, SVG, or style change; component under 800 | Triaged | Follow-up after the campaign |
 | REF-2026-12-12-06 | Medium | evidence | The Postgres research ledger is 990 lines with ten lines of headroom; the decision, archive, and erase paths share the trait implementation | `wc -l crates/quantrule-evidence-service/src/research/ledger/postgres.rs` 990; `decide_with_registry` `:287`-`:489`; `archive` `:627`-`:703`; `erase` `:704`-`:805`; 5 commits since 2026-11-29 | cohesion, atomicity | A / B / C | B | File-size gate; ledger tests; transaction order and error strings unchanged; full gate | Triaged | Follow-up queue |
 | REF-2026-12-12-07 | Medium | tests | The worker support module is 989 lines with eleven lines of headroom and holds every fake, fixture, and failure object used by the worker tests | `wc -l crates/quantrule-backtest-service/tests/worker/support.rs` 989; `MemoryQueue` `:35`; `NoGetObjects` `:81`; `Fixture` `:193`; `PutFails` `:449`; `ManifestFails` `:476`; `StopAfter` `:580`; failing/fixed clients `:646`-`:972`; 8 commits since 2026-11-29 | atomicity, testability | A / B / C | A | No support module over 600; the same worker tests and fakes; full gate | Triaged | Follow-up queue |
@@ -724,6 +724,34 @@ golden fixture aggregate stays `bcd2f3a7...`; the `help` hash stays
 `351b4b82...`; no route, command, status code, header, body, error string,
 schema, or fixture changes; no dependency or `Cargo.toml`/`Cargo.lock` change;
 the full gate passes before and after.
+
+## Implementation (2026-12-12)
+
+Four cycle PRs are open; none is merged. The Implementer pass recorded the named
+metrics and the full gate after each cycle. The findings stay `Planned` until the
+Refactor Verifier checks the merged tree.
+
+| Cycle | Finding | PR | Before | After | Gate |
+|---|---|---|---|---|---|
+| 1 | REF-2026-12-12-01 | [#1654](https://github.com/quant-rule/quant-rule/pull/1654) | worker 991; `process` 511 | root 575; lease 84; failure 97; artifacts 236; types 65; `process` byte-identical | PASS |
+| 2 | REF-2026-12-12-02 | [#1655](https://github.com/quant-rule/quant-rule/pull/1655) | `stage.rs` 992; production 570 | root 572; `stage/tests.rs` 424; 17 tests; production bytes identical | PASS |
+| 3 | REF-2026-12-12-04 | [#1656](https://github.com/quant-rule/quant-rule/pull/1656) | `default_routes.rs` 975 | root 368; catalog 181; runs 247; simulation 241 | PASS |
+| 4 | REF-2026-12-12-03 | [#1657](https://github.com/quant-rule/quant-rule/pull/1657) | charts 912; analysis 544 | charts 633; analysis 475; artifact_read 78; chart_series 155; chart_zip 72 | PASS |
+
+Deviations inside the approved seams:
+
+- Cycle 1 moved the public worker types to `worker/types.rs` so the root met the
+  600-line target; the root re-exports them, so the public path is unchanged, and
+  `process` is byte-identical.
+- Cycle 3 kept the auth and status branches in the root and moved only the
+  catalog, run, and simulation match families; the root is 368 lines.
+- Cycle 4 also moved the chart's return-series helpers to `chart_series.rs`; the
+  chart's first-period behavior and response bytes are unchanged.
+
+Each cycle passed the full gate at its branch head: 4,187 passed, 53 ignored, 39
+checkers, and 330 Bun tests. The test inventory stayed 4,240, `help` stayed
+`351b4b82...`, and the fixture aggregate stayed `bcd2f3a7...`. The independent
+Refactor Verifier pass is pending merge.
 
 ## Approval (2026-12-12)
 

@@ -39,6 +39,7 @@ history is in Git and the pull requests.
 - The analysis publishes unavailable cost and information-ratio fields instead of zero when the input cannot support them.
 - The browser replaces the grouped left rail with horizontal group and screen tabs; badges, breadcrumbs, keyboard navigation, and the command palette are preserved.
 - The design contract records the approved deviations and the per-feature conformance unit.
+- The backtest worker, the stage contract tests, the shell default route fixture, and the shared run chart and analysis parsers are split into smaller modules. No behavior change.
 
 ### Removed
 
