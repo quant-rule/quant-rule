@@ -9124,9 +9124,9 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "family",
+          "scope": "row",
           "tests": [
-            "level_events_golden::the_level_events_match_the_golden_fixture"
+            "per_row_extended_session_events::level_gap_test_row_contract"
           ]
         },
         "causality": {
@@ -11014,9 +11014,9 @@
       "kind": "event",
       "evidence": {
         "formula": {
-          "scope": "family",
+          "scope": "row",
           "tests": [
-            "event_validation::extended_and_session_events_match_their_fixtures"
+            "per_row_extended_session_events::signal_pattern_engulfing_row_contract"
           ]
         },
         "causality": {

@@ -1,6 +1,6 @@
 //! Check that every active indicator and event has a validation claim.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 
@@ -91,6 +91,8 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     let active_indicators = active_ids(&registry, "indicators");
     let active_events = active_ids(&registry, "events");
     let event_roles = event_roles(&registry);
+    let event_codes = active_event_codes(&registry);
+    let event_references = rust_tests::event_code_references(root);
     let functions = rust_tests::function_names(root);
     let mut seen = BTreeSet::new();
     let mut claimed_indicators = BTreeSet::new();
@@ -204,6 +206,24 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                         format!("{label}.construct_tests names a missing function: {test}"),
                     ));
                 }
+            }
+        }
+        if kind == "event"
+            && let (Some(code), Some(tests)) = (event_codes.get(ident), tests)
+        {
+            let reaches = tests.iter().filter_map(Value::as_str).any(|test| {
+                let name = test.rsplit("::").next().unwrap_or(test);
+                event_references
+                    .get(name)
+                    .is_some_and(|codes| codes.contains(code))
+            });
+            if !reaches {
+                diagnostics.push(Diagnostic::path(
+                    "validation",
+                    &validation_path,
+                    root,
+                    format!("{label}.construct_tests do not construct event {ident} (code {code})"),
+                ));
             }
         }
         if claim.get("construct_status").and_then(Value::as_str) != Some("covered") {
@@ -338,6 +358,22 @@ fn active_ids(registry: &Value, key: &str) -> BTreeSet<String> {
         .collect()
 }
 
+fn active_event_codes(registry: &Value) -> BTreeMap<String, u64> {
+    registry
+        .get("events")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|item| item.get("status").and_then(Value::as_str) == Some("active"))
+        .filter_map(|item| {
+            Some((
+                item.get("id")?.as_str()?.to_owned(),
+                item.get("code")?.as_u64()?,
+            ))
+        })
+        .collect()
+}
+
 fn event_roles(registry: &Value) -> std::collections::BTreeMap<String, String> {
     registry
         .get("events")
@@ -356,7 +392,70 @@ fn event_roles(registry: &Value) -> std::collections::BTreeMap<String, String> {
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
     use super::*;
+
+    fn reachability_fixture(test_name: &str, body: &str) -> PathBuf {
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let root = std::env::temp_dir().join(format!(
+            "qr-validation-reachability-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("docs/registry")).expect("registry tree");
+        fs::create_dir_all(root.join("crates/quantrule-model/src/events")).expect("codes tree");
+        fs::create_dir_all(root.join("crates/quantrule-model/tests")).expect("test tree");
+        fs::write(
+            root.join("docs/registry/indicators.json"),
+            r#"{"indicators":[],"events":[{"id":"level.gap_test","status":"active","role":"context","code":83}]}"#,
+        )
+        .expect("registry");
+        fs::write(
+            root.join("docs/registry/validation.json"),
+            format!(
+                r#"{{"schema":"quantrule.validation/v1","claims":[{{"id":"level.gap_test","kind":"event","construct_tests":["reachability::{test_name}"],"construct_status":"covered","primary_outcome":"none","predictive_status":"not_applicable"}}]}}"#
+            ),
+        )
+        .expect("validation");
+        fs::write(
+            root.join("crates/quantrule-model/src/events/codes.rs"),
+            "pub const LEVEL_GAP_TEST: u64 = 83;\n",
+        )
+        .expect("codes");
+        fs::write(
+            root.join("crates/quantrule-model/tests/reachability.rs"),
+            format!("#[test]\nfn {test_name}() {{\n{body}\n}}\n"),
+        )
+        .expect("test");
+        root
+    }
+
+    #[test]
+    fn an_unreachable_construct_test_is_reported() {
+        let root = reachability_fixture("does_not_construct", "    let _ = 1;");
+        let diagnostics = check(&root);
+        assert!(
+            diagnostics
+                .iter()
+                .any(|d| d.message.contains("do not construct event"))
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_test_that_names_the_event_code_is_reachable() {
+        let root = reachability_fixture("constructs", "    let _ = codes::LEVEL_GAP_TEST;");
+        let diagnostics = check(&root);
+        assert!(
+            !diagnostics
+                .iter()
+                .any(|d| d.message.contains("do not construct event"))
+        );
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
 
     #[test]
     fn a_wrong_schema_is_reported() {
