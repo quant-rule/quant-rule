@@ -197,7 +197,7 @@ keeps its historical heading and states the prepared version in a tag note.
   backfilled.
 - A correction to a released section is a new release or a dated addendum in the
   next release.
-- The current release section is `1.9.7`; `1.9.6` is the preview terminology and full-run workflow patch, `1.9.5` the libc allowlist and GHCR recovery patch, `1.9.4` the repository and development-stack patch, `1.9.3` the accounts records patch, `1.9.2` the accounts release, `1.9.0`/`1.9.1` superseded tags, `1.7.0` strict client parity, `1.6.3` the programme closure, `1.6.2` the signal replay and portfolio policy patch, `1.6.1` the remediation and evidence closure, `1.6.0` the RA + HA edge research platform, `1.5.2` the Windows fixture recovery, `1.5.0`/`1.5.1` withdrawn, `1.4.2` the second release recovery, `1.4.0`/`1.4.1` withdrawn, `1.3.0` the stage execution surface, `1.1.0` the alignment, `1.0.0` the desktop release, and `0.9.0` the distributed platform.
+- The current release section is `2.0.7`; the `2.0.x` sections are the current line, and `1.9.7` and earlier are historical. The full tag list is above.
 ## 6. Release note template
 ```markdown
 # <Tag> — <Title>

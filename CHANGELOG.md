@@ -69,6 +69,9 @@ history is in Git and the pull requests.
 - The validation gate rejects an event construct citation whose test does not name the event code; the event claims cite their per-row contracts and the event verification matrix is regenerated.
 - `help` accepts every command-word sequence and its JSON view is the declared `CommandHelp` array; history and archive/erase JSON use `HistoryRow` and `HistoryActionResult`.
 - The client contract declares the auth-verify and config-upload fields and the `auth whoami`/`simulation chart` reads; browser defaults, enum values, metric labels, and family usage come from the generated contract, and the parity checks cover quoted routes, methods, and every contract command.
+- Current status documents name the registry counts (52 indicators, 154 active events, 206 claims, 114 parameters, 25 signal subtypes); the indicator matrix counts active events; release, product, chapter, command, and tag claims agree.
+- Simulation create/status documentation matches the API; the workflow index, record map, and AGENTS list use one status vocabulary and list every Current workflow; the doc-length wording says "at most".
+- Model rustdoc distinguishes the core `events()` batch from `all_events()` and names the configured structure scale.
 - Report provenance no longer uses `model_version` for the package version; the ambiguity between the model identity and the object version is removed.
 - The post-merge verification fixes the plan/report links and removes the retired SR qualification fixtures.
 - The browser label test no longer hard-codes registry counts; the full gate runs the Bun check, unit suite, and build.

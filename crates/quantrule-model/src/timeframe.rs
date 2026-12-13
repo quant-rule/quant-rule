@@ -185,8 +185,8 @@ pub struct ModelStates {
     pub rvol_regime: Option<i8>,
     /// Volatility regime: 0 compressed, 1 normal, 2 expanded.
     pub vol_regime: Option<i8>,
-    /// Confirmed major structure: +1 higher highs and higher lows, -1 lower
-    /// highs and lower lows, 0 mixed or unavailable.
+    /// Confirmed structure at the configured pivot scale: +1 higher highs and
+    /// higher lows, -1 lower highs and lower lows, 0 mixed or unavailable.
     pub structure_state: Option<i8>,
 }
 
@@ -587,7 +587,10 @@ impl TimeframeModel {
         self.len().checked_sub(1).and_then(|bar| self.bar(bar))
     }
 
-    /// The full event batch, in availability order.
+    /// The core event batch, in availability order.
+    ///
+    /// Extended events are separate; use [`Self::all_events`] for the merged
+    /// core and extended batch.
     #[must_use]
     pub fn events(&self) -> &[EventRecord] {
         self.events.as_slice()
@@ -595,7 +598,7 @@ impl TimeframeModel {
 
     /// The extended events detected for this timeframe.
     ///
-    /// These are additive to the v4 event batch; [`Self::events`] carries the
+    /// These are additive to the core batch; [`Self::events`] carries the core
     /// registered event batch. The shell's event CSV publishes both batches.
     #[must_use]
     pub const fn extended_events(&self) -> &ExtendedEventSeries {

@@ -42,7 +42,7 @@ with the A record.
 | Record | One `A` record: `quantrule.dev` -> `ingress.vip` |
 | TTL | `60` seconds |
 | Port 80 | No A/AAAA record is served by the ingress; no HTTP redirect exists |
-| IPv6 | No `AAAA` record in v1.5.10; the VIP is IPv4 only |
+| IPv6 | No `AAAA` record in the v3 profile; the VIP is IPv4 only |
 | Provider | Operator-managed; no API token or provider plugin is stored |
 
 ```bash
@@ -58,7 +58,7 @@ that address is the VRRP peer, not the floating endpoint.
 
 ## 3. TLS and certificate storage
 
-`ingress.tls: cert` is the v1.5.10 path. The certificate chain and private key
+`ingress.tls: cert` is the v3 profile path. The certificate chain and private key
 are operator files; the renderer copies them to `out/pki/ingress.crt` (644) and
 `out/pki/ingress.key` (600). `bootstrap.sh` creates the external config
 `quantrule_ingress_cert` and secret `quantrule_ingress_key` from those files.
@@ -69,7 +69,7 @@ are operator files; the renderer copies them to `out/pki/ingress.crt` (644) and
   or newer.
 - There is no per-replica `acme.json`, no writable ACME directory, and no ACME
   resolver. ACME remains a future path. The `acme` variant is reserved for it and
-  is refused by validation with `deploy.ingress.tls`; v1.5.10 accepts `cert`
+  is refused by validation with `deploy.ingress.tls`; the v3 profile accepts `cert`
   only.
 - The static config mounts the certificate at `/etc/traefik/certs/ingress.crt`
   and the key at `/etc/traefik/certs/ingress.key`; the key is never printed.
@@ -82,7 +82,7 @@ Rotation is a new object name, not an overwrite:
 3. Remove the old pair only after every replica serves the new certificate.
 4. The bootstrap drift label refuses a changed file under the same name.
 
-The generated names are fixed for v1.5.10. A rotation therefore creates the new
+The generated names are fixed for the v3 profile. A rotation therefore creates the new
 object under a new name with `docker config create`/`docker secret create`,
 updates the ingress service to mount it, and waits for convergence; it is an
 operator sequence, not an in-place overwrite by `bootstrap.sh`.

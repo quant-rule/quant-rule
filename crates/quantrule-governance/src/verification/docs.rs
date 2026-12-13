@@ -22,8 +22,12 @@ pub(super) fn write_indicators(
         .iter()
         .map(|entry| (entry.id.as_str(), entry))
         .collect();
+    let active_events: Vec<&Value> = events
+        .iter()
+        .filter(|event| event.get("status").and_then(Value::as_str) == Some("active"))
+        .collect();
     let mut counts: BTreeMap<&str, [usize; 3]> = BTreeMap::new();
-    for event in events {
+    for event in &active_events {
         let ident = event.get("indicator").and_then(Value::as_str).unwrap_or("");
         let event_type = event.get("event_type").and_then(Value::as_i64).unwrap_or(1);
         let slot = &mut counts.entry(ident).or_insert([0, 0, 0]);
@@ -117,7 +121,7 @@ pub(super) fn write_indicators(
     lines.push(format!(
         "| **Total** | **{}** | **{total_l}** | **{total_d}** | **{total_s}** | **{}** |",
         indicators.len(),
-        events.len()
+        active_events.len()
     ));
     write(
         &root.join("docs/model/2026-11-06/indicator-verification.md"),

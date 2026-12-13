@@ -30,9 +30,9 @@
 | 20 | `atr_term` | 20 | 5 Volatility structure | 0/2/3 | ✅ | per_row_extended_indicators::atr_term_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 21 | `range_expansion` | 21 | 5 Volatility structure | 0/0/2 | ✅ | per_row_extended_indicators::range_expansion_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 22 | `mar` | 22 | 5 Volatility structure | 0/0/1 | ✅ | per_row_extended_indicators::mar_row_contract | not_applicable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 23 | `keltner` | 23 | 5 Volatility structure | 2/0/2 | ✅ | per_row_extended_indicators::keltner_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 24 | `donchian` | 24 | 6 Structure | 2/0/2 | ✅ | per_row_extended_indicators::donchian_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 25 | `swing_structure` | 25 | 6 Structure | 1/0/1 | ✅ | per_row_extended_indicators::swing_structure_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
+| 23 | `keltner` | 23 | 5 Volatility structure | 1/0/2 | ✅ | per_row_extended_indicators::keltner_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 24 | `donchian` | 24 | 6 Structure | 1/0/2 | ✅ | per_row_extended_indicators::donchian_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 25 | `swing_structure` | 25 | 6 Structure | 0/0/1 | ✅ | per_row_extended_indicators::swing_structure_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 26 | `level_strength` | 26 | 6 Structure | 1/0/1 | ✅ | per_row_extended_indicators::level_strength_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 27 | `aroon` | 27 | 6 Structure | 0/0/2 | ✅ | per_row_extended_indicators::aroon_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 28 | `bos_choch` | 28 | 6 Structure | 2/0/0 | ✅ | per_row_extended_indicators::bos_choch_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
@@ -50,7 +50,7 @@
 | 40 | `co_movement` | 40 | 9 Cross-asset | 0/0/1 | ✅ | per_row_panel_indicators::co_movement_row_contract | not_applicable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 41 | `dispersion` | 41 | 9 Cross-asset | 0/0/1 | ✅ | per_row_panel_indicators::dispersion_row_contract | not_applicable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 42 | `session` | 42 | 10 Calendar and session | 1/0/2 | ✅ | per_row_session_indicators::session_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
-| 43 | `opening_range` | 43 | 10 Calendar and session | 2/0/4 | ✅ | per_row_session_indicators::opening_range_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
+| 43 | `opening_range` | 43 | 10 Calendar and session | 1/0/4 | ✅ | per_row_session_indicators::opening_range_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 44 | `overnight_intraday` | 44 | 10 Calendar and session | 0/0/2 | ✅ | per_row_session_indicators::overnight_intraday_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | partial (family) |
 | 45 | `session_range` | 45 | 10 Calendar and session | 0/0/2 | ✅ | per_row_session_indicators::session_range_row_contract | pending | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ✅ | partial (family) |
 | 46 | `calendar_bucket` | 46 | 10 Calendar and session | 0/0/0 | ✅ | per_row_session_indicators::calendar_bucket_row_contract | not_applicable | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | ◐ | covered |
@@ -70,10 +70,10 @@
 | 2 Volume by price | 1 | 5 | 2 | 4 | 11 |
 | 3 Participation | 4 | 1 | 4 | 8 | 13 |
 | 4 Volume-price flow | 4 | 0 | 14 | 7 | 21 |
-| 5 Volatility structure | 4 | 2 | 2 | 8 | 12 |
-| 6 Structure | 9 | 11 | 0 | 8 | 19 |
+| 5 Volatility structure | 4 | 1 | 2 | 8 | 11 |
+| 6 Structure | 9 | 9 | 0 | 8 | 17 |
 | 7 Candle anatomy and gaps | 3 | 3 | 0 | 13 | 16 |
 | 8 Path and duration | 5 | 0 | 0 | 7 | 7 |
 | 9 Cross-asset | 5 | 0 | 6 | 5 | 11 |
-| 10 Calendar and session | 5 | 3 | 0 | 10 | 13 |
-| **Total** | **52** | **28** | **36** | **94** | **158** |
+| 10 Calendar and session | 5 | 2 | 0 | 10 | 12 |
+| **Total** | **52** | **24** | **36** | **94** | **154** |

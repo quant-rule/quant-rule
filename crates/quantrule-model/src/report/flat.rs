@@ -131,8 +131,8 @@ pub struct FlatStates {
     pub rvol_regime: Option<i8>,
     /// Volatility regime: 0 compressed, 1 normal, 2 expanded.
     pub vol_regime: Option<i8>,
-    /// Confirmed major structure: +1 higher highs and higher lows, -1 lower
-    /// highs and lower lows, 0 mixed or unavailable.
+    /// Confirmed structure at the configured pivot scale: +1 higher highs and
+    /// higher lows, -1 lower highs and lower lows, 0 mixed or unavailable.
     pub structure_state: Option<i8>,
     /// Downside-risk regime: 1 low, 2 normal, 3 high.
     pub risk_regime: Option<i8>,

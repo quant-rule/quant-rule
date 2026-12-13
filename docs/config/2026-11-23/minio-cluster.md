@@ -200,7 +200,7 @@ PostgreSQL repository is separate and may be S3, and the lab may use this
 cluster only with the `not-off-host` label.
 `backup.object_replication` must be `false`; a true value is refused as a
 replication claim without a second site. `tools/object-archive.sh` is a one-way
-archive, not replication; `deploy/v3/dr.sh` restores a scratch bucket before rows. There is no object lock in v1.5.10. A node or drive loss inside the cluster preserves the write quorum and every committed object; a site loss is not protected by PLAT-005 and is not claimed
+archive, not replication; `deploy/v3/dr.sh` restores a scratch bucket before rows. There is no object lock in the v3 profile. A node or drive loss inside the cluster preserves the write quorum and every committed object; a site loss is not protected by PLAT-005 and is not claimed
 ([backup contract](../2026-11-24/backup-restore.md)).
 
 ## 8. Failure behaviour and evidence

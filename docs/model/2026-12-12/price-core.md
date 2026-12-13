@@ -146,7 +146,7 @@ zero is a value.
 |---|---:|
 | Indicators | 52 |
 | Active events | 154 |
-| Validation claims | 210 |
+| Validation claims | 206 |
 | Parameters | 114 |
 
 New indicator codes are 50–52; new source codes are 58–60; new event codes are
