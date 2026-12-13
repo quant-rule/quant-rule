@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { errorText } from "./api";
+  import { metricLabel } from "./docs";
   import ActionButton from "./ActionButton.svelte";
   import { actionState } from "./actions";
   import { saveArtifact } from "./artifacts";
@@ -234,7 +235,7 @@
   const METRIC_LABELS: Readonly<Record<string, string>> = {
     initial_cash: "Initial cash",
     final_equity: "Final equity",
-    total_return: "Total return",
+    total_return: metricLabel("total_return", "Total return"),
     realized_pnl: "Realized P&L",
     unrealized_pnl: "Unrealized P&L",
     gross_pnl: "Gross P&L",
@@ -244,7 +245,7 @@
     funding_paid: "Funding paid",
     funding_received: "Funding received",
     max_drawdown: "Max drawdown",
-    max_drawdown_duration_bars: "Max drawdown bars",
+    max_drawdown_duration_bars: metricLabel("max_drawdown_duration_bars", "Max drawdown bars"),
     trades: "Trades",
     wins: "Wins",
     losses: "Losses",
@@ -275,7 +276,7 @@
     return defaultDisplay(value);
   }
 
-  function metricLabel(key: string): string {
+  function metricText(key: string): string {
     if (METRIC_LABELS[key] !== undefined) {
       return METRIC_LABELS[key];
     }
@@ -433,7 +434,7 @@
                   {#each Object.entries(view.portfolio.metrics) as [key, value] (key)}
                     {#if key !== "schema"}
                       <tr>
-                        <th>{metricLabel(key)}</th>
+                        <th>{metricText(key)}</th>
                         <td data-field={`metrics.${key}`} data-value={dataValue(value)}>
                           {metricValue(key, value)}
                         </td>

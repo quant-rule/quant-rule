@@ -1,6 +1,7 @@
 <script lang="ts">
   import PanelGuide from "./PanelGuide.svelte";
   import { call, errorText } from "./api";
+  import { optionValues } from "./contractOptions";
   import { METRIC_HEADLINE, metricDoc } from "./docs";
   import { formatDecimal, formatInteger, formatPercent } from "./format";
   import StatTile from "./StatTile.svelte";
@@ -13,17 +14,9 @@
   let section = $state("summary");
   let definitionId = $state<string | null>(null);
 
-  const SECTIONS = [
-    "trades",
-    "returns",
-    "risk",
-    "risk_adjusted",
-    "benchmark",
-    "costs",
-    "statistics",
-    "exposure",
-    "regime",
-  ] as const;
+  const SECTIONS = optionValues("run.analysis", "section").filter(
+    (value) => value !== "summary",
+  );
 
   const SECTION_LABELS: Record<string, string> = {
     trades: "Trade performance",
@@ -35,6 +28,7 @@
     statistics: "Statistical reliability",
     exposure: "Market exposure",
     regime: "Market regime",
+    robustness: "Robustness",
   };
 
   const HEADLINE = METRIC_HEADLINE;

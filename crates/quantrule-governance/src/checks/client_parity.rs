@@ -1,10 +1,10 @@
-//! Strict client-surface parity.
+//! Strict client-contract parity.
 //!
-//! The surface fixture is the one contract that names every shell command, its
-//! options, its output fields, the gateway routes it uses, and the browser
-//! control that reaches it. This checker proves the contract is complete and
-//! internally consistent. The shell and browser tests prove each client matches
-//! it; a waiver names the sub-issue that removes a known gap.
+//! The contract is the one source that names every shell command, its options,
+//! its output fields, the gateway operations it uses, and the browser control
+//! that reaches it. This checker proves the contract is complete and that each
+//! browser binding names a real component and test id. The shell and browser
+//! tests prove each client matches it.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -14,12 +14,17 @@ use serde_json::Value;
 
 use crate::report::Diagnostic;
 
-const SURFACE: &str = "tests/fixtures/client-parity/surface.json";
+const CONTRACT: &str = "contracts/client-surface.json";
+const EFFECTS: [&str; 4] = ["read", "create", "modify", "delete"];
+const PREVIEWS: [&str; 3] = ["none", "form", "confirmation"];
+const OPTION_KINDS: [&str; 2] = ["value", "flag"];
+const RESPONSE_KINDS: [&str; 2] = ["object", "array"];
+const METHODS: [&str; 6] = ["GET", "POST", "PUT", "PATCH", "DELETE", "LOCAL"];
 
-/// Check the strict client-surface contract.
+/// Check the client contract and its browser bindings.
 #[must_use]
 pub fn check(root: &Path) -> Vec<Diagnostic> {
-    let path = root.join(SURFACE);
+    let path = root.join(CONTRACT);
     let text = match fs::read_to_string(&path) {
         Ok(text) => text,
         Err(_) => {
@@ -27,7 +32,7 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 "client-parity",
                 &path,
                 root,
-                "the client-surface fixture is missing",
+                "the client contract is missing",
             )];
         }
     };
@@ -38,84 +43,107 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
                 "client-parity",
                 &path,
                 root,
-                format!("the client-surface fixture is not JSON: {error}"),
+                format!("the client contract is not JSON: {error}"),
             )];
         }
     };
     let mut diagnostics = Vec::new();
-    validate(root, &value, &mut diagnostics);
-    // The browser binding is generated; contractBinding.test.ts checks the
-    // screen mapping and component test ids. This checker validates the legacy
-    // projection only.
+    validate(root, &path, &value, &mut diagnostics);
     diagnostics
 }
 
-fn validate(root: &Path, value: &Value, diagnostics: &mut Vec<Diagnostic>) {
-    let path = root.join(SURFACE);
-    if value.get("schema").and_then(Value::as_str) != Some("quantrule.client-surface/v1") {
-        diagnostics.push(Diagnostic::path(
-            "client-parity",
-            &path,
+fn validate(root: &Path, path: &Path, value: &Value, diagnostics: &mut Vec<Diagnostic>) {
+    if value.get("schema").and_then(Value::as_str) != Some("quantrule.client-contract/v2") {
+        diagnostics.push(finding(
             root,
-            "the surface schema is not quantrule.client-surface/v1",
+            path,
+            "the contract schema is not quantrule.client-contract/v2",
         ));
     }
+    let views = value
+        .get("views")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
     let Some(commands) = value.get("commands").and_then(Value::as_array) else {
-        diagnostics.push(Diagnostic::path(
-            "client-parity",
-            &path,
-            root,
-            "the surface has no commands array",
-        ));
+        diagnostics.push(finding(root, path, "the contract has no commands array"));
         return;
     };
     if commands.is_empty() {
-        diagnostics.push(Diagnostic::path(
-            "client-parity",
-            &path,
-            root,
-            "the surface has no commands",
-        ));
+        diagnostics.push(finding(root, path, "the contract has no commands"));
     }
     let mut names = BTreeSet::new();
     for command in commands {
         let Some(name) = command.get("name").and_then(Value::as_str) else {
-            diagnostics.push(Diagnostic::path(
-                "client-parity",
-                &path,
-                root,
-                "a command has no name",
-            ));
+            diagnostics.push(finding(root, path, "a command has no name"));
             continue;
         };
         if !names.insert(name.to_owned()) {
-            diagnostics.push(Diagnostic::path(
-                "client-parity",
-                &path,
+            diagnostics.push(finding(
                 root,
-                format!("command {name:?} is listed twice"),
+                path,
+                &format!("command {name:?} is listed twice"),
             ));
         }
-        for field in ["usage", "output"] {
+        for field in ["usage", "summary", "output", "family"] {
             if command
                 .get(field)
                 .and_then(Value::as_str)
                 .is_none_or(str::is_empty)
             {
-                diagnostics.push(Diagnostic::path(
-                    "client-parity",
-                    &path,
+                diagnostics.push(finding(
                     root,
-                    format!("command {name:?} has no {field}"),
+                    path,
+                    &format!("command {name:?} has no {field}"),
                 ));
             }
         }
-        check_options(root, &path, name, command, diagnostics);
-        check_routes(root, &path, name, command, diagnostics);
-        check_browser(root, &path, name, command, diagnostics);
+        if !command
+            .get("effect")
+            .and_then(Value::as_str)
+            .is_some_and(|effect| EFFECTS.contains(&effect))
+        {
+            diagnostics.push(finding(
+                root,
+                path,
+                &format!("command {name:?} has an invalid effect"),
+            ));
+        }
+        if !command
+            .get("preview")
+            .and_then(Value::as_str)
+            .is_some_and(|preview| PREVIEWS.contains(&preview))
+        {
+            diagnostics.push(finding(
+                root,
+                path,
+                &format!("command {name:?} has an invalid preview"),
+            ));
+        }
+        if !command
+            .get("response_kind")
+            .and_then(Value::as_str)
+            .is_some_and(|kind| RESPONSE_KINDS.contains(&kind))
+        {
+            diagnostics.push(finding(
+                root,
+                path,
+                &format!("command {name:?} has an invalid response kind"),
+            ));
+        }
+        if let Some(view) = command.get("view").and_then(Value::as_str)
+            && !views.contains_key(view)
+        {
+            diagnostics.push(finding(
+                root,
+                path,
+                &format!("command {name:?} names missing view {view:?}"),
+            ));
+        }
+        check_options(root, path, name, command, diagnostics);
+        check_ops(root, path, name, command, diagnostics);
+        check_browser(root, path, name, command, diagnostics);
     }
-    check_exceptions(root, &path, value, diagnostics);
-    check_waivers(root, &path, value, diagnostics);
 }
 
 fn check_options(
@@ -126,89 +154,189 @@ fn check_options(
     diagnostics: &mut Vec<Diagnostic>,
 ) {
     let Some(options) = command.get("options").and_then(Value::as_array) else {
-        diagnostics.push(Diagnostic::path(
-            "client-parity",
-            path,
+        diagnostics.push(finding(
             root,
-            format!("command {name:?} has no options array"),
+            path,
+            &format!("command {name:?} has no options array"),
         ));
         return;
     };
+    let mut seen = BTreeSet::new();
     for option in options {
-        if option.as_str().is_none_or(str::is_empty) {
-            diagnostics.push(Diagnostic::path(
-                "client-parity",
-                path,
+        let Some(option_name) = option.get("name").and_then(Value::as_str) else {
+            diagnostics.push(finding(
                 root,
-                format!("command {name:?} has an empty option"),
+                path,
+                &format!("command {name:?} has an option with no name"),
+            ));
+            continue;
+        };
+        if option_name.is_empty() {
+            diagnostics.push(finding(
+                root,
+                path,
+                &format!("command {name:?} has an empty option"),
+            ));
+        }
+        if !seen.insert(option_name.to_owned()) {
+            diagnostics.push(finding(
+                root,
+                path,
+                &format!("command {name:?} lists option {option_name:?} twice"),
+            ));
+        }
+        if !option
+            .get("kind")
+            .and_then(Value::as_str)
+            .is_some_and(|kind| OPTION_KINDS.contains(&kind))
+        {
+            diagnostics.push(finding(
+                root,
+                path,
+                &format!("command {name:?} option {option_name:?} has an invalid kind"),
+            ));
+        }
+        if option
+            .get("type")
+            .and_then(Value::as_str)
+            .is_none_or(str::is_empty)
+        {
+            diagnostics.push(finding(
+                root,
+                path,
+                &format!("command {name:?} option {option_name:?} has no type"),
             ));
         }
     }
 }
 
-fn check_routes(
+fn check_ops(
     root: &Path,
     path: &Path,
     name: &str,
     command: &Value,
     diagnostics: &mut Vec<Diagnostic>,
 ) {
-    let Some(routes) = command.get("routes").and_then(Value::as_array) else {
-        diagnostics.push(Diagnostic::path(
-            "client-parity",
-            path,
+    let Some(ops) = command.get("ops").and_then(Value::as_array) else {
+        diagnostics.push(finding(
             root,
-            format!("command {name:?} has no routes array"),
+            path,
+            &format!("command {name:?} has no ops array"),
         ));
         return;
     };
-    if routes.is_empty() {
-        diagnostics.push(Diagnostic::path(
-            "client-parity",
-            path,
+    if ops.is_empty() && name != "help" {
+        diagnostics.push(finding(
             root,
-            format!("command {name:?} has no route"),
+            path,
+            &format!("command {name:?} has no operation"),
         ));
     }
-    for route in routes {
-        let Some(route) = route.as_str() else {
-            diagnostics.push(Diagnostic::path(
-                "client-parity",
-                path,
+    let mut op_ids = BTreeSet::new();
+    let mut routes = BTreeSet::new();
+    for op in ops {
+        let Some(id) = op
+            .get("id")
+            .and_then(Value::as_str)
+            .filter(|id| !id.is_empty())
+        else {
+            diagnostics.push(finding(
                 root,
-                format!("command {name:?} has a non-string route"),
+                path,
+                &format!("command {name:?} has an operation with no id"),
             ));
             continue;
         };
-        if route == "local" {
-            if !matches!(name, "help" | "completion") {
-                diagnostics.push(Diagnostic::path(
-                    "client-parity",
-                    path,
-                    root,
-                    format!("command {name:?} claims a local route"),
-                ));
-            }
+        if !op_ids.insert(id.to_owned()) {
+            diagnostics.push(finding(
+                root,
+                path,
+                &format!("command {name:?} lists operation {id:?} twice"),
+            ));
+        }
+        let method = op.get("method").and_then(Value::as_str).unwrap_or("");
+        if !METHODS.contains(&method) {
+            diagnostics.push(finding(
+                root,
+                path,
+                &format!("command {name:?} operation {id:?} has an invalid method"),
+            ));
             continue;
         }
-        let Some((method, path_value)) = route.split_once(' ') else {
-            diagnostics.push(Diagnostic::path(
-                "client-parity",
-                path,
+        let route = op.get("path").and_then(Value::as_str).unwrap_or("");
+        if method == "LOCAL" {
+            if !route.is_empty() {
+                diagnostics.push(finding(
+                    root,
+                    path,
+                    &format!("command {name:?} local operation {id:?} has a path"),
+                ));
+            }
+        } else if !route.starts_with('/') {
+            diagnostics.push(finding(
                 root,
-                format!("command {name:?} route {route:?} is not 'METHOD /path'"),
+                path,
+                &format!("command {name:?} operation {id:?} has no absolute path"),
             ));
-            continue;
-        };
-        if !matches!(method, "GET" | "POST" | "PUT" | "PATCH" | "DELETE")
-            || !path_value.starts_with('/')
+        } else if !routes.insert(format!("{method} {route}")) {
+            diagnostics.push(finding(
+                root,
+                path,
+                &format!("command {name:?} repeats route {method} {route}"),
+            ));
+        }
+        for field in ["query", "body", "local", "path_bindings", "when"] {
+            if !op.get(field).is_some_and(Value::is_array) {
+                diagnostics.push(finding(
+                    root,
+                    path,
+                    &format!("command {name:?} operation {id:?} has no {field} array"),
+                ));
+            }
+        }
+        if !op
+            .get("select")
+            .is_some_and(|value| value.is_null() || value.is_string())
         {
-            diagnostics.push(Diagnostic::path(
-                "client-parity",
-                path,
+            diagnostics.push(finding(
                 root,
-                format!("command {name:?} route {route:?} is malformed"),
+                path,
+                &format!("command {name:?} operation {id:?} has an invalid select"),
             ));
+        }
+        for field in ["query", "body"] {
+            for binding in op
+                .get(field)
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+            {
+                let binding_name = binding.get("name").and_then(Value::as_str).unwrap_or("");
+                let source = binding.get("source").and_then(Value::as_str).unwrap_or("");
+                if binding_name.is_empty() || !source.contains(':') {
+                    diagnostics.push(finding(
+                        root,
+                        path,
+                        &format!(
+                            "command {name:?} operation {id:?} has an invalid {field} binding"
+                        ),
+                    ));
+                }
+            }
+        }
+        for local in op
+            .get("local")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+        {
+            if local.as_str().is_none_or(str::is_empty) {
+                diagnostics.push(finding(
+                    root,
+                    path,
+                    &format!("command {name:?} operation {id:?} has an invalid local binding"),
+                ));
+            }
         }
     }
 }
@@ -221,11 +349,10 @@ fn check_browser(
     diagnostics: &mut Vec<Diagnostic>,
 ) {
     let Some(browser) = command.get("browser") else {
-        diagnostics.push(Diagnostic::path(
-            "client-parity",
-            path,
+        diagnostics.push(finding(
             root,
-            format!("command {name:?} has no browser mapping"),
+            path,
+            &format!("command {name:?} has no browser mapping"),
         ));
         return;
     };
@@ -235,17 +362,18 @@ fn check_browser(
         .unwrap_or("");
     let test_id = browser.get("test_id").and_then(Value::as_str).unwrap_or("");
     let section = browser.get("section").and_then(Value::as_str).unwrap_or("");
+    let control = browser.get("control").and_then(Value::as_str).unwrap_or("");
     for (field, value) in [
         ("section", section),
         ("component", component),
+        ("control", control),
         ("test_id", test_id),
     ] {
         if value.is_empty() {
-            diagnostics.push(Diagnostic::path(
-                "client-parity",
-                path,
+            diagnostics.push(finding(
                 root,
-                format!("command {name:?} browser mapping has no {field}"),
+                path,
+                &format!("command {name:?} browser mapping has no {field}"),
             ));
         }
     }
@@ -273,89 +401,78 @@ fn check_browser(
     }
 }
 
-fn check_exceptions(root: &Path, path: &Path, value: &Value, diagnostics: &mut Vec<Diagnostic>) {
-    let Some(exceptions) = value.get("exceptions").and_then(Value::as_array) else {
-        diagnostics.push(Diagnostic::path(
-            "client-parity",
-            path,
-            root,
-            "the surface has no exceptions array",
-        ));
-        return;
-    };
-    for exception in exceptions {
-        let id = exception.get("id").and_then(Value::as_str).unwrap_or("");
-        let reason = exception
-            .get("reason")
-            .and_then(Value::as_str)
-            .unwrap_or("");
-        if id.is_empty() || reason.is_empty() {
-            diagnostics.push(Diagnostic::path(
-                "client-parity",
-                path,
-                root,
-                "an exception has no id or reason",
-            ));
-        }
-    }
-}
-
-fn check_waivers(root: &Path, path: &Path, value: &Value, diagnostics: &mut Vec<Diagnostic>) {
-    let Some(waivers) = value.get("waivers").and_then(Value::as_array) else {
-        diagnostics.push(Diagnostic::path(
-            "client-parity",
-            path,
-            root,
-            "the surface has no waivers array",
-        ));
-        return;
-    };
-    for waiver in waivers {
-        let issue = waiver.get("issue").and_then(Value::as_str).unwrap_or("");
-        let gap = waiver.get("gap").and_then(Value::as_str).unwrap_or("");
-        if issue.is_empty() || gap.is_empty() {
-            diagnostics.push(Diagnostic::path(
-                "client-parity",
-                path,
-                root,
-                "a waiver has no issue or gap",
-            ));
-        }
-    }
+fn finding(root: &Path, path: &Path, message: &str) -> Diagnostic {
+    Diagnostic::path("client-parity", path, root, message)
 }
 
 #[cfg(test)]
 mod tests {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
     use super::*;
 
     fn base() -> Value {
         serde_json::json!({
-            "schema": "quantrule.client-surface/v1",
+            "schema": "quantrule.client-contract/v2",
+            "views": {"Health": {"name": "Health", "fields": []}},
             "commands": [{
                 "name": "health",
                 "usage": "health",
-                "options": [],
+                "summary": "Read the gateway health.",
                 "output": "api version",
-                "routes": ["GET /health"],
+                "family": "Shell",
+                "effect": "read",
+                "preview": "none",
+                "options": [],
+                "positionals": [],
+                "ops": [{
+                    "id": "health",
+                    "method": "GET",
+                    "path": "/health",
+                    "query": [],
+                    "body": [],
+                    "local": [],
+                    "path_bindings": [],
+                    "when": [],
+                    "select": null
+                }],
+                "response_kind": "object",
+                "response": "Health",
+                "view": "Health",
                 "browser": {
                     "section": "connection",
                     "component": "ConnectionPanel.svelte",
+                    "control": "Health",
                     "test_id": "health-report"
-                },
-                "exceptions": []
-            }],
-            "exceptions": [{"id": "terminal-format", "reason": "presentation"}],
-            "waivers": [{"issue": "A", "gap": "fixture"}]
+                }
+            }]
         })
     }
 
     fn errors(value: &Value) -> Vec<String> {
-        let root = std::env::temp_dir().join(format!("qr-parity-unit-{}", std::process::id()));
-        let path = root.join(SURFACE);
-        let _ = fs::create_dir_all(path.parent().expect("parent"));
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let root = std::env::temp_dir().join(format!(
+            "qr-parity-unit-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(
+            root.join("apps/web/src/lib/ConnectionPanel.svelte")
+                .parent()
+                .expect("parent"),
+        )
+        .expect("tree");
+        fs::write(
+            root.join("apps/web/src/lib/ConnectionPanel.svelte"),
+            "<section data-testid=\"health-report\"></section>",
+        )
+        .expect("component");
+        let path = root.join(CONTRACT);
+        fs::create_dir_all(path.parent().expect("parent")).expect("contract tree");
         let _ = fs::write(&path, value.to_string());
         let mut diagnostics = Vec::new();
-        validate(&root, value, &mut diagnostics);
+        validate(&root, &path, value, &mut diagnostics);
         let _ = fs::remove_dir_all(&root);
         diagnostics.into_iter().map(|d| d.message).collect()
     }
@@ -378,42 +495,72 @@ mod tests {
     }
 
     #[test]
-    fn a_bad_route_is_reported() {
+    fn an_empty_option_name_is_reported() {
         let mut value = base();
-        value["commands"][0]["routes"] = serde_json::json!(["GET health"]);
-        let found = errors(&value);
-        assert!(found.iter().any(|message| message.contains("malformed")));
-    }
-
-    #[test]
-    fn an_empty_waiver_is_reported() {
-        let mut value = base();
-        value["waivers"] = serde_json::json!([{ "issue": "", "gap": "" }]);
-        let found = errors(&value);
-        assert!(found.iter().any(|message| message.contains("waiver")));
-    }
-
-    #[test]
-    fn an_empty_option_is_reported() {
-        let mut value = base();
-        value["commands"][0]["options"] = serde_json::json!([""]);
+        value["commands"][0]["options"] = serde_json::json!([{ "name": "" }]);
         let found = errors(&value);
         assert!(found.iter().any(|message| message.contains("empty option")));
     }
 
     #[test]
-    fn a_missing_output_is_reported() {
+    fn a_missing_browser_component_is_reported() {
         let mut value = base();
-        value["commands"][0]["output"] = serde_json::json!("");
+        value["commands"][0]["browser"]["component"] = serde_json::json!("Missing.svelte");
         let found = errors(&value);
-        assert!(found.iter().any(|message| message.contains("no output")));
+        assert!(
+            found
+                .iter()
+                .any(|message| message.contains("missing component"))
+        );
     }
 
     #[test]
-    fn a_missing_test_id_is_reported() {
+    fn a_malformed_operation_is_reported() {
         let mut value = base();
-        value["commands"][0]["browser"]["test_id"] = serde_json::json!("");
+        value["commands"][0]["ops"][0]["method"] = serde_json::json!("FETCH");
         let found = errors(&value);
-        assert!(found.iter().any(|message| message.contains("test_id")));
+        assert!(
+            found
+                .iter()
+                .any(|message| message.contains("invalid method"))
+        );
+    }
+
+    #[test]
+    fn a_valid_contract_has_no_diagnostics() {
+        let found = errors(&base());
+        assert!(found.is_empty(), "{found:?}");
+    }
+}
+
+#[cfg(test)]
+mod contract_reads {
+    use super::*;
+
+    #[test]
+    fn the_contract_declares_the_shell_only_reads() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let text = fs::read_to_string(root.join(CONTRACT)).expect("contract");
+        let value: Value = serde_json::from_str(&text).expect("contract JSON");
+        let commands = value["commands"].as_array().expect("commands");
+        for (name, method, path) in [
+            ("auth whoami", "GET", "/auth/status"),
+            (
+                "simulation chart",
+                "GET",
+                "/simulation/runs/{sim_id}/windows/{chart}/series",
+            ),
+        ] {
+            let command = commands
+                .iter()
+                .find(|command| command["name"].as_str() == Some(name))
+                .unwrap_or_else(|| panic!("{name}"));
+            assert!(
+                command["ops"].as_array().expect("ops").iter().any(|op| {
+                    op["method"].as_str() == Some(method) && op["path"].as_str() == Some(path)
+                }),
+                "{name} does not declare {method} {path}"
+            );
+        }
     }
 }

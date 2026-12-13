@@ -1553,7 +1553,8 @@
       ],
       "output": "the written path, byte count, timeframe, marking range, and context range; --stdout prints the SVG text",
       "routes": [
-        "GET /simulation/runs/{sim_id}/windows/{chart}/chart.svg"
+        "GET /simulation/runs/{sim_id}/windows/{chart}/chart.svg",
+        "GET /simulation/runs/{sim_id}/windows/{chart}/series"
       ],
       "usage": "simulation chart <sim_id> --chart <n> [--candles <n>] [--context-bars <n>] [--origin human|oracle|all] --out <file.svg> [--stdout]"
     },
@@ -1651,7 +1652,8 @@
       "options": [],
       "output": "email, user id, active profile, and one line per profile",
       "routes": [
-        "GET /auth/session"
+        "GET /auth/session",
+        "GET /auth/status"
       ],
       "usage": "auth whoami"
     },

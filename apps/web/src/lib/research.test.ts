@@ -6,6 +6,7 @@ import {
   baselinePath,
   baselinesPath,
   canCreate,
+  defaultCreateValues,
   comparePath,
   compareRun,
   createRun,
@@ -249,5 +250,11 @@ describe("research API paths", () => {
       eraseRun("MODEL-2026-11-17-01", "MODEL-2026-11-17-02"),
     ).rejects.toThrow("confirmation");
     expect(seen).toHaveLength(0);
+  });
+});
+
+describe("research create defaults", () => {
+  it("does not enable analytics without a contract default", () => {
+    expect(defaultCreateValues().analytics).toBeNull();
   });
 });

@@ -259,18 +259,18 @@ yet; the Planner creates the issues after this plan is approved.
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | V-01 | PLAN-01 Audit status | Audit is `Status: Published`; findings are `Triaged` | Read audit header and table | Published/Triaged | — | Pending | — | — | Planner |
-| V-02 | PLAN-02 Issues | One fix issue per work package with one claim type | GitHub Project | Issues exist | Issues #1663 (WP6), #1665 (WP1), #1667 (WP2), and #1669 (WP3) created; other packages pending | Pending | — | — | After plan approval |
+| V-02 | PLAN-02 Issues | One fix issue per work package with one claim type | GitHub Project | Issues exist | Issues #1663 (WP6), #1665 (WP1), #1667 (WP2), #1669 (WP3), and #1671 (WP4) created; WP5 pending | Pending | — | — | After plan approval |
 | V-03 | WP1-01 schema | Current v5 bundle qualifies; legacy v4 still reads | `cargo test`; qualification fixture | Pass | Reader accepts v5 and v4; v3 refused; promoted run copies `model/result.json`; worker path test passes | Pass | Human | 2026-12-13 | PR #1666 merged |
 | V-04 | WP1-02 docs | Artifact contract names v2/v5 | `grep`; `qr-governance check --all` | Match | `engine-artifacts.md` names v2 provenance and v5 result; governance passes | Pass | Human | 2026-12-13 | PR #1666 merged |
 | V-05 | WP2-01 baseline | `baseline show model` returns no pre-reset current row | Evidence test; migration contract; `qr-governance check --all` | Not found or current only | Seeded `baseline show model` and compare return not-found; `baseline list` returns the three rows; migration 0035 is pinned; full gate passes | Pass | Human | 2026-12-13 | PR #1668 merged |
 | V-06 | WP2-02 docs | Registry, run contract, status index agree | Read the four documents; `qr-governance check --all` | Agree | Baselines, invalidations, improvement index, and run contract name the 2026-12-12 cutoff, the seeded history, and `RESET-2026-12-12`; governance passes | Pass | Human | 2026-12-13 | PR #1668 merged |
-| V-07 | WP3-01 evidence | Every construct test emits its event | Validation reachability check | Pass | The pre-fix manifest produced 85 reachability diagnostics; the updated manifest passes; 252 governance tests pass; full gate passes | Pass | Agent | 2026-12-13 | PR #1670 pending |
-| V-08 | WP3-02 negative | An unreachable citation fails the check | Negative fixture | Fail as expected | The negative fixture reports `do not construct event`; the positive fixture passes | Pass | Agent | 2026-12-13 | PR #1670 pending |
-| V-09 | WP4-01 help | Every contract command is displayable; `--json` shape matches | Parser test; `--json help all` | Exit 0; declared view | — | Pending | — | — | — |
-| V-10 | WP4-02 history | Shell JSON matches `HistoryRow`/`HistoryActionResult` | View parity test | Pass | — | Pending | — | — | — |
-| V-11 | WP4-03 bodies | `auth verify` and `config upload` contract bodies are accepted | Contract test | Pass | — | Pending | — | — | — |
-| V-12 | WP4-04 browser | Defaults, min/max, enums, labels, usage agree | Browser parity test | Pass | — | Pending | — | — | — |
-| V-13 | WP4-05 parity | Double-quoted routes and empty-option commands are covered | Negative checker tests | Fail as expected | — | Pending | — | — | — |
+| V-07 | WP3-01 evidence | Every construct test emits its event | Validation reachability check | Pass | The pre-fix manifest produced 85 reachability diagnostics; the updated manifest passes; 252 governance tests pass; full gate passes | Pass | Human | 2026-12-13 | PR #1670 merged |
+| V-08 | WP3-02 negative | An unreachable citation fails the check | Negative fixture | Fail as expected | The negative fixture reports `do not construct event`; the positive fixture passes | Pass | Human | 2026-12-13 | PR #1670 merged |
+| V-09 | WP4-01 help | Every contract command is displayable; `--json` shape matches | Parser test; `--json help all` | Exit 0; declared view | All 101 commands parse through `help`; `help all` and one-command JSON are `CommandHelp` arrays with notes; 335 Bun tests and the full gate pass | Pass | Agent | 2026-12-13 | PR #1672 pending |
+| V-10 | WP4-02 history | Shell JSON matches `HistoryRow`/`HistoryActionResult` | View parity test | Pass | Run list, archive, and erase JSON match the declared views; text output is unchanged | Pass | Agent | 2026-12-13 | PR #1672 pending |
+| V-11 | WP4-03 bodies | `auth verify` and `config upload` contract bodies are accepted | Contract test | Pass | The contract declares token/code/email/client and files; a shell test asserts the verify body; config upload already asserts files; contract check passes | Pass | Agent | 2026-12-13 | PR #1672 pending |
+| V-12 | WP4-04 browser | Defaults, min/max, enums, labels, usage agree | Browser parity test | Pass | `run trades` reads 100..1000, `run analysis` includes robustness, `research create` leaves analytics unset, metric labels come from the contract, and family usage is generated | Pass | Agent | 2026-12-13 | PR #1672 pending |
+| V-13 | WP4-05 parity | Double-quoted routes and empty-option commands are covered | Negative checker tests | Fail as expected | Browser routes scan quoted and template forms with methods; client parity validates the real contract; every contract command parses; the shell-only `auth whoami` and `simulation chart` reads are declared; negative fixtures fail as expected | Pass | Agent | 2026-12-13 | PR #1672 pending |
 | V-14 | WP5-01 counts | Registry counts match every current document | `jq`/`grep` | Match | — | Pending | — | — | — |
 | V-15 | WP5-02 status | Release, product, chapter, command, and tag claims agree | `grep`; `git tag`; contract count | Match | — | Pending | — | — | — |
 | V-16 | WP5-03 workflow | Index, record map, and AGENTS list agree | `qr-governance check --all`; read | Agree | — | Pending | — | — | — |
@@ -290,18 +290,18 @@ yet; the Planner creates the issues after this plan is approved.
 | AUD-2026-12-13-01 | WP1 | #1665 | #1666 | V-03, V-04 |
 | AUD-2026-12-13-02 | WP2 | #1667 | #1668 | V-05, V-06 |
 | AUD-2026-12-13-03 | WP3 | #1669 | #1670 | V-07, V-08 |
-| AUD-2026-12-13-04 | WP4 | TBD | TBD | V-09 |
-| AUD-2026-12-13-05 | WP4 | TBD | TBD | V-10 |
+| AUD-2026-12-13-04 | WP4 | #1671 | #1672 | V-09 |
+| AUD-2026-12-13-05 | WP4 | #1671 | #1672 | V-10 |
 | AUD-2026-12-13-06 | WP5 | TBD | TBD | V-14 |
 | AUD-2026-12-13-07 | WP5 | TBD | TBD | V-17 |
 | AUD-2026-12-13-08 | WP6 | #1663 | #1664 | V-19, V-20 |
 | AUD-2026-12-13-09 | WP5 | TBD | TBD | V-15 |
 | AUD-2026-12-13-10 | WP5 | TBD | TBD | V-16 |
 | AUD-2026-12-13-14 | WP5 | TBD | TBD | V-20 |
-| AUD-2026-12-13-15 | WP4 | TBD | TBD | V-11 |
-| AUD-2026-12-13-16 | WP4 | TBD | TBD | V-12 |
-| AUD-2026-12-13-17 | WP4 | TBD | TBD | V-13 |
-| AUD-2026-12-13-18 | WP4 | TBD | TBD | V-12 |
+| AUD-2026-12-13-15 | WP4 | #1671 | #1672 | V-11 |
+| AUD-2026-12-13-16 | WP4 | #1671 | #1672 | V-12 |
+| AUD-2026-12-13-17 | WP4 | #1671 | #1672 | V-13 |
+| AUD-2026-12-13-18 | WP4 | #1671 | #1672 | V-12 |
 | AUD-2026-12-13-19 | WP5 | TBD | TBD | V-18 |
 
 Model findings 11–13 are traced in the separate model plan.

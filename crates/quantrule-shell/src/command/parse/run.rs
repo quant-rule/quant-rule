@@ -7,10 +7,10 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: run submit <data_version> <config_id> [--model-artifact <id>]|status <run_id>|report <run_id>|trades <run_id> [--limit <n>]|equity <run_id>|compare <candidate_run_id> <baseline_run_id>|list|cancel <run_id>|fetch <run_id> <directory>|lineage <run_id>";
+    let family = crate::command::help::family_usage("run");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "submit" => {
             let line = usage("run submit");
@@ -253,7 +253,7 @@ pub(super) fn parse_run(args: &[String]) -> Result<Command, ParseError> {
             single(rest, usage).map(|run_id| Command::RunLineage { run_id })
         }
         other => Err(ParseError::Usage(format!(
-            "unknown run command '{other}'\n{FAMILY}"
+            "unknown run command '{other}'\n{family}"
         ))),
     }
 }

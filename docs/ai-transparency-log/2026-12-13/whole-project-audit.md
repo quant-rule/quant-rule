@@ -5,7 +5,7 @@
 - Work item: whole-project audit, no issue number
 - Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
-- Status: audit published; two plans approved; WP6, WP1, and WP2 merged; WP3 in PR #1670
+- Status: audit published; two plans approved; WP6, WP1, WP2, and WP3 merged; WP4 in PR #1672
 
 ## Intent and boundary
 
@@ -120,8 +120,23 @@ an unreachable and a reachable citation.
 The governance suite passes 252 tests, `qr-governance check --all` passes, and
 the full `tools/gate.sh` run passes formatting, clippy, the workspace tests,
 rustdoc, governance, and the Bun check, unit suite, and build. V-07 and V-08 are
-`Pass`; the audit finding stays `In progress` until pull request #1670 merges.
-No model or strategy behavior changes.
+`Pass`. WP3 merged as PR #1670; the worktree and local/remote branch were
+removed, issue #1669 is `Done`, and AUD-2026-12-13-03 is `Fixed`. No model or
+strategy behavior changes.
+
+WP4 (AUD-2026-12-13-04, -05, -15, -16, -17, -18, issue #1671) started in
+worktree `/home/zantgo/Proyectos/quant-rule--audit-client-contract` on branch
+`fix/1671-client-contract`: `help` joins every command word and its JSON view is
+the declared `CommandHelp` array; history and archive/erase JSON normalize to
+`HistoryRow` and `HistoryActionResult`; the contract declares the auth-verify
+and config-upload fields and the `auth whoami`/`simulation chart` reads; browser
+controls read defaults, bounds, enum values, labels, and family usage from the
+generated contract; browser routes scan quoted and template forms with methods,
+client parity validates the real contract, and every contract command parses.
+
+The full gate passes with 335 Bun tests and 254 governance tests. V-09 through
+V-13 are `Pass`; the audit findings stay `In progress` until pull request #1672
+merges. No model or strategy behavior changes.
 
 ## Learning
 
@@ -144,3 +159,8 @@ No model or strategy behavior changes.
 - A construct citation can name an existing family test and still never emit the
   event; reachability must be tied to the registered code constant, not only to
   a function name.
+- A local JSON view can drift from the contract even when the command exists;
+  the declared view and an exhaustive command test are the guard.
+- A route scanner that accepts one quoting style reports coverage it does not
+  have; parity must enumerate every call form and compare the method, not only
+  the path.

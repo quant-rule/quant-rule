@@ -1,5 +1,6 @@
 <script lang="ts">
   import { call, errorText } from "./api";
+  import { optionDefault, optionMax } from "./contractOptions";
   import { VIEWS } from "./generated/contract";
   import { formatField } from "./format";
   import RawJson from "./RawJson.svelte";
@@ -7,10 +8,10 @@
 
   let { runId }: { runId: string } = $props();
 
-  const DEFAULT_PAGE_SIZE = 25;
-  const MAX_PAGE_SIZE = 250;
-  /** The trades endpoint caps its row limit; this is a server limit, not a client cap. */
-  const MAX_ROWS = 1000;
+  const DEFAULT_PAGE_SIZE = Number(optionDefault("run.trades", "limit") ?? "100");
+  const MAX_PAGE_SIZE = optionMax("run.trades", "limit") ?? 1000;
+  /** The trades endpoint caps its row limit; this is the same contract maximum. */
+  const MAX_ROWS = MAX_PAGE_SIZE;
 
   let report = $state<RunTrades | null>(null);
   let metrics = $state<RunMetrics | null>(null);

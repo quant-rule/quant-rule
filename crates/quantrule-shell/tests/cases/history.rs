@@ -185,3 +185,79 @@ fn history_list_carries_the_selected_profile() {
         Some("alpha")
     );
 }
+
+#[test]
+fn history_list_json_matches_the_declared_row_view() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["--json", "history", "list", "--kind", "run"]);
+    assert_success(&output);
+    let rows: serde_json::Value =
+        serde_json::from_str(body(&output).trim()).expect("history list JSON");
+    let rows = rows.as_array().expect("history list is an array");
+    assert_eq!(rows.len(), 1);
+    assert_eq!(
+        rows[0],
+        serde_json::json!({
+            "kind": "run",
+            "id": run_id(),
+            "state": "succeeded",
+            "timestamp": "2026-11-13T12:00:00Z",
+            "archived_at": null,
+            "bytes": null,
+        })
+    );
+}
+
+#[test]
+fn history_archive_json_matches_the_declared_action_view() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&[
+        "--json",
+        "history",
+        "archive",
+        "--kind",
+        "run",
+        "--id",
+        &run_id(),
+    ]);
+    assert_success(&output);
+    let value: serde_json::Value =
+        serde_json::from_str(body(&output).trim()).expect("history archive JSON");
+    assert_eq!(
+        value,
+        serde_json::json!({
+            "kind": "run",
+            "id": run_id(),
+            "dry_run": false,
+            "bytes": null,
+        })
+    );
+}
+
+#[test]
+fn history_erase_json_matches_the_declared_action_view() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&[
+        "--json",
+        "history",
+        "erase",
+        "--kind",
+        "run",
+        "--id",
+        &run_id(),
+        "--confirm",
+        &run_id(),
+    ]);
+    assert_success(&output);
+    let value: serde_json::Value =
+        serde_json::from_str(body(&output).trim()).expect("history erase JSON");
+    assert_eq!(
+        value,
+        serde_json::json!({
+            "kind": "run",
+            "id": run_id(),
+            "dry_run": false,
+            "bytes": 0,
+        })
+    );
+}

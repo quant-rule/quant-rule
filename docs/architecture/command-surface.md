@@ -61,8 +61,9 @@ qualification "verdict" is evidence status, not acceptance.
 
 ## 3. Command registry
 
-A command is **Implemented** only when it has a `CommandHelp` entry in
-[`crates/quantrule-shell/src/command/help.rs`](../../crates/quantrule-shell/src/command/help.rs),
+A command is **Implemented** only when it has a `CommandHelp` entry in the
+generated table
+[`crates/quantrule-shell/src/command/generated.rs`](../../crates/quantrule-shell/src/command/generated.rs),
 a row in the README command table, and a runnable example in a tutorial. The
 checker `qr-governance check --checker command-surface`
 enforces the distinction.

@@ -7,10 +7,10 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: simulation list|create|show <sim_id>|windows <sim_id>|series <sim_id>|chart <sim_id>|meta <sim_id>|mark <sim_id>|unmark <sim_id>|marks <sim_id>|oracle <sim_id>|check <sim_id>|exit-lab <sim_id>|decide <sim_id>";
+    let family = crate::command::help::family_usage("simulation");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "list" => {
             let line = usage("simulation list");
@@ -304,7 +304,7 @@ pub(super) fn parse_simulation(args: &[String]) -> Result<Command, ParseError> {
             })
         }
         other => Err(ParseError::Usage(format!(
-            "unknown simulation command '{other}'\n{FAMILY}"
+            "unknown simulation command '{other}'\n{family}"
         ))),
     }
 }
