@@ -75,8 +75,21 @@ AUD-2026-12-13-08), was implemented in worktree
   governance, and the Bun check, unit suite, and build.
 - Issue #1663 tracks WP6; it carries the Behaviour Claim and the audit finding.
 
-No commit, push, pull request, or merge was created. No model or strategy
-behavior changed.
+No commit, push, pull request, or merge was created at that checkpoint. No
+model or strategy behavior changed.
+
+WP6 was then committed, pushed as PR #1664, and merged. The PR checks, the full
+gate, and the governance check passed. The worktree and local/remote branch were
+removed after the merge; issue #1663 closed. AUD-2026-12-13-08 is `Fixed`; the
+Improvement Verifier still needs to move it to `Verified`.
+
+WP1 (AUD-2026-12-13-01, issue #1665) started in worktree
+`/home/zantgo/Proyectos/quant-rule--audit-artifact-schema` on branch
+`fix/audit-artifact-schema`: the qualification reader accepts model-result v5
+and legacy v4, the strategy source record uses model provenance v2, the
+engine-artifacts contract is updated, and a promoted run now copies the flat
+`model/result.json` into its bundle so the qualification reader can find it.
+The targeted tests and the full gate pass; the WP1 checkpoint is ready for commit and pull request. No model or strategy behavior changed.
 
 ## Learning
 
