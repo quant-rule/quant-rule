@@ -5,7 +5,7 @@
 - Work item: whole-project audit, no issue number
 - Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
-- Status: audit published; two plans approved; WP6, WP1, and WP2 merged; WP3 implemented, PR pending
+- Status: audit published; two plans approved; WP6, WP1, and WP2 merged; WP3 in PR #1670
 
 ## Intent and boundary
 
@@ -120,8 +120,8 @@ an unreachable and a reachable citation.
 The governance suite passes 252 tests, `qr-governance check --all` passes, and
 the full `tools/gate.sh` run passes formatting, clippy, the workspace tests,
 rustdoc, governance, and the Bun check, unit suite, and build. V-07 and V-08 are
-`Pass`; the audit finding stays `In progress` until the pull request merges. No
-model or strategy behavior changes.
+`Pass`; the audit finding stays `In progress` until pull request #1670 merges.
+No model or strategy behavior changes.
 
 ## Learning
 

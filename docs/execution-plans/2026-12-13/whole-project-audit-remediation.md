@@ -264,8 +264,8 @@ yet; the Planner creates the issues after this plan is approved.
 | V-04 | WP1-02 docs | Artifact contract names v2/v5 | `grep`; `qr-governance check --all` | Match | `engine-artifacts.md` names v2 provenance and v5 result; governance passes | Pass | Human | 2026-12-13 | PR #1666 merged |
 | V-05 | WP2-01 baseline | `baseline show model` returns no pre-reset current row | Evidence test; migration contract; `qr-governance check --all` | Not found or current only | Seeded `baseline show model` and compare return not-found; `baseline list` returns the three rows; migration 0035 is pinned; full gate passes | Pass | Human | 2026-12-13 | PR #1668 merged |
 | V-06 | WP2-02 docs | Registry, run contract, status index agree | Read the four documents; `qr-governance check --all` | Agree | Baselines, invalidations, improvement index, and run contract name the 2026-12-12 cutoff, the seeded history, and `RESET-2026-12-12`; governance passes | Pass | Human | 2026-12-13 | PR #1668 merged |
-| V-07 | WP3-01 evidence | Every construct test emits its event | Validation reachability check | Pass | The pre-fix manifest produced 85 reachability diagnostics; the updated manifest passes; 252 governance tests pass; full gate passes | Pass | Agent | 2026-12-13 | PR pending |
-| V-08 | WP3-02 negative | An unreachable citation fails the check | Negative fixture | Fail as expected | The negative fixture reports `do not construct event`; the positive fixture passes | Pass | Agent | 2026-12-13 | PR pending |
+| V-07 | WP3-01 evidence | Every construct test emits its event | Validation reachability check | Pass | The pre-fix manifest produced 85 reachability diagnostics; the updated manifest passes; 252 governance tests pass; full gate passes | Pass | Agent | 2026-12-13 | PR #1670 pending |
+| V-08 | WP3-02 negative | An unreachable citation fails the check | Negative fixture | Fail as expected | The negative fixture reports `do not construct event`; the positive fixture passes | Pass | Agent | 2026-12-13 | PR #1670 pending |
 | V-09 | WP4-01 help | Every contract command is displayable; `--json` shape matches | Parser test; `--json help all` | Exit 0; declared view | — | Pending | — | — | — |
 | V-10 | WP4-02 history | Shell JSON matches `HistoryRow`/`HistoryActionResult` | View parity test | Pass | — | Pending | — | — | — |
 | V-11 | WP4-03 bodies | `auth verify` and `config upload` contract bodies are accepted | Contract test | Pass | — | Pending | — | — | — |
@@ -289,7 +289,7 @@ yet; the Planner creates the issues after this plan is approved.
 |---|---|---|---|---|
 | AUD-2026-12-13-01 | WP1 | #1665 | #1666 | V-03, V-04 |
 | AUD-2026-12-13-02 | WP2 | #1667 | #1668 | V-05, V-06 |
-| AUD-2026-12-13-03 | WP3 | #1669 | TBD | V-07, V-08 |
+| AUD-2026-12-13-03 | WP3 | #1669 | #1670 | V-07, V-08 |
 | AUD-2026-12-13-04 | WP4 | TBD | TBD | V-09 |
 | AUD-2026-12-13-05 | WP4 | TBD | TBD | V-10 |
 | AUD-2026-12-13-06 | WP5 | TBD | TBD | V-14 |
