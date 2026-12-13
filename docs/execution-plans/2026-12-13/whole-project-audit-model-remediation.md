@@ -138,9 +138,9 @@ claim is made; the work is a contract-correctness change.
 ### MWP3 — Spec v2 condition IDs (AUD-13)
 
 - **Files:** `crates/quantrule-model/src/spec/v2.rs`,
-  `crates/quantrule-model/src/spec.rs`, tests.
+  `crates/quantrule-model/src/spec/v2/tests.rs`, `CHANGELOG.md`.
 - **Change:** validate non-empty and unique condition IDs in v2, mirroring v1;
-  add a stable error and a negative test.
+  add two stable errors and one negative test per case.
 - **Roles:** Quant Developer, Test, Code Reviewer; Quant Validator record for the
   validation change.
 
@@ -177,10 +177,10 @@ or worktree is created until this plan is approved.
 | MV-05 | MWP2-02 zero ATR | Flat series emits the extended level test | Exact test | Pass | `a_zero_atr_flat_series_emits_a_level_test` emits `LEVEL_VWAP_TEST` at zero ATR; the test fails against the prior code | Pass | Agent | 2026-12-13 | MWP2 |
 | MV-06 | MWP2-03 zero gap | Code and registry agree | Exact test; registry | Match | Registry formula is `0 < abs(gap_atr) <= 0.2`; `a_flat_open_is_not_a_gap_test` still asserts no event for an exact zero gap | Pass | Agent | 2026-12-13 | MWP2 |
 | MV-07 | MWP2-04 reason | Flat RSI/ADX/DI reason is `InvalidDenominator` | Exact test | Pass | `a_flat_family_reports_an_invalid_denominator` asserts all four reasons; the test fails against the prior code | Pass | Agent | 2026-12-13 | MWP2 |
-| MV-08 | MWP3-01 IDs | Empty/duplicate v2 IDs refused | Exact test | Fail as expected | — | Pending | — | — | — |
+| MV-08 | MWP3-01 IDs | Empty/duplicate v2 IDs refused | Exact test | Fail as expected | `a_v2_condition_with_an_empty_id_is_rejected` and `a_v2_condition_with_a_duplicate_id_is_rejected` pass; both fail when the ID check is removed | Pass | Agent | 2026-12-13 | MWP3 |
 | MV-09 | MWP1-03 causality | Later bars do not change earlier values | Causality tests | Pass | Model prefix and event causality tests pass | Pass | Agent | 2026-12-13 | MWP1 |
 | MV-10 | MWP1-04 determinism | Repeated runs are identical | Determinism tests | Pass | Repeated model, fixture, and digest runs are identical | Pass | Agent | 2026-12-13 | MWP1 |
-| MV-11 | QV-01 Quant Validator | Reproduction recorded | Validator record | Recorded | [`aud-11-momentum-reference.md`](../../reports/2026-12-13/aud-11-momentum-reference.md) and [`aud-12-extended-edge-cases.md`](../../reports/2026-12-13/aud-12-extended-edge-cases.md) record the sequential same-agent reproductions; they are not independent | Pass | Agent | 2026-12-13 | Sequential same-agent passes |
+| MV-11 | QV-01 Quant Validator | Reproduction recorded | Validator record | Recorded | [`aud-11-momentum-reference.md`](../../reports/2026-12-13/aud-11-momentum-reference.md), [`aud-12-extended-edge-cases.md`](../../reports/2026-12-13/aud-12-extended-edge-cases.md), and [`aud-13-v2-condition-ids.md`](../../reports/2026-12-13/aud-13-v2-condition-ids.md) record the sequential same-agent reproductions; they are not independent | Pass | Agent | 2026-12-13 | Sequential same-agent passes |
 | MV-12 | CL-01 full gate | Format, lint, tests, docs, governance | `tools/gate.sh` | Pass | `tools/gate.sh` full pass: fmt, clippy, workspace tests, rustdoc, governance, Bun check/test/build | Pass | Agent | 2026-12-13 | MWP1 |
 | MV-13 | CL-02 changelog | Unreleased entry records the model correction | Read `CHANGELOG.md` | Entry | Entry added under `Fixed`; the value, fixtures, and digest updates are named | Pass | Agent | 2026-12-13 | MWP1 |
 | MV-14 | CL-03 audit closure | Finding moves to `Fixed` after merge | Audit table | Fixed | — | Pending | — | — | Verifier moves to Verified |
@@ -192,7 +192,7 @@ or worktree is created until this plan is approved.
 |---|---|---|---|---|
 | AUD-2026-12-13-11 | MWP1 | #1676 | #1677 | MV-02, MV-03, MV-11 |
 | AUD-2026-12-13-12 | MWP2 | #1678 | #1679 | MV-04–MV-07, MV-11 |
-| AUD-2026-12-13-13 | MWP3 | TBD | TBD | MV-08, MV-11 |
+| AUD-2026-12-13-13 | MWP3 | #1680 | #1681 | MV-08, MV-11 |
 
 ## 11. Risks and recovery
 

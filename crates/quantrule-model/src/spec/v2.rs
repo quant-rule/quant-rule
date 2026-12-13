@@ -179,6 +179,10 @@ pub enum SpecV2Error {
     InvalidSession,
     /// There are too many conditions.
     TooManyConditions(usize),
+    /// A condition id is empty.
+    EmptyConditionId,
+    /// A condition id is duplicated.
+    DuplicateConditionId(String),
     /// A condition failed.
     Conditions(SpecError),
     /// The evaluation timeframe is absent from the run.
@@ -257,6 +261,10 @@ impl std::fmt::Display for SpecV2Error {
                 formatter,
                 "the spec has {count} conditions, over the {MAX_CONDITIONS} limit"
             ),
+            Self::EmptyConditionId => write!(formatter, "a condition id is empty"),
+            Self::DuplicateConditionId(id) => {
+                write!(formatter, "the condition id {id} is duplicated")
+            }
             Self::Conditions(error) => write!(formatter, "a condition is invalid: {error}"),
             Self::MissingTimeframe(timeframe) => {
                 write!(formatter, "the run does not contain timeframe {timeframe}")
@@ -390,7 +398,14 @@ impl ModelSpecV2 {
             return Err(SpecV2Error::TooManyConditions(self.conditions.len()));
         }
         let ladder: BTreeSet<u64> = self.timeframes.iter().copied().collect();
+        let mut condition_ids = BTreeSet::new();
         for condition in &self.conditions {
+            if condition.id.is_empty() {
+                return Err(SpecV2Error::EmptyConditionId);
+            }
+            if !condition_ids.insert(condition.id.clone()) {
+                return Err(SpecV2Error::DuplicateConditionId(condition.id.clone()));
+            }
             let mut nodes = 0;
             validate_expression(&condition.expression, &ladder, 1, &mut nodes)
                 .map_err(SpecV2Error::Conditions)?;

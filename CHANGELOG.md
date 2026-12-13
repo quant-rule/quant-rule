@@ -74,6 +74,7 @@ history is in Git and the pull requests.
 - Model rustdoc distinguishes the core `events()` batch from `all_events()` and names the configured structure scale.
 - `signal.momentum_slope_flip` publishes the contract reference `0.0` instead of the previous slope; the family and extended event fixtures and the coupled golden digests are updated.
 - Extended-model zero-volume, zero-ATR, zero-gap, and flat-family reason handling now follows the measured-zero contract.
+- A v2 model spec refuses empty or duplicate condition IDs with a stable error, matching v1.
 - Report provenance no longer uses `model_version` for the package version; the ambiguity between the model identity and the object version is removed.
 - The post-merge verification fixes the plan/report links and removes the retired SR qualification fixtures.
 - The browser label test no longer hard-codes registry counts; the full gate runs the Bun check, unit suite, and build.
