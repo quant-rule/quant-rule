@@ -53,6 +53,21 @@ fn event(id: &str, role: SpecEventRole, subtype: u8, source: u16) -> SpecEventCo
     }
 }
 
+fn condition(id: &str) -> SpecCondition {
+    SpecCondition {
+        id: id.to_string(),
+        expression: SpecExpression::Event(SpecEvent {
+            event_code: crate::events::codes::LEVEL_TEST,
+            event_type: EventType::Level,
+            subtype: 1,
+            source: 1,
+            timeframe_secs: 300,
+            direction: None,
+            within_bars: 0,
+        }),
+    }
+}
+
 fn spec() -> ModelSpecV2 {
     let long = event("signal.rsi_threshold", SpecEventRole::Signal, 1, 4);
     let short = event("signal.ema_pair_cross", SpecEventRole::Signal, 2, 1);
@@ -420,6 +435,23 @@ fn extended_fixed_tolerances_are_range_checked() {
     config.fib_test_atr = 0.2;
     config.band_atr = 2.1;
     assert!(!extended_is_valid(config));
+}
+
+#[test]
+fn a_v2_condition_with_an_empty_id_is_rejected() {
+    let mut spec = spec();
+    spec.conditions = vec![condition("")];
+    assert_eq!(spec.validate(), Err(SpecV2Error::EmptyConditionId));
+}
+
+#[test]
+fn a_v2_condition_with_a_duplicate_id_is_rejected() {
+    let mut spec = spec();
+    spec.conditions = vec![condition("same"), condition("same")];
+    assert_eq!(
+        spec.validate(),
+        Err(SpecV2Error::DuplicateConditionId("same".to_string()))
+    );
 }
 
 #[test]

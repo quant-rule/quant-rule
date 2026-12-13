@@ -5,7 +5,7 @@
 - Work item: whole-project audit, no issue number
 - Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
-- Status: program plan `Verified`; all 16 program findings `Fixed`; model plan in progress (MWP1 merged; MWP2 in progress)
+- Status: program plan `Verified`; all 16 program findings `Fixed`; model plan in progress (MWP1 and MWP2 merged; MWP3 in progress)
 
 ## Intent and boundary
 
@@ -188,6 +188,14 @@ fixtures were regenerated; no row changed because their inputs do not contain
 these edge cases. The Quant Researcher, Quant Developer, and Quant Validator
 passes are again sequential same-agent passes, not independent agents.
 
+MWP3 (AUD-2026-12-13-13, issue #1680) started in worktree
+`/home/zantgo/Proyectos/quant-rule--audit-v2-condition-ids` on branch
+`fix/1680-v2-condition-ids`. `ModelSpecV2::validate` now rejects an empty
+condition ID and a duplicate condition ID with the new stable
+`SpecV2Error::EmptyConditionId` and `SpecV2Error::DuplicateConditionId`
+variants. Two negative tests pass; with the ID check temporarily removed, both
+tests fail as expected. v1 already enforced the same rule and is unchanged.
+
 ## Learning
 
 - The model provenance/result schema bump to v2/v5 reached the writers but not
@@ -225,3 +233,5 @@ passes are again sequential same-agent passes, not independent agents.
 - A family-wide unavailable reason hides a zero denominator; the reason must
   follow each family's own seed and denominator rules, not just whether the
   value is null.
+- A versioned validator that copies an earlier contract's shape can still omit
+  its identity checks; mirror the invariants, not only the fields.
