@@ -5,7 +5,7 @@
 - Work item: whole-project audit, no issue number
 - Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
-- Status: audit published; two plans approved; no remediation implemented
+- Status: audit published; two plans approved; WP6 and WP1 merged; WP2 in PR #1668
 
 ## Intent and boundary
 
@@ -89,7 +89,24 @@ WP1 (AUD-2026-12-13-01, issue #1665) started in worktree
 and legacy v4, the strategy source record uses model provenance v2, the
 engine-artifacts contract is updated, and a promoted run now copies the flat
 `model/result.json` into its bundle so the qualification reader can find it.
-The targeted tests and the full gate pass; the WP1 checkpoint is ready for commit and pull request. No model or strategy behavior changed.
+The targeted tests and the full gate passed. WP1 was committed, pushed as PR
+#1666, and merged; the worktree and local/remote branch were removed and issue
+#1665 closed. AUD-2026-12-13-01 is `Fixed`.
+
+WP2 (AUD-2026-12-13-02, issue #1667) started in worktree
+`/home/zantgo/Proyectos/quant-rule--audit-baseline-registry` on branch
+`fix/audit-baseline-registry`: the current-baseline query ignores rows accepted
+before 2026-12-12, the seeded rows remain readable as history, migration 0035
+records the reset as the append-only tombstone `RESET-2026-12-12`, and the
+improvement registry, run contract, and tests are updated.
+
+The targeted evidence-service tests prove that `baseline show model` and
+`compare` return not-found for the seeded chain while `baseline list` returns
+the three rows; the migration contract pins 0035; the full `tools/gate.sh` run
+passes formatting, clippy, the workspace tests, rustdoc, governance, and the Bun
+check, unit suite, and build. V-05 and V-06 are `Pass`; the audit finding stays
+`In progress` until pull request #1668 merges. No model or strategy behavior
+changes.
 
 ## Learning
 
@@ -107,5 +124,5 @@ The targeted tests and the full gate pass; the WP1 checkpoint is ready for commi
   a network-facing finding.
 - The fast gate is green while these defects remain, so a green gate is not a
   substitute for contract inspection.
-
-**Review the draft audit**
+- The date cutoff is a code-level historical mark; the append-only correction is
+  a tombstone, not an update to the seeded rows.

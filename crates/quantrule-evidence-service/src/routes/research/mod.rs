@@ -229,16 +229,31 @@ pub(super) fn manifest(
     }
 }
 
+/// The first acceptance date that counts as current after the 2026-12-12 reset.
+///
+/// The evidence service seeds pre-reset baselines and tombstones so the
+/// append-only history is not lost. They are readable, but a baseline accepted
+/// before the reset is not the current tier baseline.
+const CURRENT_BASELINE_FROM: &str = "2026-12-12";
+
 /// The accepted baseline for one tier that no later row supersedes.
+///
+/// A pre-reset row is historical even when no later row supersedes it. The
+/// committed registry and the status index are the human-owned source of truth;
+/// this filter keeps the evidence service from reporting a purged baseline as
+/// current.
 pub(super) fn current_baseline(
     rows: &[BaselineRecord],
     tier: ImprovementTier,
 ) -> Option<&BaselineRecord> {
-    rows.iter().filter(|row| row.tier == tier).find(|row| {
-        !rows.iter().any(|other| {
-            other.tier == row.tier && other.supersedes.as_deref() == Some(row.baseline_id.as_str())
+    rows.iter()
+        .filter(|row| row.tier == tier && row.accepted_on.as_str() >= CURRENT_BASELINE_FROM)
+        .find(|row| {
+            !rows.iter().any(|other| {
+                other.tier == row.tier
+                    && other.supersedes.as_deref() == Some(row.baseline_id.as_str())
+            })
         })
-    })
 }
 
 /// Allocate the next two-digit sequence for a tier and date.

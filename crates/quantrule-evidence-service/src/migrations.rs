@@ -150,6 +150,11 @@ pub fn available() -> Vec<Migration> {
             name: "reconcile-marks-and-baseline-heads",
             sql: include_str!("../migrations/0034_reconcile_marks_and_baseline_heads.sql"),
         },
+        Migration {
+            version: 35,
+            name: "reset-baseline-tombstone",
+            sql: include_str!("../migrations/0035_reset_baseline_tombstone.sql"),
+        },
     ];
     migrations.sort_by_key(|migration| migration.version);
     migrations
@@ -194,7 +199,7 @@ mod tests {
             pending.iter().map(|m| m.version).collect::<Vec<_>>(),
             vec![
                 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30,
-                31, 32, 33, 34
+                31, 32, 33, 34, 35
             ]
         );
     }
@@ -220,7 +225,7 @@ mod tests {
             versions,
             vec![
                 2, 4, 5, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 31, 32, 33, 34
+                30, 31, 32, 33, 34, 35
             ]
         );
     }
@@ -324,6 +329,26 @@ mod tests {
                 "migration 34 must name {fragment}"
             );
         }
+    }
+
+    #[test]
+    fn the_reset_baseline_tombstone_migration_is_registered() {
+        let available = available();
+        let migration = available
+            .iter()
+            .find(|migration| migration.version == 35)
+            .expect("migration 35");
+        assert_eq!(migration.name, "reset-baseline-tombstone");
+        assert!(
+            migration.sql.contains("'RESET-2026-12-12'"),
+            "migration 35 must record the reset tombstone id"
+        );
+        assert!(
+            migration
+                .sql
+                .contains("ON CONFLICT (profile_id, invalidation_id) DO NOTHING"),
+            "migration 35 must stay idempotent"
+        );
     }
 
     #[test]

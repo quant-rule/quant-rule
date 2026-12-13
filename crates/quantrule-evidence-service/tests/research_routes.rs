@@ -263,7 +263,7 @@ async fn submit_links_a_digest_when_the_run_is_already_complete() {
 }
 
 #[tokio::test]
-async fn compare_reads_model_coverage_and_marks_a_historical_baseline_unavailable() {
+async fn compare_marks_a_baseline_without_a_pipeline_run_unavailable() {
     let harness = harness();
     let detail = create(
         &harness,
@@ -291,15 +291,15 @@ async fn compare_reads_model_coverage_and_marks_a_historical_baseline_unavailabl
         .add_baseline(
             profile("default"),
             BaselineRecord {
-                baseline_id: "MODEL-HISTORICAL".to_owned(),
+                baseline_id: "MODEL-NO-RUN".to_owned(),
                 tier: ImprovementTier::Model,
                 run_id: Some("MODEL-2026-11-04-04..05".to_owned()),
                 improvement_id: None,
                 accepted_by: "Human".to_owned(),
-                accepted_on: "2026-11-04".to_owned(),
-                scope: "historical".to_owned(),
+                accepted_on: "2026-12-13".to_owned(),
+                scope: "a registry row without a pipeline run".to_owned(),
                 supersedes: None,
-                created_at: "2026-11-04T00:00:00Z".to_owned(),
+                created_at: "2026-12-13T00:00:00Z".to_owned(),
             },
         )
         .await
@@ -315,7 +315,7 @@ async fn compare_reads_model_coverage_and_marks_a_historical_baseline_unavailabl
     assert_eq!(response.status(), StatusCode::OK);
     let comparison: ImprovementComparison =
         serde_json::from_slice(&body_bytes(response).await).expect("comparison");
-    assert_eq!(comparison.baseline_id.as_deref(), Some("MODEL-HISTORICAL"));
+    assert_eq!(comparison.baseline_id.as_deref(), Some("MODEL-NO-RUN"));
     assert!(comparison.note.is_some());
     assert!(
         comparison
@@ -389,10 +389,10 @@ async fn compare_reads_portfolio_metrics_from_the_candidate_and_baseline() {
                 run_id: Some(baseline.to_string()),
                 improvement_id: None,
                 accepted_by: "Human".to_owned(),
-                accepted_on: "2026-11-04".to_owned(),
+                accepted_on: "2026-12-13".to_owned(),
                 scope: "the accepted strategy".to_owned(),
                 supersedes: None,
-                created_at: "2026-11-04T00:00:00Z".to_owned(),
+                created_at: "2026-12-13T00:00:00Z".to_owned(),
             },
         )
         .await
@@ -468,10 +468,10 @@ async fn compare_refuses_a_changed_candidate_metrics_blob() {
                 run_id: Some(baseline.to_string()),
                 improvement_id: None,
                 accepted_by: "Human".to_owned(),
-                accepted_on: "2026-11-04".to_owned(),
+                accepted_on: "2026-12-13".to_owned(),
                 scope: "the accepted strategy".to_owned(),
                 supersedes: None,
-                created_at: "2026-11-04T00:00:00Z".to_owned(),
+                created_at: "2026-12-13T00:00:00Z".to_owned(),
             },
         )
         .await
@@ -740,10 +740,10 @@ async fn baseline_show_selects_the_row_without_a_successor() {
         run_id: Some("MODEL-SAME-DAY-A".to_owned()),
         improvement_id: None,
         accepted_by: "Human".to_owned(),
-        accepted_on: "2026-11-17".to_owned(),
+        accepted_on: "2026-12-13".to_owned(),
         scope: "the earlier row".to_owned(),
         supersedes: None,
-        created_at: "2026-11-17T00:00:00Z".to_owned(),
+        created_at: "2026-12-13T00:00:00Z".to_owned(),
     };
     let mut later = earlier.clone();
     later.baseline_id = "BASELINE-SAME-DAY-Z".to_owned();
@@ -781,15 +781,15 @@ async fn baseline_show_selects_the_row_without_a_successor() {
 async fn registry_lists_are_profile_scoped_and_show_the_tier_baseline() {
     let harness = harness();
     let baseline = BaselineRecord {
-        baseline_id: "MODEL-2026-11-04-04..05".to_owned(),
+        baseline_id: "MODEL-2026-12-13-01".to_owned(),
         tier: ImprovementTier::Model,
-        run_id: Some("MODEL-2026-11-04-04..05".to_owned()),
+        run_id: Some("MODEL-2026-12-13-01".to_owned()),
         improvement_id: None,
         accepted_by: "Human".to_owned(),
-        accepted_on: "2026-11-04".to_owned(),
-        scope: "historical".to_owned(),
+        accepted_on: "2026-12-13".to_owned(),
+        scope: "the current model baseline".to_owned(),
         supersedes: None,
-        created_at: "2026-11-04T00:00:00Z".to_owned(),
+        created_at: "2026-12-13T00:00:00Z".to_owned(),
     };
     harness
         .improvements
@@ -837,7 +837,7 @@ async fn registry_lists_are_profile_scoped_and_show_the_tier_baseline() {
     assert_eq!(response.status(), StatusCode::OK);
     let shown: BaselineRecord =
         serde_json::from_slice(&body_bytes(response).await).expect("baseline");
-    assert_eq!(shown.baseline_id, "MODEL-2026-11-04-04..05");
+    assert_eq!(shown.baseline_id, "MODEL-2026-12-13-01");
 
     let response = send(
         harness.state.clone(),
