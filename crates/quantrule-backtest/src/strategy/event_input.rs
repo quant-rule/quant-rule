@@ -262,6 +262,19 @@ mod tests {
     }
 
     #[test]
+    fn the_promoted_opening_range_events_are_strategy_readable() {
+        let breakout = event(EventType::Signal, 23, 51, 133);
+        let fade = event(EventType::Signal, 23, 51, 134);
+        let sweep = event(EventType::Signal, 23, 51, 144);
+        assert!(is_strategy_event(&breakout));
+        assert!(is_strategy_event(&fade));
+        assert!(
+            !is_strategy_event(&sweep),
+            "the remaining session events stay diagnostic"
+        );
+    }
+
+    #[test]
     fn a_diagnostic_event_is_filtered_from_the_strategy_snapshot() {
         let signal = event(EventType::Signal, 1, 4, 8);
         let diagnostic = event(EventType::Signal, 22, 48, 129);

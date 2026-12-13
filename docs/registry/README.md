@@ -1,9 +1,9 @@
 # Indicator and Parameter Registry
 
 - Date: 2026-11-03 (UTC)
-- Updated: 2026-12-12 for the price-core contract and the 114-parameter registry
+- Updated: 2026-12-13 for the opening-range promotion and the 114-parameter registry
 - Status: Current; populated 2026-11-03; CI check: `qr-governance check --checker registry`
-- Contract: [`docs/model/2026-12-12/price-core.md`](../model/2026-12-12/price-core.md)
+- Contract: [`docs/model/2026-12-13/price-core.md`](../model/2026-12-13/price-core.md)
 - ADR: [`docs/adr/2026-11-03/flat-indicator-event-model.md`](../adr/2026-11-03/flat-indicator-event-model.md)
 
 ## 1. Purpose

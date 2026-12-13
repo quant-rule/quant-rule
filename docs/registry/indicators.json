@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.registry/v1",
-  "version": "2026-12-12.2",
+  "version": "2026-12-13.1",
   "indicators": [
     {
       "id": "ema",
@@ -4375,15 +4375,16 @@
       "subtype": 23,
       "source": 51,
       "indicator": "opening_range",
-      "role": "diagnostic",
-      "scope": "spec",
-      "claim": "none",
+      "role": "signal",
+      "claim": "A close beyond the completed London opening range continues in the breakout direction more often than a matched non-opening-range baseline.",
       "formula": "age>=k and C>ORH and C_prev<=ORH_prev",
       "parameters": [],
       "tests": [
-        "event",
         "causality",
-        "determinism"
+        "determinism",
+        "edge_cases",
+        "event",
+        "golden"
       ],
       "status": "active"
     },
@@ -4394,15 +4395,16 @@
       "subtype": 23,
       "source": 51,
       "indicator": "opening_range",
-      "role": "diagnostic",
-      "scope": "spec",
-      "claim": "none",
+      "role": "signal",
+      "claim": "A failed opening-range breakout that closes back inside the range reverts more often than a matched non-opening-range baseline.",
       "formula": "age>=k and C<ORL and C_prev>=ORL_prev",
       "parameters": [],
       "tests": [
-        "event",
         "causality",
-        "determinism"
+        "determinism",
+        "edge_cases",
+        "event",
+        "golden"
       ],
       "status": "active"
     },

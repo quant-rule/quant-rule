@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.verification/v1",
-  "version": "2026-12-12.2",
+  "version": "2026-12-13.1",
   "indicators": [
     {
       "id": "ema",

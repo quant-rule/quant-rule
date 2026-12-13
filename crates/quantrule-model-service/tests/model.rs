@@ -26,7 +26,7 @@ use tower::ServiceExt;
 /// reading/event/report value. The earlier `1.6.0`–`2.0.4` oracle hashes are
 /// recorded in Git history.
 const BASELINE_SHA256: &str =
-    "sha256:d0216bc6c76202ae1ca615e748b5d4925704488bdf3134a46467c8586e37c997";
+    "sha256:a2dfe71048858e26bb8394fd2b656f0a725cd4700a407487cb5489406a30d123";
 const BASELINE_BYTES: u64 = 67_583;
 
 async fn compute(
@@ -67,13 +67,13 @@ async fn the_full_ladder_is_stored_and_reused() {
         ]
     );
     assert_eq!(object.data_version, seed.data_version);
-    assert_eq!(object.model_version, "model:price-core@2026-12-12");
+    assert_eq!(object.model_version, "model:price-core@2026-12-13");
     assert_eq!(
         object.object_key,
         format!(
             "model/c39ffbe3a18015ef81c33173615167b1ca7d8aeddf31df589f670868ac496d71/\
              ec654fac9599f62e79e2706abef23dfb7c07c08185aa86db4d8695f0b718d1b3/\
-             2026-12-12.2/{}/no-image/1m-5m-15m-1h.json",
+             2026-12-13.1/{}/no-image/1m-5m-15m-1h.json",
             env!("CARGO_PKG_VERSION")
         )
     );

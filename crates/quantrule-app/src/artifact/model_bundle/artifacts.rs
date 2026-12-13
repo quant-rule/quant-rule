@@ -553,10 +553,7 @@ mod tests {
         let events = events_csv(&run, &ladder);
         assert!(events.starts_with("timeframe_secs,event_index,event_code,event_type_code"));
         let timeframe = run.timeframe(300).expect("the timeframe");
-        assert_eq!(
-            events.lines().count(),
-            timeframe.events().len() + timeframe.extended_events().len() + 1
-        );
+        assert_eq!(events.lines().count(), timeframe.all_events().len() + 1);
 
         let levels = levels_csv(&run, &ladder);
         assert!(levels.starts_with("timeframe_secs,reference_code,scale_code"));

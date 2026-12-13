@@ -1,14 +1,16 @@
 # Current-Architecture History Index
 
-- Date: 2026-12-12 (UTC)
+- Date: 2026-12-13 (UTC)
 - Status: Current boundary after the identity and model-family reset
 - Purpose: record the reset and point to Git history for retired artifacts
 
 ## 1. Current surface
 
-The working product keeps one current model: `model:price-core@2026-12-12`. Its
-registry is version `2026-12-12.2` and the contract is
-[`docs/model/2026-12-12/price-core.md`](../model/2026-12-12/price-core.md).
+The working product keeps one current model: `model:price-core@2026-12-13`. Its
+registry is version `2026-12-13.1` and the contract is
+[`docs/model/2026-12-13/price-core.md`](../model/2026-12-13/price-core.md).
+Version `2026-12-13.1` promotes the London opening-range breakout and fade to
+coupled `signal` events and keeps the rest of the session family spec-only.
 Version `2026-12-12.2` retired four duplicate level-break events and marked the
 cross-asset and session families as spec-only diagnostics; `2026-12-12.1` is the
 prior active-event surface.
@@ -23,7 +25,7 @@ The current surface is:
 | `crates/quantrule-app/**` | Shared application use cases |
 | `crates/quantrule-*/**` | Contracts, runtime, services, governance, shell |
 | `docs/registry/**` | Registry, validation, verification, this boundary |
-| `docs/model/2026-12-12/**` | Current model contract |
+| `docs/model/2026-12-13/**` | Current model contract |
 | `docs/model/2026-11-06/**` | Current generated verification matrices |
 | `docs/architecture/**`, `docs/workflows/**`, `docs/config/**`, `docs/manual/**` | Current system and user documentation |
 

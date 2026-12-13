@@ -29,7 +29,7 @@ Examples:
 
 | Kind | Identity | Slug |
 |---|---|---|
-| Model | `model:price-core@2026-12-12` | `model-price-core-2026-12-12` |
+| Model | `model:price-core@2026-12-13` | `model-price-core-2026-12-13` |
 | Strategy | `strategy:compression-fade@2026-12-12` | `strategy-compression-fade-2026-12-12` |
 | Execution | `execution:next-open@2026-12-12` | `execution-next-open-2026-12-12` |
 | Portfolio | `portfolio:fixed-risk@2026-12-12` | `portfolio-fixed-risk-2026-12-12` |
@@ -64,7 +64,7 @@ Examples:
 | strategy `id` | strategy identity |
 | `model_version` in run, stage, simulation, report, model result, model object, and model bundle manifest | model identity |
 | `object_version` | package/serializer version (`CARGO_PKG_VERSION`) |
-| `registry_version` | registry date-dot version, `2026-12-12.2` |
+| `registry_version` | registry date-dot version, `2026-12-13.1` |
 | pack `name` | human label; not an identity |
 | pack `version` | human label; not the pack identity |
 
@@ -100,7 +100,7 @@ The old identities are rejected in current configs. A current file must use the
 new grammar; a malformed or legacy value is a config error naming the expected
 shape. Historical run rows keep their recorded strings.
 
-The model edition is `model:price-core@2026-12-12`; its families are momentum,
+The model edition is `model:price-core@2026-12-13`; its families are momentum,
 volatility, and risk, together with the existing trend, structure, volume, flow,
 participation, price-action, path, cross-asset, session, calendar, and
 progression families. A family is a taxonomy group inside the model edition, not

@@ -4,7 +4,7 @@
 - Status: Current
 - Scope: adding, changing, or retiring an indicator, event, state, reading, or model family
 - Owner: Quant Developer (implementation), Test Engineer (evidence), Quant Validator (behavior change)
-- Contract: [`docs/model/2026-12-12/price-core.md`](../model/2026-12-12/price-core.md), [`docs/registry/README.md`](../registry/README.md)
+- Contract: [`docs/model/2026-12-13/price-core.md`](../model/2026-12-13/price-core.md), [`docs/registry/README.md`](../registry/README.md)
 - Claim type: model implementation and registry process; no strategy or edge claim.
 
 ## 1. Purpose
@@ -72,7 +72,7 @@ has `claim: "none"` and cannot enter a strategy.
 ## 5. Model family and edition
 
 - A model identity is `<kind>:<line>@<YYYY-MM-DD>`, for example
-  `model:price-core@2026-12-12`.
+  `model:price-core@2026-12-13`.
 - A model and a strategy never share an identity; the run config names both.
 - The line names the premise; the UTC date is the freeze date.
 - A changed premise is a new line. A changed rule within the same premise is a
@@ -158,7 +158,7 @@ Stop and request human direction when:
 
 - [`model-research.md`](model-research.md)
 - [`strategy-research.md`](strategy-research.md)
-- [`../model/2026-12-12/price-core.md`](../model/2026-12-12/price-core.md)
+- [`../model/2026-12-13/price-core.md`](../model/2026-12-13/price-core.md)
 - [`../architecture/identity-and-naming.md`](../architecture/identity-and-naming.md)
 - [`../registry/README.md`](../registry/README.md)
 - [`../../AGENTS.md`](../../AGENTS.md)
