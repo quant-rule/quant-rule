@@ -1,7 +1,7 @@
 # Whole-Project Audit Model Remediation — Model Plan
 
 - Date: 2026-12-13 (UTC)
-- Status: In Progress
+- Status: Verified
 - Audit: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Program plan: [`whole-project-audit-remediation.md`](whole-project-audit-remediation.md)
 - Baseline: `75e7bfee` on `main`
@@ -183,8 +183,8 @@ or worktree is created until this plan is approved.
 | MV-11 | QV-01 Quant Validator | Reproduction recorded | Validator record | Recorded | [`aud-11-momentum-reference.md`](../../reports/2026-12-13/aud-11-momentum-reference.md), [`aud-12-extended-edge-cases.md`](../../reports/2026-12-13/aud-12-extended-edge-cases.md), and [`aud-13-v2-condition-ids.md`](../../reports/2026-12-13/aud-13-v2-condition-ids.md) record the sequential same-agent reproductions; they are not independent | Pass | Agent | 2026-12-13 | Sequential same-agent passes |
 | MV-12 | CL-01 full gate | Format, lint, tests, docs, governance | `tools/gate.sh` | Pass | `tools/gate.sh` full pass: fmt, clippy, workspace tests, rustdoc, governance, Bun check/test/build | Pass | Agent | 2026-12-13 | MWP1 |
 | MV-13 | CL-02 changelog | Unreleased entry records the model correction | Read `CHANGELOG.md` | Entry | Entry added under `Fixed`; the value, fixtures, and digest updates are named | Pass | Agent | 2026-12-13 | MWP1 |
-| MV-14 | CL-03 audit closure | Finding moves to `Fixed` after merge | Audit table | Fixed | — | Pending | — | — | Verifier moves to Verified |
-| MV-15 | CL-04 cleanup | Worktrees and branches removed | `git worktree list`; `git branch -a` | Removed | — | Pending | — | — | Done items stay |
+| MV-14 | CL-03 audit closure | Finding moves to `Fixed` after merge | Audit table | Fixed | AUD-11, AUD-12, and AUD-13 are `Fixed` with issue and PR links | Pass | Agent | 2026-12-13 | Improvement Verifier moves to Verified |
+| MV-15 | CL-04 cleanup | Worktrees and branches removed | `git worktree list`; `git branch -a` | Removed | MWP1, MWP2, and MWP3 worktrees and local/remote branches removed; `main` clean at `d1490e16` | Pass | Agent | 2026-12-13 | MWP worktrees; this closure worktree is removed after merge |
 
 ## 10. Traceability
 
