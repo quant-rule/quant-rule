@@ -5,7 +5,7 @@
 - Work item: whole-project audit, no issue number
 - Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
-- Status: program plan `Verified`; all 16 program findings `Fixed`; model plan in progress (MWP1 and MWP2 merged; MWP3 in progress)
+- Status: program and model plans `Verified`; all 19 audit findings `Fixed`
 
 ## Intent and boundary
 
@@ -195,6 +195,13 @@ condition ID and a duplicate condition ID with the new stable
 `SpecV2Error::EmptyConditionId` and `SpecV2Error::DuplicateConditionId`
 variants. Two negative tests pass; with the ID check temporarily removed, both
 tests fail as expected. v1 already enforced the same rule and is unchanged.
+
+The model plan is now `Verified`: MWP1, MWP2, and MWP3 are merged, their
+worktrees and local/remote branches are removed, and AUD-11, AUD-12, and AUD-13
+are `Fixed` with issue and PR links. This docs-only closure is prepared in
+`/home/zantgo/Proyectos/quant-rule--model-audit-closure` on branch
+`docs/model-audit-closure`. The Improvement Verifier still owns the move from
+`Fixed` to `Verified`; no independent verification is claimed here.
 
 ## Learning
 
