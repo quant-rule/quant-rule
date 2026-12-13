@@ -259,7 +259,7 @@ yet; the Planner creates the issues after this plan is approved.
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | V-01 | PLAN-01 Audit status | Audit is `Status: Published`; findings are `Triaged` | Read audit header and table | Published/Triaged | — | Pending | — | — | Planner |
-| V-02 | PLAN-02 Issues | One fix issue per work package with one claim type | GitHub Project | Issues exist | — | Pending | — | — | After plan approval |
+| V-02 | PLAN-02 Issues | One fix issue per work package with one claim type | GitHub Project | Issues exist | Issue #1663 created for WP6; other packages pending | Pending | — | — | After plan approval |
 | V-03 | WP1-01 schema | Current v5 bundle qualifies; legacy v4 still reads | `cargo test`; qualification fixture | Pass | — | Pending | — | — | — |
 | V-04 | WP1-02 docs | Artifact contract names v2/v5 | `grep`; `qr-governance check --all` | Match | — | Pending | — | — | — |
 | V-05 | WP2-01 baseline | `baseline show model` returns no pre-reset current row | Evidence test; `baseline show model` | Not found or current only | — | Pending | — | — | — |
@@ -294,7 +294,7 @@ yet; the Planner creates the issues after this plan is approved.
 | AUD-2026-12-13-05 | WP4 | TBD | TBD | V-10 |
 | AUD-2026-12-13-06 | WP5 | TBD | TBD | V-14 |
 | AUD-2026-12-13-07 | WP5 | TBD | TBD | V-17 |
-| AUD-2026-12-13-08 | WP6 | TBD | TBD | V-19 |
+| AUD-2026-12-13-08 | WP6 | #1663 | TBD | V-19, V-20 |
 | AUD-2026-12-13-09 | WP5 | TBD | TBD | V-15 |
 | AUD-2026-12-13-10 | WP5 | TBD | TBD | V-16 |
 | AUD-2026-12-13-14 | WP5 | TBD | TBD | V-20 |

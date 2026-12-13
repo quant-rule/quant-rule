@@ -73,6 +73,7 @@ AUD-2026-12-13-08), was implemented in worktree
 - The full `tools/gate.sh` run passed after the final symlink test and the
   changelog update: formatting, clippy, the workspace tests, rustdoc,
   governance, and the Bun check, unit suite, and build.
+- Issue #1663 tracks WP6; it carries the Behaviour Claim and the audit finding.
 
 No commit, push, pull request, or merge was created. No model or strategy
 behavior changed.
