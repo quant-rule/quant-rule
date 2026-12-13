@@ -260,12 +260,15 @@ The committed registry is [`docs/improvement/baselines.md`](../improvement/basel
 The evidence service seeds the three accepted historical model baselines
 (`MODEL-2026-11-04-04..05`, `MODEL-2026-11-04-06..07`, and
 `MODEL-2026-11-04-10..11`) for the `default` profile with their committed scopes,
-accepted by Human on 2026-11-04. Strategy and portfolio have no accepted
-baseline. The committed registry remains the human-owned source of truth and the
-append-only evidence rows mirror it; when they disagree, the committed registry
-wins and the row is corrected by a new decision, never by a rewrite. The evidence
-service appends a baseline row only on an explicit human acceptance; a duplicate
-id is refused, and an existing row is never updated or deleted.
+accepted by Human on 2026-11-04. They are historical: `baseline show` ignores an
+acceptance date before 2026-12-12, while `baseline list` keeps them readable, and
+the reset tombstone `RESET-2026-12-12` records their retirement. Strategy and
+portfolio have no accepted baseline. The committed registry remains
+the human-owned source of truth and the append-only evidence rows mirror it;
+when they disagree, the committed registry wins and the row is corrected by a
+new decision, never by a rewrite. The evidence service appends a baseline row
+only on an explicit human acceptance; a duplicate id is refused, and an existing
+row is never updated or deleted.
 
 The manifest's optional `baseline` field names the comparison run.
 

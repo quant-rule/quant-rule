@@ -65,6 +65,7 @@ history is in Git and the pull requests.
 
 - The model-service config staging directory uses the shared private-directory helper, creates files with owner-only mode, refuses a pre-created path, and rejects a bundle file name that escapes the staging directory.
 - The qualification reader accepts the current model-result v5 and legacy v4 schemas; the strategy source record and the engine-artifacts contract use model provenance v2.
+- The current-baseline query ignores pre-reset seeded rows; the historical baselines and invalidation tombstones remain readable through the list commands, and migration 0035 records the reset tombstone `RESET-2026-12-12`.
 - Report provenance no longer uses `model_version` for the package version; the ambiguity between the model identity and the object version is removed.
 - The post-merge verification fixes the plan/report links and removes the retired SR qualification fixtures.
 - The browser label test no longer hard-codes registry counts; the full gate runs the Bun check, unit suite, and build.

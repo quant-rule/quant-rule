@@ -283,6 +283,12 @@
           "name": "reconcile-marks-and-baseline-heads",
           "file": "crates/quantrule-evidence-service/migrations/0034_reconcile_marks_and_baseline_heads.sql",
           "checksum": "54d25b382b8f3d35"
+        },
+        {
+          "version": 35,
+          "name": "reset-baseline-tombstone",
+          "file": "crates/quantrule-evidence-service/migrations/0035_reset_baseline_tombstone.sql",
+          "checksum": "ec3968fcfd937edc"
         }
       ]
     },

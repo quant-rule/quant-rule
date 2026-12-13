@@ -293,7 +293,9 @@ async fn the_postgres_ledger_conforms() {
         .invalidations(profile("default"))
         .await
         .expect("invalidations");
-    assert_eq!(invalidations.len(), 8);
+    assert_eq!(invalidations.len(), 9);
+    assert_eq!(invalidations[0].invalidation_id, "RESET-2026-12-12");
+    assert_eq!(invalidations[0].date, "2026-12-12");
 
     let manifest_update = sqlx::query(
         "UPDATE research.improvement_runs SET manifest = '{}'::jsonb

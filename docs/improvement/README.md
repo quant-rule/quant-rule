@@ -35,3 +35,6 @@ were retired with them.
 - A failed hypothesis is not re-pre-registered as a variant.
 - The current model has no accepted baseline; the strategy and portfolio tiers
   stay closed until the model tier accepts one.
+- The seeded pre-reset rows are historical and ignored by `baseline show`; they
+  remain readable through `baseline list`, and `RESET-2026-12-12` records their
+  retirement in `invalidation list`.
