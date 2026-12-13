@@ -72,6 +72,7 @@ history is in Git and the pull requests.
 - Current status documents name the registry counts (52 indicators, 154 active events, 206 claims, 114 parameters, 25 signal subtypes); the indicator matrix counts active events; release, product, chapter, command, and tag claims agree.
 - Simulation create/status documentation matches the API; the workflow index, record map, and AGENTS list use one status vocabulary and list every Current workflow; the doc-length wording says "at most".
 - Model rustdoc distinguishes the core `events()` batch from `all_events()` and names the configured structure scale.
+- `signal.momentum_slope_flip` publishes the contract reference `0.0` instead of the previous slope; the family and extended event fixtures and the coupled golden digests are updated.
 - Report provenance no longer uses `model_version` for the package version; the ambiguity between the model identity and the object version is removed.
 - The post-merge verification fixes the plan/report links and removes the retired SR qualification fixtures.
 - The browser label test no longer hard-codes registry counts; the full gate runs the Bun check, unit suite, and build.

@@ -5,7 +5,7 @@
 - Work item: whole-project audit, no issue number
 - Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
-- Status: program plan `Verified`; all 16 program findings `Fixed`; model plan not started
+- Status: program plan `Verified`; all 16 program findings `Fixed`; model plan in progress (MWP1)
 
 ## Intent and boundary
 
@@ -160,6 +160,19 @@ the worktrees and branches are removed, and all 16 program findings are `Fixed`.
 The three model findings (AUD-11, 12, 13) remain `Triaged` in the separate model
 plan.
 
+MWP1 (AUD-2026-12-13-11, issue #1676) started in worktree
+`/home/zantgo/Proyectos/quant-rule--audit-momentum-reference` on branch
+`fix/1676-momentum-slope-reference`: after the human approved M1, the momentum
+slope-flip event publishes the contract reference `0.0` instead of the previous
+slope. The unit contract, family fixture, 54 extended fixture rows, v5 golden
+digest, and coupled worker digest are updated; no other event row changed.
+
+The Quant Researcher, Quant Developer, and Quant Validator passes were
+performed sequentially by the same agent, not by independent agents. The
+reproduction is recorded in
+[`docs/reports/2026-12-13/aud-11-momentum-reference.md`](../../reports/2026-12-13/aud-11-momentum-reference.md).
+The model tests and the full gate pass. No edge claim or baseline is made.
+
 ## Learning
 
 - The model provenance/result schema bump to v2/v5 reached the writers but not
@@ -191,3 +204,6 @@ plan.
   active event count.
 - Two documents can both claim to be the single status index; the workflow
   index must name one owner and defer to it.
+- An occurrence-uniqueness key that ignores the primary measurement conflates
+  two legitimate momentum events once their reference values both become the
+  contract zero; the key must include the measured value it is comparing.
