@@ -9,7 +9,7 @@ These are the defaults for a new run:
 | File | Default |
 |---|---|
 | `portfolio.json` | 10% drawdown halt, 0.1% commission, 0.01% funding per 8h, 1x leverage, one position |
-| `model.json` | `model:price-core@2026-12-12` (`quantrule.model/v4`): EMA 20/50/200, RSI 14, ATR 14, RVOL 20, MACD 12/26/9, ADX 14 threshold 25 slope 3 active, plus the momentum, volatility-asymmetry, and downside-risk families |
+| `model.json` | `model:price-core@2026-12-13` (`quantrule.model/v4`): EMA 20/50/200, RSI 14, ATR 14, RVOL 20, MACD 12/26/9, ADX 14 threshold 25 slope 3 active, plus the momentum, volatility-asymmetry, and downside-risk families |
 
 A current `run.json` also names `data.json` and `execution.json`; there are no
 default files for them because the source path and fill timeframe are

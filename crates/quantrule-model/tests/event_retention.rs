@@ -51,8 +51,10 @@ fn a_long_run_bounds_the_history_without_dropping_the_batch() {
     );
     assert_eq!(
         batch.len(),
-        model.events().len() + model.extended_events().events().len(),
-        "the full batch must carry the core and extended events"
+        model.events().len()
+            + model.extended_events().events().len()
+            + model.session_events().len(),
+        "the full batch must carry the core, extended, and promoted session events"
     );
     assert!(
         batch.len() > EVENT_SNAPSHOT_LIMIT,

@@ -247,8 +247,10 @@ fn the_merged_event_batch_is_in_availability_order() {
     let events = timeframe.all_events();
     assert_eq!(
         events.len(),
-        timeframe.events().len() + timeframe.extended_events().len(),
-        "the merged batch must contain both source batches"
+        timeframe.events().len()
+            + timeframe.extended_events().len()
+            + timeframe.session_events().len(),
+        "the merged batch must contain every source batch"
     );
 
     let mut previous: Option<(usize, usize)> = None;

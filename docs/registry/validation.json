@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.validation/v1",
-  "version": "2026-12-12.2",
+  "version": "2026-12-13.1",
   "claims": [
     {
       "id": "absorption",
@@ -1712,9 +1712,13 @@
       "construct_tests": [
         "events::session::row_tests::signal_opening_range_breakout_row_contract"
       ],
-      "primary_outcome": "none",
-      "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier"
     },
     {
       "id": "signal.opening_range_fade",
@@ -1722,9 +1726,13 @@
       "construct_tests": [
         "session::tests::session_fade_and_range_events_are_exercised"
       ],
-      "primary_outcome": "none",
-      "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier"
     },
     {
       "id": "signal.overnight_continuation",

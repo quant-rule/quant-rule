@@ -30,6 +30,7 @@ history is in Git and the pull requests.
 - `contracts/design-tokens.json` records the shared semantic token roles, and the `design-tokens` checker enforces both renderers.
 - `overview` prints the compact group strip; other commands keep the breadcrumb.
 - The model report publishes an extended event count and by-source block; the v4 core counts stay unchanged.
+- The London opening-range breakout (`signal.opening_range_breakout`, 133) and fade (`signal.opening_range_fade`, 134) are promoted from spec-only diagnostics to coupled `signal` events. The coupled model publishes them in `all_events`; the other session events stay spec-only. The model edition is `model:price-core@2026-12-13` and the registry is `2026-12-13.1`.
 - The price-core events 151–158 carry row golden, causality, and determinism evidence in the verification manifest and matrix.
 - The price-core reading families have deterministic property tests, an all-family event golden fixture, and edge coverage for all seven new columns.
 - `check --checker doc-length` covers current `docs/config`, `docs/model`, `docs/workflows`, and `docs/design.md`, and honours a document's update date rather than only its folder.
@@ -43,7 +44,7 @@ history is in Git and the pull requests.
 
 ### Changed
 
-- The current model is `model:price-core@2026-12-12` with registry `2026-12-12.2`; `drawdown_atr` is filed under the `risk` taxonomy.
+- The current model is `model:price-core@2026-12-13` with registry `2026-12-13.1`; `drawdown_atr` is filed under the `risk` taxonomy.
 - The model bundle schema is `quantrule.model-bundle/v2`; its `model_version` is the model identity and the object-key segment remains the registry version.
 - A strategy entry requires at least one `signal` event; `context` events filter an entry and cannot be the sole entry or choose a side.
 - The momentum zero-cross contract requires both signs non-zero; a transition to or from exactly zero is not a cross.

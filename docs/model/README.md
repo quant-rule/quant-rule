@@ -1,8 +1,8 @@
 # Model Index
 
 - Status: Current
-- Model: `model:price-core@2026-12-12`
-- Registry: [`docs/registry/README.md`](../registry/README.md), version `2026-12-12.2`
+- Model: `model:price-core@2026-12-13`
+- Registry: [`docs/registry/README.md`](../registry/README.md), version `2026-12-13.1`
 - Identity contract: [`docs/architecture/identity-and-naming.md`](../architecture/identity-and-naming.md)
 
 This folder holds the analytical model contract and the evidence that the
@@ -11,7 +11,7 @@ event counts; the verification matrices are generated from it.
 
 | Contract | Status | Path |
 |---|---|---|
-| `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families; predictive evidence pending | [`2026-12-12/price-core.md`](2026-12-12/price-core.md) |
+| `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families; predictive evidence pending | [`2026-12-13/price-core.md`](2026-12-13/price-core.md) |
 | Indicator verification matrix | Current; 52 rows, generated from the evidence map | [`2026-11-06/indicator-verification.md`](2026-11-06/indicator-verification.md) |
 | Event verification matrix | Current; 154 rows, generated from the evidence map | [`2026-11-06/event-verification.md`](2026-11-06/event-verification.md) |
 | Indicator and parameter registry | Current; 52 indicators, 154 active events, 206 validation claims, 114 parameters | [`docs/registry/README.md`](../registry/README.md) |

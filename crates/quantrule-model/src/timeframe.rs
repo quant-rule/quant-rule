@@ -11,6 +11,7 @@ use quantrule_data::Candle;
 use crate::context::ContextBar;
 use crate::context::ContextSeries;
 use crate::events::EventRecord;
+use crate::events::codes;
 use crate::events::compression::{
     CompressionBreakoutConfig, CompressionBreakoutSeries, CompressionRangeConfig,
     CompressionRangeOnsetSeries, CompressionRangeSeries,
@@ -20,6 +21,7 @@ use crate::events::dmi::{DmiConfig, DmiEventSeries};
 use crate::events::extended::{ExtendedEventConfig, ExtendedEventSeries};
 use crate::events::level::{LevelEventConfig, LevelEventSeries};
 use crate::events::retest::BreakoutRetestHoldSeries;
+use crate::events::session::SessionEventSeries;
 use crate::events::signal::{SignalConfig, SignalEventSeries};
 use crate::events::trend::{TrendContinuationConfig, TrendContinuationSeries};
 use crate::input::{MarketStateConfig, TimeframeInput};
@@ -30,6 +32,7 @@ use crate::readings::{
     AdxSeries, ExtendedReadings, MacdSeries, PivotSeries, Readings, ReadingsConfig,
 };
 use crate::retention::{EventBatch, EventHistory};
+use crate::sessions::{SessionConfig, SessionReadings};
 
 /// The scalar readings for one closed bar.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -280,6 +283,7 @@ pub struct TimeframeModel {
     context: ContextSeries,
     events: EventBatch,
     extended_events: ExtendedEventSeries,
+    session_events: Vec<EventRecord>,
     all_events: EventBatch,
     event_history: EventHistory,
     levels: Vec<ConfirmedLevel>,
@@ -333,6 +337,29 @@ impl TimeframeModel {
             ),
         );
         let context = ContextSeries::compute(&readings);
+
+        // The coupled model promotes only the opening-range events. The rest of
+        // the session family remains spec-only so a strategy cannot read a
+        // diagnostic session event through the coupled bundle.
+        let session_config = SessionConfig::london();
+        let session_readings = SessionReadings::compute(input.candles, &readings, &session_config);
+        let session_events: Vec<EventRecord> = SessionEventSeries::compute(
+            input.candles,
+            &readings,
+            &session_readings,
+            &session_config,
+            input.timeframe_secs,
+        )
+        .events()
+        .iter()
+        .filter(|event| {
+            matches!(
+                event.event_code,
+                codes::SIGNAL_OPENING_RANGE_BREAKOUT | codes::SIGNAL_OPENING_RANGE_FADE
+            )
+        })
+        .copied()
+        .collect();
 
         let level_events = LevelEventSeries::compute(
             input.candles,
@@ -455,9 +482,11 @@ impl TimeframeModel {
         // detector order.
         events.sort_by_key(|event| (event.available_bar_index, event.occurred_bar_index));
 
-        let mut merged_events = Vec::with_capacity(events.len() + extended_events.len());
+        let mut merged_events =
+            Vec::with_capacity(events.len() + extended_events.len() + session_events.len());
         merged_events.extend_from_slice(&events);
         merged_events.extend_from_slice(extended_events.events());
+        merged_events.extend_from_slice(&session_events);
         merged_events.sort_by_key(|event| (event.available_bar_index, event.occurred_bar_index));
 
         let all_events = EventBatch::new(merged_events);
@@ -483,6 +512,7 @@ impl TimeframeModel {
             context,
             events,
             extended_events,
+            session_events,
             all_events,
             event_history,
             levels,
@@ -659,12 +689,22 @@ impl TimeframeModel {
         &self.extended_events
     }
 
-    /// The core and extended event batches as one availability-ordered view.
+    /// The promoted opening-range session events for this timeframe.
     ///
-    /// The detectors append to two separate batches. A reporting consumer needs
-    /// one ordered stream, so this method merges them by availability bar and
-    /// then occurrence bar. The sort is stable, so records that share both keys
-    /// keep the detector append order.
+    /// The coupled model promotes only the opening-range break, breakout, and
+    /// fade events. The rest of the session family stays spec-only and is not
+    /// readable by a strategy.
+    #[must_use]
+    pub fn session_events(&self) -> &[EventRecord] {
+        &self.session_events
+    }
+
+    /// The core, extended, and promoted session batches as one view.
+    ///
+    /// The detectors append to separate batches. A reporting consumer needs one
+    /// ordered stream, so this method merges them by availability bar and then
+    /// occurrence bar. The sort is stable, so records that share both keys keep
+    /// the detector append order.
     #[must_use]
     pub fn all_events(&self) -> &[EventRecord] {
         self.all_events.as_slice()
@@ -672,8 +712,8 @@ impl TimeframeModel {
 
     /// The full event batch wrapper.
     ///
-    /// This is the merged core and extended batch, in availability order; the
-    /// bounded history is the newest records of it.
+    /// This is the merged core, extended, and promoted session batch, in
+    /// availability order; the bounded history is the newest records of it.
     #[must_use]
     pub const fn event_batch(&self) -> &EventBatch {
         &self.all_events

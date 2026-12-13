@@ -130,7 +130,7 @@ succeed on demand.
 ## 9. Current program status
 
 The 2026-12-12 reset retired the pre-`price-core` model and strategy evidence.
-The current model is `model:price-core@2026-12-12` with momentum, volatility, and
+The current model is `model:price-core@2026-12-13` with momentum, volatility, and
 risk measurement families; no model baseline has been accepted, so the strategy
 and portfolio tiers remain closed. The retired research records remain in Git
 history and are not current evidence.
