@@ -5,7 +5,7 @@
 - Work item: whole-project audit, no issue number
 - Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
-- Status: audit published; two plans approved; WP6, WP1, WP2, and WP3 merged; WP4 implemented, PR pending
+- Status: audit published; two plans approved; WP6, WP1, WP2, and WP3 merged; WP4 in PR #1672
 
 ## Intent and boundary
 
@@ -135,7 +135,7 @@ generated contract; browser routes scan quoted and template forms with methods,
 client parity validates the real contract, and every contract command parses.
 
 The full gate passes with 335 Bun tests and 254 governance tests. V-09 through
-V-13 are `Pass`; the audit findings stay `In progress` until the pull request
+V-13 are `Pass`; the audit findings stay `In progress` until pull request #1672
 merges. No model or strategy behavior changes.
 
 ## Learning
