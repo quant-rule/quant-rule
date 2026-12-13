@@ -74,7 +74,7 @@ pub(super) fn events(
                 bar,
                 now_sign,
                 Some(now),
-                Some(previous),
+                Some(0.0),
             );
         }
     }

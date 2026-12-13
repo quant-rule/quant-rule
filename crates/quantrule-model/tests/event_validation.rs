@@ -260,9 +260,20 @@ type ExtendedKey = (u64, u16, u8, u8, u16, usize, Option<u32>, Option<u64>);
 /// One physical occurrence, independent of the event code that names it.
 ///
 /// Two registered codes that describe the same source, bar, availability,
-/// direction, and reference are one occurrence published twice, even when their
-/// type or subtype differs.
-type OccurrenceKey = (u64, u16, usize, usize, i8, Option<u32>, Option<u64>);
+/// direction, reference, and primary measurement are one occurrence published
+/// twice, even when their type or subtype differs. The primary measurement is
+/// part of the key because two detectors may share a source and a zero
+/// reference while publishing different measurements on the same bar.
+type OccurrenceKey = (
+    u64,
+    u16,
+    usize,
+    usize,
+    i8,
+    Option<u32>,
+    Option<u64>,
+    Option<u64>,
+);
 
 fn occurrence_key(event: &EventRecord) -> OccurrenceKey {
     (
@@ -273,6 +284,7 @@ fn occurrence_key(event: &EventRecord) -> OccurrenceKey {
         event.direction_code,
         event.reference_code,
         event.reference_value.map(f64::to_bits),
+        event.primary_value.map(f64::to_bits),
     )
 }
 
