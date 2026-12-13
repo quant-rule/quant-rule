@@ -121,6 +121,21 @@ fn a_null_scalar_reading_carries_its_reason() {
         bar.readings.unavailable_reasons.rsi14,
         Some(UnavailableReason::InsufficientBars)
     );
+    assert_eq!(bar.readings.adx, None);
+    assert_eq!(
+        bar.readings.unavailable_reasons.adx,
+        Some(UnavailableReason::InsufficientBars)
+    );
+    assert_eq!(bar.readings.di_plus, None);
+    assert_eq!(
+        bar.readings.unavailable_reasons.di_plus,
+        Some(UnavailableReason::InsufficientBars)
+    );
+    assert_eq!(bar.readings.di_minus, None);
+    assert_eq!(
+        bar.readings.unavailable_reasons.di_minus,
+        Some(UnavailableReason::InsufficientBars)
+    );
     let present = model.bar(29).expect("bar 29");
     assert!(present.readings.rsi14.is_some());
     assert_eq!(present.readings.unavailable_reasons.rsi14, None);
@@ -154,6 +169,54 @@ fn a_zero_volume_baseline_is_an_invalid_denominator() {
     assert_eq!(bar.readings.rvol20, None);
     assert_eq!(
         bar.readings.unavailable_reasons.rvol20,
+        Some(UnavailableReason::InvalidDenominator)
+    );
+}
+
+#[test]
+fn a_flat_family_reports_an_invalid_denominator() {
+    use quantrule_model::kernel::UnavailableReason;
+
+    let candles: Vec<Candle> = (0..60)
+        .map(|index| {
+            Candle::new(
+                index as u64,
+                index as i64 * 60,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                Some(10.0),
+            )
+            .expect("the test candle is valid")
+        })
+        .collect();
+    let config = MarketStateConfig::default();
+    let input = TimeframeInput {
+        timeframe_secs: u64::from(Timeframe::M5.seconds()),
+        candles: &candles,
+    };
+    let model = TimeframeModel::compute(&input, &config).expect("M5 computes");
+    let bar = model.bar(40).expect("bar 40");
+
+    assert_eq!(bar.readings.rsi14, None);
+    assert_eq!(
+        bar.readings.unavailable_reasons.rsi14,
+        Some(UnavailableReason::InvalidDenominator)
+    );
+    assert_eq!(bar.readings.adx, None);
+    assert_eq!(
+        bar.readings.unavailable_reasons.adx,
+        Some(UnavailableReason::InvalidDenominator)
+    );
+    assert_eq!(bar.readings.di_plus, None);
+    assert_eq!(
+        bar.readings.unavailable_reasons.di_plus,
+        Some(UnavailableReason::InvalidDenominator)
+    );
+    assert_eq!(bar.readings.di_minus, None);
+    assert_eq!(
+        bar.readings.unavailable_reasons.di_minus,
         Some(UnavailableReason::InvalidDenominator)
     );
 }

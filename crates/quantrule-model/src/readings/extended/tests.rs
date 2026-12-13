@@ -467,6 +467,26 @@ fn a_measured_zero_volume_against_a_positive_baseline_is_zero() {
 }
 
 #[test]
+fn a_zero_fast_window_still_publishes_the_slow_reading_and_oscillator() {
+    let candles: Vec<Candle> = (0..60)
+        .map(|index| {
+            let volume = if index < 55 { Some(10.0) } else { Some(0.0) };
+            candle_with_optional_volume(index, volume)
+        })
+        .collect();
+    let extended =
+        ExtendedReadings::compute(&candles, &readings(&candles), &ExtendedConfig::DEFAULT);
+
+    assert_eq!(
+        extended.rvol_fast.get(59),
+        None,
+        "a zero fast mean leaves the fast reading undefined"
+    );
+    assert_eq!(extended.rvol_slow.get(59), Some(0.0));
+    assert_eq!(extended.volume_oscillator.get(59), Some(-1.0));
+}
+
+#[test]
 fn a_zero_range_bar_leaves_money_flow_unavailable() {
     let candles = [
         candle(0, 10.0, 10.0, 10.0, 10.0, 10.0),

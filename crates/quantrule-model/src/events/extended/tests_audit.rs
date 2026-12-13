@@ -153,6 +153,20 @@ fn a_donchian_signal_breakout_publishes_without_atr() {
 }
 
 #[test]
+fn a_zero_atr_flat_series_emits_a_level_test() {
+    let candles: Vec<Candle> = (0..30)
+        .map(|index| candle(index, 100.0, 100.0, 100.0, 100.0, 10.0))
+        .collect();
+    let events = compute(&candles);
+    assert!(
+        events.events().iter().any(|event| {
+            event.event_code == codes::LEVEL_VWAP_TEST && event.occurred_bar_index == 29
+        }),
+        "a zero ATR is a measured value and the exact VWAP test must emit"
+    );
+}
+
+#[test]
 fn absorption_names_the_nearer_of_vwap_and_poc() {
     let candles = flat_candles();
     let readings = Readings::compute(&candles);

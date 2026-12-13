@@ -3462,7 +3462,7 @@
       "indicator": "gap",
       "role": "context",
       "claim": "A gap within the test band marks a test of the prior close.",
-      "formula": "abs(gap_atr)<=0.2",
+      "formula": "0 < abs(gap_atr) <= 0.2",
       "parameters": [],
       "tests": [
         "event",

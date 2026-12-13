@@ -5,7 +5,7 @@
 - Work item: whole-project audit, no issue number
 - Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
-- Status: program plan `Verified`; all 16 program findings `Fixed`; model plan in progress (MWP1)
+- Status: program plan `Verified`; all 16 program findings `Fixed`; model plan in progress (MWP1 merged; MWP2 in progress)
 
 ## Intent and boundary
 
@@ -173,6 +173,21 @@ reproduction is recorded in
 [`docs/reports/2026-12-13/aud-11-momentum-reference.md`](../../reports/2026-12-13/aud-11-momentum-reference.md).
 The model tests and the full gate pass. No edge claim or baseline is made.
 
+MWP2 (AUD-2026-12-13-12, issue #1678) started in worktree
+`/home/zantgo/Proyectos/quant-rule--audit-extended-edge-cases` on branch
+`fix/1678-extended-model-edge-cases`. The participation series now publishes
+`RV50=0` and `VO=-1` when a zero fast window has positive slow/long baselines;
+a measured zero ATR no longer suppresses the extended level tests; the
+`level.gap_test` registry formula is narrowed to `0 < abs(gap_atr) <= 0.2`; and
+flat RSI/ADX/DI windows now report `InvalidDenominator` instead of
+`InsufficientBars`.
+
+The three new boundary tests were run against the pre-change tree in a
+temporary worktree and failed there, then passed here. The family and extended
+fixtures were regenerated; no row changed because their inputs do not contain
+these edge cases. The Quant Researcher, Quant Developer, and Quant Validator
+passes are again sequential same-agent passes, not independent agents.
+
 ## Learning
 
 - The model provenance/result schema bump to v2/v5 reached the writers but not
@@ -207,3 +222,6 @@ The model tests and the full gate pass. No edge claim or baseline is made.
 - An occurrence-uniqueness key that ignores the primary measurement conflates
   two legitimate momentum events once their reference values both become the
   contract zero; the key must include the measured value it is comparing.
+- A family-wide unavailable reason hides a zero denominator; the reason must
+  follow each family's own seed and denominator rules, not just whether the
+  value is null.
