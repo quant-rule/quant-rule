@@ -154,6 +154,16 @@ export interface CreateImprovement {
   analytics: boolean | null;
 }
 
+/** The contract defaults for the research create form. */
+export function defaultCreateValues(): Record<string, string | boolean | null> {
+  return {
+    tier: "model",
+    partition: "model_dev",
+    seed: "0",
+    analytics: null,
+  };
+}
+
 /** Whether a create form carries every field the endpoint needs. */
 export function canCreate(input: CreateImprovement): boolean {
   const criteria =

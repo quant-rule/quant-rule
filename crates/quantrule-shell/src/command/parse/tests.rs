@@ -88,7 +88,7 @@ fn a_global_json_flag_is_removed_from_the_command() {
 }
 
 #[test]
-fn help_topics_are_one_or_two_words() {
+fn help_topics_accept_every_command_word() {
     assert_eq!(
         parse_line("help all").expect("parses").expect("command"),
         crate::command::types::Invocation {
@@ -104,6 +104,31 @@ fn help_topics_are_one_or_two_words() {
             .command,
         Command::Help(HelpTopic::Command(_))
     ));
+    assert!(matches!(
+        parse_line("help stage run model")
+            .expect("parses")
+            .expect("command")
+            .command,
+        Command::Help(HelpTopic::Command(name)) if name == "stage run model"
+    ));
+}
+
+#[test]
+fn every_contract_command_is_displayable_through_help() {
+    for command in crate::command::generated::COMMANDS {
+        let line = format!("help {}", command.name);
+        let parsed = parse_line(&line)
+            .unwrap_or_else(|error| panic!("{line} did not parse: {error:?}"))
+            .unwrap_or_else(|| panic!("{line} did not produce a command"));
+        assert!(
+            matches!(
+                parsed.command,
+                Command::Help(HelpTopic::Command(ref name)) if name == command.name
+            ),
+            "{line} did not select {}",
+            command.name
+        );
+    }
 }
 
 #[test]
@@ -416,4 +441,45 @@ fn every_contract_option_is_accepted_by_the_parser() {
         }
     }
     assert_eq!(covered, 36, "the contract commands with options changed");
+}
+
+fn placeholder(value_type: &str, values: &[&str], min: Option<i64>) -> String {
+    if let Some(value) = values.first() {
+        return (*value).to_owned();
+    }
+    match value_type {
+        "digest" => format!("sha256:{}", "a".repeat(64)),
+        "integer" | "number" => min.map_or_else(|| String::from("1"), |value| value.to_string()),
+        "boolean" => String::from("true"),
+        "json" => String::from("{}"),
+        "directory" => String::from("/tmp"),
+        _ => String::from("x"),
+    }
+}
+
+#[test]
+fn every_contract_command_parses_with_its_required_inputs() {
+    for command in crate::command::generated::COMMANDS {
+        let mut argv: Vec<String> = command.name.split_whitespace().map(str::to_owned).collect();
+        for positional in command.positionals.iter().filter(|item| item.required) {
+            argv.push(match positional.name {
+                "tier" => String::from("model"),
+                "partition" => String::from("model_dev"),
+                _ => placeholder(positional.value_type, positional.values, None),
+            });
+        }
+        for option in command.options {
+            argv.push(format!("--{}", option.name));
+            if option.kind == "value" {
+                argv.push(placeholder(option.value_type, option.values, option.min));
+            }
+        }
+        let parsed =
+            parse_argv(&argv).unwrap_or_else(|error| panic!("{argv:?} did not parse: {error:?}"));
+        assert!(
+            parsed.is_some(),
+            "{argv:?} produced no command for {}",
+            command.name
+        );
+    }
 }

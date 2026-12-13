@@ -67,6 +67,8 @@ history is in Git and the pull requests.
 - The qualification reader accepts the current model-result v5 and legacy v4 schemas; the strategy source record and the engine-artifacts contract use model provenance v2.
 - The current-baseline query ignores pre-reset seeded rows; the historical baselines and invalidation tombstones remain readable through the list commands, and migration 0035 records the reset tombstone `RESET-2026-12-12`.
 - The validation gate rejects an event construct citation whose test does not name the event code; the event claims cite their per-row contracts and the event verification matrix is regenerated.
+- `help` accepts every command-word sequence and its JSON view is the declared `CommandHelp` array; history and archive/erase JSON use `HistoryRow` and `HistoryActionResult`.
+- The client contract declares the auth-verify and config-upload fields and the `auth whoami`/`simulation chart` reads; browser defaults, enum values, metric labels, and family usage come from the generated contract, and the parity checks cover quoted routes, methods, and every contract command.
 - Report provenance no longer uses `model_version` for the package version; the ambiguity between the model identity and the object version is removed.
 - The post-merge verification fixes the plan/report links and removes the retired SR qualification fixtures.
 - The browser label test no longer hard-codes registry counts; the full gate runs the Bun check, unit suite, and build.

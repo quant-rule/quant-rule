@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:afd2c30f55b9b1af657735f089190c4988010eb5c631741b19d8c5ee3b4a25ad";
+pub const CONTRACT_HASH: &str = "sha256:c269b284e2ef1fa0c2380734b8d25936968c3d16f1774e070a7b6e5b019f8e73";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -753,6 +753,7 @@ pub const COMMANDS: &[CommandSpec] = &[
                 query: &[],
                 body: &[
                     BindingSpec { name: "name", source: "option:name" },
+                    BindingSpec { name: "files", source: "derived:directory" },
                 ],
                 local: &["directory"],
                 path_bindings: &[],
@@ -5926,6 +5927,20 @@ pub const COMMANDS: &[CommandSpec] = &[
                 when: &[],
                 select: None,
             },
+            OpSpec {
+                id: "series",
+                method: "GET",
+                path: "/simulation/runs/{sim_id}/windows/{chart}/series",
+                query: &[
+                    BindingSpec { name: "candles", source: "option:candles" },
+                    BindingSpec { name: "context_bars", source: "option:context-bars" },
+                ],
+                body: &[],
+                local: &["out", "stdout"],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
         ],
         response_kind: "object",
         response: "SimulationChartDownload",
@@ -6121,7 +6136,10 @@ pub const COMMANDS: &[CommandSpec] = &[
                 path: "/auth/verify",
                 query: &[],
                 body: &[
+                    BindingSpec { name: "token", source: "const:link_token" },
                     BindingSpec { name: "code", source: "positional:code" },
+                    BindingSpec { name: "email", source: "const:pending_email" },
+                    BindingSpec { name: "client", source: "const:client" },
                 ],
                 local: &[],
                 path_bindings: &[],
@@ -6201,6 +6219,17 @@ pub const COMMANDS: &[CommandSpec] = &[
                 id: "session",
                 method: "GET",
                 path: "/auth/session",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+            OpSpec {
+                id: "status",
+                method: "GET",
+                path: "/auth/status",
                 query: &[],
                 body: &[],
                 local: &[],

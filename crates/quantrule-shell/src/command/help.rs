@@ -37,6 +37,31 @@ pub(crate) fn usage(name: &str) -> Option<&'static str> {
     generated::command(name).map(|command| command.usage)
 }
 
+/// The generated usage line for one command family.
+///
+/// The parser uses this at the top of a family so a leaf added to the contract
+/// cannot be missing from the usage error.
+pub(crate) fn family_usage(prefix: &str) -> String {
+    let mut leaves = Vec::new();
+    for command in generated::COMMANDS {
+        if command
+            .name
+            .strip_prefix(prefix)
+            .and_then(|name| name.strip_prefix(' '))
+            .is_none()
+        {
+            continue;
+        }
+        let usage = command
+            .usage
+            .strip_prefix(prefix)
+            .and_then(|line| line.strip_prefix(' '))
+            .unwrap_or(command.usage);
+        leaves.push(usage.to_owned());
+    }
+    format!("usage: {prefix} {}", leaves.join("|"))
+}
+
 /// Renders the selected help topic.
 ///
 /// # Errors
@@ -57,51 +82,21 @@ pub(crate) fn run_help(
 fn write_json_help(topic: &HelpTopic, writer: &mut impl Write) -> Result<(), RunError> {
     let value = match topic {
         HelpTopic::Command(name) => {
-            let command = generated::command(name)
+            let entry = generated::help_entries()
+                .into_iter()
+                .find(|entry| entry.name == name)
                 .ok_or_else(|| RunError::Usage(format!("unknown command '{name}'")))?;
-            serde_json::json!({
-                "name": command.name,
-                "effect": command.effect,
-                "usage": command.usage,
-                "summary": command.summary,
-                "output": command.output,
-                "notes": command.notes,
-                "family": command.family,
-                "related": command.related,
-                "example": command.example,
-                "docs": command.docs,
-                "options": command.options.iter().map(|option| serde_json::json!({
-                    "name": option.name,
-                    "kind": option.kind,
-                    "type": option.value_type,
-                    "required": option.required,
-                    "default": option.default,
-                    "values": option.values,
-                })).collect::<Vec<_>>(),
-                "positionals": command.positionals.iter().map(|positional| serde_json::json!({
-                    "name": positional.name,
-                    "type": positional.value_type,
-                    "required": positional.required,
-                    "values": positional.values,
-                })).collect::<Vec<_>>(),
-                "errors": command.errors,
-                "browser": {
-                    "section": command.browser.section,
-                    "component": command.browser.component,
-                    "control": command.browser.control,
-                    "test_id": command.browser.test_id,
-                }
-            })
+            serde_json::json!([command_help_json(&entry)])
         }
-        HelpTopic::Short | HelpTopic::All => serde_json::json!({
-            "commands": generated::COMMANDS.iter().map(|command| serde_json::json!({
-                "name": command.name,
-                "usage": command.usage,
-                "summary": command.summary,
-                "output": command.output,
-                "family": command.family,
-            })).collect::<Vec<_>>()
-        }),
+        HelpTopic::Short | HelpTopic::All => {
+            let entries = generated::help_entries();
+            serde_json::json!(
+                entries
+                    .iter()
+                    .map(command_help_json)
+                    .collect::<Vec<serde_json::Value>>()
+            )
+        }
         HelpTopic::Groups => {
             let mut buffer = Vec::new();
             write_groups(&mut buffer).map_err(RunError::Output)?;
@@ -126,6 +121,16 @@ fn write_json_help(topic: &HelpTopic, writer: &mut impl Write) -> Result<(), Run
     serde_json::to_writer(&mut *writer, &value)
         .map_err(|error| RunError::Output(std::io::Error::other(error)))?;
     writeln!(writer).map_err(RunError::Output)
+}
+
+fn command_help_json(entry: &generated::CommandHelp) -> serde_json::Value {
+    serde_json::json!({
+        "name": entry.name,
+        "usage": entry.usage,
+        "summary": entry.summary,
+        "output": entry.output,
+        "notes": entry.notes,
+    })
 }
 
 fn render_text(topic: &HelpTopic, writer: &mut impl Write) -> Result<(), RunError> {
@@ -253,7 +258,7 @@ fn write_command(command: &CommandSpec, writer: &mut impl Write) -> std::io::Res
 
 #[cfg(test)]
 mod tests {
-    use super::{generated, is_command, names, run_help, usage};
+    use super::{family_usage, generated, is_command, names, run_help, usage};
     use crate::command::types::HelpTopic;
 
     fn render(topic: &HelpTopic) -> String {
@@ -316,7 +321,7 @@ mod tests {
     }
 
     #[test]
-    fn the_command_help_json_carries_the_effect() {
+    fn the_command_help_json_matches_the_declared_view() {
         let mut buffer = Vec::new();
         run_help(
             &HelpTopic::Command(String::from("run submit")),
@@ -325,7 +330,58 @@ mod tests {
         )
         .expect("help JSON renders");
         let value: serde_json::Value = serde_json::from_slice(&buffer).expect("help JSON parses");
-        assert_eq!(value["effect"], "create");
+        let rows = value.as_array().expect("help JSON is an array");
+        assert_eq!(rows.len(), 1);
+        let entry = rows[0].as_object().expect("one CommandHelp");
+        assert_eq!(
+            entry.get("name").and_then(|v| v.as_str()),
+            Some("run submit")
+        );
+        assert!(entry.get("notes").and_then(|v| v.as_array()).is_some());
+        assert!(!entry.contains_key("effect"));
+    }
+
+    #[test]
+    fn family_usage_names_every_contract_leaf() {
+        for prefix in [
+            "run",
+            "research",
+            "baseline",
+            "invalidation",
+            "simulation",
+            "auth",
+            "auth session",
+            "auth token",
+        ] {
+            let text = family_usage(prefix);
+            for command in generated::COMMANDS {
+                if !command.name.starts_with(&format!("{prefix} ")) {
+                    continue;
+                }
+                let leaf = command
+                    .usage
+                    .strip_prefix(prefix)
+                    .map(str::trim_start)
+                    .unwrap_or(command.usage);
+                assert!(
+                    text.contains(leaf),
+                    "{prefix} usage is missing {leaf}: {text}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn help_all_json_names_every_command_with_notes() {
+        let mut buffer = Vec::new();
+        run_help(&HelpTopic::All, true, &mut buffer).expect("help JSON renders");
+        let value: serde_json::Value = serde_json::from_slice(&buffer).expect("help JSON parses");
+        let rows = value.as_array().expect("help JSON is an array");
+        assert_eq!(rows.len(), generated::COMMANDS.len());
+        for (row, command) in rows.iter().zip(generated::COMMANDS) {
+            assert_eq!(row["name"].as_str(), Some(command.name));
+            assert!(row.get("notes").and_then(|v| v.as_array()).is_some());
+        }
     }
 
     #[test]
@@ -372,11 +428,11 @@ mod tests {
     }
 
     #[test]
-    fn the_help_registry_matches_the_client_surface() {
+    fn the_help_registry_matches_the_client_contract() {
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../tests/fixtures/client-parity/surface.json");
-        let text = std::fs::read_to_string(&path).expect("the client surface fixture");
-        let value: serde_json::Value = serde_json::from_str(&text).expect("surface JSON");
+            .join("../../contracts/client-surface.json");
+        let text = std::fs::read_to_string(&path).expect("the client contract");
+        let value: serde_json::Value = serde_json::from_str(&text).expect("contract JSON");
         let rows = value["commands"].as_array().expect("surface commands");
         let names: Vec<&str> = rows.iter().filter_map(|row| row["name"].as_str()).collect();
         let expected: Vec<&str> = generated::COMMANDS
@@ -405,9 +461,9 @@ mod tests {
             }
             let surface: Vec<&str> = row["options"]
                 .as_array()
-                .expect("surface options")
+                .expect("contract options")
                 .iter()
-                .filter_map(|value| value.as_str())
+                .filter_map(|value| value["name"].as_str())
                 .collect();
             assert_eq!(surface, options);
         }

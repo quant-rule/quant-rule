@@ -6,6 +6,7 @@ import {
   METRIC_HEADLINE,
   guideFor,
   metricDoc,
+  metricLabel,
 } from "./docs";
 import { HELP_TOPICS } from "./generated/contract";
 
@@ -15,6 +16,13 @@ describe("the generated reference", () => {
     expect(CHART_DOCS.length).toBe(15);
     expect(COLOR_LEGEND.length).toBe(7);
     expect(HELP_TOPICS.panels.entries.length).toBe(18);
+  });
+
+  it("uses one generated label per documented metric", () => {
+    expect(metricLabel("total_return", "Total return")).toBe("Net return");
+    expect(metricLabel("max_drawdown_duration_bars", "Max drawdown bars")).toBe(
+      "Max drawdown duration (bars)",
+    );
   });
 
   it("keeps the headline inside the metric dictionary", () => {

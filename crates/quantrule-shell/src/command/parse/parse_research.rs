@@ -10,10 +10,10 @@ use crate::command::generated;
 use crate::command::types::{Command, ParseError};
 
 pub(super) fn parse_research(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: research create|submit <improvement_id>|list|show <improvement_id>|compare <improvement_id>|decide <improvement_id> --decision <decision>";
+    let family = crate::command::help::family_usage("research");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "create" => {
             let line = usage("research create");
@@ -162,16 +162,16 @@ pub(super) fn parse_research(args: &[String]) -> Result<Command, ParseError> {
             })
         }
         other => Err(ParseError::Usage(format!(
-            "unknown research command '{other}'\n{FAMILY}"
+            "unknown research command '{other}'\n{family}"
         ))),
     }
 }
 
 pub(super) fn parse_baseline(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: baseline list|show <model|strategy|portfolio>";
+    let family = crate::command::help::family_usage("baseline");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "list" => {
             let line = usage("baseline list");
@@ -184,23 +184,23 @@ pub(super) fn parse_baseline(args: &[String]) -> Result<Command, ParseError> {
             Ok(Command::BaselineShow { tier })
         }
         other => Err(ParseError::Usage(format!(
-            "unknown baseline command '{other}'\n{FAMILY}"
+            "unknown baseline command '{other}'\n{family}"
         ))),
     }
 }
 
 pub(super) fn parse_invalidation(args: &[String]) -> Result<Command, ParseError> {
-    const FAMILY: &str = "usage: invalidation list";
+    let family = crate::command::help::family_usage("invalidation");
     let (name, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from(FAMILY)))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match name.as_str() {
         "list" => {
             let line = usage("invalidation list");
             super::no_arguments(rest, line.as_str()).map(|()| Command::InvalidationList)
         }
         other => Err(ParseError::Usage(format!(
-            "unknown invalidation command '{other}'\n{FAMILY}"
+            "unknown invalidation command '{other}'\n{family}"
         ))),
     }
 }

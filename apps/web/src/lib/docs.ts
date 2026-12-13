@@ -66,3 +66,8 @@ export function panelGuide(id: string): PanelGuide | undefined {
 export function guideFor(section: string, tab: string | null): string {
   return tab !== null && panelGuide(tab) !== undefined ? tab : section;
 }
+
+/** The generated label for a metric, with a screen fallback for undocumented ids. */
+export function metricLabel(id: string, fallback: string): string {
+  return METRIC_DOCS[id]?.label ?? fallback;
+}

@@ -20,6 +20,7 @@
   import { inspectCoverage } from "./inspect";
   import {
     canCreate,
+    defaultCreateValues,
     validateRun,
     type CreateImprovement,
     type ImprovementPartition,
@@ -86,12 +87,7 @@
 
   type Step = (typeof STEPS)[number]["id"];
 
-  let createValues = $state<FormValues>({
-    tier: "model",
-    partition: "model_dev",
-    seed: "0",
-    analytics: true,
-  });
+  let createValues = $state<FormValues>(defaultCreateValues());
   let criteriaRows = $state<CriterionRow[]>([emptyCriterion()]);
   let criteriaMode = $state<CriteriaMode>("structured");
   let criteriaJson = $state("");
@@ -264,12 +260,7 @@
       validatedKey = null;
       coverage = null;
       preflightError = null;
-      createValues = {
-        tier: input.tier,
-        partition: input.partition,
-        seed: "0",
-        analytics: true,
-      };
+      createValues = defaultCreateValues();
       goStep("submit", id);
     }
   }
@@ -293,12 +284,7 @@
   });
 
   function clearLocalForm(): void {
-    createValues = {
-      tier: "model",
-      partition: "model_dev",
-      seed: "0",
-      analytics: true,
-    };
+    createValues = defaultCreateValues();
     criteriaRows = [emptyCriterion()];
     criteriaMode = "structured";
     criteriaJson = "";

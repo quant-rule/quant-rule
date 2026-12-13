@@ -11,7 +11,6 @@ import { readFileSync } from "node:fs";
 
 import { ApiError, DEFAULT_PROFILE, call, callVoid, currentProfile, errorText, setProfile, uploadDataset } from "./api";
 import { downloadArtifact, sha256Hex } from "./artifacts";
-import type { Section } from "./capabilities";
 import { COMMANDS as GENERATED_COMMANDS } from "./generated/contract";
 import { fetchRunLineage } from "./lineage";
 import {
@@ -196,19 +195,12 @@ type View = Record<string, unknown>;
 
 const FIXTURE_URL = new URL("../../../../tests/fixtures/client-parity/api.json", import.meta.url);
 const VIEW_URL = new URL("../../../../tests/fixtures/client-parity/view.json", import.meta.url);
-const SURFACE_URL = new URL("../../../../tests/fixtures/client-parity/surface.json", import.meta.url);
+const CONTRACT_URL = new URL("../../../../contracts/client-surface.json", import.meta.url);
 
 const API = JSON.parse(readFileSync(FIXTURE_URL, "utf8")) as ApiFixture;
 const EXPECTED = JSON.parse(readFileSync(VIEW_URL, "utf8")) as View;
-const SURFACE = JSON.parse(readFileSync(SURFACE_URL, "utf8")) as {
-  commands: {
-    name: string;
-    usage: string;
-    options: string[];
-    output: string;
-    routes: string[];
-    browser: { section: Section; component: string; test_id: string };
-  }[];
+const CONTRACT = JSON.parse(readFileSync(CONTRACT_URL, "utf8")) as {
+  commands: { ops: { method: string; path: string }[] }[];
 };
 
 const original = globalThis.fetch;
@@ -1026,10 +1018,10 @@ describe("parity journeys", () => {
   it("every browser request belongs to a surface route", async () => {
     const seen = install(API);
     await browserView(API);
-    const routes = SURFACE.commands
-      .flatMap((entry) => entry.routes)
-      .filter((route) => route !== "local")
-      .map((route) => route.split(" ")[1] ?? "");
+    const routes = CONTRACT.commands
+      .flatMap((entry) => entry.ops)
+      .filter((op) => op.method !== "LOCAL")
+      .map((op) => op.path);
     for (const request of seen) {
       expect(
         routes.some((route) => matchesRoute(request.path, route)),

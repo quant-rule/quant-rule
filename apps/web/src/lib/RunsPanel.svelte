@@ -6,6 +6,7 @@
   import { call, errorText } from "./api";
   import { optionLimit, optionText } from "./commandFilters";
   import { connection } from "./connection.svelte";
+  import { metricLabel } from "./docs";
   import { VIEWS, type FieldSpec, type ViewSpec } from "./generated/contract";
   import OptionsBar from "./OptionsBar.svelte";
   import type { FormValues } from "./optionForm";
@@ -140,8 +141,8 @@
     elapsed_ms: "Duration",
     archived_at: "Archived",
     allowed_actions: "Allowed actions",
-    total_return: "Total return",
-    max_drawdown: "Max drawdown",
+    total_return: metricLabel("total_return", "Total return"),
+    max_drawdown: metricLabel("max_drawdown", "Max drawdown"),
     trades: "Trades",
     profit_factor: "Profit factor",
   };

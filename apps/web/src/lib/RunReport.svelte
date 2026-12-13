@@ -3,6 +3,7 @@
   import RawJson from "./RawJson.svelte";
   import ReportEmailAction from "./ReportEmailAction.svelte";
   import { VIEWS } from "./generated/contract";
+  import { metricLabel } from "./docs";
   import { formatDecimal, formatField, formatInteger } from "./format";
   import { downloadReport } from "./reportExport";
   import { shortId } from "./runs";
@@ -27,36 +28,36 @@
   let exportError = $state<string | null>(null);
 
   const metricRows: [MetricKey, string][] = [
-    ["initial_cash", "Initial cash"],
-    ["final_equity", "Final equity"],
-    ["total_return", "Total return"],
-    ["realized_pnl", "Realized P&L"],
-    ["unrealized_pnl", "Unrealized P&L"],
-    ["gross_pnl", "Gross P&L"],
-    ["net_pnl", "Net P&L"],
-    ["execution_fees", "Execution fees"],
-    ["commission", "Commission"],
-    ["funding_paid", "Funding paid"],
-    ["funding_received", "Funding received"],
-    ["max_drawdown", "Maximum drawdown"],
-    ["max_drawdown_duration_bars", "Maximum drawdown duration (bars)"],
-    ["trades", "Closed trades"],
-    ["wins", "Wins"],
-    ["losses", "Losses"],
-    ["win_rate", "Win rate"],
-    ["profit_factor", "Profit factor"],
-    ["average_trade", "Average trade"],
-    ["average_hold_bars", "Average hold (bars)"],
-    ["exposure", "Exposure"],
-    ["halted", "Drawdown halt latched"],
+    ["initial_cash", metricLabel("initial_cash", "Initial cash")],
+    ["final_equity", metricLabel("final_equity", "Final equity")],
+    ["total_return", metricLabel("total_return", "Total return")],
+    ["realized_pnl", metricLabel("realized_pnl", "Realized P&L")],
+    ["unrealized_pnl", metricLabel("unrealized_pnl", "Unrealized P&L")],
+    ["gross_pnl", metricLabel("gross_pnl", "Gross P&L")],
+    ["net_pnl", metricLabel("net_pnl", "Net P&L")],
+    ["execution_fees", metricLabel("execution_fees", "Execution fees")],
+    ["commission", metricLabel("commission", "Commission")],
+    ["funding_paid", metricLabel("funding_paid", "Funding paid")],
+    ["funding_received", metricLabel("funding_received", "Funding received")],
+    ["max_drawdown", metricLabel("max_drawdown", "Maximum drawdown")],
+    ["max_drawdown_duration_bars", metricLabel("max_drawdown_duration_bars", "Maximum drawdown duration (bars)")],
+    ["trades", metricLabel("trades", "Closed trades")],
+    ["wins", metricLabel("wins", "Wins")],
+    ["losses", metricLabel("losses", "Losses")],
+    ["win_rate", metricLabel("win_rate", "Win rate")],
+    ["profit_factor", metricLabel("profit_factor", "Profit factor")],
+    ["average_trade", metricLabel("average_trade", "Average trade")],
+    ["average_hold_bars", metricLabel("average_hold_bars", "Average hold (bars)")],
+    ["exposure", metricLabel("exposure", "Exposure")],
+    ["halted", metricLabel("halted", "Drawdown halt latched")],
   ];
 
   /** The published cost assumptions read beside the P&L, not recomputed. */
   const costRows: [MetricKey, string][] = [
-    ["execution_fees", "Execution fees"],
-    ["commission", "Commission"],
-    ["funding_paid", "Funding paid"],
-    ["funding_received", "Funding received"],
+    ["execution_fees", metricLabel("execution_fees", "Execution fees")],
+    ["commission", metricLabel("commission", "Commission")],
+    ["funding_paid", metricLabel("funding_paid", "Funding paid")],
+    ["funding_received", metricLabel("funding_received", "Funding received")],
   ];
 
   const MONTHS = [

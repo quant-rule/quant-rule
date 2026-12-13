@@ -609,6 +609,10 @@
             {
               "name": "name",
               "source": "option:name"
+            },
+            {
+              "name": "files",
+              "source": "derived:directory"
             }
           ],
           "local": [
@@ -7339,6 +7343,29 @@
           "path_bindings": [],
           "when": [],
           "select": null
+        },
+        {
+          "id": "series",
+          "method": "GET",
+          "path": "/simulation/runs/{sim_id}/windows/{chart}/series",
+          "query": [
+            {
+              "name": "candles",
+              "source": "option:candles"
+            },
+            {
+              "name": "context_bars",
+              "source": "option:context-bars"
+            }
+          ],
+          "body": [],
+          "local": [
+            "out",
+            "stdout"
+          ],
+          "path_bindings": [],
+          "when": [],
+          "select": null
         }
       ],
       "response_kind": "object",
@@ -7599,8 +7626,20 @@
           "query": [],
           "body": [
             {
+              "name": "token",
+              "source": "const:link_token"
+            },
+            {
               "name": "code",
               "source": "positional:code"
+            },
+            {
+              "name": "email",
+              "source": "const:pending_email"
+            },
+            {
+              "name": "client",
+              "source": "const:client"
             }
           ],
           "local": [],
@@ -7708,6 +7747,17 @@
           "id": "session",
           "method": "GET",
           "path": "/auth/session",
+          "query": [],
+          "body": [],
+          "local": [],
+          "path_bindings": [],
+          "when": [],
+          "select": null
+        },
+        {
+          "id": "status",
+          "method": "GET",
+          "path": "/auth/status",
           "query": [],
           "body": [],
           "local": [],

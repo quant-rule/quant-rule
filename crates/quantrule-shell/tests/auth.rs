@@ -205,3 +205,26 @@ fn account_show_lists_the_owned_profiles() {
     assert!(rendered.contains("Default"), "{rendered}");
     assert!(rendered.contains("run_succeeded"), "{rendered}");
 }
+
+#[test]
+fn auth_verify_sends_the_code_email_and_cli_client() {
+    let fixture = Fixture::start();
+    fixture.run(&["auth", "login", "alice@quantrule.test"]);
+    let verify = fixture.run(&["auth", "verify", "ABCD-EFGH"]);
+    assert!(
+        verify.status.success(),
+        "{}",
+        String::from_utf8_lossy(&verify.stderr)
+    );
+    let request = fixture.last_request();
+    assert_eq!(request.path, "/auth/verify");
+    assert_eq!(
+        request.json(),
+        serde_json::json!({
+            "token": null,
+            "code": "ABCD-EFGH",
+            "email": "alice@quantrule.test",
+            "client": "cli"
+        })
+    );
+}

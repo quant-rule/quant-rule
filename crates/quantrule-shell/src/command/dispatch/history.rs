@@ -6,6 +6,7 @@ use quantrule_api::{
     DatasetRecord, DatasetSummary, EraseDatasetResponse, EraseReceipt, ImprovementRunSummary,
     RunSummary, SimulationEraseResponse, SimulationSummary, StageRunSummary,
 };
+use serde_json::{Value, json};
 
 use super::path::with_query;
 use crate::client::{Client, encode};
@@ -33,7 +34,8 @@ pub(super) fn history_list(
             let path = with_query("/runs", &query);
             let response = client.get(&path)?;
             let rows: Vec<RunSummary> = decode_json!(Vec<RunSummary>, response, &path);
-            output::emit(globals.json, json_view!(&rows), stdout, |writer| {
+            let view = Value::Array(rows.iter().map(run_row).collect());
+            output::emit(globals.json, view, stdout, |writer| {
                 output::history(writer, kind.as_str(), &rows, &[], &[], &[], &[])
             })
         }
@@ -45,7 +47,8 @@ pub(super) fn history_list(
             let path = with_query("/stages/runs", &query);
             let response = client.get(&path)?;
             let rows: Vec<StageRunSummary> = decode_json!(Vec<StageRunSummary>, response, &path);
-            output::emit(globals.json, json_view!(&rows), stdout, |writer| {
+            let view = Value::Array(rows.iter().map(stage_row).collect());
+            output::emit(globals.json, view, stdout, |writer| {
                 output::history(writer, kind.as_str(), &[], &rows, &[], &[], &[])
             })
         }
@@ -61,7 +64,8 @@ pub(super) fn history_list(
             let response = client.get(&path)?;
             let rows: Vec<ImprovementRunSummary> =
                 decode_json!(Vec<ImprovementRunSummary>, response, &path);
-            output::emit(globals.json, json_view!(&rows), stdout, |writer| {
+            let view = Value::Array(rows.iter().map(research_row).collect());
+            output::emit(globals.json, view, stdout, |writer| {
                 output::history(writer, kind.as_str(), &[], &[], &rows, &[], &[])
             })
         }
@@ -77,7 +81,8 @@ pub(super) fn history_list(
             let response = client.get(&path)?;
             let rows: Vec<SimulationSummary> =
                 decode_json!(Vec<SimulationSummary>, response, &path);
-            output::emit(globals.json, json_view!(&rows), stdout, |writer| {
+            let view = Value::Array(rows.iter().map(simulation_row).collect());
+            output::emit(globals.json, view, stdout, |writer| {
                 output::history(writer, kind.as_str(), &[], &[], &[], &rows, &[])
             })
         }
@@ -92,7 +97,8 @@ pub(super) fn history_list(
             if let Some(limit) = limit {
                 rows.truncate(limit);
             }
-            output::emit(globals.json, json_view!(&rows), stdout, |writer| {
+            let view = Value::Array(rows.iter().map(dataset_row).collect());
+            output::emit(globals.json, view, stdout, |writer| {
                 output::history(writer, kind.as_str(), &[], &[], &[], &[], &rows)
             })
         }
@@ -110,7 +116,7 @@ pub(super) fn history_archive(
     if dry_run {
         return output::emit(
             globals.json,
-            serde_json::json!({"kind": kind.as_str(), "id": id, "dry_run": true, "bytes": null}),
+            history_action(kind.as_str(), id.to_owned(), true, None),
             stdout,
             |writer| output::dry_run(writer, "archive", kind.as_str(), id),
         );
@@ -121,7 +127,8 @@ pub(super) fn history_archive(
             let path = format!("/runs/{encoded}/archive");
             let response = client.post_empty(&path)?;
             let row: RunSummary = decode_json!(RunSummary, response, &path);
-            output::emit(globals.json, json_view!(&row), stdout, |writer| {
+            let view = history_action(kind.as_str(), row.run_id.to_string(), false, None);
+            output::emit(globals.json, view, stdout, |writer| {
                 output::archived(writer, kind.as_str(), id)
             })
         }
@@ -129,7 +136,8 @@ pub(super) fn history_archive(
             let path = format!("/research/runs/{encoded}/archive");
             let response = client.post_empty(&path)?;
             let row: ImprovementRunSummary = decode_json!(ImprovementRunSummary, response, &path);
-            output::emit(globals.json, json_view!(&row), stdout, |writer| {
+            let view = history_action(kind.as_str(), row.improvement_id, false, None);
+            output::emit(globals.json, view, stdout, |writer| {
                 output::archived(writer, kind.as_str(), id)
             })
         }
@@ -137,7 +145,8 @@ pub(super) fn history_archive(
             let path = format!("/simulation/runs/{encoded}/archive");
             let response = client.post_empty(&path)?;
             let row: SimulationSummary = decode_json!(SimulationSummary, response, &path);
-            output::emit(globals.json, json_view!(&row), stdout, |writer| {
+            let view = history_action(kind.as_str(), row.sim_id.to_string(), false, None);
+            output::emit(globals.json, view, stdout, |writer| {
                 output::archived(writer, kind.as_str(), id)
             })
         }
@@ -145,7 +154,13 @@ pub(super) fn history_archive(
             let path = format!("/catalog/datasets/{encoded}/archive");
             let response = client.post_empty(&path)?;
             let row: DatasetRecord = decode_json!(DatasetRecord, response, &path);
-            output::emit(globals.json, json_view!(&row), stdout, |writer| {
+            let view = history_action(
+                kind.as_str(),
+                row.summary.data_version.to_string(),
+                false,
+                Some(row.summary.bytes),
+            );
+            output::emit(globals.json, view, stdout, |writer| {
                 output::archived(writer, kind.as_str(), id)
             })
         }
@@ -167,7 +182,7 @@ pub(super) fn history_erase(
     if dry_run {
         return output::emit(
             globals.json,
-            serde_json::json!({"kind": kind.as_str(), "id": id, "dry_run": true, "bytes": null}),
+            history_action(kind.as_str(), id.to_owned(), true, None),
             stdout,
             |writer| output::dry_run(writer, "erase", kind.as_str(), id),
         );
@@ -178,7 +193,13 @@ pub(super) fn history_erase(
             let path = format!("/runs/{encoded}?confirm={}", encode(confirm));
             let response = client.delete_empty(&path)?;
             let receipt: EraseReceipt = decode_json!(EraseReceipt, response, &path);
-            output::emit(globals.json, json_view!(&receipt), stdout, |writer| {
+            let view = history_action(
+                kind.as_str(),
+                receipt.record_id.clone(),
+                false,
+                Some(receipt.bytes),
+            );
+            output::emit(globals.json, view, stdout, |writer| {
                 output::erased(writer, kind.as_str(), id, receipt.bytes)
             })
         }
@@ -186,7 +207,13 @@ pub(super) fn history_erase(
             let path = format!("/research/runs/{encoded}?confirm={}", encode(confirm));
             let response = client.delete_empty(&path)?;
             let receipt: EraseReceipt = decode_json!(EraseReceipt, response, &path);
-            output::emit(globals.json, json_view!(&receipt), stdout, |writer| {
+            let view = history_action(
+                kind.as_str(),
+                receipt.record_id.clone(),
+                false,
+                Some(receipt.bytes),
+            );
+            output::emit(globals.json, view, stdout, |writer| {
                 output::erased(writer, kind.as_str(), id, receipt.bytes)
             })
         }
@@ -195,7 +222,8 @@ pub(super) fn history_erase(
             let response = client.delete_empty(&path)?;
             let receipt: SimulationEraseResponse =
                 decode_json!(SimulationEraseResponse, response, &path);
-            output::emit(globals.json, json_view!(&receipt), stdout, |writer| {
+            let view = history_action(kind.as_str(), receipt.sim_id.to_string(), false, None);
+            output::emit(globals.json, view, stdout, |writer| {
                 output::erased_unknown(writer, kind.as_str(), &receipt.sim_id.0)
             })
         }
@@ -203,7 +231,13 @@ pub(super) fn history_erase(
             let path = format!("/catalog/datasets/{encoded}?confirm={}", encode(confirm));
             let response = client.delete_empty(&path)?;
             let receipt: EraseDatasetResponse = decode_json!(EraseDatasetResponse, response, &path);
-            output::emit(globals.json, json_view!(&receipt), stdout, |writer| {
+            let view = history_action(
+                kind.as_str(),
+                receipt.data_version.to_string(),
+                false,
+                Some(receipt.bytes),
+            );
+            output::emit(globals.json, view, stdout, |writer| {
                 output::erased(
                     writer,
                     kind.as_str(),
@@ -217,10 +251,92 @@ pub(super) fn history_erase(
             // The stage delete route answers 204 with no body. Decoding it as a
             // StageRunSummary reports failure after a successful delete.
             let _ = client.delete_empty(&path)?;
-            let receipt = serde_json::json!({"stage_run_id": id, "bytes": null});
-            output::emit(globals.json, json_view!(&receipt), stdout, |writer| {
+            let view = history_action(kind.as_str(), id.to_owned(), false, None);
+            output::emit(globals.json, view, stdout, |writer| {
                 output::erased_unknown(writer, kind.as_str(), id)
             })
         }
     }
+}
+
+fn run_row(row: &RunSummary) -> Value {
+    history_row(
+        "run",
+        row.run_id.to_string(),
+        row.status.as_str().to_owned(),
+        Some(row.submitted_at.clone()),
+        row.archived_at.clone(),
+        None,
+    )
+}
+
+fn stage_row(row: &StageRunSummary) -> Value {
+    history_row(
+        "stage",
+        row.stage_run_id.to_string(),
+        row.state.as_str().to_owned(),
+        Some(row.submitted_at.clone()),
+        None,
+        None,
+    )
+}
+
+fn research_row(row: &ImprovementRunSummary) -> Value {
+    history_row(
+        "research",
+        row.improvement_id.clone(),
+        row.state.as_str().to_owned(),
+        Some(row.created_at.clone()),
+        row.archived_at.clone(),
+        None,
+    )
+}
+
+fn simulation_row(row: &SimulationSummary) -> Value {
+    history_row(
+        "simulation",
+        row.sim_id.to_string(),
+        super::simulation::simulation_status(row.status).to_owned(),
+        None,
+        row.archived_at.clone(),
+        None,
+    )
+}
+
+fn dataset_row(row: &DatasetSummary) -> Value {
+    history_row(
+        "dataset",
+        row.data_version.to_string(),
+        row.name.clone(),
+        None,
+        row.archived_at.clone(),
+        Some(row.bytes),
+    )
+}
+
+fn history_row(
+    kind: &str,
+    id: String,
+    state: String,
+    timestamp: Option<String>,
+    archived_at: Option<String>,
+    bytes: Option<u64>,
+) -> Value {
+    json!({
+        "kind": kind,
+        "id": id,
+        "state": state,
+        "timestamp": timestamp,
+        "archived_at": archived_at,
+        "bytes": bytes,
+    })
+}
+
+fn history_action(kind: &str, id: String, dry_run: bool, bytes: Option<u64>) -> Value {
+    json!({
+        "kind": kind,
+        "id": id,
+        "dry_run": dry_run,
+        "bytes": bytes,
+    })
 }

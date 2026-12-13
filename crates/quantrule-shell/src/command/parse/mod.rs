@@ -409,11 +409,10 @@ use self::profile::parse_profile;
 use self::run::parse_run;
 use self::simulation::parse_simulation;
 fn parse_auth(args: &[String]) -> Result<Command, ParseError> {
-    let (sub, rest) = args.split_first().ok_or_else(|| {
-        ParseError::Usage(String::from(
-            "usage: auth <status|login|verify|logout|whoami|token>",
-        ))
-    })?;
+    let family = crate::command::help::family_usage("auth");
+    let (sub, rest) = args
+        .split_first()
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match sub.as_str() {
         "status" => no_arguments(
             rest,
@@ -449,9 +448,10 @@ fn parse_auth(args: &[String]) -> Result<Command, ParseError> {
 }
 
 fn parse_auth_session(args: &[String]) -> Result<Command, ParseError> {
+    let family = crate::command::help::family_usage("auth session");
     let (sub, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from("usage: auth session <list|revoke>")))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match sub.as_str() {
         "list" => no_arguments(
             rest,
@@ -471,9 +471,10 @@ fn parse_auth_session(args: &[String]) -> Result<Command, ParseError> {
 }
 
 fn parse_auth_token(args: &[String]) -> Result<Command, ParseError> {
+    let family = crate::command::help::family_usage("auth token");
     let (sub, rest) = args
         .split_first()
-        .ok_or_else(|| ParseError::Usage(String::from("usage: auth token <create|list|revoke>")))?;
+        .ok_or_else(|| ParseError::Usage(family.clone()))?;
     match sub.as_str() {
         "create" => {
             let line = registered_usage("auth token create")
@@ -583,9 +584,6 @@ fn parse_help(args: &[String]) -> Result<HelpTopic, ParseError> {
     let usage = line.as_str();
     if args.is_empty() {
         return Ok(HelpTopic::Short);
-    }
-    if args.len() > 2 {
-        return Err(ParseError::Usage(usage.to_owned()));
     }
     if args.len() == 1 {
         match args[0].as_str() {
