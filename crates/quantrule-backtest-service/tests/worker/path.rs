@@ -526,6 +526,19 @@ async fn every_artifact_names_the_catalog_config_and_both_data_versions() {
             );
         }
     }
+
+    let result = record
+        .artifacts
+        .iter()
+        .find(|artifact| artifact.name == "model/result.json")
+        .expect("the promoted run copies the model result");
+    let bytes = fixture
+        .objects
+        .get(&RunManifest::blob_key(&result.sha256))
+        .await
+        .expect("stored model result");
+    let value: serde_json::Value = serde_json::from_slice(&bytes).expect("model result JSON");
+    assert_eq!(value["schema"], "quantrule.model-result/v5");
 }
 
 #[tokio::test]

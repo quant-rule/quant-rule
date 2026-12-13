@@ -165,6 +165,18 @@ pub fn run_resolved(
                     model_dir.join("provenance.json").display()
                 ))
             })?;
+            // Qualification reads the model result from the run bundle. A
+            // promoted run otherwise carries only the reference provenance, so
+            // copy the one flat result document the qualification reader needs.
+            let result = model.join("result.json");
+            if result.is_file() {
+                std::fs::copy(&result, model_dir.join("result.json")).map_err(|error| {
+                    BacktestRunError::Model(format!(
+                        "cannot copy the model result {}: {error}",
+                        result.display()
+                    ))
+                })?;
+            }
         }
         None => copy_bundle(model, &root.join("model"))?,
     }

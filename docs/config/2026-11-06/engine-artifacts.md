@@ -56,7 +56,7 @@ New stage bundles use `quantrule.stage-provenance/v1`:
     {
       "stage": "model",
       "artifact": "model",
-      "schema": "quantrule.provenance/v1",
+      "schema": "quantrule.provenance/v2",
       "data_version": "dukascopy-bid-eurusd-m1-2025",
       "config_id": "sha256:..."
     }
@@ -78,7 +78,7 @@ New stage bundles use `quantrule.stage-provenance/v1`:
 | `seed` | The explicit seed when the stage uses randomness; `null` otherwise. A run that uses randomness without a seed is invalid. |
 | `period` | The requested date range, as written. It is identity, not a clock reading. |
 
-The existing model bundle keeps its `quantrule.provenance/v1` file, which carries
+The current model bundle uses its `quantrule.provenance/v2` file, which carries
 `report`, `data_version`, `config_hash`, `config_files`, `config`, `period`, and
 `artifacts`. Its `config_hash` is the model-input identity: the data version
 label, the model config bytes, and the effective model ladder. The strategy,
@@ -124,7 +124,7 @@ The model bundle contains:
 |---|---|
 | `summary.txt` | Coverage, core and extended event counts, latest readings/states/context, and progression. |
 | `report.json` | The flat report envelope with numeric readings, states, levels, core and extended event counts, progression, and context. |
-| `result.json` | `quantrule.model-result/v4` with the effective config and per-timeframe result. |
+| `result.json` | `quantrule.model-result/v5` with the effective config and per-timeframe result. |
 | `readings.csv` | Per-bar readings, states, progression, context, and extended readings. |
 | `events.csv` | The registered and extended event batch in availability order. |
 | `levels.csv` | Every confirmed level with occurrence and availability bars. |
@@ -133,7 +133,7 @@ The model bundle contains:
 | `prediction.csv` | Present for a v2 spec that declares predictions. |
 | `panel.csv` | Present for a v2 spec that declares a panel. |
 | `session.csv` | Present for a v2 spec that declares a session. |
-| `provenance.json` | `quantrule.provenance/v1`: data version, config hash, period, config files, effective config, spec identity, and the artifact list. |
+| `provenance.json` | `quantrule.provenance/v2`: data version, config hash, period, config files, effective config, spec identity, and the artifact list. |
 
 An event record carries `event_code`, `event_type`, `event_subtype_code`,
 `source_code`, `timeframe_secs`, `occurred_bar_index`, `available_bar_index`,
@@ -501,7 +501,7 @@ upstream verdict into its own artifact.
 
 ## 12. Compatibility and verification
 
-- The existing model bundle and its `quantrule.provenance/v1` file are unchanged
+- The current model bundle and its `quantrule.provenance/v2` file are unchanged
   by this contract. New bundles use `quantrule.stage-provenance/v1`.
 - Every new artifact has a schema version. A consumer rejects an unsupported
   schema with an error that names the artifact and the expected schema.

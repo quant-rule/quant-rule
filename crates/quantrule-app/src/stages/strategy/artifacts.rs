@@ -174,7 +174,7 @@ pub fn provenance_bytes(meta: &StrategyArtifactMeta<'_>) -> Result<Vec<u8>, Stra
         "source_artifacts": [{
             "stage": "model",
             "artifact": "model",
-            "schema": "quantrule.provenance/v1",
+            "schema": "quantrule.provenance/v2",
             "data_version": meta.data_version,
             "config_id": meta.model_config_id,
         }],
@@ -194,4 +194,32 @@ pub fn provenance_bytes(meta: &StrategyArtifactMeta<'_>) -> Result<Vec<u8>, Stra
     let mut bytes = serde_json::to_vec(&value).map_err(StrategyRunError::Json)?;
     bytes.push(b'\n');
     Ok(bytes)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{StrategyArtifactMeta, provenance_bytes};
+
+    #[test]
+    fn the_model_source_schema_is_current_provenance() {
+        let meta = StrategyArtifactMeta {
+            data_version: "data-v1",
+            data_version_digest: None,
+            model_config_id: "model-config",
+            strategy_config_id: "strategy-config",
+            period_from: None,
+            period_to: None,
+            strategy_id: Some("strategy:test@2026-12-13"),
+            engine: "event_composite",
+            execution_timeframe: "5m",
+            context_timeframes: Vec::new(),
+        };
+        let bytes = provenance_bytes(&meta).expect("the provenance renders");
+        let value: serde_json::Value =
+            serde_json::from_slice(&bytes).expect("the provenance is JSON");
+        assert_eq!(
+            value["source_artifacts"][0]["schema"],
+            "quantrule.provenance/v2"
+        );
+    }
 }

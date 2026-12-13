@@ -23,8 +23,10 @@ pub use crate::artifact::backtest::{MANIFEST_SCHEMA, STAGE_SCHEMA};
 
 /// The portfolio metrics schema.
 pub const METRICS_SCHEMA: &str = "quantrule.portfolio-metrics/v1";
-/// The model result schema.
-pub const MODEL_RESULT_SCHEMA: &str = "quantrule.model-result/v4";
+/// The current model result schema.
+pub const MODEL_RESULT_SCHEMA: &str = "quantrule.model-result/v5";
+/// The legacy model result schema accepted for existing bundles.
+pub const MODEL_RESULT_SCHEMA_V4: &str = "quantrule.model-result/v4";
 
 /// A backtest evidence bundle could not be read.
 #[derive(Debug)]
@@ -262,7 +264,7 @@ impl BacktestEvidence {
         let (value, _) = read_json(&path)?;
         let object = as_object(&path, &value)?;
         let schema = required_str(&path, object, "schema")?;
-        if schema != MODEL_RESULT_SCHEMA {
+        if schema != MODEL_RESULT_SCHEMA && schema != MODEL_RESULT_SCHEMA_V4 {
             return Err(EvidenceError::UnsupportedSchema {
                 path,
                 expected: MODEL_RESULT_SCHEMA,
@@ -371,7 +373,75 @@ fn invalid(path: &Path, message: &str) -> EvidenceError {
 
 #[cfg(test)]
 mod tests {
-    use super::period_overlap;
+    use std::fs;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    use serde_json::{Value, json};
+
+    use super::{
+        BacktestEvidence, Costs, MODEL_RESULT_SCHEMA, MODEL_RESULT_SCHEMA_V4, period_overlap,
+    };
+
+    static NEXT: AtomicU64 = AtomicU64::new(1);
+
+    fn evidence_with_model_result(schema: &str) -> (BacktestEvidence, std::path::PathBuf) {
+        let root = std::env::temp_dir().join(format!(
+            "quantrule-qualification-model-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let model = root.join("model");
+        fs::create_dir_all(&model).expect("the model directory");
+        fs::write(
+            model.join("result.json"),
+            serde_json::to_vec(&json!({"schema": schema, "timeframes": []}))
+                .expect("the result JSON"),
+        )
+        .expect("the model result");
+        (
+            BacktestEvidence {
+                root: root.clone(),
+                manifest: Value::Null,
+                manifest_hash: String::new(),
+                data_version: String::new(),
+                config_id: String::new(),
+                code_commit: String::new(),
+                seed: Value::Null,
+                period_from: None,
+                period_to: None,
+                stages: Vec::new(),
+                metrics: Value::Null,
+                execution_provenance: Value::Null,
+                costs: Costs {
+                    fee_rate: 0.0,
+                    slippage_bps: 0.0,
+                    commission_rate: 0.0,
+                    funding_rate: 0.0,
+                    initial_cash: 0.0,
+                    leverage: 0.0,
+                },
+                trades: None,
+            },
+            root,
+        )
+    }
+
+    #[test]
+    fn the_model_result_reader_accepts_v5_and_v4() {
+        for schema in [MODEL_RESULT_SCHEMA, MODEL_RESULT_SCHEMA_V4] {
+            let (evidence, root) = evidence_with_model_result(schema);
+            let value = evidence.model_result().expect("the schema is supported");
+            assert_eq!(value["schema"], schema);
+            fs::remove_dir_all(root).expect("cleanup");
+        }
+
+        let (evidence, root) = evidence_with_model_result("quantrule.model-result/v3");
+        assert!(matches!(
+            evidence.model_result(),
+            Err(super::EvidenceError::UnsupportedSchema { .. })
+        ));
+        fs::remove_dir_all(root).expect("cleanup");
+    }
 
     #[test]
     fn a_period_inside_a_partition_overlaps_it() {

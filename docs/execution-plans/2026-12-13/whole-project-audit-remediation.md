@@ -259,9 +259,9 @@ yet; the Planner creates the issues after this plan is approved.
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | V-01 | PLAN-01 Audit status | Audit is `Status: Published`; findings are `Triaged` | Read audit header and table | Published/Triaged | — | Pending | — | — | Planner |
-| V-02 | PLAN-02 Issues | One fix issue per work package with one claim type | GitHub Project | Issues exist | Issue #1663 created for WP6; other packages pending | Pending | — | — | After plan approval |
-| V-03 | WP1-01 schema | Current v5 bundle qualifies; legacy v4 still reads | `cargo test`; qualification fixture | Pass | — | Pending | — | — | — |
-| V-04 | WP1-02 docs | Artifact contract names v2/v5 | `grep`; `qr-governance check --all` | Match | — | Pending | — | — | — |
+| V-02 | PLAN-02 Issues | One fix issue per work package with one claim type | GitHub Project | Issues exist | Issues #1663 (WP6) and #1665 (WP1) created; other packages pending | Pending | — | — | After plan approval |
+| V-03 | WP1-01 schema | Current v5 bundle qualifies; legacy v4 still reads | `cargo test`; qualification fixture | Pass | Reader accepts v5 and v4; v3 refused; promoted run copies `model/result.json`; worker path test passes | Pending | — | — | — |
+| V-04 | WP1-02 docs | Artifact contract names v2/v5 | `grep`; `qr-governance check --all` | Match | `engine-artifacts.md` names v2 provenance and v5 result; governance passes | Pending | — | — | — |
 | V-05 | WP2-01 baseline | `baseline show model` returns no pre-reset current row | Evidence test; `baseline show model` | Not found or current only | — | Pending | — | — | — |
 | V-06 | WP2-02 docs | Registry, run contract, status index agree | Read the four documents | Agree | — | Pending | — | — | — |
 | V-07 | WP3-01 evidence | Every construct test emits its event | Validation reachability check | Pass | — | Pending | — | — | — |
@@ -276,8 +276,8 @@ yet; the Planner creates the issues after this plan is approved.
 | V-16 | WP5-03 workflow | Index, record map, and AGENTS list agree | `qr-governance check --all`; read | Agree | — | Pending | — | — | — |
 | V-17 | WP5-04 simulation | Manual and record map match the enum | Read; enum test | Agree | — | Pending | — | — | — |
 | V-18 | WP5-05 doc-length | Written cap and checker agree | `wc -l`; doc-length check | Agree | — | Pending | — | — | — |
-| V-19 | WP6-01 staging | 0700 directory, 0600 files, symlink refused | Security test | Pass | 5 runtime temp tests and 4 config tests pass; clippy clean; `private_directory`/`private_file` adopted; parent-path and symlink-refusal tests | Pending | — | — | — |
-| V-20 | CL-01 full gate | Format, lint, tests, docs, governance, web | `tools/gate.sh`; `bun run check`/`bun test` | Pass | `tools/gate.sh` full pass: fmt, clippy, workspace tests, rustdoc, governance, Bun check/test/build | Pending | — | — | — |
+| V-19 | WP6-01 staging | 0700 directory, 0600 files, symlink refused | Security test | Pass | 5 runtime temp tests and 4 config tests pass; clippy clean; `private_directory`/`private_file` adopted; parent-path and symlink-refusal tests | Pass | Human | 2026-12-13 | PR #1664 merged |
+| V-20 | CL-01 full gate | Format, lint, tests, docs, governance, web | `tools/gate.sh`; `bun run check`/`bun test` | Pass | `tools/gate.sh` full pass: fmt, clippy, workspace tests, rustdoc, governance, Bun check/test/build | Pass | CI + Human | 2026-12-13 | PR #1664 |
 | V-21 | CL-02 changelog | Unreleased entry added or reason recorded | Read `CHANGELOG.md` | Entry/reason | — | Pending | — | — | — |
 | V-22 | CL-03 AI log | Work package usage recorded | Read the AI log | Recorded | — | Pending | — | — | — |
 | V-23 | CL-04 audit closure | Findings move to `Fixed` after merge | Audit table | Fixed | — | Pending | — | — | Improvement Verifier moves to Verified |
@@ -287,14 +287,14 @@ yet; the Planner creates the issues after this plan is approved.
 
 | Finding | Work package | Issue | PR | Verification |
 |---|---|---|---|---|
-| AUD-2026-12-13-01 | WP1 | TBD | TBD | V-03, V-04 |
+| AUD-2026-12-13-01 | WP1 | #1665 | TBD | V-03, V-04 |
 | AUD-2026-12-13-02 | WP2 | TBD | TBD | V-05, V-06 |
 | AUD-2026-12-13-03 | WP3 | TBD | TBD | V-07, V-08 |
 | AUD-2026-12-13-04 | WP4 | TBD | TBD | V-09 |
 | AUD-2026-12-13-05 | WP4 | TBD | TBD | V-10 |
 | AUD-2026-12-13-06 | WP5 | TBD | TBD | V-14 |
 | AUD-2026-12-13-07 | WP5 | TBD | TBD | V-17 |
-| AUD-2026-12-13-08 | WP6 | #1663 | TBD | V-19, V-20 |
+| AUD-2026-12-13-08 | WP6 | #1663 | #1664 | V-19, V-20 |
 | AUD-2026-12-13-09 | WP5 | TBD | TBD | V-15 |
 | AUD-2026-12-13-10 | WP5 | TBD | TBD | V-16 |
 | AUD-2026-12-13-14 | WP5 | TBD | TBD | V-20 |
