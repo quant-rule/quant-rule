@@ -5,7 +5,7 @@
 - Work item: whole-project audit, no issue number
 - Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
-- Status: audit published; two plans approved; WP6, WP1, WP2, WP3, and WP4 merged; WP5 implemented, PR pending
+- Status: audit published; two plans approved; WP6, WP1, WP2, WP3, and WP4 merged; WP5 in PR #1674
 
 ## Intent and boundary
 
@@ -150,9 +150,9 @@ status index is the architecture index; and the doc-length wording says "at
 most". AUD-14 corrects the model rustdoc for `events()`/`all_events()` and the
 configured structure scale.
 
-The full gate passes. V-14 through V-18 are `Pass`; the audit findings stay
-`In progress` until the pull request merges. No model or strategy behavior
-changes.
+The full gate passes. V-14 through V-18 are `Pass`; the program audit findings
+are `Fixed` in pull request #1674 and become true on merge. No model or
+strategy behavior changes.
 
 ## Learning
 

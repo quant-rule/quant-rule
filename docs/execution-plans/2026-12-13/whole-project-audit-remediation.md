@@ -277,16 +277,16 @@ yet; the Planner creates the issues after this plan is approved.
 | V-11 | WP4-03 bodies | `auth verify` and `config upload` contract bodies are accepted | Contract test | Pass | The contract declares token/code/email/client and files; a shell test asserts the verify body; config upload already asserts files; contract check passes | Pass | Human | 2026-12-13 | PR #1672 merged |
 | V-12 | WP4-04 browser | Defaults, min/max, enums, labels, usage agree | Browser parity test | Pass | `run trades` reads 100..1000, `run analysis` includes robustness, `research create` leaves analytics unset, metric labels come from the contract, and family usage is generated | Pass | Human | 2026-12-13 | PR #1672 merged |
 | V-13 | WP4-05 parity | Double-quoted routes and empty-option commands are covered | Negative checker tests | Fail as expected | Browser routes scan quoted and template forms with methods; client parity validates the real contract; every contract command parses; the shell-only `auth whoami` and `simulation chart` reads are declared; negative fixtures fail as expected | Pass | Human | 2026-12-13 | PR #1672 merged |
-| V-14 | WP5-01 counts | Registry counts match every current document | `jq`/`grep`; verification matrix | Match | 52 indicators, 154 active events, 206 claims, 114 parameters, 154 event rows, 25 signal subtypes; the generator now counts active events and the matrix total is 154 | Pass | Agent | 2026-12-13 | PR pending |
-| V-15 | WP5-02 status | Release, product, chapter, command, and tag claims agree | `grep`; `git tag`; contract count | Match | Release index 2.0.7, product 2.0.7, 22 chapters, 101 commands, and no current `v1.5.10` reference | Pass | Agent | 2026-12-13 | PR pending |
-| V-16 | WP5-03 workflow | Index, record map, and AGENTS list agree | `qr-governance check --all`; read | Agree | The architecture index is the single status index; the release status set and simulation statuses agree; AGENTS lists Simulation Research and Execution Plan | Pass | Agent | 2026-12-13 | PR pending |
-| V-17 | WP5-04 simulation | Manual and record map match the enum | Read; enum test | Agree | `simulation create` documents `sim_id` only; the manual and record map use `draft`, `marking`, `reviewed`, `checked`, `decided` | Pass | Agent | 2026-12-13 | PR pending |
-| V-18 | WP5-05 doc-length | Written cap and checker agree | `wc -l`; doc-length check | Agree | AGENTS says 170/330/110/200 at most; the doc-length checker passes | Pass | Agent | 2026-12-13 | PR pending |
+| V-14 | WP5-01 counts | Registry counts match every current document | `jq`/`grep`; verification matrix | Match | 52 indicators, 154 active events, 206 claims, 114 parameters, 154 event rows, 25 signal subtypes; the generator now counts active events and the matrix total is 154 | Pass | Agent | 2026-12-13 | PR #1674 pending |
+| V-15 | WP5-02 status | Release, product, chapter, command, and tag claims agree | `grep`; `git tag`; contract count | Match | Release index 2.0.7, product 2.0.7, 22 chapters, 101 commands, and no current `v1.5.10` reference | Pass | Agent | 2026-12-13 | PR #1674 pending |
+| V-16 | WP5-03 workflow | Index, record map, and AGENTS list agree | `qr-governance check --all`; read | Agree | The architecture index is the single status index; the release status set and simulation statuses agree; AGENTS lists Simulation Research and Execution Plan | Pass | Agent | 2026-12-13 | PR #1674 pending |
+| V-17 | WP5-04 simulation | Manual and record map match the enum | Read; enum test | Agree | `simulation create` documents `sim_id` only; the manual and record map use `draft`, `marking`, `reviewed`, `checked`, `decided` | Pass | Agent | 2026-12-13 | PR #1674 pending |
+| V-18 | WP5-05 doc-length | Written cap and checker agree | `wc -l`; doc-length check | Agree | AGENTS says 170/330/110/200 at most; the doc-length checker passes | Pass | Agent | 2026-12-13 | PR #1674 pending |
 | V-19 | WP6-01 staging | 0700 directory, 0600 files, symlink refused | Security test | Pass | 5 runtime temp tests and 4 config tests pass; clippy clean; `private_directory`/`private_file` adopted; parent-path and symlink-refusal tests | Pass | Human | 2026-12-13 | PR #1664 merged |
 | V-20 | CL-01 full gate | Format, lint, tests, docs, governance, web | `tools/gate.sh`; `bun run check`/`bun test` | Pass | `tools/gate.sh` full pass: fmt, clippy, workspace tests, rustdoc, governance, Bun check/test/build | Pass | CI + Human | 2026-12-13 | WP5 tree; earlier packages merged |
-| V-21 | CL-02 changelog | Unreleased entry added or reason recorded | Read `CHANGELOG.md` | Entry/reason | WP4 and WP5 entries added under `Fixed` | Pass | Agent | 2026-12-13 | PR pending |
-| V-22 | CL-03 AI log | Work package usage recorded | Read the AI log | Recorded | WP4 and WP5 implementation, verification, and learning recorded | Pass | Agent | 2026-12-13 | PR pending |
-| V-23 | CL-04 audit closure | Findings move to `Fixed` after merge | Audit table | Fixed | — | Pending | — | — | Improvement Verifier moves to Verified |
+| V-21 | CL-02 changelog | Unreleased entry added or reason recorded | Read `CHANGELOG.md` | Entry/reason | WP4 and WP5 entries added under `Fixed` | Pass | Agent | 2026-12-13 | PR #1674 pending |
+| V-22 | CL-03 AI log | Work package usage recorded | Read the AI log | Recorded | WP4 and WP5 implementation, verification, and learning recorded | Pass | Agent | 2026-12-13 | PR #1674 pending |
+| V-23 | CL-04 audit closure | Findings move to `Fixed` after merge | Audit table | Fixed | All program findings are `Fixed` in PR #1674; merge pending | Pass | Agent | 2026-12-13 | Improvement Verifier moves to Verified |
 | V-24 | CL-05 cleanup | Worktrees and branches removed after merge | `git worktree list`; `git branch -a` | Removed | — | Pending | — | — | Done items stay |
 
 ## 10. Traceability
@@ -298,17 +298,17 @@ yet; the Planner creates the issues after this plan is approved.
 | AUD-2026-12-13-03 | WP3 | #1669 | #1670 | V-07, V-08 |
 | AUD-2026-12-13-04 | WP4 | #1671 | #1672 | V-09 |
 | AUD-2026-12-13-05 | WP4 | #1671 | #1672 | V-10 |
-| AUD-2026-12-13-06 | WP5 | #1673 | TBD | V-14 |
-| AUD-2026-12-13-07 | WP5 | #1673 | TBD | V-17 |
+| AUD-2026-12-13-06 | WP5 | #1673 | #1674 | V-14 |
+| AUD-2026-12-13-07 | WP5 | #1673 | #1674 | V-17 |
 | AUD-2026-12-13-08 | WP6 | #1663 | #1664 | V-19, V-20 |
-| AUD-2026-12-13-09 | WP5 | #1673 | TBD | V-15 |
-| AUD-2026-12-13-10 | WP5 | #1673 | TBD | V-16 |
-| AUD-2026-12-13-14 | WP5 | #1673 | TBD | V-20 |
+| AUD-2026-12-13-09 | WP5 | #1673 | #1674 | V-15 |
+| AUD-2026-12-13-10 | WP5 | #1673 | #1674 | V-16 |
+| AUD-2026-12-13-14 | WP5 | #1673 | #1674 | V-20 |
 | AUD-2026-12-13-15 | WP4 | #1671 | #1672 | V-11 |
 | AUD-2026-12-13-16 | WP4 | #1671 | #1672 | V-12 |
 | AUD-2026-12-13-17 | WP4 | #1671 | #1672 | V-13 |
 | AUD-2026-12-13-18 | WP4 | #1671 | #1672 | V-12 |
-| AUD-2026-12-13-19 | WP5 | #1673 | TBD | V-18 |
+| AUD-2026-12-13-19 | WP5 | #1673 | #1674 | V-18 |
 
 Model findings 11–13 are traced in the separate model plan.
 
