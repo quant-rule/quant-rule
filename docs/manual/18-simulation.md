@@ -27,7 +27,7 @@ it does not accept a baseline or an edge.
 
 | # | Shell | Browser | Expect |
 |---:|---|---|---|
-| 1 | `quantrule simulation create --premise "a higher low into a confirmed level holds" --bundle <digest> --seed 7 --criteria "good entry within five bars"` | Simulation → Create simulation | `sim_id`, `status: marking` |
+| 1 | `quantrule simulation create --premise "a higher low into a confirmed level holds" --bundle <digest> --seed 7 --criteria "good entry within five bars"` | Simulation → Create simulation | `sim_id` |
 | 2 | `quantrule simulation windows <sim_id>` | Simulation run → Windows | The deterministic window selection |
 | 3 | `quantrule simulation series <sim_id> --chart 0 --candles 200 --context-bars 50` | Simulation run → Chart | The continuous candle slice, with context outside the marking window |
 | 4 | `quantrule simulation mark <sim_id> --chart 0 --bar 80 --action entry --quality good --side long --note "higher low"` | Simulation run → Mark | A mark id and the updated mark count |
@@ -49,7 +49,7 @@ output.
 | Field | Meaning |
 |---|---|
 | `sim_id` | Server-assigned simulation identity |
-| `status` | `marking` or `decided` |
+| `status` | `draft`, `marking`, `reviewed`, `checked`, or `decided` |
 | `bundle` | The recorded `simulation-1m.json` digest |
 | `inputs_digest` | The deterministic digest of premise, inputs, seed, and criteria |
 | `windows` | The marking windows selected from the seed |

@@ -1,7 +1,7 @@
 # Indicator and Parameter Registry
 
 - Date: 2026-11-03 (UTC)
-- Updated: 2026-12-12 for the price-core contract and the 109-parameter registry
+- Updated: 2026-12-12 for the price-core contract and the 114-parameter registry
 - Status: Current; populated 2026-11-03; CI check: `qr-governance check --checker registry`
 - Contract: [`docs/model/2026-12-12/price-core.md`](../model/2026-12-12/price-core.md)
 - ADR: [`docs/adr/2026-11-03/flat-indicator-event-model.md`](../adr/2026-11-03/flat-indicator-event-model.md)
@@ -109,7 +109,7 @@ provenance.
 `codes` records the stable numeric registries: event types, event subtypes,
 sources, roles, scales, target bases, lifecycle, stages, and unavailable reasons.
 A code is never reused after retirement. The 2026-11-05 extension reserves source
-codes 19–57; signal subtypes now run 1–24 for the indicator-completeness
+codes 19–57; signal subtypes now run 1–25 for the indicator-completeness
 programme.
 
 ## 4. Role and claim rules

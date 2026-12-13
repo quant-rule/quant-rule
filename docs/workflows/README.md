@@ -18,7 +18,8 @@ point. This index routes procedural detail to the workflow documents. Do not
 create a second root agent-instructions file.
 
 The current status of the pipeline, model, strategy, portfolio, and tooling is
-in [`docs/README.md`](../README.md). This index records workflow status only.
+in [`docs/architecture/README.md`](../architecture/README.md). This index
+records workflow status only.
 
 The shell's `help workflows` topic is the in-shell selection guide. It maps an
 intention to a workflow and its first command; the full contracts are here.
@@ -135,9 +136,10 @@ portfolio work. Data is outside the tiers but can invalidate a baseline.
   the observed result, and the limitation. An unrun check is not a pass.
 - **Permanent records.** Records are append-only. Corrections are dated addenda.
   A superseded record keeps its original content and links forward.
-- **One source of truth.** `docs/README.md` is the current status index; this file
-  is the workflow index; `CHANGELOG.md` is the grouped release history. Do not
-  duplicate those tables elsewhere. The GitHub Project is the execution tracker;
+- **One source of truth.** `docs/architecture/README.md` is the current status
+  index; this file is the workflow index; `CHANGELOG.md` is the grouped release
+  history. Do not duplicate those tables elsewhere. The GitHub Project is the
+  execution tracker;
   the changelog is the release history; the AI log is the work-item record.
 - **One workflow per decision boundary.** Do not add a workflow for every noun.
   Add one where the wrong route would contaminate evidence or violate a gate.
@@ -186,7 +188,7 @@ short map is:
 | Programme | `docs/governance/<date>/<PROGRAM-ID>.md` | `PROGRAM-<date>-NN` | Proposed, Approved, Stopped, Closed; verdict `no_edge`, `development_only`, `candidate`, `accepted` |
 | Policy change (historical) | `docs/workflows/policy-change.md` record | `POL-<date>-NN` | Proposed, Approved, Applied, Superseded, Rejected |
 | Data change | `docs/config/` + `data/partitions.json` | `DATA-<date>-NN` | Proposed, Validated, Active, Superseded, Invalidated |
-| Release | `docs/releases/<date>/<tag>.md` | tag | Planned, Ready, Released, Rolled back, Superseded |
+| Release | `docs/releases/<date>/<tag>.md` | tag | Prepared, Tagged, Released, Withdrawn, Rolled back, Superseded |
 | Deprecation | `docs/registry/history.md` + workflow record | `DEP-<date>-NN` | Proposed, Approved, Deprecated, Removed, Superseded |
 | Changelog | `CHANGELOG.md` | release version | release history, grouped by version |
 | AI transparency | `docs/ai-transparency-log/<date>/<issue>-<slug>.md` | work item | append-only |

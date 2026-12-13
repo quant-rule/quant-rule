@@ -131,7 +131,7 @@ The sample has eleven hosts: two edge (ingress, gateway, keepalived), two core (
 | `ingress.port` | Exactly `443`; no second public port. |
 | `ingress.vip` | Required IPv4; not loopback, multicast, unspecified, or broadcast; distinct from every ingress host `public_address`. |
 | `ingress.interface` | Optional Linux interface, default `eth0`; 1–15 characters, no whitespace or slash. |
-| `ingress.tls` | `cert` only in v1.5.10; `acme` is reserved and refused with `deploy.ingress.tls`. |
+| `ingress.tls` | `cert` only in the v3 profile; `acme` is reserved and refused with `deploy.ingress.tls`. |
 | `ingress.replicas` / `hosts` | At least one; `swarm-ha` needs two and two failure domains; every host needs `public_address`. |
 | `auth.gateway_token_secret` | A key in `secrets.files`; never an inline token. |
 | `hosts` | Private `address`, `failure_domain`, and an optional `public_address` only on an ingress host. |

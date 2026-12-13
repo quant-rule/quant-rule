@@ -32,7 +32,7 @@ document states which schema and run version it applies to.
 | Schema migrations | Current; forward-only ledgers, checksum pin, expand/contract and rollback runbook | `docs/architecture/migrations.md` |
 | Run v3 and portfolio constraints | Accepted for a model-only run; `run v3` must not carry a strategy | `docs/config/2026-11-11/run-v3-and-portfolio-constraints.md` |
 | Local research memory | Historical; the local SQLite module was removed on 2026-11-16; memory lives in the evidence service (#661) | `docs/config/2026-11-11/research-memory-v1.md` |
-| Client surfaces | Product 2.0.4: Svelte browser client and command shell; no desktop package | `docs/architecture/client.md` |
+| Client surfaces | Product 2.0.7: Svelte browser client and command shell; no desktop package | `docs/architecture/client.md` |
 | Distribution | Current; container image and GitHub Release assets. The static page was retired | `ADR-2026-11-12-08` |
 | Desktop profile | Removed in v1.5.0 | — |
 | Config tree | Current; current, evidence, and historical directories | `config/README.md` |

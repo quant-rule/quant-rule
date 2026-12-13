@@ -79,7 +79,39 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         &event_ids,
         &mut diagnostics,
     );
+    match matrix_total(&indicators_path) {
+        Some(observed) if observed == registry_events.len() => {}
+        Some(observed) => diagnostics.push(Diagnostic::path(
+            "verification-matrix",
+            &indicators_path,
+            root,
+            format!(
+                "indicator matrix total is {observed}, expected {} active events",
+                registry_events.len()
+            ),
+        )),
+        None => diagnostics.push(Diagnostic::path(
+            "verification-matrix",
+            &indicators_path,
+            root,
+            "indicator matrix has no total row",
+        )),
+    }
     diagnostics
+}
+
+fn matrix_total(path: &Path) -> Option<usize> {
+    let text = fs::read_to_string(path).ok()?;
+    let line = text
+        .lines()
+        .find(|line| line.trim_start().starts_with("| **Total**"))?;
+    let cells: Vec<&str> = line
+        .trim()
+        .trim_matches('|')
+        .split('|')
+        .map(str::trim)
+        .collect();
+    cells.last()?.trim_matches('*').parse().ok()
 }
 
 struct Registry {

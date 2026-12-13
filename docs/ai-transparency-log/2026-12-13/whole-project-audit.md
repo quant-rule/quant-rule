@@ -5,7 +5,7 @@
 - Work item: whole-project audit, no issue number
 - Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
-- Status: audit published; two plans approved; WP6, WP1, WP2, and WP3 merged; WP4 in PR #1672
+- Status: audit published; two plans approved; WP6, WP1, WP2, WP3, and WP4 merged; WP5 in PR #1674
 
 ## Intent and boundary
 
@@ -135,8 +135,24 @@ generated contract; browser routes scan quoted and template forms with methods,
 client parity validates the real contract, and every contract command parses.
 
 The full gate passes with 335 Bun tests and 254 governance tests. V-09 through
-V-13 are `Pass`; the audit findings stay `In progress` until pull request #1672
-merges. No model or strategy behavior changes.
+V-13 are `Pass`. WP4 merged as PR #1672; the worktree and local/remote branch
+were removed, issue #1671 is `Done`, and AUD-2026-12-13-04, 05, 15, 16, 17, and
+18 are `Fixed`. No model or strategy behavior changes.
+
+WP5 (AUD-2026-12-13-06, 07, 09, 10, 14, 19, issue #1673) started in worktree
+`/home/zantgo/Proyectos/quant-rule--audit-status-docs` on branch
+`docs/1673-status-workflow-docs`: current documents now use the registry counts
+(52 indicators, 154 active events, 206 claims, 114 parameters, 25 signal
+subtypes); the verification-matrix generator and client-docs checker count
+active events; simulation create/status documentation matches the API; release,
+product, chapter, command, tag, workflow, record, and AGENTS claims agree; the
+status index is the architecture index; and the doc-length wording says "at
+most". AUD-14 corrects the model rustdoc for `events()`/`all_events()` and the
+configured structure scale.
+
+The full gate passes. V-14 through V-18 are `Pass`; the program audit findings
+are `Fixed` in pull request #1674 and become true on merge. No model or
+strategy behavior changes.
 
 ## Learning
 
@@ -164,3 +180,8 @@ merges. No model or strategy behavior changes.
 - A route scanner that accepts one quoting style reports coverage it does not
   have; parity must enumerate every call form and compare the method, not only
   the path.
+- A generated matrix that counts every registry row instead of the active rows
+  is a count-drift source; the checker now compares the matrix total to the
+  active event count.
+- Two documents can both claim to be the single status index; the workflow
+  index must name one owner and defer to it.

@@ -13,8 +13,8 @@ event counts; the verification matrices are generated from it.
 |---|---|---|
 | `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families; predictive evidence pending | [`2026-12-12/price-core.md`](2026-12-12/price-core.md) |
 | Indicator verification matrix | Current; 52 rows, generated from the evidence map | [`2026-11-06/indicator-verification.md`](2026-11-06/indicator-verification.md) |
-| Event verification matrix | Current; 158 rows, generated from the evidence map | [`2026-11-06/event-verification.md`](2026-11-06/event-verification.md) |
-| Indicator and parameter registry | Current; 52 indicators, 158 active events, 210 validation claims, 109 parameters | [`docs/registry/README.md`](../registry/README.md) |
+| Event verification matrix | Current; 154 rows, generated from the evidence map | [`2026-11-06/event-verification.md`](2026-11-06/event-verification.md) |
+| Indicator and parameter registry | Current; 52 indicators, 154 active events, 206 validation claims, 114 parameters | [`docs/registry/README.md`](../registry/README.md) |
 | Model change workflow | Current; contract, registry, implementation, tests, validation, verification | [`docs/workflows/model-change.md`](../workflows/model-change.md) |
 | Model research workflow | Current; hypothesis, pre-registration, validation boundary | [`docs/workflows/model-research.md`](../workflows/model-research.md) |
 | Simulation research | Current; chart-first hindsight research consumes a recorded bundle | [`docs/workflows/simulation-research.md`](../workflows/simulation-research.md) |

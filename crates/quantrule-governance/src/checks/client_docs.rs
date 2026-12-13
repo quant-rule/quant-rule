@@ -139,11 +139,11 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     let indicators = registry
         .get("indicators")
         .and_then(Value::as_array)
-        .map_or(0, Vec::len);
+        .map_or(0, |rows| active_count(rows));
     let events = registry
         .get("events")
         .and_then(Value::as_array)
-        .map_or(0, Vec::len);
+        .map_or(0, |rows| active_count(rows));
     for (kind, expected) in [("indicator", indicators), ("event", events)] {
         let needle = format!("| {} verification matrix | Current; ", title_case(kind));
         let Some(line) = readme.lines().find(|line| line.starts_with(&needle)) else {
@@ -172,6 +172,12 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         }
     }
     diagnostics
+}
+
+fn active_count(rows: &[Value]) -> usize {
+    rows.iter()
+        .filter(|row| row.get("status").and_then(Value::as_str) == Some("active"))
+        .count()
 }
 
 fn check_view_count(root: &Path, diagnostics: &mut Vec<Diagnostic>) {

@@ -231,7 +231,7 @@ PLAT-005 owns local erasure, versioning, the bucket policy, the app account, and
 the MinIO check rows/node-loss lab; HA-013 phase 1a configures the pgBackRest S3
 repository with TLS verification and the private CA, and phase 3 owns the object
 archive, restore drills, and any second-site replication. Root files are stateful
-host files, never app Swarm secrets or app containers; object lock is not in v1.5.10.
+host files, never app Swarm secrets or app containers; object lock is not in the v3 profile.
 The repository contract is [backup and restore](../2026-11-24/backup-restore.md).
 
 ## 7. Configuration
