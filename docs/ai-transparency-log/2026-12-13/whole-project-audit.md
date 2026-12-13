@@ -5,7 +5,7 @@
 - Work item: whole-project audit, no issue number
 - Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
-- Status: audit published; two plans approved; WP6 and WP1 merged; WP2 in PR #1668
+- Status: audit published; two plans approved; WP6, WP1, and WP2 merged; WP3 implemented, PR pending
 
 ## Intent and boundary
 
@@ -104,9 +104,24 @@ The targeted evidence-service tests prove that `baseline show model` and
 `compare` return not-found for the seeded chain while `baseline list` returns
 the three rows; the migration contract pins 0035; the full `tools/gate.sh` run
 passes formatting, clippy, the workspace tests, rustdoc, governance, and the Bun
-check, unit suite, and build. V-05 and V-06 are `Pass`; the audit finding stays
-`In progress` until pull request #1668 merges. No model or strategy behavior
-changes.
+check, unit suite, and build. V-05 and V-06 are `Pass`. WP2 merged as PR #1668;
+the worktree and local/remote branch were removed, issue #1667 is `Done`, and
+AUD-2026-12-13-02 is `Fixed`. No model or strategy behavior changes.
+
+WP3 (AUD-2026-12-13-03, issue #1669) started in worktree
+`/home/zantgo/Proyectos/quant-rule--audit-validation-constructs` on branch
+`fix/1669-validation-constructs`: the validation checker now requires an event
+construct citation to reach the event's registered code constant, directly or
+through a called helper. The pre-fix manifest produced 85 reachability
+diagnostics; those event claims now cite their per-row contracts, and the event
+verification matrix is regenerated. Negative and positive checker tests cover
+an unreachable and a reachable citation.
+
+The governance suite passes 252 tests, `qr-governance check --all` passes, and
+the full `tools/gate.sh` run passes formatting, clippy, the workspace tests,
+rustdoc, governance, and the Bun check, unit suite, and build. V-07 and V-08 are
+`Pass`; the audit finding stays `In progress` until the pull request merges. No
+model or strategy behavior changes.
 
 ## Learning
 
@@ -126,3 +141,6 @@ changes.
   substitute for contract inspection.
 - The date cutoff is a code-level historical mark; the append-only correction is
   a tombstone, not an update to the seeded rows.
+- A construct citation can name an existing family test and still never emit the
+  event; reachability must be tied to the registered code constant, not only to
+  a function name.

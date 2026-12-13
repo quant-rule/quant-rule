@@ -806,7 +806,7 @@
       "id": "divergence.rsi_hidden_bearish",
       "kind": "event",
       "construct_tests": [
-        "divergence::tests::a_lower_high_with_a_higher_rsi_high_is_hidden_bearish"
+        "per_row_base_events::divergence_rsi_hidden_bearish_row_contract"
       ],
       "primary_outcome": "reversal",
       "predictive_status": "pending",
@@ -820,7 +820,7 @@
       "id": "divergence.rsi_hidden_bullish",
       "kind": "event",
       "construct_tests": [
-        "divergence::tests::a_higher_low_with_a_lower_rsi_low_is_hidden_bullish"
+        "per_row_base_events::divergence_rsi_hidden_bullish_row_contract"
       ],
       "primary_outcome": "reversal",
       "predictive_status": "pending",
@@ -834,7 +834,7 @@
       "id": "divergence.rsi_regular_bearish",
       "kind": "event",
       "construct_tests": [
-        "divergence::tests::a_higher_high_with_a_lower_rsi_high_is_regular_bearish"
+        "per_row_base_events::divergence_rsi_regular_bearish_row_contract"
       ],
       "primary_outcome": "reversal",
       "predictive_status": "pending",
@@ -848,7 +848,7 @@
       "id": "divergence.rsi_regular_bullish",
       "kind": "event",
       "construct_tests": [
-        "divergence::tests::a_lower_low_with_a_higher_rsi_low_is_regular_bullish"
+        "per_row_base_events::divergence_rsi_regular_bullish_row_contract"
       ],
       "primary_outcome": "reversal",
       "predictive_status": "pending",
@@ -956,7 +956,7 @@
       "id": "level.bos",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_bos_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -966,7 +966,7 @@
       "id": "level.break",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_base_events::level_break_row_contract"
       ],
       "primary_outcome": "structure",
       "predictive_status": "no_edge",
@@ -980,7 +980,7 @@
       "id": "level.choch",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_choch_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -990,7 +990,7 @@
       "id": "level.cross",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_base_events::level_cross_row_contract"
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
@@ -1004,7 +1004,7 @@
       "id": "level.donchian_test",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_donchian_test_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1014,7 +1014,7 @@
       "id": "level.gap_fill",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_gap_fill_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1024,7 +1024,7 @@
       "id": "level.gap_test",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_gap_test_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1034,7 +1034,7 @@
       "id": "level.keltner_test",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_keltner_test_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1044,7 +1044,7 @@
       "id": "level.opening_range_test",
       "kind": "event",
       "construct_tests": [
-        "session::tests::the_opening_range_test_fires_on_a_touch"
+        "per_row_extended_session_events::level_opening_range_test_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1054,7 +1054,7 @@
       "id": "level.profile_poc_test",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_profile_poc_test_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1064,7 +1064,7 @@
       "id": "level.profile_va_break",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_profile_va_break_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1074,7 +1074,7 @@
       "id": "level.profile_va_reentry",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_profile_va_reentry_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1084,7 +1084,7 @@
       "id": "level.profile_vah_test",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_profile_vah_test_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1094,7 +1094,7 @@
       "id": "level.profile_val_test",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_profile_val_test_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1104,7 +1104,7 @@
       "id": "level.session_vwap_test",
       "kind": "event",
       "construct_tests": [
-        "session::tests::session_level_events_are_published"
+        "per_row_extended_session_events::level_session_vwap_test_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1114,7 +1114,7 @@
       "id": "level.strength_test",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_strength_test_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1124,7 +1124,7 @@
       "id": "level.test",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_base_events::level_test_row_contract"
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
@@ -1138,7 +1138,7 @@
       "id": "level.vwap_break",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_vwap_break_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1148,7 +1148,7 @@
       "id": "level.vwap_cross",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_vwap_cross_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1158,7 +1158,7 @@
       "id": "level.vwap_test",
       "kind": "event",
       "construct_tests": [
-        "level_events_golden::the_level_events_match_the_golden_fixture"
+        "per_row_extended_session_events::level_vwap_test_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1206,7 +1206,7 @@
       "id": "signal.ad_cross",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_ad_cross_row_contract"
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
@@ -1220,7 +1220,7 @@
       "id": "signal.aroon_cross",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_aroon_cross_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1230,7 +1230,7 @@
       "id": "signal.aroon_osc",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_aroon_osc_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1280,7 +1280,7 @@
       "id": "signal.candle_doji",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_candle_doji_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1320,7 +1320,7 @@
       "id": "signal.climax_continuation",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "events::extended::row_tests::signal_climax_continuation_row_contract"
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
@@ -1334,7 +1334,7 @@
       "id": "signal.climax_reversal",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "events::extended::row_tests::signal_climax_reversal_row_contract"
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
@@ -1348,7 +1348,7 @@
       "id": "signal.cmf_cross",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_cmf_cross_row_contract"
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
@@ -1362,7 +1362,7 @@
       "id": "signal.cmf_threshold",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_cmf_threshold_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1382,7 +1382,7 @@
       "id": "signal.compression_breakout",
       "kind": "event",
       "construct_tests": [
-        "compression::tests::a_coiling_window_followed_by_a_breakout_emits_one_event"
+        "per_row_event_compression::signal_compression_breakout_row_contract"
       ],
       "primary_outcome": "volatility",
       "predictive_status": "pass",
@@ -1396,7 +1396,7 @@
       "id": "signal.compression_range",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_event_compression::signal_compression_range_row_contract"
       ],
       "primary_outcome": "volatility",
       "predictive_status": "pass",
@@ -1410,7 +1410,7 @@
       "id": "signal.compression_range_onset",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_event_compression::signal_compression_range_onset_row_contract"
       ],
       "primary_outcome": "volatility",
       "predictive_status": "pass",
@@ -1424,7 +1424,7 @@
       "id": "signal.di_cross",
       "kind": "event",
       "construct_tests": [
-        "signal_events_golden::the_signal_events_match_the_golden_fixture"
+        "per_row_base_events::di_cross_row_contract"
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
@@ -1438,7 +1438,7 @@
       "id": "signal.direction_changes",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_direction_changes_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1458,7 +1458,7 @@
       "id": "signal.donchian_breakout",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_donchian_breakout_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1468,7 +1468,7 @@
       "id": "signal.donchian_position",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_donchian_position_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1478,7 +1478,7 @@
       "id": "signal.drawdown_recovery",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_drawdown_recovery_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1488,7 +1488,7 @@
       "id": "signal.drawdown_threshold",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_drawdown_threshold_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1498,7 +1498,7 @@
       "id": "signal.ema_pair_cross",
       "kind": "event",
       "construct_tests": [
-        "signal_events_golden::the_signal_events_match_the_golden_fixture"
+        "per_row_base_events::ema_pair_cross_row_contract"
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
@@ -1540,7 +1540,7 @@
       "id": "signal.extreme_new",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_extreme_new_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1550,7 +1550,7 @@
       "id": "signal.extreme_stale",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_extreme_stale_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1580,7 +1580,7 @@
       "id": "signal.keltner_breakout",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_keltner_breakout_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1590,7 +1590,7 @@
       "id": "signal.keltner_position",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_keltner_position_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1610,7 +1610,7 @@
       "id": "signal.macd_histogram_slope_flip",
       "kind": "event",
       "construct_tests": [
-        "signal_events_golden::the_signal_events_match_the_golden_fixture"
+        "per_row_base_events::macd_histogram_slope_flip_row_contract"
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
@@ -1624,7 +1624,7 @@
       "id": "signal.macd_line_signal_cross",
       "kind": "event",
       "construct_tests": [
-        "signal_events_golden::the_signal_events_match_the_golden_fixture"
+        "per_row_base_events::macd_line_signal_cross_row_contract"
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "no_edge",
@@ -1638,7 +1638,7 @@
       "id": "signal.macd_zero_cross",
       "kind": "event",
       "construct_tests": [
-        "signal_events_golden::the_signal_events_match_the_golden_fixture"
+        "per_row_base_events::macd_zero_cross_row_contract"
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
@@ -1652,7 +1652,7 @@
       "id": "signal.mar_regime",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_mar_regime_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1662,7 +1662,7 @@
       "id": "signal.mfi_threshold",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_mfi_threshold_row_contract"
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
@@ -1676,7 +1676,7 @@
       "id": "signal.mfi_zone",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_mfi_zone_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1686,7 +1686,7 @@
       "id": "signal.obv_cross",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_obv_cross_row_contract"
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
@@ -1700,7 +1700,7 @@
       "id": "signal.obv_slope",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_obv_slope_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1710,7 +1710,7 @@
       "id": "signal.opening_range_breakout",
       "kind": "event",
       "construct_tests": [
-        "session::tests::opening_range_breakout_and_overnight_continuation_are_published"
+        "events::session::row_tests::signal_opening_range_breakout_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1730,7 +1730,7 @@
       "id": "signal.overnight_continuation",
       "kind": "event",
       "construct_tests": [
-        "session::tests::opening_range_breakout_and_overnight_continuation_are_published"
+        "events::session::row_tests::signal_overnight_continuation_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1750,7 +1750,7 @@
       "id": "signal.path_efficiency",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_path_efficiency_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1760,7 +1760,7 @@
       "id": "signal.pattern_engulfing",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_pattern_engulfing_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1780,7 +1780,7 @@
       "id": "signal.pattern_inside",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_pattern_inside_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1790,7 +1790,7 @@
       "id": "signal.pattern_outside",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_pattern_outside_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1840,7 +1840,7 @@
       "id": "signal.profile_poc_cross",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_profile_poc_cross_row_contract"
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
@@ -1854,7 +1854,7 @@
       "id": "signal.profile_skew",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_profile_skew_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1864,7 +1864,7 @@
       "id": "signal.profile_va_breakout",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_profile_va_breakout_row_contract"
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
@@ -1878,7 +1878,7 @@
       "id": "signal.range_contraction",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_range_contraction_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1888,7 +1888,7 @@
       "id": "signal.range_expansion",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_range_expansion_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1898,7 +1898,7 @@
       "id": "signal.range_position",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_range_position_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1918,7 +1918,7 @@
       "id": "signal.rsi_threshold",
       "kind": "event",
       "construct_tests": [
-        "signal_events_golden::the_signal_events_match_the_golden_fixture"
+        "per_row_base_events::rsi_threshold_row_contract"
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "no_edge",
@@ -1932,7 +1932,7 @@
       "id": "signal.rvol_contraction",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_rvol_contraction_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1942,7 +1942,7 @@
       "id": "signal.rvol_expansion",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_rvol_expansion_row_contract"
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
@@ -1956,7 +1956,7 @@
       "id": "signal.rvol_ratio",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_rvol_ratio_row_contract"
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
@@ -1970,7 +1970,7 @@
       "id": "signal.session_close",
       "kind": "event",
       "construct_tests": [
-        "session::tests::session_open_and_close_are_published"
+        "per_row_extended_session_events::signal_session_close_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -1980,7 +1980,7 @@
       "id": "signal.session_open",
       "kind": "event",
       "construct_tests": [
-        "session::tests::session_open_and_close_are_published"
+        "per_row_extended_session_events::signal_session_open_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -2010,7 +2010,7 @@
       "id": "signal.strength_change",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_strength_change_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -2020,7 +2020,7 @@
       "id": "signal.structure_change",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_structure_change_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -2030,7 +2030,7 @@
       "id": "signal.trend_continuation",
       "kind": "event",
       "construct_tests": [
-        "signal_events_golden::the_signal_events_match_the_golden_fixture"
+        "per_row_base_events::trend_continuation_row_contract"
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "no_edge",
@@ -2044,7 +2044,7 @@
       "id": "signal.volume_oscillator_cross",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_volume_oscillator_cross_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -2054,7 +2054,7 @@
       "id": "signal.vwap_reclaim",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_vwap_reclaim_row_contract"
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
@@ -2068,7 +2068,7 @@
       "id": "signal.vwap_rejection",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_vwap_rejection_row_contract"
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
@@ -2082,7 +2082,7 @@
       "id": "signal.vwap_slope",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_vwap_slope_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -2156,7 +2156,7 @@
       "id": "signal.lower_high_sequence",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_lower_high_sequence_row_contract"
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
@@ -2170,7 +2170,7 @@
       "id": "signal.lower_low_sequence",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::signal_lower_low_sequence_row_contract"
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
@@ -2184,7 +2184,7 @@
       "id": "level.fib_test",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::level_fib_test_row_contract"
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
@@ -2198,7 +2198,7 @@
       "id": "level.band_test",
       "kind": "event",
       "construct_tests": [
-        "event_validation::extended_and_session_events_match_their_fixtures"
+        "per_row_extended_session_events::level_band_test_row_contract"
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
@@ -2294,7 +2294,7 @@
       "id": "signal.volatility_asymmetry_low",
       "kind": "event",
       "construct_tests": [
-        "asymmetry_events_are_context_and_neutral"
+        "events::extended::families::tests::volatility_asymmetry_low_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
@@ -2314,7 +2314,7 @@
       "id": "signal.risk_contraction",
       "kind": "event",
       "construct_tests": [
-        "risk_events_are_context_and_neutral"
+        "events::extended::families::tests::risk_contraction_row_contract"
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",

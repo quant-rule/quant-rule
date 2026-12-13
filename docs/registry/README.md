@@ -133,7 +133,9 @@ A `context` or `diagnostic` event carries `primary_outcome: "none"` and
 claim. `construct_tests` names the test that exercises the condition, and
 `construct_status` must be `covered` for the claim to pass the gate. The
 construct test is named in the claim and checked by the gate; a missing test is
-a defect.
+a defect. For an event, the cited test must also name the event's registered
+code constant; a family test that cannot emit the event does not satisfy the
+claim.
 
 `predictive_status: pending` is honest and allowed. It means the construct is
 covered but the forward claim has not been tested; it is never counted as a
@@ -157,7 +159,8 @@ pass.
 8. `indicators.md` is a current generation of `indicators.json`.
 
 The check fails on drift; it is not a warning. `qr-governance check --checker validation`
-additionally resolves every `construct_tests` entry to a Rust function name.
+additionally resolves every `construct_tests` entry to a Rust function name and,
+for an event, proves the cited test reaches the event code.
 
 ### 5.1 Verification evidence
 
