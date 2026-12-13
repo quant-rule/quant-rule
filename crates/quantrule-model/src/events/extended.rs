@@ -219,7 +219,9 @@ impl ExtendedEventSeries {
         let mut events = Vec::new();
         for bar in 0..candles.len() {
             let candle = candles[bar];
-            let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
+            // A zero ATR is a measured value: a level touched exactly still
+            // emits a test, and only a missing ATR suppresses the event.
+            let atr = readings.atr14.get(bar);
             vwap_events(candles, extended, config, bar, candle, atr, &mut events);
             profile_events(candles, readings, extended, config, bar, &mut events);
             participation_events(candles, readings, extended, config, bar, &mut events);

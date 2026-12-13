@@ -115,12 +115,12 @@ impl ModelReadings {
                 ema20: family_reason(ema20, config.ema_active),
                 ema50: family_reason(ema50, config.ema_active),
                 ema200: family_reason(ema200, config.ema_active),
-                rsi14: family_reason(rsi14, config.rsi_active),
+                rsi14: rsi_reason(rsi14, candles, config, bar),
                 atr14: family_reason(atr14, config.atr_active),
                 rvol20: rvol_reason(rvol20, candles, config, bar),
-                adx: family_reason(adx_value, config.adx_active),
-                di_plus: family_reason(di_plus, config.adx_active),
-                di_minus: family_reason(di_minus, config.adx_active),
+                adx: adx_reason(adx_value, candles, config, bar),
+                di_plus: di_reason(di_plus, candles, config, bar),
+                di_minus: di_reason(di_minus, candles, config, bar),
             },
         }
     }
@@ -131,6 +131,60 @@ fn family_reason(value: Option<f64>, active: bool) -> Option<UnavailableReason> 
         None
     } else {
         Some(UnavailableReason::InsufficientBars)
+    }
+}
+
+/// RSI is unavailable before its first window closes; after that, a null means
+/// both Wilder averages are zero, which is a flat-window denominator.
+fn rsi_reason(
+    value: Option<f64>,
+    candles: &[Candle],
+    config: &ReadingsConfig,
+    bar: usize,
+) -> Option<UnavailableReason> {
+    if value.is_some() || !config.rsi_active {
+        return None;
+    }
+    if config.rsi == 0 || candles.len() <= config.rsi || bar < config.rsi {
+        Some(UnavailableReason::InsufficientBars)
+    } else {
+        Some(UnavailableReason::InvalidDenominator)
+    }
+}
+
+/// ADX is unavailable until its first DX seed closes; after that, a null means
+/// the true range or the DX denominator was zero.
+fn adx_reason(
+    value: Option<f64>,
+    candles: &[Candle],
+    config: &ReadingsConfig,
+    bar: usize,
+) -> Option<UnavailableReason> {
+    if value.is_some() || !config.adx_active {
+        return None;
+    }
+    if config.adx == 0 || candles.len() < 2 * config.adx || bar < 2 * config.adx - 1 {
+        Some(UnavailableReason::InsufficientBars)
+    } else {
+        Some(UnavailableReason::InvalidDenominator)
+    }
+}
+
+/// DI is unavailable until its first true-range seed closes; after that, a
+/// null means the true-range denominator was zero.
+fn di_reason(
+    value: Option<f64>,
+    candles: &[Candle],
+    config: &ReadingsConfig,
+    bar: usize,
+) -> Option<UnavailableReason> {
+    if value.is_some() || !config.adx_active {
+        return None;
+    }
+    if config.adx == 0 || candles.len() < 2 * config.adx || bar < config.adx {
+        Some(UnavailableReason::InsufficientBars)
+    } else {
+        Some(UnavailableReason::InvalidDenominator)
     }
 }
 

@@ -16,7 +16,8 @@ pub(super) fn level_extended_events(
     let candle = candles[bar];
     let close = candle.close();
     let timeframe = config.timeframe_secs();
-    let atr = readings.atr14.get(bar).filter(|atr| *atr > 0.0);
+    // A zero ATR is a measured value: an exact level touch is still a test.
+    let atr = readings.atr14.get(bar);
     if let (Some(upper), Some(lower), Some(atr)) = (
         extended.keltner_upper.get(bar),
         extended.keltner_lower.get(bar),

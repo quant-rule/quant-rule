@@ -42,17 +42,23 @@ pub(super) fn participation_series(
         let Some(fast_mean) = mean_volume(candles, bar, config.rvol_fast) else {
             continue;
         };
-        if fast_mean <= 0.0 {
-            continue;
-        }
-        let fast_value = volume / fast_mean;
-        fast[bar] = Some(fast_value);
+        // A zero fast mean is not a missing measurement: the slow baseline and
+        // the volume oscillator are still defined when their denominators are
+        // positive, and the oscillator reads -1 for a fully quiet fast window.
+        let fast_value = if fast_mean > 0.0 {
+            Some(volume / fast_mean)
+        } else {
+            None
+        };
+        fast[bar] = fast_value;
         if let Some(slow_mean) = mean_volume(candles, bar, config.rvol_slow)
             && slow_mean > 0.0
         {
             let slow_value = volume / slow_mean;
             slow[bar] = Some(slow_value);
-            if slow_value > 0.0 {
+            if slow_value > 0.0
+                && let Some(fast_value) = fast_value
+            {
                 ratio[bar] = Some(fast_value / slow_value);
             }
         }
@@ -62,6 +68,9 @@ pub(super) fn participation_series(
             oscillator[bar] = Some((fast_mean - long_mean) / long_mean);
         }
 
+        let Some(fast_value) = fast_value else {
+            continue;
+        };
         let Some(atr) = readings.atr14.get(bar).filter(|atr| *atr > 0.0) else {
             continue;
         };
