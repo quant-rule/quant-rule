@@ -191,7 +191,7 @@ or worktree is created until this plan is approved.
 | Finding | Work package | Issue | PR | Verification |
 |---|---|---|---|---|
 | AUD-2026-12-13-11 | MWP1 | #1676 | #1677 | MV-02, MV-03, MV-11 |
-| AUD-2026-12-13-12 | MWP2 | #1678 | TBD | MV-04–MV-07, MV-11 |
+| AUD-2026-12-13-12 | MWP2 | #1678 | #1679 | MV-04–MV-07, MV-11 |
 | AUD-2026-12-13-13 | MWP3 | TBD | TBD | MV-08, MV-11 |
 
 ## 11. Risks and recovery
