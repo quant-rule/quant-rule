@@ -1,0 +1,97 @@
+# AI Transparency Log — whole-project audit
+
+- Date: 2026-12-13 (UTC)
+- Tool: OpenCode with DeepSeek V4.1 Flash; three explore subagents for breadth
+- Work item: whole-project audit, no issue number
+- Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
+- Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
+- Status: audit published; two plans approved; no remediation implemented
+
+## Intent and boundary
+
+The human asked for a fresh whole-project Audit Workflow run and explicitly did
+not want prior audit documents used as input. The work was limited to the Audit
+Agent stage: inspect the current tree read-only, reproduce findings, and write a
+`Status: Draft` audit with `Open` findings. No code, test, issue, pull request,
+branch, worktree, or deployment was changed.
+
+The baseline was `75e7bfee` on `main` with a clean working tree. The audit is
+program-correctness and contract work; it does not claim a trading result and
+produced no Quant Validator record.
+
+## Verification and evidence
+
+The orchestrator ran the fast gate on the baseline:
+
+- `cargo fmt --all -- --check`: pass.
+- `cargo clippy --workspace --all-targets -- -D warnings`: pass.
+- `cargo test --workspace --no-fail-fast`: pass.
+- `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps`: pass.
+- `qr-governance check --all`: `governance check ok`.
+- `cd apps/web && bun run check`: 0 errors, 0 warnings.
+- `cd apps/web && bun test`: 330 pass, 0 fail.
+- `cargo run -q -p quantrule-shell -- help stage run model`: exit 1;
+  `help "stage run model"`: exit 0.
+- `cargo run -q -p quantrule-shell -- --json help all | jq -r type`: `object`;
+  the contract declares an array.
+
+Three explore subagents covered the model contract, the client surface, and
+documentation/workflow drift. Their reports were treated as leads, not evidence.
+The orchestrator independently re-read the relevant code and documents and
+reproduced every finding included in the audit. The `help` parser and `--json`
+shape were reproduced with the local shell binary; the registry construct-test
+citations were checked against the cited test source and fixtures. Lower-value
+suggestions were folded into a grouped finding or omitted when they were style,
+speculation, or not reproducible. The audit records 5 Major, 13 Minor, and 1
+Info finding. No prior audit finding was adopted on trust.
+
+One exploration subagent used a one-off `python3 -c` command to count registry
+entries. It wrote no file and is not part of the repository, gate, CI, release,
+or product image. The counts reported in the audit were re-derived by the
+orchestrator with `jq` and `awk`.
+
+After the human approved the audit, the Planner stage published the audit and
+moved the findings to `Triaged`. It wrote two proposed execution plans: a
+program plan for the non-model findings and a separate model plan for findings
+11–13, because model behavior requires the Quant roles and must not be mixed
+with a program fix. The human approved both plans.
+
+The first implementation package, WP6 (model-service staging security,
+AUD-2026-12-13-08), was implemented in worktree
+`/home/zantgo/Proyectos/quant-rule--audit-model-staging` on branch
+`fix/audit-model-staging`:
+
+- `load_run_config` now uses `private_directory` and `private_file`; the staging
+  directory is 0700, files are 0600, an existing path is not followed, and a
+  `..`/absolute bundle file name is refused.
+- Regression tests prove a parent-path bundle name is refused and a pre-created
+  directory or file symlink is not followed.
+- `cargo test -p quantrule-runtime --lib temp::tests` passes (5 tests),
+  `cargo test -p quantrule-model-service` passes (4 config tests and the package
+  suites), and `cargo clippy -p quantrule-model-service --all-targets -- -D
+  warnings` passes.
+- The full `tools/gate.sh` run passed after the final symlink test and the
+  changelog update: formatting, clippy, the workspace tests, rustdoc,
+  governance, and the Bun check, unit suite, and build.
+
+No commit, push, pull request, or merge was created. No model or strategy
+behavior changed.
+
+## Learning
+
+- The model provenance/result schema bump to v2/v5 reached the writers but not
+  the qualification reader, the strategy source record, or the current artifact
+  contract.
+- The 2026-12-12 improvement reset updated the committed registry and status
+  prose but not the seed migration or the current-baseline query, so a current
+  command can report pre-reset evidence.
+- Hand-maintained count and status sentences are the main source of documentation
+  drift; the registry JSON, contract JSON, and source enums were consistently
+  correct.
+- The model-service config staging path predates the shared private-directory
+  helper and did not adopt it. This is defense in depth on the trusted host, not
+  a network-facing finding.
+- The fast gate is green while these defects remain, so a green gate is not a
+  substitute for contract inspection.
+
+**Review the draft audit**

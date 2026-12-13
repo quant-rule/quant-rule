@@ -24,14 +24,23 @@ pub fn private_directory(parent: &Path, prefix: &str) -> io::Result<PathBuf> {
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));
+    create_private_directory(&path)?;
+    Ok(path)
+}
+
+/// Create exactly one private directory at `path`.
+///
+/// `create_dir` is the atomic `O_EXCL` step: a pre-created file or symlink is
+/// refused instead of followed. The helper is separate from the generated name
+/// so a test can prove the refusal at a fixed path.
+fn create_private_directory(path: &Path) -> io::Result<()> {
     let mut builder = fs::DirBuilder::new();
     #[cfg(unix)]
     {
         use std::os::unix::fs::DirBuilderExt;
         builder.mode(0o700);
     }
-    builder.create(&path)?;
-    Ok(path)
+    builder.create(path)
 }
 
 /// Create a new file with mode 0600 and refuse an existing path.
@@ -160,6 +169,34 @@ mod tests {
                 super::private_file(&path).is_err(),
                 "a second create must not follow or replace the first file"
             );
+        }
+        fs::remove_dir_all(&root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_precreated_symlink_is_not_followed_by_a_private_create() {
+        let root = root("symlink");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+
+            let target_directory = root.join("target-directory");
+            fs::create_dir_all(&target_directory).expect("target directory");
+            let directory_link = root.join("directory-link");
+            symlink(&target_directory, &directory_link).expect("directory symlink");
+            let error = super::create_private_directory(&directory_link)
+                .expect_err("a pre-created directory symlink is refused");
+            assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+            assert!(target_directory.exists(), "the symlink target is untouched");
+
+            let target_file = root.join("target-file");
+            fs::write(&target_file, b"keep").expect("target file");
+            let file_link = root.join("file-link");
+            symlink(&target_file, &file_link).expect("file symlink");
+            let error =
+                super::private_file(&file_link).expect_err("a pre-created file symlink is refused");
+            assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+            assert_eq!(fs::read(&target_file).expect("target file"), b"keep");
         }
         fs::remove_dir_all(&root).expect("cleanup");
     }

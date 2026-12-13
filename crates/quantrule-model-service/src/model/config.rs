@@ -1,18 +1,17 @@
 //! Materialize a catalogued config bundle into the model inputs.
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::io::Write;
+use std::path::{Component, Path, PathBuf};
 
 use quantrule_app::config::DataConfig;
 use quantrule_app::config::RunConfig;
 use quantrule_app::pack::MemoryReferences;
 use quantrule_data::Timeframe;
 use quantrule_model::input::MarketStateConfig;
+use quantrule_runtime::temp::{private_directory, private_file};
 
 use crate::model::ModelError;
-
-static NEXT: AtomicU64 = AtomicU64::new(1);
 
 /// The parts of a run config the model needs.
 #[derive(Debug, Clone)]
@@ -66,25 +65,44 @@ pub fn load_run_config(
             "the config bundle has no run.json".to_owned(),
         ));
     }
-    let root = staging_root.join(format!(
-        "quantrule-model-{}-{}",
-        std::process::id(),
-        NEXT.fetch_add(1, Ordering::Relaxed)
-    ));
-    let _staging = Staging(root.clone());
-    std::fs::create_dir_all(&root)
+    let root = private_directory(staging_root, "quantrule-model")
         .map_err(|error| ModelError::Config(format!("create the staging directory: {error}")))?;
+    let _staging = Staging(root.clone());
     for (relative, body) in files {
-        let path = root.join(relative);
+        let relative_path = relative_file(relative)?;
+        let path = root.join(&relative_path);
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)
                 .map_err(|error| ModelError::Config(format!("create {relative}: {error}")))?;
         }
-        std::fs::write(&path, body)
+        let mut file = private_file(&path)
+            .map_err(|error| ModelError::Config(format!("create {relative}: {error}")))?;
+        file.write_all(body.as_bytes())
             .map_err(|error| ModelError::Config(format!("write {relative}: {error}")))?;
     }
     RunConfig::load_with(&root.join("run.json"), references)
         .map_err(|error| ModelError::Config(error.to_string()))
+}
+
+/// Require a bundle file name to be relative and contained.
+///
+/// The data service supplies a relative-path map, but the loader is the last
+/// boundary before a filesystem write. Rejecting an absolute path, a parent
+/// component, or a platform prefix keeps a malformed bundle from escaping the
+/// private staging directory.
+fn relative_file(relative: &str) -> Result<PathBuf, ModelError> {
+    let path = Path::new(relative);
+    if relative.is_empty()
+        || path.is_absolute()
+        || path
+            .components()
+            .any(|component| !matches!(component, Component::Normal(_) | Component::CurDir))
+    {
+        return Err(ModelError::Config(format!(
+            "config file name {relative:?} is not a relative path inside the bundle"
+        )));
+    }
+    Ok(path.to_path_buf())
 }
 
 struct Staging(PathBuf);
@@ -98,9 +116,13 @@ impl Drop for Staging {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
     use quantrule_api::{Digest, ReferenceKind};
     use quantrule_app::pack::canonical_json;
     use serde_json::{Value, json};
+
+    static NEXT: AtomicU64 = AtomicU64::new(1);
 
     fn pack(kind: &str, payload: Value) -> Vec<u8> {
         canonical_json(&json!({
@@ -224,6 +246,24 @@ mod tests {
         ));
         let error = load_run_config(&files, &empty, &root).expect_err("the pack is missing");
         assert!(matches!(error, ModelError::Config(_)), "{error:?}");
+    }
+
+    #[test]
+    fn a_bundle_file_name_cannot_escape_the_staging_directory() {
+        let (mut files, references) = files();
+        files.insert("../escape.json".to_owned(), "{}".to_owned());
+        let root = std::env::temp_dir().join(format!(
+            "quantrule-model-config-escape-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        let error =
+            load_run_config(&files, &references, &root).expect_err("the parent path is refused");
+        assert!(
+            error.to_string().contains("relative path"),
+            "unexpected error: {error:?}"
+        );
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     #[test]
