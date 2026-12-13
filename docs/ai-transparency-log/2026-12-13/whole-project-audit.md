@@ -5,7 +5,7 @@
 - Work item: whole-project audit, no issue number
 - Artifact: [`docs/audits/2026-12-13/whole-project-audit.md`](../../audits/2026-12-13/whole-project-audit.md)
 - Plans: [`whole-project-audit-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-remediation.md) and [`whole-project-audit-model-remediation.md`](../../execution-plans/2026-12-13/whole-project-audit-model-remediation.md)
-- Status: audit published; two plans approved; WP6 and WP1 merged; WP2 implemented, PR pending
+- Status: audit published; two plans approved; WP6 and WP1 merged; WP2 in PR #1668
 
 ## Intent and boundary
 
@@ -105,7 +105,7 @@ The targeted evidence-service tests prove that `baseline show model` and
 the three rows; the migration contract pins 0035; the full `tools/gate.sh` run
 passes formatting, clippy, the workspace tests, rustdoc, governance, and the Bun
 check, unit suite, and build. V-05 and V-06 are `Pass`; the audit finding stays
-`In progress` until the pull request merges. No model or strategy behavior
+`In progress` until pull request #1668 merges. No model or strategy behavior
 changes.
 
 ## Learning
