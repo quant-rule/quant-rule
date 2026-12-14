@@ -96,18 +96,18 @@ historical heading and records the prepared version in a tag note.
 | `v2.0.5` | `b4d14e65` | new 2026-12-11 (research workstation gap closure) |
 | `v2.0.6` | `cba59d8f` | new 2026-12-11 (workstation verification patch) |
 | `v2.0.7` | `70f00f28` | new 2026-12-11 (CLI and checklist patch) |
-| `v2.1.0` | pending | new 2026-12-14 (expert assessment workflow) |
+| `v2.1.0` | `3497813d` | new 2026-12-14 (withdrawn; release CVE gate) |
+| `v2.1.1` | pending | new 2026-12-14 (ECDSA CVE closure; supersedes v2.1.0) |
 The GitHub release pages follow the current tag names; published asset and image
 names keep their original build versions. The `v1.0.0` desktop release was built
 as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was
 reassigned to the 2026-11-16 release, and its digest is the stable reference.
 
-The current release is `v2.1.0` (2026-12-14), the expert assessment workflow release ([note](2026-12-14/v2.1.0.md)); `v2.0.7` is the CLI and checklist patch ([note](2026-12-11/v2.0.7.md)); `v2.0.6` is the workstation verification patch ([note](2026-12-11/v2.0.6.md)); `v2.0.5` is the research workstation gap closure ([note](2026-12-11/v2.0.5.md)); `v2.0.4` is the release CVE closure ([note](2026-12-11/v2.0.4.md)); `v2.0.3` is the first CVE-closure patch ([note](2026-12-11/v2.0.3.md)); `v2.0.2` is the research workstation gap-closure patch ([note](2026-12-11/v2.0.2.md)); `v2.0.1` is the completion patch ([note](2026-12-11/v2.0.1.md)); `v2.0.0` is the research workstation release ([note](2026-12-11/v2.0.0.md)); `v1.9.7` is the streaming model materialisation patch ([note](2026-12-09/v1.9.7.md)); `v1.9.6` is the preview terminology and full-run workflow patch ([note](2026-12-09/v1.9.6.md)); `v1.9.5` is the libc allowlist and GHCR recovery patch ([note](2026-12-08/v1.9.5.md)); `v1.9.4` is the repository and development-stack patch ([note](2026-12-08/v1.9.4.md)); `v1.9.3` is the accounts records patch ([note](2026-12-05/v1.9.3.md)); `v1.9.2` is the accounts release ([note](2026-12-05/v1.9.2.md)), and `v1.9.0`/`v1.9.1` are superseded tags with no image or GitHub release. The release before that is `v1.8.0` (2026-12-02), full audit closure ([note](2026-12-02/v1.8.0.md)); before that, `v1.7.0` (2026-12-01), strict client parity ([note](2026-12-01/v1.7.0.md)); before that, `v1.6.3` (2026-11-29), the programme closure ([note](2026-11-29/v1.6.3.md)).
+The current release is `v2.1.1` (2026-12-14), the ECDSA CVE closure for the expert assessment workflow release ([note](2026-12-14/v2.1.1.md)); `v2.1.0` is withdrawn because its release workflow failed the CVE gate ([note](2026-12-14/v2.1.0.md)); `v2.0.7` is the CLI and checklist patch ([note](2026-12-11/v2.0.7.md)); `v2.0.6` is the workstation verification patch ([note](2026-12-11/v2.0.6.md)); `v2.0.5` is the research workstation gap closure ([note](2026-12-11/v2.0.5.md)); `v2.0.4` is the release CVE closure ([note](2026-12-11/v2.0.4.md)); `v2.0.3` is the first CVE-closure patch ([note](2026-12-11/v2.0.3.md)); `v2.0.2` is the research workstation gap-closure patch ([note](2026-12-11/v2.0.2.md)); `v2.0.1` is the completion patch ([note](2026-12-11/v2.0.1.md)); `v2.0.0` is the research workstation release ([note](2026-12-11/v2.0.0.md)); `v1.9.7` is the streaming model materialisation patch ([note](2026-12-09/v1.9.7.md)); `v1.9.6` is the preview terminology and full-run workflow patch ([note](2026-12-09/v1.9.6.md)); `v1.9.5` is the libc allowlist and GHCR recovery patch ([note](2026-12-08/v1.9.5.md)); `v1.9.4` is the repository and development-stack patch ([note](2026-12-08/v1.9.4.md)); `v1.9.3` is the accounts records patch ([note](2026-12-05/v1.9.3.md)); `v1.9.2` is the accounts release ([note](2026-12-05/v1.9.2.md)), and `v1.9.0`/`v1.9.1` are superseded tags with no image or GitHub release. The release before that is `v1.8.0` (2026-12-02), full audit closure ([note](2026-12-02/v1.8.0.md)); before that, `v1.7.0` (2026-12-01), strict client parity ([note](2026-12-01/v1.7.0.md)); before that, `v1.6.3` (2026-11-29), the programme closure ([note](2026-11-29/v1.6.3.md)).
 `v1.6.2` (2026-11-29), the signal replay and portfolio policy patch; its note is [`v1.6.2`](2026-11-29/v1.6.2.md). The release before that is `v1.6.1` (2026-11-28), the remediation and evidence closure; its note is [`v1.6.1`](2026-11-28/v1.6.1.md). The release before that is `v1.6.0` (2026-11-26), the RA + HA edge research platform; its note is [`v1.6.0`](2026-11-26/v1.6.0.md). The release before that is `v1.5.2` (2026-11-21), the Windows fixture recovery; its note is
 [`v1.5.2`](2026-11-21/v1.5.2.md). `v1.5.0` and `v1.5.1` are withdrawn because
 their Windows CLI gate failed, and their notes record the supersession. The
-previous published release before that is `v1.4.2`, the second
-release recovery, whose note is [`v1.4.2`](2026-11-20/v1.4.2.md); `v1.4.1` and
+previous published release before that is `v1.4.2`, the second release recovery, whose note is [`v1.4.2`](2026-11-20/v1.4.2.md); `v1.4.1` and
 `v1.4.0` are withdrawn and their notes record the supersession. `v1.3.0` is the
 stage execution surface, `v1.2.0` is the version-alignment release, `v1.1.0` is
 the 1.1.0 alignment release, and `v1.0.0` is the desktop release.
@@ -160,7 +160,8 @@ above; the checker fails when the two drift.
   "v2.0.5": "2026-12-11/v2.0.5.md",
   "v2.0.6": "2026-12-11/v2.0.6.md",
   "v2.0.7": "2026-12-11/v2.0.7.md",
-  "v2.1.0": "2026-12-14/v2.1.0.md"
+  "v2.1.0": "2026-12-14/v2.1.0.md",
+  "v2.1.1": "2026-12-14/v2.1.1.md"
 }
 ```
 <!-- current-tags:end -->

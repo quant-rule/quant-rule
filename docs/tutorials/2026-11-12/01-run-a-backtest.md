@@ -1,7 +1,7 @@
 # Tutorial — Run a Backtest on the Distributed Stack
 
 - Date: 2026-11-12
-- Status: Current in v2.1.0
+- Status: Current in v2.1.1
 - Audience: operator, reviewer
 - Related: [`deployment.md`](../../architecture/deployment.md), [`user-journey.md`](../../architecture/user-journey.md)
 
