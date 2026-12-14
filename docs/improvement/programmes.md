@@ -13,10 +13,10 @@ programme after the 2026-12-12 reset.
 
 A proposed model-amplification charter is
 [`PROGRAM-2026-12-14-01`](../governance/2026-12-14/model-amplification.md). It is
-`Proposed`, not approved, and authorizes no run. Phase 0 found a data-gate
-defect on `model_dev`; the charter is blocked until the Data Lifecycle route
-resolves it. The diagnosis is
-[`model-information-diagnosis.md`](../reports/2026-12-14/model-information-diagnosis.md).
+`Proposed`, not approved, and authorizes no run. The data gate passed with
+`DATA-2026-12-14-BTCUSDT-MODEL-DEV-01`; Phase 0 v2 found no event-timed
+information and the charter is awaiting human approval. The diagnosis is
+[`model-information-diagnosis-v2.md`](../reports/2026-12-14/model-information-diagnosis-v2.md).
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

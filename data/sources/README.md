@@ -49,7 +49,9 @@ shape; the file is never silently repaired.
   monthly files. It is USDT-quoted, not USD; the 2023 basis against Dukascopy is
   recorded in
   [`DATA-2026-11-09-BINANCE-BTCUSDT-01`](../../docs/config/2026-11-09/data-change-BINANCE-BTCUSDT-01.md).
-  It is a cross-venue robustness source, not a replacement for BTCUSD.
+  It is admitted to `model_dev` and `model_validation` as the dense model-tier
+  crypto series; BTCUSD remains the USD series in the later partitions. It is
+  not spliced into BTCUSD.
 - `COPPERCMDUSD` and `TSLAUSUSD` are admitted for price-only model research;
   COPPER volume is zero on most rows and TSLA volume is unit-unstable in 2020,
   so volume, participation, and flow events must not use them. See
