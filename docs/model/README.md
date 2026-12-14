@@ -11,7 +11,7 @@ event counts; the verification matrices are generated from it.
 
 | Contract | Status | Path |
 |---|---|---|
-| `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families; Phase 0 v2 found no event-timed information on the admissible model-tier series; model amplification pending | [`2026-12-13/price-core.md`](2026-12-13/price-core.md) |
+| `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families; the model-amplification campaign found `CELL-03` (POC cross in `context_code=1`) as a development-only candidate; one-shot model validation pending | [`2026-12-13/price-core.md`](2026-12-13/price-core.md) |
 | Indicator verification matrix | Current; 52 rows, generated from the evidence map | [`2026-11-06/indicator-verification.md`](2026-11-06/indicator-verification.md) |
 | Event verification matrix | Current; 154 rows, generated from the evidence map | [`2026-11-06/event-verification.md`](2026-11-06/event-verification.md) |
 | Indicator and parameter registry | Current; 52 indicators, 154 active events, 206 validation claims, 114 parameters | [`docs/registry/README.md`](../registry/README.md) |

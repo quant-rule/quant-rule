@@ -2,8 +2,9 @@
 
 - Date: 2026-12-14 (UTC)
 - Program ID: `PROGRAM-2026-12-14-01`
-- Status: Proposed; data gate passed; awaiting human approval; no run authorized
+- Status: Closed; development_only candidate; no baseline; validation not opened
 - Owner: human
+- Approved by: human on 2026-12-14 (UTC)
 - Coordinator: agent operator
 - Contract: [research-mandate.md](../2026-11-04/research-mandate.md), [program-charter-template.md](../2026-11-04/program-charter-template.md)
 - Boundary: [decision-layers.md](../../architecture/decision-layers.md)
@@ -54,35 +55,45 @@ Each candidate names a mechanism, not a parameter range:
 Phase 0 v2 used the admissible BTCUSDT 2018–2020 and EURUSD 2018–2019 series.
 No event family passes. The volume-profile state is persistent, not event-timed;
 `signal.profile_poc_cross` is the closest timing candidate but its LCB is
--0.12% and its shuffle p is 0.2438. The first model hypotheses are a POC cross
-with confirmation/retest, a value-area breakout with acceptance, and a
-volatility-term-structure filter. They require a Model Change plan and exact
-cell configs; no cell below runs before that approval.
+-0.12% and its shuffle p is 0.2438. The approved campaign tests the three
+timing hypotheses as conditioned cells on the existing readings. It adds no
+model event and no code; a passing cell is a Candidate for a primary validation
+cell, not a baseline.
 
 ## 3.2 Autonomous campaign
 
 | Field | Value |
 |---|---|
-| Campaign allowed | `no` until the human approves this charter |
-| Cell budget | one primary cell per candidate family; exact count fixed at approval |
-| Compute budget | declared at approval |
-| Iteration cap | declared at approval |
-| Selection rule | declared before the first run; ranking is recorded |
-| Promotion | human only; never automatic |
+| Campaign allowed | `yes`, bounded exploratory |
+| Cell budget | 3 cells: POC retest, VA acceptance, POC in context 1 |
+| Compute budget | 5 model bundles × 3 cell outputs; one model_dev pass per cell |
+| Iteration cap | 1; no variant after a result |
+| Selection rule | the screen in §7, declared before the first run |
+| Promotion | human only; never automatic; no validation access |
+
+The campaign is complete. `CELL-03` is a `development_only` candidate; `CELL-01` and
+`CELL-02` are retired. The result is recorded in
+[`model-amplification-campaign.md`](../../reports/2026-12-14/model-amplification-campaign.md).
+No validation run is opened.
 
 ## 4. Cells
 
-The cell list is finite but the exact configs are fixed only in the approved
-revision. No cell runs before that approval.
+The three cells are pre-registered exploratory cells. They share one model
+bundle spec and the same five instrument-years. Each cell is one hypothesis and
+one exact config; no cell is changed after a result.
 
-| Cell | Hypothesis | Candidate family | Config | Primary? |
-|---|---|---|---|---|
-| `CELL-01` | Opening-range information test | Session/opening range | to be fixed | candidate; exact config pending Model Change |
-| `CELL-02` | Volatility term structure filter | ATR term / range expansion / asymmetry | to be fixed | candidate; exact config pending Model Change |
-| `CELL-03` | POC cross with confirmation/retest | Volume-profile timing | to be fixed | first candidate; exact config pending Model Change |
-| `CELL-04` | Multi-timeframe alignment | Strategy context, not a model event | not a model cell | no; route to Strategy Research |
-| `CELL-05` | Candle order-flow imbalance / illiquidity | New measurement | to be fixed | candidate; after Model Change |
-| `CELL-06` | Cross-asset relative strength | Panel measurement | to be fixed | candidate; after Model Change + Data Lifecycle |
+| Cell | Hypothesis | Config | Primary? |
+|---|---|---|---|
+| `CELL-01` | A POC cross followed within 5 bars by a same-level POC test carries the cross direction at the test bar | `config/research/PROGRAM-2026-12-14-01/cells/CELL-01/condition.json` | exploratory; no validation |
+| `CELL-02` | A value-area breakout that is still outside the area two bars later carries the breakout direction | `config/research/PROGRAM-2026-12-14-01/cells/CELL-02/cell.json` | exploratory; no validation |
+| `CELL-03` | A POC cross in `context_code=1` carries more information than the unconditional POC cross | `config/research/PROGRAM-2026-12-14-01/cells/CELL-03/state.json` | exploratory; screen pass; development_only |
+
+The committed spec is
+`config/research/PROGRAM-2026-12-14-01/cells/spec-btcusdt.json`: all 69
+signal-role events plus the volume-profile context events (`level.profile_poc_test`,
+`level.profile_vah_test`, `level.profile_val_test`, `level.profile_va_break`,
+`level.profile_va_reentry`), with `signal.profile_poc_cross` as the prediction.
+The EURUSD run substitutes `instrument: EURUSD` in its local copy.
 
 Rules:
 
@@ -90,92 +101,92 @@ Rules:
 - a cell is not changed after its result is seen;
 - a failed cell is retired, not retried with a variant;
 - exploratory cells are labelled and are not counted as confirmatory evidence;
-- an approved campaign may generate exploratory cells, but every cell is
-  recorded and the selection rule is declared before the first run.
+- the selection rule in §7 is declared before the first run.
 
 ## 5. Partitions and data budget
 
 | Partition | Window | Use |
 |---|---|---|
-| `model_dev` | 2018-01-01..2020-12-31 | Exploration and gate |
-| `model_validation` | 2021-01-01..2022-12-31 | One-shot confirmation |
+| `model_dev` | 2018-01-01..2020-12-31 | Exploration and screening |
+| `model_validation` | 2021-01-01..2022-12-31 | Not opened |
 
-The validation partition has not been used by this program. The exact
-confirmatory cell count and validation access are fixed at approval.
+The campaign uses BTCUSDT 2018–2020 and EURUSD 2018–2019: 38,394 hourly bars.
+`model_validation` is not opened. No confirmatory cell is declared.
 
 ## 6. Correction
 
 | Field | Value |
 |---|---|
-| Method | `bonferroni` or a pre-registered alternative |
-| Primary cells | fixed at approval |
+| Method | `bonferroni` |
+| Primary cells | 3 exploratory cells |
 | Family-wise alpha | `0.05` |
+| Corrected alpha | `0.0167` |
 | Notes | the correction covers the whole campaign |
 
-The correction is declared before the first run. It covers the whole campaign,
-including exploratory cells, not only the declared primary cells.
+The correction is declared before the first run. It covers all three cells.
 
 ## 7. Green criteria
 
-A model cell is green only when:
+An exploratory cell passes the screen only when:
 
-- the construct, causality, determinism, golden, edge-case, availability, and
-  coverage checks pass;
-- the declared conditional lift, lower confidence bound, control, and
-  replication criteria pass on `model_dev`;
-- the one-shot `model_validation` result passes the same pre-registered rule;
-- no family grades D;
-- the Quant Validator record is present;
-- the human accepts the model baseline.
+| Criterion | Threshold |
+|---|---|
+| Sample | n ≥ 200 and clusters ≥ 20 |
+| Lift | lift > 0 and LCB > 0 |
+| Controls | random p ≤ 0.0167 and shuffle p ≤ 0.0167 |
+| Timing | back-lag lift ≤ 1% or lift − back-lag ≥ 1% |
+| Replication | at least 3 positive instrument-years of 5 |
 
-No strategy run starts until that baseline is accepted.
+A passing cell is a Candidate for a primary validation cell, not a baseline. It
+does not open `model_validation`, a strategy run, or a baseline. No Quant
+Validator record is claimed for an exploratory cell.
 
 ## 8. Concurrency and ownership
 
-One worktree or output directory per cell, one branch per cell. Parallel cells
-are allowed only when their paths do not overlap. The coordinator may rank
-results, but it does not promote, accept, or edit a cell after a result.
+Config-only cells write one output directory per cell under
+`data/research/model-amplification/`. The three cells share the read-only model
+bundles and source data. No worktree or branch is created per cell. The
+coordinator may rank results, but it does not promote, accept, or edit a cell
+after a result.
 
 ## 9. Stop rule
 
-The program stops when:
+The campaign stops when:
 
-- Phase 0 finds a data or program defect and routes to Data Lifecycle;
-- Phase 0 finds information present and routes to Strategy Research instead;
-- no primary cell passes the development gate;
-- a validation cell fails;
-- the campaign budget or iteration cap is reached;
-- the human stops it;
-- a shared-file conflict or missing prerequisite blocks the run.
+- no cell passes the screen; the campaign then closes with no candidate;
+- the cell budget or iteration cap is reached;
+- a data or model prerequisite is missing;
+- a cell would require a model code change without a Model Change plan;
+- the human stops it.
 
-A program that stops does not open the strategy tier. A new program requires a
-new premise and a new approved charter.
+A campaign that stops does not open the strategy tier. A new hypothesis needs a
+new approved charter.
 
 ## 10. Validation access
 
 | Field | Value |
 |---|---|
-| Access | `none` until approved |
-| Approved by | human |
-| Approved on | pending |
-| Promoted cells | pending |
-| Conditions | the development gate passed and the config is frozen |
+| Access | `none`; a validation request is a new human decision |
+| Approved by | not applicable |
+| Approved on | not applicable |
+| Promoted cells | none |
+| Conditions | a primary validation cell and a new approval are required before any validation |
 
 ## 11. Human approval
 
-- Approved by: pending
-- Approved on: pending
+- Approved by: human
+- Approved on: 2026-12-14 (UTC)
 - Scope: the diagnosis, premise, cells, campaign budget, selection rule,
   correction, and stop rule above
-- Not authorized: a different event, timeframe, target, stop, horizon, filter,
-  cost, or a second validation access
+- Not authorized: a different cell, event, timeframe, target, stop, horizon,
+  filter, cost, validation access, or a baseline
 
 ## 12. Closeout
 
 | Field | Value |
 |---|---|
-| Verdict | pending |
+| Verdict | `development_only`; CELL-03 screen pass, no validation |
 | Accepted baseline | none |
 | Registry | `docs/improvement/` |
-| Evidence | run records and candidate docs |
-| Cleanup | worktrees and branches removed after preservation |
+| Evidence | [`model-amplification-campaign.md`](../../reports/2026-12-14/model-amplification-campaign.md) and cell outputs |
+| Cleanup | local outputs archived after preservation |

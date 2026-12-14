@@ -1,0 +1,14 @@
+{
+  "schema": "quantrule.model-condition/v1",
+  "kind": "sequence",
+  "description": "POC cross followed within 5 bars by a same-level POC test; entry at the test bar in the cross direction",
+  "timeframe_secs": 3600,
+  "first_event": "signal.profile_poc_cross",
+  "second_event": "level.profile_poc_test",
+  "within_bars": 5,
+  "min_gap_bars": 0,
+  "same_level": true,
+  "level_tolerance_atr": 0.25,
+  "direction": "any",
+  "close_side": "any"
+}

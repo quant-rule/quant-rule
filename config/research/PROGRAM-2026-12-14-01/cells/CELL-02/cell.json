@@ -1,0 +1,9 @@
+{
+  "cell_id": "CELL-02",
+  "hypothesis": "A value-area breakout still outside the value area two bars later carries the breakout direction",
+  "timeframe_secs": 3600,
+  "event": "signal.profile_va_breakout",
+  "acceptance_bars": 2,
+  "acceptance_rule": "close at t+2 is above VAH for a long event or below VAL for a short event",
+  "primary": false
+}
