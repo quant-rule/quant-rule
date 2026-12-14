@@ -5,8 +5,9 @@ evidence — and keeps that evidence auditable after the client that submitted i
 has closed. It is candles-only, rule-based, and deterministic. There is no
 multi-tenancy, no cloud provider, and no live trading.
 
-> **Status.** The current release tag is **v2.1.0** (2026-12-14), the expert
-> assessment workflow release. **v2.0.7** is the CLI and checklist patch,
+> **Status.** The current release tag is **v2.1.1** (2026-12-14), the ECDSA
+> CVE closure for the expert assessment workflow release. **v2.1.0** is
+> withdrawn (release CVE gate). **v2.0.7** is the CLI and checklist patch,
 > **v2.0.6** is the workstation verification patch, **v2.0.5**
 > is the research workstation gap closure,
 > **v2.0.4** is the release CVE closure, **v2.0.3** the first CVE-closure patch,
@@ -29,7 +30,7 @@ multi-tenancy, no cloud provider, and no live trading.
 > supported browser and CLI platforms; macOS is unsupported. The browser client
 > and command shell share one `quantrule.api/v1` contract.
 > Current note:
-> [`docs/releases/2026-12-14/v2.1.0.md`](docs/releases/2026-12-14/v2.1.0.md);
+> [`docs/releases/2026-12-14/v2.1.1.md`](docs/releases/2026-12-14/v2.1.1.md);
 > boundary: [`ADR-PC-001`](docs/adr/2026-11-29/1230-programme-boundary.md);
 > remote accounts: [`ADR-2026-12-07-01`](docs/adr/2026-12-07/remote-accounts-client-boundary.md);
 > mapping: [`docs/releases/README.md`](docs/releases/README.md). The
@@ -63,7 +64,7 @@ make up
 the stack, waits for health, and prints:
 
 ```text
-QuantRule v2.1.0 ready → http://localhost:8080
+QuantRule v2.1.1 ready → http://localhost:8080
 ```
 
 `make` is the Linux path. Windows runs the same Compose file directly,

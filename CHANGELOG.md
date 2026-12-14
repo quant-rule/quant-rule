@@ -13,10 +13,21 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.1.0`. See
+> and records the version it was prepared as. The current tag is `v2.1.1`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
+
+## [2.1.1] - 2026-12-14
+
+### Security
+
+- Update the transitive `ecdsa` dependency from `0.17.0` to `0.17.1`, closing `RUSTSEC-2026-0675` (P-521 prehash nonce reuse) and clearing the release CVE gate without an allowlist exception.
+- `v2.1.0` is withdrawn because its release workflow failed the CVE gate; `v2.1.1` supersedes it and carries the same Expert Assessment Workflow and first dossier.
+
+### Changed
+
+- The workspace, web package, and client contract advance to version `2.1.1`; the model-service regression oracle hash moves only because the package version string is part of the object key and payload.
 
 ## [2.1.0] - 2026-12-14
 
