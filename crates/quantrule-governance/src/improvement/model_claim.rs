@@ -1,0 +1,885 @@
+//! Typed model-claim evaluation.
+//!
+//! The model publishes a causal as-of state and one typed claim per indicator
+//! or event. `model-prediction` owns the directional barrier evaluation; this
+//! module dispatches a registered claim to the evaluation that matches its
+//! type. It reads a recorded bundle and never feeds a result back into the
+//! model or a strategy.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use serde_json::{Map, Value, json};
+
+use super::{feasibility, model_prediction, store};
+use stats::{Effect, cluster_count, mean, mean_se, random_p, spearman, top_bottom_ratio};
+
+const SCHEMA: &str = "quantrule.model-claim/v1";
+const CLAIM_SCHEMA: &str = "quantrule.validation/v2";
+
+#[derive(Clone)]
+struct Args {
+    bundles: Vec<(String, PathBuf)>,
+    claim_id: String,
+    registry: PathBuf,
+    claims: PathBuf,
+    partition: String,
+    split_start: Option<String>,
+    split_end: Option<String>,
+    timeframe: Option<i64>,
+    cost_bps: f64,
+    seed: u64,
+    primary_cells: usize,
+    random_draws: usize,
+    shuffle_draws: usize,
+    min_instruments: usize,
+    out: PathBuf,
+}
+
+#[derive(Clone)]
+struct Claim {
+    id: String,
+    kind: String,
+    claim_type: String,
+    metric: String,
+    horizon: i64,
+    target_atr: Option<f64>,
+    stop_atr: Option<f64>,
+    baseline: Option<String>,
+    source_column: Option<String>,
+    target_claim: Option<String>,
+    state_column: Option<String>,
+    state_values: Option<Vec<i64>>,
+    state_min: Option<f64>,
+    state_max: Option<f64>,
+    min_effect: Option<f64>,
+    calibration: Option<Value>,
+}
+
+#[derive(Clone)]
+struct Row {
+    bar: i64,
+    timestamp: Option<i64>,
+    close: f64,
+    high: f64,
+    low: f64,
+    atr: Option<f64>,
+    values: BTreeMap<String, String>,
+}
+
+#[derive(Clone)]
+struct Entry {
+    bundle: usize,
+    bar: i64,
+    value: f64,
+    outcome: f64,
+}
+
+/// Run `qr-governance improvement model-claim`.
+///
+/// # Errors
+///
+/// Returns a message for invalid input, an unsupported claim type, or a write
+/// failure.
+pub fn run(args: &[String]) -> Result<(), String> {
+    let parsed = parse_args(args)?;
+    let claim = load_claim(&parsed)?;
+    fs::create_dir_all(&parsed.out)
+        .map_err(|error| format!("cannot create {}: {error}", parsed.out.display()))?;
+    let document = match claim.claim_type.as_str() {
+        "direction" | "context" => evaluate_direction(&claim, &parsed)?,
+        "magnitude" | "risk" => evaluate_reading_claim(&claim, &parsed)?,
+        "structure" => {
+            return Err("structure claims are not part of the pilot evaluator".to_owned());
+        }
+        "diagnostic" => return Err("a diagnostic claim has no tradeable evaluation".to_owned()),
+        "legacy" => return Err("a legacy claim is not evaluable; classify it first".to_owned()),
+        other => return Err(format!("unknown claim type {other}")),
+    };
+    store::write_json(&parsed.out.join("claim.json"), &document)?;
+    fs::write(parsed.out.join("claim.md"), output::markdown(&document))
+        .map_err(|error| format!("cannot write claim.md: {error}"))?;
+    println!(
+        "ok {} {} verdict={} -> {}",
+        claim.id,
+        claim.claim_type,
+        document["verdict"].as_str().unwrap_or(""),
+        parsed.out.display()
+    );
+    Ok(())
+}
+
+fn parse_args(args: &[String]) -> Result<Args, String> {
+    let mut bundles = Vec::new();
+    let mut claim_id = None;
+    let mut registry = PathBuf::from("docs/registry/indicators.json");
+    let mut claims = PathBuf::from("docs/registry/validation.json");
+    let mut partition = "model_dev".to_owned();
+    let mut split_start = None;
+    let mut split_end = None;
+    let mut timeframe = None;
+    let mut cost_bps = 0.0;
+    let mut seed = 0_u64;
+    let mut primary_cells = 1_usize;
+    let mut random_draws = 1000_usize;
+    let mut shuffle_draws = 1000_usize;
+    let mut min_instruments = 1_usize;
+    let mut out = None;
+    let mut index = 0;
+    while index < args.len() {
+        let name = args[index].as_str();
+        let value = |index: &mut usize| -> Result<String, String> {
+            *index += 1;
+            args.get(*index)
+                .cloned()
+                .ok_or_else(|| format!("{name} needs a value"))
+        };
+        match name {
+            "--bundle" => {
+                let raw = value(&mut index)?;
+                let (label, path) = raw
+                    .split_once('=')
+                    .ok_or_else(|| "--bundle must be NAME=DIR".to_owned())?;
+                if label.trim().is_empty() || path.trim().is_empty() {
+                    return Err("--bundle must be NAME=DIR".to_owned());
+                }
+                bundles.push((label.trim().to_owned(), PathBuf::from(path.trim())));
+            }
+            "--claim-id" => claim_id = Some(value(&mut index)?),
+            "--registry" => registry = PathBuf::from(value(&mut index)?),
+            "--claims" => claims = PathBuf::from(value(&mut index)?),
+            "--partition" => partition = value(&mut index)?,
+            "--split-start" => split_start = Some(value(&mut index)?),
+            "--split-end" => split_end = Some(value(&mut index)?),
+            "--timeframe" => {
+                timeframe = Some(
+                    value(&mut index)?
+                        .parse()
+                        .map_err(|_| "--timeframe must be an integer".to_owned())?,
+                );
+            }
+            "--cost-bps" => {
+                cost_bps = value(&mut index)?
+                    .parse()
+                    .map_err(|_| "--cost-bps must be a number".to_owned())?;
+            }
+            "--seed" => {
+                seed = value(&mut index)?
+                    .parse()
+                    .map_err(|_| "--seed must be an integer".to_owned())?;
+            }
+            "--primary-cells" => {
+                primary_cells = value(&mut index)?
+                    .parse()
+                    .map_err(|_| "--primary-cells must be an integer".to_owned())?;
+            }
+            "--random-draws" => {
+                random_draws = value(&mut index)?
+                    .parse()
+                    .map_err(|_| "--random-draws must be an integer".to_owned())?;
+            }
+            "--shuffle-draws" => {
+                shuffle_draws = value(&mut index)?
+                    .parse()
+                    .map_err(|_| "--shuffle-draws must be an integer".to_owned())?;
+            }
+            "--min-instruments" => {
+                min_instruments = value(&mut index)?
+                    .parse()
+                    .map_err(|_| "--min-instruments must be an integer".to_owned())?;
+            }
+            "--out" => out = Some(PathBuf::from(value(&mut index)?)),
+            other => return Err(format!("unknown argument {other}")),
+        }
+        index += 1;
+    }
+    let Some(claim_id) = claim_id.filter(|value| !value.trim().is_empty()) else {
+        return Err("--claim-id is required".to_owned());
+    };
+    let Some(out) = out else {
+        return Err("--out is required".to_owned());
+    };
+    if bundles.is_empty() {
+        return Err("--bundle is required".to_owned());
+    }
+    if primary_cells == 0 {
+        return Err("--primary-cells must be positive".to_owned());
+    }
+    Ok(Args {
+        bundles,
+        claim_id,
+        registry,
+        claims,
+        partition,
+        split_start,
+        split_end,
+        timeframe,
+        cost_bps,
+        seed,
+        primary_cells,
+        random_draws,
+        shuffle_draws,
+        min_instruments,
+        out,
+    })
+}
+
+fn load_claim(args: &Args) -> Result<Claim, String> {
+    let document = store::read_json(&args.claims)?;
+    if document.get("schema").and_then(Value::as_str) != Some(CLAIM_SCHEMA) {
+        return Err(format!("claims schema must be {CLAIM_SCHEMA}"));
+    }
+    let claim = document
+        .get("claims")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .find(|claim| claim.get("id").and_then(Value::as_str) == Some(args.claim_id.as_str()))
+        .ok_or_else(|| format!("claim {} is not registered", args.claim_id))?;
+    let text = |field: &str| claim.get(field).and_then(Value::as_str).map(str::to_owned);
+    let number = |field: &str| claim.get(field).and_then(Value::as_f64);
+    let claim_type = text("claim_type").unwrap_or_default();
+    let horizon = claim
+        .get("horizon_bars")
+        .and_then(Value::as_f64)
+        .unwrap_or(0.0);
+    if claim_type != "legacy" && claim_type != "diagnostic" && horizon <= 0.0 {
+        return Err(format!(
+            "claim {} has no positive horizon_bars",
+            args.claim_id
+        ));
+    }
+    let values = claim
+        .get("state_values")
+        .and_then(Value::as_array)
+        .map(|values| values.iter().filter_map(Value::as_i64).collect::<Vec<_>>());
+    Ok(Claim {
+        id: args.claim_id.clone(),
+        kind: text("kind").unwrap_or_default(),
+        claim_type,
+        metric: text("metric").unwrap_or_default(),
+        horizon: horizon as i64,
+        target_atr: number("target_atr"),
+        stop_atr: number("stop_atr"),
+        baseline: text("baseline"),
+        source_column: text("source_column"),
+        target_claim: text("target_claim"),
+        state_column: text("state_column"),
+        state_values: values,
+        state_min: number("state_min"),
+        state_max: number("state_max"),
+        min_effect: number("min_effect"),
+        calibration: claim.get("calibration").cloned(),
+    })
+}
+
+fn evaluate_direction(claim: &Claim, args: &Args) -> Result<Value, String> {
+    let direction_out = args.out.join("direction");
+    let mut prediction_args = Vec::new();
+    for (label, path) in &args.bundles {
+        prediction_args.push("--bundle".to_owned());
+        prediction_args.push(format!("{label}={}", path.display()));
+    }
+    prediction_args.extend([
+        "--spec-id".to_owned(),
+        claim.id.clone(),
+        "--family".to_owned(),
+        claim.claim_type.clone(),
+        "--partition".to_owned(),
+        args.partition.clone(),
+        "--horizon".to_owned(),
+        claim.horizon.to_string(),
+        "--outcome".to_owned(),
+        "barrier".to_owned(),
+        "--target-atr".to_owned(),
+        claim.target_atr.unwrap_or(1.0).to_string(),
+        "--stop-atr".to_owned(),
+        claim.stop_atr.unwrap_or(1.0).to_string(),
+        "--cost-bps".to_owned(),
+        args.cost_bps.to_string(),
+        "--primary-cells".to_owned(),
+        args.primary_cells.to_string(),
+        "--seed".to_owned(),
+        args.seed.to_string(),
+        "--random-draws".to_owned(),
+        args.random_draws.to_string(),
+        "--shuffle-draws".to_owned(),
+        args.shuffle_draws.to_string(),
+        "--min-instruments".to_owned(),
+        args.min_instruments.to_string(),
+        "--out".to_owned(),
+        direction_out.display().to_string(),
+    ]);
+    if let Some(start) = &args.split_start {
+        prediction_args.push("--split-start".to_owned());
+        prediction_args.push(start.clone());
+    }
+    if let Some(end) = &args.split_end {
+        prediction_args.push("--split-end".to_owned());
+        prediction_args.push(end.clone());
+    }
+    if let Some(timeframe) = args.timeframe {
+        prediction_args.push("--timeframe".to_owned());
+        prediction_args.push(timeframe.to_string());
+    }
+    if claim.claim_type == "context" {
+        let state = state_gate(claim)?;
+        let state_path = args.out.join("state.json");
+        store::write_json(&state_path, &state)?;
+        prediction_args.push("--state-file".to_owned());
+        prediction_args.push(state_path.display().to_string());
+    }
+    model_prediction::run(&prediction_args)?;
+    let result = store::read_json(&direction_out.join("model_prediction.json"))?;
+    let metrics = &result["metrics"];
+    Ok(json!({
+        "schema": SCHEMA,
+        "claim_id": claim.id,
+        "claim_type": claim.claim_type,
+        "metric": claim.metric,
+        "baseline": claim.baseline,
+        "target_claim": claim.target_claim,
+        "partition": args.partition,
+        "horizon_bars": claim.horizon,
+        "target_atr": claim.target_atr,
+        "stop_atr": claim.stop_atr,
+        "cost_bps": args.cost_bps,
+        "seed": args.seed,
+        "n": metrics["n"],
+        "clusters": metrics["clusters"],
+        "effect": metrics["lift"],
+        "effect_lcb": metrics["lift_lcb"],
+        "controls": {
+            "random_p": metrics["random_p"],
+            "shuffle_p": metrics["shuffle_p"],
+            "back_lag_lift": metrics["back_lag_lift"]
+        },
+        "instruments": metrics["instruments"],
+        "folds": metrics["folds"],
+        "verdict": result["verdict"],
+        "result": result,
+        "limitations": [
+            "Direction/context evaluation reuses the registered model-prediction barrier evaluator.",
+            "The bundle prediction must be the claim event or the context target event.",
+            "No execution, position sizing, or P&L is evaluated."
+        ]
+    }))
+}
+
+fn state_gate(claim: &Claim) -> Result<Value, String> {
+    let column = claim
+        .state_column
+        .clone()
+        .ok_or_else(|| format!("context claim {} has no state_column", claim.id))?;
+    let mut clause = Map::new();
+    clause.insert("column".to_owned(), json!(column));
+    if let Some(values) = &claim.state_values {
+        clause.insert("values".to_owned(), json!(values));
+    } else {
+        if let Some(minimum) = claim.state_min {
+            clause.insert("min".to_owned(), json!(minimum));
+        }
+        if let Some(maximum) = claim.state_max {
+            clause.insert("max".to_owned(), json!(maximum));
+        }
+    }
+    Ok(json!({"schema": "quantrule.model-state-gate/v1", "all": [clause]}))
+}
+
+fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
+    let metric = claim.metric.as_str();
+    let event_code = if claim.kind == "event" {
+        Some(event_code(&args.registry, &claim.id)?)
+    } else {
+        None
+    };
+    let split_start = parse_split(args.split_start.as_deref(), false);
+    let split_end = parse_split(args.split_end.as_deref(), true);
+    let mut bundles = Vec::new();
+    for (bundle_index, (name, path)) in args.bundles.iter().enumerate() {
+        let rows = read_readings(path, args.timeframe)?;
+        let index_by_bar: BTreeMap<i64, usize> = rows
+            .iter()
+            .enumerate()
+            .map(|(index, row)| (row.bar, index))
+            .collect();
+        let entries = if let Some(code) = event_code {
+            event_entries(
+                bundle_index,
+                &EventQuery {
+                    path,
+                    rows: &rows,
+                    index_by_bar: &index_by_bar,
+                    code,
+                    timeframe: args.timeframe,
+                    horizon: claim.horizon,
+                    metric,
+                    split_start,
+                    split_end,
+                },
+            )?
+        } else {
+            indicator_entries(
+                bundle_index,
+                &rows,
+                claim,
+                claim.horizon,
+                metric,
+                split_start,
+                split_end,
+            )?
+        };
+        let all_entries = all_bar_entries(
+            bundle_index,
+            &rows,
+            claim.horizon,
+            metric,
+            split_start,
+            split_end,
+        )?;
+        bundles.push(BundleData {
+            name: name.clone(),
+            entries,
+            all_entries,
+        });
+    }
+    let entries: Vec<Entry> = bundles
+        .iter()
+        .flat_map(|bundle| bundle.entries.clone())
+        .collect();
+    if entries.is_empty() {
+        return Err("the claim has no evaluable entries".to_owned());
+    }
+    let all_entries: Vec<Entry> = bundles
+        .iter()
+        .flat_map(|bundle| bundle.all_entries.clone())
+        .collect();
+    let effect = effect_for(claim, &entries, &all_entries, args.seed, args.random_draws);
+    let verdict = verdict_for(claim, &entries, &effect);
+    Ok(json!({
+        "schema": SCHEMA,
+        "claim_id": claim.id,
+        "claim_type": claim.claim_type,
+        "metric": claim.metric,
+        "baseline": claim.baseline,
+        "target_claim": claim.target_claim,
+        "partition": args.partition,
+        "horizon_bars": claim.horizon,
+        "cost_bps": args.cost_bps,
+        "seed": args.seed,
+        "n": entries.len(),
+        "clusters": cluster_count(&entries, claim.horizon),
+        "effect": effect.value,
+        "effect_lcb": effect.lcb,
+        "effect_ratio": effect.ratio,
+        "rank_ic": effect.rank_ic,
+        "top_bottom_ratio": effect.top_bottom_ratio,
+        "random_p": effect.random_p,
+        "instruments": bundles.iter().map(|bundle| {
+            json!({
+                "name": bundle.name,
+                "n": bundle.entries.len(),
+                "mean": mean(&bundle.entries.iter().map(|entry| entry.outcome).collect::<Vec<_>>()),
+            })
+        }).collect::<Vec<_>>(),
+        "verdict": verdict,
+        "criteria": {
+            "min_effect": claim.min_effect,
+            "calibration": claim.calibration,
+        },
+        "limitations": [
+            "Magnitude and risk claims are evaluated on the recorded readings/events; no execution or P&L.",
+            "Rank and ratio metrics are descriptive; the calibration threshold is the pre-registered criterion.",
+            "A missing reading or a non-positive ATR yields no entry, not a fabricated zero."
+        ]
+    }))
+}
+
+struct BundleData {
+    name: String,
+    entries: Vec<Entry>,
+    all_entries: Vec<Entry>,
+}
+
+fn read_readings(path: &Path, timeframe: Option<i64>) -> Result<Vec<Row>, String> {
+    let (header, rows) = read_csv(&path.join("readings.csv"))?;
+    let index = |name: &str| header.iter().position(|field| field == name);
+    let (Some(tf), Some(bar), Some(close), Some(high), Some(low)) = (
+        index("timeframe_secs"),
+        index("bar"),
+        index("close"),
+        index("high"),
+        index("low"),
+    ) else {
+        return Err(format!(
+            "{}: readings header is missing required columns",
+            path.display()
+        ));
+    };
+    let timestamp = index("timestamp");
+    let atr = index("atr");
+    let mut values = Vec::new();
+    for row in rows {
+        let (Ok(timeframe_value), Ok(bar_value), Ok(close_value), Ok(high_value), Ok(low_value)) = (
+            row.get(tf).map_or("", String::as_str).parse::<i64>(),
+            row.get(bar).map_or("", String::as_str).parse::<i64>(),
+            row.get(close).map_or("", String::as_str).parse::<f64>(),
+            row.get(high).map_or("", String::as_str).parse::<f64>(),
+            row.get(low).map_or("", String::as_str).parse::<f64>(),
+        ) else {
+            continue;
+        };
+        if timeframe.is_some_and(|timeframe| timeframe != timeframe_value) {
+            continue;
+        }
+        let mut fields = BTreeMap::new();
+        for (index, column) in header.iter().enumerate() {
+            if let Some(value) = row.get(index) {
+                fields.insert(column.clone(), value.clone());
+            }
+        }
+        values.push(Row {
+            bar: bar_value,
+            timestamp: timestamp
+                .and_then(|index| row.get(index))
+                .and_then(|value| value.parse().ok()),
+            close: close_value,
+            high: high_value,
+            low: low_value,
+            atr: atr
+                .and_then(|index| row.get(index))
+                .and_then(|value| value.parse().ok())
+                .filter(|value: &f64| value.is_finite() && *value > 0.0),
+            values: fields,
+        });
+    }
+    values.sort_by_key(|row| row.bar);
+    Ok(values)
+}
+
+fn indicator_entries(
+    bundle: usize,
+    rows: &[Row],
+    claim: &Claim,
+    horizon: i64,
+    metric: &str,
+    split_start: Option<i64>,
+    split_end: Option<i64>,
+) -> Result<Vec<Entry>, String> {
+    let Some(column) = &claim.source_column else {
+        return Ok(Vec::new());
+    };
+    let mut entries = Vec::new();
+    for (index, row) in rows.iter().enumerate() {
+        let Some(value) = row
+            .values
+            .get(column)
+            .and_then(|value| value.parse::<f64>().ok())
+            .filter(|value| value.is_finite())
+        else {
+            continue;
+        };
+        let Some(outcome) = outcome_for(rows, index, horizon, metric) else {
+            continue;
+        };
+        if !within_split(row.timestamp, split_start, split_end) {
+            continue;
+        }
+        entries.push(Entry {
+            bundle,
+            bar: row.bar,
+            value,
+            outcome,
+        });
+    }
+    Ok(entries)
+}
+
+fn all_bar_entries(
+    bundle: usize,
+    rows: &[Row],
+    horizon: i64,
+    metric: &str,
+    split_start: Option<i64>,
+    split_end: Option<i64>,
+) -> Result<Vec<Entry>, String> {
+    let mut entries = Vec::new();
+    for (index, row) in rows.iter().enumerate() {
+        let Some(outcome) = outcome_for(rows, index, horizon, metric) else {
+            continue;
+        };
+        if !within_split(row.timestamp, split_start, split_end) {
+            continue;
+        }
+        entries.push(Entry {
+            bundle,
+            bar: row.bar,
+            value: 0.0,
+            outcome,
+        });
+    }
+    Ok(entries)
+}
+
+struct EventQuery<'a> {
+    path: &'a Path,
+    rows: &'a [Row],
+    index_by_bar: &'a BTreeMap<i64, usize>,
+    code: u64,
+    timeframe: Option<i64>,
+    horizon: i64,
+    metric: &'a str,
+    split_start: Option<i64>,
+    split_end: Option<i64>,
+}
+
+fn event_entries(bundle: usize, query: &EventQuery<'_>) -> Result<Vec<Entry>, String> {
+    let (header, values) = read_csv(&query.path.join("events.csv"))?;
+    let index = |name: &str| header.iter().position(|field| field == name);
+    let (Some(event_code), Some(available), Some(direction), Some(tf)) = (
+        index("event_code"),
+        index("available_bar_index"),
+        index("direction_code"),
+        index("timeframe_secs"),
+    ) else {
+        return Err(format!(
+            "{}: events header is missing required columns",
+            query.path.display()
+        ));
+    };
+    let mut entries = Vec::new();
+    for row in values {
+        let Ok(event) = row
+            .get(event_code)
+            .map_or("", String::as_str)
+            .parse::<u64>()
+        else {
+            continue;
+        };
+        if event != query.code {
+            continue;
+        }
+        let Ok(available) = row.get(available).map_or("", String::as_str).parse::<i64>() else {
+            continue;
+        };
+        let Ok(timeframe_value) = row.get(tf).map_or("", String::as_str).parse::<i64>() else {
+            continue;
+        };
+        if query
+            .timeframe
+            .is_some_and(|timeframe| timeframe != timeframe_value)
+        {
+            continue;
+        }
+        let direction = row
+            .get(direction)
+            .and_then(|value| value.parse::<i64>().ok())
+            .unwrap_or(0);
+        let Some(index) = query.index_by_bar.get(&available).copied() else {
+            continue;
+        };
+        let Some(outcome) = outcome_for(query.rows, index, query.horizon, query.metric) else {
+            continue;
+        };
+        let timestamp = query.rows[index].timestamp;
+        if !within_split(timestamp, query.split_start, query.split_end) {
+            continue;
+        }
+        entries.push(Entry {
+            bundle,
+            bar: available,
+            value: direction as f64,
+            outcome,
+        });
+    }
+    entries.sort_by_key(|entry| entry.bar);
+    Ok(entries)
+}
+
+fn outcome_for(rows: &[Row], index: usize, horizon: i64, metric: &str) -> Option<f64> {
+    if horizon <= 0 {
+        return None;
+    }
+    let horizon = usize::try_from(horizon).ok()?;
+    let entry = rows.get(index)?;
+    let atr = entry.atr?;
+    if index + horizon >= rows.len() {
+        return None;
+    }
+    let window = &rows[index + 1..=index + horizon];
+    let max_high = window
+        .iter()
+        .map(|row| row.high)
+        .fold(f64::NEG_INFINITY, f64::max);
+    let min_low = window
+        .iter()
+        .map(|row| row.low)
+        .fold(f64::INFINITY, f64::min);
+    let min_close = window
+        .iter()
+        .map(|row| row.close)
+        .fold(f64::INFINITY, f64::min);
+    let exit = rows[index + horizon].close;
+    match metric {
+        "abs_return_atr" => Some(((exit - entry.close).abs()) / atr),
+        "range_atr" | "realized_range_atr" => Some((max_high - min_low) / atr),
+        "downside_atr" => Some(((entry.close - min_low).max(0.0)) / atr),
+        "tail_loss_atr" | "drawdown_atr" => Some(((entry.close - min_close).max(0.0)) / atr),
+        "mfe_atr" => Some(((max_high - entry.close).max(entry.close - min_low)) / atr),
+        "mae_atr" => Some(((entry.close - min_low).max(max_high - entry.close)) / atr),
+        _ => Some((exit - entry.close).abs() / atr),
+    }
+}
+
+fn within_split(timestamp: Option<i64>, start: Option<i64>, end: Option<i64>) -> bool {
+    timestamp.is_none_or(|timestamp| {
+        start.is_none_or(|start| timestamp >= start) && end.is_none_or(|end| timestamp <= end)
+    })
+}
+
+fn parse_split(value: Option<&str>, end: bool) -> Option<i64> {
+    let value = value?;
+    let days = feasibility::parse_date_text(value)?;
+    Some(days * 86_400 + if end { 86_399 } else { 0 })
+}
+
+fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws: usize) -> Effect {
+    if claim.kind == "event" {
+        let conditional = mean(
+            &entries
+                .iter()
+                .map(|entry| entry.outcome)
+                .collect::<Vec<_>>(),
+        );
+        let baseline = mean(&all.iter().map(|entry| entry.outcome).collect::<Vec<_>>());
+        let value = conditional
+            .zip(baseline)
+            .map(|(conditional, baseline)| conditional - baseline);
+        let ratio = conditional
+            .zip(baseline)
+            .and_then(|(conditional, baseline)| {
+                (baseline.abs() > f64::EPSILON).then_some(conditional / baseline)
+            });
+        let random_p = random_p(entries, all, seed, draws);
+        return Effect {
+            value,
+            lcb: value.map(|value| value - 1.96 * mean_se(entries, claim.horizon)),
+            ratio,
+            rank_ic: None,
+            top_bottom_ratio: None,
+            random_p,
+        };
+    }
+    let values: Vec<f64> = entries.iter().map(|entry| entry.value).collect();
+    let outcomes: Vec<f64> = entries.iter().map(|entry| entry.outcome).collect();
+    let rank_ic = spearman(&values, &outcomes);
+    let top_bottom_ratio = top_bottom_ratio(entries);
+    if claim.claim_type == "risk" {
+        return Effect {
+            value: rank_ic,
+            lcb: None,
+            ratio: None,
+            rank_ic,
+            top_bottom_ratio,
+            random_p: None,
+        };
+    }
+    let mut sorted = entries.to_vec();
+    sorted.sort_by(|left, right| left.value.total_cmp(&right.value));
+    let half = (sorted.len() / 2).max(1);
+    let low = mean(
+        &sorted[..half]
+            .iter()
+            .map(|entry| entry.outcome)
+            .collect::<Vec<_>>(),
+    );
+    let high = mean(
+        &sorted[sorted.len() - half..]
+            .iter()
+            .map(|entry| entry.outcome)
+            .collect::<Vec<_>>(),
+    );
+    let difference = high.zip(low).map(|(high, low)| high - low);
+    let ratio = high
+        .zip(low)
+        .and_then(|(high, low)| (low.abs() > f64::EPSILON).then_some(high / low));
+    let se = mean_se(entries, claim.horizon);
+    Effect {
+        value: difference,
+        lcb: difference.map(|value| value - 1.96 * se),
+        ratio,
+        rank_ic,
+        top_bottom_ratio,
+        random_p: None,
+    }
+}
+
+fn verdict_for(claim: &Claim, entries: &[Entry], effect: &Effect) -> Value {
+    if entries.len() < 200 {
+        return json!("insufficient");
+    }
+    if claim.claim_type == "risk" {
+        let calibration = claim.calibration.as_ref().and_then(Value::as_object);
+        let min_rank_ic = calibration
+            .and_then(|calibration| calibration.get("min_rank_ic"))
+            .and_then(Value::as_f64);
+        let min_ratio = calibration
+            .and_then(|calibration| calibration.get("min_ratio"))
+            .and_then(Value::as_f64);
+        let rank_ok =
+            min_rank_ic.is_none_or(|minimum| effect.rank_ic.is_some_and(|value| value >= minimum));
+        let ratio_ok = min_ratio.is_none_or(|minimum| {
+            effect
+                .top_bottom_ratio
+                .is_some_and(|value| value >= minimum)
+        });
+        return json!(if rank_ok && ratio_ok { "pass" } else { "fail" });
+    }
+    let minimum = claim.min_effect.unwrap_or(0.0);
+    let effect_ok = effect.value.is_some_and(|value| value >= minimum);
+    let lcb_ok = effect.lcb.is_none_or(|value| value > 0.0);
+    json!(if effect_ok && lcb_ok { "pass" } else { "fail" })
+}
+
+fn event_code(registry: &Path, id: &str) -> Result<u64, String> {
+    let document = store::read_json(registry)?;
+    document
+        .get("events")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .find(|event| event.get("id").and_then(Value::as_str) == Some(id))
+        .and_then(|event| event.get("code"))
+        .and_then(Value::as_u64)
+        .ok_or_else(|| format!("event {id} is not registered"))
+}
+
+fn read_csv(path: &Path) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
+    let text = fs::read_to_string(path)
+        .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+    let mut lines = text.lines();
+    let header = lines
+        .next()
+        .unwrap_or("")
+        .split(',')
+        .map(|value| value.trim().trim_matches('"').to_owned())
+        .collect();
+    Ok((
+        header,
+        lines
+            .map(|line| {
+                line.split(',')
+                    .map(|value| value.trim().trim_matches('"').to_owned())
+                    .collect()
+            })
+            .collect(),
+    ))
+}
+
+mod output;
+
+mod stats;
+
+#[cfg(test)]
+mod tests;

@@ -138,6 +138,24 @@ The proposed finite campaign is
 it is `Proposed`, not approved, and it names no exact configs until the human
 approves them.
 
+### 4.6 Claim types and success
+
+A model run tests a **typed claim**, not only a directional event. The claim
+types are defined in [`typed-claims.md`](../model/2026-12-14/typed-claims.md):
+
+| Claim type | Success criterion |
+|---|---|
+| `direction` | Target-before-stop or forward ATR return beats a direction-matched base |
+| `magnitude` | Realized absolute return, range, MFE/MAE, or continuation differs from the unconditional value |
+| `risk` | Realized risk is calibrated or ranked by the risk reading; no direction hit rate |
+| `context` | The target claim's effect changes inside the declared state; no side selection |
+| `structure` | The path reacts at the named reference; no side inferred from a neutral event |
+| `diagnostic` | Descriptive only; never a baseline or strategy input |
+
+A model baseline may be a claim set: a calibrated risk claim, a context claim
+that improves a directional claim, or a directional claim that passes. A risk
+or context claim cannot choose a side. A `legacy` claim cannot become a baseline.
+
 ## 5. Pre-registration
 
 The charter uses
@@ -211,11 +229,13 @@ hypothesis, not a strategy run.
 A model run is green when:
 
 - the hypothesis, tier, partition, costs, and pass/fail rule were pre-registered;
+- the claim type, metric, horizon, baseline, and target were declared before the
+  run;
 - the power preflight and data-admissibility gate passed;
 - the model checks pass: contract, causality, determinism, availability,
   coverage, and descriptive review;
-- the corrected primary evidence meets the declared lift, lower confidence
-  bound, control, back-lag, and replication criteria;
+- the corrected primary evidence meets the claim's declared effect, lower
+  confidence bound, control, timing or calibration, and replication criteria;
 - no family grades D;
 - the Quant Validator record is present;
 - the run is reproducible byte for byte;

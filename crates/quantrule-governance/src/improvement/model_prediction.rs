@@ -13,17 +13,6 @@ use crate::research::stats::inverse_normal_cdf;
 
 const SCHEMA: &str = "quantrule.model-prediction/v1";
 const STATE_SCHEMA: &str = "quantrule.model-state-gate/v1";
-const STATE_COLUMNS: [&str; 9] = [
-    "context_code",
-    "adx_regime",
-    "adx_slope",
-    "ema_stack",
-    "di_state",
-    "rsi_zone",
-    "macd_state",
-    "level_touches",
-    "condition",
-];
 const PARTITIONS: [&str; 6] = [
     "model_dev",
     "model_validation",

@@ -28,7 +28,7 @@ and equity. Analytics evaluates the chain and never feeds a decision.
 
 | Layer | Publishes | Does not publish | Evidence |
 |---|---|---|---|
-| Model | Readings, discrete states, event records, confirmed levels, progression legs, context, coverage | EV, probability, fitted score, label | Conditional forward behaviour, lift over baseline, stability, coverage, causality |
+| Model | Readings, discrete states, event records, confirmed levels, progression legs, context, coverage, and one typed claim per published indicator/event | EV, probability, fitted score, label, position | Conditional forward behaviour per claim type: directional lift, magnitude, risk calibration, context interaction, stability, coverage, causality |
 | Strategy | Decisions: side, entry, exit, reason, conditions, as-of context | Fills, cash, P&L | Net EV, profit factor, drawdown, trade count on unseen data |
 | Execution | Orders, fills, rejections, fees, slippage | Direction | Fill quality and realized cost |
 | Portfolio | Positions, cash, equity, trades, metrics | Signal | Account return, drawdown, exposure, holdout |
@@ -53,6 +53,12 @@ The model publishes the per-timeframe state vector and event stream:
 An event direction is a deterministic directional claim, not a probability. A
 missing measurement is null with an unavailable reason; it is never zero.
 
+Every published indicator and event also carries one **typed claim**. The types
+are `direction`, `magnitude`, `risk`, `context`, `structure`, and `diagnostic`.
+Direction is one type: momentum is a magnitude, risk is a distributional
+property, and context conditions another claim. The contract is
+[`typed-claims.md`](../model/2026-12-14/typed-claims.md).
+
 ## 4. Quant framing
 
 Let `X_t` be the model state at bar `t`, `w_t` the strategy position, `r_{t+1}`
@@ -76,7 +82,7 @@ confidence score, a composite score, a strategy decision, a fill, cash, equity,
 or P&L. It also does not publish a cross-timeframe aggregate; a reporting
 consumer computes descriptive cross-timeframe views. A strategy may read only
 registered `signal` and `context` events and states; a `diagnostic` never enters
-a decision.
+a decision. A deterministic directional claim is allowed; a probability is not.
 
 ## 6. Diagnosis before a program
 

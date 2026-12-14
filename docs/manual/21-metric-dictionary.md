@@ -35,6 +35,24 @@ model can contain forward information and a strategy can still have negative EV.
 The layer boundary is
 [`decision-layers.md`](../architecture/decision-layers.md).
 
+## Model claim metrics
+
+A model claim is evaluated against its own target, not a single directional
+hit rate. The claim types and their metrics are:
+
+| Claim type | Metrics |
+|---|---|
+| `direction` | lift, mean net R, target-before-stop |
+| `magnitude` | absolute ATR return, realized range, MFE/MAE, continuation rate |
+| `risk` | realized range, downside, tail loss, drawdown, rank IC, risk ratio, coverage |
+| `context` | target-claim lift delta, mean-R delta, coverage |
+| `structure` | path reaction, hold/break, target-before-stop |
+| `diagnostic` | none; descriptive only |
+
+These are research and validation metrics. They do not enter the strategy as a
+statistical or fitted field. The contract is
+[`typed-claims.md`](../model/2026-12-14/typed-claims.md).
+
 ## Core formulas
 
 | Metric | Definition |

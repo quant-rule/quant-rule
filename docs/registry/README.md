@@ -126,20 +126,35 @@ Every `signal` and `context` entry has a claim. A `diagnostic` entry has
 
 ### 4.1 Validation claims
 
-`validation.json` carries one claim per active indicator and event. A `signal`
-event carries a predictive outcome, a horizon, a target, a stop, and a baseline.
-A `context` or `diagnostic` event carries `primary_outcome: "none"` and
-`predictive_status: "not_applicable"`; it is a construct claim, not an edge
-claim. `construct_tests` names the test that exercises the condition, and
-`construct_status` must be `covered` for the claim to pass the gate. The
-construct test is named in the claim and checked by the gate; a missing test is
-a defect. For an event, the cited test must also name the event's registered
-code constant; a family test that cannot emit the event does not satisfy the
-claim.
+`validation.json` carries one claim per active indicator and event. The current
+schema is `quantrule.validation/v2`. A claim is **typed**: `direction`,
+`magnitude`, `risk`, `context`, `structure`, `diagnostic`, or the migration
+value `legacy`.
 
-`predictive_status: pending` is honest and allowed. It means the construct is
-covered but the forward claim has not been tested; it is never counted as a
-pass.
+| Claim type | Required fields | Target |
+|---|---|---|
+| `direction` | `horizon_bars`, `target_atr`, `stop_atr`, `baseline` | Sign of the forward path or barrier outcome |
+| `magnitude` | `horizon_bars`, `metric`, `baseline`; `source_column` for an indicator | Absolute return, range, MFE/MAE, or continuation |
+| `risk` | `horizon_bars`, `metric`, `calibration`; `source_column` for an indicator | Realized range, downside, tail loss, or drawdown |
+| `context` | `horizon_bars`, `metric`, `target_claim`, `state_column` or values | Change in the target claim's effect |
+| `structure` | `horizon_bars`, `metric`, `baseline` | Path reaction at a level or progression reference |
+| `diagnostic` | `primary_outcome: "none"`, `predictive_status: "not_applicable"` | No tradeable claim |
+
+Every claim carries `construct_tests` and `construct_status`. The cited test
+must exercise the condition and, for an event, name the event's registered code
+constant; a family test that cannot emit the event does not satisfy the claim.
+
+A `direction` claim is not inferred from the `signal` role. A `participation` or
+`volatility` event is not silently evaluated as a direction claim. An exception
+requires an explicit `claim_type: direction`, a written `notes` rationale, and
+Quant Researcher approval.
+
+`legacy` is a migration state, not a claim. It keeps
+`predictive_status: "pending"` and cannot be cited by a model baseline or a
+strategy. Every new or modified claim is typed. `predictive_status: pending` is
+honest and allowed; it means the construct is covered but the forward claim has
+not been tested. It is never counted as a pass. The contract is
+[`typed-claims.md`](../model/2026-12-14/typed-claims.md).
 
 ## 5. CI checks
 

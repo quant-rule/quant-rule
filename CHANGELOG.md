@@ -20,6 +20,9 @@ history is in Git and the pull requests.
 
 ### Added
 
+- The typed model claim contract defines `direction`, `magnitude`, `risk`, `context`, `structure`, and `diagnostic` claims; direction is one claim type, not the model definition. Validation claims carry `claim_type`, a metric, and the target that fits the type; unclassified claims use the `legacy` migration state (`docs/model/2026-12-14/typed-claims.md`, ADR-2026-12-14).
+- `qr-governance improvement model-claim` evaluates a registered direction, magnitude, risk, or context claim against its own target; the existing `model-prediction` command remains the directional barrier path.
+- The `atr_term` registry publishes the `extended_atr_ratio` artifact column alias alongside `atr_ratio`.
 - `docs/architecture/decision-layers.md` records the model/strategy/execution/portfolio/analytics output boundary, the model-information and EV definitions, the Phase 0 diagnosis, and the bounded autonomous campaign.
 - The Improvement Workflow, Model Research, Strategy Research, Portfolio Research, Research Mandate, and charter template record the Phase 0 diagnosis, the model-amplification premises, net EV, and the no-model-rescue rule.
 - `docs/governance/2026-12-14/model-amplification.md` is a proposed model-tier charter with the candidate families; it is not approved and authorizes no run.
@@ -53,6 +56,9 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The validation checker is claim-type-aware: a signal-role event is no longer forced into a directional barrier claim, and a `participation`, `volatility`, or `structure` claim can be evaluated against its own target. Context and diagnostic events are no longer forced to `none`/`not_applicable` when they carry a typed claim.
+- The validation manifest is `quantrule.validation/v2`; the existing 206 claims migrate with a `legacy` bridge that cannot become a model baseline.
+- The model research and model change workflows record the typed claim, target, horizon, and calibration before a run.
 - The absolute "no automatic selection loop, no try-until-pass" rule is replaced by an approved, bounded autonomous campaign: agents may generate, run, rank, and propose exploratory cells, but promotion to validation and baseline acceptance remain human-only.
 - The model-amplification charter was approved and closed `no_edge`: three exploratory cells ran, `CELL-03` passed the development screen but failed its one-shot validation, and the cell is retired. `CELL-01` and `CELL-02` are retired; no baseline is accepted.
 - The current model is `model:price-core@2026-12-13` with registry `2026-12-13.1`; `drawdown_atr` is filed under the `risk` taxonomy.

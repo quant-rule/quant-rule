@@ -9,6 +9,7 @@ mod feasibility;
 mod index;
 mod manifest;
 mod model_cell;
+mod model_claim;
 mod model_condition;
 mod model_path;
 mod model_prediction;
@@ -23,6 +24,7 @@ pub(crate) mod store;
 /// ```text
 /// qr-governance improvement feasibility --strategy <path> --data <path> --cost-bps <bps>
 /// qr-governance improvement cleanup --check [--paths ...] [--exclude ...] [--terms-only]
+/// qr-governance improvement model-claim --bundle NAME=DIR --claim-id <id> --out <dir>
 /// ```
 #[must_use]
 pub fn run(args: &[String]) -> ExitCode {
@@ -50,6 +52,13 @@ pub fn run(args: &[String]) -> ExitCode {
             }
         },
         "model-prediction" => match model_prediction::run(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("error: {error}");
+                ExitCode::FAILURE
+            }
+        },
+        "model-claim" => match model_claim::run(&args[1..]) {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => {
                 eprintln!("error: {error}");

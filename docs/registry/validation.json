@@ -1,5 +1,5 @@
 {
-  "schema": "quantrule.validation/v1",
+  "schema": "quantrule.validation/v2",
   "version": "2026-12-13.1",
   "claims": [
     {
@@ -10,7 +10,8 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "ad_line",
@@ -20,7 +21,8 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "adx",
@@ -30,7 +32,17 @@
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "target_claim": "signal.ema_pair_cross",
+      "horizon_bars": 20,
+      "state_column": "adx_regime",
+      "state_values": [
+        1
+      ],
+      "baseline": "target_claim",
+      "min_effect": 0.01
     },
     {
       "id": "aroon",
@@ -40,7 +52,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "atr",
@@ -50,7 +63,16 @@
       ],
       "primary_outcome": "volatility",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "risk",
+      "metric": "realized_range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "calibration": {
+        "min_rank_ic": 0.05,
+        "min_ratio": 1.1
+      },
+      "source_column": "atr"
     },
     {
       "id": "atr_term",
@@ -60,7 +82,13 @@
       ],
       "primary_outcome": "volatility",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "min_effect": 0.1,
+      "source_column": "extended_atr_ratio"
     },
     {
       "id": "bars_since_extreme",
@@ -70,7 +98,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "bos_choch",
@@ -80,7 +109,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "breadth",
@@ -90,7 +120,8 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "calendar_bucket",
@@ -100,7 +131,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "candle_anatomy",
@@ -110,7 +142,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "candle_pattern",
@@ -120,7 +153,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "cmf",
@@ -130,7 +164,8 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "co_movement",
@@ -140,7 +175,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "context",
@@ -150,7 +186,17 @@
       ],
       "primary_outcome": "volatility",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "target_claim": "signal.ema_pair_cross",
+      "horizon_bars": 20,
+      "state_column": "context_code",
+      "state_values": [
+        1
+      ],
+      "baseline": "target_claim",
+      "min_effect": 0.01
     },
     {
       "id": "direction_changes",
@@ -160,7 +206,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "dispersion",
@@ -170,7 +217,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "dmi",
@@ -180,7 +228,8 @@
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "donchian",
@@ -190,7 +239,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "drawdown_atr",
@@ -200,7 +250,16 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "risk",
+      "metric": "drawdown_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "calibration": {
+        "min_rank_ic": 0.05,
+        "min_ratio": 1.1
+      },
+      "source_column": "drawdown_atr"
     },
     {
       "id": "ema",
@@ -210,7 +269,8 @@
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "gap",
@@ -220,7 +280,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "keltner",
@@ -230,7 +291,8 @@
       ],
       "primary_outcome": "volatility",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "lead_lag",
@@ -240,7 +302,8 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level_strength",
@@ -250,7 +313,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "macd",
@@ -260,7 +324,8 @@
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "mar",
@@ -270,7 +335,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "mfi",
@@ -280,7 +346,8 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "obv",
@@ -290,7 +357,8 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "opening_range",
@@ -300,7 +368,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "overnight_intraday",
@@ -310,7 +379,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "path_efficiency",
@@ -320,7 +390,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "pivots",
@@ -330,7 +401,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "progression",
@@ -340,7 +412,8 @@
       ],
       "primary_outcome": "progression",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "range_expansion",
@@ -350,7 +423,13 @@
       ],
       "primary_outcome": "volatility",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "min_effect": 0.1,
+      "source_column": "range_expansion"
     },
     {
       "id": "range_position",
@@ -360,7 +439,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "relative_strength",
@@ -370,7 +450,8 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "rsi",
@@ -380,7 +461,8 @@
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "rvol",
@@ -390,7 +472,17 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "target_claim": "signal.ema_pair_cross",
+      "horizon_bars": 20,
+      "state_column": "rvol_regime",
+      "state_values": [
+        2
+      ],
+      "baseline": "target_claim",
+      "min_effect": 0.01
     },
     {
       "id": "session",
@@ -400,7 +492,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "session_range",
@@ -410,7 +503,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "swing_structure",
@@ -420,7 +514,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "volume_climax",
@@ -430,7 +525,8 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "volume_oscillator",
@@ -440,7 +536,8 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "volume_profile",
@@ -450,7 +547,15 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "target_claim": "signal.profile_poc_cross",
+      "horizon_bars": 20,
+      "state_column": "poc_distance_atr",
+      "state_min": 1.0,
+      "baseline": "target_claim",
+      "min_effect": 0.01
     },
     {
       "id": "vwap",
@@ -460,7 +565,8 @@
       ],
       "primary_outcome": "participation",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.ad_regular_bearish",
@@ -474,7 +580,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.ad_regular_bullish",
@@ -488,7 +595,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.atr_bearish",
@@ -502,7 +610,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.atr_bullish",
@@ -516,7 +625,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.breadth_regular_bearish",
@@ -526,7 +636,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.breadth_regular_bullish",
@@ -536,7 +647,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.climax_bearish",
@@ -550,7 +662,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.climax_bullish",
@@ -564,7 +677,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.cmf_hidden_bearish",
@@ -578,7 +692,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.cmf_hidden_bullish",
@@ -592,7 +707,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.cmf_regular_bearish",
@@ -606,7 +722,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.cmf_regular_bullish",
@@ -620,7 +737,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.lead_lag_bearish",
@@ -630,7 +748,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.lead_lag_bullish",
@@ -640,7 +759,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.mfi_hidden_bearish",
@@ -654,7 +774,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.mfi_hidden_bullish",
@@ -668,7 +789,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.mfi_regular_bearish",
@@ -682,7 +804,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.mfi_regular_bullish",
@@ -696,7 +819,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.obv_hidden_bearish",
@@ -710,7 +834,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.obv_hidden_bullish",
@@ -724,7 +849,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.obv_regular_bearish",
@@ -738,7 +864,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.obv_regular_bullish",
@@ -752,7 +879,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.profile_poc_bearish",
@@ -766,7 +894,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.profile_poc_bullish",
@@ -780,7 +909,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.rs_regular_bearish",
@@ -790,7 +920,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.rs_regular_bullish",
@@ -800,7 +931,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.rsi_hidden_bearish",
@@ -814,7 +946,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.rsi_hidden_bullish",
@@ -828,7 +961,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.rsi_regular_bearish",
@@ -842,7 +976,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.rsi_regular_bullish",
@@ -856,7 +991,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.rvol_bearish",
@@ -870,7 +1006,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.rvol_bullish",
@@ -884,7 +1021,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.vwap_hidden_bearish",
@@ -898,7 +1036,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.vwap_hidden_bullish",
@@ -912,7 +1051,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.vwap_regular_bearish",
@@ -926,7 +1066,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "divergence.vwap_regular_bullish",
@@ -940,7 +1081,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.absorption_test",
@@ -950,7 +1092,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.bos",
@@ -960,7 +1103,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.break",
@@ -974,7 +1118,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.choch",
@@ -984,7 +1129,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.cross",
@@ -998,7 +1144,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.donchian_test",
@@ -1008,7 +1155,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.gap_fill",
@@ -1018,7 +1166,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.gap_test",
@@ -1028,7 +1177,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.keltner_test",
@@ -1038,7 +1188,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.opening_range_test",
@@ -1048,7 +1199,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.profile_poc_test",
@@ -1058,7 +1210,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.profile_va_break",
@@ -1068,7 +1221,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.profile_va_reentry",
@@ -1078,7 +1232,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.profile_vah_test",
@@ -1088,7 +1243,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.profile_val_test",
@@ -1098,7 +1254,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.session_vwap_test",
@@ -1108,7 +1265,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.strength_test",
@@ -1118,7 +1276,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.test",
@@ -1132,7 +1291,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.vwap_break",
@@ -1142,7 +1302,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.vwap_cross",
@@ -1152,7 +1313,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.vwap_test",
@@ -1162,7 +1324,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.wick_test",
@@ -1172,7 +1335,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.absorption_break",
@@ -1186,7 +1350,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.absorption_rejection",
@@ -1200,7 +1365,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.ad_cross",
@@ -1214,7 +1380,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.aroon_cross",
@@ -1224,7 +1391,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.aroon_osc",
@@ -1234,7 +1402,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.atr_compression",
@@ -1244,7 +1413,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.atr_expansion",
@@ -1254,7 +1424,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.atr_regime",
@@ -1264,7 +1435,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.breadth_cross",
@@ -1274,7 +1446,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.candle_doji",
@@ -1284,7 +1457,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.candle_marubozu",
@@ -1294,7 +1468,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.candle_momentum",
@@ -1304,7 +1479,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.candle_rejection",
@@ -1314,7 +1490,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.climax_continuation",
@@ -1328,7 +1505,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.climax_reversal",
@@ -1342,7 +1520,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.cmf_cross",
@@ -1356,7 +1535,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.cmf_threshold",
@@ -1366,7 +1546,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.co_movement_cross",
@@ -1376,7 +1557,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.compression_breakout",
@@ -1389,8 +1571,11 @@
       "horizon_bars": 20,
       "target_atr": 4.0,
       "stop_atr": 4.0,
-      "baseline": "coiling_barrier",
-      "construct_status": "covered"
+      "baseline": "matched_non_event",
+      "construct_status": "covered",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "min_effect": 0.1
     },
     {
       "id": "signal.compression_range",
@@ -1404,7 +1589,8 @@
       "target_atr": 4.0,
       "stop_atr": 1.0,
       "baseline": "matched_non_coiling_completion",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.compression_range_onset",
@@ -1418,7 +1604,8 @@
       "target_atr": 4.0,
       "stop_atr": 1.0,
       "baseline": "matched_non_coiling_completion",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.di_cross",
@@ -1432,7 +1619,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.direction_changes",
@@ -1442,7 +1630,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.dispersion_cross",
@@ -1452,7 +1641,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.donchian_breakout",
@@ -1462,7 +1652,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.donchian_position",
@@ -1472,7 +1663,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.drawdown_recovery",
@@ -1482,7 +1674,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.drawdown_threshold",
@@ -1492,7 +1685,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.ema_pair_cross",
@@ -1506,7 +1700,9 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "direction",
+      "metric": "barrier_net"
     },
     {
       "id": "signal.ema_stack_change",
@@ -1520,7 +1716,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.rsi_zone_change",
@@ -1534,7 +1731,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.extreme_new",
@@ -1544,7 +1742,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.extreme_stale",
@@ -1554,7 +1753,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.gap_continuation",
@@ -1564,7 +1764,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.gap_fade",
@@ -1574,7 +1775,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.keltner_breakout",
@@ -1584,7 +1786,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.keltner_position",
@@ -1594,7 +1797,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.lead_lag_cross",
@@ -1604,7 +1808,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.macd_histogram_slope_flip",
@@ -1618,7 +1823,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.macd_line_signal_cross",
@@ -1632,7 +1838,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.macd_zero_cross",
@@ -1646,7 +1853,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.mar_regime",
@@ -1656,7 +1864,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.mfi_threshold",
@@ -1670,7 +1879,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.mfi_zone",
@@ -1680,7 +1890,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.obv_cross",
@@ -1694,7 +1905,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.obv_slope",
@@ -1704,7 +1916,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.opening_range_breakout",
@@ -1718,7 +1931,9 @@
       "horizon_bars": 20,
       "target_atr": 1.0,
       "stop_atr": 1.0,
-      "baseline": "matched_barrier"
+      "baseline": "matched_barrier",
+      "claim_type": "direction",
+      "metric": "barrier_net"
     },
     {
       "id": "signal.opening_range_fade",
@@ -1732,7 +1947,8 @@
       "horizon_bars": 20,
       "target_atr": 1.0,
       "stop_atr": 1.0,
-      "baseline": "matched_barrier"
+      "baseline": "matched_barrier",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.overnight_continuation",
@@ -1742,7 +1958,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.overnight_fade",
@@ -1752,7 +1969,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.path_efficiency",
@@ -1762,7 +1980,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.pattern_engulfing",
@@ -1772,7 +1991,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.pattern_hammer",
@@ -1782,7 +2002,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.pattern_inside",
@@ -1792,7 +2013,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.pattern_outside",
@@ -1802,7 +2024,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.pattern_star",
@@ -1812,7 +2035,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.pattern_three_crows",
@@ -1822,7 +2046,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.pattern_three_soldiers",
@@ -1832,7 +2057,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.profile_concentration",
@@ -1842,7 +2068,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.profile_poc_cross",
@@ -1856,7 +2083,10 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "notes": "The registered participation family describes volume acceptance; this claim is the cross-direction continuation."
     },
     {
       "id": "signal.profile_skew",
@@ -1866,7 +2096,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.profile_va_breakout",
@@ -1880,7 +2111,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.range_contraction",
@@ -1890,7 +2122,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.range_expansion",
@@ -1900,7 +2133,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.range_position",
@@ -1910,7 +2144,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.relative_strength_cross",
@@ -1920,7 +2155,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.rsi_threshold",
@@ -1934,7 +2170,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.rvol_contraction",
@@ -1944,7 +2181,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.rvol_expansion",
@@ -1958,7 +2196,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.rvol_ratio",
@@ -1972,7 +2211,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.session_close",
@@ -1982,7 +2222,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.session_open",
@@ -1992,7 +2233,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.session_range_contraction",
@@ -2002,7 +2244,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.session_range_expansion",
@@ -2012,7 +2255,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.strength_change",
@@ -2022,7 +2266,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.structure_change",
@@ -2032,7 +2277,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.trend_continuation",
@@ -2046,7 +2292,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.volume_oscillator_cross",
@@ -2056,7 +2303,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.vwap_reclaim",
@@ -2070,7 +2318,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.vwap_rejection",
@@ -2084,7 +2333,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.vwap_slope",
@@ -2094,7 +2344,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.opening_range_sweep",
@@ -2104,7 +2355,8 @@
       ],
       "construct_status": "covered",
       "primary_outcome": "none",
-      "predictive_status": "not_applicable"
+      "predictive_status": "not_applicable",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.opening_range_sweep_control",
@@ -2114,7 +2366,8 @@
       ],
       "construct_status": "covered",
       "primary_outcome": "none",
-      "predictive_status": "not_applicable"
+      "predictive_status": "not_applicable",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.breakout_retest_hold",
@@ -2128,7 +2381,8 @@
       "target_atr": 4.0,
       "stop_atr": 4.0,
       "baseline": "breakout_only",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "pivot_sequence",
@@ -2138,7 +2392,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "fibonacci",
@@ -2148,7 +2403,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "horizontal_band",
@@ -2158,7 +2414,8 @@
       ],
       "primary_outcome": "structure",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.lower_high_sequence",
@@ -2172,7 +2429,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.lower_low_sequence",
@@ -2186,7 +2444,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.fib_test",
@@ -2200,7 +2459,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "level.band_test",
@@ -2214,7 +2474,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "momentum",
@@ -2224,7 +2485,13 @@
       ],
       "primary_outcome": "path_directional",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "min_effect": 0.05,
+      "source_column": "momentum_atr"
     },
     {
       "id": "volatility_asymmetry",
@@ -2234,7 +2501,16 @@
       ],
       "primary_outcome": "volatility",
       "predictive_status": "pending",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "risk",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "calibration": {
+        "min_rank_ic": 0.05,
+        "min_ratio": 1.1
+      },
+      "source_column": "volatility_asymmetry"
     },
     {
       "id": "downside_risk",
@@ -2244,7 +2520,16 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "risk",
+      "metric": "downside_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "calibration": {
+        "min_rank_ic": 0.05,
+        "min_ratio": 1.1
+      },
+      "source_column": "downside_risk"
     },
     {
       "id": "signal.momentum_zero_cross",
@@ -2258,7 +2543,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.momentum_threshold",
@@ -2272,7 +2558,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.momentum_slope_flip",
@@ -2286,7 +2573,8 @@
       "target_atr": 1.0,
       "stop_atr": 1.0,
       "baseline": "matched_barrier",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.volatility_asymmetry_high",
@@ -2296,7 +2584,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.volatility_asymmetry_low",
@@ -2306,7 +2595,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.risk_expansion",
@@ -2316,7 +2606,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.risk_contraction",
@@ -2326,7 +2617,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     },
     {
       "id": "signal.risk_regime_change",
@@ -2336,7 +2628,8 @@
       ],
       "primary_outcome": "none",
       "predictive_status": "not_applicable",
-      "construct_status": "covered"
+      "construct_status": "covered",
+      "claim_type": "legacy"
     }
   ]
 }

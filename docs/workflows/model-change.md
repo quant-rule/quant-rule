@@ -59,7 +59,8 @@ Requirement -> Contract -> Registry -> Implementation -> Tests -> Validation -> 
 2. Add the numeric codes and the source.
 3. Add the event definitions and their claims.
 4. Add golden, causality, determinism, and edge-case tests.
-5. Add the validation claim and the pre-registered outcome.
+5. Add the typed validation claim: `claim_type`, `metric`, horizon, target,
+   stop, baseline, and any calibration or context gate.
 6. Add the construct tests and the verification evidence.
 7. Regenerate `indicators.md`.
 8. Run `qr-governance check --checker registry`, `--checker validation`,
@@ -109,6 +110,8 @@ A model change is green when:
 
 - the contract, registry, code, tests, validation claim, and verification
   evidence agree;
+- the validation claim is typed and its target, horizon, metric, and baseline
+  match the published behavior;
 - every new indicator and event has a causality test, a determinism test, a
   golden fixture, and the required edge cases;
 - the engine remains pure: no I/O, clock, randomness, or global mutable state;

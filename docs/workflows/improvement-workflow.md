@@ -52,6 +52,12 @@ regimes, coverage, and cluster counts. It does not read strategy P&L.
 | Strategy EV present but account outcome poor | Execution or Portfolio Research | Re-tuning the strategy |
 | Data or program defect | Audit or Data Lifecycle | Any tier run |
 
+A model claim is not automatically directional. The claim types are `direction`,
+`magnitude`, `risk`, `context`, `structure`, and `diagnostic`; each has its own
+target and success criterion. A risk or context claim can support sizing or
+filtering without choosing a side. The contract is
+[`typed-claims.md`](../model/2026-12-14/typed-claims.md).
+
 The diagnosis record is a dated
 `docs/reports/<YYYY-MM-DD>/<scope>-diagnosis.md`. The layer definitions are in
 [`decision-layers.md`](../architecture/decision-layers.md).
@@ -63,7 +69,7 @@ not start while an earlier tier has no accepted baseline.
 
 | Tier | Question | Changed | Frozen | Development data | Validation data | Promotion gate |
 |---|---|---|---|---|---|---|
-| Model Run | Does the measurement improve without breaking causality or determinism? | Model implementation and model configuration | Data, strategy, execution, portfolio, analytics | `model_dev` | `model_validation` | Contract, causality, determinism, availability, coverage, and descriptive review pass; no D; grades recorded. A/B may be standalone signals; C must be an explicit strategy hypothesis. Human accepts the model baseline |
+| Model Run | Does the measurement or claim improve without breaking causality or determinism? | Model implementation and model configuration | Data, strategy, execution, portfolio, analytics | `model_dev` | `model_validation` | Contract, causality, determinism, availability, coverage, and descriptive review pass; no D; grades recorded; every claim is typed and evaluated against its own target. A/B may be standalone signals; C must be an explicit strategy hypothesis. Human accepts the model baseline |
 | Strategy Run | Does the rule produce a cost-inclusive edge from the accepted model? | Strategy rule, strategy configuration, and strategy thesis | Data, accepted model baseline, execution, portfolio, analytics | `strategy_dev` | `strategy_validation` | Pre-registered green criteria met on the one-shot validation; Quant Validator record; human accepts the strategy baseline |
 | Portfolio Run | Do execution and portfolio mechanics improve the account outcome from the accepted strategy? | Execution and portfolio configuration | Data, accepted model baseline, accepted strategy baseline, analytics | `portfolio_dev` | `portfolio_holdout` | Pre-registered green criteria met on the one-shot holdout; Quant Validator record; human accepts the portfolio baseline |
 
