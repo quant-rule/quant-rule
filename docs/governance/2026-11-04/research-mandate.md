@@ -6,6 +6,7 @@
   the Improvement Workflow
 - Contract: [`docs/workflows/improvement-workflow.md`](../../workflows/improvement-workflow.md)
   and [`docs/workflows/run-contract.md`](../../workflows/run-contract.md)
+- Boundary: [`docs/architecture/decision-layers.md`](../../architecture/decision-layers.md)
 
 ## 1. Goal
 
@@ -54,6 +55,15 @@ The coordinator creates the program, worktrees, and cell briefs, and aggregates
 results. It does not tune, vote, or promote. The human approves the charter,
 the validation access, and the baseline.
 
+### 3.1 Diagnosis before a program
+
+Phase 0 is read-only and uses `model_dev`: conditional lift, stability across
+regimes, coverage, and cluster counts, with no strategy P&L. The outcome routes
+the work: information missing (model), information present but rule failed
+(strategy), account outcome poor (execution/portfolio), or a data/program defect
+(audit). The diagnosis record is
+`docs/reports/<YYYY-MM-DD>/<scope>-diagnosis.md`.
+
 ## 4. Exploration and confirmation
 
 - **Exploration** is read-only and uses the development partition. It may
@@ -62,6 +72,14 @@ the validation access, and the baseline.
   hypothesis.
 - A batch of configurations is not a search. Every variation tried is recorded,
   including failures, and the correction is declared before the first run.
+- An approved, bounded **autonomous campaign** may generate, run, rank, and
+  propose exploratory cells. It must record every cell and failure, apply a
+  correction that covers the whole campaign, and declare the selection rule
+  before the first run. It may not promote to validation, accept a baseline,
+  reuse a validation partition, or change the event, timeframe, target, stop,
+  horizon, filter, or cost after seeing a result. The product command path does
+  not submit, compare, or accept on its own; the agent operator drives the
+  campaign outside the product.
 - The number of confirmatory cells is declared in the program charter and
   covered by the correction. Exploratory cells are not counted as confirmatory
   evidence.

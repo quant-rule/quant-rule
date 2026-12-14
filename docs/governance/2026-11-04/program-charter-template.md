@@ -29,6 +29,29 @@ only "the backtest shows it", the premise is not ready.
 | Costs | commission, slippage, funding |
 | Policy | path |
 
+### 3.1 Diagnosis
+
+| Field | Value |
+|---|---|
+| Phase 0 outcome | `information_missing` / `information_present_rule_failed` / `account_outcome` / `data_or_program_defect` |
+| Diagnosis record | `docs/reports/<YYYY-MM-DD>/<scope>-diagnosis.md` |
+| Route | model / strategy / execution+portfolio / audit |
+
+### 3.2 Autonomous campaign
+
+| Field | Value |
+|---|---|
+| Campaign allowed | `yes` / `no` |
+| Cell budget | `<integer>` |
+| Compute budget | `<duration or runs>` |
+| Iteration cap | `<integer>` |
+| Selection rule | declared before the first run |
+| Promotion | human only; never automatic |
+
+An approved campaign may generate, run, rank, and propose exploratory cells. It
+must record every cell and failure. It may not promote to validation, accept a
+baseline, reuse a validation partition, or change a rule after seeing a result.
+
 ## 4. Cells
 
 A finite list. Each cell is one hypothesis and one exact config.
@@ -43,7 +66,9 @@ Rules:
 - every cell is pre-registered before the first run;
 - a cell is not changed after its result is seen;
 - a failed cell is retired, not retried with a variant;
-- exploratory cells are labelled and are not counted as confirmatory evidence.
+- exploratory cells are labelled and are not counted as confirmatory evidence;
+- an approved campaign may generate exploratory cells, but every cell is
+  recorded and the selection rule is declared before the first run.
 
 ## 5. Partitions and data budget
 
@@ -64,8 +89,8 @@ whether the partition has been used before and disclose the reuse.
 | Family-wise alpha | `0.05` |
 | Notes |  |
 
-The correction is declared before the first run. It covers the declared primary
-cells, not every exploratory idea.
+The correction is declared before the first run. It covers the whole campaign,
+including exploratory cells, not only the declared primary cells.
 
 ## 7. Green criteria
 
@@ -90,7 +115,7 @@ State the observable conditions that stop the program:
 
 - no primary cell passes the development gate;
 - a validation cell fails;
-- the iteration cap is reached;
+- the campaign budget or iteration cap is reached;
 - the human stops it;
 - a shared-file conflict or missing prerequisite blocks the run.
 
@@ -111,7 +136,8 @@ premise and a new approved charter.
 
 - Approved by: `<human>`
 - Approved on: `<YYYY-MM-DD>`
-- Scope: the premise, cells, correction, budget, and stop rule above
+- Scope: the diagnosis, premise, cells, campaign budget, selection rule,
+  correction, and stop rule above
 - Not authorized: a different event, timeframe, target, stop, horizon, filter,
   cost, or a second validation access
 

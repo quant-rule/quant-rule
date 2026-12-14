@@ -90,6 +90,10 @@ STRATEGY (human) > MODEL (measurement) > EXECUTION (fills) > PORTFOLIO (accounti
 - Analytics evaluates. It never feeds a rule.
 - Audits, refactor assessments, experiments, plans, the Audit Workflow, the Refactor Workflow, and the Improvement Workflow decide what to change; the Engineering roles implement.
 
+The layer outputs, the model-information and EV definitions, the Phase 0
+diagnosis, and the bounded autonomous campaign are in
+[`docs/architecture/decision-layers.md`](docs/architecture/decision-layers.md).
+
 Statistics is confined to evaluation and validation. No regression, correlation, p-value, optimization, fitted coefficient, percentile-driven entry/exit, or machine-learning model is part of the signal path. A model diagnostic may remain outside the signal path only if a boundary test proves the strategy cannot read it.
 
 The analytical model's contract — the indicator and event definitions, the numeric output fields, the progression rules, and the validation boundary — is written down in `docs/model/`; the current research output contract is in `docs/workflows/run-contract.md`, and the research domain is `quantrule-research`. The system architecture baseline — the product kata, architecture characteristics, and style/quantum — is in `docs/architecture/`. The implementation follows the model and research contracts; the architecture baseline records the drivers behind them.
@@ -798,11 +802,13 @@ Purpose: Own the improvement workflow and decide what should change next.
 Roles:
 
 - **Loop Governor / Experiment Orchestrator** — owns the matrix, baseline,
-  budget, iteration cap, and stop decision.
+  budget, iteration cap, and stop decision. It may run an approved, bounded
+  autonomous campaign; it may not promote to validation or accept a baseline.
 - **Result Analyst** — reads labs, compares against baseline and out-of-sample,
   checks costs and stability, and reports evidence.
-- **Triage Officer** — classifies program/model/strategy/execution/portfolio/
-  analytics/data/no-edge and routes the work.
+- **Triage Officer** — consumes the Phase 0 diagnosis and classifies
+  program/model/strategy/execution/portfolio/analytics/data/no-edge, using
+  [`docs/architecture/decision-layers.md`](docs/architecture/decision-layers.md).
 
 The workflow runs the model, strategy, and portfolio tiers one at a time under
 the run contract in `docs/workflows/run-contract.md`. The strategy and portfolio
@@ -1054,8 +1060,14 @@ cap; and the stop rule. The template is
   hypothesis.
 - A batch of configurations is not a search. Every variation tried is recorded,
   including failures, and the correction is declared before the first run.
-- No automatic selection loop, no "try until pass", and no post-hoc change to
-  the event, timeframe, target, stop, horizon, filter, or cost.
+- An approved, bounded **autonomous campaign** may generate, run, rank, and
+  propose exploratory cells. It must record every cell and failure, apply a
+  correction that covers the whole campaign, and declare the selection rule
+  before the first run. It may not promote to validation, accept a baseline,
+  reuse a validation partition, or change the event, timeframe, target, stop,
+  horizon, filter, or cost after seeing a result. The product command path does
+  not submit, compare, or accept on its own; the agent operator drives the
+  campaign outside the product.
 - A program stops when its premise is falsified, its budget is exhausted, or the
   human stops it. A failed hypothesis is not re-pre-registered as a variant.
 - A new program requires a new premise and a new approved charter. It reuses

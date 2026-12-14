@@ -6,6 +6,7 @@
   the research commands and Research screen are implemented; no tiered run has
   used v3 yet; the surface was accepted with the v1.6.0 release
 - Scope: model, strategy, and portfolio improvement runs
+- Boundary: [`docs/architecture/decision-layers.md`](../architecture/decision-layers.md)
 
 ## Purpose
 
@@ -32,10 +33,28 @@ Run -> Results -> Review -> New Hypothesis
 | New Hypothesis | Do we accept a baseline, route a program defect, change one tier, or stop? | Triage Officer | One explicit `research decide` note and the next run, or `no edge` |
 
 A run is not a result until its artifacts are reproducible. A result is not a
-baseline until the human accepts it with `research decide`. The research
-commands are explicit: nothing submits, compares, or accepts automatically. A
-model-tier improvement run is still a coupled full run with a strategy file; it is
-not a model-only run.
+baseline until the human accepts it with `research decide`. The product command
+path is explicit: nothing submits, compares, or accepts automatically. An agent
+operator may drive an approved autonomous campaign; the product still does not.
+A model-tier improvement run is still a coupled full run with a strategy file;
+it is not a model-only run.
+
+## Diagnosis before a program
+
+Phase 0 is read-only and uses `model_dev`. It measures whether the current model
+families contain forward information: conditional lift, stability across
+regimes, coverage, and cluster counts. It does not read strategy P&L.
+
+| Outcome | Route | Not allowed |
+|---|---|---|
+| Information missing | Model amplification or Model Change | Strategy runs |
+| Information present but rule failed | Strategy Research | Model change to rescue the rule |
+| Strategy EV present but account outcome poor | Execution or Portfolio Research | Re-tuning the strategy |
+| Data or program defect | Audit or Data Lifecycle | Any tier run |
+
+The diagnosis record is a dated
+`docs/reports/<YYYY-MM-DD>/<scope>-diagnosis.md`. The layer definitions are in
+[`decision-layers.md`](../architecture/decision-layers.md).
 
 ## Tiers
 
@@ -204,11 +223,19 @@ stop rule. The template is
 | Exploration | Read-only; development partition only; never supports a claim |
 | Confirmation | Frozen, pre-registered; validation one-shot per hypothesis |
 | Batch | A finite pre-registered list, not a parameter sweep |
-| Correction | Declared before the first run; covers the primary cells |
+| Correction | Declared before the first run; covers the whole campaign |
 | Reporting | Every variation tried is recorded, including failures |
-| Selection | No automatic loop; the human promotes to validation |
+| Selection | An approved campaign may rank exploratory cells; the human promotes to validation |
 | Stop | Stop when the premise is falsified, the budget is exhausted, or the human stops it |
 | Restart | A new program needs a new premise and a new approved charter; it reuses the platform |
+
+An approved, bounded **autonomous campaign** may generate, run, rank, and
+propose exploratory cells. It must record every cell and failure, declare the
+selection rule before the first run, and apply the campaign correction. It may
+not promote to validation, accept a baseline, reuse a validation partition, hide
+a failure, or change the event, timeframe, target, stop, horizon, filter, or cost
+after seeing a result. The full boundary is
+[`decision-layers.md`](../architecture/decision-layers.md) section 7.
 
 The validation partitions are a scarce data budget. A partition used to choose
 among hypotheses is no longer fresh for those hypotheses; the program registry
