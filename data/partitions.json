@@ -3,6 +3,7 @@
   "timezone": "UTC",
   "instruments": [
     "BTCUSD",
+    "BTCUSDT",
     "ETHUSD",
     "XAUUSD",
     "EURUSD",
@@ -33,11 +34,9 @@
       },
       "use": "Model development",
       "instruments": [
-        "BTCUSD",
+        "BTCUSDT",
         "ETHUSD",
-        "XAUUSD",
         "EURUSD",
-        "ESANDP500",
         "COPPERCMDUSD",
         "TSLAUSUSD"
       ]
@@ -49,11 +48,9 @@
       },
       "use": "Model confidence",
       "instruments": [
-        "BTCUSD",
+        "BTCUSDT",
         "ETHUSD",
-        "XAUUSD",
         "EURUSD",
-        "ESANDP500",
         "COPPERCMDUSD",
         "TSLAUSUSD"
       ]
