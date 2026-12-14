@@ -2,7 +2,7 @@
 
 - Date: 2026-12-14 (UTC)
 - Program ID: `PROGRAM-2026-12-14-01`
-- Status: Proposed; not approved; no run authorized
+- Status: Proposed; blocked by the Phase 0 data gate; not approved; no run authorized
 - Owner: human
 - Coordinator: agent operator
 - Contract: [research-mandate.md](../2026-11-04/research-mandate.md), [program-charter-template.md](../2026-11-04/program-charter-template.md)
@@ -46,15 +46,19 @@ Each candidate names a mechanism, not a parameter range:
 
 | Field | Value |
 |---|---|
-| Phase 0 outcome | required before approval; `information_missing` opens this charter |
-| Diagnosis record | `docs/reports/<YYYY-MM-DD>/model-information-diagnosis.md` |
-| Route | model amplification |
+| Phase 0 outcome | `data_or_program_defect`; the data gate failed |
+| Diagnosis record | [`docs/reports/2026-12-14/model-information-diagnosis.md`](../../reports/2026-12-14/model-information-diagnosis.md) |
+| Route | Data Lifecycle first; model amplification blocked |
+
+Phase 0 found BTCUSD and ESANDP500 coverage inadmissible on `model_dev`. The
+available-data family lift is flat, but that is not evidence of missing model
+information until the data gate passes. No cell below runs on the current data.
 
 ## 3.2 Autonomous campaign
 
 | Field | Value |
 |---|---|
-| Campaign allowed | `yes`, bounded |
+| Campaign allowed | `no` until the data gate passes |
 | Cell budget | one primary cell per candidate family; exact count fixed at approval |
 | Compute budget | declared at approval |
 | Iteration cap | declared at approval |
@@ -68,9 +72,9 @@ revision. No cell runs before that approval.
 
 | Cell | Hypothesis | Candidate family | Config | Primary? |
 |---|---|---|---|---|
-| `CELL-01` | Opening-range information test | Session/opening range | to be fixed | yes, if diagnosis routes to model |
-| `CELL-02` | Volatility term structure | ATR term / range expansion / asymmetry | to be fixed | yes, if diagnosis routes to model |
-| `CELL-03` | Volume-profile shape | POC migration / VA skew | to be fixed | yes, if diagnosis routes to model |
+| `CELL-01` | Opening-range information test | Session/opening range | to be fixed | blocked until the data gate passes |
+| `CELL-02` | Volatility term structure | ATR term / range expansion / asymmetry | to be fixed | blocked until the data gate passes |
+| `CELL-03` | Volume-profile shape | POC migration / VA skew | to be fixed | blocked until the data gate passes |
 | `CELL-04` | Multi-timeframe alignment | Strategy context, not a model event | not a model cell | no; route to Strategy Research |
 | `CELL-05` | Candle order-flow imbalance / illiquidity | New measurement | to be fixed | yes, after Model Change |
 | `CELL-06` | Cross-asset relative strength | Panel measurement | to be fixed | yes, after Model Change + Data Lifecycle |
@@ -131,6 +135,7 @@ results, but it does not promote, accept, or edit a cell after a result.
 
 The program stops when:
 
+- Phase 0 finds a data or program defect and routes to Data Lifecycle;
 - Phase 0 finds information present and routes to Strategy Research instead;
 - no primary cell passes the development gate;
 - a validation cell fails;
