@@ -35,8 +35,8 @@ pub(super) fn load_state_gate(path: &str) -> Result<StateGate, String> {
             }
             clauses.push(StateClause { column: column.to_owned(), values: Some(values), min_value: None, max_value: None });
         } else {
-            let minimum = raw.get("min").and_then(Value::as_i64);
-            let maximum = raw.get("max").and_then(Value::as_i64);
+            let minimum = raw.get("min").and_then(Value::as_f64);
+            let maximum = raw.get("max").and_then(Value::as_f64);
             if minimum.is_none() && maximum.is_none() {
                 return Err(format!("state gate all[{index}] needs values, min, or max"));
             }
@@ -48,11 +48,12 @@ pub(super) fn load_state_gate(path: &str) -> Result<StateGate, String> {
 
 fn state_matches(row: &Row, gate: &StateGate) -> bool {
     gate.clauses.iter().all(|clause| {
-        let Some(value) = row.states.get(&clause.column).and_then(|value| optional_int(value)) else {
+        let Some(value) = row.states.get(&clause.column).and_then(|value| optional_float(value)) else {
             return false;
         };
-        clause.values.as_ref().is_none_or(|values| values.contains(&value))
-            && clause.min_value.is_none_or(|minimum| value >= minimum)
+        clause.values.as_ref().is_none_or(|values| {
+            values.iter().any(|candidate| (value - *candidate as f64).abs() < 1e-12)
+        }) && clause.min_value.is_none_or(|minimum| value >= minimum)
             && clause.max_value.is_none_or(|maximum| value <= maximum)
     })
 }
@@ -421,11 +422,12 @@ fn read_csv(path: &Path) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
 /// Whether a CSV row matches every state clause.
 pub(super) fn state_matches_csv(fields: &BTreeMap<String, String>, gate: &StateGate) -> bool {
     gate.clauses.iter().all(|clause| {
-        let Some(value) = fields.get(&clause.column).and_then(|value| optional_int(value)) else {
+        let Some(value) = fields.get(&clause.column).and_then(|value| optional_float(value)) else {
             return false;
         };
-        clause.values.as_ref().is_none_or(|values| values.contains(&value))
-            && clause.min_value.is_none_or(|minimum| value >= minimum)
+        clause.values.as_ref().is_none_or(|values| {
+            values.iter().any(|candidate| (value - *candidate as f64).abs() < 1e-12)
+        }) && clause.min_value.is_none_or(|minimum| value >= minimum)
             && clause.max_value.is_none_or(|maximum| value <= maximum)
     })
 }

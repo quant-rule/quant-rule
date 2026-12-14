@@ -67,35 +67,29 @@ pub(super) fn mean(values: &[f64]) -> Option<f64> {
     (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
 }
 
-pub(super) fn mean_se(entries: &[Entry], horizon: i64) -> f64 {
-    let mut grouped: BTreeMap<usize, Vec<&Entry>> = BTreeMap::new();
+pub(super) fn mean_se(entries: &[Entry], horizon: i64) -> Option<f64> {
+    let horizon = horizon.max(1);
+    let mut grouped: BTreeMap<usize, BTreeMap<i64, Vec<&Entry>>> = BTreeMap::new();
     for entry in entries {
-        grouped.entry(entry.bundle).or_default().push(entry);
+        grouped
+            .entry(entry.bundle)
+            .or_default()
+            .entry(entry.bar.div_euclid(horizon))
+            .or_default()
+            .push(entry);
     }
     let n = entries.len() as f64;
+    let probability = entries.iter().map(|entry| entry.outcome).sum::<f64>() / n;
     let mut variance = 0.0;
-    for values in grouped.values_mut() {
-        values.sort_by_key(|entry| entry.bar);
-        let mut groups: Vec<Vec<&Entry>> = Vec::new();
-        let mut current: Vec<&Entry> = Vec::new();
-        for entry in values.iter() {
-            if !current.is_empty()
-                && entry.bar - current.last().map_or(entry.bar, |value| value.bar) >= horizon
-            {
-                groups.push(std::mem::take(&mut current));
-            }
-            current.push(entry);
-        }
-        if !current.is_empty() {
-            groups.push(current);
-        }
-        let j = groups.len();
+    let mut defined = false;
+    for blocks in grouped.values() {
+        let j = blocks.len();
         if j <= 1 {
             continue;
         }
-        let probability = entries.iter().map(|entry| entry.outcome).sum::<f64>() / n;
-        let residual: f64 = groups
-            .iter()
+        defined = true;
+        let residual: f64 = blocks
+            .values()
             .map(|group| {
                 let sum: f64 = group.iter().map(|entry| entry.outcome).sum();
                 (sum - probability * group.len() as f64).powi(2)
@@ -103,29 +97,19 @@ pub(super) fn mean_se(entries: &[Entry], horizon: i64) -> f64 {
             .sum();
         variance += (j as f64 / (j as f64 - 1.0)) * residual / (n * n);
     }
-    variance.sqrt()
+    defined.then(|| variance.sqrt())
 }
 
 pub(super) fn cluster_count(entries: &[Entry], horizon: i64) -> usize {
-    let mut grouped: BTreeMap<usize, Vec<i64>> = BTreeMap::new();
+    let horizon = horizon.max(1);
+    let mut grouped: BTreeMap<usize, BTreeMap<i64, ()>> = BTreeMap::new();
     for entry in entries {
-        grouped.entry(entry.bundle).or_default().push(entry.bar);
+        grouped
+            .entry(entry.bundle)
+            .or_default()
+            .insert(entry.bar.div_euclid(horizon), ());
     }
-    grouped
-        .values_mut()
-        .map(|bars| {
-            bars.sort_unstable();
-            let mut clusters = 0;
-            let mut previous = None;
-            for bar in bars {
-                if previous.is_none_or(|previous| *bar - previous >= horizon) {
-                    clusters += 1;
-                }
-                previous = Some(*bar);
-            }
-            clusters
-        })
-        .sum()
+    grouped.values().map(BTreeMap::len).sum()
 }
 
 pub(super) fn spearman(left: &[f64], right: &[f64]) -> Option<f64> {

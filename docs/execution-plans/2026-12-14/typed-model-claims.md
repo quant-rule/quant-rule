@@ -202,11 +202,12 @@ Excluded:
 | P8 | Decide the next route: no edge, one Model Change (`va_position_state` candidate), or a new claim set | Human + Triage | P7 | New issue/plan if approved | Decision | Human only |
 | P9 | Closure: changelog, AI log, PR evidence, board, merge, worktree/branch cleanup | Orchestrator + Implementer | P8 | `CHANGELOG.md`, `docs/ai-transparency-log/2026-12-14/<issue>-typed-model-claims.md` | Closed task | Full gate, PR checks, cleanup |
 
-P7 status on 2026-12-14: **blocked on bundle generation**. The campaign's local
-model bundles were purged, and the current tree has no `report model` shell
-command. The evaluator was smoke-tested on a synthetic bundle; the `model_dev`
-pilot report is not produced. No validation, strategy, baseline, or edge claim
-is made.
+P7 status on 2026-12-14: **complete**. The model bundles were regenerated per
+instrument-year from the M1 sources, and the 15-claim pilot report is
+[`typed-claim-pilot.md`](../../reports/2026-12-14/typed-claim-pilot.md). No
+validation, strategy, baseline, or edge claim is made. The plan remains
+`In Review` because the verification table is not reviewed row by row; the P7
+pilot itself is done.
 
 ### 7.1 Worktree, branch, and delivery order
 

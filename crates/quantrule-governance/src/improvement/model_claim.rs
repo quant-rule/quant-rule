@@ -333,6 +333,11 @@ fn evaluate_direction(claim: &Claim, args: &Args) -> Result<Value, String> {
     model_prediction::run(&prediction_args)?;
     let result = store::read_json(&direction_out.join("model_prediction.json"))?;
     let metrics = &result["metrics"];
+    let (effect, effect_lcb) = if claim.claim_type == "context" {
+        (result["state_increment"].clone(), Value::Null)
+    } else {
+        (metrics["lift"].clone(), metrics["lift_lcb"].clone())
+    };
     Ok(json!({
         "schema": SCHEMA,
         "claim_id": claim.id,
@@ -348,8 +353,12 @@ fn evaluate_direction(claim: &Claim, args: &Args) -> Result<Value, String> {
         "seed": args.seed,
         "n": metrics["n"],
         "clusters": metrics["clusters"],
-        "effect": metrics["lift"],
-        "effect_lcb": metrics["lift_lcb"],
+        "effect": effect,
+        "effect_lcb": effect_lcb,
+        "state_lift": metrics["lift"],
+        "state_lift_lcb": metrics["lift_lcb"],
+        "unconditional_lift": result["unconditional_metrics"]["lift"],
+        "state_increment": result["state_increment"],
         "controls": {
             "random_p": metrics["random_p"],
             "shuffle_p": metrics["shuffle_p"],
@@ -764,7 +773,9 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
         let random_p = random_p(entries, all, seed, draws);
         return Effect {
             value,
-            lcb: value.map(|value| value - 1.96 * mean_se(entries, claim.horizon)),
+            lcb: value
+                .zip(mean_se(entries, claim.horizon))
+                .map(|(value, se)| value - 1.96 * se),
             ratio,
             rank_ic: None,
             top_bottom_ratio: None,
@@ -804,10 +815,11 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
     let ratio = high
         .zip(low)
         .and_then(|(high, low)| (low.abs() > f64::EPSILON).then_some(high / low));
-    let se = mean_se(entries, claim.horizon);
     Effect {
         value: difference,
-        lcb: difference.map(|value| value - 1.96 * se),
+        lcb: difference
+            .zip(mean_se(entries, claim.horizon))
+            .map(|(value, se)| value - 1.96 * se),
         ratio,
         rank_ic,
         top_bottom_ratio,

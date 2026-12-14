@@ -238,3 +238,15 @@ fn a_zero_atr_bundle_has_no_entries() {
     let error = run(&args(&root, "atr", &out)).expect_err("zero ATR");
     assert!(error.contains("no evaluable entries"));
 }
+
+#[test]
+fn a_context_claim_reports_the_state_increment() {
+    let root = fixture();
+    let out = root.join("out");
+    run(&args(&root, "context", &out)).expect("context claim");
+    let claim = store::read_json(&out.join("claim.json")).expect("claim");
+    assert_eq!(claim["claim_type"], "context");
+    assert_eq!(claim["effect"], claim["state_increment"]);
+    assert!(claim["state_lift"].is_number());
+    assert!(claim["unconditional_lift"].is_number());
+}
