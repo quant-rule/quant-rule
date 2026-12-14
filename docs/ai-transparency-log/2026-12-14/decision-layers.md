@@ -30,6 +30,17 @@ approves them.
 - No runtime, composed, multi-host, or HA test is applicable to a
   documentation-only change.
 
+## Review outcome
+
+- The execution plan's verification table was reviewed row by row in the
+  verification worktree on 2026-12-14. V1–V10 were rerun, and V11–V12 were
+  rerun after the plan edits. Every row is `Pass` and the plan is `Verified`.
+- This was a sequential same-agent review, not an independent agent or
+  independent model judgment. The plan states that limitation.
+- Five evidence commands were corrected during the review: four were
+  case-sensitive against lower-case prose, and one phrase was split across a
+  line wrap. The document content did not change.
+
 ## Learning
 
 - An autonomous loop is compatible with evidence integrity only if selection and
@@ -43,3 +54,7 @@ approves them.
   a Model Change.
 - The candidate charter is intentionally `Proposed`. Listing candidate families
   is not the same as approving exact cells and configs.
+- A verification command is part of the evidence. A case-sensitive pattern that
+  disagrees with the prose, or a phrase split across a line wrap, fails even when
+  the content exists; it must be corrected, not treated as a finding about the
+  content.

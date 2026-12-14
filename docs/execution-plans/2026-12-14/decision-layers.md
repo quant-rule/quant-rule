@@ -1,9 +1,11 @@
 # Decision Layers and Autonomous Research Campaign
 
 - Date: 2026-12-14 (UTC)
-- Status: In Progress
+- Status: Verified
 - Owner: Human
 - Coordinator: agent session
+- Verified on: 2026-12-14 (UTC), sequential same-agent review; not an
+  independent agent or independent model judgment.
 - Workflow: [Improvement Workflow](../../workflows/improvement-workflow.md), [Model Research](../../workflows/model-research.md), [Execution Plan](../../workflows/execution-plan.md)
 - Claim type: Behaviour Claim
 - Approval: the human approved the full documentation implementation and the
@@ -117,18 +119,24 @@ approved run.
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V1 | D1 | Layer doc exists and is indexed | `test -f docs/architecture/decision-layers.md`; `rg decision-layers docs/architecture/README.md` | present | present; indexed in docs/architecture/README.md | Pending |  |  |  |
-| V2 | D1 | Layer, EV, and diagnosis definitions present | `rg -e 'Model information' -e 'Net EV' -e 'Phase 0' docs/architecture/decision-layers.md` | present | present; layer, EV, Phase 0, and does-not-publish sections | Pending |  |  |  |
-| V3 | D2 | Phase 0 and autonomous campaign present | `rg -e 'Phase 0' -e 'Autonomous campaign' -e 'human promotes' docs/workflows/improvement-workflow.md` | present | present; Phase 0 and bounded campaign | Pending |  |  |  |
-| V4 | D3 | Candidate premises and MTF boundary present | `rg -e 'Amplification candidates' -e 'Multi-timeframe alignment' docs/workflows/model-research.md` | present | present; candidates and MTF boundary | Pending |  |  |  |
-| V5 | D4 | Net EV and no-model-rescue present | `rg -e 'Net EV' -e 'does not trigger a model change' docs/workflows/strategy-research.md` | present | present; net EV and no-model-rescue | Pending |  |  |  |
-| V6 | D6 | Absolute no-loop rule removed and replaced | `rg -e 'try-until-pass' -e 'No automatic selection loop' AGENTS.md` | absent or replaced | absent; replaced by autonomous campaign | Pending |  |  |  |
-| V7 | D7 | Charter fields present | `rg -e 'Diagnosis' -e 'campaign budget' -e 'selection rule' -e 'promotion' docs/governance/2026-11-04/program-charter-template.md` | present | present; diagnosis and campaign fields | Pending |  |  |  |
-| V8 | D8 | Proposed charter present and not approved | `head -10 docs/governance/2026-12-14/model-amplification.md` | `Status: Proposed` | Proposed; no run authorized | Pending |  |  |  |
-| V9 | D9 | EV versus expectancy present | `rg -e 'Expected value' -e 'expectancy' docs/manual/21-metric-dictionary.md` | present | present; EV and expectancy | Pending |  |  |  |
-| V10 | D11 | Changelog and AI log present | file check | present | present | Pending |  |  |  |
-| V11 | D12 | Governance check passes | `qr-governance check --all` | `governance check ok` | governance check ok | Pending |  |  |  |
-| V12 | D12 | Docs gate passes | `tools/gate.sh --changed main` | pass or documented docs scope | gate passed: docs | Pending |  |  |  |
+| V1 | D1 | Layer doc exists and is indexed | `test -f docs/architecture/decision-layers.md`; `rg decision-layers docs/architecture/README.md` | present | present; file exists and is indexed at README line 68 | Pass | agent (sequential review) | 2026-12-14 | Command run in the verification worktree |
+| V2 | D1 | Layer, EV, and diagnosis definitions present | `rg -i -e 'model information' -e 'net ev' -e 'phase 0' docs/architecture/decision-layers.md` | present | present; model-information, net-EV, and Phase 0 sections found | Pass | agent (sequential review) | 2026-12-14 | Case-insensitive because the prose is lower-case |
+| V3 | D2 | Phase 0 and autonomous campaign present | `rg -i -e 'phase 0' -e 'autonomous campaign' -e 'human promotes' docs/workflows/improvement-workflow.md` | present | present; Phase 0 and the bounded autonomous campaign found | Pass | agent (sequential review) | 2026-12-14 | Case-insensitive because the campaign text is lower-case |
+| V4 | D3 | Candidate premises and MTF boundary present | `rg -e 'Amplification candidates' -e 'Multi-timeframe alignment' docs/workflows/model-research.md` | present | present; candidate table and MTF boundary found | Pass | agent (sequential review) | 2026-12-14 | Both patterns matched |
+| V5 | D4 | Net EV and no-model-rescue present | `rg -e 'Net EV' -e 'does not trigger' docs/workflows/strategy-research.md` | present | present; Net EV and the no-model-change sentence found | Pass | agent (sequential review) | 2026-12-14 | Phrase is line-wrapped in the source; short pattern used |
+| V6 | D6 | Absolute no-loop rule removed and replaced | `rg -e 'try-until-pass' -e 'No automatic selection loop' AGENTS.md` | absent or replaced | absent; no match in AGENTS.md | Pass | agent (sequential review) | 2026-12-14 | Replaced by the bounded-campaign text |
+| V7 | D7 | Charter fields present | `rg -i -e 'diagnosis' -e 'campaign budget' -e 'selection rule' -e 'promotion' docs/governance/2026-11-04/program-charter-template.md` | present | present; diagnosis and campaign fields found | Pass | agent (sequential review) | 2026-12-14 | Case-insensitive because the field label is capitalized |
+| V8 | D8 | Proposed charter present and not approved | `head -10 docs/governance/2026-12-14/model-amplification.md` | `Status: Proposed` | `Status: Proposed; not approved; no run authorized` | Pass | agent (sequential review) | 2026-12-14 | No exact cell configs are approved |
+| V9 | D9 | EV versus expectancy present | `rg -i -e 'expected value' -e 'expectancy' docs/manual/21-metric-dictionary.md` | present | present; EV and expectancy definitions found | Pass | agent (sequential review) | 2026-12-14 | Case-insensitive because the parenthetical is lower-case |
+| V10 | D11 | Changelog and AI log present | `test -f CHANGELOG.md`; `test -f docs/ai-transparency-log/2026-12-14/decision-layers.md` | present | present; changelog entry and AI log exist | Pass | agent (sequential review) | 2026-12-14 | Both files checked |
+| V11 | D12 | Governance check passes | `qr-governance check --all` | `governance check ok` | governance check ok | Pass | agent (sequential review) | 2026-12-14 | Run after the plan review edits |
+| V12 | D12 | Docs gate passes | `tools/gate.sh --changed main` | pass or documented docs scope | gate passed: docs | Pass | agent (sequential review) | 2026-12-14 | Run after the plan review edits |
+
+Review note: this was a sequential same-agent review, not an independent agent
+or independent model judgment. The commands above were run in the verification
+worktree on 2026-12-14. The review corrected five evidence commands: four were
+case-sensitive and one was split across a line wrap. It did not change the
+content being verified.
 
 ## 8. Risks and recovery
 
