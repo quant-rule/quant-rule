@@ -13,13 +13,18 @@ history is in Git and the pull requests.
 > through `v1.0.0`. On 2026-11-16 the release-note filenames and the sections
 > below were normalized to those current tags, and the next two releases were
 > cut as `v1.1.0` and `v1.2.0`. Each release note keeps its historical heading
-> and records the version it was prepared as. The current tag is `v2.0.7`. See
+> and records the version it was prepared as. The current tag is `v2.1.0`. See
 > [`docs/releases/README.md`](docs/releases/README.md) for the mapping.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-14
+
 ### Added
 
+- The Expert Assessment workflow packages a frozen, self-contained dossier for an external expert and records the diagnosis in Markdown and PDF. Dossiers and diagnoses live under `docs/assessments/dossier/` and `docs/assessments/diagnosis/`; the manifest, snapshot commit, hashes, evidence checks, and exclusions are recorded. The workflow is implemented in `docs/workflows/expert-assessment.md`.
+- `qr-governance assessment build|render` builds the merged Markdown/PDF dossier from the recorded snapshot and renders a diagnosis Markdown to PDF. `qr-governance check --checker assessments` validates the record layout, manifest, full-file labels, evidence part, and diagnosis pairing.
+- The first archived assessment is `ASSESS-2026-12-14-01` (`docs/assessments/dossier/`), the QuantRule expert briefing and system dossier from snapshot `241fc16dd1da290f946c470c0a8b5d9e52cf61a5`; the diagnosis directory is ready for the expert response.
 - The typed model claim contract defines `direction`, `magnitude`, `risk`, `context`, `structure`, and `diagnostic` claims; direction is one claim type, not the model definition. Validation claims carry `claim_type`, a metric, and the target that fits the type; unclassified claims use the `legacy` migration state (`docs/model/2026-12-14/typed-claims.md`, ADR-2026-12-14).
 - `qr-governance improvement model-claim` evaluates a registered direction, magnitude, risk, or context claim against its own target; the existing `model-prediction` command remains the directional barrier path.
 - The `atr_term` registry publishes the `extended_atr_ratio` artifact column alias alongside `atr_ratio`.
@@ -57,6 +62,8 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The workspace, web package, and client contract advance to version `2.1.0`; the model-service regression oracle hash moves only because the package version string is part of the object key and payload.
+- A new Expert Assessment record kind, workflow, templates, docs layout, and record map are added; both dossier and diagnosis are stored in Markdown and PDF. `AGENTS.md` sections 5 and 11 and the documentation index record the new kind and route.
 - The validation checker is claim-type-aware: a signal-role event is no longer forced into a directional barrier claim, and a `participation`, `volatility`, or `structure` claim can be evaluated against its own target. Context and diagnostic events are no longer forced to `none`/`not_applicable` when they carry a typed claim.
 - The validation manifest is `quantrule.validation/v2`; the existing 206 claims migrate with a `legacy` bridge that cannot become a model baseline.
 - The model research and model change workflows record the typed claim, target, horizon, and calibration before a run.

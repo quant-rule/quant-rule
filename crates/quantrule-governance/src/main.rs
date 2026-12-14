@@ -40,6 +40,13 @@ fn main() -> ExitCode {
         "guard" => quantrule_governance::guard::run(&args[1..]),
         "verification" => quantrule_governance::verification::run(&args[1..]),
         "improvement" => quantrule_governance::improvement::run(&args[1..]),
+        "assessment" => match quantrule_governance::assessment::run(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("error: {error}");
+                ExitCode::FAILURE
+            }
+        },
         "research" => quantrule_governance::research_cli::run(&args[1..]),
         "release" => quantrule_governance::release::run(&args[1..]),
         "history" => match quantrule_governance::history::run(&args) {

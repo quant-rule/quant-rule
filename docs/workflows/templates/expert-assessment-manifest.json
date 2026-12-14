@@ -1,0 +1,30 @@
+{
+  "schema": "quantrule.assessment/v1",
+  "id": "ASSESS-YYYY-MM-DD-NN",
+  "date": "YYYY-MM-DD",
+  "status": "draft",
+  "audience": "quant",
+  "subject": "subject identity or scope",
+  "title": "Assessment title",
+  "briefing": "docs/assessments/dossier/ASSESS-YYYY-MM-DD-NN.briefing.md",
+  "snapshot": {
+    "commit": "0000000000000000000000000000000000000000",
+    "release": "v2.1.0",
+    "model": "model:price-core@2026-12-13",
+    "registry": "2026-12-13.1"
+  },
+  "parts": [
+    {
+      "title": "Part I — Product and Architecture",
+      "files": ["README.md", "docs/architecture/README.md"]
+    }
+  ],
+  "excluded": [
+    {"path": "data/sources", "reason": "raw candle sources"},
+    {"path": "secrets", "reason": "credentials"}
+  ],
+  "outputs": {
+    "md": "docs/assessments/dossier/ASSESS-YYYY-MM-DD-NN.md",
+    "pdf": "docs/assessments/dossier/ASSESS-YYYY-MM-DD-NN.pdf"
+  }
+}
