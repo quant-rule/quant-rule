@@ -17,6 +17,7 @@ Work-item documents use `docs/<kind>/<YYYY-MM-DD>/<file>.md`: the kind comes fir
 | Analytics (historical) | Retired research output contracts; `quantrule-research` is the current research domain. | `docs/analytics/<YYYY-MM-DD>/<file>.md` |
 | Configuration | The engine JSON configuration: files, fields, validation, and cross-config rules. | `docs/config/<YYYY-MM-DD>/<file>.md` |
 | Reports | Report and verification records, including a committed evidence report for a run; raw artifacts stay external. | `docs/reports/<YYYY-MM-DD>/<file>.md` |
+| Assessments | Self-contained expert assessment dossiers and diagnoses, always in Markdown and PDF. | `docs/assessments/dossier/`, `docs/assessments/diagnosis/` |
 | Releases | The release notes, the release index, and the tag rule. | `docs/releases/<YYYY-MM-DD>/<tag>.md`; `docs/releases/README.md` |
 | Architecture decision records | A decision, the alternatives considered, and the consequences. | `docs/adr/<YYYY-MM-DD>/<file>.md` |
 | Audits | Read-only findings, evidence, and remediation options. | `docs/audits/<YYYY-MM-DD>/<scope>-audit.md` |

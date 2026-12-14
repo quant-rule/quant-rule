@@ -71,7 +71,7 @@ The Rust workspace holds one crate per pipeline stage, a shared application serv
 
 The analytics research engine was retired in P3. Historical research output contracts remain under `docs/analytics/` as history; `quantrule-research` is the current research-domain crate, not the retired analytics engine.
 
-The distributed platform was first released as v0.9.0 (prepared as v1.0.0) under `DIST-000`; the current release is v2.0.7. The current tree implements the 101-command gateway surface in `docs/architecture/command-surface.md` section 3, which the shell `help` renders from the same registry. `run submit` also accepts the optional `--model-artifact <id>` flag for a promoted run. The stage contract and the discovery gate are in the same document.
+The distributed platform was first released as v0.9.0 (prepared as v1.0.0) under `DIST-000`; the current release is v2.1.0. The current tree implements the 101-command gateway surface in `docs/architecture/command-surface.md` section 3, which the shell `help` renders from the same registry. `run submit` also accepts the optional `--model-artifact <id>` flag for a promoted run. The stage contract and the discovery gate are in the same document.
 
 The research artifact surface is implemented: `pack create`, `pack list`, `pack show`, `pack validate`, `pack freeze`, `pack retire`, `pack fetch`, `signal create`, `signal list`, `signal show`, `signal fetch`, and `run lineage`. Packs are definitions, signals are computed alpha, and neither is evidence. A deployment without the strategy service answers signal create with `503 service.unavailable`; pack and signal reads still work.
 
@@ -203,12 +203,13 @@ When principles appear to conflict, follow the project's explicit architectural 
   - `docs/audits/<YYYY-MM-DD>/<scope>-audit.md` — read-only findings, evidence, and remediation options. `docs/audits/README.md` is the index/template.
   - `docs/refactors/<YYYY-MM-DD>/<scope>-refactor.md` — read-only structural findings, evidence, and refactor options. `docs/refactors/README.md` is the index/template.
   - `docs/governance/<YYYY-MM-DD>/<file>.md` — the improvement charter, green criteria, autonomy, and stop conditions.
-  - `docs/workflows/<file>.md` — the living workflow contracts, indexed in [`docs/workflows/README.md`](docs/workflows/README.md): Audit, Refactor, Engine Execution, Backtest, End-to-End Verification, Full-Run, Improvement, Run Contract, Research Swarm, Model Research, Model Change, Simulation Research, Strategy Research, Portfolio Research, Data Lifecycle, Requirements & Design, Execution Plan, Change Scope, Release & Operations, Deprecation & Retirement, and Recordkeeping.
+  - `docs/workflows/<file>.md` — the living workflow contracts, indexed in [`docs/workflows/README.md`](docs/workflows/README.md): Audit, Refactor, Expert Assessment, Engine Execution, Backtest, End-to-End Verification, Full-Run, Improvement, Run Contract, Research Swarm, Model Research, Model Change, Simulation Research, Strategy Research, Portfolio Research, Data Lifecycle, Requirements & Design, Execution Plan, Change Scope, Release & Operations, Deprecation & Retirement, and Recordkeeping.
   - `docs/workflows/templates/<file>.md` — the workflow and record templates. The workflow template is the skeleton for a new workflow document; the record templates are data, release, deprecation, and requirements records.
   - `docs/manual/<file>.md` — the living user manual: one chapter per journey, command and GUI reference, glossary, and troubleshooting.
   - `docs/releases/README.md` — the release index and tag rule; `docs/releases/<YYYY-MM-DD>/<tag>.md` is the release note for one tagged release.
   - `docs/improvement/<file>.md` — the committed improvement registry: run index, baselines, invalidation tombstones, and the run record template.
   - `docs/port-parity/README.md`, `docs/port-parity/registry.json`, `docs/port-parity/<id>.golden.json` — the port-parity tier's registry, fixture layout, and evidence, checked by `qr-governance check --checker port-parity`.
+  - `docs/assessments/dossier/` and `docs/assessments/diagnosis/` — self-contained expert assessment dossiers and diagnoses, always in Markdown and PDF.
   - `docs/config/<YYYY-MM-DD>/<file>.md` — run, strategy, and engine configuration contracts.
   - `CHANGELOG.md` — the grouped release history. Meaningful user-facing or developer-facing changes are recorded by release and type; the changelog is not a pull-request index.
 - **Plans live in the repository.** An execution plan drafted outside the repository is a scratch copy, not the plan of record. Before implementation, it is written to `docs/execution-plans/<YYYY-MM-DD>/<issue>-<slug>.md` and committed. No implementation begins until that file exists.
@@ -917,6 +918,7 @@ The workflow index is [`docs/workflows/README.md`](docs/workflows/README.md). Ch
 |---|---|
 | A defect, contract drift, test gap, or documentation defect | [Audit Workflow](docs/workflows/audit-workflow.md) |
 | A structural problem, coupling, file size, or duplication | [Refactor Workflow](docs/workflows/refactor-workflow.md) |
+| An external expert assessment or frozen self-contained dossier | [Expert Assessment](docs/workflows/expert-assessment.md) |
 | Running one engine alone for diagnosis | [Engine Execution](docs/workflows/engine-execution.md) |
 | Producing a coupled backtest or an evidence run | [Backtest Workflow](docs/workflows/backtest.md) |
 | Verifying a clean deployment or a release candidate | [End-to-End Verification](docs/workflows/end-to-end-verification.md) |

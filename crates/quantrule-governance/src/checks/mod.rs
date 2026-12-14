@@ -4,6 +4,7 @@
 //! one name-to-function map; `check --all` is the gate once every active checker
 //! has a port.
 
+pub mod assessments;
 pub mod audit_backlog;
 pub mod board_permanence;
 pub mod browser_routes;
@@ -61,6 +62,10 @@ pub struct Checker {
 
 /// Every checker implemented in Rust so far.
 pub const CHECKERS: &[Checker] = &[
+    Checker {
+        name: "assessments",
+        run: assessments::check,
+    },
     Checker {
         name: "audit-backlog",
         run: audit_backlog::check,
@@ -266,7 +271,7 @@ mod tests {
 
     #[test]
     fn the_registry_has_one_unique_name_per_checker() {
-        assert_eq!(CHECKERS.len(), 40);
+        assert_eq!(CHECKERS.len(), 41);
         let names: BTreeSet<_> = CHECKERS.iter().map(|checker| checker.name).collect();
         assert_eq!(names.len(), CHECKERS.len());
     }

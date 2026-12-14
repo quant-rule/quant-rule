@@ -15,6 +15,7 @@ gate and in CI.
 | Scoped gate | Runs the full gate or one classified scope. | `tools/gate.sh --changed` |
 | Worktree cleanup guard | Classifies files and local containers, archives local data, and refuses removal while a Compose stack references the worktree; required before `git worktree remove`. | `qr-governance worktree` |
 | Verification manifest builder | Regenerates `verification.json` and both verification matrices from the registry and claims. | `qr-governance verification build` |
+| Assessment dossier builder | Reads a frozen assessment manifest, copies included files from the snapshot commit, and writes the self-contained Markdown and PDF dossier. | `qr-governance assessment build` |
 | Registry generator | Rewrites the generated registry Markdown from `indicators.json`. | `qr-governance registry --write` |
 | Label table | Checks or rewrites the generated client label table. | `qr-governance labels generate [--write]` |
 | Python guard | Refuses any `.py` file or interpreter reference in the repository tree. | `qr-governance guard python` |
@@ -54,6 +55,8 @@ not in the product image, and never reads a service.
 | `qr-governance guard python` | Refuse Python in the repository tree |
 | `qr-governance release note --tag <tag>` | Resolve a current tag to its release note |
 | `qr-governance improvement ...` | Validate and index historical v2 records |
+| `qr-governance assessment build --manifest <path>` | Build the self-contained Markdown/PDF dossier from a frozen snapshot |
+| `qr-governance assessment render --md <path> --pdf <path>` | Render a diagnosis Markdown to PDF |
 | `qr-governance research ...` | Validate, run, and report research programs |
 
 The historical Python checker, data, research, and improvement stacks are

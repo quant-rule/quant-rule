@@ -5,6 +5,7 @@
 //! It never reads the product services and never touches a runtime record.
 
 #![forbid(unsafe_code)]
+pub mod assessment;
 pub mod check;
 pub mod checks;
 pub mod contract;

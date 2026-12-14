@@ -49,6 +49,7 @@ The remaining workflows keep their stages and gates.
 |---|---|---|---|---|
 | [`audit-workflow.md`](audit-workflow.md) | Is the program correct and consistent with its contracts? | Engineering assessment | Current | Yes |
 | [`refactor-workflow.md`](refactor-workflow.md) | Is the structure cheap to change and provable? | Engineering improvement | Current | Yes |
+| [`expert-assessment.md`](expert-assessment.md) | What does an external expert need to assess the next fundamental decision? | Assessment packaging | Current | Yes |
 | [`engine-execution.md`](engine-execution.md) | How is one engine run alone, and what does its output prove? | Execution diagnostic | Current | Yes; shipped in v1.3.0 |
 | [`backtest.md`](backtest.md) | What did the frozen full configuration do, and can it be reproduced? | Execution evidence | Current | Yes |
 | [`end-to-end-verification.md`](end-to-end-verification.md) | Does a clean deployment reproduce a verified digest? | Operations verification | Current | Yes |
@@ -76,6 +77,7 @@ The remaining workflows keep their stages and gates.
 |---|---|
 | A defect, contract drift, test gap, or documentation defect | [Audit Workflow](audit-workflow.md) |
 | A structural problem, coupling, file size, or duplication | [Refactor Workflow](refactor-workflow.md) |
+| An external expert assessment or frozen self-contained dossier | [Expert Assessment](expert-assessment.md) |
 | Running one engine alone for diagnosis | [Engine Execution](engine-execution.md) |
 | Producing a coupled backtest or an evidence run | [Backtest Workflow](backtest.md) |
 | Verifying a clean deployment or a release candidate | [End-to-End Verification](end-to-end-verification.md) |
@@ -184,6 +186,7 @@ short map is:
 | Workflow | `docs/workflows/<name>.md` | — | Current, Target, Historical, Deprecated, Proposed, Superseded |
 | Audit | `docs/audits/<date>/<scope>-audit.md` | `AUD-<date>-NN` | Open, Triaged, Planned, In progress, Fixed, Verified, Won't fix, Duplicate, Stale |
 | Refactor | `docs/refactors/<date>/<scope>-refactor.md` | `REF-<date>-NN` | Open, Triaged, Planned, In progress, Refactored, Verified, Deferred, Won't refactor, Duplicate, Stale |
+| Assessment | `docs/assessments/dossier/` and `docs/assessments/diagnosis/` | `ASSESS-<date>-NN` | draft, sent, answered, closed, superseded |
 | Improvement run | `research.improvement_runs` (v3); historical v2 `data/improvement/<date>/<run-id>/` | `MODEL-/STRATEGY-/PORTFOLIO-<date>-NN` | created, submitted, decided; accepted, rejected, no-edge, invalidated, new-hypothesis |
 | Programme | `docs/governance/<date>/<PROGRAM-ID>.md` | `PROGRAM-<date>-NN` | Proposed, Approved, Stopped, Closed; verdict `no_edge`, `development_only`, `candidate`, `accepted` |
 | Policy change (historical) | `docs/workflows/policy-change.md` record | `POL-<date>-NN` | Proposed, Approved, Applied, Superseded, Rejected |
