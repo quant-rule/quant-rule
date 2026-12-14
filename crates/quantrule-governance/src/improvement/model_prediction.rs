@@ -58,8 +58,8 @@ pub(super) struct Args {
 pub(super) struct StateClause {
     column: String,
     values: Option<Vec<i64>>,
-    min_value: Option<i64>,
-    max_value: Option<i64>,
+    min_value: Option<f64>,
+    max_value: Option<f64>,
 }
 
 #[derive(Clone)]

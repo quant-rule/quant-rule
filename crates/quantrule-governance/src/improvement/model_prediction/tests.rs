@@ -101,3 +101,25 @@ fn a_state_clause_requires_a_published_value() {
 fn the_args_helper_is_usable() {
     assert_eq!(args("barrier").horizon, 2);
 }
+
+#[test]
+fn a_float_state_bound_matches_a_reading() {
+    let gate = StateGate {
+        clauses: vec![StateClause {
+            column: "poc_distance_atr".to_owned(),
+            values: None,
+            min_value: Some(1.0),
+            max_value: None,
+        }],
+        raw: serde_json::json!({}),
+    };
+    let mut value = row(100.0, 100.5, 99.5, 1.0);
+    value
+        .states
+        .insert("poc_distance_atr".to_owned(), "1.5".to_owned());
+    assert!(state_matches(&value, &gate));
+    value
+        .states
+        .insert("poc_distance_atr".to_owned(), "0.5".to_owned());
+    assert!(!state_matches(&value, &gate));
+}

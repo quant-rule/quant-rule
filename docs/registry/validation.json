@@ -479,7 +479,7 @@
       "horizon_bars": 20,
       "state_column": "rvol_regime",
       "state_values": [
-        2
+        1
       ],
       "baseline": "target_claim",
       "min_effect": 0.01

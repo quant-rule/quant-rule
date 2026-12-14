@@ -61,10 +61,11 @@ open `model_validation`, run a strategy, accept a baseline, or claim an edge.
 | `tools/gate.sh` | `gate passed: full` |
 | GitHub PR checks | plan_and_check, rust, web, web-e2e, web-cross-browser, Gate pass |
 
-The full workspace gate passed. The model_dev pilot report is still pending: the
-campaign bundles were purged locally and the current tree has no `report model`
-shell command. The evaluator was smoke-tested on a synthetic bundle. No edge,
-EV, or baseline is claimed.
+The full workspace gate passed. The model_dev pilot was subsequently completed
+in a follow-up branch: yearly bundles were regenerated from the M1 sources, the
+15 registered claims were evaluated, and the report is
+`docs/reports/2026-12-14/typed-claim-pilot.md`. No edge, EV, or baseline is
+claimed.
 
 ## Learning
 
@@ -80,3 +81,29 @@ EV, or baseline is claimed.
   bundle). This was added before the evaluator tests.
 - The validation file schema is now `quantrule.validation/v2`; keeping the
   registry snapshot version `2026-12-13.1` avoids a model identity change.
+
+## Pilot follow-up (2026-12-14)
+
+- Regenerated BTCUSDT 2018–2020 and EURUSD 2018–2019 model bundles from the M1
+  sources with the price-core spec.
+- Ran the 15 typed pilot claims on `model_dev`; results and limitations are in
+  `docs/reports/2026-12-14/typed-claim-pilot.md`.
+- Fixed the state gate to accept floating-point `min`/`max` bounds; the
+  `poc_distance_atr >= 1.0` context was the first float gate. Added a unit test.
+- Corrected the `rvol` claim `state_values` from `[2]` to `[1]` after confirming
+  the published high code is `1`; reran the claim. This was a claim-data defect.
+- Changed the context claim wrapper to report `state_increment` as `effect` and
+  publish `state_lift`, `state_lift_lcb`, and `unconditional_lift`.
+- Fixed the block cluster count and means standard error for dense magnitude and
+  risk claims: clusters are non-overlapping 20-bar blocks, not transitive
+  overlap clusters.
+- Pilot result: 2 exploratory magnitude passes (`momentum`,
+  `signal.compression_breakout`), 0 direction, 0 risk, 0 context. The
+  compression breakout random p 0.011 fails the 15-claim Bonferroni threshold
+  0.0033. `context_code=1` fails back-lag; `rvol_regime=1` fails sample. The
+  ATR risk target is circular because it divides by ATR itself; risk claims need
+  a non-circular target before they are interpretable.
+
+The pilot review is a sequential same-agent pass, not an independent Quant
+Validator record. No validation partition, strategy, baseline, or EV claim was
+opened.
