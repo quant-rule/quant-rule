@@ -66,6 +66,10 @@ calendars; it does not cover ESANDP500. The clear failures are BTCUSD and
 ESANDP500. XAUUSD 2019 and EURUSD 2020 are also below 95% before holidays, so
 they need Data Steward confirmation before they are admitted or excluded.
 
+BTCUSD 2018 also has 311 gaps longer than one minute; the longest is 4,320
+minutes (three days) starting 2018-03-12. This is a recorded gap, not a
+complete series.
+
 **Gate result: fail.** A model-information result computed on this series is
 not admissible as a model-tier conclusion.
 
