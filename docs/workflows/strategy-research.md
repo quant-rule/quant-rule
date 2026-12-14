@@ -6,6 +6,7 @@
 - Scope: strategy hypotheses, strategy configuration, strategy development, and strategy validation
 - Owner: Quant Researcher (hypothesis), Quant Developer (configuration and implementation), Quant Validator (independent reproduction)
 - Contract: [`improvement-workflow.md`](improvement-workflow.md), [`run-contract.md`](run-contract.md), [`docs/config/2026-11-06/strategy-config.md`](../config/2026-11-06/strategy-config.md)
+- Boundary: [`decision-layers.md`](../architecture/decision-layers.md)
 - Qualification: [`docs/config/2026-11-06/qualification-criteria.md`](../config/2026-11-06/qualification-criteria.md)
 - Claim type: strategy research process; no edge claim.
 
@@ -73,6 +74,11 @@ A strategy run may start only when:
 
 A strategy may not rescue a failed model cell. A strategy may not read a
 qualification record, an analytics metric, a fill, cash, equity, or P&L.
+
+Net EV is `E[G_t]`, where `G_t = w_t * r_{t+1} - c * |w_t - w_{t-1}|`, estimated
+out-of-sample after costs. A failed strategy is retired; it does not trigger a
+model change. The model/strategy boundary is
+[`decision-layers.md`](../architecture/decision-layers.md).
 
 ## 5. Rule design
 

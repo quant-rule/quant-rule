@@ -5,6 +5,7 @@
 - Scope: model hypotheses, exploratory cells, confirmatory cells, model trust grades, and model baselines
 - Owner: Quant Researcher (hypothesis), Quant Developer (implementation), Quant Validator (independent reproduction)
 - Contract: [`improvement-workflow.md`](improvement-workflow.md), [`run-contract.md`](run-contract.md), [`research-swarm.md`](research-swarm.md)
+- Boundary: [`decision-layers.md`](../architecture/decision-layers.md)
 - Mandate: [`docs/governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
 - Charter template: [`docs/governance/2026-11-04/program-charter-template.md`](../governance/2026-11-04/program-charter-template.md)
 - Claim type: model research process; no strategy or edge claim.
@@ -44,11 +45,12 @@ Do not use it when:
 ## 3. Stages
 
 ```text
-Intake -> Screen -> Pre-register -> Explore -> Promote -> Confirm -> Accept/Retire
+Diagnose -> Intake -> Screen -> Pre-register -> Explore -> Promote -> Confirm -> Accept/Retire
 ```
 
 | Stage | Question | Owner | Output | Gate |
 |---|---|---|---|---|
+| 0. Diagnose | Does the current model family contain forward information? | Quant Researcher | Diagnosis record | Phase 0 outcome; see [decision-layers](../architecture/decision-layers.md) |
 | 1. Intake | What observation, gap, or finding produced this premise? | Quant Researcher | Hypothesis note | Deduplicated against baselines and invalidations |
 | 2. Screen | Is this a new premise or a variant of a failed one? Is the sample plausible? Is the data admissible? | Quant Researcher + Quant Developer | Screening record | Human accepts the premise for a charter |
 | 3. Pre-register | What is the finite cell set, correction, budget, and stop rule? | Quant Researcher + Coordinator | Program charter | Human approves the charter |
@@ -114,6 +116,27 @@ Before a volume, participation, or flow family:
 
 The rule is a data-quality gate, not a signal. The current volume admissibility
 example is in the M3 charter.
+
+### 4.5 Amplification candidates
+
+These are premises, not an approved program. Each needs a model-tier claim, a
+finite cell list, `model_dev` exploration, one-shot `model_validation`, and an
+accepted model baseline or `no edge`. No strategy run starts before that
+baseline.
+
+| Candidate | Current state | Premise type | Gate |
+|---|---|---|---|
+| Session/opening range | Coupled since 2026-12-13; no baseline | Model information test | Model Research |
+| Volatility term structure (`atr_term`, range expansion, volatility asymmetry) | Readings/context exist | Model-tier claim | Model Research; code only through Model Change |
+| Volume-profile shape (POC migration, value-area skew, acceptance/rejection) | Readings/events exist | Model-tier claim | Model Research; code only through Model Change |
+| Multi-timeframe alignment | Not a model output; the model is per-timeframe | Strategy context, not a model event | Strategy Research; a per-timeframe measurement needs Model Change/ADR |
+| Candle-based order-flow imbalance / illiquidity | Not implemented | New measurement | Model Change, then Model Research |
+| Cross-asset relative strength | Panel/spec-only diagnostics | Panel model measurement | Model Change + Data Lifecycle; larger |
+
+The proposed finite campaign is
+[`docs/governance/2026-12-14/model-amplification.md`](../governance/2026-12-14/model-amplification.md);
+it is `Proposed`, not approved, and it names no exact configs until the human
+approves them.
 
 ## 5. Pre-registration
 

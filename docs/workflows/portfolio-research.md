@@ -5,6 +5,7 @@
 - Scope: execution mechanics, portfolio accounting, costs, sizing, and the final holdout
 - Owner: Quant Researcher (mechanics hypothesis), Quant Developer (implementation), Quant Validator (independent reproduction)
 - Contract: [`improvement-workflow.md`](improvement-workflow.md), [`run-contract.md`](run-contract.md), [`run-v3-and-portfolio-constraints.md`](../config/2026-11-11/run-v3-and-portfolio-constraints.md), [`engine-artifacts.md`](../config/2026-11-06/engine-artifacts.md)
+- Boundary: [`decision-layers.md`](../architecture/decision-layers.md)
 - Qualification: [`docs/config/2026-11-06/qualification-criteria.md`](../config/2026-11-06/qualification-criteria.md)
 - Claim type: execution and portfolio research process; no edge claim.
 
@@ -22,6 +23,11 @@ runs on `portfolio_dev`, freezes the candidate, and opens the one-shot
 Execution is not a separate tier. Execution and portfolio are one coupled
 mechanism: execution fills the decision, portfolio accounts for the fill. A
 separate execution workflow would fragment a single boundary.
+
+Account-level EV is the expected net P&L of the accepted strategy after the
+execution and portfolio mechanics, measured on the one-shot holdout. The holdout
+judges account return, drawdown, and exposure, not model information. The layer
+boundary is [`decision-layers.md`](../architecture/decision-layers.md).
 
 ## 2. When to use
 

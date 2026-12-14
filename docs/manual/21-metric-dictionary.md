@@ -22,6 +22,19 @@ stable `reason` when the value is absent. A null is never zero.
 | Regime | bull, bear, sideways, high/low volatility performance, day and trade counts |
 | Robustness | in/out-of-sample, holdout, multiple testing, walk-forward, parameter sensitivity, cost/slippage stress, look-ahead, survivorship, data snooping, Monte Carlo, regime |
 
+## EV and expectancy
+
+**Expectancy** is a realized trade-level metric:
+`win_rate × average_win − loss_rate × abs(average_loss)`. **Expectancy return**
+is the mean realized trade return.
+
+**EV** (expected value) is the out-of-sample expected net P&L of a strategy
+after costs. It is not a model output: the model publishes measurements, and
+analytics estimates EV from the strategy, execution, and portfolio chain. A
+model can contain forward information and a strategy can still have negative EV.
+The layer boundary is
+[`decision-layers.md`](../architecture/decision-layers.md).
+
 ## Core formulas
 
 | Metric | Definition |

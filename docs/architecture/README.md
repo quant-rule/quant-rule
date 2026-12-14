@@ -65,6 +65,7 @@ repeating a status.
 |---|---|---|
 | [`kata.md`](kata.md) | Current | Why the product exists |
 | [`characteristics.md`](characteristics.md) | Current | Which qualities are measurable and how |
+| [`decision-layers.md`](decision-layers.md) | Current; approved 2026-12-14 | What each layer publishes, what it must not publish, EV versus model information, Phase 0 diagnosis, and the autonomous campaign |
 | [`identity-and-naming.md`](identity-and-naming.md) | Current | The model, strategy, execution, portfolio, and policy identity contract |
 | [`services.md`](services.md) | Current; released as v0.9.0 (prepared as v1.0.0); current in v2.0.7 | Who does what, and what each service owns |
 | [`research-artifacts.md`](research-artifacts.md) | Strategy, portfolio policy and execution-simulation packs current (RA-002–RA-004); run-v5 reference, identity and catalog/worker reachability current (RA-004/RA-005); persistent registry, run lineage and artifact retention current (RA-006); signal artifact, seventh strategy service and the additive client surface current (RA-007–RA-009); current in v2.0.7; accepted by ADR-RA | The model artifact, packs, signal artifacts, run v5 and lineage |

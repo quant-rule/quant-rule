@@ -80,8 +80,10 @@ decision row, or an artifact.
 | Accepted | Appends one baseline row in the decision transaction |
 | Invalidated | Appends one invalidation tombstone |
 
-There is no automatic loop. Nothing submits a run, compares it, or accepts a
-decision on its own. The human owns the decision, and the note is required.
+The product command path has no automatic loop: nothing submits a run,
+compares it, or accepts a decision on its own. An agent operator may run an
+approved, bounded autonomous campaign, but it never promotes to validation or
+accepts a baseline. The human owns the decision, and the note is required.
 
 ## What you see
 

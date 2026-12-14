@@ -31,6 +31,10 @@ were retired with them.
 ## Rules
 
 - A baseline is accepted by the human, not by an agent.
+- A programme starts only after the human approves its charter; a `Proposed`
+  charter authorizes no run.
+- An approved autonomous campaign may rank exploratory cells, but promotion to
+  validation and baseline acceptance remain human-only.
 - A validation or holdout run is one-shot per hypothesis.
 - A failed hypothesis is not re-pre-registered as a variant.
 - The current model has no accepted baseline; the strategy and portfolio tiers

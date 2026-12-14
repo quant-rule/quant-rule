@@ -10,5 +10,9 @@ A programme is a premise plus a bounded set of pre-registered hypotheses. A
 programme starts only after the human approves its charter. There is no active
 programme after the 2026-12-12 reset.
 
+A proposed model-amplification charter is
+[`PROGRAM-2026-12-14-01`](../governance/2026-12-14/model-amplification.md). It is
+`Proposed`, not approved, and authorizes no run.
+
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

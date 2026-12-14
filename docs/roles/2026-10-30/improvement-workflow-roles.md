@@ -22,7 +22,9 @@ it does not fix program defects.
 
 Owns the cycle, the matrix, the baseline, the budget, the iteration cap, and the
 stop decision. It runs the tier's protocol, writes the manifest, and keeps the
-changed/frozen boundary. It does not implement or approve.
+changed/frozen boundary. It may run an approved, bounded autonomous campaign:
+it may generate, run, rank, and propose exploratory cells, but it may not
+promote to validation or accept a baseline. It does not implement or approve.
 
 ### Result Analyst
 
@@ -33,8 +35,10 @@ the observed result. It writes `review.md`. It does not decide the remediation.
 ### Triage Officer
 
 Classifies the result and routes it to the Audit Workflow, a Quant hypothesis,
-Data, or Stop. It writes `decision.md` with the next action. It does not
-implement, approve, or validate.
+Data, or Stop. It consumes the Phase 0 diagnosis and routes information missing
+to Model, information present but rule failed to Strategy, account outcome to
+Execution/Portfolio, and a defect to Audit. It writes `decision.md` with the
+next action. It does not implement, approve, or validate.
 
 ## Inputs
 
