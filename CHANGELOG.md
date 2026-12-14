@@ -18,6 +18,10 @@ history is in Git and the pull requests.
 
 ## [Unreleased]
 
+### Added
+
+- The first expert diagnosis for `ASSESS-2026-12-14-01` is recorded in Markdown and PDF under `docs/assessments/diagnosis/`; the manifest status is `answered` and the assessment indexes link both formats.
+
 ## [2.1.1] - 2026-12-14
 
 ### Security

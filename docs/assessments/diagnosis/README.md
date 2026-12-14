@@ -23,4 +23,4 @@ Markdown and PDF are required and share the assessment ID.
 
 | Assessment | Expert | Received | Markdown | PDF |
 |---|---|---|---|---|
-| `ASSESS-2026-12-14-01` | pending | — | pending | pending |
+| `ASSESS-2026-12-14-01` | not supplied | 2026-12-14 | [`ASSESS-2026-12-14-01.md`](ASSESS-2026-12-14-01.md) | [`ASSESS-2026-12-14-01.pdf`](ASSESS-2026-12-14-01.pdf) |
