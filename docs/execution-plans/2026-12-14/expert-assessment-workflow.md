@@ -1,6 +1,6 @@
 # Expert Assessment Workflow and First Self-Contained Dossier
 
-- Status: In Review
+- Status: Verified
 - Approved: Human, 2026-12-14 (UTC)
 - Date: 2026-12-14 (UTC)
 - Issue: none assigned; descriptive branch slug `feat/expert-assessment-workflow`
@@ -500,7 +500,7 @@ fills `Status`, `Reviewer`, and `Date`.
 | V19 | P5 / first dossier PDF | PDF exists, non-empty, page count, text extraction contains key parts and evidence | `pdfinfo`; `pdftotext ... \| grep` | pages > 0; key sections | `pdfinfo`: 1,283 pages, 13,957,007 bytes; `pdftotext` finds Part IV and file markers | Pass | OpenCode sequential role pass | 2026-12-14 | Sequential self-verification; no independent agent claim |
 | V20 | P5 / reference equivalence | Every dossier file from snapshot matches the `references/QuantRule` copy by hash | builder/sha256 comparison | all match | 102/102 included-file SHA-256 values match `references/QuantRule`; 0 mismatches | Pass | OpenCode sequential role pass | 2026-12-14 | Sequential self-verification; no independent agent claim |
 | V21 | P6 / diagnosis contract | Diagnosis directory README and first-ID naming are present; no fake answer | `test -f docs/assessments/diagnosis/README.md`; `qr-governance check --checker assessments` | present; checker ok | Diagnosis README and directory present; checker ok; no fake diagnosis | Pass | OpenCode sequential role pass | 2026-12-14 | Sequential self-verification; no independent agent claim |
-| V22 | P7 / first diagnosis | Added only after human provides the answer; `.md` and `.pdf` exist; content preserved | `test -f`; `pdfinfo`; manifest status `answered` | present when supplied | Pending: first diagnosis added when human supplies the expert answer | Pending |  |  |  |
+| V22 | P7 / first diagnosis | Added only after human provides the answer; `.md` and `.pdf` exist; content preserved | `test -f`; `pdfinfo`; manifest status `answered` | present when supplied | First diagnosis received and archived as MD/PDF; transcript produced via `assessment render`; manifest status answered; checker ok | Pass | OpenCode sequential role pass | 2026-12-14 | Verified after merge/cleanup |
 | V23 | Verification / fmt | Formatting clean | `cargo fmt --all -- --check` | clean | `cargo fmt --all -- --check` clean | Pass | OpenCode sequential role pass | 2026-12-14 | Sequential self-verification; no independent agent claim |
 | V24 | Verification / clippy | No warnings | `cargo clippy --workspace --all-targets -- -D warnings` | clean | `cargo clippy --workspace --all-targets -- -D warnings`: clean | Pass | OpenCode sequential role pass | 2026-12-14 | Sequential self-verification; no independent agent claim |
 | V25 | Verification / tests | Workspace tests pass | `cargo test --workspace --no-fail-fast` | pass | `cargo test --workspace --no-fail-fast`: passed | Pass | OpenCode sequential role pass | 2026-12-14 | Sequential self-verification; no independent agent claim |
@@ -510,8 +510,8 @@ fills `Status`, `Reviewer`, and `Date`.
 | V29 | Closure / changelog | Unreleased entry names the assessment workflow, builder, and first dossier | `qr-governance check --checker changelog` | ok | Changelog checker ok; `## [2.1.0] - 2026-12-14` present | Pass | OpenCode sequential role pass | 2026-12-14 | Sequential self-verification; no independent agent claim |
 | V30 | Closure / AI log | AI transparency log records intent, evidence, and learning | `test -f docs/ai-transparency-log/2026-12-14/expert-assessment-workflow.md` | present | AI transparency log present and updated with actual evidence | Pass | OpenCode sequential role pass | 2026-12-14 | Sequential self-verification; no independent agent claim |
 | V31 | Closure / PR | PR has summary, scope, workflow, records, verification, changelog, risks, claim type | GitHub PR review | complete | PR body includes summary, scope, workflow, records, verification, changelog, risks, claim type | Pass | OpenCode sequential role pass | 2026-12-14 | Sequential self-verification; no independent agent claim |
-| V32 | Closure / merge | PR merged and main updated | `gh pr view` | merged | Pending merge of `feat/expert-assessment-workflow` PR to `main` | Pending |  |  |  |
-| V33 | Closure / cleanup | Worktree and local/remote branch removed; board item remains if one exists | `qr-governance worktree check`; `git worktree list`; `git branch -a` | clean; branches gone | Pending post-merge worktree check, cleanup, and branch removal | Pending |  |  |  |
+| V32 | Closure / merge | PR merged and main updated | `gh pr view` | merged | PR #1692 merged into main; subsequent release evidence merged at 81f0d8b9 | Pass | OpenCode sequential role pass | 2026-12-14 | Verified after merge/cleanup |
+| V33 | Closure / cleanup | Worktree and local/remote branch removed; board item remains if one exists | `qr-governance worktree check`; `git worktree list`; `git branch -a` | clean; branches gone | Worktree and local/remote branch removed; main clean at 81f0d8b9 | Pass | OpenCode sequential role pass | 2026-12-14 | Verified after merge/cleanup |
 
 ## 12. Related documents
 

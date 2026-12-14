@@ -33,7 +33,7 @@ included files and hashes, exclusions, and output paths.
 
 | ID | Subject | Audience | Snapshot commit | Dossier | Diagnosis |
 |---|---|---|---|---|---|
-| `ASSESS-2026-12-14-01` | `model:price-core@2026-12-13` | `quant` | `241fc16dd1da290f946c470c0a8b5d9e52cf61a5` | `dossier/ASSESS-2026-12-14-01.md` / `.pdf` | pending expert response |
+| `ASSESS-2026-12-14-01` | `model:price-core@2026-12-13` | `quant` | `241fc16dd1da290f946c470c0a8b5d9e52cf61a5` | `dossier/ASSESS-2026-12-14-01.md` / `.pdf` | answered: `diagnosis/ASSESS-2026-12-14-01.md` / `.pdf` |
 
 ## Records
 
