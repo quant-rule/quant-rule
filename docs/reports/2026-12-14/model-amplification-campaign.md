@@ -1,7 +1,7 @@
 # Model-Amplification Campaign — Development Result
 
 - Date: 2026-12-14 (UTC)
-- Status: Complete; `development_only` candidate; validation not opened
+- Status: Complete; `CELL-03` promoted to one-shot validation and retired after it failed; no baseline
 - Owner: Quant Researcher / Quant Validator (sequential same-agent pass)
 - Workflow: [Improvement Workflow](../../workflows/improvement-workflow.md), [Model Research](../../workflows/model-research.md)
 - Charter: [`PROGRAM-2026-12-14-01`](../../governance/2026-12-14/model-amplification.md)
@@ -87,23 +87,14 @@ screen, not a baseline.
 - `CELL-02` is retired; it is not retried with a different acceptance window.
   `CELL-01` is retired; it is not retried with a different retest window.
 
-## 5. Next action
+## 5. Validation result
 
-The next step is a **one-shot primary validation cell** for `CELL-03` on
-`model_validation` 2021-01-01..2022-12-31:
-
-| Field | Value |
-|---|---|
-| Validation cell | `CELL-03-VALIDATION` |
-| Event | `signal.profile_poc_cross` |
-| Context | `context_code=1` |
-| Instruments | BTCUSDT, EURUSD |
-| Timeframe / outcome | 1h, 20-bar barrier, 2 ATR target, 1 ATR stop, cost 0 |
-| Access | one-shot; requires human approval |
-| Baseline | none until the validation passes and the human accepts it |
-
-No validation run has been opened. The campaign stops here; a validation run
-requires explicit human approval and a new record.
+`CELL-03` was promoted to a one-shot `model_validation` cell for BTCUSDT and
+EURUSD 2021–2022. The validation failed: +1.89% lift, -1.49% LCB, random p
+0.1658, shuffle p 0.1229. All four instrument-years were positive, but the
+cluster-robust lower bound and controls did not pass. `CELL-03` is retired; no
+baseline is accepted. The validation record is
+[`cell-03-validation.md`](cell-03-validation.md).
 
 ## 6. Limitations
 

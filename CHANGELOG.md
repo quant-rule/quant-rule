@@ -26,7 +26,8 @@ history is in Git and the pull requests.
 - `docs/reports/2026-12-14/model-information-diagnosis.md` records the Phase 0 diagnosis: the `model_dev` coverage gate fails on BTCUSD and ESANDP500, the available-data event-family lift is flat, and the route is Data Lifecycle before model amplification.
 - `DATA-2026-12-14-BTCUSDT-MODEL-DEV-01` admits the dense Binance BTCUSDT series to `model_dev` and `model_validation` and removes BTCUSD, XAUUSD, and ESANDP500 from the model-tier partitions pending coverage fixes. The quality record is `docs/reports/2026-12-14/model-dev-data-validation.md`.
 - `docs/reports/2026-12-14/model-information-diagnosis-v2.md` repeats Phase 0 on the admissible BTCUSDT/EURUSD series; no event family passes, the volume-profile state is persistent rather than event-timed, and the route is Model Change/amplification.
-- `docs/reports/2026-12-14/model-amplification-campaign.md` records the approved three-cell campaign: `CELL-03` (POC cross in `context_code=1`) passes the exploratory screen with +6.26% lift, +2.36% LCB, controls 0.0010/0.0130, and a -4.32% back-lag; it is `development_only` and no validation was opened. `CELL-01` fails and `CELL-02` is a persistent value-area state.
+- `docs/reports/2026-12-14/model-amplification-campaign.md` records the approved three-cell campaign: `CELL-03` (POC cross in `context_code=1`) passed the exploratory screen with +6.26% lift, +2.36% LCB, controls 0.0010/0.0130, and a -4.32% back-lag. `CELL-01` failed and `CELL-02` was a persistent value-area state.
+- `docs/reports/2026-12-14/cell-03-validation.md` records the one-shot `model_validation` failure: +1.89% lift, -1.49% LCB, random p 0.1658, shuffle p 0.1229. `CELL-03` is retired and no baseline is accepted.
 - The metric dictionary distinguishes EV from expectancy, and the improvement manual states the product-versus-agent loop boundary.
 - Model, strategy, execution, portfolio, and policy identities use `kind:line@UTC-date`; the parser rejects the retired `M1.x`/`SRxx`/`E1.0`/`P1.0` forms. The contract is `docs/architecture/identity-and-naming.md` and the decision is ADR-2026-12-12.
 - The `price-core` model adds the momentum, volatility-asymmetry, and downside-risk measurement families: three indicators, eight events, fixed parameters, and their registry claims.
@@ -53,7 +54,7 @@ history is in Git and the pull requests.
 ### Changed
 
 - The absolute "no automatic selection loop, no try-until-pass" rule is replaced by an approved, bounded autonomous campaign: agents may generate, run, rank, and propose exploratory cells, but promotion to validation and baseline acceptance remain human-only.
-- The model-amplification charter was approved and closed `development_only`: three exploratory cells ran, `CELL-03` passed the screen, and a one-shot `model_validation` remains a human decision. `CELL-01` and `CELL-02` are retired.
+- The model-amplification charter was approved and closed `no_edge`: three exploratory cells ran, `CELL-03` passed the development screen but failed its one-shot validation, and the cell is retired. `CELL-01` and `CELL-02` are retired; no baseline is accepted.
 - The current model is `model:price-core@2026-12-13` with registry `2026-12-13.1`; `drawdown_atr` is filed under the `risk` taxonomy.
 - The model bundle schema is `quantrule.model-bundle/v2`; its `model_version` is the model identity and the object-key segment remains the registry version.
 - A strategy entry requires at least one `signal` event; `context` events filter an entry and cannot be the sole entry or choose a side.
