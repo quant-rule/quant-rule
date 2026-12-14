@@ -2,7 +2,7 @@
 
 - Date: 2026-12-14 (UTC)
 - Program ID: `PROGRAM-2026-12-14-01`
-- Status: Closed; development_only candidate; no baseline; validation not opened
+- Status: Closed; validation failed; `CELL-03` retired; no baseline
 - Owner: human
 - Approved by: human on 2026-12-14 (UTC)
 - Coordinator: agent operator
@@ -71,10 +71,12 @@ cell, not a baseline.
 | Selection rule | the screen in §7, declared before the first run |
 | Promotion | human only; never automatic; no validation access |
 
-The campaign is complete. `CELL-03` is a `development_only` candidate; `CELL-01` and
-`CELL-02` are retired. The result is recorded in
-[`model-amplification-campaign.md`](../../reports/2026-12-14/model-amplification-campaign.md).
-No validation run is opened.
+The campaign is complete. `CELL-01` and `CELL-02` were retired at development;
+`CELL-03` passed the exploratory screen and was promoted to one-shot validation.
+The validation failed: +1.89% lift, -1.49% LCB, random p 0.1658, shuffle p
+0.1229. `CELL-03` is retired and no baseline is accepted. The records are
+[`model-amplification-campaign.md`](../../reports/2026-12-14/model-amplification-campaign.md)
+and [`cell-03-validation.md`](../../reports/2026-12-14/cell-03-validation.md).
 
 ## 4. Cells
 
@@ -86,7 +88,7 @@ one exact config; no cell is changed after a result.
 |---|---|---|---|
 | `CELL-01` | A POC cross followed within 5 bars by a same-level POC test carries the cross direction at the test bar | `config/research/PROGRAM-2026-12-14-01/cells/CELL-01/condition.json` | exploratory; no validation |
 | `CELL-02` | A value-area breakout that is still outside the area two bars later carries the breakout direction | `config/research/PROGRAM-2026-12-14-01/cells/CELL-02/cell.json` | exploratory; no validation |
-| `CELL-03` | A POC cross in `context_code=1` carries more information than the unconditional POC cross | `config/research/PROGRAM-2026-12-14-01/cells/CELL-03/state.json` | exploratory; screen pass; development_only |
+| `CELL-03` | A POC cross in `context_code=1` carries more information than the unconditional POC cross | `config/research/PROGRAM-2026-12-14-01/cells/CELL-03/state.json` | retired; one-shot validation failed |
 
 The committed spec is
 `config/research/PROGRAM-2026-12-14-01/cells/spec-btcusdt.json`: all 69
@@ -156,6 +158,7 @@ The campaign stops when:
 - no cell passes the screen; the campaign then closes with no candidate;
 - the cell budget or iteration cap is reached;
 - a data or model prerequisite is missing;
+- a validation cell fails; the candidate is retired;
 - a cell would require a model code change without a Model Change plan;
 - the human stops it.
 
@@ -166,11 +169,12 @@ new approved charter.
 
 | Field | Value |
 |---|---|
-| Access | `none`; a validation request is a new human decision |
-| Approved by | not applicable |
-| Approved on | not applicable |
-| Promoted cells | none |
-| Conditions | a primary validation cell and a new approval are required before any validation |
+| Access | `one_shot`; used 2026-12-14 |
+| Approved by | human |
+| Approved on | 2026-12-14 (UTC) |
+| Promoted cells | `CELL-03` |
+| Result | failed; `CELL-03` retired |
+| Further access | none; a new hypothesis needs a new charter |
 
 ## 11. Human approval
 
@@ -185,8 +189,8 @@ new approved charter.
 
 | Field | Value |
 |---|---|
-| Verdict | `development_only`; CELL-03 screen pass, no validation |
+| Verdict | `no_edge`; CELL-03 validation failed and is retired |
 | Accepted baseline | none |
 | Registry | `docs/improvement/` |
-| Evidence | [`model-amplification-campaign.md`](../../reports/2026-12-14/model-amplification-campaign.md) and cell outputs |
+| Evidence | [`model-amplification-campaign.md`](../../reports/2026-12-14/model-amplification-campaign.md), [`cell-03-validation.md`](../../reports/2026-12-14/cell-03-validation.md), and cell outputs |
 | Cleanup | local outputs archived after preservation |
