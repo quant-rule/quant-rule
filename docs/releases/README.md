@@ -97,7 +97,7 @@ historical heading and records the prepared version in a tag note.
 | `v2.0.6` | `cba59d8f` | new 2026-12-11 (workstation verification patch) |
 | `v2.0.7` | `70f00f28` | new 2026-12-11 (CLI and checklist patch) |
 | `v2.1.0` | `3497813d` | new 2026-12-14 (withdrawn; release CVE gate) |
-| `v2.1.1` | pending | new 2026-12-14 (ECDSA CVE closure; supersedes v2.1.0) |
+| `v2.1.1` | `1303bbc3` | new 2026-12-14 (ECDSA CVE closure; supersedes v2.1.0) |
 The GitHub release pages follow the current tag names; published asset and image
 names keep their original build versions. The `v1.0.0` desktop release was built
 as `1.1.0`, so its installers keep that name; its `v1.1.0` registry tag was

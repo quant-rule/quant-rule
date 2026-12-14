@@ -36,8 +36,14 @@ Verified on 2026-12-14 in the task worktree:
 - The model-service oracle hash moved from `sha256:96d91b91…` to
   `sha256:4e9fa155…` solely because the package version string became `2.1.1`;
   all 8 model-service tests pass.
-- GitHub CI wait, `v2.1.1` tag, release workflow, and post-release evidence are
-  recorded in the plan table as they complete. No independent agent review is
+- Main CI run `49416387314` passed before the annotated `v2.1.1` tag was pushed.
+- Release workflow run `49417910841` passed: image digest
+  `sha256:006cdd67…`, SBOM `sbom-v2.1.1.spdx.json`
+  sha256:`0f3dd041…`, and CVE report `cve-report-v2.1.1.json`
+  sha256:`82a13598…` (0 Critical, 57 High, 50 Medium, 11 Low); the release has no
+  fixable High (57 allowlisted High).
+- Post-release docs record the image digest, SBOM/CVE hashes, commit, release
+  index row, plan verification, and this log. No independent agent review is
   claimed.
 
 ## Learning

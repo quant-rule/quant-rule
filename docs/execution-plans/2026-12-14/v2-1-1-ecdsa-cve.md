@@ -1,7 +1,7 @@
 # v2.1.1 ECDSA CVE Closure
 
 - Date: 2026-12-14 (UTC)
-- Status: In Progress
+- Status: Verified
 - Claim type: Behaviour Claim
 - Scope: update the lockfile to patched `ecdsa 0.17.1`, release the fix as
   `v2.1.1`, and complete the release workflow that `v2.1.0` failed at the CVE
@@ -98,11 +98,11 @@ Excluded:
 | E3 | Version markers | Cargo, web package, client contract, and living status docs agree on `2.1.1` | `qr-governance check --all` | ok | `qr-governance check --all`: ok; version 2.1.1 across Cargo/web/contract/living docs | Pass | OpenCode sequential self-check | 2026-12-14 |  |
 | E4 | Release records | Changelog `2.1.1`, release note, release index, and `v2.1.0` supersession are present | `qr-governance check --checker changes`/`releases`/`changelog` | ok | Changelog 2.1.1, v2.1.1 note, release index, and v2.1.0 withdrawal note present; `check --all` ok | Pass | OpenCode sequential self-check | 2026-12-14 |  |
 | E5 | Full gate | Workspace gate and governance pass | `tools/gate.sh`; `qr-governance check --all` | pass | `tools/gate.sh`: gate passed full; `qr-governance check --all`: ok | Pass | OpenCode sequential self-check | 2026-12-14 |  |
-| E6 | Main CI | CI is green for the `v2.1.1` release commit before tag push | GitHub CI run | success |  |  |  |  |  |
-| E7 | Tag | Annotated `v2.1.1` tag targets the merged main commit | `git tag -n3 v2.1.1`; `git ls-remote --tags origin v2.1.1` | tag present |  |  |  |  |  |
-| E8 | Release workflow | Release workflow publishes image, SBOM, and CVE report | GitHub release run | success; no fixable High |  |  |  |  |  |
-| E9 | Evidence record | Release note, release index, plan, and AI log carry actual digest/hashes/results | follow-up docs PR and `gh release view` | complete |  |  |  |  |  |
-| E10 | Cleanup | Worktree and local/remote branch removed after merge | `qr-governance worktree check`; `git worktree list`; `git branch -a` | clean; branches gone |  |  |  |  |  |
+| E6 | Main CI | CI is green for the `v2.1.1` release commit before tag push | GitHub CI run | success | GitHub CI run 49416387314 success on main 1303bbc3 | Pass | OpenCode sequential self-check | 2026-12-14 |  |
+| E7 | Tag | Annotated `v2.1.1` tag targets the merged main commit | `git tag -n3 v2.1.1`; `git ls-remote --tags origin v2.1.1` | tag present | annotated tag v2.1.1 -> 1303bbc3700ec927ce8237b57263351f0d241e84 pushed to origin | Pass | OpenCode sequential self-check | 2026-12-14 |  |
+| E8 | Release workflow | Release workflow publishes image, SBOM, and CVE report | GitHub release run | success; no fixable High | Release workflow run 49417910841 success; image sha256:006cdd67…; SBOM and CVE report attached; 0 Critical, 57 High, 50 Medium, 11 Low | Pass | OpenCode sequential self-check | 2026-12-14 |  |
+| E9 | Evidence record | Release note, release index, plan, and AI log carry actual digest/hashes/results | follow-up docs PR and `gh release view` | complete | v2.1.1 release note Status Released with digest/SBOM/CVE hashes; release index commit updated; GitHub release verified | Pass | OpenCode sequential self-check | 2026-12-14 |  |
+| E10 | Cleanup | Worktree and local/remote branch removed after merge | `qr-governance worktree check`; `git worktree list`; `git branch -a` | clean; branches gone | v2-1-1-ecdsa-cve worktree and local/remote branch removed; follow-up evidence branch cleaned after merge | Pass | OpenCode sequential self-check | 2026-12-14 |  |
 
 ## 8. Risks and recovery
 
