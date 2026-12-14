@@ -23,6 +23,7 @@ history is in Git and the pull requests.
 - `docs/architecture/decision-layers.md` records the model/strategy/execution/portfolio/analytics output boundary, the model-information and EV definitions, the Phase 0 diagnosis, and the bounded autonomous campaign.
 - The Improvement Workflow, Model Research, Strategy Research, Portfolio Research, Research Mandate, and charter template record the Phase 0 diagnosis, the model-amplification premises, net EV, and the no-model-rescue rule.
 - `docs/governance/2026-12-14/model-amplification.md` is a proposed model-tier charter with the candidate families; it is not approved and authorizes no run.
+- `docs/reports/2026-12-14/model-information-diagnosis.md` records the Phase 0 diagnosis: the `model_dev` coverage gate fails on BTCUSD and ESANDP500, the available-data event-family lift is flat, and the route is Data Lifecycle before model amplification.
 - The metric dictionary distinguishes EV from expectancy, and the improvement manual states the product-versus-agent loop boundary.
 - Model, strategy, execution, portfolio, and policy identities use `kind:line@UTC-date`; the parser rejects the retired `M1.x`/`SRxx`/`E1.0`/`P1.0` forms. The contract is `docs/architecture/identity-and-naming.md` and the decision is ADR-2026-12-12.
 - The `price-core` model adds the momentum, volatility-asymmetry, and downside-risk measurement families: three indicators, eight events, fixed parameters, and their registry claims.
@@ -49,6 +50,7 @@ history is in Git and the pull requests.
 ### Changed
 
 - The absolute "no automatic selection loop, no try-until-pass" rule is replaced by an approved, bounded autonomous campaign: agents may generate, run, rank, and propose exploratory cells, but promotion to validation and baseline acceptance remain human-only.
+- The proposed model-amplification charter is blocked by the Phase 0 data gate; no cell is authorized until the `model_dev` coverage is resolved.
 - The current model is `model:price-core@2026-12-13` with registry `2026-12-13.1`; `drawdown_atr` is filed under the `risk` taxonomy.
 - The model bundle schema is `quantrule.model-bundle/v2`; its `model_version` is the model identity and the object-key segment remains the registry version.
 - A strategy entry requires at least one `signal` event; `context` events filter an entry and cannot be the sole entry or choose a side.
