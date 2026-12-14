@@ -752,7 +752,8 @@
       "outputs": [
         "atr_ratio",
         "atr_slope",
-        "vol_regime"
+        "vol_regime",
+        "extended_atr_ratio"
       ],
       "availability": "slow ATR window",
       "events": [

@@ -22,8 +22,8 @@ pub(super) fn load_state_gate(path: &str) -> Result<StateGate, String> {
         let Some(raw) = raw.as_object() else {
             return Err(format!("state gate all[{index}] must be an object"));
         };
-        let Some(column) = raw.get("column").and_then(Value::as_str).filter(|column| STATE_COLUMNS.contains(column)) else {
-            return Err(format!("state gate all[{index}].column is not a published state"));
+        let Some(column) = raw.get("column").and_then(Value::as_str).filter(|column| !column.trim().is_empty()) else {
+            return Err(format!("state gate all[{index}].column must be a non-empty reading name"));
         };
         if !seen.insert(column.to_owned()) {
             return Err(format!("state gate column {column:?} is repeated"));
@@ -114,11 +114,9 @@ fn read_readings(path: &Path) -> Result<Vec<Row>, String> {
             row.get(low).map_or("", String::as_str).parse(),
         ) else { continue };
         let mut states = BTreeMap::new();
-        for column in STATE_COLUMNS {
-            if let Some(column_index) = index(column)
-                && let Some(value) = row.get(column_index)
-            {
-                states.insert(column.to_owned(), value.clone());
+        for (index, column) in header.iter().enumerate() {
+            if let Some(value) = row.get(index) {
+                states.insert(column.clone(), value.clone());
             }
         }
         values.push(Row {

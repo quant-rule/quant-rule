@@ -14,6 +14,11 @@ and context for every configured timeframe. The model is one bundle; momentum,
 volatility, and risk are measurement families inside it, not separate model
 artifacts.
 
+Every published indicator and event carries one typed claim. The claim types are
+`direction`, `magnitude`, `risk`, `context`, `structure`, and `diagnostic`;
+direction is one type, not the model's definition. The contract is
+[`typed-claims.md`](../2026-12-14/typed-claims.md).
+
 A family is a taxonomy group. The strategy may read any subset of the coupled
 model's published `signal` and `context` events and states. A diagnostic never
 enters a decision. The London opening-range breakout (`signal.opening_range_breakout`,
@@ -157,9 +162,15 @@ existing London opening-range breakout and fade events. The registry is [`docs/r
 
 ## 10. Validation boundary
 
-The three new families are measurement claims, not accepted edge. The momentum and opening-range
+The families are measurement claims, not accepted edge. The momentum and opening-range
 signal events are registered with `predictive_status: pending`; the volatility
-and risk events are `context` and `not_applicable`. The model change has causality,
-determinism, golden, property, and edge tests. The Quant Validator record covers
-the implementation and the absence of an edge claim; model baseline acceptance
-is a separate human decision.
+and risk events are context claims, not directional claims. The model change has
+causality, determinism, golden, property, and edge tests. The Quant Validator
+record covers the implementation and the absence of an edge claim; model
+baseline acceptance is a separate human decision.
+
+The validation boundary is claim-type-aware. A signal event is not
+automatically a directional claim; a `participation`, `volatility`, or
+`structure` claim is evaluated against its own target. The full contract is
+[`typed-claims.md`](../2026-12-14/typed-claims.md) and the registry claims are in
+[`validation.json`](../../registry/validation.json).

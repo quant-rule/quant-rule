@@ -36,3 +36,4 @@ record keeps its path and gains a superseded status.
 | Browser rebuild boundary and capability split | Accepted 2026-12-06 | `docs/adr/2026-12-06/browser-rebuild-boundary.md` |
 | Remote accounts over HTTPS; amends the ADR-PC-001 second-machine client non-goal | Accepted 2026-12-07 | `docs/adr/2026-12-07/remote-accounts-client-boundary.md` |
 | Line@date identity and one model with measurement families | Accepted 2026-12-12 | `docs/adr/2026-12-12/identity-and-naming.md` |
+| Typed model claims; direction is one claim type | Accepted 2026-12-14 | `docs/adr/2026-12-14/typed-model-claims.md` |

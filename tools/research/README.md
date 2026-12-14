@@ -20,6 +20,8 @@ cell configs, and improvement records remain the audit trail.
 | `qr-governance research registry` | Write the program record from a report |
 | `qr-governance research report` | Aggregate program results |
 | `qr-governance improvement model-cell` | Merge yearly bundles and run the pooled prediction evaluation |
+| `qr-governance improvement model-prediction` | Evaluate a directional prediction over a barrier or forward outcome |
+| `qr-governance improvement model-claim` | Evaluate a registered direction, magnitude, risk, or context claim against its own target |
 
 The result adapters registered in `qr-governance` are `path_validation`,
 `strategy_evaluation`, `model_prediction`, `summary_json`, and `none`.
