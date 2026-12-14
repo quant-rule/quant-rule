@@ -1,8 +1,9 @@
 # Typed Model Claim Contract and Claim-Aware Evaluation
 
-- Status: In Progress
+- Status: In Review
 - Date: 2026-12-14 (UTC)
 - Approved: Human, 2026-12-14 (UTC)
+- PR: https://github.com/quant-rule/quant-rule/pull/1690
 - Issue: none assigned; descriptive branch slug `feat/typed-model-claims`
 - Claim type: `ADR (Architecture Decision)`
 - Owner: Orchestrator (plan), Quant Researcher (claims), Architect (boundary), Quant Developer (implementation), Test Engineer (evidence), Reviewer (verification), Human (approval)

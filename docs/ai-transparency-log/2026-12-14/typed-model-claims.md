@@ -3,6 +3,7 @@
 - Date: 2026-12-14 (UTC)
 - Tool: OpenCode agent session (DeepSeek V4.1 Flash)
 - Work item: `docs/execution-plans/2026-12-14/typed-model-claims.md`
+- Pull request: https://github.com/quant-rule/quant-rule/pull/1690
 - Claim type: ADR (Architecture Decision)
 
 ## Intent and boundary
@@ -58,6 +59,7 @@ open `model_validation`, run a strategy, accept a baseline, or claim an edge.
 | `qr-governance check --checker file-size` | ok |
 | `cargo fmt --all -- --check` | clean |
 | `tools/gate.sh` | `gate passed: full` |
+| GitHub PR checks | plan_and_check, rust, web, web-e2e, web-cross-browser, Gate pass |
 
 The full workspace gate passed. The model_dev pilot report is still pending: the
 campaign bundles were purged locally and the current tree has no `report model`
