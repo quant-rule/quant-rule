@@ -60,7 +60,7 @@ Every active indicator and event has one claim in
 | `horizon_bars` | The claim's forward horizon; not a global default |
 | `target_atr`, `stop_atr` | The barrier for a direction or structure claim |
 | `baseline` | `matched_barrier`, `unconditional`, `matched_non_event`, or `target_claim` |
-| `calibration` | For a risk claim: `target_coverage`, `min_rank_ic`, or `min_ratio` |
+| `calibration` | For a risk claim: `target_coverage` (minimum fraction of outcome-valid bars with a defined reading), `min_rank_ic`, or `min_ratio` |
 | `target_claim` | For a context claim: the registered claim it conditions |
 | `source_column` | For a magnitude or risk indicator claim: the registered reading it evaluates |
 | `state_column`, `state_values` / `state_min` / `state_max` | For a context claim: the registered state gate |
@@ -84,6 +84,61 @@ a model baseline or a strategy. Every new or modified claim is typed.
 A risk claim is judged by calibration or discrimination, not by directional hit
 rate. A context claim is judged by its interaction, not by standalone accuracy.
 A magnitude claim is judged by range or absolute return, not by sign.
+
+### 5.1 Reading metric definitions
+
+All magnitude/risk metrics are computed causally from the entry bar and the
+forward close/high/low window; an unsupported metric is an error, never a
+fallback. Entry-to-future values use the entry close `P0`, forward high/low
+`Hmax`/`Lmin`, forward closes `C`, and `ATR0`:
+
+| Metric | Formula and meaning |
+|---|---|
+| `abs_return_atr` | `abs(exit_close - P0) / ATR0` over the horizon |
+| `range_atr`, `realized_range_atr` | `(Hmax - Lmin) / ATR0` over the forward window |
+| `downside_atr` | `max(0, P0 - Lmin) / ATR0` |
+| `tail_loss_atr` | `max(0, P0 - min(C)) / ATR0`; adverse close excursion from entry |
+| `drawdown_atr` | maximum peak-to-trough decline of the forward close path, with `P0` as the initial peak, divided by `ATR0` |
+| `mfe_atr` | `max(0, Hmax - P0) / ATR0`; long-side favorable excursion |
+| `mae_atr` | `max(0, P0 - Lmin) / ATR0`; long-side adverse excursion |
+
+Short-side strategies map favorable and adverse excursions by side; the
+direction-neutral evaluator publishes the long-side convention above.
+
+### 5.2 Risk calibration, inference, and stability
+
+A risk claim's verdict requires every declared calibration criterion:
+`coverage` is `valid reading entries / outcome-valid bars` and must meet
+`target_coverage` when declared; `rank_ic` must meet `min_rank_ic` and its
+deterministic cluster-bootstrap lower bound must be positive; `top_bottom_ratio`
+must meet `min_ratio` and its deterministic cluster-bootstrap lower bound must
+exceed `1.0`. The output also reports `monotonicity` across value-ordered
+quintiles and `stability` (per-bundle rank-IC positive share). The bootstrap
+resamples `(bundle, bar / horizon)` blocks with replacement using the recorded
+seed and draw count.
+
+### 5.3 Partition, continuity, and replication rules
+
+- A missing timestamp never satisfies a split filter; split checks fail closed.
+  Readings require the `timestamp` column and a timestamp on every row.
+- Bar indices must be consecutive (step one); timestamps must advance by a whole
+  multiple of the timeframe. A jump greater than one timeframe is a recorded
+  market gap; an outcome whose horizon spans a gap is excluded rather than
+  evaluated across it.
+- Instrument replication counts distinct instrument identities, not bundles.
+  Identity is read from provenance (`instrument`, `spec.instrument`,
+  `config.data.instrument`, or `config.instrument`); a bundle label with a
+  trailing year suffix (`-YYYY`/`_YYYY`) is normalized to its instrument stem
+  when provenance has no identity. Year folds and provenance `regime` folds are
+  reported separately and never count as independent instruments.
+
+### 5.4 Correlated-event voting
+
+A model-spec vote counts at most one vote per event family `(event_type,
+subtype)` per bar. Correlated events in one family contribute one vote when
+they agree; opposite sides in the same family cancel that family's vote for the
+bar. Independent families still count separately, and the rule applies to both
+`vote` and `direction` prediction kinds.
 
 ## 6. Model success and baseline
 

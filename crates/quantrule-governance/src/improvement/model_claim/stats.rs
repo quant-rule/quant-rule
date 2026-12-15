@@ -10,8 +10,13 @@ pub(super) struct Effect {
     pub(super) lcb: Option<f64>,
     pub(super) ratio: Option<f64>,
     pub(super) rank_ic: Option<f64>,
+    pub(super) rank_ic_lcb: Option<f64>,
     pub(super) top_bottom_ratio: Option<f64>,
+    pub(super) top_bottom_ratio_lcb: Option<f64>,
+    pub(super) monotonicity: Option<f64>,
+    pub(super) coverage: Option<f64>,
     pub(super) random_p: Option<f64>,
+    pub(super) lcb_method: Option<&'static str>,
 }
 
 pub(super) fn random_p(entries: &[Entry], all: &[Entry], seed: u64, draws: usize) -> Option<f64> {
@@ -67,19 +72,39 @@ pub(super) fn mean(values: &[f64]) -> Option<f64> {
     (!values.is_empty()).then(|| values.iter().sum::<f64>() / values.len() as f64)
 }
 
-pub(super) fn mean_se(entries: &[Entry], horizon: i64) -> Option<f64> {
+/// Cluster-robust standard error for the difference between two means.
+///
+/// The two slices are disjoint groups compared as `mean(first) - mean(second)`.
+/// Entries sharing a bundle and horizon block form a cluster; the contrast
+/// influence is summed per cluster, so dependence between observations in the
+/// same block contributes to the variance instead of being treated as
+/// independent. Returns `None` when no bundle has at least two blocks.
+pub(super) fn contrast_se(first: &[&Entry], second: &[&Entry], horizon: i64) -> Option<f64> {
+    if first.is_empty() || second.is_empty() {
+        return None;
+    }
+    let mean_first = mean(&first.iter().map(|entry| entry.outcome).collect::<Vec<_>>())?;
+    let mean_second = mean(&second.iter().map(|entry| entry.outcome).collect::<Vec<_>>())?;
+    let n_first = first.len() as f64;
+    let n_second = second.len() as f64;
     let horizon = horizon.max(1);
-    let mut grouped: BTreeMap<usize, BTreeMap<i64, Vec<&Entry>>> = BTreeMap::new();
-    for entry in entries {
-        grouped
+    let mut grouped: BTreeMap<usize, BTreeMap<i64, f64>> = BTreeMap::new();
+    for entry in first {
+        let influence = (entry.outcome - mean_first) / n_first;
+        *grouped
             .entry(entry.bundle)
             .or_default()
             .entry(entry.bar.div_euclid(horizon))
-            .or_default()
-            .push(entry);
+            .or_insert(0.0) += influence;
     }
-    let n = entries.len() as f64;
-    let probability = entries.iter().map(|entry| entry.outcome).sum::<f64>() / n;
+    for entry in second {
+        let influence = -(entry.outcome - mean_second) / n_second;
+        *grouped
+            .entry(entry.bundle)
+            .or_default()
+            .entry(entry.bar.div_euclid(horizon))
+            .or_insert(0.0) += influence;
+    }
     let mut variance = 0.0;
     let mut defined = false;
     for blocks in grouped.values() {
@@ -88,16 +113,95 @@ pub(super) fn mean_se(entries: &[Entry], horizon: i64) -> Option<f64> {
             continue;
         }
         defined = true;
-        let residual: f64 = blocks
-            .values()
-            .map(|group| {
-                let sum: f64 = group.iter().map(|entry| entry.outcome).sum();
-                (sum - probability * group.len() as f64).powi(2)
-            })
-            .sum();
-        variance += (j as f64 / (j as f64 - 1.0)) * residual / (n * n);
+        let residual: f64 = blocks.values().map(|sum| sum * sum).sum();
+        variance += (j as f64 / (j as f64 - 1.0)) * residual;
     }
     defined.then(|| variance.sqrt())
+}
+
+/// Deterministic cluster-bootstrap lower bounds for the risk rank IC and
+/// top/bottom ratio. Clusters are `(bundle, bar / horizon)` blocks, resampled
+/// with replacement.
+pub(super) fn risk_lcbs(
+    entries: &[Entry],
+    horizon: i64,
+    seed: u64,
+    draws: usize,
+) -> (Option<f64>, Option<f64>) {
+    if draws == 0 || entries.is_empty() {
+        return (None, None);
+    }
+    let horizon = horizon.max(1);
+    let mut grouped: BTreeMap<(usize, i64), Vec<usize>> = BTreeMap::new();
+    for (index, entry) in entries.iter().enumerate() {
+        grouped
+            .entry((entry.bundle, entry.bar.div_euclid(horizon)))
+            .or_default()
+            .push(index);
+    }
+    let clusters: Vec<Vec<usize>> = grouped.into_values().collect();
+    if clusters.len() < 2 {
+        return (None, None);
+    }
+    let mut rng = Random::new(seed.wrapping_add(2));
+    let mut rank_values = Vec::new();
+    let mut ratio_values = Vec::new();
+    for _ in 0..draws {
+        let mut sampled = Vec::new();
+        for _ in 0..clusters.len() {
+            let index = rng.randbelow(clusters.len() as u64) as usize;
+            for entry_index in &clusters[index] {
+                sampled.push(entries[*entry_index].clone());
+            }
+        }
+        let values: Vec<f64> = sampled.iter().map(|entry| entry.value).collect();
+        let outcomes: Vec<f64> = sampled.iter().map(|entry| entry.outcome).collect();
+        if let Some(rank_ic) = spearman(&values, &outcomes) {
+            rank_values.push(rank_ic);
+        }
+        if let Some(ratio) = top_bottom_ratio(&sampled) {
+            ratio_values.push(ratio);
+        }
+    }
+    (
+        lower_percentile(&mut rank_values),
+        lower_percentile(&mut ratio_values),
+    )
+}
+
+fn lower_percentile(values: &mut [f64]) -> Option<f64> {
+    if values.is_empty() {
+        return None;
+    }
+    values.sort_by(|left, right| left.total_cmp(right));
+    let index = (((values.len() - 1) as f64) * 0.025).floor() as usize;
+    Some(values[index])
+}
+
+/// Monotonicity of the risk outcome across value-ordered quintiles.
+pub(super) fn quintile_monotonicity(entries: &[Entry]) -> Option<f64> {
+    if entries.len() < 2 {
+        return None;
+    }
+    let mut sorted = entries.to_vec();
+    sorted.sort_by(|left, right| left.value.total_cmp(&right.value));
+    let buckets = sorted.len().min(5);
+    let mut bucket_means = Vec::with_capacity(buckets);
+    for bucket in 0..buckets {
+        let start = bucket * sorted.len() / buckets;
+        let end = (bucket + 1) * sorted.len() / buckets;
+        bucket_means.push(mean(
+            &sorted[start..end]
+                .iter()
+                .map(|entry| entry.outcome)
+                .collect::<Vec<_>>(),
+        )?);
+    }
+    if bucket_means.len() < 2 {
+        return None;
+    }
+    let ranks: Vec<f64> = (1..=bucket_means.len()).map(|value| value as f64).collect();
+    spearman(&ranks, &bucket_means)
 }
 
 pub(super) fn cluster_count(entries: &[Entry], horizon: i64) -> usize {

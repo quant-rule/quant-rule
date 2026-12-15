@@ -105,6 +105,12 @@ fn risk_claim_writes_a_typed_document() {
     assert_eq!(claim["claim_type"], "risk");
     assert!(claim["n"].as_u64().is_some_and(|n| n > 0));
     assert!(claim["rank_ic"].is_number() || claim["rank_ic"].is_null());
+    assert!(claim["coverage"].is_number());
+    assert!(claim["rank_ic_lcb"].is_number() || claim["rank_ic_lcb"].is_null());
+    assert!(claim["top_bottom_ratio_lcb"].is_number() || claim["top_bottom_ratio_lcb"].is_null());
+    assert!(claim["monotonicity"].is_number() || claim["monotonicity"].is_null());
+    assert!(claim["stability"].is_object());
+    assert_eq!(claim["lcb_method"], "cluster_bootstrap");
 }
 
 #[test]
@@ -145,6 +151,7 @@ fn range_outcome_is_positive_and_finite() {
         Row {
             bar: 0,
             timestamp: Some(0),
+            timeframe_secs: 3600,
             close: 100.0,
             high: 100.0,
             low: 100.0,
@@ -154,6 +161,7 @@ fn range_outcome_is_positive_and_finite() {
         Row {
             bar: 1,
             timestamp: Some(3600),
+            timeframe_secs: 3600,
             close: 101.0,
             high: 102.0,
             low: 99.0,
@@ -161,7 +169,9 @@ fn range_outcome_is_positive_and_finite() {
             values: BTreeMap::new(),
         },
     ];
-    let value = outcome_for(&rows, 0, 1, "range_atr").expect("outcome");
+    let value = outcome_for(&rows, 0, 1, "range_atr")
+        .expect("outcome")
+        .expect("value");
     assert!((value - 3.0).abs() < 1e-12);
 }
 
@@ -249,4 +259,209 @@ fn a_context_claim_reports_the_state_increment() {
     assert_eq!(claim["effect"], claim["state_increment"]);
     assert!(claim["state_lift"].is_number());
     assert!(claim["unconditional_lift"].is_number());
+}
+
+fn reading_row(bar: i64, timestamp: i64, close: f64, high: f64, low: f64, atr: f64) -> Row {
+    Row {
+        bar,
+        timestamp: Some(timestamp),
+        timeframe_secs: 3600,
+        close,
+        high,
+        low,
+        atr: Some(atr),
+        values: BTreeMap::new(),
+    }
+}
+
+#[test]
+fn mfe_and_mae_are_directionally_distinct() {
+    let rows = vec![
+        reading_row(0, 0, 100.0, 100.0, 100.0, 1.0),
+        reading_row(1, 3600, 101.0, 110.0, 99.0, 1.0),
+    ];
+    let mfe = outcome_for(&rows, 0, 1, "mfe_atr")
+        .expect("mfe")
+        .expect("value");
+    let mae = outcome_for(&rows, 0, 1, "mae_atr")
+        .expect("mae")
+        .expect("value");
+    assert!((mfe - 10.0).abs() < 1e-12, "mfe was {mfe}");
+    assert!((mae - 1.0).abs() < 1e-12, "mae was {mae}");
+    assert_ne!(mfe, mae);
+}
+
+#[test]
+fn drawdown_is_peak_to_trough_and_tail_loss_is_entry_to_min_close() {
+    let rows = vec![
+        reading_row(0, 0, 100.0, 100.0, 100.0, 1.0),
+        reading_row(1, 3600, 105.0, 106.0, 101.0, 1.0),
+        reading_row(2, 7200, 90.0, 91.0, 89.0, 1.0),
+    ];
+    let drawdown = outcome_for(&rows, 0, 2, "drawdown_atr")
+        .expect("drawdown")
+        .expect("value");
+    let tail = outcome_for(&rows, 0, 2, "tail_loss_atr")
+        .expect("tail")
+        .expect("value");
+    assert!((drawdown - 15.0).abs() < 1e-12, "drawdown was {drawdown}");
+    assert!((tail - 10.0).abs() < 1e-12, "tail was {tail}");
+    assert_ne!(drawdown, tail);
+}
+
+#[test]
+fn unknown_metric_is_refused_instead_of_falling_back() {
+    let rows = vec![
+        reading_row(0, 0, 100.0, 100.0, 100.0, 1.0),
+        reading_row(1, 3600, 101.0, 102.0, 99.0, 1.0),
+    ];
+    let error = outcome_for(&rows, 0, 1, "abs_retrun_atr").expect_err("unknown metric");
+    assert!(error.contains("unsupported reading metric"), "{error}");
+}
+
+#[test]
+fn missing_timestamp_never_satisfies_a_split() {
+    assert!(!within_split(None, Some(0), None));
+    assert!(!within_split(None, None, Some(10)));
+    assert!(within_split(Some(5), Some(0), Some(10)));
+    assert!(!within_split(Some(11), Some(0), Some(10)));
+}
+
+#[test]
+fn a_gap_spanning_outcome_is_excluded() {
+    let rows = vec![
+        reading_row(0, 0, 100.0, 100.0, 100.0, 1.0),
+        reading_row(1, 3600, 101.0, 102.0, 99.0, 1.0),
+        reading_row(2, 10_800, 102.0, 103.0, 98.0, 1.0),
+    ];
+    assert_eq!(outcome_for(&rows, 0, 2, "range_atr"), Ok(None));
+}
+
+#[test]
+fn contrast_se_uses_the_difference_influence() {
+    let entry = |bundle: usize, bar: i64, outcome: f64| Entry {
+        bundle,
+        bar,
+        value: outcome,
+        outcome,
+    };
+    let first = [entry(0, 0, 1.0), entry(0, 20, 3.0)];
+    let second = [entry(0, 40, 0.0), entry(0, 60, 2.0)];
+    let first_refs: Vec<&Entry> = first.iter().collect();
+    let second_refs: Vec<&Entry> = second.iter().collect();
+    let se = stats::contrast_se(&first_refs, &second_refs, 20).expect("contrast se");
+    let expected = (4.0_f64 / 3.0).sqrt();
+    assert!(
+        (se - expected).abs() < 1e-12,
+        "se was {se}, expected {expected}"
+    );
+}
+
+fn risk_effect(coverage: f64, rank_ic_lcb: f64, ratio_lcb: f64) -> stats::Effect {
+    stats::Effect {
+        value: Some(0.2),
+        lcb: Some(rank_ic_lcb),
+        ratio: None,
+        rank_ic: Some(0.2),
+        rank_ic_lcb: Some(rank_ic_lcb),
+        top_bottom_ratio: Some(1.5),
+        top_bottom_ratio_lcb: Some(ratio_lcb),
+        monotonicity: Some(0.8),
+        coverage: Some(coverage),
+        random_p: None,
+        lcb_method: Some("cluster_bootstrap"),
+    }
+}
+
+#[test]
+fn risk_verdict_enforces_coverage_and_cluster_lower_bounds() {
+    let claim = Claim {
+        id: "risk".to_owned(),
+        kind: "indicator".to_owned(),
+        claim_type: "risk".to_owned(),
+        metric: "realized_range_atr".to_owned(),
+        horizon: 20,
+        target_atr: None,
+        stop_atr: None,
+        baseline: None,
+        source_column: Some("atr".to_owned()),
+        target_claim: None,
+        state_column: None,
+        state_values: None,
+        state_min: None,
+        state_max: None,
+        min_effect: None,
+        calibration: Some(serde_json::json!({
+            "target_coverage": 0.9,
+            "min_rank_ic": 0.05,
+            "min_ratio": 1.1
+        })),
+    };
+    let entries = vec![
+        Entry {
+            bundle: 0,
+            bar: 0,
+            value: 1.0,
+            outcome: 1.0,
+        };
+        200
+    ];
+    assert_eq!(
+        verdict_for(&claim, &entries, &risk_effect(0.89, 0.1, 1.2)),
+        serde_json::json!("fail")
+    );
+    assert_eq!(
+        verdict_for(&claim, &entries, &risk_effect(0.95, 0.0, 1.2)),
+        serde_json::json!("fail")
+    );
+    assert_eq!(
+        verdict_for(&claim, &entries, &risk_effect(0.95, 0.1, 0.99)),
+        serde_json::json!("fail")
+    );
+    assert_eq!(
+        verdict_for(&claim, &entries, &risk_effect(0.95, 0.1, 1.2)),
+        serde_json::json!("pass")
+    );
+}
+
+#[test]
+fn read_readings_requires_timestamps_and_continuous_bars() {
+    let root = temp_root_for("continuity");
+    let missing = root.join("missing");
+    fs::create_dir_all(&missing).expect("missing dir");
+    fs::write(
+        missing.join("readings.csv"),
+        "timeframe_secs,bar,close,high,low,atr\n3600,0,100,101,99,1\n",
+    )
+    .expect("missing header");
+    let error = match read_readings(&missing, Some(3600)) {
+        Ok(_) => panic!("missing timestamp column accepted"),
+        Err(error) => error,
+    };
+    assert!(error.contains("timestamp"), "{error}");
+    let gapped = root.join("gapped");
+    fs::create_dir_all(&gapped).expect("gapped dir");
+    fs::write(
+        gapped.join("readings.csv"),
+        "timeframe_secs,bar,timestamp,close,high,low,atr\n3600,0,1600000000,100,101,99,1\n3600,2,1600007200,100,101,99,1\n",
+    )
+    .expect("gapped bars");
+    let error = match read_readings(&gapped, Some(3600)) {
+        Ok(_) => panic!("non-continuous bars accepted"),
+        Err(error) => error,
+    };
+    assert!(error.contains("non-continuous bar sequence"), "{error}");
+    let _ = fs::remove_dir_all(root);
+}
+
+fn temp_root_for(name: &str) -> PathBuf {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let root = std::env::temp_dir().join(format!(
+        "qr-model-claim-{name}-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(&root).expect("root");
+    root
 }

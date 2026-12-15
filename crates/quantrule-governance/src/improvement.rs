@@ -11,6 +11,7 @@ mod manifest;
 mod model_cell;
 mod model_claim;
 mod model_condition;
+mod model_eval;
 mod model_path;
 mod model_prediction;
 mod path_validation;

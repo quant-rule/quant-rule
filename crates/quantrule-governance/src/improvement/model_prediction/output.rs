@@ -43,6 +43,7 @@ pub(super) fn markdown(document: &Value) -> String {
         "predictions",
         "coverage",
         "purged",
+        "gaps",
         "clusters",
         "hits",
         "hit_rate",
@@ -121,6 +122,25 @@ pub(super) fn markdown(document: &Value) -> String {
         for (year, value) in folds {
             lines.push(format!(
                 "| {year} | {} | {} | {} | {} | {} |",
+                value["n"],
+                value["clusters"],
+                format_value(value.get("hit_rate")),
+                format_value(value.get("base_rate")),
+                format_value(value.get("lift"))
+            ));
+        }
+    }
+    lines.extend([
+        String::new(),
+        "## Regime Folds".to_owned(),
+        String::new(),
+        "| Regime | n | Clusters | Hit | Base | Lift |".to_owned(),
+        "|---|---:|---:|---:|---:|---:|".to_owned(),
+    ]);
+    if let Some(folds) = metrics["regime_folds"].as_object() {
+        for (regime, value) in folds {
+            lines.push(format!(
+                "| {regime} | {} | {} | {} | {} | {} |",
                 value["n"],
                 value["clusters"],
                 format_value(value.get("hit_rate")),

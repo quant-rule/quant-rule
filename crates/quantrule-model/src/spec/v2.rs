@@ -83,6 +83,10 @@ pub enum PredictionKind {
 }
 
 /// The resolved vote definition.
+///
+/// Votes are counted per event family `(event_type, subtype)` on each bar. Two
+/// correlated events in the same family contribute at most one vote; opposing
+/// sides in the same family cancel that family's vote for the bar.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SpecPrediction {
     /// The prediction kind.
@@ -757,27 +761,36 @@ fn predict(
         .iter()
         .map(|event| event.code)
         .collect();
-    let mut long = vec![0_u16; timeframe.len()];
-    let mut short = vec![0_u16; timeframe.len()];
-    let mut seen = BTreeSet::new();
+    let mut family_votes: BTreeMap<(usize, u8, u8), BTreeSet<i8>> = BTreeMap::new();
     for event in events {
-        let key = event.event_code;
         let contribution = match spec.prediction.kind {
-            PredictionKind::Vote => sides.get(&key).copied(),
+            PredictionKind::Vote => sides.get(&event.event_code).copied(),
             PredictionKind::Direction => direction_events
-                .contains(&key)
+                .contains(&event.event_code)
                 .then_some(event.direction_code),
         };
-        let Some(side) = contribution else {
+        let Some(side) = contribution.filter(|side| *side != 0) else {
             continue;
         };
         let bar = event.available_bar_index;
-        if bar >= timeframe.len() || !seen.insert((bar, key)) {
+        if bar >= timeframe.len() {
             continue;
         }
-        if side > 0 {
+        let family = (bar, event.event_type.code(), event.event_subtype_code);
+        family_votes
+            .entry(family)
+            .or_default()
+            .insert(side.signum());
+    }
+    let mut long = vec![0_u16; timeframe.len()];
+    let mut short = vec![0_u16; timeframe.len()];
+    for ((bar, _, _), sides) in family_votes {
+        if sides.len() != 1 {
+            continue;
+        }
+        if sides.contains(&1) {
             long[bar] = long[bar].saturating_add(1);
-        } else if side < 0 {
+        } else if sides.contains(&-1) {
             short[bar] = short[bar].saturating_add(1);
         }
     }
@@ -797,7 +810,6 @@ fn predict(
         short_votes: short,
     }
 }
-
 fn extended_is_valid(config: crate::readings::ExtendedConfig) -> bool {
     config.vwap_window > 0
         && config.vwap_band_mad > 0.0

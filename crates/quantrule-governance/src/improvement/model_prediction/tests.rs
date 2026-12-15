@@ -2,17 +2,21 @@
 
 use super::*;
 
-fn row(close: f64, high: f64, low: f64, atr: f64) -> Row {
+fn row_at(bar: i64, close: f64, high: f64, low: f64, atr: f64) -> Row {
     Row {
         timeframe: 300,
-        bar: 0,
-        timestamp: Some(1_700_000_000),
+        bar,
+        timestamp: Some(1_700_000_000 + bar * 300),
         close,
         high,
         low,
         atr: Some(atr),
         states: BTreeMap::new(),
     }
+}
+
+fn row(close: f64, high: f64, low: f64, atr: f64) -> Row {
+    row_at(0, close, high, low, atr)
 }
 
 fn args(outcome: &str) -> Args {
@@ -49,9 +53,9 @@ fn args(outcome: &str) -> Args {
 #[test]
 fn stop_wins_the_same_bar_tie() {
     let rows = vec![
-        row(100.0, 100.5, 99.5, 1.0),
-        row(99.0, 101.5, 98.5, 1.0),
-        row(100.0, 100.5, 99.5, 1.0),
+        row_at(0, 100.0, 100.5, 99.5, 1.0),
+        row_at(1, 99.0, 101.5, 98.5, 1.0),
+        row_at(2, 100.0, 100.5, 99.5, 1.0),
     ];
     let outcome = barrier_outcome(&rows, 0, 1, 2, 1.0, 1.0, 0.0).expect("outcome");
     assert!(!outcome.hit);
@@ -60,9 +64,9 @@ fn stop_wins_the_same_bar_tie() {
 #[test]
 fn a_target_before_the_stop_is_a_hit() {
     let rows = vec![
-        row(100.0, 100.5, 99.5, 1.0),
-        row(101.0, 101.5, 99.9, 1.0),
-        row(100.0, 100.5, 99.5, 1.0),
+        row_at(0, 100.0, 100.5, 99.5, 1.0),
+        row_at(1, 101.0, 101.5, 99.9, 1.0),
+        row_at(2, 100.0, 100.5, 99.5, 1.0),
     ];
     let outcome = barrier_outcome(&rows, 0, 1, 2, 1.0, 1.0, 0.0).expect("outcome");
     assert!(outcome.hit);
@@ -71,9 +75,9 @@ fn a_target_before_the_stop_is_a_hit() {
 #[test]
 fn a_forward_cost_can_turn_a_gain_negative() {
     let rows = vec![
-        row(100.0, 100.5, 99.5, 1.0),
-        row(100.0, 100.5, 99.5, 1.0),
-        row(100.5, 101.0, 100.0, 1.0),
+        row_at(0, 100.0, 100.5, 99.5, 1.0),
+        row_at(1, 100.0, 100.5, 99.5, 1.0),
+        row_at(2, 100.5, 101.0, 100.0, 1.0),
     ];
     let outcome = forward_outcome(&rows, 0, 1, 2, 100.0).expect("outcome");
     assert!(!outcome.hit);
@@ -122,4 +126,117 @@ fn a_float_state_bound_matches_a_reading() {
         .states
         .insert("poc_distance_atr".to_owned(), "0.5".to_owned());
     assert!(!state_matches(&value, &gate));
+}
+
+#[test]
+fn a_gap_inside_the_horizon_excludes_the_outcome() {
+    let mut rows = vec![
+        row_at(0, 100.0, 100.5, 99.5, 1.0),
+        row_at(1, 100.0, 100.5, 99.5, 1.0),
+        row_at(2, 100.0, 100.5, 99.5, 1.0),
+    ];
+    rows[2].timestamp = Some(1_700_000_000 + 1200);
+    assert!(barrier_outcome(&rows, 0, 1, 2, 1.0, 1.0, 0.0).is_none());
+    assert!(forward_outcome(&rows, 0, 1, 2, 0.0).is_none());
+}
+
+#[test]
+fn missing_timestamps_are_refused_at_load() {
+    let root = std::env::temp_dir().join(format!(
+        "qr-model-prediction-missing-timestamp-{}",
+        std::process::id()
+    ));
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(&root).expect("root");
+    fs::write(
+        root.join("readings.csv"),
+        "timeframe_secs,bar,close,high,low,atr\n300,0,100,101,99,1\n",
+    )
+    .expect("readings");
+    let error = match read_readings(&root.join("readings.csv")) {
+        Ok(_) => panic!("missing timestamp accepted"),
+        Err(error) => error,
+    };
+    assert!(error.contains("timestamp"), "{error}");
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn instrument_identity_prefers_metadata_and_strips_year_suffixes() {
+    assert_eq!(
+        resolve_instrument(
+            "BTCUSDT-2018",
+            &serde_json::json!({"spec": {"instrument": "BTCUSDT"}})
+        ),
+        "BTCUSDT"
+    );
+    assert_eq!(
+        resolve_instrument("BTCUSDT-2019", &serde_json::json!({})),
+        "BTCUSDT"
+    );
+    assert_eq!(
+        resolve_instrument("XAU", &serde_json::json!({"instrument": "XAUUSD"})),
+        "XAUUSD"
+    );
+    assert_eq!(
+        resolve_regime(&serde_json::json!({"regime": "high_volatility"})),
+        Some("high_volatility".to_owned())
+    );
+}
+
+fn prediction_entry(bundle: usize, hit: bool) -> Entry {
+    Entry {
+        bundle,
+        bar: 0,
+        timestamp: Some(1_700_000_000),
+        direction: 1,
+        outcome: Outcome { hit, exit_index: 1 },
+        base_rate: Some(0.25),
+        fold_base_rate: Some(0.25),
+        hit_by_direction: BTreeMap::new(),
+        state_ok: true,
+        state_base_rate: Some(0.25),
+        state_fold_base_rate: Some(0.25),
+    }
+}
+
+fn prediction_bundle(instrument: &str, regime: Option<&str>, entries: Vec<Entry>) -> BundleData {
+    BundleData {
+        instrument: instrument.to_owned(),
+        regime: regime.map(str::to_owned),
+        gaps: 0,
+        rows: Vec::new(),
+        index_by_bar: BTreeMap::new(),
+        entries,
+        base: BTreeMap::new(),
+        raw_predictions: 0,
+        purged: 0,
+        state_base: None,
+        state_gate: None,
+    }
+}
+
+#[test]
+fn replication_counts_distinct_instruments_not_bundles() {
+    let args = args("barrier");
+    let bundles = vec![
+        prediction_bundle("BTCUSDT", Some("high"), vec![prediction_entry(0, true)]),
+        prediction_bundle("BTCUSDT", Some("low"), vec![prediction_entry(1, true)]),
+        prediction_bundle("EURUSD", Some("high"), vec![prediction_entry(2, true)]),
+    ];
+    assert_eq!(positive_instruments(&bundles, &args, false), 2);
+    let metrics = instrument_metrics(&bundles, &args, false);
+    assert_eq!(metrics.len(), 2);
+    assert_eq!(metrics["BTCUSDT"]["n"], 2);
+    let regimes = regime_folds(
+        &bundles,
+        &bundles
+            .iter()
+            .flat_map(|bundle| bundle.entries.iter())
+            .collect::<Vec<_>>(),
+        &args,
+        false,
+    );
+    assert_eq!(regimes.len(), 2);
+    assert_eq!(regimes["high"]["n"], 2);
 }
