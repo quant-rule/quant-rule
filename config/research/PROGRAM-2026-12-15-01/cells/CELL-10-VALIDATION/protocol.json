@@ -1,0 +1,62 @@
+{
+  "schema": "quantrule.model-validation-cell/v1",
+  "program_id": "PROGRAM-2026-12-15-01",
+  "cell_id": "CELL-10-VALIDATION",
+  "development_cell": "CELL-10",
+  "claim_id": "momentum_zero_cross_rvol_high",
+  "claim_type": "context",
+  "target_claim": "signal.momentum_zero_cross",
+  "state_column": "rvol_regime",
+  "state_values": [1],
+  "metric": "lift_delta",
+  "model": "model:price-core@2026-12-13",
+  "registry": "2026-12-13.1",
+  "partition": "model_validation",
+  "split_start": "2021-01-01",
+  "split_end": "2022-12-31",
+  "timeframe_secs": 3600,
+  "horizon_bars": 20,
+  "target_atr": 1.0,
+  "stop_atr": 1.0,
+  "cost_bps": 0.0,
+  "seed": 0,
+  "primary_cells": 1,
+  "alpha": 0.05,
+  "random_draws": 1000,
+  "shuffle_draws": 1000,
+  "back_lag": 20,
+  "min_instruments": 2,
+  "bundles": ["BTCUSDT-2021", "BTCUSDT-2022", "EURUSD-2021", "EURUSD-2022"],
+  "green_criteria": {
+    "min_entries": 200,
+    "min_clusters": 20,
+    "min_state_lift": 0.0,
+    "require_state_lcb_positive": true,
+    "min_state_increment": 0.01,
+    "control_alpha": 0.05,
+    "require_back_lag_pass": true,
+    "min_positive_instruments": 2,
+    "min_positive_instrument_years": 3,
+    "require_grade": "A",
+    "require_verdict": "pass"
+  },
+  "validation_access": {
+    "approved_by": "human instruction 2026-12-15 (continue with recommendation)",
+    "one_shot": true,
+    "prior_partition_use": "PROGRAM-2026-12-14-01 CELL-03 validation on model_validation 2021-2022; disclosed reuse for a different hypothesis"
+  },
+  "power_preflight": {
+    "method": "count-only eligible entries matching the state gate with a continuous 20-bar horizon; no outcome, hit rate, lift, or control computed",
+    "eligible_entries": 162,
+    "clusters": 148,
+    "per_bundle": {
+      "BTCUSDT-2021": {"eligible_entries": 63, "clusters": 57},
+      "BTCUSDT-2022": {"eligible_entries": 91, "clusters": 85},
+      "EURUSD-2021": {"eligible_entries": 2, "clusters": 1},
+      "EURUSD-2022": {"eligible_entries": 6, "clusters": 5}
+    },
+    "result": "underpowered; 162 < 200 minimum entries",
+    "outcome_evaluation_run": false
+  },
+  "decision": "stop_underpowered; CELL-10 remains development_only; no baseline; do not retry with a variant"
+}

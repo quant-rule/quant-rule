@@ -1,7 +1,7 @@
 # Programmes
 
 - Date: 2026-12-12 (UTC)
-- Updated: 2026-12-14 (UTC) with the Phase 0 diagnosis and campaign
+- Updated: 2026-12-15 (UTC) with the ten-premise campaign and underpowered validation preflight
 - Status: Current; no active programme
 - Charter template: [`docs/governance/2026-11-04/program-charter-template.md`](../governance/2026-11-04/program-charter-template.md)
 - Mandate: [`docs/governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
@@ -18,8 +18,20 @@ approved on 2026-12-14 and closed `no_edge`. `CELL-03` (POC cross in
 `model_validation`: +1.89% lift, -1.49% LCB, random p 0.1658, shuffle p 0.1229.
 The cell is retired; no baseline is accepted. The records are
 [`model-amplification-campaign.md`](../reports/2026-12-14/model-amplification-campaign.md)
-and [`cell-03-validation.md`](../reports/2026-12-14/cell-03-validation.md). There
-is no active programme.
+and [`cell-03-validation.md`](../reports/2026-12-14/cell-03-validation.md).
+
+The ten-premise exploratory programme
+[`PROGRAM-2026-12-15-01`](../governance/2026-12-15/model-ten-premise-campaign.md)
+closed `development_only` on 2026-12-15. `CELL-10` (`rvol_regime=1` on
+`signal.momentum_zero_cross`) passed the exploratory `model_dev` screen: 322
+entries, state lift +9.86%, LCB +2.14%, increment +8.25%, grade A at corrected
+alpha 0.005, two positive instruments. Its one-shot validation preflight on
+`model_validation` was underpowered: 162 eligible entries < 200 minimum, so
+outcomes were not evaluated. No baseline is accepted and the strategy tier
+remains closed. The evidence is
+[`model-ten-premise-campaign.md`](../reports/2026-12-15/model-ten-premise-campaign.md)
+and [`cell-10-validation.md`](../reports/2026-12-15/cell-10-validation.md).
+There is no active programme.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

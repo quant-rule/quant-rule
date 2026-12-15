@@ -21,6 +21,7 @@ history is in Git and the pull requests.
 ### Added
 
 - The first expert diagnosis for `ASSESS-2026-12-14-01` is recorded in Markdown and PDF under `docs/assessments/2026-12-14/diagnosis/`; the manifest status is `answered` and the assessment indexes link both formats.
+- The ten-premise exploratory model campaign `PROGRAM-2026-12-15-01` records one `model_dev` context candidate, `CELL-10` (`rvol_regime=1` on `signal.momentum_zero_cross`), retires the other nine cells, and records its validation preflight as underpowered (162 eligible entries < 200); no baseline is accepted and the strategy tier remains closed.
 
 ### Changed
 
