@@ -10,7 +10,7 @@
 
 
 > **Dated addendum (2026-12-15): Evidence advisory.** The evaluator defects
-> recorded in [`ASSESS-2026-12-14-01`](../../assessments/diagnosis/ASSESS-2026-12-14-01.md)
+> recorded in [`ASSESS-2026-12-14-01`](../../assessments/2026-12-14/diagnosis/ASSESS-2026-12-14-01.md)
 > and audit `AUD-2026-12-15-01..09` affect the magnitude/risk/context numeric
 > results above (metric definitions, split/timestamp handling, contrast
 > confidence bounds, risk calibration, replication count, and correlated

@@ -8,7 +8,7 @@
 - AI log: [`docs/ai-transparency-log/2026-12-15/assess-2026-12-14-01-evaluator-remediation.md`](../../ai-transparency-log/2026-12-15/assess-2026-12-14-01-evaluator-remediation.md)
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md) + [Execution Plan](../../workflows/execution-plan.md)
 - Source audit: [`docs/audits/2026-12-15/expert-assessment-evaluator-audit.md`](../../audits/2026-12-15/expert-assessment-evaluator-audit.md)
-- Source diagnosis: [`ASSESS-2026-12-14-01`](../../assessments/diagnosis/ASSESS-2026-12-14-01.md)
+- Source diagnosis: [`ASSESS-2026-12-14-01`](../../assessments/2026-12-14/diagnosis/ASSESS-2026-12-14-01.md)
 - Baseline: `f3899c12` on `main`
 
 ## 1. Intent

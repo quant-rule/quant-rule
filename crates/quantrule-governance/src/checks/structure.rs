@@ -398,7 +398,6 @@ fn check_dated_docs(root: &Path, violations: &mut Vec<Diagnostic>) {
     }
     let templates = docs.join("workflows/templates");
     let course = docs.join("course");
-    let assessments = docs.join("assessments");
     let Ok(entries) = fs::read_dir(&docs) else {
         return;
     };
@@ -426,11 +425,6 @@ fn check_dated_docs(root: &Path, violations: &mut Vec<Diagnostic>) {
                 .file_name()
                 .map(|name| name.to_string_lossy().into_owned())
                 .unwrap_or_default();
-            if path.parent() == Some(assessments.as_path())
-                && matches!(name.as_str(), "dossier" | "diagnosis")
-            {
-                continue;
-            }
             if !date_directory(&name) {
                 push(
                     violations,

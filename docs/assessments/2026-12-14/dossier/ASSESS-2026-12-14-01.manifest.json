@@ -1,6 +1,6 @@
 {
   "audience": "quant",
-  "briefing": "docs/assessments/dossier/ASSESS-2026-12-14-01.briefing.md",
+  "briefing": "docs/assessments/2026-12-14/dossier/ASSESS-2026-12-14-01.briefing.md",
   "build": {
     "briefing_sha256": "c245f316c056956c8d01d3cff5e33d6f88eb5ae5d56c27a3ec5d7f32384ff103",
     "included_files": 102,
@@ -135,8 +135,8 @@
   ],
   "id": "ASSESS-2026-12-14-01",
   "outputs": {
-    "md": "docs/assessments/dossier/ASSESS-2026-12-14-01.md",
-    "pdf": "docs/assessments/dossier/ASSESS-2026-12-14-01.pdf"
+    "md": "docs/assessments/2026-12-14/dossier/ASSESS-2026-12-14-01.md",
+    "pdf": "docs/assessments/2026-12-14/dossier/ASSESS-2026-12-14-01.pdf"
   },
   "parts": [
     {

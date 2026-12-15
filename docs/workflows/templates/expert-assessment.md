@@ -51,5 +51,5 @@ experiments.
 
 ## Related
 
-- Manifest: `docs/assessments/dossier/<ASSESS-ID>.manifest.json`
+- Manifest: `docs/assessments/<YYYY-MM-DD>/dossier/<ASSESS-ID>.manifest.json`
 - Evidence part: Part IV or the relevant part named in the manifest

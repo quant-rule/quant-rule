@@ -1,6 +1,6 @@
 # Assessments
 
-- Status: Current; approved 2026-12-14
+- Status: Current; approved 2026-12-14; dated layout 2026-12-15
 - Workflow: [`expert-assessment.md`](../workflows/expert-assessment.md)
 - Contract: [`AGENTS.md`](../../AGENTS.md) section 5
 - Claim type: record index; no model, strategy, or edge claim
@@ -12,16 +12,21 @@ authoritative text; the PDF is generated from it by
 
 ## Layout
 
+Each assessment lives under its UTC date folder, with the dossier and diagnosis
+as sibling directories. The folder date matches the `ASSESS-YYYY-MM-DD-NN` ID.
+
 ```text
 docs/assessments/
-  dossier/
-    ASSESS-YYYY-MM-DD-NN.briefing.md
-    ASSESS-YYYY-MM-DD-NN.manifest.json
-    ASSESS-YYYY-MM-DD-NN.md
-    ASSESS-YYYY-MM-DD-NN.pdf
-  diagnosis/
-    ASSESS-YYYY-MM-DD-NN.md
-    ASSESS-YYYY-MM-DD-NN.pdf
+  README.md
+  <YYYY-MM-DD>/
+    dossier/
+      ASSESS-YYYY-MM-DD-NN.briefing.md
+      ASSESS-YYYY-MM-DD-NN.manifest.json
+      ASSESS-YYYY-MM-DD-NN.md
+      ASSESS-YYYY-MM-DD-NN.pdf
+    diagnosis/
+      ASSESS-YYYY-MM-DD-NN.md
+      ASSESS-YYYY-MM-DD-NN.pdf
 ```
 
 A dossier is a frozen snapshot. It copies every included document, code file,
@@ -29,18 +34,31 @@ test, config, registry, and report in full into one merged Markdown and PDF;
 references are not a substitute. The manifest records the snapshot commit,
 included files and hashes, exclusions, and output paths.
 
+## Diagnosis contract
+
+- The diagnosis `.md` file is the authoritative transcription. Preserve the
+  expert's technical content; add only a short metadata header (assessment ID,
+  expert name/role when supplied, date received, source format).
+- The diagnosis `.pdf` is generated from the Markdown with
+  `qr-governance assessment render --md <md> --pdf <pdf>`.
+- The manifest status moves to `answered`; the diagnosis is then triaged into
+  the owning workflow (Audit, Refactor, Requirements & Design, Model Research,
+  Strategy Research, Portfolio Research, Data Lifecycle, or an ADR).
+- The workflow creates no findings and changes no system behaviour.
+
 ## Assessments
 
-| ID | Subject | Audience | Snapshot commit | Dossier | Diagnosis |
-|---|---|---|---|---|---|
-| `ASSESS-2026-12-14-01` | `model:price-core@2026-12-13` | `quant` | `241fc16dd1da290f946c470c0a8b5d9e52cf61a5` | `dossier/ASSESS-2026-12-14-01.md` / `.pdf` | answered: `diagnosis/ASSESS-2026-12-14-01.md` / `.pdf` |
+| ID | Date folder | Subject | Audience | Snapshot commit | Dossier | Diagnosis |
+|---|---|---|---|---|---|---|
+| `ASSESS-2026-12-14-01` | `2026-12-14` | `model:price-core@2026-12-13` | `quant` | `241fc16dd1da290f946c470c0a8b5d9e52cf61a5` | `2026-12-14/dossier/ASSESS-2026-12-14-01.md` / `.pdf` | answered: `2026-12-14/diagnosis/ASSESS-2026-12-14-01.md` / `.pdf` |
 
 ## Records
 
 | Field | Rule |
 |---|---|
 | ID | `ASSESS-YYYY-MM-DD-NN`; assigned once, never reused |
-| Dossier | `docs/assessments/dossier/ASSESS-<id>.*` |
-| Diagnosis | `docs/assessments/diagnosis/ASSESS-<id>.*` |
+| Date folder | `docs/assessments/<YYYY-MM-DD>/`, matching the ID date |
+| Dossier | `docs/assessments/<YYYY-MM-DD>/dossier/ASSESS-<id>.*` |
+| Diagnosis | `docs/assessments/<YYYY-MM-DD>/diagnosis/ASSESS-<id>.*` |
 | Status | `draft`, `sent`, `answered`, `closed`, `superseded` |
 | Verification | `qr-governance check --checker assessments` |

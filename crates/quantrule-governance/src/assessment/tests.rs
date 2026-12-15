@@ -202,13 +202,13 @@ fn markdown_renders_blockquotes_and_keeps_code_links_intact() {
         "audience": "quant",
         "subject": "fixture",
         "title": "Fixture",
-        "briefing": "docs/assessments/dossier/ASSESS-2026-12-14-01.briefing.md",
+        "briefing": "docs/assessments/2026-12-14/dossier/ASSESS-2026-12-14-01.briefing.md",
         "snapshot": {"commit": "0000000000000000000000000000000000000000"},
         "parts": [{"title": "Part I — Evidence", "files": ["a.md"]}],
         "excluded": [],
         "outputs": {
-            "md": "docs/assessments/dossier/ASSESS-2026-12-14-01.md",
-            "pdf": "docs/assessments/dossier/ASSESS-2026-12-14-01.pdf"
+            "md": "docs/assessments/2026-12-14/dossier/ASSESS-2026-12-14-01.md",
+            "pdf": "docs/assessments/2026-12-14/dossier/ASSESS-2026-12-14-01.pdf"
         }
     }))
     .expect("manifest");
@@ -299,18 +299,13 @@ fn build_refuses_a_binary_file_and_a_missing_commit() {
 
 fn checker_fixture(status: &str) -> PathBuf {
     let root = temp_root("checker");
-    fs::create_dir_all(root.join("docs/assessments/dossier")).expect("dossier dir");
-    fs::create_dir_all(root.join("docs/assessments/diagnosis")).expect("diagnosis dir");
+    fs::create_dir_all(root.join("docs/assessments/2026-12-14/dossier")).expect("dossier dir");
+    fs::create_dir_all(root.join("docs/assessments/2026-12-14/diagnosis")).expect("diagnosis dir");
     fs::write(root.join("docs/assessments/README.md"), "# Assessments\n").expect("index");
-    fs::write(
-        root.join("docs/assessments/diagnosis/README.md"),
-        "# Diagnoses\n",
-    )
-    .expect("diagnosis index");
     let id = "ASSESS-2026-12-14-01";
-    let briefing = "docs/assessments/dossier/ASSESS-2026-12-14-01.briefing.md";
-    let md = "docs/assessments/dossier/ASSESS-2026-12-14-01.md";
-    let pdf = "docs/assessments/dossier/ASSESS-2026-12-14-01.pdf";
+    let briefing = "docs/assessments/2026-12-14/dossier/ASSESS-2026-12-14-01.briefing.md";
+    let md = "docs/assessments/2026-12-14/dossier/ASSESS-2026-12-14-01.md";
+    let pdf = "docs/assessments/2026-12-14/dossier/ASSESS-2026-12-14-01.pdf";
     fs::write(root.join(briefing), "# Briefing\n\n## Evidence\n").expect("briefing");
     fs::write(
         root.join(md),
@@ -333,7 +328,7 @@ fn checker_fixture(status: &str) -> PathBuf {
         "outputs": {"md": md, "pdf": pdf}
     });
     fs::write(
-        root.join("docs/assessments/dossier/ASSESS-2026-12-14-01.manifest.json"),
+        root.join("docs/assessments/2026-12-14/dossier/ASSESS-2026-12-14-01.manifest.json"),
         serde_json::to_string_pretty(&manifest).expect("json"),
     )
     .expect("manifest");
@@ -349,8 +344,8 @@ fn checker_requires_paired_diagnosis_for_an_answered_assessment() {
             .iter()
             .any(|diagnostic| diagnostic.message.contains("requires both diagnosis"))
     );
-    let diagnosis = root.join("docs/assessments/diagnosis/ASSESS-2026-12-14-01.md");
-    let diagnosis_pdf = root.join("docs/assessments/diagnosis/ASSESS-2026-12-14-01.pdf");
+    let diagnosis = root.join("docs/assessments/2026-12-14/diagnosis/ASSESS-2026-12-14-01.md");
+    let diagnosis_pdf = root.join("docs/assessments/2026-12-14/diagnosis/ASSESS-2026-12-14-01.pdf");
     fs::write(&diagnosis, "# Diagnosis\n").expect("diagnosis md");
     fs::write(&diagnosis_pdf, b"%PDF-fixture").expect("diagnosis pdf");
     assert!(
@@ -373,7 +368,8 @@ fn checker_requires_paired_diagnosis_for_an_answered_assessment() {
 #[test]
 fn checker_reports_missing_file_marker_and_wrong_name() {
     let root = checker_fixture("draft");
-    let manifest_path = root.join("docs/assessments/dossier/ASSESS-2026-12-14-01.manifest.json");
+    let manifest_path =
+        root.join("docs/assessments/2026-12-14/dossier/ASSESS-2026-12-14-01.manifest.json");
     let mut document: Value =
         serde_json::from_str(&fs::read_to_string(&manifest_path).expect("read")).expect("parse");
     document["parts"][0]["files"] = serde_json::json!(["a.md", "missing.md"]);
@@ -382,7 +378,7 @@ fn checker_reports_missing_file_marker_and_wrong_name() {
         serde_json::to_string(&document).expect("json"),
     )
     .expect("write");
-    let renamed = root.join("docs/assessments/dossier/other.manifest.json");
+    let renamed = root.join("docs/assessments/2026-12-14/dossier/other.manifest.json");
     fs::rename(&manifest_path, &renamed).expect("rename");
     let diagnostics = crate::checks::assessments::check(&root);
     assert!(
@@ -394,6 +390,20 @@ fn checker_reports_missing_file_marker_and_wrong_name() {
         diagnostics
             .iter()
             .any(|diagnostic| diagnostic.message.contains("manifest file must be named"))
+    );
+}
+
+#[test]
+fn checker_requires_dated_assessment_folders() {
+    let root = checker_fixture("draft");
+    let legacy = root.join("docs/assessments/dossier");
+    fs::create_dir_all(&legacy).expect("legacy dir");
+    let diagnostics = crate::checks::assessments::check(&root);
+    assert!(
+        diagnostics
+            .iter()
+            .any(|diagnostic| diagnostic.message.contains("UTC YYYY-MM-DD date folder")),
+        "{diagnostics:?}"
     );
 }
 
@@ -412,6 +422,17 @@ fn render_refuses_output_outside_diagnosis_directory() {
     ];
     let error = run(&args).expect_err("outside output");
     assert!(error.contains("--allow-outside"));
+    let legacy = vec![
+        "render".to_owned(),
+        "--root".to_owned(),
+        root.display().to_string(),
+        "--md".to_owned(),
+        "answer.md".to_owned(),
+        "--pdf".to_owned(),
+        "docs/assessments/diagnosis/ASSESS-2026-12-14-01.pdf".to_owned(),
+    ];
+    let error = run(&legacy).expect_err("legacy output");
+    assert!(error.contains("YYYY-MM-DD"));
     let missing = vec![
         "render".to_owned(),
         "--root".to_owned(),
@@ -419,7 +440,7 @@ fn render_refuses_output_outside_diagnosis_directory() {
         "--md".to_owned(),
         "missing.md".to_owned(),
         "--pdf".to_owned(),
-        "docs/assessments/diagnosis/ASSESS-2026-12-14-01.pdf".to_owned(),
+        "docs/assessments/2026-12-14/diagnosis/ASSESS-2026-12-14-01.pdf".to_owned(),
     ];
     let error = run(&missing).expect_err("missing markdown");
     assert!(error.contains("cannot read"));
