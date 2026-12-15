@@ -15,17 +15,36 @@ creation, dependency change, or model/strategy behavior change was made.
 
 ## Verification and evidence
 
+Planning phase (read-only):
+
 - Verified the nine findings against baseline `f3899c12` with direct code
   references in `crates/quantrule-governance/src/improvement/model_claim.rs`,
   `model_claim/stats.rs`, `model_prediction.rs`,
   `model_prediction/eval_body.inc`, `crates/quantrule-model/src/spec/v2.rs`,
   and `docs/model/2026-12-14/typed-claims.md`.
 - Recorded findings `AUD-2026-12-15-01..09` in
-  `docs/audits/2026-12-15/expert-assessment-evaluator-audit.md`, with
-  remediation options, recommendations, and verification expectations.
-- Drafted the `Proposed` remediation plan with decisions pending human and
-  Quant roles approval; no code/test changes were made and no independent
-  review is claimed.
+  `docs/audits/2026-12-15/expert-assessment-evaluator-audit.md`.
+
+Implementation phase after human approval (2026-12-15):
+
+- Implemented D1-D2 outcome definitions in `model_claim/outcomes.rs`; D2-D3
+  fail-closed split/continuity validation in `model_eval.rs`,
+  `model_claim.rs`, `model_prediction.rs`, and `eval_body.inc`; D3 contrast
+  uncertainty in `model_claim/stats.rs`; D4 risk calibration/inference in
+  `model_claim.rs` and `stats.rs`; D5 replication/regime handling in
+  `model_prediction.rs`/`eval_body.inc`; and D5 family voting in
+  `quantrule-model/src/spec/v2.rs`.
+- Added regression tests for all nine findings, updated `typed-claims.md`
+  §§5.1-5.4, and recorded the sequential same-agent Quant Validator report
+  `docs/reports/2026-12-15/evaluator-remediation-validation.md`.
+- Observed: workspace `tools/gate.sh` passed full gate; governance 297 tests
+  passed; `model_claim` 20 passed; `model_prediction` 10 passed; `spec::v2`
+  17 passed; `cargo fmt`/clippy/rustdoc clean; `qr-governance check --all` ok.
+- Recorded the evidence advisory in `docs/improvement/INVALIDATIONS.md` and as
+  a dated addendum on the pilot report; no baseline was accepted or invalidated.
+- All role passes were sequential same-agent passes, not independent agents
+  or independent model judgments. No profitability or live strategy behavior
+  claim is made.
 
 ## Learning
 

@@ -103,7 +103,9 @@ fn read_readings(path: &Path) -> Result<Vec<Row>, String> {
     let (Some(tf), Some(bar), Some(close), Some(high), Some(low)) = (index("timeframe_secs"), index("bar"), index("close"), index("high"), index("low")) else {
         return Ok(Vec::new());
     };
-    let timestamp = index("timestamp");
+    let Some(timestamp) = index("timestamp") else {
+        return Err(format!("{}: readings header is missing required timestamp column", path.display()));
+    };
     let atr = index("atr");
     let mut values = Vec::new();
     for row in rows {
@@ -122,13 +124,12 @@ fn read_readings(path: &Path) -> Result<Vec<Row>, String> {
         }
         values.push(Row {
             timeframe, bar,
-            timestamp: timestamp.and_then(|index| row.get(index)).and_then(|value| optional_int(value)),
+            timestamp: row.get(timestamp).and_then(|value| optional_int(value)),
             close, high, low,
             atr: atr.and_then(|index| row.get(index)).and_then(|value| optional_float(value)),
             states,
         });
     }
-    values.sort_by_key(|value| value.bar);
     Ok(values)
 }
 
@@ -151,25 +152,42 @@ fn outcome_for(rows: &[Row], index: usize, direction: i64, args: &Args) -> Optio
     barrier_outcome(rows, index, direction, args.horizon, args.target_atr, args.stop_atr, args.cost_bps)
 }
 
+fn window_continuous(rows: &[Row], index: usize, end: usize) -> bool {
+    let Some(start) = rows.get(index) else { return false; };
+    let Some(mut previous) = start.timestamp else { return false; };
+    for row in rows.get(index + 1..=end).into_iter().flatten() {
+        let Some(timestamp) = row.timestamp else { return false; };
+        if timestamp - previous != start.timeframe { return false; }
+        previous = timestamp;
+    }
+    rows.get(end).is_some()
+}
+
 fn forward_outcome(rows: &[Row], index: usize, direction: i64, horizon: i64, cost_bps: f64) -> Option<Outcome> {
-    if index + horizon as usize >= rows.len() { return None; }
+    if horizon <= 0 { return None; }
+    let horizon = usize::try_from(horizon).ok()?;
+    let end = index.checked_add(horizon)?;
+    if end >= rows.len() || !window_continuous(rows, index, end) { return None; }
     let atr = rows[index].atr?;
     if atr <= 0.0 { return None; }
     let entry = rows[index].close;
-    let gross = direction as f64 * (rows[index + horizon as usize].close - entry) / atr;
+    let gross = direction as f64 * (rows[end].close - entry) / atr;
     let net = gross - cost_r(entry, atr, cost_bps);
-    Some(Outcome { hit: net > 0.0, exit_index: index + horizon as usize })
+    Some(Outcome { hit: net > 0.0, exit_index: end })
 }
 
 fn barrier_outcome(rows: &[Row], index: usize, direction: i64, horizon: i64, target_atr: f64, stop_atr: f64, cost_bps: f64) -> Option<Outcome> {
-    if index + horizon as usize >= rows.len() { return None; }
+    if horizon <= 0 { return None; }
+    let horizon = usize::try_from(horizon).ok()?;
+    let end = index.checked_add(horizon)?;
+    if end >= rows.len() || !window_continuous(rows, index, end) { return None; }
     let atr = rows[index].atr?;
     if atr <= 0.0 { return None; }
     let entry = rows[index].close;
     let target = entry + direction as f64 * target_atr * atr;
     let stop = entry - direction as f64 * stop_atr * atr;
     let cost = cost_r(entry, atr, cost_bps);
-    for offset in 1..=horizon as usize {
+    for offset in 1..=horizon {
         let row = &rows[index + offset];
         let hit_stop = if direction > 0 { row.low <= stop } else { row.high >= stop };
         if hit_stop {
@@ -180,9 +198,9 @@ fn barrier_outcome(rows: &[Row], index: usize, direction: i64, horizon: i64, tar
             return Some(Outcome { hit: target_atr - cost > 0.0, exit_index: index + offset });
         }
     }
-    let gross = direction as f64 * (rows[index + horizon as usize].close - entry) / atr;
+    let gross = direction as f64 * (rows[index + horizon].close - entry) / atr;
     let net = gross - cost;
-    Some(Outcome { hit: net > 0.0, exit_index: index + horizon as usize })
+    Some(Outcome { hit: net > 0.0, exit_index: index + horizon })
 }
 
 fn base_statistics(rows: &[Row], direction: i64, args: &Args, split_start: Option<i64>, split_end: Option<i64>, gate: Option<&StateGate>) -> BaseStats {
@@ -193,15 +211,16 @@ fn base_statistics(rows: &[Row], direction: i64, args: &Args, split_start: Optio
     for (index, row) in rows.iter().enumerate() {
         if gate.is_some_and(|gate| !state_matches(row, gate)) { continue; }
         let Some(outcome) = outcome_for(rows, index, direction, args) else { continue; };
-        if let Some(timestamp) = row.timestamp
-            && (split_start.is_some_and(|start| timestamp < start)
-                || split_end.is_some_and(|end| timestamp > end))
-        {
-            continue;
+        if split_start.is_some() || split_end.is_some() {
+            let Some(timestamp) = row.timestamp else { continue; };
+            if split_start.is_some_and(|start| timestamp < start)
+                || split_end.is_some_and(|end| timestamp > end)
+            {
+                continue;
+            }
+            let Some(exit_timestamp) = rows[outcome.exit_index].timestamp else { continue; };
+            if split_end.is_some_and(|end| exit_timestamp > end) { continue; }
         }
-        if let Some(exit_timestamp) = rows[outcome.exit_index].timestamp
-            && split_end.is_some_and(|end| exit_timestamp > end)
-        { continue; }
         valid += 1;
         valid_indices.push(index);
         hits += usize::from(outcome.hit);
@@ -258,6 +277,7 @@ fn evaluate_metrics(bundles: &[BundleData], entries: &[Entry], args: &Args, z: f
         predictions: raw_predictions,
         coverage: if raw_predictions > 0 { stats.n as f64 / raw_predictions as f64 } else { 0.0 },
         purged: bundles.iter().map(|bundle| bundle.purged).sum(),
+        gaps: bundles.iter().map(|bundle| bundle.gaps).sum(),
         clusters: stats.clusters,
         hits,
         hit_rate,
@@ -278,6 +298,7 @@ fn evaluate_metrics(bundles: &[BundleData], entries: &[Entry], args: &Args, z: f
         replication: positive_instruments(bundles, args, state_only),
         instruments: instrument_metrics(bundles, args, state_only),
         folds: fold_metrics(&scoped, args, state_only),
+        regime_folds: regime_folds(bundles, &scoped, args, state_only),
     }
 }
 
@@ -354,14 +375,28 @@ fn mean_optional(values: &[Option<f64>]) -> Option<f64> {
     (!valid.is_empty()).then(|| valid.iter().sum::<f64>() / valid.len() as f64)
 }
 
-fn positive_instruments(bundles: &[BundleData], args: &Args, state_only: bool) -> usize {
-    bundles.iter().filter(|bundle| instrument_metric(bundle, args, state_only)["positive"].as_bool() == Some(true)).count()
+fn instrument_entries<'a>(bundles: &'a [BundleData], state_only: bool) -> BTreeMap<String, Vec<&'a Entry>> {
+    let mut grouped: BTreeMap<String, Vec<&'a Entry>> = BTreeMap::new();
+    for bundle in bundles {
+        for entry in &bundle.entries {
+            if !state_only || entry.state_ok {
+                grouped.entry(bundle.instrument.clone()).or_default().push(entry);
+            }
+        }
+    }
+    grouped
 }
 
-fn instrument_metric(bundle: &BundleData, args: &Args, state_only: bool) -> Value {
-    let entries: Vec<&Entry> = bundle.entries.iter().filter(|entry| !state_only || entry.state_ok).collect();
-    let stats = eval::cluster_stats(&entries.iter().map(|entry| (0, entry.bar, entry.outcome.hit)).collect::<Vec<_>>(), args.horizon);
-    let base = weighted_base(&entries, state_only);
+fn positive_instruments(bundles: &[BundleData], args: &Args, state_only: bool) -> usize {
+    instrument_entries(bundles, state_only)
+        .values()
+        .filter(|entries| instrument_metric(entries, args, state_only)["positive"].as_bool() == Some(true))
+        .count()
+}
+
+fn instrument_metric(entries: &[&Entry], args: &Args, state_only: bool) -> Value {
+    let stats = eval::cluster_stats(&entries.iter().map(|entry| (entry.bundle, entry.bar, entry.outcome.hit)).collect::<Vec<_>>(), args.horizon);
+    let base = weighted_base(entries, state_only);
     let lift = stats.hit_rate.zip(base).map(|(hit, base)| hit - base);
     json!({
         "n": stats.n, "clusters": stats.clusters, "hit_rate": stats.hit_rate,
@@ -371,7 +406,30 @@ fn instrument_metric(bundle: &BundleData, args: &Args, state_only: bool) -> Valu
 }
 
 fn instrument_metrics(bundles: &[BundleData], args: &Args, state_only: bool) -> BTreeMap<String, Value> {
-    bundles.iter().map(|bundle| (bundle.name.clone(), instrument_metric(bundle, args, state_only))).collect()
+    instrument_entries(bundles, state_only)
+        .into_iter()
+        .map(|(instrument, entries)| (instrument, instrument_metric(&entries, args, state_only)))
+        .collect()
+}
+
+fn regime_folds(bundles: &[BundleData], entries: &[&Entry], args: &Args, state_only: bool) -> BTreeMap<String, Value> {
+    let mut grouped: BTreeMap<String, Vec<&Entry>> = BTreeMap::new();
+    for entry in entries {
+        if let Some(regime) = &bundles[entry.bundle].regime {
+            grouped.entry(regime.clone()).or_default().push(*entry);
+        }
+    }
+    let mut result = BTreeMap::new();
+    for (regime, values) in grouped {
+        let stats = eval::cluster_stats(&values.iter().map(|entry| (entry.bundle, entry.bar, entry.outcome.hit)).collect::<Vec<_>>(), args.horizon);
+        let base_values: Vec<f64> = values.iter().filter_map(|entry| if state_only { entry.state_fold_base_rate } else { entry.fold_base_rate }).collect();
+        let base = (!base_values.is_empty()).then(|| base_values.iter().sum::<f64>() / base_values.len() as f64);
+        result.insert(regime, json!({
+            "n": stats.n, "clusters": stats.clusters, "hit_rate": stats.hit_rate,
+            "base_rate": base, "lift": stats.hit_rate.zip(base).map(|(hit, base)| hit - base)
+        }));
+    }
+    result
 }
 
 fn fold_metrics(entries: &[&Entry], args: &Args, state_only: bool) -> BTreeMap<String, Value> {

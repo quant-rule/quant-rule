@@ -36,8 +36,13 @@ pub(super) fn markdown(document: &Value) -> String {
         "effect",
         "effect_lcb",
         "effect_ratio",
+        "lcb_method",
+        "coverage",
         "rank_ic",
+        "rank_ic_lcb",
         "top_bottom_ratio",
+        "top_bottom_ratio_lcb",
+        "monotonicity",
         "random_p",
     ] {
         lines.push(format!(

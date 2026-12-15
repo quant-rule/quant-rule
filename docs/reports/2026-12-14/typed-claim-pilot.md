@@ -8,6 +8,16 @@
 - Contract: [`typed-claims.md`](../../model/2026-12-14/typed-claims.md)
 - Claim type: model research; no strategy, EV, or baseline claim
 
+
+> **Dated addendum (2026-12-15): Evidence advisory.** The evaluator defects
+> recorded in [`ASSESS-2026-12-14-01`](../../assessments/diagnosis/ASSESS-2026-12-14-01.md)
+> and audit `AUD-2026-12-15-01..09` affect the magnitude/risk/context numeric
+> results above (metric definitions, split/timestamp handling, contrast
+> confidence bounds, risk calibration, replication count, and correlated
+> voting). No model baseline was accepted from this pilot, and no baseline is
+> invalidated. The pilot remains historical; a rerun requires a new
+> pre-registration after evaluator remediation and Quant Validator review.
+
 ## 1. Purpose and boundary
 
 Run the first claim-type-aware pilot on `model_dev`. The pilot tests 15

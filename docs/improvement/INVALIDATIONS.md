@@ -22,3 +22,14 @@ The evidence service also seeds the earlier pre-reset tombstones for the
 `default` profile (2026-11-01 through 2026-11-10) so the append-only history
 stays readable. `invalidation list` returns them as history; they are not a
 current invalidation of the reset model or strategy.
+
+## Evidence advisories
+
+| Evidence | Reason | Decided by | Date |
+|---|---|---|---|
+| [`typed-claim-pilot.md`](../reports/2026-12-14/typed-claim-pilot.md) | Evaluator defects `AUD-2026-12-15-01..09` affect magnitude/risk/context numeric results; no baseline was accepted and any rerun needs a new pre-registration after remediation | Human accepted remediation plan D6 | 2026-12-15 |
+
+The 2026-12-15 advisory is not a baseline invalidation because no model
+baseline was accepted; it records that the pilot's numeric results cannot be
+cited as acceptance evidence until the evaluator is remediated and rerun under
+a new pre-registration.

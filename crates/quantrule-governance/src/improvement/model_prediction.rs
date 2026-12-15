@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value, json};
 
-use super::store;
+use super::{model_eval, store};
 use crate::research::eval;
 use crate::research::random::Random;
 use crate::research::stats::inverse_normal_cdf;
@@ -117,7 +117,9 @@ struct Entry {
 }
 
 struct BundleData {
-    name: String,
+    instrument: String,
+    regime: Option<String>,
+    gaps: usize,
     rows: Vec<Row>,
     index_by_bar: BTreeMap<i64, usize>,
     entries: Vec<Entry>,
@@ -134,6 +136,7 @@ struct Metrics {
     predictions: usize,
     coverage: f64,
     purged: usize,
+    gaps: usize,
     clusters: usize,
     hits: usize,
     hit_rate: Option<f64>,
@@ -154,6 +157,7 @@ struct Metrics {
     replication: usize,
     instruments: BTreeMap<String, Value>,
     folds: BTreeMap<String, Value>,
+    regime_folds: BTreeMap<String, Value>,
 }
 
 /// Run the model-prediction evaluator.
@@ -451,6 +455,18 @@ fn evaluate_bundle(
     if let Some(gate) = gate {
         validate_state_columns(&rows, gate)?;
     }
+    let shape: Vec<(i64, Option<i64>)> = rows.iter().map(|row| (row.bar, row.timestamp)).collect();
+    let gaps = model_eval::validate_series(
+        &format!("{}/readings.csv", bundle.2.display()),
+        timeframe,
+        &shape,
+    )?;
+    let provenance = match &bundle.3 {
+        Some(path) => store::read_json(path)?,
+        None => Value::Null,
+    };
+    let instrument = resolve_instrument(&bundle.0, &provenance);
+    let regime = resolve_regime(&provenance);
     let index_by_bar: BTreeMap<i64, usize> = rows
         .iter()
         .enumerate()
@@ -505,19 +521,37 @@ fn evaluate_bundle(
         if !valid_sides {
             continue;
         }
-        let timestamp = prediction.timestamp.or(rows[index].timestamp);
-        if let Some(timestamp) = timestamp
-            && (split_start.is_some_and(|start| timestamp < start)
-                || split_end.is_some_and(|end| timestamp > end))
+        if prediction
+            .timestamp
+            .zip(rows[index].timestamp)
+            .is_some_and(|(prediction, row)| prediction != row)
         {
-            purged += 1;
-            continue;
+            return Err(format!(
+                "{}/prediction.csv: timestamp at bar {} does not match readings",
+                bundle.2.display(),
+                prediction.bar
+            ));
         }
-        if let Some(exit_timestamp) = rows[outcome.exit_index].timestamp
-            && split_end.is_some_and(|end| exit_timestamp > end)
-        {
-            purged += 1;
-            continue;
+        let timestamp = prediction.timestamp.or(rows[index].timestamp);
+        if split_start.is_some() || split_end.is_some() {
+            let Some(timestamp) = timestamp else {
+                purged += 1;
+                continue;
+            };
+            if split_start.is_some_and(|start| timestamp < start)
+                || split_end.is_some_and(|end| timestamp > end)
+            {
+                purged += 1;
+                continue;
+            }
+            let Some(exit_timestamp) = rows[outcome.exit_index].timestamp else {
+                purged += 1;
+                continue;
+            };
+            if split_end.is_some_and(|end| exit_timestamp > end) {
+                purged += 1;
+                continue;
+            }
         }
         let year = timestamp.and_then(year_of);
         let fold_base = year.and_then(|year| {
@@ -554,7 +588,9 @@ fn evaluate_bundle(
         });
     }
     Ok(BundleData {
-        name: bundle.0.clone(),
+        instrument,
+        regime,
+        gaps,
         rows,
         index_by_bar,
         entries,
@@ -578,7 +614,8 @@ fn metrics_json(metrics: &Metrics) -> Value {
         "shuffle_p": metrics.shuffle_p, "back_lag_rate": metrics.back_lag_rate,
         "back_lag_n": metrics.back_lag_n, "back_lag_lift": metrics.back_lag_lift,
         "replication": metrics.replication, "instruments": metrics.instruments,
-        "folds": metrics.folds,
+        "folds": metrics.folds, "regime_folds": metrics.regime_folds,
+        "gaps": metrics.gaps,
     })
 }
 
@@ -633,6 +670,43 @@ fn read_provenance(path: &Option<PathBuf>) -> Value {
         .and_then(|document| document.get("spec").cloned())
         .filter(Value::is_object)
         .unwrap_or_else(|| json!({}))
+}
+
+fn provenance_string(document: &Value, pointer: &str) -> Option<String> {
+    document
+        .pointer(pointer)
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned)
+}
+
+fn strip_year_suffix(label: &str) -> Option<&str> {
+    let (stem, year) = label.rsplit_once(['-', '_'])?;
+    (!stem.is_empty() && year.len() == 4 && year.bytes().all(|byte| byte.is_ascii_digit()))
+        .then_some(stem)
+}
+
+fn resolve_instrument(label: &str, provenance: &Value) -> String {
+    for pointer in [
+        "/instrument",
+        "/spec/instrument",
+        "/config/data/instrument",
+        "/config/instrument",
+    ] {
+        if let Some(value) = provenance_string(provenance, pointer) {
+            return value;
+        }
+    }
+    strip_year_suffix(label.trim())
+        .unwrap_or(label.trim())
+        .to_owned()
+}
+
+fn resolve_regime(provenance: &Value) -> Option<String> {
+    ["/regime", "/config/regime", "/config/regime_label"]
+        .into_iter()
+        .find_map(|pointer| provenance_string(provenance, pointer))
 }
 
 #[cfg(test)]

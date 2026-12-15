@@ -22,6 +22,11 @@ history is in Git and the pull requests.
 
 - The first expert diagnosis for `ASSESS-2026-12-14-01` is recorded in Markdown and PDF under `docs/assessments/diagnosis/`; the manifest status is `answered` and the assessment indexes link both formats.
 
+### Fixed
+
+- The typed-claim evaluator now separates MFE/MAE and drawdown/tail-loss definitions, fails closed on missing timestamps and malformed or gapped series, rejects unknown metrics, uses cluster-robust contrast confidence bounds, enforces the risk calibration contract with deterministic cluster-bootstrap inference and stability, and normalizes instrument identity for replication.
+- Model-prediction evaluation counts distinct instruments, reports year and regime folds separately, and validates timestamp/bar continuity; model-spec voting groups correlated events by `(event_type, subtype)` family with deterministic conflict cancellation.
+
 ## [2.1.1] - 2026-12-14
 
 ### Security

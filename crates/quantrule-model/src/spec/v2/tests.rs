@@ -39,6 +39,7 @@ fn event(id: &str, role: SpecEventRole, subtype: u8, source: u16) -> SpecEventCo
     let code = match id {
         "signal.rsi_threshold" => crate::events::codes::SIGNAL_RSI_THRESHOLD,
         "signal.ema_pair_cross" => crate::events::codes::SIGNAL_EMA_PAIR_CROSS,
+        "signal.macd_line_signal_cross" => crate::events::codes::SIGNAL_MACD_LINE_SIGNAL_CROSS,
         "signal.session_open" => crate::events::codes::SIGNAL_SESSION_OPEN,
         "signal.relative_strength_cross" => crate::events::codes::SIGNAL_RELATIVE_STRENGTH_CROSS,
         _ => 0,
@@ -108,7 +109,7 @@ fn run_with(candles: &[Candle], config: &MarketStateConfig) -> ModelRun {
 }
 
 #[test]
-fn same_tuple_events_remain_distinct_by_event_code() {
+fn correlated_events_in_one_family_count_once() {
     use crate::events::EventRecord;
 
     let candles = candles(40);
@@ -124,9 +125,9 @@ fn same_tuple_events_remain_distinct_by_event_code() {
     };
     let first = event(crate::events::codes::SIGNAL_CANDLE_MOMENTUM);
     let second = event(crate::events::codes::SIGNAL_CANDLE_MARUBOZU);
-    let spec = ModelSpecV2 {
+    let mut spec = ModelSpecV2 {
         schema: SPEC_V2_SCHEMA.to_string(),
-        id: "M2.distinct".to_string(),
+        id: "M2.family".to_string(),
         family: "M2".to_string(),
         instrument: "XAU".to_string(),
         timeframes: vec![300],
@@ -157,16 +158,89 @@ fn same_tuple_events_remain_distinct_by_event_code() {
         primary_value: Some(1.0),
         reference_value: None,
     };
-    let prediction = predict(
-        &spec,
-        timeframe,
-        &[
-            record(spec.prediction.events[0].code),
-            record(spec.prediction.events[1].code),
-        ],
-    );
+    let events = [
+        record(spec.prediction.events[0].code),
+        record(spec.prediction.events[1].code),
+    ];
+    let prediction = predict(&spec, timeframe, &events);
+    assert_eq!(prediction.long_votes[0], 1);
+    assert_eq!(prediction.value(0), Some(0));
+    spec.prediction.min_votes = 1;
+    let prediction = predict(&spec, timeframe, &events);
+    assert_eq!(prediction.long_votes[0], 1);
+    assert_eq!(prediction.value(0), Some(1));
+}
+
+#[test]
+fn independent_families_count_separately_and_conflicts_cancel() {
+    use crate::events::EventRecord;
+
+    let candles = candles(40);
+    let run = run(&candles);
+    let timeframe = run.timeframe(300).expect("the timeframe is present");
+    let first = event("signal.ema_pair_cross", SpecEventRole::Signal, 2, 1);
+    let second = event("signal.rsi_threshold", SpecEventRole::Signal, 1, 4);
+    let mut spec = ModelSpecV2 {
+        schema: SPEC_V2_SCHEMA.to_string(),
+        id: "M2.families".to_string(),
+        family: "M2".to_string(),
+        instrument: "XAU".to_string(),
+        timeframes: vec![300],
+        evaluation_timeframe_secs: 300,
+        readings: MarketStateConfig::default(),
+        active_events: vec![first.clone(), second.clone()],
+        prediction: SpecPrediction {
+            kind: PredictionKind::Vote,
+            long: vec![first.clone(), second.clone()],
+            short: Vec::new(),
+            events: Vec::new(),
+            min_votes: 2,
+        },
+        conditions: Vec::new(),
+        session: None,
+        panel_instruments: Vec::new(),
+    };
+    let record = |code, subtype| EventRecord {
+        event_code: code,
+        event_type: EventType::Signal,
+        event_subtype_code: subtype,
+        source_code: 1,
+        timeframe_secs: 300,
+        occurred_bar_index: 0,
+        available_bar_index: 0,
+        direction_code: 1,
+        reference_code: None,
+        primary_value: Some(1.0),
+        reference_value: None,
+    };
+    let events = [
+        record(first.code, first.subtype),
+        record(second.code, second.subtype),
+    ];
+    let prediction = predict(&spec, timeframe, &events);
     assert_eq!(prediction.long_votes[0], 2);
     assert_eq!(prediction.value(0), Some(1));
+
+    let conflicting = event(
+        "signal.macd_line_signal_cross",
+        SpecEventRole::Signal,
+        2,
+        13,
+    );
+    spec.active_events.push(conflicting.clone());
+    spec.prediction.long = vec![first];
+    spec.prediction.short = vec![conflicting.clone()];
+    let conflict_events = [
+        record(
+            spec.prediction.long[0].code,
+            spec.prediction.long[0].subtype,
+        ),
+        record(conflicting.code, conflicting.subtype),
+    ];
+    let prediction = predict(&spec, timeframe, &conflict_events);
+    assert_eq!(prediction.long_votes[0], 0);
+    assert_eq!(prediction.short_votes[0], 0);
+    assert_eq!(prediction.value(0), Some(0));
 }
 
 #[test]

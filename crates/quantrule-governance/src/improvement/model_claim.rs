@@ -12,8 +12,12 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Map, Value, json};
 
-use super::{feasibility, model_prediction, store};
-use stats::{Effect, cluster_count, mean, mean_se, random_p, spearman, top_bottom_ratio};
+use super::{feasibility, model_eval, model_prediction, store};
+use outcomes::{READING_METRICS, outcome_for};
+use stats::{
+    Effect, cluster_count, contrast_se, mean, quintile_monotonicity, random_p, risk_lcbs, spearman,
+    top_bottom_ratio,
+};
 
 const SCHEMA: &str = "quantrule.model-claim/v1";
 const CLAIM_SCHEMA: &str = "quantrule.validation/v2";
@@ -61,6 +65,7 @@ struct Claim {
 struct Row {
     bar: i64,
     timestamp: Option<i64>,
+    timeframe_secs: i64,
     close: f64,
     high: f64,
     low: f64,
@@ -398,6 +403,13 @@ fn state_gate(claim: &Claim) -> Result<Value, String> {
 
 fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
     let metric = claim.metric.as_str();
+    if !READING_METRICS.contains(&metric) {
+        return Err(format!(
+            "claim {} has unsupported metric {metric}; supported metrics are {}",
+            claim.id,
+            READING_METRICS.join(", ")
+        ));
+    }
     let event_code = if claim.kind == "event" {
         Some(event_code(&args.registry, &claim.id)?)
     } else {
@@ -482,14 +494,23 @@ fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
         "effect": effect.value,
         "effect_lcb": effect.lcb,
         "effect_ratio": effect.ratio,
+        "lcb_method": effect.lcb_method,
+        "coverage": effect.coverage,
         "rank_ic": effect.rank_ic,
+        "rank_ic_lcb": effect.rank_ic_lcb,
         "top_bottom_ratio": effect.top_bottom_ratio,
+        "top_bottom_ratio_lcb": effect.top_bottom_ratio_lcb,
+        "monotonicity": effect.monotonicity,
         "random_p": effect.random_p,
+        "stability": if claim.claim_type == "risk" { risk_stability(&entries) } else { Value::Null },
         "instruments": bundles.iter().map(|bundle| {
+            let values: Vec<f64> = bundle.entries.iter().map(|entry| entry.value).collect();
+            let outcomes: Vec<f64> = bundle.entries.iter().map(|entry| entry.outcome).collect();
             json!({
                 "name": bundle.name,
                 "n": bundle.entries.len(),
                 "mean": mean(&bundle.entries.iter().map(|entry| entry.outcome).collect::<Vec<_>>()),
+                "rank_ic": spearman(&values, &outcomes),
             })
         }).collect::<Vec<_>>(),
         "verdict": verdict,
@@ -526,7 +547,12 @@ fn read_readings(path: &Path, timeframe: Option<i64>) -> Result<Vec<Row>, String
             path.display()
         ));
     };
-    let timestamp = index("timestamp");
+    let Some(timestamp) = index("timestamp") else {
+        return Err(format!(
+            "{}: readings header is missing required timestamp column",
+            path.display()
+        ));
+    };
     let atr = index("atr");
     let mut values = Vec::new();
     for row in rows {
@@ -550,9 +576,8 @@ fn read_readings(path: &Path, timeframe: Option<i64>) -> Result<Vec<Row>, String
         }
         values.push(Row {
             bar: bar_value,
-            timestamp: timestamp
-                .and_then(|index| row.get(index))
-                .and_then(|value| value.parse().ok()),
+            timestamp: row.get(timestamp).and_then(|value| value.parse().ok()),
+            timeframe_secs: timeframe_value,
             close: close_value,
             high: high_value,
             low: low_value,
@@ -563,7 +588,16 @@ fn read_readings(path: &Path, timeframe: Option<i64>) -> Result<Vec<Row>, String
             values: fields,
         });
     }
-    values.sort_by_key(|row| row.bar);
+    let timeframe_secs = timeframe
+        .or_else(|| values.first().map(|row| row.timeframe_secs))
+        .unwrap_or(0);
+    let shape: Vec<(i64, Option<i64>)> =
+        values.iter().map(|row| (row.bar, row.timestamp)).collect();
+    model_eval::validate_series(
+        &format!("{}/readings.csv", path.display()),
+        timeframe_secs,
+        &shape,
+    )?;
     Ok(values)
 }
 
@@ -589,7 +623,7 @@ fn indicator_entries(
         else {
             continue;
         };
-        let Some(outcome) = outcome_for(rows, index, horizon, metric) else {
+        let Some(outcome) = outcome_for(rows, index, horizon, metric)? else {
             continue;
         };
         if !within_split(row.timestamp, split_start, split_end) {
@@ -615,7 +649,7 @@ fn all_bar_entries(
 ) -> Result<Vec<Entry>, String> {
     let mut entries = Vec::new();
     for (index, row) in rows.iter().enumerate() {
-        let Some(outcome) = outcome_for(rows, index, horizon, metric) else {
+        let Some(outcome) = outcome_for(rows, index, horizon, metric)? else {
             continue;
         };
         if !within_split(row.timestamp, split_start, split_end) {
@@ -688,7 +722,7 @@ fn event_entries(bundle: usize, query: &EventQuery<'_>) -> Result<Vec<Entry>, St
         let Some(index) = query.index_by_bar.get(&available).copied() else {
             continue;
         };
-        let Some(outcome) = outcome_for(query.rows, index, query.horizon, query.metric) else {
+        let Some(outcome) = outcome_for(query.rows, index, query.horizon, query.metric)? else {
             continue;
         };
         let timestamp = query.rows[index].timestamp;
@@ -706,43 +740,8 @@ fn event_entries(bundle: usize, query: &EventQuery<'_>) -> Result<Vec<Entry>, St
     Ok(entries)
 }
 
-fn outcome_for(rows: &[Row], index: usize, horizon: i64, metric: &str) -> Option<f64> {
-    if horizon <= 0 {
-        return None;
-    }
-    let horizon = usize::try_from(horizon).ok()?;
-    let entry = rows.get(index)?;
-    let atr = entry.atr?;
-    if index + horizon >= rows.len() {
-        return None;
-    }
-    let window = &rows[index + 1..=index + horizon];
-    let max_high = window
-        .iter()
-        .map(|row| row.high)
-        .fold(f64::NEG_INFINITY, f64::max);
-    let min_low = window
-        .iter()
-        .map(|row| row.low)
-        .fold(f64::INFINITY, f64::min);
-    let min_close = window
-        .iter()
-        .map(|row| row.close)
-        .fold(f64::INFINITY, f64::min);
-    let exit = rows[index + horizon].close;
-    match metric {
-        "abs_return_atr" => Some(((exit - entry.close).abs()) / atr),
-        "range_atr" | "realized_range_atr" => Some((max_high - min_low) / atr),
-        "downside_atr" => Some(((entry.close - min_low).max(0.0)) / atr),
-        "tail_loss_atr" | "drawdown_atr" => Some(((entry.close - min_close).max(0.0)) / atr),
-        "mfe_atr" => Some(((max_high - entry.close).max(entry.close - min_low)) / atr),
-        "mae_atr" => Some(((entry.close - min_low).max(max_high - entry.close)) / atr),
-        _ => Some((exit - entry.close).abs() / atr),
-    }
-}
-
 fn within_split(timestamp: Option<i64>, start: Option<i64>, end: Option<i64>) -> bool {
-    timestamp.is_none_or(|timestamp| {
+    timestamp.is_some_and(|timestamp| {
         start.is_none_or(|start| timestamp >= start) && end.is_none_or(|end| timestamp <= end)
     })
 }
@@ -754,6 +753,7 @@ fn parse_split(value: Option<&str>, end: bool) -> Option<i64> {
 }
 
 fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws: usize) -> Effect {
+    let coverage = (!all.is_empty()).then(|| entries.len() as f64 / all.len() as f64);
     if claim.kind == "event" {
         let conditional = mean(
             &entries
@@ -771,15 +771,41 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
                 (baseline.abs() > f64::EPSILON).then_some(conditional / baseline)
             });
         let random_p = random_p(entries, all, seed, draws);
+        let mut event_counts: BTreeMap<(usize, i64), usize> = BTreeMap::new();
+        for entry in entries {
+            *event_counts.entry((entry.bundle, entry.bar)).or_insert(0) += 1;
+        }
+        let mut non_event = Vec::new();
+        for entry in all {
+            if let Some(count) = event_counts.get_mut(&(entry.bundle, entry.bar))
+                && *count > 0
+            {
+                *count -= 1;
+                continue;
+            }
+            non_event.push(entry);
+        }
+        let event_refs: Vec<&Entry> = entries.iter().collect();
+        let lcb = if all.is_empty() || non_event.is_empty() {
+            None
+        } else {
+            let factor = non_event.len() as f64 / all.len() as f64;
+            value
+                .zip(contrast_se(&event_refs, &non_event, claim.horizon))
+                .map(|(value, se)| value - 1.96 * se * factor)
+        };
         return Effect {
             value,
-            lcb: value
-                .zip(mean_se(entries, claim.horizon))
-                .map(|(value, se)| value - 1.96 * se),
+            lcb,
             ratio,
             rank_ic: None,
+            rank_ic_lcb: None,
             top_bottom_ratio: None,
+            top_bottom_ratio_lcb: None,
+            monotonicity: None,
+            coverage,
             random_p,
+            lcb_method: Some("cluster_contrast"),
         };
     }
     let values: Vec<f64> = entries.iter().map(|entry| entry.value).collect();
@@ -787,18 +813,27 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
     let rank_ic = spearman(&values, &outcomes);
     let top_bottom_ratio = top_bottom_ratio(entries);
     if claim.claim_type == "risk" {
+        let (rank_ic_lcb, top_bottom_ratio_lcb) = risk_lcbs(entries, claim.horizon, seed, draws);
+        let monotonicity = quintile_monotonicity(entries);
         return Effect {
             value: rank_ic,
-            lcb: None,
+            lcb: rank_ic_lcb,
             ratio: None,
             rank_ic,
+            rank_ic_lcb,
             top_bottom_ratio,
+            top_bottom_ratio_lcb,
+            monotonicity,
+            coverage,
             random_p: None,
+            lcb_method: Some("cluster_bootstrap"),
         };
     }
     let mut sorted = entries.to_vec();
     sorted.sort_by(|left, right| left.value.total_cmp(&right.value));
     let half = (sorted.len() / 2).max(1);
+    let low_refs: Vec<&Entry> = sorted[..half].iter().collect();
+    let high_refs: Vec<&Entry> = sorted[sorted.len() - half..].iter().collect();
     let low = mean(
         &sorted[..half]
             .iter()
@@ -815,16 +850,46 @@ fn effect_for(claim: &Claim, entries: &[Entry], all: &[Entry], seed: u64, draws:
     let ratio = high
         .zip(low)
         .and_then(|(high, low)| (low.abs() > f64::EPSILON).then_some(high / low));
+    let lcb = difference
+        .zip(contrast_se(&high_refs, &low_refs, claim.horizon))
+        .map(|(value, se)| value - 1.96 * se);
     Effect {
         value: difference,
-        lcb: difference
-            .zip(mean_se(entries, claim.horizon))
-            .map(|(value, se)| value - 1.96 * se),
+        lcb,
         ratio,
         rank_ic,
+        rank_ic_lcb: None,
         top_bottom_ratio,
+        top_bottom_ratio_lcb: None,
+        monotonicity: None,
+        coverage,
         random_p: None,
+        lcb_method: Some("cluster_contrast"),
     }
+}
+
+fn risk_stability(entries: &[Entry]) -> Value {
+    let mut grouped: BTreeMap<usize, Vec<&Entry>> = BTreeMap::new();
+    for entry in entries {
+        grouped.entry(entry.bundle).or_default().push(entry);
+    }
+    let mut total = 0_usize;
+    let mut positive = 0_usize;
+    for values in grouped.values() {
+        let left: Vec<f64> = values.iter().map(|entry| entry.value).collect();
+        let right: Vec<f64> = values.iter().map(|entry| entry.outcome).collect();
+        if let Some(rank_ic) = spearman(&left, &right) {
+            total += 1;
+            if rank_ic > 0.0 {
+                positive += 1;
+            }
+        }
+    }
+    json!({
+        "bundles": total,
+        "positive_rank_ic_bundles": positive,
+        "positive_share": (total > 0).then(|| positive as f64 / total as f64),
+    })
 }
 
 fn verdict_for(claim: &Claim, entries: &[Entry], effect: &Effect) -> Value {
@@ -833,27 +898,38 @@ fn verdict_for(claim: &Claim, entries: &[Entry], effect: &Effect) -> Value {
     }
     if claim.claim_type == "risk" {
         let calibration = claim.calibration.as_ref().and_then(Value::as_object);
+        let target_coverage = calibration
+            .and_then(|calibration| calibration.get("target_coverage"))
+            .and_then(Value::as_f64);
         let min_rank_ic = calibration
             .and_then(|calibration| calibration.get("min_rank_ic"))
             .and_then(Value::as_f64);
         let min_ratio = calibration
             .and_then(|calibration| calibration.get("min_ratio"))
             .and_then(Value::as_f64);
-        let rank_ok =
-            min_rank_ic.is_none_or(|minimum| effect.rank_ic.is_some_and(|value| value >= minimum));
+        let coverage_ok = target_coverage
+            .is_none_or(|minimum| effect.coverage.is_some_and(|value| value >= minimum));
+        let rank_ok = min_rank_ic.is_none_or(|minimum| {
+            effect.rank_ic.is_some_and(|value| value >= minimum)
+                && effect.rank_ic_lcb.is_some_and(|value| value > 0.0)
+        });
         let ratio_ok = min_ratio.is_none_or(|minimum| {
             effect
                 .top_bottom_ratio
                 .is_some_and(|value| value >= minimum)
+                && effect.top_bottom_ratio_lcb.is_some_and(|value| value > 1.0)
         });
-        return json!(if rank_ok && ratio_ok { "pass" } else { "fail" });
+        return json!(if coverage_ok && rank_ok && ratio_ok {
+            "pass"
+        } else {
+            "fail"
+        });
     }
     let minimum = claim.min_effect.unwrap_or(0.0);
     let effect_ok = effect.value.is_some_and(|value| value >= minimum);
     let lcb_ok = effect.lcb.is_none_or(|value| value > 0.0);
     json!(if effect_ok && lcb_ok { "pass" } else { "fail" })
 }
-
 fn event_code(registry: &Path, id: &str) -> Result<u64, String> {
     let document = store::read_json(registry)?;
     document
@@ -889,6 +965,7 @@ fn read_csv(path: &Path) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
     ))
 }
 
+mod outcomes;
 mod output;
 
 mod stats;
