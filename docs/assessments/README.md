@@ -51,6 +51,7 @@ included files and hashes, exclusions, and output paths.
 | ID | Date folder | Subject | Audience | Snapshot commit | Dossier | Diagnosis |
 |---|---|---|---|---|---|---|
 | `ASSESS-2026-12-14-01` | `2026-12-14` | `model:price-core@2026-12-13` | `quant` | `241fc16dd1da290f946c470c0a8b5d9e52cf61a5` | `2026-12-14/dossier/ASSESS-2026-12-14-01.md` / `.pdf` | answered: `2026-12-14/diagnosis/ASSESS-2026-12-14-01.md` / `.pdf` |
+| `ASSESS-2026-12-15-01` | `2026-12-15` | `model:price-core@2026-12-13` — ten-premise campaign and underpowered `CELL-10` validation | `quant` | `0d10c860ad4e220f4cf81622230997a66e2a5141` | `2026-12-15/dossier/ASSESS-2026-12-15-01.md` / `.pdf` | awaiting expert diagnosis (`draft`) |
 
 ## Records
 
