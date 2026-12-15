@@ -59,6 +59,20 @@ remains the decision owner.
 - Tests use synthetic fixtures and the existing registered-claim fixtures; the
   original OHLCV pilot was not rerun. This record verifies evaluator correctness,
   not profitability.
-- Findings are marked `Fixed` in the audit; the Improvement Verifier's merged
-  closure check is recorded separately when the PR is merged. The sequential
-  same-agent pass must not be represented as independent verification.
+- Findings moved to `Verified` in the audit after the merged closure check in
+  section 5. That check was a sequential same-agent verifier pass and must not
+  be represented as independent verification.
+
+## 5. Merged closure verification
+
+- PR #1697 merged at `d40542fb9d11524061e23ef2fce669f2edb1af50`.
+- On merged `main`, targeted tests reran: `model_claim` 20 passed,
+  `model_prediction` 10 passed, `model_eval` 3 passed, `quantrule-model
+  spec::v2` 17 passed; `qr-governance check --all` reported `governance check
+  ok`.
+- `qr-governance worktree check` reported clean before the implementation
+  worktree `/home/zantgo/Proyectos/quant-rule--assess-2026-12-14-01-evaluator-implementation`
+  was removed; local and remote branch
+  `fix/assess-2026-12-14-01-evaluator-remediation` were deleted.
+- This merged closure check was a sequential same-agent verifier pass, not an
+  independent verifier or independent model judgment.

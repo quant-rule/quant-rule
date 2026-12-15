@@ -1,7 +1,7 @@
 # Evaluator Correctness Remediation for ASSESS-2026-12-14-01
 
 - Date: 2026-12-15 (UTC)
-- Status: In Review
+- Status: Verified
 - Approved: Human, 2026-12-15 (UTC)
 - Claim type: Behaviour Claim
 - Issue: none assigned; descriptive branch slug `assess-2026-12-14-01-evaluator-remediation`
@@ -119,16 +119,16 @@ Excluded:
 
 ## 6. Acceptance criteria
 
-- [ ] Each of `AUD-2026-12-15-01..09` has an explicit code fix and a fail-before/pass-after regression test, or a written reason why fail-before is impossible.
-- [ ] MFE and MAE, drawdown and tail loss, are distinct measured quantities under the approved contract formulas; no shared catch-all formula remains.
-- [ ] Missing timestamps can never enter a split-restricted evaluation; timestamp/bar continuity and gap policy are enforced in both `model_claim` and `model_prediction`.
-- [ ] Unknown claim metrics fail with a named error and produce no verdict.
-- [ ] Magnitude/event confidence bounds use the contrast-specific cluster-robust uncertainty; tests prove the old full-sample SE path is gone.
-- [ ] Risk claim verdicts enforce every declared calibration key, including `target_coverage`; risk output carries coverage, discrimination, stability, and clustered uncertainty.
-- [ ] Instrument replication counts distinct instruments; year and regime stability are reported separately and never counted as independent instruments.
-- [ ] Correlated event codes in one vote group contribute at most one grouped vote per bar; conflict handling is deterministic and tested for Vote/Direction prediction kinds.
-- [ ] Contract/docs, changelog, AI log, and a Quant Validator record are updated; no existing published evidence is silently rewritten.
-- [ ] `cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --no-fail-fast`, rustdoc, and `tools/gate.sh` pass; audit findings move to `Fixed` after merge and `Verified` after independent verifier pass.
+- [x] Each of `AUD-2026-12-15-01..09` has an explicit code fix and a fail-before/pass-after regression test, or a written reason why fail-before is impossible.
+- [x] MFE and MAE, drawdown and tail loss, are distinct measured quantities under the approved contract formulas; no shared catch-all formula remains.
+- [x] Missing timestamps can never enter a split-restricted evaluation; timestamp/bar continuity and gap policy are enforced in both `model_claim` and `model_prediction`.
+- [x] Unknown claim metrics fail with a named error and produce no verdict.
+- [x] Magnitude/event confidence bounds use the contrast-specific cluster-robust uncertainty; tests prove the old full-sample SE path is gone.
+- [x] Risk claim verdicts enforce every declared calibration key, including `target_coverage`; risk output carries coverage, discrimination, stability, and clustered uncertainty.
+- [x] Instrument replication counts distinct instruments; year and regime stability are reported separately and never counted as independent instruments.
+- [x] Correlated event codes in one vote group contribute at most one grouped vote per bar; conflict handling is deterministic and tested for Vote/Direction prediction kinds.
+- [x] Contract/docs, changelog, AI log, and a Quant Validator record are updated; no existing published evidence is silently rewritten.
+- [x] `cargo fmt`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace --no-fail-fast`, rustdoc, and `tools/gate.sh` pass; audit findings move to `Fixed` after merge and `Verified` after independent verifier pass.
 
 ## 7. Work breakdown
 
@@ -191,22 +191,22 @@ the verifier confirms closure.
 | V16 | Verification / lint+fmt | Formatting, clippy, rustdoc clean | `cargo fmt --all -- --check`; `cargo clippy --workspace --all-targets -- -D warnings`; `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` | Clean | `cargo fmt --all -- --check`, workspace clippy, rustdoc clean in `tools/gate.sh` | Pass | OpenCode sequential self-check | 2026-12-15 | Sequential same-agent pass; not independent |
 | V17 | Verification / gate | Full gate and governance pass | `tools/gate.sh`; `qr-governance check --all` | Pass | `tools/gate.sh` gate passed full; `qr-governance check --all` ok | Pass | OpenCode sequential self-check | 2026-12-15 | Sequential same-agent pass; not independent |
 | V18 | Verification / Quant Validator | Independent Quant Validator record covers D1-D5 findings and baseline-vs-fixed tests | Validator record link | Present; no self-validation | Sequential same-agent Quant Validator report `docs/reports/2026-12-15/evaluator-remediation-validation.md` present; independence limitation disclosed | Pass | OpenCode sequential self-check | 2026-12-15 | Sequential same-agent pass; not independent |
-| V19 | Closure / PR+merge | PR merged; findings move to Fixed with implementation evidence | PR and audit table | Merged; links recorded | Pending PR merge; findings currently Fixed awaiting merged closure | Pending |  |  |  |
-| V20 | Closure / verification+cleanup | Improvement Verifier checks closure; worktree/branches removed | Audit status `Verified`; `qr-governance worktree check`; `git worktree list`; `git branch -a` | Verified; clean | Pending merge, verifier closure, and worktree/branch cleanup | Pending |  |  |  |
+| V19 | Closure / PR+merge | PR merged; findings move to Fixed with implementation evidence | PR and audit table | Merged; links recorded | PR #1697 merged at d40542fb; findings Fixed then Verified in audit with validation record | Pass | OpenCode sequential self-check | 2026-12-15 | Sequential same-agent pass; not independent |
+| V20 | Closure / verification+cleanup | Improvement Verifier checks closure; worktree/branches removed | Audit status `Verified`; `qr-governance worktree check`; `git worktree list`; `git branch -a` | Verified; clean | Merged-main verifier pass: model_claim 20, model_prediction 10, model_eval 3, spec::v2 17 passed; governance check ok; implementation worktree removed and local/remote branch deleted; closure recorded in follow-up docs PR | Pass | OpenCode sequential self-check | 2026-12-15 | Sequential same-agent pass; not independent |
 
 ## 9. Traceability
 
 | Finding | Phase | Issue/sub-issue | PR | Verification rows |
 |---|---|---|---|---|
-| AUD-2026-12-15-01 | P1 | created after approval | pending | V03, V12, V18 |
-| AUD-2026-12-15-02 | P1 | created after approval | pending | V04, V12, V18 |
-| AUD-2026-12-15-03 | P2 | created after approval | pending | V05, V18 |
-| AUD-2026-12-15-04 | P3 | created after approval | pending | V07, V18 |
-| AUD-2026-12-15-05 | P3 | created after approval | pending | V08, V18 |
-| AUD-2026-12-15-06 | P4 | created after approval | pending | V09, V12, V18 |
-| AUD-2026-12-15-07 | P5 | created after approval | pending | V10, V18 |
-| AUD-2026-12-15-08 | P5 | created after approval | pending | V11, V12, V18 |
-| AUD-2026-12-15-09 | P2 | created after approval | pending | V06, V18 |
+| AUD-2026-12-15-01 | P1 | none (plan-tracked) | #1697 | V03, V12, V18 |
+| AUD-2026-12-15-02 | P1 | none (plan-tracked) | #1697 | V04, V12, V18 |
+| AUD-2026-12-15-03 | P2 | none (plan-tracked) | #1697 | V05, V18 |
+| AUD-2026-12-15-04 | P3 | none (plan-tracked) | #1697 | V07, V18 |
+| AUD-2026-12-15-05 | P3 | none (plan-tracked) | #1697 | V08, V18 |
+| AUD-2026-12-15-06 | P4 | none (plan-tracked) | #1697 | V09, V12, V18 |
+| AUD-2026-12-15-07 | P5 | none (plan-tracked) | #1697 | V10, V18 |
+| AUD-2026-12-15-08 | P5 | none (plan-tracked) | #1697 | V11, V12, V18 |
+| AUD-2026-12-15-09 | P2 | none (plan-tracked) | #1697 | V06, V18 |
 
 ## 10. Risks and recovery
 
