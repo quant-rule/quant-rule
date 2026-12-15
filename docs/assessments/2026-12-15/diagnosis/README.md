@@ -20,5 +20,8 @@ Preserve the expert's technical content; add only the metadata header.
 
 Post-dossier update (2026-12-15): after `ASSESS-2026-12-15-03` was frozen, the
 human accepted model baseline `MODEL-2026-12-15-01` and registered the two
-magnitude claims; the expert diagnosis on strategy/gate and next experiments is
-still welcome.
+magnitude claims. A first strategy hypothesis (`STRATEGY-2026-12-15-01`,
+`signal.rvol_expansion` 1h follow) then failed its pre-registered `strategy_dev`
+green criteria (pooled profit factor 0.8584, net -5.3549%) and was retired; no
+strategy baseline or validation access was created. The expert diagnosis on
+strategy/gate and next experiments is still welcome.

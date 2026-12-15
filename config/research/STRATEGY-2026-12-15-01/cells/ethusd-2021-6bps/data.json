@@ -1,0 +1,17 @@
+{
+  "schema": "quantrule.data/v3",
+  "source": {
+    "kind": "csv",
+    "path": "../../../../../data/sources/ETHUSD_M1_2018-01-01_2024-12-31.csv"
+  },
+  "data_version": "ethusd-strategy-dev-2021",
+  "from": null,
+  "to": null,
+  "source_timeframe": "1m",
+  "available_timeframes": [
+    "1m",
+    "1h"
+  ],
+  "max_candles": 600000,
+  "instrument": "ETHUSD"
+}

@@ -1,7 +1,7 @@
 # Programmes
 
 - Date: 2026-12-12 (UTC)
-- Updated: 2026-12-15 (UTC) with the ten-premise and hundred-premise campaigns
+- Updated: 2026-12-15 (UTC) with the ten-premise and hundred-premise campaigns and the strategy development test
 - Status: Current; no active programme
 - Charter template: [`docs/governance/2026-11-04/program-charter-template.md`](../governance/2026-11-04/program-charter-template.md)
 - Mandate: [`docs/governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
@@ -48,6 +48,17 @@ and no strategy run is submitted. The evidence is
 [`model-hundred-premise-validation.md`](../reports/2026-12-15/model-hundred-premise-validation.md),
 and
 [`model-baseline-acceptance.md`](../reports/2026-12-15/model-baseline-acceptance.md).
+The first post-baseline strategy hypothesis
+[`STRATEGY-2026-12-15-01`](../governance/2026-12-15/strategy-rvol-expansion-charter.md)
+tested the 1h `signal.rvol_expansion` follow rule on `strategy_dev` 2018–2022
+across BTCUSD, ETHUSD, and EURUSD (15 annual cells, 6 bps round trip). The
+pre-registered development gate failed: pooled net P&L -$8,032.28
+(-5.3549%), profit factor 0.8584, 4/15 cells positive, 1/3 instruments
+positive, 0/5 annual slices positive, and 14/15 cells halted. The hypothesis is
+retired; the 9 bps sensitivity and `strategy_validation` 2024 were not opened,
+and no strategy baseline exists. The evidence is
+[`strategy-rvol-expansion-result.md`](../reports/2026-12-15/strategy-rvol-expansion-result.md).
+The 15 v3 records remain `submitted` pending the human `no-edge` decision.
 There is no active programme.
 
 Pre-reset programme charters and run records were purged from the current tree.
