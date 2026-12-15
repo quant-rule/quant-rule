@@ -1,0 +1,1103 @@
+{
+  "schema": "quantrule.validation/v2",
+  "version": "research-pilot-2026-12-15-02",
+  "claims": [
+    {
+      "id": "di_plus",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "di_plus",
+      "min_effect": 0.05,
+      "notes": "CELL-11 exploratory pre-registration: di_plus ranks forward absolute movement."
+    },
+    {
+      "id": "di_minus",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "di_minus",
+      "min_effect": 0.05,
+      "notes": "CELL-12 exploratory pre-registration: di_minus ranks forward absolute movement."
+    },
+    {
+      "id": "adx_slope",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "adx_slope",
+      "min_effect": 0.05,
+      "notes": "CELL-13 exploratory pre-registration: adx_slope ranks forward absolute movement."
+    },
+    {
+      "id": "vwap_slope",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "vwap_slope",
+      "min_effect": 0.05,
+      "notes": "CELL-14 exploratory pre-registration: vwap_slope ranks forward absolute movement."
+    },
+    {
+      "id": "rvol_fast",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "rvol_fast",
+      "min_effect": 0.05,
+      "notes": "CELL-15 exploratory pre-registration: rvol_fast ranks forward absolute movement."
+    },
+    {
+      "id": "rvol_slow",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "rvol_slow",
+      "min_effect": 0.05,
+      "notes": "CELL-16 exploratory pre-registration: rvol_slow ranks forward absolute movement."
+    },
+    {
+      "id": "extended_rvol_ratio",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "extended_rvol_ratio",
+      "min_effect": 0.05,
+      "notes": "CELL-17 exploratory pre-registration: extended_rvol_ratio ranks forward absolute movement."
+    },
+    {
+      "id": "volume_oscillator",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "volume_oscillator",
+      "min_effect": 0.05,
+      "notes": "CELL-18 exploratory pre-registration: volume_oscillator ranks forward absolute movement."
+    },
+    {
+      "id": "obv_slope",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "obv_slope",
+      "min_effect": 0.05,
+      "notes": "CELL-19 exploratory pre-registration: obv_slope ranks forward absolute movement."
+    },
+    {
+      "id": "cmf_slope",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "cmf_slope",
+      "min_effect": 0.05,
+      "notes": "CELL-20 exploratory pre-registration: cmf_slope ranks forward absolute movement."
+    },
+    {
+      "id": "mfi",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "mfi",
+      "min_effect": 0.05,
+      "notes": "CELL-21 exploratory pre-registration: mfi ranks forward absolute movement."
+    },
+    {
+      "id": "atr_slope",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "atr_slope",
+      "min_effect": 0.05,
+      "notes": "CELL-22 exploratory pre-registration: atr_slope ranks forward absolute movement."
+    },
+    {
+      "id": "aroon_up",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "aroon_up",
+      "min_effect": 0.05,
+      "notes": "CELL-23 exploratory pre-registration: aroon_up ranks forward absolute movement."
+    },
+    {
+      "id": "aroon_down",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "aroon_down",
+      "min_effect": 0.05,
+      "notes": "CELL-24 exploratory pre-registration: aroon_down ranks forward absolute movement."
+    },
+    {
+      "id": "aroon_osc",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "aroon_osc",
+      "min_effect": 0.05,
+      "notes": "CELL-25 exploratory pre-registration: aroon_osc ranks forward absolute movement."
+    },
+    {
+      "id": "roc",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "roc",
+      "min_effect": 0.05,
+      "notes": "CELL-26 exploratory pre-registration: roc ranks forward absolute movement."
+    },
+    {
+      "id": "momentum_atr_slope",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "momentum_atr_slope",
+      "min_effect": 0.05,
+      "notes": "CELL-27 exploratory pre-registration: momentum_atr_slope ranks forward absolute movement."
+    },
+    {
+      "id": "upside_share",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "upside_share",
+      "min_effect": 0.05,
+      "notes": "CELL-28 exploratory pre-registration: upside_share ranks forward absolute movement."
+    },
+    {
+      "id": "macd_signal",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "macd_signal",
+      "min_effect": 0.05,
+      "notes": "CELL-29 exploratory pre-registration: macd_signal ranks forward absolute movement."
+    },
+    {
+      "id": "macd_histogram",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "macd_histogram",
+      "min_effect": 0.05,
+      "notes": "CELL-30 exploratory pre-registration: macd_histogram ranks forward absolute movement."
+    },
+    {
+      "id": "atr_ratio",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "atr_ratio",
+      "min_effect": 0.1,
+      "notes": "CELL-31 exploratory pre-registration: atr_ratio ranks forward realized range."
+    },
+    {
+      "id": "va_position",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "va_position",
+      "min_effect": 0.1,
+      "notes": "CELL-32 exploratory pre-registration: va_position ranks forward realized range."
+    },
+    {
+      "id": "profile_skew",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "profile_skew",
+      "min_effect": 0.1,
+      "notes": "CELL-33 exploratory pre-registration: profile_skew ranks forward realized range."
+    },
+    {
+      "id": "profile_concentration",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "profile_concentration",
+      "min_effect": 0.1,
+      "notes": "CELL-34 exploratory pre-registration: profile_concentration ranks forward realized range."
+    },
+    {
+      "id": "poc_migration",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "poc_migration",
+      "min_effect": 0.1,
+      "notes": "CELL-35 exploratory pre-registration: poc_migration ranks forward realized range."
+    },
+    {
+      "id": "keltner_position",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "keltner_position",
+      "min_effect": 0.1,
+      "notes": "CELL-36 exploratory pre-registration: keltner_position ranks forward realized range."
+    },
+    {
+      "id": "donchian_position",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "donchian_position",
+      "min_effect": 0.1,
+      "notes": "CELL-37 exploratory pre-registration: donchian_position ranks forward realized range."
+    },
+    {
+      "id": "fib_position",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "fib_position",
+      "min_effect": 0.1,
+      "notes": "CELL-38 exploratory pre-registration: fib_position ranks forward realized range."
+    },
+    {
+      "id": "fib_nearest_ratio",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "fib_nearest_ratio",
+      "min_effect": 0.1,
+      "notes": "CELL-39 exploratory pre-registration: fib_nearest_ratio ranks forward realized range."
+    },
+    {
+      "id": "fib_nearest_atr",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "fib_nearest_atr",
+      "min_effect": 0.1,
+      "notes": "CELL-40 exploratory pre-registration: fib_nearest_atr ranks forward realized range."
+    },
+    {
+      "id": "band_width_atr",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "band_width_atr",
+      "min_effect": 0.1,
+      "notes": "CELL-41 exploratory pre-registration: band_width_atr ranks forward realized range."
+    },
+    {
+      "id": "band_position",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "band_position",
+      "min_effect": 0.1,
+      "notes": "CELL-42 exploratory pre-registration: band_position ranks forward realized range."
+    },
+    {
+      "id": "band_touches",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "band_touches",
+      "min_effect": 0.1,
+      "notes": "CELL-43 exploratory pre-registration: band_touches ranks forward realized range."
+    },
+    {
+      "id": "band_age",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "band_age",
+      "min_effect": 0.1,
+      "notes": "CELL-44 exploratory pre-registration: band_age ranks forward realized range."
+    },
+    {
+      "id": "level_touches",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "level_touches",
+      "min_effect": 0.1,
+      "notes": "CELL-45 exploratory pre-registration: level_touches ranks forward realized range."
+    },
+    {
+      "id": "level_age",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "level_age",
+      "min_effect": 0.1,
+      "notes": "CELL-46 exploratory pre-registration: level_age ranks forward realized range."
+    },
+    {
+      "id": "upper_wick_ratio",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "upper_wick_ratio",
+      "min_effect": 0.1,
+      "notes": "CELL-47 exploratory pre-registration: upper_wick_ratio ranks forward realized range."
+    },
+    {
+      "id": "lower_wick_ratio",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "lower_wick_ratio",
+      "min_effect": 0.1,
+      "notes": "CELL-48 exploratory pre-registration: lower_wick_ratio ranks forward realized range."
+    },
+    {
+      "id": "close_position",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "close_position",
+      "min_effect": 0.1,
+      "notes": "CELL-49 exploratory pre-registration: close_position ranks forward realized range."
+    },
+    {
+      "id": "range_position",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "range_position",
+      "min_effect": 0.1,
+      "notes": "CELL-50 exploratory pre-registration: range_position ranks forward realized range."
+    },
+    {
+      "id": "bars_since_high",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "bars_since_high",
+      "min_effect": 0.1,
+      "notes": "CELL-51 exploratory pre-registration: bars_since_high ranks forward realized range."
+    },
+    {
+      "id": "bars_since_low",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "bars_since_low",
+      "min_effect": 0.1,
+      "notes": "CELL-52 exploratory pre-registration: bars_since_low ranks forward realized range."
+    },
+    {
+      "id": "signal.mfi_threshold",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "notes": "exploratory pre-registration: event signal.mfi_threshold precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "signal.obv_cross",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "notes": "exploratory pre-registration: event signal.obv_cross precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "signal.ad_cross",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "notes": "exploratory pre-registration: event signal.ad_cross precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "signal.cmf_cross",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "notes": "exploratory pre-registration: event signal.cmf_cross precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "signal.rvol_expansion",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "notes": "exploratory pre-registration: event signal.rvol_expansion precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "signal.profile_va_breakout",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "notes": "exploratory pre-registration: event signal.profile_va_breakout precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "signal.vwap_reclaim",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "notes": "exploratory pre-registration: event signal.vwap_reclaim precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "signal.vwap_rejection",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "notes": "exploratory pre-registration: event signal.vwap_rejection precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "signal.rvol_ratio",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "notes": "exploratory pre-registration: event signal.rvol_ratio precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "divergence.cmf_regular_bearish",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.1,
+      "notes": "exploratory pre-registration: event divergence.cmf_regular_bearish precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "divergence.climax_bullish",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.05,
+      "notes": "exploratory pre-registration: event divergence.climax_bullish precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "divergence.atr_bullish",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.05,
+      "notes": "exploratory pre-registration: event divergence.atr_bullish precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "divergence.profile_poc_bullish",
+      "kind": "event",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "min_effect": 0.05,
+      "notes": "exploratory pre-registration: event divergence.profile_poc_bullish precedes larger forward outcome than non-event bars."
+    },
+    {
+      "id": "level.fib_test",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-66 exploratory pre-registration: level.fib_test direction continues."
+    },
+    {
+      "id": "level.band_test",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-67 exploratory pre-registration: level.band_test direction continues."
+    },
+    {
+      "id": "signal.momentum_slope_flip",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-68 exploratory pre-registration: signal.momentum_slope_flip direction continues."
+    },
+    {
+      "id": "signal.macd_histogram_slope_flip",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-69 exploratory pre-registration: signal.macd_histogram_slope_flip direction continues."
+    },
+    {
+      "id": "signal.rsi_threshold",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-70 exploratory pre-registration: signal.rsi_threshold direction continues."
+    },
+    {
+      "id": "signal.momentum_threshold",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-71 exploratory pre-registration: signal.momentum_threshold direction continues."
+    },
+    {
+      "id": "signal.macd_line_signal_cross",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-72 exploratory pre-registration: signal.macd_line_signal_cross direction continues."
+    },
+    {
+      "id": "signal.macd_zero_cross",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-73 exploratory pre-registration: signal.macd_zero_cross direction continues."
+    },
+    {
+      "id": "signal.di_cross",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-74 exploratory pre-registration: signal.di_cross direction continues."
+    },
+    {
+      "id": "signal.rsi_zone_change",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-75 exploratory pre-registration: signal.rsi_zone_change direction continues."
+    },
+    {
+      "id": "signal.trend_continuation",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-76 exploratory pre-registration: signal.trend_continuation direction continues."
+    },
+    {
+      "id": "signal.ema_stack_change",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-77 exploratory pre-registration: signal.ema_stack_change direction continues."
+    },
+    {
+      "id": "signal.lower_high_sequence",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-78 exploratory pre-registration: signal.lower_high_sequence direction continues."
+    },
+    {
+      "id": "signal.lower_low_sequence",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-79 exploratory pre-registration: signal.lower_low_sequence direction continues."
+    },
+    {
+      "id": "divergence.rvol_bullish",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-80 exploratory pre-registration: divergence.rvol_bullish direction continues."
+    },
+    {
+      "id": "ctx_momentum_slope_flip_rsi_zone_0",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "rsi_zone",
+      "state_values": [
+        0
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-81 exploratory pre-registration: rsi_zone=[0] conditions signal.momentum_slope_flip direction."
+    },
+    {
+      "id": "ctx_momentum_slope_flip_vol_regime_1",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "vol_regime",
+      "state_values": [
+        1
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-82 exploratory pre-registration: vol_regime=[1] conditions signal.momentum_slope_flip direction."
+    },
+    {
+      "id": "ctx_macd_histogram_slope_flip_rsi_zone_0",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.macd_histogram_slope_flip",
+      "state_column": "rsi_zone",
+      "state_values": [
+        0
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-83 exploratory pre-registration: rsi_zone=[0] conditions signal.macd_histogram_slope_flip direction."
+    },
+    {
+      "id": "ctx_macd_histogram_slope_flip_vol_regime_1",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.macd_histogram_slope_flip",
+      "state_column": "vol_regime",
+      "state_values": [
+        1
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-84 exploratory pre-registration: vol_regime=[1] conditions signal.macd_histogram_slope_flip direction."
+    },
+    {
+      "id": "ctx_momentum_slope_flip_di_state_m1",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "di_state",
+      "state_values": [
+        -1
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-85 exploratory pre-registration: di_state=[-1] conditions signal.momentum_slope_flip direction."
+    },
+    {
+      "id": "ctx_rsi_threshold_vol_regime_1",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.rsi_threshold",
+      "state_column": "vol_regime",
+      "state_values": [
+        1
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-86 exploratory pre-registration: vol_regime=[1] conditions signal.rsi_threshold direction."
+    },
+    {
+      "id": "ctx_momentum_slope_flip_adx_regime_1",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "adx_regime",
+      "state_values": [
+        1
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-87 exploratory pre-registration: adx_regime=[1] conditions signal.momentum_slope_flip direction."
+    },
+    {
+      "id": "ctx_obv_cross_rsi_zone_0",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.obv_cross",
+      "state_column": "rsi_zone",
+      "state_values": [
+        0
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-88 exploratory pre-registration: rsi_zone=[0] conditions signal.obv_cross direction."
+    },
+    {
+      "id": "ctx_rsi_threshold_rsi_zone_0",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.rsi_threshold",
+      "state_column": "rsi_zone",
+      "state_values": [
+        0
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-89 exploratory pre-registration: rsi_zone=[0] conditions signal.rsi_threshold direction."
+    },
+    {
+      "id": "ctx_momentum_slope_flip_adx_regime_0",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "adx_regime",
+      "state_values": [
+        0
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-90 exploratory pre-registration: adx_regime=[0] conditions signal.momentum_slope_flip direction."
+    },
+    {
+      "id": "ctx_macd_histogram_slope_flip_di_state_m1",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.macd_histogram_slope_flip",
+      "state_column": "di_state",
+      "state_values": [
+        -1
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-91 exploratory pre-registration: di_state=[-1] conditions signal.macd_histogram_slope_flip direction."
+    },
+    {
+      "id": "ctx_mfi_threshold_rsi_zone_0",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.mfi_threshold",
+      "state_column": "rsi_zone",
+      "state_values": [
+        0
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-92 exploratory pre-registration: rsi_zone=[0] conditions signal.mfi_threshold direction."
+    },
+    {
+      "id": "ctx_macd_histogram_slope_flip_adx_regime_0",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.macd_histogram_slope_flip",
+      "state_column": "adx_regime",
+      "state_values": [
+        0
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-93 exploratory pre-registration: adx_regime=[0] conditions signal.macd_histogram_slope_flip direction."
+    },
+    {
+      "id": "ctx_momentum_slope_flip_di_state_1",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "di_state",
+      "state_values": [
+        1
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-94 exploratory pre-registration: di_state=[1] conditions signal.momentum_slope_flip direction."
+    },
+    {
+      "id": "ctx_mfi_threshold_vol_regime_1",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.mfi_threshold",
+      "state_column": "vol_regime",
+      "state_values": [
+        1
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-95 exploratory pre-registration: vol_regime=[1] conditions signal.mfi_threshold direction."
+    },
+    {
+      "id": "ctx_obv_cross_vol_regime_1",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.obv_cross",
+      "state_column": "vol_regime",
+      "state_values": [
+        1
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-96 exploratory pre-registration: vol_regime=[1] conditions signal.obv_cross direction."
+    },
+    {
+      "id": "ctx_macd_histogram_slope_flip_adx_regime_1",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.macd_histogram_slope_flip",
+      "state_column": "adx_regime",
+      "state_values": [
+        1
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-97 exploratory pre-registration: adx_regime=[1] conditions signal.macd_histogram_slope_flip direction."
+    },
+    {
+      "id": "ctx_ad_cross_rsi_zone_0",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.ad_cross",
+      "state_column": "rsi_zone",
+      "state_values": [
+        0
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-98 exploratory pre-registration: rsi_zone=[0] conditions signal.ad_cross direction."
+    },
+    {
+      "id": "ctx_macd_histogram_slope_flip_di_state_1",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.macd_histogram_slope_flip",
+      "state_column": "di_state",
+      "state_values": [
+        1
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-99 exploratory pre-registration: di_state=[1] conditions signal.macd_histogram_slope_flip direction."
+    },
+    {
+      "id": "ctx_momentum_slope_flip_context_code_2",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "context_code",
+      "state_values": [
+        2
+      ],
+      "min_effect": 0.01,
+      "notes": "CELL-100 exploratory pre-registration: context_code=[2] conditions signal.momentum_slope_flip direction."
+    }
+  ]
+}

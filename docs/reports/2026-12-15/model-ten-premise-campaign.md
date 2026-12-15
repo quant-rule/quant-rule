@@ -7,6 +7,13 @@
 - Charter: [`PROGRAM-2026-12-15-01`](../../governance/2026-12-15/model-ten-premise-campaign.md)
 - Pre-registration: [`claims.json`](../../../config/research/PROGRAM-2026-12-15-01/claims.json), [`program.json`](../../../config/research/PROGRAM-2026-12-15-01/program.json)
 - Claim type: Behaviour Claim; exploratory model research, no edge claim
+- Addendum (2026-12-15): the cumulative 100-premise continuation
+  [`model-hundred-premise-campaign.md`](model-hundred-premise-campaign.md)
+  supersedes the 10-cell candidate interpretation. Under the cumulative
+  Bonferroni correction over 100 cells (alpha 0.0005), `CELL-10` fails the
+  random-control threshold (p 0.000999 > 0.0005) and remains `development_only`
+  after its underpowered validation preflight. The continuation finds three new
+  development candidates (`CELL-15`, `CELL-52`, `CELL-57`).
 
 ## 1. Purpose and boundary
 

@@ -176,7 +176,7 @@
         "docs/architecture/kata.md",
         "docs/architecture/decision-layers.md"
       ],
-      "title": "Part I — Product and Architecture"
+      "title": "Part I \u2014 Product and Architecture"
     },
     {
       "files": [
@@ -184,7 +184,7 @@
         "docs/model/2026-12-14/typed-claims.md",
         "docs/model/README.md"
       ],
-      "title": "Part II — Model Contract and Claims"
+      "title": "Part II \u2014 Model Contract and Claims"
     },
     {
       "files": [
@@ -192,7 +192,7 @@
         "docs/registry/indicators.json",
         "docs/registry/validation.json"
       ],
-      "title": "Part III — Registry"
+      "title": "Part III \u2014 Registry"
     },
     {
       "files": [
@@ -218,7 +218,7 @@
         "docs/improvement/INVALIDATIONS.md",
         "docs/improvement/README.md"
       ],
-      "title": "Part IV — Evidence and Pilot Reports"
+      "title": "Part IV \u2014 Evidence and Pilot Reports"
     },
     {
       "files": [
@@ -228,7 +228,7 @@
         "docs/workflows/expert-assessment.md",
         "docs/workflows/run-contract.md"
       ],
-      "title": "Part V — Workflow Gates"
+      "title": "Part V \u2014 Workflow Gates"
     },
     {
       "files": [
@@ -325,7 +325,7 @@
         "crates/quantrule-governance/src/improvement/model_prediction/tests.rs",
         "crates/quantrule-governance/src/checks/validation.rs"
       ],
-      "title": "Part VI — Implementation"
+      "title": "Part VI \u2014 Implementation"
     }
   ],
   "schema": "quantrule.assessment/v1",
@@ -335,7 +335,7 @@
     "registry": "2026-12-13.1",
     "release": "v2.1.1"
   },
-  "status": "draft",
-  "subject": "model:price-core@2026-12-13 — ten-premise campaign and underpowered CELL-10 validation",
+  "status": "superseded",
+  "subject": "model:price-core@2026-12-13 \u2014 ten-premise campaign and underpowered CELL-10 validation",
   "title": "QuantRule Ten-Premise Model Campaign and Underpowered CELL-10 Validation"
 }

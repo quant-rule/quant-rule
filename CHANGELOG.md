@@ -22,7 +22,8 @@ history is in Git and the pull requests.
 
 - The first expert diagnosis for `ASSESS-2026-12-14-01` is recorded in Markdown and PDF under `docs/assessments/2026-12-14/diagnosis/`; the manifest status is `answered` and the assessment indexes link both formats.
 - The ten-premise exploratory model campaign `PROGRAM-2026-12-15-01` records one `model_dev` context candidate, `CELL-10` (`rvol_regime=1` on `signal.momentum_zero_cross`), retires the other nine cells, and records its validation preflight as underpowered (162 eligible entries < 200); no baseline is accepted and the strategy tier remains closed.
-- The second expert assessment dossier `ASSESS-2026-12-15-01` is archived in Markdown and PDF under `docs/assessments/2026-12-15/dossier/` with 128 frozen snapshot files covering the evaluator remediation, ten-premise campaign, underpowered validation, and prior diagnosis; the manifest status is `draft`, awaiting the expert diagnosis.
+- The hundred-premise continuation `PROGRAM-2026-12-15-02` evaluates 90 more `model_dev` premises (100 cumulative) with Bonferroni correction over 100 cells (alpha 0.0005) and records three development magnitude candidates (`CELL-15` `rvol_fast`, `CELL-52` `bars_since_low`, `CELL-57` `signal.rvol_expansion`); `CELL-10` fails the cumulative control threshold, no validation partition is opened for the candidates, and no baseline is accepted.
+- The expert assessment dossier `ASSESS-2026-12-15-02` is archived in Markdown and PDF under `docs/assessments/2026-12-15/dossier/` with the hundred-premise evidence; the prior draft `ASSESS-2026-12-15-01` is superseded, and the new manifest status is `draft`, awaiting the expert diagnosis.
 
 ### Changed
 

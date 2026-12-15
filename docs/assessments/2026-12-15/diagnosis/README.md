@@ -1,17 +1,18 @@
-# Diagnosis — ASSESS-2026-12-15-01
+# Diagnosis — 2026-12-15 assessments
 
-Status: awaiting expert diagnosis.
+Status: awaiting expert diagnosis for `ASSESS-2026-12-15-02`.
 
-The dossier is at
-`docs/assessments/2026-12-15/dossier/ASSESS-2026-12-15-01.md` (Markdown) and
+`ASSESS-2026-12-15-01` was a draft built before the hundred-premise continuation
+and is superseded by `ASSESS-2026-12-15-02`. The active dossier is
+`docs/assessments/2026-12-15/dossier/ASSESS-2026-12-15-02.md` (Markdown) and
 `.pdf`. When the expert responds, store the authoritative Markdown at
-`docs/assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-01.md`, render the PDF
+`docs/assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-02.md`, render the PDF
 with:
 
 ```text
 qr-governance assessment render \
-  --md docs/assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-01.md \
-  --pdf docs/assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-01.pdf
+  --md docs/assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-02.md \
+  --pdf docs/assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-02.pdf
 ```
 
 Preserve the expert's technical content; add only the metadata header.

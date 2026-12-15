@@ -1,0 +1,744 @@
+{
+  "schema": "quantrule.research-program/v1",
+  "program_id": "PROGRAM-2026-12-15-02",
+  "status": "approved",
+  "tier": "model",
+  "partition": "model_dev",
+  "model": "model:price-core@2026-12-13",
+  "registry": "2026-12-13.1",
+  "timeframe_secs": 3600,
+  "horizon_bars": 20,
+  "cost_bps": 0.0,
+  "seed": 0,
+  "primary_cells": 100,
+  "alpha": 0.05,
+  "corrected_alpha": 0.0005,
+  "random_draws": 2000,
+  "shuffle_draws": 2000,
+  "total_bundles": 5,
+  "instruments": [
+    "BTCUSDT",
+    "EURUSD"
+  ],
+  "years": [
+    "2018",
+    "2019",
+    "2020"
+  ],
+  "continuation_of": "PROGRAM-2026-12-15-01",
+  "cumulative_premises": 100,
+  "new_cells": 90,
+  "claims_file": "config/research/PROGRAM-2026-12-15-02/claims.json",
+  "cells": [
+    {
+      "cell_id": "CELL-11",
+      "claim_id": "di_plus",
+      "claim_type": "magnitude",
+      "source_column": "di_plus",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-12",
+      "claim_id": "di_minus",
+      "claim_type": "magnitude",
+      "source_column": "di_minus",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-13",
+      "claim_id": "adx_slope",
+      "claim_type": "magnitude",
+      "source_column": "adx_slope",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-14",
+      "claim_id": "vwap_slope",
+      "claim_type": "magnitude",
+      "source_column": "vwap_slope",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-15",
+      "claim_id": "rvol_fast",
+      "claim_type": "magnitude",
+      "source_column": "rvol_fast",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-16",
+      "claim_id": "rvol_slow",
+      "claim_type": "magnitude",
+      "source_column": "rvol_slow",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-17",
+      "claim_id": "extended_rvol_ratio",
+      "claim_type": "magnitude",
+      "source_column": "extended_rvol_ratio",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-18",
+      "claim_id": "volume_oscillator",
+      "claim_type": "magnitude",
+      "source_column": "volume_oscillator",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-19",
+      "claim_id": "obv_slope",
+      "claim_type": "magnitude",
+      "source_column": "obv_slope",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-20",
+      "claim_id": "cmf_slope",
+      "claim_type": "magnitude",
+      "source_column": "cmf_slope",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-21",
+      "claim_id": "mfi",
+      "claim_type": "magnitude",
+      "source_column": "mfi",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-22",
+      "claim_id": "atr_slope",
+      "claim_type": "magnitude",
+      "source_column": "atr_slope",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-23",
+      "claim_id": "aroon_up",
+      "claim_type": "magnitude",
+      "source_column": "aroon_up",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-24",
+      "claim_id": "aroon_down",
+      "claim_type": "magnitude",
+      "source_column": "aroon_down",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-25",
+      "claim_id": "aroon_osc",
+      "claim_type": "magnitude",
+      "source_column": "aroon_osc",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-26",
+      "claim_id": "roc",
+      "claim_type": "magnitude",
+      "source_column": "roc",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-27",
+      "claim_id": "momentum_atr_slope",
+      "claim_type": "magnitude",
+      "source_column": "momentum_atr_slope",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-28",
+      "claim_id": "upside_share",
+      "claim_type": "magnitude",
+      "source_column": "upside_share",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-29",
+      "claim_id": "macd_signal",
+      "claim_type": "magnitude",
+      "source_column": "macd_signal",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-30",
+      "claim_id": "macd_histogram",
+      "claim_type": "magnitude",
+      "source_column": "macd_histogram",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-31",
+      "claim_id": "atr_ratio",
+      "claim_type": "magnitude",
+      "source_column": "atr_ratio",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-32",
+      "claim_id": "va_position",
+      "claim_type": "magnitude",
+      "source_column": "va_position",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-33",
+      "claim_id": "profile_skew",
+      "claim_type": "magnitude",
+      "source_column": "profile_skew",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-34",
+      "claim_id": "profile_concentration",
+      "claim_type": "magnitude",
+      "source_column": "profile_concentration",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-35",
+      "claim_id": "poc_migration",
+      "claim_type": "magnitude",
+      "source_column": "poc_migration",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-36",
+      "claim_id": "keltner_position",
+      "claim_type": "magnitude",
+      "source_column": "keltner_position",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-37",
+      "claim_id": "donchian_position",
+      "claim_type": "magnitude",
+      "source_column": "donchian_position",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-38",
+      "claim_id": "fib_position",
+      "claim_type": "magnitude",
+      "source_column": "fib_position",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-39",
+      "claim_id": "fib_nearest_ratio",
+      "claim_type": "magnitude",
+      "source_column": "fib_nearest_ratio",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-40",
+      "claim_id": "fib_nearest_atr",
+      "claim_type": "magnitude",
+      "source_column": "fib_nearest_atr",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-41",
+      "claim_id": "band_width_atr",
+      "claim_type": "magnitude",
+      "source_column": "band_width_atr",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-42",
+      "claim_id": "band_position",
+      "claim_type": "magnitude",
+      "source_column": "band_position",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-43",
+      "claim_id": "band_touches",
+      "claim_type": "magnitude",
+      "source_column": "band_touches",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-44",
+      "claim_id": "band_age",
+      "claim_type": "magnitude",
+      "source_column": "band_age",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-45",
+      "claim_id": "level_touches",
+      "claim_type": "magnitude",
+      "source_column": "level_touches",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-46",
+      "claim_id": "level_age",
+      "claim_type": "magnitude",
+      "source_column": "level_age",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-47",
+      "claim_id": "upper_wick_ratio",
+      "claim_type": "magnitude",
+      "source_column": "upper_wick_ratio",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-48",
+      "claim_id": "lower_wick_ratio",
+      "claim_type": "magnitude",
+      "source_column": "lower_wick_ratio",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-49",
+      "claim_id": "close_position",
+      "claim_type": "magnitude",
+      "source_column": "close_position",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-50",
+      "claim_id": "range_position",
+      "claim_type": "magnitude",
+      "source_column": "range_position",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-51",
+      "claim_id": "bars_since_high",
+      "claim_type": "magnitude",
+      "source_column": "bars_since_high",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-52",
+      "claim_id": "bars_since_low",
+      "claim_type": "magnitude",
+      "source_column": "bars_since_low",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-53",
+      "claim_id": "signal.mfi_threshold",
+      "claim_type": "magnitude",
+      "event": "signal.mfi_threshold",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-54",
+      "claim_id": "signal.obv_cross",
+      "claim_type": "magnitude",
+      "event": "signal.obv_cross",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-55",
+      "claim_id": "signal.ad_cross",
+      "claim_type": "magnitude",
+      "event": "signal.ad_cross",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-56",
+      "claim_id": "signal.cmf_cross",
+      "claim_type": "magnitude",
+      "event": "signal.cmf_cross",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-57",
+      "claim_id": "signal.rvol_expansion",
+      "claim_type": "magnitude",
+      "event": "signal.rvol_expansion",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-58",
+      "claim_id": "signal.profile_va_breakout",
+      "claim_type": "magnitude",
+      "event": "signal.profile_va_breakout",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-59",
+      "claim_id": "signal.vwap_reclaim",
+      "claim_type": "magnitude",
+      "event": "signal.vwap_reclaim",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-60",
+      "claim_id": "signal.vwap_rejection",
+      "claim_type": "magnitude",
+      "event": "signal.vwap_rejection",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-61",
+      "claim_id": "signal.rvol_ratio",
+      "claim_type": "magnitude",
+      "event": "signal.rvol_ratio",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-62",
+      "claim_id": "divergence.cmf_regular_bearish",
+      "claim_type": "magnitude",
+      "event": "divergence.cmf_regular_bearish",
+      "metric": "range_atr"
+    },
+    {
+      "cell_id": "CELL-63",
+      "claim_id": "divergence.climax_bullish",
+      "claim_type": "magnitude",
+      "event": "divergence.climax_bullish",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-64",
+      "claim_id": "divergence.atr_bullish",
+      "claim_type": "magnitude",
+      "event": "divergence.atr_bullish",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-65",
+      "claim_id": "divergence.profile_poc_bullish",
+      "claim_type": "magnitude",
+      "event": "divergence.profile_poc_bullish",
+      "metric": "abs_return_atr"
+    },
+    {
+      "cell_id": "CELL-66",
+      "claim_id": "level.fib_test",
+      "claim_type": "direction",
+      "event": "level.fib_test",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-67",
+      "claim_id": "level.band_test",
+      "claim_type": "direction",
+      "event": "level.band_test",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-68",
+      "claim_id": "signal.momentum_slope_flip",
+      "claim_type": "direction",
+      "event": "signal.momentum_slope_flip",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-69",
+      "claim_id": "signal.macd_histogram_slope_flip",
+      "claim_type": "direction",
+      "event": "signal.macd_histogram_slope_flip",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-70",
+      "claim_id": "signal.rsi_threshold",
+      "claim_type": "direction",
+      "event": "signal.rsi_threshold",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-71",
+      "claim_id": "signal.momentum_threshold",
+      "claim_type": "direction",
+      "event": "signal.momentum_threshold",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-72",
+      "claim_id": "signal.macd_line_signal_cross",
+      "claim_type": "direction",
+      "event": "signal.macd_line_signal_cross",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-73",
+      "claim_id": "signal.macd_zero_cross",
+      "claim_type": "direction",
+      "event": "signal.macd_zero_cross",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-74",
+      "claim_id": "signal.di_cross",
+      "claim_type": "direction",
+      "event": "signal.di_cross",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-75",
+      "claim_id": "signal.rsi_zone_change",
+      "claim_type": "direction",
+      "event": "signal.rsi_zone_change",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-76",
+      "claim_id": "signal.trend_continuation",
+      "claim_type": "direction",
+      "event": "signal.trend_continuation",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-77",
+      "claim_id": "signal.ema_stack_change",
+      "claim_type": "direction",
+      "event": "signal.ema_stack_change",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-78",
+      "claim_id": "signal.lower_high_sequence",
+      "claim_type": "direction",
+      "event": "signal.lower_high_sequence",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-79",
+      "claim_id": "signal.lower_low_sequence",
+      "claim_type": "direction",
+      "event": "signal.lower_low_sequence",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-80",
+      "claim_id": "divergence.rvol_bullish",
+      "claim_type": "direction",
+      "event": "divergence.rvol_bullish",
+      "metric": "barrier_net"
+    },
+    {
+      "cell_id": "CELL-81",
+      "claim_id": "ctx_momentum_slope_flip_rsi_zone_0",
+      "claim_type": "context",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "rsi_zone",
+      "state_values": [
+        0
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-82",
+      "claim_id": "ctx_momentum_slope_flip_vol_regime_1",
+      "claim_type": "context",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "vol_regime",
+      "state_values": [
+        1
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-83",
+      "claim_id": "ctx_macd_histogram_slope_flip_rsi_zone_0",
+      "claim_type": "context",
+      "target_claim": "signal.macd_histogram_slope_flip",
+      "state_column": "rsi_zone",
+      "state_values": [
+        0
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-84",
+      "claim_id": "ctx_macd_histogram_slope_flip_vol_regime_1",
+      "claim_type": "context",
+      "target_claim": "signal.macd_histogram_slope_flip",
+      "state_column": "vol_regime",
+      "state_values": [
+        1
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-85",
+      "claim_id": "ctx_momentum_slope_flip_di_state_m1",
+      "claim_type": "context",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "di_state",
+      "state_values": [
+        -1
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-86",
+      "claim_id": "ctx_rsi_threshold_vol_regime_1",
+      "claim_type": "context",
+      "target_claim": "signal.rsi_threshold",
+      "state_column": "vol_regime",
+      "state_values": [
+        1
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-87",
+      "claim_id": "ctx_momentum_slope_flip_adx_regime_1",
+      "claim_type": "context",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "adx_regime",
+      "state_values": [
+        1
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-88",
+      "claim_id": "ctx_obv_cross_rsi_zone_0",
+      "claim_type": "context",
+      "target_claim": "signal.obv_cross",
+      "state_column": "rsi_zone",
+      "state_values": [
+        0
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-89",
+      "claim_id": "ctx_rsi_threshold_rsi_zone_0",
+      "claim_type": "context",
+      "target_claim": "signal.rsi_threshold",
+      "state_column": "rsi_zone",
+      "state_values": [
+        0
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-90",
+      "claim_id": "ctx_momentum_slope_flip_adx_regime_0",
+      "claim_type": "context",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "adx_regime",
+      "state_values": [
+        0
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-91",
+      "claim_id": "ctx_macd_histogram_slope_flip_di_state_m1",
+      "claim_type": "context",
+      "target_claim": "signal.macd_histogram_slope_flip",
+      "state_column": "di_state",
+      "state_values": [
+        -1
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-92",
+      "claim_id": "ctx_mfi_threshold_rsi_zone_0",
+      "claim_type": "context",
+      "target_claim": "signal.mfi_threshold",
+      "state_column": "rsi_zone",
+      "state_values": [
+        0
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-93",
+      "claim_id": "ctx_macd_histogram_slope_flip_adx_regime_0",
+      "claim_type": "context",
+      "target_claim": "signal.macd_histogram_slope_flip",
+      "state_column": "adx_regime",
+      "state_values": [
+        0
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-94",
+      "claim_id": "ctx_momentum_slope_flip_di_state_1",
+      "claim_type": "context",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "di_state",
+      "state_values": [
+        1
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-95",
+      "claim_id": "ctx_mfi_threshold_vol_regime_1",
+      "claim_type": "context",
+      "target_claim": "signal.mfi_threshold",
+      "state_column": "vol_regime",
+      "state_values": [
+        1
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-96",
+      "claim_id": "ctx_obv_cross_vol_regime_1",
+      "claim_type": "context",
+      "target_claim": "signal.obv_cross",
+      "state_column": "vol_regime",
+      "state_values": [
+        1
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-97",
+      "claim_id": "ctx_macd_histogram_slope_flip_adx_regime_1",
+      "claim_type": "context",
+      "target_claim": "signal.macd_histogram_slope_flip",
+      "state_column": "adx_regime",
+      "state_values": [
+        1
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-98",
+      "claim_id": "ctx_ad_cross_rsi_zone_0",
+      "claim_type": "context",
+      "target_claim": "signal.ad_cross",
+      "state_column": "rsi_zone",
+      "state_values": [
+        0
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-99",
+      "claim_id": "ctx_macd_histogram_slope_flip_di_state_1",
+      "claim_type": "context",
+      "target_claim": "signal.macd_histogram_slope_flip",
+      "state_column": "di_state",
+      "state_values": [
+        1
+      ],
+      "metric": "lift_delta"
+    },
+    {
+      "cell_id": "CELL-100",
+      "claim_id": "ctx_momentum_slope_flip_context_code_2",
+      "claim_type": "context",
+      "target_claim": "signal.momentum_slope_flip",
+      "state_column": "context_code",
+      "state_values": [
+        2
+      ],
+      "metric": "lift_delta"
+    }
+  ]
+}

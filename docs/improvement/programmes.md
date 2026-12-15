@@ -1,7 +1,7 @@
 # Programmes
 
 - Date: 2026-12-12 (UTC)
-- Updated: 2026-12-15 (UTC) with the ten-premise campaign and underpowered validation preflight
+- Updated: 2026-12-15 (UTC) with the ten-premise and hundred-premise campaigns
 - Status: Current; no active programme
 - Charter template: [`docs/governance/2026-11-04/program-charter-template.md`](../governance/2026-11-04/program-charter-template.md)
 - Mandate: [`docs/governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
@@ -31,6 +31,17 @@ outcomes were not evaluated. No baseline is accepted and the strategy tier
 remains closed. The evidence is
 [`model-ten-premise-campaign.md`](../reports/2026-12-15/model-ten-premise-campaign.md)
 and [`cell-10-validation.md`](../reports/2026-12-15/cell-10-validation.md).
+
+The hundred-premise continuation
+[`PROGRAM-2026-12-15-02`](../governance/2026-12-15/model-hundred-premise-campaign.md)
+evaluated `CELL-11`..`CELL-100` on `model_dev` with cumulative 100-cell
+Bonferroni correction (alpha 0.0005). Three development candidates pass the
+screen: `CELL-15` `rvol_fast` magnitude, `CELL-52` `bars_since_low` magnitude,
+and `CELL-57` `signal.rvol_expansion` event magnitude. The other 97 premises
+are retired, including `CELL-10` under the cumulative correction. No baseline is
+accepted, `model_validation` is not opened for the candidates, and the strategy
+tier remains closed. The evidence is
+[`model-hundred-premise-campaign.md`](../reports/2026-12-15/model-hundred-premise-campaign.md).
 There is no active programme.
 
 Pre-reset programme charters and run records were purged from the current tree.
