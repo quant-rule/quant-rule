@@ -52,7 +52,8 @@ included files and hashes, exclusions, and output paths.
 |---|---|---|---|---|---|---|
 | `ASSESS-2026-12-14-01` | `2026-12-14` | `model:price-core@2026-12-13` | `quant` | `241fc16dd1da290f946c470c0a8b5d9e52cf61a5` | `2026-12-14/dossier/ASSESS-2026-12-14-01.md` / `.pdf` | answered: `2026-12-14/diagnosis/ASSESS-2026-12-14-01.md` / `.pdf` |
 | `ASSESS-2026-12-15-01` | `2026-12-15` | `model:price-core@2026-12-13` — ten-premise campaign and underpowered `CELL-10` validation | `quant` | `0d10c860ad4e220f4cf81622230997a66e2a5141` | `2026-12-15/dossier/ASSESS-2026-12-15-01.md` / `.pdf` | superseded by `ASSESS-2026-12-15-02` |
-| `ASSESS-2026-12-15-02` | `2026-12-15` | `model:price-core@2026-12-13` — hundred-premise campaign, three magnitude candidates, no validated baseline | `quant` | `2ad6e761211eebd49926b91e1ea0e69745bc0909` | `2026-12-15/dossier/ASSESS-2026-12-15-02.md` / `.pdf` | awaiting expert diagnosis (`draft`) |
+| `ASSESS-2026-12-15-02` | `2026-12-15` | `model:price-core@2026-12-13` — hundred-premise campaign, three magnitude candidates, no validated baseline | `quant` | `2ad6e761211eebd49926b91e1ea0e69745bc0909` | `2026-12-15/dossier/ASSESS-2026-12-15-02.md` / `.pdf` | superseded by `ASSESS-2026-12-15-03` |
+| `ASSESS-2026-12-15-03` | `2026-12-15` | `model:price-core@2026-12-13` — validated magnitude claims `CELL-15`/`CELL-57`, retired `CELL-52`, baseline decision | `quant` | `ef7657d8e84cc0e3066e0a05f30bb440c65bcbd3` | `2026-12-15/dossier/ASSESS-2026-12-15-03.md` / `.pdf` | awaiting expert diagnosis (`draft`) |
 
 ## Records
 
