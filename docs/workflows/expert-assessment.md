@@ -68,12 +68,12 @@ Do not use it when:
 | Item | Path or shape | Owner |
 |---|---|---|
 | Assessment request | Human instruction or `docs/workflows/templates/expert-assessment.md` | Human |
-| Briefing | `docs/assessments/dossier/ASSESS-<id>.briefing.md` | Technical Writer |
-| Manifest | `docs/assessments/dossier/ASSESS-<id>.manifest.json` | Orchestrator |
-| Dossier Markdown | `docs/assessments/dossier/ASSESS-<id>.md` | Builder |
-| Dossier PDF | `docs/assessments/dossier/ASSESS-<id>.pdf` | Builder |
-| Diagnosis Markdown | `docs/assessments/diagnosis/ASSESS-<id>.md` | Technical Writer |
-| Diagnosis PDF | `docs/assessments/diagnosis/ASSESS-<id>.pdf` | Builder |
+| Briefing | `docs/assessments/<YYYY-MM-DD>/dossier/ASSESS-<id>.briefing.md` | Technical Writer |
+| Manifest | `docs/assessments/<YYYY-MM-DD>/dossier/ASSESS-<id>.manifest.json` | Orchestrator |
+| Dossier Markdown | `docs/assessments/<YYYY-MM-DD>/dossier/ASSESS-<id>.md` | Builder |
+| Dossier PDF | `docs/assessments/<YYYY-MM-DD>/dossier/ASSESS-<id>.pdf` | Builder |
+| Diagnosis Markdown | `docs/assessments/<YYYY-MM-DD>/diagnosis/ASSESS-<id>.md` | Technical Writer |
+| Diagnosis PDF | `docs/assessments/<YYYY-MM-DD>/diagnosis/ASSESS-<id>.pdf` | Builder |
 | Assessment index | `docs/assessments/README.md` | Orchestrator |
 
 ## 6. Evidence and inclusion rules
@@ -139,27 +139,28 @@ A workflow run is green when:
 | Artifact | Path | Owner | Status vocabulary |
 |---|---|---|---|
 | Assessment index | `docs/assessments/README.md` | Orchestrator | Current |
-| Dossier briefing | `docs/assessments/dossier/ASSESS-<id>.briefing.md` | Technical Writer | append-only snapshot |
-| Manifest | `docs/assessments/dossier/ASSESS-<id>.manifest.json` | Orchestrator | draft, sent, answered, closed, superseded |
-| Dossier | `docs/assessments/dossier/ASSESS-<id>.md`, `.pdf` | Builder | snapshot |
-| Diagnosis | `docs/assessments/diagnosis/ASSESS-<id>.md`, `.pdf` | Technical Writer / Builder | received |
-| Diagnosis index | `docs/assessments/diagnosis/README.md` | Orchestrator | Current |
+| Dossier briefing | `docs/assessments/<YYYY-MM-DD>/dossier/ASSESS-<id>.briefing.md` | Technical Writer | append-only snapshot |
+| Manifest | `docs/assessments/<YYYY-MM-DD>/dossier/ASSESS-<id>.manifest.json` | Orchestrator | draft, sent, answered, closed, superseded |
+| Dossier | `docs/assessments/<YYYY-MM-DD>/dossier/ASSESS-<id>.md`, `.pdf` | Builder | snapshot |
+| Diagnosis | `docs/assessments/<YYYY-MM-DD>/diagnosis/ASSESS-<id>.md`, `.pdf` | Technical Writer / Builder | received |
 
-Assessment ID: `ASSESS-YYYY-MM-DD-NN`; assigned once, never reused.
+Assessment ID: `ASSESS-YYYY-MM-DD-NN`; assigned once, never reused. The date
+folder is the UTC date in the assessment ID; `dossier/` and `diagnosis/` are
+siblings under that folder.
 
 ## 10. Commands
 
 ```text
-qr-governance assessment build --manifest docs/assessments/dossier/ASSESS-<id>.manifest.json
-qr-governance assessment render --md docs/assessments/diagnosis/ASSESS-<id>.md --pdf docs/assessments/diagnosis/ASSESS-<id>.pdf
+qr-governance assessment build --manifest docs/assessments/<YYYY-MM-DD>/dossier/ASSESS-<id>.manifest.json
+qr-governance assessment render --md docs/assessments/<YYYY-MM-DD>/diagnosis/ASSESS-<id>.md --pdf docs/assessments/<YYYY-MM-DD>/diagnosis/ASSESS-<id>.pdf
 qr-governance check --checker assessments
 ```
 
 `build` reads included files from the recorded snapshot commit, verifies the
 briefing, refuses excluded/secret/raw paths, and writes the Markdown and PDF.
 `render` converts a diagnosis Markdown to PDF with the same renderer; it refuses
-an output outside `docs/assessments/diagnosis` unless `--allow-outside` is
-passed.
+an output outside a dated `docs/assessments/<YYYY-MM-DD>/diagnosis` folder unless
+`--allow-outside` is passed.
 
 ## 11. Stop conditions
 
@@ -185,7 +186,6 @@ findings and changes no code.
 ## 13. Related documents
 
 - [`docs/assessments/README.md`](../assessments/README.md)
-- [`docs/assessments/diagnosis/README.md`](../assessments/diagnosis/README.md)
 - [`docs/workflows/recordkeeping.md`](recordkeeping.md)
 - [`docs/workflows/README.md`](README.md)
 - [`AGENTS.md`](../../AGENTS.md)

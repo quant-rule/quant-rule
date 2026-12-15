@@ -3,7 +3,7 @@
 - Date: 2026-12-15 (UTC)
 - Baseline: commit `f3899c12` on `main`; `git status --short --branch` reported a clean tree
 - Status: Published
-- Source: accepted diagnosis [`ASSESS-2026-12-14-01`](../../assessments/diagnosis/ASSESS-2026-12-14-01.md)
+- Source: accepted diagnosis [`ASSESS-2026-12-14-01`](../../assessments/2026-12-14/diagnosis/ASSESS-2026-12-14-01.md)
 - Remediation plan: [`assess-2026-12-14-01-evaluator-remediation.md`](../../execution-plans/2026-12-15/assess-2026-12-14-01-evaluator-remediation.md) (Verified)
 - Scope: evaluator correctness findings raised by the expert diagnosis; read-only verification against the current Rust implementation and contracts
 - Method: read-only code inspection and reproducible file:line evidence; no code, test, issue, or pull-request change was made while auditing

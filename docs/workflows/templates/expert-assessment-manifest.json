@@ -6,7 +6,7 @@
   "audience": "quant",
   "subject": "subject identity or scope",
   "title": "Assessment title",
-  "briefing": "docs/assessments/dossier/ASSESS-YYYY-MM-DD-NN.briefing.md",
+  "briefing": "docs/assessments/YYYY-MM-DD/dossier/ASSESS-YYYY-MM-DD-NN.briefing.md",
   "snapshot": {
     "commit": "0000000000000000000000000000000000000000",
     "release": "v2.1.1",
@@ -24,7 +24,7 @@
     {"path": "secrets", "reason": "credentials"}
   ],
   "outputs": {
-    "md": "docs/assessments/dossier/ASSESS-YYYY-MM-DD-NN.md",
-    "pdf": "docs/assessments/dossier/ASSESS-YYYY-MM-DD-NN.pdf"
+    "md": "docs/assessments/YYYY-MM-DD/dossier/ASSESS-YYYY-MM-DD-NN.md",
+    "pdf": "docs/assessments/YYYY-MM-DD/dossier/ASSESS-YYYY-MM-DD-NN.pdf"
   }
 }

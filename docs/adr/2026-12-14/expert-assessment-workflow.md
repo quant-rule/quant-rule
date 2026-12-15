@@ -23,8 +23,8 @@ expert's response.
 Add an **Expert Assessment Workflow**. It is a read-only packaging and briefing
 workflow with its own record kind:
 
-- Dossier: `docs/assessments/dossier/ASSESS-YYYY-MM-DD-NN.{briefing.md,manifest.json,md,pdf}`
-- Diagnosis: `docs/assessments/diagnosis/ASSESS-YYYY-MM-DD-NN.{md,pdf}`
+- Dossier: `docs/assessments/<YYYY-MM-DD>/dossier/ASSESS-YYYY-MM-DD-NN.{briefing.md,manifest.json,md,pdf}`
+- Diagnosis: `docs/assessments/<YYYY-MM-DD>/diagnosis/ASSESS-YYYY-MM-DD-NN.{md,pdf}`
 - Both dossier and diagnosis are always saved in Markdown and PDF.
 - A dossier copies every included document, code file, test, config, registry,
   and report in full into one merged document. References alone are not an
@@ -49,7 +49,9 @@ workflow with its own record kind:
 
 ## Consequences
 
-- `docs/assessments/` is a new documentation kind and record family.
+- `docs/assessments/` is a new documentation kind and record family. On
+  2026-12-15 the human requested that each assessment live under its UTC date
+  folder, with sibling `dossier/` and `diagnosis/` directories.
 - `docs/workflows/expert-assessment.md` is indexed and added to workflow
   selection and recordkeeping.
 - A Rust governance command and checker are added. LibreOffice is required

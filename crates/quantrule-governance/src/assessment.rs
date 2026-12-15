@@ -180,12 +180,10 @@ fn render(args: &[String]) -> Result<(), String> {
         &root,
         &pdf_out.ok_or_else(|| "--pdf is required".to_owned())?,
     );
-    let diagnosis_dir = root.join("docs/assessments/diagnosis");
-    if !allow_outside && !pdf_out.starts_with(&diagnosis_dir) {
+    if !allow_outside && !is_diagnosis_output(&root, &pdf_out) {
         return Err(format!(
-            "diagnosis PDF {} must be under {} (use --allow-outside to override)",
-            pdf_out.display(),
-            diagnosis_dir.display()
+            "diagnosis PDF {} must be under docs/assessments/<YYYY-MM-DD>/diagnosis (use --allow-outside to override)",
+            pdf_out.display()
         ));
     }
     let text = fs::read_to_string(&md)
@@ -197,6 +195,23 @@ fn render(args: &[String]) -> Result<(), String> {
     pdf::markdown_to_pdf(&text, title, &pdf_out)?;
     println!("ok diagnosis -> {}", pdf_out.display());
     Ok(())
+}
+
+fn is_diagnosis_output(root: &Path, path: &Path) -> bool {
+    let Ok(relative) = path.strip_prefix(root.join("docs/assessments")) else {
+        return false;
+    };
+    let components: Vec<_> = relative.components().collect();
+    components.len() == 3
+        && components[0]
+            .as_os_str()
+            .to_str()
+            .is_some_and(manifest::is_date)
+        && components[1].as_os_str().to_str() == Some("diagnosis")
+        && components[2]
+            .as_os_str()
+            .to_str()
+            .is_some_and(|name| name.ends_with(".pdf"))
 }
 
 fn resolve(root: &Path, path: &str) -> PathBuf {

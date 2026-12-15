@@ -20,7 +20,11 @@ history is in Git and the pull requests.
 
 ### Added
 
-- The first expert diagnosis for `ASSESS-2026-12-14-01` is recorded in Markdown and PDF under `docs/assessments/diagnosis/`; the manifest status is `answered` and the assessment indexes link both formats.
+- The first expert diagnosis for `ASSESS-2026-12-14-01` is recorded in Markdown and PDF under `docs/assessments/2026-12-14/diagnosis/`; the manifest status is `answered` and the assessment indexes link both formats.
+
+### Changed
+
+- Assessment records now live under a UTC date folder matching the assessment ID: `docs/assessments/<YYYY-MM-DD>/dossier/` and `docs/assessments/<YYYY-MM-DD>/diagnosis/`. The checker and renderer enforce the dated layout, and the first assessment moved to `docs/assessments/2026-12-14/`.
 
 ### Fixed
 

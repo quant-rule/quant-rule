@@ -25,7 +25,7 @@ to the original.
 | Audit | `docs/audits/<date>/<scope>-audit.md` | `AUD-<date>-NN` | Audit Agent | Open, Triaged, Planned, In progress, Fixed, Verified, Won't fix, Duplicate, Stale |
 | Security review | `docs/audits/<date>/<scope>-security-review.md` | review-scoped `D`/`SEC` ID, plus a dated status addendum | Security and Privacy Reviewer | Open, Fixed, Verified, Won't fix |
 | Refactor | `docs/refactors/<date>/<scope>-refactor.md` | `REF-<date>-NN` | Structure Auditor | Open, Triaged, Planned, In progress, Refactored, Verified, Deferred, Won't refactor, Duplicate, Stale |
-| Assessment | `docs/assessments/dossier/` and `docs/assessments/diagnosis/` (MD + PDF) | `ASSESS-<date>-NN` | Orchestrator + Human | draft, sent, answered, closed, superseded |
+| Assessment | `docs/assessments/<YYYY-MM-DD>/dossier/` and `docs/assessments/<YYYY-MM-DD>/diagnosis/` (MD + PDF) | `ASSESS-<date>-NN` | Orchestrator + Human | draft, sent, answered, closed, superseded |
 | Improvement run | `research.improvement_runs` (v3); historical v2 `data/improvement/<date>/<run-id>/` | `MODEL-/STRATEGY-/PORTFOLIO-<date>-NN` | Loop Governor | created, submitted, decided; accepted, rejected, no-edge, invalidated, new-hypothesis |
 | Simulation | `simulation` schema in `qr_simulation` | `sim_id` | Simulation service | draft, marking, reviewed, checked, decided |
 | Verification | `docs/reports/<date>/<file>.md` | verification-scoped ID or report path | Release / Operations | Recorded, Verified, Unverified |

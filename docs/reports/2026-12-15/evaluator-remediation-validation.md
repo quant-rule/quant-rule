@@ -6,7 +6,7 @@
 - Workflow: [Audit Workflow](../../workflows/audit-workflow.md), [Execution Plan](../../workflows/execution-plan.md)
 - Plan: [`assess-2026-12-14-01-evaluator-remediation.md`](../../execution-plans/2026-12-15/assess-2026-12-14-01-evaluator-remediation.md)
 - Audit: [`expert-assessment-evaluator-audit.md`](../../audits/2026-12-15/expert-assessment-evaluator-audit.md)
-- Source diagnosis: [`ASSESS-2026-12-14-01`](../../assessments/diagnosis/ASSESS-2026-12-14-01.md)
+- Source diagnosis: [`ASSESS-2026-12-14-01`](../../assessments/2026-12-14/diagnosis/ASSESS-2026-12-14-01.md)
 - Claim type: Behaviour Claim
 
 ## 1. Boundary and disclosure

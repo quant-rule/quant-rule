@@ -209,7 +209,7 @@ When principles appear to conflict, follow the project's explicit architectural 
   - `docs/releases/README.md` — the release index and tag rule; `docs/releases/<YYYY-MM-DD>/<tag>.md` is the release note for one tagged release.
   - `docs/improvement/<file>.md` — the committed improvement registry: run index, baselines, invalidation tombstones, and the run record template.
   - `docs/port-parity/README.md`, `docs/port-parity/registry.json`, `docs/port-parity/<id>.golden.json` — the port-parity tier's registry, fixture layout, and evidence, checked by `qr-governance check --checker port-parity`.
-  - `docs/assessments/dossier/` and `docs/assessments/diagnosis/` — self-contained expert assessment dossiers and diagnoses, always in Markdown and PDF.
+  - `docs/assessments/<YYYY-MM-DD>/dossier/` and `docs/assessments/<YYYY-MM-DD>/diagnosis/` — self-contained expert assessment dossiers and diagnoses, always in Markdown and PDF, under the UTC date folder matching the assessment ID.
   - `docs/config/<YYYY-MM-DD>/<file>.md` — run, strategy, and engine configuration contracts.
   - `CHANGELOG.md` — the grouped release history. Meaningful user-facing or developer-facing changes are recorded by release and type; the changelog is not a pull-request index.
 - **Plans live in the repository.** An execution plan drafted outside the repository is a scratch copy, not the plan of record. Before implementation, it is written to `docs/execution-plans/<YYYY-MM-DD>/<issue>-<slug>.md` and committed. No implementation begins until that file exists.
