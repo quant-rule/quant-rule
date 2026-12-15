@@ -2,7 +2,7 @@
 
 - Date: 2026-12-15 (UTC)
 - Program ID: `PROGRAM-2026-12-15-02`
-- Status: Closed; three development candidates (`CELL-15`, `CELL-52`, `CELL-57`); no baseline
+- Status: Closed; validation complete: `CELL-15` and `CELL-57` pass, `CELL-52` retired; no baseline accepted
 - Owner: human
 - Approved by: human instruction, 2026-12-15 (UTC), to continue until 100 premises exist; exact 90 additional cells selected by the Quant Researcher before the first run
 - Coordinator: agent operator (sequential Quant Researcher / Quant Validator passes)
@@ -211,9 +211,12 @@ baseline acceptance remain human decisions.
 
 | Field | Value |
 |---|---|
-| Access | `none` in this program |
-| Approved by | not requested |
-| Promoted cells | none before evaluation |
+| Access | `one_shot`; approved by human instruction 2026-12-15 (`continue continue continue`) |
+| Promoted cells | `CELL-15`, `CELL-52`, `CELL-57` |
+| Prior partition use | `PROGRAM-2026-12-14-01` `CELL-03` and `PROGRAM-2026-12-15-01` `CELL-10` preflight used `model_validation` 2021–2022; disclosed reuse |
+| Correction | three validation cells; Bonferroni alpha 0.05/3 = 0.01667; corrected LCB z = 2.394 |
+| Result | `CELL-15` pass; `CELL-57` pass; `CELL-52` fail corrected LCB and retired; no baseline accepted |
+| Further access | none; no variant retry |
 
 ## 11. Human approval
 
@@ -225,15 +228,15 @@ baseline acceptance remain human decisions.
 
 | Field | Value |
 |---|---|
-| Verdict | `candidate`; 100 cumulative premises evaluated; three development candidates (`CELL-15`, `CELL-52`, `CELL-57`) |
-| Accepted baseline | none |
-| Candidates | `CELL-15` `rvol_fast` magnitude (effect +0.1661 ATR, 99.95% LCB +0.0576); `CELL-52` `bars_since_low` magnitude (effect +0.3491 ATR, 99.95% LCB +0.0166); `CELL-57` `signal.rvol_expansion` magnitude (effect +0.2900 ATR, 99.95% LCB +0.0595, random p 0.00049975) |
-| Retired | Other 97 premises; prior `CELL-10` fails cumulative control threshold (p 0.000999 > 0.0005) |
-| Validation | `model_validation` not opened by this program; human decision required |
-| Evidence | [`model-hundred-premise-campaign.md`](../../reports/2026-12-15/model-hundred-premise-campaign.md) |
+| Verdict | `candidate`; 100 cumulative premises evaluated; validation `CELL-15` and `CELL-57` pass, `CELL-52` retired |
+| Accepted baseline | none; human acceptance required |
+| Validated claims | `CELL-15` `rvol_fast` magnitude (validation effect +0.1862 ATR, corrected LCB +0.1010); `CELL-57` `signal.rvol_expansion` magnitude (validation effect +0.2760 ATR, corrected LCB +0.1396) |
+| Retired | `CELL-52` fails validation corrected LCB; other 97 premises including `CELL-10` fail the cumulative screen |
+| Validation | one-shot on `model_validation` 2021–2022; three-cell Bonferroni alpha 0.01667; no baseline accepted |
+| Evidence | [`model-hundred-premise-campaign.md`](../../reports/2026-12-15/model-hundred-premise-campaign.md), [`model-hundred-premise-validation.md`](../../reports/2026-12-15/model-hundred-premise-validation.md) |
 | Strategy tier | Closed; no baseline |
 
-The three candidates are development-only magnitude claims; claim typing and
-registry registration and one-shot validation access remain human decisions.
-The prior draft assessment `ASSESS-2026-12-15-01` is superseded by
-`ASSESS-2026-12-15-02`.
+The two validated magnitude claims still require human baseline acceptance and
+claim typing/registration in the validation contract before Strategy Research
+can open. The assessments `ASSESS-2026-12-15-01` and `ASSESS-2026-12-15-02` are
+superseded by `ASSESS-2026-12-15-03`.

@@ -1,0 +1,52 @@
+{
+  "schema": "quantrule.model-validation-plan/v1",
+  "program_id": "PROGRAM-2026-12-15-02",
+  "date": "2026-12-15",
+  "status": "frozen_before_outcomes",
+  "validation_access": {
+    "approved_by": "human instruction 2026-12-15 (continue continue continue)",
+    "one_shot": true,
+    "prior_partition_use": [
+      "PROGRAM-2026-12-14-01 CELL-03 evaluation on model_validation 2021-2022",
+      "PROGRAM-2026-12-15-01 CELL-10 count-only validation preflight on model_validation 2021-2022"
+    ],
+    "disclosure": "model_validation 2021-2022 was used before; this is a new one-shot confirmation set for three new hypotheses and is not reused for retuning"
+  },
+  "model": "model:price-core@2026-12-13",
+  "registry": "2026-12-13.1",
+  "partition": "model_validation",
+  "split_start": "2021-01-01",
+  "split_end": "2022-12-31",
+  "timeframe_secs": 3600,
+  "horizon_bars": 20,
+  "target_atr": 1.0,
+  "stop_atr": 1.0,
+  "cost_bps": 0.0,
+  "seed": 0,
+  "primary_cells": 3,
+  "alpha": 0.05,
+  "corrected_alpha": 0.016666666666666666,
+  "random_draws": 2000,
+  "shuffle_draws": 2000,
+  "min_instruments": 2,
+  "bundles": ["BTCUSDT-2021", "BTCUSDT-2022", "EURUSD-2021", "EURUSD-2022"],
+  "cells": [
+    {"cell_id": "CELL-15-VALIDATION", "claim_id": "rvol_fast", "claim_type": "magnitude", "metric": "abs_return_atr", "min_effect": 0.05, "preflight_n": 18328, "preflight_clusters": 1168},
+    {"cell_id": "CELL-52-VALIDATION", "claim_id": "bars_since_low", "claim_type": "magnitude", "metric": "range_atr", "min_effect": 0.1, "preflight_n": 18317, "preflight_clusters": 1168},
+    {"cell_id": "CELL-57-VALIDATION", "claim_id": "signal.rvol_expansion", "claim_type": "magnitude", "metric": "range_atr", "min_effect": 0.1, "preflight_n": 1564, "preflight_clusters": 924}
+  ],
+  "green_criteria": {
+    "min_entries": 200,
+    "min_clusters": 20,
+    "effect_at_least_min_effect": true,
+    "require_lcb95_positive": true,
+    "require_corrected_lcb_positive": true,
+    "corrected_lcb_z": 2.394,
+    "require_event_random_p": true,
+    "event_random_p_max": 0.016666666666666666,
+    "both_instruments_positive": true,
+    "min_positive_instrument_year_bundles": 3
+  },
+  "preflight": "count-only eligible entries on model_validation before outcomes; all three cells meet n>=200 and clusters>=20; no outcome, hit rate, lift, or control was computed before freezing this file",
+  "decision_rule": "A cell passes only when every green criterion holds; a failed or underpowered cell is retired and not retried as a variant; no baseline is accepted by this run"
+}

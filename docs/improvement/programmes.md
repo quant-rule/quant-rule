@@ -35,13 +35,17 @@ and [`cell-10-validation.md`](../reports/2026-12-15/cell-10-validation.md).
 The hundred-premise continuation
 [`PROGRAM-2026-12-15-02`](../governance/2026-12-15/model-hundred-premise-campaign.md)
 evaluated `CELL-11`..`CELL-100` on `model_dev` with cumulative 100-cell
-Bonferroni correction (alpha 0.0005). Three development candidates pass the
+Bonferroni correction (alpha 0.0005). Three development candidates passed the
 screen: `CELL-15` `rvol_fast` magnitude, `CELL-52` `bars_since_low` magnitude,
-and `CELL-57` `signal.rvol_expansion` event magnitude. The other 97 premises
-are retired, including `CELL-10` under the cumulative correction. No baseline is
-accepted, `model_validation` is not opened for the candidates, and the strategy
-tier remains closed. The evidence is
-[`model-hundred-premise-campaign.md`](../reports/2026-12-15/model-hundred-premise-campaign.md).
+and `CELL-57` `signal.rvol_expansion` event magnitude. One-shot validation on
+`model_validation` 2021–2022 with three-cell Bonferroni correction (alpha
+0.01667) passed `CELL-15` and `CELL-57` and retired `CELL-52` on the corrected
+lower bound. No baseline is accepted; human acceptance and claim
+typing/registration are required before the strategy tier opens. The evidence
+is
+[`model-hundred-premise-campaign.md`](../reports/2026-12-15/model-hundred-premise-campaign.md)
+and
+[`model-hundred-premise-validation.md`](../reports/2026-12-15/model-hundred-premise-validation.md).
 There is no active programme.
 
 Pre-reset programme charters and run records were purged from the current tree.

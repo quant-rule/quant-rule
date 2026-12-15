@@ -7,6 +7,7 @@
 - Charter: [`PROGRAM-2026-12-15-02`](../../governance/2026-12-15/model-hundred-premise-campaign.md) (continuation of `PROGRAM-2026-12-15-01`)
 - Pre-registration: [`claims.json`](../../../config/research/PROGRAM-2026-12-15-02/claims.json), [`program.json`](../../../config/research/PROGRAM-2026-12-15-02/program.json)
 - Claim type: Behaviour Claim; exploratory model research, no edge claim
+- Addendum (2026-12-15): one-shot validation of the three candidates is recorded in [`model-hundred-premise-validation.md`](model-hundred-premise-validation.md). `CELL-15` and `CELL-57` pass; `CELL-52` fails the validation-corrected LCB and is retired.
 
 ## 1. Purpose and boundary
 

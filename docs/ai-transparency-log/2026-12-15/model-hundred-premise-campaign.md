@@ -24,7 +24,8 @@ partition was opened by this programme; no baseline was accepted.
 | Candidates | `CELL-15` `rvol_fast` magnitude (+0.1661 ATR, 99.95% LCB +0.0576), `CELL-52` `bars_since_low` magnitude (+0.3491 ATR, 99.95% LCB +0.0166), `CELL-57` `signal.rvol_expansion` event magnitude (+0.2900 ATR, 99.95% LCB +0.0595, random p 0.00049975) |
 | Retired | 87 new cells plus prior 10 under cumulative correction; all direction/context cells fail grade A screen |
 | Reproducibility | Three candidates rerun; `claim.json` byte-identical for each |
-| Records | Charter, evidence report, programmes registry updated; prior `ASSESS-2026-12-15-01` draft marked superseded and refreshed assessment `ASSESS-2026-12-15-02` prepared |
+| Validation | One-shot `model_validation` 2021–2022 for three candidates with three-cell correction alpha 0.01667; `CELL-15` and `CELL-57` pass, `CELL-52` fails corrected LCB (-0.0161) and is retired; reruns byte-identical; no baseline accepted |
+| Records | Charter, evidence reports, programmes registry updated; assessment refreshed to `ASSESS-2026-12-15-03` |
 
 ## Learning
 
