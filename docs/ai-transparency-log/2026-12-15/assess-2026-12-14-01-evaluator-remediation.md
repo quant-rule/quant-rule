@@ -1,4 +1,4 @@
-# Evaluator Remediation Planning — AI Transparency Log
+# Evaluator Remediation — AI Transparency Log
 
 - Date: 2026-12-15 (UTC)
 - Tool: OpenCode agent session (DeepSeek V4.1 Flash)
@@ -45,6 +45,18 @@ Implementation phase after human approval (2026-12-15):
 - All role passes were sequential same-agent passes, not independent agents
   or independent model judgments. No profitability or live strategy behavior
   claim is made.
+
+Closure phase (2026-12-15, after PR #1697 merged at `d40542fb`):
+
+- Reran the targeted evaluator tests and `qr-governance check --all` on merged
+  `main`: `model_claim` 20 passed, `model_prediction` 10 passed, `model_eval` 3
+  passed, `spec::v2` 17 passed, governance check ok.
+- Updated the audit findings to `Verified`, the plan status to `Verified` with
+  V19/V20 recorded, and the validation record with the merged closure section.
+- Removed the implementation worktree and its local/remote branch after the
+  worktree check reported clean; recorded the closure in a follow-up docs PR.
+- This closure check was a sequential same-agent verifier pass, not an
+  independent verifier or independent model judgment.
 
 ## Learning
 
