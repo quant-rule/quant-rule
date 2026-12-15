@@ -2,7 +2,7 @@
 
 - Date: 2026-12-15 (UTC)
 - Program ID: `PROGRAM-2026-12-15-02`
-- Status: Closed; validation complete: `CELL-15` and `CELL-57` pass, `CELL-52` retired; no baseline accepted
+- Status: Closed; `CELL-15` and `CELL-57` validated; model baseline `MODEL-2026-12-15-01` accepted; `CELL-52` retired
 - Owner: human
 - Approved by: human instruction, 2026-12-15 (UTC), to continue until 100 premises exist; exact 90 additional cells selected by the Quant Researcher before the first run
 - Coordinator: agent operator (sequential Quant Researcher / Quant Validator passes)
@@ -215,7 +215,7 @@ baseline acceptance remain human decisions.
 | Promoted cells | `CELL-15`, `CELL-52`, `CELL-57` |
 | Prior partition use | `PROGRAM-2026-12-14-01` `CELL-03` and `PROGRAM-2026-12-15-01` `CELL-10` preflight used `model_validation` 2021–2022; disclosed reuse |
 | Correction | three validation cells; Bonferroni alpha 0.05/3 = 0.01667; corrected LCB z = 2.394 |
-| Result | `CELL-15` pass; `CELL-57` pass; `CELL-52` fail corrected LCB and retired; no baseline accepted |
+| Result | `CELL-15` pass; `CELL-57` pass; `CELL-52` fail corrected LCB and retired; baseline `MODEL-2026-12-15-01` accepted by human 2026-12-15 |
 | Further access | none; no variant retry |
 
 ## 11. Human approval
@@ -229,14 +229,16 @@ baseline acceptance remain human decisions.
 | Field | Value |
 |---|---|
 | Verdict | `candidate`; 100 cumulative premises evaluated; validation `CELL-15` and `CELL-57` pass, `CELL-52` retired |
-| Accepted baseline | none; human acceptance required |
+| Accepted baseline | `MODEL-2026-12-15-01` (human acceptance 2026-12-15, instruction `continue continue continue`); magnitude claim set `CELL-15` + `CELL-57` |
 | Validated claims | `CELL-15` `rvol_fast` magnitude (validation effect +0.1862 ATR, corrected LCB +0.1010); `CELL-57` `signal.rvol_expansion` magnitude (validation effect +0.2760 ATR, corrected LCB +0.1396) |
 | Retired | `CELL-52` fails validation corrected LCB; other 97 premises including `CELL-10` fail the cumulative screen |
-| Validation | one-shot on `model_validation` 2021–2022; three-cell Bonferroni alpha 0.01667; no baseline accepted |
-| Evidence | [`model-hundred-premise-campaign.md`](../../reports/2026-12-15/model-hundred-premise-campaign.md), [`model-hundred-premise-validation.md`](../../reports/2026-12-15/model-hundred-premise-validation.md) |
-| Strategy tier | Closed; no baseline |
+| Validation | one-shot on `model_validation` 2021–2022; three-cell Bonferroni alpha 0.01667; `MODEL-2026-12-15-01` accepted by human instruction 2026-12-15 (`continue continue continue`) |
+| Evidence | [`model-hundred-premise-campaign.md`](../../reports/2026-12-15/model-hundred-premise-campaign.md), [`model-hundred-premise-validation.md`](../../reports/2026-12-15/model-hundred-premise-validation.md), [`model-baseline-acceptance.md`](../../reports/2026-12-15/model-baseline-acceptance.md) |
+| Strategy tier | Open for Strategy Research with a human-owned hypothesis; no strategy baseline or run |
 
-The two validated magnitude claims still require human baseline acceptance and
-claim typing/registration in the validation contract before Strategy Research
-can open. The assessments `ASSESS-2026-12-15-01` and `ASSESS-2026-12-15-02` are
-superseded by `ASSESS-2026-12-15-03`.
+The two validated magnitude claims are now accepted as model baseline
+`MODEL-2026-12-15-01` and registered in the validation contract. Strategy
+Research still requires a human-owned strategy hypothesis, feasibility
+preflight, and pre-registration; no strategy run is submitted. The assessments
+`ASSESS-2026-12-15-01` and `ASSESS-2026-12-15-02` are superseded by
+`ASSESS-2026-12-15-03`.

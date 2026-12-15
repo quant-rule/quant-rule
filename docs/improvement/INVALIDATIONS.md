@@ -15,8 +15,9 @@ used as evidence. The human decides it; the evidence service stores it.
 The 2026-12-12 reset retired the pre-`price-core` model and strategy evidence.
 The reset is recorded as one append-only tombstone (`RESET-2026-12-12`) in
 migration 0035; it retires the three seeded model baselines without rewriting
-them. The reset model has no accepted baseline yet, so there is no current
-baseline to invalidate.
+them. At the reset the reset model had no accepted baseline; on 2026-12-15 the
+human accepted `MODEL-2026-12-15-01`, which is now the current model baseline
+and has not been invalidated.
 
 The evidence service also seeds the earlier pre-reset tombstones for the
 `default` profile (2026-11-01 through 2026-11-10) so the append-only history

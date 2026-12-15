@@ -471,18 +471,15 @@
         "rvol_reads_the_volume_ratio"
       ],
       "primary_outcome": "participation",
-      "predictive_status": "pending",
+      "predictive_status": "pass",
       "construct_status": "covered",
-      "claim_type": "context",
-      "metric": "lift_delta",
-      "target_claim": "signal.ema_pair_cross",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
       "horizon_bars": 20,
-      "state_column": "rvol_regime",
-      "state_values": [
-        1
-      ],
-      "baseline": "target_claim",
-      "min_effect": 0.01
+      "baseline": "unconditional",
+      "source_column": "rvol_fast",
+      "min_effect": 0.05,
+      "notes": "Validated magnitude claim from PROGRAM-2026-12-15-02 CELL-15 (model_dev and one-shot model_validation 2021-2022); replaces the retired context claim on signal.ema_pair_cross."
     },
     {
       "id": "session",
@@ -2191,13 +2188,14 @@
         "per_row_extended_session_events::signal_rvol_expansion_row_contract"
       ],
       "primary_outcome": "participation",
-      "predictive_status": "pending",
+      "predictive_status": "pass",
       "horizon_bars": 20,
-      "target_atr": 1.0,
-      "stop_atr": 1.0,
-      "baseline": "matched_barrier",
+      "baseline": "matched_non_event",
       "construct_status": "covered",
-      "claim_type": "legacy"
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "min_effect": 0.1,
+      "notes": "Validated event magnitude claim from PROGRAM-2026-12-15-02 CELL-57 (model_dev and one-shot model_validation 2021-2022)."
     },
     {
       "id": "signal.rvol_ratio",

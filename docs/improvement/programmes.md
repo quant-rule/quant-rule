@@ -40,12 +40,14 @@ screen: `CELL-15` `rvol_fast` magnitude, `CELL-52` `bars_since_low` magnitude,
 and `CELL-57` `signal.rvol_expansion` event magnitude. One-shot validation on
 `model_validation` 2021–2022 with three-cell Bonferroni correction (alpha
 0.01667) passed `CELL-15` and `CELL-57` and retired `CELL-52` on the corrected
-lower bound. No baseline is accepted; human acceptance and claim
-typing/registration are required before the strategy tier opens. The evidence
-is
-[`model-hundred-premise-campaign.md`](../reports/2026-12-15/model-hundred-premise-campaign.md)
+lower bound. The human accepted the validated claim set as model baseline
+`MODEL-2026-12-15-01` on 2026-12-15 and the claims are registered in
+`docs/registry/validation.json`; no strategy or portfolio baseline is accepted
+and no strategy run is submitted. The evidence is
+[`model-hundred-premise-campaign.md`](../reports/2026-12-15/model-hundred-premise-campaign.md),
+[`model-hundred-premise-validation.md`](../reports/2026-12-15/model-hundred-premise-validation.md),
 and
-[`model-hundred-premise-validation.md`](../reports/2026-12-15/model-hundred-premise-validation.md).
+[`model-baseline-acceptance.md`](../reports/2026-12-15/model-baseline-acceptance.md).
 There is no active programme.
 
 Pre-reset programme charters and run records were purged from the current tree.

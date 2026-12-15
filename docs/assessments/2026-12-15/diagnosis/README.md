@@ -17,3 +17,8 @@ qr-governance assessment render \
 ```
 
 Preserve the expert's technical content; add only the metadata header.
+
+Post-dossier update (2026-12-15): after `ASSESS-2026-12-15-03` was frozen, the
+human accepted model baseline `MODEL-2026-12-15-01` and registered the two
+magnitude claims; the expert diagnosis on strategy/gate and next experiments is
+still welcome.

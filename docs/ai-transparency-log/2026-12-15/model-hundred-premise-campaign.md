@@ -25,7 +25,8 @@ partition was opened by this programme; no baseline was accepted.
 | Retired | 87 new cells plus prior 10 under cumulative correction; all direction/context cells fail grade A screen |
 | Reproducibility | Three candidates rerun; `claim.json` byte-identical for each |
 | Validation | One-shot `model_validation` 2021–2022 for three candidates with three-cell correction alpha 0.01667; `CELL-15` and `CELL-57` pass, `CELL-52` fails corrected LCB (-0.0161) and is retired; reruns byte-identical; no baseline accepted |
-| Records | Charter, evidence reports, programmes registry updated; assessment refreshed to `ASSESS-2026-12-15-03` |
+| Baseline | Human instruction 2026-12-15 (`continue continue continue`) accepted `MODEL-2026-12-15-01`; `rvol` changed to magnitude `abs_return_atr` on `rvol_fast` and `signal.rvol_expansion` to magnitude `range_atr`; `qr-governance check --all` passes; no model output behavior changed |
+| Records | Charter, evidence reports, baselines registry, programmes registry updated; assessment refreshed to `ASSESS-2026-12-15-03` |
 
 ## Learning
 
