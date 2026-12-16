@@ -71,3 +71,20 @@ to `Approved`; plan verification row V01 closed as `Pass` with the sequential
 Quant Validator review disclosed as non-independent. No v2 code or protocol was
 started by this approval-record update; P2 is the next implementation phase
 under the approved plan.
+
+## P2 v2 protocol, extraction, and counting
+
+At the human's direction, the agent implemented P2 in a new
+`model_characterization/v2/` module without changing v1 behavior. Added v2
+protocol/cohort/manifest validation, v2 observation and pair types, extraction
+with all five A groups, separate event/control time identities, strict
+timestamp/bar monotonicity and cadence checks with full-window validation, 15m
+gap purging, and non-overlap counting in pair units. Added eight v2 unit tests.
+Plan rows V03/V04/V05/V06/V07/V08 carry implementer observations; V04/V05 remain
+partially observed pending P4/P3, and reviewer statuses remain Pending. No
+protocol, candidate run, claim, registry, data, or frozen evidence changed.
+
+Verification observed: `cargo fmt --all`; `cargo clippy -p
+quantrule-governance --all-targets -- -D warnings` passed;
+`cargo test -p quantrule-governance improvement::model_characterization`
+passed 31 tests (23 v1 + 8 v2).

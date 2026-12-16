@@ -5,7 +5,9 @@
 //! cluster-robust contrast SE, block bootstrap, stratified randomization and
 //! chunk-shuffle controls, non-overlapping sensitivity, purging, count-only
 //! preflight, and the separate power/MDE gate. It reads no clock and uses only
-//! the repository's deterministic MT19937 generator.
+//! the repository's deterministic MT19937 generator. The `v2` submodule carries
+//! the separately versioned remediation types; v1 behavior and outputs remain
+//! frozen for historical reproduction.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -677,6 +679,7 @@ pub fn power_gate(
 mod extract;
 mod protocol;
 mod runner;
+pub mod v2;
 pub use extract::{ExtractedCell, extract_cell, provenance_instrument};
 pub use protocol::{Cell, Protocol};
 pub use runner::run_cli;
