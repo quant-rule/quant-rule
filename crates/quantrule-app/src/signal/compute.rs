@@ -80,7 +80,14 @@ pub fn compute(request: &SignalComputeRequest<'_>) -> Result<SignalArtifact, Sig
             .is_some_and(|previous| row.timestamp - previous.timestamp == execution as i64);
         let input = request
             .bundle
-            .input(execution, row.bar, window, &context)
+            .input_with_claims(
+                execution,
+                row.bar,
+                window,
+                &context,
+                &config.measurement_requests(),
+            )
+            .map_err(|error| SignalError::Projection(error.to_string()))?
             .ok_or(SignalError::MissingBar { bar_index: row.bar })?;
         rows.push(machine.step(position, row, contiguous, &input)?);
     }

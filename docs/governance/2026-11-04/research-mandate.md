@@ -149,9 +149,12 @@ succeed on demand.
 
 The 2026-12-12 reset retired the pre-`price-core` model and strategy evidence.
 The current model is `model:price-core@2026-12-13` with momentum, volatility, and
-risk measurement families; no model baseline has been accepted, so the strategy
-and portfolio tiers remain closed. The retired research records remain in Git
-history and are not current evidence.
+risk measurement families; model baseline `MODEL-2026-12-15-01` is accepted as
+the magnitude claim set `CELL-15` (`rvol_fast` → `abs_return_atr`) and `CELL-57`
+(`signal.rvol_expansion` → `range_atr`). No strategy or portfolio baseline is
+accepted; strategy research still requires a human-owned hypothesis and
+pre-registration. The retired research records remain in Git history and are not
+current evidence.
 
 A new program requires a new premise, a new approved charter, and a fresh
 pre-registration. A failed hypothesis is not re-run as a variant.

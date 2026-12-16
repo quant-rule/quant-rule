@@ -308,3 +308,211 @@ fn a_compression_event_window_is_rejected() {
     let error = parse(&value, "strategy.json").expect_err("the window is not a bracket field");
     assert!(error.to_string().contains("event_window_bars"));
 }
+
+mod typed_v2 {
+    use super::super::{SCHEMA_TYPED, parse_with_lookup};
+    use super::*;
+    use quantrule_backtest::strategy::ClaimMeta;
+
+    static TEST_DIRECTION: ClaimMeta = ClaimMeta {
+        claim_id: "CLM-0132",
+        subject: "signal.ema_pair_cross",
+        kind: "event",
+        claim_type: "direction",
+        eligible: true,
+        trust_grade: Some("B"),
+        acceptance_status: "accepted",
+        predictive_status: "pass",
+        source_column: None,
+        units: None,
+        timeframes: &[],
+        horizon_bars: Some(20),
+        model_version: "model:price-core@2026-12-13",
+        source_version: "docs/registry/indicators.json@2026-12-13.1",
+        definition_sha256: "test",
+    };
+
+    fn lookup(claim_id: &str) -> Option<&'static ClaimMeta> {
+        if claim_id == "CLM-0132" {
+            Some(&TEST_DIRECTION)
+        } else {
+            quantrule_backtest::strategy::registry::claim(claim_id)
+        }
+    }
+
+    fn typed_valid() -> serde_json::Value {
+        json!({
+            "schema": SCHEMA_TYPED,
+            "id": "strategy:rvol-filter@2026-12-16",
+            "engine": "event_composite",
+            "execution_timeframe": "1h",
+            "context_timeframes": [],
+            "event_window_bars": 1,
+            "time_stop_bars": 20,
+            "require_contiguous": true,
+            "risk": { "stop_atr_multiple": 2.0, "reward_to_risk": 1.5 },
+            "entry": [
+                {
+                    "kind": "event",
+                    "claim_id": "CLM-0132",
+                    "timeframe": "1h",
+                    "event_type": 3,
+                    "subtype": 2,
+                    "source": 1,
+                    "event_code": 9,
+                    "direction": 1
+                },
+                {
+                    "kind": "measurement",
+                    "claim_id": "CLM-0038",
+                    "timeframe": "1h",
+                    "operator": "gte",
+                    "value": 1.5
+                }
+            ],
+            "exit": [
+                { "kind": "state", "timeframe": "1h", "field": "macd_state", "value": -1 }
+            ]
+        })
+    }
+
+    fn parse_typed(value: &serde_json::Value) -> Result<super::super::StrategyConfig, String> {
+        parse_with_lookup(value, "strategy.json", &lookup).map_err(|error| error.to_string())
+    }
+
+    #[test]
+    fn a_direction_claim_and_measurement_parse() {
+        let config = parse_typed(&typed_valid()).expect("typed v2 parses");
+        assert!(config.is_typed());
+        assert_eq!(config.claim_entry_conditions().len(), 2);
+        assert_eq!(config.claim_exit_conditions().len(), 1);
+        assert_eq!(config.measurement_requests().len(), 1);
+        assert_eq!(config.referenced_claims().len(), 2);
+    }
+
+    #[test]
+    fn an_unregistered_claim_is_named() {
+        let mut value = typed_valid();
+        value["entry"][1]["claim_id"] = json!("CLM-9999");
+        let error = parse_typed(&value).expect_err("unregistered");
+        assert!(error.contains("unregistered-claim"), "{error}");
+    }
+
+    #[test]
+    fn an_ineligible_claim_is_named() {
+        let mut value = typed_valid();
+        value["entry"][1]["claim_id"] = json!("CLM-0000");
+        let error = parse_typed(&value).expect_err("legacy ineligible");
+        assert!(error.contains("ineligible-claim"), "{error}");
+        value["entry"][1]["claim_id"] = json!("CLM-0207");
+        let error = parse_typed(&value).expect_err("superseded ineligible");
+        assert!(error.contains("ineligible-claim"), "{error}");
+    }
+
+    #[test]
+    fn a_magnitude_event_cannot_select_a_side() {
+        let mut value = typed_valid();
+        value["entry"][0] = json!({
+            "kind": "event",
+            "claim_id": "CLM-0172",
+            "timeframe": "1h",
+            "event_type": 3,
+            "subtype": 11,
+            "source": 6,
+            "event_code": 43,
+            "direction": 1
+        });
+        let error = parse_typed(&value).expect_err("magnitude side selector");
+        assert!(error.contains("non-direction-side-selector"), "{error}");
+    }
+
+    #[test]
+    fn a_measurement_only_entry_is_rejected() {
+        let mut value = typed_valid();
+        value["entry"] = json!([{
+            "kind": "measurement",
+            "claim_id": "CLM-0038",
+            "timeframe": "1h",
+            "operator": "gte",
+            "value": 1.5
+        }]);
+        let error = parse_typed(&value).expect_err("measurement only");
+        assert!(
+            error.contains("non-direction claim cannot select a side"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    fn a_subject_mismatch_is_named() {
+        let mut value = typed_valid();
+        value["entry"][0] = json!({
+            "kind": "event",
+            "claim_id": "CLM-0172",
+            "timeframe": "1h",
+            "event_type": 3,
+            "subtype": 2,
+            "source": 1,
+            "event_code": 9,
+            "direction": 0
+        });
+        let error = parse_typed(&value).expect_err("subject mismatch");
+        assert!(error.contains("claim-subject-mismatch"), "{error}");
+    }
+
+    #[test]
+    fn a_claim_timeframe_mismatch_is_named() {
+        let mut value = typed_valid();
+        value["entry"][1]["timeframe"] = json!("15m");
+        let error = parse_typed(&value).expect_err("timeframe mismatch");
+        assert!(error.contains("claim-timeframe-mismatch"), "{error}");
+    }
+
+    #[test]
+    fn an_unknown_operator_is_named() {
+        let mut value = typed_valid();
+        value["entry"][1]["operator"] = json!("approx");
+        let error = parse_typed(&value).expect_err("unknown operator");
+        assert!(error.contains("unknown-operator"), "{error}");
+    }
+
+    #[test]
+    fn a_duplicate_claim_is_rejected() {
+        let mut value = typed_valid();
+        value["entry"] = json!([
+            value["entry"][0].clone(),
+            value["entry"][1].clone(),
+            {
+                "kind": "measurement",
+                "claim_id": "CLM-0038",
+                "timeframe": "1h",
+                "operator": "gte",
+                "value": 2.0
+            }
+        ]);
+        let error = parse_typed(&value).expect_err("duplicate claim");
+        assert!(error.contains("duplicated"), "{error}");
+    }
+
+    #[test]
+    fn v1_rejects_the_v2_measurement_kind() {
+        let mut value = typed_valid();
+        value["schema"] = json!(SCHEMA);
+        value["entry"] = json!([{
+            "kind": "measurement",
+            "timeframe": "1h",
+            "operator": "gte",
+            "value": 1.5
+        }]);
+        let error = parse(&value, "strategy.json").expect_err("v1 rejects measurement");
+        assert!(error.to_string().contains("event or state"), "{error}");
+    }
+
+    #[test]
+    fn v2_rejects_the_bracket_engine() {
+        let mut value = typed_valid();
+        value["engine"] = json!("compression_bracket");
+        let error = parse_typed(&value).expect_err("v2 bracket unsupported");
+        assert!(error.contains("event_composite"), "{error}");
+    }
+}

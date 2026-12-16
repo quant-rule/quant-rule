@@ -9,7 +9,11 @@
     "EURUSD",
     "ESANDP500",
     "COPPERCMDUSD",
-    "TSLAUSUSD"
+    "TSLAUSUSD",
+    "XAGUSD",
+    "AAPLUSUSD",
+    "GOOGLUSUSD",
+    "NVDAUSUSD"
   ],
   "aliases": {
     "BTC": "BTCUSD",
@@ -19,13 +23,7 @@
     "COPPER": "COPPERCMDUSD",
     "TSLA": "TSLAUSUSD"
   },
-  "excluded_windows": [
-    {
-      "from": "2023-01-01",
-      "to": "2023-12-31",
-      "reason": "Excluded from every partition by the 2026-11-01 workflow reset"
-    }
-  ],
+  "excluded_windows": [],
   "partitions": {
     "model_dev": {
       "window": {
@@ -117,6 +115,23 @@
         "ESANDP500"
       ],
       "holdout": true
+    },
+    "model_confirmation": {
+      "window": {
+        "from": "2023-01-01",
+        "to": "2023-12-31"
+      },
+      "use": "One-shot independent model magnitude confirmation",
+      "instruments": [
+        "EURUSD",
+        "XAUUSD",
+        "XAGUSD",
+        "ESANDP500",
+        "AAPLUSUSD",
+        "GOOGLUSUSD",
+        "NVDAUSUSD",
+        "TSLAUSUSD"
+      ]
     }
   }
 }

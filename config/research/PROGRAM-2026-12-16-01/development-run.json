@@ -1,0 +1,137 @@
+{
+  "schema": "quantrule.model-characterization-development-run/v1",
+  "program_id": "PROGRAM-2026-12-16-01",
+  "date": "2026-12-16",
+  "status": "closed_no_edge",
+  "profile": "rvol-development-2026-12-16",
+  "config_id": "cfg_1906f4bbf50a",
+  "model_ladder": [
+    "15m",
+    "1h"
+  ],
+  "protocol": "config/research/PROGRAM-2026-12-16-01/protocol.json",
+  "claims": "config/research/PROGRAM-2026-12-16-01/claims.json",
+  "evidence": "docs/reports/2026-12-16/rvol-characterization-development.json",
+  "result": "no cell passed; 12 fail, 14 underpowered; model_confirmation not opened",
+  "validation_access": false,
+  "bundles": [
+    {
+      "instrument": "AAPLUSUSD",
+      "year": 2019,
+      "dataset_name": "AAPLUSUSD_M1_2019-01-01_2019-12-31",
+      "data_version": "sha256:a72e64cbbdc25c286820945d7ca458d9b70bc63f1ead9bc77727b3fc615d9c89",
+      "stage_run_id": "sha256:d214633945984a6ca67e43233b988a70ddbb06c7c02a40a9adbbbb5e906c0baa",
+      "readings_sha256": "sha256:2865a8a132e6d1cb340050382c26e74d35e45238ca7b22819874890c08f1f03d"
+    },
+    {
+      "instrument": "AAPLUSUSD",
+      "year": 2020,
+      "dataset_name": "AAPLUSUSD_M1_2020-01-01_2020-12-31",
+      "data_version": "sha256:0091632c7dcb793a378f65c9cd441eef7e0ca7afa8222f2587fa14dbb759895a",
+      "stage_run_id": "sha256:c84b8359766ac4f70cfc72472a58f8a29b11b0758c9245c3a74d431ae4a0fdaa",
+      "readings_sha256": "sha256:9e992e6340fb6102e1d2b9807bff8de8c2673e69ef68d8a9cef8c7dcd871ac58"
+    },
+    {
+      "instrument": "ESANDP500",
+      "year": 2018,
+      "dataset_name": "ESANDP500_M1_2018-01-01_2018-12-31",
+      "data_version": "sha256:1c33f7eeffd43a6dbf72f86c31f495632c6a3ca0d135d4e26dd61afb583b0467",
+      "stage_run_id": "sha256:78ba9e3dad634923c8f9bec60661ac42692ce74910eaee60380416d9fdd01241",
+      "readings_sha256": "sha256:6cf7ceaa57aa82eefbb1e56e8ab66fbc101aeff65743f0a9001d79210664782d"
+    },
+    {
+      "instrument": "EURUSD",
+      "year": 2018,
+      "dataset_name": "EURUSD_M1_2018-01-01_2018-12-31",
+      "data_version": "sha256:ce004473efd7b8de89c23eec490d36e0e1cb37e9afda12410c09d5281ec6b46f",
+      "stage_run_id": "sha256:640d224d484de117a96108c8405c8e16c54c110f1203d0ea153237185c50fd2d",
+      "readings_sha256": "sha256:4c91a75cca7be49d26f5b3e48be3f90d71d9d8865ce7f3168f01006c8a8589b9"
+    },
+    {
+      "instrument": "EURUSD",
+      "year": 2019,
+      "dataset_name": "EURUSD_M1_2019-01-01_2019-12-31",
+      "data_version": "sha256:06a5452af146bb5c290c5f56bb2a729366dea533b4cee089ddd985f5aa743fc9",
+      "stage_run_id": "sha256:b70995110a4fe98c44703333cd4b35ebce4151bd067464d0fee11e3347723254",
+      "readings_sha256": "sha256:7722d91adcfff51cc18f2b0d4c1b5dfadf679f508de93d77337707c730cdcaca"
+    },
+    {
+      "instrument": "EURUSD",
+      "year": 2020,
+      "dataset_name": "EURUSD_M1_2020-01-01_2020-12-31",
+      "data_version": "sha256:10c9d270612fe302a6d655902ab2035ab9fc934404f0c16b6f99ae6479d03987",
+      "stage_run_id": "sha256:cb93dac484daffaa68a673947f7a59d713692a50bfd6087ce4b181eb6c3da297",
+      "readings_sha256": "sha256:0466fe8560fe5e8b109aac5efa529fd75b3a0c4fd41040d4d5333a6d4bb82b38"
+    },
+    {
+      "instrument": "NVDAUSUSD",
+      "year": 2018,
+      "dataset_name": "NVDAUSUSD_M1_2018-01-01_2018-12-31",
+      "data_version": "sha256:f77e1ab4e30955c8174de99c204889e07e4a58dc5ad6be4c856aa2532058d3fa",
+      "stage_run_id": "sha256:dbb1f42dce2ac834b3dbdc8c9e5abb53b4f0cc520c5c84632634269608b644df",
+      "readings_sha256": "sha256:13126f358d5e9b61ebcf22b2ab3325bc1e307a6a925dcf1afc1f9595daf9227a"
+    },
+    {
+      "instrument": "NVDAUSUSD",
+      "year": 2019,
+      "dataset_name": "NVDAUSUSD_M1_2019-01-01_2019-12-31",
+      "data_version": "sha256:629de690e483d3edbc955ad27f61379cdd5c96b8e12cf23ed7b588c80181f0ff",
+      "stage_run_id": "sha256:b6598704974f70f27cee297ca34952cbaba1ad8b02da9fec9b7f36697173e023",
+      "readings_sha256": "sha256:d932919e18cc26d2d82bf85a2ad9014f479e8e012de463d187bbff9f7f7b7034"
+    },
+    {
+      "instrument": "TSLAUSUSD",
+      "year": 2018,
+      "dataset_name": "TSLAUSUSD_M1_2018-01-01_2018-12-31",
+      "data_version": "sha256:de0ad881ed2330304432e97bb4a904856ec2307153cb02bfdd02d00d247990eb",
+      "stage_run_id": "sha256:66139d005e05eb3b7089d2646f4f45e335b028161385b50d80897c2cb8eec832",
+      "readings_sha256": "sha256:5351580616eca101bc06aa72b75206f965ef7c2e1f31eebd11523ae047d09c9c"
+    },
+    {
+      "instrument": "TSLAUSUSD",
+      "year": 2019,
+      "dataset_name": "TSLAUSUSD_M1_2019-01-01_2019-12-31",
+      "data_version": "sha256:60e46efbc26b005aff5ca47b0c8bad1214c404136aafb20e8745ffc89599b381",
+      "stage_run_id": "sha256:14e5db25788dc8c44142246dab7fbafb97edd295bcffdad2553842343ef09215",
+      "readings_sha256": "sha256:79db69f3da0bc79d85327cacc034ed55f5f216739e738fbf4acf33bba125856c"
+    },
+    {
+      "instrument": "XAGUSD",
+      "year": 2020,
+      "dataset_name": "XAGUSD_M1_2020-01-01_2020-12-31",
+      "data_version": "sha256:a929905c60b014e86e2ba50973811709b24eb59e4c906f01dcd9944d93a562b5",
+      "stage_run_id": "sha256:11e7ef2ac8f1b4f0721cb085e82179c4d74b3841f1ca92608034e0e2edd4945c",
+      "readings_sha256": "sha256:51d23d99e0e93a5843117c0c50eff334a6001e165542535b7e693609c9e42d56"
+    },
+    {
+      "instrument": "XAUUSD",
+      "year": 2018,
+      "dataset_name": "XAUUSD_M1_2018-01-01_2018-12-31",
+      "data_version": "sha256:6eda77c0de724797b2ccca1c1f08fce5c7af027cc630bfce8b0cc2cdf742dcde",
+      "stage_run_id": "sha256:341ac79ed61e2c6d31cfd5c689c3722e28ee830599589e2d188012e33f07ddae",
+      "readings_sha256": "sha256:24073e1aa1ef711be80c2b79610d88d62226a0288a5a266116159af3d6ff35d6"
+    },
+    {
+      "instrument": "XAUUSD",
+      "year": 2019,
+      "dataset_name": "XAUUSD_M1_2019-01-01_2019-12-31",
+      "data_version": "sha256:a946cbf8b45ad5ad254ef77f3f4abd16f9e6156844f06063b71925d09e42fb01",
+      "stage_run_id": "sha256:4f6adc616d3780d40ff6d8bf6fe5a5510b0a7fb9a07f92627af5b446f7e78ffd",
+      "readings_sha256": "sha256:8a3a603f15a0a2c42f57fed68cdbc3c1b9e3d155be2e24d921e5a693e5f92436"
+    },
+    {
+      "instrument": "XAUUSD",
+      "year": 2020,
+      "dataset_name": "XAUUSD_M1_2020-01-01_2020-12-31",
+      "data_version": "sha256:34d817e56c870cffc26391572e6d882b32eb57cf63e32efe9be4e1848993688e",
+      "stage_run_id": "sha256:ca6e6b05c2ae2d4a59ca46f2690df72402a7f507b9962191cf89ec4655574245",
+      "readings_sha256": "sha256:ce5be8a195203ddd3642104241099ecdf0dafa0bfdcfcb7ab395b85ef19ce358"
+    }
+  ],
+  "human_review": {
+    "by": "human",
+    "date": "2026-12-16",
+    "instruction": "aproved proceed",
+    "decision": "no_edge closeout; 12 failed claims retired; 14 underpowered claims remain unvalidated/pending; no validation access"
+  }
+}

@@ -41,6 +41,9 @@ document states which schema and run version it applies to.
 | Model-dev BTCUSDT | Current; dense BTCUSDT model-tier admission; BTCUSD, XAUUSD, and ESANDP500 model-tier exclusions | `docs/config/2026-12-14/data-change-BTCUSDT-MODEL-DEV-01.md` |
 | Engine artifacts | Current; stage bundle, provenance, and handoff contract | `docs/config/2026-11-06/engine-artifacts.md` |
 | Strategy configuration | Current; `quantrule.strategy/v1`, both generic engines, and the decision record | `docs/config/2026-11-06/strategy-config.md` |
+| Typed strategy consumption | Current; `quantrule.strategy/v11`, immutable claim references, measurement projection, and side authorization | `docs/config/2026-12-16/strategy-typed-consumption.md` |
+| RVOL characterization tooling | Current; protocol validation, exact metrics, block/cluster inference, 100,000-draw controls, preflight/power gates, prepared-observation CLI, bundle extraction | `docs/config/2026-12-16/inference-evidence-tooling.md` |
+| RVOL characterization protocol proposal | Proposed; 26-cell protocol with development-derived per-instrument cutpoints/tolerance/threshold; pending human approval and candidate edition/claim ids | `docs/config/2026-12-16/rvol-characterization-protocol.md` |
 | Qualification criteria | Current; human-owned criteria, verdict semantics, and human acceptance | `docs/config/2026-11-06/qualification-criteria.md` |
 | Analytics benchmarks | Current; buy-and-hold and matched random-timing evaluation output | `docs/config/2026-11-09/analytics-benchmarks.md` |
 | Trade context | Historical; the Python exporter was retired by DIST-105, with the artifact and mark schemas retained as a record | `docs/config/2026-11-09/trade-context.md` |

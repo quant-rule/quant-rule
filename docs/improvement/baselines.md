@@ -1,7 +1,8 @@
 # Baselines
 
 - Date: 2026-12-12 (UTC)
-- Status: Current; no accepted baseline
+- Updated: 2026-12-15 (UTC) with accepted model baseline `MODEL-2026-12-15-01`
+- Status: Current; one accepted model baseline; no strategy or portfolio baseline
 - Contract: [`docs/workflows/run-contract.md`](../workflows/run-contract.md)
 - Claim type: baseline registry; no edge claim
 
@@ -10,13 +11,19 @@ most one accepted baseline per tier. The human accepts it; an agent cannot.
 
 | Tier | Baseline | Accepted by | Scope | Status |
 |---|---|---|---|---|
-| Model | — | — | — | None accepted |
+| Model | `MODEL-2026-12-15-01` | Human, 2026-12-15 (instruction `continue continue continue`) | Magnitude claim set `CELL-15` (`rvol_fast` → `abs_return_atr`) and `CELL-57` (`signal.rvol_expansion` → `range_atr`); `model_validation` 2021–2022, 1h, 0 bps; no strategy EV | Accepted |
 | Strategy | — | — | — | None accepted |
 | Portfolio | — | — | — | None accepted |
 
 The 2026-12-12 reset retired the pre-`price-core` model and strategy evidence.
-The strategy tier stays closed until a model baseline is accepted from the new
-model. Pre-reset baselines remain in Git history and are not current evidence.
+The model baseline `MODEL-2026-12-15-01` is a validated magnitude claim set; it
+is not a directional prediction or cost-inclusive edge. The strategy tier may
+open only under the Strategy Research workflow with a human-owned hypothesis,
+feasibility preflight, and pre-registration. Pre-reset baselines remain in Git
+history and are not current evidence.
+
+The acceptance record is
+[`docs/reports/2026-12-15/model-baseline-acceptance.md`](../reports/2026-12-15/model-baseline-acceptance.md).
 
 ## Historical seeded rows
 

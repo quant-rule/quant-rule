@@ -1,9 +1,10 @@
 # Typed Model Claims
 
 - Date: 2026-12-14 (UTC)
+- Updated: 2026-12-16 for immutable claim identities and append-only history
 - Status: Current; approved 2026-12-14
 - Model: `model:price-core@2026-12-13`
-- Registry: `2026-12-13.1`
+- Registry: `2026-12-13.1`; validation schema `quantrule.validation/v3` since 2026-12-16
 - Contract: [`price-core.md`](../2026-12-13/price-core.md)
 - Decision: [`typed-model-claims.md`](../../adr/2026-12-14/typed-model-claims.md)
 - Claim type: model contract; no strategy, EV, or edge claim
@@ -49,26 +50,43 @@ Researcher approval.
 
 ## 4. Claim contract
 
-Every active indicator and event has one claim in
+Every active indicator and event has at least one claim in
 [`validation.json`](../../registry/validation.json); the current schema is
-`quantrule.validation/v2`. A typed claim carries:
+`quantrule.validation/v3`. A claim has a stable immutable identity
+(`claim_id`, format `CLM-<digits>`), a subject (`subject`, kind `indicator` or
+`event`), an immutable `definition` bound by `definition_sha256`, and an
+append-only `history` of `seq`/`date`/`event`/`actor`/state events. The current
+state is derived from the latest history event: `predictive_status`,
+`trust_grade` (`A`/`B`/`C`/`D` or null), and `acceptance_status`
+(`not_accepted`/`accepted`/`retired`/`superseded`). Editing a definition under
+the same `claim_id` is rejected by the checker; a changed target, metric,
+horizon, or rule is a new claim record, not an overwrite.
+
+A typed claim definition carries:
 
 | Field | Meaning |
 |---|---|
 | `claim_type` | `direction`, `magnitude`, `risk`, `context`, `structure`, `diagnostic`, or `legacy` |
-| `metric` | The exact metric the claim predicts, such as `barrier_net`, `abs_return_atr`, `realized_range_atr`, `rank_ic`, or `lift_delta` |
+| `metric` | The exact metric the claim predicts, such as `barrier_net`, `abs_return_atr`, `realized_range_atr`, `rank_ic`, `lift_delta`, `segment_return_atr`, `segment_range_atr`, or `interaction_delta` |
 | `horizon_bars` | The claim's forward horizon; not a global default |
 | `target_atr`, `stop_atr` | The barrier for a direction or structure claim |
 | `baseline` | `matched_barrier`, `unconditional`, `matched_non_event`, or `target_claim` |
 | `calibration` | For a risk claim: `target_coverage` (minimum fraction of outcome-valid bars with a defined reading), `min_rank_ic`, or `min_ratio` |
-| `target_claim` | For a context claim: the registered claim it conditions |
+| `target_claim` | For a context claim: the registered `claim_id` it conditions |
 | `source_column` | For a magnitude or risk indicator claim: the registered reading it evaluates |
 | `state_column`, `state_values` / `state_min` / `state_max` | For a context claim: the registered state gate |
 | `min_effect` | The smallest effect the claim treats as meaningful |
 | `notes` | Why an exception or a special target applies |
+| `source_version`, `model_version` | Source/contract version and model identity the claim was registered against |
+| `units`, `timeframes`, `preregistration`, `data_partitions`, `validation_results` | Measurement metadata and evidence references |
 
 `legacy` is a migration state, not a claim. A `legacy` claim cannot be cited by
-a model baseline or a strategy. Every new or modified claim is typed.
+a model baseline or a strategy. Every new or modified claim is typed. Only
+claims whose latest history state is `accepted` with trust grade `A` or `B` and
+`predictive_status: pass` are eligible for ordinary strategy consumption. Grade
+`C` is diagnostic-only; grade `D`, legacy, pending, retired, superseded, and
+unaccepted claims are ineligible. An evaluator writes a validation result or
+grade; it never automatically accepts a claim.
 
 ## 5. Evaluation by type
 

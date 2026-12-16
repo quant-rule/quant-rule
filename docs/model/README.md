@@ -11,7 +11,7 @@ event counts; the verification matrices are generated from it.
 
 | Contract | Status | Path |
 |---|---|---|
-| `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families; the model-amplification campaign found `CELL-03` (POC cross in `context_code=1`) but its one-shot model validation failed; the cell is retired and no baseline is accepted | [`2026-12-13/price-core.md`](2026-12-13/price-core.md) |
+| `price-core` model | Current; flat per-timeframe model with momentum, volatility, and risk families; accepted model baseline `MODEL-2026-12-15-01` is the validated magnitude claim set `CELL-15` (`rvol_fast`) and `CELL-57` (`signal.rvol_expansion`) | [`2026-12-13/price-core.md`](2026-12-13/price-core.md) |
 | Typed model claims | Current; direction, magnitude, risk, context, structure, and diagnostic claims; direction is one claim type | [`2026-12-14/typed-claims.md`](2026-12-14/typed-claims.md) |
 | Indicator verification matrix | Current; 52 rows, generated from the evidence map | [`2026-11-06/indicator-verification.md`](2026-11-06/indicator-verification.md) |
 | Event verification matrix | Current; 154 rows, generated from the evidence map | [`2026-11-06/event-verification.md`](2026-11-06/event-verification.md) |

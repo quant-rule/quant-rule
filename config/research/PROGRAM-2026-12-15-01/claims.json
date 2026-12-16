@@ -1,0 +1,120 @@
+{
+  "schema": "quantrule.validation/v2",
+  "version": "research-pilot-2026-12-15",
+  "claims": [
+    {
+      "id": "rvol",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "rvol",
+      "min_effect": 0.1,
+      "notes": "CELL-01 exploratory pre-registration: participation expansion precedes wider realized range."
+    },
+    {
+      "id": "adx",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "adx",
+      "min_effect": 0.05,
+      "notes": "CELL-02 exploratory pre-registration: trend strength precedes larger absolute displacement."
+    },
+    {
+      "id": "rsi",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "rsi",
+      "min_effect": 0.05,
+      "notes": "CELL-03 exploratory pre-registration: oscillator extremity precedes larger absolute movement."
+    },
+    {
+      "id": "vwap",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "vwap_distance_atr",
+      "min_effect": 0.1,
+      "notes": "CELL-04 exploratory pre-registration: VWAP dislocation precedes wider realized range."
+    },
+    {
+      "id": "volume_profile",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "poc_distance_atr",
+      "min_effect": 0.1,
+      "notes": "CELL-05 exploratory pre-registration: distance from volume-profile POC precedes wider realized range."
+    },
+    {
+      "id": "candle_anatomy",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "body_ratio",
+      "min_effect": 0.05,
+      "notes": "CELL-06 exploratory pre-registration: candle body dominance precedes larger absolute movement."
+    },
+    {
+      "id": "cmf",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "cmf",
+      "min_effect": 0.1,
+      "notes": "CELL-07 exploratory pre-registration: money-flow imbalance precedes wider realized range."
+    },
+    {
+      "id": "gap",
+      "kind": "indicator",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "gap_atr",
+      "min_effect": 0.05,
+      "notes": "CELL-08 exploratory pre-registration: gap imbalance precedes larger absolute movement."
+    },
+    {
+      "id": "signal.opening_range_fade",
+      "kind": "event",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "notes": "CELL-09 exploratory pre-registration: a failed opening-range breakout reverts."
+    },
+    {
+      "id": "momentum_zero_cross_rvol_high",
+      "kind": "indicator",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "target_claim",
+      "target_claim": "signal.momentum_zero_cross",
+      "state_column": "rvol_regime",
+      "state_values": [1],
+      "min_effect": 0.01,
+      "notes": "CELL-10 exploratory pre-registration: high relative volume conditions momentum zero-cross direction."
+    }
+  ]
+}

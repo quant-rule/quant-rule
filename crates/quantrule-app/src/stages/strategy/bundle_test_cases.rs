@@ -1,0 +1,159 @@
+//! Tests for the model-bundle strategy reader.
+
+use super::{ModelBundle, Table};
+
+fn fixture() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/signal/model")
+}
+
+#[test]
+fn the_byte_constructor_equals_the_file_loader() {
+    let root = fixture();
+    let loaded = ModelBundle::load(&root).expect("the fixture loads from disk");
+    let provenance = std::fs::read(root.join("provenance.json")).expect("provenance");
+    let readings = std::fs::read(root.join("readings.csv")).expect("readings");
+    let events = std::fs::read(root.join("events.csv")).expect("events");
+    let from_files =
+        ModelBundle::from_files(&provenance, &readings, &events).expect("the fixture bytes");
+    assert_eq!(loaded.data_version, from_files.data_version);
+    assert_eq!(loaded.config_id, from_files.config_id);
+    assert_eq!(loaded.period_from, from_files.period_from);
+    assert_eq!(loaded.period_to, from_files.period_to);
+    assert_eq!(loaded.bars, from_files.bars);
+    assert_eq!(loaded.events, from_files.events);
+}
+
+#[test]
+fn a_declared_active_set_answers_availability_without_an_occurrence() {
+    let root = fixture();
+    let mut provenance: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(root.join("provenance.json")).expect("provenance"))
+            .expect("provenance JSON");
+    provenance["active_events"] = serde_json::json!(["signal.vwap_rejection"]);
+    let readings = std::fs::read(root.join("readings.csv")).expect("readings");
+    let events = std::fs::read(root.join("events.csv")).expect("events");
+    let bundle = ModelBundle::from_files(
+        &serde_json::to_vec(&provenance).expect("provenance bytes"),
+        &readings,
+        &events,
+    )
+    .expect("the fixture bytes");
+    assert!(
+        bundle.contains_event(300, 28),
+        "a declared active event is available even when it did not occur"
+    );
+    assert!(
+        !bundle.contains_event(300, 17),
+        "an event outside the declared active set is refused"
+    );
+}
+
+#[test]
+fn a_diagnostic_code_on_a_signal_triple_is_filtered() {
+    let root = fixture();
+    let provenance = std::fs::read(root.join("provenance.json")).expect("provenance");
+    let readings = std::fs::read(root.join("readings.csv")).expect("readings");
+    let mut events = std::fs::read(root.join("events.csv")).expect("events");
+    events.extend_from_slice(b"300,97,3,1,4,2,2,1,,101.0,\n");
+    let bundle =
+        ModelBundle::from_files(&provenance, &readings, &events).expect("the fixture bytes");
+    let input = bundle.input(300, 2, 5, &[]).expect("the fixture has bars");
+    let view = input.timeframe(300).expect("the execution timeframe");
+    assert!(
+        view.events.iter().all(|event| event.event_code != 97),
+        "a diagnostic code entered the strategy snapshot"
+    );
+}
+
+static PROJECTION_CLAIM: quantrule_backtest::strategy::ClaimMeta =
+    quantrule_backtest::strategy::ClaimMeta {
+        claim_id: "CLM-0038",
+        subject: "rvol",
+        kind: "indicator",
+        claim_type: "magnitude",
+        eligible: true,
+        trust_grade: Some("B"),
+        acceptance_status: "accepted",
+        predictive_status: "pass",
+        source_column: Some("rvol_fast"),
+        units: Some("ratio"),
+        timeframes: &["5m"],
+        horizon_bars: Some(20),
+        model_version: "model:price-core@2026-12-13",
+        source_version: "test",
+        definition_sha256: "test",
+    };
+
+fn readings_with_rvol_fast(root: &std::path::Path, values: &[&str]) -> Vec<u8> {
+    let text = std::fs::read_to_string(root.join("readings.csv")).expect("readings");
+    let mut lines = text.lines();
+    let header = lines.next().expect("header");
+    let mut out = format!("{header},rvol_fast\n");
+    for (index, line) in lines.enumerate() {
+        let value = values.get(index).copied().unwrap_or("1.5");
+        out.push_str(&format!("{line},{value}\n"));
+    }
+    out.into_bytes()
+}
+
+#[test]
+fn a_typed_measurement_is_projected_with_metadata_and_availability() {
+    let root = fixture();
+    let provenance = std::fs::read(root.join("provenance.json")).expect("provenance");
+    let readings = readings_with_rvol_fast(&root, &["1.2", "1.6", "1.9"]);
+    let events = std::fs::read(root.join("events.csv")).expect("events");
+    let bundle = ModelBundle::from_files(&provenance, &readings, &events)
+        .expect("the fixture with rvol_fast");
+    let request = quantrule_backtest::strategy::ClaimRequest {
+        claim: &PROJECTION_CLAIM,
+        timeframe_secs: 300,
+    };
+    let input = bundle
+        .input_with_claims(300, 1, 5, &[], &[request])
+        .expect("projection")
+        .expect("bar exists");
+    let view = input.timeframe(300).expect("execution view");
+    assert_eq!(view.measurements.len(), 1);
+    let measurement = view.measurements[0];
+    assert_eq!(measurement.claim_id, "CLM-0038");
+    assert_eq!(measurement.value, Some(1.6));
+    assert_eq!(measurement.units, Some("ratio"));
+    assert_eq!(measurement.horizon_bars, Some(20));
+    assert_eq!(measurement.availability_bar_index, 1);
+    assert_eq!(measurement.model_version, "model:price-core@2026-12-13");
+}
+
+#[test]
+fn a_missing_reading_column_fails_closed() {
+    let root = fixture();
+    let provenance = std::fs::read(root.join("provenance.json")).expect("provenance");
+    let readings = std::fs::read(root.join("readings.csv")).expect("readings");
+    let events = std::fs::read(root.join("events.csv")).expect("events");
+    let bundle =
+        ModelBundle::from_files(&provenance, &readings, &events).expect("the fixture bytes");
+    let request = quantrule_backtest::strategy::ClaimRequest {
+        claim: &PROJECTION_CLAIM,
+        timeframe_secs: 300,
+    };
+    let error = bundle
+        .input_with_claims(300, 1, 5, &[], &[request])
+        .expect_err("missing rvol_fast must fail");
+    assert!(error.to_string().contains("rvol_fast"), "{error}");
+}
+
+#[test]
+fn a_missing_bundle_is_reported() {
+    let error = ModelBundle::load(std::path::Path::new("target/no-such-model-bundle"))
+        .expect_err("the bundle does not exist");
+    assert!(error.to_string().contains("cannot read"));
+}
+
+#[test]
+fn an_old_bundle_without_the_rvol_regime_column_is_readable() {
+    let table = Table {
+        header: vec!["bar".to_owned()],
+        rows: Vec::new(),
+    };
+    assert_eq!(table.optional_column("bar"), Some(0));
+    assert_eq!(table.optional_column("rvol_regime"), None);
+}

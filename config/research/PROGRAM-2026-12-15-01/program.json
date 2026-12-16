@@ -1,0 +1,32 @@
+{
+  "schema": "quantrule.research-program/v1",
+  "program_id": "PROGRAM-2026-12-15-01",
+  "status": "approved",
+  "tier": "model",
+  "partition": "model_dev",
+  "model": "model:price-core@2026-12-13",
+  "registry": "2026-12-13.1",
+  "timeframe_secs": 3600,
+  "horizon_bars": 20,
+  "cost_bps": 0.0,
+  "seed": 0,
+  "primary_cells": 10,
+  "alpha": 0.05,
+  "corrected_alpha": 0.005,
+  "total_bundles": 5,
+  "instruments": ["BTCUSDT", "EURUSD"],
+  "years": ["2018", "2019", "2020"],
+  "claims_file": "config/research/PROGRAM-2026-12-15-01/claims.json",
+  "cells": [
+    {"cell_id": "CELL-01", "claim_id": "rvol", "claim_type": "magnitude", "source_column": "rvol", "metric": "range_atr", "preflight_n": 33317},
+    {"cell_id": "CELL-02", "claim_id": "adx", "claim_type": "magnitude", "source_column": "adx", "metric": "abs_return_atr", "preflight_n": 33285},
+    {"cell_id": "CELL-03", "claim_id": "rsi", "claim_type": "magnitude", "source_column": "rsi", "metric": "abs_return_atr", "preflight_n": 33337},
+    {"cell_id": "CELL-04", "claim_id": "vwap", "claim_type": "magnitude", "source_column": "vwap_distance_atr", "metric": "range_atr", "preflight_n": 33301},
+    {"cell_id": "CELL-05", "claim_id": "volume_profile", "claim_type": "magnitude", "source_column": "poc_distance_atr", "metric": "range_atr", "preflight_n": 33006},
+    {"cell_id": "CELL-06", "claim_id": "candle_anatomy", "claim_type": "magnitude", "source_column": "body_ratio", "metric": "abs_return_atr", "preflight_n": 33337},
+    {"cell_id": "CELL-07", "claim_id": "cmf", "claim_type": "magnitude", "source_column": "cmf", "metric": "range_atr", "preflight_n": 33317},
+    {"cell_id": "CELL-08", "claim_id": "gap", "claim_type": "magnitude", "source_column": "gap_atr", "metric": "abs_return_atr", "preflight_n": 33337},
+    {"cell_id": "CELL-09", "claim_id": "signal.opening_range_fade", "claim_type": "direction", "event": "signal.opening_range_fade", "metric": "barrier_net", "preflight_n": 769},
+    {"cell_id": "CELL-10", "claim_id": "momentum_zero_cross_rvol_high", "claim_type": "context", "target_claim": "signal.momentum_zero_cross", "state_column": "rvol_regime", "state_values": [1], "metric": "lift_delta", "preflight_n": 322}
+  ]
+}

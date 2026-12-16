@@ -35,6 +35,8 @@ pub enum SignalError {
     },
     /// The strategy's execution or context timeframes do not fit the model.
     Context(StrategyContextError),
+    /// The model bundle cannot project a requested typed measurement.
+    Projection(String),
     /// The model bundle has no snapshot at a published bar.
     MissingBar {
         /// The published bar index.
@@ -74,6 +76,9 @@ impl fmt::Display for SignalError {
                 "the model bundle publishes no bar for the timeframe {timeframe_secs}s"
             ),
             Self::Context(error) => error.fmt(formatter),
+            Self::Projection(message) => {
+                write!(formatter, "the typed measurement projection failed: {message}")
+            }
             Self::MissingBar { bar_index } => {
                 write!(formatter, "the model bundle has no snapshot at bar {bar_index}")
             }
@@ -99,6 +104,7 @@ impl std::error::Error for SignalError {
             | Self::GivebackUnsupported
             | Self::MissingTimeframe { .. }
             | Self::EmptyExecution { .. }
+            | Self::Projection(_)
             | Self::MissingBar { .. }
             | Self::SourceMismatch { .. } => None,
         }

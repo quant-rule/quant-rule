@@ -37,8 +37,15 @@ were retired with them.
   validation and baseline acceptance remain human-only.
 - A validation or holdout run is one-shot per hypothesis.
 - A failed hypothesis is not re-pre-registered as a variant.
-- The current model has no accepted baseline; the strategy and portfolio tiers
-  stay closed until the model tier accepts one.
+- The current model baseline `MODEL-2026-12-15-01` is accepted as a magnitude
+  claim set; the strategy tier may start only with a human-owned hypothesis and
+  pre-registration, and the portfolio tier stays closed until a strategy
+  baseline is accepted.
+- The first post-baseline strategy hypothesis `STRATEGY-2026-12-15-01`
+  (`signal.rvol_expansion` follow on 1h) failed its pre-registered
+  `strategy_dev` green criteria (pooled profit factor 0.8584, net -5.3549%);
+  it is retired, no strategy baseline is accepted, and the portfolio tier
+  remains closed.
 - The seeded pre-reset rows are historical and ignored by `baseline show`; they
   remain readable through `baseline list`, and `RESET-2026-12-12` records their
   retirement in `invalidation list`.

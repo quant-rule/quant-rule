@@ -51,6 +51,26 @@ pub enum StrategyConfigError {
     CompressionEntryWindow,
     /// The giveback threshold or arm is outside its valid range.
     GivebackAtr,
+    /// A typed condition names an unregistered claim.
+    ClaimUnregistered,
+    /// A typed condition names a claim that is not accepted A/B and passing.
+    ClaimIneligible,
+    /// A typed condition names a grade-C diagnostic-only claim.
+    ClaimDiagnosticOnly,
+    /// A typed condition names a grade-D claim; promotion is blocked.
+    ClaimGradeD,
+    /// A claim does not describe the event identity in the condition.
+    ClaimSubjectMismatch,
+    /// A claim kind does not fit the condition kind.
+    ClaimKindMismatch,
+    /// A measurement condition timeframe is not declared by its claim.
+    ClaimTimeframeMismatch,
+    /// A non-direction claim tried to select a side.
+    NonDirectionSideSelector,
+    /// A claim identity appears twice in one condition list.
+    DuplicateClaim,
+    /// A measurement threshold is not a finite number.
+    MeasurementThreshold,
 }
 
 impl fmt::Display for StrategyConfigError {
@@ -114,6 +134,37 @@ impl fmt::Display for StrategyConfigError {
                 formatter,
                 "giveback_atr must be positive and giveback_arm_atr must be non-negative"
             ),
+            Self::ClaimUnregistered => write!(formatter, "the claim identity is not registered"),
+            Self::ClaimIneligible => {
+                write!(
+                    formatter,
+                    "the claim is not accepted A/B evidence with a passing result"
+                )
+            }
+            Self::ClaimDiagnosticOnly => {
+                write!(formatter, "grade-C claims are diagnostic-only")
+            }
+            Self::ClaimGradeD => write!(formatter, "grade-D claims block promotion"),
+            Self::ClaimSubjectMismatch => {
+                write!(formatter, "the claim does not describe the event identity")
+            }
+            Self::ClaimKindMismatch => {
+                write!(formatter, "the claim kind does not fit the condition")
+            }
+            Self::ClaimTimeframeMismatch => {
+                write!(
+                    formatter,
+                    "the measurement timeframe is not declared by the claim"
+                )
+            }
+            Self::NonDirectionSideSelector => write!(
+                formatter,
+                "a non-direction claim cannot select a side; a direction claim is required"
+            ),
+            Self::DuplicateClaim => write!(formatter, "a claim identity is duplicated"),
+            Self::MeasurementThreshold => {
+                write!(formatter, "the measurement threshold must be finite")
+            }
         }
     }
 }

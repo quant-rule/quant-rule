@@ -1,0 +1,847 @@
+{
+  "cells": [
+    {
+      "bootstrap_lcb": 0.04807986475355763,
+      "cell_id": "RVOL-CHAR-A-ABS",
+      "claim_id": "CLM-0209",
+      "effect": 0.15268097898062338,
+      "experiment": "A",
+      "horizon_bars": 20,
+      "lcb": 0.0457662774631504,
+      "metric": "abs_return_atr",
+      "min_effect": 0.05,
+      "non_overlapping": {
+        "effect": 0.18197973619166952,
+        "lcb": -0.14482650139476427,
+        "se": 0.10535808978712131
+      },
+      "passes_controls": false,
+      "passes_minimum_effect": true,
+      "passes_sensitivity": false,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.027719504014691827,
+        "passes": true,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 2540,
+        "entries": 20239,
+        "matched_pairs": 0,
+        "non_overlapping_windows": 2292,
+        "passes": true
+      },
+      "purged": 476,
+      "randomization_p": 0.4972550274497255,
+      "se": 0.034467912256607405,
+      "shuffle_p": 9.99990000099999e-6,
+      "status": "fail",
+      "timeframe_secs": 3600,
+      "unmatched_events": 0
+    },
+    {
+      "cell_id": "RVOL-CHAR-B-ABS",
+      "claim_id": "CLM-0210",
+      "experiment": "B",
+      "horizon_bars": 20,
+      "metric": "abs_return_atr",
+      "min_effect": 0.05,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.05523063860751037,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1450,
+        "entries": 5098,
+        "matched_pairs": 2549,
+        "non_overlapping_windows": 2428,
+        "passes": true
+      },
+      "purged": 476,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 1782
+    },
+    {
+      "cell_id": "RVOL-CHAR-C-ABS",
+      "claim_id": "CLM-0211",
+      "experiment": "C",
+      "horizon_bars": 20,
+      "metric": "abs_return_atr",
+      "min_effect": 0.05,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.0781385787940241,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1452,
+        "entries": 2547,
+        "matched_pairs": 1269,
+        "non_overlapping_windows": 1217,
+        "passes": true
+      },
+      "purged": 476,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 1784
+    },
+    {
+      "bootstrap_lcb": 0.15113032923235803,
+      "cell_id": "RVOL-CHAR-A-RANGE",
+      "claim_id": "CLM-0212",
+      "effect": 0.264744737606617,
+      "experiment": "A",
+      "horizon_bars": 20,
+      "lcb": 0.15123163985479193,
+      "metric": "range_atr",
+      "min_effect": 0.1,
+      "non_overlapping": {
+        "effect": 0.2182615456216288,
+        "lcb": -0.11551922934648662,
+        "se": 0.10760659012514959
+      },
+      "passes_controls": false,
+      "passes_minimum_effect": true,
+      "passes_sensitivity": false,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.027719504014691827,
+        "passes": true,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 2540,
+        "entries": 20239,
+        "matched_pairs": 0,
+        "non_overlapping_windows": 2292,
+        "passes": true
+      },
+      "purged": 476,
+      "randomization_p": 0.49821501784982153,
+      "se": 0.03659514957020367,
+      "shuffle_p": 9.99990000099999e-6,
+      "status": "fail",
+      "timeframe_secs": 3600,
+      "unmatched_events": 0
+    },
+    {
+      "bootstrap_lcb": -0.007255899088698392,
+      "cell_id": "RVOL-CHAR-B-RANGE",
+      "claim_id": "CLM-0213",
+      "effect": 0.23038452894403605,
+      "experiment": "B",
+      "horizon_bars": 20,
+      "lcb": -0.011351738179243481,
+      "metric": "range_atr",
+      "min_effect": 0.1,
+      "non_overlapping": {
+        "effect": 0.2702385817543105,
+        "lcb": -0.060028780243941204,
+        "se": 0.10647391137987247
+      },
+      "passes_controls": false,
+      "passes_minimum_effect": true,
+      "passes_sensitivity": false,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.05523063860751037,
+        "passes": true,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1450,
+        "entries": 5098,
+        "matched_pairs": 2549,
+        "non_overlapping_windows": 2428,
+        "passes": true
+      },
+      "purged": 476,
+      "randomization_p": 0.4981350186498135,
+      "se": 0.07793263532689462,
+      "shuffle_p": 0.5041349586504135,
+      "status": "fail",
+      "timeframe_secs": 3600,
+      "unmatched_events": 1782
+    },
+    {
+      "bootstrap_lcb": -0.27012990631036926,
+      "cell_id": "RVOL-CHAR-C-RANGE",
+      "claim_id": "CLM-0214",
+      "conditional_high": 0.32364136258962223,
+      "conditional_low": 0.15902056738003542,
+      "effect": 0.1646207952095868,
+      "experiment": "C",
+      "horizon_bars": 20,
+      "lcb": -0.2704451073365116,
+      "metric": "range_atr",
+      "min_effect": 0.1,
+      "non_overlapping": {
+        "effect": 0.3221708523484119,
+        "lcb": -0.33333394175191844,
+        "se": 0.21132623863840833
+      },
+      "passes_controls": false,
+      "passes_minimum_effect": true,
+      "passes_sensitivity": false,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.0781385787940241,
+        "passes": true,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1452,
+        "entries": 2547,
+        "matched_pairs": 1269,
+        "non_overlapping_windows": 1217,
+        "passes": true
+      },
+      "purged": 476,
+      "randomization_p": 0.4970750292497075,
+      "se": 0.1402596008028875,
+      "shuffle_p": 0.0986590134098659,
+      "status": "fail",
+      "timeframe_secs": 3600,
+      "unmatched_events": 1784
+    },
+    {
+      "cell_id": "RVOL-CHAR-D-A-ABS-1-5",
+      "claim_id": "CLM-0215",
+      "experiment": "D",
+      "horizon_bars": 40,
+      "metric": "segment_return_atr",
+      "min_effect": 0.02,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.027662839493067803,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1282,
+        "entries": 20322,
+        "matched_pairs": 0,
+        "non_overlapping_windows": 1216,
+        "passes": true
+      },
+      "purged": 266,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 0
+    },
+    {
+      "cell_id": "RVOL-CHAR-D-A-ABS-6-10",
+      "claim_id": "CLM-0216",
+      "experiment": "D",
+      "horizon_bars": 40,
+      "metric": "segment_return_atr",
+      "min_effect": 0.02,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.027683280521123534,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1281,
+        "entries": 20292,
+        "matched_pairs": 0,
+        "non_overlapping_windows": 1210,
+        "passes": true
+      },
+      "purged": 336,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 0
+    },
+    {
+      "cell_id": "RVOL-CHAR-D-A-ABS-11-20",
+      "claim_id": "CLM-0217",
+      "experiment": "D",
+      "horizon_bars": 40,
+      "metric": "segment_return_atr",
+      "min_effect": 0.02,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.027719504014691827,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1275,
+        "entries": 20239,
+        "matched_pairs": 0,
+        "non_overlapping_windows": 1208,
+        "passes": true
+      },
+      "purged": 476,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 0
+    },
+    {
+      "cell_id": "RVOL-CHAR-D-A-ABS-21-40",
+      "claim_id": "CLM-0218",
+      "experiment": "D",
+      "horizon_bars": 40,
+      "metric": "segment_return_atr",
+      "min_effect": 0.02,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.02779514093353994,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1269,
+        "entries": 20129,
+        "matched_pairs": 0,
+        "non_overlapping_windows": 1204,
+        "passes": true
+      },
+      "purged": 756,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 0
+    },
+    {
+      "cell_id": "RVOL-CHAR-D-B-ABS-1-5",
+      "claim_id": "CLM-0219",
+      "experiment": "D",
+      "horizon_bars": 40,
+      "metric": "segment_return_atr",
+      "min_effect": 0.02,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.05509033583042973,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 841,
+        "entries": 5124,
+        "matched_pairs": 2562,
+        "non_overlapping_windows": 1420,
+        "passes": true
+      },
+      "purged": 266,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 1790
+    },
+    {
+      "cell_id": "RVOL-CHAR-D-B-ABS-6-10",
+      "claim_id": "CLM-0220",
+      "experiment": "D",
+      "horizon_bars": 40,
+      "metric": "segment_return_atr",
+      "min_effect": 0.02,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.05514417180128534,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 838,
+        "entries": 5114,
+        "matched_pairs": 2557,
+        "non_overlapping_windows": 1416,
+        "passes": true
+      },
+      "purged": 336,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 1790
+    },
+    {
+      "cell_id": "RVOL-CHAR-D-B-ABS-11-20",
+      "claim_id": "CLM-0221",
+      "experiment": "D",
+      "horizon_bars": 40,
+      "metric": "segment_return_atr",
+      "min_effect": 0.02,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.05523063860751037,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 834,
+        "entries": 5098,
+        "matched_pairs": 2549,
+        "non_overlapping_windows": 1412,
+        "passes": true
+      },
+      "purged": 476,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 1782
+    },
+    {
+      "cell_id": "RVOL-CHAR-D-B-ABS-21-40",
+      "claim_id": "CLM-0222",
+      "experiment": "D",
+      "horizon_bars": 40,
+      "metric": "segment_return_atr",
+      "min_effect": 0.02,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.05530663165971826,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 831,
+        "entries": 5084,
+        "matched_pairs": 2542,
+        "non_overlapping_windows": 1408,
+        "passes": true
+      },
+      "purged": 756,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 1771
+    },
+    {
+      "bootstrap_lcb": 0.506587386335215,
+      "cell_id": "RVOL-CHAR-D-A-RANGE-1-5",
+      "claim_id": "CLM-0223",
+      "effect": 0.5793307722996799,
+      "experiment": "D",
+      "horizon_bars": 40,
+      "lcb": 0.4883376295285706,
+      "metric": "segment_range_atr",
+      "min_effect": 0.05,
+      "non_overlapping": {
+        "effect": 0.7474925321304049,
+        "lcb": 0.5102986830228268,
+        "se": 0.0764682187090131
+      },
+      "passes_controls": false,
+      "passes_minimum_effect": true,
+      "passes_sensitivity": true,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.027662839493067803,
+        "passes": true,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1282,
+        "entries": 20322,
+        "matched_pairs": 0,
+        "non_overlapping_windows": 1216,
+        "passes": true
+      },
+      "purged": 266,
+      "randomization_p": 0.4971750282497175,
+      "se": 0.029335008342842105,
+      "shuffle_p": 9.99990000099999e-6,
+      "status": "fail",
+      "timeframe_secs": 3600,
+      "unmatched_events": 0
+    },
+    {
+      "bootstrap_lcb": 0.41356730737077463,
+      "cell_id": "RVOL-CHAR-D-A-RANGE-6-10",
+      "claim_id": "CLM-0224",
+      "effect": 0.4834643293807588,
+      "experiment": "D",
+      "horizon_bars": 40,
+      "lcb": 0.39818483947822125,
+      "metric": "segment_range_atr",
+      "min_effect": 0.05,
+      "non_overlapping": {
+        "effect": 0.4602954898288729,
+        "lcb": 0.17575538873631463,
+        "se": 0.09173203590099036
+      },
+      "passes_controls": false,
+      "passes_minimum_effect": true,
+      "passes_sensitivity": true,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.027683280521123534,
+        "passes": true,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1281,
+        "entries": 20292,
+        "matched_pairs": 0,
+        "non_overlapping_windows": 1210,
+        "passes": true
+      },
+      "purged": 336,
+      "randomization_p": 0.49881501184988153,
+      "se": 0.027493000808392246,
+      "shuffle_p": 9.99990000099999e-6,
+      "status": "fail",
+      "timeframe_secs": 3600,
+      "unmatched_events": 0
+    },
+    {
+      "bootstrap_lcb": -0.5306465027945957,
+      "cell_id": "RVOL-CHAR-D-A-RANGE-11-20",
+      "claim_id": "CLM-0225",
+      "effect": -0.4406572403494051,
+      "experiment": "D",
+      "horizon_bars": 40,
+      "lcb": -0.5401836046969624,
+      "metric": "segment_range_atr",
+      "min_effect": 0.05,
+      "non_overlapping": {
+        "effect": -0.45596904915847514,
+        "lcb": -0.7865637173469886,
+        "se": 0.10657943064791384
+      },
+      "passes_controls": false,
+      "passes_minimum_effect": false,
+      "passes_sensitivity": false,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.027719504014691827,
+        "passes": true,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1275,
+        "entries": 20239,
+        "matched_pairs": 0,
+        "non_overlapping_windows": 1208,
+        "passes": true
+      },
+      "purged": 476,
+      "randomization_p": 0.5005449945500545,
+      "se": 0.03208600823704403,
+      "shuffle_p": 1.0,
+      "status": "fail",
+      "timeframe_secs": 3600,
+      "unmatched_events": 0
+    },
+    {
+      "bootstrap_lcb": 0.3681220100344538,
+      "cell_id": "RVOL-CHAR-D-A-RANGE-21-40",
+      "claim_id": "CLM-0226",
+      "effect": 0.4786257384469508,
+      "experiment": "D",
+      "horizon_bars": 40,
+      "lcb": 0.36122299499697874,
+      "metric": "segment_range_atr",
+      "min_effect": 0.05,
+      "non_overlapping": {
+        "effect": 0.32917800330128255,
+        "lcb": -0.20221504422076897,
+        "se": 0.17131422223320625
+      },
+      "passes_controls": false,
+      "passes_minimum_effect": true,
+      "passes_sensitivity": false,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.02779514093353994,
+        "passes": true,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1269,
+        "entries": 20129,
+        "matched_pairs": 0,
+        "non_overlapping_windows": 1204,
+        "passes": true
+      },
+      "purged": 756,
+      "randomization_p": 0.4963650363496365,
+      "se": 0.03784912086442376,
+      "shuffle_p": 9.99990000099999e-6,
+      "status": "fail",
+      "timeframe_secs": 3600,
+      "unmatched_events": 0
+    },
+    {
+      "cell_id": "RVOL-CHAR-D-B-RANGE-1-5",
+      "claim_id": "CLM-0227",
+      "experiment": "D",
+      "horizon_bars": 40,
+      "metric": "segment_range_atr",
+      "min_effect": 0.05,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.05509033583042973,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 841,
+        "entries": 5124,
+        "matched_pairs": 2562,
+        "non_overlapping_windows": 1420,
+        "passes": true
+      },
+      "purged": 266,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 1790
+    },
+    {
+      "cell_id": "RVOL-CHAR-D-B-RANGE-6-10",
+      "claim_id": "CLM-0228",
+      "experiment": "D",
+      "horizon_bars": 40,
+      "metric": "segment_range_atr",
+      "min_effect": 0.05,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.05514417180128534,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 838,
+        "entries": 5114,
+        "matched_pairs": 2557,
+        "non_overlapping_windows": 1416,
+        "passes": true
+      },
+      "purged": 336,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 1790
+    },
+    {
+      "cell_id": "RVOL-CHAR-D-B-RANGE-11-20",
+      "claim_id": "CLM-0229",
+      "experiment": "D",
+      "horizon_bars": 40,
+      "metric": "segment_range_atr",
+      "min_effect": 0.05,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.05523063860751037,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 834,
+        "entries": 5098,
+        "matched_pairs": 2549,
+        "non_overlapping_windows": 1412,
+        "passes": true
+      },
+      "purged": 476,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 1782
+    },
+    {
+      "cell_id": "RVOL-CHAR-D-B-RANGE-21-40",
+      "claim_id": "CLM-0230",
+      "experiment": "D",
+      "horizon_bars": 40,
+      "metric": "segment_range_atr",
+      "min_effect": 0.05,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.05530663165971826,
+        "passes": false,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 831,
+        "entries": 5084,
+        "matched_pairs": 2542,
+        "non_overlapping_windows": 1408,
+        "passes": true
+      },
+      "purged": 756,
+      "status": "underpowered",
+      "timeframe_secs": 3600,
+      "unmatched_events": 1771
+    },
+    {
+      "bootstrap_lcb": 0.6520264302046401,
+      "cell_id": "RVOL-CHAR-E-A-ABS",
+      "claim_id": "CLM-0231",
+      "effect": 0.7690566336035891,
+      "experiment": "E",
+      "horizon_bars": 80,
+      "lcb": 0.6477799856015851,
+      "metric": "abs_return_atr",
+      "min_effect": 0.05,
+      "non_overlapping": {
+        "effect": 0.7349613851320802,
+        "lcb": 0.07726026119376639,
+        "se": 0.21203430687474725
+      },
+      "passes_controls": false,
+      "passes_minimum_effect": true,
+      "passes_sensitivity": true,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.013428519198620578,
+        "passes": true,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 2706,
+        "entries": 86239,
+        "matched_pairs": 0,
+        "non_overlapping_windows": 2624,
+        "passes": true
+      },
+      "purged": 1316,
+      "randomization_p": 0.4957950420495795,
+      "se": 0.03909801741742108,
+      "shuffle_p": 9.99990000099999e-6,
+      "status": "fail",
+      "timeframe_secs": 900,
+      "unmatched_events": 0
+    },
+    {
+      "bootstrap_lcb": -0.47992090309332536,
+      "cell_id": "RVOL-CHAR-E-B-ABS",
+      "claim_id": "CLM-0232",
+      "effect": 0.021941380527922938,
+      "experiment": "E",
+      "horizon_bars": 80,
+      "lcb": -0.49611710910770856,
+      "metric": "abs_return_atr",
+      "min_effect": 0.05,
+      "non_overlapping": {
+        "effect": 0.12730902945880018,
+        "lcb": -0.663764926834354,
+        "se": 0.2550319771462258
+      },
+      "passes_controls": false,
+      "passes_minimum_effect": false,
+      "passes_sensitivity": false,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.04018943859359916,
+        "passes": true,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1270,
+        "entries": 9628,
+        "matched_pairs": 4814,
+        "non_overlapping_windows": 2170,
+        "passes": true
+      },
+      "purged": 1316,
+      "randomization_p": 0.4993250067499325,
+      "se": 0.16701533382322775,
+      "shuffle_p": 0.5184348156518435,
+      "status": "fail",
+      "timeframe_secs": 900,
+      "unmatched_events": 7436
+    },
+    {
+      "bootstrap_lcb": 1.338864771962898,
+      "cell_id": "RVOL-CHAR-E-A-RANGE",
+      "claim_id": "CLM-0233",
+      "effect": 1.472774102085772,
+      "experiment": "E",
+      "horizon_bars": 80,
+      "lcb": 1.3319364415012234,
+      "metric": "range_atr",
+      "min_effect": 0.1,
+      "non_overlapping": {
+        "effect": 1.3002335866158674,
+        "lcb": 0.5254896403353473,
+        "se": 0.24976739384499472
+      },
+      "passes_controls": false,
+      "passes_minimum_effect": true,
+      "passes_sensitivity": true,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.013428519198620578,
+        "passes": true,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 2706,
+        "entries": 86239,
+        "matched_pairs": 0,
+        "non_overlapping_windows": 2624,
+        "passes": true
+      },
+      "purged": 1316,
+      "randomization_p": 0.4981950180498195,
+      "se": 0.04540423401603694,
+      "shuffle_p": 9.99990000099999e-6,
+      "status": "fail",
+      "timeframe_secs": 900,
+      "unmatched_events": 0
+    },
+    {
+      "bootstrap_lcb": -0.8292568637110715,
+      "cell_id": "RVOL-CHAR-E-B-RANGE",
+      "claim_id": "CLM-0234",
+      "effect": -0.2752166234615476,
+      "experiment": "E",
+      "horizon_bars": 80,
+      "lcb": -0.8496876703752697,
+      "metric": "range_atr",
+      "min_effect": 0.1,
+      "non_overlapping": {
+        "effect": -0.13196651030851392,
+        "lcb": -0.9992220396828473,
+        "se": 0.27959192764193264
+      },
+      "passes_controls": false,
+      "passes_minimum_effect": false,
+      "passes_sensitivity": false,
+      "power": {
+        "design_effect": 1.0,
+        "mde": 0.04018943859359916,
+        "passes": true,
+        "variance_sigma": 1.0
+      },
+      "preflight": {
+        "clusters": 1270,
+        "entries": 9628,
+        "matched_pairs": 4814,
+        "non_overlapping_windows": 2170,
+        "passes": true
+      },
+      "purged": 1316,
+      "randomization_p": 0.4962250377496225,
+      "se": 0.1852020101814299,
+      "shuffle_p": 0.8778512214877852,
+      "status": "fail",
+      "timeframe_secs": 900,
+      "unmatched_events": 7436
+    }
+  ],
+  "protocol": {
+    "bootstrap_seed": 20261218,
+    "corrected_alpha": 0.0019230769230769232,
+    "design_effect": 1.0,
+    "draws": 100000,
+    "family_alpha": 0.05,
+    "methods": {
+      "bootstrap": "within-stratum block resampling; empirical alpha_corr/2 lower bound",
+      "cluster_se": "sum over strata of J/(J-1) * sum_cluster(influence)^2",
+      "correction": "bonferroni",
+      "p_value": "(1 + extreme) / (1 + draws)",
+      "randomization": "within-stratum block resampling with replacement",
+      "shuffle": "within-stratum contiguous block chunks; Fisher-Yates shuffle"
+    },
+    "p_resolution_floor": 9.99990000099999e-6,
+    "primary_cells": 26,
+    "randomization_seed": 20261216,
+    "seed": 20261216,
+    "shuffle_seed": 20261217,
+    "variance_sigma": 1.0,
+    "z_corrected": 3.101861833740096
+  },
+  "schema": "quantrule.model-characterization-result/v1"
+}

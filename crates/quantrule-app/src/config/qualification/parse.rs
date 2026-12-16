@@ -143,7 +143,7 @@ fn parse_partitions(file: &str, value: &Value) -> Result<Vec<Partition>, ConfigE
             ConfigError::range(
                 file,
                 &path,
-                "a declared partition: model_dev, model_validation, strategy_dev, strategy_validation, portfolio_dev, or portfolio_holdout",
+                "a declared partition: model_dev, model_validation, model_confirmation, strategy_dev, strategy_validation, portfolio_dev, or portfolio_holdout",
                 code,
             )
         })?;
@@ -617,7 +617,7 @@ mod tests {
             Partition::StrategyValidation.window(),
             ("2024-01-01", "2024-12-31")
         );
-        assert_eq!(Partition::ALL.len(), 6);
+        assert_eq!(Partition::ALL.len(), 7);
         assert_eq!(Dimension::ALL.len(), 14);
     }
 

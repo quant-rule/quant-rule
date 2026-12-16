@@ -1,0 +1,2633 @@
+{
+  "schema": "quantrule.validation/v2",
+  "version": "2026-12-13.1",
+  "claims": [
+    {
+      "id": "absorption",
+      "kind": "indicator",
+      "construct_tests": [
+        "absorption_flags_a_small_range_near_vwap"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "ad_line",
+      "kind": "indicator",
+      "construct_tests": [
+        "ad_line_accumulates_money_flow"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "adx",
+      "kind": "indicator",
+      "construct_tests": [
+        "readings_golden::every_scalar_reading_matches_the_golden_values"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "target_claim": "signal.ema_pair_cross",
+      "horizon_bars": 20,
+      "state_column": "adx_regime",
+      "state_values": [
+        1
+      ],
+      "baseline": "target_claim",
+      "min_effect": 0.01
+    },
+    {
+      "id": "aroon",
+      "kind": "indicator",
+      "construct_tests": [
+        "aroon_reads_a_rising_series"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "atr",
+      "kind": "indicator",
+      "construct_tests": [
+        "readings_golden::every_scalar_reading_matches_the_golden_values"
+      ],
+      "primary_outcome": "volatility",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "risk",
+      "metric": "realized_range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "calibration": {
+        "min_rank_ic": 0.05,
+        "min_ratio": 1.1
+      },
+      "source_column": "atr"
+    },
+    {
+      "id": "atr_term",
+      "kind": "indicator",
+      "construct_tests": [
+        "atr_term_is_available_after_the_slow_window"
+      ],
+      "primary_outcome": "volatility",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "min_effect": 0.1,
+      "source_column": "extended_atr_ratio"
+    },
+    {
+      "id": "bars_since_extreme",
+      "kind": "indicator",
+      "construct_tests": [
+        "path_reads_efficiency_and_extremes"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "bos_choch",
+      "kind": "indicator",
+      "construct_tests": [
+        "event_validation::bos_and_choch_are_classified"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "breadth",
+      "kind": "indicator",
+      "construct_tests": [
+        "breadth_and_dispersion_are_common"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "calendar_bucket",
+      "kind": "indicator",
+      "construct_tests": [
+        "london_session_and_opening_range"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "candle_anatomy",
+      "kind": "indicator",
+      "construct_tests": [
+        "candle_anatomy_reads_the_bar"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "candle_pattern",
+      "kind": "indicator",
+      "construct_tests": [
+        "candle_pattern_flags_an_engulfing_bar"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "cmf",
+      "kind": "indicator",
+      "construct_tests": [
+        "cmf_is_one_when_every_close_is_the_high"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "co_movement",
+      "kind": "indicator",
+      "construct_tests": [
+        "co_movement_is_high_for_aligned_series"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "context",
+      "kind": "indicator",
+      "construct_tests": [
+        "context_golden::the_context_matches_the_golden_fixture"
+      ],
+      "primary_outcome": "volatility",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "target_claim": "signal.ema_pair_cross",
+      "horizon_bars": 20,
+      "state_column": "context_code",
+      "state_values": [
+        1
+      ],
+      "baseline": "target_claim",
+      "min_effect": 0.01
+    },
+    {
+      "id": "direction_changes",
+      "kind": "indicator",
+      "construct_tests": [
+        "direction_changes_counts_sign_flips"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "dispersion",
+      "kind": "indicator",
+      "construct_tests": [
+        "breadth_and_dispersion_are_common"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "dmi",
+      "kind": "indicator",
+      "construct_tests": [
+        "readings_golden::every_scalar_reading_matches_the_golden_values"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "donchian",
+      "kind": "indicator",
+      "construct_tests": [
+        "keltner_and_donchian_publish_bands"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "drawdown_atr",
+      "kind": "indicator",
+      "construct_tests": [
+        "path_reads_efficiency_and_extremes"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "risk",
+      "metric": "drawdown_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "calibration": {
+        "min_rank_ic": 0.05,
+        "min_ratio": 1.1
+      },
+      "source_column": "drawdown_atr"
+    },
+    {
+      "id": "ema",
+      "kind": "indicator",
+      "construct_tests": [
+        "readings_golden::every_scalar_reading_matches_the_golden_values"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "gap",
+      "kind": "indicator",
+      "construct_tests": [
+        "gap_reads_the_open_jump"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "keltner",
+      "kind": "indicator",
+      "construct_tests": [
+        "keltner_and_donchian_publish_bands"
+      ],
+      "primary_outcome": "volatility",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "lead_lag",
+      "kind": "indicator",
+      "construct_tests": [
+        "lead_lag_reads_the_leader"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level_strength",
+      "kind": "indicator",
+      "construct_tests": [
+        "structure_and_levels_publish_when_history_exists"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "macd",
+      "kind": "indicator",
+      "construct_tests": [
+        "readings_golden::every_scalar_reading_matches_the_golden_values"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "mar",
+      "kind": "indicator",
+      "construct_tests": [
+        "range_and_mar_read_the_window"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "mfi",
+      "kind": "indicator",
+      "construct_tests": [
+        "mfi_is_one_hundred_when_every_bar_rises"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "obv",
+      "kind": "indicator",
+      "construct_tests": [
+        "obv_accumulates_signed_volume"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "opening_range",
+      "kind": "indicator",
+      "construct_tests": [
+        "london_session_and_opening_range"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "overnight_intraday",
+      "kind": "indicator",
+      "construct_tests": [
+        "overnight_and_intraday_returns_read_the_session"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "path_efficiency",
+      "kind": "indicator",
+      "construct_tests": [
+        "path_reads_efficiency_and_extremes"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "pivots",
+      "kind": "indicator",
+      "construct_tests": [
+        "readings_golden::the_fixture_covers_every_reading_and_both_pivot_scales"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "progression",
+      "kind": "indicator",
+      "construct_tests": [
+        "progression_golden::the_per_bar_fixture_matches_the_computed_series"
+      ],
+      "primary_outcome": "progression",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "range_expansion",
+      "kind": "indicator",
+      "construct_tests": [
+        "range_and_mar_read_the_window"
+      ],
+      "primary_outcome": "volatility",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "min_effect": 0.1,
+      "source_column": "range_expansion"
+    },
+    {
+      "id": "range_position",
+      "kind": "indicator",
+      "construct_tests": [
+        "path_reads_efficiency_and_extremes"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "relative_strength",
+      "kind": "indicator",
+      "construct_tests": [
+        "relative_strength_ranks_the_faster_instrument"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "rsi",
+      "kind": "indicator",
+      "construct_tests": [
+        "readings_golden::every_scalar_reading_matches_the_golden_values"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "rvol",
+      "kind": "indicator",
+      "construct_tests": [
+        "rvol_reads_the_volume_ratio"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pass",
+      "construct_status": "covered",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "source_column": "rvol_fast",
+      "min_effect": 0.05,
+      "notes": "Validated magnitude claim from PROGRAM-2026-12-15-02 CELL-15 (model_dev and one-shot model_validation 2021-2022); replaces the retired context claim on signal.ema_pair_cross."
+    },
+    {
+      "id": "session",
+      "kind": "indicator",
+      "construct_tests": [
+        "london_session_and_opening_range"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "session_range",
+      "kind": "indicator",
+      "construct_tests": [
+        "session_range_reads_the_session_high_low"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "swing_structure",
+      "kind": "indicator",
+      "construct_tests": [
+        "structure_and_levels_publish_when_history_exists"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "volume_climax",
+      "kind": "indicator",
+      "construct_tests": [
+        "climax_flags_a_high_volume_wide_bar"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "volume_oscillator",
+      "kind": "indicator",
+      "construct_tests": [
+        "volume_oscillator_reads_the_fast_slow_gap"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "volume_profile",
+      "kind": "indicator",
+      "construct_tests": [
+        "profile_poc_is_the_highest_volume_bin"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "context",
+      "metric": "lift_delta",
+      "target_claim": "signal.profile_poc_cross",
+      "horizon_bars": 20,
+      "state_column": "poc_distance_atr",
+      "state_min": 1.0,
+      "baseline": "target_claim",
+      "min_effect": 0.01
+    },
+    {
+      "id": "vwap",
+      "kind": "indicator",
+      "construct_tests": [
+        "vwap_is_the_volume_weighted_typical_price"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.ad_regular_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.ad_regular_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.atr_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.atr_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.breadth_regular_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "panel::tests::panel_divergences_and_crosses_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.breadth_regular_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "panel::tests::panel_divergences_and_crosses_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.climax_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.climax_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.cmf_hidden_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.cmf_hidden_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.cmf_regular_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.cmf_regular_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.lead_lag_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "panel::tests::panel_divergences_and_crosses_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.lead_lag_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "panel::tests::panel_divergences_and_crosses_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.mfi_hidden_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.mfi_hidden_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.mfi_regular_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.mfi_regular_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.obv_hidden_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.obv_hidden_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.obv_regular_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.obv_regular_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.profile_poc_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.profile_poc_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.rs_regular_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "panel::tests::panel_divergences_and_crosses_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.rs_regular_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "panel::tests::panel_divergences_and_crosses_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.rsi_hidden_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::divergence_rsi_hidden_bearish_row_contract"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.rsi_hidden_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::divergence_rsi_hidden_bullish_row_contract"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.rsi_regular_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::divergence_rsi_regular_bearish_row_contract"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.rsi_regular_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::divergence_rsi_regular_bullish_row_contract"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.rvol_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.rvol_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.vwap_hidden_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.vwap_hidden_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.vwap_regular_bearish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "divergence.vwap_regular_bullish",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::divergence_sources_cover_their_events"
+      ],
+      "primary_outcome": "reversal",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.absorption_test",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::absorption_wick_and_profile_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.bos",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_bos_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.break",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::level_break_row_contract"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "no_edge",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.choch",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_choch_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.cross",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::level_cross_row_contract"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.donchian_test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_donchian_test_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.gap_fill",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_gap_fill_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.gap_test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_gap_test_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.keltner_test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_keltner_test_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.opening_range_test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_opening_range_test_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.profile_poc_test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_profile_poc_test_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.profile_va_break",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_profile_va_break_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.profile_va_reentry",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_profile_va_reentry_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.profile_vah_test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_profile_vah_test_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.profile_val_test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_profile_val_test_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.session_vwap_test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_session_vwap_test_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.strength_test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_strength_test_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::level_test_row_contract"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.vwap_break",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_vwap_break_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.vwap_cross",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_vwap_cross_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.vwap_test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_vwap_test_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.wick_test",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::absorption_wick_and_profile_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.absorption_break",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::absorption_wick_and_profile_events_are_exercised"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.absorption_rejection",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::absorption_wick_and_profile_events_are_exercised"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.ad_cross",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_ad_cross_row_contract"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.aroon_cross",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_aroon_cross_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.aroon_osc",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_aroon_osc_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.atr_compression",
+      "kind": "event",
+      "construct_tests": [
+        "signals::tests::atr_candle_pattern_and_gap_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.atr_expansion",
+      "kind": "event",
+      "construct_tests": [
+        "signals::tests::atr_candle_pattern_and_gap_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.atr_regime",
+      "kind": "event",
+      "construct_tests": [
+        "signals::tests::atr_candle_pattern_and_gap_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.breadth_cross",
+      "kind": "event",
+      "construct_tests": [
+        "panel::tests::panel_divergences_and_crosses_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.candle_doji",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_candle_doji_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.candle_marubozu",
+      "kind": "event",
+      "construct_tests": [
+        "signals::tests::atr_candle_pattern_and_gap_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.candle_momentum",
+      "kind": "event",
+      "construct_tests": [
+        "signals::tests::atr_candle_pattern_and_gap_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.candle_rejection",
+      "kind": "event",
+      "construct_tests": [
+        "signals::tests::atr_candle_pattern_and_gap_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.climax_continuation",
+      "kind": "event",
+      "construct_tests": [
+        "events::extended::row_tests::signal_climax_continuation_row_contract"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.climax_reversal",
+      "kind": "event",
+      "construct_tests": [
+        "events::extended::row_tests::signal_climax_reversal_row_contract"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.cmf_cross",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_cmf_cross_row_contract"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.cmf_threshold",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_cmf_threshold_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.co_movement_cross",
+      "kind": "event",
+      "construct_tests": [
+        "panel::tests::panel_divergences_and_crosses_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.compression_breakout",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_event_compression::signal_compression_breakout_row_contract"
+      ],
+      "primary_outcome": "volatility",
+      "predictive_status": "pass",
+      "horizon_bars": 20,
+      "target_atr": 4.0,
+      "stop_atr": 4.0,
+      "baseline": "matched_non_event",
+      "construct_status": "covered",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "min_effect": 0.1
+    },
+    {
+      "id": "signal.compression_range",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_event_compression::signal_compression_range_row_contract"
+      ],
+      "primary_outcome": "volatility",
+      "predictive_status": "pass",
+      "horizon_bars": 1,
+      "target_atr": 4.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_non_coiling_completion",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.compression_range_onset",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_event_compression::signal_compression_range_onset_row_contract"
+      ],
+      "primary_outcome": "volatility",
+      "predictive_status": "pass",
+      "horizon_bars": 1,
+      "target_atr": 4.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_non_coiling_completion",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.di_cross",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::di_cross_row_contract"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.direction_changes",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_direction_changes_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.dispersion_cross",
+      "kind": "event",
+      "construct_tests": [
+        "panel::tests::panel_divergences_and_crosses_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.donchian_breakout",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_donchian_breakout_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.donchian_position",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_donchian_position_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.drawdown_recovery",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_drawdown_recovery_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.drawdown_threshold",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_drawdown_threshold_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.ema_pair_cross",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::ema_pair_cross_row_contract"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "direction",
+      "metric": "barrier_net"
+    },
+    {
+      "id": "signal.ema_stack_change",
+      "kind": "event",
+      "construct_tests": [
+        "signal::tests::ema_stack_and_rsi_zone_changes_are_published"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.rsi_zone_change",
+      "kind": "event",
+      "construct_tests": [
+        "signal::tests::ema_stack_and_rsi_zone_changes_are_published"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.extreme_new",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_extreme_new_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.extreme_stale",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_extreme_stale_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.gap_continuation",
+      "kind": "event",
+      "construct_tests": [
+        "signals::tests::atr_candle_pattern_and_gap_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.gap_fade",
+      "kind": "event",
+      "construct_tests": [
+        "signals::tests::atr_candle_pattern_and_gap_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.keltner_breakout",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_keltner_breakout_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.keltner_position",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_keltner_position_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.lead_lag_cross",
+      "kind": "event",
+      "construct_tests": [
+        "panel::tests::panel_divergences_and_crosses_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.macd_histogram_slope_flip",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::macd_histogram_slope_flip_row_contract"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.macd_line_signal_cross",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::macd_line_signal_cross_row_contract"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "no_edge",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.macd_zero_cross",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::macd_zero_cross_row_contract"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.mar_regime",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_mar_regime_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.mfi_threshold",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_mfi_threshold_row_contract"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.mfi_zone",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_mfi_zone_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.obv_cross",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_obv_cross_row_contract"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.obv_slope",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_obv_slope_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.opening_range_breakout",
+      "kind": "event",
+      "construct_tests": [
+        "events::session::row_tests::signal_opening_range_breakout_row_contract"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "claim_type": "direction",
+      "metric": "barrier_net"
+    },
+    {
+      "id": "signal.opening_range_fade",
+      "kind": "event",
+      "construct_tests": [
+        "session::tests::session_fade_and_range_events_are_exercised"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.overnight_continuation",
+      "kind": "event",
+      "construct_tests": [
+        "events::session::row_tests::signal_overnight_continuation_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.overnight_fade",
+      "kind": "event",
+      "construct_tests": [
+        "session::tests::session_fade_and_range_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.path_efficiency",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_path_efficiency_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.pattern_engulfing",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_pattern_engulfing_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.pattern_hammer",
+      "kind": "event",
+      "construct_tests": [
+        "signals::tests::atr_candle_pattern_and_gap_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.pattern_inside",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_pattern_inside_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.pattern_outside",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_pattern_outside_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.pattern_star",
+      "kind": "event",
+      "construct_tests": [
+        "signals::tests::atr_candle_pattern_and_gap_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.pattern_three_crows",
+      "kind": "event",
+      "construct_tests": [
+        "signals::tests::atr_candle_pattern_and_gap_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.pattern_three_soldiers",
+      "kind": "event",
+      "construct_tests": [
+        "signals::tests::atr_candle_pattern_and_gap_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.profile_concentration",
+      "kind": "event",
+      "construct_tests": [
+        "extended::tests::absorption_wick_and_profile_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.profile_poc_cross",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_profile_poc_cross_row_contract"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "direction",
+      "metric": "barrier_net",
+      "notes": "The registered participation family describes volume acceptance; this claim is the cross-direction continuation."
+    },
+    {
+      "id": "signal.profile_skew",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_profile_skew_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.profile_va_breakout",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_profile_va_breakout_row_contract"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.range_contraction",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_range_contraction_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.range_expansion",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_range_expansion_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.range_position",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_range_position_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.relative_strength_cross",
+      "kind": "event",
+      "construct_tests": [
+        "panel::tests::panel_divergences_and_crosses_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.rsi_threshold",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::rsi_threshold_row_contract"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "no_edge",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.rvol_contraction",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_rvol_contraction_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.rvol_expansion",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_rvol_expansion_row_contract"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pass",
+      "horizon_bars": 20,
+      "baseline": "matched_non_event",
+      "construct_status": "covered",
+      "claim_type": "magnitude",
+      "metric": "range_atr",
+      "min_effect": 0.1,
+      "notes": "Validated event magnitude claim from PROGRAM-2026-12-15-02 CELL-57 (model_dev and one-shot model_validation 2021-2022)."
+    },
+    {
+      "id": "signal.rvol_ratio",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_rvol_ratio_row_contract"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.session_close",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_session_close_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.session_open",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_session_open_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.session_range_contraction",
+      "kind": "event",
+      "construct_tests": [
+        "session::tests::session_fade_and_range_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.session_range_expansion",
+      "kind": "event",
+      "construct_tests": [
+        "session::tests::session_fade_and_range_events_are_exercised"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.strength_change",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_strength_change_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.structure_change",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_structure_change_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.trend_continuation",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_base_events::trend_continuation_row_contract"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "no_edge",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.volume_oscillator_cross",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_volume_oscillator_cross_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.vwap_reclaim",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_vwap_reclaim_row_contract"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.vwap_rejection",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_vwap_rejection_row_contract"
+      ],
+      "primary_outcome": "participation",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.vwap_slope",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_vwap_slope_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.opening_range_sweep",
+      "kind": "event",
+      "construct_tests": [
+        "events::session::row_tests::signal_opening_range_sweep_row_contract"
+      ],
+      "construct_status": "covered",
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.opening_range_sweep_control",
+      "kind": "event",
+      "construct_tests": [
+        "events::session::row_tests::signal_opening_range_sweep_control_row_contract"
+      ],
+      "construct_status": "covered",
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.breakout_retest_hold",
+      "kind": "event",
+      "construct_tests": [
+        "retest::tests::breakout_retest_hold_row_contract"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 4.0,
+      "stop_atr": 4.0,
+      "baseline": "breakout_only",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "pivot_sequence",
+      "kind": "indicator",
+      "construct_tests": [
+        "per_row_extended_indicators::pivot_sequence_row_contract"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "fibonacci",
+      "kind": "indicator",
+      "construct_tests": [
+        "per_row_extended_indicators::fibonacci_row_contract"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "horizontal_band",
+      "kind": "indicator",
+      "construct_tests": [
+        "per_row_extended_indicators::horizontal_band_row_contract"
+      ],
+      "primary_outcome": "structure",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.lower_high_sequence",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_lower_high_sequence_row_contract"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.lower_low_sequence",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_lower_low_sequence_row_contract"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.fib_test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_fib_test_row_contract"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "level.band_test",
+      "kind": "event",
+      "construct_tests": [
+        "per_row_extended_session_events::level_band_test_row_contract"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "momentum",
+      "kind": "indicator",
+      "construct_tests": [
+        "momentum_reads_a_rising_and_falling_series"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "magnitude",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "min_effect": 0.05,
+      "source_column": "momentum_atr"
+    },
+    {
+      "id": "volatility_asymmetry",
+      "kind": "indicator",
+      "construct_tests": [
+        "a_rising_series_has_a_full_upside_share"
+      ],
+      "primary_outcome": "volatility",
+      "predictive_status": "pending",
+      "construct_status": "covered",
+      "claim_type": "risk",
+      "metric": "abs_return_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "calibration": {
+        "min_rank_ic": 0.05,
+        "min_ratio": 1.1
+      },
+      "source_column": "volatility_asymmetry"
+    },
+    {
+      "id": "downside_risk",
+      "kind": "indicator",
+      "construct_tests": [
+        "a_falling_series_has_positive_downside_risk"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "risk",
+      "metric": "downside_atr",
+      "horizon_bars": 20,
+      "baseline": "unconditional",
+      "calibration": {
+        "min_rank_ic": 0.05,
+        "min_ratio": 1.1
+      },
+      "source_column": "downside_risk"
+    },
+    {
+      "id": "signal.momentum_zero_cross",
+      "kind": "event",
+      "construct_tests": [
+        "momentum_events_are_causal_and_typed"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.momentum_threshold",
+      "kind": "event",
+      "construct_tests": [
+        "momentum_events_are_causal_and_typed"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.momentum_slope_flip",
+      "kind": "event",
+      "construct_tests": [
+        "momentum_events_are_causal_and_typed"
+      ],
+      "primary_outcome": "path_directional",
+      "predictive_status": "pending",
+      "horizon_bars": 20,
+      "target_atr": 1.0,
+      "stop_atr": 1.0,
+      "baseline": "matched_barrier",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.volatility_asymmetry_high",
+      "kind": "event",
+      "construct_tests": [
+        "asymmetry_events_are_context_and_neutral"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.volatility_asymmetry_low",
+      "kind": "event",
+      "construct_tests": [
+        "events::extended::families::tests::volatility_asymmetry_low_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.risk_expansion",
+      "kind": "event",
+      "construct_tests": [
+        "risk_events_are_context_and_neutral"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.risk_contraction",
+      "kind": "event",
+      "construct_tests": [
+        "events::extended::families::tests::risk_contraction_row_contract"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    },
+    {
+      "id": "signal.risk_regime_change",
+      "kind": "event",
+      "construct_tests": [
+        "risk_events_are_context_and_neutral"
+      ],
+      "primary_outcome": "none",
+      "predictive_status": "not_applicable",
+      "construct_status": "covered",
+      "claim_type": "legacy"
+    }
+  ]
+}

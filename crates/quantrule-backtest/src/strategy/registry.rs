@@ -20,6 +20,41 @@ pub enum EventRole {
     Diagnostic,
 }
 
+/// One immutable validation claim compiled from `docs/registry/validation.json`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ClaimMeta {
+    /// Stable `CLM-<digits>` identity.
+    pub claim_id: &'static str,
+    /// Indicator or event id the claim is about.
+    pub subject: &'static str,
+    /// `indicator` or `event`.
+    pub kind: &'static str,
+    /// Claim type from the immutable definition.
+    pub claim_type: &'static str,
+    /// Whether the latest state is accepted A/B with a passing predictive status.
+    pub eligible: bool,
+    /// Latest trust grade.
+    pub trust_grade: Option<&'static str>,
+    /// Latest acceptance status.
+    pub acceptance_status: &'static str,
+    /// Latest predictive status.
+    pub predictive_status: &'static str,
+    /// Reading column for an indicator claim.
+    pub source_column: Option<&'static str>,
+    /// Measurement unit, when declared.
+    pub units: Option<&'static str>,
+    /// Declared timeframes.
+    pub timeframes: &'static [&'static str],
+    /// Forward horizon in bars, when declared.
+    pub horizon_bars: Option<i64>,
+    /// Model identity the claim was registered against.
+    pub model_version: &'static str,
+    /// Source version the claim was registered against.
+    pub source_version: &'static str,
+    /// Hash of the immutable claim definition.
+    pub definition_sha256: &'static str,
+}
+
 /// One registered event identity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EventIdentity {
@@ -36,6 +71,38 @@ pub struct EventIdentity {
 }
 
 include!(concat!(env!("OUT_DIR"), "/strategy_registry.rs"));
+
+/// Looks up one immutable claim by its stable identity.
+#[must_use]
+pub fn claim(claim_id: &str) -> Option<&'static ClaimMeta> {
+    let index = CLAIMS
+        .binary_search_by_key(&claim_id, |claim| claim.claim_id)
+        .ok()?;
+    Some(&CLAIMS[index])
+}
+
+/// The registered claim id for a stable event code.
+#[must_use]
+pub fn event_id(code: u16) -> Option<&'static str> {
+    ID_BY_CODE
+        .binary_search_by_key(&code, |row| row.0)
+        .ok()
+        .map(|index| ID_BY_CODE[index].1)
+}
+
+/// The source columns the projection may carry for typed measurements.
+#[must_use]
+pub fn measurement_columns() -> &'static [&'static str] {
+    MEASUREMENT_COLUMNS
+}
+
+/// The index of one projected measurement column, when it exists.
+#[must_use]
+pub fn measurement_column_index(name: &str) -> Option<usize> {
+    MEASUREMENT_COLUMNS
+        .binary_search_by_key(&name, |column| *column)
+        .ok()
+}
 
 /// The registered compression-range event identity.
 ///

@@ -8,6 +8,7 @@
 pub mod assessment;
 pub mod check;
 pub mod checks;
+pub mod claims;
 pub mod contract;
 pub mod gate;
 pub mod guard;

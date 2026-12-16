@@ -1,0 +1,16 @@
+{
+  "schema": "quantrule.run/v4",
+  "name": "strategy-rvol-ethusd-2019-9bps",
+  "model_id": "model:price-core@2026-12-13",
+  "execution_id": "execution:next-open-9bps@2026-12-15",
+  "portfolio_id": "portfolio:fixed-risk-9bps@2026-12-15",
+  "data": "data.json",
+  "model": "model.json",
+  "execution": "execution.json",
+  "portfolio": "portfolio.json",
+  "strategy": "strategy.json",
+  "model_timeframes": [
+    "1h"
+  ],
+  "output_root": "../../../../../data/labs/strategy-rvol-ethusd-2019-9bps"
+}

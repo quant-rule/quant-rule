@@ -1,7 +1,7 @@
 # Programmes
 
 - Date: 2026-12-12 (UTC)
-- Updated: 2026-12-14 (UTC) with the Phase 0 diagnosis and campaign
+- Updated: 2026-12-16 (UTC) with the RVOL characterization closeout
 - Status: Current; no active programme
 - Charter template: [`docs/governance/2026-11-04/program-charter-template.md`](../governance/2026-11-04/program-charter-template.md)
 - Mandate: [`docs/governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
@@ -18,8 +18,63 @@ approved on 2026-12-14 and closed `no_edge`. `CELL-03` (POC cross in
 `model_validation`: +1.89% lift, -1.49% LCB, random p 0.1658, shuffle p 0.1229.
 The cell is retired; no baseline is accepted. The records are
 [`model-amplification-campaign.md`](../reports/2026-12-14/model-amplification-campaign.md)
-and [`cell-03-validation.md`](../reports/2026-12-14/cell-03-validation.md). There
-is no active programme.
+and [`cell-03-validation.md`](../reports/2026-12-14/cell-03-validation.md).
+
+The ten-premise exploratory programme
+[`PROGRAM-2026-12-15-01`](../governance/2026-12-15/model-ten-premise-campaign.md)
+closed `development_only` on 2026-12-15. `CELL-10` (`rvol_regime=1` on
+`signal.momentum_zero_cross`) passed the exploratory `model_dev` screen: 322
+entries, state lift +9.86%, LCB +2.14%, increment +8.25%, grade A at corrected
+alpha 0.005, two positive instruments. Its one-shot validation preflight on
+`model_validation` was underpowered: 162 eligible entries < 200 minimum, so
+outcomes were not evaluated. No baseline is accepted and the strategy tier
+remains closed. The evidence is
+[`model-ten-premise-campaign.md`](../reports/2026-12-15/model-ten-premise-campaign.md)
+and [`cell-10-validation.md`](../reports/2026-12-15/cell-10-validation.md).
+
+The hundred-premise continuation
+[`PROGRAM-2026-12-15-02`](../governance/2026-12-15/model-hundred-premise-campaign.md)
+evaluated `CELL-11`..`CELL-100` on `model_dev` with cumulative 100-cell
+Bonferroni correction (alpha 0.0005). Three development candidates passed the
+screen: `CELL-15` `rvol_fast` magnitude, `CELL-52` `bars_since_low` magnitude,
+and `CELL-57` `signal.rvol_expansion` event magnitude. One-shot validation on
+`model_validation` 2021–2022 with three-cell Bonferroni correction (alpha
+0.01667) passed `CELL-15` and `CELL-57` and retired `CELL-52` on the corrected
+lower bound. The human accepted the validated claim set as model baseline
+`MODEL-2026-12-15-01` on 2026-12-15 and the claims are registered in
+`docs/registry/validation.json`; no strategy or portfolio baseline is accepted
+and no strategy run is submitted. The evidence is
+[`model-hundred-premise-campaign.md`](../reports/2026-12-15/model-hundred-premise-campaign.md),
+[`model-hundred-premise-validation.md`](../reports/2026-12-15/model-hundred-premise-validation.md),
+and
+[`model-baseline-acceptance.md`](../reports/2026-12-15/model-baseline-acceptance.md).
+The first post-baseline strategy hypothesis
+[`STRATEGY-2026-12-15-01`](../governance/2026-12-15/strategy-rvol-expansion-charter.md)
+tested the 1h `signal.rvol_expansion` follow rule on `strategy_dev` 2018–2022
+across BTCUSD, ETHUSD, and EURUSD (15 annual cells, 6 bps round trip). The
+pre-registered development gate failed: pooled net P&L -$8,032.28
+(-5.3549%), profit factor 0.8584, 4/15 cells positive, 1/3 instruments
+positive, 0/5 annual slices positive, and 14/15 cells halted. The hypothesis is
+retired; the 9 bps sensitivity and `strategy_validation` 2024 were not opened,
+and no strategy baseline exists. The evidence is
+[`strategy-rvol-expansion-result.md`](../reports/2026-12-15/strategy-rvol-expansion-result.md).
+The 15 v3 records remain `submitted` pending the human `no-edge` decision.
+
+The model-change research programme
+[`PROGRAM-2026-12-16-01`](../governance/2026-12-16/model-rvol-characterization.md)
+was closed `no_edge` on 2026-12-16 after the approved amended protocol ran on
+14 admissible 2018–2020 year-slice model bundles: no cell passed (12 failed
+claims retired, 14 underpowered claims remain pending/unvalidated). The
+candidate edition `model:price-core@2026-12-16` does not replace the accepted
+baseline `MODEL-2026-12-15-01`; `model_confirmation` validation access was not
+opened. The closeout is
+[`rvol-characterization-closeout.md`](../reports/2026-12-16/rvol-characterization-closeout.md)
+and the development evidence is
+[`rvol-characterization-development.md`](../reports/2026-12-16/rvol-characterization-development.md).
+The diagnosis driving it is
+[`ASSESS-2026-12-15-04`](../assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-04.md).
+The four implementation plans under `docs/execution-plans/2026-12-16/` remain
+the tooling/governance record; there is no active programme.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.

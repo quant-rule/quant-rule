@@ -1,7 +1,7 @@
 # Indicator and Parameter Registry
 
 - Date: 2026-11-03 (UTC)
-- Updated: 2026-12-13 for the opening-range promotion and the 114-parameter registry
+- Updated: 2026-12-16 for immutable validation-claim identities and history; 2026-12-13 for the opening-range promotion and the 114-parameter registry
 - Status: Current; populated 2026-11-03; CI check: `qr-governance check --checker registry`
 - Contract: [`docs/model/2026-12-13/price-core.md`](../model/2026-12-13/price-core.md)
 - ADR: [`docs/adr/2026-11-03/flat-indicator-event-model.md`](../adr/2026-11-03/flat-indicator-event-model.md)
@@ -29,7 +29,7 @@ docs/registry/
   README.md          this guide
   schema.json        JSON Schema for the registry file
   indicators.json    indicators, events, parameters, and codes
-  validation.json    one validation claim per active indicator and event
+  validation.json    immutable typed claim records with append-only history
   verification.json  one evidence map per active indicator and event
   indicators.md      generated human-readable table
   history.md         current-vs-history boundary after the 2026-12-12 reset
@@ -126,10 +126,21 @@ Every `signal` and `context` entry has a claim. A `diagnostic` entry has
 
 ### 4.1 Validation claims
 
-`validation.json` carries one claim per active indicator and event. The current
-schema is `quantrule.validation/v2`. A claim is **typed**: `direction`,
-`magnitude`, `risk`, `context`, `structure`, `diagnostic`, or the migration
-value `legacy`.
+`validation.json` carries immutable claim records with append-only history.
+The current schema is `quantrule.validation/v3` (migrated from `v2` on
+2026-12-16; historical replaced claims remain as `superseded` records). The
+registry holds 208 migration records plus 26 pending RVOL characterization claims
+`CLM-0209`..`CLM-0234` registered on 2026-12-16 for
+`model:price-core@2026-12-16`; those 26 are `not_accepted` and ineligible until
+evaluated and accepted by a human event. Each
+record has `claim_id` (`CLM-<digits>`), `subject`, `kind`, an immutable
+`definition` bound by `definition_sha256`, and `history` events
+(`registered`/`migrated`, `validation_recorded`, `accepted`, `retired`,
+`superseded`, `decision_recorded`). The latest event determines
+`predictive_status`, `trust_grade` (`A`/`B`/`C`/`D` or null), and
+`acceptance_status` (`not_accepted`/`accepted`/`retired`/`superseded`). A claim
+is **typed**: `direction`, `magnitude`, `risk`, `context`, `structure`,
+`diagnostic`, or the migration value `legacy`.
 
 | Claim type | Required fields | Target |
 |---|---|---|
@@ -149,12 +160,22 @@ A `direction` claim is not inferred from the `signal` role. A `participation` or
 requires an explicit `claim_type: direction`, a written `notes` rationale, and
 Quant Researcher approval.
 
+A claim definition also binds `source_version`, `model_version`, optional
+`units`, `timeframes`, `preregistration`, `data_partitions`, and
+`validation_results`. `target_claim` references a registered `claim_id`.
+
+Only a claim whose latest history state is `accepted` with `trust_grade` `A` or
+`B` and `predictive_status: "pass"` is eligible for ordinary strategy
+consumption. Grade `C` is diagnostic-only; grade `D`, legacy, pending, retired,
+superseded, and unaccepted claims are ineligible. An evaluator result never
+auto-accepts a claim; acceptance and trust grade are recorded history events.
+
 `legacy` is a migration state, not a claim. It keeps
 `predictive_status: "pending"` and cannot be cited by a model baseline or a
-strategy. Every new or modified claim is typed. `predictive_status: pending` is
-honest and allowed; it means the construct is covered but the forward claim has
-not been tested. It is never counted as a pass. The contract is
-[`typed-claims.md`](../model/2026-12-14/typed-claims.md).
+strategy. Every new or modified claim is typed and receives a new `claim_id`.
+`predictive_status: pending` is honest and allowed; it means the construct is
+covered but the forward claim has not been tested. It is never counted as a
+pass. The contract is [`typed-claims.md`](../model/2026-12-14/typed-claims.md).
 
 ## 5. CI checks
 

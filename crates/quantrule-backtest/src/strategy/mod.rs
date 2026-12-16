@@ -14,6 +14,7 @@
 //! [`CompressionBracketStrategy`].
 
 mod bracket;
+mod claim;
 mod config;
 mod decision;
 mod event;
@@ -26,11 +27,17 @@ pub use crate::intent::{
 };
 pub use crate::side::Side;
 pub use bracket::{CompressionBracketConfig, CompressionBracketInput, CompressionBracketStrategy};
+pub use claim::{
+    ClaimCompositeConfig, ClaimCompositeStrategy, ClaimCondition, ClaimRequest, Comparison,
+    MeasurementCondition, TypedEventCondition, measurement_matches_meta,
+};
 pub use config::StrategyConfigError;
 pub use decision::{BracketEntry, Decision, Entry, Exit, ExitReason, Strategy};
 pub use event::{
     Condition, EventCompositeConfig, EventCompositeStrategy, MAX_CONDITIONS, StateField,
 };
-pub use event_input::{EventStrategyInput, EventTimeframeView, EventView, context_window_bars};
+pub use event_input::{
+    EventStrategyInput, EventTimeframeView, EventView, TypedMeasurement, context_window_bars,
+};
 pub use input::StrategyInput;
-pub use registry::{EventIdentity, EventRole};
+pub use registry::{ClaimMeta, EventIdentity, EventRole};
