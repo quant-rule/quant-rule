@@ -51,6 +51,7 @@ history is in Git and the pull requests.
 
 ### Changed
 
+- The RVOL characterization evaluator remediation is merged in PR #1702 (`9492e944`); `AUD-2026-12-16-01..09` are `Verified`, the v2 evaluator is separate, and the v1 evaluator remains historical for reproduction. The historical 26-cell evidence and accepted baseline are unchanged; no claim or protocol run was added.
 - Assessment records now live under a UTC date folder matching the assessment ID: `docs/assessments/<YYYY-MM-DD>/dossier/` and `docs/assessments/<YYYY-MM-DD>/diagnosis/`. The checker and renderer enforce the dated layout, and the first assessment moved to `docs/assessments/2026-12-14/`.
 
 ### Fixed
