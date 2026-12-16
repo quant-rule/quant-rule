@@ -2,7 +2,7 @@
   "schema": "quantrule.model-characterization-development-run/v1",
   "program_id": "PROGRAM-2026-12-16-01",
   "date": "2026-12-16",
-  "status": "completed_no_candidate",
+  "status": "closed_no_edge",
   "profile": "rvol-development-2026-12-16",
   "config_id": "cfg_1906f4bbf50a",
   "model_ladder": [
@@ -127,5 +127,11 @@
       "stage_run_id": "sha256:ca6e6b05c2ae2d4a59ca46f2690df72402a7f507b9962191cf89ec4655574245",
       "readings_sha256": "sha256:ce5be8a195203ddd3642104241099ecdf0dafa0bfdcfcb7ab395b85ef19ce358"
     }
-  ]
+  ],
+  "human_review": {
+    "by": "human",
+    "date": "2026-12-16",
+    "instruction": "aproved proceed",
+    "decision": "no_edge closeout; 12 failed claims retired; 14 underpowered claims remain unvalidated/pending; no validation access"
+  }
 }

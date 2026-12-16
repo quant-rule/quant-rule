@@ -580,8 +580,11 @@ fn claims(validation: &Value) -> BTreeMap<String, Value> {
         .flatten()
         .filter_map(|claim| {
             let subject = claim.get("subject").and_then(Value::as_str)?.to_owned();
-            let mut flat = claim.get("definition")?.as_object()?.clone();
             let latest = claim.get("history")?.as_array()?.last()?;
+            if latest.get("acceptance_status").and_then(Value::as_str) == Some("retired") {
+                return None;
+            }
+            let mut flat = claim.get("definition")?.as_object()?.clone();
             flat.insert("id".to_owned(), Value::String(subject.clone()));
             flat.insert(
                 "predictive_status".to_owned(),

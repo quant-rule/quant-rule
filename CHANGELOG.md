@@ -37,7 +37,7 @@ history is in Git and the pull requests.
 - The eight approved `model_confirmation` instruments pass the frozen 2023 quality gate, have normalized data-service `data_version` digests recorded, and are uploaded into profile `model-confirmation-2026-12-16` under `datasets/<digest>`.
 - The 26-cell RVOL characterization protocol is approved for candidate edition `model:price-core@2026-12-16` with 2018–2020 development-derived per-instrument cutpoints, matching tolerance, and C threshold; 26 claims `CLM-0209`..`CLM-0234` are registered pending evaluation.
 - A pre-run development quality check found 2018–2020 instrument-year exclusions under the frozen gate, including no admissible development year for `GOOGLUSUSD`; the admissible-year amended protocol parameters and `GOOGLUSUSD` exclusion were approved and adopted.
-- The RVOL characterization development run over 14 admissible 2018–2020 year-slice model bundles completed with no passing cell (12 failed, 14 underpowered); no `model_confirmation` validation access was opened and no baseline changed.
+- The RVOL characterization development run over 14 admissible 2018–2020 year-slice model bundles completed with no passing cell (12 failed, 14 underpowered); on human review the programme closed `no_edge`, the 12 failed claims were retired, the 14 underpowered claims remain pending/unvalidated, no `model_confirmation` validation access was opened, and no baseline changed.
 
 ### Changed
 

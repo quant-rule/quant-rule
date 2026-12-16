@@ -1,6 +1,6 @@
 {
   "schema": "quantrule.model-characterization-claims/v1",
-  "status": "approved_pending_evaluation",
+  "status": "closed_no_edge",
   "program_id": "PROGRAM-2026-12-16-01",
   "candidate_model_edition": "model:price-core@2026-12-16",
   "protocol": "config/research/PROGRAM-2026-12-16-01/protocol.json",
@@ -242,5 +242,6 @@
       "horizon_hours": 20,
       "min_effect": 0.1
     }
-  ]
+  ],
+  "closeout": "Development run 2026-12-16: 12 failed claims retired, 14 underpowered claims remain pending; no model_confirmation access; human approved no_edge closeout."
 }

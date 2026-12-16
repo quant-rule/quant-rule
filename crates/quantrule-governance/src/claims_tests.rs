@@ -405,8 +405,18 @@ fn the_repository_registry_preserves_accepted_and_superseded_claims() {
         .filter_map(|id| registry.get(&id))
         .collect::<Vec<_>>();
     assert_eq!(preregistered.len(), 26);
-    assert!(preregistered.iter().all(|claim| !claim.is_eligible()
-        && claim.latest().acceptance_status == AcceptanceStatus::NotAccepted));
+    assert!(preregistered.iter().all(|claim| !claim.is_eligible()));
+    let retired = preregistered
+        .iter()
+        .filter(|claim| claim.latest().acceptance_status == AcceptanceStatus::Retired)
+        .count();
+    let pending = preregistered
+        .iter()
+        .filter(|claim| claim.latest().acceptance_status == AcceptanceStatus::NotAccepted)
+        .count();
+    assert_eq!(retired, 12);
+    assert_eq!(pending, 14);
+    assert!(preregistered.iter().all(|claim| claim.history.len() == 2));
 }
 
 #[test]

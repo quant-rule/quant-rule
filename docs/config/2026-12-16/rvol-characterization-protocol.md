@@ -1,7 +1,7 @@
 # RVOL Characterization Protocol
 
 - Date: 2026-12-16 (UTC)
-- Status: Amended protocol approved 2026-12-16; development run completed with no candidate; human review pending; candidate edition `model:price-core@2026-12-16`; 26 claims registered pending evaluation
+- Status: Amended protocol approved 2026-12-16; development run completed with no candidate and closed `no_edge` on human review; candidate edition `model:price-core@2026-12-16`; 12 claims retired and 14 remain pending as underpowered
 - Program: `PROGRAM-2026-12-16-01` (charter Revision 2 approved as research specification)
 - Protocol: [`protocol.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.json)
 - Claims: [`claims.json`](../../../config/research/PROGRAM-2026-12-16-01/claims.json)
@@ -95,3 +95,13 @@ The result is recorded in
 and the machine evidence is
 [`rvol-characterization-development.json`](../../reports/2026-12-16/rvol-characterization-development.json).
 No `model_confirmation` validation access was opened and no baseline changed.
+
+
+## 9. Closeout
+
+On 2026-12-16 the human reviewed the development result and approved the
+`no_edge` closeout of `PROGRAM-2026-12-16-01`: the 12 failed development claims
+are retired in `docs/registry/validation.json`, and the 14 underpowered claims
+remain unvalidated and pending without outcome evaluation. No
+`model_confirmation` validation access is opened and no baseline changes. See
+[`rvol-characterization-closeout.md`](../../reports/2026-12-16/rvol-characterization-closeout.md).

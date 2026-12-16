@@ -1,7 +1,7 @@
 # RVOL Characterization — Development Run Result
 
 - Date: 2026-12-16 (UTC)
-- Status: Development run complete; no candidate passes; human review pending; no validation access opened
+- Status: Development run complete; no candidate passes; human reviewed 2026-12-16 and closed `no_edge`; no validation access opened
 - Program: `PROGRAM-2026-12-16-01`
 - Protocol: [`protocol.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.json) (amended admissible-year version approved 2026-12-16)
 - Evidence: [`rvol-characterization-development.json`](rvol-characterization-development.json)
@@ -84,14 +84,14 @@ unvalidated, subject to the human development-result review.
 
 ## 4. Human review required
 
-The human reviews the development result and decides the retirement/stop record:
+On 2026-12-16 the human reviewed the development result with instruction
+`aproved proceed` and approved the `no_edge` closeout:
 
-1. Acknowledge the no-pass development result and retire the failed claims
-   (`RVOL-CHAR-A-ABS`, `RVOL-CHAR-A-RANGE`, `RVOL-CHAR-B-RANGE`,
-   `RVOL-CHAR-C-RANGE`, `RVOL-CHAR-D-A-RANGE-*`, `RVOL-CHAR-E-*`; the exact
-   status table is in the evidence file).
-2. Decide whether the 14 underpowered claims remain pending/unvalidated or are
-   retired/closed; no new threshold or variant is allowed after the result.
-3. Confirm the programme closeout as `no_edge` for the tested RVOL development
-   family or direct a separate governed next step; no validation access is granted
-   by this report.
+1. The 12 failed claims (`RVOL-CHAR-A-ABS`, `RVOL-CHAR-A-RANGE`,
+   `RVOL-CHAR-B-RANGE`, `RVOL-CHAR-C-RANGE`, four `RVOL-CHAR-D-A-RANGE-*`, and
+   four `RVOL-CHAR-E-*`) are recorded `retired` in `docs/registry/validation.json`.
+2. The 14 underpowered claims remain `not_accepted`/pending with a recorded
+   decision that they were not evaluated on outcomes; no new threshold or
+   variant is allowed after the result.
+3. `PROGRAM-2026-12-16-01` is closed `no_edge`; no `model_confirmation`
+   validation access was opened and `MODEL-2026-12-15-01` is unchanged.

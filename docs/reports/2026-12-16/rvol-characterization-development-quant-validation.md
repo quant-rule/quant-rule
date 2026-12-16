@@ -27,6 +27,7 @@ review. No claim or baseline is accepted by this record.
 
 The development result is a no-pass result under the frozen protocol. The
 randomization/shuffle controls behaved near 0.5; the report records this rather
-than changing the protocol post hoc. The human should review the result and
-record claim retirement/closure decisions; no variant or validation access is
-authorized here.
+than changing the protocol post hoc. On 2026-12-16 the human reviewed the
+result and approved the `no_edge` closeout: the 12 failed claims are retired and
+the 14 underpowered claims remain pending/unvalidated; no variant or validation
+access is authorized.

@@ -7576,6 +7576,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "0163c04855c1c1244edb35c77628ee5fff030371681ebdf07aca0ddfd91f04cd",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-A-ABS failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -7620,6 +7631,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "e7bf859e3fb08fca2542781de2aa50826f8e6eae6975097c55fca18653026c7f",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-B-ABS stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -7668,6 +7690,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "67297eff29c3f701d96d08b2fd1949d45d5d781bf75062c2cf93ab7b4d7b5979",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-C-ABS stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -7713,6 +7746,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "0237e07a0b045b5285e8c5c69a40148b3cd3c5b0ea178c901a9efbbfd7cac1d9",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-A-RANGE failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -7757,6 +7801,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "466b94f6307f9804b393b17e12a4187e301701601c495e677e555689107caddb",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-B-RANGE failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -7805,6 +7860,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "8458cdb3765ad0ea0d09a1d3bf477055b449db5068ec7847d18a6ae96d600f31",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-C-RANGE failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -7850,6 +7916,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "4dc508b4db9b3c1c2770552d5473c15b3c0d65a959c560547c54936abeafcb7b",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-A-ABS-1-5 stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -7895,6 +7972,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "fcd8baa8df265ccfe830612266f68a42eb9e329b8bc74fbbd3840c85943bc73d",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-A-ABS-6-10 stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -7940,6 +8028,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "77bc0994635205ca13f329a1104613fde6c3563522f1f67f17e462111712fccf",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-A-ABS-11-20 stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -7985,6 +8084,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "58a4d183ad55e58aa88f4aca7652bad70e6e5ed26517d3fb56c54bad3ae135c9",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-A-ABS-21-40 stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8029,6 +8139,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "29fbabb9c9a6d0ac86432b7434c5a3b373174a0aff88a1421cb54b7a4a8137ed",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-B-ABS-1-5 stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8073,6 +8194,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "cdc6fcb85cf075608c9830f297da302e3359d331db190a1e6831b2067dad3cb9",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-B-ABS-6-10 stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8117,6 +8249,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "1f93208355b305898464ebda8ea939bddd0913c3a1a92cd3c3af7d1954cc3e28",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-B-ABS-11-20 stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8161,6 +8304,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "e8bcbbc2b45122e0327a13b249adee0076aa6dbbde7153de1b72cf611b4c68d1",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-B-ABS-21-40 stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8206,6 +8360,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "58284b809367d11c98b4086f4238d7dc427f88a5b017dd9ed6a634b3ebb025fc",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-A-RANGE-1-5 failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8251,6 +8416,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "98e180c8d5960e006cc702b02b813170b5a2c34bfabe64af2e9e940c476d7226",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-A-RANGE-6-10 failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8296,6 +8472,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "51393776a7891907ef6e8240436eb11d776aaa0449103440cfd876151fb7bdc3",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-A-RANGE-11-20 failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8341,6 +8528,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "f60e4abaad0a9d696dadf16d22e3c7caf1507105725126b077fee5c1bbcbba03",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-A-RANGE-21-40 failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8385,6 +8583,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "9ffab101bd7f656ce5d6d38518a8a8da6e377a4435418566642befb700dd77d3",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-B-RANGE-1-5 stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8429,6 +8638,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "4228da8490ff2e36135730ea014f75ca8e79407efb071225c75c44c63bd68079",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-B-RANGE-6-10 stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8473,6 +8693,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "88fda2d90be126749aefb9da3e470ce198714b86059ea0509e87d4b0aeca8cae",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-B-RANGE-11-20 stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8517,6 +8748,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "decision_recorded",
+          "actor": "human",
+          "definition_sha256": "506df94f0d6f859aabd044a87fd873e4b799e823c73a560b7d3e0d12ef239600",
+          "predictive_status": "pending",
+          "trust_grade": null,
+          "acceptance_status": "not_accepted",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-D-B-RANGE-21-40 stopped as underpowered before outcome evaluation; claim remains unvalidated; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8562,6 +8804,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "d8116ef900c17d5ea284715967297e9ccdc7378e161534a9882fa3f136603e27",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-E-A-ABS failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8606,6 +8859,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "83477bd8f7f31f1c253b03dc288a640c9bdba72c5017aae09d03ba560be1c4c7",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-E-B-ABS failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8651,6 +8915,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "a2f4ddf57b3d53d8b84aee527595129bd85b50cc0ea67261960e335b3d3ddc05",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-E-A-RANGE failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     },
@@ -8695,6 +8970,17 @@
           "trust_grade": null,
           "acceptance_status": "not_accepted",
           "note": "Registered in PROGRAM-2026-12-16-01 protocol on 2026-12-16; pending evaluation; no acceptance or grade assigned."
+        },
+        {
+          "seq": 2,
+          "date": "2026-12-16",
+          "event": "retired",
+          "actor": "human",
+          "definition_sha256": "c806b3ceea6ea0d96c4cbceee146af52d4f2ea2c7f3b0d56eb28dea5fb330b18",
+          "predictive_status": "no_edge",
+          "trust_grade": null,
+          "acceptance_status": "retired",
+          "note": "Human review 2026-12-16: development cell RVOL-CHAR-E-B-RANGE failed the frozen 26-cell gate; claim retired; no new variant; evidence docs/reports/2026-12-16/rvol-characterization-development.md."
         }
       ]
     }

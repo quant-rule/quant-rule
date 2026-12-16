@@ -1,7 +1,7 @@
 # Programmes
 
 - Date: 2026-12-12 (UTC)
-- Updated: 2026-12-16 (UTC) with the proposed RVOL characterization charter
+- Updated: 2026-12-16 (UTC) with the RVOL characterization closeout
 - Status: Current; no active programme
 - Charter template: [`docs/governance/2026-11-04/program-charter-template.md`](../governance/2026-11-04/program-charter-template.md)
 - Mandate: [`docs/governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
@@ -60,22 +60,21 @@ and no strategy baseline exists. The evidence is
 [`strategy-rvol-expansion-result.md`](../reports/2026-12-15/strategy-rvol-expansion-result.md).
 The 15 v3 records remain `submitted` pending the human `no-edge` decision.
 
-The model-change research charter
+The model-change research programme
 [`PROGRAM-2026-12-16-01`](../governance/2026-12-16/model-rvol-characterization.md)
-is **Approved as a research specification, Revision 2** (human, 2026-12-16,
-instruction `aproved proceed`); prerequisite implementation plans remain
-pending. It characterizes the accepted RVOL magnitude claims (`rvol_fast` and
-`signal.rvol_expansion`) across predefined value groups, incremental
-information, four forward intervals, and native-timeframe 15m/1h portability on
-a separately versioned candidate; the approval authorizes no model
-implementation, registry migration, data ingestion, research run, validation
-access, or baseline change. The diagnosis driving it is
+was closed `no_edge` on 2026-12-16 after the approved amended protocol ran on
+14 admissible 2018–2020 year-slice model bundles: no cell passed (12 failed
+claims retired, 14 underpowered claims remain pending/unvalidated). The
+candidate edition `model:price-core@2026-12-16` does not replace the accepted
+baseline `MODEL-2026-12-15-01`; `model_confirmation` validation access was not
+opened. The closeout is
+[`rvol-characterization-closeout.md`](../reports/2026-12-16/rvol-characterization-closeout.md)
+and the development evidence is
+[`rvol-characterization-development.md`](../reports/2026-12-16/rvol-characterization-development.md).
+The diagnosis driving it is
 [`ASSESS-2026-12-15-04`](../assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-04.md).
-Four separate implementation plans under `docs/execution-plans/2026-12-16/`
-are **Proposed** and awaiting their own approvals: typed strategy consumption,
-immutable claim registry, inference and evidence tooling, and data lifecycle
-with additional validation years. None authorizes implementation or research
-execution. There is no active programme.
+The four implementation plans under `docs/execution-plans/2026-12-16/` remain
+the tooling/governance record; there is no active programme.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.
