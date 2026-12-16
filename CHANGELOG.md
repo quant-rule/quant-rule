@@ -20,6 +20,8 @@ history is in Git and the pull requests.
 
 ### Added
 
+- Expert assessment dossier `ASSESS-2026-12-16-01` freezes the complete post-closeout model/strategy evidence at commit `247bb42c`, including registry v3, typed strategy, data admission, RVOL protocol/tooling, development no-edge result, and prior diagnoses.
+- The human-supplied expert diagnosis for `ASSESS-2026-12-16-01` is recorded in Markdown and PDF at `docs/assessments/2026-12-16/diagnosis/ASSESS-2026-12-16-01.*`; the manifest status is `answered` and the diagnosis is triaged for a separate read-only evaluator audit.
 - The read-only RVOL characterization evaluator audit `docs/audits/2026-12-16/rvol-evaluator-audit.md` confirms the diagnosis's six evaluator defects and records three additional findings: singleton-stratum variance omission, unenforced protocol admissible-year/exclusion rules, and double-counted matched non-overlap windows; status is `Published` with findings `Triaged`.
 - Execution plan `docs/execution-plans/2026-12-16/rvol-evaluator-remediation.md` is approved (human, 2026-12-16) and maps `AUD-2026-12-16-01..09` to a gated v2 evaluator remediation with a P1 methodology freeze, synthetic calibration, Quant Validator review, and an append-only historical-evidence advisory; implementation remains gated by the P1 methodology addendum.
 - The P1 methodology addendum `docs/governance/2026-12-16/rvol-evaluator-v2-methodology.md` is approved (human, 2026-12-16); it specifies v2 schemas, block wild sign-flip randomization, HAC and moving-block dependence scales, per-stratum preflight/power, five-group monotonicity, pair-aware calendar-time inference, timestamp/gap/cohort rules, and retirement of the separate chunk-shuffle gate.

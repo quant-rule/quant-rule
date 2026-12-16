@@ -56,6 +56,7 @@ included files and hashes, exclusions, and output paths.
 | `ASSESS-2026-12-15-03` | `2026-12-15` | `model:price-core@2026-12-13` — validated magnitude claims `CELL-15`/`CELL-57`, retired `CELL-52`, baseline decision | `quant` | `ef7657d8e84cc0e3066e0a05f30bb440c65bcbd3` | `2026-12-15/dossier/ASSESS-2026-12-15-03.md` / `.pdf` | superseded by `ASSESS-2026-12-15-04` |
 | `ASSESS-2026-12-15-04` | `2026-12-15` | `model:price-core@2026-12-13` — all post-reset model evidence and accepted baseline `MODEL-2026-12-15-01` | `quant` | `9026f853f70098fffc99dcfc5588f1076eb6fad5` | `2026-12-15/dossier/ASSESS-2026-12-15-04.md` / `.pdf` | answered 2026-12-16: `2026-12-15/diagnosis/ASSESS-2026-12-15-04.md` / `.pdf` (AI-assisted, human-designated authoritative) |
 | `ASSESS-2026-12-15-05` | `2026-12-15` | `strategy:rvol-expansion-follow@2026-12-15` — first post-baseline strategy development on `strategy_dev` (15 cells; no edge) | `quant` | `9026f853f70098fffc99dcfc5588f1076eb6fad5` | `2026-12-15/dossier/ASSESS-2026-12-15-05.md` / `.pdf` | awaiting expert diagnosis (`draft`) |
+| `ASSESS-2026-12-16-01` | `2026-12-16` | `model:price-core@2026-12-13` / RVOL candidate `model:price-core@2026-12-16` — post-closeout model evidence, registry v3, typed strategy, data admission, and RVOL `no_edge` closeout | `quant` | `247bb42cce3621af45127334209c069587804fb2` | `2026-12-16/dossier/ASSESS-2026-12-16-01.md` / `.pdf` | answered 2026-12-16: `2026-12-16/diagnosis/ASSESS-2026-12-16-01.md` / `.pdf` (human-supplied, designated authoritative) |
 
 ## Records
 
