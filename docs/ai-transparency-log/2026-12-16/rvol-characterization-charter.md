@@ -28,8 +28,9 @@ is `Proposed` and explicitly authorizes no implementation or execution.
 | Diagnosis Markdown | `docs/assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-04.md`; metadata header records AI-assisted, human-designated authoritative provenance and received date 2026-12-16 UTC |
 | Diagnosis PDF | `qr-governance assessment render` rendered `docs/assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-04.pdf` |
 | Assessment records | `ASSESS-2026-12-15-04` manifest status changed to `answered`; `docs/assessments/README.md` and `docs/assessments/2026-12-15/diagnosis/README.md` updated |
-| Proposed charter | `docs/governance/2026-12-16/model-rvol-characterization.md` defines 26 primary claims across experiments A–E, 15m/1h only, 2023+ candidate validation subject to data admission, ≥100,000 deterministic draws, dependence-aware inference, count-only power preflight, Bonferroni correction, acceptance, retirement, stop rule, and frozen baseline reference |
-| Registries | `docs/improvement/programmes.md` lists the charter as `Proposed` with no active programme; `CHANGELOG.md` updated |
+| Proposed charter | `docs/governance/2026-12-16/model-rvol-characterization.md` defines 26 primary claims across experiments A–E, 15m/1h only, 2023+ candidate validation subject to data admission, ≥100,000 deterministic draws, dependence-aware inference, count-only feasibility plus statistical power gates, Bonferroni correction, acceptance, retirement, stop rule, and frozen baseline reference |
+| Revision 2 | Human review returned the charter for targeted revision; Revision 2 records the native RV5 lookback/portability distinction, exact D segment formulas and 40-bar stride, tightened B matching and C interaction interpretation, frozen cluster/block/permutation/bootstrap/PRNG/confidence conventions, count-only feasibility vs statistical power separation, and removal of typed strategy consumption as a prerequisite for model-only characterization; change history is in §13; status remains `Proposed` awaiting human acceptance |
+| Registries | `docs/improvement/programmes.md` lists the charter as `Proposed, Revision 2` with no active programme; `CHANGELOG.md` updated |
 | Checker | `qr-governance check --all` run after updates (see final verification) |
 
 ## Learning

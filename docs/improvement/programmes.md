@@ -62,12 +62,13 @@ The 15 v3 records remain `submitted` pending the human `no-edge` decision.
 
 The model-change research charter
 [`PROGRAM-2026-12-16-01`](../governance/2026-12-16/model-rvol-characterization.md)
-is **Proposed** and awaiting human acceptance. It characterizes the accepted
-RVOL magnitude claims (`rvol_fast` and `signal.rvol_expansion`) across
-predefined value groups, incremental information, four forward intervals, and
-15m/1h portability on a separately versioned candidate; it authorizes no model
-implementation, registry migration, data ingestion, research run, validation
-access, or baseline change. The diagnosis driving it is
+is **Proposed, Revision 2** and returned for human acceptance. It characterizes
+the accepted RVOL magnitude claims (`rvol_fast` and `signal.rvol_expansion`)
+across predefined value groups, incremental information, four forward
+intervals, and native-timeframe 15m/1h portability on a separately versioned
+candidate; it authorizes no model implementation, registry migration, data
+ingestion, research run, validation access, or baseline change. The diagnosis
+driving it is
 [`ASSESS-2026-12-15-04`](../assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-04.md).
 There is no active programme.
 
