@@ -1,0 +1,43 @@
+# RVOL Characterization Diagnosis and Charter — AI Transparency Log
+
+- Date: 2026-12-16 (UTC)
+- Tool: OpenCode agent session (DeepSeek V4.1 Flash)
+- Work item: `ASSESS-2026-12-15-04` diagnosis and `PROGRAM-2026-12-16-01` proposed charter
+- Claim type: record-keeping; no model, strategy, or edge claim
+
+## Intent and boundary
+
+The human supplied the diagnosis text for `ASSESS-2026-12-15-04`, designated it
+authoritative, and approved phase-one scope: archive the diagnosis and produce a
+proposed formal model-change research charter for RVOL characterization. The
+human explicitly identified the diagnosis as AI-assisted and human-designated
+authoritative, not an independent external quantitative review. The agent
+transcribed the diagnosis without changing its technical wording, rendered the
+PDF, marked manifest `ASSESS-2026-12-15-04` as `answered`, and wrote the proposed
+charter `docs/governance/2026-12-16/model-rvol-characterization.md`.
+
+No model code, strategy code, test, registry migration, data ingestion,
+research run, validation access, or baseline change was performed. The charter
+is `Proposed` and explicitly authorizes no implementation or execution.
+`ASSESS-2026-12-15-05` remains `draft` awaiting a separate diagnosis.
+
+## Implemented and verified
+
+| Item | Observed |
+|---|---|
+| Diagnosis Markdown | `docs/assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-04.md`; metadata header records AI-assisted, human-designated authoritative provenance and received date 2026-12-16 UTC |
+| Diagnosis PDF | `qr-governance assessment render` rendered `docs/assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-04.pdf` |
+| Assessment records | `ASSESS-2026-12-15-04` manifest status changed to `answered`; `docs/assessments/README.md` and `docs/assessments/2026-12-15/diagnosis/README.md` updated |
+| Proposed charter | `docs/governance/2026-12-16/model-rvol-characterization.md` defines 26 primary claims across experiments A–E, 15m/1h only, 2023+ candidate validation subject to data admission, ≥100,000 deterministic draws, dependence-aware inference, count-only power preflight, Bonferroni correction, acceptance, retirement, stop rule, and frozen baseline reference |
+| Registries | `docs/improvement/programmes.md` lists the charter as `Proposed` with no active programme; `CHANGELOG.md` updated |
+| Checker | `qr-governance check --all` run after updates (see final verification) |
+
+## Learning
+
+- The diagnosis's recommended 4-hour timeframe was deferred by the human; the
+  charter is limited to 15m and 1h and preserves the 1h model ceiling.
+- The human chose additional years (2023 onward as a candidate new independent
+  validation partition) rather than only additional instruments; that data and
+  partition work remains a separate Data Lifecycle governance change.
+- The charter's 26-cell family and proposed minimum effects are a proposal for
+  human review; no claims file, configs, or research run were created.

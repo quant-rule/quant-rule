@@ -1,7 +1,7 @@
 # Programmes
 
 - Date: 2026-12-12 (UTC)
-- Updated: 2026-12-15 (UTC) with the ten-premise and hundred-premise campaigns and the strategy development test
+- Updated: 2026-12-16 (UTC) with the proposed RVOL characterization charter
 - Status: Current; no active programme
 - Charter template: [`docs/governance/2026-11-04/program-charter-template.md`](../governance/2026-11-04/program-charter-template.md)
 - Mandate: [`docs/governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
@@ -59,6 +59,16 @@ retired; the 9 bps sensitivity and `strategy_validation` 2024 were not opened,
 and no strategy baseline exists. The evidence is
 [`strategy-rvol-expansion-result.md`](../reports/2026-12-15/strategy-rvol-expansion-result.md).
 The 15 v3 records remain `submitted` pending the human `no-edge` decision.
+
+The model-change research charter
+[`PROGRAM-2026-12-16-01`](../governance/2026-12-16/model-rvol-characterization.md)
+is **Proposed** and awaiting human acceptance. It characterizes the accepted
+RVOL magnitude claims (`rvol_fast` and `signal.rvol_expansion`) across
+predefined value groups, incremental information, four forward intervals, and
+15m/1h portability on a separately versioned candidate; it authorizes no model
+implementation, registry migration, data ingestion, research run, validation
+access, or baseline change. The diagnosis driving it is
+[`ASSESS-2026-12-15-04`](../assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-04.md).
 There is no active programme.
 
 Pre-reset programme charters and run records were purged from the current tree.
