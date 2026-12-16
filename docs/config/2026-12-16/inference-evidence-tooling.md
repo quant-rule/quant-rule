@@ -1,9 +1,10 @@
 # RVOL Characterization Inference and Evidence Tooling Contract
 
 - Date: 2026-12-16 (UTC)
-- Status: Current; protocol validation, pure metrics/inference, prepared-observation CLI, and model-bundle extraction implemented
+- Status: Historical v1 contract retained for reproduction; superseded for future acceptance gates by the separate v2 evaluator
 - Schema: `quantrule.model-characterization/v1`, `quantrule.model-characterization-observations/v1`, `quantrule.model-characterization-result/v1`
 - Command: `qr-governance improvement model-characterization`
+- V2 evaluator: [`rvol-evaluator-v2.md`](../2026-12-17/rvol-evaluator-v2.md)
 - Charter: [`PROGRAM-2026-12-16-01`](../../governance/2026-12-16/model-rvol-characterization.md)
 - Claim type: governance tooling; no RVOL outcome or edge claim
 
