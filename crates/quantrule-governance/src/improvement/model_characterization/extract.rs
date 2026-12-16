@@ -210,16 +210,21 @@ fn a_observation(
     entry: &Bar,
     value: f64,
 ) -> Option<Observation> {
-    if cell.cutpoints.len() != 4 {
+    let cutpoints = cell
+        .cutpoints_by_instrument
+        .get(instrument)
+        .map(Vec::as_slice)
+        .unwrap_or(cell.cutpoints.as_slice());
+    if cutpoints.len() != 4 {
         return None;
     }
-    let group = if entry.rvol_fast < cell.cutpoints[0] {
+    let group = if entry.rvol_fast < cutpoints[0] {
         0_u8
-    } else if entry.rvol_fast < cell.cutpoints[1] {
+    } else if entry.rvol_fast < cutpoints[1] {
         1
-    } else if entry.rvol_fast < cell.cutpoints[2] {
+    } else if entry.rvol_fast < cutpoints[2] {
         2
-    } else if entry.rvol_fast < cell.cutpoints[3] {
+    } else if entry.rvol_fast < cutpoints[3] {
         3
     } else {
         4
@@ -265,18 +270,38 @@ pub fn extract_cell(cell: &Cell, bundle: &Path, instrument: &str) -> Result<Extr
     let required = forward_bars(cell)
         .ok_or_else(|| format!("cell {} has no valid forward horizon", cell.cell_id))?;
     let a_cell = is_a_cell(cell);
-    if a_cell && cell.cutpoints.len() != 4 {
-        return Err(format!("cell {} needs four cutpoints", cell.cell_id));
+    let cutpoints = cell
+        .cutpoints_by_instrument
+        .get(instrument)
+        .map(Vec::as_slice)
+        .unwrap_or(cell.cutpoints.as_slice());
+    if a_cell && cutpoints.len() != 4 {
+        return Err(format!(
+            "cell {} needs four cutpoints for {instrument}",
+            cell.cell_id
+        ));
     }
-    if !a_cell && cell.tolerance.is_none() {
-        return Err(format!("cell {} needs a matching tolerance", cell.cell_id));
+    let tolerance = cell
+        .tolerance_by_instrument
+        .get(instrument)
+        .copied()
+        .or(cell.tolerance);
+    if !a_cell && !tolerance.is_some_and(|value| value.is_finite() && value > 0.0) {
+        return Err(format!(
+            "cell {} needs a matching tolerance for {instrument}",
+            cell.cell_id
+        ));
     }
-    if cell.experiment == 'C'
-        && !cell
-            .threshold
-            .is_some_and(|threshold| threshold.is_finite() && threshold > 0.0)
-    {
-        return Err(format!("cell {} needs a positive threshold", cell.cell_id));
+    let threshold = cell
+        .threshold_by_instrument
+        .get(instrument)
+        .copied()
+        .or(cell.threshold);
+    if cell.experiment == 'C' && !threshold.is_some_and(|value| value.is_finite() && value > 0.0) {
+        return Err(format!(
+            "cell {} needs a positive threshold for {instrument}",
+            cell.cell_id
+        ));
     }
     let mut observations = Vec::new();
     let mut purged = 0_usize;
@@ -287,7 +312,7 @@ pub fn extract_cell(cell: &Cell, bundle: &Path, instrument: &str) -> Result<Extr
     let mut high_control_points = Vec::<MatchPoint>::new();
     let mut low_event_points = Vec::<MatchPoint>::new();
     let mut low_control_points = Vec::<MatchPoint>::new();
-    let threshold = cell.threshold.unwrap_or(1.5);
+    let threshold_value = threshold.unwrap_or(1.5);
     for (position, entry) in bars.iter().enumerate() {
         let Some(slice) = window(&bars, entry.bar, required) else {
             purged += 1;
@@ -336,7 +361,7 @@ pub fn extract_cell(cell: &Cell, bundle: &Path, instrument: &str) -> Result<Extr
             match_value: entry.rvol_fast,
         };
         if cell.experiment == 'C' {
-            let high = entry.rvol_fast >= threshold;
+            let high = entry.rvol_fast >= threshold_value;
             match (high, cross_up) {
                 (true, true) => high_event_points.push(point),
                 (true, false) => high_control_points.push(point),

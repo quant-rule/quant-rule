@@ -1,0 +1,1039 @@
+{
+  "schema": "quantrule.model-characterization/v1",
+  "status": "proposed_pending_human_approval",
+  "program_id": "PROGRAM-2026-12-16-01",
+  "date": "2026-12-16",
+  "correction": "bonferroni",
+  "family_alpha": 0.05,
+  "primary_cells": 26,
+  "draws": 100000,
+  "seed": 20261216,
+  "min_entries": 200,
+  "min_clusters": 20,
+  "min_non_overlap": 50,
+  "min_matched_pairs": 200,
+  "variance_sigma": 1.0,
+  "design_effect": 1.0,
+  "development_parameters": {
+    "source_partition": "2018-01-01..2020-12-31",
+    "bar_construction": "quantrule-data LadderWriter from M1; complete M15/H1 bars",
+    "rvol_formula": "V_t / mean(V_{t-4..t})",
+    "cutpoints": "20/40/60/80th percentile of rvol_fast per instrument and timeframe",
+    "tolerance": "0.1 * (q80 - q20) of rvol_fast per instrument and timeframe",
+    "threshold": "median rvol_fast >= 1.5 per instrument on 1h",
+    "variance_assumption": "conservative bound sigma=1.0 ATR, design_effect=1.0 (no outcome read)",
+    "candidate_model_edition": "unassigned; human assigns model:price-core@<freeze-date> before any run"
+  },
+  "cells": [
+    {
+      "claim_id": "PENDING-RVOL-CHAR-A-ABS",
+      "cell_id": "RVOL-CHAR-A-ABS",
+      "experiment": "A",
+      "metric": "abs_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.05,
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.603845,
+          0.81865,
+          1.060619,
+          1.405429
+        ],
+        "ESANDP500": [
+          0.629979,
+          0.825918,
+          1.031346,
+          1.367029
+        ],
+        "AAPLUSUSD": [
+          0.779388,
+          0.908339,
+          1.050023,
+          1.212972
+        ],
+        "GOOGLUSUSD": [
+          0.77725,
+          0.898242,
+          1.034197,
+          1.23773
+        ],
+        "NVDAUSUSD": [
+          0.783993,
+          0.898744,
+          1.035233,
+          1.237254
+        ],
+        "TSLAUSUSD": [
+          0.73925,
+          0.877419,
+          1.044442,
+          1.253482
+        ]
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-B-ABS",
+      "cell_id": "RVOL-CHAR-B-ABS",
+      "experiment": "B",
+      "metric": "abs_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.05,
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.080158,
+        "ESANDP500": 0.073705,
+        "AAPLUSUSD": 0.043358,
+        "GOOGLUSUSD": 0.046048,
+        "NVDAUSUSD": 0.045326,
+        "TSLAUSUSD": 0.051423
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-C-ABS",
+      "cell_id": "RVOL-CHAR-C-ABS",
+      "experiment": "C",
+      "metric": "abs_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.05,
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.080158,
+        "ESANDP500": 0.073705,
+        "AAPLUSUSD": 0.043358,
+        "GOOGLUSUSD": 0.046048,
+        "NVDAUSUSD": 0.045326,
+        "TSLAUSUSD": 0.051423
+      },
+      "threshold_by_instrument": {
+        "EURUSD": 1.765473,
+        "XAUUSD": 1.738268,
+        "XAGUSD": 1.776517,
+        "ESANDP500": 1.815124,
+        "AAPLUSUSD": 1.676784,
+        "GOOGLUSUSD": 1.592265,
+        "NVDAUSUSD": 1.632433,
+        "TSLAUSUSD": 1.688847
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-A-RANGE",
+      "cell_id": "RVOL-CHAR-A-RANGE",
+      "experiment": "A",
+      "metric": "range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.1,
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.603845,
+          0.81865,
+          1.060619,
+          1.405429
+        ],
+        "ESANDP500": [
+          0.629979,
+          0.825918,
+          1.031346,
+          1.367029
+        ],
+        "AAPLUSUSD": [
+          0.779388,
+          0.908339,
+          1.050023,
+          1.212972
+        ],
+        "GOOGLUSUSD": [
+          0.77725,
+          0.898242,
+          1.034197,
+          1.23773
+        ],
+        "NVDAUSUSD": [
+          0.783993,
+          0.898744,
+          1.035233,
+          1.237254
+        ],
+        "TSLAUSUSD": [
+          0.73925,
+          0.877419,
+          1.044442,
+          1.253482
+        ]
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-B-RANGE",
+      "cell_id": "RVOL-CHAR-B-RANGE",
+      "experiment": "B",
+      "metric": "range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.1,
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.080158,
+        "ESANDP500": 0.073705,
+        "AAPLUSUSD": 0.043358,
+        "GOOGLUSUSD": 0.046048,
+        "NVDAUSUSD": 0.045326,
+        "TSLAUSUSD": 0.051423
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-C-RANGE",
+      "cell_id": "RVOL-CHAR-C-RANGE",
+      "experiment": "C",
+      "metric": "range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.1,
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.080158,
+        "ESANDP500": 0.073705,
+        "AAPLUSUSD": 0.043358,
+        "GOOGLUSUSD": 0.046048,
+        "NVDAUSUSD": 0.045326,
+        "TSLAUSUSD": 0.051423
+      },
+      "threshold_by_instrument": {
+        "EURUSD": 1.765473,
+        "XAUUSD": 1.738268,
+        "XAGUSD": 1.776517,
+        "ESANDP500": 1.815124,
+        "AAPLUSUSD": 1.676784,
+        "GOOGLUSUSD": 1.592265,
+        "NVDAUSUSD": 1.632433,
+        "TSLAUSUSD": 1.688847
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-A-ABS-1-5",
+      "cell_id": "RVOL-CHAR-D-A-ABS-1-5",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "1-5",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.603845,
+          0.81865,
+          1.060619,
+          1.405429
+        ],
+        "ESANDP500": [
+          0.629979,
+          0.825918,
+          1.031346,
+          1.367029
+        ],
+        "AAPLUSUSD": [
+          0.779388,
+          0.908339,
+          1.050023,
+          1.212972
+        ],
+        "GOOGLUSUSD": [
+          0.77725,
+          0.898242,
+          1.034197,
+          1.23773
+        ],
+        "NVDAUSUSD": [
+          0.783993,
+          0.898744,
+          1.035233,
+          1.237254
+        ],
+        "TSLAUSUSD": [
+          0.73925,
+          0.877419,
+          1.044442,
+          1.253482
+        ]
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-A-ABS-6-10",
+      "cell_id": "RVOL-CHAR-D-A-ABS-6-10",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "6-10",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.603845,
+          0.81865,
+          1.060619,
+          1.405429
+        ],
+        "ESANDP500": [
+          0.629979,
+          0.825918,
+          1.031346,
+          1.367029
+        ],
+        "AAPLUSUSD": [
+          0.779388,
+          0.908339,
+          1.050023,
+          1.212972
+        ],
+        "GOOGLUSUSD": [
+          0.77725,
+          0.898242,
+          1.034197,
+          1.23773
+        ],
+        "NVDAUSUSD": [
+          0.783993,
+          0.898744,
+          1.035233,
+          1.237254
+        ],
+        "TSLAUSUSD": [
+          0.73925,
+          0.877419,
+          1.044442,
+          1.253482
+        ]
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-A-ABS-11-20",
+      "cell_id": "RVOL-CHAR-D-A-ABS-11-20",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "11-20",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.603845,
+          0.81865,
+          1.060619,
+          1.405429
+        ],
+        "ESANDP500": [
+          0.629979,
+          0.825918,
+          1.031346,
+          1.367029
+        ],
+        "AAPLUSUSD": [
+          0.779388,
+          0.908339,
+          1.050023,
+          1.212972
+        ],
+        "GOOGLUSUSD": [
+          0.77725,
+          0.898242,
+          1.034197,
+          1.23773
+        ],
+        "NVDAUSUSD": [
+          0.783993,
+          0.898744,
+          1.035233,
+          1.237254
+        ],
+        "TSLAUSUSD": [
+          0.73925,
+          0.877419,
+          1.044442,
+          1.253482
+        ]
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-A-ABS-21-40",
+      "cell_id": "RVOL-CHAR-D-A-ABS-21-40",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "21-40",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.603845,
+          0.81865,
+          1.060619,
+          1.405429
+        ],
+        "ESANDP500": [
+          0.629979,
+          0.825918,
+          1.031346,
+          1.367029
+        ],
+        "AAPLUSUSD": [
+          0.779388,
+          0.908339,
+          1.050023,
+          1.212972
+        ],
+        "GOOGLUSUSD": [
+          0.77725,
+          0.898242,
+          1.034197,
+          1.23773
+        ],
+        "NVDAUSUSD": [
+          0.783993,
+          0.898744,
+          1.035233,
+          1.237254
+        ],
+        "TSLAUSUSD": [
+          0.73925,
+          0.877419,
+          1.044442,
+          1.253482
+        ]
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-B-ABS-1-5",
+      "cell_id": "RVOL-CHAR-D-B-ABS-1-5",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "1-5",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.080158,
+        "ESANDP500": 0.073705,
+        "AAPLUSUSD": 0.043358,
+        "GOOGLUSUSD": 0.046048,
+        "NVDAUSUSD": 0.045326,
+        "TSLAUSUSD": 0.051423
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-B-ABS-6-10",
+      "cell_id": "RVOL-CHAR-D-B-ABS-6-10",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "6-10",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.080158,
+        "ESANDP500": 0.073705,
+        "AAPLUSUSD": 0.043358,
+        "GOOGLUSUSD": 0.046048,
+        "NVDAUSUSD": 0.045326,
+        "TSLAUSUSD": 0.051423
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-B-ABS-11-20",
+      "cell_id": "RVOL-CHAR-D-B-ABS-11-20",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "11-20",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.080158,
+        "ESANDP500": 0.073705,
+        "AAPLUSUSD": 0.043358,
+        "GOOGLUSUSD": 0.046048,
+        "NVDAUSUSD": 0.045326,
+        "TSLAUSUSD": 0.051423
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-B-ABS-21-40",
+      "cell_id": "RVOL-CHAR-D-B-ABS-21-40",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "21-40",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.080158,
+        "ESANDP500": 0.073705,
+        "AAPLUSUSD": 0.043358,
+        "GOOGLUSUSD": 0.046048,
+        "NVDAUSUSD": 0.045326,
+        "TSLAUSUSD": 0.051423
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-A-RANGE-1-5",
+      "cell_id": "RVOL-CHAR-D-A-RANGE-1-5",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "1-5",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.603845,
+          0.81865,
+          1.060619,
+          1.405429
+        ],
+        "ESANDP500": [
+          0.629979,
+          0.825918,
+          1.031346,
+          1.367029
+        ],
+        "AAPLUSUSD": [
+          0.779388,
+          0.908339,
+          1.050023,
+          1.212972
+        ],
+        "GOOGLUSUSD": [
+          0.77725,
+          0.898242,
+          1.034197,
+          1.23773
+        ],
+        "NVDAUSUSD": [
+          0.783993,
+          0.898744,
+          1.035233,
+          1.237254
+        ],
+        "TSLAUSUSD": [
+          0.73925,
+          0.877419,
+          1.044442,
+          1.253482
+        ]
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-A-RANGE-6-10",
+      "cell_id": "RVOL-CHAR-D-A-RANGE-6-10",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "6-10",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.603845,
+          0.81865,
+          1.060619,
+          1.405429
+        ],
+        "ESANDP500": [
+          0.629979,
+          0.825918,
+          1.031346,
+          1.367029
+        ],
+        "AAPLUSUSD": [
+          0.779388,
+          0.908339,
+          1.050023,
+          1.212972
+        ],
+        "GOOGLUSUSD": [
+          0.77725,
+          0.898242,
+          1.034197,
+          1.23773
+        ],
+        "NVDAUSUSD": [
+          0.783993,
+          0.898744,
+          1.035233,
+          1.237254
+        ],
+        "TSLAUSUSD": [
+          0.73925,
+          0.877419,
+          1.044442,
+          1.253482
+        ]
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-A-RANGE-11-20",
+      "cell_id": "RVOL-CHAR-D-A-RANGE-11-20",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "11-20",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.603845,
+          0.81865,
+          1.060619,
+          1.405429
+        ],
+        "ESANDP500": [
+          0.629979,
+          0.825918,
+          1.031346,
+          1.367029
+        ],
+        "AAPLUSUSD": [
+          0.779388,
+          0.908339,
+          1.050023,
+          1.212972
+        ],
+        "GOOGLUSUSD": [
+          0.77725,
+          0.898242,
+          1.034197,
+          1.23773
+        ],
+        "NVDAUSUSD": [
+          0.783993,
+          0.898744,
+          1.035233,
+          1.237254
+        ],
+        "TSLAUSUSD": [
+          0.73925,
+          0.877419,
+          1.044442,
+          1.253482
+        ]
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-A-RANGE-21-40",
+      "cell_id": "RVOL-CHAR-D-A-RANGE-21-40",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "21-40",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.603845,
+          0.81865,
+          1.060619,
+          1.405429
+        ],
+        "ESANDP500": [
+          0.629979,
+          0.825918,
+          1.031346,
+          1.367029
+        ],
+        "AAPLUSUSD": [
+          0.779388,
+          0.908339,
+          1.050023,
+          1.212972
+        ],
+        "GOOGLUSUSD": [
+          0.77725,
+          0.898242,
+          1.034197,
+          1.23773
+        ],
+        "NVDAUSUSD": [
+          0.783993,
+          0.898744,
+          1.035233,
+          1.237254
+        ],
+        "TSLAUSUSD": [
+          0.73925,
+          0.877419,
+          1.044442,
+          1.253482
+        ]
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-B-RANGE-1-5",
+      "cell_id": "RVOL-CHAR-D-B-RANGE-1-5",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "1-5",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.080158,
+        "ESANDP500": 0.073705,
+        "AAPLUSUSD": 0.043358,
+        "GOOGLUSUSD": 0.046048,
+        "NVDAUSUSD": 0.045326,
+        "TSLAUSUSD": 0.051423
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-B-RANGE-6-10",
+      "cell_id": "RVOL-CHAR-D-B-RANGE-6-10",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "6-10",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.080158,
+        "ESANDP500": 0.073705,
+        "AAPLUSUSD": 0.043358,
+        "GOOGLUSUSD": 0.046048,
+        "NVDAUSUSD": 0.045326,
+        "TSLAUSUSD": 0.051423
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-B-RANGE-11-20",
+      "cell_id": "RVOL-CHAR-D-B-RANGE-11-20",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "11-20",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.080158,
+        "ESANDP500": 0.073705,
+        "AAPLUSUSD": 0.043358,
+        "GOOGLUSUSD": 0.046048,
+        "NVDAUSUSD": 0.045326,
+        "TSLAUSUSD": 0.051423
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-D-B-RANGE-21-40",
+      "cell_id": "RVOL-CHAR-D-B-RANGE-21-40",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "21-40",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.080158,
+        "ESANDP500": 0.073705,
+        "AAPLUSUSD": 0.043358,
+        "GOOGLUSUSD": 0.046048,
+        "NVDAUSUSD": 0.045326,
+        "TSLAUSUSD": 0.051423
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-E-A-ABS",
+      "cell_id": "RVOL-CHAR-E-A-ABS",
+      "experiment": "E",
+      "metric": "abs_return_atr",
+      "timeframe": "15m",
+      "horizon_hours": 20,
+      "min_effect": 0.05,
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.785054,
+          0.918371,
+          1.035486,
+          1.202942
+        ],
+        "XAUUSD": [
+          0.726172,
+          0.893386,
+          1.053142,
+          1.272792
+        ],
+        "XAGUSD": [
+          0.676995,
+          0.859731,
+          1.036569,
+          1.303212
+        ],
+        "ESANDP500": [
+          0.721831,
+          0.870022,
+          1.013114,
+          1.231633
+        ],
+        "AAPLUSUSD": [
+          0.852929,
+          0.936655,
+          1.01513,
+          1.135021
+        ],
+        "GOOGLUSUSD": [
+          0.810918,
+          0.920554,
+          1.026439,
+          1.174065
+        ],
+        "NVDAUSUSD": [
+          0.848311,
+          0.935101,
+          1.017659,
+          1.136399
+        ],
+        "TSLAUSUSD": [
+          0.797487,
+          0.909336,
+          1.022911,
+          1.189006
+        ]
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-E-B-ABS",
+      "cell_id": "RVOL-CHAR-E-B-ABS",
+      "experiment": "E",
+      "metric": "abs_return_atr",
+      "timeframe": "15m",
+      "horizon_hours": 20,
+      "min_effect": 0.05,
+      "tolerance_by_instrument": {
+        "EURUSD": 0.041789,
+        "XAUUSD": 0.054662,
+        "XAGUSD": 0.062622,
+        "ESANDP500": 0.05098,
+        "AAPLUSUSD": 0.028209,
+        "GOOGLUSUSD": 0.036315,
+        "NVDAUSUSD": 0.028809,
+        "TSLAUSUSD": 0.039152
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-E-A-RANGE",
+      "cell_id": "RVOL-CHAR-E-A-RANGE",
+      "experiment": "E",
+      "metric": "range_atr",
+      "timeframe": "15m",
+      "horizon_hours": 20,
+      "min_effect": 0.1,
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.785054,
+          0.918371,
+          1.035486,
+          1.202942
+        ],
+        "XAUUSD": [
+          0.726172,
+          0.893386,
+          1.053142,
+          1.272792
+        ],
+        "XAGUSD": [
+          0.676995,
+          0.859731,
+          1.036569,
+          1.303212
+        ],
+        "ESANDP500": [
+          0.721831,
+          0.870022,
+          1.013114,
+          1.231633
+        ],
+        "AAPLUSUSD": [
+          0.852929,
+          0.936655,
+          1.01513,
+          1.135021
+        ],
+        "GOOGLUSUSD": [
+          0.810918,
+          0.920554,
+          1.026439,
+          1.174065
+        ],
+        "NVDAUSUSD": [
+          0.848311,
+          0.935101,
+          1.017659,
+          1.136399
+        ],
+        "TSLAUSUSD": [
+          0.797487,
+          0.909336,
+          1.022911,
+          1.189006
+        ]
+      }
+    },
+    {
+      "claim_id": "PENDING-RVOL-CHAR-E-B-RANGE",
+      "cell_id": "RVOL-CHAR-E-B-RANGE",
+      "experiment": "E",
+      "metric": "range_atr",
+      "timeframe": "15m",
+      "horizon_hours": 20,
+      "min_effect": 0.1,
+      "tolerance_by_instrument": {
+        "EURUSD": 0.041789,
+        "XAUUSD": 0.054662,
+        "XAGUSD": 0.062622,
+        "ESANDP500": 0.05098,
+        "AAPLUSUSD": 0.028209,
+        "GOOGLUSUSD": 0.036315,
+        "NVDAUSUSD": 0.028809,
+        "TSLAUSUSD": 0.039152
+      }
+    }
+  ]
+}

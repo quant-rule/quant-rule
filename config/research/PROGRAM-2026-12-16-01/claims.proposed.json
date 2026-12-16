@@ -1,0 +1,242 @@
+{
+  "schema": "quantrule.model-characterization-claims/v1",
+  "status": "proposed_pending_human_approval",
+  "program_id": "PROGRAM-2026-12-16-01",
+  "note": "Stable CLM ids and candidate model edition are assigned when the human approves this addendum; these ids are placeholders.",
+  "claims": [
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-A-ABS",
+      "cell_id": "RVOL-CHAR-A-ABS",
+      "experiment": "A",
+      "metric": "abs_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-B-ABS",
+      "cell_id": "RVOL-CHAR-B-ABS",
+      "experiment": "B",
+      "metric": "abs_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-C-ABS",
+      "cell_id": "RVOL-CHAR-C-ABS",
+      "experiment": "C",
+      "metric": "abs_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-A-RANGE",
+      "cell_id": "RVOL-CHAR-A-RANGE",
+      "experiment": "A",
+      "metric": "range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.1
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-B-RANGE",
+      "cell_id": "RVOL-CHAR-B-RANGE",
+      "experiment": "B",
+      "metric": "range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.1
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-C-RANGE",
+      "cell_id": "RVOL-CHAR-C-RANGE",
+      "experiment": "C",
+      "metric": "range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.1
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-A-ABS-1-5",
+      "cell_id": "RVOL-CHAR-D-A-ABS-1-5",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-A-ABS-6-10",
+      "cell_id": "RVOL-CHAR-D-A-ABS-6-10",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-A-ABS-11-20",
+      "cell_id": "RVOL-CHAR-D-A-ABS-11-20",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-A-ABS-21-40",
+      "cell_id": "RVOL-CHAR-D-A-ABS-21-40",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-B-ABS-1-5",
+      "cell_id": "RVOL-CHAR-D-B-ABS-1-5",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-B-ABS-6-10",
+      "cell_id": "RVOL-CHAR-D-B-ABS-6-10",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-B-ABS-11-20",
+      "cell_id": "RVOL-CHAR-D-B-ABS-11-20",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-B-ABS-21-40",
+      "cell_id": "RVOL-CHAR-D-B-ABS-21-40",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-A-RANGE-1-5",
+      "cell_id": "RVOL-CHAR-D-A-RANGE-1-5",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-A-RANGE-6-10",
+      "cell_id": "RVOL-CHAR-D-A-RANGE-6-10",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-A-RANGE-11-20",
+      "cell_id": "RVOL-CHAR-D-A-RANGE-11-20",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-A-RANGE-21-40",
+      "cell_id": "RVOL-CHAR-D-A-RANGE-21-40",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-B-RANGE-1-5",
+      "cell_id": "RVOL-CHAR-D-B-RANGE-1-5",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-B-RANGE-6-10",
+      "cell_id": "RVOL-CHAR-D-B-RANGE-6-10",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-B-RANGE-11-20",
+      "cell_id": "RVOL-CHAR-D-B-RANGE-11-20",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-D-B-RANGE-21-40",
+      "cell_id": "RVOL-CHAR-D-B-RANGE-21-40",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-E-A-ABS",
+      "cell_id": "RVOL-CHAR-E-A-ABS",
+      "experiment": "E",
+      "metric": "abs_return_atr",
+      "timeframe": "15m",
+      "horizon_hours": 20,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-E-B-ABS",
+      "cell_id": "RVOL-CHAR-E-B-ABS",
+      "experiment": "E",
+      "metric": "abs_return_atr",
+      "timeframe": "15m",
+      "horizon_hours": 20,
+      "min_effect": 0.05
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-E-A-RANGE",
+      "cell_id": "RVOL-CHAR-E-A-RANGE",
+      "experiment": "E",
+      "metric": "range_atr",
+      "timeframe": "15m",
+      "horizon_hours": 20,
+      "min_effect": 0.1
+    },
+    {
+      "proposed_id": "PENDING-RVOL-CHAR-E-B-RANGE",
+      "cell_id": "RVOL-CHAR-E-B-RANGE",
+      "experiment": "E",
+      "metric": "range_atr",
+      "timeframe": "15m",
+      "horizon_hours": 20,
+      "min_effect": 0.1
+    }
+  ]
+}

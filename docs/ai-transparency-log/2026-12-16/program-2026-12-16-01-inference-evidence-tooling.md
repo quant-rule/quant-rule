@@ -23,6 +23,7 @@ artifact remain pending.
 | Sensitivity/preflight | Non-overlap stride selection, purge boundary/gap test, deterministic one-to-one matching with earliest tie-break, count-only preflight, power/MDE gate |
 | CLI/evidence | `improvement model-characterization` validates protocol, accepts prepared observations or `--bundle INSTRUMENT=DIR` published model bundles, gates count/power before outcomes, writes deterministic `characterization.json`; 23 module tests pass |
 | Bundle extractor | A/B/C/D/E metrics and matching read only published `readings.csv`; C emits interaction pair observations plus conditional pair contrasts; incomplete/year-crossing windows are purged |
+| Development protocol proposal | 2018–2020 complete-ladder `rvol_fast` distribution computed from existing M1 sources (no outcome read); per-instrument cutpoints/tolerance/threshold written to `protocol.proposed.json` and `claims.proposed.json`; candidate edition and claim ids remain pending human assignment |
 
 ## Learning
 
