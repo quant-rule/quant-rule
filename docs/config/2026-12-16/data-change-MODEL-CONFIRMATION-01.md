@@ -2,7 +2,7 @@
 
 - Date: 2026-12-16 (UTC)
 - ID: `DATA-2026-12-16-MODEL-CONFIRMATION-01`
-- Status: Partition contract approved; 2023 quality gate passed; catalog versions pending
+- Status: Partition contract approved; 2023 quality gate passed; normalized data versions recorded; catalog upload persistence pending
 - Owner: Data Steward / Quant Researcher (sequential pass); human approval 2026-12-16
 - Workflow: [Data Lifecycle](../../workflows/data-lifecycle.md)
 - Plan: [`data lifecycle expansion`](../../execution-plans/2026-12-16/program-2026-12-16-01-data-lifecycle-additional-years.md)
@@ -73,12 +73,18 @@ The 2023 quality report passes all four frozen gates for all eight
 instrument-years. Provider family is recorded from the existing source README
 and research-use policy; no new vendor contract was made.
 
+The normalized `data_version` for each approved 2023 slice is recorded in
+[`rvol-data-admission-quality.md`](../../reports/2026-12-16/rvol-data-admission-quality.md):
+`EURUSD` `sha256:ad692619…b4c3c5`, `XAUUSD` `sha256:c1f3b54d…8d619f`,
+`XAGUSD` `sha256:1ab086f9…9f80b`, `ESANDP500` `sha256:aa38691b…ac6fd`,
+`AAPLUSUSD` `sha256:cfe10f29…58c39f`, `GOOGLUSUSD` `sha256:8d5d0605…26c3`,
+`NVDAUSUSD` `sha256:3b9d733d…c5d6`, and `TSLAUSUSD`
+`sha256:0aac464f…96847`.
+
 Still pending before an RVOL run:
 
-- catalog ingestion and a `data_version` digest from normalized candle bytes for
-  each source or approved 2023 slice;
-- recording those immutable digests in the data change and partition admission
-  records;
+- uploading the eight 2023 slices to a running data service so the catalog
+  records and object-store bytes persist under these digests;
 - final membership confirmation in `model_confirmation`.
 
 No source file was edited or ingested by this record. If ingestion reveals a

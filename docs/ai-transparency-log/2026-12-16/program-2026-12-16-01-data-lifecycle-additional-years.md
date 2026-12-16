@@ -19,8 +19,9 @@ No source file was edited or ingested; no RVOL outcome was read.
 | Approval | Human approved eight instruments, volume gate, and 2023-01-01..2023-12-31 `model_confirmation` partition on 2026-12-16 |
 | Partition contract | `data/partitions.json`, `quantrule-api`, qualification, manifest, program, model-cell, data-service coverage, and evidence access updated; full gate passed |
 | Docs | Screening report and `DATA-2026-12-16-MODEL-CONFIRMATION-01` record added |
-| Quality admission | 2023 quality report passes all four frozen gates for all eight instrument-years; raw hashes and provider-family records recorded |
-| Pending | Catalog ingestion and normalized data-version digests remain pending |
+| Quality admission | 2023 quality report passes all four frozen gates for all eight instrument-years; raw slice hashes and provider-family records recorded |
+| Data-version identity | Eight 2023 slices normalized through data-service `ingest_file`; candle counts, canonical bytes, and `sha256:` data versions recorded |
+| Pending | Catalog/object-store upload persistence remains pending; no running catalog was modified |
 
 ## Learning
 
