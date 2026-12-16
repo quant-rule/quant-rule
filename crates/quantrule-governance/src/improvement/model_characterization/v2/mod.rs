@@ -7,6 +7,7 @@
 
 pub mod count;
 pub mod extract;
+pub mod inference;
 pub mod protocol;
 
 pub use count::{
@@ -17,6 +18,7 @@ pub use extract::{
     ExtractedCellV2, ExtractedData, MatchedPairObservation, ObservationTime, ObservedValue,
     PurgeCounts, ReadingObservation, extract_cell, load_bundle_bars, validate_bundle_cohort,
 };
+pub use inference::{SeriesSet, StratumSeries, dependence_horizon_bars, scale_set};
 pub use protocol::{
     COHORT_MANIFEST_SCHEMA, Cell, Cohort, CohortManifest, Direction, ManifestSlice,
     PROTOCOL_SCHEMA, Protocol, StratumKey,

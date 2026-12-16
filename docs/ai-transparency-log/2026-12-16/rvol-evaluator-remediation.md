@@ -88,3 +88,21 @@ Verification observed: `cargo fmt --all`; `cargo clippy -p
 quantrule-governance --all-targets -- -D warnings` passed;
 `cargo test -p quantrule-governance improvement::model_characterization`
 passed 31 tests (23 v1 + 8 v2).
+
+## P3 v2 inference primitives
+
+At the human's direction, the agent added `v2/inference.rs` without changing v1:
+calendar-grid group-centered influence series for reading, matched and C
+contrasts; event and control observations placed at their own timestamp;
+Bartlett HAC variance and LCB; circular moving-block bootstrap LCB; block wild
+sign-flip randomization; `{H, 2H, 3H}` scale helpers; fail-closed singleton
+stratum errors; and deterministic synthetic tests. Plan rows V05/V09/V10/V11
+carry implementer observations and remain Pending reviewer closure. Full
+synthetic calibration and all-offset result integration remain P5/P4. No
+protocol, candidate run, claim, registry, data, or frozen evidence changed.
+
+Verification observed: `cargo fmt --all -- --check`,
+`cargo clippy -p quantrule-governance --all-targets -- -D warnings`, and
+`cargo test -p quantrule-governance improvement::model_characterization`
+passed with 36 tests (23 v1 + 13 v2); `qr-governance check --all` reported
+`governance check ok`; `git diff --check` passed.

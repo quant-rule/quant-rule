@@ -344,3 +344,184 @@ fn non_overlap_counts_one_window_per_matched_pair() {
     assert_eq!(non_overlapping_pair_count(&pairs, 20), 2);
     assert_eq!(selected.len() * 2, 4, "two pairs, not four rows");
 }
+
+fn observation_time(bar_index: u64, timestamp: i64) -> ObservationTime {
+    ObservationTime {
+        bar_index,
+        timestamp,
+        window_end_timestamp: timestamp + 20 * 3600,
+    }
+}
+
+#[test]
+fn inference_fails_closed_on_singleton_stratum() {
+    let protocol = parsed(protocol_json(vec![a_cell("1h")], cohort(3600)));
+    let cell = &protocol.cells[0];
+    let eur = StratumKey {
+        instrument: "EURUSD".to_owned(),
+        year: 2023,
+        timeframe_secs: 3600,
+    };
+    let xau = StratumKey {
+        instrument: "XAUUSD".to_owned(),
+        year: 2023,
+        timeframe_secs: 3600,
+    };
+    let data = ExtractedData::Reading(vec![
+        ReadingObservation {
+            stratum: eur.clone(),
+            group: 0,
+            outcome: ObservedValue {
+                time: observation_time(0, START),
+                value: 1.0,
+            },
+        },
+        ReadingObservation {
+            stratum: eur,
+            group: 4,
+            outcome: ObservedValue {
+                time: observation_time(1, START + 3600),
+                value: 2.0,
+            },
+        },
+        ReadingObservation {
+            stratum: xau,
+            group: 4,
+            outcome: ObservedValue {
+                time: observation_time(0, START),
+                value: 3.0,
+            },
+        },
+    ]);
+    let error = SeriesSet::from_extracted(cell, &data).expect_err("singleton must fail closed");
+    assert!(error.contains("fewer than two observation times"));
+}
+
+#[test]
+fn inference_uses_both_event_and_control_calendar_times() {
+    let protocol = parsed(protocol_json(vec![b_cell()], cohort(3600)));
+    let cell = &protocol.cells[0];
+    let stratum = StratumKey {
+        instrument: "EURUSD".to_owned(),
+        year: 2023,
+        timeframe_secs: 3600,
+    };
+    let pair = |event_bar: u64,
+                event_timestamp: i64,
+                event_value: f64,
+                control_bar: u64,
+                control_timestamp: i64,
+                control_value: f64| MatchedPairObservation {
+        pair_id: format!("pair-{event_bar}-{control_bar}"),
+        stratum: stratum.clone(),
+        group: 1,
+        event: ObservedValue {
+            time: observation_time(event_bar, event_timestamp),
+            value: event_value,
+        },
+        control: ObservedValue {
+            time: observation_time(control_bar, control_timestamp),
+            value: control_value,
+        },
+    };
+    let pairs = vec![
+        pair(0, START, 2.0, 10, START + 10 * 3600, 1.0),
+        pair(1, START + 3600, 4.0, 11, START + 11 * 3600, 3.0),
+    ];
+    let set = SeriesSet::from_extracted(cell, &ExtractedData::Matched(pairs)).expect("series");
+    assert!((set.effect - 1.0).abs() < 1e-12);
+    assert_eq!(set.series.len(), 1);
+    let values = &set.series[0].values;
+    assert_eq!(values.len(), 12);
+    assert!(values[0] != 0.0 && values[1] != 0.0);
+    assert!(values[10] != 0.0 && values[11] != 0.0);
+    assert!(values[2..10].iter().all(|value| *value == 0.0));
+}
+
+#[test]
+fn hac_variance_matches_bartlett_formula() {
+    let series = SeriesSet {
+        effect: 1.0,
+        series: vec![StratumSeries {
+            stratum: StratumKey {
+                instrument: "EURUSD".to_owned(),
+                year: 2023,
+                timeframe_secs: 3600,
+            },
+            timeframe_secs: 3600,
+            origin_timestamp: START,
+            values: vec![1.0, -1.0, 1.0, -1.0],
+            observation_times: 4,
+        }],
+    };
+    let variance = series.hac_variance(1).expect("variance");
+    assert!((variance - 1.0).abs() < 1e-12);
+    let lcb = series.hac_lcb(1, 1.0).expect("lcb");
+    assert!(lcb.abs() < 1e-12);
+}
+
+#[test]
+fn moving_block_and_sign_flip_controls_are_deterministic() {
+    let values = (0..60)
+        .map(|index| if index % 2 == 0 { 1.0 } else { -1.0 })
+        .collect::<Vec<_>>();
+    let series = SeriesSet {
+        effect: 0.2,
+        series: vec![StratumSeries {
+            stratum: StratumKey {
+                instrument: "EURUSD".to_owned(),
+                year: 2023,
+                timeframe_secs: 3600,
+            },
+            timeframe_secs: 3600,
+            origin_timestamp: START,
+            values,
+            observation_times: 60,
+        }],
+    };
+    let first_lcb = series
+        .moving_block_lcb(10, 2_000, 99, 0.05)
+        .expect("bootstrap lcb");
+    let second_lcb = series
+        .moving_block_lcb(10, 2_000, 99, 0.05)
+        .expect("bootstrap lcb repeat");
+    assert_eq!(first_lcb, second_lcb);
+    assert!(first_lcb.is_finite());
+    let first_p = series.randomization_p(10, 2_000, 77).expect("p");
+    let second_p = series.randomization_p(10, 2_000, 77).expect("p repeat");
+    assert_eq!(first_p, second_p);
+    assert!((1.0 / 2_001.0..=1.0).contains(&first_p));
+}
+
+#[test]
+fn sign_flip_null_does_not_reproduce_constant_positive_effect() {
+    let protocol = parsed(protocol_json(vec![a_cell("1h")], cohort(3600)));
+    let cell = &protocol.cells[0];
+    let stratum = StratumKey {
+        instrument: "EURUSD".to_owned(),
+        year: 2023,
+        timeframe_secs: 3600,
+    };
+    let noise = [0.0, 0.4, -0.3, 0.2, -0.5, 0.1];
+    let observations = (0..240_usize)
+        .map(|index| {
+            let group = if index % 2 == 0 { 0 } else { 4 };
+            let value = noise[index % noise.len()] + if group == 4 { 10.0 } else { 0.0 };
+            ReadingObservation {
+                stratum: stratum.clone(),
+                group,
+                outcome: ObservedValue {
+                    time: observation_time(index as u64, START + index as i64 * 3600),
+                    value,
+                },
+            }
+        })
+        .collect::<Vec<_>>();
+    let set = SeriesSet::from_extracted(cell, &ExtractedData::Reading(observations)).expect("set");
+    assert!(set.effect > 9.0);
+    let p = set.randomization_p(10, 20_000, 42).expect("p");
+    assert!(p < 0.05, "constant positive effect produced p={p}");
+    assert!(p >= 1.0 / 20_001.0);
+    assert_eq!(dependence_horizon_bars(cell), 20);
+    assert_eq!(scale_set(20).expect("scales"), [20, 40, 60]);
+}
