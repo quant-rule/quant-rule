@@ -29,8 +29,15 @@ current invalidation of the reset model or strategy.
 | Evidence | Reason | Decided by | Date |
 |---|---|---|---|
 | [`typed-claim-pilot.md`](../reports/2026-12-14/typed-claim-pilot.md) | Evaluator defects `AUD-2026-12-15-01..09` affect magnitude/risk/context numeric results; no baseline was accepted and any rerun needs a new pre-registration after remediation | Human accepted remediation plan D6 | 2026-12-15 |
+| [`rvol-characterization-methodology-advisory.md`](../reports/2026-12-17/rvol-characterization-methodology-advisory.md) | RVOL development evaluator defects `AUD-2026-12-16-01..09` mean the 12 failed cells are not confirmatory negatives and the 14 underpowered cells were unevaluated; no claim is upgraded and no baseline is invalidated | Human approved remediation plan P6 | 2026-12-17 |
 
 The 2026-12-15 advisory is not a baseline invalidation because no model
 baseline was accepted; it records that the pilot's numeric results cannot be
 cited as acceptance evidence until the evaluator is remediated and rerun under
 a new pre-registration.
+
+The 2026-12-17 RVOL advisory is append-only and does not invalidate
+`MODEL-2026-12-15-01`, which was not produced by this RVOL evaluator. It
+preserves the 26-cell artifacts and the historical `no_edge` closeout while
+qualifying what the failed/underpowered cells do and do not establish; the
+v2 evaluator does not retroactively convert old results into passing evidence.

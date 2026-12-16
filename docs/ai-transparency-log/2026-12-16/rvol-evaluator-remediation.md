@@ -147,3 +147,18 @@ improvement::model_characterization` passed 43 tests (23 v1 + 20 v2);
 Bun checks/tests/build; 335 web tests); `qr-governance check --all` reported
 `governance check ok`; `git diff --check` passed. No v1 behavior, protocol,
 run, claim, registry, data, or baseline changed.
+
+## P6 advisory and docs
+
+On 2026-12-17 the agent completed P6: added the append-only
+`docs/reports/2026-12-17/rvol-characterization-methodology-advisory.md`
+qualifying the historical `no_edge` closeout without upgrading claims or
+changing the accepted baseline; linked it from the evidence-advisory registry
+and programme record; added the separate v2 evaluator contract
+`docs/config/2026-12-17/rvol-evaluator-v2.md`; and marked the v1 tooling contract
+historical while leaving its content and artifacts intact. Plan rows V17/V18
+closed as Pass by a sequential same-agent pass (not independent external
+review); P7 review/PR/merge/verifier remains pending. No claim, baseline,
+registry, data, or frozen evidence changed; no 2023 access or new research run
+was started. `qr-governance check --all` reported `governance check ok` and
+`git diff --check` passed.

@@ -1,7 +1,7 @@
 # Programmes
 
 - Date: 2026-12-12 (UTC)
-- Updated: 2026-12-16 (UTC) with the RVOL characterization closeout
+- Updated: 2026-12-17 (UTC) with the RVOL methodology advisory
 - Status: Current; no active programme
 - Charter template: [`docs/governance/2026-11-04/program-charter-template.md`](../governance/2026-11-04/program-charter-template.md)
 - Mandate: [`docs/governance/2026-11-04/research-mandate.md`](../governance/2026-11-04/research-mandate.md)
@@ -73,6 +73,13 @@ and the development evidence is
 [`rvol-characterization-development.md`](../reports/2026-12-16/rvol-characterization-development.md).
 The diagnosis driving it is
 [`ASSESS-2026-12-15-04`](../assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-04.md).
+On 2026-12-17 the append-only
+[RVOL methodology advisory](../reports/2026-12-17/rvol-characterization-methodology-advisory.md)
+qualified that closeout: the historical `no_edge` decision stands, but the 12
+failed cells are not confirmatory negatives and the 14 underpowered cells were
+not evaluated because the frozen evaluator did not implement the sound
+protocol. No claim is upgraded, the accepted baseline is unchanged, and the
+separate v2 evaluator does not retroactively validate the old results.
 The four implementation plans under `docs/execution-plans/2026-12-16/` remain
 the tooling/governance record; there is no active programme.
 
