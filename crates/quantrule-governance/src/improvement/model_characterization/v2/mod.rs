@@ -32,4 +32,6 @@ pub use protocol::{
 pub use runner::run_cli;
 
 #[cfg(test)]
+mod calibration_tests;
+#[cfg(test)]
 mod tests;

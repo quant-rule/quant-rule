@@ -126,3 +126,24 @@ Verification observed: `cargo fmt --all -- --check`,
 `cargo test -p quantrule-governance improvement::model_characterization`
 passed with 41 tests (23 v1 + 18 v2); `qr-governance check --all` reported
 `governance check ok`; `git diff --check` passed.
+
+## P5 validation and full gate
+
+At the human's direction, the agent added deterministic synthetic calibration
+tests in `v2/calibration_tests.rs` and ran the full workspace gate. Final
+calibration at 2,000-bar series length: null rejection 16/300 (iid labels) and
+15/300 (block labels) at alpha 0.05; HAC and moving-block coverage 0.943 each
+for nominal 95% bounds. An earlier exploratory 300-bar simulation (only 6-8
+blocks, below the protocol's 20-block minimum) showed anti-conservative
+rejection/coverage; it was not accepted as calibration evidence and the final
+fixtures use realistic length. The validation record is
+`docs/reports/2026-12-16/rvol-evaluator-v2-validation.md`; plan rows V03-V16
+are marked Pass by a sequential same-agent Quant Validator/Test Engineer pass,
+disclosed as not independent external review.
+
+Verification observed: `cargo test -p quantrule-governance
+improvement::model_characterization` passed 43 tests (23 v1 + 20 v2);
+`tools/gate.sh` passed full (workspace fmt, clippy, tests, rustdoc, checkers,
+Bun checks/tests/build; 335 web tests); `qr-governance check --all` reported
+`governance check ok`; `git diff --check` passed. No v1 behavior, protocol,
+run, claim, registry, data, or baseline changed.
