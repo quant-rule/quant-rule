@@ -1,7 +1,7 @@
 # RVOL Characterization Inference and Evidence Tooling Contract
 
 - Date: 2026-12-16 (UTC)
-- Status: Current; protocol validation, pure metrics/inference, and prepared-observation CLI implemented
+- Status: Current; protocol validation, pure metrics/inference, prepared-observation CLI, and model-bundle extraction implemented
 - Schema: `quantrule.model-characterization/v1`, `quantrule.model-characterization-observations/v1`, `quantrule.model-characterization-result/v1`
 - Command: `qr-governance improvement model-characterization`
 - Charter: [`PROGRAM-2026-12-16-01`](../../governance/2026-12-16/model-rvol-characterization.md)
@@ -64,7 +64,11 @@ parser requires:
 - A/B/C/E metrics `abs_return_atr` or `range_atr`; D metrics
   `segment_return_atr` or `segment_range_atr` with exact intervals
   `(1,5)`, `(6,10)`, `(11,20)`, `(21,40)`;
-- A/B/C 1h at 20 bars; D 1h at 20 bars; E 15m at 80 bars (20h) or 1h at 20 bars.
+- A/B/C 1h at 20 bars; D 1h at 40 bars (its four intervals extend to bar 40);
+  E 15m at 80 bars (20h) or 1h at 20 bars.
+- A cells carry four strictly increasing `cutpoints`; B/C cells carry a positive
+  `tolerance`; C cells carry a positive `threshold`; D cells carry one exact
+  `interval`. The protocol must carry these frozen parameters before extraction.
 
 The corrected alpha is `family_alpha / primary_cells`; the two-sided critical
 value is `z_(1 - alpha_corr/2)`. The p-value resolution floor is
@@ -128,7 +132,10 @@ value is `z_(1 - alpha_corr/2)`. The p-value resolution floor is
   next bar at least `S` later; `S = 20` for 1h A/B/C/E, `S = 80` for 15m E,
   `S = 40` for D. All entries at a selected paired bar are retained.
 - **Purge:** `is_purged(entry, forward_bars, next_boundary, gaps)` excludes a
-  forward window crossing a partition/year boundary or a recorded gap.
+  forward window crossing a partition/year boundary or a recorded gap. Bundle
+  extraction also requires every bar in the forward window to be consecutive and
+  the entry/end timestamps to share a UTC year; an incomplete window is counted
+  as purged.
 - **Matching:** one-to-one within stratum, nearest value inside tolerance, ties
   break by earliest control bar; unmatched events are counted.
 - **Preflight:** count-only; minimum entries, clusters, non-overlapping windows,
@@ -147,7 +154,8 @@ value is `z_(1 - alpha_corr/2)`. The p-value resolution floor is
 | `protocol` | family alpha, primary cells, corrected alpha, z, draws, seeds, p floor, variance/design-effect, method names |
 | `cells[]` | claim/cell identity, experiment, metric, timeframe, horizon, minimum effect, preflight counts/pass, power MDE/pass |
 | `cells[].status` | `underpowered`, `inconclusive`, `pass`, or `fail` |
-| `cells[]` outcome fields (only after gates pass) | effect, cluster SE, corrected LCB, bootstrap LCB, randomization p, shuffle p, non-overlap contrast, minimum/control/sensitivity booleans |
+| `cells[].purged` / `unmatched_events` | Extraction purge count and unmatched event count |
+| `cells[]` outcome fields (only after gates pass) | effect, cluster SE, corrected LCB, bootstrap LCB, randomization p, shuffle p, non-overlap contrast, minimum/control/sensitivity booleans; for C, `conditional_high` and `conditional_low` pair contrasts |
 
 A claim passes only when the lower bound is positive, the effect reaches the
 minimum effect, both controls are at or below corrected alpha, and the block
@@ -156,8 +164,11 @@ not open a pooled result. No cell is promoted or accepted by this command.
 
 ## 7. Limitations
 
-- The prepared-observation format is the fixture interface; a raw model-bundle
-  family extractor, group/cutpoint assignment, A/B/C conditional reporting
-  tables, and the frozen 26-cell protocol artifact remain follow-up work.
+- The extractor implements A/B/C/D/E cells from published bundle readings with
+  protocol-supplied cutpoints/tolerance/threshold; the frozen 26-cell protocol
+  and claims addendum with per-instrument cutpoints/tolerance from 2018-2020
+  development data have not been created (human-owned pre-registration step).
+- C reports conditional pair contrasts alongside the interaction; full
+  per-instrument/year/regime tables and golden fixtures remain follow-up work.
 - No RVOL data run, validation access, claim acceptance, or baseline change is
   authorized or performed.

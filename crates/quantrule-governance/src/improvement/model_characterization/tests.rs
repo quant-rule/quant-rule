@@ -28,11 +28,11 @@ fn protocol_with_cells(count: usize) -> serde_json::Value {
         } else if index < 10 {
             ("C", "abs_return_atr", "1h", 20)
         } else if index < 26 {
-            ("D", "segment_return_atr", "1h", 20)
+            ("D", "segment_return_atr", "1h", 40)
         } else {
             ("E", "abs_return_atr", "15m", 20)
         };
-        cells.push(serde_json::json!({
+        let mut cell = serde_json::json!({
             "claim_id": format!("CLM-{:04}", 9000 + index),
             "cell_id": format!("CELL-{index:02}"),
             "experiment": experiment,
@@ -40,7 +40,21 @@ fn protocol_with_cells(count: usize) -> serde_json::Value {
             "timeframe": timeframe,
             "horizon_hours": horizon,
             "min_effect": 0.05
-        }));
+        });
+        if experiment == "A" {
+            cell["cutpoints"] = serde_json::json!([1.1, 1.2, 1.3, 1.4]);
+        }
+        if experiment == "B" || experiment == "C" {
+            cell["tolerance"] = serde_json::json!(0.05);
+        }
+        if experiment == "C" {
+            cell["threshold"] = serde_json::json!(1.5);
+        }
+        if experiment == "D" {
+            let interval = ["1-5", "6-10", "11-20", "21-40"][index % 4];
+            cell["interval"] = serde_json::json!(interval);
+        }
+        cells.push(cell);
     }
     serde_json::json!({
         "schema": SCHEMA,
@@ -282,7 +296,8 @@ fn the_cli_writes_a_deterministic_result_and_stops_underpowered_cells() {
                 "metric": "abs_return_atr",
                 "timeframe": "1h",
                 "horizon_hours": 20,
-                "min_effect": 0.05
+                "min_effect": 0.05,
+                "cutpoints": [1.1, 1.2, 1.3, 1.4]
             },
             {
                 "claim_id": "CLM-9001",
@@ -291,7 +306,8 @@ fn the_cli_writes_a_deterministic_result_and_stops_underpowered_cells() {
                 "metric": "range_atr",
                 "timeframe": "1h",
                 "horizon_hours": 20,
-                "min_effect": 0.1
+                "min_effect": 0.1,
+                "tolerance": 0.05
             }
         ]
     });
@@ -341,5 +357,315 @@ fn the_cli_writes_a_deterministic_result_and_stops_underpowered_cells() {
     assert_eq!(result["cells"][1]["status"], "underpowered");
     assert!(result["cells"][0].get("effect").is_some());
     assert!(result["cells"][1].get("effect").is_none());
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+fn extract_bundle() -> std::path::PathBuf {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let root = std::env::temp_dir().join(format!(
+        "qr-extract-bundle-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).expect("bundle dir");
+    let mut csv = String::from("timeframe_secs,bar,timestamp,open,high,low,close,atr,rvol_fast\n");
+    let rvol = [
+        1.0, 1.2, 1.5, 1.55, 1.56, 1.58, 1.6, 1.7, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6,
+        2.7, 2.8, 2.9, 3.0, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.0,
+    ];
+    for (index, value) in rvol.iter().enumerate() {
+        let close = 100.0 + 0.5 * index as f64;
+        let timestamp = 1_672_531_200_i64 + index as i64 * 3600;
+        csv.push_str(&format!(
+            "3600,{index},{timestamp},{close},{},{},{close},2.0,{value}\n",
+            close + 1.0,
+            close - 1.0
+        ));
+    }
+    std::fs::write(root.join("readings.csv"), csv).expect("readings");
+    root
+}
+
+fn extraction_protocol() -> Protocol {
+    let value = serde_json::json!({
+        "schema": SCHEMA,
+        "correction": "bonferroni",
+        "family_alpha": 0.05,
+        "primary_cells": 3,
+        "draws": MIN_DRAWS,
+        "seed": 7,
+        "min_entries": 1,
+        "min_clusters": 1,
+        "min_non_overlap": 1,
+        "min_matched_pairs": 1,
+        "variance_sigma": 1.0,
+        "design_effect": 1.5,
+        "cells": [
+            {
+                "claim_id": "CLM-9000",
+                "cell_id": "RVOL-CHAR-A-ABS",
+                "experiment": "A",
+                "metric": "abs_return_atr",
+                "timeframe": "1h",
+                "horizon_hours": 20,
+                "min_effect": 0.05,
+                "cutpoints": [1.1, 1.25, 1.4, 1.45]
+            },
+            {
+                "claim_id": "CLM-9001",
+                "cell_id": "RVOL-CHAR-B-ABS",
+                "experiment": "B",
+                "metric": "abs_return_atr",
+                "timeframe": "1h",
+                "horizon_hours": 20,
+                "min_effect": 0.05,
+                "tolerance": 0.05
+            },
+            {
+                "claim_id": "CLM-9002",
+                "cell_id": "RVOL-CHAR-D-A-ABS-1-5",
+                "experiment": "D",
+                "metric": "segment_return_atr",
+                "timeframe": "1h",
+                "horizon_hours": 40,
+                "min_effect": 0.02,
+                "cutpoints": [1.1, 1.25, 1.4, 1.45],
+                "interval": "1-5"
+            }
+        ]
+    });
+    Protocol::parse(&value).expect("protocol")
+}
+
+#[test]
+fn the_extractor_builds_a_group_observations_from_published_readings() {
+    let root = extract_bundle();
+    let protocol = extraction_protocol();
+    let cell = &protocol.cells[0];
+    let extracted = extract_cell(cell, &root, "EURUSD").expect("extract A");
+    assert!(!extracted.matched);
+    assert!(extracted.observations.len() >= 2);
+    let high = extracted
+        .observations
+        .iter()
+        .find(|observation| observation.positive && observation.bar_index == 2)
+        .expect("high group bar 2");
+    assert!((high.value - 5.0).abs() < 1e-12, "{}", high.value);
+    let low = extracted
+        .observations
+        .iter()
+        .find(|observation| !observation.positive && observation.bar_index == 0)
+        .expect("low group bar 0");
+    assert!((low.value - 5.0).abs() < 1e-12, "{}", low.value);
+    assert_eq!(high.stratum.instrument, "EURUSD");
+    assert_eq!(high.block_id, 0);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn the_extractor_matches_event_and_control_readings_within_tolerance() {
+    let root = extract_bundle();
+    let protocol = extraction_protocol();
+    let cell = &protocol.cells[1];
+    let extracted = extract_cell(cell, &root, "EURUSD").expect("extract B");
+    assert!(extracted.matched);
+    assert!(!extracted.observations.is_empty());
+    let event = extracted
+        .observations
+        .iter()
+        .find(|observation| observation.positive)
+        .expect("event observation");
+    let control = extracted
+        .observations
+        .iter()
+        .find(|observation| !observation.positive)
+        .expect("control observation");
+    assert_eq!(event.bar_index, control.bar_index);
+    assert_eq!(event.block_id, control.block_id);
+    assert_eq!(event.stratum, control.stratum);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn the_extractor_uses_exact_segment_outcomes() {
+    let root = extract_bundle();
+    let protocol = extraction_protocol();
+    let cell = &protocol.cells[2];
+    let extracted = extract_cell(cell, &root, "EURUSD").expect("extract D");
+    let high = extracted
+        .observations
+        .iter()
+        .find(|observation| observation.positive && observation.bar_index == 2)
+        .expect("high group D bar 2");
+    // Segment (1,5) from bar 2: |C7 - C2| / ATR2 = |3.5 - 1.0| / 2 = 1.25.
+    assert!((high.value - 1.25).abs() < 1e-12, "{}", high.value);
+    assert_eq!(high.block_id, 0);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn the_extractor_purges_a_forward_window_crossing_the_year_boundary() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let root = std::env::temp_dir().join(format!(
+        "qr-extract-year-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).expect("bundle");
+    let mut csv = String::from("timeframe_secs,bar,timestamp,open,high,low,close,atr,rvol_fast\n");
+    // 2023-12-31 20:00 UTC; a 20-bar window crosses into 2024.
+    let start = 1_703_995_200_i64;
+    for index in 0..25 {
+        csv.push_str(&format!(
+            "3600,{index},{},{},{},{},{},2.0,{}\n",
+            start + index as i64 * 3600,
+            100.0 + index as f64,
+            101.0 + index as f64,
+            99.0 + index as f64,
+            100.0 + index as f64,
+            if index == 0 { 1.0 } else { 1.6 }
+        ));
+    }
+    std::fs::write(root.join("readings.csv"), csv).expect("readings");
+    let protocol = extraction_protocol();
+    let extracted = extract_cell(&protocol.cells[0], &root, "EURUSD").expect("extract");
+    assert!(
+        extracted.observations.is_empty(),
+        "cross-year windows must be purged"
+    );
+    assert!(extracted.purged > 0);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn the_extractor_builds_c_interaction_observations_and_conditional_means() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let root = std::env::temp_dir().join(format!(
+        "qr-extract-c-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).expect("bundle");
+    let rvol = [
+        1.0, 1.5, 1.55, 1.56, 1.4, 1.52, 1.45, 1.7, 1.72, 1.75, 1.8, 1.9, 2.0, 2.1, 2.2, 2.3, 2.4,
+        2.5, 2.6, 2.7, 2.8, 2.9, 3.0, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 4.0, 4.1, 4.2,
+    ];
+    let mut csv = String::from("timeframe_secs,bar,timestamp,open,high,low,close,atr,rvol_fast\n");
+    for (index, value) in rvol.iter().enumerate() {
+        let close = 100.0 + 0.5 * index as f64;
+        let timestamp = 1_672_531_200_i64 + index as i64 * 3600;
+        csv.push_str(&format!(
+            "3600,{index},{timestamp},{close},{},{},{close},2.0,{value}\n",
+            close + 1.0,
+            close - 1.0
+        ));
+    }
+    std::fs::write(root.join("readings.csv"), csv).expect("readings");
+    let value = serde_json::json!({
+        "schema": SCHEMA,
+        "correction": "bonferroni",
+        "family_alpha": 0.05,
+        "primary_cells": 1,
+        "draws": MIN_DRAWS,
+        "seed": 7,
+        "min_entries": 1,
+        "min_clusters": 1,
+        "min_non_overlap": 1,
+        "min_matched_pairs": 1,
+        "variance_sigma": 1.0,
+        "design_effect": 1.5,
+        "cells": [{
+            "claim_id": "CLM-9003",
+            "cell_id": "RVOL-CHAR-C-ABS",
+            "experiment": "C",
+            "metric": "abs_return_atr",
+            "timeframe": "1h",
+            "horizon_hours": 20,
+            "min_effect": 0.05,
+            "tolerance": 0.05,
+            "threshold": 1.6
+        }]
+    });
+    let protocol = Protocol::parse(&value).expect("protocol");
+    let extracted = extract_cell(&protocol.cells[0], &root, "EURUSD").expect("extract C");
+    assert!(extracted.matched);
+    let high = extracted
+        .observations
+        .iter()
+        .find(|observation| observation.positive)
+        .expect("high interaction observation");
+    let low = extracted
+        .observations
+        .iter()
+        .find(|observation| !observation.positive)
+        .expect("low interaction observation");
+    assert_eq!(high.bar_index, 7);
+    assert!(low.bar_index == 2 || low.bar_index == 5);
+    assert!(high.value.is_finite() && low.value.is_finite());
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn the_cli_can_extract_observations_from_a_published_bundle() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let root = std::env::temp_dir().join(format!(
+        "qr-cli-bundle-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).expect("dir");
+    let bundle = extract_bundle();
+    let protocol = serde_json::json!({
+        "schema": SCHEMA,
+        "correction": "bonferroni",
+        "family_alpha": 0.05,
+        "primary_cells": 1,
+        "draws": MIN_DRAWS,
+        "seed": 7,
+        "min_entries": 1000,
+        "min_clusters": 1,
+        "min_non_overlap": 1,
+        "min_matched_pairs": 1,
+        "variance_sigma": 1.0,
+        "design_effect": 1.5,
+        "cells": [{
+            "claim_id": "CLM-9000",
+            "cell_id": "RVOL-CHAR-A-ABS",
+            "experiment": "A",
+            "metric": "abs_return_atr",
+            "timeframe": "1h",
+            "horizon_hours": 20,
+            "min_effect": 0.05,
+            "cutpoints": [1.1, 1.25, 1.4, 1.45]
+        }]
+    });
+    let protocol_path = root.join("protocol.json");
+    std::fs::write(&protocol_path, protocol.to_string()).expect("protocol");
+    let out = root.join("out");
+    let args = vec![
+        "--protocol".to_owned(),
+        protocol_path.display().to_string(),
+        "--bundle".to_owned(),
+        format!("EURUSD={}", bundle.display()),
+        "--out".to_owned(),
+        out.display().to_string(),
+    ];
+    crate::improvement::model_characterization::run_cli(&args).expect("bundle extraction");
+    let result: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(out.join("characterization.json")).expect("result"),
+    )
+    .expect("json");
+    assert_eq!(result["cells"][0]["status"], "underpowered");
+    assert!(result["cells"][0]["preflight"]["entries"].as_u64().unwrap() > 0);
+    assert!(result["cells"][0]["purged"].as_u64().unwrap() > 0);
+    let _ = std::fs::remove_dir_all(&bundle);
     let _ = std::fs::remove_dir_all(&root);
 }

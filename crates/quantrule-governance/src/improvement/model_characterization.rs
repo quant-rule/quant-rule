@@ -76,6 +76,14 @@ pub struct Cell {
     pub min_effect: f64,
     /// Exact D intervals, when applicable.
     pub intervals: Vec<(usize, usize)>,
+    /// The cell's exact D interval, when applicable.
+    pub interval: Option<(usize, usize)>,
+    /// Frozen four value-group cut points for an A cell.
+    pub cutpoints: Vec<f64>,
+    /// Frozen matching tolerance for a B or C cell.
+    pub tolerance: Option<f64>,
+    /// Frozen high/low reading threshold for a C cell.
+    pub threshold: Option<f64>,
 }
 
 /// A validated frozen family protocol.
@@ -258,7 +266,7 @@ fn parse_cell(raw: &Value, index: usize, errors: &mut Vec<String>) -> Option<Cel
         .unwrap_or(0.0);
     let horizon_bars = match (experiment, timeframe_secs) {
         (Some('A' | 'B' | 'C'), 3600) if horizon == 20.0 => 20,
-        (Some('D'), 3600) if horizon == 20.0 => 20,
+        (Some('D'), 3600) if horizon == 40.0 => 40,
         (Some('E'), 900) if horizon == 20.0 => 80,
         (Some('E'), 3600) if horizon == 20.0 => 20,
         _ => {
@@ -301,6 +309,40 @@ fn parse_cell(raw: &Value, index: usize, errors: &mut Vec<String>) -> Option<Cel
             Vec::new()
         }
     };
+    let interval = if experiment == Some('D') {
+        explicit_interval(object, &cell_id).or_else(|| {
+            errors.push(format!(
+                "cells[{index}] D cell needs an exact interval (1-5, 6-10, 11-20, or 21-40)"
+            ));
+            None
+        })
+    } else {
+        None
+    };
+    let cutpoints = object
+        .get("cutpoints")
+        .and_then(Value::as_array)
+        .map(|values| values.iter().filter_map(Value::as_f64).collect::<Vec<_>>())
+        .unwrap_or_default();
+    if (experiment == Some('A') || (experiment == Some('E') && claim_id.contains("-A-")))
+        && (cutpoints.len() != 4 || cutpoints.windows(2).any(|pair| pair[0] >= pair[1]))
+    {
+        errors.push(format!(
+            "cells[{index}] A cell needs four strictly increasing cutpoints"
+        ));
+    }
+    let tolerance = object.get("tolerance").and_then(Value::as_f64);
+    if matches!(experiment, Some('B' | 'C'))
+        && !tolerance.is_some_and(|value| value.is_finite() && value > 0.0)
+    {
+        errors.push(format!(
+            "cells[{index}] B/C cell needs a positive tolerance"
+        ));
+    }
+    let threshold = object.get("threshold").and_then(Value::as_f64);
+    if experiment == Some('C') && !threshold.is_some_and(|value| value.is_finite() && value > 0.0) {
+        errors.push(format!("cells[{index}] C cell needs a positive threshold"));
+    }
     Some(Cell {
         claim_id,
         cell_id,
@@ -310,7 +352,31 @@ fn parse_cell(raw: &Value, index: usize, errors: &mut Vec<String>) -> Option<Cel
         horizon_bars,
         min_effect,
         intervals,
+        interval,
+        cutpoints,
+        tolerance,
+        threshold,
     })
+}
+
+fn explicit_interval(
+    object: &serde_json::Map<String, Value>,
+    cell_id: &str,
+) -> Option<(usize, usize)> {
+    if let Some(text) = object.get("interval").and_then(Value::as_str)
+        && let Some((a, b)) = text.split_once('-')
+        && let (Ok(a), Ok(b)) = (a.parse::<usize>(), b.parse::<usize>())
+        && matches!((a, b), (1, 5) | (6, 10) | (11, 20) | (21, 40))
+    {
+        return Some((a, b));
+    }
+    for suffix in ["1-5", "6-10", "11-20", "21-40"] {
+        if cell_id.ends_with(suffix) {
+            let (a, b) = suffix.split_once('-')?;
+            return Some((a.parse().ok()?, b.parse().ok()?));
+        }
+    }
+    None
 }
 
 /// The block id for an entry bar and claim-specific block length.
@@ -701,33 +767,43 @@ pub struct MatchedPair {
     pub control: Observation,
 }
 
-/// Deterministic one-to-one matching by nearest value inside `tolerance`.
+/// One point offered to matching: a matching value and an outcome observation.
+#[derive(Debug, Clone, PartialEq)]
+pub struct MatchPoint {
+    /// Observation carrying the outcome value and analysis identity.
+    pub observation: Observation,
+    /// The reading value used for nearest matching.
+    pub match_value: f64,
+}
+
+/// Deterministic one-to-one matching by nearest matching value inside `tolerance`.
 ///
 /// Ties break by earliest control bar. Events and controls are matched within
 /// the same stratum, one-to-one without replacement. Returns the matched pairs
 /// and the count of unmatched events.
 #[must_use]
-pub fn match_controls(
-    events: &[Observation],
-    controls: &[Observation],
+pub fn match_points(
+    events: &[MatchPoint],
+    controls: &[MatchPoint],
     tolerance: f64,
 ) -> (Vec<MatchedPair>, usize) {
     let mut events = events.to_vec();
     events.sort_by(|left, right| {
         (
-            &left.stratum,
-            left.bar_index,
-            left.value.total_cmp(&right.value),
+            &left.observation.stratum,
+            left.observation.bar_index,
+            left.match_value.total_cmp(&right.match_value),
         )
             .cmp(&(
-                &right.stratum,
-                right.bar_index,
-                right.value.total_cmp(&left.value),
+                &right.observation.stratum,
+                right.observation.bar_index,
+                right.match_value.total_cmp(&left.match_value),
             ))
     });
     let mut controls = controls.to_vec();
     controls.sort_by(|left, right| {
-        (&left.stratum, left.bar_index).cmp(&(&right.stratum, right.bar_index))
+        (&left.observation.stratum, left.observation.bar_index)
+            .cmp(&(&right.observation.stratum, right.observation.bar_index))
     });
     let mut used = BTreeSet::new();
     let mut pairs = Vec::new();
@@ -735,10 +811,10 @@ pub fn match_controls(
     for event in events {
         let mut best: Option<(usize, f64)> = None;
         for (index, control) in controls.iter().enumerate() {
-            if used.contains(&index) || control.stratum != event.stratum {
+            if used.contains(&index) || control.observation.stratum != event.observation.stratum {
                 continue;
             }
-            let difference = (control.value - event.value).abs();
+            let difference = (control.match_value - event.match_value).abs();
             if difference > tolerance {
                 continue;
             }
@@ -747,7 +823,8 @@ pub fn match_controls(
                 Some((best_index, best_difference)) => {
                     let better = difference < best_difference
                         || (difference == best_difference
-                            && control.bar_index < controls[best_index].bar_index);
+                            && control.observation.bar_index
+                                < controls[best_index].observation.bar_index);
                     if better {
                         best = Some((index, difference));
                     }
@@ -758,14 +835,42 @@ pub fn match_controls(
             Some((index, _)) => {
                 used.insert(index);
                 pairs.push(MatchedPair {
-                    event,
-                    control: controls[index].clone(),
+                    event: event.observation,
+                    control: controls[index].observation.clone(),
                 });
             }
             None => unmatched += 1,
         }
     }
     (pairs, unmatched)
+}
+
+/// Match event and control observations using each observation's `value` as
+/// the matching key. Convenience wrapper for callers where matching and outcome
+/// share one value.
+#[must_use]
+pub fn match_controls(
+    events: &[Observation],
+    controls: &[Observation],
+    tolerance: f64,
+) -> (Vec<MatchedPair>, usize) {
+    let events = events
+        .iter()
+        .cloned()
+        .map(|observation| MatchPoint {
+            match_value: observation.value,
+            observation,
+        })
+        .collect::<Vec<_>>();
+    let controls = controls
+        .iter()
+        .cloned()
+        .map(|observation| MatchPoint {
+            match_value: observation.value,
+            observation,
+        })
+        .collect::<Vec<_>>();
+    match_points(&events, &controls, tolerance)
 }
 
 /// Count-only feasibility preflight.
@@ -841,7 +946,9 @@ pub fn power_gate(
     mde(sigma, n, design_effect, alpha_corr, 0.80).is_some_and(|mde| mde <= min_effect)
 }
 
+mod extract;
 mod runner;
+pub use extract::{ExtractedCell, extract_cell, provenance_instrument};
 pub use runner::run_cli;
 
 #[cfg(test)]
