@@ -5,8 +5,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::{Value, json};
 
+use super::evaluate::{five_group_report, preflight_report};
 use super::*;
 use crate::improvement::model_characterization::SCHEMA as V1_SCHEMA;
+use crate::research::stats::inverse_normal_cdf;
 
 const START: i64 = 1_672_531_200;
 
@@ -42,6 +44,10 @@ fn protocol_json(cells: Vec<Value>, cohort: Value) -> Value {
         "primary_cells": primary_cells,
         "draws": 100_000,
         "seed": 7,
+        "min_entries": 1,
+        "min_clusters": 1,
+        "min_non_overlap": 1,
+        "min_matched_pairs": 1,
         "method": method_json(),
         "cohort": cohort,
         "cells": cells
@@ -64,7 +70,12 @@ fn a_cell(timeframe: &str) -> Value {
         "horizon_hours": 20,
         "min_effect": 0.05,
         "direction": "positive",
-        "cutpoints": [0.9, 1.1, 1.4, 1.7]
+        "cutpoints": [0.9, 1.1, 1.4, 1.7],
+        "power_assumption": {
+            "sigma": 0.001,
+            "design_effect": 1.0,
+            "variance_source": "synthetic fixture"
+        }
     })
 }
 
@@ -78,7 +89,12 @@ fn b_cell() -> Value {
         "horizon_hours": 20,
         "min_effect": 0.05,
         "direction": "positive",
-        "tolerance": 0.1
+        "tolerance": 0.1,
+        "power_assumption": {
+            "sigma_difference": 0.001,
+            "design_effect": 1.0,
+            "variance_source": "synthetic fixture"
+        }
     })
 }
 
@@ -109,6 +125,38 @@ fn consecutive(count: usize, timeframe_secs: i64) -> Vec<i64> {
     (0..count)
         .map(|index| START + index as i64 * timeframe_secs)
         .collect()
+}
+
+fn write_json(path: &PathBuf, value: &Value) {
+    fs::write(path, serde_json::to_string_pretty(value).expect("json")).expect("write json");
+}
+
+fn temporary_bundle_with_closes(
+    timeframe_secs: i64,
+    timestamps: &[i64],
+    rvol: &[f64],
+    closes: &[f64],
+) -> PathBuf {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let root = std::env::temp_dir().join(format!(
+        "qr-v2-closes-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let _ = fs::remove_dir_all(&root);
+    fs::create_dir_all(&root).expect("temp dir");
+    let mut csv = String::from("timeframe_secs,bar,timestamp,open,high,low,close,atr,rvol_fast\n");
+    for (index, timestamp) in timestamps.iter().enumerate() {
+        let close = closes.get(index).copied().unwrap_or(100.0);
+        let value = rvol.get(index).copied().unwrap_or(1.0);
+        csv.push_str(&format!(
+            "{timeframe_secs},{index},{timestamp},{close},{},{},{close},2.0,{value}\n",
+            close + 1.0,
+            close - 1.0
+        ));
+    }
+    fs::write(root.join("readings.csv"), csv).expect("readings");
+    root
 }
 
 fn parsed(value: Value) -> Protocol {
@@ -524,4 +572,236 @@ fn sign_flip_null_does_not_reproduce_constant_positive_effect() {
     assert!(p >= 1.0 / 20_001.0);
     assert_eq!(dependence_horizon_bars(cell), 20);
     assert_eq!(scale_set(20).expect("scales"), [20, 40, 60]);
+}
+
+fn two_stratum_cohort() -> Value {
+    json!({
+        "strata": [
+            {"instrument": "EURUSD", "year": 2023, "timeframe_secs": 3600},
+            {"instrument": "XAUUSD", "year": 2023, "timeframe_secs": 3600}
+        ],
+        "admissible_years": {"EURUSD": [2023], "XAUUSD": [2023]},
+        "excluded_instruments": ["GOOGLUSUSD"]
+    })
+}
+
+fn reading_observation(
+    instrument: &str,
+    bar_index: u64,
+    group: u8,
+    value: f64,
+) -> ReadingObservation {
+    ReadingObservation {
+        stratum: StratumKey {
+            instrument: instrument.to_owned(),
+            year: 2023,
+            timeframe_secs: 3600,
+        },
+        group,
+        outcome: ObservedValue {
+            time: observation_time(bar_index, START + bar_index as i64 * 3600),
+            value,
+        },
+    }
+}
+
+#[test]
+fn preflight_per_stratum_cannot_be_rescued_by_other_strata() {
+    let mut value = protocol_json(vec![a_cell("1h")], two_stratum_cohort());
+    value["min_entries"] = json!(2);
+    let protocol = parsed(value);
+    let cell = &protocol.cells[0];
+    let mut observations = Vec::new();
+    for index in 0..15_u64 {
+        let group = (index % 5) as u8;
+        observations.push(reading_observation(
+            "EURUSD",
+            index,
+            group,
+            1.0 + f64::from(group) * 0.1,
+        ));
+    }
+    observations.push(reading_observation("XAUUSD", 0, 4, 3.0));
+    let data = ExtractedData::Reading(observations);
+    let report = preflight_report(cell, &protocol, &data);
+    assert!(
+        !report.count_passes,
+        "a deficient stratum must fail the cell"
+    );
+    assert_eq!(report.strata.len(), 2);
+    assert!(report.strata[0].count_passes);
+    assert!(!report.strata[1].count_passes);
+    let extracted = ExtractedCellV2 {
+        data,
+        purge: PurgeCounts::default(),
+        missing_reading: 0,
+        unmatched_events: 0,
+    };
+    let result = evaluate_cell(cell, &protocol, &extracted);
+    assert_eq!(result["status"], json!("underpowered"));
+    assert!(result.get("effect").is_none());
+}
+
+#[test]
+fn matched_mde_uses_pair_count_and_frozen_variance() {
+    let mut value = protocol_json(vec![b_cell()], cohort(3600));
+    value["cells"][0]["power_assumption"]["sigma_difference"] = json!(2.0);
+    value["cells"][0]["power_assumption"]["design_effect"] = json!(4.0);
+    let protocol = parsed(value);
+    let cell = &protocol.cells[0];
+    let stratum = StratumKey {
+        instrument: "EURUSD".to_owned(),
+        year: 2023,
+        timeframe_secs: 3600,
+    };
+    let pairs = (0..10_u64)
+        .map(|index| MatchedPairObservation {
+            pair_id: format!("p-{index}"),
+            stratum: stratum.clone(),
+            group: 1,
+            event: ObservedValue {
+                time: observation_time(index, START + index as i64 * 3600),
+                value: 1.0,
+            },
+            control: ObservedValue {
+                time: observation_time(index + 20, START + (index as i64 + 20) * 3600),
+                value: 0.5,
+            },
+        })
+        .collect::<Vec<_>>();
+    let report = preflight_report(cell, &protocol, &ExtractedData::Matched(pairs));
+    let mde = report.strata[0].mde.expect("mde");
+    let expected =
+        (protocol.z_corrected + inverse_normal_cdf(0.80)) * (4.0_f64 * 4.0 / 10.0).sqrt();
+    assert!((mde - expected).abs() < 1e-12, "{mde} vs {expected}");
+}
+
+#[test]
+fn matched_non_overlap_threshold_is_counted_in_pairs() {
+    let mut value = protocol_json(vec![b_cell()], cohort(3600));
+    value["min_non_overlap"] = json!(50);
+    let protocol = parsed(value);
+    let cell = &protocol.cells[0];
+    let stratum = StratumKey {
+        instrument: "EURUSD".to_owned(),
+        year: 2023,
+        timeframe_secs: 3600,
+    };
+    let make = |count: u64| {
+        ExtractedData::Matched(
+            (0..count)
+                .map(|index| {
+                    let bar = index * 20;
+                    MatchedPairObservation {
+                        pair_id: format!("p-{index}"),
+                        stratum: stratum.clone(),
+                        group: 1,
+                        event: ObservedValue {
+                            time: observation_time(bar, START + bar as i64 * 3600),
+                            value: 1.0,
+                        },
+                        control: ObservedValue {
+                            time: observation_time(bar + 1000, START + (bar as i64 + 1000) * 3600),
+                            value: 0.5,
+                        },
+                    }
+                })
+                .collect(),
+        )
+    };
+    assert!(!preflight_report(cell, &protocol, &make(49)).count_passes);
+    assert!(preflight_report(cell, &protocol, &make(50)).count_passes);
+}
+
+#[test]
+fn five_group_gate_rejects_non_monotone_pooled_means() {
+    let protocol = parsed(protocol_json(vec![a_cell("1h")], cohort(3600)));
+    let cell = &protocol.cells[0];
+    let make = |means: [f64; 5]| {
+        let mut observations = Vec::new();
+        for (group, mean) in means.into_iter().enumerate() {
+            for rep in 0..2_u64 {
+                let bar = group as u64 * 2 + rep;
+                observations.push(reading_observation("EURUSD", bar, group as u8, mean));
+            }
+        }
+        ExtractedData::Reading(observations)
+    };
+    let monotone = five_group_report(cell, &protocol, &make([1.0, 2.0, 3.0, 4.0, 5.0]))
+        .expect("reading report");
+    assert!(monotone.monotonicity_passes);
+    let non_monotone = five_group_report(cell, &protocol, &make([1.0, 3.0, 2.5, 4.0, 5.0]))
+        .expect("reading report");
+    assert!(!non_monotone.monotonicity_passes);
+}
+
+#[test]
+fn v2_cli_writes_v2_result_without_touching_v1_output() {
+    let mut protocol_value = protocol_json(vec![a_cell("1h")], cohort(3600));
+    protocol_value["min_entries"] = json!(1);
+    protocol_value["min_clusters"] = json!(1);
+    protocol_value["min_non_overlap"] = json!(1);
+    let timestamps = consecutive(100, 3600);
+    let rvol = (0..100)
+        .map(|index| match index % 7 {
+            0 => 0.8,
+            1 => 1.0,
+            2 => 1.2,
+            3 => 1.5,
+            4 => 1.8,
+            5 => 1.0,
+            _ => 1.2,
+        })
+        .collect::<Vec<_>>();
+    let closes = (0..100)
+        .map(|index| 100.0 + 0.3 * index as f64 + if index % 5 == 0 { 2.0 } else { 0.0 })
+        .collect::<Vec<_>>();
+    let root = temporary_bundle_with_closes(3600, &timestamps, &rvol, &closes);
+    write_json(&root.join("protocol.json"), &protocol_value);
+    let manifest = json!({
+        "schema": COHORT_MANIFEST_SCHEMA,
+        "slices": [{"instrument": "EURUSD", "year": 2023, "timeframes_secs": [3600]}]
+    });
+    write_json(&root.join("manifest.json"), &manifest);
+    let out = root.join("out");
+    let args = vec![
+        "--protocol".to_owned(),
+        root.join("protocol.json").display().to_string(),
+        "--manifest".to_owned(),
+        root.join("manifest.json").display().to_string(),
+        "--bundle".to_owned(),
+        format!("EURUSD=2023:{}", root.display()),
+        "--out".to_owned(),
+        out.display().to_string(),
+    ];
+    run_cli(&args).expect("v2 cli");
+    let result_path = out.join("characterization-v2.json");
+    let result: Value =
+        serde_json::from_str(&fs::read_to_string(&result_path).expect("read result"))
+            .expect("parse result");
+    assert_eq!(result["schema"], json!(RESULT_SCHEMA));
+    assert!(!out.join("characterization.json").exists());
+    let cell = &result["cells"][0];
+    assert_ne!(cell["status"], json!("underpowered"));
+    assert_eq!(cell["hac"].as_array().expect("hac").len(), 3);
+    assert_eq!(cell["bootstrap"].as_array().expect("bootstrap").len(), 3);
+    assert_eq!(
+        cell["randomization"]
+            .as_array()
+            .expect("randomization")
+            .len(),
+        3
+    );
+    assert_eq!(
+        cell["non_overlap"].as_array().expect("non-overlap").len(),
+        20
+    );
+    assert_eq!(
+        cell["preflight"]["strata"]
+            .as_array()
+            .expect("strata")
+            .len(),
+        1
+    );
+    let _ = fs::remove_dir_all(root);
 }

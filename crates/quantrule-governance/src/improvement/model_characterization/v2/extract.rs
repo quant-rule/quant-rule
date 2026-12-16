@@ -228,6 +228,21 @@ fn load_bars(path: &Path, timeframe_secs: i64) -> Result<Vec<Bar>, String> {
     Ok(bars)
 }
 
+impl BundleBars {
+    /// Timeframes present (non-empty) in this loaded bundle, ascending.
+    #[must_use]
+    pub fn available_timeframes(&self) -> Vec<i64> {
+        let mut timeframes = Vec::new();
+        if !self.m15.is_empty() {
+            timeframes.push(900);
+        }
+        if !self.h1.is_empty() {
+            timeframes.push(3600);
+        }
+        timeframes
+    }
+}
+
 /// Load published bars for both v2 timeframes.
 pub fn load_bundle_bars(bundle: &Path) -> Result<BundleBars, String> {
     Ok(BundleBars {

@@ -3,36 +3,46 @@
 //! A matched pair is one unit keyed by its event bar; it is never counted as
 //! two event/control observations. Selection is deterministic and canonical.
 
+use std::collections::BTreeMap;
+
 use super::extract::{MatchedPairObservation, ReadingObservation};
 use super::protocol::StratumKey;
 
-fn select_indices(keys: &[(StratumKey, u64)], stride: u64) -> Vec<usize> {
+/// Select non-overlapping unit indices for one fixed offset within each stratum.
+///
+/// Units are grouped by `(stratum, bar)` and sorted canonically. Offset `r`
+/// starts at the `r`-th distinct bar group in each stratum (if present), then
+/// takes the next group at least `stride` bars after the previous selection.
+#[must_use]
+pub fn non_overlapping_indices(
+    keys: &[(StratumKey, u64)],
+    stride: u64,
+    offset: usize,
+) -> Vec<usize> {
     let stride = stride.max(1);
-    let mut order = (0..keys.len()).collect::<Vec<_>>();
-    order.sort_by(|left, right| {
-        (&keys[*left].0, keys[*left].1, *left).cmp(&(&keys[*right].0, keys[*right].1, *right))
-    });
+    let mut by_stratum: BTreeMap<StratumKey, BTreeMap<u64, Vec<usize>>> = BTreeMap::new();
+    for (index, (stratum, bar)) in keys.iter().enumerate() {
+        by_stratum
+            .entry(stratum.clone())
+            .or_default()
+            .entry(*bar)
+            .or_default()
+            .push(index);
+    }
     let mut selected = Vec::new();
-    let mut current_stratum: Option<&StratumKey> = None;
-    let mut last_bar: Option<u64> = None;
-    let mut index = 0_usize;
-    while index < order.len() {
-        let first = order[index];
-        let stratum = &keys[first].0;
-        let bar = keys[first].1;
-        let mut end = index;
-        while end < order.len() && keys[order[end]].0 == *stratum && keys[order[end]].1 == bar {
-            end += 1;
+    for by_bar in by_stratum.into_values() {
+        let groups = by_bar.into_iter().collect::<Vec<_>>();
+        if offset >= groups.len() {
+            continue;
         }
-        let same_stratum = current_stratum == Some(stratum);
-        let eligible =
-            !same_stratum || last_bar.is_none_or(|previous| bar >= previous.saturating_add(stride));
-        if eligible {
-            selected.extend_from_slice(&order[index..end]);
-            current_stratum = Some(stratum);
-            last_bar = Some(bar);
+        let mut last_bar: Option<u64> = None;
+        for (bar, mut indices) in groups.into_iter().skip(offset) {
+            if last_bar.is_none_or(|previous| bar >= previous.saturating_add(stride)) {
+                indices.sort_unstable();
+                selected.extend(indices);
+                last_bar = Some(bar);
+            }
         }
-        index = end;
     }
     selected
 }
@@ -52,7 +62,7 @@ pub fn non_overlapping_reading_indices(
             )
         })
         .collect::<Vec<_>>();
-    select_indices(&keys, stride)
+    non_overlapping_indices(&keys, stride, 0)
 }
 
 /// Number of non-overlapping reading entries selected by the primary rule.
@@ -70,7 +80,7 @@ pub fn non_overlapping_pair_indices(pairs: &[MatchedPairObservation], stride: u6
         .iter()
         .map(|pair| (pair.stratum.clone(), pair.event.time.bar_index))
         .collect::<Vec<_>>();
-    select_indices(&keys, stride)
+    non_overlapping_indices(&keys, stride, 0)
 }
 
 /// Number of non-overlapping matched-pair windows selected by the primary rule.

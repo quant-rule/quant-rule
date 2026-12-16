@@ -106,3 +106,23 @@ Verification observed: `cargo fmt --all -- --check`,
 `cargo test -p quantrule-governance improvement::model_characterization`
 passed with 36 tests (23 v1 + 13 v2); `qr-governance check --all` reported
 `governance check ok`; `git diff --check` passed.
+
+## P4 v2 gates and runner
+
+At the human's direction, the agent implemented P4: required per-cell power
+assumptions and per-stratum protocol minima; per-stratum count preflight and
+design-correct MDE; five-group monotonicity reporting/gate for reading cells;
+all three dependence/HAC/bootstrap/randomization scales; all fixed non-overlap
+offsets; fail-closed `underpowered`/`inconclusive`/`fail`/`pass` verdicts; and a
+separate `improvement model-characterization-v2` CLI that validates protocol,
+cohort manifest and bundles before extraction and writes
+`characterization-v2.json`. V1 CLI and output remain unchanged. Plan rows
+V03/V04/V08/V10/V12/V13 carry implementer observations and remain Pending
+reviewer closure; full synthetic coverage calibration, independent
+Quant Validator record, advisory, and final gate remain P5/P6.
+
+Verification observed: `cargo fmt --all -- --check`,
+`cargo clippy -p quantrule-governance --all-targets -- -D warnings`, and
+`cargo test -p quantrule-governance improvement::model_characterization`
+passed with 41 tests (23 v1 + 18 v2); `qr-governance check --all` reported
+`governance check ok`; `git diff --check` passed.

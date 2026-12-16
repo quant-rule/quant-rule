@@ -54,6 +54,23 @@ pub struct Method {
     pub shuffle_control: String,
 }
 
+/// Frozen pre-outcome power/variance assumption for one cell.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PowerAssumption {
+    /// Outcome standard deviation for reading contrasts.
+    pub sigma: Option<f64>,
+    /// Pair-difference standard deviation for matched event-control contrasts.
+    pub sigma_difference: Option<f64>,
+    /// High-stratum pair-difference standard deviation for C interaction.
+    pub sigma_difference_high: Option<f64>,
+    /// Low-stratum pair-difference standard deviation for C interaction.
+    pub sigma_difference_low: Option<f64>,
+    /// Frozen design-effect multiplier.
+    pub design_effect: f64,
+    /// Recorded source/justification of the variance assumption.
+    pub variance_source: String,
+}
+
 /// The declared admissible cohort and its rules.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Cohort {
@@ -254,6 +271,8 @@ pub struct Cell {
     pub threshold: Option<f64>,
     /// Per-instrument C threshold.
     pub threshold_by_instrument: BTreeMap<String, f64>,
+    /// Frozen pre-outcome power/variance assumption.
+    pub power: PowerAssumption,
 }
 
 impl Cell {
@@ -286,6 +305,14 @@ pub struct Protocol {
     pub draws: usize,
     /// Recorded domain seed.
     pub seed: u64,
+    /// Per-stratum minimum eligible units/entries.
+    pub min_entries: usize,
+    /// Per-stratum minimum distinct coverage time blocks.
+    pub min_clusters: usize,
+    /// Per-stratum minimum non-overlapping windows.
+    pub min_non_overlap: usize,
+    /// Per-stratum minimum matched pairs for matched cells.
+    pub min_matched_pairs: usize,
     /// Approved method declarations.
     pub method: Method,
     /// Declared admissible cohort.
@@ -332,6 +359,21 @@ impl Protocol {
             errors.push("seed must be a non-negative integer below u64::MAX".to_owned());
         }
         let method = parse_method(value.get("method"), &mut errors);
+        let min = |key: &str, errors: &mut Vec<String>| {
+            let value = value
+                .get(key)
+                .and_then(Value::as_u64)
+                .and_then(|value| usize::try_from(value).ok())
+                .unwrap_or(0);
+            if value == 0 {
+                errors.push(format!("{key} must be a positive integer"));
+            }
+            value
+        };
+        let min_entries = min("min_entries", &mut errors);
+        let min_clusters = min("min_clusters", &mut errors);
+        let min_non_overlap = min("min_non_overlap", &mut errors);
+        let min_matched_pairs = min("min_matched_pairs", &mut errors);
         let cohort = match parse_cohort(value.get("cohort"), &mut errors) {
             Some(cohort) => cohort,
             None => {
@@ -387,6 +429,10 @@ impl Protocol {
             z_corrected,
             draws,
             seed: if seed == u64::MAX { 0 } else { seed },
+            min_entries,
+            min_clusters,
+            min_non_overlap,
+            min_matched_pairs,
             method,
             cohort,
             cells,
@@ -678,6 +724,14 @@ fn parse_cell(raw: &Value, index: usize, errors: &mut Vec<String>) -> Option<Cel
             Direction::Positive
         }
     };
+    let reading_cell = experiment == Some('A') || cell_id.contains("-A-");
+    let power = parse_power_assumption(
+        object.get("power_assumption"),
+        index,
+        reading_cell,
+        experiment == Some('C'),
+        errors,
+    );
     let intervals = match experiment {
         Some('D') => {
             let expected = [(1_usize, 5_usize), (6, 10), (11, 20), (21, 40)];
@@ -720,8 +774,7 @@ fn parse_cell(raw: &Value, index: usize, errors: &mut Vec<String>) -> Option<Cel
         .unwrap_or_default();
     let cutpoints_by_instrument =
         parse_cutpoint_map(object.get("cutpoints_by_instrument"), index, errors);
-    let is_a_cell = experiment == Some('A') || cell_id.contains("-A-");
-    if is_a_cell {
+    if reading_cell {
         let has_scalar = cutpoints.len() == 4 && cutpoints.windows(2).all(|pair| pair[0] < pair[1]);
         let has_map = !cutpoints_by_instrument.is_empty()
             && cutpoints_by_instrument
@@ -795,7 +848,82 @@ fn parse_cell(raw: &Value, index: usize, errors: &mut Vec<String>) -> Option<Cel
         tolerance_by_instrument,
         threshold,
         threshold_by_instrument,
+        power,
     })
+}
+
+fn parse_power_assumption(
+    value: Option<&Value>,
+    index: usize,
+    reading_cell: bool,
+    interaction: bool,
+    errors: &mut Vec<String>,
+) -> PowerAssumption {
+    let Some(object) = value.and_then(Value::as_object) else {
+        errors.push(format!("cells[{index}].power_assumption must be an object"));
+        return PowerAssumption {
+            sigma: None,
+            sigma_difference: None,
+            sigma_difference_high: None,
+            sigma_difference_low: None,
+            design_effect: 0.0,
+            variance_source: String::new(),
+        };
+    };
+    let positive = |key: &str, errors: &mut Vec<String>| -> Option<f64> {
+        let parsed = object
+            .get(key)
+            .and_then(Value::as_f64)
+            .filter(|number| number.is_finite() && *number > 0.0);
+        if parsed.is_none() {
+            errors.push(format!(
+                "cells[{index}].power_assumption.{key} must be positive and finite"
+            ));
+        }
+        parsed
+    };
+    let mut sigma = None;
+    let mut sigma_difference = None;
+    let mut sigma_difference_high = None;
+    let mut sigma_difference_low = None;
+    if reading_cell {
+        sigma = positive("sigma", errors);
+    } else if interaction {
+        sigma_difference_high = positive("sigma_difference_high", errors);
+        sigma_difference_low = positive("sigma_difference_low", errors);
+    } else {
+        sigma_difference = positive("sigma_difference", errors);
+    }
+    let design_effect = object
+        .get("design_effect")
+        .and_then(Value::as_f64)
+        .filter(|number| number.is_finite() && *number > 0.0)
+        .unwrap_or_else(|| {
+            errors.push(format!(
+                "cells[{index}].power_assumption.design_effect must be positive and finite"
+            ));
+            0.0
+        });
+    let variance_source = object
+        .get("variance_source")
+        .and_then(Value::as_str)
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| {
+            errors.push(format!(
+                "cells[{index}].power_assumption.variance_source must be non-empty"
+            ));
+            ""
+        })
+        .to_owned();
+    PowerAssumption {
+        sigma,
+        sigma_difference,
+        sigma_difference_high,
+        sigma_difference_low,
+        design_effect,
+        variance_source,
+    }
 }
 
 fn parse_cutpoint_map(

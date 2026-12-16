@@ -28,6 +28,7 @@ pub(crate) mod store;
 /// qr-governance improvement cleanup --check [--paths ...] [--exclude ...] [--terms-only]
 /// qr-governance improvement model-claim --bundle NAME=DIR --claim-id <id> --out <dir>
 /// qr-governance improvement model-characterization --protocol <json> --observations <json> --out <dir>
+/// qr-governance improvement model-characterization-v2 --protocol <json> --manifest <json> --bundle INSTRUMENT=YEAR:DIR --out <dir>
 /// ```
 #[must_use]
 pub fn run(args: &[String]) -> ExitCode {
@@ -76,6 +77,13 @@ pub fn run(args: &[String]) -> ExitCode {
             }
         },
         "model-characterization" => match model_characterization::run_cli(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("error: {error}");
+                ExitCode::FAILURE
+            }
+        },
+        "model-characterization-v2" => match model_characterization::v2::run_cli(&args[1..]) {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => {
                 eprintln!("error: {error}");
