@@ -162,3 +162,18 @@ review); P7 review/PR/merge/verifier remains pending. No claim, baseline,
 registry, data, or frozen evidence changed; no 2023 access or new research run
 was started. `qr-governance check --all` reported `governance check ok` and
 `git diff --check` passed.
+
+## P7 delivery, verification, and closure
+
+On 2026-12-17 the agent delivered the work under explicit human authorization:
+PR #1701 merged the `ASSESS-2026-12-16-01` dossier and diagnosis at `f875fe1e`;
+the remediation branch resolved the CHANGELOG conflict against that merge and
+PR #1702 merged at `9492e944` after `plan_and_check`, `sync`, `rust`, and `Gate`
+checks passed. On the merged closure tree the sequential same-agent Improvement
+Verifier pass ran 43 targeted tests (23 v1 + 20 v2) and `qr-governance check
+--all`; both passed and the frozen RVOL report/JSON/closeout, registry, and
+protocol diff against `247bb42c` was empty. The audit findings were moved to
+`Verified`, the execution plan to `Verified`, and V19/V20 recorded as Pass. This
+was a sequential same-agent verifier pass, not independent external review.
+The assessment, audit, remediation, and closure worktrees/branches were cleaned
+after the closure PR merged; the main repository remains on `main`.
