@@ -165,7 +165,8 @@ not open a pooled result. No cell is promoted or accepted by this command.
 ## 7. Limitations
 
 - The extractor implements A/B/C/D/E cells from published bundle readings with
-  protocol-supplied cutpoints/tolerance/threshold; the frozen 26-cell protocol
+  protocol-supplied cutpoints/tolerance/threshold and has an independent 15m E
+  fixture test; the frozen 26-cell protocol
   and claims addendum with per-instrument cutpoints/tolerance from 2018-2020
   development data have not been created (human-owned pre-registration step).
 - C reports conditional pair contrasts alongside the interaction; full

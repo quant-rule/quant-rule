@@ -20,38 +20,128 @@ fn observation(block: i64, bar: u64, positive: bool, value: f64) -> Observation 
 
 fn protocol_with_cells(count: usize) -> serde_json::Value {
     let mut cells = Vec::new();
-    for index in 0..count {
-        let (experiment, metric, timeframe, horizon) = if index < 4 {
-            ("A", "abs_return_atr", "1h", 20)
-        } else if index < 8 {
-            ("B", "range_atr", "1h", 20)
-        } else if index < 10 {
-            ("C", "abs_return_atr", "1h", 20)
-        } else if index < 26 {
-            ("D", "segment_return_atr", "1h", 40)
+    let a_ids = ["RVOL-CHAR-A-ABS", "RVOL-CHAR-A-RANGE"];
+    let b_ids = ["RVOL-CHAR-B-ABS", "RVOL-CHAR-B-RANGE"];
+    let c_ids = ["RVOL-CHAR-C-ABS", "RVOL-CHAR-C-RANGE"];
+    let intervals = ["1-5", "6-10", "11-20", "21-40"];
+    let mut metrics = Vec::new();
+    let mut index = 0_usize;
+    while index < 26 {
+        let (cell_id, experiment, metric, timeframe, horizon) = if index < 2 {
+            (
+                a_ids[index].to_owned(),
+                "A",
+                if index == 0 {
+                    "abs_return_atr"
+                } else {
+                    "range_atr"
+                },
+                "1h",
+                20,
+            )
+        } else if index < 4 {
+            let offset = index - 2;
+            (
+                b_ids[offset].to_owned(),
+                "B",
+                if offset == 0 {
+                    "abs_return_atr"
+                } else {
+                    "range_atr"
+                },
+                "1h",
+                20,
+            )
+        } else if index < 6 {
+            let offset = index - 4;
+            (
+                c_ids[offset].to_owned(),
+                "C",
+                if offset == 0 {
+                    "abs_return_atr"
+                } else {
+                    "range_atr"
+                },
+                "1h",
+                20,
+            )
+        } else if index < 22 {
+            let offset = index - 6;
+            let ab = if offset < 8 { "A" } else { "B" };
+            let within = offset % 8;
+            let metric = if within.is_multiple_of(2) {
+                "abs_return_atr"
+            } else {
+                "range_atr"
+            };
+            let metric_name = if metric == "abs_return_atr" {
+                "ABS"
+            } else {
+                "RANGE"
+            };
+            let interval = intervals[within / 2];
+            (
+                format!("RVOL-CHAR-D-{ab}-{metric_name}-{interval}"),
+                "D",
+                if metric == "abs_return_atr" {
+                    "segment_return_atr"
+                } else {
+                    "segment_range_atr"
+                },
+                "1h",
+                40,
+            )
         } else {
-            ("E", "abs_return_atr", "15m", 20)
+            let offset = index - 22;
+            let ab = if offset < 2 { "A" } else { "B" };
+            let within = offset % 2;
+            let metric = if within == 0 {
+                "abs_return_atr"
+            } else {
+                "range_atr"
+            };
+            let metric_name = if metric == "abs_return_atr" {
+                "ABS"
+            } else {
+                "RANGE"
+            };
+            (
+                format!("RVOL-CHAR-E-{ab}-{metric_name}"),
+                "E",
+                metric,
+                "15m",
+                20,
+            )
         };
+        metrics.push((cell_id, experiment, metric, timeframe, horizon));
+        index += 1;
+    }
+    for (index, (cell_id, experiment, metric, timeframe, horizon)) in
+        metrics.into_iter().enumerate()
+    {
+        if index >= count {
+            break;
+        }
         let mut cell = serde_json::json!({
             "claim_id": format!("CLM-{:04}", 9000 + index),
-            "cell_id": format!("CELL-{index:02}"),
+            "cell_id": cell_id,
             "experiment": experiment,
             "metric": metric,
             "timeframe": timeframe,
             "horizon_hours": horizon,
             "min_effect": 0.05
         });
-        if experiment == "A" {
+        if cell_id.contains("-A-") || experiment == "A" {
             cell["cutpoints"] = serde_json::json!([1.1, 1.2, 1.3, 1.4]);
         }
-        if experiment == "B" || experiment == "C" {
+        if cell_id.contains("-B-") || experiment == "B" || experiment == "C" {
             cell["tolerance"] = serde_json::json!(0.05);
         }
         if experiment == "C" {
             cell["threshold"] = serde_json::json!(1.5);
         }
         if experiment == "D" {
-            let interval = ["1-5", "6-10", "11-20", "21-40"][index % 4];
+            let interval = intervals[index % intervals.len()];
             cell["interval"] = serde_json::json!(interval);
         }
         cells.push(cell);
@@ -667,5 +757,69 @@ fn the_cli_can_extract_observations_from_a_published_bundle() {
     assert!(result["cells"][0]["preflight"]["entries"].as_u64().unwrap() > 0);
     assert!(result["cells"][0]["purged"].as_u64().unwrap() > 0);
     let _ = std::fs::remove_dir_all(&bundle);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn the_extractor_builds_e_native_timeframe_observations() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let root = std::env::temp_dir().join(format!(
+        "qr-extract-e-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).expect("bundle");
+    let mut csv = String::from("timeframe_secs,bar,timestamp,open,high,low,close,atr,rvol_fast\n");
+    for index in 0..120 {
+        let close = 100.0 + 0.25 * index as f64;
+        let timestamp = 1_672_531_200_i64 + index as i64 * 900;
+        let rvol = if index % 2 == 0 { 1.0 } else { 1.5 };
+        csv.push_str(&format!(
+            "900,{index},{timestamp},{close},{},{},{close},2.0,{rvol}\n",
+            close + 1.0,
+            close - 1.0
+        ));
+    }
+    std::fs::write(root.join("readings.csv"), csv).expect("readings");
+    let value = serde_json::json!({
+        "schema": SCHEMA,
+        "correction": "bonferroni",
+        "family_alpha": 0.05,
+        "primary_cells": 1,
+        "draws": MIN_DRAWS,
+        "seed": 7,
+        "min_entries": 1,
+        "min_clusters": 1,
+        "min_non_overlap": 1,
+        "min_matched_pairs": 1,
+        "variance_sigma": 1.0,
+        "design_effect": 1.5,
+        "cells": [{
+            "claim_id": "CLM-9004",
+            "cell_id": "RVOL-CHAR-E-A-ABS",
+            "experiment": "E",
+            "metric": "abs_return_atr",
+            "timeframe": "15m",
+            "horizon_hours": 20,
+            "min_effect": 0.05,
+            "cutpoints": [1.1, 1.25, 1.4, 1.45]
+        }]
+    });
+    let protocol = Protocol::parse(&value).expect("protocol");
+    let extracted = extract_cell(&protocol.cells[0], &root, "EURUSD").expect("extract E");
+    assert_eq!(protocol.cells[0].horizon_bars, 80);
+    assert!(!extracted.observations.is_empty());
+    let first = &extracted.observations[0];
+    assert_eq!(first.stratum.timeframe, 900);
+    assert_eq!(first.block_id, 0);
+    // 80-bar horizon bit: only entry bars up to index 39 have a complete window.
+    assert!(
+        extracted
+            .observations
+            .iter()
+            .all(|observation| observation.bar_index < 40)
+    );
     let _ = std::fs::remove_dir_all(&root);
 }

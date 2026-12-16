@@ -324,9 +324,8 @@ fn parse_cell(raw: &Value, index: usize, errors: &mut Vec<String>) -> Option<Cel
         .and_then(Value::as_array)
         .map(|values| values.iter().filter_map(Value::as_f64).collect::<Vec<_>>())
         .unwrap_or_default();
-    if (experiment == Some('A') || (experiment == Some('E') && claim_id.contains("-A-")))
-        && (cutpoints.len() != 4 || cutpoints.windows(2).any(|pair| pair[0] >= pair[1]))
-    {
+    let is_a_cell = experiment == Some('A') || cell_id.contains("-A-");
+    if is_a_cell && (cutpoints.len() != 4 || cutpoints.windows(2).any(|pair| pair[0] >= pair[1])) {
         errors.push(format!(
             "cells[{index}] A cell needs four strictly increasing cutpoints"
         ));
