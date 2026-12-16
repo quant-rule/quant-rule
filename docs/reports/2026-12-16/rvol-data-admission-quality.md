@@ -1,7 +1,7 @@
 # Model Confirmation Data Admission — 2023 Quality Report
 
 - Date: 2026-12-16 (UTC)
-- Status: Quality gate passed and normalized data versions recorded; catalog upload persistence pending
+- Status: Quality gate passed, normalized data versions recorded, and catalog upload completed in profile `model-confirmation-2026-12-16`
 - Owner: Data Steward / Quant Researcher (sequential pass)
 - Workflow: [Data Lifecycle](../../workflows/data-lifecycle.md)
 - Data change: [`DATA-2026-12-16-MODEL-CONFIRMATION-01`](../../config/2026-12-16/data-change-MODEL-CONFIRMATION-01.md)
@@ -76,11 +76,16 @@ contract, source file edit, or in-place transformation was made.
 | Quality gate (this report) | Pass for all eight 2023 instrument-years |
 | Provider/legal record | Existing source-family record; no new procurement |
 | Normalized `data_version` identity | Computed for all eight 2023 slices with data-service `ingest_file` |
-| Catalog/object-store upload persistence | Pending; no running catalog was modified |
+| Catalog/object-store upload | Completed 2026-12-16 via `quantrule dataset upload` into profile `model-confirmation-2026-12-16`; 8 datasets listed with matching `data_version`, candle counts, coverage, byte sizes, and `datasets/<digest>` object keys |
 | Partition membership | Contract implemented for `model_confirmation` 2023-01-01..2023-12-31 |
 | RVOL outcome read | Not performed; not authorized |
 
-The remaining operational step is uploading the eight 2023 slices to a running
-data service so the catalog records and object-store bytes exist under these
-digests. Any upload mismatch or defect is a data blocker; no substitution or
-threshold change is permitted.
+Every upload returned `created: true` and the recorded `data_version` matched
+the normalized digest in the table above. The active shell profile was returned
+to `full-run-2026-12-09` after the upload; the confirmation datasets remain under
+`model-confirmation-2026-12-16`.
+
+The remaining precondition before an RVOL execution is the separately approved
+frozen protocol/claims addendum and research execution step; this report itself
+authorizes no outcome read. Any future upload mismatch or defect is a data
+blocker; no substitution or threshold change is permitted.

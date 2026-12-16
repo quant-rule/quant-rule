@@ -2,7 +2,7 @@
 
 - Date: 2026-12-16 (UTC)
 - ID: `DATA-2026-12-16-MODEL-CONFIRMATION-01`
-- Status: Partition contract approved; 2023 quality gate passed; normalized data versions recorded; catalog upload persistence pending
+- Status: Partition contract approved; 2023 quality gate passed; normalized data versions recorded and catalog upload completed in profile `model-confirmation-2026-12-16`
 - Owner: Data Steward / Quant Researcher (sequential pass); human approval 2026-12-16
 - Workflow: [Data Lifecycle](../../workflows/data-lifecycle.md)
 - Plan: [`data lifecycle expansion`](../../execution-plans/2026-12-16/program-2026-12-16-01-data-lifecycle-additional-years.md)
@@ -81,11 +81,15 @@ The normalized `data_version` for each approved 2023 slice is recorded in
 `NVDAUSUSD` `sha256:3b9d733d…c5d6`, and `TSLAUSUSD`
 `sha256:0aac464f…96847`.
 
-Still pending before an RVOL run:
+The eight 2023 slices were uploaded on 2026-12-16 into profile
+`model-confirmation-2026-12-16`; every upload returned `created: true`, the
+recorded `data_version` matched the computed digest, and the catalog/object-store
+records exist under `datasets/<digest>`. The shell profile was returned to
+`full-run-2026-12-09` afterward.
 
-- uploading the eight 2023 slices to a running data service so the catalog
-  records and object-store bytes persist under these digests;
-- final membership confirmation in `model_confirmation`.
+Still pending before an RVOL run: the separately approved frozen protocol and
+claims addendum, followed by a separately approved execution step. No outcome
+has been read.
 
 No source file was edited or ingested by this record. If ingestion reveals a
 defect, the plan stops as a data blocker or returns to the human; it does not

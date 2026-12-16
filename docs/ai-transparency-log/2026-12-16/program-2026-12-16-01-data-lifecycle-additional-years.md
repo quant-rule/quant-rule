@@ -21,7 +21,7 @@ No source file was edited or ingested; no RVOL outcome was read.
 | Docs | Screening report and `DATA-2026-12-16-MODEL-CONFIRMATION-01` record added |
 | Quality admission | 2023 quality report passes all four frozen gates for all eight instrument-years; raw slice hashes and provider-family records recorded |
 | Data-version identity | Eight 2023 slices normalized through data-service `ingest_file`; candle counts, canonical bytes, and `sha256:` data versions recorded |
-| Pending | Catalog/object-store upload persistence remains pending; no running catalog was modified |
+| Catalog upload | Eight 2023 slices uploaded to profile `model-confirmation-2026-12-16`; all returned `created: true` with matching digests, candle counts, coverage, and object keys; profile restored to `full-run-2026-12-09` |
 
 ## Learning
 
