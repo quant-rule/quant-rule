@@ -30,7 +30,9 @@ is `Proposed` and explicitly authorizes no implementation or execution.
 | Assessment records | `ASSESS-2026-12-15-04` manifest status changed to `answered`; `docs/assessments/README.md` and `docs/assessments/2026-12-15/diagnosis/README.md` updated |
 | Proposed charter | `docs/governance/2026-12-16/model-rvol-characterization.md` defines 26 primary claims across experiments A–E, 15m/1h only, 2023+ candidate validation subject to data admission, ≥100,000 deterministic draws, dependence-aware inference, count-only feasibility plus statistical power gates, Bonferroni correction, acceptance, retirement, stop rule, and frozen baseline reference |
 | Revision 2 | Human review returned the charter for targeted revision; Revision 2 records the native RV5 lookback/portability distinction, exact D segment formulas and 40-bar stride, tightened B matching and C interaction interpretation, frozen cluster/block/permutation/bootstrap/PRNG/confidence conventions, count-only feasibility vs statistical power separation, and removal of typed strategy consumption as a prerequisite for model-only characterization; change history is in §13; status remains `Proposed` awaiting human acceptance |
-| Registries | `docs/improvement/programmes.md` lists the charter as `Proposed, Revision 2` with no active programme; `CHANGELOG.md` updated |
+| Approval | Human instruction 2026-12-16 (`aproved proceed`) accepted Revision 2 as a research specification; no execution is authorized until separate implementation plans are approved and verified |
+| Proposed plans | Four separate `Proposed` execution plans created under `docs/execution-plans/2026-12-16/` for typed strategy consumption, immutable claim registry, inference/evidence tooling, and data lifecycle/additional years; each awaits its own human approval and authorizes no implementation |
+| Registries | `docs/improvement/programmes.md` lists Revision 2 as approved research specification with implementation plans pending and no active programme; `CHANGELOG.md` updated |
 | Checker | `qr-governance check --all` run after updates (see final verification) |
 
 ## Learning

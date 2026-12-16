@@ -2,8 +2,8 @@
 
 - Date: 2026-12-16 (UTC)
 - Program ID: `PROGRAM-2026-12-16-01`
-- Revision: 2 — targeted revision after review; returned for human acceptance
-- Status: Proposed; awaiting human acceptance; no implementation, ingestion, run, or baseline change authorized
+- Revision: 2 — approved as research specification; prerequisite implementation plans pending
+- Status: Approved research specification; no implementation, ingestion, run, or baseline change authorized by this charter
 - Owner: human
 - Coordinator: agent operator (sequential Quant Researcher / Quant Validator passes until independent review exists)
 - Contract: [research-mandate.md](../2026-11-04/research-mandate.md), [program-charter-template.md](../2026-11-04/program-charter-template.md)
@@ -440,9 +440,11 @@ as no edge in the tested envelope rather than followed by indicator expansion.
 
 ## 11. Human approval
 
-- Status: **Proposed, Revision 2** — returned for human acceptance; not approved
-  as executable and not authorized to run.
-- Approved by: pending human acceptance.
+- Status: **Approved as research specification, Revision 2** (human, 2026-12-16,
+  instruction `aproved proceed`). The research specification is accepted; no
+  execution is authorized until the separate implementation plans and
+  prerequisites are approved and verified.
+- Approved by: human, 2026-12-16.
 - Not authorized by this charter: model implementation or formula changes,
   registry migration, data ingestion, new 2023+ partition opening, research
   execution, claim promotion, validation access, or any accepted baseline change.
@@ -461,4 +463,4 @@ portfolio tier.
 | Revision | Date (UTC) | Status | Change |
 |---|---|---|---|
 | 1 | 2026-12-16 | Superseded by Revision 2 | Initial proposed RVOL magnitude characterization charter with 26-cell family, 15m/1h scope, 100,000 draws, 2023+ validation candidate, and frozen baseline reference. |
-| 2 | 2026-12-16 | Proposed; returned for human acceptance | Targeted revision after review: stated RV5 native lookback (75m on 15m, 5h on 1h) and reframed E as native-timeframe portability; defined exact segment return/range formulas and 40-bar D stride; tightened B matching above 1.5 with frozen tolerance and recast C as interaction/effect modification with A/B interpretation table; froze cluster, block, permutation/shuffle, bootstrap, PRNG, and confidence-bound conventions; separated count-only feasibility from statistical power; removed typed strategy consumption as a prerequisite for model-only characterization. No scope expansion. |
+| 2 | 2026-12-16 | Approved as research specification (human, 2026-12-16, instruction `aproved proceed`); prerequisite implementation plans pending | Targeted revision after review: stated RV5 native lookback (75m on 15m, 5h on 1h) and reframed E as native-timeframe portability; defined exact segment return/range formulas and 40-bar D stride; tightened B matching above 1.5 with frozen tolerance and recast C as interaction/effect modification with A/B interpretation table; froze cluster, block, permutation/shuffle, bootstrap, PRNG, and confidence-bound conventions; separated count-only feasibility from statistical power; removed typed strategy consumption as a prerequisite for model-only characterization. No scope expansion. Approved as a research specification only; no code, data, run, validation, or baseline change authorized until separate implementation plans are approved and verified. |

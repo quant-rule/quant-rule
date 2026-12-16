@@ -62,15 +62,20 @@ The 15 v3 records remain `submitted` pending the human `no-edge` decision.
 
 The model-change research charter
 [`PROGRAM-2026-12-16-01`](../governance/2026-12-16/model-rvol-characterization.md)
-is **Proposed, Revision 2** and returned for human acceptance. It characterizes
-the accepted RVOL magnitude claims (`rvol_fast` and `signal.rvol_expansion`)
-across predefined value groups, incremental information, four forward
-intervals, and native-timeframe 15m/1h portability on a separately versioned
-candidate; it authorizes no model implementation, registry migration, data
-ingestion, research run, validation access, or baseline change. The diagnosis
-driving it is
+is **Approved as a research specification, Revision 2** (human, 2026-12-16,
+instruction `aproved proceed`); prerequisite implementation plans remain
+pending. It characterizes the accepted RVOL magnitude claims (`rvol_fast` and
+`signal.rvol_expansion`) across predefined value groups, incremental
+information, four forward intervals, and native-timeframe 15m/1h portability on
+a separately versioned candidate; the approval authorizes no model
+implementation, registry migration, data ingestion, research run, validation
+access, or baseline change. The diagnosis driving it is
 [`ASSESS-2026-12-15-04`](../assessments/2026-12-15/diagnosis/ASSESS-2026-12-15-04.md).
-There is no active programme.
+Four separate implementation plans under `docs/execution-plans/2026-12-16/`
+are **Proposed** and awaiting their own approvals: typed strategy consumption,
+immutable claim registry, inference and evidence tooling, and data lifecycle
+with additional validation years. None authorizes implementation or research
+execution. There is no active programme.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.
