@@ -1,19 +1,15 @@
 # Diagnosis — 2026-12-16 assessment
 
-Status: `ASSESS-2026-12-16-01` is **draft** and awaiting its human-supplied
-expert diagnosis. No diagnosis has been received or invented.
+Status: `ASSESS-2026-12-16-01` is **answered** (human-supplied diagnosis
+designated authoritative by the human on 2026-12-16; no independent external
+quantitative review is claimed). The dossier manifest status is `answered`.
+
+## Answered
+
+- `docs/assessments/2026-12-16/diagnosis/ASSESS-2026-12-16-01.md`
+- `docs/assessments/2026-12-16/diagnosis/ASSESS-2026-12-16-01.pdf`
 
 The dossier is
 `docs/assessments/2026-12-16/dossier/ASSESS-2026-12-16-01.md` (Markdown) and
-`.pdf`. When the diagnosis arrives, store the authoritative Markdown at
-`docs/assessments/2026-12-16/diagnosis/ASSESS-2026-12-16-01.md` and render the
-PDF with:
-
-```text
-qr-governance assessment render \
-  --md docs/assessments/2026-12-16/diagnosis/ASSESS-2026-12-16-01.md \
-  --pdf docs/assessments/2026-12-16/diagnosis/ASSESS-2026-12-16-01.pdf
-```
-
-Preserve the diagnosis's technical content; add only the metadata header, then
-update the manifest status to `answered`.
+`.pdf`. The diagnosis preserves the supplied technical content with a metadata
+header. It is evidence for triage, not approval or a change to any claim.

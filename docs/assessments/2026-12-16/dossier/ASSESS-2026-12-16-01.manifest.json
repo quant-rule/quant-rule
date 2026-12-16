@@ -1106,7 +1106,7 @@
     "registry": "2026-12-13.1 (indicators); quantrule.validation/v3 2026-12-16.1",
     "release": "v2.1.1"
   },
-  "status": "draft",
+  "status": "answered",
   "subject": "model:price-core@2026-12-13 / RVOL candidate model:price-core@2026-12-16 — all model/strategy evidence, registry v3, typed strategy, data admission, and RVOL no-edge closeout",
   "title": "QuantRule — Post-Closeout Model State and RVOL Characterization"
 }
