@@ -1,11 +1,13 @@
 {
   "schema": "quantrule.model-characterization-claims/v1",
-  "status": "proposed_pending_human_approval",
+  "status": "approved_pending_evaluation",
   "program_id": "PROGRAM-2026-12-16-01",
-  "note": "Stable CLM ids and candidate model edition are assigned when the human approves this addendum; these ids are placeholders.",
+  "candidate_model_edition": "model:price-core@2026-12-16",
+  "protocol": "config/research/PROGRAM-2026-12-16-01/protocol.json",
+  "note": "Stable CLM ids registered as pending in docs/registry/validation.json; evaluation results and human acceptance are separate events.",
   "claims": [
     {
-      "proposed_id": "PENDING-RVOL-CHAR-A-ABS",
+      "claim_id": "CLM-0209",
       "cell_id": "RVOL-CHAR-A-ABS",
       "experiment": "A",
       "metric": "abs_return_atr",
@@ -14,7 +16,7 @@
       "min_effect": 0.05
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-B-ABS",
+      "claim_id": "CLM-0210",
       "cell_id": "RVOL-CHAR-B-ABS",
       "experiment": "B",
       "metric": "abs_return_atr",
@@ -23,16 +25,17 @@
       "min_effect": 0.05
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-C-ABS",
+      "claim_id": "CLM-0211",
       "cell_id": "RVOL-CHAR-C-ABS",
       "experiment": "C",
-      "metric": "abs_return_atr",
+      "metric": "interaction_delta",
       "timeframe": "1h",
       "horizon_hours": 20,
-      "min_effect": 0.05
+      "min_effect": 0.05,
+      "target_metric": "abs_return_atr"
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-A-RANGE",
+      "claim_id": "CLM-0212",
       "cell_id": "RVOL-CHAR-A-RANGE",
       "experiment": "A",
       "metric": "range_atr",
@@ -41,7 +44,7 @@
       "min_effect": 0.1
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-B-RANGE",
+      "claim_id": "CLM-0213",
       "cell_id": "RVOL-CHAR-B-RANGE",
       "experiment": "B",
       "metric": "range_atr",
@@ -50,16 +53,17 @@
       "min_effect": 0.1
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-C-RANGE",
+      "claim_id": "CLM-0214",
       "cell_id": "RVOL-CHAR-C-RANGE",
       "experiment": "C",
-      "metric": "range_atr",
+      "metric": "interaction_delta",
       "timeframe": "1h",
       "horizon_hours": 20,
-      "min_effect": 0.1
+      "min_effect": 0.1,
+      "target_metric": "range_atr"
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-A-ABS-1-5",
+      "claim_id": "CLM-0215",
       "cell_id": "RVOL-CHAR-D-A-ABS-1-5",
       "experiment": "D",
       "metric": "segment_return_atr",
@@ -68,7 +72,7 @@
       "min_effect": 0.02
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-A-ABS-6-10",
+      "claim_id": "CLM-0216",
       "cell_id": "RVOL-CHAR-D-A-ABS-6-10",
       "experiment": "D",
       "metric": "segment_return_atr",
@@ -77,7 +81,7 @@
       "min_effect": 0.02
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-A-ABS-11-20",
+      "claim_id": "CLM-0217",
       "cell_id": "RVOL-CHAR-D-A-ABS-11-20",
       "experiment": "D",
       "metric": "segment_return_atr",
@@ -86,7 +90,7 @@
       "min_effect": 0.02
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-A-ABS-21-40",
+      "claim_id": "CLM-0218",
       "cell_id": "RVOL-CHAR-D-A-ABS-21-40",
       "experiment": "D",
       "metric": "segment_return_atr",
@@ -95,7 +99,7 @@
       "min_effect": 0.02
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-B-ABS-1-5",
+      "claim_id": "CLM-0219",
       "cell_id": "RVOL-CHAR-D-B-ABS-1-5",
       "experiment": "D",
       "metric": "segment_return_atr",
@@ -104,7 +108,7 @@
       "min_effect": 0.02
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-B-ABS-6-10",
+      "claim_id": "CLM-0220",
       "cell_id": "RVOL-CHAR-D-B-ABS-6-10",
       "experiment": "D",
       "metric": "segment_return_atr",
@@ -113,7 +117,7 @@
       "min_effect": 0.02
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-B-ABS-11-20",
+      "claim_id": "CLM-0221",
       "cell_id": "RVOL-CHAR-D-B-ABS-11-20",
       "experiment": "D",
       "metric": "segment_return_atr",
@@ -122,7 +126,7 @@
       "min_effect": 0.02
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-B-ABS-21-40",
+      "claim_id": "CLM-0222",
       "cell_id": "RVOL-CHAR-D-B-ABS-21-40",
       "experiment": "D",
       "metric": "segment_return_atr",
@@ -131,7 +135,7 @@
       "min_effect": 0.02
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-A-RANGE-1-5",
+      "claim_id": "CLM-0223",
       "cell_id": "RVOL-CHAR-D-A-RANGE-1-5",
       "experiment": "D",
       "metric": "segment_range_atr",
@@ -140,7 +144,7 @@
       "min_effect": 0.05
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-A-RANGE-6-10",
+      "claim_id": "CLM-0224",
       "cell_id": "RVOL-CHAR-D-A-RANGE-6-10",
       "experiment": "D",
       "metric": "segment_range_atr",
@@ -149,7 +153,7 @@
       "min_effect": 0.05
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-A-RANGE-11-20",
+      "claim_id": "CLM-0225",
       "cell_id": "RVOL-CHAR-D-A-RANGE-11-20",
       "experiment": "D",
       "metric": "segment_range_atr",
@@ -158,7 +162,7 @@
       "min_effect": 0.05
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-A-RANGE-21-40",
+      "claim_id": "CLM-0226",
       "cell_id": "RVOL-CHAR-D-A-RANGE-21-40",
       "experiment": "D",
       "metric": "segment_range_atr",
@@ -167,7 +171,7 @@
       "min_effect": 0.05
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-B-RANGE-1-5",
+      "claim_id": "CLM-0227",
       "cell_id": "RVOL-CHAR-D-B-RANGE-1-5",
       "experiment": "D",
       "metric": "segment_range_atr",
@@ -176,7 +180,7 @@
       "min_effect": 0.05
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-B-RANGE-6-10",
+      "claim_id": "CLM-0228",
       "cell_id": "RVOL-CHAR-D-B-RANGE-6-10",
       "experiment": "D",
       "metric": "segment_range_atr",
@@ -185,7 +189,7 @@
       "min_effect": 0.05
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-B-RANGE-11-20",
+      "claim_id": "CLM-0229",
       "cell_id": "RVOL-CHAR-D-B-RANGE-11-20",
       "experiment": "D",
       "metric": "segment_range_atr",
@@ -194,7 +198,7 @@
       "min_effect": 0.05
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-D-B-RANGE-21-40",
+      "claim_id": "CLM-0230",
       "cell_id": "RVOL-CHAR-D-B-RANGE-21-40",
       "experiment": "D",
       "metric": "segment_range_atr",
@@ -203,7 +207,7 @@
       "min_effect": 0.05
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-E-A-ABS",
+      "claim_id": "CLM-0231",
       "cell_id": "RVOL-CHAR-E-A-ABS",
       "experiment": "E",
       "metric": "abs_return_atr",
@@ -212,7 +216,7 @@
       "min_effect": 0.05
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-E-B-ABS",
+      "claim_id": "CLM-0232",
       "cell_id": "RVOL-CHAR-E-B-ABS",
       "experiment": "E",
       "metric": "abs_return_atr",
@@ -221,7 +225,7 @@
       "min_effect": 0.05
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-E-A-RANGE",
+      "claim_id": "CLM-0233",
       "cell_id": "RVOL-CHAR-E-A-RANGE",
       "experiment": "E",
       "metric": "range_atr",
@@ -230,7 +234,7 @@
       "min_effect": 0.1
     },
     {
-      "proposed_id": "PENDING-RVOL-CHAR-E-B-RANGE",
+      "claim_id": "CLM-0234",
       "cell_id": "RVOL-CHAR-E-B-RANGE",
       "experiment": "E",
       "metric": "range_atr",

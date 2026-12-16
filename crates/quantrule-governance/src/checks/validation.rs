@@ -81,9 +81,11 @@ const DIRECTION_OUTCOMES: [&str; 5] = [
     "trend_strength",
 ];
 const DIRECTION_METRICS: [&str; 2] = ["barrier_net", "forward_net"];
-const MAGNITUDE_METRICS: [&str; 5] = [
+const MAGNITUDE_METRICS: [&str; 7] = [
     "abs_return_atr",
     "range_atr",
+    "segment_return_atr",
+    "segment_range_atr",
     "mfe_atr",
     "mae_atr",
     "continuation_rate",
@@ -97,7 +99,12 @@ const RISK_METRICS: [&str; 7] = [
     "rank_ic",
     "risk_ratio",
 ];
-const CONTEXT_METRICS: [&str; 3] = ["lift_delta", "mean_r_delta", "risk_ratio"];
+const CONTEXT_METRICS: [&str; 4] = [
+    "lift_delta",
+    "mean_r_delta",
+    "risk_ratio",
+    "interaction_delta",
+];
 const STRUCTURE_METRICS: [&str; 2] = ["path_reaction", "barrier_net"];
 
 /// Check the validation manifest against the active registry.

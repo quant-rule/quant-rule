@@ -1,10 +1,10 @@
-# RVOL Characterization Protocol Proposal
+# RVOL Characterization Protocol
 
 - Date: 2026-12-16 (UTC)
-- Status: Proposed; awaits human approval, candidate model edition assignment, and stable claim registration
+- Status: Approved by human 2026-12-16; candidate edition `model:price-core@2026-12-16`; 26 claims registered pending evaluation
 - Program: `PROGRAM-2026-12-16-01` (charter Revision 2 approved as research specification)
-- Protocol: [`protocol.proposed.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.proposed.json)
-- Claims: [`claims.proposed.json`](../../../config/research/PROGRAM-2026-12-16-01/claims.proposed.json)
+- Protocol: [`protocol.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.json)
+- Claims: [`claims.json`](../../../config/research/PROGRAM-2026-12-16-01/claims.json)
 - Tooling: [`inference-evidence-tooling.md`](inference-evidence-tooling.md)
 - Claim type: pre-registration proposal; no outcome or edge claim
 
@@ -16,10 +16,12 @@ read**. It computes `rvol_fast = V_t / mean(V_{t-4..t})` on complete 15m and 1h
 bars built from the existing M1 sources with the data engine ladder; it does not
 compute forward returns, event outcomes, or any cell result.
 
-The candidate model edition `model:price-core@<freeze-date>` is **not assigned**
-by this document. The human assigns that identity and stable `CLM-` claim ids
-before any run; the JSON files use explicit `PENDING-` claim ids and status
-`proposed_pending_human_approval`.
+On 2026-12-16 the human approved the protocol with instruction
+`aproved proceed`; the candidate edition is assigned as
+`model:price-core@2026-12-16` for this characterization only, and the 26 claims
+are registered as `CLM-0209`..`CLM-0234` in `docs/registry/validation.json`
+with pending evaluation and no acceptance or trust grade. The accepted baseline
+`model:price-core@2026-12-13` and `MODEL-2026-12-15-01` are unchanged.
 
 ## 2. Development sources
 
@@ -54,20 +56,19 @@ a global value for an instrument.
 |---|---|---|
 | A | `RVOL-CHAR-A-ABS`, `RVOL-CHAR-A-RANGE` | `abs_return_atr` / 0.05; `range_atr` / 0.10 |
 | B | `RVOL-CHAR-B-ABS`, `RVOL-CHAR-B-RANGE` | same, matched non-event |
-| C | `RVOL-CHAR-C-ABS`, `RVOL-CHAR-C-RANGE` | same, interaction with conditional pair contrasts |
+| C | `RVOL-CHAR-C-ABS`, `RVOL-CHAR-C-RANGE` | `interaction_delta` on `rvol`, interaction with conditional pair contrasts |
 | D | 16 cells `RVOL-CHAR-D-{A,B}-{ABS,RANGE}-{1-5,6-10,11-20,21-40}` | `segment_return_atr` / 0.02; `segment_range_atr` / 0.05 |
 | E | 4 cells `RVOL-CHAR-E-{A,B}-{ABS,RANGE}` | 15m native 80-bar (20h) horizon; same A/B minimum effects |
 
 ## 5. Validation and limitations
 
-- `qr-governance improvement model-characterization --protocol protocol.proposed.json --observations <empty>` validates the 26 cells and reports every cell `underpowered` without computing an outcome effect. This is a schema smoke check, not a run.
+- `qr-governance improvement model-characterization --protocol protocol.json --observations <empty>` validates the 26 cells and reports every cell `underpowered` without computing an outcome effect. This is a schema smoke check, not a run.
 - The development cut points use complete ladder bars from the existing raw M1 sources; the raw files are external and not admitted into the catalog for 2018–2020 by this proposal.
 - The conservative variance bound is not an empirical development variance; the human may replace it with a recorded development variance source before freezing.
-- No claim is registered in `docs/registry/validation.json` yet. Stable claim ids and the candidate model edition require separate human approval; the current proposed `PENDING-` ids are placeholders and are not executable evidence.
+- The 26 claims are registered as pending (`not_accepted`, no trust grade) and are not accepted evidence. Registration does not create an outcome or an edge claim.
 
 ## 6. Human gates before execution
 
-1. Assign the candidate model edition identity `model:price-core@<freeze-date>`.
-2. Approve or amend the development-derived cut points, tolerance, threshold, and variance bound.
-3. Register the 26 claims with stable `CLM-` ids and pending/accepted policy.
-4. Approve a model-tier execution protocol on development or confirmation data; no validation access is granted here.
+1. Approve a model-tier execution protocol and development cell run; no research execution is authorized by this protocol alone.
+2. Do not open `model_confirmation` or any validation access without a separate one-shot human approval after a development candidate passes the development gate.
+3. Any change to cut points, tolerance, threshold, variance bound, cells, or candidate edition requires a new protocol approval; a failed claim is retired, not re-registered as a variant.

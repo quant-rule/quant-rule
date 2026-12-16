@@ -23,7 +23,8 @@ strategy, execution, portfolio, data, or baseline output was changed.
 | Checker and reader | Validation checker updated to v3; `claims.rs` adds fail-closed eligibility; tests cover edited definition, duplicate id, missing/unknown history fields, retirement/repeat transitions, C/D eligibility, ambiguous subject, and migration parity |
 | Consumers | Verification build flattens v3; model-claim reads both v2 research claims and v3 registry; existing 20 model-claim tests pass |
 | Docs | ADR, typed-claims contract, registry README, migration report, sequential Quant Validator record, changelog updated |
-| Verification | `claims::tests` 20 passed; validation checker 8 passed; model-claim 20 passed; `qr-governance check --all` passed; full `tools/gate.sh` pending |
+| Verification | `claims::tests` 20 passed; validation checker 8 passed; model-claim 20 passed; `qr-governance check --all` passed; full `tools/gate.sh` passed |
+| Preregistered RVOL claims | 26 pending claims `CLM-0209`..`CLM-0234` appended for `model:price-core@2026-12-16`; no acceptance or trust grade assigned |
 
 ## Learning
 

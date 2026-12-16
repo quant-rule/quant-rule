@@ -21,6 +21,7 @@ accept any claim. It is a sequential same-agent pass, not an independent review.
 | Controls | 100,000-draw bootstrap/randomization/shuffle determinism tests; p floor | Byte-equal repeats; floor `1/100,001` reported |
 | Sensitivity/preflight/power | Non-overlap, purge, matching, count-only preflight, MDE tests | Expected inclusions/exclusions and gate outcomes |
 | CLI evidence | Repeat-run byte equality; underpowered cell omits outcome fields | Deterministic `characterization.json`; count/power gate precedes outcomes |
+| Protocol/claims | Proposed 26-cell protocol validated against empty observations; human approved 2026-12-16; 26 pending claims registered | All cells parse; claims are pending/ineligible; candidate edition `model:price-core@2026-12-16` |
 | Full gate | `tools/gate.sh` | Passed |
 
 ## Residual risk

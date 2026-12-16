@@ -359,7 +359,7 @@ fn the_repository_registry_preserves_accepted_and_superseded_claims() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let registry = ClaimRegistry::load(&root.join("docs/registry/validation.json"))
         .expect("repository registry");
-    assert_eq!(registry.claims.len(), 208);
+    assert_eq!(registry.claims.len(), 234);
     let accepted = registry
         .claims
         .iter()
@@ -400,6 +400,13 @@ fn the_repository_registry_preserves_accepted_and_superseded_claims() {
         .filter(|claim| claim.claim_type() == "legacy")
         .count();
     assert!(legacy > 0);
+    let preregistered = (209..=234)
+        .map(|id| format!("CLM-{id:04}"))
+        .filter_map(|id| registry.get(&id))
+        .collect::<Vec<_>>();
+    assert_eq!(preregistered.len(), 26);
+    assert!(preregistered.iter().all(|claim| !claim.is_eligible()
+        && claim.latest().acceptance_status == AcceptanceStatus::NotAccepted));
 }
 
 #[test]

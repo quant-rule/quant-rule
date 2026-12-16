@@ -128,7 +128,11 @@ Every `signal` and `context` entry has a claim. A `diagnostic` entry has
 
 `validation.json` carries immutable claim records with append-only history.
 The current schema is `quantrule.validation/v3` (migrated from `v2` on
-2026-12-16; historical replaced claims remain as `superseded` records). Each
+2026-12-16; historical replaced claims remain as `superseded` records). The
+registry holds 208 migration records plus 26 pending RVOL characterization claims
+`CLM-0209`..`CLM-0234` registered on 2026-12-16 for
+`model:price-core@2026-12-16`; those 26 are `not_accepted` and ineligible until
+evaluated and accepted by a human event. Each
 record has `claim_id` (`CLM-<digits>`), `subject`, `kind`, an immutable
 `definition` bound by `definition_sha256`, and `history` events
 (`registered`/`migrated`, `validation_recorded`, `accepted`, `retired`,

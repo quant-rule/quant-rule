@@ -67,7 +67,7 @@ A typed claim definition carries:
 | Field | Meaning |
 |---|---|
 | `claim_type` | `direction`, `magnitude`, `risk`, `context`, `structure`, `diagnostic`, or `legacy` |
-| `metric` | The exact metric the claim predicts, such as `barrier_net`, `abs_return_atr`, `realized_range_atr`, `rank_ic`, or `lift_delta` |
+| `metric` | The exact metric the claim predicts, such as `barrier_net`, `abs_return_atr`, `realized_range_atr`, `rank_ic`, `lift_delta`, `segment_return_atr`, `segment_range_atr`, or `interaction_delta` |
 | `horizon_bars` | The claim's forward horizon; not a global default |
 | `target_atr`, `stop_atr` | The barrier for a direction or structure claim |
 | `baseline` | `matched_barrier`, `unconditional`, `matched_non_event`, or `target_claim` |
