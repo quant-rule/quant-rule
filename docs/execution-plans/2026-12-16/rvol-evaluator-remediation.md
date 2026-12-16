@@ -1,8 +1,9 @@
 # RVOL Evaluator v2 Correctness Remediation
 
 - Date: 2026-12-16 (UTC)
-- Status: Approved
+- Status: In Progress
 - Approved: Human, 2026-12-16 (UTC)
+- P1 addendum: [`docs/governance/2026-12-16/rvol-evaluator-v2-methodology.md`](../../governance/2026-12-16/rvol-evaluator-v2-methodology.md) (`Approved`, human 2026-12-16)
 - Claim type: Behaviour Claim
 - Issue: none assigned; descriptive branch slug `rvol-evaluator-remediation`
 - AI log: [`docs/ai-transparency-log/2026-12-16/rvol-evaluator-remediation.md`](../../ai-transparency-log/2026-12-16/rvol-evaluator-remediation.md)
@@ -183,7 +184,7 @@ separate human approval after verification.
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| V01 | P1 / methodology addendum | Null, dependence estimator, bandwidth/variance, monotonicity, pair dependence, timestamp/gap, and cohort rules are frozen and approved | Human approval + Quant Validator review of `rvol-evaluator-v2-methodology.md` | Approved before code |  | Pending |  |  |  |
+| V01 | P1 / methodology addendum | Null, dependence estimator, bandwidth/variance, monotonicity, pair dependence, timestamp/gap, and cohort rules are frozen and approved | Human approval + Quant Validator review of `rvol-evaluator-v2-methodology.md` | Approved before code | Human approved 2026-12-16; sequential Quant Validator pass recorded | Pass | Human + sequential Quant Validator (same-agent) | 2026-12-16 | Not independent external review |
 | V02 | P0 / decisions | D1-D10 approved and audit findings linked for remediation | Plan approval + audit links | Approved; findings `Triaged`/`Planned` |  | Pending |  |  |  |
 | V03 | P2 / D1 versioning | v2 schema/evaluator exists; v1 frozen artifacts remain byte-identical | `git diff` on frozen reports/JSON; schema tests | v1 unchanged; v2 isolated |  | Pending |  |  |  |
 | V04 | P2 / AUD-04 | Five A groups retained and monotonicity gate rejects non-monotone extreme contrast | Fixture test + extraction output | All five groups reported; non-monotone fails |  | Pending |  |  |  |

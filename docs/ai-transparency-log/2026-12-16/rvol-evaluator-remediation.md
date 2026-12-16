@@ -43,3 +43,31 @@ On 2026-12-16 the human approved the plan. The plan status moved to `Approved`;
 the audit findings moved from `Triaged` to `Planned` and remain linked to the
 approved plan. No implementation, methodology addendum, or code change was
 started by this approval-record update; P1 remains the next gate.
+
+## P1 methodology addendum
+
+At the human's direction, the agent started P1 and wrote
+`docs/governance/2026-12-16/rvol-evaluator-v2-methodology.md` as a `Proposed`
+addendum for human approval. It freezes v2 schema/versioning, the block wild
+sign-flip null, HAC and moving-block scales, per-stratum preflight/power,
+five-group monotonicity, pair-aware calendar-time handling, timestamp/gap and
+cohort enforcement, fail-closed variance rules, and the retirement of the
+separate chunk-shuffle gate. The plan moved to `In Progress`; V01 remains
+`Pending` until human approval of the addendum. No v2 code, protocol, run,
+claim, or data change was made.
+
+The Quant Researcher pass was followed by a sequential same-agent Quant
+Validator pass: all nine audit findings map to a rule in the addendum, v1 is
+preserved, no rule resamples labelled blocks as a null, event/control times are
+retained, and no post-result choice is allowed. This is disclosed as sequential,
+not independent external review. Calibration tests under synthetic dependent
+data remain a required pre-use gate. `qr-governance check --all` reported
+`governance check ok` and `git diff --check` passed after the addendum update.
+
+## P1 addendum approval
+
+On 2026-12-16 the human approved the v2 methodology addendum. Its status moved
+to `Approved`; plan verification row V01 closed as `Pass` with the sequential
+Quant Validator review disclosed as non-independent. No v2 code or protocol was
+started by this approval-record update; P2 is the next implementation phase
+under the approved plan.
