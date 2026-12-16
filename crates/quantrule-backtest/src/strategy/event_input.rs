@@ -39,6 +39,40 @@ pub struct EventView {
     pub reference_value: Option<f64>,
 }
 
+/// One accepted typed measurement as the strategy sees it.
+///
+/// The value is the published reading for the bar, carried with the claim
+/// identity and the metadata that makes it usable: units, claim timeframes,
+/// forward horizon, model and source identity, definition hash, and the bar on
+/// which it became available.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TypedMeasurement {
+    /// Stable `CLM-<digits>` claim identity.
+    pub claim_id: &'static str,
+    /// Indicator or event subject.
+    pub subject: &'static str,
+    /// Published reading column.
+    pub source_column: &'static str,
+    /// Claim unit, when declared.
+    pub units: Option<&'static str>,
+    /// Claim timeframes.
+    pub timeframes: &'static [&'static str],
+    /// Claim forward horizon in bars.
+    pub horizon_bars: Option<i64>,
+    /// Model identity the claim was registered against.
+    pub model_version: &'static str,
+    /// Source version the claim was registered against.
+    pub source_version: &'static str,
+    /// Immutable definition hash.
+    pub definition_sha256: &'static str,
+    /// The timeframe of this measurement in seconds.
+    pub timeframe_secs: u64,
+    /// Published value, or `None` when the reading is unavailable.
+    pub value: Option<f64>,
+    /// First bar on which the value was knowable.
+    pub availability_bar_index: usize,
+}
+
 /// One timeframe's event/state snapshot.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EventTimeframeView {
@@ -59,6 +93,8 @@ pub struct EventTimeframeView {
     /// Only registered `signal` and `context` events are present; a
     /// `diagnostic` event is never projected into the strategy snapshot.
     pub events: Vec<EventView>,
+    /// Accepted typed measurements requested by the loaded strategy.
+    pub measurements: Vec<TypedMeasurement>,
 }
 
 /// The complete event/state snapshot for one execution bar.
@@ -199,6 +235,7 @@ fn view(
             .filter(|event| is_strategy_event(event))
             .map(event_view)
             .collect(),
+        measurements: Vec::new(),
     })
 }
 

@@ -1,0 +1,39 @@
+{
+  "schema": "quantrule.validation/v2",
+  "version": "2026-12-13.1@6c3fb3cc",
+  "claims": [
+    {
+      "baseline": "target_claim",
+      "claim_type": "context",
+      "construct_status": "covered",
+      "construct_tests": [
+        "rvol_reads_the_volume_ratio"
+      ],
+      "horizon_bars": 20,
+      "metric": "lift_delta",
+      "min_effect": 0.01,
+      "primary_outcome": "participation",
+      "state_column": "rvol_regime",
+      "state_values": [
+        1
+      ],
+      "target_claim": "signal.ema_pair_cross",
+      "id": "rvol",
+      "kind": "indicator"
+    },
+    {
+      "baseline": "matched_barrier",
+      "claim_type": "legacy",
+      "construct_status": "covered",
+      "construct_tests": [
+        "per_row_extended_session_events::signal_rvol_expansion_row_contract"
+      ],
+      "horizon_bars": 20,
+      "primary_outcome": "participation",
+      "stop_atr": 1.0,
+      "target_atr": 1.0,
+      "id": "signal.rvol_expansion",
+      "kind": "event"
+    }
+  ]
+}

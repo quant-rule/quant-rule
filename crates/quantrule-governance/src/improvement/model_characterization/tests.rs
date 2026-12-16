@@ -1,0 +1,249 @@
+use super::*;
+
+fn stratum(instrument: &str, year: i32, timeframe: i64) -> StratumKey {
+    StratumKey {
+        instrument: instrument.to_owned(),
+        year,
+        timeframe,
+    }
+}
+
+fn observation(block: i64, bar: u64, positive: bool, value: f64) -> Observation {
+    Observation {
+        stratum: stratum("EURUSD", 2023, 3600),
+        block_id: block,
+        bar_index: bar,
+        positive,
+        value,
+    }
+}
+
+fn protocol_with_cells(count: usize) -> serde_json::Value {
+    let mut cells = Vec::new();
+    for index in 0..count {
+        let (experiment, metric, timeframe, horizon) = if index < 4 {
+            ("A", "abs_return_atr", "1h", 20)
+        } else if index < 8 {
+            ("B", "range_atr", "1h", 20)
+        } else if index < 10 {
+            ("C", "abs_return_atr", "1h", 20)
+        } else if index < 26 {
+            ("D", "segment_return_atr", "1h", 20)
+        } else {
+            ("E", "abs_return_atr", "15m", 20)
+        };
+        cells.push(serde_json::json!({
+            "claim_id": format!("CLM-{:04}", 9000 + index),
+            "cell_id": format!("CELL-{index:02}"),
+            "experiment": experiment,
+            "metric": metric,
+            "timeframe": timeframe,
+            "horizon_hours": horizon,
+            "min_effect": 0.05
+        }));
+    }
+    serde_json::json!({
+        "schema": SCHEMA,
+        "correction": "bonferroni",
+        "family_alpha": 0.05,
+        "primary_cells": count,
+        "draws": MIN_DRAWS,
+        "seed": 7,
+        "min_entries": 200,
+        "min_clusters": 20,
+        "min_non_overlap": 50,
+        "min_matched_pairs": 200,
+        "cells": cells
+    })
+}
+
+#[test]
+fn a_frozen_26_cell_protocol_validates_with_exact_correction() {
+    let protocol = Protocol::parse(&protocol_with_cells(26)).expect("protocol");
+    assert_eq!(protocol.primary_cells, 26);
+    assert!((protocol.corrected_alpha - 0.05 / 26.0).abs() < 1e-15);
+    assert!(protocol.z_corrected > 3.0);
+    assert!((p_resolution_floor(protocol.draws) - 1.0 / 100_001.0).abs() < 1e-15);
+}
+
+#[test]
+fn a_protocol_with_fewer_draws_or_mismatched_cells_is_rejected() {
+    let mut value = protocol_with_cells(26);
+    value["draws"] = serde_json::json!(99_999);
+    assert!(Protocol::parse(&value).is_err());
+    value["draws"] = serde_json::json!(100_000);
+    value["primary_cells"] = serde_json::json!(25);
+    let errors = Protocol::parse(&value).expect_err("mismatch");
+    assert!(errors.iter().any(|error| error.contains("primary_cells")));
+}
+
+#[test]
+fn a_4h_protocol_cell_is_rejected() {
+    let mut value = protocol_with_cells(4);
+    value["cells"][0]["timeframe"] = serde_json::json!("4h");
+    let errors = Protocol::parse(&value).expect_err("4h");
+    assert!(errors.iter().any(|error| error.contains("4h")));
+}
+
+#[test]
+fn exact_segment_metrics_match_the_definition() {
+    let closes = [10.0, 11.0, 9.0, 12.0, 15.0, 14.0, 13.0];
+    let highs = [10.5, 11.5, 9.5, 12.5, 15.5, 14.5, 13.5];
+    let lows = [9.5, 10.5, 8.5, 11.5, 14.5, 13.5, 12.5];
+    let value = segment_return_atr(&closes, 2.0, 0, 1, 5).expect("segment return");
+    assert!((value - 2.0).abs() < 1e-12, "{value}");
+    let range = segment_range_atr(&highs, &lows, 2.0, 0, 1, 5).expect("segment range");
+    assert!((range - 3.5).abs() < 1e-12, "{range}");
+    assert!(segment_return_atr(&closes, 0.0, 0, 1, 5).is_none());
+    assert!(segment_range_atr(&highs, &lows, 2.0, 5, 1, 5).is_none());
+}
+
+#[test]
+fn whole_horizon_metrics_use_entry_atr() {
+    let closes = [100.0, 105.0, 101.0, 103.0];
+    let highs = [100.0, 106.0, 102.0, 104.0];
+    let lows = [99.0, 100.0, 99.5, 101.0];
+    assert!((forward_return_atr(&closes, 2.0, 0, 2).unwrap() - 0.5).abs() < 1e-12);
+    assert!((forward_range_atr(&highs, &lows, 2.0, 0, 2).unwrap() - 3.25).abs() < 1e-12);
+}
+
+#[test]
+fn block_id_uses_the_claim_block_length() {
+    assert_eq!(block_id(0, 20), 0);
+    assert_eq!(block_id(19, 20), 0);
+    assert_eq!(block_id(20, 20), 1);
+    assert_eq!(block_id(39, 40), 0);
+    assert_eq!(block_len('D', 3600), 40);
+    assert_eq!(block_len('E', 900), 80);
+    assert_eq!(block_len('E', 3600), 20);
+}
+
+#[test]
+fn cluster_contrast_uses_j_over_j_minus_one_and_influence_sums() {
+    let mut data = Vec::new();
+    for block in 0..4 {
+        let effect = 1.0 + block as f64 * 0.1;
+        data.push(observation(block, block as u64 * 20, true, effect));
+        data.push(observation(block, block as u64 * 20, false, 0.0));
+    }
+    let result = contrast(&data, 0.0).expect("contrast");
+    assert!((result.effect - 1.15).abs() < 1e-12);
+    assert!(result.se > 0.0);
+    let z = 2.0;
+    let with_z = contrast(&data, z).expect("contrast");
+    assert!((with_z.lcb - (with_z.effect - z * with_z.se)).abs() < 1e-12);
+}
+
+#[test]
+fn a_single_cluster_stratum_is_not_defined() {
+    let data = vec![observation(0, 0, true, 1.0), observation(0, 0, false, 0.0)];
+    assert!(contrast(&data, 0.0).is_none());
+}
+
+#[test]
+fn block_bootstrap_and_randomization_are_deterministic() {
+    let mut data = Vec::new();
+    for block in 0..12 {
+        let offset = block as f64 * 0.01;
+        data.push(observation(block, block as u64 * 20, true, 1.0 + offset));
+        data.push(observation(block, block as u64 * 20, false, 0.5));
+    }
+    let first = randomization_p(&data, 7, 100_000).expect("p");
+    let second = randomization_p(&data, 7, 100_000).expect("p");
+    assert_eq!(first, second);
+    assert!(first <= 1.0);
+    assert!(first >= p_resolution_floor(100_000));
+    let bootstrap = block_bootstrap_lcb(&data, 7, 100_000, 0.05 / 26.0).expect("lcb");
+    assert!(bootstrap.is_finite());
+    let shuffle_first = shuffle_p(&data, 7, 100_000).expect("shuffle");
+    let shuffle_second = shuffle_p(&data, 7, 100_000).expect("shuffle");
+    assert_eq!(shuffle_first, shuffle_second);
+}
+
+#[test]
+fn a_paired_block_contrast_is_invariant_under_block_resampling() {
+    let mut data = Vec::new();
+    for block in 0..8 {
+        data.push(observation(block, block as u64 * 20, true, 10.0));
+        data.push(observation(block, block as u64 * 20, false, 0.0));
+    }
+    let p = randomization_p(&data, 3, 100_000).expect("p");
+    assert_eq!(p, 1.0);
+    let floor = p_resolution_floor(100_000);
+    assert!(floor > 0.0 && floor < 0.000_02);
+}
+
+#[test]
+fn non_overlapping_selection_uses_the_minimum_stride() {
+    let data = vec![
+        observation(0, 0, true, 1.0),
+        observation(0, 0, false, 0.0),
+        observation(0, 20, true, 1.0),
+        observation(1, 40, true, 1.0),
+    ];
+    let selected = non_overlapping(&data, 40);
+    let bars = selected.iter().map(|o| o.bar_index).collect::<Vec<_>>();
+    assert_eq!(bars, vec![0, 0, 40]);
+}
+
+#[test]
+fn purging_excludes_partition_year_and_gap_crossings() {
+    assert!(is_purged(10, 20, Some(30), &[]));
+    assert!(!is_purged(10, 20, Some(31), &[]));
+    assert!(is_purged(10, 20, None, &[(15, 16)]));
+    assert!(!is_purged(10, 20, None, &[(31, 32)]));
+}
+
+#[test]
+fn matching_is_one_to_one_with_earliest_tie_break() {
+    let events = vec![
+        observation(0, 0, true, 1.50),
+        observation(0, 20, true, 1.50),
+    ];
+    let controls = vec![
+        observation(0, 30, false, 1.45),
+        observation(0, 5, false, 1.45),
+        observation(0, 10, false, 1.55),
+    ];
+    let (pairs, unmatched) = match_controls(&events, &controls, 0.06);
+    assert_eq!(unmatched, 0);
+    assert_eq!(pairs.len(), 2);
+    assert_eq!(pairs[0].control.bar_index, 5);
+    assert_eq!(pairs[1].control.bar_index, 10);
+    assert!(
+        pairs
+            .iter()
+            .all(|pair| pair.event.value != pair.control.value)
+    );
+    let (_, unmatched) = match_controls(&events, &controls[..1], 0.06);
+    assert_eq!(unmatched, 1);
+}
+
+#[test]
+fn preflight_counts_without_computing_an_effect() {
+    let mut data = Vec::new();
+    for block in 0..60 {
+        for offset in 0..4 {
+            let bar = block as u64 * 20 + offset;
+            data.push(observation(block as i64, bar, true, 1.0));
+            data.push(observation(block as i64, bar, false, 0.0));
+        }
+    }
+    let preflight = Preflight::count(&data, 20, true);
+    assert_eq!(preflight.entries, 480);
+    assert_eq!(preflight.clusters, 60);
+    assert_eq!(preflight.matched_pairs, 240);
+    assert!(preflight.non_overlapping_windows >= 60);
+    let protocol = Protocol::parse(&protocol_with_cells(26)).expect("protocol");
+    assert!(preflight.passes(&protocol, true));
+}
+
+#[test]
+fn power_gate_computes_the_mde() {
+    let mde_value = mde(1.0, 200, 1.5, 0.05 / 26.0, 0.80).expect("mde");
+    assert!(mde_value > 0.0);
+    assert!(mde_value.is_finite());
+    assert!(power_gate(mde_value + 0.01, 1.0, 200, 1.5, 0.05 / 26.0));
+    assert!(!power_gate(mde_value * 0.5, 1.0, 200, 1.5, 0.05 / 26.0));
+    assert!(mde(0.0, 200, 1.5, 0.05 / 26.0, 0.80).is_none());
+}

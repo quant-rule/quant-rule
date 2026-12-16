@@ -200,6 +200,7 @@ pub(super) async fn inspect_coverage(
     let partitions: Vec<PartitionCoverage> = [
         ImprovementPartition::ModelDev,
         ImprovementPartition::ModelValidation,
+        ImprovementPartition::ModelConfirmation,
         ImprovementPartition::StrategyDev,
         ImprovementPartition::StrategyValidation,
         ImprovementPartition::PortfolioDev,
@@ -211,9 +212,9 @@ pub(super) async fn inspect_coverage(
     let holdout_covered = partitions
         .iter()
         .any(|row| row.partition == ImprovementPartition::PortfolioHoldout && row.covered);
-    let excluded_start = quantrule_api::date_to_epoch("2023-01-01");
-    let excluded_end = quantrule_api::date_to_epoch("2024-01-01");
-    let excluded_2023 = first < excluded_end && last >= excluded_start;
+    // 2023 is no longer a blanket-excluded window; it is covered only by the
+    // `model_confirmation` partition, whose coverage is reported separately.
+    let excluded_2023 = false;
     Ok(Json(CoverageReport {
         data_version: record.summary.data_version,
         first_bar: first,

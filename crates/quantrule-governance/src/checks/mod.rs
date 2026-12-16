@@ -43,6 +43,7 @@ pub mod rust_tests;
 pub mod structure;
 pub mod terms;
 pub mod validation;
+pub mod validation_v3;
 pub mod verification;
 pub mod verification_matrix;
 pub mod version;

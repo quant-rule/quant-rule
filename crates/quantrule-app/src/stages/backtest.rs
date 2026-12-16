@@ -270,7 +270,8 @@ pub(super) trait BacktestFeed {
         position: usize,
         window_bars: usize,
         context_timeframes: &[u64],
-    ) -> Option<EventStrategyInput>;
+        claims: &[quantrule_backtest::strategy::ClaimRequest],
+    ) -> Result<Option<EventStrategyInput>, String>;
 }
 
 struct RunFeed<'a> {
@@ -303,8 +304,11 @@ impl BacktestFeed for RunFeed<'_> {
         position: usize,
         window_bars: usize,
         context_timeframes: &[u64],
-    ) -> Option<EventStrategyInput> {
-        let candle = self.candle(position)?;
+        claims: &[quantrule_backtest::strategy::ClaimRequest],
+    ) -> Result<Option<EventStrategyInput>, String> {
+        let Some(candle) = self.candle(position) else {
+            return Ok(None);
+        };
         let mut input =
             EventStrategyInput::from_model_run(self.run, self.execution, position, window_bars);
         for timeframe_secs in context_timeframes {
@@ -320,7 +324,48 @@ impl BacktestFeed for RunFeed<'_> {
             }
             input = input.with_view(self.run, *timeframe_secs, context_position - 1, window_bars);
         }
-        Some(input)
+        for view in &mut input.timeframes {
+            for request in claims {
+                if request.timeframe_secs != view.timeframe_secs {
+                    continue;
+                }
+                let claim = request.claim;
+                let Some(column) = claim.source_column else {
+                    return Err(format!(
+                        "claim {} has no source_column for projection",
+                        claim.claim_id
+                    ));
+                };
+                let Some(timeframe) = self.run.timeframe(view.timeframe_secs) else {
+                    return Err(format!(
+                        "claim {} needs timeframe {}s, which the model does not publish",
+                        claim.claim_id, view.timeframe_secs
+                    ));
+                };
+                let Some(value) = timeframe.reading_column(column, view.bar_index) else {
+                    return Err(format!(
+                        "claim {} requires reading column '{column}', which the model does not publish",
+                        claim.claim_id
+                    ));
+                };
+                view.measurements
+                    .push(quantrule_backtest::strategy::TypedMeasurement {
+                        claim_id: claim.claim_id,
+                        subject: claim.subject,
+                        source_column: column,
+                        units: claim.units,
+                        timeframes: claim.timeframes,
+                        horizon_bars: claim.horizon_bars,
+                        model_version: claim.model_version,
+                        source_version: claim.source_version,
+                        definition_sha256: claim.definition_sha256,
+                        timeframe_secs: view.timeframe_secs,
+                        value: Some(value),
+                        availability_bar_index: view.bar_index,
+                    });
+            }
+        }
+        Ok(Some(input))
     }
 }
 
@@ -362,10 +407,20 @@ impl BacktestFeed for BundleFeed<'_> {
         position: usize,
         window_bars: usize,
         context_timeframes: &[u64],
-    ) -> Option<EventStrategyInput> {
-        let row = self.bars()?.get(position)?;
+        claims: &[quantrule_backtest::strategy::ClaimRequest],
+    ) -> Result<Option<EventStrategyInput>, String> {
+        let Some(row) = self.bars().and_then(|bars| bars.get(position)) else {
+            return Ok(None);
+        };
         self.bundle
-            .input(self.execution, row.bar, window_bars, context_timeframes)
+            .input_with_claims(
+                self.execution,
+                row.bar,
+                window_bars,
+                context_timeframes,
+                claims,
+            )
+            .map_err(|error| error.to_string())
     }
 }
 
@@ -432,7 +487,13 @@ pub(super) fn run_stages(
             .map_err(BacktestRunError::Ledger)?;
 
         let input = feed
-            .input(position, window, &context)
+            .input(
+                position,
+                window,
+                &context,
+                &strategy_config.measurement_requests(),
+            )
+            .map_err(BacktestRunError::Model)?
             .ok_or_else(|| BacktestRunError::Model(format!("the model has no bar {position}")))?
             .with_contiguous(contiguous);
 

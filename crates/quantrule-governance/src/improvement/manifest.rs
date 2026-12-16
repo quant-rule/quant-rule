@@ -8,9 +8,10 @@ use serde_json::Value;
 use super::feasibility;
 use super::store;
 
-const PARTITION_TIERS: [(&str, &str); 6] = [
+const PARTITION_TIERS: [(&str, &str); 7] = [
     ("model_dev", "model"),
     ("model_validation", "model"),
+    ("model_confirmation", "model"),
     ("strategy_dev", "strategy"),
     ("strategy_validation", "strategy"),
     ("portfolio_dev", "portfolio"),

@@ -7,9 +7,10 @@ use serde_json::Value;
 
 pub(super) const SCHEMA: &str = "quantrule.research-program/v1";
 const TIERS: [&str; 3] = ["model", "strategy", "portfolio"];
-const PARTITIONS: [&str; 6] = [
+const PARTITIONS: [&str; 7] = [
     "model_dev",
     "model_validation",
+    "model_confirmation",
     "strategy_dev",
     "strategy_validation",
     "portfolio_dev",

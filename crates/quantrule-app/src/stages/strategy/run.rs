@@ -174,7 +174,14 @@ pub fn explain(request: &StrategyExplainRequest<'_>) -> Result<Value, StrategyRu
         .map(|timeframe| u64::from(timeframe.seconds()))
         .collect();
     let input = bundle
-        .input(execution, request.bar, config.event_window_bars(), &context)
+        .input_with_claims(
+            execution,
+            request.bar,
+            config.event_window_bars(),
+            &context,
+            &config.measurement_requests(),
+        )
+        .map_err(StrategyRunError::Model)?
         .ok_or(StrategyRunError::BarOutOfRange {
             bar: request.bar,
             bars: bars.len(),
@@ -259,7 +266,14 @@ pub fn run(request: &StrategyRunRequest<'_>) -> Result<StrategyOutcome, Strategy
             position.bars_held += 1;
         }
         let input = bundle
-            .input(execution, row.bar, config.event_window_bars(), &context)
+            .input_with_claims(
+                execution,
+                row.bar,
+                config.event_window_bars(),
+                &context,
+                &config.measurement_requests(),
+            )
+            .map_err(StrategyRunError::Model)?
             .ok_or(StrategyRunError::BarOutOfRange {
                 bar: row.bar,
                 bars: bars.len(),

@@ -99,6 +99,7 @@ impl Bar {
             progression_stage: None,
             progression_leg_direction: None,
             atr: self.atr,
+            projected: Vec::new(),
         }
     }
 }

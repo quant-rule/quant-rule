@@ -1,7 +1,7 @@
 # Strategy Configuration and Decisions
 
-- Status: Current; implemented 2026-11-06; updated 2026-11-16 for the gateway run path; updated 2026-11-09 for the `vol_regime` and `structure_state` states; updated 2026-12-09 for the optional `event_code` identity
-- Schema: `quantrule.strategy/v1`
+- Status: Current; implemented 2026-11-06; typed `quantrule.strategy/v11` contract added 2026-12-16; updated 2026-11-16 for the gateway run path; updated 2026-11-09 for the `vol_regime` and `structure_state` states; updated 2026-12-09 for the optional `event_code` identity
+- Schema: `quantrule.strategy/v1`; typed consumption uses `quantrule.strategy/v11` (`docs/config/2026-12-16/strategy-typed-consumption.md`)
 - Commands: `run submit`, `run status`, `run fetch`
 - Related: [`engine-artifacts.md`](engine-artifacts.md),
   [`command-surface.md`](../../architecture/command-surface.md),

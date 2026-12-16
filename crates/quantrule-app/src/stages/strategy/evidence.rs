@@ -10,7 +10,8 @@
 //! value, timeframe, and bar. The shell maps the numbers to words.
 
 use quantrule_backtest::strategy::{
-    Condition, Decision, EventStrategyInput, EventTimeframeView, EventView, ExitReason, StateField,
+    ClaimCondition, Condition, Decision, EventStrategyInput, EventTimeframeView, EventView,
+    ExitReason, StateField,
 };
 use serde_json::{Value, json};
 
@@ -27,6 +28,26 @@ pub(crate) fn decision_evidence(
     input: &EventStrategyInput,
     decision: Decision,
 ) -> Vec<Value> {
+    if config.is_typed() {
+        return match decision {
+            Decision::Enter(_) => config
+                .claim_entry_conditions()
+                .iter()
+                .flat_map(|condition| claim_condition_evidence(*condition, input))
+                .collect(),
+            Decision::Exit(exit)
+                if matches!(exit.reason, ExitReason::TimeStop | ExitReason::Giveback) =>
+            {
+                Vec::new()
+            }
+            Decision::Exit(_) => config
+                .claim_exit_conditions()
+                .iter()
+                .flat_map(|condition| claim_condition_evidence(*condition, input))
+                .collect(),
+            Decision::EnterBracket(_) | Decision::Hold => Vec::new(),
+        };
+    }
     match decision {
         Decision::Enter(_) => config
             .entry_conditions()
@@ -143,6 +164,78 @@ fn condition_evidence(condition: Condition, input: &EventStrategyInput) -> Vec<V
                         "value": observed,
                         "bar_index": view.bar_index,
                     })
+                })
+            })
+            .into_iter()
+            .collect(),
+    }
+}
+
+fn claim_condition_evidence(condition: ClaimCondition, input: &EventStrategyInput) -> Vec<Value> {
+    if !condition.matches(input) {
+        return Vec::new();
+    }
+    match condition {
+        ClaimCondition::Event(event) => {
+            let Some(view) = input.timeframe(u64::from(event.timeframe_secs)) else {
+                return Vec::new();
+            };
+            view.events
+                .iter()
+                .filter(|candidate| {
+                    candidate.event_type == event.event_type
+                        && candidate.subtype == event.subtype
+                        && candidate.source == event.source
+                        && candidate.event_code == event.event_code
+                        && (event.direction == 0 || candidate.direction == event.direction)
+                })
+                .map(|candidate| {
+                    let mut value = event_evidence(candidate);
+                    value["claim_id"] = json!(event.claim_id);
+                    value
+                })
+                .collect()
+        }
+        ClaimCondition::Measurement(measurement) => {
+            let Some(view) = input.timeframe(u64::from(measurement.timeframe_secs)) else {
+                return Vec::new();
+            };
+            let Some(value) = view
+                .measurements
+                .iter()
+                .find(|candidate| candidate.claim_id == measurement.claim_id)
+            else {
+                return Vec::new();
+            };
+            vec![json!({
+                "kind": "measurement",
+                "claim_id": measurement.claim_id,
+                "timeframe_secs": measurement.timeframe_secs,
+                "operator": measurement.operator.as_str(),
+                "threshold": measurement.threshold,
+                "value": value.value,
+                "units": value.units,
+                "horizon_bars": value.horizon_bars,
+                "model_version": value.model_version,
+                "source_version": value.source_version,
+                "definition_sha256": value.definition_sha256,
+                "bar_index": view.bar_index,
+                "available_bar": value.availability_bar_index,
+            })]
+        }
+        ClaimCondition::State {
+            timeframe_secs,
+            field,
+            value,
+        } => input
+            .timeframe(u64::from(timeframe_secs))
+            .map(|view| {
+                json!({
+                    "kind": "state",
+                    "timeframe_secs": timeframe_secs,
+                    "field": state_field_label(field),
+                    "value": value,
+                    "bar_index": view.bar_index,
                 })
             })
             .into_iter()
@@ -280,6 +373,7 @@ mod tests {
                 progression_stage: None,
                 progression_leg_direction: None,
                 events: vec![event()],
+                measurements: Vec::new(),
             }],
         }
     }

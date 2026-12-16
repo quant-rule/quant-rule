@@ -1,0 +1,95 @@
+//! Resolve a claim record from either a historical v2 claims file or the
+//! immutable v3 registry.
+
+use serde_json::Value;
+
+const CLAIM_SCHEMA_V2: &str = "quantrule.validation/v2";
+const CLAIM_SCHEMA_V3: &str = "quantrule.validation/v3";
+
+/// Resolve the requested claim to a flat definition value.
+pub(super) fn load_claim_value(document: &Value, claim_id: &str) -> Result<Value, String> {
+    let schema = document.get("schema").and_then(Value::as_str).unwrap_or("");
+    if schema != CLAIM_SCHEMA_V2 && schema != CLAIM_SCHEMA_V3 {
+        return Err(format!(
+            "claims schema must be {CLAIM_SCHEMA_V2} or {CLAIM_SCHEMA_V3}"
+        ));
+    }
+    let raw_claims = document
+        .get("claims")
+        .and_then(Value::as_array)
+        .ok_or_else(|| "claims must be an array".to_owned())?;
+    if schema == CLAIM_SCHEMA_V2 {
+        return raw_claims
+            .iter()
+            .find(|claim| claim.get("id").and_then(Value::as_str) == Some(claim_id))
+            .cloned()
+            .ok_or_else(|| format!("claim {claim_id} is not registered"));
+    }
+    let selected = raw_claims
+        .iter()
+        .find(|claim| claim.get("claim_id").and_then(Value::as_str) == Some(claim_id))
+        .or_else(|| {
+            raw_claims
+                .iter()
+                .filter(|claim| claim.get("subject").and_then(Value::as_str) == Some(claim_id))
+                .min_by_key(|claim| claim_history_closed(claim))
+        })
+        .ok_or_else(|| format!("claim {claim_id} is not registered"))?;
+    let definition = selected
+        .get("definition")
+        .and_then(Value::as_object)
+        .ok_or_else(|| format!("claim {claim_id} has no definition object"))?;
+    let latest = selected
+        .get("history")
+        .and_then(Value::as_array)
+        .and_then(|history| history.last())
+        .ok_or_else(|| format!("claim {claim_id} has no history"))?;
+    let mut flat = definition.clone();
+    flat.insert("id".to_owned(), Value::String(claim_id.to_owned()));
+    flat.insert(
+        "kind".to_owned(),
+        selected
+            .get("kind")
+            .cloned()
+            .unwrap_or_else(|| Value::String(String::new())),
+    );
+    flat.insert(
+        "predictive_status".to_owned(),
+        latest
+            .get("predictive_status")
+            .cloned()
+            .unwrap_or_else(|| Value::String(String::new())),
+    );
+    flat.insert(
+        "acceptance_status".to_owned(),
+        latest
+            .get("acceptance_status")
+            .cloned()
+            .unwrap_or_else(|| Value::String(String::new())),
+    );
+    flat.insert(
+        "trust_grade".to_owned(),
+        latest.get("trust_grade").cloned().unwrap_or(Value::Null),
+    );
+    flat.insert(
+        "claim_id".to_owned(),
+        selected
+            .get("claim_id")
+            .cloned()
+            .unwrap_or_else(|| Value::String(String::new())),
+    );
+    Ok(Value::Object(flat))
+}
+
+fn claim_history_closed(claim: &Value) -> bool {
+    let latest = claim
+        .get("history")
+        .and_then(Value::as_array)
+        .and_then(|history| history.last());
+    matches!(
+        latest
+            .and_then(|event| event.get("acceptance_status"))
+            .and_then(Value::as_str),
+        Some("superseded" | "retired")
+    )
+}

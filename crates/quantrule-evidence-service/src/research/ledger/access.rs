@@ -11,9 +11,9 @@ use quantrule_api::{ImprovementManifest, ImprovementPartition};
 #[must_use]
 pub fn access_key(manifest: &ImprovementManifest) -> Option<String> {
     match manifest.partition {
-        ImprovementPartition::ModelValidation | ImprovementPartition::StrategyValidation => {
-            Some(manifest.hypothesis.trim().to_owned())
-        }
+        ImprovementPartition::ModelValidation
+        | ImprovementPartition::ModelConfirmation
+        | ImprovementPartition::StrategyValidation => Some(manifest.hypothesis.trim().to_owned()),
         ImprovementPartition::PortfolioHoldout => Some("holdout".to_owned()),
         ImprovementPartition::ModelDev
         | ImprovementPartition::StrategyDev

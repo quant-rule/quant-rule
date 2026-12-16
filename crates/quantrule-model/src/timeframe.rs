@@ -634,6 +634,25 @@ impl TimeframeModel {
         ))
     }
 
+    /// One published reading column at `bar`, for typed strategy projection.
+    ///
+    /// This is read-only access to an already published value; it computes
+    /// nothing and is not a new model output.
+    #[must_use]
+    pub fn reading_column(&self, column: &str, bar: usize) -> Option<f64> {
+        match column {
+            "atr" => self.readings.atr14.get(bar),
+            "downside_risk" => self.extended.downside_risk.get(bar),
+            "drawdown_atr" => self.extended.drawdown_atr.get(bar),
+            "extended_atr_ratio" => self.extended.atr_ratio.get(bar),
+            "momentum_atr" => self.extended.momentum_atr.get(bar),
+            "range_expansion" => self.extended.range_expansion.get(bar),
+            "rvol_fast" => self.extended.rvol_fast.get(bar),
+            "volatility_asymmetry" => self.extended.volatility_asymmetry.get(bar),
+            _ => None,
+        }
+    }
+
     /// The complete model bar at `bar`, or `None` when out of range.
     #[must_use]
     pub fn bar(&self, bar: usize) -> Option<ModelBar> {

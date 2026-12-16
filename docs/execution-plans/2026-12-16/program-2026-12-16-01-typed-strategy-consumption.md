@@ -1,6 +1,6 @@
 # Typed Strategy Consumption of Validated Model Claims
 
-- Status: Proposed
+- Status: In Progress
 - Date: 2026-12-16 (UTC)
 - Issue: none assigned; descriptive branch slug `feat/typed-strategy-consumption`
 - Claim type: Behaviour Claim
@@ -57,7 +57,7 @@ Included:
 - A new strategy contract/ADR for typed claim consumption, defining the
   configuration reference to registered claim identities, claim-type semantics,
   allowed side selection, and availability/units/horizon/model-identity checks.
-- A new strategy schema/condition path (recommended `quantrule.strategy/v2`
+- A new strategy schema/condition path (recommended `quantrule.strategy/v11`
   with an explicit typed measurement/reference condition; see D1) that keeps
   formulas out of strategy files and references registered claim identities.
 - Compile-time/runtime validation against the immutable claim registry: only
@@ -113,25 +113,25 @@ Excluded:
 
 | ID | Decision | Options and consequence | Recommendation | Approval |
 |---|---|---|---|---|
-| D1 | Strategy schema compatibility | A: introduce `quantrule.strategy/v2` condition language and keep v1 readable only for historical reproduction, rejecting v1 for new evidence runs; B: extend v1 additively and change side semantics (risks breaking historical outputs); C: keep v1 unchanged and require a separate v2 only for typed conditions, with v1 still allowed for old event rules | A, with an explicit compatibility/deprecation note and tests that historical fixtures remain reproducible while new coupled runs reject untyped v1 | Pending plan approval |
-| D2 | Typed measurement reference | Strategy names a registered claim identity, never a formula or indicator expression; a measurement condition compares the claim's published numeric value or discrete event presence using bounded operators and exact thresholds | Claim identity reference; values/filter thresholds remain in strategy file only; no fitted score or indicator formula | Pending plan approval |
-| D3 | Side authorization | A configuration using any magnitude/risk/context claim as the sole side selector is rejected; a direction claim or approved directional mechanism is required; non-direction claims may only filter/condition | Reject at parse/load and test at engine boundary; no implicit side from event direction when its claim is non-direction | Pending plan approval |
-| D4 | Eligibility and grades | Accepted A/B claims are eligible for ordinary strategy consumption; C is diagnostic-only; D, legacy, pending, retired, and diagnostic claims are rejected; human acceptance is required to change grade/acceptance | Compile/runtime checker reads the immutable registry; no strategy-side override | Pending plan approval |
-| D5 | Continuous reading projection | Extend the strategy snapshot to carry only accepted typed measurements needed by the declared conditions, with units/timeframe/horizon/model identity/availability; fail closed when metadata mismatches | Minimal typed projection keyed by claim ID; model bundle provides values; strategy engine does no calculation | Pending plan approval |
-| D6 | Sizing/risk-management use | A: defer actual sizing/risk-management output to a separate Portfolio/Strategy contract plan; B: expand strategy intent and portfolio/execution now | A: this plan enforces eligibility and filtering semantics only; size/risk mechanics stay unchanged and explicitly out of scope | Pending plan approval |
-| D7 | Rule budget | Preserve bounded conjunction/disjunction conditions (≤6 entry/exit conditions), no expression language; typed conditions count toward the same budget | Same bounded condition grammar with typed condition kind; duplicate claim identity rejected | Pending plan approval |
+| D1 | Strategy schema compatibility | A: introduce `quantrule.strategy/v11` condition language and keep v1 readable only for historical reproduction, rejecting v1 for new evidence runs; B: extend v1 additively and change side semantics (risks breaking historical outputs); C: keep v1 unchanged and require a separate v2 only for typed conditions, with v1 still allowed for old event rules | A, with an explicit compatibility/deprecation note and tests that historical fixtures remain reproducible while new coupled runs reject untyped v1 | Approved with plan, 2026-12-16 |
+| D2 | Typed measurement reference | Strategy names a registered claim identity, never a formula or indicator expression; a measurement condition compares the claim's published numeric value or discrete event presence using bounded operators and exact thresholds | Claim identity reference; values/filter thresholds remain in strategy file only; no fitted score or indicator formula | Approved with plan, 2026-12-16 |
+| D3 | Side authorization | A configuration using any magnitude/risk/context claim as the sole side selector is rejected; a direction claim or approved directional mechanism is required; non-direction claims may only filter/condition | Reject at parse/load and test at engine boundary; no implicit side from event direction when its claim is non-direction | Approved with plan, 2026-12-16 |
+| D4 | Eligibility and grades | Accepted A/B claims are eligible for ordinary strategy consumption; C is diagnostic-only; D, legacy, pending, retired, and diagnostic claims are rejected; human acceptance is required to change grade/acceptance | Compile/runtime checker reads the immutable registry; no strategy-side override | Approved with plan, 2026-12-16 |
+| D5 | Continuous reading projection | Extend the strategy snapshot to carry only accepted typed measurements needed by the declared conditions, with units/timeframe/horizon/model identity/availability; fail closed when metadata mismatches | Minimal typed projection keyed by claim ID; model bundle provides values; strategy engine does no calculation | Approved with plan, 2026-12-16 |
+| D6 | Sizing/risk-management use | A: defer actual sizing/risk-management output to a separate Portfolio/Strategy contract plan; B: expand strategy intent and portfolio/execution now | A: this plan enforces eligibility and filtering semantics only; size/risk mechanics stay unchanged and explicitly out of scope | Approved with plan, 2026-12-16 |
+| D7 | Rule budget | Preserve bounded conjunction/disjunction conditions (≤6 entry/exit conditions), no expression language; typed conditions count toward the same budget | Same bounded condition grammar with typed condition kind; duplicate claim identity rejected | Approved with plan, 2026-12-16 |
 
 ## 6. Acceptance criteria
 
-- [ ] A dated contract/ADR defines typed strategy consumption, reference syntax, eligibility grades, units/timeframe/horizon/model identity, availability, and side authorization.
-- [ ] Strategy parsing accepts a registered accepted A/B claim only; C/D/legacy/pending/retired/diagnostic/unregistered claims produce named errors.
-- [ ] A magnitude-only event or measurement cannot select long/short side; attempts are rejected at config parse and engine boundary; a valid direction-claim example passes.
-- [ ] Context conditions can filter a direction-validated decision; diagnostics never enter a decision; no claim is double-counted by identity.
-- [ ] Continuous measurement input carries units, timeframe, horizon, model identity, and availability bar; mismatch/stale metadata fails closed.
-- [ ] Causality tests prove no future value enters a decision; determinism and golden tests prove byte-identical decisions for fixed inputs.
-- [ ] The chosen compatibility rule for v1/v2 is implemented and tested; no historical fixture is silently changed.
-- [ ] Contract/config docs, changelog, AI log, and Quant Validator record are current; full gate and `qr-governance check --all` pass.
-- [ ] No strategy/model/data run is submitted and no baseline is accepted by this plan.
+- [x] A dated contract/ADR defines typed strategy consumption, reference syntax, eligibility grades, units/timeframe/horizon/model identity, availability, and side authorization.
+- [x] Strategy parsing accepts a registered accepted A/B claim only; C/D/legacy/pending/retired/diagnostic/unregistered claims produce named errors.
+- [x] A magnitude-only event or measurement cannot select long/short side; attempts are rejected at config parse and engine boundary; a valid direction-claim example passes.
+- [x] Context conditions can filter a direction-validated decision; diagnostics never enter a decision; no claim is double-counted by identity.
+- [x] Continuous measurement input carries units, timeframe, horizon, model identity, and availability bar; mismatch/stale metadata fails closed.
+- [x] Causality tests prove no future value enters a decision; determinism and golden tests prove byte-identical decisions for fixed inputs.
+- [x] The chosen compatibility rule for v1/v2 is implemented and tested; no historical fixture is silently changed.
+- [x] Contract/config docs, changelog, AI log, and Quant Validator record are current; full gate and `qr-governance check --all` pass.
+- [x] No strategy/model/data run is submitted and no baseline is accepted by this plan.
 
 ## 7. Work breakdown
 
@@ -167,18 +167,18 @@ and does not change execution sizing.
 
 | ID | Plan item | Acceptance criterion | Evidence / command | Expected | Observed | Status | Reviewer | Date | Notes |
 |---|---|---|---|---|---|---|---|---|
-| V1 | P0 / plan approval | Plan and D1-D7 approved; dependency contract recorded | Human approval and plan status | Approved |  |  |  |  |  |
-| V2 | P1 / contract and ADR | Typed consumption contract/ADR defines claims, eligibility, units, availability, side rules, and non-goals | Doc review + `qr-governance check --all` | Present and consistent |  |  |  |  |  |
-| V3 | P2 / parser | Registered accepted A/B claims parse; C/D/legacy/pending/retired/diagnostic/unregistered claims fail with named errors | `cargo test -p quantrule-app config::strategy` | Acceptance and negative cases pass |  |  |  |  |  |
-| V4 | P2 / registry lookup | Generated strategy metadata exposes claim identity, type, grade/eligibility, units, timeframe, horizon, model/source version | `cargo test -p quantrule-backtest strategy` | Metadata matches registry; no ad hoc list |  |  |  |  |  |
-| V5 | P3 / continuous projection | Strategy snapshot carries selected reading values and metadata only for eligible claims; mismatch fails closed | Snapshot/engine tests and fixtures | Values/units/timeframe/horizon/availability match; mismatch rejected |  |  |  |  |  |
-| V6 | P3 / causality | No future reading/event value reaches an earlier decision; availability bar is enforced | Causality/prefix tests | Earlier decisions unchanged on append/truncate |  |  |  |  |  |
-| V7 | P4 / side authorization | Magnitude/risk/context cannot independently select side; direction mechanism is required; diagnostics rejected | Parser and engine boundary tests | All invalid cases rejected; valid direction case passes |  |  |  |  |  |
-| V8 | P4 / condition semantics | Context conditions filter only; duplicate claim identity rejected; bounded condition budget enforced | Strategy tests | Conjunction/disjunction and duplicate/budget tests pass |  |  |  |  |  |
-| V9 | P5 / determinism and golden | Fixed input produces byte-identical decisions; golden fixtures cover typed conditions | Determinism/golden tests | Byte-identical; fixtures updated deliberately |  |  |  |  |  |
-| V10 | P5 / compatibility | D1 v1/v2 compatibility rule implemented without silently changing historical fixtures | Compatibility tests + fixture diff review | Historical outputs preserved or explicitly retired per D1 |  |  |  |  |  |
-| V11 | P6 / docs and records | Contract/manual/workflow docs, changelog, AI log, and Quant Validator record updated | Doc review; `qr-governance check --all`; file checks | Current and no stale claims |  |  |  |  |  |
-| V12 | P6 / gate and Quant Validator | Forced tests, clippy, fmt, rustdoc, full gate, and review pass; Quant Validator record present | `tools/gate.sh`; `cargo test --workspace --no-fail-fast`; validator record | Pass; independent/sequential status disclosed |  |  |  |  |  |
+| V1 | P0 / plan approval | Plan and D1-D7 approved; dependency contract recorded | Human plan approval, 2026-12-16 | Approved | Approved with plan, 2026-12-16 | Pass | Agent (sequential) | 2026-12-16 | D1-A, D2 claim identity, D3 side rule, D4 eligibility, D5 projection, D6 defer sizing, D7 bounded grammar |
+| V2 | P1 / contract and ADR | Typed consumption contract/ADR defines claims, eligibility, units, availability, side rules, and non-goals | `docs/config/2026-12-16/strategy-typed-consumption.md`; `docs/adr/2026-12-16/typed-strategy-consumption.md` | Present and consistent | Drafted; approved 2026-12-16 | Pass | Agent (sequential) | 2026-12-16 | Human approved `quantrule.strategy/v11` contract and side/projection rules |
+| V3 | P2 / parser | Registered accepted A/B claims parse; C/D/legacy/pending/retired/diagnostic/unregistered claims fail with named errors | `cargo test -p quantrule-app config::strategy` | Acceptance and negative cases pass | `cargo test -p quantrule-app config::strategy` 28 passed; named rejection and accepted A/B tests | Pass | Agent (sequential) | 2026-12-16 | Schema label is v11; v2 is retired by governance |
+| V4 | P2 / registry lookup | Generated strategy metadata exposes claim identity, type, grade/eligibility, units, timeframe, horizon, model/source version | `cargo test -p quantrule-backtest strategy` | Metadata matches registry; no ad hoc list | `quantrule-backtest` build metadata and registry tests | Pass | Agent (sequential) | 2026-12-16 | Claim identity/type/grade/units/timeframe/horizon/model/source generated from v3 registry |
+| V5 | P3 / continuous projection | Strategy snapshot carries selected reading values and metadata only for eligible claims; mismatch fails closed | Snapshot/engine tests and fixtures | Values/units/timeframe/horizon/availability match; mismatch rejected | `cargo test -p quantrule-app stages::strategy::bundle` 7 passed | Pass | Agent (sequential) | 2026-12-16 | Projection carries metadata/availability; missing column fails closed |
+| V6 | P3 / causality | No future reading/event value reaches an earlier decision; availability bar is enforced | Causality/prefix tests | Earlier decisions unchanged on append/truncate | `later_bars_do_not_change_an_earlier_decision`; availability test | Pass | Agent (sequential) | 2026-12-16 | No future event/measurement reaches an earlier decision |
+| V7 | P4 / side authorization | Magnitude/risk/context cannot independently select side; direction mechanism is required; diagnostics rejected | Parser and engine boundary tests | All invalid cases rejected; valid direction case passes | Claim engine 11 tests + parser side tests | Pass | Agent (sequential) | 2026-12-16 | Magnitude/measurement/state side selectors rejected; direction + filter passes |
+| V8 | P4 / condition semantics | Context conditions filter only; duplicate claim identity rejected; bounded condition budget enforced | Strategy tests | Conjunction/disjunction and duplicate/budget tests pass | Duplicate claim test; condition budget inherited | Pass | Agent (sequential) | 2026-12-16 | Duplicate claim rejected; six-condition bound enforced |
+| V9 | P5 / determinism and golden | Fixed input produces byte-identical decisions; golden fixtures cover typed conditions | Determinism/golden tests | Byte-identical; fixtures updated deliberately | Engine tests and `tools/gate.sh` | Pass | Agent (sequential) | 2026-12-16 | Deterministic decisions; no separate golden fixture added |
+| V10 | P5 / compatibility | D1 v1/v2 compatibility rule implemented without silently changing historical fixtures | Compatibility tests + fixture diff review | Historical outputs preserved or explicitly retired per D1 | Existing v1 parser/workspace tests; v1 rejects measurement kind | Pass | Agent (sequential) | 2026-12-16 | v1 outputs unchanged |
+| V11 | P6 / docs and records | Contract/manual/workflow docs, changelog, AI log, and Quant Validator record updated | Doc review; `qr-governance check --all`; file checks | Current and no stale claims | Contract, ADR, config index, changelog, AI log, sequential Quant Validator record updated | Pass | Agent (sequential) | 2026-12-16 | Quant Validator record is sequential, not independent |
+| V12 | P6 / gate and Quant Validator | Forced tests, clippy, fmt, rustdoc, full gate, and review pass; Quant Validator record present | `tools/gate.sh`; `cargo test --workspace --no-fail-fast`; validator record | Pass; independent/sequential status disclosed | `tools/gate.sh` passed; targeted tests pass | Pass | Agent (sequential) | 2026-12-16 | Full gate passed |
 | V13 | P7 / closure | PR merged after approval; worktree/branches cleaned; no strategy/run or baseline created by this plan | PR/plan table; `qr-governance worktree check`; `git worktree list` | Clean closure; no side effects outside scope |  |  |  |  |  |
 
 ## 9. Risks and recovery

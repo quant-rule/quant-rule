@@ -14,10 +14,9 @@ use std::path::Path;
 use quantrule_api::{Identity, IdentityKind};
 use quantrule_backtest::intent::{RiskPolicy, RiskPolicyError};
 use quantrule_backtest::strategy::{
-    CompressionBracketConfig, Condition, EventCompositeConfig, EventStrategyInput, StateField,
-};
-use quantrule_backtest::strategy::{
-    CompressionBracketInput, CompressionBracketStrategy, Decision, EventCompositeStrategy,
+    ClaimCompositeConfig, ClaimCompositeStrategy, ClaimCondition, ClaimMeta, ClaimRequest,
+    CompressionBracketConfig, CompressionBracketInput, CompressionBracketStrategy, Condition,
+    Decision, EventCompositeConfig, EventCompositeStrategy, EventStrategyInput, StateField,
 };
 use quantrule_backtest::{intent::StrategyPosition, side::Side};
 use quantrule_data::Timeframe;
@@ -28,6 +27,13 @@ use super::read::{self, ROOT};
 
 /// The strategy configuration schema.
 pub const SCHEMA: &str = "quantrule.strategy/v1";
+
+/// The typed claim-consumption strategy schema.
+pub const SCHEMA_TYPED: &str = "quantrule.strategy/v11";
+
+mod typed;
+
+use self::typed::parse_v2;
 
 /// One validated strategy configuration.
 #[derive(Debug, Clone)]
@@ -54,6 +60,8 @@ pub enum StrategyEngine {
     /// Boxed so one parsed strategy does not carry the large condition arrays
     /// inline in every `StrategyEngine` value.
     EventComposite(Box<EventCompositeConfig>),
+    /// The typed claim-composite engine.
+    ClaimComposite(Box<ClaimCompositeConfig>),
     /// The two-sided compression-range bracket engine.
     CompressionBracket(CompressionBracketConfig),
 }
@@ -231,7 +239,9 @@ impl StrategyConfig {
     #[must_use]
     pub fn engine_name(&self) -> &'static str {
         match &self.engine {
-            StrategyEngine::EventComposite(_) => "event_composite",
+            StrategyEngine::EventComposite(_) | StrategyEngine::ClaimComposite(_) => {
+                "event_composite"
+            }
             StrategyEngine::CompressionBracket(_) => "compression_bracket",
         }
     }
@@ -244,6 +254,7 @@ impl StrategyConfig {
     pub fn giveback_atr(&self) -> Option<f64> {
         match &self.engine {
             StrategyEngine::EventComposite(config) => config.giveback_atr(),
+            StrategyEngine::ClaimComposite(config) => config.giveback_atr(),
             StrategyEngine::CompressionBracket(_) => None,
         }
     }
@@ -253,6 +264,7 @@ impl StrategyConfig {
     pub fn event_window_bars(&self) -> usize {
         match &self.engine {
             StrategyEngine::EventComposite(config) => config.window_bars(),
+            StrategyEngine::ClaimComposite(config) => config.window_bars(),
             // The bracket reads only the event that became knowable on the
             // current execution bar.
             StrategyEngine::CompressionBracket(_) => 1,
@@ -264,7 +276,7 @@ impl StrategyConfig {
     pub fn entry_conditions(&self) -> &[Condition] {
         match &self.engine {
             StrategyEngine::EventComposite(config) => config.entry_conditions(),
-            StrategyEngine::CompressionBracket(_) => &[],
+            StrategyEngine::ClaimComposite(_) | StrategyEngine::CompressionBracket(_) => &[],
         }
     }
 
@@ -273,21 +285,134 @@ impl StrategyConfig {
     pub fn exit_conditions(&self) -> &[Condition] {
         match &self.engine {
             StrategyEngine::EventComposite(config) => config.exit_conditions(),
-            StrategyEngine::CompressionBracket(_) => &[],
+            StrategyEngine::ClaimComposite(_) | StrategyEngine::CompressionBracket(_) => &[],
         }
     }
 
     /// The timeframes named by the event-composite conditions.
     #[must_use]
     pub fn condition_timeframes(&self) -> Vec<u64> {
-        self.entry_conditions()
+        match &self.engine {
+            StrategyEngine::ClaimComposite(config) => {
+                let mut timeframes = Vec::new();
+                for condition in config
+                    .entry_conditions()
+                    .iter()
+                    .chain(config.exit_conditions())
+                {
+                    let timeframe = match condition {
+                        ClaimCondition::Event(event) => u64::from(event.timeframe_secs),
+                        ClaimCondition::State { timeframe_secs, .. } => u64::from(*timeframe_secs),
+                        ClaimCondition::Measurement(measurement) => {
+                            u64::from(measurement.timeframe_secs)
+                        }
+                    };
+                    if !timeframes.contains(&timeframe) {
+                        timeframes.push(timeframe);
+                    }
+                }
+                timeframes
+            }
+            _ => {
+                let mut timeframes = Vec::new();
+                for condition in self.entry_conditions().iter().chain(self.exit_conditions()) {
+                    let timeframe = match condition {
+                        Condition::Event { timeframe_secs, .. }
+                        | Condition::State { timeframe_secs, .. } => u64::from(*timeframe_secs),
+                    };
+                    if !timeframes.contains(&timeframe) {
+                        timeframes.push(timeframe);
+                    }
+                }
+                timeframes
+            }
+        }
+    }
+
+    /// The typed entry conditions for a `quantrule.strategy/v11` strategy.
+    #[must_use]
+    pub fn claim_entry_conditions(&self) -> &[ClaimCondition] {
+        match &self.engine {
+            StrategyEngine::ClaimComposite(config) => config.entry_conditions(),
+            _ => &[],
+        }
+    }
+
+    /// The typed exit conditions for a `quantrule.strategy/v11` strategy.
+    #[must_use]
+    pub fn claim_exit_conditions(&self) -> &[ClaimCondition] {
+        match &self.engine {
+            StrategyEngine::ClaimComposite(config) => config.exit_conditions(),
+            _ => &[],
+        }
+    }
+
+    /// Whether this strategy uses the typed v2 engine.
+    #[must_use]
+    pub fn is_typed(&self) -> bool {
+        matches!(self.engine, StrategyEngine::ClaimComposite(_))
+    }
+
+    /// The claims and timeframes the bundle projection must carry.
+    #[must_use]
+    pub fn measurement_requests(&self) -> Vec<ClaimRequest> {
+        let StrategyEngine::ClaimComposite(config) = &self.engine else {
+            return Vec::new();
+        };
+        let mut requests = Vec::new();
+        for condition in config
+            .entry_conditions()
             .iter()
-            .chain(self.exit_conditions())
-            .map(|condition| match condition {
-                Condition::Event { timeframe_secs, .. }
-                | Condition::State { timeframe_secs, .. } => u64::from(*timeframe_secs),
-            })
-            .collect()
+            .chain(config.exit_conditions())
+        {
+            let ClaimCondition::Measurement(measurement) = condition else {
+                continue;
+            };
+            let Some(claim) = quantrule_backtest::strategy::registry::claim(measurement.claim_id)
+            else {
+                continue;
+            };
+            let timeframe_secs = u64::from(measurement.timeframe_secs);
+            if requests.iter().any(|request: &ClaimRequest| {
+                request.claim.claim_id == claim.claim_id && request.timeframe_secs == timeframe_secs
+            }) {
+                continue;
+            }
+            requests.push(ClaimRequest {
+                claim,
+                timeframe_secs,
+            });
+        }
+        requests
+    }
+
+    /// The immutable claim metadata referenced by a typed strategy.
+    #[must_use]
+    pub fn referenced_claims(&self) -> Vec<&'static ClaimMeta> {
+        let StrategyEngine::ClaimComposite(config) = &self.engine else {
+            return Vec::new();
+        };
+        let mut claims = Vec::new();
+        for condition in config
+            .entry_conditions()
+            .iter()
+            .chain(config.exit_conditions())
+        {
+            let claim_id = match condition {
+                ClaimCondition::Event(event) => Some(event.claim_id),
+                ClaimCondition::Measurement(measurement) => Some(measurement.claim_id),
+                ClaimCondition::State { .. } => None,
+            };
+            if let Some(claim_id) = claim_id
+                && let Some(claim) = quantrule_backtest::strategy::registry::claim(claim_id)
+                && !claims
+                    .iter()
+                    .any(|existing: &&ClaimMeta| existing.claim_id == claim.claim_id)
+            {
+                claims.push(claim);
+            }
+        }
+        claims
     }
 
     /// Rebuilds the event-composite engine with new conditions.
@@ -317,7 +442,7 @@ impl StrategyConfig {
     #[must_use]
     pub fn compression_event(&self) -> Option<(u64, u8, u8, u16)> {
         match &self.engine {
-            StrategyEngine::EventComposite(_) => None,
+            StrategyEngine::EventComposite(_) | StrategyEngine::ClaimComposite(_) => None,
             StrategyEngine::CompressionBracket(config) => Some((
                 config.event_timeframe_secs(),
                 config.event_type(),
@@ -333,6 +458,10 @@ impl StrategyConfig {
         match &self.engine {
             StrategyEngine::EventComposite(config) => {
                 EventCompositeStrategy::new(**config, self.risk, self.require_contiguous)
+                    .decide(input, position)
+            }
+            StrategyEngine::ClaimComposite(config) => {
+                ClaimCompositeStrategy::new(**config, self.risk, self.require_contiguous)
                     .decide(input, position)
             }
             StrategyEngine::CompressionBracket(config) => {
@@ -394,7 +523,21 @@ pub fn load(path: &Path) -> Result<(StrategyConfig, String), ConfigError> {
 /// Returns [`ConfigError`] naming the file and JSON path when a field is
 /// missing, unknown, of the wrong type, or outside its allowed range.
 pub fn parse(value: &Value, file: &str) -> Result<StrategyConfig, ConfigError> {
+    parse_with_lookup(value, file, &|claim_id| {
+        quantrule_backtest::strategy::registry::claim(claim_id)
+    })
+}
+
+fn parse_with_lookup(
+    value: &Value,
+    file: &str,
+    lookup: &dyn Fn(&str) -> Option<&'static ClaimMeta>,
+) -> Result<StrategyConfig, ConfigError> {
     let object = read::object(file, ROOT, value)?;
+    let schema = read::string(file, "$.schema", read::field(file, ROOT, object, "schema")?)?;
+    if schema == SCHEMA_TYPED {
+        return parse_v2(file, object, lookup);
+    }
     read::schema(file, object, SCHEMA)?;
     let engine = read::string(file, "$.engine", read::field(file, ROOT, object, "engine")?)?;
     let allowed: &[&str] = match engine {

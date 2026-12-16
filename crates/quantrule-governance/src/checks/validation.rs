@@ -6,10 +6,11 @@ use std::path::Path;
 
 use serde_json::Value;
 
+use super::validation_v3::flatten_v3_claims;
 use crate::checks::rust_tests;
 use crate::report::Diagnostic;
 
-const CLAIM_KEYS: [&str; 21] = [
+const CLAIM_KEYS: [&str; 24] = [
     "id",
     "kind",
     "construct_tests",
@@ -31,6 +32,9 @@ const CLAIM_KEYS: [&str; 21] = [
     "state_max",
     "min_effect",
     "notes",
+    "claim_id",
+    "trust_grade",
+    "acceptance_status",
 ];
 const REQUIRED: [&str; 7] = [
     "id",
@@ -118,15 +122,15 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
         )];
     };
     let mut diagnostics = Vec::new();
-    if validation.get("schema").and_then(Value::as_str) != Some("quantrule.validation/v2") {
+    if validation.get("schema").and_then(Value::as_str) != Some("quantrule.validation/v3") {
         diagnostics.push(Diagnostic::path(
             "validation",
             &validation_path,
             root,
-            "validation schema must be quantrule.validation/v2",
+            "validation schema must be quantrule.validation/v3",
         ));
     }
-    let Some(claims) = validation.get("claims").and_then(Value::as_array) else {
+    let Some(raw_claims) = validation.get("claims").and_then(Value::as_array) else {
         diagnostics.push(Diagnostic::path(
             "validation",
             &validation_path,
@@ -140,14 +144,19 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
     let event_roles = entry_roles(&registry, "events");
     let indicator_roles = entry_roles(&registry, "indicators");
     let reading_columns = output_columns(&registry);
-    let claim_ids: BTreeSet<String> = claims
+    let claim_ids: BTreeSet<String> = raw_claims
         .iter()
-        .filter_map(|claim| claim.get("id").and_then(Value::as_str).map(str::to_owned))
+        .filter_map(|claim| {
+            claim
+                .get("claim_id")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+        })
         .collect();
+    let claims = flatten_v3_claims(raw_claims, &validation_path, root, &mut diagnostics);
     let event_codes = active_event_codes(&registry);
     let event_references = rust_tests::event_code_references(root);
     let functions = rust_tests::function_names(root);
-    let mut seen = BTreeSet::new();
     let mut claimed_indicators = BTreeSet::new();
     let mut claimed_events = BTreeSet::new();
     for (index, claim) in claims.iter().enumerate() {
@@ -199,14 +208,6 @@ pub fn check(root: &Path) -> Vec<Diagnostic> {
             ));
             continue;
         };
-        if !seen.insert(ident.to_owned()) {
-            diagnostics.push(Diagnostic::path(
-                "validation",
-                &validation_path,
-                root,
-                format!("{label}.id duplicate: {ident}"),
-            ));
-        }
         let Some(kind) = claim.get("kind").and_then(Value::as_str) else {
             continue;
         };
@@ -835,161 +836,5 @@ fn output_columns(registry: &Value) -> BTreeSet<String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use std::path::PathBuf;
-    use std::sync::atomic::{AtomicUsize, Ordering};
-
-    use super::*;
-
-    fn reachability_fixture(test_name: &str, body: &str) -> PathBuf {
-        static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let root = std::env::temp_dir().join(format!(
-            "qr-validation-reachability-{}-{}",
-            std::process::id(),
-            NEXT.fetch_add(1, Ordering::Relaxed)
-        ));
-        let _ = fs::remove_dir_all(&root);
-        fs::create_dir_all(root.join("docs/registry")).expect("registry tree");
-        fs::create_dir_all(root.join("crates/quantrule-model/src/events")).expect("codes tree");
-        fs::create_dir_all(root.join("crates/quantrule-model/tests")).expect("test tree");
-        fs::write(
-            root.join("docs/registry/indicators.json"),
-            r#"{"indicators":[],"events":[{"id":"level.gap_test","status":"active","role":"context","code":83}]}"#,
-        )
-        .expect("registry");
-        fs::write(
-            root.join("docs/registry/validation.json"),
-            format!(
-                r#"{{"schema":"quantrule.validation/v2","claims":[{{"id":"level.gap_test","kind":"event","claim_type":"legacy","construct_tests":["reachability::{test_name}"],"construct_status":"covered","primary_outcome":"none","predictive_status":"pending"}}]}}"#
-            ),
-        )
-        .expect("validation");
-        fs::write(
-            root.join("crates/quantrule-model/src/events/codes.rs"),
-            "pub const LEVEL_GAP_TEST: u64 = 83;\n",
-        )
-        .expect("codes");
-        fs::write(
-            root.join("crates/quantrule-model/tests/reachability.rs"),
-            format!("#[test]\nfn {test_name}() {{\n{body}\n}}\n"),
-        )
-        .expect("test");
-        root
-    }
-
-    #[test]
-    fn an_unreachable_construct_test_is_reported() {
-        let root = reachability_fixture("does_not_construct", "    let _ = 1;");
-        let diagnostics = check(&root);
-        assert!(
-            diagnostics
-                .iter()
-                .any(|d| d.message.contains("do not construct event"))
-        );
-        fs::remove_dir_all(&root).expect("cleanup");
-    }
-
-    #[test]
-    fn a_test_that_names_the_event_code_is_reachable() {
-        let root = reachability_fixture("constructs", "    let _ = codes::LEVEL_GAP_TEST;");
-        let diagnostics = check(&root);
-        assert!(
-            !diagnostics
-                .iter()
-                .any(|d| d.message.contains("do not construct event"))
-        );
-        fs::remove_dir_all(&root).expect("cleanup");
-    }
-
-    #[test]
-    fn a_wrong_schema_is_reported() {
-        let root = std::env::temp_dir().join(format!("qr-validation-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&root);
-        fs::create_dir_all(root.join("docs/registry")).expect("tree");
-        fs::write(
-            root.join("docs/registry/indicators.json"),
-            r#"{"indicators":[],"events":[]}"#,
-        )
-        .expect("fixture");
-        fs::write(
-            root.join("docs/registry/validation.json"),
-            r#"{"schema":"wrong","claims":[]}"#,
-        )
-        .expect("fixture");
-        let diagnostics = check(&root);
-        assert!(diagnostics.iter().any(|d| d.message.contains("schema")));
-        fs::remove_dir_all(&root).expect("cleanup");
-    }
-}
-
-#[cfg(test)]
-mod typed_claim_tests {
-    use std::path::PathBuf;
-    use std::sync::atomic::{AtomicUsize, Ordering};
-
-    use super::*;
-
-    fn fixture(claim: &str) -> PathBuf {
-        static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let root = std::env::temp_dir().join(format!(
-            "qr-validation-claim-{}-{}",
-            std::process::id(),
-            NEXT.fetch_add(1, Ordering::Relaxed)
-        ));
-        let _ = fs::remove_dir_all(&root);
-        fs::create_dir_all(root.join("docs/registry")).expect("registry tree");
-        fs::create_dir_all(root.join("crates/quantrule-model/tests")).expect("test tree");
-        fs::write(
-            root.join("docs/registry/indicators.json"),
-            r#"{"indicators":[{"id":"atr","status":"active","role":"context","outputs":["atr"]}],"events":[]}"#,
-        )
-        .expect("registry");
-        fs::write(
-            root.join("docs/registry/validation.json"),
-            format!(r#"{{"schema":"quantrule.validation/v2","claims":[{claim}]}}"#),
-        )
-        .expect("validation");
-        fs::write(
-            root.join("crates/quantrule-model/tests/claim.rs"),
-            "#[test]\nfn claim_construct() {\n    let _ = 1;\n}\n",
-        )
-        .expect("test");
-        root
-    }
-
-    const RISK: &str = r#"{"id":"atr","kind":"indicator","claim_type":"risk","construct_tests":["claim_construct"],"construct_status":"covered","primary_outcome":"volatility","predictive_status":"pending","metric":"realized_range_atr","horizon_bars":20,"baseline":"unconditional","source_column":"atr","calibration":{"min_rank_ic":0.05}}"#;
-
-    #[test]
-    fn a_risk_indicator_claim_passes() {
-        let root = fixture(RISK);
-        let diagnostics = check(&root);
-        assert!(diagnostics.is_empty(), "{diagnostics:?}");
-        fs::remove_dir_all(&root).expect("cleanup");
-    }
-
-    #[test]
-    fn a_direction_claim_on_an_indicator_is_rejected() {
-        let claim = RISK.replace(r#""claim_type":"risk""#, r#""claim_type":"direction""#);
-        let root = fixture(&claim);
-        let diagnostics = check(&root);
-        assert!(diagnostics.iter().any(|diagnostic| {
-            diagnostic
-                .message
-                .contains("direction claim must be a signal event")
-        }));
-        fs::remove_dir_all(&root).expect("cleanup");
-    }
-
-    #[test]
-    fn a_context_claim_with_a_missing_target_is_rejected() {
-        let claim = r#"{"id":"atr","kind":"indicator","claim_type":"context","construct_tests":["claim_construct"],"construct_status":"covered","primary_outcome":"participation","predictive_status":"pending","metric":"lift_delta","horizon_bars":20,"baseline":"target_claim","target_claim":"missing","state_column":"atr","state_min":1.0,"min_effect":0.01}"#;
-        let root = fixture(claim);
-        let diagnostics = check(&root);
-        assert!(diagnostics.iter().any(|diagnostic| {
-            diagnostic
-                .message
-                .contains("target_claim is not a registered claim")
-        }));
-        fs::remove_dir_all(&root).expect("cleanup");
-    }
-}
+#[path = "validation_tests.rs"]
+mod validation_tests;

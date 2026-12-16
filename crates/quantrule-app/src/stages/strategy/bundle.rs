@@ -88,6 +88,8 @@ pub struct BarRow {
     pub progression_leg_direction: Option<i8>,
     /// The published ATR(14), or `None`.
     pub atr: Option<f64>,
+    /// Projected measurement columns named by the claim registry, in registry order.
+    pub projected: Vec<Option<f64>>,
 }
 
 /// A completed model bundle ready for the strategy stage.
@@ -104,6 +106,7 @@ pub struct ModelBundle {
     bars: BTreeMap<u64, Vec<BarRow>>,
     events: BTreeMap<u64, Vec<EventView>>,
     active_event_codes: Option<BTreeSet<u16>>,
+    measurement_columns: Vec<&'static str>,
 }
 
 impl ModelBundle {
@@ -173,7 +176,7 @@ impl ModelBundle {
                 })
                 .collect::<BTreeSet<u16>>()
         });
-        let bars = parse_readings(readings, readings_path)?;
+        let (bars, measurement_columns) = parse_readings(readings, readings_path)?;
         let events = parse_events(events, events_path)?;
         if bars.is_empty() {
             return Err(StrategyBundleError::Invalid {
@@ -197,6 +200,7 @@ impl ModelBundle {
             bars,
             events,
             active_event_codes,
+            measurement_columns,
         })
     }
 
@@ -265,6 +269,7 @@ impl ModelBundle {
             bars,
             events,
             active_event_codes: None,
+            measurement_columns: Vec::new(),
         }
     }
 
@@ -296,10 +301,42 @@ impl ModelBundle {
         window_bars: usize,
         context_timeframes: &[u64],
     ) -> Option<EventStrategyInput> {
-        let bars = self.bars.get(&execution_timeframe_secs)?;
-        let index = bars
-            .binary_search_by_key(&execution_bar_index, |row| row.bar)
-            .ok()?;
+        self.input_with_claims(
+            execution_timeframe_secs,
+            execution_bar_index,
+            window_bars,
+            context_timeframes,
+            &[],
+        )
+        .ok()
+        .flatten()
+    }
+
+    /// Builds the strategy snapshot with the typed measurements named by a
+    /// `quantrule.strategy/v11` configuration.
+    ///
+    /// Fails closed when a requested claim's source column is absent from the
+    /// bundle. A null reading is carried as `None`; the engine treats it as
+    /// unavailable. The projection reads only the published bundle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`StrategyBundleError::Invalid`] when a requested reading column
+    /// is not published by the bundle.
+    pub fn input_with_claims(
+        &self,
+        execution_timeframe_secs: u64,
+        execution_bar_index: usize,
+        window_bars: usize,
+        context_timeframes: &[u64],
+        claims: &[quantrule_backtest::strategy::ClaimRequest],
+    ) -> Result<Option<EventStrategyInput>, StrategyBundleError> {
+        let Some(bars) = self.bars.get(&execution_timeframe_secs) else {
+            return Ok(None);
+        };
+        let Ok(index) = bars.binary_search_by_key(&execution_bar_index, |row| row.bar) else {
+            return Ok(None);
+        };
         let row = &bars[index];
         let previous = index.checked_sub(1).and_then(|previous| bars.get(previous));
         let execution_contiguous = previous.is_some_and(|previous| {
@@ -312,6 +349,7 @@ impl ModelBundle {
             row,
             window_bars,
             self.events_for(execution_timeframe_secs, row.bar, window_bars),
+            self.measurements_for(row, claims)?,
         ));
         for &context in context_timeframes {
             if context == execution_timeframe_secs {
@@ -333,16 +371,63 @@ impl ModelBundle {
                 context_row,
                 context_window,
                 self.events_for(context, context_row.bar, context_window),
+                self.measurements_for(context_row, claims)?,
             ));
         }
 
-        Some(EventStrategyInput {
+        Ok(Some(EventStrategyInput {
             execution_timeframe_secs,
             execution_bar_index,
             execution_open_time: row.timestamp,
             execution_contiguous,
             timeframes,
-        })
+        }))
+    }
+
+    fn measurements_for(
+        &self,
+        row: &BarRow,
+        claims: &[quantrule_backtest::strategy::ClaimRequest],
+    ) -> Result<Vec<quantrule_backtest::strategy::TypedMeasurement>, StrategyBundleError> {
+        let mut measurements = Vec::new();
+        for request in claims {
+            if request.timeframe_secs != row.timeframe_secs {
+                continue;
+            }
+            let claim = request.claim;
+            let Some(column) = claim.source_column else {
+                continue;
+            };
+            let Some(column_index) = self
+                .measurement_columns
+                .iter()
+                .position(|name| *name == column)
+            else {
+                return Err(StrategyBundleError::Invalid {
+                    path: PathBuf::from("readings.csv"),
+                    message: format!(
+                        "claim {} requires reading column '{column}', which the bundle does not publish",
+                        claim.claim_id
+                    ),
+                });
+            };
+            let value = row.projected.get(column_index).copied().flatten();
+            measurements.push(quantrule_backtest::strategy::TypedMeasurement {
+                claim_id: claim.claim_id,
+                subject: claim.subject,
+                source_column: column,
+                units: claim.units,
+                timeframes: claim.timeframes,
+                horizon_bars: claim.horizon_bars,
+                model_version: claim.model_version,
+                source_version: claim.source_version,
+                definition_sha256: claim.definition_sha256,
+                timeframe_secs: row.timeframe_secs,
+                value,
+                availability_bar_index: row.bar,
+            });
+        }
+        Ok(measurements)
     }
 
     /// The published events for one timeframe.
@@ -364,7 +449,12 @@ impl ModelBundle {
     }
 }
 
-fn view(row: &BarRow, _window_bars: usize, events: Vec<EventView>) -> EventTimeframeView {
+fn view(
+    row: &BarRow,
+    _window_bars: usize,
+    events: Vec<EventView>,
+    measurements: Vec<quantrule_backtest::strategy::TypedMeasurement>,
+) -> EventTimeframeView {
     EventTimeframeView {
         timeframe_secs: row.timeframe_secs,
         bar_index: row.bar,
@@ -373,6 +463,7 @@ fn view(row: &BarRow, _window_bars: usize, events: Vec<EventView>) -> EventTimef
         progression_stage: row.progression_stage,
         progression_leg_direction: row.progression_leg_direction,
         events,
+        measurements,
     }
 }
 
@@ -389,10 +480,9 @@ fn strategy_bundle_error(error: ProvenanceError) -> StrategyBundleError {
     }
 }
 
-fn parse_readings(
-    bytes: &[u8],
-    path: &Path,
-) -> Result<BTreeMap<u64, Vec<BarRow>>, StrategyBundleError> {
+type ParsedReadings = (BTreeMap<u64, Vec<BarRow>>, Vec<&'static str>);
+
+fn parse_readings(bytes: &[u8], path: &Path) -> Result<ParsedReadings, StrategyBundleError> {
     let table = Table::parse(bytes, path)?;
     let timeframe = table.column("timeframe_secs")?;
     let bar = table.column("bar")?;
@@ -415,6 +505,15 @@ fn parse_readings(
     let progression_stage = table.column("progression_stage_code")?;
     let progression_direction = table.column("progression_leg_direction")?;
     let atr = table.column("atr")?;
+    let projected_columns: Vec<(&'static str, usize)> =
+        quantrule_backtest::strategy::registry::measurement_columns()
+            .iter()
+            .filter_map(|column| table.optional_column(column).map(|index| (*column, index)))
+            .collect();
+    let measurement_columns = projected_columns
+        .iter()
+        .map(|(column, _)| *column)
+        .collect::<Vec<_>>();
 
     let mut bars: BTreeMap<u64, Vec<BarRow>> = BTreeMap::new();
     for (index, row) in table.rows.iter().enumerate() {
@@ -462,6 +561,10 @@ fn parse_readings(
                 None => None,
             },
         };
+        let mut projected = Vec::with_capacity(projected_columns.len());
+        for (_, column) in &projected_columns {
+            projected.push(table.optional_f64(row, *column, index)?);
+        }
         bars.entry(timeframe_secs).or_default().push(BarRow {
             timeframe_secs,
             bar: bar_index,
@@ -471,6 +574,7 @@ fn parse_readings(
             progression_stage: table.optional_i8(row, progression_stage, index)?,
             progression_leg_direction: table.optional_i8(row, progression_direction, index)?,
             atr: table.optional_f64(row, atr, index)?,
+            projected,
         });
     }
 
@@ -488,7 +592,7 @@ fn parse_readings(
             }
         }
     }
-    Ok(bars)
+    Ok((bars, measurement_columns))
 }
 
 fn parse_events(
@@ -768,87 +872,5 @@ fn parse_value<T: std::str::FromStr>(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::{ModelBundle, Table};
-
-    fn fixture() -> std::path::PathBuf {
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/signal/model")
-    }
-
-    #[test]
-    fn the_byte_constructor_equals_the_file_loader() {
-        let root = fixture();
-        let loaded = ModelBundle::load(&root).expect("the fixture loads from disk");
-        let provenance = std::fs::read(root.join("provenance.json")).expect("provenance");
-        let readings = std::fs::read(root.join("readings.csv")).expect("readings");
-        let events = std::fs::read(root.join("events.csv")).expect("events");
-        let from_files =
-            ModelBundle::from_files(&provenance, &readings, &events).expect("the fixture bytes");
-        assert_eq!(loaded.data_version, from_files.data_version);
-        assert_eq!(loaded.config_id, from_files.config_id);
-        assert_eq!(loaded.period_from, from_files.period_from);
-        assert_eq!(loaded.period_to, from_files.period_to);
-        assert_eq!(loaded.bars, from_files.bars);
-        assert_eq!(loaded.events, from_files.events);
-    }
-
-    #[test]
-    fn a_declared_active_set_answers_availability_without_an_occurrence() {
-        let root = fixture();
-        let mut provenance: serde_json::Value = serde_json::from_slice(
-            &std::fs::read(root.join("provenance.json")).expect("provenance"),
-        )
-        .expect("provenance JSON");
-        provenance["active_events"] = serde_json::json!(["signal.vwap_rejection"]);
-        let readings = std::fs::read(root.join("readings.csv")).expect("readings");
-        let events = std::fs::read(root.join("events.csv")).expect("events");
-        let bundle = ModelBundle::from_files(
-            &serde_json::to_vec(&provenance).expect("provenance bytes"),
-            &readings,
-            &events,
-        )
-        .expect("the fixture bytes");
-        assert!(
-            bundle.contains_event(300, 28),
-            "a declared active event is available even when it did not occur"
-        );
-        assert!(
-            !bundle.contains_event(300, 17),
-            "an event outside the declared active set is refused"
-        );
-    }
-
-    #[test]
-    fn a_diagnostic_code_on_a_signal_triple_is_filtered() {
-        let root = fixture();
-        let provenance = std::fs::read(root.join("provenance.json")).expect("provenance");
-        let readings = std::fs::read(root.join("readings.csv")).expect("readings");
-        let mut events = std::fs::read(root.join("events.csv")).expect("events");
-        events.extend_from_slice(b"300,97,3,1,4,2,2,1,,101.0,\n");
-        let bundle =
-            ModelBundle::from_files(&provenance, &readings, &events).expect("the fixture bytes");
-        let input = bundle.input(300, 2, 5, &[]).expect("the fixture has bars");
-        let view = input.timeframe(300).expect("the execution timeframe");
-        assert!(
-            view.events.iter().all(|event| event.event_code != 97),
-            "a diagnostic code entered the strategy snapshot"
-        );
-    }
-
-    #[test]
-    fn a_missing_bundle_is_reported() {
-        let error = ModelBundle::load(std::path::Path::new("target/no-such-model-bundle"))
-            .expect_err("the bundle does not exist");
-        assert!(error.to_string().contains("cannot read"));
-    }
-
-    #[test]
-    fn an_old_bundle_without_the_rvol_regime_column_is_readable() {
-        let table = Table {
-            header: vec!["bar".to_owned()],
-            rows: Vec::new(),
-        };
-        assert_eq!(table.optional_column("bar"), Some(0));
-        assert_eq!(table.optional_column("rvol_regime"), None);
-    }
-}
+#[path = "bundle_test_cases.rs"]
+mod tests;

@@ -30,10 +30,30 @@ fn merge_role(left: &'static str, right: &'static str) -> &'static str {
     }
 }
 
+struct ClaimRow {
+    claim_id: String,
+    subject: String,
+    kind: String,
+    claim_type: String,
+    eligible: bool,
+    trust_grade: Option<String>,
+    acceptance_status: String,
+    predictive_status: String,
+    source_column: Option<String>,
+    units: Option<String>,
+    timeframes: Vec<String>,
+    horizon_bars: Option<i64>,
+    model_version: String,
+    source_version: String,
+    definition_sha256: String,
+}
+
 fn main() {
     let manifest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let registry = manifest.join("../../docs/registry/indicators.json");
+    let validation = manifest.join("../../docs/registry/validation.json");
     println!("cargo:rerun-if-changed={}", registry.display());
+    println!("cargo:rerun-if-changed={}", validation.display());
     println!("cargo:rerun-if-changed=build.rs");
 
     let text = fs::read_to_string(&registry).unwrap_or_else(|error| {
@@ -146,6 +166,141 @@ fn main() {
         "the registry must contain the compression-range event as a signal"
     );
 
+    let validation_text = fs::read_to_string(&validation).unwrap_or_else(|error| {
+        panic!(
+            "cannot read the validation registry {}: {error}",
+            validation.display()
+        )
+    });
+    let validation_value: serde_json::Value =
+        serde_json::from_str(&validation_text).expect("the validation registry is valid JSON");
+    assert_eq!(
+        validation_value
+            .get("schema")
+            .and_then(serde_json::Value::as_str),
+        Some("quantrule.validation/v3"),
+        "the validation registry must use quantrule.validation/v3"
+    );
+    let claims = validation_value
+        .get("claims")
+        .and_then(serde_json::Value::as_array)
+        .expect("the validation registry has a claims array");
+    let mut claim_rows: Vec<ClaimRow> = Vec::new();
+    let mut measurement_columns: BTreeSet<String> = BTreeSet::new();
+    for claim in claims {
+        let definition = claim
+            .get("definition")
+            .and_then(serde_json::Value::as_object)
+            .expect("a claim has a definition object");
+        let history = claim
+            .get("history")
+            .and_then(serde_json::Value::as_array)
+            .expect("a claim has a history array");
+        let latest = history.last().expect("a claim history is not empty");
+        let claim_id = claim
+            .get("claim_id")
+            .and_then(serde_json::Value::as_str)
+            .expect("a claim has a claim_id")
+            .to_owned();
+        let subject = claim
+            .get("subject")
+            .and_then(serde_json::Value::as_str)
+            .expect("a claim has a subject")
+            .to_owned();
+        let kind = claim
+            .get("kind")
+            .and_then(serde_json::Value::as_str)
+            .expect("a claim has a kind")
+            .to_owned();
+        let claim_type = definition
+            .get("claim_type")
+            .and_then(serde_json::Value::as_str)
+            .expect("a claim definition has a claim_type")
+            .to_owned();
+        let predictive = latest
+            .get("predictive_status")
+            .and_then(serde_json::Value::as_str)
+            .expect("a claim event has a predictive_status")
+            .to_owned();
+        let acceptance = latest
+            .get("acceptance_status")
+            .and_then(serde_json::Value::as_str)
+            .expect("a claim event has an acceptance_status")
+            .to_owned();
+        let grade = latest
+            .get("trust_grade")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_owned);
+        let eligible = matches!(grade.as_deref(), Some("A" | "B"))
+            && acceptance == "accepted"
+            && predictive == "pass"
+            && !matches!(claim_type.as_str(), "legacy" | "diagnostic");
+        let source_column = definition
+            .get("source_column")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_owned);
+        if let Some(column) = &source_column {
+            measurement_columns.insert(column.clone());
+        }
+        let units = definition
+            .get("units")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_owned);
+        let timeframes = definition
+            .get("timeframes")
+            .and_then(serde_json::Value::as_array)
+            .map(|values| {
+                values
+                    .iter()
+                    .filter_map(serde_json::Value::as_str)
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default();
+        let horizon = definition
+            .get("horizon_bars")
+            .and_then(serde_json::Value::as_i64);
+        let model_version = definition
+            .get("model_version")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("")
+            .to_owned();
+        let source_version = definition
+            .get("source_version")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("")
+            .to_owned();
+        let definition_sha256 = claim
+            .get("definition_sha256")
+            .and_then(serde_json::Value::as_str)
+            .expect("a claim has a definition_sha256")
+            .to_owned();
+        claim_rows.push(ClaimRow {
+            claim_id,
+            subject,
+            kind,
+            claim_type,
+            eligible,
+            trust_grade: grade,
+            acceptance_status: acceptance,
+            predictive_status: predictive,
+            source_column,
+            units,
+            timeframes,
+            horizon_bars: horizon,
+            model_version,
+            source_version,
+            definition_sha256,
+        });
+    }
+    claim_rows.sort_by(|left, right| left.claim_id.cmp(&right.claim_id));
+    for pair in claim_rows.windows(2) {
+        assert_ne!(
+            pair[0].claim_id, pair[1].claim_id,
+            "the validation registry reuses a claim_id"
+        );
+    }
+
     let mut generated = String::from(
         "// @generated by build.rs from docs/registry/indicators.json\n\
          pub(crate) const EVENTS: &[(u16, u8, u8, u16, EventRole)] = &[\n",
@@ -165,6 +320,59 @@ fn main() {
     for (event_type, subtype, source, code) in keys {
         generated.push_str(&format!(
             "    ({event_type}, {subtype}, {source}, {code}),\n"
+        ));
+    }
+    generated.push_str("];\n");
+    generated.push_str("pub(crate) const ID_BY_CODE: &[(u16, &str)] = &[\n");
+    let mut by_id: BTreeMap<u16, &str> = BTreeMap::new();
+    for (id, code) in &ids {
+        by_id.insert(*code, id.as_str());
+    }
+    for (code, id) in by_id {
+        generated.push_str(&format!("    ({code}, {id:?}),\n"));
+    }
+    generated.push_str("];\n");
+    generated.push_str("pub(crate) const MEASUREMENT_COLUMNS: &[&str] = &[\n");
+    for column in &measurement_columns {
+        generated.push_str(&format!("    {column:?},\n"));
+    }
+    generated.push_str("];\n");
+    generated.push_str("pub(crate) const CLAIMS: &[ClaimMeta] = &[\n");
+    for row in claim_rows {
+        let timeframes = row
+            .timeframes
+            .iter()
+            .map(|value| format!("{value:?}"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let grade = match row.trust_grade {
+            Some(value) => format!("Some({value:?})"),
+            None => "None".to_owned(),
+        };
+        let source_column = match row.source_column {
+            Some(value) => format!("Some({value:?})"),
+            None => "None".to_owned(),
+        };
+        let units = match row.units {
+            Some(value) => format!("Some({value:?})"),
+            None => "None".to_owned(),
+        };
+        let horizon = match row.horizon_bars {
+            Some(value) => format!("Some({value})"),
+            None => "None".to_owned(),
+        };
+        generated.push_str(&format!(
+            "    ClaimMeta {{ claim_id: {:?}, subject: {:?}, kind: {:?}, claim_type: {:?}, eligible: {}, trust_grade: {grade}, acceptance_status: {:?}, predictive_status: {:?}, source_column: {source_column}, units: {units}, timeframes: &[{timeframes}], horizon_bars: {horizon}, model_version: {:?}, source_version: {:?}, definition_sha256: {:?} }},\n",
+            row.claim_id,
+            row.subject,
+            row.kind,
+            row.claim_type,
+            row.eligible,
+            row.acceptance_status,
+            row.predictive_status,
+            row.model_version,
+            row.source_version,
+            row.definition_sha256
         ));
     }
     generated.push_str("];\n");

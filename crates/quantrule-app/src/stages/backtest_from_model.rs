@@ -60,6 +60,21 @@ fn validate_event_availability(
             }
         }
     }
+    for condition in strategy_config
+        .claim_entry_conditions()
+        .iter()
+        .chain(strategy_config.claim_exit_conditions())
+    {
+        if let quantrule_backtest::strategy::ClaimCondition::Event(event) = *condition {
+            let timeframe = u64::from(event.timeframe_secs);
+            if !bundle.contains_event(timeframe, event.event_code) {
+                return Err(BacktestRunError::MissingEvent {
+                    timeframe_secs: timeframe,
+                    event_code: event.event_code,
+                });
+            }
+        }
+    }
     Ok(())
 }
 

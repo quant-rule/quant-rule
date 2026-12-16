@@ -13,6 +13,8 @@ pub enum Partition {
     ModelDev,
     /// Model validation, 2021-01-01..2022-12-31.
     ModelValidation,
+    /// Model confirmation, 2023-01-01..2023-12-31.
+    ModelConfirmation,
     /// Strategy development, 2018-01-01..2022-12-31.
     StrategyDev,
     /// One-shot strategy validation, 2024-01-01..2024-12-31.
@@ -25,9 +27,10 @@ pub enum Partition {
 
 impl Partition {
     /// Every declared partition, in workflow order.
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::ModelDev,
         Self::ModelValidation,
+        Self::ModelConfirmation,
         Self::StrategyDev,
         Self::StrategyValidation,
         Self::PortfolioDev,
@@ -40,6 +43,7 @@ impl Partition {
         match self {
             Self::ModelDev => "model_dev",
             Self::ModelValidation => "model_validation",
+            Self::ModelConfirmation => "model_confirmation",
             Self::StrategyDev => "strategy_dev",
             Self::StrategyValidation => "strategy_validation",
             Self::PortfolioDev => "portfolio_dev",
@@ -61,6 +65,7 @@ impl Partition {
         match self {
             Self::ModelDev => ("2018-01-01", "2020-12-31"),
             Self::ModelValidation => ("2021-01-01", "2022-12-31"),
+            Self::ModelConfirmation => ("2023-01-01", "2023-12-31"),
             Self::StrategyDev => ("2018-01-01", "2022-12-31"),
             Self::StrategyValidation => ("2024-01-01", "2024-12-31"),
             Self::PortfolioDev => ("2024-01-01", "2024-12-31"),

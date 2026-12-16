@@ -20,7 +20,6 @@ use stats::{
 };
 
 const SCHEMA: &str = "quantrule.model-claim/v1";
-const CLAIM_SCHEMA: &str = "quantrule.validation/v2";
 
 #[derive(Clone)]
 struct Args {
@@ -232,16 +231,8 @@ fn parse_args(args: &[String]) -> Result<Args, String> {
 
 fn load_claim(args: &Args) -> Result<Claim, String> {
     let document = store::read_json(&args.claims)?;
-    if document.get("schema").and_then(Value::as_str) != Some(CLAIM_SCHEMA) {
-        return Err(format!("claims schema must be {CLAIM_SCHEMA}"));
-    }
-    let claim = document
-        .get("claims")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .find(|claim| claim.get("id").and_then(Value::as_str) == Some(args.claim_id.as_str()))
-        .ok_or_else(|| format!("claim {} is not registered", args.claim_id))?;
+    let flat = claim_loader::load_claim_value(&document, &args.claim_id)?;
+    let claim = &flat;
     let text = |field: &str| claim.get(field).and_then(Value::as_str).map(str::to_owned);
     let number = |field: &str| claim.get(field).and_then(Value::as_f64);
     let claim_type = text("claim_type").unwrap_or_default();
@@ -965,6 +956,7 @@ fn read_csv(path: &Path) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
     ))
 }
 
+mod claim_loader;
 mod outcomes;
 mod output;
 

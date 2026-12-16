@@ -9,6 +9,7 @@ mod feasibility;
 mod index;
 mod manifest;
 mod model_cell;
+pub mod model_characterization;
 mod model_claim;
 mod model_condition;
 mod model_eval;
