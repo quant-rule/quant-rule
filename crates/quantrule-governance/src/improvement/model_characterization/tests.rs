@@ -53,6 +53,8 @@ fn protocol_with_cells(count: usize) -> serde_json::Value {
         "min_clusters": 20,
         "min_non_overlap": 50,
         "min_matched_pairs": 200,
+        "variance_sigma": 1.0,
+        "design_effect": 1.5,
         "cells": cells
     })
 }
@@ -246,4 +248,98 @@ fn power_gate_computes_the_mde() {
     assert!(power_gate(mde_value + 0.01, 1.0, 200, 1.5, 0.05 / 26.0));
     assert!(!power_gate(mde_value * 0.5, 1.0, 200, 1.5, 0.05 / 26.0));
     assert!(mde(0.0, 200, 1.5, 0.05 / 26.0, 0.80).is_none());
+}
+
+#[test]
+fn the_cli_writes_a_deterministic_result_and_stops_underpowered_cells() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let root = std::env::temp_dir().join(format!(
+        "qr-characterization-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).expect("temp dir");
+    let protocol = serde_json::json!({
+        "schema": SCHEMA,
+        "correction": "bonferroni",
+        "family_alpha": 0.05,
+        "primary_cells": 2,
+        "draws": MIN_DRAWS,
+        "seed": 7,
+        "min_entries": 4,
+        "min_clusters": 2,
+        "min_non_overlap": 1,
+        "min_matched_pairs": 1,
+        "variance_sigma": 0.01,
+        "design_effect": 1.5,
+        "cells": [
+            {
+                "claim_id": "CLM-9000",
+                "cell_id": "CELL-A",
+                "experiment": "A",
+                "metric": "abs_return_atr",
+                "timeframe": "1h",
+                "horizon_hours": 20,
+                "min_effect": 0.05
+            },
+            {
+                "claim_id": "CLM-9001",
+                "cell_id": "CELL-B",
+                "experiment": "B",
+                "metric": "range_atr",
+                "timeframe": "1h",
+                "horizon_hours": 20,
+                "min_effect": 0.1
+            }
+        ]
+    });
+    let mut observations = Vec::new();
+    for block in 0..4 {
+        observations.push(serde_json::json!({
+            "instrument": "EURUSD", "year": 2023, "timeframe_secs": 3600,
+            "block_id": block, "bar_index": block * 20, "positive": true,
+            "value": 1.0 + block as f64 * 0.1
+        }));
+        observations.push(serde_json::json!({
+            "instrument": "EURUSD", "year": 2023, "timeframe_secs": 3600,
+            "block_id": block, "bar_index": block * 20, "positive": false,
+            "value": 0.0
+        }));
+    }
+    let observations_doc = serde_json::json!({
+        "schema": "quantrule.model-characterization-observations/v1",
+        "cells": [
+            {"cell_id": "CELL-A", "matched": false, "observations": observations}
+        ]
+    });
+    let protocol_path = root.join("protocol.json");
+    let observations_path = root.join("observations.json");
+    let out_one = root.join("out-one");
+    let out_two = root.join("out-two");
+    std::fs::write(&protocol_path, protocol.to_string()).expect("protocol");
+    std::fs::write(&observations_path, observations_doc.to_string()).expect("observations");
+    let args = |out: &std::path::Path| {
+        vec![
+            "--protocol".to_owned(),
+            protocol_path.display().to_string(),
+            "--observations".to_owned(),
+            observations_path.display().to_string(),
+            "--out".to_owned(),
+            out.display().to_string(),
+        ]
+    };
+    crate::improvement::model_characterization::run_cli(&args(&out_one)).expect("first run");
+    crate::improvement::model_characterization::run_cli(&args(&out_two)).expect("second run");
+    let first = std::fs::read(out_one.join("characterization.json")).expect("result");
+    let second = std::fs::read(out_two.join("characterization.json")).expect("result");
+    assert_eq!(first, second, "the evidence output must be deterministic");
+    let result: serde_json::Value = serde_json::from_slice(&first).expect("json");
+    assert_eq!(result["protocol"]["p_resolution_floor"], 1.0 / 100_001.0);
+    assert_eq!(result["cells"][0]["status"], "fail");
+    assert_eq!(result["cells"][1]["status"], "underpowered");
+    assert!(result["cells"][0].get("effect").is_some());
+    assert!(result["cells"][1].get("effect").is_none());
+    let _ = std::fs::remove_dir_all(&root);
 }

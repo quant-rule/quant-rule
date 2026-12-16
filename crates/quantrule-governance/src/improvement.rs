@@ -27,6 +27,7 @@ pub(crate) mod store;
 /// qr-governance improvement feasibility --strategy <path> --data <path> --cost-bps <bps>
 /// qr-governance improvement cleanup --check [--paths ...] [--exclude ...] [--terms-only]
 /// qr-governance improvement model-claim --bundle NAME=DIR --claim-id <id> --out <dir>
+/// qr-governance improvement model-characterization --protocol <json> --observations <json> --out <dir>
 /// ```
 #[must_use]
 pub fn run(args: &[String]) -> ExitCode {
@@ -68,6 +69,13 @@ pub fn run(args: &[String]) -> ExitCode {
             }
         },
         "path-validation" => match path_validation::run(&args[1..]) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("error: {error}");
+                ExitCode::FAILURE
+            }
+        },
+        "model-characterization" => match model_characterization::run_cli(&args[1..]) {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => {
                 eprintln!("error: {error}");

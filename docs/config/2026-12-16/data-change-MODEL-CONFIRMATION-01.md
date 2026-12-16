@@ -2,11 +2,12 @@
 
 - Date: 2026-12-16 (UTC)
 - ID: `DATA-2026-12-16-MODEL-CONFIRMATION-01`
-- Status: Partition contract approved; data admission and catalog versions pending
+- Status: Partition contract approved; 2023 quality gate passed; catalog versions pending
 - Owner: Data Steward / Quant Researcher (sequential pass); human approval 2026-12-16
 - Workflow: [Data Lifecycle](../../workflows/data-lifecycle.md)
 - Plan: [`data lifecycle expansion`](../../execution-plans/2026-12-16/program-2026-12-16-01-data-lifecycle-additional-years.md)
 - Screening: [`rvol-data-lifecycle-screening.md`](../../reports/2026-12-16/rvol-data-lifecycle-screening.md)
+- Quality: [`rvol-data-admission-quality.md`](../../reports/2026-12-16/rvol-data-admission-quality.md)
 - Claim type: data/partition change; no outcome or edge claim
 
 ## 1. Approved change
@@ -66,20 +67,23 @@ ingestion; this record does not manufacture a provider or legal decision.
 - `model_confirmation` is a gated one-shot model partition: the evidence-service
   access key uses the hypothesis, like the other validation partitions.
 
-## 5. Admission still pending
+## 5. Admission status
 
-No source file was edited or ingested by this record. Each candidate still
-requires:
+The 2023 quality report passes all four frozen gates for all eight
+instrument-years. Provider family is recorded from the existing source README
+and research-use policy; no new vendor contract was made.
 
-- Data Steward provider/legal record and source identity;
-- catalog ingestion and a `data_version` digest from the normalized candle
-  bytes;
-- a per-instrument-year quality report using the frozen gate;
-- membership confirmation in `model_confirmation`.
+Still pending before an RVOL run:
 
-If any candidate fails admission, the plan stops as a data blocker or returns to
-the human; it does not silently substitute the historical two-instrument
-universe.
+- catalog ingestion and a `data_version` digest from normalized candle bytes for
+  each source or approved 2023 slice;
+- recording those immutable digests in the data change and partition admission
+  records;
+- final membership confirmation in `model_confirmation`.
+
+No source file was edited or ingested by this record. If ingestion reveals a
+defect, the plan stops as a data blocker or returns to the human; it does not
+silently substitute the historical two-instrument universe.
 
 ## 6. Baseline and history
 

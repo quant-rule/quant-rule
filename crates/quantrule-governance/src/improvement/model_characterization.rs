@@ -101,6 +101,10 @@ pub struct Protocol {
     pub min_non_overlap: usize,
     /// Minimum matched pairs.
     pub min_matched_pairs: usize,
+    /// Frozen pre-outcome variance assumption.
+    pub variance_sigma: f64,
+    /// Frozen design-effect convention.
+    pub design_effect: f64,
     /// Frozen primary cells.
     pub cells: Vec<Cell>,
 }
@@ -159,13 +163,35 @@ impl Protocol {
             }
             cells.push(cell);
         }
-        let min = |key: &str| {
-            value
+        let min = |key: &str, errors: &mut Vec<String>| {
+            let value = value
                 .get(key)
                 .and_then(Value::as_u64)
                 .map(|value| value as usize)
-                .unwrap_or(0)
+                .unwrap_or(0);
+            if value == 0 {
+                errors.push(format!("{key} must be a positive integer"));
+            }
+            value
         };
+        let min_entries = min("min_entries", &mut errors);
+        let min_clusters = min("min_clusters", &mut errors);
+        let min_non_overlap = min("min_non_overlap", &mut errors);
+        let min_matched_pairs = min("min_matched_pairs", &mut errors);
+        let variance_sigma = value
+            .get("variance_sigma")
+            .and_then(Value::as_f64)
+            .unwrap_or(0.0);
+        if !variance_sigma.is_finite() || variance_sigma <= 0.0 {
+            errors.push("variance_sigma must be a positive finite number".to_owned());
+        }
+        let design_effect = value
+            .get("design_effect")
+            .and_then(Value::as_f64)
+            .unwrap_or(0.0);
+        if !design_effect.is_finite() || design_effect <= 0.0 {
+            errors.push("design_effect must be a positive finite number".to_owned());
+        }
         let corrected_alpha = if primary_cells > 0 {
             family_alpha / primary_cells as f64
         } else {
@@ -179,10 +205,12 @@ impl Protocol {
             z_corrected,
             draws,
             seed: if seed == u64::MAX { 0 } else { seed },
-            min_entries: min("min_entries"),
-            min_clusters: min("min_clusters"),
-            min_non_overlap: min("min_non_overlap"),
-            min_matched_pairs: min("min_matched_pairs"),
+            min_entries,
+            min_clusters,
+            min_non_overlap,
+            min_matched_pairs,
+            variance_sigma,
+            design_effect,
             cells,
         };
         if errors.is_empty() {
@@ -812,6 +840,9 @@ pub fn power_gate(
 ) -> bool {
     mde(sigma, n, design_effect, alpha_corr, 0.80).is_some_and(|mde| mde <= min_effect)
 }
+
+mod runner;
+pub use runner::run_cli;
 
 #[cfg(test)]
 mod tests;

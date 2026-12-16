@@ -19,7 +19,8 @@ No source file was edited or ingested; no RVOL outcome was read.
 | Approval | Human approved eight instruments, volume gate, and 2023-01-01..2023-12-31 `model_confirmation` partition on 2026-12-16 |
 | Partition contract | `data/partitions.json`, `quantrule-api`, qualification, manifest, program, model-cell, data-service coverage, and evidence access updated; full gate passed |
 | Docs | Screening report and `DATA-2026-12-16-MODEL-CONFIRMATION-01` record added |
-| Pending | Per-file provider/legal confirmation, catalog ingestion, data-version digests, and quality admission remain pending |
+| Quality admission | 2023 quality report passes all four frozen gates for all eight instrument-years; raw hashes and provider-family records recorded |
+| Pending | Catalog ingestion and normalized data-version digests remain pending |
 
 ## Learning
 
@@ -29,3 +30,5 @@ No source file was edited or ingested; no RVOL outcome was read.
   disclosed as correlated, not four independent asset classes.
 - 2025 sources are missing for four candidates, so a 2023-2025 window would fall
   below the 5-10 instrument target and overlap the portfolio holdout.
+- 2023 zero-volume count is zero for all eight candidates; flat-candle fractions
+  are highest for `ESANDP500` (2.59%) and remain under the 5% gate.

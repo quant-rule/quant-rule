@@ -184,8 +184,9 @@ The parser and engine report named errors: `unregistered-claim`,
 
 - `v1` parses and produces the same decisions as before this contract.
 - `v11` is additive: a `v11` file never falls back to `v1` semantics.
-- A new coupled evidence run rejects `v1`. The run loader records the rejection
-  as `strategy-schema-requires-typed`; it does not rewrite the historical file.
+- A new coupled evidence run should reject `v1` with
+  `strategy-schema-requires-typed`; this enforcement is pending because current
+  v4/v5 test fixtures still use `v1`. It must not rewrite the historical file.
 - The `compression_bracket` engine remains `v1`-compatible and is out of scope
   for typed conditions; it never chooses a side in the strategy.
 - The strategy pack path uses the same parser and the same `v11` rules.

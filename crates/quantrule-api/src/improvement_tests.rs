@@ -152,3 +152,30 @@ fn the_partition_unix_window_is_half_open() {
     assert_eq!(start, 1_514_764_800, "2018-01-01 UTC");
     assert_eq!(end, 1_609_459_200, "2021-01-01 UTC, exclusive");
 }
+
+#[test]
+fn model_confirmation_has_the_approved_distinct_instruments() {
+    use std::collections::BTreeSet;
+    let instruments = ImprovementPartition::ModelConfirmation.instruments();
+    assert_eq!(instruments.len(), 8);
+    let set: BTreeSet<_> = instruments.iter().copied().collect();
+    assert_eq!(set.len(), instruments.len());
+    assert_eq!(
+        set,
+        BTreeSet::from([
+            "EURUSD",
+            "XAUUSD",
+            "XAGUSD",
+            "ESANDP500",
+            "AAPLUSUSD",
+            "GOOGLUSUSD",
+            "NVDAUSUSD",
+            "TSLAUSUSD",
+        ])
+    );
+    assert!(instruments.iter().all(|name| !name.starts_with("BTC")));
+    assert_eq!(
+        ImprovementPartition::ModelConfirmation.window(),
+        ("2023-01-01", "2023-12-31")
+    );
+}
