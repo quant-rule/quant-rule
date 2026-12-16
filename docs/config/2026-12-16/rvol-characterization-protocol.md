@@ -1,7 +1,7 @@
 # RVOL Characterization Protocol
 
 - Date: 2026-12-16 (UTC)
-- Status: Approved by human 2026-12-16; candidate edition `model:price-core@2026-12-16`; 26 claims registered pending evaluation
+- Status: Approved 2026-12-16; development execution blocked pending amendment for admissible development years and `GOOGLUSUSD` exclusion; candidate edition `model:price-core@2026-12-16`; 26 claims registered pending evaluation
 - Program: `PROGRAM-2026-12-16-01` (charter Revision 2 approved as research specification)
 - Protocol: [`protocol.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.json)
 - Claims: [`claims.json`](../../../config/research/PROGRAM-2026-12-16-01/claims.json)
@@ -67,7 +67,18 @@ a global value for an instrument.
 - The conservative variance bound is not an empirical development variance; the human may replace it with a recorded development variance source before freezing.
 - The 26 claims are registered as pending (`not_accepted`, no trust grade) and are not accepted evidence. Registration does not create an outcome or an edge claim.
 
-## 6. Human gates before execution
+## 6. Development quality blocker
+
+The pre-run 2018–2020 quality check found instrument-year exclusions under the
+frozen volume/flat gate, including no admissible development year for
+`GOOGLUSUSD`. The approved protocol is unchanged; a separate proposed amendment
+with admissible-year parameters is in
+[`protocol.amended.proposed.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.amended.proposed.json)
+and the evidence is in
+[`rvol-development-data-quality.md`](../../reports/2026-12-16/rvol-development-data-quality.md).
+No development run has started.
+
+## 7. Human gates before execution
 
 1. Approve a model-tier execution protocol and development cell run; no research execution is authorized by this protocol alone.
 2. Do not open `model_confirmation` or any validation access without a separate one-shot human approval after a development candidate passes the development gate.

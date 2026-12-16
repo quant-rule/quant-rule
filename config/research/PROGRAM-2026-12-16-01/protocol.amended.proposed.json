@@ -1,0 +1,997 @@
+{
+  "schema": "quantrule.model-characterization/v1",
+  "status": "proposed_amendment_pending_human_approval",
+  "program_id": "PROGRAM-2026-12-16-01",
+  "date": "2026-12-16",
+  "correction": "bonferroni",
+  "family_alpha": 0.05,
+  "primary_cells": 26,
+  "draws": 100000,
+  "seed": 20261216,
+  "min_entries": 200,
+  "min_clusters": 20,
+  "min_non_overlap": 50,
+  "min_matched_pairs": 200,
+  "variance_sigma": 1.0,
+  "design_effect": 1.0,
+  "development_parameters": {
+    "source_partition": "2018-01-01..2020-12-31",
+    "bar_construction": "quantrule-data LadderWriter from M1; complete M15/H1 bars",
+    "rvol_formula": "V_t / mean(V_{t-4..t})",
+    "cutpoints": "20/40/60/80th percentile of rvol_fast per instrument and timeframe",
+    "tolerance": "0.1 * (q80 - q20) of rvol_fast per instrument and timeframe",
+    "threshold": "median rvol_fast >= 1.5 per instrument on 1h",
+    "variance_assumption": "conservative bound sigma=1.0 ATR, design_effect=1.0 (no outcome read)",
+    "candidate_model_edition": "unassigned; human assigns model:price-core@<freeze-date> before any run"
+  },
+  "cells": [
+    {
+      "claim_id": "CLM-0209",
+      "cell_id": "RVOL-CHAR-A-ABS",
+      "experiment": "A",
+      "metric": "abs_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.05,
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.527253,
+          0.79117,
+          1.061332,
+          1.49518
+        ],
+        "ESANDP500": [
+          0.612453,
+          0.839244,
+          1.050089,
+          1.372049
+        ],
+        "AAPLUSUSD": [
+          0.775586,
+          0.903765,
+          1.055983,
+          1.218876
+        ],
+        "NVDAUSUSD": [
+          0.786017,
+          0.901397,
+          1.036018,
+          1.231697
+        ],
+        "TSLAUSUSD": [
+          0.714377,
+          0.860846,
+          1.04434,
+          1.273707
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM-0210",
+      "cell_id": "RVOL-CHAR-B-ABS",
+      "experiment": "B",
+      "metric": "abs_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.05,
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.096793,
+        "ESANDP500": 0.07596,
+        "AAPLUSUSD": 0.044329,
+        "NVDAUSUSD": 0.044568,
+        "TSLAUSUSD": 0.055933
+      }
+    },
+    {
+      "claim_id": "CLM-0211",
+      "cell_id": "RVOL-CHAR-C-ABS",
+      "experiment": "C",
+      "metric": "abs_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.05,
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.096793,
+        "ESANDP500": 0.07596,
+        "AAPLUSUSD": 0.044329,
+        "NVDAUSUSD": 0.044568,
+        "TSLAUSUSD": 0.055933
+      },
+      "threshold_by_instrument": {
+        "EURUSD": 1.765473,
+        "XAUUSD": 1.738268,
+        "XAGUSD": 1.855075,
+        "ESANDP500": 1.885266,
+        "AAPLUSUSD": 1.672939,
+        "NVDAUSUSD": 1.67939,
+        "TSLAUSUSD": 1.744841
+      }
+    },
+    {
+      "claim_id": "CLM-0212",
+      "cell_id": "RVOL-CHAR-A-RANGE",
+      "experiment": "A",
+      "metric": "range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.1,
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.527253,
+          0.79117,
+          1.061332,
+          1.49518
+        ],
+        "ESANDP500": [
+          0.612453,
+          0.839244,
+          1.050089,
+          1.372049
+        ],
+        "AAPLUSUSD": [
+          0.775586,
+          0.903765,
+          1.055983,
+          1.218876
+        ],
+        "NVDAUSUSD": [
+          0.786017,
+          0.901397,
+          1.036018,
+          1.231697
+        ],
+        "TSLAUSUSD": [
+          0.714377,
+          0.860846,
+          1.04434,
+          1.273707
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM-0213",
+      "cell_id": "RVOL-CHAR-B-RANGE",
+      "experiment": "B",
+      "metric": "range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.1,
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.096793,
+        "ESANDP500": 0.07596,
+        "AAPLUSUSD": 0.044329,
+        "NVDAUSUSD": 0.044568,
+        "TSLAUSUSD": 0.055933
+      }
+    },
+    {
+      "claim_id": "CLM-0214",
+      "cell_id": "RVOL-CHAR-C-RANGE",
+      "experiment": "C",
+      "metric": "range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 20,
+      "min_effect": 0.1,
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.096793,
+        "ESANDP500": 0.07596,
+        "AAPLUSUSD": 0.044329,
+        "NVDAUSUSD": 0.044568,
+        "TSLAUSUSD": 0.055933
+      },
+      "threshold_by_instrument": {
+        "EURUSD": 1.765473,
+        "XAUUSD": 1.738268,
+        "XAGUSD": 1.855075,
+        "ESANDP500": 1.885266,
+        "AAPLUSUSD": 1.672939,
+        "NVDAUSUSD": 1.67939,
+        "TSLAUSUSD": 1.744841
+      }
+    },
+    {
+      "claim_id": "CLM-0215",
+      "cell_id": "RVOL-CHAR-D-A-ABS-1-5",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "1-5",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.527253,
+          0.79117,
+          1.061332,
+          1.49518
+        ],
+        "ESANDP500": [
+          0.612453,
+          0.839244,
+          1.050089,
+          1.372049
+        ],
+        "AAPLUSUSD": [
+          0.775586,
+          0.903765,
+          1.055983,
+          1.218876
+        ],
+        "NVDAUSUSD": [
+          0.786017,
+          0.901397,
+          1.036018,
+          1.231697
+        ],
+        "TSLAUSUSD": [
+          0.714377,
+          0.860846,
+          1.04434,
+          1.273707
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM-0216",
+      "cell_id": "RVOL-CHAR-D-A-ABS-6-10",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "6-10",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.527253,
+          0.79117,
+          1.061332,
+          1.49518
+        ],
+        "ESANDP500": [
+          0.612453,
+          0.839244,
+          1.050089,
+          1.372049
+        ],
+        "AAPLUSUSD": [
+          0.775586,
+          0.903765,
+          1.055983,
+          1.218876
+        ],
+        "NVDAUSUSD": [
+          0.786017,
+          0.901397,
+          1.036018,
+          1.231697
+        ],
+        "TSLAUSUSD": [
+          0.714377,
+          0.860846,
+          1.04434,
+          1.273707
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM-0217",
+      "cell_id": "RVOL-CHAR-D-A-ABS-11-20",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "11-20",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.527253,
+          0.79117,
+          1.061332,
+          1.49518
+        ],
+        "ESANDP500": [
+          0.612453,
+          0.839244,
+          1.050089,
+          1.372049
+        ],
+        "AAPLUSUSD": [
+          0.775586,
+          0.903765,
+          1.055983,
+          1.218876
+        ],
+        "NVDAUSUSD": [
+          0.786017,
+          0.901397,
+          1.036018,
+          1.231697
+        ],
+        "TSLAUSUSD": [
+          0.714377,
+          0.860846,
+          1.04434,
+          1.273707
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM-0218",
+      "cell_id": "RVOL-CHAR-D-A-ABS-21-40",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "21-40",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.527253,
+          0.79117,
+          1.061332,
+          1.49518
+        ],
+        "ESANDP500": [
+          0.612453,
+          0.839244,
+          1.050089,
+          1.372049
+        ],
+        "AAPLUSUSD": [
+          0.775586,
+          0.903765,
+          1.055983,
+          1.218876
+        ],
+        "NVDAUSUSD": [
+          0.786017,
+          0.901397,
+          1.036018,
+          1.231697
+        ],
+        "TSLAUSUSD": [
+          0.714377,
+          0.860846,
+          1.04434,
+          1.273707
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM-0219",
+      "cell_id": "RVOL-CHAR-D-B-ABS-1-5",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "1-5",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.096793,
+        "ESANDP500": 0.07596,
+        "AAPLUSUSD": 0.044329,
+        "NVDAUSUSD": 0.044568,
+        "TSLAUSUSD": 0.055933
+      }
+    },
+    {
+      "claim_id": "CLM-0220",
+      "cell_id": "RVOL-CHAR-D-B-ABS-6-10",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "6-10",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.096793,
+        "ESANDP500": 0.07596,
+        "AAPLUSUSD": 0.044329,
+        "NVDAUSUSD": 0.044568,
+        "TSLAUSUSD": 0.055933
+      }
+    },
+    {
+      "claim_id": "CLM-0221",
+      "cell_id": "RVOL-CHAR-D-B-ABS-11-20",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "11-20",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.096793,
+        "ESANDP500": 0.07596,
+        "AAPLUSUSD": 0.044329,
+        "NVDAUSUSD": 0.044568,
+        "TSLAUSUSD": 0.055933
+      }
+    },
+    {
+      "claim_id": "CLM-0222",
+      "cell_id": "RVOL-CHAR-D-B-ABS-21-40",
+      "experiment": "D",
+      "metric": "segment_return_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.02,
+      "interval": "21-40",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.096793,
+        "ESANDP500": 0.07596,
+        "AAPLUSUSD": 0.044329,
+        "NVDAUSUSD": 0.044568,
+        "TSLAUSUSD": 0.055933
+      }
+    },
+    {
+      "claim_id": "CLM-0223",
+      "cell_id": "RVOL-CHAR-D-A-RANGE-1-5",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "1-5",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.527253,
+          0.79117,
+          1.061332,
+          1.49518
+        ],
+        "ESANDP500": [
+          0.612453,
+          0.839244,
+          1.050089,
+          1.372049
+        ],
+        "AAPLUSUSD": [
+          0.775586,
+          0.903765,
+          1.055983,
+          1.218876
+        ],
+        "NVDAUSUSD": [
+          0.786017,
+          0.901397,
+          1.036018,
+          1.231697
+        ],
+        "TSLAUSUSD": [
+          0.714377,
+          0.860846,
+          1.04434,
+          1.273707
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM-0224",
+      "cell_id": "RVOL-CHAR-D-A-RANGE-6-10",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "6-10",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.527253,
+          0.79117,
+          1.061332,
+          1.49518
+        ],
+        "ESANDP500": [
+          0.612453,
+          0.839244,
+          1.050089,
+          1.372049
+        ],
+        "AAPLUSUSD": [
+          0.775586,
+          0.903765,
+          1.055983,
+          1.218876
+        ],
+        "NVDAUSUSD": [
+          0.786017,
+          0.901397,
+          1.036018,
+          1.231697
+        ],
+        "TSLAUSUSD": [
+          0.714377,
+          0.860846,
+          1.04434,
+          1.273707
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM-0225",
+      "cell_id": "RVOL-CHAR-D-A-RANGE-11-20",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "11-20",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.527253,
+          0.79117,
+          1.061332,
+          1.49518
+        ],
+        "ESANDP500": [
+          0.612453,
+          0.839244,
+          1.050089,
+          1.372049
+        ],
+        "AAPLUSUSD": [
+          0.775586,
+          0.903765,
+          1.055983,
+          1.218876
+        ],
+        "NVDAUSUSD": [
+          0.786017,
+          0.901397,
+          1.036018,
+          1.231697
+        ],
+        "TSLAUSUSD": [
+          0.714377,
+          0.860846,
+          1.04434,
+          1.273707
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM-0226",
+      "cell_id": "RVOL-CHAR-D-A-RANGE-21-40",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "21-40",
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.661268,
+          0.88069,
+          1.073868,
+          1.349347
+        ],
+        "XAUUSD": [
+          0.635305,
+          0.853102,
+          1.081799,
+          1.400672
+        ],
+        "XAGUSD": [
+          0.527253,
+          0.79117,
+          1.061332,
+          1.49518
+        ],
+        "ESANDP500": [
+          0.612453,
+          0.839244,
+          1.050089,
+          1.372049
+        ],
+        "AAPLUSUSD": [
+          0.775586,
+          0.903765,
+          1.055983,
+          1.218876
+        ],
+        "NVDAUSUSD": [
+          0.786017,
+          0.901397,
+          1.036018,
+          1.231697
+        ],
+        "TSLAUSUSD": [
+          0.714377,
+          0.860846,
+          1.04434,
+          1.273707
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM-0227",
+      "cell_id": "RVOL-CHAR-D-B-RANGE-1-5",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "1-5",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.096793,
+        "ESANDP500": 0.07596,
+        "AAPLUSUSD": 0.044329,
+        "NVDAUSUSD": 0.044568,
+        "TSLAUSUSD": 0.055933
+      }
+    },
+    {
+      "claim_id": "CLM-0228",
+      "cell_id": "RVOL-CHAR-D-B-RANGE-6-10",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "6-10",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.096793,
+        "ESANDP500": 0.07596,
+        "AAPLUSUSD": 0.044329,
+        "NVDAUSUSD": 0.044568,
+        "TSLAUSUSD": 0.055933
+      }
+    },
+    {
+      "claim_id": "CLM-0229",
+      "cell_id": "RVOL-CHAR-D-B-RANGE-11-20",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "11-20",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.096793,
+        "ESANDP500": 0.07596,
+        "AAPLUSUSD": 0.044329,
+        "NVDAUSUSD": 0.044568,
+        "TSLAUSUSD": 0.055933
+      }
+    },
+    {
+      "claim_id": "CLM-0230",
+      "cell_id": "RVOL-CHAR-D-B-RANGE-21-40",
+      "experiment": "D",
+      "metric": "segment_range_atr",
+      "timeframe": "1h",
+      "horizon_hours": 40,
+      "min_effect": 0.05,
+      "interval": "21-40",
+      "tolerance_by_instrument": {
+        "EURUSD": 0.068808,
+        "XAUUSD": 0.076537,
+        "XAGUSD": 0.096793,
+        "ESANDP500": 0.07596,
+        "AAPLUSUSD": 0.044329,
+        "NVDAUSUSD": 0.044568,
+        "TSLAUSUSD": 0.055933
+      }
+    },
+    {
+      "claim_id": "CLM-0231",
+      "cell_id": "RVOL-CHAR-E-A-ABS",
+      "experiment": "E",
+      "metric": "abs_return_atr",
+      "timeframe": "15m",
+      "horizon_hours": 20,
+      "min_effect": 0.05,
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.785054,
+          0.918371,
+          1.035486,
+          1.202942
+        ],
+        "XAUUSD": [
+          0.726172,
+          0.893386,
+          1.053142,
+          1.272792
+        ],
+        "XAGUSD": [
+          0.62577,
+          0.837889,
+          1.036555,
+          1.346892
+        ],
+        "ESANDP500": [
+          0.72529,
+          0.878471,
+          1.028186,
+          1.231844
+        ],
+        "AAPLUSUSD": [
+          0.853639,
+          0.935077,
+          1.01493,
+          1.13587
+        ],
+        "NVDAUSUSD": [
+          0.849127,
+          0.935675,
+          1.016269,
+          1.134745
+        ],
+        "TSLAUSUSD": [
+          0.776875,
+          0.89878,
+          1.021976,
+          1.209505
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM-0232",
+      "cell_id": "RVOL-CHAR-E-B-ABS",
+      "experiment": "E",
+      "metric": "abs_return_atr",
+      "timeframe": "15m",
+      "horizon_hours": 20,
+      "min_effect": 0.05,
+      "tolerance_by_instrument": {
+        "EURUSD": 0.041789,
+        "XAUUSD": 0.054662,
+        "XAGUSD": 0.072112,
+        "ESANDP500": 0.050655,
+        "AAPLUSUSD": 0.028223,
+        "NVDAUSUSD": 0.028562,
+        "TSLAUSUSD": 0.043263
+      }
+    },
+    {
+      "claim_id": "CLM-0233",
+      "cell_id": "RVOL-CHAR-E-A-RANGE",
+      "experiment": "E",
+      "metric": "range_atr",
+      "timeframe": "15m",
+      "horizon_hours": 20,
+      "min_effect": 0.1,
+      "cutpoints_by_instrument": {
+        "EURUSD": [
+          0.785054,
+          0.918371,
+          1.035486,
+          1.202942
+        ],
+        "XAUUSD": [
+          0.726172,
+          0.893386,
+          1.053142,
+          1.272792
+        ],
+        "XAGUSD": [
+          0.62577,
+          0.837889,
+          1.036555,
+          1.346892
+        ],
+        "ESANDP500": [
+          0.72529,
+          0.878471,
+          1.028186,
+          1.231844
+        ],
+        "AAPLUSUSD": [
+          0.853639,
+          0.935077,
+          1.01493,
+          1.13587
+        ],
+        "NVDAUSUSD": [
+          0.849127,
+          0.935675,
+          1.016269,
+          1.134745
+        ],
+        "TSLAUSUSD": [
+          0.776875,
+          0.89878,
+          1.021976,
+          1.209505
+        ]
+      }
+    },
+    {
+      "claim_id": "CLM-0234",
+      "cell_id": "RVOL-CHAR-E-B-RANGE",
+      "experiment": "E",
+      "metric": "range_atr",
+      "timeframe": "15m",
+      "horizon_hours": 20,
+      "min_effect": 0.1,
+      "tolerance_by_instrument": {
+        "EURUSD": 0.041789,
+        "XAUUSD": 0.054662,
+        "XAGUSD": 0.072112,
+        "ESANDP500": 0.050655,
+        "AAPLUSUSD": 0.028223,
+        "NVDAUSUSD": 0.028562,
+        "TSLAUSUSD": 0.043263
+      }
+    }
+  ],
+  "candidate_model_edition": "model:price-core@2026-12-16",
+  "approval": {
+    "by": "human",
+    "date": "2026-12-16",
+    "instruction": "aproved proceed",
+    "note": "Protocol approved; candidate model edition assigned model:price-core@2026-12-16 for characterization claims. No RVOL run or validation access is granted by this approval."
+  },
+  "amendment": {
+    "date": "2026-12-16",
+    "reason": "2018-2020 development quality gate excluded instrument-years; recomputed only admissible instrument-years; GOOGLUSUSD has no admissible development year and is proposed excluded.",
+    "excluded_instruments": [
+      "GOOGLUSUSD"
+    ],
+    "development_parameters": {
+      "admissible_years": {
+        "EURUSD": [
+          "2018",
+          "2019",
+          "2020"
+        ],
+        "XAUUSD": [
+          "2018",
+          "2019",
+          "2020"
+        ],
+        "XAGUSD": [
+          "2020"
+        ],
+        "ESANDP500": [
+          "2018"
+        ],
+        "AAPLUSUSD": [
+          "2019",
+          "2020"
+        ],
+        "NVDAUSUSD": [
+          "2018",
+          "2019"
+        ],
+        "TSLAUSUSD": [
+          "2018",
+          "2019"
+        ]
+      }
+    }
+  }
+}

@@ -25,6 +25,7 @@ artifact remain pending.
 | Bundle extractor | A/B/C/D/E metrics and matching read only published `readings.csv`; C emits interaction pair observations plus conditional pair contrasts; incomplete/year-crossing windows are purged |
 | Development protocol | 2018–2020 complete-ladder `rvol_fast` distribution computed from existing M1 sources (no outcome read); per-instrument cutpoints/tolerance/threshold written to approved `protocol.json` |
 | Protocol approval and claims | Human approved protocol 2026-12-16; candidate edition assigned `model:price-core@2026-12-16`; 26 claims `CLM-0209`..`CLM-0234` registered pending in `docs/registry/validation.json` |
+| Development quality preflight | Frozen 2018–2020 quality gate found inadmissible instrument-years and no admissible development year for `GOOGLUSUSD`; development run stopped before start; admissible-year amended protocol proposed |
 
 ## Learning
 
