@@ -244,20 +244,64 @@ fn contrast_effect_se(ordered: &[Observation]) -> Option<(f64, f64)> {
     defined.then(|| (mean_positive - mean_negative, variance.sqrt()))
 }
 
-fn stratified_blocks(ordered: &[Observation]) -> BTreeMap<StratumKey, Vec<(i64, Vec<usize>)>> {
-    let mut by_stratum: BTreeMap<StratumKey, BTreeMap<i64, Vec<usize>>> = BTreeMap::new();
-    for (index, observation) in ordered.iter().enumerate() {
-        by_stratum
+#[derive(Clone, Copy)]
+struct BlockStat {
+    pos_sum: f64,
+    pos_count: u64,
+    neg_sum: f64,
+    neg_count: u64,
+}
+
+fn block_stats(ordered: &[Observation]) -> Vec<Vec<BlockStat>> {
+    let mut by_stratum: BTreeMap<StratumKey, BTreeMap<i64, BlockStat>> = BTreeMap::new();
+    for observation in ordered {
+        let entry = by_stratum
             .entry(observation.stratum.clone())
             .or_default()
             .entry(observation.block_id)
-            .or_default()
-            .push(index);
+            .or_insert(BlockStat {
+                pos_sum: 0.0,
+                pos_count: 0,
+                neg_sum: 0.0,
+                neg_count: 0,
+            });
+        if observation.positive {
+            entry.pos_sum += observation.value;
+            entry.pos_count += 1;
+        } else {
+            entry.neg_sum += observation.value;
+            entry.neg_count += 1;
+        }
     }
     by_stratum
-        .into_iter()
-        .map(|(stratum, blocks)| (stratum, blocks.into_iter().collect()))
+        .into_values()
+        .map(|blocks| blocks.into_values().collect())
         .collect()
+}
+
+fn resampled_effect(blocks: &[Vec<BlockStat>], rng: &mut Random) -> Option<f64> {
+    let mut pos_sum = 0.0;
+    let mut pos_count = 0_u64;
+    let mut neg_sum = 0.0;
+    let mut neg_count = 0_u64;
+    for strata_blocks in blocks {
+        let k = strata_blocks.len();
+        if k == 0 {
+            continue;
+        }
+        for _ in 0..k {
+            let index = rng.randbelow(k as u64) as usize;
+            let block = strata_blocks[index];
+            pos_sum += block.pos_sum;
+            pos_count += block.pos_count;
+            neg_sum += block.neg_sum;
+            neg_count += block.neg_count;
+        }
+    }
+    if pos_count == 0 || neg_count == 0 {
+        return None;
+    }
+    Some(pos_sum / pos_count as f64 - neg_sum / neg_count as f64)
 }
 
 /// Stratified block-bootstrap lower bound at `alpha_corr / 2`.
@@ -271,25 +315,12 @@ pub fn block_bootstrap_lcb(
         return None;
     }
     let ordered = canonical(observations);
-    let blocks = stratified_blocks(&ordered);
+    let blocks = block_stats(&ordered);
     let mut rng = Random::new(seed.wrapping_add(2));
     let mut values = Vec::with_capacity(draws);
     for _ in 0..draws {
-        let mut sampled = Vec::new();
-        for strata_blocks in blocks.values() {
-            if strata_blocks.is_empty() {
-                continue;
-            }
-            let k = strata_blocks.len();
-            for _ in 0..k {
-                let index = rng.randbelow(k as u64) as usize;
-                for observation_index in &strata_blocks[index].1 {
-                    sampled.push(ordered[*observation_index].clone());
-                }
-            }
-        }
-        if let Some(contrast) = contrast(&sampled, 0.0) {
-            values.push(contrast.effect);
+        if let Some(effect) = resampled_effect(&blocks, &mut rng) {
+            values.push(effect);
         }
     }
     if values.is_empty() {
@@ -308,30 +339,23 @@ pub fn randomization_p(observations: &[Observation], seed: u64, draws: usize) ->
     }
     let ordered = canonical(observations);
     let observed = contrast_effect_se(&ordered)?.0;
-    let blocks = stratified_blocks(&ordered);
+    let blocks = block_stats(&ordered);
     let mut rng = Random::new(seed);
     let mut extreme = 0_usize;
     for _ in 0..draws {
-        let mut sampled = Vec::new();
-        for strata_blocks in blocks.values() {
-            if strata_blocks.is_empty() {
-                continue;
-            }
-            let k = strata_blocks.len();
-            for _ in 0..k {
-                let index = rng.randbelow(k as u64) as usize;
-                for observation_index in &strata_blocks[index].1 {
-                    sampled.push(ordered[*observation_index].clone());
-                }
-            }
-        }
-        if let Some((effect, _)) = contrast_effect_se(&canonical(&sampled))
+        if let Some(effect) = resampled_effect(&blocks, &mut rng)
             && effect >= observed
         {
             extreme += 1;
         }
     }
     Some((1 + extreme) as f64 / (draws as f64 + 1.0))
+}
+
+struct ShuffleStratum {
+    chunks: Vec<Vec<f64>>,
+    labels: Vec<bool>,
+    order: Vec<usize>,
 }
 
 /// Stratified contiguous-chunk outcome shuffle p-value.
@@ -341,43 +365,71 @@ pub fn shuffle_p(observations: &[Observation], seed: u64, draws: usize) -> Optio
     }
     let ordered = canonical(observations);
     let observed = contrast_effect_se(&ordered)?.0;
-    let blocks = stratified_blocks(&ordered);
+    let mut strata: BTreeMap<StratumKey, ShuffleStratum> = BTreeMap::new();
+    let mut by_stratum: BTreeMap<StratumKey, BTreeMap<i64, Vec<usize>>> = BTreeMap::new();
+    for (index, observation) in ordered.iter().enumerate() {
+        by_stratum
+            .entry(observation.stratum.clone())
+            .or_default()
+            .entry(observation.block_id)
+            .or_default()
+            .push(index);
+    }
+    for (stratum, blocks) in by_stratum {
+        let mut chunks = Vec::with_capacity(blocks.len());
+        for indices in blocks.into_values() {
+            chunks.push(indices.iter().map(|index| ordered[*index].value).collect());
+        }
+        let labels = ordered
+            .iter()
+            .filter(|observation| observation.stratum == stratum)
+            .map(|observation| observation.positive)
+            .collect::<Vec<_>>();
+        let order = (0..chunks.len()).collect::<Vec<_>>();
+        strata.insert(
+            stratum,
+            ShuffleStratum {
+                chunks,
+                labels,
+                order,
+            },
+        );
+    }
     let mut rng = Random::new(seed.wrapping_add(1));
     let mut extreme = 0_usize;
     for _ in 0..draws {
-        let mut permuted = ordered.clone();
-        for (stratum, strata_blocks) in &blocks {
-            let mut chunks: Vec<Vec<f64>> = strata_blocks
-                .iter()
-                .map(|(_, indices)| {
-                    indices
-                        .iter()
-                        .map(|index| ordered[*index].value)
-                        .collect::<Vec<_>>()
-                })
-                .collect();
-            rng.shuffle(&mut chunks);
-            let mut shuffled_outcomes = Vec::new();
-            for chunk in chunks {
-                shuffled_outcomes.extend(chunk);
+        let mut pos_sum = 0.0;
+        let mut pos_count = 0_u64;
+        let mut neg_sum = 0.0;
+        let mut neg_count = 0_u64;
+        for stratum in strata.values_mut() {
+            for (index, slot) in stratum.order.iter_mut().enumerate() {
+                *slot = index;
             }
-            let mut indices: Vec<usize> = permuted
-                .iter()
-                .enumerate()
-                .filter(|(_, observation)| &observation.stratum == stratum)
-                .map(|(index, _)| index)
-                .collect();
-            indices.sort_by_key(|index| ordered[*index].bar_index);
-            for (slot, index) in indices.into_iter().enumerate() {
-                if let Some(value) = shuffled_outcomes.get(slot) {
-                    permuted[index].value = *value;
+            rng.shuffle(&mut stratum.order);
+            let mut slot = 0_usize;
+            for &chunk_index in &stratum.order {
+                for &value in &stratum.chunks[chunk_index] {
+                    match stratum.labels.get(slot).copied() {
+                        Some(true) => {
+                            pos_sum += value;
+                            pos_count += 1;
+                        }
+                        Some(false) => {
+                            neg_sum += value;
+                            neg_count += 1;
+                        }
+                        None => {}
+                    }
+                    slot += 1;
                 }
             }
         }
-        if let Some((effect, _)) = contrast_effect_se(&canonical(&permuted))
-            && effect >= observed
-        {
-            extreme += 1;
+        if pos_count > 0 && neg_count > 0 {
+            let effect = pos_sum / pos_count as f64 - neg_sum / neg_count as f64;
+            if effect >= observed {
+                extreme += 1;
+            }
         }
     }
     Some((1 + extreme) as f64 / (draws as f64 + 1.0))

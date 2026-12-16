@@ -1,11 +1,11 @@
 # RVOL Development Data Quality Blocker — 2018–2020
 
 - Date: 2026-12-16 (UTC)
-- Status: Blocked pre-run finding; development execution did not start
+- Status: Resolved by human approval 2026-12-16; amended protocol `protocol.json` adopted
 - Owner: Data Steward / Quant Researcher (sequential pass)
 - Scope: `PROGRAM-2026-12-16-01` development partition 2018-01-01..2020-12-31
 - Protocol: [`protocol.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.json)
-- Proposed amendment: [`protocol.amended.proposed.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.amended.proposed.json)
+- Adopted protocol: [`protocol.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.json)
 - Claim type: data-quality record; no outcome or edge claim
 
 ## 1. Finding
@@ -79,6 +79,7 @@ requires a separate human decision and is not invented here.
 2. Approve the development execution protocol after the amended parameters are
    frozen; no development or confirmation run starts before that approval.
 
-The approved `protocol.json` and the 26 registered pending claims are not
-silently edited by this report; the amended values are proposed separately in
-[`protocol.amended.proposed.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.amended.proposed.json).
+On 2026-12-16 the human approved the amended parameters and `GOOGLUSUSD`
+exclusion; `protocol.json` now carries the admissible-year maps and the
+`excluded_instruments` list. The 26 pending claims remain registered without
+acceptance or trust grade.

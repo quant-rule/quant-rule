@@ -1,7 +1,7 @@
 # RVOL Characterization Protocol
 
 - Date: 2026-12-16 (UTC)
-- Status: Approved 2026-12-16; development execution blocked pending amendment for admissible development years and `GOOGLUSUSD` exclusion; candidate edition `model:price-core@2026-12-16`; 26 claims registered pending evaluation
+- Status: Amended protocol approved 2026-12-16; development run completed with no candidate; human review pending; candidate edition `model:price-core@2026-12-16`; 26 claims registered pending evaluation
 - Program: `PROGRAM-2026-12-16-01` (charter Revision 2 approved as research specification)
 - Protocol: [`protocol.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.json)
 - Claims: [`claims.json`](../../../config/research/PROGRAM-2026-12-16-01/claims.json)
@@ -71,15 +71,27 @@ a global value for an instrument.
 
 The pre-run 2018–2020 quality check found instrument-year exclusions under the
 frozen volume/flat gate, including no admissible development year for
-`GOOGLUSUSD`. The approved protocol is unchanged; a separate proposed amendment
-with admissible-year parameters is in
-[`protocol.amended.proposed.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.amended.proposed.json)
-and the evidence is in
+`GOOGLUSUSD`. The human approved the admissible-year amendment on 2026-12-16; the amended
+parameters and `GOOGLUSUSD` exclusion are now in
+[`protocol.json`](../../../config/research/PROGRAM-2026-12-16-01/protocol.json).
+The evidence is in
 [`rvol-development-data-quality.md`](../../reports/2026-12-16/rvol-development-data-quality.md).
-No development run has started.
+No development outcome has been read yet.
 
 ## 7. Human gates before execution
 
 1. Approve a model-tier execution protocol and development cell run; no research execution is authorized by this protocol alone.
 2. Do not open `model_confirmation` or any validation access without a separate one-shot human approval after a development candidate passes the development gate.
 3. Any change to cut points, tolerance, threshold, variance bound, cells, or candidate edition requires a new protocol approval; a failed claim is retired, not re-registered as a variant.
+
+
+## 8. Development result
+
+The development run completed on 2026-12-16 using the approved protocol and 14
+admissible 2018–2020 year-slice model bundles. No cell passed: 12 cells failed
+the outcome gate and 14 cells stopped as underpowered before outcome evaluation.
+The result is recorded in
+[`rvol-characterization-development.md`](../../reports/2026-12-16/rvol-characterization-development.md)
+and the machine evidence is
+[`rvol-characterization-development.json`](../../reports/2026-12-16/rvol-characterization-development.json).
+No `model_confirmation` validation access was opened and no baseline changed.

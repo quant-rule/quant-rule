@@ -11,11 +11,11 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-use super::extract::is_a_cell;
+use super::extract::{BundleBars, extract_cell_with_bars, is_a_cell, load_bundle_bars};
 use super::{
-    Cell, Observation, Preflight, Protocol, StratumKey, block_bootstrap_lcb, contrast,
-    extract_cell, mde, non_overlapping, p_resolution_floor, power_gate, provenance_instrument,
-    randomization_p, shuffle_p,
+    Cell, Observation, Preflight, Protocol, StratumKey, block_bootstrap_lcb, contrast, mde,
+    non_overlapping, p_resolution_floor, power_gate, provenance_instrument, randomization_p,
+    shuffle_p,
 };
 
 const OBSERVATIONS_SCHEMA: &str = "quantrule.model-characterization-observations/v1";
@@ -296,6 +296,23 @@ pub fn run_cli(raw: &[String]) -> Result<(), String> {
         Some(path) => Some(read_observations(path)?),
         None => None,
     };
+    let mut loaded_bundles = std::collections::BTreeMap::new();
+    if observation_map.is_none() {
+        for (instrument, dir) in &args.bundles {
+            let path = Path::new(dir);
+            if let Some(provenance) = provenance_instrument(path)
+                && provenance != *instrument
+            {
+                return Err(format!(
+                    "bundle {dir} names provenance instrument {provenance}, not {instrument}"
+                ));
+            }
+            loaded_bundles.insert(
+                (instrument.clone(), dir.clone()),
+                load_bundle_bars(path).map_err(|error| format!("{dir}: {error}"))?,
+            );
+        }
+    }
     let mut cells = Vec::with_capacity(protocol.cells.len());
     for cell in &protocol.cells {
         let observations = if let Some(map) = &observation_map {
@@ -314,15 +331,10 @@ pub fn run_cli(raw: &[String]) -> Result<(), String> {
                 unmatched_events: 0,
             };
             for (instrument, dir) in &args.bundles {
-                let path = Path::new(dir);
-                if let Some(provenance) = provenance_instrument(path)
-                    && provenance != *instrument
-                {
-                    return Err(format!(
-                        "bundle {dir} names provenance instrument {provenance}, not {instrument}"
-                    ));
-                }
-                let extracted = extract_cell(cell, path, instrument)
+                let loaded: &BundleBars = loaded_bundles
+                    .get(&(instrument.clone(), dir.clone()))
+                    .ok_or_else(|| format!("bundle {dir} was not loaded"))?;
+                let extracted = extract_cell_with_bars(cell, loaded, instrument)
                     .map_err(|error| format!("{}: {error}", cell.cell_id))?;
                 combined.observations.extend(extracted.observations);
                 combined.purged += extracted.purged;

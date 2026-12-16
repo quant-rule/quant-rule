@@ -27,14 +27,14 @@ pub struct ExtractedCell {
     pub unmatched_events: usize,
 }
 
-struct Bar {
+pub(super) struct Bar {
     bar: usize,
     timestamp: i64,
     high: f64,
     low: f64,
     close: f64,
-    atr: f64,
-    rvol_fast: f64,
+    atr: Option<f64>,
+    rvol_fast: Option<f64>,
 }
 
 fn read_csv(path: &Path) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
@@ -83,7 +83,14 @@ fn parse_f64(value: &str, path: &Path, name: &str) -> Result<f64, String> {
         .ok_or_else(|| format!("{} has a non-finite {name}", path.display()))
 }
 
-fn load_bars(path: &Path, timeframe_secs: i64) -> Result<Vec<Bar>, String> {
+fn parse_optional_f64(value: &str) -> Option<f64> {
+    if value.is_empty() {
+        return None;
+    }
+    value.parse::<f64>().ok().filter(|value| value.is_finite())
+}
+
+pub(super) fn load_bars(path: &Path, timeframe_secs: i64) -> Result<Vec<Bar>, String> {
     let readings = path.join("readings.csv");
     let (header, rows) = read_csv(&readings)?;
     let tf = column(&header, "timeframe_secs", &readings)?;
@@ -108,10 +115,7 @@ fn load_bars(path: &Path, timeframe_secs: i64) -> Result<Vec<Bar>, String> {
         let open_time = row[timestamp]
             .parse::<i64>()
             .map_err(|_| format!("{} has a non-integer timestamp", readings.display()))?;
-        let atr_value = parse_f64(&row[atr], &readings, "atr")?;
-        if atr_value <= 0.0 {
-            continue;
-        }
+        let atr_value = parse_optional_f64(&row[atr]);
         bars.push(Bar {
             bar: bar_index,
             timestamp: open_time,
@@ -119,7 +123,7 @@ fn load_bars(path: &Path, timeframe_secs: i64) -> Result<Vec<Bar>, String> {
             low: parse_f64(&row[low], &readings, "low")?,
             close: parse_f64(&row[close], &readings, "close")?,
             atr: atr_value,
-            rvol_fast: parse_f64(&row[rvol_fast], &readings, "rvol_fast")?,
+            rvol_fast: parse_optional_f64(&row[rvol_fast]),
         });
     }
     bars.sort_by_key(|bar| bar.bar);
@@ -162,7 +166,7 @@ fn window(bars: &[Bar], entry_bar: usize, forward_bars: usize) -> Option<&[Bar]>
 
 fn outcome(cell: &Cell, slice: &[Bar]) -> Option<f64> {
     let entry = &slice[0];
-    let atr = entry.atr;
+    let atr = entry.atr.filter(|value| *value > 0.0)?;
     let closes = slice.iter().map(|bar| bar.close).collect::<Vec<_>>();
     let highs = slice.iter().map(|bar| bar.high).collect::<Vec<_>>();
     let lows = slice.iter().map(|bar| bar.low).collect::<Vec<_>>();
@@ -215,16 +219,17 @@ fn a_observation(
         .get(instrument)
         .map(Vec::as_slice)
         .unwrap_or(cell.cutpoints.as_slice());
+    let rvol = entry.rvol_fast?;
     if cutpoints.len() != 4 {
         return None;
     }
-    let group = if entry.rvol_fast < cutpoints[0] {
+    let group = if rvol < cutpoints[0] {
         0_u8
-    } else if entry.rvol_fast < cutpoints[1] {
+    } else if rvol < cutpoints[1] {
         1
-    } else if entry.rvol_fast < cutpoints[2] {
+    } else if rvol < cutpoints[2] {
         2
-    } else if entry.rvol_fast < cutpoints[3] {
+    } else if rvol < cutpoints[3] {
         3
     } else {
         4
@@ -250,22 +255,43 @@ fn a_observation(
     })
 }
 
+/// Loaded published bars for the two characterization timeframes.
+pub(super) struct BundleBars {
+    h1: Vec<Bar>,
+    m15: Vec<Bar>,
+}
+
+pub(super) fn load_bundle_bars(bundle: &Path) -> Result<BundleBars, String> {
+    Ok(BundleBars {
+        h1: load_bars(bundle, 3600)?,
+        m15: load_bars(bundle, 900)?,
+    })
+}
+
 /// Extract observations for one protocol cell from one model bundle directory.
 ///
 /// `instrument` is the canonical provenance instrument id; it is never derived
-/// from a bundle or file label. The extractor returns an error for a C cell
-/// because the interaction/conditional reporting path is not yet implemented.
+/// from a bundle or file label.
 pub fn extract_cell(cell: &Cell, bundle: &Path, instrument: &str) -> Result<ExtractedCell, String> {
+    let loaded = load_bundle_bars(bundle)?;
+    extract_cell_with_bars(cell, &loaded, instrument)
+}
+
+pub(super) fn extract_cell_with_bars(
+    cell: &Cell,
+    loaded: &BundleBars,
+    instrument: &str,
+) -> Result<ExtractedCell, String> {
     if instrument.trim().is_empty() {
         return Err("instrument provenance id must be non-empty".to_owned());
     }
-    let bars = load_bars(bundle, cell.timeframe_secs)?;
+    let bars = if cell.timeframe_secs == 900 {
+        &loaded.m15
+    } else {
+        &loaded.h1
+    };
     if bars.is_empty() {
-        return Err(format!(
-            "{} has no bars for timeframe {}s",
-            bundle.display(),
-            cell.timeframe_secs
-        ));
+        return Err(format!("no bars for timeframe {}s", cell.timeframe_secs));
     }
     let required = forward_bars(cell)
         .ok_or_else(|| format!("cell {} has no valid forward horizon", cell.cell_id))?;
@@ -314,7 +340,7 @@ pub fn extract_cell(cell: &Cell, bundle: &Path, instrument: &str) -> Result<Extr
     let mut low_control_points = Vec::<MatchPoint>::new();
     let threshold_value = threshold.unwrap_or(1.5);
     for (position, entry) in bars.iter().enumerate() {
-        let Some(slice) = window(&bars, entry.bar, required) else {
+        let Some(slice) = window(bars, entry.bar, required) else {
             purged += 1;
             continue;
         };
@@ -334,14 +360,17 @@ pub fn extract_cell(cell: &Cell, bundle: &Path, instrument: &str) -> Result<Extr
             }
             continue;
         }
-        if entry.rvol_fast < 1.5 {
+        let Some(rvol_fast) = entry.rvol_fast else {
+            continue;
+        };
+        if rvol_fast < 1.5 {
             continue;
         }
         let previous = position
             .checked_sub(1)
             .and_then(|previous| bars.get(previous))
-            .map(|bar| bar.rvol_fast);
-        let cross_up = entry.rvol_fast > 1.5 && previous.is_some_and(|value| value <= 1.5);
+            .and_then(|bar| bar.rvol_fast);
+        let cross_up = rvol_fast > 1.5 && previous.is_some_and(|value| value <= 1.5);
         let observation = Observation {
             stratum: StratumKey {
                 instrument: instrument.to_owned(),
@@ -358,10 +387,10 @@ pub fn extract_cell(cell: &Cell, bundle: &Path, instrument: &str) -> Result<Extr
         };
         let point = MatchPoint {
             observation,
-            match_value: entry.rvol_fast,
+            match_value: rvol_fast,
         };
         if cell.experiment == 'C' {
-            let high = entry.rvol_fast >= threshold_value;
+            let high = rvol_fast >= threshold_value;
             match (high, cross_up) {
                 (true, true) => high_event_points.push(point),
                 (true, false) => high_control_points.push(point),
@@ -375,9 +404,7 @@ pub fn extract_cell(cell: &Cell, bundle: &Path, instrument: &str) -> Result<Extr
         }
     }
     if cell.experiment == 'C' {
-        let tolerance = cell
-            .tolerance
-            .ok_or_else(|| "missing tolerance".to_owned())?;
+        let tolerance = tolerance.ok_or_else(|| "missing tolerance".to_owned())?;
         let (high_pairs, high_unmatched) =
             match_points(&high_event_points, &high_control_points, tolerance);
         let (low_pairs, low_unmatched) =
@@ -403,9 +430,7 @@ pub fn extract_cell(cell: &Cell, bundle: &Path, instrument: &str) -> Result<Extr
             }
         }
     } else if !a_cell {
-        let tolerance = cell
-            .tolerance
-            .ok_or_else(|| "missing tolerance".to_owned())?;
+        let tolerance = tolerance.ok_or_else(|| "missing tolerance".to_owned())?;
         let (pairs, unmatched) = match_points(&event_points, &control_points, tolerance);
         unmatched_events = unmatched;
         for pair in pairs {
