@@ -1,0 +1,4799 @@
+{
+  "schema": "quantrule.claim-relationships/v1",
+  "version": "2026-12-17.2",
+  "entries": [
+    {
+      "claim_id": "CLM-0000",
+      "subject": "absorption",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "absorption"
+      ]
+    },
+    {
+      "claim_id": "CLM-0001",
+      "subject": "ad_line",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ad_line"
+      ]
+    },
+    {
+      "claim_id": "CLM-0002",
+      "subject": "adx",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "adx"
+      ]
+    },
+    {
+      "claim_id": "CLM-0003",
+      "subject": "aroon",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "aroon"
+      ]
+    },
+    {
+      "claim_id": "CLM-0004",
+      "subject": "atr",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr"
+      ]
+    },
+    {
+      "claim_id": "CLM-0005",
+      "subject": "atr_term",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr_term"
+      ]
+    },
+    {
+      "claim_id": "CLM-0006",
+      "subject": "bars_since_extreme",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bars_since_extreme"
+      ]
+    },
+    {
+      "claim_id": "CLM-0007",
+      "subject": "bos_choch",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bos_choch"
+      ]
+    },
+    {
+      "claim_id": "CLM-0008",
+      "subject": "breadth",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "breadth"
+      ]
+    },
+    {
+      "claim_id": "CLM-0009",
+      "subject": "calendar_bucket",
+      "model_owner": "calendar",
+      "primitive_family": "calendar",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "calendar_bucket"
+      ]
+    },
+    {
+      "claim_id": "CLM-0010",
+      "subject": "candle_anatomy",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_anatomy"
+      ]
+    },
+    {
+      "claim_id": "CLM-0011",
+      "subject": "candle_pattern",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_pattern"
+      ]
+    },
+    {
+      "claim_id": "CLM-0012",
+      "subject": "cmf",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cmf"
+      ]
+    },
+    {
+      "claim_id": "CLM-0013",
+      "subject": "co_movement",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "co_movement"
+      ]
+    },
+    {
+      "claim_id": "CLM-0014",
+      "subject": "context",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "rvol"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "context"
+      ]
+    },
+    {
+      "claim_id": "CLM-0015",
+      "subject": "direction_changes",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "direction_changes"
+      ]
+    },
+    {
+      "claim_id": "CLM-0016",
+      "subject": "dispersion",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "dispersion"
+      ]
+    },
+    {
+      "claim_id": "CLM-0017",
+      "subject": "dmi",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "dmi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0018",
+      "subject": "donchian",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "donchian"
+      ]
+    },
+    {
+      "claim_id": "CLM-0019",
+      "subject": "drawdown_atr",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "drawdown_atr"
+      ]
+    },
+    {
+      "claim_id": "CLM-0020",
+      "subject": "ema",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ema"
+      ]
+    },
+    {
+      "claim_id": "CLM-0021",
+      "subject": "gap",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "gap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0022",
+      "subject": "keltner",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "keltner"
+      ]
+    },
+    {
+      "claim_id": "CLM-0023",
+      "subject": "lead_lag",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "lead_lag"
+      ]
+    },
+    {
+      "claim_id": "CLM-0024",
+      "subject": "level_strength",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "level_strength"
+      ]
+    },
+    {
+      "claim_id": "CLM-0025",
+      "subject": "macd",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "macd"
+      ]
+    },
+    {
+      "claim_id": "CLM-0026",
+      "subject": "mar",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "mar"
+      ]
+    },
+    {
+      "claim_id": "CLM-0027",
+      "subject": "mfi",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "mfi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0028",
+      "subject": "obv",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "obv"
+      ]
+    },
+    {
+      "claim_id": "CLM-0029",
+      "subject": "opening_range",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0030",
+      "subject": "overnight_intraday",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "overnight_intraday"
+      ]
+    },
+    {
+      "claim_id": "CLM-0031",
+      "subject": "path_efficiency",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "path_efficiency"
+      ]
+    },
+    {
+      "claim_id": "CLM-0032",
+      "subject": "pivots",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "pivots"
+      ]
+    },
+    {
+      "claim_id": "CLM-0033",
+      "subject": "progression",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "pivots"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "progression"
+      ]
+    },
+    {
+      "claim_id": "CLM-0034",
+      "subject": "range_expansion",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "range_expansion"
+      ]
+    },
+    {
+      "claim_id": "CLM-0035",
+      "subject": "range_position",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "range_position"
+      ]
+    },
+    {
+      "claim_id": "CLM-0036",
+      "subject": "relative_strength",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "relative_strength"
+      ]
+    },
+    {
+      "claim_id": "CLM-0037",
+      "subject": "rsi",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0038",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0039",
+      "subject": "session",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "session"
+      ]
+    },
+    {
+      "claim_id": "CLM-0040",
+      "subject": "session_range",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "session_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0041",
+      "subject": "swing_structure",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "swing_structure"
+      ]
+    },
+    {
+      "claim_id": "CLM-0042",
+      "subject": "volume_climax",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_climax"
+      ]
+    },
+    {
+      "claim_id": "CLM-0043",
+      "subject": "volume_oscillator",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_oscillator"
+      ]
+    },
+    {
+      "claim_id": "CLM-0044",
+      "subject": "volume_profile",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0045",
+      "subject": "vwap",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0046",
+      "subject": "divergence.ad_regular_bearish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ad_line"
+      ]
+    },
+    {
+      "claim_id": "CLM-0047",
+      "subject": "divergence.ad_regular_bullish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ad_line"
+      ]
+    },
+    {
+      "claim_id": "CLM-0048",
+      "subject": "divergence.atr_bearish",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr_term"
+      ]
+    },
+    {
+      "claim_id": "CLM-0049",
+      "subject": "divergence.atr_bullish",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr_term"
+      ]
+    },
+    {
+      "claim_id": "CLM-0050",
+      "subject": "divergence.breadth_regular_bearish",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "breadth"
+      ]
+    },
+    {
+      "claim_id": "CLM-0051",
+      "subject": "divergence.breadth_regular_bullish",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "breadth"
+      ]
+    },
+    {
+      "claim_id": "CLM-0052",
+      "subject": "divergence.climax_bearish",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_climax"
+      ]
+    },
+    {
+      "claim_id": "CLM-0053",
+      "subject": "divergence.climax_bullish",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_climax"
+      ]
+    },
+    {
+      "claim_id": "CLM-0054",
+      "subject": "divergence.cmf_hidden_bearish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cmf"
+      ]
+    },
+    {
+      "claim_id": "CLM-0055",
+      "subject": "divergence.cmf_hidden_bullish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cmf"
+      ]
+    },
+    {
+      "claim_id": "CLM-0056",
+      "subject": "divergence.cmf_regular_bearish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cmf"
+      ]
+    },
+    {
+      "claim_id": "CLM-0057",
+      "subject": "divergence.cmf_regular_bullish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cmf"
+      ]
+    },
+    {
+      "claim_id": "CLM-0058",
+      "subject": "divergence.lead_lag_bearish",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "lead_lag"
+      ]
+    },
+    {
+      "claim_id": "CLM-0059",
+      "subject": "divergence.lead_lag_bullish",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "lead_lag"
+      ]
+    },
+    {
+      "claim_id": "CLM-0060",
+      "subject": "divergence.mfi_hidden_bearish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "mfi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0061",
+      "subject": "divergence.mfi_hidden_bullish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "mfi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0062",
+      "subject": "divergence.mfi_regular_bearish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "mfi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0063",
+      "subject": "divergence.mfi_regular_bullish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "mfi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0064",
+      "subject": "divergence.obv_hidden_bearish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "obv"
+      ]
+    },
+    {
+      "claim_id": "CLM-0065",
+      "subject": "divergence.obv_hidden_bullish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "obv"
+      ]
+    },
+    {
+      "claim_id": "CLM-0066",
+      "subject": "divergence.obv_regular_bearish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "obv"
+      ]
+    },
+    {
+      "claim_id": "CLM-0067",
+      "subject": "divergence.obv_regular_bullish",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "obv"
+      ]
+    },
+    {
+      "claim_id": "CLM-0068",
+      "subject": "divergence.profile_poc_bearish",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0069",
+      "subject": "divergence.profile_poc_bullish",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0070",
+      "subject": "divergence.rs_regular_bearish",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "relative_strength"
+      ]
+    },
+    {
+      "claim_id": "CLM-0071",
+      "subject": "divergence.rs_regular_bullish",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "relative_strength"
+      ]
+    },
+    {
+      "claim_id": "CLM-0072",
+      "subject": "divergence.rsi_hidden_bearish",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0073",
+      "subject": "divergence.rsi_hidden_bullish",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0074",
+      "subject": "divergence.rsi_regular_bearish",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0075",
+      "subject": "divergence.rsi_regular_bullish",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0076",
+      "subject": "divergence.rvol_bearish",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0077",
+      "subject": "divergence.rvol_bullish",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0078",
+      "subject": "divergence.vwap_hidden_bearish",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0079",
+      "subject": "divergence.vwap_hidden_bullish",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0080",
+      "subject": "divergence.vwap_regular_bearish",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0081",
+      "subject": "divergence.vwap_regular_bullish",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0082",
+      "subject": "level.absorption_test",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "absorption"
+      ]
+    },
+    {
+      "claim_id": "CLM-0083",
+      "subject": "level.bos",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bos_choch"
+      ]
+    },
+    {
+      "claim_id": "CLM-0084",
+      "subject": "level.break",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "pivots"
+      ]
+    },
+    {
+      "claim_id": "CLM-0085",
+      "subject": "level.choch",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bos_choch"
+      ]
+    },
+    {
+      "claim_id": "CLM-0086",
+      "subject": "level.cross",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "pivots"
+      ]
+    },
+    {
+      "claim_id": "CLM-0087",
+      "subject": "level.donchian_test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "donchian"
+      ]
+    },
+    {
+      "claim_id": "CLM-0088",
+      "subject": "level.gap_fill",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "gap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0089",
+      "subject": "level.gap_test",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "gap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0090",
+      "subject": "level.keltner_test",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "keltner"
+      ]
+    },
+    {
+      "claim_id": "CLM-0091",
+      "subject": "level.opening_range_test",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0092",
+      "subject": "level.profile_poc_test",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0093",
+      "subject": "level.profile_va_break",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0094",
+      "subject": "level.profile_va_reentry",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0095",
+      "subject": "level.profile_vah_test",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0096",
+      "subject": "level.profile_val_test",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0097",
+      "subject": "level.session_vwap_test",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "session"
+      ]
+    },
+    {
+      "claim_id": "CLM-0098",
+      "subject": "level.strength_test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "level_strength"
+      ]
+    },
+    {
+      "claim_id": "CLM-0099",
+      "subject": "level.test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "pivots"
+      ]
+    },
+    {
+      "claim_id": "CLM-0100",
+      "subject": "level.vwap_break",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0101",
+      "subject": "level.vwap_cross",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0102",
+      "subject": "level.vwap_test",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0103",
+      "subject": "level.wick_test",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_anatomy"
+      ]
+    },
+    {
+      "claim_id": "CLM-0104",
+      "subject": "signal.absorption_break",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "absorption"
+      ]
+    },
+    {
+      "claim_id": "CLM-0105",
+      "subject": "signal.absorption_rejection",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "absorption"
+      ]
+    },
+    {
+      "claim_id": "CLM-0106",
+      "subject": "signal.ad_cross",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ad_line"
+      ]
+    },
+    {
+      "claim_id": "CLM-0107",
+      "subject": "signal.aroon_cross",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "aroon"
+      ]
+    },
+    {
+      "claim_id": "CLM-0108",
+      "subject": "signal.aroon_osc",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "aroon"
+      ]
+    },
+    {
+      "claim_id": "CLM-0109",
+      "subject": "signal.atr_compression",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr_term"
+      ]
+    },
+    {
+      "claim_id": "CLM-0110",
+      "subject": "signal.atr_expansion",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr_term"
+      ]
+    },
+    {
+      "claim_id": "CLM-0111",
+      "subject": "signal.atr_regime",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "atr_term"
+      ]
+    },
+    {
+      "claim_id": "CLM-0112",
+      "subject": "signal.breadth_cross",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "breadth"
+      ]
+    },
+    {
+      "claim_id": "CLM-0113",
+      "subject": "signal.candle_doji",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_anatomy"
+      ]
+    },
+    {
+      "claim_id": "CLM-0114",
+      "subject": "signal.candle_marubozu",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_anatomy"
+      ]
+    },
+    {
+      "claim_id": "CLM-0115",
+      "subject": "signal.candle_momentum",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_anatomy"
+      ]
+    },
+    {
+      "claim_id": "CLM-0116",
+      "subject": "signal.candle_rejection",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_anatomy"
+      ]
+    },
+    {
+      "claim_id": "CLM-0117",
+      "subject": "signal.climax_continuation",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_climax"
+      ]
+    },
+    {
+      "claim_id": "CLM-0118",
+      "subject": "signal.climax_reversal",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_climax"
+      ]
+    },
+    {
+      "claim_id": "CLM-0119",
+      "subject": "signal.cmf_cross",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cmf"
+      ]
+    },
+    {
+      "claim_id": "CLM-0120",
+      "subject": "signal.cmf_threshold",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cmf"
+      ]
+    },
+    {
+      "claim_id": "CLM-0121",
+      "subject": "signal.co_movement_cross",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "co_movement"
+      ]
+    },
+    {
+      "claim_id": "CLM-0122",
+      "subject": "signal.compression_breakout",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "rvol"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "context"
+      ]
+    },
+    {
+      "claim_id": "CLM-0123",
+      "subject": "signal.compression_range",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "rvol"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "context"
+      ]
+    },
+    {
+      "claim_id": "CLM-0124",
+      "subject": "signal.compression_range_onset",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "rvol"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "context"
+      ]
+    },
+    {
+      "claim_id": "CLM-0125",
+      "subject": "signal.di_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "dmi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0126",
+      "subject": "signal.direction_changes",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "direction_changes"
+      ]
+    },
+    {
+      "claim_id": "CLM-0127",
+      "subject": "signal.dispersion_cross",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "dispersion"
+      ]
+    },
+    {
+      "claim_id": "CLM-0128",
+      "subject": "signal.donchian_breakout",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "donchian"
+      ]
+    },
+    {
+      "claim_id": "CLM-0129",
+      "subject": "signal.donchian_position",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "donchian"
+      ]
+    },
+    {
+      "claim_id": "CLM-0130",
+      "subject": "signal.drawdown_recovery",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "drawdown_atr"
+      ]
+    },
+    {
+      "claim_id": "CLM-0131",
+      "subject": "signal.drawdown_threshold",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "drawdown_atr"
+      ]
+    },
+    {
+      "claim_id": "CLM-0132",
+      "subject": "signal.ema_pair_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ema"
+      ]
+    },
+    {
+      "claim_id": "CLM-0133",
+      "subject": "signal.ema_stack_change",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ema"
+      ]
+    },
+    {
+      "claim_id": "CLM-0134",
+      "subject": "signal.rsi_zone_change",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0135",
+      "subject": "signal.extreme_new",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bars_since_extreme"
+      ]
+    },
+    {
+      "claim_id": "CLM-0136",
+      "subject": "signal.extreme_stale",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bars_since_extreme"
+      ]
+    },
+    {
+      "claim_id": "CLM-0137",
+      "subject": "signal.gap_continuation",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "gap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0138",
+      "subject": "signal.gap_fade",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "gap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0139",
+      "subject": "signal.keltner_breakout",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "keltner"
+      ]
+    },
+    {
+      "claim_id": "CLM-0140",
+      "subject": "signal.keltner_position",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "keltner"
+      ]
+    },
+    {
+      "claim_id": "CLM-0141",
+      "subject": "signal.lead_lag_cross",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "lead_lag"
+      ]
+    },
+    {
+      "claim_id": "CLM-0142",
+      "subject": "signal.macd_histogram_slope_flip",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "macd"
+      ]
+    },
+    {
+      "claim_id": "CLM-0143",
+      "subject": "signal.macd_line_signal_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "macd"
+      ]
+    },
+    {
+      "claim_id": "CLM-0144",
+      "subject": "signal.macd_zero_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "macd"
+      ]
+    },
+    {
+      "claim_id": "CLM-0145",
+      "subject": "signal.mar_regime",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "mar"
+      ]
+    },
+    {
+      "claim_id": "CLM-0146",
+      "subject": "signal.mfi_threshold",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "mfi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0147",
+      "subject": "signal.mfi_zone",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "mfi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0148",
+      "subject": "signal.obv_cross",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "obv"
+      ]
+    },
+    {
+      "claim_id": "CLM-0149",
+      "subject": "signal.obv_slope",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "obv"
+      ]
+    },
+    {
+      "claim_id": "CLM-0150",
+      "subject": "signal.opening_range_breakout",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0151",
+      "subject": "signal.opening_range_fade",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0152",
+      "subject": "signal.overnight_continuation",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "overnight_intraday"
+      ]
+    },
+    {
+      "claim_id": "CLM-0153",
+      "subject": "signal.overnight_fade",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "overnight_intraday"
+      ]
+    },
+    {
+      "claim_id": "CLM-0154",
+      "subject": "signal.path_efficiency",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "path_efficiency"
+      ]
+    },
+    {
+      "claim_id": "CLM-0155",
+      "subject": "signal.pattern_engulfing",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_pattern"
+      ]
+    },
+    {
+      "claim_id": "CLM-0156",
+      "subject": "signal.pattern_hammer",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_pattern"
+      ]
+    },
+    {
+      "claim_id": "CLM-0157",
+      "subject": "signal.pattern_inside",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_pattern"
+      ]
+    },
+    {
+      "claim_id": "CLM-0158",
+      "subject": "signal.pattern_outside",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_pattern"
+      ]
+    },
+    {
+      "claim_id": "CLM-0159",
+      "subject": "signal.pattern_star",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_pattern"
+      ]
+    },
+    {
+      "claim_id": "CLM-0160",
+      "subject": "signal.pattern_three_crows",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_pattern"
+      ]
+    },
+    {
+      "claim_id": "CLM-0161",
+      "subject": "signal.pattern_three_soldiers",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "candle_pattern"
+      ]
+    },
+    {
+      "claim_id": "CLM-0162",
+      "subject": "signal.profile_concentration",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0163",
+      "subject": "signal.profile_poc_cross",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0164",
+      "subject": "signal.profile_skew",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0165",
+      "subject": "signal.profile_va_breakout",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_profile"
+      ]
+    },
+    {
+      "claim_id": "CLM-0166",
+      "subject": "signal.range_contraction",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "range_expansion"
+      ]
+    },
+    {
+      "claim_id": "CLM-0167",
+      "subject": "signal.range_expansion",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "range_expansion"
+      ]
+    },
+    {
+      "claim_id": "CLM-0168",
+      "subject": "signal.range_position",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "range_position"
+      ]
+    },
+    {
+      "claim_id": "CLM-0169",
+      "subject": "signal.relative_strength_cross",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "relative_strength"
+      ]
+    },
+    {
+      "claim_id": "CLM-0170",
+      "subject": "signal.rsi_threshold",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0171",
+      "subject": "signal.rvol_contraction",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0172",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0173",
+      "subject": "signal.rvol_ratio",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0174",
+      "subject": "signal.session_close",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "session"
+      ]
+    },
+    {
+      "claim_id": "CLM-0175",
+      "subject": "signal.session_open",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "session"
+      ]
+    },
+    {
+      "claim_id": "CLM-0176",
+      "subject": "signal.session_range_contraction",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "session_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0177",
+      "subject": "signal.session_range_expansion",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "session_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0178",
+      "subject": "signal.strength_change",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "level_strength"
+      ]
+    },
+    {
+      "claim_id": "CLM-0179",
+      "subject": "signal.structure_change",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "swing_structure"
+      ]
+    },
+    {
+      "claim_id": "CLM-0180",
+      "subject": "signal.trend_continuation",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "adx"
+      ]
+    },
+    {
+      "claim_id": "CLM-0181",
+      "subject": "signal.volume_oscillator_cross",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volume_oscillator"
+      ]
+    },
+    {
+      "claim_id": "CLM-0182",
+      "subject": "signal.vwap_reclaim",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0183",
+      "subject": "signal.vwap_rejection",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0184",
+      "subject": "signal.vwap_slope",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0185",
+      "subject": "signal.opening_range_sweep",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0186",
+      "subject": "signal.opening_range_sweep_control",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0187",
+      "subject": "signal.breakout_retest_hold",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "rvol"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "context"
+      ]
+    },
+    {
+      "claim_id": "CLM-0188",
+      "subject": "pivot_sequence",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "pivot_sequence"
+      ]
+    },
+    {
+      "claim_id": "CLM-0189",
+      "subject": "fibonacci",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "fibonacci"
+      ]
+    },
+    {
+      "claim_id": "CLM-0190",
+      "subject": "horizontal_band",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "horizontal_band"
+      ]
+    },
+    {
+      "claim_id": "CLM-0191",
+      "subject": "signal.lower_high_sequence",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "pivot_sequence"
+      ]
+    },
+    {
+      "claim_id": "CLM-0192",
+      "subject": "signal.lower_low_sequence",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "pivot_sequence"
+      ]
+    },
+    {
+      "claim_id": "CLM-0193",
+      "subject": "level.fib_test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "fibonacci"
+      ]
+    },
+    {
+      "claim_id": "CLM-0194",
+      "subject": "level.band_test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "horizontal_band"
+      ]
+    },
+    {
+      "claim_id": "CLM-0195",
+      "subject": "momentum",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0196",
+      "subject": "volatility_asymmetry",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volatility_asymmetry"
+      ]
+    },
+    {
+      "claim_id": "CLM-0197",
+      "subject": "downside_risk",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "downside_risk"
+      ]
+    },
+    {
+      "claim_id": "CLM-0198",
+      "subject": "signal.momentum_zero_cross",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0199",
+      "subject": "signal.momentum_threshold",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0200",
+      "subject": "signal.momentum_slope_flip",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "momentum"
+      ]
+    },
+    {
+      "claim_id": "CLM-0201",
+      "subject": "signal.volatility_asymmetry_high",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volatility_asymmetry"
+      ]
+    },
+    {
+      "claim_id": "CLM-0202",
+      "subject": "signal.volatility_asymmetry_low",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "volatility_asymmetry"
+      ]
+    },
+    {
+      "claim_id": "CLM-0203",
+      "subject": "signal.risk_expansion",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "downside_risk"
+      ]
+    },
+    {
+      "claim_id": "CLM-0204",
+      "subject": "signal.risk_contraction",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "downside_risk"
+      ]
+    },
+    {
+      "claim_id": "CLM-0205",
+      "subject": "signal.risk_regime_change",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "downside_risk"
+      ]
+    },
+    {
+      "claim_id": "CLM-0207",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0208",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0209",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0210",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0211",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0212",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0213",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0214",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0215",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0216",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0217",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0218",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0219",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0220",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0221",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0222",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0223",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0224",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0225",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0226",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0227",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0228",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0229",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0230",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0231",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0232",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0233",
+      "subject": "rvol",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0234",
+      "subject": "signal.rvol_expansion",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol"
+      ]
+    },
+    {
+      "claim_id": "CLM-0235",
+      "subject": "supertrend",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "supertrend"
+      ]
+    },
+    {
+      "claim_id": "CLM-0236",
+      "subject": "ichimoku",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ichimoku"
+      ]
+    },
+    {
+      "claim_id": "CLM-0237",
+      "subject": "signal.supertrend_flip",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "supertrend"
+      ]
+    },
+    {
+      "claim_id": "CLM-0238",
+      "subject": "signal.ichimoku_cloud_break",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ichimoku"
+      ]
+    },
+    {
+      "claim_id": "CLM-0239",
+      "subject": "bollinger_bands",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bollinger_bands"
+      ]
+    },
+    {
+      "claim_id": "CLM-0240",
+      "subject": "signal.bollinger_breakout",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bollinger_bands"
+      ]
+    },
+    {
+      "claim_id": "CLM-0241",
+      "subject": "chaikin_volatility",
+      "model_owner": "volatility",
+      "primitive_family": "volatility",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "chaikin_volatility"
+      ]
+    },
+    {
+      "claim_id": "CLM-0242",
+      "subject": "stochastic",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "stochastic"
+      ]
+    },
+    {
+      "claim_id": "CLM-0243",
+      "subject": "cci",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cci"
+      ]
+    },
+    {
+      "claim_id": "CLM-0244",
+      "subject": "tsi",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "tsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0245",
+      "subject": "historical_extreme_range_ratio",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "historical_extreme_range_ratio"
+      ]
+    },
+    {
+      "claim_id": "CLM-0246",
+      "subject": "adverse_close_streak",
+      "model_owner": "risk",
+      "primitive_family": "risk",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "adverse_close_streak"
+      ]
+    },
+    {
+      "claim_id": "CLM-0247",
+      "subject": "anchored_vwap",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [
+        "CLM-0045"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "pivots"
+      ],
+      "semantic_overlap": [
+        "vwap"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "anchored_vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0248",
+      "subject": "rvol_time_of_day",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "rvol_time_of_day"
+      ]
+    },
+    {
+      "claim_id": "CLM-0249",
+      "subject": "high_activity_limited_progress",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [
+        "CLM-0277",
+        "CLM-0278"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "atr",
+        "vwap"
+      ],
+      "semantic_overlap": [
+        "signal.high_activity_resolution_break",
+        "signal.high_activity_resolution_rejection"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "high_activity_limited_progress"
+      ]
+    },
+    {
+      "claim_id": "CLM-0250",
+      "subject": "force_index",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "force_index"
+      ]
+    },
+    {
+      "claim_id": "CLM-0251",
+      "subject": "chaikin_oscillator",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "chaikin_oscillator"
+      ]
+    },
+    {
+      "claim_id": "CLM-0252",
+      "subject": "close_location_volume_pressure",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [
+        "CLM-0253",
+        "CLM-0254",
+        "CLM-0255"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [],
+      "semantic_overlap": [
+        "price_impact_proxy",
+        "volume_per_range",
+        "confirmed_pivot_rejection"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "close_location_volume_pressure"
+      ]
+    },
+    {
+      "claim_id": "CLM-0253",
+      "subject": "price_impact_proxy",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [
+        "CLM-0252",
+        "CLM-0254"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [
+        "close_location_volume_pressure",
+        "volume_per_range"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "price_impact_proxy"
+      ]
+    },
+    {
+      "claim_id": "CLM-0254",
+      "subject": "volume_per_range",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [
+        "CLM-0252",
+        "CLM-0253"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [],
+      "semantic_overlap": [
+        "close_location_volume_pressure",
+        "price_impact_proxy"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "volume_per_range"
+      ]
+    },
+    {
+      "claim_id": "CLM-0255",
+      "subject": "confirmed_pivot_rejection",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [
+        "CLM-0257"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "atr",
+        "pivots"
+      ],
+      "semantic_overlap": [
+        "equal_highs_lows"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "confirmed_pivot_rejection"
+      ]
+    },
+    {
+      "claim_id": "CLM-0256",
+      "subject": "chart_pattern",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "pivots"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "chart_pattern"
+      ]
+    },
+    {
+      "claim_id": "CLM-0257",
+      "subject": "equal_highs_lows",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [
+        "CLM-0255"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "atr",
+        "pivots"
+      ],
+      "semantic_overlap": [
+        "confirmed_pivot_rejection"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "equal_highs_lows"
+      ]
+    },
+    {
+      "claim_id": "CLM-0258",
+      "subject": "measured_move_targets",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "pivots"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "measured_move_targets"
+      ]
+    },
+    {
+      "claim_id": "CLM-0259",
+      "subject": "run_length",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "run_length"
+      ]
+    },
+    {
+      "claim_id": "CLM-0260",
+      "subject": "pullback_depth",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "pullback_depth"
+      ]
+    },
+    {
+      "claim_id": "CLM-0261",
+      "subject": "bar_overlap_ratio",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "bar_overlap_ratio"
+      ]
+    },
+    {
+      "claim_id": "CLM-0262",
+      "subject": "range_compression_ratio",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "range_compression_ratio"
+      ]
+    },
+    {
+      "claim_id": "CLM-0263",
+      "subject": "choppiness_index",
+      "model_owner": "path",
+      "primitive_family": "path",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "choppiness_index"
+      ]
+    },
+    {
+      "claim_id": "CLM-0264",
+      "subject": "relative_strength_slope",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [
+        "CLM-0036",
+        "CLM-0265"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "relative_strength"
+      ],
+      "semantic_overlap": [
+        "relative_strength",
+        "leadership_rotation"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "relative_strength_slope"
+      ]
+    },
+    {
+      "claim_id": "CLM-0265",
+      "subject": "leadership_rotation",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [
+        "CLM-0264"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "relative_strength_slope"
+      ],
+      "semantic_overlap": [
+        "relative_strength_slope"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "leadership_rotation"
+      ]
+    },
+    {
+      "claim_id": "CLM-0266",
+      "subject": "cross_asset_spread",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "relative_strength"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cross_asset_spread"
+      ]
+    },
+    {
+      "claim_id": "CLM-0267",
+      "subject": "time_of_day_baseline",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [
+        "CLM-0248",
+        "CLM-0271"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [
+        "rvol_time_of_day",
+        "calendar_seasonality_baseline"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "time_of_day_baseline"
+      ]
+    },
+    {
+      "claim_id": "CLM-0268",
+      "subject": "session_opening_gap",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "session_opening_gap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0269",
+      "subject": "session_overlap",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "session_overlap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0270",
+      "subject": "opening_range_extension",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range_extension"
+      ]
+    },
+    {
+      "claim_id": "CLM-0271",
+      "subject": "calendar_seasonality_baseline",
+      "model_owner": "calendar",
+      "primitive_family": "calendar",
+      "related_claims": [
+        "CLM-0267"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [
+        "time_of_day_baseline"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "calendar_seasonality_baseline"
+      ]
+    },
+    {
+      "claim_id": "CLM-0272",
+      "subject": "signal.stochastic_cross",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "stochastic"
+      ]
+    },
+    {
+      "claim_id": "CLM-0273",
+      "subject": "signal.cci_threshold",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "cci"
+      ]
+    },
+    {
+      "claim_id": "CLM-0274",
+      "subject": "signal.tsi_cross",
+      "model_owner": "momentum",
+      "primitive_family": "momentum",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "tsi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0275",
+      "subject": "signal.anchored_vwap_reclaim",
+      "model_owner": "volume",
+      "primitive_family": "volume",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "pivots"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "anchored_vwap"
+      ]
+    },
+    {
+      "claim_id": "CLM-0276",
+      "subject": "signal.high_activity_limited_progress",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [
+        "CLM-0277",
+        "CLM-0278"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "atr",
+        "vwap"
+      ],
+      "semantic_overlap": [
+        "signal.high_activity_resolution_break",
+        "signal.high_activity_resolution_rejection"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "high_activity_limited_progress"
+      ]
+    },
+    {
+      "claim_id": "CLM-0277",
+      "subject": "signal.high_activity_resolution_break",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "vwap"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "high_activity_limited_progress"
+      ]
+    },
+    {
+      "claim_id": "CLM-0278",
+      "subject": "signal.high_activity_resolution_rejection",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "vwap"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "high_activity_limited_progress"
+      ]
+    },
+    {
+      "claim_id": "CLM-0279",
+      "subject": "level.high_activity_limited_progress_test",
+      "model_owner": "participation",
+      "primitive_family": "participation",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "vwap"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "high_activity_limited_progress"
+      ]
+    },
+    {
+      "claim_id": "CLM-0280",
+      "subject": "signal.force_index_cross",
+      "model_owner": "flow",
+      "primitive_family": "flow",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "force_index"
+      ]
+    },
+    {
+      "claim_id": "CLM-0281",
+      "subject": "signal.confirmed_pivot_rejection_high",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "pivots"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "confirmed_pivot_rejection"
+      ]
+    },
+    {
+      "claim_id": "CLM-0282",
+      "subject": "signal.confirmed_pivot_rejection_low",
+      "model_owner": "liquidity",
+      "primitive_family": "liquidity",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "pivots"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "confirmed_pivot_rejection"
+      ]
+    },
+    {
+      "claim_id": "CLM-0283",
+      "subject": "signal.chart_pattern_breakout",
+      "model_owner": "price-action",
+      "primitive_family": "price_action",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "pivots"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "chart_pattern"
+      ]
+    },
+    {
+      "claim_id": "CLM-0284",
+      "subject": "level.equal_highs_lows_test",
+      "model_owner": "structure",
+      "primitive_family": "structure",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "pivots"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "equal_highs_lows"
+      ]
+    },
+    {
+      "claim_id": "CLM-0285",
+      "subject": "signal.measured_move_target_hit",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "pivots"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "measured_move_targets"
+      ]
+    },
+    {
+      "claim_id": "CLM-0286",
+      "subject": "level.measured_move_target_test",
+      "model_owner": "progression",
+      "primitive_family": "progression",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr",
+        "pivots"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "measured_move_targets"
+      ]
+    },
+    {
+      "claim_id": "CLM-0287",
+      "subject": "signal.leadership_rotation",
+      "model_owner": "cross-asset",
+      "primitive_family": "cross_asset",
+      "related_claims": [
+        "CLM-0264"
+      ],
+      "dependency_classification": "overlapping",
+      "computation_dependencies": [
+        "relative_strength_slope"
+      ],
+      "semantic_overlap": [
+        "relative_strength_slope"
+      ],
+      "evidence_dependence": [],
+      "composition_policy": "explicit_evidence_required",
+      "source_indicators": [
+        "leadership_rotation"
+      ]
+    },
+    {
+      "claim_id": "CLM-0288",
+      "subject": "signal.opening_range_extension",
+      "model_owner": "session",
+      "primitive_family": "session",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [
+        "atr"
+      ],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "opening_range_extension"
+      ]
+    },
+    {
+      "claim_id": "CLM-0289",
+      "subject": "ema",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ema"
+      ]
+    },
+    {
+      "claim_id": "CLM-0290",
+      "subject": "signal.ema_pair_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ema"
+      ]
+    },
+    {
+      "claim_id": "CLM-0291",
+      "subject": "signal.macd_line_signal_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "macd"
+      ]
+    },
+    {
+      "claim_id": "CLM-0292",
+      "subject": "signal.macd_zero_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "macd"
+      ]
+    },
+    {
+      "claim_id": "CLM-0293",
+      "subject": "macd",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "macd"
+      ]
+    },
+    {
+      "claim_id": "CLM-0294",
+      "subject": "signal.di_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "dmi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0295",
+      "subject": "adx",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "adx"
+      ]
+    },
+    {
+      "claim_id": "CLM-0296",
+      "subject": "signal.trend_continuation",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "adx"
+      ]
+    },
+    {
+      "claim_id": "CLM-0297",
+      "subject": "ema",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ema"
+      ]
+    },
+    {
+      "claim_id": "CLM-0298",
+      "subject": "signal.di_cross",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "dmi"
+      ]
+    },
+    {
+      "claim_id": "CLM-0299",
+      "subject": "signal.ema_stack_change",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "ema"
+      ]
+    },
+    {
+      "claim_id": "CLM-0300",
+      "subject": "adx",
+      "model_owner": "trend",
+      "primitive_family": "trend",
+      "related_claims": [],
+      "dependency_classification": "distinct",
+      "computation_dependencies": [],
+      "semantic_overlap": [],
+      "evidence_dependence": [],
+      "composition_policy": "allowed",
+      "source_indicators": [
+        "adx"
+      ]
+    }
+  ]
+}

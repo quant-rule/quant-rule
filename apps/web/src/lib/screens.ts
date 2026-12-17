@@ -45,6 +45,8 @@ export const SCREEN_BINDINGS: ScreenBindingMap = {
   "account.notify": { command: "account.notify", section: "profile", component: "AccountPanel.svelte", control: "Result email preferences", testId: "account-notify" },
   "overview": { command: "overview", section: "overview", component: "OverviewPanel.svelte", control: "Trader overview", testId: "overview" },
   "programme": { command: "programme", section: "programme", component: "ProgrammePanel.svelte", control: "Programme and charter context", testId: "programme" },
+  "models": { command: "models", section: "programme", component: "ModelPortfolioPanel.svelte", control: "Model roster and claim grades", testId: "model-roster" },
+  "model.selection": { command: "model.selection", section: "programme", component: "ModelPortfolioPanel.svelte", control: "Selected models and baselines", testId: "model-selection" },
   "health": { command: "health", section: "connection", component: "ConnectionPanel.svelte", control: "Health report and service table", testId: "health-report" },
   "dataset.list": { command: "dataset.list", section: "datasets", component: "DatasetsPanel.svelte", control: "Dataset table", testId: "dataset-table" },
   "dataset.show": { command: "dataset.show", section: "datasets", component: "DatasetsPanel.svelte", control: "Dataset record detail", testId: "dataset-detail" },

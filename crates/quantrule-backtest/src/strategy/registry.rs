@@ -57,6 +57,63 @@ pub struct ClaimMeta {
     pub owner_model: &'static str,
 }
 
+/// One claim's four-dimensional relationship classification.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ClaimRelationship {
+    /// Claim identity.
+    pub claim_id: &'static str,
+    /// Subject indicator/event identifier.
+    pub subject: &'static str,
+    /// Owning domain-model line.
+    pub model_owner: &'static str,
+    /// Broad underlying market phenomenon.
+    pub primitive_family: &'static str,
+    /// `shared`, `overlapping`, `complementary`, or `distinct`.
+    pub dependency_classification: &'static str,
+    /// `allowed` or `explicit_evidence_required`.
+    pub composition_policy: &'static str,
+    /// Related claim IDs.
+    pub related_claims: &'static [&'static str],
+    /// Shared computational dependency IDs.
+    pub computation_dependencies: &'static [&'static str],
+    /// Semantically overlapping claims/constructs.
+    pub semantic_overlap: &'static [&'static str],
+    /// Evidence dependence references.
+    pub evidence_dependence: &'static [&'static str],
+    /// Source indicators.
+    pub source_indicators: &'static [&'static str],
+}
+
+/// Looks up one claim's relationship classification.
+#[must_use]
+pub fn claim_relationship(claim_id: &str) -> Option<&'static ClaimRelationship> {
+    RELATIONSHIPS
+        .binary_search_by_key(&claim_id, |row| row.claim_id)
+        .ok()
+        .map(|index| &RELATIONSHIPS[index])
+}
+
+/// Whether two claims require pre-registered composition evidence.
+#[must_use]
+pub fn claims_require_composition_evidence(left: &str, right: &str) -> bool {
+    let Some(left_relationship) = claim_relationship(left) else {
+        return false;
+    };
+    let Some(right_relationship) = claim_relationship(right) else {
+        return false;
+    };
+    let related = left_relationship.related_claims.contains(&right)
+        || right_relationship.related_claims.contains(&left);
+    let overlapping = left_relationship.dependency_classification == "overlapping"
+        || right_relationship.dependency_classification == "overlapping";
+    let policy = left_relationship.composition_policy == "explicit_evidence_required"
+        || right_relationship.composition_policy == "explicit_evidence_required";
+    related
+        || (overlapping
+            && left_relationship.primitive_family == right_relationship.primitive_family)
+        || (policy && left_relationship.primitive_family == right_relationship.primitive_family)
+}
+
 /// One registered event identity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EventIdentity {
@@ -257,6 +314,41 @@ mod tests {
                 claim.owner_model
             );
         }
+    }
+
+    #[test]
+    fn every_compiled_claim_has_a_relationship_classification() {
+        for claim in super::CLAIMS {
+            let relationship = super::claim_relationship(claim.claim_id)
+                .unwrap_or_else(|| panic!("claim {} has no relationship", claim.claim_id));
+            assert_eq!(relationship.model_owner, claim.owner_model);
+            assert!(!relationship.primitive_family.is_empty());
+            assert!(matches!(
+                relationship.dependency_classification,
+                "shared" | "overlapping" | "complementary" | "distinct"
+            ));
+            assert!(matches!(
+                relationship.composition_policy,
+                "allowed" | "explicit_evidence_required"
+            ));
+            assert!(
+                !relationship.source_indicators.is_empty(),
+                "claim {} has no source indicator",
+                claim.claim_id
+            );
+        }
+        let liquidity_pressure = super::RELATIONSHIPS
+            .iter()
+            .find(|row| row.subject == "close_location_volume_pressure")
+            .expect("liquidity pressure relationship");
+        let impact = super::RELATIONSHIPS
+            .iter()
+            .find(|row| row.subject == "price_impact_proxy")
+            .expect("price impact relationship");
+        assert!(super::claims_require_composition_evidence(
+            liquidity_pressure.claim_id,
+            impact.claim_id
+        ));
     }
 
     #[test]

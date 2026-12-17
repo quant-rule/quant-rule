@@ -34,6 +34,38 @@
     },
     {
       "browser": {
+        "component": "ModelPortfolioPanel.svelte",
+        "control": "Model roster and claim grades",
+        "section": "programme",
+        "test_id": "model-roster"
+      },
+      "exceptions": [],
+      "name": "models",
+      "options": [],
+      "output": "registry version, models with indicators, owned events, computation inputs, claim grades, eligible claims, and accepted baselines",
+      "routes": [
+        "GET /models"
+      ],
+      "usage": "models"
+    },
+    {
+      "browser": {
+        "component": "ModelPortfolioPanel.svelte",
+        "control": "Selected models and baselines",
+        "section": "programme",
+        "test_id": "model-selection"
+      },
+      "exceptions": [],
+      "name": "model selection",
+      "options": [],
+      "output": "strategy id, selection digest, selected model identities, baseline references, referenced claims, and claim grades",
+      "routes": [
+        "GET /models/selection/{config_id}"
+      ],
+      "usage": "model selection <config_id>"
+    },
+    {
+      "browser": {
         "component": "ConnectionPanel.svelte",
         "control": "Health report and service table",
         "section": "connection",

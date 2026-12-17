@@ -202,3 +202,79 @@ fn co_movement_row_contract() {
 fn dispersion_row_contract() {
     assert_panel_indicator("dispersion");
 }
+
+const DOMAIN_FIXTURE: &str = include_str!("fixtures/panel_domain_readings_golden.csv");
+
+fn assert_panel_domain_indicator(id: &str) {
+    fn domain_series<'a>(readings: &'a PanelInstrumentReadings, id: &str) -> &'a [Option<f64>] {
+        match id {
+            "relative_strength_slope" => &readings.relative_strength_slope,
+            "leadership_rotation" => &readings.leadership_rotation,
+            "cross_asset_spread" => &readings.cross_asset_spread,
+            _ => panic!("unknown panel indicator {id}"),
+        }
+    }
+    let (btc, eth, xau) = panel(BARS);
+    let fixture = load_fixture(DOMAIN_FIXTURE);
+    let column = fixture.column(id);
+    let full = compute(&btc, &eth, &xau);
+    for instrument in ["BTC", "ETH", "XAU"] {
+        let readings = full.instruments.get(instrument).expect("instrument");
+        let series = domain_series(readings, id);
+        let rows: Vec<&Vec<String>> = fixture
+            .rows
+            .iter()
+            .filter(|row| row[0] == instrument)
+            .collect();
+        assert_eq!(series.len(), rows.len(), "{id} {instrument} length");
+        for (bar, row) in rows.iter().enumerate() {
+            assert_eq!(
+                series[bar].map(f64::to_bits),
+                number(&row[column]).map(f64::to_bits),
+                "{id} {instrument} bar {bar}"
+            );
+        }
+    }
+    let again = compute(&btc, &eth, &xau);
+    for instrument in ["BTC", "ETH", "XAU"] {
+        assert_eq!(
+            domain_series(full.instruments.get(instrument).expect("instrument"), id),
+            domain_series(again.instruments.get(instrument).expect("instrument"), id)
+        );
+    }
+    let (pbtc, peth, pxau) = panel(CUTOFF);
+    let prefix = compute(&pbtc, &peth, &pxau);
+    for instrument in ["BTC", "ETH", "XAU"] {
+        let full_series = domain_series(full.instruments.get(instrument).expect("instrument"), id);
+        let prefix_series =
+            domain_series(prefix.instruments.get(instrument).expect("instrument"), id);
+        for bar in 0..CUTOFF {
+            assert_eq!(
+                prefix_series[bar].map(f64::to_bits),
+                full_series[bar].map(f64::to_bits),
+                "{id} prefix {bar}"
+            );
+        }
+    }
+    let (short_btc, short_eth, short_xau) = panel(10);
+    let short = compute(&short_btc, &short_eth, &short_xau);
+    for instrument in ["BTC", "ETH", "XAU"] {
+        assert_eq!(
+            domain_series(short.instruments.get(instrument).expect("instrument"), id).len(),
+            10
+        );
+    }
+}
+
+#[test]
+fn relative_strength_slope_row_contract() {
+    assert_panel_domain_indicator("relative_strength_slope");
+}
+#[test]
+fn leadership_rotation_row_contract() {
+    assert_panel_domain_indicator("leadership_rotation");
+}
+#[test]
+fn cross_asset_spread_row_contract() {
+    assert_panel_domain_indicator("cross_asset_spread");
+}

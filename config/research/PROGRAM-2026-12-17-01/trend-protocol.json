@@ -4,7 +4,7 @@
   "wave": "trend",
   "status": "frozen_pending_development",
   "model_version": "model:trend@2026-12-17",
-  "registry": "docs/registry/indicators.json@2026-12-17.1",
+  "registry": "docs/registry/indicators.json@2026-12-17.2",
   "partition": "model_dev",
   "partition_range": "2018-01-01..2020-12-31",
   "timeframe_secs": 3600,
@@ -30,14 +30,20 @@
     "2019",
     "2020"
   ],
-  "claims_file": "config/research/PROGRAM-2026-12-17-01/claims.json",
+  "claims_inventory": "config/research/PROGRAM-2026-12-17-01/claims.json",
   "evaluator": "qr-governance improvement model-claim",
+  "support_claim_ids": [
+    "CLM-0292",
+    "CLM-0294",
+    "CLM-0296",
+    "CLM-0299"
+  ],
   "stop_rule": "One evaluator pass per cell; no retune or variant after a result. Stop before outcomes if a required indicator, event, artifact, evaluator metric, or claim/config field is missing; record a blocker or underpowered stop, never a pass.",
   "outcome_status": "not_run",
   "cells": [
     {
       "premise_id": "TR-01",
-      "claim_id": "CLM-0242",
+      "claim_id": "CLM-0289",
       "claim_type": "direction",
       "metric": "barrier_net",
       "target_atr": 1.0,
@@ -46,7 +52,7 @@
     },
     {
       "premise_id": "TR-02",
-      "claim_id": "CLM-0243",
+      "claim_id": "CLM-0290",
       "claim_type": "magnitude",
       "metric": "abs_return_atr",
       "min_effect": 0.05,
@@ -54,7 +60,7 @@
     },
     {
       "premise_id": "TR-03",
-      "claim_id": "CLM-0244",
+      "claim_id": "CLM-0291",
       "claim_type": "magnitude",
       "metric": "range_atr",
       "min_effect": 0.1,
@@ -62,7 +68,7 @@
     },
     {
       "premise_id": "TR-04",
-      "claim_id": "CLM-0246",
+      "claim_id": "CLM-0293",
       "claim_type": "context",
       "metric": "lift_delta",
       "min_effect": 0.01,
@@ -70,7 +76,7 @@
     },
     {
       "premise_id": "TR-05",
-      "claim_id": "CLM-0248",
+      "claim_id": "CLM-0295",
       "claim_type": "context",
       "metric": "lift_delta",
       "min_effect": 0.01,
@@ -78,7 +84,7 @@
     },
     {
       "premise_id": "TR-06",
-      "claim_id": "CLM-0250",
+      "claim_id": "CLM-0297",
       "claim_type": "context",
       "metric": "lift_delta",
       "min_effect": 0.01,
@@ -86,7 +92,7 @@
     },
     {
       "premise_id": "TR-07",
-      "claim_id": "CLM-0251",
+      "claim_id": "CLM-0298",
       "claim_type": "magnitude",
       "metric": "range_atr",
       "min_effect": 0.1,
@@ -94,7 +100,7 @@
     },
     {
       "premise_id": "TR-08",
-      "claim_id": "CLM-0253",
+      "claim_id": "CLM-0300",
       "claim_type": "context",
       "metric": "lift_delta",
       "min_effect": 0.01,

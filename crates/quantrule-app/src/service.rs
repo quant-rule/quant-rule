@@ -37,7 +37,8 @@ use crate::stages::qualification::{
     self, QualificationOutcome, QualificationRequest, QualificationRunError,
 };
 use crate::stages::strategy::{
-    self, StrategyExplainRequest, StrategyOutcome, StrategyRunError, StrategyRunRequest,
+    self, StrategyExplainRequest, StrategyModelsRequest, StrategyOutcome, StrategyRunError,
+    StrategyRunRequest,
 };
 use crate::workspace::Workspace;
 
@@ -274,6 +275,18 @@ impl AppService {
         request: &StrategyRunRequest<'_>,
     ) -> Result<StrategyOutcome, StrategyRunError> {
         strategy::run(request)
+    }
+
+    /// Writes the strategy decisions bundle from one or more model bundles.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`StrategyRunError`] when the strategy or model bundles are
+    /// invalid, the engine needs execution feedback, or the bundle fails.
+    pub fn run_strategy_models(
+        request: &StrategyModelsRequest<'_>,
+    ) -> Result<StrategyOutcome, StrategyRunError> {
+        strategy::run_models(request)
     }
 
     /// Runs the execution stage over a strategy decisions bundle.

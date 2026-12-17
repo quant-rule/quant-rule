@@ -40,6 +40,9 @@ pub struct ExtendedEventConfig {
     cmf_threshold: f64,
     gap_atr: f64,
     structure_scale: PivotScale,
+    high_activity_response_bars: usize,
+    measured_move_test_atr: f64,
+    session_extension_atr: f64,
 }
 
 impl ExtendedEventConfig {
@@ -59,7 +62,49 @@ impl ExtendedEventConfig {
             cmf_threshold: 0.2,
             gap_atr: 0.5,
             structure_scale: PivotScale::Major,
+            high_activity_response_bars: 3,
+            measured_move_test_atr: 0.25,
+            session_extension_atr: 1.0,
         }
+    }
+
+    #[allow(dead_code)]
+    /// Frozen opening-range extension threshold.
+    #[must_use]
+    pub const fn session_extension_atr(self) -> f64 {
+        self.session_extension_atr
+    }
+
+    /// Frozen observation-to-resolution response window.
+    #[must_use]
+    pub const fn high_activity_response_bars(self) -> usize {
+        self.high_activity_response_bars
+    }
+
+    /// Uses the configured response window.
+    #[must_use]
+    pub const fn with_high_activity_response_bars(mut self, bars: usize) -> Self {
+        self.high_activity_response_bars = bars;
+        self
+    }
+
+    /// Frozen measured-move test tolerance.
+    #[must_use]
+    pub const fn measured_move_test_atr(self) -> f64 {
+        self.measured_move_test_atr
+    }
+
+    /// Uses the configured measured-move test tolerance.
+    #[must_use]
+    pub const fn with_measured_move_test_atr(mut self, atr: f64) -> Self {
+        self.measured_move_test_atr = atr;
+        self
+    }
+
+    /// The level tolerance in ATR.
+    #[must_use]
+    pub const fn level_atr(self) -> f64 {
+        self.level_atr
     }
 
     /// Uses the configured structure pivot scale for the sequence events.
@@ -238,6 +283,7 @@ impl ExtendedEventSeries {
         atr_divergences(readings, extended, config, &mut events);
         signals::compute(candles, readings, extended, config, &mut events);
         trend_volatility::compute(candles, extended, config, &mut events);
+        domain_events::compute(candles, readings, extended, config, &mut events);
         deduplicate_occurrences(&mut events);
         Self { events }
     }
@@ -263,6 +309,7 @@ impl ExtendedEventSeries {
 
 mod band;
 mod divergence;
+mod domain_events;
 mod families;
 mod fibonacci;
 mod flow;

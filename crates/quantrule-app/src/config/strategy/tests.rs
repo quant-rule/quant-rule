@@ -374,6 +374,7 @@ mod typed_v2 {
             "time_stop_bars": 20,
             "require_contiguous": true,
             "risk": { "stop_atr_multiple": 2.0, "reward_to_risk": 1.5 },
+            "model_baselines": {"model:trend@2026-12-17": "MODEL-TREND-TEST-01"},
             "entry": [
                 {
                     "kind": "event",
@@ -388,6 +389,64 @@ mod typed_v2 {
             ],
             "exit": []
         })
+    }
+
+    #[test]
+    fn a_v12_strategy_requires_an_exact_baseline_for_each_selected_model() {
+        let mut value = v12_valid();
+        let _ = value
+            .as_object_mut()
+            .expect("object")
+            .remove("model_baselines");
+        let error = parse_typed(&value).expect_err("baseline is required");
+        assert!(error.contains("model-baseline-missing"), "{error}");
+    }
+
+    #[test]
+    fn a_v12_strategy_rejects_a_research_probe_reference() {
+        let mut value = v12_valid();
+        value["research_probe"] = json!("PROBE-2026-12-17-01");
+        let error = parse_typed(&value).expect_err("probe is not a strategy");
+        assert!(error.contains("research-probe-not-strategy"), "{error}");
+    }
+
+    #[test]
+    fn a_v12_claim_timeframe_must_be_declared_by_the_claim() {
+        static TIMEFRAME_CLAIM: ClaimMeta = ClaimMeta {
+            claim_id: "CLM-9101",
+            subject: "signal.ema_pair_cross",
+            kind: "event",
+            claim_type: "direction",
+            eligible: true,
+            trust_grade: Some("B"),
+            acceptance_status: "accepted",
+            predictive_status: "pass",
+            source_column: None,
+            units: None,
+            timeframes: &["5m"],
+            horizon_bars: Some(20),
+            model_version: "model:trend@2026-12-17",
+            source_version: "test",
+            definition_sha256: "test",
+            owner_model: "trend",
+        };
+        fn lookup2(claim_id: &str) -> Option<&'static ClaimMeta> {
+            if claim_id == "CLM-9101" {
+                Some(&TIMEFRAME_CLAIM)
+            } else if claim_id == "CLM-9100" {
+                Some(&TEST_TREND_DIRECTION)
+            } else {
+                quantrule_backtest::strategy::registry::claim(claim_id)
+            }
+        }
+        let mut value = v12_valid();
+        value["entry"][0]["claim_id"] = json!("CLM-9101");
+        let error = parse_with_lookup(&value, "strategy.json", &lookup2)
+            .expect_err("claim timeframe mismatch");
+        assert!(
+            error.to_string().contains("claim-timeframe-mismatch"),
+            "{error}"
+        );
     }
 
     fn typed_valid() -> serde_json::Value {
@@ -441,6 +500,7 @@ mod typed_v2 {
     fn a_v12_claim_outside_the_selected_model_is_rejected() {
         let mut value = v12_valid();
         value["models"] = json!(["model:volatility@2026-12-17"]);
+        value["model_baselines"] = json!({"model:volatility@2026-12-17": "MODEL-VOL-TEST-01"});
         let error = parse_typed(&value).expect_err("claim owner is not selected");
         assert!(error.contains("claim-model-not-selected"), "{error}");
     }
@@ -449,6 +509,7 @@ mod typed_v2 {
     fn a_v12_claim_identity_must_match_the_selected_edition() {
         let mut value = v12_valid();
         value["models"] = json!(["model:trend@2026-12-16"]);
+        value["model_baselines"] = json!({"model:trend@2026-12-16": "MODEL-TREND-TEST-01"});
         let error = parse_typed(&value).expect_err("claim edition differs");
         assert!(error.contains("claim-model-not-selected"), "{error}");
     }
@@ -460,9 +521,10 @@ mod typed_v2 {
         let error = parse_typed(&value).expect_err("models is required");
         assert!(error.contains("models"), "{error}");
         let mut value = v12_valid();
-        value["models"] = json!(["model:liquidity@2026-12-17"]);
-        let error = parse_typed(&value).expect_err("planned model is not executable");
-        assert!(error.contains("executable domain model"), "{error}");
+        value["models"] = json!(["model:not-a-domain@2026-12-17"]);
+        value["model_baselines"] = json!({"model:not-a-domain@2026-12-17": "MODEL-TEST-01"});
+        let error = parse_typed(&value).expect_err("unknown model line is rejected");
+        assert!(error.contains("candidate domain-model line"), "{error}");
     }
 
     #[test]

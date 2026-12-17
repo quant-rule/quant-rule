@@ -289,6 +289,18 @@
           "name": "reset-baseline-tombstone",
           "file": "crates/quantrule-evidence-service/migrations/0035_reset_baseline_tombstone.sql",
           "checksum": "ec3968fcfd937edc"
+        },
+        {
+          "version": 36,
+          "name": "model-governance",
+          "file": "crates/quantrule-evidence-service/migrations/0036_model_governance.sql",
+          "checksum": "967a5d8bf126b07d"
+        },
+        {
+          "version": 37,
+          "name": "model-selection-stage",
+          "file": "crates/quantrule-evidence-service/migrations/0037_model_selection.sql",
+          "checksum": "7f78fcf2bba915b2"
         }
       ]
     },

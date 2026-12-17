@@ -1,7 +1,7 @@
 # Multi-Model Artifact and Strategy Configuration Contract
 
 - Date: 2026-12-17 (UTC)
-- Status: Current for the 13 single-series domain model artifacts
+- Status: Current for the 15 executable domain model artifacts (14 single-series plus the panel cross-asset line)
 - Architecture: [`model-portfolio.md`](../../architecture/model-portfolio.md)
 - Model contract: [`multi-model-contracts.md`](../../model/2026-12-17/multi-model-contracts.md)
 - Claim type: configuration and artifact contract
@@ -10,10 +10,12 @@
 
 A domain artifact's `model_id` is `model:<candidate-line>@<YYYY-MM-DD>`.
 Executable lines today are `trend`, `momentum`, `volatility`, `risk`, `volume`,
-`participation`, `flow`, `price-action`, `structure`, `progression`, `path`,
-`session`, and `calendar`. `liquidity` and `cross-asset` remain planned and
-fail closed. Any other model identity (including `price-core`) keeps the legacy
-full bundle path.
+`participation`, `flow`, `liquidity`, `price-action`, `structure`,
+`progression`, `path`, `cross-asset`, `session`, and `calendar`. `cross-asset`
+requires a point-in-time `quantrule.model-spec/v2` panel run; it never
+forward-fills a missing panel observation and fails closed when the evaluated
+instrument or panel is absent. Any other model identity (including
+`price-core`) keeps the legacy full bundle path.
 
 The artifact is a content-addressed `model/` directory with:
 
@@ -24,11 +26,19 @@ The artifact is a content-addressed `model/` directory with:
 | `provenance.json` | `quantrule.provenance/v2` with top-level `active_events` and `config.model_portfolio` metadata |
 
 `config.model_portfolio` carries schema `quantrule.model-portfolio/v1`, model
-line, area, `indicator_bindings`, `owned_events`, and
-`computation_dependencies`. It carries no evidence, grade, or acceptance field.
-The legacy `price-core` readings header does not include the domain-only
-progression/session or wave-one indicator columns; those are published only in
-the bound domain slices.
+line, area, `manifest_hash`, `cache_key`, `indicator_bindings`, `owned_events`,
+`computation_dependencies`, complete `computation_identity` (data, universe,
+model/manifest, registry, parameters, code, runtime, timeframes, alignment,
+output schema), and `canonical_input` metadata. It carries no evidence, grade,
+or acceptance field. An indicator change invalidates every dependent model line
+through the generated dependency graph while unrelated artifacts stay reusable.
+The cross-asset artifact writes `readings.csv` (base OHLCV identity plus the
+panel readings), `events.csv` filtered to its owned event codes, `panel.csv`
+(the aligned panel rows), and `provenance.json`; its configuration fingerprints
+record the panel inputs and point-in-time alignment policy. The legacy
+`price-core` readings header does not include the domain-only
+progression/session or wave-one/wave-two indicator columns; those are published
+only in the bound domain slices.
 
 ## 2. Strategy configuration v12
 
@@ -39,6 +49,7 @@ the bound domain slices.
   "schema": "quantrule.strategy/v12",
   "id": "strategy:trend-filter@2026-12-17",
   "models": ["model:trend@2026-12-17"],
+  "model_baselines": {"model:trend@2026-12-17": "MODEL-TREND-TEST-01"},
   "engine": "event_composite",
   "execution_timeframe": "1h",
   "context_timeframes": [],
@@ -51,15 +62,26 @@ the bound domain slices.
 Rules:
 
 - `models` is a non-empty unique list of executable model identities.
+- `model_baselines` names the exact baseline reference for every selected model;
+  missing or extra entries are rejected (`model-baseline-missing`).
+- A production strategy rejects any research-probe reference
+  (`research-probe-not-strategy`).
 - Every referenced claim must have an eligible accepted A/B state, passing
   predictive status, and non-diagnostic role.
 - The claim's compiled `owner_model` must equal the selected identity line and
   the claim's `model_version` must equal the selected identity exactly.
+- The claim's declared timeframes must include the condition timeframe
+  (`claim-timeframe-mismatch`).
+- Related/overlapping claim pairs require a pre-registered
+  `claim_compositions` pair (`claim-composition-policy`).
 - A violation reports `claim-model-not-selected` naming the claim, owner, and
   model identity.
 - `quantrule.strategy/v11` remains valid and rejects `models`; v12 does not
-  reinterpret v11. Strategy-pack v12 selection and multi-model orchestration
-  remain deferred.
+  reinterpret v11. Multi-model stages consume a canonical sorted set of one or
+  more frozen model artifacts (`model_artifact` or `model_artifacts` input), and
+  the strategy stage emits a `selection.json` model-selection manifest with the
+  exact upstream artifacts, identities, and baseline references. Strategy-pack
+  v12 selection and coupled-run multi-model portability remain later phases.
 
 ## 3. Compatibility
 

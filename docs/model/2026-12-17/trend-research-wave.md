@@ -3,8 +3,8 @@
 - Date: 2026-12-17 (UTC)
 - Status: Current for `PROGRAM-2026-12-17-01` trend prerequisites; no outcome run
 - Model: `model:trend@2026-12-17`
-- Registry: `docs/registry/indicators.json` version `2026-12-17.1`
-- Claims: [`validation.json`](../../registry/validation.json) `CLM-0237`, `CLM-0238`, `CLM-0242`..`CLM-0253`
+- Registry: `docs/registry/indicators.json` version `2026-12-17.2`
+- Claims: [`validation.json`](../../registry/validation.json) `CLM-0237`, `CLM-0238`, `CLM-0289`..`CLM-0300`
 - Preregistration: [`claims.json`](../../../config/research/PROGRAM-2026-12-17-01/claims.json), [`trend-protocol.json`](../../../config/research/PROGRAM-2026-12-17-01/trend-protocol.json)
 - Claim type: Behaviour Claim / model research contract
 
@@ -32,20 +32,21 @@ A missing reading or null fails the clause.
 
 | Premise | Claim | Type | Target | Support target |
 |---|---|---|---|---|
-| TR-01 | `CLM-0242` | direction | `ema_stack` sign → `barrier_net` | — |
-| TR-02 | `CLM-0243` | magnitude | `signal.ema_pair_cross` → `abs_return_atr` | — |
-| TR-03 | `CLM-0244` | magnitude | `signal.macd_line_signal_cross` → `range_atr` | — |
-| TR-04 | `CLM-0246` | context | `macd_state` aligned with `signal.macd_zero_cross` | `CLM-0245` |
-| TR-05 | `CLM-0248` | context | `adx_regime=1`, `adx_slope>0` on `signal.di_cross` | `CLM-0247` |
-| TR-06 | `CLM-0250` | context | `ema_stack` and `di_state` aligned on `signal.trend_continuation` | `CLM-0249` |
-| TR-07 | `CLM-0251` | magnitude | `signal.di_cross` → `range_atr` | — |
-| TR-08 | `CLM-0253` | context | `adx_regime=1` on `signal.ema_stack_change` | `CLM-0252` |
+| TR-01 | `CLM-0289` | direction | `ema_stack` sign → `barrier_net` | — |
+| TR-02 | `CLM-0290` | magnitude | `signal.ema_pair_cross` → `abs_return_atr` | — |
+| TR-03 | `CLM-0291` | magnitude | `signal.macd_line_signal_cross` → `range_atr` | — |
+| TR-04 | `CLM-0293` | context | `macd_state` aligned with `signal.macd_zero_cross` | `CLM-0292` |
+| TR-05 | `CLM-0295` | context | `adx_regime=1`, `adx_slope>0` on `signal.di_cross` | `CLM-0294` |
+| TR-06 | `CLM-0297` | context | `ema_stack` and `di_state` aligned on `signal.trend_continuation` | `CLM-0296` |
+| TR-07 | `CLM-0298` | magnitude | `signal.di_cross` → `range_atr` | — |
+| TR-08 | `CLM-0300` | context | `adx_regime=1` on `signal.ema_stack_change` | `CLM-0299` |
 | TR-09 | `CLM-0237` | direction | `signal.supertrend_flip` → `barrier_net` | — |
 | TR-10 | `CLM-0238` | direction | `signal.ichimoku_cloud_break` → `barrier_net` | — |
 
 Horizon is 20 bars; direction barriers are 1 ATR target and 1 ATR stop; the
 campaign correction is two-level equal Bonferroni (`0.05/150` per premise).
 Minimum effects are inherited from the approved campaign: `abs_return_atr`
-0.05, `range_atr` 0.1, and context `lift_delta` 0.01. The volatility wave still
-requires evaluator support for `interaction_delta` and group contrasts and
-keeps its existing pending claims.
+0.05, `range_atr` 0.1, and context `lift_delta` 0.01. Volatility and later
+model waves remain pending claim preregistration; the shared evaluator includes
+the main-branch `interaction_delta`, structure `path_reaction`, and
+indicator-state direction paths.

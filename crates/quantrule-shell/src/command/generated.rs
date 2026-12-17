@@ -3,7 +3,7 @@
 
 /// The SHA-256 of the canonical client contract.
 #[rustfmt::skip]
-pub const CONTRACT_HASH: &str = "sha256:32783ad504e54e574af85f6da523ebe594ff42a0fc98a923614d7d9967bf45eb";
+pub const CONTRACT_HASH: &str = "sha256:32c3a540f4c89d20a3bd50d8350e397ad943520ab636500ed9d0cf88962b9d3f";
 
 /// One command option.
 #[derive(Debug, Clone, Copy)]
@@ -350,6 +350,94 @@ pub const COMMANDS: &[CommandSpec] = &[
             component: "ProgrammePanel.svelte",
             control: "Programme and charter context",
             test_id: "programme",
+        },
+    },
+    CommandSpec {
+        id: "models",
+        name: "models",
+        effect: "read",
+        preview: "none",
+        usage: "models",
+        summary: "Read the model portfolio roster, claim grades, and accepted baselines.",
+        output: "registry version, models with indicators, owned events, computation inputs, claim grades, eligible claims, and accepted baselines",
+        notes: &["The roster is a read model over the registry and evidence ledger; it computes no indicator or claim acceptance.", "Grades are not evidence of statistical independence between models."],
+        family: "Research",
+        related: &["programme", "baseline list", "model selection"],
+        example: "quantrule models",
+        docs: "docs/manual/09-command-reference.md",
+        options: &[],
+        positionals: &[],
+        ops: &[
+            OpSpec {
+                id: "models",
+                method: "GET",
+                path: "/models",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "ModelPortfolioView",
+        view: "ModelPortfolioView",
+        actions: &[],
+        errors: &["profile.not_found", "service.unavailable"],
+        browser: BrowserSpec {
+            section: "programme",
+            component: "ModelPortfolioPanel.svelte",
+            control: "Model roster and claim grades",
+            test_id: "model-roster",
+        },
+    },
+    CommandSpec {
+        id: "model.selection",
+        name: "model selection",
+        effect: "read",
+        preview: "none",
+        usage: "model selection <config_id>",
+        summary: "Read one v12 strategy configuration’s model selection and baseline references.",
+        output: "strategy id, selection digest, selected model identities, baseline references, referenced claims, and claim grades",
+        notes: &["Only quantrule.strategy/v12 configurations declare a model selection and per-model baselines.", "The selection digest is deterministic over the declared model identities and baseline references."],
+        family: "Research",
+        related: &["models", "config show", "baseline list"],
+        example: "quantrule model selection <config_id>",
+        docs: "docs/manual/09-command-reference.md",
+        options: &[],
+        positionals: &[
+            PositionalSpec {
+                name: "config_id",
+                value_type: "text",
+                required: true,
+                values: &[],
+                lookup: Some("config"),
+            },
+        ],
+        ops: &[
+            OpSpec {
+                id: "selection",
+                method: "GET",
+                path: "/models/selection/{config_id}",
+                query: &[],
+                body: &[],
+                local: &[],
+                path_bindings: &[],
+                when: &[],
+                select: None,
+            },
+        ],
+        response_kind: "object",
+        response: "ModelSelectionView",
+        view: "ModelSelectionView",
+        actions: &[],
+        errors: &["config.invalid", "profile.not_found", "service.unavailable"],
+        browser: BrowserSpec {
+            section: "programme",
+            component: "ModelPortfolioPanel.svelte",
+            control: "Selected models and baselines",
+            test_id: "model-selection",
         },
     },
     CommandSpec {
@@ -6622,6 +6710,8 @@ pub fn option_names(name: &str) -> &'static [&'static str] {
     match name {
         "overview" => &[],
         "programme" => &[],
+        "models" => &[],
+        "model selection" => &[],
         "health" => &[],
         "dataset list" => &[],
         "dataset show" => &[],
@@ -6732,6 +6822,8 @@ pub fn flag_names(name: &str) -> &'static [&'static str] {
     match name {
         "overview" => &[],
         "programme" => &[],
+        "models" => &[],
+        "model selection" => &[],
         "health" => &[],
         "dataset list" => &[],
         "dataset show" => &[],

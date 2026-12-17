@@ -378,6 +378,11 @@ impl StageManifest {
         input: StageInput,
         artifacts: Vec<ArtifactRef>,
     ) -> Result<Self, StageManifestError> {
+        if !input.is_consistent() {
+            return Err(StageManifestError(
+                "the stage input is not canonical".to_owned(),
+            ));
+        }
         if !input.matches(kind) {
             return Err(StageManifestError(format!(
                 "a {} stage cannot consume a {} input",
@@ -472,6 +477,11 @@ impl StageManifest {
         if manifest.evidence {
             return Err(StageManifestError(
                 "a stage manifest is never evidence".to_owned(),
+            ));
+        }
+        if !manifest.input.is_consistent() {
+            return Err(StageManifestError(
+                "the stage input is not canonical".to_owned(),
             ));
         }
         if !manifest.input.matches(manifest.kind) {

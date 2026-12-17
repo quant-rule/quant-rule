@@ -69,22 +69,52 @@ fn kind(value: &str) -> Result<StageKind, StageStoreError> {
         .ok_or_else(|| StageStoreError(format!("a stored stage has an unknown kind: {value}")))
 }
 
-fn input(input_kind: &str, input_digest: &str) -> Result<StageInput, StageStoreError> {
-    let digest = digest(input_digest, "input")?;
+fn input(
+    input_kind: &str,
+    input_digest: &str,
+    selection: &[String],
+) -> Result<StageInput, StageStoreError> {
+    let parsed = digest(input_digest, "input")?;
     match input_kind {
         "data_version" => Ok(StageInput::DataVersion {
-            data_version: digest,
+            data_version: parsed,
         }),
         "model_artifact" => Ok(StageInput::ModelArtifact {
-            model_artifact_id: digest,
+            model_artifact_id: parsed,
         }),
+        "model_artifacts" => {
+            let mut ids = Vec::with_capacity(selection.len());
+            for id in selection {
+                ids.push(digest(id, "input")?);
+            }
+            let canonical = StageInput::model_artifacts(ids)
+                .map_err(|error| StageStoreError(error.to_string()))?;
+            if canonical.digest() != &parsed {
+                return Err(StageStoreError(
+                    "a stored model selection does not match its selection digest".to_owned(),
+                ));
+            }
+            Ok(canonical)
+        }
         "decisions_artifact" => Ok(StageInput::DecisionsArtifact {
-            decisions_artifact_id: digest,
+            decisions_artifact_id: parsed,
         }),
         other => Err(StageStoreError(format!(
             "a stored stage has an unknown input kind: {other}"
         ))),
     }
+}
+
+async fn load_selection(pool: &PgPool, stage_run_id: &str) -> Result<Vec<String>, StageStoreError> {
+    let rows: Vec<(String,)> = sqlx::query_as(
+        "SELECT model_artifact_id FROM stage.selection_artifacts
+         WHERE stage_run_id = $1 ORDER BY ordinal",
+    )
+    .bind(stage_run_id)
+    .fetch_all(pool)
+    .await
+    .map_err(|error| StageStoreError(error.to_string()))?;
+    Ok(rows.into_iter().map(|(id,)| id).collect())
 }
 
 async fn load_files(
@@ -112,7 +142,11 @@ async fn load_files(
         .collect()
 }
 
-fn record(row: StageRow, files: Vec<ArtifactRef>) -> Result<StageRecord, StageStoreError> {
+fn record(
+    row: StageRow,
+    files: Vec<ArtifactRef>,
+    selection: Vec<String>,
+) -> Result<StageRecord, StageStoreError> {
     let stage_run_id = quantrule_api::StageRunId(digest(&row.0, "id")?);
     let artifact = match &row.11 {
         Some(value) => {
@@ -141,7 +175,7 @@ fn record(row: StageRow, files: Vec<ArtifactRef>) -> Result<StageRecord, StageSt
         state: state(&row.2)?,
         owner: row.3,
         config_id: row.4,
-        input: input(&row.5, &row.6)?,
+        input: input(&row.5, &row.6, &selection)?,
         provenance: quantrule_api::StageProvenance {
             data_version: digest(&row.7, "data version")?,
             config_hash: digest(&row.8, "config hash")?,
@@ -208,7 +242,8 @@ async fn load_stage(
         return Ok(None);
     };
     let files = load_files(pool, &row.0).await?;
-    record(row, files).map(Some)
+    let selection = load_selection(pool, &row.0).await?;
+    record(row, files, selection).map(Some)
 }
 
 async fn insert_artifacts(
@@ -275,6 +310,27 @@ impl StageStore for PgStageStore {
             .await
             .map_err(|error| StageStoreError(error.to_string()))?;
             let created = inserted.rows_affected() == 1;
+            if let StageInput::ModelArtifacts {
+                model_artifact_ids, ..
+            } = &run.input
+            {
+                for (ordinal, artifact_id) in model_artifact_ids.iter().enumerate() {
+                    sqlx::query(
+                        "INSERT INTO stage.selection_artifacts
+                             (stage_run_id, ordinal, model_artifact_id)
+                         VALUES ($1, $2, $3)
+                         ON CONFLICT (stage_run_id, ordinal) DO NOTHING",
+                    )
+                    .bind(&stage_run_id)
+                    .bind(i32::try_from(ordinal).map_err(|_| {
+                        StageStoreError("the model selection is too large".to_owned())
+                    })?)
+                    .bind(artifact_id.to_string())
+                    .execute(&mut *transaction)
+                    .await
+                    .map_err(|error| StageStoreError(error.to_string()))?;
+                }
+            }
             sqlx::query(
                 "INSERT INTO stage.submissions (profile_id, stage_run_id, submitted_at)
                  VALUES ($1, $2, $3::timestamptz) ON CONFLICT DO NOTHING",

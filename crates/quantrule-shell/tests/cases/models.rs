@@ -1,0 +1,66 @@
+//! Model roster and selection output tests.
+
+use crate::cases::assertions::{assert_success, body};
+use crate::support::Fixture;
+
+#[test]
+fn models_prints_roster_grades_and_baselines() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["models"]);
+    assert_success(&output);
+    let text = body(&output);
+    assert!(text.contains("registry_version: 2026-12-17.2"), "{text}");
+    assert!(
+        text.contains(
+            "trend area=trend executable=true indicators=ema,supertrend owned_events=signal.ema_pair_cross,signal.supertrend_flip computation_inputs=close claims=1 eligible_claims=0"
+        ),
+        "{text}"
+    );
+    assert!(
+        text.contains("claim CLM-0237 subject=signal.supertrend_flip type=direction grade=none acceptance=not_accepted predictive=pending eligible=false"),
+        "{text}"
+    );
+    assert!(
+        text.contains("baselines: 1\nMODEL-2026-12-15-01 tier=model accepted_on=2026-12-15 scope=magnitude claim set"),
+        "{text}"
+    );
+    assert_eq!(fixture.last_request().path, "/models");
+}
+
+#[test]
+fn model_selection_prints_the_declared_models_and_baselines() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["model", "selection", "cfg_12"]);
+    assert_success(&output);
+    let text = body(&output);
+    assert!(text.contains("config_id: cfg_12"), "{text}");
+    assert!(
+        text.contains("strategy_id: strategy:trend-test@2026-12-17"),
+        "{text}"
+    );
+    assert!(
+        text.contains(
+            "model:trend@2026-12-17 owner=trend executable=true baseline=MODEL-TREND-TEST-01 claims=1 eligible_claims=0 referenced=CLM-0237"
+        ),
+        "{text}"
+    );
+    assert_eq!(fixture.last_request().path, "/models/selection/cfg_12");
+}
+
+#[test]
+fn models_json_round_trips_the_contract_view() {
+    let fixture = Fixture::start();
+    let output = fixture.run(&["--json", "models"]);
+    assert_success(&output);
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("models json");
+    assert_eq!(value["schema"], "quantrule.model-portfolio-view/v1");
+    assert_eq!(value["models"][0]["line"], "trend");
+    let output = fixture.run(&["--json", "model", "selection", "cfg_12"]);
+    assert_success(&output);
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).expect("selection json");
+    assert_eq!(value["config_id"], "cfg_12");
+    assert_eq!(
+        value["selected_models"][0]["baseline_ref"],
+        "MODEL-TREND-TEST-01"
+    );
+}

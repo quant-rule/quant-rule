@@ -19,6 +19,8 @@ pub(super) fn parse_v2(
     object: &Map<String, Value>,
     lookup: &dyn Fn(&str) -> Option<&'static ClaimMeta>,
     selection: Option<&[String]>,
+    model_baselines: Vec<(String, String)>,
+    claim_compositions: Vec<(String, String)>,
 ) -> Result<StrategyConfig, ConfigError> {
     let mut allowed = vec![
         "schema",
@@ -37,12 +39,22 @@ pub(super) fn parse_v2(
     ];
     if selection.is_some() {
         allowed.push("models");
-    } else if object.contains_key("models") {
+        allowed.push("model_baselines");
+        allowed.push("claim_compositions");
+    } else if object.contains_key("models") || object.contains_key("model_baselines") {
         return Err(ConfigError::unsupported(
             file,
             "$.models",
             "absent in quantrule.strategy/v11; use quantrule.strategy/v12",
             "present",
+        ));
+    }
+    if object.contains_key("research_probe") || object.contains_key("probe") {
+        return Err(ConfigError::unsupported(
+            file,
+            ROOT,
+            "a production strategy without a research probe (research-probe-not-strategy)",
+            "probe",
         ));
     }
     read::check_fields(file, ROOT, object, &allowed)?;
@@ -134,7 +146,7 @@ pub(super) fn parse_v2(
                 )
             })?;
     }
-    let config = StrategyConfig::from_parts(
+    let strategy = StrategyConfig::from_parts(
         id,
         execution_timeframe,
         context_timeframes,
@@ -142,10 +154,73 @@ pub(super) fn parse_v2(
         risk,
         require_contiguous,
     );
-    Ok(match selection {
-        Some(selection) => config.with_model_selection(selection.to_vec()),
-        None => config,
-    })
+    let Some(selection) = selection else {
+        return Ok(strategy);
+    };
+    let strategy = strategy.with_model_selection(selection.to_vec());
+    let referenced = strategy.referenced_claims();
+    for claim in &referenced {
+        if !selection
+            .iter()
+            .any(|selected| selected == claim.model_version)
+        {
+            return Err(ConfigError::range(
+                file,
+                "$.models",
+                "a selected model identity equal to the claim model_version (claim-model-not-selected)",
+                claim.model_version,
+            ));
+        }
+        if !model_baselines
+            .iter()
+            .any(|(model, _)| model == claim.model_version)
+        {
+            return Err(ConfigError::range(
+                file,
+                "$.model_baselines",
+                "an exact baseline for every referenced claim model (model-baseline-missing)",
+                claim.model_version,
+            ));
+        }
+    }
+    validate_compositions(file, &referenced, &claim_compositions)?;
+    Ok(strategy.with_model_governance(model_baselines, claim_compositions))
+}
+
+fn validate_compositions(
+    file: &str,
+    claims: &[&'static ClaimMeta],
+    declared: &[(String, String)],
+) -> Result<(), ConfigError> {
+    for (index, left) in claims.iter().enumerate() {
+        for right in claims.iter().skip(index + 1) {
+            if left.claim_id == right.claim_id {
+                continue;
+            }
+            let requires =
+                quantrule_backtest::strategy::registry::claims_require_composition_evidence(
+                    left.claim_id,
+                    right.claim_id,
+                );
+            if !requires {
+                continue;
+            }
+            let pair = if left.claim_id < right.claim_id {
+                (left.claim_id.to_owned(), right.claim_id.to_owned())
+            } else {
+                (right.claim_id.to_owned(), left.claim_id.to_owned())
+            };
+            if !declared.contains(&pair) {
+                return Err(ConfigError::range(
+                    file,
+                    "$.claim_compositions",
+                    "a pre-registered composition pair for related/overlapping claims (claim-composition-policy)",
+                    &format!("{}+{}", pair.0, pair.1),
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 
 fn parse_v2_conditions(
@@ -290,6 +365,14 @@ fn parse_v2_condition(
                 &format!("{path}.timeframe"),
                 read::field(file, path, object, "timeframe")?,
             )?;
+            if !claim.timeframes.is_empty() && !claim.timeframes.contains(&timeframe.code()) {
+                return Err(ConfigError::range(
+                    file,
+                    &format!("{path}.timeframe"),
+                    "a timeframe declared by the claim (claim-timeframe-mismatch)",
+                    timeframe.code(),
+                ));
+            }
             let event_type = integer_u8(
                 file,
                 &format!("{path}.event_type"),

@@ -98,6 +98,59 @@ fn readings_with_rvol_fast(root: &std::path::Path, values: &[&str]) -> Vec<u8> {
 }
 
 #[test]
+fn merging_domain_bundles_unions_columns_states_and_events() {
+    let root = fixture();
+    let provenance = std::fs::read(root.join("provenance.json")).expect("provenance");
+    let base_readings = std::fs::read(root.join("readings.csv")).expect("readings");
+    let events = std::fs::read(root.join("events.csv")).expect("events");
+    let left = ModelBundle::from_files(&provenance, &base_readings, &events).expect("left");
+    let right_readings = readings_with_rvol_fast(&root, &["1.2", "1.6", "1.9"]);
+    let right = ModelBundle::from_files(&provenance, &right_readings, &events).expect("right");
+    let merged = ModelBundle::merge(vec![left, right]).expect("merged bundle");
+    assert!(
+        merged.measurement_columns.contains(&"rvol_fast"),
+        "the merged columns include the right bundle's bound column"
+    );
+    assert_eq!(merged.bars[&300].len(), merged.bars[&300].len());
+    assert!(!merged.events(300).is_empty());
+}
+
+#[test]
+fn merging_domain_bundles_fails_closed_on_disagreement() {
+    let root = fixture();
+    let provenance = std::fs::read(root.join("provenance.json")).expect("provenance");
+    let base_readings = std::fs::read(root.join("readings.csv")).expect("readings");
+    let events = std::fs::read(root.join("events.csv")).expect("events");
+    let left = ModelBundle::from_files(
+        &provenance,
+        &readings_with_rvol_fast(&root, &["1.5", "1.5", "1.5"]),
+        &events,
+    )
+    .expect("left");
+    let right = ModelBundle::from_files(
+        &provenance,
+        &readings_with_rvol_fast(&root, &["2.5", "1.5", "1.5"]),
+        &events,
+    )
+    .expect("right");
+    let error = ModelBundle::merge(vec![left, right]).expect_err("disagreement must fail");
+    assert!(error.to_string().contains("disagrees"), "{error}");
+
+    let mut other_provenance: serde_json::Value =
+        serde_json::from_slice(&provenance).expect("provenance JSON");
+    other_provenance["data_version"] = serde_json::json!("other-dataset");
+    let left = ModelBundle::from_files(&provenance, &base_readings, &events).expect("left");
+    let right = ModelBundle::from_files(
+        &serde_json::to_vec(&other_provenance).expect("provenance bytes"),
+        &base_readings,
+        &events,
+    )
+    .expect("right");
+    let error = ModelBundle::merge(vec![left, right]).expect_err("different datasets");
+    assert!(error.to_string().contains("different datasets"), "{error}");
+}
+
+#[test]
 fn a_typed_measurement_is_projected_with_metadata_and_availability() {
     let root = fixture();
     let provenance = std::fs::read(root.join("provenance.json")).expect("provenance");

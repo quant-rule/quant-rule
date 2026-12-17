@@ -17,7 +17,7 @@ preregistration files. No outcome was read, no claim accepted, and
 
 ## Verification
 
-Observed 2026-12-17: `cargo test -q -p quantrule-governance --lib` 371
+Observed 2026-12-17: `cargo test -q -p quantrule-governance --lib` 372
 passed; `cargo test --workspace --no-fail-fast` passed; `cargo clippy
 --workspace --all-targets -- -D warnings` passed; `RUSTDOCFLAGS="-D warnings"
 cargo doc --workspace --no-deps` passed; `qr-governance check --all` printed
@@ -35,3 +35,10 @@ read and no claim or baseline was accepted.
 - Treating aligned/agreement conditions as a single state-value gate would
   mis-state the premises; `match_prediction` clauses compare state sign with
   the direction being evaluated.
+- Main advanced concurrently with the multi-model completion work while this
+  branch was in progress. The merge kept the main `interaction_delta`,
+  `path_reaction`, indicator-state direction, four-schema, and orchestration
+  implementations, renumbered the trend claims to `CLM-0289`..`CLM-0300`, kept
+  the main 150-cell inventory `claims.json`, and moved the trend registration
+  details to `trend-protocol.json`. Duplicate or conflicting claim IDs were
+  rejected rather than reused.

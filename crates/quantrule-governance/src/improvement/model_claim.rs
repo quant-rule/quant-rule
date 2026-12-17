@@ -13,6 +13,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 
 use super::{feasibility, model_eval, model_prediction, store};
+use interaction::{evaluate_indicator_direction, evaluate_interaction};
 use outcomes::{READING_METRICS, outcome_for};
 use stats::{
     Effect, cluster_count, contrast_se, mean, quintile_monotonicity, random_p, risk_lcbs, spearman,
@@ -95,11 +96,11 @@ pub fn run(args: &[String]) -> Result<(), String> {
     fs::create_dir_all(&parsed.out)
         .map_err(|error| format!("cannot create {}: {error}", parsed.out.display()))?;
     let document = match claim.claim_type.as_str() {
+        "direction" if claim.kind == "indicator" => evaluate_indicator_direction(&claim, &parsed)?,
+        "context" if claim.metric == "interaction_delta" => evaluate_interaction(&claim, &parsed)?,
         "direction" | "context" => direction::evaluate(&claim, &parsed)?,
         "magnitude" | "risk" => evaluate_reading_claim(&claim, &parsed)?,
-        "structure" => {
-            return Err("structure claims are not part of the pilot evaluator".to_owned());
-        }
+        "structure" => evaluate_reading_claim(&claim, &parsed)?,
         "diagnostic" => return Err("a diagnostic claim has no tradeable evaluation".to_owned()),
         "legacy" => return Err("a legacy claim is not evaluable; classify it first".to_owned()),
         other => return Err(format!("unknown claim type {other}")),
@@ -255,7 +256,7 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
         .map(|values| values.iter().filter_map(Value::as_i64).collect::<Vec<_>>());
     Ok(Claim {
         id: args.claim_id.clone(),
-        subject: text("subject").unwrap_or_default(),
+        subject: text("subject").unwrap_or_else(|| args.claim_id.clone()),
         kind: text("kind").unwrap_or_default(),
         claim_type,
         metric: text("metric").unwrap_or_default(),
@@ -280,16 +281,29 @@ fn load_claim(args: &Args) -> Result<Claim, String> {
 }
 
 fn evaluate_reading_claim(claim: &Claim, args: &Args) -> Result<Value, String> {
-    let metric = claim.metric.as_str();
+    if claim.claim_type == "context" && claim.metric == "interaction_delta" {
+        return evaluate_interaction(claim, args);
+    }
+    let metric = if claim.metric == "path_reaction" {
+        "range_atr"
+    } else {
+        claim.metric.as_str()
+    };
     if !READING_METRICS.contains(&metric) {
         return Err(format!(
-            "claim {} has unsupported metric {metric}; supported metrics are {}",
+            "claim {} has unsupported metric {}; supported metrics are {}",
             claim.id,
+            claim.metric,
             READING_METRICS.join(", ")
         ));
     }
     let event_code = if claim.kind == "event" {
-        Some(event_code(&args.registry, &claim.subject)?)
+        let key = if claim.subject.is_empty() {
+            claim.id.as_str()
+        } else {
+            claim.subject.as_str()
+        };
+        Some(event_code(&args.registry, key)?)
     } else {
         None
     };
@@ -860,6 +874,7 @@ fn read_csv(path: &Path) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
 
 mod claim_loader;
 mod direction;
+mod interaction;
 mod outcomes;
 mod output;
 

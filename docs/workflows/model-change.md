@@ -70,6 +70,20 @@ Requirement -> Contract -> Registry -> Implementation -> Tests -> Validation -> 
 A signal or context entry without a claim is not complete. A diagnostic entry
 has `claim: "none"` and cannot enter a strategy.
 
+## 4.1 Construct semantics and canonical names
+
+Indicator definitions remain in the shared registry/library; event and claim
+ownership is exclusive. New contracts use `close_location_volume_pressure`,
+`high_activity_limited_progress` (observation and later resolution with
+separate `available_at`), `confirmed_pivot_rejection`,
+`historical_extreme_range_ratio`, `adverse_close_streak`, and reconstructed
+OHLCV VWAP/volume-profile allocation rules; "absorption" and "liquidity sweep"
+are labelled hypotheses, never observed order-book facts. Structural
+indicators and Ichimoku publish `available_at` at calculation availability, not
+chart display coordinates; intrabar target/invalidation ambiguity returns
+unknown unless a pre-registered conservative rule resolves it. See
+[`model-constructs.md`](../model/2026-12-17/model-constructs.md).
+
 ## 5. Model family and edition
 
 - A model identity is `<kind>:<line>@<YYYY-MM-DD>`, for example

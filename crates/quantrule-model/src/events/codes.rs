@@ -328,12 +328,46 @@ pub const SIGNAL_BOLLINGER_BREAKOUT: u16 = 159;
 pub const SIGNAL_ICHIMOKU_CLOUD_BREAK: u16 = 160;
 /// `signal.supertrend_flip`.
 pub const SIGNAL_SUPERTREND_FLIP: u16 = 161;
+/// `signal.stochastic_cross`.
+pub const SIGNAL_STOCHASTIC_CROSS: u16 = 162;
+/// `signal.cci_threshold`.
+pub const SIGNAL_CCI_THRESHOLD: u16 = 163;
+/// `signal.tsi_cross`.
+pub const SIGNAL_TSI_CROSS: u16 = 164;
+/// `signal.anchored_vwap_reclaim`.
+pub const SIGNAL_ANCHORED_VWAP_RECLAIM: u16 = 165;
+/// `signal.high_activity_limited_progress`.
+pub const SIGNAL_HIGH_ACTIVITY_LIMITED_PROGRESS: u16 = 166;
+/// `signal.high_activity_resolution_break`.
+pub const SIGNAL_HIGH_ACTIVITY_RESOLUTION_BREAK: u16 = 167;
+/// `signal.high_activity_resolution_rejection`.
+pub const SIGNAL_HIGH_ACTIVITY_RESOLUTION_REJECTION: u16 = 168;
+/// `level.high_activity_limited_progress_test`.
+pub const LEVEL_HIGH_ACTIVITY_LIMITED_PROGRESS_TEST: u16 = 169;
+/// `signal.force_index_cross`.
+pub const SIGNAL_FORCE_INDEX_CROSS: u16 = 170;
+/// `signal.confirmed_pivot_rejection_high`.
+pub const SIGNAL_CONFIRMED_PIVOT_REJECTION_HIGH: u16 = 171;
+/// `signal.confirmed_pivot_rejection_low`.
+pub const SIGNAL_CONFIRMED_PIVOT_REJECTION_LOW: u16 = 172;
+/// `signal.chart_pattern_breakout`.
+pub const SIGNAL_CHART_PATTERN_BREAKOUT: u16 = 173;
+/// `level.equal_highs_lows_test`.
+pub const LEVEL_EQUAL_HIGHS_LOWS_TEST: u16 = 174;
+/// `signal.measured_move_target_hit`.
+pub const SIGNAL_MEASURED_MOVE_TARGET_HIT: u16 = 175;
+/// `level.measured_move_target_test`.
+pub const LEVEL_MEASURED_MOVE_TARGET_TEST: u16 = 176;
+/// `signal.leadership_rotation`.
+pub const SIGNAL_LEADERSHIP_ROTATION: u16 = 177;
+/// `signal.opening_range_extension`.
+pub const SIGNAL_OPENING_RANGE_EXTENSION: u16 = 178;
 
 /// The number of registered event codes.
-pub const COUNT: usize = 161;
+pub const COUNT: usize = 178;
 
 /// Every registered event code.
-pub const ALL: [u16; 161] = [
+pub const ALL: [u16; 178] = [
     1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26,
     27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
     51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74,
@@ -341,7 +375,8 @@ pub const ALL: [u16; 161] = [
     99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117,
     118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136,
     137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155,
-    156, 157, 158, 159, 160, 161,
+    156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174,
+    175, 176, 177, 178,
 ];
 
 /// The registered family for each event code: `(code, type, subtype, sources)`.
@@ -507,6 +542,23 @@ pub const FAMILIES: &[(u16, u8, u8, &[u16])] = &[
     (159, 3, 18, &[63]),
     (160, 3, 18, &[62]),
     (161, 3, 3, &[61]),
+    (162, 3, 2, &[65]),
+    (163, 3, 1, &[66]),
+    (164, 3, 5, &[67]),
+    (165, 3, 14, &[70]),
+    (166, 3, 11, &[72]),
+    (167, 3, 12, &[72]),
+    (168, 3, 12, &[72]),
+    (169, 1, 1, &[72]),
+    (170, 3, 15, &[73]),
+    (171, 3, 19, &[78]),
+    (172, 3, 19, &[78]),
+    (173, 3, 10, &[79]),
+    (174, 1, 1, &[80]),
+    (175, 3, 19, &[81]),
+    (176, 1, 1, &[81]),
+    (177, 3, 22, &[88]),
+    (178, 3, 23, &[93]),
 ];
 
 #[cfg(test)]

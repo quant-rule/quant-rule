@@ -6,6 +6,7 @@ mod dataset;
 mod health;
 mod history;
 mod inspect;
+mod models;
 mod overview;
 mod pack;
 mod profile;

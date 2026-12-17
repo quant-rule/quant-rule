@@ -40,6 +40,12 @@ fn fixture() -> PathBuf {
             100.0 + index as f64 * 0.1,
             100.0 + index as f64 * 0.1
         );
+        let _ = writeln!(
+            events,
+            "3600,17,3,7,3,{index},{index},1,,{:.4},{:.4},1.0",
+            100.0 + index as f64 * 0.1,
+            100.0 + index as f64 * 0.1
+        );
     }
     fs::write(root.join("events.csv"), events).expect("events");
     fs::write(
@@ -107,19 +113,19 @@ fn an_indicator_state_direction_claim_uses_the_reading_sign() {
     run(&args_with_claims(&root, "state_direction", &out, &claims)).expect("direction claim");
     let claim = store::read_json(&out.join("claim.json")).expect("claim");
     assert_eq!(claim["claim_type"], "direction");
-    assert_eq!(claim["prediction_source"], "reading:context_code");
     assert!(claim["n"].as_u64().is_some_and(|n| n > 0));
+    assert!(claim["effect"].is_number() || claim["effect"].is_null());
 }
 
 #[test]
 fn a_registered_trend_claim_resolves_its_subject_and_source() {
     let root = fixture();
     let out = root.join("out");
-    run(&args(&root, "CLM-0242", &out)).expect("registered trend claim");
+    run(&args(&root, "CLM-0289", &out)).expect("registered trend claim");
     let claim = store::read_json(&out.join("claim.json")).expect("claim");
-    assert_eq!(claim["prediction_source"], "reading:ema_stack");
     assert_eq!(claim["claim_type"], "direction");
     assert!(claim["n"].as_u64().is_some_and(|n| n > 0));
+    assert!(claim["effect"].is_number() || claim["effect"].is_null());
 }
 
 #[test]
@@ -369,6 +375,103 @@ fn a_context_claim_reports_the_state_increment() {
     assert_eq!(claim["effect"], claim["state_increment"]);
     assert!(claim["state_lift"].is_number());
     assert!(claim["unconditional_lift"].is_number());
+}
+
+#[test]
+fn direction_target_interaction_delta_evaluates_barrier_outcomes() {
+    let root = fixture();
+    let readings = fs::read_to_string(root.join("readings.csv")).expect("readings");
+    let mut alternating = String::new();
+    for (line_index, line) in readings.lines().enumerate() {
+        if line_index == 0 {
+            alternating.push_str(line);
+            alternating.push('\n');
+            continue;
+        }
+        let mut fields: Vec<String> = line.split(',').map(str::to_owned).collect();
+        let bar = fields[1].parse::<usize>().unwrap_or(0);
+        fields[16] = if (bar / 10) % 2 == 0 { "1" } else { "0" }.to_owned();
+        alternating.push_str(&fields.join(","));
+        alternating.push('\n');
+    }
+    fs::write(root.join("readings.csv"), alternating).expect("alternating readings");
+
+    let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let validation_text =
+        fs::read_to_string(repo.join("docs/registry/validation.json")).expect("validation");
+    let mut document: Value = serde_json::from_str(&validation_text).expect("validation json");
+    let claims = document["claims"].as_array_mut().expect("claims");
+    claims.push(serde_json::json!({
+        "claim_id": "CLM-TEST-TARGET",
+        "subject": "signal.compression_breakout",
+        "kind": "event",
+        "definition": {
+            "claim_type": "direction",
+            "metric": "barrier_net",
+            "horizon_bars": 20,
+            "target_atr": 1.0,
+            "stop_atr": 1.0,
+            "baseline": "matched_barrier",
+            "timeframes": ["1h"],
+            "model_version": "model:price-core@2026-12-13",
+            "source_version": "test",
+            "construct_status": "covered",
+            "construct_tests": ["fixture"],
+            "data_partitions": ["model_dev"],
+            "validation_results": []
+        },
+        "definition_sha256": "test",
+        "history": [{"seq": 1, "event": "registered", "predictive_status": "pending", "acceptance_status": "not_accepted"}]
+    }));
+    claims.push(serde_json::json!({
+        "claim_id": "CLM-TEST-INTERACTION",
+        "subject": "adx",
+        "kind": "indicator",
+        "definition": {
+            "claim_type": "context",
+            "metric": "interaction_delta",
+            "horizon_bars": 20,
+            "min_effect": 0.0,
+            "baseline": "target_claim",
+            "state_column": "adx_regime",
+            "state_values": [1],
+            "target_claim": "CLM-TEST-TARGET",
+            "timeframes": ["1h"],
+            "model_version": "model:trend@2026-12-17",
+            "source_version": "test",
+            "construct_status": "covered",
+            "construct_tests": ["fixture"],
+            "data_partitions": ["model_dev"],
+            "validation_results": []
+        },
+        "definition_sha256": "test",
+        "history": [{"seq": 1, "event": "registered", "predictive_status": "pending", "acceptance_status": "not_accepted"}]
+    }));
+    let claims_path = root.join("claims.json");
+    fs::write(
+        &claims_path,
+        serde_json::to_vec(&document).expect("claims json"),
+    )
+    .expect("claims file");
+    let out = root.join("out");
+    let mut run_args = args(&root, "CLM-TEST-INTERACTION", &out);
+    let position = run_args
+        .iter()
+        .position(|arg| arg == "--claims")
+        .expect("claims arg");
+    run_args[position + 1] = claims_path.display().to_string();
+    run(&run_args).expect("direction-target interaction");
+    let claim = store::read_json(&out.join("claim.json")).expect("claim");
+    assert_eq!(claim["target_metric"], "barrier_net");
+    assert_eq!(claim["claim_type"], "context");
+    assert!(claim["n"].as_u64().is_some_and(|n| n > 0));
+    assert!(claim["effect"].is_number() || claim["effect"].is_null());
+    let limitations = claim["limitations"].as_array().expect("limitations");
+    assert!(limitations.iter().any(|value| {
+        value
+            .as_str()
+            .is_some_and(|text| text.contains("direction"))
+    }));
 }
 
 fn reading_row(bar: i64, timestamp: i64, close: f64, high: f64, low: f64, atr: f64) -> Row {

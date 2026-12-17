@@ -16,6 +16,9 @@ use quantrule_model::spec::v2::{ModelSpecV2, SpecRun};
 use quantrule_model::spec::{ModelSpec, SpecEvaluation};
 use serde_json::{Value, json};
 
+use super::cache::{
+    ComputationIdentityInputs, artifact_cache_key, computation_identity, model_manifest_hash,
+};
 use super::error::ModelBundleError;
 use super::provenance::{config_files, spec_provenance, spec_v2_provenance};
 use super::{artifacts, period_label, simulation};
@@ -108,8 +111,11 @@ fn model_bundle_with(
     if let Some(line) = candidate_model_line(config) {
         if !portfolio::is_executable_model(line) {
             return Err(ModelBundleError::Output(std::io::Error::other(format!(
-                "model line {line} is a planned domain model with no executable artifact contract"
+                "model line {line} has no executable artifact contract"
             ))));
+        }
+        if line == "cross-asset" {
+            return cross_asset_model_bundle(config, out, ladder, effective_model, spec);
         }
         return domain_model_bundle(config, out, model_run, ladder, effective_model, line);
     }
@@ -403,13 +409,62 @@ fn domain_model_bundle(
         "readings.csv".to_owned(),
     ];
     let files = config_files(config);
+    let model_id = config.model_id.as_deref().unwrap_or("unknown");
+    let timeframe_labels: Vec<String> = ladder
+        .iter()
+        .map(|seconds| timeframe_label(*seconds).to_owned())
+        .collect();
+    let manifest_hash = model_manifest_hash(
+        line,
+        model_id,
+        quantrule_model::REGISTRY_VERSION,
+        &timeframe_labels,
+    );
+    let dependencies = portfolio::model_computation_dependencies(line);
+    let computation = computation_identity(&ComputationIdentityInputs {
+        data_version: &config.data.data_version,
+        universe_version: &config.data.universe_version,
+        model_id,
+        manifest_hash: &manifest_hash.to_string(),
+        registry_version: quantrule_model::REGISTRY_VERSION,
+        indicator_dependencies: &dependencies,
+        parameters_hash: &config.model_input_hash,
+        code_identity: concat!("quantrule-app@", env!("CARGO_PKG_VERSION")),
+        runtime_version: concat!("quantrule-runtime@", env!("CARGO_PKG_VERSION")),
+        timeframes: timeframe_labels,
+        alignment_policy: "bar-start-open/bar-end-close/available-at-bar-end",
+        output_schema: "quantrule.model-domain-artifact/v1",
+    });
+    let cache_key = artifact_cache_key(&computation).to_string();
+    let canonical_input = json!({
+        "instrument": config.data.instrument,
+        "data_version": config.data.data_version,
+        "price_denomination": config.data.price_denomination,
+        "volume_denomination": config.data.volume_denomination,
+        "bar_interval": "1m",
+        "bar_start": "timestamp",
+        "bar_end": "timestamp + bar_interval",
+        "timestamp_convention": config.data.timestamp_convention,
+        "available_at": if config.data.timestamp_convention == "close" {
+            "timestamp"
+        } else {
+            "timestamp + bar_interval"
+        },
+        "adjustment_policy": config.data.adjustment_policy,
+        "universe_version": config.data.universe_version,
+        "session": format!("{:?}", config.data.session),
+    });
     let portfolio_metadata = json!({
         "schema": portfolio::MODEL_PORTFOLIO_SCHEMA,
         "model_line": line,
         "area": manifest.area,
+        "manifest_hash": manifest_hash.to_string(),
+        "cache_key": cache_key,
         "indicator_bindings": portfolio::indicators_for_model(line),
         "owned_events": codes,
-        "computation_dependencies": portfolio::model_computation_dependencies(line),
+        "computation_dependencies": dependencies,
+        "computation_identity": computation,
+        "canonical_input": canonical_input,
     });
     let provenance = render_report::provenance_bytes(&Provenance {
         report: "model",
@@ -436,6 +491,173 @@ fn domain_model_bundle(
     .map_err(ModelBundleError::Output)?;
     write_bundle_file(&bundle, "provenance.json", &provenance)?;
 
+    let json = serde_json::to_vec(&json!({
+        "schema": "quantrule.model-portfolio-bundle/v1",
+        "model_version": config.model_id,
+        "model_line": line,
+        "artifacts": names,
+    }))
+    .map_err(|error| ModelBundleError::Output(std::io::Error::other(error)))?;
+    Ok(BundleOutput {
+        path: bundle,
+        names,
+        json,
+    })
+}
+
+fn cross_asset_model_bundle(
+    config: &RunConfig,
+    out: &Path,
+    ladder: &[u64],
+    effective_model: &MarketStateConfig,
+    spec: Option<&SpecRunArtifacts<'_>>,
+) -> Result<BundleOutput, ModelBundleError> {
+    let Some(SpecRunArtifacts::V2 { spec, run, .. }) = spec else {
+        return Err(ModelBundleError::Output(std::io::Error::other(
+            "model line cross-asset requires a quantrule.model-spec/v2 panel run",
+        )));
+    };
+    let line = "cross-asset";
+    let manifest = portfolio::candidate_model(line).ok_or_else(|| {
+        ModelBundleError::Output(std::io::Error::other(format!(
+            "the domain model manifest for {line} is missing"
+        )))
+    })?;
+    let columns = portfolio::artifact_reading_columns(line).ok_or_else(|| {
+        ModelBundleError::Output(std::io::Error::other(format!(
+            "the domain model {line} has no reading-column contract"
+        )))
+    })?;
+    let codes = portfolio::artifact_event_codes(line).ok_or_else(|| {
+        ModelBundleError::Output(std::io::Error::other(format!(
+            "the domain model {line} has no event-ownership contract"
+        )))
+    })?;
+    let events: Vec<String> = codes
+        .iter()
+        .filter_map(|code| {
+            quantrule_backtest::strategy::registry::event_id(*code).map(str::to_owned)
+        })
+        .collect();
+    let bundle = out.join("model");
+    render_report::ensure_available(&bundle).map_err(ModelBundleError::Bundle)?;
+    std::fs::create_dir_all(&bundle).map_err(ModelBundleError::Output)?;
+    let full_readings = artifacts::cross_asset_readings_csv(run)
+        .map_err(|message| ModelBundleError::Output(std::io::Error::other(message)))?;
+    let readings = artifacts::filter_csv_columns(&full_readings, columns)
+        .map_err(|message| ModelBundleError::Output(std::io::Error::other(message)))?;
+    let owned_events = artifacts::domain_spec_events_csv(run, &codes);
+    let panel = run
+        .panel_readings()
+        .ok_or_else(|| ModelBundleError::Output(std::io::Error::other("no panel readings")))?;
+    let leader = spec
+        .panel_instruments
+        .first()
+        .map_or(run.instrument(), String::as_str);
+    let panel_csv = artifacts::panel_csv(panel, leader);
+    write_bundle_file(&bundle, "readings.csv", readings.as_bytes())?;
+    write_bundle_file(&bundle, "events.csv", owned_events.as_bytes())?;
+    write_bundle_file(&bundle, "panel.csv", panel_csv.as_bytes())?;
+
+    let timeframe_secs = run.evaluation_timeframe_secs();
+    let timeframe = run.base().timeframe(timeframe_secs);
+    let first_open_time = timeframe
+        .and_then(|timeframe| timeframe.candles().first())
+        .map(|candle| candle.timestamp());
+    let last_open_time = timeframe
+        .and_then(|timeframe| timeframe.candles().last())
+        .map(|candle| candle.timestamp());
+    let names = vec![
+        "events.csv".to_owned(),
+        "panel.csv".to_owned(),
+        "provenance.json".to_owned(),
+        "readings.csv".to_owned(),
+    ];
+    let files = config_files(config);
+    let model_id = config.model_id.as_deref().unwrap_or("unknown");
+    let timeframe_labels: Vec<String> = ladder
+        .iter()
+        .map(|seconds| timeframe_label(*seconds).to_owned())
+        .collect();
+    let manifest_hash = model_manifest_hash(
+        line,
+        model_id,
+        quantrule_model::REGISTRY_VERSION,
+        &timeframe_labels,
+    );
+    let dependencies = portfolio::model_computation_dependencies(line);
+    let computation = computation_identity(&ComputationIdentityInputs {
+        data_version: &config.data.data_version,
+        universe_version: &config.data.universe_version,
+        model_id,
+        manifest_hash: &manifest_hash.to_string(),
+        registry_version: quantrule_model::REGISTRY_VERSION,
+        indicator_dependencies: &dependencies,
+        parameters_hash: &config.model_input_hash,
+        code_identity: concat!("quantrule-app@", env!("CARGO_PKG_VERSION")),
+        runtime_version: concat!("quantrule-runtime@", env!("CARGO_PKG_VERSION")),
+        timeframes: timeframe_labels,
+        alignment_policy: "point-in-time-common-timestamp/no-forward-fill",
+        output_schema: "quantrule.model-cross-asset-artifact/v1",
+    });
+    let cache_key = artifact_cache_key(&computation).to_string();
+    let canonical_input = json!({
+        "instrument": config.data.instrument,
+        "data_version": config.data.data_version,
+        "price_denomination": config.data.price_denomination,
+        "volume_denomination": config.data.volume_denomination,
+        "bar_interval": "1m",
+        "timestamp_convention": config.data.timestamp_convention,
+        "available_at": if config.data.timestamp_convention == "close" { "timestamp" } else { "timestamp + bar_interval" },
+        "adjustment_policy": config.data.adjustment_policy,
+        "universe_version": config.data.universe_version,
+        "panel_instruments": spec.panel_instruments,
+        "session": format!("{:?}", config.data.session),
+    });
+    let portfolio_metadata = json!({
+        "schema": portfolio::MODEL_PORTFOLIO_SCHEMA,
+        "model_line": line,
+        "area": manifest.area,
+        "manifest_hash": manifest_hash.to_string(),
+        "cache_key": cache_key,
+        "indicator_bindings": portfolio::indicators_for_model(line),
+        "owned_events": codes,
+        "computation_dependencies": dependencies,
+        "computation_identity": computation,
+        "canonical_input": canonical_input,
+    });
+    let spec_value = json!({
+        "schema": spec.schema,
+        "id": spec.id,
+        "instrument": spec.instrument,
+        "family": spec.family,
+        "ladder": spec.timeframes,
+        "evaluation_timeframe": spec.evaluation_timeframe_secs,
+        "registry_version": quantrule_model::REGISTRY_VERSION,
+        "panel_instruments": spec.panel_instruments,
+    });
+    let provenance = render_report::provenance_bytes(&Provenance {
+        report: "model",
+        model_id: config.model_id.as_deref(),
+        data_version: &config.data.data_version,
+        config_hash: &config.model_input_hash,
+        from: config.data.from.as_deref(),
+        to: config.data.to.as_deref(),
+        first_open_time,
+        last_open_time,
+        config_files: &files,
+        config: json!({
+            "model_id": config.model_id,
+            "model": crate::config::effective_json(effective_model),
+            "ladder": ladder.iter().map(|seconds| timeframe_label(*seconds)).collect::<Vec<_>>(),
+            "model_portfolio": portfolio_metadata,
+        }),
+        spec: Some(spec_value),
+        artifacts: &names,
+        active_events: Some(&events),
+    })
+    .map_err(ModelBundleError::Output)?;
+    write_bundle_file(&bundle, "provenance.json", &provenance)?;
     let json = serde_json::to_vec(&json!({
         "schema": "quantrule.model-portfolio-bundle/v1",
         "model_version": config.model_id,

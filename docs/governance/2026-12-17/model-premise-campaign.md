@@ -2,7 +2,7 @@
 
 - Date: 2026-12-17 (UTC)
 - Program ID: `PROGRAM-2026-12-17-01`
-- Status: Approved research-specification inventory; amendment 1 replaces 3 retired overlaps after screening; **no execution authorized until model, indicator, claim, and protocol prerequisites are implemented and approved**
+- Status: Approved research-specification inventory; amendment 2 aligns absorption premises with the canonical `high_activity_limited_progress` observation/resolution split and records wave-two implementation; **no execution authorized until evaluator support, wave protocol, and approval are complete**
 - Owner: human
 - Approval: Human, 2026-12-17 (UTC), instruction `aproved proceed with everyhthing do not stop until no action remains`
 - Claim type: ADR (Architecture Decision) / research-specification inventory
@@ -21,11 +21,27 @@ be frozen wave by wave before any outcome is read. No outcome, claim
 acceptance, baseline, confirmation-data access, or production migration is
 claimed by this record.
 
-Only `trend` and `volatility` have executable domain artifacts today. The
-remaining 13 model lines and every `NEW` premise require Model Change/Model
-Research work. Amendment 1 replaces the three premises that exactly reproduced
-retired claims (`TR-08`/`CELL-02`, `SE-02`/`CELL-09`, `ST-03`/legacy
-`CLM-0084`); failed hypotheses are never retried as variants.
+All 15 domain artifacts are executable: fourteen single-series (`trend`,
+`momentum`, `volatility`, `risk`, `volume`, `participation`, `flow`,
+`liquidity`, `price-action`, `structure`, `progression`, `path`, `session`,
+`calendar`) and `cross-asset` over a point-in-time panel run. The NEW
+indicators/events named
+by the inventory are implemented and registered in wave two: `supertrend`,
+`ichimoku`, `bollinger_bands` MAD envelope, `chaikin_volatility`, `stochastic`,
+`cci`, `tsi`, `historical_extreme_range_ratio`, `adverse_close_streak`,
+`anchored_vwap`, `rvol_time_of_day`, `high_activity_limited_progress`,
+`force_index`, `chaikin_oscillator`, `close_location_volume_pressure`,
+`price_impact_proxy`, `volume_per_range`, `confirmed_pivot_rejection`,
+`chart_pattern`, `equal_highs_lows`, `measured_move_targets`, `run_length`,
+`pullback_depth`, `bar_overlap_ratio`, `range_compression_ratio`,
+`choppiness_index`, `relative_strength_slope`, `leadership_rotation`,
+`cross_asset_spread`, `time_of_day_baseline`, `session_opening_gap`,
+`session_overlap`, `opening_range_extension`, and
+`calendar_seasonality_baseline`. Amendment 1 replaces the three exact
+retired overlaps (`TR-08`/`CELL-02`, `SE-02`/`CELL-09`, `ST-03`/legacy
+`CLM-0084`); failed hypotheses are never retried as variants. Amendment 2
+updates PA-01, PA-02, PA-03, and PA-08 to the canonical observation/resolution
+events; "absorption" remains a labelled hypothesis only.
 
 ## 2. Common defaults for charter drafting
 
@@ -50,10 +66,10 @@ retired claims (`TR-08`/`CELL-02`, `SE-02`/`CELL-09`, `ST-03`/legacy
   or `range_atr`; **R** risk/`downside_atr`, `drawdown_atr`, or `tail_loss_atr`;
   **C** context/`lift_delta` or `interaction_delta` on the named target; **S**
   structure/`path_reaction`.
-- `Existing` = current registry indicator/event; `NEW` = approved-backlog
-  indicator/event needing implementation, claim registration, tests, and model
-  binding before execution. All context claims remain filter-only; diagnostic
-  readings never enter a strategy decision.
+- `Existing` = current registry indicator/event; `NEW` = originally approved-
+  backlog indicator/event; wave-two entries are now registered and marked as
+  implemented in the claim inventory. All context claims remain filter-only;
+  diagnostic readings never enter a strategy decision.
 
 ## 3. Premise inventory
 
@@ -136,14 +152,14 @@ retired claims (`TR-08`/`CELL-02`, `SE-02`/`CELL-09`, `ST-03`/legacy
 
 | # | Premise | Type / target | Source |
 |---:|---|---|---|
-| PA-01 | `signal.absorption_break` predicts directional continuation `barrier_net`. | D / barrier_net | Existing |
-| PA-02 | `signal.absorption_rejection` predicts reversal `barrier_net`. | D / barrier_net | Existing |
-| PA-03 | `level.absorption_test` produces stronger path reaction than a matched non-event baseline. | S / path_reaction | Existing |
+| PA-01 | `signal.high_activity_resolution_break` predicts directional continuation `barrier_net`. | D / barrier_net | Implemented `high_activity_limited_progress` (canonical observation/resolution; absorption is a labelled hypothesis) |
+| PA-02 | `signal.high_activity_resolution_rejection` predicts reversal `barrier_net`. | D / barrier_net | Implemented `high_activity_limited_progress` |
+| PA-03 | `level.high_activity_limited_progress_test` produces stronger path reaction than a matched non-event baseline. | S / path_reaction | Implemented `high_activity_limited_progress` |
 | PA-04 | `signal.climax_reversal` predicts directional reversal `barrier_net`. | D / barrier_net | Existing |
 | PA-05 | `signal.climax_continuation` predicts directional continuation `barrier_net`. | D / barrier_net | Existing |
 | PA-06 | `signal.volume_oscillator_cross` raises forward `range_atr` versus non-event bars. | M / range | Existing |
 | PA-07 | `rvol_regime=1` increases `signal.climax_continuation` directional lift. | C / lift_delta on `climax_continuation` | Existing |
-| PA-08 | `signal.absorption_break` has larger forward `range_atr` effect under high `rvol_regime` than low regime. | C / interaction_delta on `absorption_break` | Existing |
+| PA-08 | `signal.high_activity_limited_progress` has a larger forward `range_atr` effect under high `rvol_regime` than low regime. | C / interaction_delta on `high_activity_limited_progress` | Implemented `high_activity_limited_progress` |
 | PA-09 | `divergence.climax_bullish` predicts positive reversal `barrier_net`. | D / barrier_net | Existing |
 | PA-10 | High `rvol_time_of_day` ranks higher forward `range_atr` than low half. | M / range | NEW `rvol_time_of_day` |
 
@@ -320,17 +336,16 @@ needs context-role promotion.
 
 ## 5. Current execution status
 
-**Blocked from outcome execution; trend prerequisites frozen.** Screening is
-complete with three replacements. Wave-one `trend`/`volatility` `NEW`
-indicators (`supertrend`, `ichimoku`, `bollinger_bands` MAD envelope,
-`chaikin_volatility`) and single-series domain artifacts for 13 of 15 candidate
-lines exist. The `trend` wave now has `CLM-0242`..`CLM-0253` registered
-pending (eight premises plus four supporting target direction claims) and
-frozen claim/protocol files in `config/research/PROGRAM-2026-12-17-01/`; the
-event/indicator-state direction evaluator, composite state gates, and
-`expected_direction` contract are implemented. No trend outcome has been read;
-no claim accepted. Volatility, `liquidity` (no active registry indicator), and
-`cross-asset` (panel artifact path) remain blocked; the remaining `NEW`
-indicators/events and evaluator support (`interaction_delta`, structure
-`path_reaction`, group contrasts) are not implemented. This record freezes
-the source for the next implementation and research waves.
+**Blocked from outcome execution on protocol approval.** Screening is complete
+with three replacements; amendment 2 aligns the participation naming and
+records implementation. All 15 domain artifacts are executable, including the
+`cross-asset` panel artifact path. Wave-two indicators/events and construct
+claims are registered with pending validation claims; exact cell configs are
+frozen in `config/research/PROGRAM-2026-12-17-01/` and the synthetic probe
+fixture is frozen. The evaluator supports structure `path_reaction`,
+indicator-state and direction-target `interaction_delta`, and indicator-state
+directional prediction; composite `state_all`/`match_prediction` conditions,
+`expected_direction`, event-derived direction predictions, and target-claim
+resolution are implemented. The trend wave has `CLM-0289`..`CLM-0300`
+registered pending with `trend-protocol.json`; no outcome, claim acceptance,
+baseline, or confirmation access is claimed.

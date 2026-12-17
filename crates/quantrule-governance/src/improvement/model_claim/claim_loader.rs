@@ -58,6 +58,13 @@ pub(super) fn load_claim_value(document: &Value, claim_id: &str) -> Result<Value
         flat.insert("subject".to_owned(), subject);
     }
     flat.insert(
+        "subject".to_owned(),
+        selected
+            .get("subject")
+            .cloned()
+            .unwrap_or_else(|| Value::String(claim_id.to_owned())),
+    );
+    flat.insert(
         "kind".to_owned(),
         selected
             .get("kind")
