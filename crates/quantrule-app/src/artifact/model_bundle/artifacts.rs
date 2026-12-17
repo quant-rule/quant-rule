@@ -419,6 +419,95 @@ fn optional(value: Option<f64>) -> String {
     value.map_or_else(String::new, |value| value.to_string())
 }
 
+/// Keep only the named columns from a CSV artifact, preserving header order.
+///
+/// A missing requested column is an error rather than a silent omission, so a
+/// domain model artifact cannot silently lose a bound output.
+///
+/// # Errors
+///
+/// Returns the missing column name when the artifact does not publish it.
+pub(super) fn filter_csv_columns(csv: &str, keep: &[&str]) -> Result<String, String> {
+    let mut lines = csv.lines();
+    let header = lines
+        .next()
+        .ok_or_else(|| "the artifact is empty".to_owned())?;
+    let names: Vec<&str> = header.split(',').collect();
+    let mut indices = Vec::with_capacity(keep.len());
+    for column in keep {
+        let index = names
+            .iter()
+            .position(|name| name == column)
+            .ok_or_else(|| format!("the artifact has no column {column}"))?;
+        indices.push(index);
+    }
+    indices.sort_unstable();
+    indices.dedup();
+    let mut out = String::new();
+    out.push_str(
+        &indices
+            .iter()
+            .map(|index| names[*index])
+            .collect::<Vec<_>>()
+            .join(","),
+    );
+    out.push('\n');
+    for line in lines {
+        if line.is_empty() {
+            continue;
+        }
+        let fields: Vec<&str> = line.split(',').collect();
+        if fields.len() != names.len() {
+            return Err("the artifact has a row with the wrong number of fields".to_owned());
+        }
+        out.push_str(
+            &indices
+                .iter()
+                .map(|index| fields[*index])
+                .collect::<Vec<_>>()
+                .join(","),
+        );
+        out.push('\n');
+    }
+    Ok(out)
+}
+
+/// Keep only event rows whose stable `event_code` is owned by a domain model.
+///
+/// # Errors
+///
+/// Returns a message when the artifact is not shaped like an event CSV.
+pub(super) fn filter_events_csv(csv: &str, keep_codes: &[u16]) -> Result<String, String> {
+    let mut lines = csv.lines();
+    let header = lines
+        .next()
+        .ok_or_else(|| "the artifact is empty".to_owned())?;
+    let names: Vec<&str> = header.split(',').collect();
+    let code_index = names
+        .iter()
+        .position(|name| *name == "event_code")
+        .ok_or_else(|| "the event artifact has no event_code column".to_owned())?;
+    let mut out = String::from(header);
+    out.push('\n');
+    for line in lines {
+        if line.is_empty() {
+            continue;
+        }
+        let fields: Vec<&str> = line.split(',').collect();
+        if fields.len() != names.len() {
+            return Err("the event artifact has a row with the wrong number of fields".to_owned());
+        }
+        let code: u16 = fields[code_index]
+            .parse()
+            .map_err(|_| "an event code is not an unsigned integer".to_owned())?;
+        if keep_codes.contains(&code) {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    Ok(out)
+}
+
 pub(super) fn event_completeness(event: &EventRecord) -> Option<f64> {
     let required = match event.event_type {
         EventType::Level | EventType::Divergence => 2_u8,
@@ -468,7 +557,32 @@ mod tests {
     use quantrule_model::run::ModelRun;
     use quantrule_model::sessions::SessionReadings;
 
-    use super::{events_csv, legs_csv, levels_csv, panel_csv, readings_csv, session_csv};
+    use super::{
+        events_csv, filter_csv_columns, filter_events_csv, legs_csv, levels_csv, panel_csv,
+        readings_csv, session_csv,
+    };
+
+    #[test]
+    fn csv_column_filter_preserves_order_and_fails_on_missing_column() {
+        let csv = "a,b,c\n1,2,3\n4,5,6\n";
+        assert_eq!(
+            filter_csv_columns(csv, &["c", "a"]).expect("selected columns"),
+            "a,c\n1,3\n4,6\n"
+        );
+        let error = filter_csv_columns(csv, &["missing"]).expect_err("missing column");
+        assert!(error.contains("missing"), "{error}");
+    }
+
+    #[test]
+    fn event_filter_keeps_only_owned_codes() {
+        let csv = "timeframe_secs,event_index,event_code,event_type_code\n60,0,9,3\n60,1,42,2\n";
+        assert_eq!(
+            filter_events_csv(csv, &[9]).expect("owned event"),
+            "timeframe_secs,event_index,event_code,event_type_code\n60,0,9,3\n"
+        );
+        let error = filter_events_csv("a,b\n1,2\n", &[9]).expect_err("missing event_code column");
+        assert!(error.contains("event_code"), "{error}");
+    }
 
     fn candles() -> Vec<Candle> {
         (0..90)

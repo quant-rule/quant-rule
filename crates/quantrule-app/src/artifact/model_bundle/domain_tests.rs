@@ -1,0 +1,231 @@
+//! Domain-model artifact tests for the trend/volatility vertical slice.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+use quantrule_api::Digest;
+use quantrule_model::portfolio;
+use serde_json::Value;
+
+use crate::artifact::model_bundle::model_bundle_from;
+use crate::config::RunConfig;
+use crate::pipeline;
+use crate::stages::strategy::ModelBundle;
+
+static NEXT: AtomicU64 = AtomicU64::new(1);
+
+struct Fixture {
+    root: PathBuf,
+}
+
+impl Fixture {
+    fn new(label: &str, model_id: &str) -> Self {
+        let root = std::env::temp_dir().join(format!(
+            "quantrule-domain-model-{}-{label}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&root).expect("the fixture directory is created");
+        let source = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../quantrule-data-service/tests/fixtures/config/valid-v4");
+        for name in [
+            "run.json",
+            "data.json",
+            "model.json",
+            "execution.json",
+            "portfolio.json",
+            "strategy.json",
+        ] {
+            fs::copy(source.join(name), root.join(name)).expect("the fixture file is copied");
+        }
+        let run_path = root.join("run.json");
+        let mut run: Value = serde_json::from_str(
+            &fs::read_to_string(&run_path).expect("the run fixture is readable"),
+        )
+        .expect("the run fixture is JSON");
+        run["model_id"] = serde_json::json!(model_id);
+        run["output_root"] = serde_json::json!("out");
+        fs::write(
+            &run_path,
+            serde_json::to_vec_pretty(&run).expect("the run fixture is JSON"),
+        )
+        .expect("the run fixture is written");
+
+        let data_path = root.join("data.json");
+        let mut data: Value = serde_json::from_str(
+            &fs::read_to_string(&data_path).expect("the data fixture is readable"),
+        )
+        .expect("the data fixture is JSON");
+        data["source"]["path"] = serde_json::json!("candles.csv");
+        fs::write(
+            data_path,
+            serde_json::to_vec_pretty(&data).expect("the data fixture is JSON"),
+        )
+        .expect("the data fixture is written");
+
+        let mut csv = String::from("Date,Open,High,Low,Close,Volume\n");
+        for offset in 0..300_u32 {
+            let hour = offset / 60;
+            let minute = offset % 60;
+            let open = 100.0 + f64::from(offset) * 0.01;
+            csv.push_str(&format!(
+                "2024-01-01 {hour:02}:{minute:02}:00+00:00,{open},{},{},{},10\n",
+                open + 0.5,
+                open - 0.5,
+                open + 0.25
+            ));
+        }
+        fs::write(root.join("candles.csv"), csv).expect("the candle fixture is written");
+        Self { root }
+    }
+
+    fn load(&self) -> RunConfig {
+        RunConfig::load(&self.root.join("run.json")).expect("the fixture run is valid")
+    }
+}
+
+impl Drop for Fixture {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.root);
+    }
+}
+
+fn bundle_files(root: &Path) -> BTreeMap<String, Vec<u8>> {
+    fs::read_dir(root)
+        .expect("the bundle is readable")
+        .filter_map(Result::ok)
+        .map(|entry| {
+            (
+                entry.file_name().to_string_lossy().into_owned(),
+                fs::read(entry.path()).expect("the artifact is readable"),
+            )
+        })
+        .collect()
+}
+
+fn build(fixture: &Fixture, label: &str, _line: &str) -> (ModelBundle, BTreeMap<String, Vec<u8>>) {
+    let config = fixture.load();
+    let model_run = pipeline::run_model(&config).expect("the model runs");
+    let bundle = model_bundle_from(&config, &fixture.root.join(label), &model_run)
+        .expect("the domain bundle is written");
+    let files = bundle_files(&bundle.path);
+    let loaded = ModelBundle::load(&bundle.path).expect("the strategy reader loads the artifact");
+    (loaded, files)
+}
+
+#[test]
+fn trend_artifact_contains_only_trend_outputs_and_owned_events() {
+    let fixture = Fixture::new("trend", "model:trend@2026-12-17");
+    let (loaded, files) = build(&fixture, "out-trend", "trend");
+    assert_eq!(
+        files.keys().cloned().collect::<Vec<_>>(),
+        vec!["events.csv", "provenance.json", "readings.csv"]
+    );
+    let readings = std::str::from_utf8(&files["readings.csv"]).expect("utf8");
+    let header = readings.lines().next().expect("header");
+    let columns: Vec<&str> = header.split(',').collect();
+    let expected = portfolio::artifact_reading_columns("trend").expect("trend columns");
+    assert_eq!(columns.len(), expected.len());
+    for column in expected {
+        assert!(columns.contains(column), "missing bound column {column}");
+    }
+    assert!(columns.contains(&"ema_fast"));
+    assert!(!columns.contains(&"atr"));
+    assert!(!columns.contains(&"rsi"));
+    assert!(!columns.contains(&"volatility_asymmetry"));
+
+    let events = std::str::from_utf8(&files["events.csv"]).expect("utf8");
+    let owned: Vec<u16> = portfolio::artifact_event_codes("trend").expect("trend events");
+    for row in events.lines().skip(1) {
+        let fields: Vec<&str> = row.split(',').collect();
+        let code: u16 = fields[2].parse().expect("event code");
+        assert!(owned.contains(&code), "foreign event {code}");
+    }
+
+    let provenance: Value =
+        serde_json::from_slice(&files["provenance.json"]).expect("provenance JSON");
+    assert_eq!(provenance["model_version"], "model:trend@2026-12-17");
+    assert_eq!(
+        provenance["config"]["model_portfolio"]["schema"],
+        portfolio::MODEL_PORTFOLIO_SCHEMA
+    );
+    assert_eq!(
+        provenance["config"]["model_portfolio"]["model_line"],
+        "trend"
+    );
+    assert_eq!(
+        provenance["config"]["model_portfolio"]["indicator_bindings"],
+        serde_json::json!(portfolio::indicators_for_model("trend"))
+    );
+    let active = provenance["active_events"]
+        .as_array()
+        .expect("active event list");
+    assert_eq!(active.len(), owned.len());
+    let text = String::from_utf8_lossy(&files["provenance.json"]);
+    for forbidden in ["trust_grade", "acceptance_status", "predictive_status"] {
+        assert!(
+            !text.contains(forbidden),
+            "runtime artifact contains {forbidden}"
+        );
+    }
+    assert!(loaded.contains_timeframe(60));
+    assert!(loaded.bars(60).is_some_and(|bars| !bars.is_empty()));
+}
+
+#[test]
+fn volatility_artifact_contains_only_volatility_outputs() {
+    let fixture = Fixture::new("volatility", "model:volatility@2026-12-17");
+    let (_loaded, files) = build(&fixture, "out-volatility", "volatility");
+    let readings = std::str::from_utf8(&files["readings.csv"]).expect("utf8");
+    let header = readings.lines().next().expect("header");
+    let columns: Vec<&str> = header.split(',').collect();
+    assert!(columns.contains(&"atr"));
+    assert!(columns.contains(&"volatility_asymmetry"));
+    assert!(!columns.contains(&"ema_fast"));
+    assert!(!columns.contains(&"rsi"));
+    let events = std::str::from_utf8(&files["events.csv"]).expect("utf8");
+    let owned: Vec<u16> = portfolio::artifact_event_codes("volatility").expect("events");
+    for row in events.lines().skip(1) {
+        let fields: Vec<&str> = row.split(',').collect();
+        let code: u16 = fields[2].parse().expect("event code");
+        assert!(owned.contains(&code), "foreign event {code}");
+    }
+}
+
+#[test]
+fn domain_artifact_bytes_are_deterministic() {
+    let fixture = Fixture::new("deterministic", "model:volatility@2026-12-17");
+    let first_config = fixture.load();
+    let first_run = pipeline::run_model(&first_config).expect("model run");
+    let first = model_bundle_from(&first_config, &fixture.root.join("out-first"), &first_run)
+        .expect("first bundle");
+    let second = model_bundle_from(&first_config, &fixture.root.join("out-second"), &first_run)
+        .expect("second bundle");
+    let first_files = bundle_files(&first.path);
+    let second_files = bundle_files(&second.path);
+    assert_eq!(first_files, second_files);
+    let digest = |files: &BTreeMap<String, Vec<u8>>| {
+        Digest::canonical(
+            &files
+                .iter()
+                .map(|(name, bytes)| (name.clone(), Digest::sha256(bytes)))
+                .collect::<Vec<_>>(),
+        )
+    };
+    assert_eq!(digest(&first_files), digest(&second_files));
+}
+
+#[test]
+fn price_core_bundle_remains_the_full_artifact_set() {
+    let fixture = Fixture::new("price-core", "model:price-core@2026-12-13");
+    let (_loaded, files) = build(&fixture, "out-price-core", "price-core");
+    assert!(files.contains_key("report.json"));
+    assert!(files.contains_key("result.json"));
+    assert!(files.contains_key("summary.txt"));
+    assert!(files.contains_key("levels.csv"));
+    assert!(files.contains_key("legs.csv"));
+    assert!(files.contains_key("readings.csv"));
+    assert!(files.contains_key("events.csv"));
+}

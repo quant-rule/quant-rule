@@ -6,8 +6,10 @@
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
+use quantrule_api::{Identity, IdentityKind};
 use quantrule_data::Timeframe;
 use quantrule_model::input::MarketStateConfig;
+use quantrule_model::portfolio;
 use quantrule_model::report::FlatReport;
 use quantrule_model::run::ModelRun;
 use quantrule_model::spec::v2::{ModelSpecV2, SpecRun};
@@ -103,6 +105,14 @@ fn model_bundle_with(
     effective_model: &MarketStateConfig,
     spec: Option<&SpecRunArtifacts<'_>>,
 ) -> Result<BundleOutput, ModelBundleError> {
+    if let Some(line) = candidate_model_line(config) {
+        if !portfolio::is_executable_model(line) {
+            return Err(ModelBundleError::Output(std::io::Error::other(format!(
+                "model line {line} is a planned domain model with no executable artifact contract"
+            ))));
+        }
+        return domain_model_bundle(config, out, model_run, ladder, effective_model, line);
+    }
     let bundle = out.join("model");
     render_report::ensure_available(&bundle).map_err(ModelBundleError::Bundle)?;
     std::fs::create_dir_all(&bundle).map_err(ModelBundleError::Output)?;
@@ -275,6 +285,7 @@ fn model_bundle_with(
         }),
         spec: spec_value,
         artifacts: &names,
+        active_events: None,
     })
     .map_err(ModelBundleError::Output)?;
 
@@ -313,6 +324,125 @@ fn model_bundle_with(
             ModelBundleError::Output(std::io::Error::other(format!("write {name}: {error}")))
         })?;
     }
+    Ok(BundleOutput {
+        path: bundle,
+        names,
+        json,
+    })
+}
+
+fn candidate_model_line(config: &RunConfig) -> Option<&'static str> {
+    let identity = Identity::parse(config.model_id.as_deref()?).ok()?;
+    if identity.kind() != IdentityKind::Model {
+        return None;
+    }
+    portfolio::candidate_model(identity.line()).map(|model| model.line)
+}
+
+/// Write a domain-model artifact containing only its bound outputs and owned
+/// events. Runtime provenance records ownership and dependencies, never
+/// validation grades or acceptance state.
+fn domain_model_bundle(
+    config: &RunConfig,
+    out: &Path,
+    model_run: &ModelRun,
+    ladder: &[u64],
+    effective_model: &MarketStateConfig,
+    line: &'static str,
+) -> Result<BundleOutput, ModelBundleError> {
+    let manifest = portfolio::candidate_model(line).ok_or_else(|| {
+        ModelBundleError::Output(std::io::Error::other(format!(
+            "the domain model manifest for {line} is missing"
+        )))
+    })?;
+    let columns = portfolio::artifact_reading_columns(line).ok_or_else(|| {
+        ModelBundleError::Output(std::io::Error::other(format!(
+            "the domain model {line} has no reading-column contract"
+        )))
+    })?;
+    let codes = portfolio::artifact_event_codes(line).ok_or_else(|| {
+        ModelBundleError::Output(std::io::Error::other(format!(
+            "the domain model {line} has no event-ownership contract"
+        )))
+    })?;
+    let events: Vec<String> = codes
+        .iter()
+        .filter_map(|code| {
+            quantrule_backtest::strategy::registry::event_id(*code).map(str::to_owned)
+        })
+        .collect();
+
+    let bundle = out.join("model");
+    render_report::ensure_available(&bundle).map_err(ModelBundleError::Bundle)?;
+    std::fs::create_dir_all(&bundle).map_err(ModelBundleError::Output)?;
+
+    let full_readings = artifacts::readings_csv(model_run, ladder);
+    let readings = artifacts::filter_csv_columns(&full_readings, columns)
+        .map_err(|message| ModelBundleError::Output(std::io::Error::other(message)))?;
+    let full_events = artifacts::events_csv(model_run, ladder);
+    let owned_events = artifacts::filter_events_csv(&full_events, &codes)
+        .map_err(|message| ModelBundleError::Output(std::io::Error::other(message)))?;
+    write_bundle_file(&bundle, "readings.csv", readings.as_bytes())?;
+    write_bundle_file(&bundle, "events.csv", owned_events.as_bytes())?;
+
+    let first_open_time = ladder
+        .iter()
+        .filter_map(|seconds| model_run.timeframe(*seconds))
+        .filter_map(|timeframe| timeframe.candles().first())
+        .map(|candle| candle.timestamp())
+        .min();
+    let last_open_time = ladder
+        .iter()
+        .filter_map(|seconds| model_run.timeframe(*seconds))
+        .filter_map(|timeframe| timeframe.candles().last())
+        .map(|candle| candle.timestamp())
+        .max();
+    let names = vec![
+        "events.csv".to_owned(),
+        "provenance.json".to_owned(),
+        "readings.csv".to_owned(),
+    ];
+    let files = config_files(config);
+    let portfolio_metadata = json!({
+        "schema": portfolio::MODEL_PORTFOLIO_SCHEMA,
+        "model_line": line,
+        "area": manifest.area,
+        "indicator_bindings": portfolio::indicators_for_model(line),
+        "owned_events": codes,
+        "computation_dependencies": portfolio::model_computation_dependencies(line),
+    });
+    let provenance = render_report::provenance_bytes(&Provenance {
+        report: "model",
+        model_id: config.model_id.as_deref(),
+        data_version: &config.data.data_version,
+        config_hash: &config.model_input_hash,
+        from: config.data.from.as_deref(),
+        to: config.data.to.as_deref(),
+        first_open_time,
+        last_open_time,
+        config_files: &files,
+        config: json!({
+            "model_id": config.model_id,
+            "execution_id": config.execution_id,
+            "portfolio_id": config.portfolio_id,
+            "model": crate::config::effective_json(effective_model),
+            "ladder": ladder.iter().map(|seconds| timeframe_label(*seconds)).collect::<Vec<_>>(),
+            "model_portfolio": portfolio_metadata,
+        }),
+        spec: None,
+        artifacts: &names,
+        active_events: Some(&events),
+    })
+    .map_err(ModelBundleError::Output)?;
+    write_bundle_file(&bundle, "provenance.json", &provenance)?;
+
+    let json = serde_json::to_vec(&json!({
+        "schema": "quantrule.model-portfolio-bundle/v1",
+        "model_version": config.model_id,
+        "model_line": line,
+        "artifacts": names,
+    }))
+    .map_err(|error| ModelBundleError::Output(std::io::Error::other(error)))?;
     Ok(BundleOutput {
         path: bundle,
         names,

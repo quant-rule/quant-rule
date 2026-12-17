@@ -18,27 +18,34 @@ pub(super) fn parse_v2(
     file: &str,
     object: &Map<String, Value>,
     lookup: &dyn Fn(&str) -> Option<&'static ClaimMeta>,
+    selection: Option<&[String]>,
 ) -> Result<StrategyConfig, ConfigError> {
-    read::check_fields(
-        file,
-        ROOT,
-        object,
-        &[
-            "schema",
-            "id",
-            "engine",
-            "execution_timeframe",
-            "context_timeframes",
-            "event_window_bars",
-            "time_stop_bars",
-            "giveback_atr",
-            "giveback_arm_atr",
-            "require_contiguous",
-            "risk",
-            "entry",
-            "exit",
-        ],
-    )?;
+    let mut allowed = vec![
+        "schema",
+        "id",
+        "engine",
+        "execution_timeframe",
+        "context_timeframes",
+        "event_window_bars",
+        "time_stop_bars",
+        "giveback_atr",
+        "giveback_arm_atr",
+        "require_contiguous",
+        "risk",
+        "entry",
+        "exit",
+    ];
+    if selection.is_some() {
+        allowed.push("models");
+    } else if object.contains_key("models") {
+        return Err(ConfigError::unsupported(
+            file,
+            "$.models",
+            "absent in quantrule.strategy/v11; use quantrule.strategy/v12",
+            "present",
+        ));
+    }
+    read::check_fields(file, ROOT, object, &allowed)?;
     if read::string(file, "$.engine", read::field(file, ROOT, object, "engine")?)?
         != "event_composite"
     {
@@ -94,9 +101,10 @@ pub(super) fn parse_v2(
         "$.entry",
         read::field(file, ROOT, object, "entry")?,
         lookup,
+        selection,
     )?;
     let exit = match object.get("exit") {
-        Some(value) => parse_v2_conditions(file, "$.exit", value, lookup)?,
+        Some(value) => parse_v2_conditions(file, "$.exit", value, lookup, selection)?,
         None => Vec::new(),
     };
     let mut config = ClaimCompositeConfig::new_with_lookup(
@@ -126,14 +134,18 @@ pub(super) fn parse_v2(
                 )
             })?;
     }
-    Ok(StrategyConfig::from_parts(
+    let config = StrategyConfig::from_parts(
         id,
         execution_timeframe,
         context_timeframes,
         StrategyEngine::ClaimComposite(Box::new(config)),
         risk,
         require_contiguous,
-    ))
+    );
+    Ok(match selection {
+        Some(selection) => config.with_model_selection(selection.to_vec()),
+        None => config,
+    })
 }
 
 fn parse_v2_conditions(
@@ -141,6 +153,7 @@ fn parse_v2_conditions(
     path: &str,
     value: &Value,
     lookup: &dyn Fn(&str) -> Option<&'static ClaimMeta>,
+    selection: Option<&[String]>,
 ) -> Result<Vec<ClaimCondition>, ConfigError> {
     let values = read::array(file, path, value)?;
     let mut conditions = Vec::with_capacity(values.len());
@@ -150,6 +163,7 @@ fn parse_v2_conditions(
             &read::index(path, index),
             value,
             lookup,
+            selection,
         )?);
     }
     Ok(conditions)
@@ -160,6 +174,7 @@ fn parse_v2_claim(
     path: &str,
     object: &Map<String, Value>,
     lookup: &dyn Fn(&str) -> Option<&'static ClaimMeta>,
+    selection: Option<&[String]>,
 ) -> Result<&'static ClaimMeta, ConfigError> {
     let claim_id = read::string(
         file,
@@ -206,6 +221,27 @@ fn parse_v2_claim(
             ),
         ));
     }
+    if let Some(selection) = selection {
+        let matched = selection.iter().any(|selected| {
+            let Ok(identity) = Identity::parse(selected) else {
+                return false;
+            };
+            identity.kind() == IdentityKind::Model
+                && identity.line() == claim.owner_model
+                && selected == claim.model_version
+        });
+        if !matched {
+            return Err(ConfigError::range(
+                file,
+                &format!("{path}.claim_id"),
+                "a claim whose owner model and model identity are selected (claim-model-not-selected)",
+                &format!(
+                    "{claim_id} owner={} model={}",
+                    claim.owner_model, claim.model_version
+                ),
+            ));
+        }
+    }
     Ok(claim)
 }
 
@@ -214,6 +250,7 @@ fn parse_v2_condition(
     path: &str,
     value: &Value,
     lookup: &dyn Fn(&str) -> Option<&'static ClaimMeta>,
+    selection: Option<&[String]>,
 ) -> Result<ClaimCondition, ConfigError> {
     let object = read::object(file, path, value)?;
     let kind = read::string(
@@ -239,7 +276,7 @@ fn parse_v2_condition(
                     "contrarian",
                 ],
             )?;
-            let claim = parse_v2_claim(file, path, object, lookup)?;
+            let claim = parse_v2_claim(file, path, object, lookup, selection)?;
             if claim.kind != "event" {
                 return Err(ConfigError::range(
                     file,
@@ -371,7 +408,7 @@ fn parse_v2_condition(
                 object,
                 &["kind", "claim_id", "timeframe", "operator", "value"],
             )?;
-            let claim = parse_v2_claim(file, path, object, lookup)?;
+            let claim = parse_v2_claim(file, path, object, lookup, selection)?;
             if claim.kind != "indicator" || claim.claim_type == "direction" {
                 return Err(ConfigError::range(
                     file,

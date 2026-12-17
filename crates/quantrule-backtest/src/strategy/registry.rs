@@ -53,6 +53,8 @@ pub struct ClaimMeta {
     pub source_version: &'static str,
     /// Hash of the immutable claim definition.
     pub definition_sha256: &'static str,
+    /// Stable owning candidate domain-model line for the claim subject.
+    pub owner_model: &'static str,
 }
 
 /// One registered event identity.
@@ -237,6 +239,23 @@ mod tests {
                     "event code {code} source {source} is not registered for strategies"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn every_compiled_claim_has_a_candidate_owner_model() {
+        for claim in super::CLAIMS {
+            assert!(
+                !claim.owner_model.is_empty(),
+                "claim {} has no owner model",
+                claim.claim_id
+            );
+            assert!(
+                quantrule_model::portfolio::candidate_model(claim.owner_model).is_some(),
+                "claim {} names unknown model {}",
+                claim.claim_id,
+                claim.owner_model
+            );
         }
     }
 

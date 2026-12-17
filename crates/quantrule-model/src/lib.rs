@@ -24,6 +24,7 @@ pub mod input;
 pub mod kernel;
 pub mod levels;
 pub mod panel;
+pub mod portfolio;
 pub mod progression;
 pub mod readings;
 pub mod report;

@@ -37,6 +37,8 @@ pub struct Provenance<'a> {
     pub spec: Option<Value>,
     /// The bundle's artifact names, in the contract's order.
     pub artifacts: &'a [String],
+    /// The event identifiers a domain model declares active, when explicit.
+    pub active_events: Option<&'a [String]>,
 }
 
 /// Renders `provenance.json` as compact JSON with a trailing newline.
@@ -69,6 +71,9 @@ pub fn bytes(provenance: &Provenance<'_>) -> io::Result<Vec<u8>> {
     // bytes, so the existing provenance fixtures stay valid.
     if let Some(spec) = &provenance.spec {
         value["spec"] = spec.clone();
+    }
+    if let Some(active_events) = provenance.active_events {
+        value["active_events"] = json!(active_events);
     }
     let text = serde_json::to_string(&value).map_err(io::Error::other)?;
     Ok(format!("{text}\n").into_bytes())

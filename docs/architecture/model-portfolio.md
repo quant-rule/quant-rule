@@ -1,0 +1,126 @@
+# Model Portfolio Contract
+
+- Date: 2026-12-17 (UTC)
+- Status: Current for Phase 0/1 contracts and the `trend`/`volatility` vertical slice
+- Approval: Human, 2026-12-17 (UTC), `APROVED PROCEED WITH THE FULL IMPLEMENTATION`
+- Scope: model portfolio governance, ownership, contract separation, dependency resolution
+- Claim type: ADR (Architecture Decision)
+- Contracts: [`multi-model-contracts.md`](../model/2026-12-17/multi-model-contracts.md), [`model-portfolio.md`](../config/2026-12-17/model-portfolio.md)
+- Plan: [`multi-model-architecture.md`](../execution-plans/2026-12-17/multi-model-architecture.md)
+
+## 1. Purpose
+
+The model layer is a modular portfolio of deterministic domain models, not 15
+statistically independent experts and not one monolithic model. Each domain
+model owns one trading-area question, its event and claim ownership, artifact
+manifest, tests, evidence, and baseline. A strategy selects one or more accepted
+domain-model identities and consumes only their accepted claims.
+
+`model:price-core@2026-12-13` and `MODEL-2026-12-15-01` remain frozen. The
+vertical slice adds a parallel domain-artifact path and does not migrate
+production or accept any new claim or baseline.
+
+## 2. Model Portfolio Contract
+
+The Model Portfolio Contract is a governance and composition layer, not a model:
+
+| Responsibility | Rule |
+|---|---|
+| Approved model identities | Domain model line comes from the candidate inventory; edition date freezes at human assignment |
+| Computational dependencies | Indicator definitions and bindings form a deterministic dependency graph |
+| Ownership | Every event and claim has one owning domain model; shared indicator definitions remain registry/library-owned |
+| Baseline references | Each model baseline is separately accepted; no claim or grade is copied across model identities |
+| Strategy eligibility | A strategy names selected model identities; every consumed claim must belong to a selected identity |
+| Timeframes/availability | Model artifact timeframes and `available_at` must fit the strategy execution/context contract |
+| Artifact resolution | Content-addressed model artifacts are resolved deterministically by identity and dependency set |
+| Portfolio manifest | Provenance records model line, area, indicator bindings, owned events, and dependencies |
+
+Non-goals: fitted weights, forecasts, automatic aggregation of directional
+claims, a hidden sixteenth model, or a replacement strategy/execution layer.
+
+## 3. Ownership and contract separation
+
+| Object | Owner | Reuse |
+|---|---|---|
+| Indicator definition | Shared registry/library | One formula, inputs, units, warm-up, availability, dependencies |
+| Indicator binding | Domain model manifest | Several models may bind one definition to different outputs or facets |
+| Event | Exactly one domain model | Unique event code; another model cannot republish it |
+| Claim | Exactly one domain model | Unique claim identity bound to its source indicator/event |
+| Evidence record | Evidence registry | Immutable measured results linked to a claim |
+| Validator decision | Governance record | Separate immutable validator verdict linked to evidence |
+| Human acceptance | Governance record | Separate immutable acceptance linked to validator/evidence; never rewrites evidence |
+
+Contracts have distinct fields: indicator (formula/parameters/units/availability),
+event (trigger/anchor/confirmation/availability), claim (owner/target/horizon/
+effect/evaluation population/hypothesis/composition), evidence (samples/results/
+uncertainty/correction/grade). A runtime model artifact carries computed values
+and provenance only; it carries no validation result, grade, or acceptance state.
+
+## 4. Candidate model inventory
+
+The 15 candidate lines are a design inventory, not a final claim that the areas
+are statistically independent or complete. Only `trend` and `volatility` have an
+executable artifact contract in this vertical slice; the others are planned.
+The fixed list and ownership map are generated from
+`docs/registry/indicators.json` by `crates/quantrule-model/build.rs`.
+
+| Line | Area | Slice status |
+|---|---|---|
+| `trend` | trend | Executable |
+| `momentum` | momentum | Planned |
+| `volatility` | volatility | Executable |
+| `risk` | risk | Planned |
+| `volume` | volume | Planned |
+| `participation` | participation | Planned |
+| `flow` | flow | Planned |
+| `liquidity` | liquidity | Planned; proxy claims only, not order-book liquidity |
+| `price-action` | price_action | Planned |
+| `structure` | structure | Planned |
+| `progression` | progression | Planned |
+| `path` | path | Planned |
+| `cross-asset` | cross_asset | Planned |
+| `session` | session | Planned |
+| `calendar` | calendar | Planned |
+
+Boundary rules: trend (persistent structure/continuation) differs from momentum
+(rate/acceleration/exhaustion); price-action differs from structure; volume,
+participation, flow, and liquidity have distinct proxies; volatility measures
+magnitude while risk measures adverse path behaviour; progression measures leg
+development while path measures movement quality; session and calendar remain
+separate modules with a high burden for calendar.
+
+## 5. Dependency graph and invalidation
+
+Shared indicator definitions are not duplicated. Every active indicator/event
+has a deterministic owner line from the registry taxonomy. A shared indicator
+change propagates through `INDICATOR_INPUTS` to every dependent model line.
+`affected_models_by_indicator_change` returns all affected lines; an artifact
+cache must invalidate those lines while reusing unrelated artifacts.
+
+The `trend` and `volatility` artifact column sets are closed slices over shared
+bar identity. No reading or state owned by another model enters the artifact,
+and provenance declares `active_events` as the owned event identifiers.
+
+## 6. Strategy selection
+
+`quantrule.strategy/v12` adds a non-empty `models` list of executable model
+identities. Each registered claim referenced by the strategy must have:
+
+- an owning candidate model line equal to the selected identity line;
+- a `model_version` equal to one selected model identity;
+- accepted grade A/B, passing predictive status, and non-diagnostic role.
+
+`quantrule.strategy/v11` remains readable and unchanged; a `models` field is
+rejected there. A v12 strategy cannot select a planned model line or a claim
+owned by an unselected model. Model confirmation and strategy confirmation, the
+research probe, and the full multi-model orchestration are later phases and are
+not authorized or implemented by this vertical slice.
+
+## 7. Evidence and runtime boundary
+
+A runtime artifact may exist before a model baseline is accepted. Computation
+identity (artifact hash and manifest/provenance) is separate from evidence
+acceptance (claim/baseline registry). The vertical slice adds no indicators,
+changes no formulas, consumes no confirmation data, and accepts no claims. The
+risk/claim contract remains deterministic; statistics belongs to evaluation
+and grading, not to runtime model output.

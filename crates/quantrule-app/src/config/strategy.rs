@@ -31,6 +31,9 @@ pub const SCHEMA: &str = "quantrule.strategy/v1";
 /// The typed claim-consumption strategy schema.
 pub const SCHEMA_TYPED: &str = "quantrule.strategy/v11";
 
+/// The multi-model claim-consumption strategy schema.
+pub const SCHEMA_TYPED_MODELS: &str = "quantrule.strategy/v12";
+
 mod typed;
 
 use self::typed::parse_v2;
@@ -50,6 +53,8 @@ pub struct StrategyConfig {
     pub risk: RiskPolicy,
     /// Whether a decision requires the next execution bar to be contiguous.
     pub require_contiguous: bool,
+    /// Selected domain-model identities for `quantrule.strategy/v12`.
+    model_selection: Vec<String>,
 }
 
 /// The generic strategy engine selected by the configuration.
@@ -232,7 +237,20 @@ impl StrategyConfig {
             engine,
             risk,
             require_contiguous,
+            model_selection: Vec::new(),
         }
+    }
+
+    /// Records the selected domain-model identities.
+    pub(crate) fn with_model_selection(mut self, selection: Vec<String>) -> Self {
+        self.model_selection = selection;
+        self
+    }
+
+    /// Selected domain-model identities for a v12 strategy.
+    #[must_use]
+    pub fn model_selection(&self) -> &[String] {
+        &self.model_selection
     }
 
     /// The engine name recorded in the summary and provenance.
@@ -528,6 +546,68 @@ pub fn parse(value: &Value, file: &str) -> Result<StrategyConfig, ConfigError> {
     })
 }
 
+fn parse_model_selection(
+    file: &str,
+    object: &Map<String, Value>,
+) -> Result<Vec<String>, ConfigError> {
+    let values = read::array(file, "$.models", read::field(file, ROOT, object, "models")?)?;
+    if values.is_empty() {
+        return Err(ConfigError::range(
+            file,
+            "$.models",
+            "a non-empty selection of executable domain models",
+            "[]",
+        ));
+    }
+    let mut selected = Vec::with_capacity(values.len());
+    for (index, value) in values.iter().enumerate() {
+        let path = read::index("$.models", index);
+        let text = read::non_empty_string(file, &path, value)?;
+        let identity = Identity::parse(text).map_err(|error| {
+            ConfigError::range(
+                file,
+                &path,
+                &format!("model:<line>@<YYYY-MM-DD> ({})", error.reason()),
+                text,
+            )
+        })?;
+        if identity.kind() != IdentityKind::Model {
+            return Err(ConfigError::range(
+                file,
+                &path,
+                "model:<line>@<YYYY-MM-DD>",
+                text,
+            ));
+        }
+        if quantrule_model::portfolio::candidate_model(identity.line()).is_none() {
+            return Err(ConfigError::range(
+                file,
+                &path,
+                "a candidate domain-model line",
+                identity.line(),
+            ));
+        }
+        if !quantrule_model::portfolio::is_executable_model(identity.line()) {
+            return Err(ConfigError::range(
+                file,
+                &path,
+                "an executable domain model",
+                identity.line(),
+            ));
+        }
+        if selected.iter().any(|existing| existing == text) {
+            return Err(ConfigError::range(
+                file,
+                &path,
+                "a unique selected model identity",
+                text,
+            ));
+        }
+        selected.push(text.to_owned());
+    }
+    Ok(selected)
+}
+
 fn parse_with_lookup(
     value: &Value,
     file: &str,
@@ -535,8 +615,13 @@ fn parse_with_lookup(
 ) -> Result<StrategyConfig, ConfigError> {
     let object = read::object(file, ROOT, value)?;
     let schema = read::string(file, "$.schema", read::field(file, ROOT, object, "schema")?)?;
-    if schema == SCHEMA_TYPED {
-        return parse_v2(file, object, lookup);
+    if schema == SCHEMA_TYPED || schema == SCHEMA_TYPED_MODELS {
+        let selection = if schema == SCHEMA_TYPED_MODELS {
+            Some(parse_model_selection(file, object)?)
+        } else {
+            None
+        };
+        return parse_v2(file, object, lookup, selection.as_deref());
     }
     read::schema(file, object, SCHEMA)?;
     let engine = read::string(file, "$.engine", read::field(file, ROOT, object, "engine")?)?;
