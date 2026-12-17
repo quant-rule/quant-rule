@@ -20,6 +20,7 @@ history is in Git and the pull requests.
 
 ### Added
 
+- `qr-governance improvement claim-decision` appends validated immutable acceptance, validation, decision, or retirement history events to `validation.json`, bridging governance decisions to strategy claim eligibility without editing definitions.
 - Domain model readings publish per-row `available_at` and domain event artifacts publish `occurred_at`/`available_at`; complete live contract records for active indicators/events/non-legacy claims are checked by the extended `model-contracts` checker (`docs/registry/contracts.json`).
 - `model-contracts` governance checker enforcing four distinct indicator/event/claim/evidence schema responsibilities, derived model ownership, and complete four-dimensional claim relationship coverage; accepted-baseline validation on strategy selection and multi-model strategy stage submission (`model-baseline-unknown`); per-row timeframe canonical provenance and panel `available_at`/`staleness_secs` metadata; model-service reuse of a complete published bundle manifest before recomputation.
 - `PROGRAM-2026-12-17-01` trend wave prerequisites: 12 pending trend claims (`CLM-0289`..`CLM-0300`, including four target direction claims), frozen `trend-protocol.json`, event-derived and indicator-state direction predictions, composite/alignment `state_all` gates, and `expected_direction` magnitude verdicts; no outcome read or claim accepted.

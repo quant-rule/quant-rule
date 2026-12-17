@@ -1,7 +1,7 @@
 # Improvement tooling
 
 - Status: Current; the Rust improvement checks replace the retired Python stack
-- Commands: `qr-governance improvement validate|index|evidence|feasibility|model-condition|model-path|model-prediction|model-claim|model-cell`
+- Commands: `qr-governance improvement validate|index|evidence|feasibility|model-condition|model-path|model-prediction|model-claim|model-cell|claim-decision`
 - Run execution: the v3 `research create` and `research submit` gateway commands; the v2 run store is historical
 - Historical records: Git history and `docs/improvement/`
 
