@@ -2,12 +2,13 @@
 
 - Date: 2026-12-17 (UTC)
 - Program ID: `PROGRAM-2026-12-17-01`
-- Status: Approved research-specification inventory; **no execution authorized until model, indicator, claim, and protocol prerequisites are implemented and approved**
+- Status: Approved research-specification inventory; amendment 1 replaces 3 retired overlaps after screening; **no execution authorized until model, indicator, claim, and protocol prerequisites are implemented and approved**
 - Owner: human
 - Approval: Human, 2026-12-17 (UTC), instruction `aproved proceed with everyhthing do not stop until no action remains`
 - Claim type: ADR (Architecture Decision) / research-specification inventory
 - Contracts: [`model-portfolio.md`](../../architecture/model-portfolio.md), [`multi-model-contracts.md`](../../model/2026-12-17/multi-model-contracts.md), [`model-portfolio.md`](../../config/2026-12-17/model-portfolio.md)
 - Predecessor evidence boundary: `PROGRAM-2026-12-15-02` (100-premise campaign) and `PROGRAM-2026-12-16-01` (RVOL characterization); retired claims are not silently re-registered as variants
+- Screening: [`model-premise-screening.md`](../../reports/2026-12-17/model-premise-screening.md) — 3 overlaps replaced; all other 147 premises clear
 - Target outcome: save run evidence for an Expert Assessment dossier after all executable waves are completed
 
 ## 1. Purpose and boundary
@@ -22,9 +23,9 @@ claimed by this record.
 
 Only `trend` and `volatility` have executable domain artifacts today. The
 remaining 13 model lines and every `NEW` premise require Model Change/Model
-Research work. Any premise that overlaps a retired prior claim (including the
-100-premise campaign or RVOL cells) must be dropped or replaced before its wave
-charter is approved; failed hypotheses are never retried as variants.
+Research work. Amendment 1 replaces the three premises that exactly reproduced
+retired claims (`TR-08`/`CELL-02`, `SE-02`/`CELL-09`, `ST-03`/legacy
+`CLM-0084`); failed hypotheses are never retried as variants.
 
 ## 2. Common defaults for charter drafting
 
@@ -35,9 +36,16 @@ charter is approved; failed hypotheses are never retried as variants.
 - Cohort and bundle identity: frozen in each wave protocol before outcomes;
   current `trend`/`volatility` vertical slice uses existing canonical OHLCV
   inputs only.
-- Planned campaign correction: Bonferroni over the 150-cell family
-  (`0.05/150 = 0.000333...`) plus the declared within-model family correction;
-  exact hierarchical rule must be approved before the first run.
+- Campaign correction: two-level equal Bonferroni over the 15 ten-cell model
+  families — per-model alpha `0.05/15 = 0.003333...`, per-premise alpha
+  `0.05/150 = 0.000333...`; this is the declared hierarchical rule for the
+  150 primary cells. Exploratory cells receive no confirmatory credit.
+- Data budget: `model_dev` cohort BTCUSDT 2018–2020 and EURUSD 2018–2019 at
+  1h (five instrument-years); validation and confirmation remain closed.
+- Iteration cap and stop rule: one evaluator pass per cell; no retune or
+  variant after a result. Stop before outcomes if an indicator, event, domain
+  artifact, evaluator metric, or claim/config field is missing; record the
+  blocker or underpowered/pending stop, never a pass.
 - Claim shorthand: **D** direction/`barrier_net`; **M** magnitude/`abs_return_atr`
   or `range_atr`; **R** risk/`downside_atr`, `drawdown_atr`, or `tail_loss_atr`;
   **C** context/`lift_delta` or `interaction_delta` on the named target; **S**
@@ -60,7 +68,7 @@ charter is approved; failed hypotheses are never retried as variants.
 | TR-05 | `adx_regime=1` and `adx_slope>0` increases `signal.di_cross` directional lift. | C / lift_delta on `di_cross` | Existing |
 | TR-06 | Agreement of `ema_stack` and `di_state` increases `signal.trend_continuation` directional lift over disagreement. | C / lift_delta on `trend_continuation` | Existing |
 | TR-07 | `signal.di_cross` raises forward `range_atr` versus non-event bars. | M / range | Existing |
-| TR-08 | High `adx` half ranks higher forward `abs_return_atr` than low half. | M / abs_return | Existing |
+| TR-08 | `adx_regime=1` increases `signal.ema_stack_change` directional continuation lift relative to `adx_regime=0`. | C / lift_delta on `ema_stack_change` | Existing (replacement for retired `CELL-02` overlap) |
 | TR-09 | A `supertrend` flip predicts `barrier_net` in the flip direction. | D / barrier_net | NEW `supertrend` |
 | TR-10 | An `ichimoku` cloud break predicts `barrier_net` in the break direction. | D / barrier_net | NEW `ichimoku` |
 
@@ -192,7 +200,7 @@ These are OHLCV proxies only: not order-book liquidity, actual order-flow imbala
 |---:|---|---|---|
 | ST-01 | `level.test` produces stronger path reaction than a matched non-test baseline. | S / path_reaction | Existing |
 | ST-02 | `level.cross` produces continuation path reaction in the cross direction. | S / path_reaction | Existing |
-| ST-03 | `level.break` produces continuation path reaction in the break direction. | S / path_reaction | Existing |
+| ST-03 | `level.donchian_test` is followed by stronger path reaction than a matched non-test baseline. | S / path_reaction | Existing (replacement for retired legacy `level.break` overlap) |
 | ST-04 | `level.strength_test` produces stronger path reaction than a single-touch level. | S / path_reaction | Existing |
 | ST-05 | `level.bos` produces continuation path reaction in the structure direction. | S / path_reaction | Existing |
 | ST-06 | `level.choch` produces reversal path reaction against the prior structure. | S / path_reaction | Existing |
@@ -260,7 +268,7 @@ events remain spec-only diagnostics and require promotion.
 | # | Premise | Type / target | Source |
 |---:|---|---|---|
 | SE-01 | `signal.opening_range_breakout` predicts continuation `barrier_net`. | D / barrier_net | Existing |
-| SE-02 | `signal.opening_range_fade` predicts reversal `barrier_net`. | D / barrier_net | Existing |
+| SE-02 | `signal.opening_range_breakout` raises forward `range_atr` versus matched non-event bars. | M / range | Existing (replacement for retired `CELL-09` overlap) |
 | SE-03 | High `opening_range_atr` increases `signal.opening_range_breakout` directional lift. | C / lift_delta on `opening_range_breakout` | Existing |
 | SE-04 | High `session_range_atr` increases the `signal.opening_range_breakout` forward `range_atr` effect. | C / interaction_delta on `opening_range_breakout` | Existing |
 | SE-05 | Overnight return aligned with opening-range breakout direction increases continuation lift. | C / lift_delta on `opening_range_breakout` | Existing |
@@ -290,10 +298,10 @@ needs context-role promotion.
 
 ## 4. Readiness gates before execution
 
-1. **Deduplicate against retired evidence.** Quant Researcher screens all 150
-   premises against the 100-premise campaign, RVOL claims, baselines, and
-   invalidations; drop or formally replace any retired-hypothesis variant before
-   the wave charter is approved.
+1. **Deduplicate against retired evidence.** Complete: the screening record
+   compares all 150 premises with the 10-premise, 100-premise, RVOL, legacy
+   validation, baseline, and invalidation records; the 3 exact overlaps are
+   replaced in amendment 1, and no retired cell is re-registered as a variant.
 2. **Model and indicator implementation.** Implement only the domain artifacts
    and `NEW` indicators required by an approved wave; each follows Model Change
    with registry, tests, claims, and verification evidence. `price-core`
@@ -312,9 +320,11 @@ needs context-role promotion.
 
 ## 5. Current execution status
 
-**Blocked from outcome execution.** Only `trend` and `volatility` domain
-artifacts exist; their existing premises still require compiled claim/config
-files and evaluator support, and 13 model lines plus `NEW` indicators are not
-implemented. No outcomes have been read, no claim accepted, and no evidence
-report is claimed. This record saves the approved premise inventory so the next
-implementation and research waves have a single frozen source.
+**Blocked from outcome execution.** Screening is complete with three
+replacements; only `trend` and `volatility` domain artifacts exist. Their
+existing premises still require compiled claim/config files, and evaluator
+support is missing for `interaction_delta`, structure `path_reaction`, and an
+indicator-state directional predictor (`TR-01`); 13 model lines plus all `NEW`
+indicators/events are not implemented. No outcomes have been read, no claim
+accepted, and no evidence report is claimed. This record and the screening
+report freeze the source for the next implementation and research waves.

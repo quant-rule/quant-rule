@@ -86,11 +86,14 @@ the tooling/governance record; there is no active programme.
 The approved model-premise research-specification inventory
 [`PROGRAM-2026-12-17-01`](../governance/2026-12-17/model-premise-campaign.md)
 records 150 premises (10 per each of the 15 candidate domain models) for the
-multi-model campaign and future Expert Assessment evidence. It is not an active
-outcome-running programme: execution remains blocked until the required domain
-models, `NEW` indicators/events, frozen claims/configs, and deduplication
-against retired premises are complete and approved; no outcomes, claims,
-baselines, or confirmation-data access are claimed.
+multi-model campaign and future Expert Assessment evidence. The
+[`model-premise-screening.md`](../reports/2026-12-17/model-premise-screening.md)
+record completes the retired-evidence screen and replaces three exact overlaps
+(`TR-08`, `SE-02`, `ST-03`). It is not an active outcome-running programme:
+execution remains blocked until the required domain models, `NEW`
+indicators/events, evaluator support, and frozen claims/configs are complete
+and approved; no outcomes, claims, baselines, or confirmation-data access are
+claimed.
 
 Pre-reset programme charters and run records were purged from the current tree.
 They remain in Git history and are not current evidence.
